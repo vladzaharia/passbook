@@ -193,6 +193,26 @@ describe('Groups page', () => {
     expect(screen.getByText(IDP_COPY.dryRun)).toBeInTheDocument();
   });
 
+  it('rule roles: Any role is the default, Admin leaves add-ons plain, Any role clears', async () => {
+    await renderApp('/admin/platform/groups', { session: 'admin', handlers: handlers() });
+    const user = userEvent.setup();
+    await user.click(
+      (await screen.findAllByRole('button', { name: 'New group' }))[0] as HTMLElement,
+    );
+    const dialog = await screen.findByRole('dialog', { name: 'New group' });
+    await user.type(within(dialog).getByLabelText(/^Name/), 'North Wing');
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Add rule' }));
+    const group = within(dialog).getByRole('group', { name: 'Org roles' });
+    expect(within(group).getByRole('checkbox', { name: 'Any role' })).toBeChecked();
+    await user.click(within(group).getByRole('checkbox', { name: 'Admin' }));
+    const billing = within(group).getByRole('checkbox', { name: 'Billing' });
+    expect(billing).toBeEnabled();
+    expect(billing).not.toBeChecked();
+    await user.click(within(group).getByRole('checkbox', { name: 'Any role' }));
+    expect(within(group).getByRole('checkbox', { name: 'Admin' })).not.toBeChecked();
+  });
+
   it('refuses a reserved key and blocks Next with a hint', async () => {
     await renderApp('/admin/platform/groups', { session: 'admin', handlers: handlers() });
     const user = userEvent.setup();
