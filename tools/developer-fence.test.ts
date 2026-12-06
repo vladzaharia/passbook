@@ -79,11 +79,13 @@ const EXEMPT: Record<string, Exempt> = {
   },
   'src/worker/modules/scan/pin-digest.ts': {
     reason:
-      'mails an org its own admins about scanner PIN events: a developer org holds no scanner, terminal or staff PIN, so no event exists to report',
+      'mails an org its own admins about scanner PIN events: the org is read through mailableOrgName, which refuses a developer org',
+    via: 'src/worker/modules/scan/repo-pin-only.ts',
   },
   'src/worker/modules/scan/pin-only-notice.ts': {
     reason:
-      'mails an org its own admins after wrong PINs on a paired scanner: a developer org has no paired scanner to enter one',
+      'mails an org its own admins after wrong PINs on a paired scanner: the org is read through mailableOrgName, which refuses a developer org',
+    via: 'src/worker/modules/scan/repo-pin-only.ts',
   },
   'src/worker/modules/orgs/security-notice.ts': {
     reason:
