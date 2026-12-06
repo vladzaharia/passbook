@@ -80,6 +80,26 @@ describe('a device rekeys a keyed tag under its job', () => {
     }
   });
 
+  it('a completed program settles its job: done, one item, ended by the device', async () => {
+    const sim = await keyed();
+    const d = await h.device();
+    const jobId = await h.rekeyJob(d.scanner.id, sim);
+    const state = () =>
+      first<{
+        state: string;
+        done_count: number;
+        ended_by: string | null;
+        ended_at: number | null;
+      }>(h.db(), 'SELECT state, done_count, ended_by, ended_at FROM nfc_tag_jobs WHERE id = ?', [
+        jobId,
+      ]);
+    expect((await state())?.state).not.toBe('done');
+    await programTag(h.f.sendOf(sim), httpPort(viaDevice(d.scanner.headers), { jobId }), 'rekey');
+    await rekeyed(sim);
+    expect(await state()).toMatchObject({ state: 'done', done_count: 1, ended_by: 'device' });
+    expect((await state())?.ended_at).not.toBeNull();
+  });
+
   it('a second rekey returns the versions to the first set', async () => {
     const sim = await keyed();
     const d = await h.device();
