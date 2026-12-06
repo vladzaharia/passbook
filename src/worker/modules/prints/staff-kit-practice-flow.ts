@@ -129,6 +129,36 @@ export class Flow {
     this.y = keep.y;
   }
 
+  /** Where content starts on a fresh page of the current section, without starting one. */
+  freshTop(): number {
+    const p = this.blank();
+    const y = guideHead(p, this.g, this.meta, PACK_COPY.testBand);
+    return guideTitle(p, this.g, this.meta, y, this.section?.name ?? '', this.eyebrow);
+  }
+
+  /** The height `draw` takes from the top of a page, drawn on a scratch page that is thrown away. */
+  measure(draw: () => void): number {
+    const keep = { page: this.page, y: this.y, last: { ...this.last }, n: this.pages.length };
+    this.page = this.blank();
+    this.y = 0;
+    draw();
+    const h = this.y;
+    this.pages.length = keep.n;
+    Object.assign(this, { page: keep.page, y: keep.y, last: keep.last });
+    return h;
+  }
+
+  /** Items that only fill a page (trainer lines, the Buddy, sign-off); a page of these alone is empty. */
+  readonly fillers = new WeakSet<object>();
+
+  /** Runs `draw` and marks everything it adds as filler. */
+  filler(draw: () => void): void {
+    const from = new Map(this.pages.map((p) => [p, p.items.length]));
+    draw();
+    for (const p of this.pages)
+      for (const it of p.items.slice(from.get(p) ?? 0)) this.fillers.add(it);
+  }
+
   need(h: number): void {
     if (this.y + h > contentBottom(this.g)) this.next();
   }

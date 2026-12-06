@@ -1,5 +1,8 @@
+import { PERSONAS } from '../../../shared/staff-training/personas.ts';
+import type { TextStyle } from './pdf-kit.ts';
 import { SPIKE_OUT } from './staff-kit-guide.ts';
 import type { KitPage } from './staff-kit-model.ts';
+import { MEET_COPY } from './staff-kit-practice-copy-meet.ts';
 import {
   codeAreaMm,
   codeDrawing,
@@ -14,6 +17,7 @@ import { pt, typeStyle } from './staff-kit-tokens.ts';
 
 const EDGE = '#9aa3af';
 const BAR = '#cbd2da';
+const HOLDER = (PERSONAS.p1.name ?? '').split(' ')[0] ?? '';
 /** The spike corners stand this far outside the box. */
 const BRACKET = SPIKE_OUT;
 
@@ -35,9 +39,67 @@ function codeAt(f: Flow, text: string, x: number, y: number, w: number, h: numbe
   putCode(f.page, d, x + (w - o) / 2, y + (h - o) / 2, area, f.meta.accent, true);
 }
 
+/** The org's mark and name on one line, in `color`; the lozenge in `cut`. Returns the height. */
+function orgHead(f: Flow, x: number, y: number, w: number, color: string, cut: string): number {
+  const { page } = f;
+  const s = 4.2;
+  page.rect({ x, y, w: s, h: s }, { fill: color, r: s * 0.18 });
+  const cx = x + s / 2;
+  page.poly(
+    [
+      [cx, y + s * 0.18],
+      [cx + s * 0.16, y + s / 2],
+      [cx, y + s * 0.82],
+      [cx - s * 0.16, y + s / 2],
+    ],
+    { fill: cut },
+  );
+  const st = { ...typeStyle('caption', f.meta.size), font: 'semibold' as const, color };
+  page.para(f.meta.orgName, x + s + 2, y + (s - page.pen.lineHeight(st)) / 2, w - s - 2, st, 1);
+  return s;
+}
+
+const labelSt = (f: Flow, art: PassArt) => ({
+  ...typeStyle('eyebrow', f.meta.size),
+  color: art.label,
+});
+const codeTextSt = (f: Flow, art: PassArt) => ({
+  ...typeStyle('caption', f.meta.size),
+  font: 'mono' as const,
+  color: art.fg,
+});
+
+/** The first two fields side by side, as on Wallet's front. Returns the height. */
+function fieldPair(
+  f: Flow,
+  art: PassArt,
+  x: number,
+  y: number,
+  w: number,
+  draw: boolean,
+  lines = 2,
+): number {
+  const cw = (w - 4) / 2;
+  const label = labelSt(f, art);
+  const value = tint(f, lines === 1 ? 'caption' : 'body', art.fg);
+  let h = 0;
+  art.fields.slice(0, 2).forEach((field, i) => {
+    const lx = x + i * (cw + 4);
+    const lh = f.page.pen.lineHeight(label);
+    const vh = f.page.pen.paraHeight(field.value, cw, value, lines);
+    if (draw) {
+      f.page.para(field.label, lx, y, cw, label, 1);
+      f.page.para(field.value, lx, y + lh, cw, value, lines);
+    }
+    h = Math.max(h, lh + vh);
+  });
+  return h;
+}
+
 /**
- * The template's own pass, drawn from its colours, logo words and fields. `wide` puts the code at the right
- * (a card); otherwise it sits under the fields. No code is drawn when the kit has no pass on the template.
+ * The template's own pass, drawn from its colours and fields under the org's mark and name. `wide` puts the
+ * code at the right (a card); otherwise it sits under the fields. The pass code prints under the code, or at
+ * the card's foot. No code is drawn when the kit has no pass on the template.
  */
 export function passFace(
   f: Flow,
@@ -45,60 +107,97 @@ export function passFace(
   box: { x: number; y: number; w: number; h: number },
   code: string | undefined,
   wide = false,
+  fold = false,
 ): void {
   const { page } = f;
   const { x, y, w, h } = box;
   page.rect(box, { fill: art.bg, stroke: EDGE, w: pt(0.75), r: 3 });
-  const lh = (s: ReturnType<typeof tint>) => page.pen.lineHeight(s);
-  const logo = tint(f, 'action', art.fg);
+  const lh = (s: TextStyle) => page.pen.lineHeight(s);
   const o = code ? codeBox(f, code) : 0;
   const side = wide && code ? o + 2 * BRACKET + 6 : 0;
   const textW = w - 8 - side;
-  let ty = y + 4;
-  ty += page.para(art.logo, x + 4, ty, textW, logo, 1) + 3;
-  const limit = wide || !code ? y + h - 3 : y + h - o - 2 * BRACKET - 4;
-  const label = tint(f, 'caption', art.label);
+  const ctH = code && !fold ? lh(codeTextSt(f, art)) : 0;
+  const lines = fold ? 1 : 2;
+  let ty = y + 4 + orgHead(f, x + 4, y + 4, textW, art.fg, art.bg) + (fold ? 2 : 3);
+  const region = o + 2 * BRACKET + (fold ? 2 : 4);
+  const limit = wide || !code ? y + h - 3 - ctH : y + h - region - ctH - 1;
+  const label = labelSt(f, art);
   const value = tint(f, 'body', art.fg);
-  for (const field of art.fields) {
+  let rest = art.fields;
+  if (!wide && art.fields.length >= 2) {
+    const ph = fieldPair(f, art, x + 4, ty, textW, false, lines);
+    if (ty + ph <= limit + 0.01) {
+      fieldPair(f, art, x + 4, ty, textW, true, lines);
+      ty += ph + 2;
+      rest = art.fields.slice(2);
+    }
+  }
+  for (const field of rest) {
     const need = (field.label ? lh(label) : 0) + lh(value) + 2;
     if (ty + need > limit) break;
     if (field.label) ty += page.para(field.label, x + 4, ty, textW, label, 1);
     ty += page.para(field.value, x + 4, ty, textW, value, 1) + 2;
   }
   if (!code) return;
-  if (wide) codeAt(f, code, x + w - side, y, side, h);
-  else codeAt(f, code, x, y + h - o - 2 * BRACKET - 4, w, o + 2 * BRACKET + 4);
+  const ct = codeTextSt(f, art);
+  if (wide) {
+    codeAt(f, code, x + w - side, y, side, h);
+    page.text(code, x + 4, y + h - 3 - ctH, ct);
+    return;
+  }
+  const cy = y + h - region - ctH - (fold ? 0 : 1);
+  codeAt(f, code, x, cy, w, region);
+  if (!fold) page.text(code, x, cy + region, ct, 'center', w);
 }
 
-/** The "Open your pass" email on a phone. */
-function mail(f: Flow, art: PassArt, x: number, y: number, w: number): void {
+/** The "Your pass is ready" email on a phone, down to its button. Returns the height. */
+function mail(f: Flow, art: PassArt, x: number, y: number, w: number, draw = true): number {
   const { page } = f;
-  page.icon('mail', x + 5, y + 6, 6, '#14141a');
+  const m = MEET_COPY.accepted;
+  const tx = x + 5;
+  const tw = w - 10;
   const head = typeStyle('action', f.meta.size);
-  y += 6 + 8;
-  y += page.para(art.logo, x + 5, y, w - 10, head, 2) + 2;
-  for (const i of [0, 1, 2]) {
-    page.rect(
-      { x: x + 5, y: y + i * 4, w: (w - 10) * (i === 2 ? 0.6 : 1), h: 1.6 },
-      { fill: BAR, r: 0.8 },
+  const body = typeStyle('body', f.meta.size);
+  const run = (t: string, st: typeof body, at: number) =>
+    draw ? page.para(t, tx, at, tw, st) : page.pen.paraHeight(t, tw, st);
+  let cy = y + 2;
+  if (draw) logoMark(page, tx, cy, 4.2, f.meta.accent);
+  if (draw) {
+    const org = { ...typeStyle('caption', f.meta.size), font: 'semibold' as const };
+    page.para(
+      f.meta.orgName,
+      tx + 6.2,
+      cy + (4.2 - page.pen.lineHeight(org)) / 2,
+      tw - 6.2,
+      org,
+      1,
     );
   }
-  const b = { x: x + 5, y: y + 16, w: w - 10, h: 9 };
-  page.rect(b, { fill: art.bg, r: 2 });
-  const st = tint(f, 'body', art.fg);
-  page.text('Open your pass', b.x, b.y + (b.h - page.pen.lineHeight(st)) / 2, st, 'center', b.w);
+  cy += 4.2 + 2;
+  cy += run(m.mailReady, head, cy) + 2;
+  if (draw) page.rect({ x: tx, y: cy, w: tw, h: pt(0.75) }, { fill: BAR });
+  cy += 3;
+  cy += run(m.mailHi(HOLDER), body, cy) + 1.5;
+  cy += run(m.mailLine(f.meta.orgName), body, cy) + 3;
+  const b = { x: tx, y: cy, w: tw, h: 9 };
+  if (draw) {
+    page.rect(b, { fill: art.bg, r: 2 });
+    const st = tint(f, 'body', art.fg);
+    page.text(m.openPass, b.x, b.y + (b.h - page.pen.lineHeight(st)) / 2, st, 'center', b.w);
+  }
+  return cy + b.h - y;
 }
 
-/** A face's height when folded: the logo and the code, nothing below. */
+/** A face's height when folded: the org line, the first two fields, the code and its text. */
 function foldFace(f: Flow, art: PassArt, code: string | undefined, w: number): number {
-  const logo = f.page.pen.paraHeight(art.logo, w - 8, tint(f, 'action', art.fg), 1);
-  const o = code ? codeBox(f, code) + 2 * BRACKET + 4 : 20;
-  return 4 + logo + 3 + o + 0.5;
+  const pair = art.fields.length >= 2 ? fieldPair(f, art, 0, 0, w - 8, false, 1) + 2 : 0;
+  const o = code ? codeBox(f, code) + 2 * BRACKET + 2 : 20;
+  return 4 + 4.2 + 2 + pair + o;
 }
 
 /** Status bar, then the gap above the face (and the page's address bar). */
-const faceTop = (id: 'wallet' | 'email' | 'page', time: boolean): number =>
-  (time ? 7 : 0) + 9 + (id === 'page' ? 5 : 0);
+const faceTop = (id: 'wallet' | 'email' | 'page', time: boolean, fold = false): number =>
+  (time ? 7 : 0) + (fold ? 3 : 9) + (id === 'page' ? 5 : 0);
 
 /**
  * How tall a folded phone is to just under its code: the email shows down to its button. Used to crop
@@ -112,11 +211,8 @@ export function foldHeight(
   w: number,
   time = true,
 ): number {
-  if (id === 'email') {
-    const head = f.page.pen.paraHeight(art.logo, w - 16, typeStyle('action', f.meta.size), 2);
-    return (time ? 7 : 0) + 6 + 14 + head + 2 + 16 + 9 + 4;
-  }
-  return faceTop(id, time) + foldFace(f, art, code, w - 6) + 1.5;
+  if (id === 'email') return (time ? 7 : 0) + 6 + mail(f, art, 0, 0, w - 6, false) + 4;
+  return faceTop(id, time, true) + foldFace(f, art, code, w - 6) + 1.5;
 }
 
 /** A phone at scale: the frame and what is on its screen, for Wallet, the email or the pass page. */
@@ -146,16 +242,25 @@ export function phoneScreen(
     mail(f, art, ix, y + 6, iw);
     return;
   }
-  let top = y + 9;
+  let top = y + (fold ? 3 : 9);
   if (id === 'page') {
-    page.rect({ x: ix, y: top - 3, w: iw, h: 5 }, { fill: BAR, r: 2.5 });
+    page.rect({ x: ix, y: top - 3, w: iw, h: 5 }, { fill: '#eef0f3', r: 2.5 });
+    const st = { ...typeStyle('caption', f.meta.size), font: 'semibold' as const };
+    page.text(
+      MEET_COPY.accepted.yourPass,
+      ix,
+      top - 3 + (5 - page.pen.lineHeight(st)) / 2,
+      st,
+      'center',
+      iw,
+    );
     top += 5;
   }
   const o = code ? codeBox(f, code) : 0;
   const faceH = fold
     ? foldFace(f, art, code, iw)
     : Math.min(h - (top - box.y) - 6, code ? o + 2 * BRACKET + 50 : 70);
-  passFace(f, art, { x: ix, y: top, w: iw, h: faceH }, code);
+  passFace(f, art, { x: ix, y: top, w: iw, h: faceH }, code, false, fold);
 }
 
 /**
@@ -175,7 +280,14 @@ export function paperSheet(
   const s = Math.min(5, w * 0.08);
   logoMark(page, x + 4, y + 4, s, art.bg);
   const org = { ...typeStyle('caption', f.meta.size), font: 'semibold' as const };
-  page.para(art.logo, x + 6 + s, y + 4 + (s - page.pen.lineHeight(org)) / 2, w - 10 - s, org, 1);
+  page.para(
+    f.meta.orgName,
+    x + 6 + s,
+    y + 4 + (s - page.pen.lineHeight(org)) / 2,
+    w - 10 - s,
+    org,
+    1,
+  );
   const name = typeStyle('heading', f.meta.size);
   const ny = y + 4 + s + 5;
   page.text(holder, x + 3, ny, name, 'center', w - 6);

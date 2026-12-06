@@ -3,7 +3,7 @@ import type { BuddyPose } from '../../../shared/paper-buddy.ts';
 import { creditWidth, PASSBOOK } from './pdf-draw-parts.ts';
 import { COLORS } from './pdf-kit.ts';
 import { fill, KIT_PRINT_COPY } from './staff-kit-copy.ts';
-import { type KitMeta, readableOn } from './staff-kit-furniture.ts';
+import { fitLine, type KitMeta, readableOn } from './staff-kit-furniture.ts';
 import { logoTile } from './staff-kit-image.ts';
 import type { KitPage } from './staff-kit-model.ts';
 import { type Grid, MARGIN, pt, strokeAccent, typeStyle, WHITE } from './staff-kit-tokens.ts';
@@ -13,14 +13,18 @@ import { type Grid, MARGIN, pt, strokeAccent, typeStyle, WHITE } from './staff-k
 /** The org colour for rules, ticks and spikes: the accent, darkened until it holds in mono. */
 export const ruleColor = (m: Pick<KitMeta, 'accent'>): string => strokeAccent(m.accent);
 
+/** The smallest size the head's org name shrinks to before it breaks at a word with an ellipsis. */
+export const HEAD_NAME_MIN = pt(7);
+
 /** The head: the org's logo tile and name at the left, the door and the hatched Test chip at the right, a 1.5 pt org rule. Returns the next y. */
 export function guideHead(page: KitPage, g: Grid, m: KitMeta, chip: string): number {
   const s = pt(18);
   const y = g.y;
   logoTile(page, { x: g.x, y, w: s, h: s }, m, readableOn(m.accent));
-  const name = { ...typeStyle('action', m.size), size: pt(9), lh: 1.2 };
-  const nameY = y + (s - page.pen.lineHeight(name)) / 2;
-  page.text(page.pen.wrap(m.orgName, g.w / 2 - s, name, 1)[0] ?? '', g.x + s + pt(6), nameY, name);
+  const full = { ...typeStyle('action', m.size), size: pt(9), lh: 1.2 };
+  const fit = fitLine(page.pen, m.orgName, g.w / 2 - s - pt(6), full, HEAD_NAME_MIN);
+  const nameY = y + (s - page.pen.lineHeight(fit.st)) / 2;
+  page.text(fit.text, g.x + s + pt(6), nameY, fit.st);
   const { x, w: cw } = testChip(page, g.x + g.w, y + s / 2, chip);
   const door = { ...typeStyle('caption'), size: pt(9), lh: 1.2 };
   const dw = g.w / 2 - cw - pt(8);
@@ -120,14 +124,24 @@ export function guideFoot(
   const credit = passbookCredit(m.mark);
   const mid = credit ? creditWidth(page.pen, credit, st.size, PASSBOOK) : 0;
   const ed = `${KIT_PRINT_COPY.edition} ${m.edition}`;
-  const room = (g.w - mid) / 2 - pt(12);
-  const full = `${title} · ${m.sessionName} · ${KIT_PRINT_COPY.printed} ${m.printed} · ${ed}`;
-  const short = `${m.sessionName} · ${KIT_PRINT_COPY.printed} ${m.printed} · ${ed}`;
-  const min = `${KIT_PRINT_COPY.printed} ${m.printed} · ${ed}`;
-  const left = [full, short, min].find((t) => page.pen.measure(t, st) <= room) ?? ed;
+  const gap = pt(12);
+  const countW = page.pen.measure(count, st);
+  // The left text may run past the centre; the credit then sits centred in what is left.
+  const room = g.w - countW - mid - gap * 2;
+  const printed = `${KIT_PRINT_COPY.printed} ${m.printed} · ${ed}`;
+  const left =
+    [
+      `${title} · ${m.sessionName} · ${printed}`,
+      `${title} · ${m.sessionName} · ${ed}`,
+      `${m.sessionName} · ${printed}`,
+      printed,
+    ].find((t) => page.pen.measure(t, st) <= room) ?? ed;
   page.text(left, g.x, top, st);
   page.text(count, g.x, top, st, 'right', g.w);
-  page.credit(m.mark, g.x + (g.w + mid) / 2, top + lh - pt(1.5), st.size, COLORS.ink);
+  const leftEnd = g.x + page.pen.measure(left, st) + gap;
+  const centred = g.x + (g.w - mid) / 2;
+  const start = Math.max(centred, leftEnd + (g.x + g.w - countW - gap - leftEnd - mid) / 2);
+  page.credit(m.mark, start + mid, top + lh - pt(1.5), st.size, COLORS.ink);
 }
 
 /** The Buddy speaks eight words at most. */

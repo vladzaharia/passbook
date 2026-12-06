@@ -206,6 +206,18 @@ export function roundPage(f: Flow, input: PracticeInput, id: RoundId): void {
   const pinAt = stepsOf(id, input).findIndex((s) => s.actions.includes('manager_pin'));
   const pinRow = id !== 'approval' && pinAt >= 0 ? rows[pinAt] : undefined;
   let pinDone = false;
+  const ends = () => {
+    if (id === 'scanner')
+      footBoxes(f, [{ text: PACK_COPY.aim }, { text: PACK_COPY.noCode, dash: true }]);
+    if (id === 'desk') {
+      f.need(8);
+      f.page.text(TABLE_COPY.finish, f.g.x, f.y, typeStyle('body', f.meta.size));
+      f.y += 7;
+    }
+  };
+  const close = () =>
+    footer(f, COACH[id], id === 'scanner' ? 'happy' : id === 'kiosk' ? 'wave' : 'ready');
+  const closeH = f.measure(close);
   stepPages(f, rows, {
     extra: (page) => (pinRow && !pinDone && page.includes(pinRow) ? PIN_H + 3 : 0),
     before: (page) => {
@@ -214,22 +226,21 @@ export function roundPage(f: Flow, input: PracticeInput, id: RoundId): void {
         pinDone = true;
       }
     },
+    tail: f.measure(ends) + closeH,
   });
-  if (id === 'scanner')
-    footBoxes(f, [{ text: PACK_COPY.aim }, { text: PACK_COPY.noCode, dash: true }]);
-  if (id === 'desk') {
-    f.need(8);
-    f.page.text(TABLE_COPY.finish, f.g.x, f.y, typeStyle('body', f.meta.size));
-    f.y += 7;
-  }
-  notesLines(f, BUDDY_MM.default * BUDDY_RATIO + 4);
-  footer(f, COACH[id], id === 'scanner' ? 'happy' : id === 'kiosk' ? 'wave' : 'ready');
+  ends();
+  notesLines(f, closeH + 2);
+  f.filler(close);
 }
 
 /** Ruled trainer notes in the room left above a `keep` mm footer, when a page would end part empty. */
 export function notesLines(f: Flow, keep: number): void {
   const free = contentBottom(f.g) - f.y - keep;
   if (free < 30) return;
+  f.filler(() => ruled(f, free));
+}
+
+function ruled(f: Flow, free: number): void {
   const n = Math.floor((free - 8) / 9);
   fillLine(f.page, f.g.x, f.y + 2, f.g.w, TABLE_COPY.notes);
   for (let i = 1; i <= n; i++) {

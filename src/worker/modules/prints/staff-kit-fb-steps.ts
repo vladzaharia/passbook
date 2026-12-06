@@ -16,6 +16,7 @@ import {
 } from './staff-kit-practice-flow.ts';
 import { TABLE_COPY } from './staff-kit-practice-table.ts';
 import { tagBox, tagFit } from './staff-kit-tag.ts';
+import { planPages } from './staff-kit-page-plan.ts';
 import { pt, typeStyle, type VERDICT_COLORS } from './staff-kit-tokens.ts';
 
 /** A code in the strip on top of a steps page: the drawing, its key chip (P1) and the short name. */
@@ -255,7 +256,8 @@ export const room = (f: Flow): number => contentBottom(f.g) - f.y;
 
 /**
  * Lays `rows` out page by page: each page opens with the strip of the codes its steps use first,
- * then `before` (a note box of `extra` mm), the table head and the rows.
+ * then `before` (a note box of `extra` mm), the table head and the rows. `tail` mm must follow the
+ * last row on its page, and the last page takes rows back until it is no lighter than the one before.
  */
 export function stepPages(
   f: Flow,
@@ -263,35 +265,35 @@ export function stepPages(
   opts: {
     extra?: (rows: readonly SRow[]) => number;
     before?: (rows: readonly SRow[]) => void;
+    tail?: number;
   } = {},
 ): void {
   const wide = wideOf(rows);
-  let i = 0;
-  let first = true;
-  while (i < rows.length) {
-    if (!first) f.next();
-    first = false;
-    let j = i;
-    let codes: KeyCode[] = [];
-    const free = room(f) - headHeight(f, rows) - 2;
-    for (let r = rows[j]; r; r = rows[j]) {
-      const next = [...codes, ...r.codes];
-      const span = rows.slice(i, j + 1);
-      const used =
-        stripHeight(f, next) +
-        (opts.extra?.(span) ?? 0) +
-        span.reduce((a, r) => a + rowHeight(f, r, wide), 0);
-      if (used > free && j > i) break;
-      codes = next;
-      j++;
-    }
+  const fixed = headHeight(f, rows) + 2;
+  const used = (i: number, j: number) => {
+    const span = rows.slice(i, j);
+    return (
+      stripHeight(
+        f,
+        span.flatMap((r) => r.codes),
+      ) +
+      (opts.extra?.(span) ?? 0) +
+      span.reduce((a, r) => a + rowHeight(f, r, wide), 0)
+    );
+  };
+  const rest = contentBottom(f.g) - f.freshTop() - fixed;
+  const chunks = planPages(rows.length, used, room(f) - fixed, rest, opts.tail ?? 0);
+  chunks.forEach(([i, j], k) => {
+    if (k > 0) f.next();
     const page = rows.slice(i, j);
-    keyStrip(f, codes);
+    keyStrip(
+      f,
+      page.flatMap((r) => r.codes),
+    );
     opts.before?.(page);
     const c = cols(f, wide);
     head(f, c, keyedOf(rows));
     for (const r of page) drawRow(f, c, r);
     f.y += 3;
-    i = j;
-  }
+  });
 }

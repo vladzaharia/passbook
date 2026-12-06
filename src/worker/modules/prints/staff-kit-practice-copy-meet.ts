@@ -43,6 +43,8 @@ export const MEET_COPY = {
     title: 'Run sheet',
     need: 'You need',
     needScanner: 'A test scanner',
+    liveSays: 'A Live one says Test pass',
+    noPrinter: 'No printer: tap',
     needGuide: 'This guide, printed',
     needPocket: 'A pocket card each',
     needManager: 'A manager for Greenlight, or Sam Practice',
@@ -142,6 +144,13 @@ export const MEET_COPY = {
     cant: 'Can’t? Ask a manager, in person.',
     ruleOne: ['Your PIN is yours.', 'Nobody asks for it: not a manager, not an admin.'],
     ruleTwo: 'Leaving the device?',
+    ruleNext: 'The next person signs in with their own PIN.',
+    newPin: 'New PIN',
+    resetCaps: [
+      ['Get new PIN', 'Someone else has your PIN.'],
+      ['Remember this PIN', 'Shown once. Keep it to yourself.'],
+      ['Type it back', 'Wrong? Tap'],
+    ],
   },
   codes: {
     title: 'Codes at this door',
@@ -215,6 +224,10 @@ export const MEET_COPY = {
       paper: 'Scan the code on the paper.',
     },
     openPass: 'Open your pass',
+    mailReady: 'Your pass is ready',
+    mailHi: (name: string) => `Hi ${name},`,
+    mailLine: (org: string) => `Your ${org} pass is here.`,
+    yourPass: 'Your pass',
     noCode: 'No code here',
     // The scanner's own words (ACCEPTED_COPY in src/web/scan/accepted/copy.ts); the Worker cannot import web code.
     thisPassChip: 'This pass',

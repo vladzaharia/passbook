@@ -29,6 +29,8 @@ function octagon(): [number, number][] {
  * check, a hatched triangle with an exclamation, a solid red octagon with a cross, a dashed grey
  * square with pause bars. Shape and texture carry the verdict when colour does not.
  */
+const YELLOW_STRIPE = '#b45309';
+
 export function verdictShape(
   page: KitPage,
   shape: RuleRow['shape'],
@@ -60,14 +62,16 @@ export function verdictShape(
         [2, 28],
       ] as [number, number][]
     ).map(pnt);
+    // Solid amber with darker stripes, so it still reads as hatched in greyscale.
     page.poly(pts, {
-      fill: WHITE,
-      hatch: { color: col, gap: pt(4), w: pt(0.75) },
+      fill: col,
+      hatch: { color: YELLOW_STRIPE, gap: 3.2 * u, w: 1.2 * u },
       stroke: col,
       w: 2 * u,
     });
-    L([16, 12], [16, 20], 2.6, COLORS.ink);
-    L([16, 24], [16, 24.6], 3, COLORS.ink);
+    L([16, 11.5], [16, 19.5], 3.4, COLORS.ink);
+    const [dx, dy] = pnt([14.3, 22]);
+    page.rect({ x: dx, y: dy, w: 3.4 * u, h: 3.4 * u }, { fill: COLORS.ink, r: 1.7 * u });
   } else if (shape === 'octagon') {
     page.poly(octagon().map(pnt), { fill: col });
     L([11, 11], [21, 21], 3);
