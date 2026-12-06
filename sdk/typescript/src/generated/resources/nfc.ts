@@ -136,12 +136,12 @@ export class NfcTagProgramsResource {
     this.core = core;
   }
 
-  /** Stop setting up a Secure tag `POST /api/v1/nfc/tag-programs/{id}/abort` */
+  /** Stop setting up a TrueTag `POST /api/v1/nfc/tag-programs/{id}/abort` */
   cancel(id: string, body: NfcTagProgramsCancelBody, options?: RequestOptions): Promise<NfcTagProgramsCancelResult> {
     return this.core.request({ method: 'POST', path: `/api/v1/nfc/tag-programs/${encodeURIComponent(id)}/abort`, body }, options);
   }
 
-  /** Finish setting up a Secure tag `POST /api/v1/nfc/tag-programs/{id}/result` */
+  /** Finish setting up a TrueTag `POST /api/v1/nfc/tag-programs/{id}/result` */
   complete(id: string, body: NfcTagProgramsCompleteBody, options?: RequestOptions): Promise<NfcTagProgramsCompleteResult> {
     return this.core.request({ method: 'POST', path: `/api/v1/nfc/tag-programs/${encodeURIComponent(id)}/result`, body }, options);
   }
@@ -156,7 +156,7 @@ export class NfcTagProgramsResource {
     return this.core.request({ method: 'POST', path: `/api/v1/nfc/tag-programs/${encodeURIComponent(id)}/probe`, body }, options);
   }
 
-  /** Start setting up a Secure tag `POST /api/v1/nfc/tag-programs` */
+  /** Start setting up a TrueTag `POST /api/v1/nfc/tag-programs` */
   start(body: NfcTagProgramsStartBody, options?: RequestOptions): Promise<NfcTagProgramsStartResult> {
     return this.core.request({ method: 'POST', path: '/api/v1/nfc/tag-programs', body }, options);
   }
