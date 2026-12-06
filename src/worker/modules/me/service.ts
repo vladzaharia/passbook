@@ -14,6 +14,7 @@ import { passLinkToken } from '../passes/pass-links.ts';
 import { holderViewJson } from '../passes/rolling-holder.ts';
 import { rollingWalletState } from '../passes/rolling-wallets.ts';
 import type { StoredPassJson } from '../passes/scan-code-at-rest.ts';
+import { stripStored } from '../passes/stored-pass-json.ts';
 import { canPresent } from '../public/presentation.ts';
 import { supportContacts } from '../public/service.ts';
 import { listWalletOffers } from '../wallet-providers/offers.ts';
@@ -38,6 +39,18 @@ function logPassJson(ctx: ServiceContext, row: repo.MyPassRow, code: string, ext
   const event = code === 'MY_PASS_JSON_MISSING' ? 'me.pass_json_missing' : 'me.pass_json_invalid';
   if (repeat) ctx.log.warn(event, data);
   else ctx.log.error(event, data);
+}
+
+function logSealMissing(ctx: ServiceContext, row: repo.MyPassRow) {
+  const key = `SCAN_CODE_SEAL_MISSING:${row.id}`;
+  const repeat = logged.has(key);
+  if (!repeat) {
+    if (logged.size >= 1000) logged.clear();
+    logged.add(key);
+  }
+  const data = { passId: row.id, orgId: row.org_id, code: 'SCAN_CODE_SEAL_MISSING' };
+  if (repeat) ctx.log.warn('me.pass_seal_missing', data);
+  else ctx.log.error('me.pass_seal_missing', data);
 }
 
 function parsePassJson(ctx: ServiceContext, row: repo.MyPassRow): Record<string, unknown> {
@@ -92,12 +105,19 @@ async function toPass(
   const base = plainToken === null ? null : `${baseUrl(ctx.env)}/p/${plainToken}`;
   const brand = row.brand_id ? await brandOf(row.org_id, row.brand_id) : null;
   // The holder sees the code: opened from the seal while the stored JSON holds the placeholder.
+  const stored = parsePassJson(ctx, row) as StoredPassJson;
   const passJson = (await holderViewJson(
     ctx,
     { id: row.id, orgId: row.org_id, scanCode: row.scan_code },
-    parsePassJson(ctx, row) as StoredPassJson,
+    stored,
     row.rolling === 1,
-  )) as PassJson;
+  ).catch((error: unknown) => {
+    if (!(error instanceof AppError && error.code === 'SCAN_CODE_SEAL_MISSING')) throw error;
+    // One pass without its sealed code lists without a barcode; the other passes still answer.
+    logSealMissing(ctx, row);
+    const { barcode: _one, barcodes: _many, ...rest } = stripStored(stored as PassJson);
+    return rest;
+  })) as PassJson;
   const readOnly = row.read_only === 1;
   const { linked } = await guardLinkedOutlet(
     ctx,

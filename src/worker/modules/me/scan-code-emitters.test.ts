@@ -54,15 +54,23 @@ describe.each(AT_REST_STATES)('the holder pass, $name', ({ column, redact }) => 
 });
 
 describe('a null column with the placeholder stored', () => {
-  it('answers SCAN_CODE_SEAL_MISSING, never the placeholder', async () => {
+  it('withholds that pass barcode only, and the list still answers', async () => {
     setAtRest({ column: true, redact: true });
     const user = await makeUser(kit.fx);
-    const { id } = await make();
-    await own(id, user.id);
-    await tools.setColumn(id, null);
-    await expect(getMyPass(kit.ctx, user.id, id)).rejects.toMatchObject({
-      code: 'SCAN_CODE_SEAL_MISSING',
-      status: 503,
-    });
+    const bad = (await make()).id;
+    const good = (await make()).id;
+    await own(bad, user.id);
+    await own(good, user.id);
+    const goodCode = await tools.realCode(good);
+    await tools.setColumn(bad, null);
+    const one = await getMyPass(kit.ctx, user.id, bad);
+    expect(one.passJson.barcode).toBeUndefined();
+    expect(one.passJson.barcodes).toBeUndefined();
+    expect(JSON.stringify(one.passJson)).not.toContain(SCAN_CODE_SENTINEL);
+    const listed = await listMyPasses(kit.ctx, user.id, { limit: 50 });
+    expect(listed.items.map((p) => p.id).sort()).toEqual([bad, good].sort());
+    const text = JSON.stringify(listed);
+    expect(text).toContain(`Code ${goodCode}`);
+    expect(text).not.toContain(SCAN_CODE_SENTINEL);
   });
 });
