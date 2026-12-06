@@ -1,7 +1,7 @@
 import { CUSTOMER_COPY } from '../../shared/copy/scan-customer.ts';
+import { MarqueeScreen, type MarqueeScreenProps } from './marquee/marquee-screen.tsx';
 import type { MarqueeExtras } from './marquee/presets/types.ts';
 import { VSTYLES } from './marquee/styles/index.ts';
-import { MarqueeScreen, type MarqueeScreenProps } from './marquee/marquee-screen.tsx';
 import { scanBrandStyle } from './platform/scan-branding.tsx';
 
 /** One gallery frame per Marquee slot: `?visual=1&surface=marquee&case=<name>`. */

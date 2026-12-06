@@ -1,4 +1,4 @@
-import { type ScreenTone } from '../../result/screen-look.ts';
+import type { ScreenTone } from '../../result/screen-look.ts';
 import { SLOT } from '../slots.ts';
 import { resolveVerdict } from '../styles/index.ts';
 import { SplitBody } from '../styles/split-layer.tsx';

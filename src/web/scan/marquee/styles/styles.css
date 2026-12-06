@@ -152,4 +152,6 @@ html:not(.rm) .cstage .layer.split.tn-tone .hf[data-on] {
     grid-template-rows: minmax(0, 1fr) 3px minmax(0, 1fr);
   }
 }
-.cstage .gl[data-partial]{position:relative}
+.cstage .gl[data-partial] {
+  position: relative;
+}

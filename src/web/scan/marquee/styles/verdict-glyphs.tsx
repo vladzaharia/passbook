@@ -39,7 +39,7 @@ export function VerdictGlyph({
       aria-hidden="true"
       {...(partial ? { 'data-partial': '' } : {})}
     >
-      <svg viewBox="0 0 24 24" focusable="false">
+      <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
         {name === 'cc' ? <circle cx="12" cy="12" r="8.6" /> : null}
         {name === 'staff' ? <circle cx="12" cy="7.5" r="3.4" /> : null}
         <path d={PATHS[name]} />

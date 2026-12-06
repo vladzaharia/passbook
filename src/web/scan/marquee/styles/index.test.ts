@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CUSTOMER_COPY } from '../../../../shared/copy/scan-customer.ts';
 import type { ScreenTone } from '../../result/screen-look.ts';
 import type { MarqueeExtras } from '../presets/types.ts';
-import { resolveVerdict, VSLOTS, VSTYLES, type VSlot } from './index.ts';
+import { resolveVerdict, VSLOTS, type VSlot, VSTYLES } from './index.ts';
 
 const CASE: Record<VSlot, [ScreenTone, MarqueeExtras]> = {
   in: ['accepted', {}],

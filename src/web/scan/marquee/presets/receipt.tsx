@@ -8,7 +8,7 @@ import type { LayerContent, LayerHooks } from './types.ts';
  */
 export function ReceiptBody({ c, h }: { c: LayerContent; h: LayerHooks }) {
   const r = c.receipt;
-  if (!h.v || h.v.slot !== 'value' || !r) {
+  if (h.v?.slot !== 'value' || !r) {
     return h.v ? (
       <div className="rc-wrap">
         <VerdictBody c={c} h={h} />

@@ -1,7 +1,7 @@
 import { CUSTOMER_VERDICT_COPY } from '../../../../shared/copy/scan-customer.ts';
 import { SCREEN } from '../../result/screen-look.ts';
-import { SLOT } from '../slots.ts';
 import type { LayerContent, LayerHooks } from '../presets/types.ts';
+import { SLOT } from '../slots.ts';
 import { VerdictGlyph } from './verdict-glyphs.tsx';
 
 /**
