@@ -3773,6 +3773,15 @@
       ]
     },
     {
+      "code": "IDP_AUDIT_FAILED",
+      "statuses": [
+        500
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
       "code": "IDP_BREAKER_CLOSED",
       "statuses": [
         409

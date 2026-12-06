@@ -1,7 +1,7 @@
 import type { PlatformAdminResult } from '../../../shared/contracts/idp-access.ts';
 import { PLATFORM_ADMIN_COPY as COPY } from '../../../shared/copy/platform-admin.ts';
 import type { Actor } from '../../platform/actor.ts';
-import { ConflictError, NotFoundError, UnavailableError } from '../../platform/errors.ts';
+import { AppError, ConflictError, NotFoundError, UnavailableError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { configuredNames } from '../auth/service.ts';
@@ -46,18 +46,33 @@ export async function removeUnlinkedAdmin(
     if (result.dryRun) return { userId: subject, platformAdmin: false, group: 'queued' };
     removed = result.result === 'removed';
   } catch (error) {
-    ctx.log.warn('idp.platform_admin_group_queued', {
-      code: idpCodeOf(error) ?? 'IDP_UNAVAILABLE',
-    });
+    ctx.log.warn('idp.remove_external_failed', { code: idpCodeOf(error) ?? 'IDP_UNAVAILABLE' });
     throw mapIdpError(error, ctx.log);
   }
-  if (removed)
-    await recordAudit(ctx, {
-      ...auditActorOf(actor),
-      action: 'idp.remove_external',
-      targetType: 'subject',
-      targetId: subject,
-      detail: { role: ROLE },
-    });
+  if (removed) {
+    try {
+      await recordAudit(ctx, {
+        ...auditActorOf(actor),
+        action: 'idp.remove_external',
+        targetType: 'subject',
+        targetId: subject,
+        detail: { role: ROLE },
+      });
+    } catch (error) {
+      // The member is already out of the group: say so, never as a failed removal.
+      ctx.log.error('idp.remove_external_unaudited', {
+        code: 'IDP_AUDIT_FAILED',
+        role: ROLE,
+        action: 'idp.remove_external',
+        error,
+      });
+      throw new AppError(
+        'IDP_AUDIT_FAILED',
+        500,
+        'The account left the group, but PassBook could not record it. Tell the PassBook owner.',
+        { cause: error },
+      );
+    }
+  }
   return { userId: subject, platformAdmin: false, group: 'none' };
 }

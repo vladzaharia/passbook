@@ -186551,6 +186551,7 @@
           "IDP_SCIM_FOREIGN",
           "IDP_SCIM_MISSING",
           "IDP_SIGN_IN_REQUIRED",
+          "MEMBER_NOT_FOUND",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "RATE_LIMITED",
