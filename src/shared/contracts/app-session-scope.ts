@@ -41,6 +41,8 @@ export const APP_DENIED_ROUTES: readonly string[] = [
   'POST /api/v1/scanning-sessions/:id/restore',
   // Staff kit PDFs are printed from the Console.
   'POST /api/v1/scanning-sessions/:id/staff-kit/door-guide',
+  'POST /api/v1/scanning-sessions/:id/staff-kit/pocket-cards',
+  'POST /api/v1/scanning-sessions/:id/staff-kit/lobby-card',
   // Linking staff to a person decides who may sign in as them: Console only.
   'PUT /api/v1/scan-staff/:id/link',
   'DELETE /api/v1/scan-staff/:id/link',

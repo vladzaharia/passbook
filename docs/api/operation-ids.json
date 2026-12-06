@@ -783,6 +783,8 @@
   "scanners.postScanningSessionsByIdHold",
   "scanners.postScanningSessionsByIdRestore",
   "scanners.postScanningSessionsByIdStaffKitDoorGuide",
+  "scanners.postScanningSessionsByIdStaffKitLobbyCard",
+  "scanners.postScanningSessionsByIdStaffKitPocketCards",
   "scanners.postScanningSessionsJoin",
   "scanners.postScanningSessionsJoinStaff",
   "scanners.postScanningSessionsSetup",

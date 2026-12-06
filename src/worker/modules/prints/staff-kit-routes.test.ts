@@ -67,6 +67,36 @@ describe('POST /scanning-sessions/{id}/staff-kit/door-guide', () => {
   });
 });
 
+describe('pocket cards and Lobby card routes', () => {
+  const cases = [
+    ['pocket-cards', 'pocket_cards', ['scanner', 'desk', 'kiosk', 'manager']],
+    ['lobby-card', 'kiosk_card', ['kiosk']],
+  ] as const;
+
+  it.each(cases)('renders %s as a PDF', async (path, piece, roles) => {
+    const session = await fixture.parent(`Kit ${path}`);
+    const body = { ...request, pieces: [piece], setup: { ...request.setup, roles } };
+    const res = await fixture.call(
+      'POST',
+      `/scanning-sessions/${session.id}/staff-kit/${path}`,
+      body,
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('application/pdf');
+    expect(res.headers.get('cache-control')).toContain('no-store');
+    expect(new TextDecoder().decode((await res.arrayBuffer()).slice(0, 5))).toBe('%PDF-');
+  });
+
+  it.each(cases)('refuses %s when the piece is not in the request', async (path) => {
+    const session = await fixture.parent(`Kit missing ${path}`);
+    const res = await fixture.call('POST', `/scanning-sessions/${session.id}/staff-kit/${path}`, {
+      ...request,
+      pieces: ['door_guide'],
+    });
+    expect(res.status).toBe(422);
+  });
+});
+
 describe('door guide refusals', () => {
   const path = (id: string) => `/scanning-sessions/${id}/staff-kit/door-guide`;
   const codeOf = async (res: Response) =>
