@@ -1759,10 +1759,7 @@
       "affects": "Clients that read levels.access on scan sessions and staff sign-in, or send access medium on the badge policy.",
       "before": "levels.access set the minimum code strength at the door.",
       "after": "Setting scan.acceptedCodes lists the codes doors take. levels carries signIn and approve only; the badge policy access is low or absent.",
-      "action": [
-        "Stop reading levels.access.",
-        "Set scan.acceptedCodes for the codes doors take."
-      ]
+      "action": ["Stop reading levels.access.", "Set scan.acceptedCodes for the codes doors take."]
     }
   ]
 }

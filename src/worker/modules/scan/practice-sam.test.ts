@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PRACTICE_MANAGER_PIN } from '../../../shared/staff-training/personas.ts';
-import { all, first, run } from '../../platform/db.ts';
+import { all, first, run, type SqlValue } from '../../platform/db.ts';
 import { findPracticeManager, practicePinApprover } from './practice-manager.ts';
 import { PRACTICE_RESPONDER_DELAY_MS, respondIfDue } from './practice-responder.ts';
 import { headers, liveSession, staffMember, sync } from './practice-test-fixtures.ts';
@@ -324,10 +324,10 @@ describe('Sam Practice stays out of Live', () => {
       await run(kit.env.DB, 'UPDATE scan_staff SET disabled_at = 1 WHERE id = ?', [r.id]);
     const solo = await staffMember('Only Manager');
     await run(kit.env.DB, "UPDATE scan_staff SET role = 'manager' WHERE id = ?", [solo]);
-    const values: unknown[] = [];
+    const values: SqlValue[] = [];
     const sql = onlyApproverCheck(kit.org.id, solo, true).ok(
       {
-        bind: (v: unknown) => {
+        bind: (v: SqlValue) => {
           values.push(v);
           return '?';
         },
