@@ -238,7 +238,7 @@ export function AccessSummary({ access, className }: { access: MyAccess; classNa
                   <span className="truncate text-sm font-semibold text-fg-strong">
                     {PLATFORM_LABELS[p.role]}
                   </span>
-                  <span className="truncate text-xs text-fg-muted">
+                  <span className="text-xs text-fg-muted">
                     {p.opens.map((o) => OPENS_LABELS[o]).join(', ')}
                   </span>
                 </span>
