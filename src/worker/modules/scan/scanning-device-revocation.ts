@@ -3,7 +3,12 @@ import type { Grant } from '../../platform/authority.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
-import { cancelJobsOnDeviceChange, ringCancelledJobs, TAG_JOB_TABLE } from './device-job-cancel.ts';
+import {
+  type CancelledJob,
+  cancelJobsOnDeviceChange,
+  ringCancelledJobs,
+  TAG_JOB_TABLE,
+} from './device-job-cancel.ts';
 import { kickScreen } from './live.ts';
 import { adminActorOf, adminGrant, audited, SCAN_ADMIN_TABLES } from './repo-admin-grant.ts';
 import { assertAdminConfigurationAuthority } from './repo-scanner-configuration-authority.ts';
@@ -86,14 +91,22 @@ export async function revokeScanner(
 }
 
 /** End with Remove its devices, and archive: every live device of the session is revoked in the session's own write. */
-export function addDeviceRevokes(
+export async function addDeviceRevokes(
   g: Grant,
   ctx: ServiceContext,
   orgId: string,
   userId: string,
   authority: TenantPassWrite,
   scannerIds: readonly string[],
-): void {
+): Promise<CancelledJob[]> {
+  const cancelled = await cancelJobsOnDeviceChange(
+    ctx,
+    g,
+    orgId,
+    authority.mode,
+    scannerIds,
+    'DEVICE_REVOKED',
+  );
   for (const id of scannerIds) {
     addScannerRevoke(g, id, ctx.clock.now());
     addAdminDeviceRelease(g, id);
@@ -107,4 +120,5 @@ export function addDeviceRevokes(
       }),
     );
   }
+  return cancelled;
 }

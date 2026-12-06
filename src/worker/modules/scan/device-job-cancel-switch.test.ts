@@ -18,7 +18,7 @@ async function liveJob(scannerId: string): Promise<string> {
   );
   return id;
 }
-async function expectCancelled(jobId: string) {
+async function expectCancelled(jobId: string, reason = 'DEVICE_TYPE_CHANGED') {
   const row = await first<{ state: string; ended_by: string; error_code: string }>(
     fx.kit.env.DB,
     'SELECT state, ended_by, error_code FROM nfc_tag_jobs WHERE id = ?',
@@ -27,7 +27,7 @@ async function expectCancelled(jobId: string) {
   expect(row).toEqual({
     state: 'cancelled',
     ended_by: 'system',
-    error_code: 'DEVICE_TYPE_CHANGED',
+    error_code: reason,
   });
   const audit = await all<{ action: string }>(
     fx.kit.env.DB,
@@ -65,5 +65,31 @@ describe('D15: a type switch cancels the live tag job in the same grant', () => 
         )
       )?.state,
     ).toBe('pending');
+  });
+});
+
+describe('D15: ending a session with its devices removed', () => {
+  async function ownDevice(name: string) {
+    const parent = await fx.parent(name);
+    const made = await fx.device(parent.id, `${name}-dev`);
+    return { sessionId: parent.id, id: made.id, job: await liveJob(made.id) };
+  }
+
+  it('ending with removeDevices cancels their live jobs', async () => {
+    const d = await ownDevice('d15-end');
+    const res = await fx.call('PATCH', `/scanning-sessions/${d.sessionId}`, {
+      status: 'ended',
+      removeDevices: true,
+    });
+    expect(res.status, await res.clone().text()).toBe(200);
+    await expectCancelled(d.job, 'DEVICE_REVOKED');
+  });
+
+  it('archiving cancels the live jobs of the devices it signs out', async () => {
+    const d = await ownDevice('d15-archive');
+    await fx.call('PATCH', `/scanning-sessions/${d.sessionId}`, { status: 'ended' });
+    const res = await fx.call('POST', `/scanning-sessions/${d.sessionId}/archive`);
+    expect(res.status, await res.clone().text()).toBe(200);
+    await expectCancelled(d.job, 'DEVICE_REVOKED');
   });
 });
