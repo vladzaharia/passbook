@@ -94,7 +94,7 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
     'id, mode, pass_id, version_id, accepted_at, scanner_id, signer_role, typed_name, minor_name, signature_deleted_at',
   ),
   inOrg('scanners', 'id, mode, kind, name, event_id, paired_at, created_at, revoked_at'),
-  inOrg('scan_staff', 'id, name, role, created_at, disabled_at'),
+  inOrg('scan_staff', 'id, name, role, identify, created_at, disabled_at'),
   inOrg('scan_hosts', 'id, mode, display_name, email, notify, active, created_at'),
   inOrg(
     'scan_practice_kits',
@@ -106,7 +106,7 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
   ),
   inOrg(
     'scans',
-    'id, mode, pass_id, template_id, scanner_id, event_id, actor_type, actor_id, staff_id, method, state, outcome, reason, action_kind, direction, amount, at, zone_id, session_id',
+    'id, mode, pass_id, template_id, scanner_id, event_id, actor_type, actor_id, staff_id, method, state, outcome, reason, action_kind, direction, amount, at, zone_id, session_id, identify_id',
   ),
   inOrg('scan_group_members', 'group_scan_id, scan_id'),
   inOrg(
@@ -277,6 +277,10 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
     'id, mode, pass_id, body, author_name, author_staff_id, scanner_id, created_at',
   ),
   // Internal kinds (not in `EVENT_KINDS`) stay out, as in the events API and the feed.
+  inOrg(
+    'scan_identifies',
+    'id, mode, scanner_id, staff_id, api_key_id, user_id, pass_id, template_id, outcome, reason, method, via, rolling_step, notes_shown, recent_shown, used_scan_id, at',
+  ),
   inOrg(
     'pass_events',
     'id, mode, pass_id, kind, device, actor_type, actor_id, data, at',
