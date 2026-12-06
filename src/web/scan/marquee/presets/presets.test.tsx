@@ -24,7 +24,8 @@ describe.each(['greeting', 'line', 'strip'] as const)('preset %s', (preset) => {
       const layer = container.querySelector('.layer');
       expect(layer?.classList.contains(PRESET_CLASS[preset])).toBe(true);
       expect(layer?.getAttribute('data-slot')).toBe(SLOT[tone].kind);
-      expect(container.querySelector('h1')?.textContent).toBeTruthy();
+      const reading = SLOT[tone].kind === 'reading';
+      expect(container.querySelector(reading ? '[data-testid="mq-reading"]' : 'h1')).not.toBeNull();
       kinds.add(SLOT[tone].kind);
       unmount();
     }
@@ -160,6 +161,7 @@ describe('Buddy', () => {
     'desk',
   ] as const satisfies readonly PresetId[];
   const VERDICTS: ScreenTone[] = [
+    'checking',
     'accepted',
     'checkedOut',
     'rejected',
@@ -173,13 +175,16 @@ describe('Buddy', () => {
     for (const preset of ALL) {
       for (const tone of VERDICTS) {
         const { container, unmount } = draw(preset, tone);
-        expect(container.querySelector('.wl-buddy'), `${preset} ${tone}`).toBeNull();
+        expect(
+          container.querySelector('.wl-buddy, .cstage-buddy, .cstage-buddy-art, .dk-buddy'),
+          `${preset} ${tone}`,
+        ).toBeNull();
         unmount();
       }
       for (const more of [{ hold: true }, { draft: { label: 'To pay', value: '$12.00' } }]) {
         const { container, unmount } = draw(preset, more.hold ? 'accepted' : 'review', more);
         expect(
-          container.querySelector('.wl-buddy'),
+          container.querySelector('.wl-buddy, .cstage-buddy, .cstage-buddy-art, .dk-buddy'),
           `${preset} ${JSON.stringify(more)}`,
         ).toBeNull();
         unmount();

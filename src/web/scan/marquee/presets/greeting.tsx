@@ -40,15 +40,14 @@ function Body({ c }: { c: LayerContent }) {
       {w.slot.glyph ? <Glyph name={w.slot.glyph} /> : null}
     </div>
   );
+  if (kind === 'reading')
+    return (
+      <div className="bdy" data-kind={kind}>
+        <ReadingTicket />
+      </div>
+    );
   let text: React.ReactNode;
   if (kind === 'idle') text = <h1 className="hl">{w.words}</h1>;
-  else if (kind === 'reading')
-    text = (
-      <>
-        <ReadingTicket small />
-        <h1 className="hl late">{w.words}</h1>
-      </>
-    );
   else if (kind === 'review')
     text = c.draft ? (
       <div className="rv">
