@@ -130,7 +130,7 @@ export function CallManagerControl({ m }: { m: CallManager }) {
                 {lineOf(m)}
               </button>
             </PopoverTrigger>
-            <PopoverContent align="end" side="top" className="op-call-popover">
+            <PopoverContent align="start" side="top" collisionPadding={8} className="op-call-popover">
               <Details m={m} close={() => setOpen(false)} />
             </PopoverContent>
           </Popover>

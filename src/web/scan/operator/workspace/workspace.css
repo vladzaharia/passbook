@@ -99,7 +99,9 @@
   outline-offset: 1px;
 }
 @container op-app (max-width: 899px) {
-  .op-status-hints {
+  .op-status-keys .op-status-hints,
+  .op-status-synced,
+  .op-status-place {
     display: none;
   }
 }

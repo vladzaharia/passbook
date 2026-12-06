@@ -68,7 +68,12 @@ export function StatusBar({
       <span className="op-status-left">
         <span className="op-dot" data-off={online ? undefined : ''} aria-hidden />
         {online ? S.online : S.offline}
-        {syncedAt ? ` · ${S.synced.replace('{time}', sessionTime(syncedAt, timeZone))}` : ''}
+        {syncedAt ? (
+          <span className="op-status-synced">
+            {' · '}
+            {S.synced.replace('{time}', sessionTime(syncedAt, timeZone))}
+          </span>
+        ) : null}
         {place ? <span className="op-status-place"> · {place}</span> : null}
       </span>
       <CallManagerControl m={call} />
