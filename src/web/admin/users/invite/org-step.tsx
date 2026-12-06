@@ -146,7 +146,7 @@ export function OrgRowView(props: OrgRowProps) {
   const { row, patch, clear } = props;
   return (
     <div className="flex flex-col gap-4">
-      {props.locked ? null : (
+      {props.locked || !props.console ? null : (
         <SegmentedControl<Mode>
           label={COPY.orgLabel}
           block
@@ -161,7 +161,16 @@ export function OrgRowView(props: OrgRowProps) {
           }))}
         />
       )}
-      {row.mode === 'existing' || props.locked ? <ExistingOrg {...props} /> : <NewOrg {...props} />}
+      {row.mode === 'existing' || props.locked || !props.console ? (
+        <ExistingOrg {...props} />
+      ) : (
+        <NewOrg {...props} />
+      )}
+      {props.errors.mode ? (
+        <p role="alert" className="text-xs text-danger">
+          {props.errors.mode}
+        </p>
+      ) : null}
       {props.errors.wait ? (
         <p role="alert" className="text-xs text-danger">
           {props.errors.wait}
