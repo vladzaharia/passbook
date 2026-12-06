@@ -14,6 +14,7 @@ describe('planFacts', () => {
       print: true,
       nfc: 'basic',
       footer: 'quiet',
+      liveCode: 'foil',
     });
     expect(planFacts(presetValues('legacy'))).toMatchObject({
       passes: null,
@@ -40,6 +41,7 @@ describe('planFacts', () => {
       print: false,
       nfc: 'off',
       footer: 'full',
+      liveCode: 'none',
     });
     expect(
       planFacts({ 'passes.live': -4, nfc: 'huge', 'brand.mark': 'tiny', 'wallet.google': 2 }),
@@ -53,6 +55,19 @@ describe('planFacts', () => {
       ['trial', 'full'],
     ] as const)
       expect(planFacts(presetValues(preset)).footer).toBe(level);
+  });
+
+  it('reads LiveCode from both keys: Foil Run from Season Pass, brand colours from Backstage', () => {
+    for (const [preset, fact] of [
+      ['trial', 'none'],
+      ['starter', 'none'],
+      ['standard', 'foil'],
+      ['business', 'brand'],
+      ['premium', 'brand'],
+      ['personal', 'none'],
+    ] as const)
+      expect(planFacts(presetValues(preset)).liveCode, preset).toBe(fact);
+    expect(planFacts({ 'brand.liveCode': 1 }).liveCode).toBe('none');
   });
 });
 

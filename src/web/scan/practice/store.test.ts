@@ -150,4 +150,15 @@ describe('triggers', () => {
     );
     expect(store.verdictShown('X', verdict('not_found'))).toBeNull();
   });
+
+  it('setDeps publishes only when a dependency changed', () => {
+    const { store } = setup();
+    let n = 0;
+    store.subscribe(() => n++);
+    const inKit = (c: string) => c.startsWith('P');
+    store.setDeps({ inKit });
+    const after = n;
+    store.setDeps({ inKit });
+    expect(n).toBe(after);
+  });
 });

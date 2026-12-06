@@ -10,8 +10,8 @@ import {
   declareCapabilities,
   type UpstreamRecord,
 } from '../types.ts';
+import { list } from './list.ts';
 
-const PAGE = 200;
 const HASH_CHARS = 16;
 const SHOWN_COLUMNS = 8;
 
@@ -46,6 +46,8 @@ interface Sheet {
   /** Rows with a usable, first-seen ID, in file order; blank cells are left out of the record. */
   rows: { ref: string; record: UpstreamRecord }[];
   hash: string;
+  /** A row had fewer cells than the ID column needs. */
+  short: boolean;
 }
 
 async function sha(bytes: Uint8Array): Promise<string> {
@@ -78,8 +80,10 @@ async function load(ctx: Ctx): Promise<Sheet> {
   const seen = new Set<string>();
   const rows: Sheet['rows'] = [];
   let noId = 0;
+  let short = 0;
   let duplicate = 0;
   for (const { cells } of parsed.rows) {
+    if (cells.length <= idAt) short++;
     const ref = (cells[idAt] ?? '').trim();
     if (!ref) {
       noId++;
@@ -98,18 +102,12 @@ async function load(ctx: Ctx): Promise<Sheet> {
     rows.push({ ref, record });
   }
   if (noId > 0) ctx.log('csv_row_no_id', { code: 'CSV_ROW_NO_ID', rows: noId });
+  if (short > 0) ctx.log('csv_row_short', { code: 'CSV_ROW_SHORT', rows: short });
   if (duplicate > 0) ctx.log('csv_row_dup_id', { code: 'CSV_ROW_DUP_ID', rows: duplicate });
-  return { header: parsed.header, rows, hash: await sha(body) };
+  return { header: parsed.header, rows, hash: await sha(body), short: short > 0 };
 }
 
-/** `<offset>:<hash>`; a cursor of another file version, or a broken one, starts again at 0. */
-function offsetOf(cursor: string | null, hash: string): number {
-  const [offset, at] = (cursor ?? '').split(':');
-  const n = Number(offset);
-  return at === hash && Number.isSafeInteger(n) && n >= 0 ? n : 0;
-}
-
-/** A published CSV sheet, polled as a whole: the file is the source, a row is a record. */
+/** A published CSV sheet, polled as a whole: the file is the source, a row is a record, a linked row it lost is missing. */
 const definition: ConnectorDefinition<Config, unknown> = {
   type: 'csv-url',
   version: 1,
@@ -119,7 +117,7 @@ const definition: ConnectorDefinition<Config, unknown> = {
   objects: RECORDS_OBJECT,
   order: 20,
   capabilities: declareCapabilities({
-    read: { fetch: true, list: true, objects: ['records'] },
+    read: { fetch: true, list: true, missingFromSnapshot: true, objects: ['records'] },
     auth: 'none',
   }),
   webhookReferenceMode: 'refs-only',
@@ -150,15 +148,7 @@ const definition: ConnectorDefinition<Config, unknown> = {
   },
 
   async listChanges(ctx, cursor) {
-    const sheet = await load(ctx);
-    const from = offsetOf(cursor, sheet.hash);
-    const page = sheet.rows.slice(from, from + PAGE);
-    const next = from + page.length;
-    return {
-      changes: page.map((r) => ({ ref: r.ref, record: r.record })),
-      cursor: `${next}:${sheet.hash}`,
-      hasMore: next < sheet.rows.length,
-    };
+    return list(await load(ctx), cursor, ctx.linked, ctx.log);
   },
 };
 export default definition;

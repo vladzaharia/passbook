@@ -29,5 +29,5 @@ if (badReads.length > 0) {
   process.exit(1);
 }
 console.log(
-  `check-reader-vectors: ok (${vectors.apdu.length} apdu, ${vectors.frames.length} frames, ${vectors.type4.length} type 4 sequences, ${reads.reads.length} read transcripts)`,
+  `check-reader-vectors: ok (${vectors.apdu.length} apdu, ${vectors.frames.length} frames, ${vectors.type4.length} type 4 sequences, ${vectors.versionSeq?.length ?? 0} version sequences, ${reads.reads.length} read transcripts)`,
 );

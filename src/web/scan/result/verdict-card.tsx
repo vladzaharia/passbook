@@ -22,6 +22,7 @@ import { VerdictScreen } from './verdict-card-screen.tsx';
 import { VerdictHead } from './verdict-head.tsx';
 import { verdictView } from './verdict-view.ts';
 import './result.css';
+import './result-fit.css';
 import './identity.css';
 import './motion.css';
 import './result-glance.css';

@@ -2,6 +2,7 @@ import { type Allowed, meta, once, typed } from './openapi-secret-allowlist.ts';
 
 const SESSION_OPS = [
   'scan.deleteScanStaff',
+  'scan.getScanDeviceType',
   'scan.getScanSession',
   'scan.postScanPair',
   'scan.postScanStaff',
@@ -47,7 +48,7 @@ export const PUBLIC: readonly Allowed[] = [
   // Sessions, receipts, public values and descriptors.
   once(
     'csrfToken',
-    [...SESSION_OPS, 'scan.postScanStaffPin'],
+    [...SESSION_OPS, 'scan.postScanStaffPin', 'scanners.postScanningSessionsJoinStaff'],
     'the caller own session CSRF token, returned by session reads and sign-ins by design',
     {
       at: ['', 'session'],

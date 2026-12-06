@@ -115,6 +115,8 @@ export function toPassFilter(search: {
   noScanDays?: 30 | 90 | undefined;
   connectionId?: string | undefined;
   importId?: string | undefined;
+  voidedBy?: 'connection' | undefined;
+  voidedSince?: number | undefined;
   chips?: readonly FindChip[] | undefined;
 }): PassFilter {
   const c = chipFilter(search.chips ?? []);
@@ -122,6 +124,8 @@ export function toPassFilter(search: {
     ...(search.templateId ? { templateId: search.templateId } : {}),
     ...(search.connectionId ? { connectionId: search.connectionId } : {}),
     ...(search.importId ? { importId: search.importId } : {}),
+    ...(search.voidedBy ? { voidedBy: search.voidedBy } : {}),
+    ...(search.voidedSince !== undefined ? { voidedSince: search.voidedSince } : {}),
     ...(search.status ? { status: search.status } : {}),
     ...(c.holderEmail ? { holderEmail: c.holderEmail } : {}),
     ...(search.holderState ? { holderState: search.holderState } : {}),
@@ -163,6 +167,8 @@ export function searchOfFilter(f: PassFilter) {
     templateId: f.templateId,
     connectionId: f.connectionId,
     importId: f.importId,
+    voidedBy: f.voidedBy,
+    voidedSince: f.voidedSince,
     status: f.status,
     holderState: f.holderState,
     onDevice: f.onDevice === undefined ? undefined : (String(f.onDevice) as 'true' | 'false'),

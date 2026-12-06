@@ -57,9 +57,11 @@ export const TAG_HOLD_MAX_WINDOW_MS = 5 * 60_000;
 export const HoldIdSchema = z
   .string()
   .regex(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+/** Request header of the hold fetch: the UID of the tag the shell holds, hex as `TagUidSchema`; never in the URL. */
+export const TAG_HOLD_UID_HEADER = 'x-tag-uid';
 /** The `features` entry of a shell that does the native hold check (`tagSessionHold`, `readerArm` with `session`). The page sends those only when the shell lists it. */
 export const TAG_HOLD_FEATURE = 'tagHold';
-/** `GET /scan/tags/writes/{id}/hold`, scanner session only; also answers program holds (`modules/nfc/program-hold.ts`). */
+/** `GET /scan/tags/writes/{id}/hold`, scanner session only; also answers program holds (`modules/nfc/program-hold.ts`). The shell sends the UID of the tag it holds in `TAG_HOLD_UID_HEADER` (the server stores no UID) and the server answers 404 unless it matches the hold's tag. */
 export const tagHoldPath = (id: string): string =>
   `/scan/tags/writes/${encodeURIComponent(id)}/hold`;
 
@@ -71,20 +73,33 @@ export const tagHoldPath = (id: string): string =>
  * the lock bits; program holds carry `none`. `chip` is informational: shells never take the chip from it,
  * they map their own `GET_VERSION` answer (`type2ChipFromVersion`).
  */
-export const TagHoldSchema = z.strictObject({
-  id: IdSchema,
-  intent: z.enum(['write', 'program']),
-  uid: TagUidSchema,
-  chip: z
-    .string()
-    .max(40)
-    .regex(/^[\x20-\x7E]*$/)
-    .optional(),
-  lock: TagLockSchema,
-  expiresAt: TimestampSchema,
-  state: z.literal('started'),
-  purpose: z.literal('rekey').optional(),
-});
+export const TagHoldSchema = z
+  .strictObject({
+    id: IdSchema,
+    intent: z.enum(['write', 'program']),
+    uid: TagUidSchema,
+    chip: z
+      .string()
+      .max(40)
+      .regex(/^[\x20-\x7E]*$/)
+      .optional(),
+    lock: TagLockSchema,
+    expiresAt: TimestampSchema,
+    state: z.literal('started'),
+    /** `blank`: a zero-key part 2 may be lifted for one frame (needs `challenge` and `part2Sha256`); `rekey`: a keyed tag. */
+    purpose: z.enum(['rekey', 'blank']).optional(),
+    /** E(RndB), the card's 16-byte answer to part 1, which the server built part 2 against; both with `part2Sha256` or neither. */
+    challenge: Hex(16).optional(),
+    /** SHA-256 of the 32 data bytes of part 2 (not the APDU). */
+    part2Sha256: Hex(32).optional(),
+  })
+  .refine(
+    (h) =>
+      (h.challenge === undefined) === (h.part2Sha256 === undefined) &&
+      (h.challenge === undefined || h.purpose !== undefined) &&
+      (h.purpose === undefined || h.intent === 'program'),
+    'A bind is a challenge and a part 2 hash together, a purpose is only on a program hold, and a bind needs a purpose.',
+  );
 export type TagHold = z.infer<typeof TagHoldSchema>;
 
 /**
@@ -116,8 +131,20 @@ export const TagHoldFailureSchema = z.enum([...TAG_HOLD_REFUSALS, 'SESSION_NOT_R
  */
 export const RelayRefusalSchema = z.enum(['APDU_REFUSED', 'HOLD_EXPIRED']);
 
+/** The bind a verified `blank` hold carries: the shell lifts one part 2 whose data bytes hash to `part2Sha256` under `challenge`. */
+export interface TagHoldBind {
+  challenge: string;
+  part2Sha256: string;
+}
+/** `purpose` and `bind` are null when the hold has none. */
 export type TagHoldVerdict =
-  | { ok: true; lock: TagLock; expiresAt: number }
+  | {
+      ok: true;
+      lock: TagLock;
+      expiresAt: number;
+      purpose: 'rekey' | 'blank' | null;
+      bind: TagHoldBind | null;
+    }
   | { ok: false; code: TagHoldRefusal };
 
 /**
@@ -125,7 +152,7 @@ export type TagHoldVerdict =
  * is the one asked for (`id`), the held tag's UID equals `uid` (case-insensitive), the hold's intent equals the
  * session's, and the window is open. The returned `expiresAt` is capped at five minutes from `nowMs`.
  * A program hold answers `lock: 'none'` whatever the server sent; any other lock on a program hold is refused
- * `HOLD_UNVERIFIED`. Order: id, intent, UID, program lock, window.
+ * `HOLD_UNVERIFIED`. Order: id, intent, UID, program lock, window. The verdict also carries the hold's `purpose` and `bind`.
  */
 export function verifyTagHold(
   hold: TagHold,
@@ -143,6 +170,11 @@ export function verifyTagHold(
     ok: true,
     lock: hold.lock,
     expiresAt: Math.min(hold.expiresAt, nowMs + TAG_HOLD_MAX_WINDOW_MS),
+    purpose: hold.purpose ?? null,
+    bind:
+      hold.challenge !== undefined && hold.part2Sha256 !== undefined
+        ? { challenge: hold.challenge, part2Sha256: hold.part2Sha256 }
+        : null,
   };
 }
 

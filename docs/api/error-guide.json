@@ -179,6 +179,12 @@
     "fix": "Make the key from the Zapier connection.",
     "retryable": false
   },
+  "BADGE_PIN_NOT_SET": {
+    "title": "Badge PIN not set",
+    "when": "The staff member has no badge PIN yet, so a Not me report cannot be confirmed.",
+    "fix": "Set the badge PIN in the portal, then send the request again.",
+    "retryable": false
+  },
   "CONNECTION_KEY_CHANGED": {
     "title": "Zapier key changed",
     "when": "The connection's key was replaced while a new key was being made.",
@@ -387,6 +393,12 @@
     "title": "Blueprint not scannable",
     "when": "Scan setup was requested on a blueprint instead of a template.",
     "fix": "Create a template from the blueprint with POST /api/v1/templates/{id}/use, then set up scanning on it.",
+    "retryable": false
+  },
+  "BRAND_ASSET_INVALID": {
+    "title": "Upload is not valid base64",
+    "when": "The brand-asset upload carries image data that is not valid base64.",
+    "fix": "Encode the PNG as standard base64 and send it again.",
     "retryable": false
   },
   "BRAND_ASSET_NOT_FOUND": {
@@ -899,6 +911,12 @@
     "fix": "Send a new externalId, or PATCH the existing pass.",
     "retryable": false
   },
+  "HELP_RESPONDER_DEVICE": {
+    "title": "Device cannot approve",
+    "when": "The device is a help responder and does not take approval receipts.",
+    "fix": "Use a signed-in Scanner or Operator device, then send the request again.",
+    "retryable": false
+  },
   "LINKAGE_ALREADY_DECIDED": {
     "title": "Finding already decided",
     "when": "The linkage finding was already combined or dismissed.",
@@ -927,6 +945,12 @@
     "title": "Secrets not accepted",
     "when": "The connection signs in with OAuth, so its secrets cannot be set directly.",
     "fix": "Disconnect the connection, then connect it again.",
+    "retryable": false
+  },
+  "ON_MISSING_UNSUPPORTED": {
+    "title": "Removals cannot be seen",
+    "when": "The list has no Deleted flag, so a record that is removed upstream is never reported, and flag or void would never fire.",
+    "fix": "Set a Deleted flag on the list, or keep passes.",
     "retryable": false
   },
   "IF_MATCH_REQUIRED": {
@@ -2495,6 +2519,12 @@
     "fix": "Pick live scanners from the same session, after the session exists.",
     "retryable": false
   },
+  "NFC_READER_NOT_SUPPORTED": {
+    "title": "Device cannot have an NFC reader",
+    "when": "The device is not a Staff device or a kiosk, so it does not use an external NFC reader.",
+    "fix": "Use a Staff device or a kiosk.",
+    "retryable": false
+  },
   "SCANNING_DEVICE_NOT_FOUND": {
     "title": "Scanning device not found",
     "when": "No device with this id exists in this mode and organization.",
@@ -2849,10 +2879,28 @@
     "fix": "Drop the cursor and list again from the start.",
     "retryable": false
   },
+  "SCAN_STAFF_DEVICE_EXISTS": {
+    "title": "Staff device already set up",
+    "when": "A staff device for this person and event was set up at the same moment.",
+    "fix": "Send the request again.",
+    "retryable": true
+  },
+  "SCAN_STAFF_LINK_NONE": {
+    "title": "No staff access found",
+    "when": "The caller has no staff link to this event, or the event is not open to staff sign-in.",
+    "fix": "Ask an admin to link your account to the event's staff list.",
+    "retryable": false
+  },
   "SCAN_STAFF_NOT_FOUND": {
     "title": "Staff member not found",
     "when": "No staff member with this id exists.",
     "fix": "Check the id with the scanner's staff list.",
+    "retryable": false
+  },
+  "SCAN_STAFF_SIGN_IN_OFF": {
+    "title": "Staff sign-in off",
+    "when": "Staff sign-in is turned off for this event.",
+    "fix": "Ask an admin to turn on staff sign-in for the event.",
     "retryable": false
   },
   "SCAN_SUMMARY_SESSION_FORBIDDEN": {
@@ -3017,6 +3065,12 @@
     "fix": "Turn on staff sign-in in the scanner's settings.",
     "retryable": false
   },
+  "STAFF_SIGN_IN_OIDC": {
+    "title": "Polaris ID required",
+    "when": "The caller's session was not started with Polaris ID.",
+    "fix": "Sign in with Polaris ID, then retry.",
+    "retryable": false
+  },
   "STAFF_SIGN_IN_REQUIRED": {
     "title": "Sign in first",
     "when": "A new PIN was sent before any staff member signed in on this scanner.",
@@ -3125,6 +3179,18 @@
     "fix": "Use a different tag.",
     "retryable": false
   },
+  "TAG_DEVICE_BUSY": {
+    "title": "Device busy",
+    "when": "The device already has a live tag job or a tag setup in progress.",
+    "fix": "Wait for it to finish or cancel it with POST /api/v1/nfc/tag-jobs/{id}/cancel, then send the request again.",
+    "retryable": true
+  },
+  "TAG_DEVICE_UNREACHABLE": {
+    "title": "Device offline",
+    "when": "The device is not connected, or has not reported its tag support lately.",
+    "fix": "Open the scanning app on the device, then send the request again.",
+    "retryable": true
+  },
   "TAG_HOLDER_CHANGED": {
     "title": "Tag holder changed",
     "when": "The tag's holder changed while your request ran.",
@@ -3135,6 +3201,18 @@
     "title": "Tag ID not valid",
     "when": "The typed tag ID is not 4, 7 or 10 bytes in the chosen format.",
     "fix": "Check the ID against the reader or the supplier's list.",
+    "retryable": false
+  },
+  "TAG_JOB_ENDED": {
+    "title": "Tag job ended",
+    "when": "The job was finished, canceled, expired or lost its creator's access.",
+    "fix": "Start a new job with POST /api/v1/nfc/tag-jobs.",
+    "retryable": false
+  },
+  "TAG_JOB_NOT_FOUND": {
+    "title": "Tag job not found",
+    "when": "No tag job with that id exists in this organization and mode.",
+    "fix": "Check the id, then send the request again.",
     "retryable": false
   },
   "TAG_KEY_LIMITED": {
@@ -3159,6 +3237,12 @@
     "title": "Tag limit reached",
     "when": "The organization already has the most tags its plan allows.",
     "fix": "Release unused tags, or ask the platform owner to raise the limit.",
+    "retryable": false
+  },
+  "TAG_LOCK_FORBIDDEN": {
+    "title": "Lock not allowed",
+    "when": "Only an organization admin signed in to the Console can lock tags for good, and the tag must support the lock asked for.",
+    "fix": "Ask an admin to lock them, or choose a lock the tag supports.",
     "retryable": false
   },
   "TAG_NOT_ASSIGNED": {
@@ -3201,6 +3285,12 @@
     "title": "Loaner tags unavailable",
     "when": "Loaner tag pools are not available yet.",
     "fix": "Assign the tag to a pass or person instead.",
+    "retryable": false
+  },
+  "TAG_REKEY_LIVE_ONLY": {
+    "title": "Rekey needs live tags",
+    "when": "Changing keys applies to tags already in use, not to spares.",
+    "fix": "Send the request without rekey, or choose tags already in use.",
     "retryable": false
   },
   "TAG_REQUEST_BUSY": {
@@ -3699,6 +3789,12 @@
     "title": "No void hold",
     "when": "The connection has no held sync to confirm or discard.",
     "fix": "Check the connection's sync status with GET /api/v1/connections/{id}.",
+    "retryable": false
+  },
+  "VOIDED_BY_NEEDS_CONNECTION": {
+    "title": "Connection needed",
+    "when": "The voidedBy filter was sent without connectionId.",
+    "fix": "Add connectionId to the filter, or drop voidedBy.",
     "retryable": false
   },
   "WALLET_ACCOUNT_CONFLICT": {
@@ -5393,6 +5489,12 @@
     "fix": "Wait for the next code on the pass and present it again.",
     "retryable": true
   },
+  "ROLLING_STATIC_REFUSED": {
+    "title": "Old code",
+    "when": "The scan code of a pass with rolling codes on was read at the door or for a badge sign-in. Only the live code, or the print code, is accepted.",
+    "fix": "Show the live code from the pass, or the printed code.",
+    "retryable": true
+  },
   "APPROVAL_LEVEL": {
     "title": "Approval level too low",
     "when": "The approver's sign-in level is below what the action needs.",
@@ -5415,6 +5517,12 @@
     "title": "Badge too weak for an override",
     "when": "The organization requires a rolling code or a secure tag for overrides, or the hourly allowance for static badges is used up.",
     "fix": "Present a rolling code or a secure tag.",
+    "retryable": false
+  },
+  "SCAN_LEVEL_TOP_REFUSED": {
+    "title": "Top is admin only",
+    "when": "A staff sign-in or approval minimum was set to top.",
+    "fix": "Choose low, medium or high.",
     "retryable": false
   },
   "OVERRIDE_LIMIT": {
@@ -5561,6 +5669,24 @@
     "fix": "Send one level with any add-ons, or Admin alone.",
     "retryable": false
   },
+  "PRACTICE_KIT_NOT_FOUND": {
+    "title": "No practice kit",
+    "when": "The Live scan session has no practice kit yet.",
+    "fix": "Create the kit with POST /api/v1/scan-practice/kits, then send the request again.",
+    "retryable": false
+  },
+  "PRACTICE_SETTINGS": {
+    "title": "Practice settings not mirrorable",
+    "when": "The Live session's settings cannot be copied to a Test session.",
+    "fix": "Fix the session's settings in Live, then sync the kit again.",
+    "retryable": false
+  },
+  "PRACTICE_TEST_MODE": {
+    "title": "Test mode required",
+    "when": "The request was not made in Test mode.",
+    "fix": "Send the request with the x-passbook-mode: test header.",
+    "retryable": false
+  },
   "BILLING_PROVIDER_CONFLICT": {
     "title": "Billing provider conflict",
     "when": "The billing provider holds a different record for this request.",
@@ -5704,5 +5830,17 @@
     "when": "The tag read is not the tag its link names; it may be a copy.",
     "fix": "Use another tag, or check the link at the desk.",
     "retryable": false
+  },
+  "PRACTICE_STEP_NOT_IN_ROUND": {
+    "title": "Step not in this round",
+    "when": "The step id sent is not one of the steps of the practice round named in the request.",
+    "fix": "Send a step id from that round's step list.",
+    "retryable": false
+  },
+  "TRAINING_PROGRESS_CONFLICT": {
+    "title": "Practice progress changed",
+    "when": "The staff member's practice progress was written by another request at the same time.",
+    "fix": "Read the progress again, then retry.",
+    "retryable": true
   }
 }

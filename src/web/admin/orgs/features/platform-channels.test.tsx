@@ -138,7 +138,7 @@ describe('Platform org Plan: channels and Apple ID', () => {
     const google = await row('google');
     await user.click(within(google).getByRole('button', { name: 'Hold' }));
     const dialog = await screen.findByRole('dialog');
-    await user.type(within(dialog).getByLabelText(/Reason/), 'Abuse report');
+    await user.type(within(dialog).getByLabelText(/Shown to the org/), 'Abuse report');
     await user.click(within(dialog).getByRole('button', { name: 'Hold' }));
     await waitFor(() =>
       expect(calls).toEqual([{ path: 'hold', body: { reason: 'Abuse report' } }]),

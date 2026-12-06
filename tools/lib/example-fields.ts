@@ -20,6 +20,10 @@ const PNG_1PX =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 const RULES: Rule[] = [
+  // Training progress and sign-off (modules/scan/training-service.ts): the kit edition a person practised on, and the
+  // console user who signed them off.
+  [/^scan(-staff)?\./, /(^|\.)(progress\[\d+\]\.|items\[\d+\]\.)?kitEdition$/, '2026-12'],
+  [/^scan-staff\./, /(^|\.)signOffs\[\d+\]\.signedOffBy$/, IDS.user],
   // The message an org sends when it declines or extends a data request (modules/data-requests/service.ts).
   [/^data-requests\./, /(^|\.)response$/, 'Kept for tax law.'],
   [/^data-requests\./, /(^|\.)receipt\.verified$/, true],
@@ -101,6 +105,9 @@ const RULES: Rule[] = [
   // An override summary names a reason only for a held scan; its challenge is the override's id.
   [/^scan\.postScanApprovalsOverride$/, /^\.summary\.reason$/, null],
   [/^scan\.postScanApprovalsOverride$/, /^\.challenge$/, IDS.zone],
+  // A responder's help detail: the held scan the summary describes, a plain admit.
+  [/^scan\.getScanHelpById$/, /^\.summary\.action$/, 'Let in again'],
+  [/^scan\.getScanHelpById$/, /^\.summary\.(amount|max)$/, null],
   // An approval the holder sees: what was approved, who asked (scan/approvals-list.ts).
   [/^me\.getMeApprovals$/, /\.items\[\d+\]\.summary$/, 'Refund approved'],
   [/^me\.getMeApprovals$/, /\.items\[\d+\]\.requester$/, 'Sam K.'],
@@ -150,6 +157,17 @@ const RULES: Rule[] = [
     (p: string) =>
       /zones/.test(p) ? 'main-hall' : /events/.test(p) ? 'open-climbing' : 'front-desk',
   ],
+  // A kit edition is four hex digits of the door's settings (modules/scan/practice-kit.ts); a chapter is a kit chapter id.
+  [/ScanPractice/, /(^|\.)edition$/, 'A3F9'],
+  [/ScanPractice/, /(^|\.)chapter$/, 'ins_outs'],
+  [/ScanPractice/, /(^|\.)notFoundCode$/, SCAN_CODE],
+  // A pass's code digest is the HMAC-SHA-256 hex of its scan code under the kit's random salt.
+  [
+    /ScanPractice/,
+    /(^|\.)codeDigest$/,
+    '3f9a0c4e1b7d2a6f8e5c0b9d4a7f1e3c6b2d8a0f5e9c1b4d7a3f6e0c2b8d5a19',
+  ],
+  [/ScanPractice/, /(^|\.)codeSalt$/, 'q7Lm2Xc9Vt4Rp8Ks1Dw6Hy3Bn5Fj0Ga7Ze2Uo9Ci4Tx'],
   [/^scan\.getScanDevices$/, /\.coverage\[\d+\]$/, IDS.zone],
   [/^scan\./, /(\.input|\.card|\.items\[\d+\])\.code$/, SCAN_CODE],
   [/^roll-calls\.|RollCall/, /\.results\[\d+\]\.code$/, OMIT],

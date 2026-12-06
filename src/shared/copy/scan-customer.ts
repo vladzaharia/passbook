@@ -81,6 +81,7 @@ const REASON_SUB = {
   code_used: null,
   level_too_low: null,
   rolling_failed: null,
+  rolling_static: null,
 } as const satisfies Record<ScanReason, string | null>;
 
 export const CUSTOMER_REASON_SUB: Record<ScanReason, string | null> = REASON_SUB;

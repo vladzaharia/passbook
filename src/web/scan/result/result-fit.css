@@ -1,0 +1,22 @@
+/* The sheet is one column at every width; a custom head keeps its tile beside the words. */
+.scan-verdict-head[data-layout="custom"] {
+  align-items: center;
+  gap: 12px;
+}
+.scan-verdict-head[data-layout="custom"] h1 {
+  margin-top: 0;
+}
+@media (max-height: 650px) {
+  .scan-result[data-density="glance"] .scan-verdict-head {
+    padding-top: 28px;
+  }
+  .scan-result[data-density="glance"] .scan-result-body {
+    gap: 8px;
+  }
+}
+/* The pass sheet fills a phone: the verdict waits behind it instead of showing through the slide. */
+@media (max-width: 639px) {
+  body:has(.scan-detail-sheet) .scan-result {
+    visibility: hidden;
+  }
+}
