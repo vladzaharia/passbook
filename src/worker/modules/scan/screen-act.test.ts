@@ -155,9 +155,11 @@ describe('screen act grants', () => {
     const pinned = await f.body<{ grant: string }>(
       await f.post(d, '/screen/act/pin', { act: 'pause', grant: asked.grant, pin: '482913' }),
     );
-    await run(f.db, "UPDATE scan_staff SET role = 'door', auth_epoch = auth_epoch + 1 WHERE id = ?", [
-      staffId,
-    ]);
+    await run(
+      f.db,
+      "UPDATE scan_staff SET role = 'door', auth_epoch = auth_epoch + 1 WHERE id = ?",
+      [staffId],
+    );
     expect((await redeem(d, pinned.grant, 'pause')).status).toBe(400);
     expect((await audits('scan.screen.act', d.id))?.n).toBe(0);
   });
@@ -169,10 +171,11 @@ describe('screen act grants', () => {
     const pinned = await f.body<{ grant: string }>(
       await f.post(d, '/screen/act/pin', { act: 'pause', grant: asked.grant, pin: '482913' }),
     );
-    await run(f.db, "UPDATE scan_staff_badges SET ended_at = ?, end_cause = 'unlinked' WHERE staff_id = ?", [
-      f.kit.clock.now(),
-      staffId,
-    ]);
+    await run(
+      f.db,
+      "UPDATE scan_staff_badges SET ended_at = ?, end_cause = 'unlinked' WHERE staff_id = ?",
+      [f.kit.clock.now(), staffId],
+    );
     expect((await redeem(d, pinned.grant, 'pause')).status).toBe(400);
     expect((await audits('scan.screen.act', d.id))?.n).toBe(0);
   });

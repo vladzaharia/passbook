@@ -1,6 +1,6 @@
+import { beforeAll, describe, expect, it } from 'vitest';
 import { fakeAuth } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
-import { beforeAll, describe, expect, it } from 'vitest';
 import { kit, setupActionFixture } from './act-test-fixtures.ts';
 import {
   DISPLAY_TPL,
@@ -131,7 +131,9 @@ describe('no acting monitor (SD12)', () => {
       if (path.startsWith('/screen/act') || ['/pair', '/pair/preview', '/unpair'].includes(path))
         continue;
       const res =
-        method === 'GET' ? await kit.get(screen.headers, path) : await kit.post(screen.headers, path, {});
+        method === 'GET'
+          ? await kit.get(screen.headers, path)
+          : await kit.post(screen.headers, path, {});
       if (res.status === 403 && (await res.text()).includes('SCREEN_ONLY')) continue;
       seen.push(route);
     }

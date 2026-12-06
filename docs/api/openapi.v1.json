@@ -260588,6 +260588,12 @@
           }
         },
         "operationId": "scan.postScanScreenActRead",
+        "x-sdk": {
+          "resource": "terminal",
+          "method": "actScreenRead",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired screen session."
+        },
         "security": [
           {
             "scanner": []
@@ -260599,6 +260605,7 @@
           "FORBIDDEN",
           "KIOSK_PIN_LOCKED",
           "ORG_NOT_FOUND",
+          "PRACTICE_REQUIRED",
           "RATE_LIMITED",
           "SCANNER_UNAUTHENTICATED",
           "SCAN_CONFIG_CHANGED",
@@ -260710,6 +260717,12 @@
           }
         },
         "operationId": "scan.postScanScreenActPin",
+        "x-sdk": {
+          "resource": "terminal",
+          "method": "actScreenPin",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired screen session."
+        },
         "security": [
           {
             "scanner": []
@@ -260819,6 +260832,12 @@
           }
         },
         "operationId": "scan.postScanScreenAct",
+        "x-sdk": {
+          "resource": "terminal",
+          "method": "actScreen",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired screen session."
+        },
         "security": [
           {
             "scanner": []
@@ -260826,8 +260845,10 @@
         ],
         "x-codes": [
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_NOT_ACCEPTED",
           "FORBIDDEN",
           "ORG_NOT_FOUND",
+          "PRACTICE_REQUIRED",
           "RATE_LIMITED",
           "SCANNER_UNAUTHENTICATED",
           "SCREEN_ACT_NOT_ALLOWED",

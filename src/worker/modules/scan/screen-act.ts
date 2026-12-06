@@ -43,8 +43,8 @@ import {
   limitBadgeReads,
   notAccepted,
 } from './staff-badge-refusals.ts';
-import { checkSignInFence } from './staff-sign-in-fence.ts';
 import { challengeInvalid, commitOfChallenge, issueBadgeChallenge } from './staff-badge-sign-in.ts';
+import { checkSignInFence } from './staff-sign-in-fence.ts';
 
 type Grant = z.infer<typeof ScreenActGrantSchema>;
 type Kind = 'screen_act' | 'screen_act_pinned';
@@ -300,7 +300,8 @@ export function redeemForAct(
     try {
       await grantedBatchWith(ctx.env.DB, [done.g], [], [written]);
     } catch (error) {
-      if (error instanceof AppError && error.code === 'BADGE_NOT_ACCEPTED') throw challengeInvalid();
+      if (error instanceof AppError && error.code === 'BADGE_NOT_ACCEPTED')
+        throw challengeInvalid();
       throw error;
     }
     ctx.log.info('scan.screen.act', { orgId: actor.orgId, scannerId: scanner.id, code: body.act });
