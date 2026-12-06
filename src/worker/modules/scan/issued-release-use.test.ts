@@ -83,7 +83,7 @@ describe('use of an existing pass does not depend on the template head', () => {
 
     const upgraded = await refresh(pass.id, () => ({ templateVersion: 'v2' }));
     expect(upgraded.pass.templateVersion).toBe('v2');
-    expect((await scan({ code: upgraded.pass.scanCode ?? '', method: 'camera' })).kind).toBe('ok');
+    expect((await scan({ code: await kit.codeOf(pass.id), method: 'camera' })).kind).toBe('ok');
   });
 
   it('scans and refreshes the passes of an archived template, while new issuance is refused', async () => {

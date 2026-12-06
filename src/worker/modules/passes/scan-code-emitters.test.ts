@@ -41,9 +41,9 @@ const mailBody = async (id: string) => {
   return `${sent?.subject ?? ''}${sent?.text ?? ''}${sent?.html ?? ''}`;
 };
 
-describe.each(AT_REST_STATES)('emitters, $name', ({ column, redact }) => {
+describe.each(AT_REST_STATES)('emitters, $name', ({ redact }) => {
   const made = async () => {
-    setAtRest({ column, redact });
+    setAtRest({ redact });
     const m = await make();
     return { id: m.id, code: await tools.realCode(m.id) };
   };
@@ -102,7 +102,7 @@ describe.each(AT_REST_STATES)('emitters, $name', ({ column, redact }) => {
 
 describe('a null column with the placeholder stored', () => {
   it('answers SCAN_CODE_SEAL_MISSING on the detail, never the placeholder', async () => {
-    setAtRest({ column: true, redact: true });
+    setAtRest({ redact: true });
     const { id } = await make();
     await tools.setColumn(id, null);
     await expect(getPassDetail(kit.ctx, id, null)).rejects.toMatchObject({

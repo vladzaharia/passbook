@@ -64,7 +64,7 @@ describe('I lost my phone', () => {
     expect(res.status).toBe(202);
     expect(await res.json()).toMatchObject({ state: 'completed' });
     const after = await getPass(kit.env.DB, pass.id);
-    expect(after?.scanCode).not.toBe(pass.scanCode);
+    expect(after?.scanCodeDigest).not.toBe(pass.scanCodeDigest);
     expect(after?.downloadToken).not.toBe(pass.downloadToken);
     expect(after?.ownerUserId).toBe(user.id);
     expect(after?.holderEmail).toBe(pass.holderEmail);
@@ -86,7 +86,7 @@ describe('I lost my phone', () => {
     const { theirs, post, kit } = await setup();
     await expectProblem(await post(`/passes/${theirs.id}/lost-phone`), 404, 'PASS_NOT_FOUND');
     await expectProblem(await post(`/passes/${theirs.id}/resend`), 404, 'PASS_NOT_FOUND');
-    expect((await getPass(kit.env.DB, theirs.id))?.scanCode).toBe(theirs.scanCode);
+    expect((await getPass(kit.env.DB, theirs.id))?.scanCodeDigest).toBe(theirs.scanCodeDigest);
   });
 });
 

@@ -16,9 +16,9 @@ beforeAll(async () => {
 });
 afterEach(() => setAtRest());
 
-describe.each(AT_REST_STATES)('the live code format, $name', ({ column, redact }) => {
+describe.each(AT_REST_STATES)('the live code format, $name', ({ redact }) => {
   it('draws a PDF417 pass as PDF417 and not as the QR fallback', async () => {
-    setAtRest({ column, redact });
+    setAtRest({ redact });
     const { id } = await make();
     expect((await tools.storedJson(id)).includes(SCAN_CODE_SENTINEL)).toBe(redact);
     await startRolling(kit, await tools.passOf(id));

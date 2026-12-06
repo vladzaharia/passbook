@@ -29,7 +29,7 @@ const pass = (id: string) => ({
   orgId: 'org-1',
   version: 1,
   displayTitle: 'Maya Chen',
-  scanCode: CODE,
+  scanCodeDigest: CODE,
 });
 
 describe('passDetails', () => {

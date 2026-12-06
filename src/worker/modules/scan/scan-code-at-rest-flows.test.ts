@@ -16,8 +16,8 @@ import { passSecretSpellings } from './projection-privacy.ts';
 import { tagScanFixture } from './tags-scan-test-fixtures.ts';
 
 const STATES = [
-  ['switches off', { column: false, redact: false }],
-  ['switches on', { column: true, redact: true }],
+  ['redact off', { redact: false }],
+  ['switches on', { redact: true }],
 ] as const;
 
 const display = createDisplayFixture();
@@ -153,7 +153,6 @@ describe.each(STATES)('scanner flows with %s', (_name, state) => {
     setAtRest(state);
     const found = display.fixture();
     const digest = `d${'0'.repeat(63)}`;
-    found.pass.scanCode = state.column ? digest : SCAN_CODE;
     const json = found.passJson as unknown as {
       barcodes: { message: string }[];
       generic: { backFields: { key: string; value: unknown }[] };
@@ -165,14 +164,14 @@ describe.each(STATES)('scanner flows with %s', (_name, state) => {
       const text = JSON.stringify([scopeOf(ctx, input, found), buildDisplay(ctx, input)]);
       expect(text).not.toContain(SCAN_CODE_SENTINEL);
       expect(text).not.toContain(digest);
-      if (!state.column) expect(text).not.toContain(SCAN_CODE);
+      expect(text).not.toContain(SCAN_CODE);
     }
   });
 
   it('lists the placeholder and the column value among the pass secrets', () => {
     setAtRest(state);
     const found = display.fixture();
-    found.pass.scanCode = 'column-value';
+    found.pass.scanCodeDigest = 'column-value';
     const spellings = passSecretSpellings(found);
     expect(spellings).toContain(SCAN_CODE_SENTINEL);
     expect(spellings).toContain('column-value');

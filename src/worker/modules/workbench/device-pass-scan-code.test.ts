@@ -30,9 +30,9 @@ const messages = (json: { barcode?: { message: string }; barcodes?: { message: s
   ...(json.barcodes ?? []).map((b) => b.message),
 ];
 
-describe.each(AT_REST_STATES)('the device pass file, $name', ({ column, redact }) => {
+describe.each(AT_REST_STATES)('the device pass file, $name', ({ redact }) => {
   it('carries the real code in its barcodes and never the placeholder', async () => {
-    setAtRest({ column, redact });
+    setAtRest({ redact });
     const d = await t.developer();
     const stored = await first<{ pass_json: string }>(
       t.kit.env.DB,
@@ -50,8 +50,8 @@ describe.each(AT_REST_STATES)('the device pass file, $name', ({ column, redact }
   });
 
   it('is not built while the sealed code is missing', async () => {
-    if (!(column && redact)) return;
-    setAtRest({ column, redact });
+    if (!redact) return;
+    setAtRest({ redact });
     const d = await t.developer();
     const created = await t.api('POST', '/developer/device-passes', d.browser, {
       passId: d.passId,
@@ -66,8 +66,8 @@ describe.each(AT_REST_STATES)('the device pass file, $name', ({ column, redact }
   });
 
   it('is not built when the seal row is gone and the column holds the digest', async () => {
-    if (!(column && redact)) return;
-    setAtRest({ column, redact });
+    if (!redact) return;
+    setAtRest({ redact });
     const d = await t.developer();
     const created = await t.api('POST', '/developer/device-passes', d.browser, {
       passId: d.passId,

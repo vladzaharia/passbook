@@ -393,7 +393,7 @@ describe('pass provider lifecycle', () => {
         version: pass.version,
         serial: pass.serial,
         authToken: pass.authToken,
-        scanCode: pass.scanCode,
+        scanCodeDigest: pass.scanCodeDigest,
         personalization: pass.personalization,
         credentialGeneration: pass.credentialGeneration + 1,
         linkGeneration: pass.linkGeneration + 1,
@@ -466,7 +466,7 @@ describe('pass provider lifecycle', () => {
       });
       expect(changed?.serial).not.toBe(pass.serial);
       expect(changed?.authToken).not.toBe(pass.authToken);
-      expect(changed?.scanCode).not.toBe(pass.scanCode);
+      expect(changed?.scanCodeDigest).not.toBe(pass.scanCodeDigest);
       expect(await finishCredentialTransfer(jobCtxOf(t.kit), pending.id)).toMatchObject({
         state: 'completed',
       });

@@ -83,7 +83,7 @@ describe('New code', () => {
         code,
         pass.id,
       ]);
-    await expect(change('A'.repeat(26))).rejects.toThrow(/credential transfer required/);
+    await expect(change('c'.repeat(64))).rejects.toThrow(/credential transfer required/);
     const mark = kit.env.DB.prepare(
       `INSERT INTO scan_code_rotations
        (pass_id, org_id, mode, old_code_hash, new_version, rotated_at, actor_type)
@@ -99,9 +99,9 @@ describe('New code', () => {
       mark.bind(pass.id, pass.orgId, pass.mode, 'a'.repeat(64), pass.version + 1),
       kit.env.DB.prepare(
         'UPDATE passes SET scan_code = ?, version = version + 1 WHERE id = ?',
-      ).bind('B'.repeat(26), pass.id),
+      ).bind('b'.repeat(64), pass.id),
     ]);
-    expect((await getPass(kit.env.DB, pass.id))?.scanCode).toBe('B'.repeat(26));
+    expect((await getPass(kit.env.DB, pass.id))?.scanCodeDigest).toBe('b'.repeat(64));
   });
 
   it('keeps marks append-only and drops them with the pass', async () => {
@@ -210,7 +210,7 @@ describe('New code', () => {
     const now = await getPass(kit.env.DB, pass.id);
     const text = JSON.stringify(rows);
     expect(text).not.toContain(pass.scanCode as string);
-    expect(text).not.toContain(now?.scanCode as string);
+    expect(text).not.toContain(now?.scanCodeDigest as string);
   });
 
   it('limits a pass to a few new codes an hour', async () => {
@@ -239,12 +239,12 @@ describe('New code', () => {
 
   it('refuses a template whose barcode is not the scan code', async () => {
     const pass = await kit.pass();
-    const stored = (await getPass(kit.env.DB, pass.id))?.scanCode;
+    const stored = (await getPass(kit.env.DB, pass.id))?.scanCodeDigest;
     await expect(rotate(pass.id)).rejects.toMatchObject({
       status: 409,
       code: 'NEW_CODE_UNSUPPORTED',
     });
-    expect((await getPass(kit.env.DB, pass.id))?.scanCode).toBe(stored);
+    expect((await getPass(kit.env.DB, pass.id))?.scanCodeDigest).toBe(stored);
   });
 
   it('shows the new code in a bundle that holds the pass', async () => {

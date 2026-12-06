@@ -711,7 +711,7 @@ describe('applyConnectionRecord', () => {
       expect(after.linkGeneration).toBe(before.linkGeneration + 1);
       expect(after.serial).not.toBe(before.serial);
       expect(after.authToken).not.toBe(before.authToken);
-      expect(after.scanCode).not.toBe(before.scanCode);
+      expect(after.scanCodeDigest).not.toBe(before.scanCodeDigest);
     }
     expect(
       await first(

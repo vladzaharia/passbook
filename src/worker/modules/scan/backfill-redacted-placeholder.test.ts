@@ -19,7 +19,7 @@ it('keys a redacted pass by its code digest, so the placeholder presented finds 
   const template = await kit.registry.resolve(templateId);
   const pass = await makeLegacyScanPass(kit.fx, { orgId: kit.org.id, template });
   const code = 'REDACTEDBACKFILLCODEAAAAAA';
-  setAtRest({ column: true, redact: true });
+  setAtRest({ redact: true });
   const digest = await scanCodeDigest(code);
   await kit.env.DB.prepare(
     `UPDATE pass_versions SET pass_json = json_set(pass_json, '$.barcodes',
