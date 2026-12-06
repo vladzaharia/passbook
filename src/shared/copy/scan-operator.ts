@@ -172,7 +172,7 @@ export const OPERATOR_COPY = {
     viewOnly: "View only. This scanner can't change this pass.",
     usesVisit: 'Uses 1 visit. {left} left after this.',
     usesLast: 'Uses 1 visit. None left after this.',
-    needsManager: 'A Greenlight can approve this entry.',
+    needsManager: 'This entry needs a Greenlight.',
     openPass: 'Open pass',
     lookUp: 'Look up',
     facts: {

@@ -15,7 +15,7 @@ export const SCAN_BADGE_COPY = {
   needsTop: 'Needs Polaris ID.',
   goToDevice: 'Go to device',
   isComing: '{name} is coming',
-  needsManagerHere: 'Needs a Greenlight here',
+  needsManagerHere: 'Needs a Greenlight at this device',
   receipt: 'You approved {summary} on {device} at {time}.',
   notMe: 'Not me',
   pinSet: 'PIN set',

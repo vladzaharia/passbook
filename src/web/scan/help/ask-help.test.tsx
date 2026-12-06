@@ -93,7 +93,7 @@ describe('networked approval on the requester', () => {
       cancel: vi.fn(),
     };
     render(<AskHelp help={help} onPin={vi.fn()} badges />);
-    expect(screen.getByTestId('scan-ask-here')).toHaveTextContent('Needs a Greenlight here');
+    expect(screen.getByTestId('scan-ask-here')).toHaveTextContent('Needs a Greenlight at this device');
     expect(screen.queryByRole('button')).toBeNull();
   });
 });

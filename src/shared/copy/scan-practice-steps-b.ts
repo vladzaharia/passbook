@@ -47,13 +47,13 @@ export const OTHER_STEP_COPY = {
   },
   'approval.ask': {
     title: 'Ask',
-    instruction: 'Scan Casey. Tap Ask remotely.',
+    instruction: 'Scan Casey. Tap Ask a manager.',
     happened: 'A manager approved. It carries their name.',
   },
   'approval.pin': {
     title: 'Approve with your PIN',
     instruction:
-      'Scan Casey. This time you approve. Tap Enter PIN. Read what you approve. Pick yourself and type your own PIN.',
+      'Scan Casey. This time you approve. Tap Manager PIN. Read what you approve. Pick yourself and type your own PIN.',
     happened: 'Approved by you. It is in Activity under your name. Never tell anyone your PIN.',
   },
   'approval.your_call': {

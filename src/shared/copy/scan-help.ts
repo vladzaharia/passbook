@@ -43,7 +43,7 @@ export const SCAN_HELP_COPY = {
     confirmItsYou: "Confirm it's you",
     approveLine: 'Approve: {act} · {device}',
     approveAs: 'Approve as',
-    couldNotApprove: 'Could not approve. Get a Greenlight.',
+    couldNotApprove: 'Could not approve. Try again or ask remotely.',
   },
   kioskRequester: {
     ask: 'Get help',
