@@ -5902,5 +5902,29 @@
     "when": "The hold on the tag lapsed before the write finished.",
     "fix": "Start the write again.",
     "retryable": true
+  },
+  "CLI_AUTH_PENDING": {
+    "title": "Sign-in pending",
+    "when": "The device code has not been approved yet.",
+    "fix": "Keep polling at the interval given, until the code is approved or expires.",
+    "retryable": true
+  },
+  "CLI_SLOW_DOWN": {
+    "title": "Polling too fast",
+    "when": "The device-code poll came sooner than the interval allows.",
+    "fix": "Wait the interval, then poll again; add 5 seconds to it.",
+    "retryable": true
+  },
+  "ACCOUNT_DISABLED": {
+    "title": "Account disabled",
+    "when": "The account behind this sign-in is disabled.",
+    "fix": "Ask the organization owner to enable the account.",
+    "retryable": false
+  },
+  "APPLE_UNAUTHORIZED": {
+    "title": "Apple refused the request",
+    "when": "Apple's web service refused the request as unauthorized.",
+    "fix": "Send the request again with the pass's current authentication token.",
+    "retryable": false
   }
 }
