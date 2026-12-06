@@ -3,6 +3,27 @@ export const STEP_UP_COPY = {
   title: "Confirm it's you",
   cancel: 'Cancel',
   close: 'Close',
+  /** The security band, the fact table and the header chip. */
+  band: {
+    check: 'Security check',
+    emergency: 'Emergency sign-in',
+    elevated: 'Elevated · 10 min',
+    notConfirmed: 'Not confirmed',
+    wrongAccount: 'Different account',
+    failed: 'Check failed',
+    skips: 'Skips Polaris ID',
+  },
+  facts: {
+    action: 'Action',
+    account: 'Account',
+    opens: 'Opens',
+    use: 'Use',
+    valid: 'Valid',
+    polaris: 'Polaris ID',
+    left: (time: string) => `${time} left`,
+  },
+  /** The Console header chip while the sign-in is fresh: `Elevated 9:41`. */
+  chip: { label: 'Elevated', title: 'Recently confirmed: sensitive actions need no new sign-in' },
   /** One per state; `asked` takes the caller's label as `{label} needs a recent sign-in.` */
   states: {
     asked: {

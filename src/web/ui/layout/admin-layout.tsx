@@ -15,6 +15,7 @@ import { ToursButton, ToursDot, ToursMenuItem, ToursPointer } from '../tour/tour
 import { ActivityTray } from './activity-tray.tsx';
 import { AppShell, type AppShellProps } from './app-shell.tsx';
 import { BridgeChip } from './bridge-chip.tsx';
+import { ElevatedChip } from './elevated-chip.tsx';
 import { GraceBanner } from './grace-banner.tsx';
 import { MenubarSearch, shortcutHint } from './menubar.tsx';
 import { ModeAnnouncer } from './mode-announcer.tsx';
@@ -108,6 +109,7 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
     ),
     controls: (
       <>
+        <ElevatedChip />
         <ActivityTray />
         {org ? <ToursButton /> : null}
         {switchable ? (

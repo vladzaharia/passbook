@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SessionResponse } from '@/shared/contracts/session.ts';
+import { STEP_UP_SECONDS } from '@/shared/sign-in.ts';
 import {
   dismissStepUp,
+  elevationEndsAt,
+  elevationLeftMs,
+  formatCountdown,
   isFreshSession,
   pendingStepUp,
   requestStepUp,
@@ -136,5 +140,27 @@ describe('runFresh', () => {
     const run = vi.fn();
     await runFresh(run);
     expect(run).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('elevation window', () => {
+  it('counts the shared window from the last proven sign-in', () => {
+    const ends = elevationEndsAt(session(1_000));
+    expect(ends).toBe(1_000 + STEP_UP_SECONDS * 1000);
+    expect(elevationLeftMs(session(1_000), 1_000 + 60_000)).toBe((STEP_UP_SECONDS - 60) * 1000);
+  });
+
+  it('is zero once lapsed, without a sign-in time, or signed out', () => {
+    expect(elevationLeftMs(session(1_000), 1_000 + STEP_UP_SECONDS * 1000 + 1)).toBe(0);
+    expect(elevationLeftMs(session(null), 5)).toBe(0);
+    expect(elevationLeftMs(undefined, 5)).toBe(0);
+    expect(elevationEndsAt({ authenticated: false } as never)).toBeNull();
+  });
+
+  it('formats m:ss, rounding up', () => {
+    expect(formatCountdown(600_000)).toBe('10:00');
+    expect(formatCountdown(59_001)).toBe('1:00');
+    expect(formatCountdown(1)).toBe('0:01');
+    expect(formatCountdown(0)).toBe('0:00');
   });
 });
