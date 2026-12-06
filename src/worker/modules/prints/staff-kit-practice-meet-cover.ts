@@ -1,6 +1,6 @@
 import { ROLE_NAME } from '../../../shared/copy/scan-practice.ts';
 import { COLORS } from './pdf-kit.ts';
-import { readableOn } from './staff-kit-furniture.ts';
+import { fitLine, readableOn } from './staff-kit-furniture.ts';
 import { BUDDY_MAX_WORDS, ruleColor, testChip } from './staff-kit-guide.ts';
 import { logoTile } from './staff-kit-image.ts';
 import type { KitPage } from './staff-kit-model.ts';
@@ -101,8 +101,8 @@ export function coverPage(
     logoTile(page, { x, y, w: logo, h: logo }, m, readableOn(m.accent), m.size);
     const org = { ...typeStyle('heading', m.size), size: pt(15), lh: 1.2 };
     const chipBox = testChip(page, x + w, y + logo / 2, PACK_COPY.testBand);
-    const orgName = page.pen.wrap(m.orgName, chipBox.x - x - logo - pt(20), org, 1)[0] ?? '';
-    page.text(orgName, x + logo + pt(9), y + (logo - page.pen.lineHeight(org)) / 2, org);
+    const fit = fitLine(page.pen, m.orgName, chipBox.x - x - logo - pt(20), org, pt(10));
+    page.text(fit.text, x + logo + pt(9), y + (logo - page.pen.lineHeight(fit.st)) / 2, fit.st);
     y += logo + pt(22);
 
     const min = (n: number) => `${n} ${MEET_COPY.min}`;

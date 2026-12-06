@@ -4,7 +4,7 @@ import { ROLE_NAME, ROLE_RULE_COPY } from '../../../shared/copy/scan-practice-ca
 import { RULE, type RuleTone } from '../../../shared/staff-training/rule.ts';
 import { COLORS } from './pdf-kit.ts';
 import { greenlit } from './staff-kit-fb-greenlight.ts';
-import { readableOn } from './staff-kit-furniture.ts';
+import { fitLine, readableOn } from './staff-kit-furniture.ts';
 import { logoTile } from './staff-kit-image.ts';
 import type { KitPage } from './staff-kit-model.ts';
 import { verdictWords } from './staff-kit-practice-copy.ts';
@@ -43,9 +43,9 @@ export function band(f: Flow, role: TrainingRole, x: number, y: number, w: numbe
   const px = x + w - pad - pw;
   p.rect({ x: px, y: mid - 2.6, w: pw, h: 5.2 }, { stroke: COLORS.ink, w: pt(1), r: 1.2 });
   p.text(label, px, mid - p.pen.lineHeight(pill) / 2, pill, 'center', pw);
-  const name = typeStyle('action', f.meta.size);
   const nx = x + pad + lt + 2;
-  p.text(f.meta.orgName, nx, mid - p.pen.lineHeight(name) / 2, name, 'left', px - nx - 2);
+  const fit = fitLine(p.pen, f.meta.orgName, px - nx - 2, typeStyle('action', f.meta.size), pt(6.5));
+  p.text(fit.text, nx, mid - p.pen.lineHeight(fit.st) / 2, fit.st);
 }
 
 /** Verdict headings of one colour that fit on one line, joined by a dot. */
@@ -142,7 +142,10 @@ export function contacts(f: Flow, input: PracticeInput, c: Col): number {
     const vx = lx + p.pen.measure(label, lab) + 2.5;
     p.text(label, lx, y, lab);
     p.line(vx, y + lh, c.x + c.w, y + lh, COLORS.ink, pt(0.75));
-    if (value) p.text(value, vx + 0.5, y, val, 'left', c.x + c.w - vx - 0.5);
+    if (value) {
+      const fit = fitLine(p.pen, value, c.x + c.w - vx - 0.5, val, pt(6));
+      p.text(fit.text, vx + 0.5, y, fit.st);
+    }
     y += lh + 3.2;
   }
   return y - c.y;

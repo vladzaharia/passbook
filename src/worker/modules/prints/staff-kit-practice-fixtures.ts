@@ -64,6 +64,9 @@ const TEMPLATES: PracticeTemplate[] = [
   },
 ];
 
+/** A long org name that ends on a word, so the head's word break shows. */
+export const MAX_ORG = 'Northwind Westbrook Harbourside Community Wellness and Recreation Centre';
+
 /** A Practice pack input for tests: 'min' is Scanner only with two templates, 'max' every role and module. */
 export function practiceInput(
   load: 'min' | 'typical' | 'max' = 'typical',
@@ -74,7 +77,11 @@ export function practiceInput(
   return {
     door: {
       ...door,
-      meta: { ...door.meta, printed: `${door.meta.printed} PST` },
+      meta: {
+        ...door.meta,
+        printed: `${door.meta.printed} PST`,
+        ...(load === 'max' ? { orgName: MAX_ORG } : {}),
+      },
       modules:
         load === 'min' || door.modules.includes('approval')
           ? door.modules
