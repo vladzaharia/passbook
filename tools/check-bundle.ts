@@ -4,6 +4,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { brandMotionAssets, brandMotionPlacements } from './lib/brand-motion-assets.ts';
 import { e2eReleaseProblems } from './lib/e2e-release.ts';
 import { markedAssets, namedAssets } from './lib/marked-assets.ts';
 
@@ -78,12 +79,11 @@ export const TOUR_BUDGET_BYTES = 58_000;
 export const TOUR_CHUNK = 'engine';
 /**
  * The brand motion engine (web/lib/brand-motion/**: feature-mark in, out and signatures), loaded by
- * a BrandMark with `motion` set and never under reduced motion, in gzip bytes. 6.6 kB measured
- * (esbuild, minified). Absent until a placement sets `motion`.
+ * a MotionBrandMark (or lockup, pill) and never under reduced motion, in gzip bytes. 6.6 kB measured
+ * (esbuild, minified). Found by file name; absent until a placement sets `motion`.
  */
 export const BRAND_MOTION_BUDGET_BYTES = 7_300;
-export const BRAND_MOTION_CHUNK = 'brand-motion';
-/** Carried only by the brand motion chunk; no initial load may contain it. */
+/** Carried only by the brand motion chunk (BRAND_MOTION_MARKER in brand-motion.ts); no initial load may contain it. */
 export const BRAND_MOTION_MARKER = 'pb-brand-motion:engine';
 /** The shared Workbench chunks: no entry (SPA, scanner, docs, site) loads one. */
 const WB_CHUNK = new RegExp(`/(${[WB_BENCH_CHUNK, WB_HOST_CHUNK, WB_KIT_CHUNK].join('|')})-`);
@@ -473,15 +473,16 @@ if (import.meta.main) {
     process.stderr.write(`${tour.errors.join('\n')}\n`);
     failed = true;
   }
-  const motionPlaced = assets.some(
-    (f) => f.endsWith('.js') && read(f).includes(BRAND_MOTION_MARKER),
+  const motion = brandMotionAssets(
+    read,
+    assets,
+    entry,
+    BRAND_MOTION_MARKER,
+    brandMotionPlacements(join(root, 'src/web')),
   );
-  const motion = motionPlaced
-    ? namedAssets(read, assets, entry, BRAND_MOTION_CHUNK)
-    : { files: [], errors: [] };
   const motionTotal = gz(motion.files);
   process.stdout.write(
-    motionPlaced
+    motion.present
       ? `brand motion gzip: ${motionTotal} B (${motion.files.length} files)\n`
       : 'brand motion: absent\n',
   );

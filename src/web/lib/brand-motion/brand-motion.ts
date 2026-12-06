@@ -34,6 +34,10 @@ export const SIGNATURES: Readonly<Record<string, Signature>> = {
 
 export type MotionKind = 'in' | 'signature' | 'out';
 
+/** Names this chunk in a build (tools/check-bundle.ts); also the svg property that holds the playing kind. */
+export const BRAND_MOTION_MARKER = 'pb-brand-motion:engine';
+type Marked = SVGSVGElement & { [BRAND_MOTION_MARKER]?: MotionKind };
+
 /** Play one motion on a mark's svg. In and signature end on the rest pose; out ends with the mark gone. */
 export async function playBrandMotion(
   svg: SVGSVGElement,
@@ -41,6 +45,12 @@ export async function playBrandMotion(
   kind: MotionKind,
   style: LeaveStyle = 'retract',
 ): Promise<void> {
+  (svg as Marked)[BRAND_MOTION_MARKER] = kind;
+  await play(svg, brand, kind, style);
+  if ((svg as Marked)[BRAND_MOTION_MARKER] === kind) delete (svg as Marked)[BRAND_MOTION_MARKER];
+}
+
+async function play(svg: SVGSVGElement, brand: string, kind: MotionKind, style: LeaveStyle) {
   const buddy = brand === 'askbuddy';
   switch (kind) {
     case 'in':
@@ -57,9 +67,12 @@ export async function playBrandMotion(
       reset(svg);
       return buddy ? askBuddyOut(svg) : leave(svg, style);
     default:
-      throw new Error(`pb-brand-motion:engine has no motion ${String(kind)}`);
+      throw new Error(`${BRAND_MOTION_MARKER} has no motion ${String(kind)}`);
   }
 }
 
 /** Stop any motion and return the mark to its rest pose. */
-export const stopBrandMotion = (svg: SVGSVGElement) => reset(svg);
+export function stopBrandMotion(svg: SVGSVGElement): void {
+  delete (svg as Marked)[BRAND_MOTION_MARKER];
+  reset(svg);
+}

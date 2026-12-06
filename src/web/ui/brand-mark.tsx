@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { BrandMarkData } from '@/generated/brand-marks/types.ts';
 import { cn } from '@/web/lib/cn.ts';
-import { type BrandMotionProps, useBrandMotion } from './brand-mark-motion.ts';
 import { useSvg } from './plan-icon.tsx';
 import '@/generated/brand-marks.css';
 import './brand-mark.css';
@@ -17,9 +16,6 @@ export interface BrandProps {
   label?: string;
   className?: string;
 }
-
-/** Mark, lockup and pill can move: `motion` with a `trigger`. The ticket stays still. */
-export type MovingBrandProps = BrandProps & BrandMotionProps;
 
 type Shape = 'mark' | 'lockup' | 'pill' | 'ticket';
 
@@ -48,21 +44,19 @@ function Glyph({ data, mono, small }: { data: BrandMarkData; mono?: boolean; sma
   return svg;
 }
 
-/** The 24 unit mark in the brand's foil. Below 16 px it switches to the small form. */
-export function BrandMark(props: MovingBrandProps) {
-  const moving = useBrandMotion(props.brand.id, props);
+/** The 24 unit mark in the brand's foil, still (moving variants: brand-mark-motion.tsx). Below 16 px it switches to the small form. */
+export function BrandMark(props: BrandProps) {
   return (
-    <span {...hostProps(props, 'mark', 24)} {...moving}>
+    <span {...hostProps(props, 'mark', 24)}>
       <Glyph data={props.brand} mono={props.mono} small={(props.size ?? 24) < 16} />
     </span>
   );
 }
 
 /** Mark and name in Rubik 600. */
-export function BrandLockup(props: MovingBrandProps) {
-  const moving = useBrandMotion(props.brand.id, props);
+export function BrandLockup(props: BrandProps) {
   return (
-    <span {...hostProps(props, 'lockup', 24)} {...moving}>
+    <span {...hostProps(props, 'lockup', 24)}>
       <span className="pb-brand-mark" aria-hidden="true">
         <Glyph data={props.brand} mono={props.mono} />
       </span>
@@ -72,10 +66,9 @@ export function BrandLockup(props: MovingBrandProps) {
 }
 
 /** Small mark and name on the brand's tint. */
-export function BrandPill(props: MovingBrandProps) {
-  const moving = useBrandMotion(props.brand.id, props);
+export function BrandPill(props: BrandProps) {
   return (
-    <span {...hostProps(props, 'pill', 24)} {...moving}>
+    <span {...hostProps(props, 'pill', 24)}>
       <span className="pb-brand-mark" aria-hidden="true">
         <Glyph data={props.brand} mono={props.mono} small />
       </span>

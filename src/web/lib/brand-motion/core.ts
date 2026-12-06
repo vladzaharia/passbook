@@ -15,9 +15,15 @@ const pageClock: MotionClock = {
 };
 let clock = pageClock;
 
-/** Swap the clock (tests); with no argument, back to the page's. */
+/** Swap the clock (tests); with no argument, back to the page's. A frame asked of the old one is
+ * dropped; running tweens go on with the new one. */
 export function setMotionClock(next?: MotionClock): void {
   clock = next ?? pageClock;
+  idle();
+  if (live.size) {
+    ticking = true;
+    tick();
+  }
 }
 
 export type Ease = (t: number) => number;
@@ -83,12 +89,24 @@ const live = new Set<Tween>();
 const runs = new WeakMap<Element, Set<Tween>>();
 const cleanups = new WeakMap<Element, Array<() => void>>();
 let ticking = false;
+// Bumped when the loop goes idle early, so a frame already asked for does not start a second loop.
+let gen = 0;
+const idle = () => {
+  ticking = false;
+  gen++;
+};
 
+const tick = () => {
+  const g = gen;
+  clock.frame(() => {
+    if (g === gen) loop();
+  });
+};
 const loop = () => {
   const t = clock.now();
   for (const tw of [...live]) tw.step(t);
   ticking = live.size > 0;
-  if (ticking) clock.frame(loop);
+  if (ticking) tick();
 };
 
 export interface TweenOptions {
@@ -126,7 +144,7 @@ export function tween(
     live.add(tw);
     if (!ticking) {
       ticking = true;
-      clock.frame(loop);
+      tick();
     }
   });
 }
@@ -141,6 +159,7 @@ export function onStop(host: Element, fn: () => void): void {
 /** Stop every tween on `host` where it stands. */
 export function stop(host: Element): void {
   for (const tw of [...(runs.get(host) ?? [])]) tw.stop();
+  if (!live.size) idle();
   const list = cleanups.get(host);
   cleanups.delete(host);
   for (const fn of list ?? []) fn();

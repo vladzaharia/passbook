@@ -277,7 +277,7 @@ describe('check-bundle', () => {
 
   it('keeps the brand motion engine out of every entry', () => {
     const engine = readFileSync('src/web/lib/brand-motion/brand-motion.ts', 'utf8');
-    expect(engine).toContain(BRAND_MOTION_MARKER);
+    expect(engine).toContain(`export const BRAND_MOTION_MARKER = '${BRAND_MOTION_MARKER}';`);
     for (const list of [FORBIDDEN, SCAN_FORBIDDEN, DEV_FORBIDDEN, MARKETING_FORBIDDEN])
       expect(list).toContain(BRAND_MOTION_MARKER);
     const files: Record<string, string> = { '/assets/index.js': `"${BRAND_MOTION_MARKER} has"` };

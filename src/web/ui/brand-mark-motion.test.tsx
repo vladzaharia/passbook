@@ -1,7 +1,12 @@
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
+import { useRef } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BRAND } from '@/generated/brand-marks/livecode.ts';
-import { BrandMark, BrandPill } from './brand-mark.tsx';
+import {
+  MotionBrandMark as BrandMark,
+  MotionBrandPill as BrandPill,
+  MotionBrandLockup,
+} from './brand-mark-motion.tsx';
 
 const chunk = vi.hoisted(() => ({
   loaded: false,
@@ -15,7 +20,8 @@ vi.mock('@/web/lib/brand-motion/brand-motion.ts', () => {
 const reduced = vi.hoisted(() => ({ on: false }));
 vi.mock('@/web/lib/motion.ts', () => ({ prefersReducedMotion: () => reduced.on }));
 
-const host = (c: HTMLElement) => c.querySelector<HTMLElement>('[data-brand]');
+/** The motion host: the span around the still mark. */
+const host = (c: HTMLElement) => c.firstElementChild as HTMLElement | null;
 const kinds = () => chunk.play.mock.calls.map((c) => c[2]);
 
 beforeEach(() => {
@@ -34,7 +40,7 @@ describe('brand mark motion', () => {
         <BrandPill brand={BRAND} motion="signature" trigger="hover" />
       </>,
     );
-    fireEvent.pointerEnter(container.querySelectorAll('[data-brand]')[1] as Element);
+    fireEvent.pointerEnter(container.children[1] as Element);
     await act(async () => {});
     expect(end).toHaveBeenCalledOnce();
     expect(host(container)?.hasAttribute('data-brand-motion')).toBe(false);
@@ -69,7 +75,7 @@ describe('brand mark motion', () => {
     await waitFor(() => expect(kinds()).toEqual(['signature']));
     expect(el.getAttribute('data-brand-motion')).toBe('playing');
     await act(async () => finish());
-    fireEvent.focus(el);
+    fireEvent.focusIn(el);
     await waitFor(() => expect(kinds()).toEqual(['signature', 'signature']));
   });
 
@@ -99,4 +105,29 @@ describe('brand mark motion', () => {
     await act(async () => {});
     expect(chunk.play).not.toHaveBeenCalled();
   });
+
+  it('plays from an ancestor through hoverTarget', async () => {
+    const Row = () => {
+      const row = useRef<HTMLLIElement>(null);
+      return (
+        <li ref={row} data-testid="row">
+          <span>Row</span>
+          <BrandMark brand={BRAND} motion="signature" trigger="hover" hoverTarget={row} />
+        </li>
+      );
+    };
+    const { getByTestId } = render(<Row />);
+    await act(async () => {});
+    fireEvent.pointerEnter(getByTestId('row'));
+    await waitFor(() => expect(kinds()).toEqual(['signature']));
+  });
+
+  it.each([BrandMark, MotionBrandLockup, BrandPill])(
+    'keeps the still form inside the motion host',
+    (Moving) => {
+      const { container } = render(<Moving brand={BRAND} motion="none" />);
+      expect(host(container)?.className).toBe('contents');
+      expect(host(container)?.querySelector('[data-brand="livecode"] svg')).not.toBeNull();
+    },
+  );
 });

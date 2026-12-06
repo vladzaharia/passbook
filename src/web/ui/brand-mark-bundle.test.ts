@@ -67,16 +67,24 @@ describe('the brand motion engine is one lazy chunk', () => {
     expect([...graph].filter((f) => f.includes('/lib/brand-motion/'))).toEqual([]);
   });
 
-  it('is loaded only through the BrandMark hook', () => {
-    const hook = resolve(src, 'web/ui/brand-mark-motion.ts');
+  it('is loaded only through the motion hook', () => {
+    const hook = resolve(src, 'web/ui/use-brand-motion.ts');
     expect(staticGraph(hook).has(MOTION)).toBe(false);
     expect(staticGraph(hook, true).has(MOTION)).toBe(true);
+  });
+
+  it('leaves the still marks free of motion, so scanner screens can show them', () => {
+    const still = staticGraph(resolve(src, 'web/ui/brand-mark.tsx'), true);
+    expect([...still].filter((f) => /brand-motion|brand-mark-motion/.test(f))).toEqual([]);
+    expect(staticGraph(resolve(src, 'web/ui/brand-mark-motion.tsx'), true).has(MOTION)).toBe(true);
   });
 
   it('never reaches the scanner, Lobby or Marquee screens, even lazily', () => {
     expect(staticGraph(resolve(src, 'web/scan/main.tsx'), true).has(MOTION)).toBe(false);
     const named = files(resolve(src, 'web/scan')).filter((f) =>
-      /brand-motion|brand-mark-motion/.test(readFileSync(f, 'utf8')),
+      /brand-motion|brand-mark-motion|Motion(?:BrandMark|BrandLockup|BrandPill)/.test(
+        readFileSync(f, 'utf8'),
+      ),
     );
     expect(named).toEqual([]);
   });

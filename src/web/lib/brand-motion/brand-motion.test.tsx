@@ -1,8 +1,10 @@
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { BRAND_IDS, BRAND_MARKS } from '@/generated/brand-marks.ts';
 import { BrandMark } from '@/web/ui/brand-mark.tsx';
-import { playBrandMotion, SIGNATURES } from './brand-motion.ts';
+import { MotionBrandMark } from '@/web/ui/brand-mark-motion.tsx';
+import { playBrandMotion, SIGNATURES, stopBrandMotion } from './brand-motion.ts';
 import { setMotionClock } from './core.ts';
 
 // A virtual clock: time moves only when a test advances it.
@@ -191,5 +193,50 @@ describe('in and out', () => {
   it('rejects an unknown kind', async () => {
     const svg = mount('tag');
     await expect(playBrandMotion(svg, 'tag', 'spin' as 'in')).rejects.toThrow(/no motion/);
+  });
+});
+
+describe('the frame loop', () => {
+  it('rests a mark cancelled mid-run and plays the next motion to its end', async () => {
+    const svg = mount('marquee');
+    const rest = styles(svg);
+    const first = start(playBrandMotion(svg, 'marquee', 'signature'));
+    await advance(200);
+    stopBrandMotion(svg);
+    expect(styles(svg)).toEqual(rest);
+    const next = start(playBrandMotion(svg, 'marquee', 'signature'));
+    await advance(450);
+    expect(next()).toBe(true);
+    expect(first()).toBe(false);
+    expect(styles(svg)).toEqual(rest);
+  });
+
+  it('goes on with a swapped clock', async () => {
+    const svg = mount('lobby');
+    const done = start(playBrandMotion(svg, 'lobby', 'signature'));
+    await advance(200);
+    setMotionClock({ now: () => now, frame: (cb) => void queued.push(cb) });
+    await advance(230);
+    expect(done()).toBe(true);
+  });
+
+  it('plays an in once under StrictMode and ends at rest', async () => {
+    const end = vi.fn();
+    const { container } = render(
+      <StrictMode>
+        <MotionBrandMark brand={BRAND_MARKS.passprint} motion="in" onMotionEnd={end} />
+      </StrictMode>,
+    );
+    const svg = container.querySelector('svg') as SVGSVGElement;
+    const host = container.firstElementChild as HTMLElement;
+    const rest = styles(mount('passprint'));
+    await act(async () => {
+      for (let i = 0; i < 20 && host.getAttribute('data-brand-motion') !== 'playing'; i++)
+        await new Promise((r) => setTimeout(r, 0));
+    });
+    for (let i = 0; i < 4; i++) await act(() => advance(200));
+    expect(end).toHaveBeenCalledOnce();
+    expect(host.hasAttribute('data-brand-motion')).toBe(false);
+    expect(styles(svg)).toEqual(rest);
   });
 });
