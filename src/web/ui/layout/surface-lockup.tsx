@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { cn } from '../../lib/cn.ts';
 import { prefersReducedMotion } from '../../lib/motion.ts';
+import { useLogoHello } from '../use-logo-motion.ts';
 import { BrandMark } from './brand-mark.tsx';
 import './wordmark.css';
 
-/** Where the word and bar motion waits for the mark: brand-mark.css ends its pop (420 ms from 120) and wink (200 ms from 640) at 840. */
-export const LOGO_MS = 840;
 /** The old word going back into the bar (wl-lk-back); a cross-fade is two halves of 75. */
 export const OUT_MS = 240;
 export const FADE_MS = 75;
@@ -24,7 +23,7 @@ function useReduced() {
   return useSyncExternalStore(subscribeReduced, readReduced, () => false);
 }
 
-type Motion = 'hello' | 'arrive' | 'out' | 'in' | undefined;
+type Motion = 'hold' | 'hello' | 'arrive' | 'out' | 'in' | undefined;
 let arrived = false;
 
 /**
@@ -40,7 +39,7 @@ export function SurfaceLockup({
   nameClassName?: string;
 }) {
   const [motion, setMotion] = useState<Motion>(() => {
-    if (hello) return 'hello';
+    if (hello) return prefersReducedMotion() ? 'hello' : 'hold';
     if (arrived) return undefined;
     return 'arrive';
   });
@@ -49,6 +48,8 @@ export function SurfaceLockup({
   const root = useRef<HTMLSpanElement>(null);
   const motionNow = useRef(motion);
   motionNow.current = motion;
+  // The bar and word wait while the mark plays, and start the moment it is at rest.
+  const markRef = useLogoHello(hello, () => setMotion((m) => (m === 'hold' ? 'hello' : m)));
   const reduced = useReduced();
   const outMs = reduced ? FADE_MS : OUT_MS;
   const inMs = reduced ? FADE_MS : IN_MS;
@@ -90,13 +91,12 @@ export function SurfaceLockup({
       data-motion={motion}
       style={
         {
-          '--wl-lk-wait': hello ? `${LOGO_MS}ms` : undefined,
           '--wl-lk-out': reduced ? `${outMs}ms` : undefined,
           minWidth: pin,
         } as React.CSSProperties
       }
     >
-      <BrandMark hello={hello} className={'text-accent-fg'} />
+      <BrandMark ref={markRef} hello={hello} className={'text-accent-fg'} />
       <span className={cn('wl-lk-name', nameClassName)}>PassBook</span>
       {/* The space keeps the visible text inside the link's accessible name ("PassBook Console"). */}{' '}
       <span aria-hidden className="wl-lk-bar" />
