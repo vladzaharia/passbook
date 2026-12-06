@@ -2979,11 +2979,6 @@ __all__ = [
     "ScanLookupRow",
     "ScanOutcome",
     "ScanOutcomeCheckIn",
-    "ScanOutcomeCustomer",
-    "ScanOutcomeCustomerBand",
-    "ScanOutcomeCustomerChipsItem",
-    "ScanOutcomeCustomerLinesItem",
-    "ScanOutcomeCustomerProgress",
     "ScanPrevious",
     "ScanRecent",
     "ScanRecentItemsItem",
@@ -3001,10 +2996,6 @@ __all__ = [
     "ScanSessionOfflineSeal",
     "ScanSessionOrKiosk",
     "ScanSessionOrKiosk2",
-    "ScanSessionScreenInfo",
-    "ScanSessionScreenInfoPassesItem",
-    "ScanSessionScreenInfoPassesItemArt",
-    "ScanSessionScreenInfoPassesItemColors",
     "ScanSessionStaffListItem",
     "ScanSessionTemplatesItem",
     "ScanSessionTemplatesItemActionsItem",
@@ -3072,12 +3063,8 @@ __all__ = [
     "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlots",
     "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsDesk",
     "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsDeskIcon2",
-    "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsDeskSub1",
-    "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsDeskSub2",
     "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsHold",
     "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsHoldIcon2",
-    "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsHoldSub1",
-    "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsHoldSub2",
     "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsIn",
     "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsInIcon2",
     "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsInSub1",
@@ -3134,12 +3121,8 @@ __all__ = [
     "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlots",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsDesk",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsDeskIcon2",
-    "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsDeskSub1",
-    "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsDeskSub2",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsHold",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsHoldIcon2",
-    "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsHoldSub1",
-    "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsHoldSub2",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsIn",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsInIcon2",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsInSub1",
@@ -3300,12 +3283,8 @@ __all__ = [
     "ScannersCreateParamsSettingsDisplayCustomerVerdictSlots",
     "ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsDesk",
     "ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsDeskIcon2",
-    "ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsDeskSub1",
-    "ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsDeskSub2",
     "ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsHold",
     "ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsHoldIcon2",
-    "ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsHoldSub1",
-    "ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsHoldSub2",
     "ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsIn",
     "ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsInIcon2",
     "ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsInSub1",
@@ -3361,12 +3340,8 @@ __all__ = [
     "ScannersUpdateParamsSettingsDisplayCustomerVerdictSlots",
     "ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsDesk",
     "ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsDeskIcon2",
-    "ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsDeskSub1",
-    "ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsDeskSub2",
     "ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsHold",
     "ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsHoldIcon2",
-    "ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsHoldSub1",
-    "ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsHoldSub2",
     "ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsIn",
     "ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsInIcon2",
     "ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsInSub1",
@@ -3473,12 +3448,8 @@ __all__ = [
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlots",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsDesk",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsDeskIcon2",
-    "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsDeskSub1",
-    "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsDeskSub2",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsHold",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsHoldIcon2",
-    "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsHoldSub1",
-    "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsHoldSub2",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsIn",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsInIcon2",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsInSub1",
@@ -3553,12 +3524,8 @@ __all__ = [
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlots",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsDesk",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsDeskIcon2",
-    "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsDeskSub1",
-    "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsDeskSub2",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsHold",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsHoldIcon2",
-    "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsHoldSub1",
-    "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsHoldSub2",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsIn",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsInIcon2",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsInSub1",
@@ -22633,7 +22600,7 @@ class ScanOutcome(_Model):
     choose: _Dict[str, _Any] | None = None
     occupancy: _Dict[str, _Any] | None = None
     display: _Dict[str, _Any] | None
-    customer: ScanOutcomeCustomer | None = None
+    customer: _Dict[str, _Any] | None = None
 
 class ScanOutcomeCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str
@@ -22643,48 +22610,6 @@ class ScanOutcomeCheckIn(_Model):
     firstAt: int | None
     validFrom: int | None
     validUntil: int | None
-
-class ScanOutcomeCustomer(_Model):
-    v: _Literal[1]
-    ref: str
-    at: int
-    where: str
-    band: ScanOutcomeCustomerBand
-    greet: str | None
-    chips: _List[ScanOutcomeCustomerChipsItem]
-    panel: _Dict[str, _Any] | None
-    lines: _List[ScanOutcomeCustomerLinesItem]
-    milestone: _Literal["count", "all_in", "reward", None] | str
-    test: bool
-    figure: str | None = None
-    welcome: str | None = None
-    screen: _Literal["ready", "review", "ok", "hold", "see_desk"] | str
-    partial: _Literal[True] | None = None
-    direction: _Literal["in", "out"] | str | None = None
-    progress: ScanOutcomeCustomerProgress | None = None
-    until: str | None = None
-    glyph: _Literal["check", "check-circle", "arrow", "door-open", "walk", "ticket", "wave", "star", "sparkles", "gift", "none"] | str | _Literal["bell", "staff", "desk", "chat", "info", "hand-raised", "dots"] | str | None = None
-    mark: str | None = None
-    route: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back"] | str | None = None
-    lane: str | None = None
-
-class ScanOutcomeCustomerBand(_Model):
-    headline: str
-    sub: str | None
-
-class ScanOutcomeCustomerChipsItem(_Model):
-    id: str
-    text: str
-    tone: _Literal["neutral", "teal", "violet", "gold"] | str
-    icon: _Literal["user", "users", "child", "accessible", "id-card", "crown", "star", "gem", "award", "medal", "trophy", "sparkles", "ticket", "door-open", "armchair", "map-pin", "mic", "music", "parking", "key", "cloakroom", "coffee", "utensils", "wine", "cake", "vegetarian", "gluten-free", "gift", "stamp", "coins", "wallet", "card", "percent", "tag", "dumbbell", "pool", "health", "info", "hand", "calendar", "infinity", "clock", "plane", None] | str
-
-class ScanOutcomeCustomerLinesItem(_Model):
-    icon: _Literal["user", "users", "child", "accessible", "id-card", "crown", "star", "gem", "award", "medal", "trophy", "sparkles", "ticket", "door-open", "armchair", "map-pin", "mic", "music", "parking", "key", "cloakroom", "coffee", "utensils", "wine", "cake", "vegetarian", "gluten-free", "gift", "stamp", "coins", "wallet", "card", "percent", "tag", "dumbbell", "pool", "health", "info", "hand", "calendar", "infinity", "clock", "plane"] | str
-    text: str
-
-class ScanOutcomeCustomerProgress(_Model):
-    n: int
-    goal: int
 
 class ScanRecent(_Model):
     items: _List[ScanRecentItemsItem]
@@ -22804,7 +22729,7 @@ class ScanSession(_Model):
     noteSuggestions: _List[str] | None = None
     resultFrame: bool | None = None
     inputs: ScanSessionInputs | None = None
-    screenInfo: ScanSessionScreenInfo | None = None
+    screenInfo: _Dict[str, _Any] | None = None
 
 class ScanSessionIdentify(_Model):
     allowed: bool
@@ -22826,32 +22751,6 @@ class ScanSessionOfflineSeal(_Model):
 class ScanSessionOrKiosk2(_Model):
     staff: _Dict[str, _Any] | None
     expiresAt: int | None
-
-class ScanSessionScreenInfo(_Model):
-    rev: str
-    media: _List[_Literal["wallet", "print", "tag", "code"] | str]
-    passes: _List[ScanSessionScreenInfoPassesItem]
-    more: int
-    ways: _List[_Literal["reader", "nfc", "camera", "typed"] | str]
-
-class ScanSessionScreenInfoPassesItem(_Model):
-    key: str
-    name: str
-    style: _Literal["generic", "posterGeneric", "storeCard", "coupon", "eventTicket", "boardingPass"] | str
-    colors: ScanSessionScreenInfoPassesItemColors
-    art: ScanSessionScreenInfoPassesItemArt
-
-class ScanSessionScreenInfoPassesItemArt(_Model):
-    logo: str | None
-    strip: str | None
-    background: str | None
-    icon: str | None
-    logoText: str | None
-
-class ScanSessionScreenInfoPassesItemColors(_Model):
-    bg: str
-    fg: str
-    label: str
 
 class ScanSessionStaffListItem(_Model):
     id: str
@@ -23284,32 +23183,16 @@ class ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlots(_Model):
 class ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsDesk(_Model):
     word: str | None = None
     icon: _Literal["bell", "staff", "desk", "chat", "info", "hand-raised", "dots"] | str | ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsDeskIcon2 | None = None
-    sub: ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsDeskSub1 | ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsDeskSub2 | None = None
 
 class ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsDeskIcon2(_Model):
     mark: str
 
-class ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsDeskSub1(_Model):
-    kind: _Literal["none", "until", "greet", "lane", "stayed"] | str
-
-class ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsDeskSub2(_Model):
-    kind: _Literal["text"] | str
-    text: str
-
 class ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsHold(_Model):
     word: str | None = None
     icon: _Literal["bell", "staff", "desk", "chat", "info", "hand-raised", "dots"] | str | ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsHoldIcon2 | None = None
-    sub: ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsHoldSub1 | ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsHoldSub2 | None = None
 
 class ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsHoldIcon2(_Model):
     mark: str
-
-class ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsHoldSub1(_Model):
-    kind: _Literal["none", "until", "greet", "lane", "stayed"] | str
-
-class ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsHoldSub2(_Model):
-    kind: _Literal["text"] | str
-    text: str
 
 class ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsIn(_Model):
     word: str | None = None
@@ -23670,32 +23553,16 @@ class ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlots(_Model):
 class ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsDesk(_Model):
     word: str | None = None
     icon: _Literal["bell", "staff", "desk", "chat", "info", "hand-raised", "dots"] | str | ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsDeskIcon2 | None = None
-    sub: ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsDeskSub1 | ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsDeskSub2 | None = None
 
 class ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsDeskIcon2(_Model):
     mark: str
 
-class ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsDeskSub1(_Model):
-    kind: _Literal["none", "until", "greet", "lane", "stayed"] | str
-
-class ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsDeskSub2(_Model):
-    kind: _Literal["text"] | str
-    text: str
-
 class ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsHold(_Model):
     word: str | None = None
     icon: _Literal["bell", "staff", "desk", "chat", "info", "hand-raised", "dots"] | str | ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsHoldIcon2 | None = None
-    sub: ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsHoldSub1 | ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsHoldSub2 | None = None
 
 class ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsHoldIcon2(_Model):
     mark: str
-
-class ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsHoldSub1(_Model):
-    kind: _Literal["none", "until", "greet", "lane", "stayed"] | str
-
-class ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsHoldSub2(_Model):
-    kind: _Literal["text"] | str
-    text: str
 
 class ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsIn(_Model):
     word: str | None = None
@@ -24732,32 +24599,16 @@ class ScannersCreateParamsSettingsDisplayCustomerVerdictSlots(_Model):
 class ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsDesk(_Model):
     word: str | None = None
     icon: _Literal["bell", "staff", "desk", "chat", "info", "hand-raised", "dots"] | str | ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsDeskIcon2 | None = None
-    sub: ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsDeskSub1 | ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsDeskSub2 | None = None
 
 class ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsDeskIcon2(_Model):
     mark: str
 
-class ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsDeskSub1(_Model):
-    kind: _Literal["none", "until", "greet", "lane", "stayed"] | str
-
-class ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsDeskSub2(_Model):
-    kind: _Literal["text"] | str
-    text: str
-
 class ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsHold(_Model):
     word: str | None = None
     icon: _Literal["bell", "staff", "desk", "chat", "info", "hand-raised", "dots"] | str | ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsHoldIcon2 | None = None
-    sub: ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsHoldSub1 | ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsHoldSub2 | None = None
 
 class ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsHoldIcon2(_Model):
     mark: str
-
-class ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsHoldSub1(_Model):
-    kind: _Literal["none", "until", "greet", "lane", "stayed"] | str
-
-class ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsHoldSub2(_Model):
-    kind: _Literal["text"] | str
-    text: str
 
 class ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsIn(_Model):
     word: str | None = None
@@ -24999,32 +24850,16 @@ class ScannersUpdateParamsSettingsDisplayCustomerVerdictSlots(_Model):
 class ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsDesk(_Model):
     word: str | None = None
     icon: _Literal["bell", "staff", "desk", "chat", "info", "hand-raised", "dots"] | str | ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsDeskIcon2 | None = None
-    sub: ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsDeskSub1 | ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsDeskSub2 | None = None
 
 class ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsDeskIcon2(_Model):
     mark: str
 
-class ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsDeskSub1(_Model):
-    kind: _Literal["none", "until", "greet", "lane", "stayed"] | str
-
-class ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsDeskSub2(_Model):
-    kind: _Literal["text"] | str
-    text: str
-
 class ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsHold(_Model):
     word: str | None = None
     icon: _Literal["bell", "staff", "desk", "chat", "info", "hand-raised", "dots"] | str | ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsHoldIcon2 | None = None
-    sub: ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsHoldSub1 | ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsHoldSub2 | None = None
 
 class ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsHoldIcon2(_Model):
     mark: str
-
-class ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsHoldSub1(_Model):
-    kind: _Literal["none", "until", "greet", "lane", "stayed"] | str
-
-class ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsHoldSub2(_Model):
-    kind: _Literal["text"] | str
-    text: str
 
 class ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsIn(_Model):
     word: str | None = None
@@ -25836,32 +25671,16 @@ class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlots(_M
 class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsDesk(_Model):
     word: str | None = None
     icon: _Literal["bell", "staff", "desk", "chat", "info", "hand-raised", "dots"] | str | ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsDeskIcon2 | None = None
-    sub: ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsDeskSub1 | ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsDeskSub2 | None = None
 
 class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsDeskIcon2(_Model):
     mark: str
 
-class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsDeskSub1(_Model):
-    kind: _Literal["none", "until", "greet", "lane", "stayed"] | str
-
-class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsDeskSub2(_Model):
-    kind: _Literal["text"] | str
-    text: str
-
 class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsHold(_Model):
     word: str | None = None
     icon: _Literal["bell", "staff", "desk", "chat", "info", "hand-raised", "dots"] | str | ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsHoldIcon2 | None = None
-    sub: ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsHoldSub1 | ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsHoldSub2 | None = None
 
 class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsHoldIcon2(_Model):
     mark: str
-
-class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsHoldSub1(_Model):
-    kind: _Literal["none", "until", "greet", "lane", "stayed"] | str
-
-class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsHoldSub2(_Model):
-    kind: _Literal["text"] | str
-    text: str
 
 class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsIn(_Model):
     word: str | None = None
@@ -26288,32 +26107,16 @@ class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlots(_M
 class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsDesk(_Model):
     word: str | None = None
     icon: _Literal["bell", "staff", "desk", "chat", "info", "hand-raised", "dots"] | str | ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsDeskIcon2 | None = None
-    sub: ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsDeskSub1 | ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsDeskSub2 | None = None
 
 class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsDeskIcon2(_Model):
     mark: str
 
-class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsDeskSub1(_Model):
-    kind: _Literal["none", "until", "greet", "lane", "stayed"] | str
-
-class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsDeskSub2(_Model):
-    kind: _Literal["text"] | str
-    text: str
-
 class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsHold(_Model):
     word: str | None = None
     icon: _Literal["bell", "staff", "desk", "chat", "info", "hand-raised", "dots"] | str | ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsHoldIcon2 | None = None
-    sub: ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsHoldSub1 | ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsHoldSub2 | None = None
 
 class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsHoldIcon2(_Model):
     mark: str
-
-class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsHoldSub1(_Model):
-    kind: _Literal["none", "until", "greet", "lane", "stayed"] | str
-
-class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsHoldSub2(_Model):
-    kind: _Literal["text"] | str
-    text: str
 
 class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsIn(_Model):
     word: str | None = None

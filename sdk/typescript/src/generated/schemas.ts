@@ -19400,150 +19400,7 @@ export type ScanOutcome = {
       refused: string | null;
     };
   } | null;
-  customer?: {
-    v: 1;
-    ref: string;
-    at: number;
-    where: string;
-    band: {
-      headline: string;
-      sub: string | null;
-    };
-    greet: string | null;
-    chips: Array<{
-      id: string;
-      text: string;
-      tone: "neutral" | "teal" | "violet" | "gold";
-      icon: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
-    }>;
-    panel: {
-      id: string;
-      kind: "membership" | "loyalty" | "balance" | "ticket" | "offer" | "access" | "details" | "note" | "custom";
-      title: string | null;
-      icon: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
-      tone: "neutral" | "teal" | "violet" | "gold" | null;
-      rows: Array<{
-        type: "heading";
-        id: string;
-        text: string;
-        detail: string | null;
-      } | {
-        type: "field";
-        id: string;
-        label: string;
-        value: string;
-        icon: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
-        strong: boolean;
-      } | {
-        type: "big";
-        id: string;
-        label: string | null;
-        value: string;
-        unit: string | null;
-        tone: "neutral" | "teal" | "violet" | "gold" | null;
-      } | {
-        type: "columns";
-        id: string;
-        size: "big" | "normal";
-        oneLine: boolean;
-        items: Array<{
-          label: string;
-          value: string;
-        }>;
-      } | {
-        type: "progress";
-        id: string;
-        value: number;
-        goal: number;
-        before: number | null;
-        style: "stamps" | "bar";
-        icon: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
-        rewards: number;
-        caption: string;
-      } | {
-        type: "money";
-        id: string;
-        label: string | null;
-        amount: number;
-        currency: string | null;
-        text: string;
-        before: number | null;
-        change: number | null;
-        low: boolean;
-        pending: Array<string>;
-      } | {
-        type: "history";
-        id: string;
-        items: Array<{
-          at: number | null;
-          when: string | null;
-          amount: string | null;
-          delta: number | null;
-          where: string | null;
-          label: string | null;
-          elsewhere: boolean;
-        }>;
-        empty: string | null;
-      } | {
-        type: "image";
-        id: string;
-        source: "thumbnail" | "strip";
-        url: string | null;
-        alt: string;
-        title: string | null;
-        detail: string | null;
-      } | {
-        type: "chips";
-        id: string;
-        items: Array<{
-          id: string;
-          text: string;
-          tone: "neutral" | "teal" | "violet" | "gold";
-          icon: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
-        }>;
-      } | {
-        type: "list";
-        id: string;
-        pair: boolean;
-        oneLine: boolean;
-        items: Array<{
-          id: string;
-          icon: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane";
-          text: string;
-          detail: string | null;
-        }>;
-      } | {
-        type: "note";
-        id: string;
-        text: string;
-        tone: "neutral" | "info" | "attention";
-        icon: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
-      } | {
-        type: "divider";
-        id: string;
-      }>;
-    } | null;
-    lines: Array<{
-      icon: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane";
-      text: string;
-    }>;
-    milestone: "count" | "all_in" | "reward" | null;
-    test: boolean;
-    figure?: string;
-    welcome?: string;
-    screen: "ready" | "review" | "ok" | "hold" | "see_desk";
-    partial?: true;
-    direction?: "in" | "out";
-    progress?: {
-      n: number;
-      goal: number;
-    };
-    until?: string;
-    glyph?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots";
-    mark?: string;
-    route?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
-    lane?: string;
-  };
+  customer?: Record<string, unknown>;
 };
 
 export type ScanPrevious = {
@@ -19757,29 +19614,7 @@ export type ScanSession = {
     nfc?: boolean;
     externalReaders?: boolean;
   };
-  screenInfo?: {
-    rev: string;
-    media: Array<"wallet" | "print" | "tag" | "code">;
-    passes: Array<{
-      key: string;
-      name: string;
-      style: "generic" | "posterGeneric" | "storeCard" | "coupon" | "eventTicket" | "boardingPass";
-      colors: {
-        bg: string;
-        fg: string;
-        label: string;
-      };
-      art: {
-        logo: string | null;
-        strip: string | null;
-        background: string | null;
-        icon: string | null;
-        logoText: string | null;
-      };
-    }>;
-    more: number;
-    ways: Array<"reader" | "nfc" | "camera" | "typed">;
-  };
+  screenInfo?: Record<string, unknown>;
 };
 
 export type ScanSessionOrKiosk = ScanSession | {
@@ -20188,23 +20023,11 @@ export type ScanSetupsCreateParams = {
               icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
                 mark: string;
               };
-              sub?: {
-                kind: "none" | "until" | "greet" | "lane" | "stayed";
-              } | {
-                kind: "text";
-                text: string;
-              };
             };
             desk?: {
               word?: string;
               icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
                 mark: string;
-              };
-              sub?: {
-                kind: "none" | "until" | "greet" | "lane" | "stayed";
-              } | {
-                kind: "text";
-                text: string;
               };
             };
           };
@@ -20537,23 +20360,11 @@ export type ScanSetupsUpdateParams = {
               icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
                 mark: string;
               };
-              sub?: {
-                kind: "none" | "until" | "greet" | "lane" | "stayed";
-              } | {
-                kind: "text";
-                text: string;
-              };
             };
             desk?: {
               word?: string;
               icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
                 mark: string;
-              };
-              sub?: {
-                kind: "none" | "until" | "greet" | "lane" | "stayed";
-              } | {
-                kind: "text";
-                text: string;
               };
             };
           };
@@ -21670,23 +21481,11 @@ export type ScannersCreateParams = {
               icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
                 mark: string;
               };
-              sub?: {
-                kind: "none" | "until" | "greet" | "lane" | "stayed";
-              } | {
-                kind: "text";
-                text: string;
-              };
             };
             desk?: {
               word?: string;
               icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
                 mark: string;
-              };
-              sub?: {
-                kind: "none" | "until" | "greet" | "lane" | "stayed";
-              } | {
-                kind: "text";
-                text: string;
               };
             };
           };
@@ -21909,23 +21708,11 @@ export type ScannersUpdateParams = {
               icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
                 mark: string;
               };
-              sub?: {
-                kind: "none" | "until" | "greet" | "lane" | "stayed";
-              } | {
-                kind: "text";
-                text: string;
-              };
             };
             desk?: {
               word?: string;
               icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
                 mark: string;
-              };
-              sub?: {
-                kind: "none" | "until" | "greet" | "lane" | "stayed";
-              } | {
-                kind: "text";
-                text: string;
               };
             };
           };
@@ -22697,23 +22484,11 @@ export type ScanningSessionsDevicesCreateParams = {
               icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
                 mark: string;
               };
-              sub?: {
-                kind: "none" | "until" | "greet" | "lane" | "stayed";
-              } | {
-                kind: "text";
-                text: string;
-              };
             };
             desk?: {
               word?: string;
               icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
                 mark: string;
-              };
-              sub?: {
-                kind: "none" | "until" | "greet" | "lane" | "stayed";
-              } | {
-                kind: "text";
-                text: string;
               };
             };
           };
@@ -23163,23 +22938,11 @@ export type ScanningSessionsDevicesUpdateParams = {
               icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
                 mark: string;
               };
-              sub?: {
-                kind: "none" | "until" | "greet" | "lane" | "stayed";
-              } | {
-                kind: "text";
-                text: string;
-              };
             };
             desk?: {
               word?: string;
               icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
                 mark: string;
-              };
-              sub?: {
-                kind: "none" | "until" | "greet" | "lane" | "stayed";
-              } | {
-                kind: "text";
-                text: string;
               };
             };
           };

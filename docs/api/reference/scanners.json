@@ -4275,31 +4275,7 @@
         "nfc": false,
         "externalReaders": false
       },
-      "screenInfo": {
-        "rev": "d1e1bd672e404aac",
-        "media": ["wallet"],
-        "passes": [
-          {
-            "key": "a1b2a1b2a1b2a1b2",
-            "name": "Day pass",
-            "style": "generic",
-            "colors": {
-              "bg": "#112a4a",
-              "fg": "#112a4a",
-              "label": "#ffc400"
-            },
-            "art": {
-              "logo": "4c066393ab46e9bd0c3237e053d2552d2ed18416a64ca7f35d3e5c8ab5299d79",
-              "strip": "c49270a94583fff1fb2458e1bf8b83f2c45d4c13ba205791a92091a31b8e5a28",
-              "background": "b78d3f57b15c9f9f87dbea1e6e23fc269f48880930b7c8464fb0b7e2cdab00b7",
-              "icon": "34848b197bbbaeb3c50eecf673ba00ee34d855d87831f5ba7ce042fc98aec025",
-              "logoText": "Northwind"
-            }
-          }
-        ],
-        "more": 24,
-        "ways": ["reader"]
-      }
+      "screenInfo": {}
     }
   },
   "scanners.postScanningSessionsByIdStaffKitDoorGuide": {

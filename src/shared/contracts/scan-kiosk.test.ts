@@ -157,6 +157,8 @@ const ALLOWED = new Set([
   'screen.passes[].art.background',
   'screen.passes[].art.icon',
   'screen.passes[].art.logoText',
+  'screen.marks',
+  'screen.marks[]',
   'screen.more',
   'screen.ways',
   'screen.media[]',
@@ -220,11 +222,14 @@ describe('KioskConfigSchema, the privacy boundary', () => {
     };
     const parsed = KioskConfigSchema.parse({ ...config, screen });
     expect(strays(parsed)).toEqual([]);
-    const withId = { ...screen, passes: [{ ...screen.passes[0], templateId: 't1' }] };
-    expect(KioskConfigSchema.safeParse({ ...config, screen: withId }).success).toBe(false);
-    expect(
-      KioskConfigSchema.safeParse({ ...config, screen: { ...screen, templateId: 't1' } }).success,
-    ).toBe(false);
+    // The client read form drops what it does not know, so a template id never survives a parse.
+    const withId = {
+      ...screen,
+      templateId: 't1',
+      passes: [{ ...screen.passes[0], templateId: 't1' }],
+    };
+    const dropped = KioskConfigSchema.parse({ ...config, screen: withId });
+    expect(JSON.stringify(dropped)).not.toContain('templateId');
   });
   it('refuses an extra field nested in the walk-in or an agreement', () => {
     const agreement = { ...config.walkIn.agreements[0], acceptedBy: 'Sam' };

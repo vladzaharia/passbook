@@ -3,10 +3,12 @@ import {
   CustomerDisplaySettingsSchema,
   MARQUEE_PRESETS,
 } from './contracts/scan-customer-display.ts';
+import type { ReportedHardware } from './contracts/scan-hardware.ts';
 import { SCREEN_WAYS } from './contracts/scan-screen.ts';
 import {
   customerDisplayDefaults,
   HARDWARE_WAY,
+  type KioskWayFacts,
   kioskWaysOf,
   waysOf,
 } from './scan-screen-defaults.ts';
@@ -71,7 +73,10 @@ describe('kioskWaysOf', () => {
   it.each(Object.entries(HARDWARE_WAY))('parity: hardware kind %s', (kind, way) => {
     const staff = waysOf({ ...NONE, ...(way ? { [way]: true } : {}) });
     // A camera comes from its status on a kiosk, not from the hardware list.
-    const facts = kind === 'camera' ? { camera: 'available' as const } : { hardware: [{ kind }] };
+    const facts: KioskWayFacts =
+      kind === 'camera'
+        ? { camera: 'available' }
+        : { hardware: [{ kind: kind as ReportedHardware['kind'] }] };
     expect(kioskWaysOf(facts, true)).toEqual(staff);
   });
   it('knows every way a hardware kind can give', () => {

@@ -12,19 +12,6 @@ const SESSION_OPS = [
   'scan.postScanStaffStepUp',
   'session.getSession',
 ];
-const SCREEN_PASS_OPS = [
-  'scan.deleteScanStaff',
-  'scan.getScanKioskConfig',
-  'scan.getScanSession',
-  'scan.postScanPair',
-  'scan.postScanStaff',
-  'scan.postScanStaffBadge',
-  'scan.postScanStaffBadgePin',
-  'scan.postScanStaffExtend',
-  'scan.postScanStaffPin',
-  'scan.postScanStaffStepUp',
-  'scanners.postScanningSessionsJoinStaff',
-];
 const RESULT_CODE_OPS = [
   'developer.getLog',
   'passes.getPassesBulkRunsById',
@@ -164,9 +151,6 @@ export const PUBLIC: readonly Allowed[] = [
     at: ['card', 'paper'],
   }),
   once('key', CONFIG_KEY_OPS, 'group, zone or linkage key', { at: [''] }),
-  once('key', SCREEN_PASS_OPS, 'opaque accepted-pass key for the customer screen', {
-    at: ['passes'],
-  }),
   once('key', CONFIG_KEY_LIST_OPS, 'catalog, setting, group or zone key', { at: ['items'] }),
 
   // Harmless names, restricted to their place.

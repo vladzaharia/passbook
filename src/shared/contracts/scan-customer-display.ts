@@ -74,6 +74,11 @@ const DwellSchema = z
 
 /** A verdict word as stored or received: plain text, no lint. The lint runs on write only. */
 const StoredWordSchema = PlainLineSchema(20);
+/** The legacy session `refusedLine`: linted as the desk word, on write. */
+export const DeskLineSchema = PlainLineSchema(40).refine(
+  (line) => verdictLineIssue(line, 'desk', 40) === null,
+  'Name no reason and no refusal.',
+);
 /** The verdict slots a customer sees, guarded by the word lint (`verdict-words.ts`). */
 export const VerdictWordSchema = StoredWordSchema.superRefine((word, ctx) => {
   const issue = verdictWordIssue(word);
@@ -155,7 +160,9 @@ function lintVerdictWords(
 }
 /** The org's own sub line is a verdict word too: same rules, wider cap. */
 function lintSubLines(
-  slots: Partial<Record<VerdictWordSlot, { sub?: { kind: string; text?: string } }>> | undefined,
+  slots:
+    | { [name in 'in' | 'out' | 'value']?: { sub?: { kind: string; text?: string } } }
+    | undefined,
   ctx: z.RefinementCtx,
   path: (string | number)[],
 ) {

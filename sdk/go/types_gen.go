@@ -22525,39 +22525,39 @@ type ScanLookupRow struct {
 }
 
 type ScanOutcome struct {
-	CheckIn             *ScanOutcomeCheckIn  `json:"checkIn,omitempty"`
-	ScanID              *string              `json:"scanId"`
-	Kind                string               `json:"kind"`
-	Reason              *string              `json:"reason"`
-	Replay              bool                 `json:"replay"`
-	Action              map[string]any       `json:"action"`
-	Card                ScanCard             `json:"card"`
-	Previous            ScanPrevious         `json:"previous"`
-	Event               map[string]any       `json:"event,omitempty"`
-	Credential          map[string]any       `json:"credential,omitempty"`
-	Template            ScanTemplateRef      `json:"template"`
-	At                  *int64               `json:"at"`
-	CooldownRemainingMs *int64               `json:"cooldownRemainingMs"`
-	Value               map[string]any       `json:"value"`
-	Flags               []string             `json:"flags"`
-	Channel             *string              `json:"channel,omitempty"`
-	Overridable         bool                 `json:"overridable"`
-	ExitAllowed         *bool                `json:"exitAllowed,omitempty"`
-	Approvals           bool                 `json:"approvals"`
-	RequestHash         *string              `json:"requestHash,omitempty"`
-	Group               map[string]any       `json:"group"`
-	Bundle              map[string]any       `json:"bundle,omitempty"`
-	InBundle            *bool                `json:"inBundle,omitempty"`
-	Counts              ScanCounts           `json:"counts"`
-	Milestone           *string              `json:"milestone"`
-	UndoUntil           *int64               `json:"undoUntil"`
-	Access              map[string]any       `json:"access,omitempty"`
-	Admit               map[string]any       `json:"admit,omitempty"`
-	Tag                 map[string]any       `json:"tag,omitempty"`
-	Choose              map[string]any       `json:"choose,omitempty"`
-	Occupancy           map[string]any       `json:"occupancy,omitempty"`
-	Display             map[string]any       `json:"display"`
-	Customer            *ScanOutcomeCustomer `json:"customer,omitempty"`
+	CheckIn             *ScanOutcomeCheckIn `json:"checkIn,omitempty"`
+	ScanID              *string             `json:"scanId"`
+	Kind                string              `json:"kind"`
+	Reason              *string             `json:"reason"`
+	Replay              bool                `json:"replay"`
+	Action              map[string]any      `json:"action"`
+	Card                ScanCard            `json:"card"`
+	Previous            ScanPrevious        `json:"previous"`
+	Event               map[string]any      `json:"event,omitempty"`
+	Credential          map[string]any      `json:"credential,omitempty"`
+	Template            ScanTemplateRef     `json:"template"`
+	At                  *int64              `json:"at"`
+	CooldownRemainingMs *int64              `json:"cooldownRemainingMs"`
+	Value               map[string]any      `json:"value"`
+	Flags               []string            `json:"flags"`
+	Channel             *string             `json:"channel,omitempty"`
+	Overridable         bool                `json:"overridable"`
+	ExitAllowed         *bool               `json:"exitAllowed,omitempty"`
+	Approvals           bool                `json:"approvals"`
+	RequestHash         *string             `json:"requestHash,omitempty"`
+	Group               map[string]any      `json:"group"`
+	Bundle              map[string]any      `json:"bundle,omitempty"`
+	InBundle            *bool               `json:"inBundle,omitempty"`
+	Counts              ScanCounts          `json:"counts"`
+	Milestone           *string             `json:"milestone"`
+	UndoUntil           *int64              `json:"undoUntil"`
+	Access              map[string]any      `json:"access,omitempty"`
+	Admit               map[string]any      `json:"admit,omitempty"`
+	Tag                 map[string]any      `json:"tag,omitempty"`
+	Choose              map[string]any      `json:"choose,omitempty"`
+	Occupancy           map[string]any      `json:"occupancy,omitempty"`
+	Display             map[string]any      `json:"display"`
+	Customer            map[string]any      `json:"customer,omitempty"`
 }
 
 type ScanOutcomeCheckIn struct {
@@ -22568,53 +22568,6 @@ type ScanOutcomeCheckIn struct {
 	FirstAt    *int64 `json:"firstAt"`
 	ValidFrom  *int64 `json:"validFrom"`
 	ValidUntil *int64 `json:"validUntil"`
-}
-
-type ScanOutcomeCustomer struct {
-	V         int64                          `json:"v"`
-	Ref       string                         `json:"ref"`
-	At        int64                          `json:"at"`
-	Where     string                         `json:"where"`
-	Band      ScanOutcomeCustomerBand        `json:"band"`
-	Greet     *string                        `json:"greet"`
-	Chips     []ScanOutcomeCustomerChipsItem `json:"chips"`
-	Panel     map[string]any                 `json:"panel"`
-	Lines     []ScanOutcomeCustomerLinesItem `json:"lines"`
-	Milestone *string                        `json:"milestone"`
-	Test      bool                           `json:"test"`
-	Figure    *string                        `json:"figure,omitempty"`
-	Welcome   *string                        `json:"welcome,omitempty"`
-	Screen    string                         `json:"screen"`
-	Partial   *bool                          `json:"partial,omitempty"`
-	Direction *string                        `json:"direction,omitempty"`
-	Progress  *ScanOutcomeCustomerProgress   `json:"progress,omitempty"`
-	Until     *string                        `json:"until,omitempty"`
-	Glyph     *string                        `json:"glyph,omitempty"`
-	Mark      *string                        `json:"mark,omitempty"`
-	Route     *string                        `json:"route,omitempty"`
-	Lane      *string                        `json:"lane,omitempty"`
-}
-
-type ScanOutcomeCustomerBand struct {
-	Headline string  `json:"headline"`
-	Sub      *string `json:"sub"`
-}
-
-type ScanOutcomeCustomerChipsItem struct {
-	ID   string  `json:"id"`
-	Text string  `json:"text"`
-	Tone string  `json:"tone"`
-	Icon *string `json:"icon"`
-}
-
-type ScanOutcomeCustomerLinesItem struct {
-	Icon string `json:"icon"`
-	Text string `json:"text"`
-}
-
-type ScanOutcomeCustomerProgress struct {
-	N    int64 `json:"n"`
-	Goal int64 `json:"goal"`
 }
 
 type ScanPrevious = map[string]any
@@ -22746,7 +22699,7 @@ type ScanSession struct {
 	NoteSuggestions   []string                   `json:"noteSuggestions,omitempty"`
 	ResultFrame       *bool                      `json:"resultFrame,omitempty"`
 	Inputs            *ScanSessionInputs         `json:"inputs,omitempty"`
-	ScreenInfo        *ScanSessionScreenInfo     `json:"screenInfo,omitempty"`
+	ScreenInfo        map[string]any             `json:"screenInfo,omitempty"`
 }
 
 type ScanSessionIdentify struct {
@@ -22775,36 +22728,6 @@ type ScanSessionOrKiosk = any
 type ScanSessionOrKiosk2 struct {
 	Staff     map[string]any `json:"staff"`
 	ExpiresAt *int64         `json:"expiresAt"`
-}
-
-type ScanSessionScreenInfo struct {
-	Rev    string                            `json:"rev"`
-	Media  []string                          `json:"media"`
-	Passes []ScanSessionScreenInfoPassesItem `json:"passes"`
-	More   int64                             `json:"more"`
-	Ways   []string                          `json:"ways"`
-}
-
-type ScanSessionScreenInfoPassesItem struct {
-	Key    string                                `json:"key"`
-	Name   string                                `json:"name"`
-	Style  string                                `json:"style"`
-	Colors ScanSessionScreenInfoPassesItemColors `json:"colors"`
-	Art    ScanSessionScreenInfoPassesItemArt    `json:"art"`
-}
-
-type ScanSessionScreenInfoPassesItemArt struct {
-	Logo       *string `json:"logo"`
-	Strip      *string `json:"strip"`
-	Background *string `json:"background"`
-	Icon       *string `json:"icon"`
-	LogoText   *string `json:"logoText"`
-}
-
-type ScanSessionScreenInfoPassesItemColors struct {
-	Bg    string `json:"bg"`
-	Fg    string `json:"fg"`
-	Label string `json:"label"`
 }
 
 type ScanSessionStaffListItem struct {
@@ -23304,39 +23227,19 @@ type ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlots struct {
 type ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsDesk struct {
 	Word *string `json:"word,omitempty"`
 	Icon any     `json:"icon,omitempty"`
-	Sub  any     `json:"sub,omitempty"`
 }
 
 type ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsDeskIcon2 struct {
 	Mark string `json:"mark"`
 }
 
-type ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsDeskSub1 struct {
-	Kind string `json:"kind"`
-}
-
-type ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsDeskSub2 struct {
-	Kind string `json:"kind"`
-	Text string `json:"text"`
-}
-
 type ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsHold struct {
 	Word *string `json:"word,omitempty"`
 	Icon any     `json:"icon,omitempty"`
-	Sub  any     `json:"sub,omitempty"`
 }
 
 type ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsHoldIcon2 struct {
 	Mark string `json:"mark"`
-}
-
-type ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsHoldSub1 struct {
-	Kind string `json:"kind"`
-}
-
-type ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsHoldSub2 struct {
-	Kind string `json:"kind"`
-	Text string `json:"text"`
 }
 
 type ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsIn struct {
@@ -23760,39 +23663,19 @@ type ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlots struct {
 type ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsDesk struct {
 	Word *string `json:"word,omitempty"`
 	Icon any     `json:"icon,omitempty"`
-	Sub  any     `json:"sub,omitempty"`
 }
 
 type ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsDeskIcon2 struct {
 	Mark string `json:"mark"`
 }
 
-type ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsDeskSub1 struct {
-	Kind string `json:"kind"`
-}
-
-type ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsDeskSub2 struct {
-	Kind string `json:"kind"`
-	Text string `json:"text"`
-}
-
 type ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsHold struct {
 	Word *string `json:"word,omitempty"`
 	Icon any     `json:"icon,omitempty"`
-	Sub  any     `json:"sub,omitempty"`
 }
 
 type ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsHoldIcon2 struct {
 	Mark string `json:"mark"`
-}
-
-type ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsHoldSub1 struct {
-	Kind string `json:"kind"`
-}
-
-type ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsHoldSub2 struct {
-	Kind string `json:"kind"`
-	Text string `json:"text"`
 }
 
 type ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsIn struct {
@@ -25016,39 +24899,19 @@ type ScannersCreateParamsSettingsDisplayCustomerVerdictSlots struct {
 type ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsDesk struct {
 	Word *string `json:"word,omitempty"`
 	Icon any     `json:"icon,omitempty"`
-	Sub  any     `json:"sub,omitempty"`
 }
 
 type ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsDeskIcon2 struct {
 	Mark string `json:"mark"`
 }
 
-type ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsDeskSub1 struct {
-	Kind string `json:"kind"`
-}
-
-type ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsDeskSub2 struct {
-	Kind string `json:"kind"`
-	Text string `json:"text"`
-}
-
 type ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsHold struct {
 	Word *string `json:"word,omitempty"`
 	Icon any     `json:"icon,omitempty"`
-	Sub  any     `json:"sub,omitempty"`
 }
 
 type ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsHoldIcon2 struct {
 	Mark string `json:"mark"`
-}
-
-type ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsHoldSub1 struct {
-	Kind string `json:"kind"`
-}
-
-type ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsHoldSub2 struct {
-	Kind string `json:"kind"`
-	Text string `json:"text"`
 }
 
 type ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsIn struct {
@@ -25361,39 +25224,19 @@ type ScannersUpdateParamsSettingsDisplayCustomerVerdictSlots struct {
 type ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsDesk struct {
 	Word *string `json:"word,omitempty"`
 	Icon any     `json:"icon,omitempty"`
-	Sub  any     `json:"sub,omitempty"`
 }
 
 type ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsDeskIcon2 struct {
 	Mark string `json:"mark"`
 }
 
-type ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsDeskSub1 struct {
-	Kind string `json:"kind"`
-}
-
-type ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsDeskSub2 struct {
-	Kind string `json:"kind"`
-	Text string `json:"text"`
-}
-
 type ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsHold struct {
 	Word *string `json:"word,omitempty"`
 	Icon any     `json:"icon,omitempty"`
-	Sub  any     `json:"sub,omitempty"`
 }
 
 type ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsHoldIcon2 struct {
 	Mark string `json:"mark"`
-}
-
-type ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsHoldSub1 struct {
-	Kind string `json:"kind"`
-}
-
-type ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsHoldSub2 struct {
-	Kind string `json:"kind"`
-	Text string `json:"text"`
 }
 
 type ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsIn struct {
@@ -26316,39 +26159,19 @@ type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlots str
 type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsDesk struct {
 	Word *string `json:"word,omitempty"`
 	Icon any     `json:"icon,omitempty"`
-	Sub  any     `json:"sub,omitempty"`
 }
 
 type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsDeskIcon2 struct {
 	Mark string `json:"mark"`
 }
 
-type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsDeskSub1 struct {
-	Kind string `json:"kind"`
-}
-
-type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsDeskSub2 struct {
-	Kind string `json:"kind"`
-	Text string `json:"text"`
-}
-
 type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsHold struct {
 	Word *string `json:"word,omitempty"`
 	Icon any     `json:"icon,omitempty"`
-	Sub  any     `json:"sub,omitempty"`
 }
 
 type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsHoldIcon2 struct {
 	Mark string `json:"mark"`
-}
-
-type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsHoldSub1 struct {
-	Kind string `json:"kind"`
-}
-
-type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsHoldSub2 struct {
-	Kind string `json:"kind"`
-	Text string `json:"text"`
 }
 
 type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsIn struct {
@@ -26858,39 +26681,19 @@ type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlots str
 type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsDesk struct {
 	Word *string `json:"word,omitempty"`
 	Icon any     `json:"icon,omitempty"`
-	Sub  any     `json:"sub,omitempty"`
 }
 
 type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsDeskIcon2 struct {
 	Mark string `json:"mark"`
 }
 
-type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsDeskSub1 struct {
-	Kind string `json:"kind"`
-}
-
-type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsDeskSub2 struct {
-	Kind string `json:"kind"`
-	Text string `json:"text"`
-}
-
 type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsHold struct {
 	Word *string `json:"word,omitempty"`
 	Icon any     `json:"icon,omitempty"`
-	Sub  any     `json:"sub,omitempty"`
 }
 
 type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsHoldIcon2 struct {
 	Mark string `json:"mark"`
-}
-
-type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsHoldSub1 struct {
-	Kind string `json:"kind"`
-}
-
-type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsHoldSub2 struct {
-	Kind string `json:"kind"`
-	Text string `json:"text"`
 }
 
 type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsIn struct {

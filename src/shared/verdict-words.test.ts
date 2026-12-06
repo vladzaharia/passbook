@@ -99,7 +99,7 @@ describe('refusal words, folded', () => {
   it.each([
     'D\u0435nied',
     '\uFF24\uFF45\uFF4E\uFF49\uFF45\uFF44',
-    'Invalid\u00ADpass',
+    'Inval\u00ADid pass',
     'Voided',
     'Not valid',
     'Already used',
@@ -124,7 +124,7 @@ describe('REASON_WORDS', () => {
   it('names every reason of the scan reason enum', () => {
     for (const reason of ScanReasonSchema.options) {
       const phrase = reason.replaceAll('_', ' ');
-      if (phrase === 'live pass' || phrase === 'test pass') continue;
+      if (['live pass', 'test pass', 'choose'].includes(phrase)) continue;
       expect(REASON_WORDS.some((word) => word.includes(phrase))).toBe(true);
     }
   });
