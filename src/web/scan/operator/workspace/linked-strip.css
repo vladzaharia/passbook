@@ -11,7 +11,8 @@
 .op-linked-row {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 0 8px;
   margin: 0;
   min-width: 0;
   font-size: 13px;
@@ -27,9 +28,7 @@
 }
 .op-linked-last {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .op-linked-last em {
   font-style: normal;
