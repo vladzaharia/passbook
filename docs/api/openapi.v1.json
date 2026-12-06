@@ -184706,7 +184706,7 @@
           "resource": "platform.assistantBudget",
           "method": "retrieve"
         },
-        "description": "Assistant spend against the monthly budget, the thresholds hit this month and the kill switch.",
+        "description": "Ask Buddy spend against the monthly budget, the thresholds hit this month and the kill switch.",
         "x-sign-in": "idp",
         "x-codes": [
           "FORBIDDEN",
@@ -218522,7 +218522,7 @@
           "resource": "assistant",
           "method": "retrieveStatus"
         },
-        "description": "Whether the pass assistant can be used by the organization, why not if it cannot, and the credits used this period.",
+        "description": "Whether Ask Buddy can be used by the organization, why not if it cannot, and the credits used this period.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -218621,7 +218621,7 @@
           "resource": "assistant",
           "method": "retrieveTemplateHistory"
         },
-        "description": "Per template version an assistant run saved: the run, credits spent, the caller's own prompt, and a restored mark when the head moved back onto an older version.",
+        "description": "Per template version an Ask Buddy run saved: the run, credits spent, the caller's own prompt, and a restored mark when the head moved back onto an older version.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
