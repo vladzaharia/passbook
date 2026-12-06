@@ -212,6 +212,8 @@ export const EPOCH_TABLES: EpochTable[] = [
       'pin_issued_at',
       'pin_issued_binding',
       'pin_issue_repeats',
+      // Identify mode (0558): read-only, and `mayIdentify` reads the staff row on each request, so no grant fences on it.
+      'identify',
     ],
     fixed: ['id', 'created_at', 'created_by'],
   },
