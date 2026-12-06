@@ -7,7 +7,7 @@ import {
   KioskScreenInfoSchema,
 } from '../../../shared/contracts/scan-kiosk-screen.ts';
 import { createApp } from '../../app.ts';
-import { first, run } from '../../platform/db.ts';
+import { run } from '../../platform/db.ts';
 import * as builder from '../passes/builder.ts';
 import { createScannerStore } from '../scan/auth-store.ts';
 import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
@@ -211,7 +211,9 @@ describe('KioskConfig.screen', () => {
       const foreign = await kit.scanTemplate('Foreign', SCAN);
       const hidden = await kit.scanTemplate('Hidden', SCAN, NO_RELEASE);
       const blueprint = await kit.scanTemplate('Blueprint', SCAN);
-      const shared = await kit.scanTemplate('Shared', SCAN);
+      const shared = await kit.scanTemplate('Shared', SCAN, {
+        passStyle: { description: 'Shared pass' },
+      });
       await mutate(foreign, "org_id = 'OTHER'");
       await mutate(hidden, 'org_id = NULL, shared = 0');
       await mutate(blueprint, 'blueprint = 1');
@@ -222,15 +224,20 @@ describe('KioskConfig.screen', () => {
         {},
         { templateIds: [], settings: { acceptAllTemplates: true } },
       );
-      const { config, text } = await configOf(k.headers);
-      const eligible = await first<{ n: number }>(
+      // The database outlives each test, so earlier tests' platform templates are still listed; they
+      // resolve to nothing here yet crowd the 12-pass cap in tie order. Retire them.
+      await run(
         kit.env.DB,
-        `SELECT COUNT(*) AS n FROM templates WHERE status = 'active' AND blueprint = 0
-           AND id IN (?, ?, ?, ?, ?, ?) AND (org_id = ? OR (org_id IS NULL AND shared = 1))`,
-        [templateId, foreign, hidden, blueprint, shared, kit.template.id, kit.org.id],
+        `UPDATE templates SET status = 'archived' WHERE org_id IS NULL AND id NOT IN (?, ?)`,
+        [shared, kit.template.id],
       );
-      expect(eligible?.n).toBeGreaterThanOrEqual(2);
-      expect(config.screen?.passes).toHaveLength(eligible?.n ?? -1);
+      const { config, text } = await configOf(k.headers);
+      // The org's own first, then the platform's by name: Gym, Shared, then the kit's template.
+      expect(config.screen?.passes.map((p) => p.name)).toEqual([
+        'Test pass',
+        'Shared pass',
+        'Test pass',
+      ]);
       noIds(text, templateId, foreign, hidden, blueprint, shared);
     });
 
