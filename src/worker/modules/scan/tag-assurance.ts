@@ -14,7 +14,7 @@ type Assurance = ScanTag['assurance'];
 const MAX_SKIPPED = 8;
 
 /** Whether a set of accepted codes (a door's `checkIn.acceptedCodes`, a template's) takes a tag of this tier. Absent: any. */
-export const levelAllows = (kinds: AcceptedCodes | null | undefined, tag: Assurance): boolean =>
+export const levelAllows = (kinds: Readonly<AcceptedCodes> | null | undefined, tag: Assurance): boolean =>
   kinds == null || kinds.includes(tag === 'secure' ? 'secure-nfc' : 'basic-nfc');
 
 /** Whether a tag may admit on, or bind to, the candidate by its active release. An unreadable snapshot fails closed. */
