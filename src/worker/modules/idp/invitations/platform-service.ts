@@ -216,15 +216,6 @@ export async function createPlatformInvitation(
   const developer = input.developer || input.platformAdmin;
   assertSupportSignsIn({ ...input, developer, org: input.orgs[0] });
   await assertLive(ctx, { developer, org: input.orgs.some((o) => !isStaffOnly(o)) });
-  // The row keeps its first Console org in the head columns; a row of Staff-only orgs needs another grant to be valid.
-  if (
-    input.orgs.length > 0 &&
-    input.orgs.every(isStaffOnly) &&
-    !(developer || input.support || input.personal || input.groups.length > 0)
-  )
-    throw new ValidationError(PROVISION_COPY.staffAlone, [
-      { path: 'orgs.0.roles', message: PROVISION_COPY.staffAlone },
-    ]);
   await assertGroupsKnown(ctx, input.groups);
   const orgNames: (string | null)[] = [];
   for (const [i, o] of input.orgs.entries()) orgNames.push(await checkOrgAt(ctx, actor, o, i));

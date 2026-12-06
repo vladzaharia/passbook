@@ -321,13 +321,56 @@ describe('staff without Console', () => {
     expect(await auditsOf('scan_staff.link', r.orgId)).toHaveLength(1);
   });
 
-  it('refuses Staff alone with nothing else to grant', async () => {
-    const bad = await invite({
+  it('Staff alone in one org is a valid invitation: a staff link, no membership, no console group', async () => {
+    const inv = await made({
       orgs: [{ mode: 'existing', orgId: r.orgId, roles: [], staff: true }],
     });
-    const body = (await bad.res.json()) as { issues?: { path: string }[] };
-    expect(bad.res.status).toBe(422);
+    const stored = await rowsOf(
+      r,
+      'SELECT developer, personal, support, platform_admin, org_staff, groups FROM platform_invitations WHERE id = ?',
+      [inv.id],
+    );
+    expect(stored).toEqual([
+      { developer: 0, personal: 0, support: 0, platform_admin: 0, org_staff: 0, groups: '[]' },
+    ]);
+    const p = await signedIn(inv.secret);
+    expect((await accept(inv.secret, p.session.headers)).status).toBe(200);
+    expect(await memberRoles(p.user.id)).toEqual({});
+    expect(await staffRows(p.user.id)).toHaveLength(1);
+    expect((await groupsOf(p.user.id)).map((g) => g.group_key)).not.toContain('passbook_console');
+    expect(await auditsOf('org_membership.create', r.orgId)).toHaveLength(0);
+    expect(await auditsOf('scan_staff.link', r.orgId)).toHaveLength(1);
+  });
+
+  it('Staff alone in two orgs links both and makes no membership', async () => {
+    const two = await secondOrg();
+    const inv = await made({
+      orgs: [
+        { mode: 'existing', orgId: r.orgId, roles: [], staff: true },
+        { mode: 'existing', orgId: two.id, roles: [], staff: true },
+      ],
+    });
+    const p = await signedIn(inv.secret);
+    expect((await accept(inv.secret, p.session.headers)).status).toBe(200);
+    expect(await memberRoles(p.user.id)).toEqual({});
+    expect((await staffRows(p.user.id)).map((s) => s.org_id).sort()).toEqual(
+      [r.orgId, two.id].sort(),
+    );
+  });
+
+  it('refuses a row with no roles and no staff, and a new org without Console roles', async () => {
+    const empty = await invite({
+      orgs: [{ mode: 'existing', orgId: r.orgId, roles: [], staff: false }],
+    });
+    const body = (await empty.res.json()) as { issues?: { path: string }[] };
+    expect(empty.res.status).toBe(422);
     expect(body.issues?.map((x) => x.path)).toEqual(['orgs.0.roles']);
+    const fresh = await invite({
+      orgs: [
+        { mode: 'new', name: 'Fresh', slug: 'fresh-one', preset: 'legacy', staff: true, roles: [] },
+      ],
+    });
+    expect(fresh.res.status).toBe(422);
   });
 
   it('Console and Staff together make both', async () => {
