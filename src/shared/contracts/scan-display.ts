@@ -13,7 +13,7 @@ export const ScanIconSchema = z.enum(SCAN_ICONS);
 export const ScanIconReadSchema = z.preprocess(
   (id) => (SCAN_ICONS.some((known) => known === id) ? id : 'info'),
   ScanIconSchema,
-);
+).meta({ type: 'string', enum: [...SCAN_ICONS] });
 export const ScanDisplayToneSchema = z.enum(['neutral', 'teal', 'violet', 'gold']);
 export const ScanNoteToneSchema = z.enum(['neutral', 'info', 'attention']);
 export const ScanDisplayScreenSchema = z.enum(['ready', 'ok', 'heads_up', 'refused']);

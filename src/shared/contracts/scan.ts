@@ -276,7 +276,12 @@ export const ScanOutcomeBaseSchema = z.object({
   /** The outcome's screen. Null for system screens and unknown passes, so refusals stay byte-equal across orgs. */
   display: ScanDisplayReadSchema.nullable(),
   /** The customer screen's body, for a device that reports `native.customerDisplay.active` (the Duo outer screen). */
-  customer: ScanCustomerViewReadSchema.optional().catch(undefined),
+  customer: ScanCustomerViewReadSchema.optional()
+    .catch(undefined)
+    .meta({
+      type: 'object',
+      description: 'Same fields as the customer view. Unreadable is absent.',
+    }),
 });
 /** A `choose` outcome is pinned to a non-overridable `heads_up`, so an older client cannot show it as `ok`. */
 export const ScanOutcomeSchema = ScanOutcomeBaseSchema.superRefine(refineChooseOutcome);
