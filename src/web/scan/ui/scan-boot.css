@@ -23,7 +23,7 @@
 .scan-shell:has(> .scan-capsule) > .scan-card-layer[data-mode="boot"] {
   padding-top: calc(env(safe-area-inset-top, 0px) + 72px);
 }
-.scan-shell:has(> .scan-dock) > .scan-card-layer[data-mode="boot"] {
+.scan-shell:has(> .scan-input-bar) > .scan-card-layer[data-mode="boot"] {
   padding-bottom: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px) + 12px);
 }
 .scan-stage {

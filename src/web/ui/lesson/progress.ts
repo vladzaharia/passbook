@@ -10,6 +10,7 @@ import {
 } from '../../../shared/contracts/tours.ts';
 import { api } from '../../lib/api.ts';
 import { personKey } from '../../lib/person.ts';
+import { parseAdminPath } from '../../lib/scope.ts';
 import { mayWriteProgress } from '../tour/progress.ts';
 
 /** A person's lesson progress by lesson id. */
@@ -32,6 +33,14 @@ const RowSchema = LessonProgressSchema.extend({
   context: LessonContextSchema.nullable().default(null),
 });
 const AnswerSchema = z.strictObject({ items: z.array(RowSchema) });
+
+/** A write that carries a context names the org it is for, so the server can check the entities. */
+export function lessonPath(lessonId: string, next: SetLessonProgress): string {
+  const scope = parseAdminPath(window.location.pathname).scope;
+  const orgId = scope?.kind === 'org' ? scope.orgId : undefined;
+  const base = `${PATH}/${encodeURIComponent(lessonId)}`;
+  return next.context && orgId ? `${base}?orgId=${encodeURIComponent(orgId)}` : base;
+}
 
 /** The browser's copy for the current person; nothing when storage is blocked or the copy is bad. */
 export function readLocal(): LessonProgressMap {
@@ -118,7 +127,7 @@ export function useSetLessonProgress(): (lessonId: string, next: SetLessonProgre
     // One write at a time, in the order made, so a late step cannot land after the end.
     scope: { id: 'lessons' },
     mutationFn: ({ lessonId, next }: { lessonId: string; next: SetLessonProgress }) =>
-      api.put(`${PATH}/${encodeURIComponent(lessonId)}`, RowSchema, next),
+      api.put(lessonPath(lessonId, next), RowSchema, next),
     onSuccess: (row) => {
       const map = mergeLessonProgress(
         [row],

@@ -18,6 +18,7 @@ import { clearHapticSender, setHapticSender } from './haptics.ts';
 import { getNativeCapabilities, setNativeCapabilities } from './native-capabilities.ts';
 import { createDiagnosticsForwarder } from './native-shell-diagnostics.ts';
 import { clearStepUpBridge, registerStepUpBridge } from './step-up-native.ts';
+import { setThermalState } from './thermal-state.ts';
 
 interface Deps {
   session: () => ScanSession;
@@ -105,7 +106,12 @@ export function createNativeRuntime(d: Deps) {
     },
     readers: d.readers,
     advertiseReaders: d.readers?.advertise,
-    shell: { crashReports: (reports) => void forward(reports) },
+    shell: {
+      crashReports: (reports) => void forward(reports),
+      deviceMode(event) {
+        if (event.event === 'power') setThermalState(event.thermalState);
+      },
+    },
     capabilities(value) {
       void setNativeCapabilities(value).then((snapshot) => {
         // A fold or a display change can add or drop cameras: look again, not on the first snapshot.

@@ -69,16 +69,6 @@ p.scan-ask {
 .scan-ask:is([data-stage="waiting"], [data-stage="claimed"]) > button {
   flex: 1 1 10rem;
 }
-/* The dock grows upward for the ask row instead of clipping it. */
-.scan-dock:has(.scan-ask) {
-  height: auto;
-  min-height: calc(var(--dock-h) - 42px + max(42px, env(safe-area-inset-bottom, 0px) + 8px));
-}
-@media (min-width: 1024px) {
-  .scan-dock:has(.scan-ask) {
-    min-height: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px));
-  }
-}
 .scan-dock-row > .scan-ask:is([data-stage="waiting"], [data-stage="claimed"]) > button {
   flex: 0 0 auto;
   min-width: 10rem;
@@ -93,10 +83,6 @@ p.scan-ask {
 }
 .scan-dock-row > .scan-ask > button {
   min-height: var(--scan-row-h, 56px);
-}
-/* The dock grows for the ask row: the buddy leaves rather than cover a control. */
-.scan-shell:has(.scan-dock .scan-ask) > .scan-buddy-seat {
-  opacity: 0;
 }
 /* Short card: the ask row tightens the body so Cancel stays in view. */
 .scan-result-body:has(> .scan-ask) {

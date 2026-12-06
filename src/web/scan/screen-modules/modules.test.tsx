@@ -70,6 +70,15 @@ describe('AcceptedHere', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it("look='inline' adds the modifier class; the default does not", () => {
+    const { container, rerender } = render(
+      <AcceptedHere media={[...MEDIA]} passes={[]} more={0} look="inline" />,
+    );
+    expect(container.querySelector('section')).toHaveClass('sm-acc-inline');
+    rerender(<AcceptedHere media={[...MEDIA]} passes={[]} more={0} />);
+    expect(container.querySelector('section')).not.toHaveClass('sm-acc-inline');
+  });
+
   it('leads with illustrated media tiles, each with a label', () => {
     const { container } = render(<AcceptedHere media={[...MEDIA, 'code']} passes={[]} more={0} />);
     expect(screen.getAllByRole('listitem').map((e) => e.textContent)).toEqual([

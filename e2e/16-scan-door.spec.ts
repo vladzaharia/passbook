@@ -139,7 +139,7 @@ test('pair, Android barcode check-in, duplicate protection and undo', async ({ b
         else await expect(shell).toHaveAttribute('data-wide', '');
         await expect(page.getByTestId('scan-result')).toBeVisible();
         const box = await page.getByTestId('scan-result').boundingBox();
-        const dock = await page.getByTestId('scan-dock').boundingBox();
+        const dock = await page.getByTestId('scan-input-bar').boundingBox();
         if (width < CONSOLE_MIN_WIDTH) {
           // Camera-first: the verdict is a bottom sheet joined to the input bar; the buddy steps aside.
           const top = 117;

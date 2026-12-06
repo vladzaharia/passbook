@@ -1,0 +1,212 @@
+/* P4 Receipt */
+.cstage .rc .tx {
+  align-items: center;
+}
+.cstage .rc .lr {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0;
+  color: var(--ink2);
+  font-size: var(--mq-greet);
+  font-weight: 700;
+}
+.cstage .rc .lr .sm .gl {
+  width: calc(var(--mq-greet) * 1.25);
+  height: calc(var(--mq-greet) * 1.25);
+}
+.cstage .rc .fg {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--mq-figure);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cstage .rc-wrap {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.cstage .rc-wrap > .bdy {
+  flex: 1;
+}
+@media (max-aspect-ratio: 1 / 1) {
+  .cstage .rc {
+    --gl: calc(var(--mq-verdict) * 2.3);
+  }
+  .cstage .rc .bdy .hl {
+    font-size: calc(var(--mq-verdict) * 1.3);
+    line-height: 1.02;
+  }
+  .cstage .rc .fg {
+    font-size: calc(var(--mq-figure) * 1.3);
+  }
+  .cstage .rc .lr {
+    font-size: calc(var(--mq-greet) * 1.15);
+  }
+  .cstage .rc .bdy {
+    gap: var(--s8);
+  }
+}
+/* P5 Frame: a poster, and the scanner's compact ResultSheet docked at the bottom. */
+.cstage .layer.fp {
+  --sheet-radius: 24px;
+  --sheet-compact-max: 248px;
+  --sheet-swap: 150ms;
+  --scan-card-w: calc(var(--u) * 118);
+}
+.cstage .fp .base {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+.cstage .fp .poster {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--org) 62%, #000), var(--org) 70%);
+}
+.cstage .fp .poster b {
+  position: absolute;
+  left: var(--pad);
+  top: 22%;
+  max-width: 60%;
+  color: #fff;
+  font-size: calc(var(--mq-verdict) * 1.4);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.cstage .fp .poster i {
+  position: absolute;
+  border-radius: 50%;
+}
+.cstage .fp .poster .pa {
+  right: -8%;
+  top: -14%;
+  width: 52%;
+  aspect-ratio: 1;
+  background: rgb(255 255 255 / 0.12);
+}
+.cstage .fp .poster .pb {
+  right: 14%;
+  bottom: 8%;
+  width: 26%;
+  aspect-ratio: 1;
+  border: calc(var(--fw) * 1.6) solid rgb(255 255 255 / 0.18);
+}
+/* A verdict dims the poster toward its wash, so the sheet leads. */
+.cstage
+  .fp:is([data-slot="in"], [data-slot="out"], [data-slot="desk"], [data-slot="undone"])
+  .poster {
+  filter: grayscale(1) contrast(0.7);
+}
+.cstage
+  .fp:is([data-slot="in"], [data-slot="out"], [data-slot="desk"], [data-slot="undone"])
+  .base::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.86;
+  background: var(--wv-wash, var(--stage));
+}
+.cstage .fsh {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--fw) * 2.5);
+  z-index: 4;
+  display: flex;
+  justify-content: center;
+  padding-inline: var(--fw);
+}
+.cstage .fp .scan-sheet {
+  width: min(100%, 66.5%);
+}
+.cstage .fp .scan-grab,
+.cstage .fp .scan-result-grab {
+  display: none;
+}
+.cstage .fp .scan-sheet .scan-result.fp-card,
+.cstage .fp .scan-sheet[data-detent] .scan-result.fp-card {
+  --v-sheet: var(--wv-sheet, var(--stage));
+  max-height: none;
+  overflow: visible;
+  padding: var(--s6);
+  background: var(--v-sheet);
+  color: var(--ink);
+  border: 1px solid var(--wv-frame, var(--pk-border, transparent));
+  border-radius: calc(var(--sheet-radius) * 1.25);
+}
+.cstage .fan {
+  position: relative;
+  flex: none;
+  width: calc(var(--mq-verdict) * 1.5);
+  height: calc(var(--mq-verdict) * 1.2);
+}
+.cstage .fan i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 62%;
+  border-radius: 10px;
+  background: var(--wv-frame, var(--ink));
+  border: 2px solid var(--v-sheet, var(--stage));
+  transform-origin: 20% 90%;
+}
+.cstage .fan i:nth-child(1) {
+  opacity: 0.4;
+  transform: rotate(-12deg);
+}
+.cstage .fan i:nth-child(2) {
+  opacity: 0.7;
+  left: 16%;
+  transform: rotate(-2deg);
+}
+.cstage .fan i:nth-child(3) {
+  left: 32%;
+  transform: rotate(9deg);
+}
+.cstage .fp-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+}
+.cstage .fp-row .gl,
+.cstage .fp-row .ld {
+  width: calc(var(--mq-verdict) * 1.2);
+  height: calc(var(--mq-verdict) * 1.2);
+}
+.cstage .fp-row .tx {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+}
+.cstage .fp .vw {
+  margin: 0;
+  color: var(--wv-frame, var(--ink));
+  font-size: calc(var(--mq-verdict) * 0.8);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.cstage .fp .gw {
+  font-size: var(--mq-greet);
+  font-weight: 700;
+  color: var(--ink2);
+  line-height: 1.1;
+}
+@media (max-aspect-ratio: 1 / 1) {
+  .cstage .fp .scan-sheet {
+    width: 100%;
+  }
+  .cstage .fp-row {
+    flex-wrap: wrap;
+  }
+}

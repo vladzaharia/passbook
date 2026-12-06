@@ -78,3 +78,31 @@ describe('staff note retention', () => {
     expect(await present(fresh)).toBe(true);
   });
 });
+
+describe('help request note retention', () => {
+  it('a swept help request takes its notes with it; an open one keeps them', async () => {
+    const o = await rk.org();
+    const help = async (state: string) => {
+      const id = rk.kit.fx.ids.id();
+      await run(
+        db(),
+        `INSERT INTO scan_help_requests (id, org_id, mode, session_id, requester_scanner_id, kind, topic, needs, state, raised_at, expires_at, idempotency_key)
+         VALUES (?, ?, 'live', 's', 'sc', 'help', 'scanner_help', 'desk', ?, ?, ?, ?)`,
+        [id, o.orgId, state, rk.kit.clock.now() - 4000 * DAY, rk.kit.clock.now() - 3999 * DAY, id],
+      );
+      await run(
+        db(),
+        "INSERT INTO scan_help_notes (id, org_id, request_id, at, body, idempotency_key) VALUES (?, ?, ?, 1, 'text', 'k')",
+        [`n-${id}`, o.orgId, id],
+      );
+      return `n-${id}`;
+    };
+    const gone = await help('cancelled');
+    const open = await help('open');
+    await sweepClass(rk.kit.ctx, 'scans', undefined, 'scan_help');
+    const there = async (id: string) =>
+      (await all(db(), 'SELECT 1 FROM scan_help_notes WHERE id = ?', [id])).length === 1;
+    expect(await there(gone)).toBe(false);
+    expect(await there(open)).toBe(true);
+  });
+});

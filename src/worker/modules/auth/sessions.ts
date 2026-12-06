@@ -4,6 +4,7 @@ import type { AppEnv } from '../../platform/env.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { parseRoles } from '../../platform/json-column.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { ringCancelledJobs } from '../scan/device-job-cancel.ts';
 import { breakglassSessionLive } from './breakglass-live.ts';
 import * as repo from './repo-sessions.ts';
 import { auditSessionRefusal } from './session-refusal.ts';
@@ -178,8 +179,18 @@ export function createSessionStore(env: AppEnv, clock: Clock = systemClock): Ses
 export const revokeOne = (ctx: ServiceContext, idHash: string) =>
   repo.revokeSession(ctx.env.DB, idHash, ctx.clock.now());
 
-export const revokeAllForUser = (ctx: ServiceContext, userId: string, exceptIdHash?: string) =>
-  repo.revokeUserSessions(ctx.env.DB, userId, ctx.clock.now(), exceptIdHash);
+export async function revokeAllForUser(
+  ctx: ServiceContext,
+  userId: string,
+  exceptIdHash?: string,
+): Promise<number> {
+  const { count, jobs } = await repo.revokeUserSessions(ctx, userId, ctx.clock.now(), exceptIdHash);
+  await ringCancelledJobs(
+    ctx,
+    jobs.map((j) => ({ orgId: j.orgId, mode: j.mode, scannerId: j.scannerId, jobId: j.id })),
+  );
+  return count;
+}
 
 /**
  * Ends a person's sessions, keeping `except`. A caller who signed in by email link ends only email-link

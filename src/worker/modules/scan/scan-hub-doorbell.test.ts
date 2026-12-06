@@ -33,4 +33,9 @@ describe('doorbellSockets', () => {
       'staff-a1',
     ]);
   });
+
+  it('an empty scanner id rings nobody, not every device', () => {
+    expect(doorbellSockets(state, { scannerId: '' }, false)).toEqual([]);
+    expect(doorbellSockets(state, { scannerId: '' }, true)).toEqual([]);
+  });
 });
