@@ -2557,6 +2557,10 @@ POST /api/v1/scan/help/:id/cancel
 POST /api/v1/scan/help/:id/cancel
 POST /api/v1/scan/help/:id/cancel
 POST /api/v1/scan/help/:id/cancel
+POST /api/v1/scan/help/:id/notes
+POST /api/v1/scan/help/:id/notes
+POST /api/v1/scan/help/:id/notes
+POST /api/v1/scan/help/:id/notes
 ALL /api/v1/scan/approvals/override
 ALL /api/v1/scan/approvals/override/*
 POST /api/v1/scan/approvals/override

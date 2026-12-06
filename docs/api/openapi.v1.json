@@ -261066,6 +261066,144 @@
         ]
       }
     },
+    "/api/v1/scan/help/{id}/notes": {
+      "post": {
+        "summary": "Add a note to your help request",
+        "tags": [
+          "scan"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 280
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "body",
+                  "idempotencyKey"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "body": "Waiver signed on paper; scan it to the file.",
+                "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "at": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "body": {
+                      "type": "string",
+                      "maxLength": 280
+                    },
+                    "by": {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    "side": {
+                      "type": "string",
+                      "enum": [
+                        "requester",
+                        "responder"
+                      ]
+                    },
+                    "inFlight": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "at",
+                    "body",
+                    "by",
+                    "side",
+                    "inFlight"
+                  ]
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-000000000043",
+                  "at": 1795570500000,
+                  "body": "Waiver signed on paper; scan it to the file.",
+                  "by": "Sam Rivera",
+                  "side": "requester",
+                  "inFlight": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanHelpByIdNotes",
+        "x-sdk": {
+          "resource": "terminal.help",
+          "method": "addHelpNote",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
     "/api/v1/scan/approvals/override": {
       "post": {
         "summary": "Open an in-person override for an action",

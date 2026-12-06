@@ -8155,5 +8155,19 @@
         }
       ]
     }
+  },
+  "scan.postScanHelpByIdNotes": {
+    "request": {
+      "body": "Waiver signed on paper; scan it to the file.",
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000043",
+      "at": 1795570500000,
+      "body": "Waiver signed on paper; scan it to the file.",
+      "by": "Sam Rivera",
+      "side": "requester",
+      "inFlight": false
+    }
   }
 }
