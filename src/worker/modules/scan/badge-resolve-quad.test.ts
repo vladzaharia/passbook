@@ -50,6 +50,26 @@ describe('badge read of a QuadCode', () => {
     });
   });
 
+  it('a guest QuadCode is never a badge', async () => {
+    const { pass } = await bk.linked();
+    const code = await quadFor(pass);
+    // Rows are immutable, so swap the pass row for a guest row with the same ref.
+    const row = await first<Record<string, unknown>>(
+      bk.db,
+      "SELECT * FROM pass_quad_codes WHERE pass_id = ? AND source = 'pass'",
+      [pass.id],
+    );
+    if (!row) throw new Error('no quad row');
+    await run(bk.db, 'DELETE FROM pass_quad_codes WHERE id = ?', [row.id as string]);
+    const cols = Object.keys(row);
+    await run(
+      bk.db,
+      `INSERT INTO pass_quad_codes (${cols.join(',')}) VALUES (${cols.map(() => '?').join(',')})`,
+      cols.map((c) => (c === 'source' ? 'guest' : (row[c] as string | number | null))),
+    );
+    expect(await bk.resolve({ code, method: 'wedge' })).toMatchObject({ ok: false });
+  });
+
   it('a miss counts on the org cap, and a full cap refuses', async () => {
     const { pass } = await bk.linked();
     const real = await quadFor(pass);

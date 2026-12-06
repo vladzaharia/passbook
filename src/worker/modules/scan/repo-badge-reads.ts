@@ -117,8 +117,8 @@ export async function badgePassByQuadRef(
      FROM pass_quad_codes q JOIN passes p ON p.id = q.pass_id
      LEFT JOIN pass_prints pr ON pr.id = q.print_id
      WHERE q.org_id = ? AND q.mode = ? AND p.org_id = q.org_id AND p.mode = q.mode
-       AND q.retired_at IS NULL AND (q.expires_at IS NULL OR q.expires_at > ?)
-       AND q.quad_ref IN (${refs.map(() => '?').join(',')}) LIMIT 1`,
+       AND q.source <> 'guest' AND q.retired_at IS NULL
+       AND (q.expires_at IS NULL OR q.expires_at > ?) AND q.quad_ref IN (${refs.map(() => '?').join(',')}) LIMIT 1`,
     [orgId, mode, now, ...refs],
   );
   return row ? toFacts({ ...row, print_status: row.print_status ?? undefined }) : null;
