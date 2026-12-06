@@ -69,6 +69,6 @@ describe('bundle guard', () => {
       .filter((f) => /from '[^']*error-stage\//.test(readFileSync(f, 'utf8')))
       .map((f) => f.slice(web.length + 1))
       .filter((f) => !f.startsWith('ui/error-stage/'));
-    expect(hits).toEqual(['ui/error-card/error-card.tsx']);
+    expect(hits.sort()).toEqual(['ui/error-card/error-card.tsx']);
   });
 });

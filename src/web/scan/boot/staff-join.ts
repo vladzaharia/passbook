@@ -1,5 +1,4 @@
 import { queryOptions } from '@tanstack/react-query';
-import { ScanSessionSchema } from '../../../shared/contracts/scan-session.ts';
 import {
   type StaffAccess,
   StaffAccessSchema,
@@ -23,6 +22,8 @@ export const staffAccessQuery = (userId: string) =>
 export async function joinStaff(sessionId: string) {
   const identity = await api.get('/api/v1/session', SessionResponseSchema);
   if (!identity.authenticated) throw new UserMessageError(UI_COPY.staffJoin.signedOut);
+  // The scan contracts are heavy: they load on a join, not with the first paint.
+  const { ScanSessionSchema } = await import('../../../shared/contracts/scan-session.ts');
   return api.post(
     '/api/v1/scanning-sessions/join-staff',
     ScanSessionSchema,

@@ -34,7 +34,7 @@ export const TAG_EXTRA_COPY = {
   pinFor: 'Assigning a tag',
   basicLow: 'This tag is below what this pass needs.',
   lostWarn: 'Reported lost {date}.',
-  askManager: 'Ask a manager',
+  askManager: 'Ask remotely',
   requestLeft: '{time} left',
   secondsLeft: '30 seconds left',
   requestOpen: 'Tag request',

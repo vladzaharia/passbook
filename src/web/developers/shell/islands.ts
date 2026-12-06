@@ -16,7 +16,6 @@ export const ISLANDS: Record<string, () => Promise<Island>> = {
     const { mountAccount } = await import('./account.ts');
     return { mount: async (el) => void (await mountAccount(el)) };
   },
-  'error-card': async () => (await import('./error-card-island.tsx')).errorCardIsland,
   operations: async () => (await import('./operations.ts')).operationsIsland,
 };
 
