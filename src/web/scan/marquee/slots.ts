@@ -36,7 +36,8 @@ export const SLOT: Record<ScreenTone, Slot> = {
   rejected: { kind: 'desk', tone: 'neu', bg: 'sheet', frame: true, glyph: 'bell' },
   attention: { kind: 'desk', tone: 'neu', bg: 'sheet', frame: true, glyph: 'bell' },
   undone: { kind: 'undone', tone: 'neu', bg: 'sheet', frame: false, glyph: 'undo' },
-  failed: { kind: 'offline', tone: 'off', bg: 'offline', frame: false, glyph: 'dots' },
+  // A system failure reads as see-desk to the guest: never an error message on a public screen.
+  failed: { kind: 'desk', tone: 'neu', bg: 'sheet', frame: true, glyph: 'bell' },
   offline: { kind: 'offline', tone: 'off', bg: 'offline', frame: false, glyph: 'dots' },
 };
 
