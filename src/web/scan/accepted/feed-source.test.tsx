@@ -5,7 +5,7 @@ import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import { acceptedPassesOf, feedSource } from './feed-source.ts';
 import fixture from './forms-fixture.json' with { type: 'json' };
-import { getAcceptedSource, setAcceptedSource } from './source.ts';
+import { getAcceptedSource, setAcceptedSource, useAcceptedSource } from './source.ts';
 import { useAcceptedPasses } from './use-accepted-passes.ts';
 import { useAcceptedFeed } from './use-feed-source.ts';
 
@@ -94,7 +94,7 @@ describe('accepted passes feed source', () => {
     const { result, rerender } = renderHook(
       ({ s }) => {
         useAcceptedFeed(api, s);
-        return useAcceptedPasses(getAcceptedSource(), true);
+        return useAcceptedPasses(useAcceptedSource(), true);
       },
       { initialProps: { s: scoped('live', ['t1']) } },
     );

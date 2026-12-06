@@ -69,9 +69,14 @@ describe('scan shell worker and the accepted passes feed', () => {
         handlers[n] = h;
       },
     };
-    new Function('self', 'caches', 'fetch', 'location', scanSwSource('b'))(self, {}, vi.fn(), {
-      origin: 'https://x.test',
-    });
+    new Function('self', 'caches', 'fetch', 'location', scanSwSource('b'))(
+      self,
+      { match: async () => undefined, open: async () => ({ put: async () => undefined }) },
+      vi.fn(async () => new Response('x')),
+      {
+        origin: 'https://x.test',
+      },
+    );
     for (const path of [
       '/api/v1/scan/accepted-passes',
       '/api/v1/scan/accepted-passes/t1/assets/icon.png?v=abc',
