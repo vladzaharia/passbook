@@ -1,7 +1,8 @@
 import type { z } from 'zod';
 import type { Personalization } from '../../../passkit/types.ts';
 import type { OrgBrand } from '../../../shared/contracts/brand.ts';
-import type { LivePaint, MyPassSchema, MyTag } from '../../../shared/contracts/index.ts';
+import type { MyPassSchema, MyTag } from '../../../shared/contracts/index.ts';
+import type { LivePaint } from '../../../shared/contracts/rolling-wallets.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { AppError, ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
