@@ -1,0 +1,189 @@
+/*
+ * Rehearsal lesson panel (ui/lesson/*). It is a manual popover, so it paints in the top layer above
+ * every dialog, and its containing block is the viewport whatever transform a dialog carries.
+ * Modes (data-mode): dock (right, 360 with the gap), compact (a one-line bar), sheet (under 1024),
+ * and `pill` when collapsed. The panel sets data-lesson-* on <html> while mounted; the rules at the
+ * end make the page and any open dialog or sheet leave room for it.
+ */
+
+/* The Rehearsal foil (the Curtain mark's pink). It is a local token until the brands data lands. */
+[data-lesson-scope] {
+  --rh-foil: #ff70d6;
+  --pk-accent: var(--rh-foil);
+  --pk-accent-fg: var(--rh-foil);
+  --pk-accent-on: #2b0a22;
+  --pk-accent-subtle: #3a1031;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) [data-lesson-scope] {
+    --pk-accent-fg: #a3106f;
+    --pk-accent-subtle: #fde7f7;
+  }
+}
+[data-theme="light"] [data-lesson-scope] {
+  --pk-accent-fg: #a3106f;
+  --pk-accent-subtle: #fde7f7;
+}
+
+/* Reset the UA popover box; the card inside draws the surface. */
+[data-lesson-scope] {
+  position: fixed;
+  z-index: 80;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  overflow: visible;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+}
+
+[data-lesson-scope][data-mode="dock"] {
+  top: 72px;
+  right: 12px;
+  width: 348px;
+  max-width: calc(100vw - 24px);
+  animation: rh-dock-in var(--wl-dur-card) var(--wl-ease-out) backwards;
+}
+[data-lesson-scope][data-mode="compact"] {
+  bottom: 12px;
+  left: 50%;
+  translate: -50% 0;
+  width: min(720px, calc(100vw - 24px));
+  animation: rh-rise-in var(--wl-dur-enter) var(--wl-ease-out) backwards;
+}
+[data-lesson-scope][data-mode="sheet"] {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  animation: rh-rise-in var(--wl-dur-card) var(--wl-ease-out) backwards;
+}
+[data-lesson-scope][data-pill] {
+  top: auto;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: auto;
+  translate: none;
+  width: auto;
+  animation: rh-pill-in var(--wl-dur-enter) var(--wl-ease-bounce) backwards;
+}
+
+.rh-card {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 84px);
+}
+[data-mode="sheet"] .rh-card {
+  max-height: 70dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.rh-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The foil edge: a hairline gradient on the card's top edge, under the Buddy. */
+.rh-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    var(--rh-foil),
+    color-mix(in oklab, var(--rh-foil) 30%, transparent)
+  );
+  pointer-events: none;
+}
+
+/* A step swaps in; the line under the Buddy does not move. */
+.rh-step {
+  animation: wl-step-in var(--wl-dur-enter) var(--wl-ease-out) backwards;
+}
+.rh-fade {
+  animation: wl-fade-in var(--wl-dur-enter) var(--wl-ease-out) backwards;
+}
+
+/* The lesson's Buddy takes over from any other on the view. */
+body:has([data-lesson-panel] .wl-buddy) .wl-buddy:not([data-lesson-panel] *) {
+  visibility: hidden;
+}
+
+@keyframes rh-dock-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes rh-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes rh-pill-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+/* The page leaves room: the docked panel on the right, a bar or sheet at the bottom. */
+html[data-lesson-dock] #root {
+  padding-right: var(--lesson-dock);
+}
+html[data-lesson-bar] #root {
+  padding-bottom: var(--lesson-bar);
+}
+
+/* A wizard or dialog moves left of the dock, and up out of the way of a bar or sheet. */
+@media (min-width: 640px) {
+  html[data-lesson-dock][data-lesson-hosted] .wl-dialog {
+    left: calc((100% - var(--lesson-dock)) / 2);
+    width: calc(100% - var(--lesson-dock) - 2rem);
+  }
+  html[data-lesson-dock][data-lesson-hosted] :is(.wl-sheet-right, .wl-sheet-bottom) {
+    right: var(--lesson-dock);
+  }
+  html[data-lesson-bar][data-lesson-hosted] .wl-dialog {
+    top: calc(50% - var(--lesson-bar) / 2);
+    max-height: calc(100dvh - 2rem - var(--lesson-bar));
+  }
+  html[data-lesson-bar][data-lesson-hosted] .wl-dialog[class*="top-[8vh]"] {
+    top: 8vh;
+    max-height: calc(100dvh - 8vh - 1rem - var(--lesson-bar));
+  }
+  html[data-lesson-bar][data-lesson-hosted] :is(.wl-sheet-left, .wl-sheet-right) {
+    bottom: var(--lesson-bar);
+  }
+}
+@media (max-width: 639.98px) {
+  html[data-lesson-bar][data-lesson-hosted] .wl-dialog {
+    bottom: var(--lesson-bar);
+    max-height: calc(100dvh - var(--lesson-bar));
+    padding-bottom: 0;
+  }
+  html[data-lesson-bar][data-lesson-hosted] .wl-dialog[class*="max-sm:h-dvh"] {
+    height: calc(100dvh - var(--lesson-bar));
+  }
+}
+html[data-lesson-bar][data-lesson-hosted] :is(.wl-sheet-bottom, .wl-sheet-left, .wl-sheet-right) {
+  bottom: var(--lesson-bar);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-lesson-scope][data-mode],
+  [data-lesson-scope][data-pill] {
+    animation: none;
+  }
+  .rh-step,
+  .rh-fade {
+    animation: wl-fade-in 120ms linear backwards;
+  }
+}
