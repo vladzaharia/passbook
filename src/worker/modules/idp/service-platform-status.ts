@@ -80,6 +80,7 @@ export async function idpStatus(ctx: ServiceContext): Promise<Status> {
     signup: null,
     client: null,
     budget: {},
+    protectedMembers: null,
   });
   if (!idpConfigured(ctx.env)) return down('absent', 'binding_absent');
   let h: IdpHealth;
@@ -109,5 +110,6 @@ export async function idpStatus(ctx: ServiceContext): Promise<Status> {
     signup: h.signup,
     client: h.client,
     budget: h.budget,
+    protectedMembers: h.features.protectedMembers,
   };
 }

@@ -25,6 +25,7 @@ const status = (over: Record<string, unknown> = {}) => ({
   lastScimAt: null,
   drift: {},
   breakerOpen: false,
+  protectedMembers: true,
   ...over,
 });
 const items = (): SetupItem[] => SETUP_ITEMS.map((key) => ({ key, status: 'done' as const }));
@@ -280,7 +281,11 @@ describe('Polaris ID Groups and tabs', () => {
     const table = await screen.findByRole('table', { name: 'Role groups' });
     const admin = within(table).getByText('passbook_platform_admin').closest('tr') as HTMLElement;
     expect(within(admin).getByText('Platform admin')).toBeInTheDocument();
-    expect(within(admin).getByText('Not managed here')).toBeInTheDocument();
+    expect(within(admin).getByText('Managed')).toBeInTheDocument();
+    expect(within(admin).getByRole('link', { name: 'Platform admin' })).toHaveAttribute(
+      'href',
+      '#platform-admins',
+    );
     expect(within(admin).queryByRole('button')).not.toBeInTheDocument();
     const users = within(table).getByText('passbook_users').closest('tr') as HTMLElement;
     expect(within(users).getByText('Users')).toBeInTheDocument();

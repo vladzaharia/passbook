@@ -5,7 +5,6 @@ import type {
   KioskViewSchema,
 } from '../../../shared/contracts/scan-kiosk.ts';
 import { LAST_REFUSAL_FRESH_MS } from '../../../shared/kiosk-refusal.ts';
-import { tenantSql } from '../../platform/authority-cond.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
@@ -38,7 +37,7 @@ import { approverOf, type KioskBadgeRead, noteOf, scannerOf } from './approve-ch
 import { guestOf, staffShortName } from './approve-view.ts';
 import { greetName } from './lookup.ts';
 import { kioskSettingsOf } from './lookup-gate.ts';
-import { scanIdOfKey, writePinRehash } from './repo-approve.ts';
+import { noNewerKioskScan, scanIdOfKey, writePinRehash } from './repo-approve.ts';
 import { passRowsByIds } from './repo-lookup.ts';
 import { type LastRefusal, lastRefusalOf } from './repo-staff-menu.ts';
 import { admitPass, SOFT_REASONS } from './staff-menu.ts';
@@ -280,14 +279,7 @@ async function redeemStep(
     admitted = await admitPass(ctx, approver, refusal.passId, refusal.id, (g, _scanId, won) => {
       // The refusal must still be the kiosk's newest scan when the admit commits.
       // Newer is (at, id), the order lastRefusalOf reads the kiosk's newest scan in.
-      won.push(
-        tenantSql(
-          `NOT EXISTS (SELECT 1 FROM scans x WHERE x.org_id = {org} AND x.mode = {mode}
-             AND x.actor_key = ? AND x.state = 'done'
-             AND (x.at > ? OR (x.at = ? AND x.id > ?)))`,
-          [`s:${scanner.id}`, refusal.at, refusal.at, refusal.id],
-        ),
-      );
+      won.push(noNewerKioskScan(scanner.id, refusal));
       grantedAudit(g, ctx, audit, won);
     });
   } finally {

@@ -39,6 +39,20 @@ export function startJobTag(
   return jobGuarded(ctx, actor, async () => {
     const job = await liveJob(ctx, actor, jobId);
     // `spares` and `key` have their own steps; until they land, the start says so and changes nothing.
+    if (job.kind === 'spares') {
+      const a = await jobTagAuthority(ctx, actor, job, { live: true });
+      return startWrite(
+        ctx,
+        a,
+        {
+          tag: req.read,
+          idem: req.idem,
+          lock: job.lock,
+          bind: { passId: '', scope: 'pass' },
+        },
+        true,
+      );
+    }
     if (job.kind !== 'write') throw wrongKind('This job does not take tags here yet.');
     if (!job.passId || !job.binding) throw wrongKind('This job has no pass to write.');
     const a = await jobTagAuthority(ctx, actor, job, { live: true });

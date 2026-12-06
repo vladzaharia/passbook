@@ -65,17 +65,6 @@ describe('POST /scan/tag-jobs/{id}/tags', () => {
     const jobId = await k.jobFor(other, p.pass.id);
     expect((await post(jobId, { idem: k.idem(), read: k.ntag() })).status).toBe(404);
   });
-
-  it('refuses a spares job with a stable answer until it has its own step', async () => {
-    const s = await k.staffed('manager');
-    const jobId = await k.jobFor(s, '', 'none', 'pass', 'spares');
-    const r = await k.f.kit.post(s.headers, `/tag-jobs/${jobId}/tags`, {
-      idem: k.idem(),
-      read: k.ntag(),
-    });
-    expect(r.status).toBe(409);
-    expect((await k.j(r)).code).toBe('TAG_JOB_MISMATCH');
-  });
 });
 
 describe('the end of a job against a started write (L8)', () => {

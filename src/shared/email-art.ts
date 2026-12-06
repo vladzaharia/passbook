@@ -56,6 +56,9 @@ export const markPath = (scheme: EmailScheme, density: 2 | 3) =>
 
 /** A feature brand's ticket icon for email, from tools/gen-email-icons.ts: shown at SIZE px, files at 2x and 3x. */
 export const EMAIL_BRAND_ICON = { size: 32 } as const;
+/** Brands with no email ticket icon: Greenlight is staff-only and never appears in an email. */
+export const EMAIL_BRAND_EXCLUDED: readonly string[] = ['greenlight'];
+
 export const brandIconPath = (id: BrandId, density: 2 | 3) => `/email/brands/${id}-${density}x.png`;
 
 export const sliceHeight = (tier: BuddyTier, slice: BuddySlice) =>
