@@ -1,4 +1,5 @@
 import { type CSSProperties, type ReactNode, useRef, useState } from 'react';
+import { CueSlotContext } from './cue-slot.tsx';
 import { useSheetDetent } from './use-sheet-detent.ts';
 import './result-sheet.css';
 
@@ -31,8 +32,10 @@ export function ResultSheet({
   }
   // After the first slide in, a replacing card swaps in place with a fade instead of sliding again.
   const [settled, setSettled] = useState(false);
+  const [cueEl, setCueEl] = useState<HTMLElement | null>(null);
   const style: SheetStyle = drag ? { '--sheet-drag': `${drag}px` } : {};
   return (
+    <CueSlotContext.Provider value={{ el: cueEl }}>
     <div
       className="scan-sheet"
       data-testid="scan-sheet"
@@ -44,6 +47,7 @@ export function ResultSheet({
         if (e.animationName === 'scan-sheet-in') setSettled(true);
       }}
     >
+      <div className="lcr-slot" ref={setCueEl} />
       <button
         type="button"
         className="scan-result-grab"
@@ -72,5 +76,6 @@ export function ResultSheet({
         {actions}
       </div>
     </div>
+    </CueSlotContext.Provider>
   );
 }

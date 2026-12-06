@@ -1,0 +1,53 @@
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
+import { cueStatus, cueWords, type CueOutcome } from './livecode-cue-status.ts';
+import { CueMark } from './livecode-cue-mark.tsx';
+import { useCueSlot } from './cue-slot.tsx';
+import './livecode-cue.css';
+
+const reduced = (): boolean =>
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * The LiveCode cue: the round mark enters with the sheet, then unfolds leftward to the wordmark and
+ * status once the mark's own animation is over (200 ms ease-out; the verified mark runs first). It
+ * stays open: the next scan or a sheet retract unmounts it. A tap toggles it and wins from then on.
+ * It reads `liveCode` and the reason only, and the verdict never waits for it.
+ */
+export function LiveCodeCue({ outcome, admit }: { outcome: CueOutcome; admit: boolean }) {
+  const slot = useCueSlot();
+  const status = cueStatus(outcome);
+  // Reduced motion shows the open end state at once; otherwise the unfold's animationend opens it.
+  const [auto, setAuto] = useState(reduced);
+  const [manual, setManual] = useState<boolean | null>(null);
+  if (!status) return null;
+  const open = manual ?? auto;
+  const { word, text } = cueWords(status);
+  const pill = (
+    <button
+      type="button"
+      className="lcr"
+      data-testid="scan-livecode-cue"
+      data-lc={status}
+      data-expanded={manual === null && !auto ? undefined : String(open)}
+      aria-expanded={open}
+      onClick={() => setManual(!open)}
+      onAnimationEnd={(e) => {
+        if (e.animationName === 'lcr-unfold') setAuto(true);
+      }}
+    >
+      <span className="lcr-mark">
+        <CueMark status={status} admit={admit && status === 'verified'} />
+      </span>
+      <span className="lcr-text">
+        <span className="lcr-words">
+          {word ? <b>{word}</b> : null} {text}
+        </span>
+      </span>
+    </button>
+  );
+  if (!slot) return pill;
+  return slot.el ? createPortal(pill, slot.el) : null;
+}

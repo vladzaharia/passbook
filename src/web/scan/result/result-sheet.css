@@ -1,3 +1,10 @@
+/* LiveCode cue unfold timing, scanner only. */
+:root {
+  --lc-expand-delay: 0ms;
+  --lc-expand-verified: 720ms;
+  --lc-expand-dur: 200ms;
+  --lc-expand-ease: cubic-bezier(0, 0, 0.2, 1);
+}
 /* The result sheet: sits on the input bar, radius 24 on top, compact 248 or expanded. Transform and opacity only. */
 .scan-sheet {
   position: relative;
