@@ -202,6 +202,15 @@ export const PUBLIC: readonly Allowed[] = [
     types: ['string', 'enum'],
   }),
   typed('key', ['enum'], 'a key from a closed list, such as an entitlement or setup row'),
+  meta('key', 'Lobby pass-type token: a keyed digest, not the template id or a credential', {
+    at: ['passes'],
+    ops: ['scan.getScanKioskConfig'],
+  }),
+  meta('liveCodeMark', 'whether the Lobby shows the LiveCode mark', {
+    at: ['screen'],
+    ops: ['scan.getScanKioskConfig'],
+    types: ['boolean'],
+  }),
   meta('errorCode', 'error code', { types: ['string', 'enum'] }),
   meta('lastErrorCode', 'error code'),
   meta('syncErrorCode', 'error code'),
