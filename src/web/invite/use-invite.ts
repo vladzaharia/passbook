@@ -19,8 +19,10 @@ import { CHALLENGE_FAILED, CHALLENGE_WAIT_MS, useChallenge } from '../portal/use
 
 const KEY = 'passbook.invite';
 const BASE = '/api/v1/invitations';
-/** Back to this page after Polaris ID: the secret waits in this tab's session storage. */
-export const SIGN_IN_HREF = `/auth/oidc/start?next=${encodeURIComponent(INVITE_PATH)}`;
+/** Back to this page after sign-in, where discovery picks the way: the secret waits in this tab's session storage. */
+export const SIGN_IN_HREF = `/login?next=${encodeURIComponent(INVITE_PATH)}`;
+/** A platform invitation's account was just set up in Polaris ID, so it signs in there. */
+const POLARIS_HREF = `/auth/oidc/start?next=${encodeURIComponent(INVITE_PATH)}`;
 const DEVELOPERS_HREF = `/auth/oidc/start?next=${encodeURIComponent('/developers')}`;
 const ADMIN_HREF = `/auth/oidc/start?next=${encodeURIComponent('/admin')}`;
 
@@ -153,13 +155,13 @@ export function useInvite() {
         token: secret,
         turnstileToken,
       });
-      goTo(SIGN_IN_HREF);
+      goTo(data?.kind === 'platform' ? POLARIS_HREF : SIGN_IN_HREF);
     } catch (cause) {
       fail(cause);
     } finally {
       setWorking(null);
     }
-  }, [secret, token, fail]);
+  }, [secret, token, fail, data]);
 
   /** After the Polaris ID is made: a platform link enrols nobody at signup, so the server confirms the address and grants the roles first. */
   const afterSetup = useCallback(async () => {
@@ -176,7 +178,7 @@ export function useInvite() {
       setPhase('joined');
     } catch (cause) {
       fail(cause);
-      if (cause instanceof ApiError && cause.code === 'IDP_SIGN_IN_REQUIRED') goTo(SIGN_IN_HREF);
+      if (cause instanceof ApiError && cause.code === 'IDP_SIGN_IN_REQUIRED') goTo(POLARIS_HREF);
       // Another address made the account: confirming again keeps failing, so the choices come back.
       if (cause instanceof ApiError && cause.code === 'INVITATION_EMAIL_MISMATCH') setPhase('idle');
     } finally {

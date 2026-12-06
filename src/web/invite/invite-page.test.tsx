@@ -56,7 +56,7 @@ describe('the invitation page', () => {
     expect(screen.getByRole('button', { name: copy.have })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: copy.signIn })).toHaveAttribute(
       'href',
-      '/auth/oidc/start?next=%2Finvite',
+      '/login?next=%2Finvite',
     );
   });
 
@@ -155,7 +155,7 @@ describe('the invitation page', () => {
     expect(await screen.findByText(copy.noAccount)).toBeInTheDocument();
     expect(goTo).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: copy.have }));
-    await waitFor(() => expect(goTo).toHaveBeenCalledWith('/auth/oidc/start?next=%2Finvite'));
+    await waitFor(() => expect(goTo).toHaveBeenCalledWith('/login?next=%2Finvite'));
   });
 
   it('waits for a click before accepting, then forgets the secret and opens the console', async () => {
