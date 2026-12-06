@@ -1,4 +1,5 @@
 import { all, chunk, first, placeholders, run, stmt } from '../../platform/db.ts';
+import { markDirty } from './repo-dirty.ts';
 
 export type GroupMark = 'added' | 'removed' | null;
 
@@ -139,3 +140,8 @@ export const namesAdmin = async (db: D1Database, userId: string): Promise<boolea
   (await first(db, `SELECT 1 FROM users WHERE id = ? AND last_roles LIKE '%"admin"%'`, [
     userId,
   ])) !== null;
+
+/** Queues a drain for every Polaris ID subject of a user: an admin grant or revoke changes the roles they want. */
+export async function markUserDirty(db: D1Database, userId: string): Promise<void> {
+  for (const { subject } of await signedInSubjects(db, userId)) await markDirty(db, subject);
+}

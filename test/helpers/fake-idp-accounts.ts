@@ -71,7 +71,11 @@ export function accountMethods(
     async apply(subject, delta, ctx) {
       env.enter('apply', true);
       const a = account(subject);
-      protect(subject, a);
+      // Members of the admin group take role edits from the drain, never an override or a group.
+      const member = a.roles.has('platform_admin');
+      if (!member || ctx.override || (delta.add ?? []).some((t) => t.startsWith('g:')))
+        protect(subject, a);
+      else if (a.isAdmin) refuse('IDP_REFUSED');
       lease(`s:${subject}`);
       if (a.disabled && delta.add?.length) refuse('IDP_REFUSED');
       env.assertTargets([...(delta.add ?? []), ...(delta.remove ?? [])], delta.add);

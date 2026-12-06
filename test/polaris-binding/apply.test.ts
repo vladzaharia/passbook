@@ -78,6 +78,19 @@ describe.each(['v2', 'admin'] as const)('apply (%s layout)', (layout) => {
     expect(pocket.s.users.get('pa')?.groups).toEqual(['g-admins']);
   });
 
+  it('refuses an override on a platform admin', async () => {
+    const { api, pocket } = setup(layout);
+    pocket.addUser('pa', { groups: ['g-admins', 'g-dev'] });
+    await expect(
+      api.apply(
+        'pa',
+        { remove: ['developer'] },
+        ctx({ override: true, actor: { kind: 'user', id: 'a1' } }),
+      ),
+    ).rejects.toThrow(/^IDP_REFUSED/);
+    expect(pocket.s.users.get('pa')?.groups).toEqual(['g-admins', 'g-dev']);
+  });
+
   it('still removes a role from a disabled account', async () => {
     const { api, pocket } = setup(layout);
     pocket.addUser('off', { disabled: true, groups: ['g-dev'] });

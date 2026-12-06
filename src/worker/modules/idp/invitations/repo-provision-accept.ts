@@ -212,20 +212,27 @@ export async function acceptPlatform(ctx: ServiceContext, a: PlatformAccept): Pr
         [a.memberIds[i], key, a.subject, a.userId, a.id, a.now, ...gateParams, key, key, a.subject],
       ),
     ),
-    ...(a.userId && a.developer ? [grant('developer', a.grantId)] : []),
+    ...(a.userId && a.developer && !a.platformAdmin ? [grant('developer', a.grantId)] : []),
     ...(a.userId && a.support ? [grant('support', a.supportGrantId)] : []),
     ...(a.userId && a.personal ? [grant('personal', a.personalGrantId)] : []),
     ...(a.userId && a.platformAdmin ? [grant('platform_admin', a.adminGrantId)] : []),
     ...(a.userId && a.platformAdmin
       ? [
-          audit({
-            actorType: 'user',
-            actorId: a.userId,
-            action: 'idp.platform_admin_grant',
-            targetType: 'user',
-            targetId: a.userId,
-            detail: { via: 'invitation' },
-          }),
+          // Only when this accept wrote the grant: an admin accepting again changes nothing.
+          auditStmtWhere(
+            db,
+            ctx,
+            {
+              actorType: 'user',
+              actorId: a.userId,
+              action: 'idp.platform_admin_grant',
+              targetType: 'user',
+              targetId: a.userId,
+              detail: { via: 'invitation', invitationId: a.id, grantedBy: a.grantedBy },
+            },
+            `${gate} AND EXISTS (SELECT 1 FROM platform_role_grants WHERE id = ?)`,
+            [...gateParams, a.adminGrantId],
+          ),
         ]
       : []),
     ...(o?.mode === 'existing'

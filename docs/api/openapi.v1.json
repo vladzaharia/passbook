@@ -166803,7 +166803,6 @@
           "PROVISION_SLUG_TAKEN",
           "RATE_LIMITED",
           "TURNSTILE_FAILED",
-          "USER_NOT_FOUND",
           "VALIDATION"
         ]
       }
@@ -167050,7 +167049,6 @@
           "ROLE_SET_INVALID",
           "STUB_ONE_PER_ADMIN",
           "UNAUTHENTICATED",
-          "USER_NOT_FOUND",
           "VALIDATION"
         ]
       }
@@ -167148,7 +167146,6 @@
           "PROVISION_ORG_INVITATION_ENDED",
           "PROVISION_SLUG_TAKEN",
           "RATE_LIMITED",
-          "USER_NOT_FOUND",
           "VALIDATION"
         ]
       }

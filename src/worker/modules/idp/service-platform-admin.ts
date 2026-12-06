@@ -23,6 +23,7 @@ import {
   insertAdminGrantStmt,
   liveAdminGrant,
   markGroup,
+  markUserDirty,
   namesAdmin,
   owedGroupRemoval,
   signedInSubjects,
@@ -131,6 +132,7 @@ export async function grantPlatformAdmin(
         detail: {},
       }),
     ]);
+    await markUserDirty(db, userId);
     await mailAdmins(
       ctx,
       platformAdminGrantedEmail(
@@ -214,6 +216,8 @@ export async function removePlatformAdmin(
       : { ended: false };
   if (live && !ended && (await liveAdminGrant(db, userId)))
     throw refused(COPY.last, 'IDP_ADMIN_LAST');
+  // The role groups an admin held are no longer wanted: queue their removal before anything that can throw.
+  if (ended || external || residue) await markUserDirty(db, userId);
   // Before anything that can throw: the sessions and keys the admin role gave end whatever follows.
   await endSessions(ctx, { subject: subjects[0] ?? '', userId: user.id }, 'admin', 'admin_removed');
   if (ended)

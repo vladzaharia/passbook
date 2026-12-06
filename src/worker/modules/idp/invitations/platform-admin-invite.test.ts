@@ -144,12 +144,59 @@ describe('accepting an admin invitation', () => {
     const res = await post(r, '/accept', { token: secret }, p.session.headers);
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ outcome: 'refresh', kind: 'platform' });
-    expect(await live(p.user.id)).toEqual([
-      { role: 'developer', idp_group: null },
-      { role: 'platform_admin', idp_group: 'added' },
-    ]);
+    // Admin implies developer through the desired state: no separate grant outlives a revoke.
+    expect(await live(p.user.id)).toEqual([{ role: 'platform_admin', idp_group: 'added' }]);
+    const grants = await rowsOf(
+      r,
+      "SELECT detail FROM audit_log WHERE action = 'idp.platform_admin_grant' AND target_id = ?",
+      [p.user.id],
+    );
+    expect(grants).toHaveLength(1);
+    expect(JSON.parse(String(grants[0]?.detail))).toMatchObject({
+      via: 'invitation',
+      invitationId: made.id,
+      grantedBy: inviter.id,
+    });
     expect(r.idp.accounts.get(p.subject)?.roles.has('platform_admin')).toBe(true);
     await post(r, '/accept', { token: secret }, p.session.headers);
-    expect(await live(p.user.id)).toHaveLength(2);
+    expect(await live(p.user.id)).toHaveLength(1);
+  });
+
+  async function invited(inviter: Awaited<ReturnType<typeof adminWithGrant>>, email: string) {
+    const made = (await (
+      await create(inviter.headers, { email: r.addr(email), platformAdmin: true })
+    ).json()) as { id: string; link: string };
+    const secret = made.link.split('#')[1] as string;
+    const p = await person(r, email, ['user', 'developer']);
+    await post(r, '/setup', challenge(secret));
+    const id = [...r.idp.signups.keys()].at(-1) as string;
+    r.idp.completeSignup(id, p.subject, { email: r.addr(email), emailVerified: true });
+    return { made, secret, p };
+  }
+
+  it('is refused once the inviter has lost the admin grant, though last_roles still names admin', async () => {
+    const inviter = await adminWithGrant();
+    const { secret, p } = await invited(inviter, 'late@agency.test');
+    await run(
+      r.h.env.DB,
+      'UPDATE platform_role_grants SET revoked_at = ?, revoked_by = ? WHERE user_id = ?',
+      [r.h.clock.now(), inviter.id, inviter.id],
+    );
+    await post(r, '/accept', { token: secret }, p.session.headers);
+    expect(await live(p.user.id)).toEqual([]);
+  });
+
+  it('audits and mails nothing for a person who is already an admin', async () => {
+    const inviter = await adminWithGrant();
+    const { secret, p } = await invited(inviter, 'again@agency.test');
+    await grantAdmin(p.user.id);
+    await post(r, '/accept', { token: secret }, p.session.headers);
+    expect(
+      await rowsOf(
+        r,
+        "SELECT id FROM audit_log WHERE action = 'idp.platform_admin_grant' AND target_id = ?",
+        [p.user.id],
+      ),
+    ).toEqual([]);
   });
 });

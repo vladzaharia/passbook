@@ -115,10 +115,12 @@ export function accountsApi(s: Shared): AccountsApi {
         const account = await readAccount(req, r, sub);
         // A platform admin selects every role, so their role groups are editable; org groups never are.
         assertEditable(account, sub, registry, keySubject, change.add.length > 0, 'admin');
-        if (
-          account.groups.some((g) => registry.adminIds.includes(g)) &&
-          change.add.some((t) => t.startsWith('g:'))
-        )
+        const isAdmin = account.groups.some((g) => registry.adminIds.includes(g));
+        // Only PassBook's own admin group (the first id) takes role edits; other admin ids stay refused.
+        if (account.groups.some((g) => registry.adminIds.slice(1).includes(g)))
+          refuse('Platform admins cannot be changed here.');
+        if (isAdmin && c.override) refuse('Platform admins cannot be changed here.');
+        if (isAdmin && change.add.some((t) => t.startsWith('g:')))
           refuse('Platform admins hold roles only.');
         const idOf = (t: Target) => registry.targetId(t) as string;
         const added: Target[] = [];

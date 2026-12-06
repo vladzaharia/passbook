@@ -10,7 +10,12 @@ import { idpClient } from '../client.ts';
 import { idpCodeOf } from '../errors.ts';
 import { markDirty } from '../repo-dirty.ts';
 import { claimsOfInvitation, insertClaim } from '../repo-invite-claims.ts';
-import { emailOfUser, liveAdminGrant, markGroup } from '../repo-platform-admin.ts';
+import {
+  emailOfUser,
+  liveAdminGrant,
+  markGroup,
+  owedGroupRemoval,
+} from '../repo-platform-admin.ts';
 import type { Target } from '../types.ts';
 import { ledgerOfPlatform, platformSignInRoles, platformTargets } from './platform-groups.ts';
 import type { PlatformInvite } from './platform-resolve.ts';
@@ -84,6 +89,7 @@ export async function acceptPlatformSubject(
   const { row } = invite;
   const grantedBy = await grantedByOf(ctx, invite, userId);
   if (platformSignInRoles(invite).length > 0 && !userId) throw platformChanged();
+  const adminGrantId = ctx.ids.id();
   let landed = false;
   for (let attempt = 0, from = 0; attempt < SLUG_TRIES && !landed; attempt++) {
     const org = await orgOf(ctx, invite, from);
@@ -104,7 +110,7 @@ export async function acceptPlatformSubject(
         grantId: ctx.ids.id(),
         supportGrantId: ctx.ids.id(),
         personalGrantId: ctx.ids.id(),
-        adminGrantId: ctx.ids.id(),
+        adminGrantId,
         membershipId: ctx.ids.id(),
         now: ctx.clock.now(),
       });
@@ -116,7 +122,8 @@ export async function acceptPlatformSubject(
     }
   }
   if (!landed) throw platformChanged();
-  if (invite.platformAdmin && userId) await joinAdminGroup(ctx, invite, subject, userId);
+  if (invite.platformAdmin && userId)
+    await joinAdminGroup(ctx, invite, subject, userId, adminGrantId);
   await withdrawSetups(ctx, 'platform', row.id, INVITE_REASON.accepted);
   const claimed = (await claimsOfInvitation(ctx.env.DB, { platform: row.id })).map(
     (c) => c.subject,
@@ -134,27 +141,38 @@ async function joinAdminGroup(
   invite: PlatformInvite,
   subject: string,
   userId: string,
+  adminGrantId: string,
 ): Promise<void> {
   const db = ctx.env.DB;
   const grant = await liveAdminGrant(db, userId);
-  if (!grant) return;
+  // No grant of this accept (the person was already an admin, or the fence closed): nothing was granted to announce.
+  if (grant?.id !== adminGrantId) return;
   try {
-    const result = await idpClient(ctx.env, ctx.log).setProtectedMember(
-      subject,
-      'platform_admin',
-      true,
-      {
-        ref: `platform_admin_invite-${invite.row.id}`,
-        reason: 'platform_admin_invite',
-        actor: { kind: 'user', id: userId },
-      },
-    );
+    const rpc = idpClient(ctx.env, ctx.log);
+    // The same preconditions as the grant route: a binding that cannot change admins, or a removal still owed.
+    if (
+      !(await rpc.health()).features.protectedMembers ||
+      (await owedGroupRemoval(db, userId)).length > 0
+    ) {
+      ctx.log.warn('platform_invitation.admin_group', { code: 'IDP_ADMIN_PENDING' });
+      return await announce(ctx, invite);
+    }
+    const result = await rpc.setProtectedMember(subject, 'platform_admin', true, {
+      ref: `platform_admin_invite-${invite.row.id}`,
+      reason: 'platform_admin_invite',
+      actor: { kind: 'user', id: userId },
+    });
     if (!result.dryRun && result.result === 'added') await markGroup(db, grant.id, 'added');
   } catch (error) {
     ctx.log.warn('platform_invitation.admin_group', {
       code: idpCodeOf(error) ?? 'IDP_UNAVAILABLE',
     });
   }
+  await announce(ctx, invite);
+}
+
+async function announce(ctx: ServiceContext, invite: PlatformInvite): Promise<void> {
+  const db = ctx.env.DB;
   const by = invite.row.created_by_user ? await emailOfUser(db, invite.row.created_by_user) : null;
   await mailAdmins(
     ctx,
