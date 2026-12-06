@@ -112,7 +112,6 @@
         "tags": {
           "assign": "desk",
           "assignAll": "desk",
-          "level": "off",
           "types": ["generic"],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
@@ -174,7 +173,6 @@
         "tags": {
           "assign": "desk",
           "assignAll": "desk",
-          "level": "off",
           "types": ["generic"],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
@@ -240,7 +238,6 @@
         "tags": {
           "assign": "desk",
           "assignAll": "desk",
-          "level": "off",
           "types": ["generic"],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
@@ -311,7 +308,6 @@
         "tags": {
           "assign": "desk",
           "assignAll": "desk",
-          "level": "off",
           "types": ["generic"],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
@@ -404,7 +400,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -480,7 +475,6 @@
         "tags": {
           "assign": "desk",
           "assignAll": "desk",
-          "level": "off",
           "types": ["generic"],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
@@ -555,7 +549,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -618,7 +611,6 @@
         "tags": {
           "assign": "desk",
           "assignAll": "desk",
-          "level": "off",
           "types": ["generic"],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
@@ -680,7 +672,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -836,7 +827,6 @@
         "tags": {
           "assign": "desk",
           "assignAll": "desk",
-          "level": "off",
           "types": ["generic"],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
@@ -898,7 +888,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -1055,7 +1044,6 @@
         "tags": {
           "assign": "desk",
           "assignAll": "desk",
-          "level": "off",
           "types": ["generic"],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
@@ -1120,7 +1108,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -1281,7 +1268,6 @@
         "tags": {
           "assign": "desk",
           "assignAll": "desk",
-          "level": "off",
           "types": ["generic"],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
@@ -1441,7 +1427,6 @@
         "tags": {
           "assign": "desk",
           "assignAll": "desk",
-          "level": "off",
           "types": ["generic"],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
@@ -1596,7 +1581,6 @@
         "tags": {
           "assign": "desk",
           "assignAll": "desk",
-          "level": "off",
           "types": ["generic"],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
@@ -1659,7 +1643,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -1739,7 +1722,6 @@
         "tags": {
           "assign": "desk",
           "assignAll": "desk",
-          "level": "off",
           "types": ["generic"],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
@@ -1819,7 +1801,6 @@
         "tags": {
           "assign": "desk",
           "assignAll": "desk",
-          "level": "off",
           "types": ["generic"],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
@@ -1908,7 +1889,6 @@
         "tags": {
           "assign": "desk",
           "assignAll": "desk",
-          "level": "off",
           "types": ["generic"],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
@@ -1970,7 +1950,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -2255,7 +2234,6 @@
         "tags": {
           "assign": "desk",
           "assignAll": "desk",
-          "level": "off",
           "types": ["generic"],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
@@ -3187,7 +3165,6 @@
         "tags": {
           "assign": "desk",
           "assignAll": "desk",
-          "level": "off",
           "types": ["generic"],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
@@ -3349,7 +3326,6 @@
         "tags": {
           "assign": "desk",
           "assignAll": "desk",
-          "level": "off",
           "types": ["generic"],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
@@ -3411,7 +3387,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -3564,7 +3539,6 @@
         "tags": {
           "assign": "desk",
           "assignAll": "desk",
-          "level": "off",
           "types": ["generic"],
           "confirmBasic": "staff",
           "chooseSeconds": 0,
@@ -3626,7 +3600,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -3901,7 +3874,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -3963,7 +3935,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -4125,7 +4096,6 @@
           "tags": {
             "assign": "desk",
             "assignAll": "desk",
-            "level": "off",
             "types": ["scan"],
             "confirmBasic": "staff",
             "chooseSeconds": 0,
@@ -4201,8 +4171,7 @@
       },
       "levels": {
         "signIn": "low",
-        "approve": "low",
-        "access": "low"
+        "approve": "low"
       },
       "badges": false,
       "staffEnded": {
