@@ -22717,9 +22717,17 @@ type ScanSessionLevels struct {
 }
 
 type ScanSessionLinkedItem struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
-	Role string `json:"role"`
+	ID       string                         `json:"id"`
+	Name     string                         `json:"name"`
+	Role     string                         `json:"role"`
+	Online   bool                           `json:"online"`
+	LastScan *ScanSessionLinkedItemLastScan `json:"lastScan,omitempty"`
+}
+
+type ScanSessionLinkedItemLastScan struct {
+	Verdict string  `json:"verdict"`
+	Reason  *string `json:"reason"`
+	At      int64   `json:"at"`
 }
 
 type ScanSessionOfflineSeal struct {

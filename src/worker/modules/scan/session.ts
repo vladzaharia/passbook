@@ -224,7 +224,7 @@ async function sessionFor(
   const user = peopleRows[0] as { name: string | null; primary_email: string } | undefined;
   const linked =
     actor.scanner && actor.principal === 'scanner' && isStaffDeviceRole(actor.scanner.deviceRole)
-      ? await linkedScannersOf(db, actor.orgId, actor.mode, actor.scanner.id)
+      ? await linkedScannersOf(db, actor.orgId, actor.mode, actor.scanner.id, now)
       : [];
   const workspace =
     scopedTemplates === null ? null : await scanWorkspace(ctx, actor, countAuthority);

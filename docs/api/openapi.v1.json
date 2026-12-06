@@ -16491,12 +16491,92 @@
                   "enum": [
                     "scanner"
                   ]
+                },
+                "online": {
+                  "type": "boolean"
+                },
+                "lastScan": {
+                  "type": "object",
+                  "properties": {
+                    "verdict": {
+                      "type": "string",
+                      "enum": [
+                        "ok",
+                        "out",
+                        "heads_up",
+                        "refused",
+                        "undone"
+                      ]
+                    },
+                    "reason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "not_found",
+                        "code_replaced",
+                        "ambiguous",
+                        "test_pass",
+                        "live_pass",
+                        "not_accepted",
+                        "wrong_event",
+                        "removed",
+                        "voided",
+                        "expired",
+                        "no_balance",
+                        "card_full",
+                        "managed_elsewhere",
+                        "limit_reached",
+                        "zone_not_included",
+                        "outside_hours",
+                        "guest_expired",
+                        "guest_visits_used",
+                        "suspended",
+                        "tag_lost",
+                        "tag_not_allowed",
+                        "tag_invalid",
+                        "tag_expired",
+                        "channel_off",
+                        "print_replaced",
+                        "print_voided",
+                        "code_expired",
+                        "code_used",
+                        "level_too_low",
+                        "rolling_failed",
+                        "rolling_static",
+                        "already_done",
+                        "cooldown",
+                        "not_yet_valid",
+                        "ended",
+                        "capacity_full",
+                        "check_required",
+                        "needs_approval",
+                        "stale",
+                        "in_progress",
+                        "still_inside",
+                        "not_inside",
+                        "choose",
+                        null
+                      ]
+                    },
+                    "at": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "verdict",
+                    "reason",
+                    "at"
+                  ]
                 }
               },
               "required": [
                 "id",
                 "name",
-                "role"
+                "role",
+                "online"
               ]
             }
           }
@@ -240155,7 +240235,13 @@
                     {
                       "id": "0193a1b2-7c00-7000-8000-a7bf8d702faa",
                       "name": "Front door",
-                      "role": "scanner"
+                      "role": "scanner",
+                      "online": false,
+                      "lastScan": {
+                        "verdict": "ok",
+                        "reason": null,
+                        "at": 1795570500000
+                      }
                     }
                   ]
                 }
@@ -240703,7 +240789,13 @@
                     {
                       "id": "0193a1b2-7c00-7000-8000-8a8e8dff591f",
                       "name": "Front door",
-                      "role": "scanner"
+                      "role": "scanner",
+                      "online": false,
+                      "lastScan": {
+                        "verdict": "ok",
+                        "reason": null,
+                        "at": 1795570500000
+                      }
                     }
                   ]
                 }
@@ -241340,7 +241432,13 @@
                     {
                       "id": "0193a1b2-7c00-7000-8000-9ce8964dc90e",
                       "name": "Front door",
-                      "role": "scanner"
+                      "role": "scanner",
+                      "online": false,
+                      "lastScan": {
+                        "verdict": "ok",
+                        "reason": null,
+                        "at": 1795570500000
+                      }
                     }
                   ]
                 }
@@ -241867,7 +241965,13 @@
                     {
                       "id": "0193a1b2-7c00-7000-8000-7b43793b08e2",
                       "name": "Front door",
-                      "role": "scanner"
+                      "role": "scanner",
+                      "online": false,
+                      "lastScan": {
+                        "verdict": "ok",
+                        "reason": null,
+                        "at": 1795570500000
+                      }
                     }
                   ]
                 }
@@ -242556,7 +242660,13 @@
                     {
                       "id": "0193a1b2-7c00-7000-8000-3e16346e4b25",
                       "name": "Front door",
-                      "role": "scanner"
+                      "role": "scanner",
+                      "online": false,
+                      "lastScan": {
+                        "verdict": "ok",
+                        "reason": null,
+                        "at": 1795570500000
+                      }
                     }
                   ]
                 }
@@ -243209,7 +243319,13 @@
                     {
                       "id": "0193a1b2-7c00-7000-8000-108d25dad527",
                       "name": "Front door",
-                      "role": "scanner"
+                      "role": "scanner",
+                      "online": false,
+                      "lastScan": {
+                        "verdict": "ok",
+                        "reason": null,
+                        "at": 1795570500000
+                      }
                     }
                   ]
                 }
@@ -243699,7 +243815,13 @@
                     {
                       "id": "0193a1b2-7c00-7000-8000-98524b531238",
                       "name": "Front door",
-                      "role": "scanner"
+                      "role": "scanner",
+                      "online": false,
+                      "lastScan": {
+                        "verdict": "ok",
+                        "reason": null,
+                        "at": 1795570500000
+                      }
                     }
                   ]
                 }
@@ -244198,7 +244320,13 @@
                       {
                         "id": "0193a1b2-7c00-7000-8000-d0c946320afb",
                         "name": "Front door",
-                        "role": "scanner"
+                        "role": "scanner",
+                        "online": false,
+                        "lastScan": {
+                          "verdict": "ok",
+                          "reason": null,
+                          "at": 1795570500000
+                        }
                       }
                     ]
                   }
@@ -244710,7 +244838,13 @@
                     {
                       "id": "0193a1b2-7c00-7000-8000-23173dd17fd8",
                       "name": "Front door",
-                      "role": "scanner"
+                      "role": "scanner",
+                      "online": false,
+                      "lastScan": {
+                        "verdict": "ok",
+                        "reason": null,
+                        "at": 1795570500000
+                      }
                     }
                   ]
                 }
@@ -276899,7 +277033,13 @@
                     {
                       "id": "0193a1b2-7c00-7000-8000-7aeab9f27f4c",
                       "name": "Evening shift",
-                      "role": "scanner"
+                      "role": "scanner",
+                      "online": false,
+                      "lastScan": {
+                        "verdict": "ok",
+                        "reason": null,
+                        "at": 1795570500000
+                      }
                     }
                   ]
                 }

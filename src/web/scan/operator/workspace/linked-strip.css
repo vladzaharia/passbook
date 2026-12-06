@@ -44,3 +44,16 @@
 .op-linked-row[data-tone="no"] em {
   color: var(--scan-refused);
 }
+.op-linked-dot {
+  flex: none;
+  align-self: center;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--op-muted);
+  opacity: 0.5;
+}
+.op-linked-dot[data-online="true"] {
+  background: var(--scan-ok);
+  opacity: 1;
+}

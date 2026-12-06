@@ -42,8 +42,14 @@ export type OperatorCase = (typeof OPERATOR_CASES)[number];
 const ID = '01900000-0000-7000-8000-000000000001';
 const NOW = GALLERY_NOW;
 const LINKED = [
-  { id: `${ID}-a`, name: 'Turnstile A', role: 'scanner' as const },
-  { id: `${ID}-b`, name: 'Pool gate', role: 'scanner' as const },
+  { id: `${ID}-a`, name: 'Turnstile A', role: 'scanner' as const, online: true },
+  {
+    id: `${ID}-b`,
+    name: 'Pool gate',
+    role: 'scanner' as const,
+    online: false,
+    lastScan: { verdict: 'refused' as const, reason: null, at: NOW - 2 * 60_000 },
+  },
 ];
 const MIN = 60_000;
 type Row = {
