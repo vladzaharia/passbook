@@ -167,3 +167,17 @@
     font-size: max(11px, calc(var(--u) * 11));
   }
 }
+
+/* The LiveCode lockup baked into the art: under the shade, over the image. */
+.pc-root .pc-card > .pc-lc-lockup {
+  position: absolute;
+  z-index: 0;
+  display: block;
+  line-height: 0;
+  pointer-events: none;
+}
+.pc-lc-lockup > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
