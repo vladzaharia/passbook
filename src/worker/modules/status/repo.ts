@@ -1,4 +1,5 @@
 import { all, first } from '../../platform/db.ts';
+import { NOT_PERSONAL_ORG_SQL } from '../../platform/repo-own-personal.ts';
 
 const KINDS = [
   'template_import',
@@ -41,9 +42,14 @@ export interface WorkflowRunRow {
   error_code: string | null;
 }
 
-export function recentWorkflowRuns(db: D1Database, limit: number): Promise<WorkflowRunRow[]> {
+/** `forKey`: an org-less API key sees no run of a personal organization. */
+export function recentWorkflowRuns(
+  db: D1Database,
+  limit: number,
+  forKey = false,
+): Promise<WorkflowRunRow[]> {
   const branch = `SELECT * FROM (SELECT instance_id, kind, org_id, target_id, status, started_at, finished_at, error_code
-    FROM workflow_runs WHERE kind = ? ORDER BY started_at DESC LIMIT ?)`;
+    FROM workflow_runs WHERE kind = ?${forKey ? ` AND (org_id IS NULL OR ${NOT_PERSONAL_ORG_SQL})` : ''} ORDER BY started_at DESC LIMIT ?)`;
   return all<WorkflowRunRow>(
     db,
     `${KINDS.map(() => branch).join(' UNION ALL ')} ORDER BY started_at DESC LIMIT ?`,
@@ -157,4 +163,15 @@ export function channelApplyAttention(
      ORDER BY id LIMIT 50`,
     [limits.failedSince, limits.pendingDueBefore, limits.runningIdleBefore],
   );
+}
+
+/** Which of `orgIds` are personal organizations. */
+export async function personalOrgsAmong(db: D1Database, orgIds: string[]): Promise<Set<string>> {
+  if (orgIds.length === 0) return new Set();
+  const rows = await all<{ id: string }>(
+    db,
+    'SELECT id FROM orgs WHERE personal_user_id IS NOT NULL AND id IN (SELECT value FROM json_each(?))',
+    [JSON.stringify([...new Set(orgIds)])],
+  );
+  return new Set(rows.map((r) => r.id));
 }

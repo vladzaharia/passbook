@@ -42,9 +42,8 @@ export function DoorDock({
   approval?: DockApproval | undefined;
   /** The PIN is with the server. */
   approving?: boolean;
-  /** Tags: Tap to read (iPhone), Add tag on a result, Assign tag on an unknown tag. */
+  /** Tags: Add tag on a result, Assign tag on an unknown tag. */
   tags?: {
-    tapToRead: (() => void) | null;
     addTag: (() => void) | null;
     assignUnknown: (() => void) | null;
   };
@@ -61,7 +60,6 @@ export function DoorDock({
     return (
       <DoorThumbRow
         {...(inside ? { inside } : {})}
-        {...(tags?.tapToRead ? { tapToRead: tags.tapToRead } : {})}
         {...(handheld && direction?.onCycle
           ? { direction: <DirectionButton value={direction.value} onCycle={direction.onCycle} /> }
           : {})}

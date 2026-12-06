@@ -29,6 +29,11 @@ import {
   KioskStaffLookupResultSchema,
 } from './scan-kiosk-api.ts';
 import {
+  KioskApprovalSchema,
+  KioskApprovePinSchema,
+  KioskApproveSchema,
+} from './scan-kiosk-approval.ts';
+import {
   ScanBatchRequestSchema,
   ScanBatchResultSchema,
   ScanLookupResultSchema,
@@ -341,6 +346,7 @@ describe('kiosk shape snapshots', () => {
   const keys = (schema: { shape: Record<string, unknown> }) => Object.keys(schema.shape).sort();
   it('view, config, help and device bodies keep their keys', () => {
     expect(keys(KioskViewSchema)).toEqual([
+      'approval',
       'card',
       'greet',
       'handoff',
@@ -351,7 +357,9 @@ describe('kiosk shape snapshots', () => {
       'room',
       'rows',
       'screen',
+      'staffNote',
     ]);
+    expect(keys(KioskApprovalSchema)).toEqual(['expiresAt', 'grant', 'guest', 'needsPin', 'staff']);
     expect(keys(KioskConfigSchema)).toEqual([
       'configEpoch',
       'direction',
@@ -373,7 +381,7 @@ describe('kiosk shape snapshots', () => {
       'walkIn',
     ]);
     expect(keys(KioskHelpViewSchema)).toEqual(['expiresAt', 'handle', 'id', 'onTheWay', 'state']);
-    expect(keys(KioskScanSchema)).toEqual(['code', 'method', 'scanId']);
+    expect(keys(KioskScanSchema)).toEqual(['approves', 'code', 'method', 'scanId']);
     expect(keys(KioskStaffLookupResultSchema)).toEqual(['items']);
     expect(keys(KioskRosterSchema)).toEqual(['asOf', 'cursor', 'entries', 'sig', 'validUntil']);
     expect(keys(KioskLiveSnapshotSchema)).toEqual(['cursor', 'events']);
@@ -402,6 +410,8 @@ describe('kiosk shape snapshots', () => {
       'DELETE /scan/staff',
       'POST /scan/staff/badge',
       'POST /scan/staff/badge/pin',
+      'POST /scan/kiosk/approve/pin',
+      'POST /scan/kiosk/approve',
       'GET /scan/device/type',
       'POST /scan/device',
       'POST /scan/kiosk/staff/lookup',
@@ -508,5 +518,50 @@ describe('kiosk reader default', () => {
   it('is off until the admin turns it on', () => {
     const parsed = KioskDeviceSettingsSchema.parse({ ...settings });
     expect(parsed.nfcReader.use).toBe(false);
+  });
+});
+
+describe('kiosk approval grant', () => {
+  const grant = '0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b';
+  it('keeps the optional approves field off a plain scan', () => {
+    const base = { code: 'abc', method: 'camera' as const };
+    expect(KioskScanSchema.safeParse(base).success).toBe(true);
+    expect(KioskScanSchema.safeParse({ ...base, approves: grant }).success).toBe(true);
+    expect(KioskScanSchema.safeParse({ ...base, approves: '' }).success).toBe(false);
+  });
+  it('validates the grant bodies strictly', () => {
+    expect(KioskApproveSchema.safeParse({ grant }).success).toBe(true);
+    expect(KioskApproveSchema.safeParse({ grant, extra: 1 }).success).toBe(false);
+    expect(KioskApprovePinSchema.safeParse({ grant, pin: '123456' }).success).toBe(true);
+    expect(KioskApprovePinSchema.safeParse({ grant }).success).toBe(false);
+  });
+  it('carries only the minimum in an approval view', () => {
+    const approval = {
+      grant,
+      expiresAt: 1000,
+      staff: { name: 'Jamie K.' },
+      guest: { name: 'Sam P.', passType: 'Member', reason: 'already_done', at: 900 },
+    };
+    expect(KioskViewSchema.safeParse({ screen: 'staff_approve', approval }).success).toBe(true);
+    expect(KioskApprovalSchema.safeParse({ grant, expiresAt: 1000, needsPin: true }).success).toBe(
+      true,
+    );
+    const hard = { ...approval, guest: { ...approval.guest, reason: 'revoked' } };
+    expect(KioskApprovalSchema.safeParse(hard).success).toBe(false);
+    const extra = { ...approval, guest: { ...approval.guest, email: 'a@b.c' } };
+    expect(KioskApprovalSchema.safeParse(extra).success).toBe(false);
+    expect(KioskViewSchema.safeParse({ screen: 'see_desk', staffNote: 'locked' }).success).toBe(
+      true,
+    );
+    expect(KioskViewSchema.safeParse({ screen: 'see_desk', staffNote: 'role' }).success).toBe(
+      false,
+    );
+  });
+  it('allows both routes on a kiosk, refused while paused', () => {
+    for (const path of ['/scan/kiosk/approve', '/scan/kiosk/approve/pin']) {
+      const e = KIOSK_ALLOWED_ENDPOINTS.find((x) => x.method === 'POST' && x.path === path);
+      expect(e?.paused).toBe('refuse');
+      expect(e?.response).toBe(KioskViewSchema);
+    }
   });
 });

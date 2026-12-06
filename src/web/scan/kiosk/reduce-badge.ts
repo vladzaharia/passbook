@@ -41,7 +41,7 @@ export function onStaff(s: KioskState, e: KioskEvent): Step {
           t: 'staffSignIn',
           epoch: s.epoch,
           pin: e.pin,
-          ...(sc.challenge ? { challenge: sc.challenge } : {}),
+          ...(sc.challenge ? { challenge: sc.challenge.id } : {}),
         },
       ],
     );
@@ -63,6 +63,11 @@ export function onStaff(s: KioskState, e: KioskEvent): Step {
       challenge: null,
     });
   if (e.type === 'staffChallenge' && e.epoch === s.epoch)
-    return stay(s, { ...sc, busy: false, error: null, challenge: e.challenge });
+    return stay(s, {
+      ...sc,
+      busy: false,
+      error: null,
+      challenge: { id: e.challenge, expiresAt: e.expiresAt },
+    });
   return { state: s, effects: [] };
 }

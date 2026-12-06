@@ -91,7 +91,7 @@ describe('add-ons', () => {
     expect(((await res.json()) as { code: string }).code).toBe('ADDON_INCLUDED');
   });
 
-  it('brings Self check-in kiosk with Kiosk walk-ins on Admit One: $68', async () => {
+  it('brings Lobby with Kiosk walk-ins on Admit One: $68', async () => {
     const o = await org('starter');
     const res = await call('POST', `${o.base}/purchases/preview`, o.headers, {
       addonId: 'kiosk-walk-ins',

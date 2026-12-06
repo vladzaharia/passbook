@@ -11,12 +11,12 @@ enum CustomerScanStatus: String {
 
     var title: String {
         switch self {
-        case .ready: "Ready"
+        case .ready: "Hold up your pass"
         case .checking: "Checking pass"
-        case .accepted: "You're checked in"
-        case .checkedOut: "You're checked out"
-        case .rejected: "Please see staff"
-        case .failed: "Please see staff"
+        case .accepted: "Checked in"
+        case .checkedOut: "Checked out"
+        case .rejected: "Please see the desk"
+        case .failed: "Please see the desk"
         }
     }
 

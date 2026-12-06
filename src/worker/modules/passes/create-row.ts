@@ -98,6 +98,7 @@ export async function createPassRowWithRelease(
     personalization: input,
     ...(code.text !== null ? { guestText: code.text } : {}),
     status: 'active',
+    ...(p.rolling ? { rolling: true } : {}),
   });
   // A public card's barcode is its scan code: a holder-typed value must never reach it.
   if (p.execution.kind === 'join' && primaryBarcodeMessage(artifact.passJson) !== scanCode)

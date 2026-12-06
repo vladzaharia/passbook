@@ -2,9 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { layoutScene } from '../../../passkit/print/layout.ts';
 import type { PrintDesign } from '../../../passkit/print/schema.ts';
 import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';
+import { PREVIEW_SCAN_CODE } from '../templates/build-check.ts';
 import { renderSpecPdf, specDesignOf } from './pdf-spec.ts';
 import { specInput } from './pdf-spec-input.ts';
-import { opts, paper, pass, sheet, stub } from './prints-scene-fixtures.ts';
+import { opts, paper, pass, REAL_PRINT_CODE, sheet, stub } from './prints-scene-fixtures.ts';
 
 vi.mock('../../../generated/print-designs.ts', async (original) => {
   const real = await original<typeof import('../../../generated/print-designs.ts')>();
@@ -62,10 +63,31 @@ describe('credentials', () => {
 describe('an incomplete scene is never shipped', () => {
   it('refuses when the guard blanks the code slot', async () => {
     const { ctx, warn } = stub();
-    const secrets = { scanCode: DEMO_PRINT_CODE, barcodeMessages: [] };
+    const secrets = { scanCode: REAL_PRINT_CODE, barcodeMessages: [] };
     const out = await renderSpecPdf(ctx, pass, spec(), sheet('x', { secrets }), opts);
     expect(out).toEqual({ refused: 'blanked:code', engineFailure: false });
     expect(warn.mock.calls[0]?.[1].reason).toBe('blanked:code');
+  });
+
+  it.each([
+    ['the demo print code', DEMO_PRINT_CODE],
+    ['the preview scan code', PREVIEW_SCAN_CODE],
+  ])('refuses a real pass whose code is %s', async (_name, sample) => {
+    for (const real of [
+      { pass, code: sample },
+      { pass: { ...pass, scanCode: sample } as typeof pass, code: sheet('x').code },
+    ]) {
+      const { ctx, warn } = stub();
+      const out = await renderSpecPdf(
+        ctx,
+        real.pass,
+        spec(),
+        sheet('x', { code: real.code }),
+        opts,
+      );
+      expect(out).toEqual({ refused: 'sample:code', engineFailure: false });
+      expect(warn.mock.calls[0]?.[1].reason).toBe('sample:code');
+    }
   });
 
   it('still draws when only a text slot is blanked', async () => {

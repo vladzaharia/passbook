@@ -1,19 +1,19 @@
-import { type ArtColors, parseColor, type Rgb } from '../../../passkit/art/compose.ts';
 import {
   ArtBudgetError,
   artKey,
   artScales,
   decodeArtPhoto,
+  LIVE_CODE_DROPPED,
   renderArt,
 } from '../../../passkit/art/render.ts';
-import { crc32 } from '../../../passkit/index.ts';
-import { sha1Hex } from '../../../passkit/sign/index.ts';
 import { PngError } from '../../../passkit/stamps/png.ts';
 import type { ResolvedTemplate, TemplateRegistry } from '../../../passkit/template/registry.ts';
-import type { PassJson, Personalization } from '../../../passkit/types.ts';
+import type { Personalization } from '../../../passkit/types.ts';
 import { isJobContext, type ServiceContext } from '../../platform/service-context.ts';
 import { parseAssetName } from './assets.ts';
+import { deferArt, liveCodeArtOf, liveCodeVariant } from './pass-art-live-code.ts';
 import { passArtPrefix } from './pass-art-prefix.ts';
+import { bytesOf, colorsOf, deleteArtExcept, rowOf } from './pass-art-rows.ts';
 import type { AssetRow } from './repo-history-assets.ts';
 
 /**
@@ -39,19 +39,16 @@ interface Who {
   orgId: string;
   passId: string;
   personalization: Personalization;
+  /** The pass has an active `pass_rolling` row: its art carries the LiveCode mark. */
+  rolling?: boolean;
 }
 
-const bytesOf = async (stream: ReadableStream<Uint8Array>) =>
-  new Uint8Array(await new Response(stream).arrayBuffer());
-
-const colorsOf = (passJson: PassJson): ArtColors => {
-  const pick = (v: unknown, d: Rgb) => parseColor(v) ?? d;
-  return {
-    background: pick(passJson.backgroundColor, [20, 20, 22]),
-    foreground: pick(passJson.foregroundColor, [255, 255, 255]),
-    label: pick(passJson.labelColor, [255, 255, 255]),
-  };
-};
+/** Takes one fresh render from the context's budget; false when it is spent. */
+function spendMiss(ctx: ServiceContext): boolean {
+  if (artBudgetSpent(ctx)) return false;
+  misses.set(ctx, (misses.get(ctx) ?? 0) + 1);
+  return true;
+}
 
 /**
  * The artwork overrides for a template with an `art` block: base art plus the holder's photo, or the
@@ -72,7 +69,10 @@ export async function passArt(
 ): Promise<AssetRow[]> {
   const art = template.manifest.art;
   const layer = art?.layers[0];
-  if (!art || !layer) return [];
+  if (!art || !layer)
+    return who.rolling
+      ? liveCodeVariant(ctx, who, template, registry, overrides, () => spendMiss(ctx))
+      : [];
   if (overrides.some((a) => parseAssetName(a.name).slot === 'artwork'))
     return clearPassArt(ctx, who);
   let stage: 'store' | 'render' = 'store';
@@ -91,6 +91,7 @@ export async function passArt(
       name: typeof name === 'string' ? name : '',
       base: { 2: b2, 3: b3 },
       photo: object ? new Uint8Array(await object.arrayBuffer()) : null,
+      liveCode: who.rolling ? liveCodeArtOf(template, 'photo') : null,
     };
     // The photo's own hash leads the name, so a deferred build can keep art of the same photo only.
     const generation = `${passArtPrefix(who.orgId, who.passId)}${photo?.sha1.slice(0, 16) ?? 'none'}-`;
@@ -104,15 +105,18 @@ export async function passArt(
     if (held.every((h) => h !== null))
       files = await Promise.all(held.map(async (h) => new Uint8Array(await h.arrayBuffer())));
     else {
-      if (artBudgetSpent(ctx)) {
-        ctx.log.warn('pass.art_deferred', { code: 'PASS_ART_DEFERRED', orgId: who.orgId });
+      if (!spendMiss(ctx)) {
+        await deferArt(ctx, who);
         const kept = await heldArt(ctx.env.BUCKET, generation);
         return kept.length > 0 ? kept : await clearPassArt(ctx, who);
       }
-      misses.set(ctx, (misses.get(ctx) ?? 0) + 1);
       stage = 'render';
       const pic = decodeArtPhoto(render);
-      files = keys.map((k) => renderArt(render, k.scale, pic));
+      files = keys.map((k) =>
+        renderArt(render, k.scale, pic, () =>
+          ctx.log.warn('pass.art_live_code_dropped', { code: LIVE_CODE_DROPPED, orgId: who.orgId }),
+        ),
+      );
       stage = 'store';
       await Promise.all(
         keys.map((k, i) =>
@@ -128,7 +132,9 @@ export async function passArt(
         new Set(keys.map((k) => k.r2Key)),
       );
     }
-    return await Promise.all(keys.map((k, i) => rowOf(k.scale, k.r2Key, files[i] as Uint8Array)));
+    return await Promise.all(
+      keys.map((k, i) => rowOf(`artwork@${k.scale}x.png`, k.r2Key, files[i] as Uint8Array)),
+    );
   } catch (error) {
     const code =
       error instanceof ArtBudgetError
@@ -143,20 +149,6 @@ export async function passArt(
   }
 }
 
-async function rowOf(scale: 2 | 3, r2Key: string, bytes: Uint8Array): Promise<AssetRow> {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  return {
-    name: `artwork@${scale}x.png`,
-    r2Key,
-    sha1: await sha1Hex(bytes),
-    size: bytes.length,
-    width: view.getUint32(16),
-    height: view.getUint32(20),
-    crc32: crc32(bytes),
-    createdAt: 0,
-  };
-}
-
 /** The pass's earlier art of the same photo, one generation, as rows; empty when there is none. */
 async function heldArt(bucket: R2Bucket, generation: string): Promise<AssetRow[]> {
   const { objects } = await bucket.list({ prefix: generation });
@@ -165,16 +157,10 @@ async function heldArt(bucket: R2Bucket, generation: string): Promise<AssetRow[]
       const scale = /@([23])x\.png$/.exec(key)?.[1];
       const object = scale ? await bucket.get(key) : null;
       if (!object) return null;
-      return rowOf(scale === '3' ? 3 : 2, key, new Uint8Array(await object.arrayBuffer()));
+      return rowOf(`artwork@${scale}x.png`, key, new Uint8Array(await object.arrayBuffer()));
     }),
   );
   return rows.filter((r): r is AssetRow => r !== null);
-}
-
-async function deleteArtExcept(bucket: R2Bucket, prefix: string, keep: Set<string>) {
-  const { objects } = await bucket.list({ prefix });
-  const stale = objects.map((o) => o.key).filter((k) => !keep.has(k));
-  if (stale.length > 0) await bucket.delete(stale);
 }
 
 /** No composed art ships: drop the pass's earlier art. A failure is logged; the pass purge removes it. */

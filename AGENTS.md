@@ -102,8 +102,9 @@ Work on your own branch from the foundation commit, in your own directories, wit
 | n8-ds | scanner: display | `src/passkit/template/scan-display/**` except `schema.ts` and `icons.ts`, `modules/scan/{display,repo-history,routes-display}.ts` |
 | n8-pt | scanner: passes, templates, NFC server | `modules/nfc/**`, `src/passkit/template/scan.ts`, `src/shared/pass-view/validity.ts`, `migrations/00NN_templates_build_key.sql` (next free number; `0018` is taken), `modules/nfc/{tag-writes,repo-tag-writes,routes-tag-writes}*.ts` |
 | n8-cc | scanner: client core | `src/web/scan/{main.tsx,machine,input,camera,platform,api,offline,dev}/**` (not the n8-p0 files), `src/web/scan/boot/{use-scan-session,pair-link}.ts`, `src/web/scan/boot/use-badge-*.ts`, `src/web/scan/help/{use-help,help-store,help-api}.ts`, `src/web/scan/push/**`, `src/web/scan/platform/native-shell*.ts`, `src/web/scan/input/tag-write/**`, `src/web/scan/enroll/**`, `src/web/scan/tag-job/*.ts` |
-| n8-ui | scanner: screens | `src/web/scan/{app.tsx,ui,result,display,lookup,desk}/**`, `src/web/scan/boot/*.tsx`, `src/web/scan/help/**` except the n8-cc files, `src/web/scan/scan-loop.tsx`, `src/web/scan/tags/**`, `src/web/scan/tag-job/ui/**` |
+| n8-ui | scanner: screens | `src/web/scan/{app.tsx,ui,result,lookup,desk}/**`, `src/web/scan/boot/*.tsx`, `src/web/scan/help/**` except the n8-cc files, `src/web/scan/scan-loop.tsx`, `src/web/scan/tags/**`, `src/web/scan/tag-job/ui/**` |
 | n8-bu | scanner: buddy, sound | `src/web/scan/{buddy,sound}/**`, the scanner's `ui/art` additions |
+| mq | Marquee customer screen | `src/web/scan/{marquee,screen-modules,display}/**`, `src/web/scan/live/customer-*`, `src/web/scan/customer-display*`, `src/web/scan/visual-marquee.tsx`, `src/shared/copy/scan-customer.ts`, `src/web/scan/buddy/sleep*` (reviewed by n8-bu); in `live/live-screen.tsx` (shared) only the customer branch |
 | op | operator console (OP-1 shell and keys, OP-2 lists; OP-3 to OP-8 follow) | `src/web/scan/operator/**` except `operator-panel.tsx` and `operator.css` (the handheld panel), `src/web/scan/visual-operator.tsx`, `src/shared/copy/scan-operator.ts` |
 | n8-ad | scanner: admin | `src/web/admin/scanning/**`, `src/web/routes/admin/scanning/**`, `src/web/admin/tags/**`, `src/web/routes/admin/tags/**` |
 | n8-td | scanner: template designer | `src/web/admin/templates/designer/scan/**` |
@@ -120,7 +121,7 @@ Work on your own branch from the foundation commit, in your own directories, wit
 | qc | QuadCode | `src/shared/quad-code.ts`, `src/shared/copy/quad.ts`, `src/shared/contracts/quad-code.ts`, `src/worker/modules/quad-codes/**`, `src/worker/modules/scan/rolling-quad-verify.ts`, `src/worker/modules/passes/rolling-quad.ts`, `migrations/0560_quad_codes.sql` |
 | kc | kiosk: client | `src/web/scan/kiosk/**`, `src/web/scan/boot/kiosk*` |
 | sk | staff training: contracts and content | `src/shared/staff-training/**`, `src/shared/contracts/scan-practice*.ts`, `src/shared/copy/scan-practice*.ts` |
-| tours | console tours | `src/web/ui/tour/**`, `src/shared/tours/**`, `src/worker/modules/tours/**`, `tools/{gen,check}-tours.ts`, `migrations/00NN_user_tours.sql` |
+| rh | Rehearsal: tours and lessons | `src/web/ui/{tour,lesson}/**`, `src/web/rehearsal/**`, `src/web/routes/admin/rehearsal*`, `src/web/routes/admin/o/$orgId/rehearsal*`, `src/shared/tours/**`, `src/shared/contracts/{tours,rehearsal}.ts`, `src/shared/copy/rehearsal.ts`, `src/worker/modules/{tours,rehearsal}/**`, `tools/{gen,check}-tours.ts`, `public/rehearsal/**`, `migrations/00NN_{user_tours,rehearsal}*.sql`; may add `data-tour` attributes (attribute only) in any web file; a lesson folder under `src/shared/tours/lessons/` and its `ui/lesson/entities/*` or `modules/rehearsal/{kit,kinds}/*` files belong to the stream that authors the lesson |
 | integration | schema, wiring, e2e, email polish | `migrations/**`, `src/worker/{app,index}.ts`, `e2e/**`, `vitest.config.ts`, CI, `workers/uptime-probe/**` |
 | bl | billing and catalog | `src/worker/modules/billing/**`, `src/worker/billing/**`, `src/shared/billing/**`, `src/shared/catalog/**`, `src/shared/contracts/{billing,catalog,quotes}*.ts`, `src/shared/copy/billing*.ts`, `src/worker/email/billing*`, `src/worker/ssr/statement*`, `tools/gen-billing-providers.ts`, `src/shared/contracts/entitlements/area-billing.ts` |
 | us | usage | `src/worker/modules/usage/**`, `src/shared/contracts/usage.ts`, `src/shared/copy/usage.ts` |
@@ -132,6 +133,10 @@ Work on your own branch from the foundation commit, in your own directories, wit
 | n8-sc (badges) | badge links, admin | `modules/scan/staff-admin-badges.ts` |
 | d (rolling) | rolling codes in passes | `modules/passes/rolling-*.ts`, `src/shared/contracts/holder-code.ts` |
 | e (badges) | personal badge PIN, portal | `modules/me/*badges*.ts` |
+| n8-sv (accepted) | accepted passes feed | `modules/scan/{accepted-passes,accepted-prints,routes-accepted}.ts` |
+| n8-p0 (accepted) | accepted passes contract, frozen like the rest of n8-p0 | `src/shared/contracts/scan-accepted.ts` |
+| n8-cc (accepted) | accepted passes feed, client | `src/web/scan/accepted/{feed-source,use-feed-source}*`, `src/web/scan/api/scan-api-accepted.ts` |
+| d (prints) | print spec samples | `modules/prints/pdf-spec-sample.ts`, `src/shared/{paper-drawing,barcode-drawing}.ts` |
 
 `modules/events` was built by the foundation (`migrations/0010_events.sql`, `recordPassEvent`, mode plumbing, scan codes) and passes to n1 after it. The streams' specs are in `docs/design/next-wave.md`; the scanner's are in `docs/design/scanner/` (start with `scanner-plan.md`).
 

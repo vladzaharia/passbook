@@ -50,3 +50,11 @@ export async function rollingSeedForMove(
   );
   return { plan, intervalS: rolling.interval };
 }
+
+/** Whether the replacement of `old` will roll: it rolls now and its org still holds `passes.rolling`. */
+export async function replacementRolls(ctx: ServiceContext, old: Pass): Promise<boolean> {
+  return (
+    (await hasRolling(ctx.env.DB, old.orgId, old.id)) &&
+    (await rollingEntitlementValue(ctx.env.DB, old.orgId)) === entitlementJson(1)
+  );
+}

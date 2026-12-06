@@ -54,9 +54,9 @@ test.describe('org plan tab', () => {
     };
     const openForm = async () => {
       await page.getByRole('button', { name: 'Add override' }).click();
-      await page.getByRole('combobox', { name: 'Find a feature' }).fill('Paper and card');
-      await page.getByRole('option', { name: /Paper and card/ }).click();
-      await expect(page.getByRole('dialog', { name: 'Override Paper and card' })).toBeVisible();
+      await page.getByRole('combobox', { name: 'Find a feature' }).fill('PassPrint');
+      await page.getByRole('option', { name: /PassPrint/ }).click();
+      await expect(page.getByRole('dialog', { name: 'Override PassPrint' })).toBeVisible();
     };
     try {
       await page.goto(url);
@@ -129,7 +129,7 @@ test.describe('org plan tab', () => {
         false,
       );
 
-      // Override Paper and card from the UI.
+      // Override PassPrint from the UI.
       await page.goto(url);
       await openForm();
       await page.getByRole('radio', { name: 'On' }).click();

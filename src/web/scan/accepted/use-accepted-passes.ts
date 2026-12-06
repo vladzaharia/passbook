@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { AcceptedPass } from './model.ts';
 import type { AcceptedSource } from './source.ts';
 
@@ -8,24 +8,21 @@ export type AcceptedState =
   | { status: 'error' }
   | { status: 'ready'; passes: AcceptedPass[] };
 
-/** Loads the passes once, the first time `wanted` is true; `retry` loads again after a failure. */
+/** Loads the passes once, the first time `wanted` is true; `retry` loads again after a failure. A new source reloads them. */
 export function useAcceptedPasses(
   source: AcceptedSource | null,
   wanted: boolean,
 ): { state: AcceptedState; retry: () => void } {
   const [state, setState] = useState<AcceptedState>({ status: 'idle' });
-  const src = useRef(source);
-  src.current = source;
-  const has = source !== null;
   // 0: not asked yet; each retry asks again.
   const [req, setReq] = useState(0);
   if (wanted && req === 0) setReq(1);
   useEffect(() => {
-    if (!has || req === 0 || !src.current) return;
+    if (!source || req === 0) return;
     const ctl = new AbortController();
     let live = true;
     setState({ status: 'loading' });
-    src.current.load(ctl.signal).then(
+    source.load(ctl.signal).then(
       (passes) => live && setState({ status: 'ready', passes }),
       () => live && setState({ status: 'error' }),
     );
@@ -33,7 +30,7 @@ export function useAcceptedPasses(
       live = false;
       ctl.abort();
     };
-  }, [has, req]);
+  }, [source, req]);
   const retry = useCallback(() => setReq((n) => n + 1), []);
   return { state, retry };
 }

@@ -11,14 +11,15 @@ import { flushSync } from 'react-dom';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { SCAN_TRAY_COPY as TRAY } from '../../../../shared/copy/scan-tray.ts';
 import { Kbd as KitKbd } from '../../../ui/kbd.tsx';
-import { useCodeField } from '../../lookup/use-code-field.ts';
 import { ScanTextField } from '../../input/wedge-field.tsx';
+import { useCodeField } from '../../lookup/use-code-field.ts';
 import { ariaKeys, detectPlatform } from '../keys.ts';
 import { RESULT_LIST_ID, resultId } from '../lists/search-results.tsx';
 import { searching } from '../operator-model.ts';
 import type { useOperator } from '../use-operator.ts';
 import type { CameraControl } from './camera-dock.tsx';
 import { searchField } from './focus.ts';
+import { InputCards } from './input-cards.tsx';
 import { useCurrentInputMode } from './input-mode.ts';
 
 const C = OPERATOR_COPY;
@@ -59,14 +60,12 @@ export function CommandField({
   pad = false,
   onPad,
   camera = null,
+  above = null,
   onEdit,
   fieldRef,
 }: {
   value: string;
   onChange: (value: string) => void;
-  /** An edit made in the grouped display (a QuadCode in progress): the caret stays on its character. */
-  onEdit?: (e: ChangeEvent<HTMLInputElement>) => void;
-  fieldRef?: RefObject<HTMLInputElement | null>;
   readiness: Readiness;
   allowPeople: boolean;
   searching: boolean;
@@ -76,6 +75,11 @@ export function CommandField({
   onPad?: (next: boolean) => void;
   /** Compact tier: the camera opens from the field, not from a dock. */
   camera?: CameraControl | null;
+  /** An edit made in the grouped display (a QuadCode in progress): the caret stays on its character. */
+  onEdit?: (e: ChangeEvent<HTMLInputElement>) => void;
+  fieldRef?: RefObject<HTMLInputElement | null>;
+  /** The inputs that are present, as cards over the Search card. */
+  above?: ReactNode;
 }) {
   const touch = useCurrentInputMode() === 'touch';
   useDismissOutside(touch);
@@ -90,97 +94,111 @@ export function CommandField({
   };
   return (
     <search className="op-command" aria-label={C.landmark.search} data-touch={touch || undefined}>
-      <div className="op-field" data-filled={value ? '' : undefined}>
-        <Search aria-hidden />
-        <ScanTextField
-          ref={fieldRef}
-          data-scan-code
-          data-operator-search
-          {...(touch
-            ? {
-                role: 'searchbox',
-                readOnly: readiness === 'blurred',
-                'aria-disabled': readiness === 'blurred' || undefined,
-                inputMode: pad ? ('none' as const) : ('search' as const),
-                enterKeyHint: 'search' as const,
-                autoCorrect: 'off',
-                onKeyDown: (e: React.KeyboardEvent) => {
-                  // A key that ends a composition is not Search.
-                  if (e.nativeEvent.isComposing || e.keyCode === 229)
-                    e.nativeEvent.stopPropagation();
-                },
-              }
-            : {
-                role: 'combobox',
-                'aria-expanded': searching,
-                'aria-controls': searching ? RESULT_LIST_ID : undefined,
-                'aria-autocomplete': 'list' as const,
-                'aria-activedescendant': activeId,
-                'aria-keyshortcuts': ['/', '⌘K', '⌘↵'].map((k) => ariaKeys(k, platform)).join(' '),
-              })}
-          aria-label={C.field.label}
-          autoComplete="off"
-          spellCheck={false}
-          autoCapitalize="none"
-          maxLength={1024}
-          placeholder={offline ? C.field.offline : allowPeople ? C.field.placeholder : C.field.code}
-          value={value}
-          onChange={(e) => (onEdit ? onEdit(e) : onChange(e.target.value))}
-          onValueRestore={onChange}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-        />
-        {touch ? (
-          <>
-            {value ? (
+      {above}
+      <div className="op-card op-search-card">
+        <h2 className="op-cap">{C.hints.search}</h2>
+        <div className="op-field" data-filled={value ? '' : undefined}>
+          <Search aria-hidden />
+          <ScanTextField
+            ref={fieldRef}
+            data-scan-code
+            data-operator-search
+            {...(touch
+              ? {
+                  role: 'searchbox',
+                  readOnly: readiness === 'blurred',
+                  'aria-disabled': readiness === 'blurred' || undefined,
+                  inputMode: pad ? ('none' as const) : ('search' as const),
+                  enterKeyHint: 'search' as const,
+                  autoCorrect: 'off',
+                  onKeyDown: (e: React.KeyboardEvent) => {
+                    // A key that ends a composition is not Search.
+                    if (e.nativeEvent.isComposing || e.keyCode === 229)
+                      e.nativeEvent.stopPropagation();
+                  },
+                }
+              : {
+                  role: 'combobox',
+                  'aria-expanded': searching,
+                  'aria-controls': searching ? RESULT_LIST_ID : undefined,
+                  'aria-autocomplete': 'list' as const,
+                  'aria-activedescendant': activeId,
+                  'aria-keyshortcuts': ['/', '⌘K', '⌘↵']
+                    .map((k) => ariaKeys(k, platform))
+                    .join(' '),
+                })}
+            aria-label={C.field.label}
+            autoComplete="off"
+            spellCheck={false}
+            autoCapitalize="none"
+            maxLength={1024}
+            placeholder={
+              offline ? C.field.offline : allowPeople ? C.field.placeholder : C.field.code
+            }
+            value={value}
+            onChange={(e) => (onEdit ? onEdit(e) : onChange(e.target.value))}
+            onValueRestore={onChange}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+          />
+          {touch ? (
+            <>
+              {value ? (
+                <button
+                  type="button"
+                  className="op-field-btn"
+                  aria-label={C.field.clear}
+                  onPointerDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    onChange('');
+                    searchField()?.focus();
+                  }}
+                >
+                  <X aria-hidden />
+                </button>
+              ) : null}
+              {camera?.available ? (
+                <button
+                  type="button"
+                  className="op-field-btn"
+                  aria-label={C.input.camera}
+                  aria-pressed={camera.open}
+                  aria-disabled={camera.paused || undefined}
+                  onClick={camera.open ? camera.close : camera.start}
+                >
+                  <Camera aria-hidden />
+                </button>
+              ) : null}
               <button
                 type="button"
                 className="op-field-btn"
-                aria-label={C.field.clear}
-                onPointerDown={(e) => e.preventDefault()}
-                onClick={() => {
-                  onChange('');
-                  searchField()?.focus();
-                }}
+                data-kind="mode"
+                aria-label={pad ? TRAY.lettersLabel : TRAY.digitsLabel}
+                onClick={togglePad}
               >
-                <X aria-hidden />
+                {pad ? TRAY.letters : TRAY.digits}
               </button>
-            ) : null}
-            {camera?.available ? (
-              <button
-                type="button"
-                className="op-field-btn"
-                aria-label={C.input.camera}
-                aria-pressed={camera.open}
-                aria-disabled={camera.paused || undefined}
-                onClick={camera.open ? camera.close : camera.start}
-              >
-                <Camera aria-hidden />
-              </button>
-            ) : null}
-            <button
-              type="button"
-              className="op-field-btn"
-              data-kind="mode"
-              aria-label={pad ? TRAY.lettersLabel : TRAY.digitsLabel}
-              onClick={togglePad}
-            >
-              {pad ? TRAY.letters : TRAY.digits}
-            </button>
-          </>
-        ) : (
-          <span className="op-field-key" aria-hidden>
-            {value ? <Kbd>Esc</Kbd> : focused ? null : <Kbd>/</Kbd>}
-          </span>
-        )}
+            </>
+          ) : (
+            <span className="op-field-key" aria-hidden>
+              {value ? <Kbd>Esc</Kbd> : focused ? null : <Kbd>/</Kbd>}
+            </span>
+          )}
+        </div>
+        {offline ? (
+          <p className="op-ready" data-state={readiness}>
+            <span className="op-ready-live">
+              <span className="op-pulse" aria-hidden />
+              {offline
+                ? C.status.offline
+                : readiness === 'blurred'
+                  ? C.ready.blurred
+                  : C.ready.line}
+            </span>
+            {offline ? <span>{C.ready.offline}</span> : null}
+          </p>
+        ) : null}
       </div>
-      <p className="op-ready" data-state={readiness}>
-        <span className="op-ready-live">
-          <span className="op-pulse" aria-hidden />
-          {offline ? C.status.offline : readiness === 'blurred' ? C.ready.blurred : C.ready.line}
-        </span>
-        {offline ? <span>{C.ready.offline}</span> : null}
-      </p>
     </search>
   );
 }
@@ -190,10 +208,14 @@ export function OperatorField({
   op,
   readiness,
   camera = null,
+  reader = true,
+  wide = null,
 }: {
   op: ReturnType<typeof useOperator>;
   readiness: Readiness;
   camera?: CameraControl | null;
+  reader?: boolean;
+  wide?: CameraControl | null;
 }) {
   const { ui, results } = op;
   const open = searching(ui);
@@ -217,6 +239,7 @@ export function OperatorField({
       pad={op.pad}
       onPad={op.setPad}
       camera={camera}
+      above={<InputCards op={op} camera={wide} reader={reader} readiness={readiness} />}
     />
   );
 }

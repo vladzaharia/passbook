@@ -1,6 +1,15 @@
 {
   "codes": [
     {
+      "code": "ACCEPTED_SCOPE_INVALID",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "ACCESS_MAIL_UNAVAILABLE",
       "statuses": [
         503
@@ -1090,6 +1099,7 @@
         409
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
@@ -1636,6 +1646,15 @@
       "code": "CAPTURED_EMAIL_NOT_FOUND",
       "statuses": [
         404
+      ],
+      "modules": [
+        "sandbox"
+      ]
+    },
+    {
+      "code": "CAPTURE_BODY_UNSEALED",
+      "statuses": [
+        500
       ],
       "modules": [
         "sandbox"
@@ -3737,6 +3756,15 @@
       ]
     },
     {
+      "code": "IDP_ADMIN_PINNED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
       "code": "IDP_ADMIN_REVOKE_LIMIT",
       "statuses": [
         429
@@ -3749,6 +3777,15 @@
       "code": "IDP_APPLY_FAILED",
       "statuses": [
         502
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "IDP_AUDIT_FAILED",
+      "statuses": [
+        500
       ],
       "modules": [
         "idp"
@@ -4865,6 +4902,15 @@
       ],
       "modules": [
         "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_APPROVAL_CAPPED",
+      "statuses": [
+        429
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {
@@ -6483,6 +6529,15 @@
       ]
     },
     {
+      "code": "PLATFORM_ADMIN_REQUIRED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
       "code": "PLATFORM_INVITE_CONFLICT",
       "statuses": [
         409
@@ -6510,9 +6565,36 @@
       ]
     },
     {
+      "code": "PRACTICE_CODES_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "PRACTICE_KIT_NOT_FOUND",
       "statuses": [
         404
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "PRACTICE_MANAGER_UNAVAILABLE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "PRACTICE_REQUIRED",
+      "statuses": [
+        403
       ],
       "modules": [
         "scan"
@@ -7938,6 +8020,15 @@
       ]
     },
     {
+      "code": "SCANNING_SESSION_TEST",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "SCAN_ACCESS_CHANGED",
       "statuses": [
         403
@@ -8745,6 +8836,15 @@
       ]
     },
     {
+      "code": "STAFF_DEVICE_REQUIRED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "STAFF_EXTEND_LIMIT",
       "statuses": [
         409
@@ -9146,9 +9246,27 @@
       ]
     },
     {
+      "code": "TAG_JOB_MISMATCH",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
       "code": "TAG_JOB_NOT_FOUND",
       "statuses": [
         404
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_JOB_REQUIRED",
+      "statuses": [
+        403
       ],
       "modules": [
         "nfc"
@@ -9247,6 +9365,15 @@
       "modules": [
         "nfc",
         "scan"
+      ]
+    },
+    {
+      "code": "TAG_PASSWORD_LOCKED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
       ]
     },
     {

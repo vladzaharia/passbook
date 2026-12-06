@@ -55,7 +55,7 @@ export function classify(error: unknown): Failure {
 export async function prepare(
   sctx: ServiceContext,
   conn: ConnectionRow,
-  options: { signal?: AbortSignal; withLinked?: boolean } = {},
+  options: { signal?: AbortSignal; withLinked?: boolean; runId?: string } = {},
 ): Promise<Prepared> {
   const def = connectors.get(conn.connectorType);
   if (!def) throw new ConnectorError('CONFIG', { permanent: true });
@@ -110,7 +110,8 @@ export async function prepare(
       : {}),
     ...(options.withLinked !== false &&
     def.capabilities.read?.missingFromSnapshot &&
-    effectiveOnMissing(conn) !== 'keep'
+    effectiveOnMissing(conn) !== 'keep' &&
+    (def.snapshotList?.(config.data) ?? true)
       ? {
           linked: linkedPort(sctx, {
             orgId: conn.orgId,
@@ -119,6 +120,7 @@ export async function prepare(
           }),
         }
       : {}),
+    ...(options.runId ? { runId: options.runId } : {}),
     signal: options.signal ?? AbortSignal.timeout(10 * 60_000),
     log: (event, data) => sctx.log.info(`connector.${event}`, { connectionId: conn.id, ...data }),
   };

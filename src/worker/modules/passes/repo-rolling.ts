@@ -82,6 +82,12 @@ export function rotateRollingSeed(
   });
 }
 
+/** The read behind `hasRolling`, for a caller that batches it with its own reads. */
+export const rollingStmt = (db: D1Database, orgId: string, passId: string) =>
+  db
+    .prepare('SELECT 1 AS n FROM pass_rolling WHERE pass_id = ? AND org_id = ?')
+    .bind(passId, orgId);
+
 /** Whether the pass rolls: it has a seed row. */
 export async function hasRolling(db: D1Database, orgId: string, passId: string): Promise<boolean> {
   return (

@@ -2,9 +2,9 @@ import { env } from 'cloudflare:test';
 import { vi } from 'vitest';
 import type { PaperDesign } from '../../../passkit/template/paper.ts';
 import type { PaperContent } from '../../../passkit/template/paper-content.ts';
-import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo-map.ts';
+import { REAL_PRINT_CODE } from './pdf-render-fixtures.ts';
 import type { renderSpecPdf } from './pdf-spec.ts';
 
 export const NAME = 'fixture-signature';
@@ -27,6 +27,7 @@ export const content = (title: string): PaperContent =>
     colors: { bg: '#1d3557', fg: '#ffffff', label: '#e63946' },
     bound: { 'role:title': title, 'role:terms': 'Valid for one entry.' },
   }) as unknown as PaperContent;
+export { REAL_PRINT_CODE } from './pdf-render-fixtures.ts';
 export const pass = {
   id: 'p1',
   orgId: 'o1',
@@ -39,7 +40,7 @@ export const pass = {
 export const sheet = (title: string, over: Partial<Parameters<typeof renderSpecPdf>[3]> = {}) => ({
   design: paper(),
   content: content(title),
-  code: DEMO_PRINT_CODE,
+  code: REAL_PRINT_CODE,
   mark: 'none' as const,
   mode: 'live' as const,
   images: {},

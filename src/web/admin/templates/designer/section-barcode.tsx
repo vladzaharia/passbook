@@ -4,6 +4,7 @@ import { SwitchRow } from '../../../ui/index.ts';
 import { RollingField } from '../rolling/rolling-field.tsx';
 import { useDesigner } from './context.tsx';
 import { PickEdit, SourcePicker, TextEdit } from './controls.tsx';
+import { LiveCodeAnchorPicker } from './live-code-anchor.tsx';
 import { BARCODE_TEXT_EMPTY, barcodeTextMissing } from './local-issues.ts';
 import { LookupSettings } from './scan/lookup-settings.tsx';
 import { OfflineBarcodeNote } from './scan/offline-barcode-note.tsx';
@@ -69,6 +70,7 @@ export function BarcodeSection() {
         </>
       ) : null}
       <RollingField />
+      <LiveCodeAnchorPicker />
       <LookupSettings />
     </div>
   );

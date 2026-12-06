@@ -1,6 +1,6 @@
 import { ROLE_ICONS, type RoleId } from '@/generated/plan-icons.ts';
 import { cn } from '@/web/lib/cn.ts';
-import { useSvg } from './plan-icon.tsx';
+import { useSvg } from './svg-markup.tsx';
 
 export interface RoleIconProps {
   /** Role id: org_admin, manager, pass_operator, door, developer, platform_admin and the rest of ROLE_IDS. */

@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-05",
+  "changes": [
+    {
+      "key": "GET /api/v1/scan/accepted-passes new operation",
+      "class": "additive",
+      "operationId": "scan.getScanAcceptedPasses",
+      "op": "GET /api/v1/scan/accepted-passes",
+      "change": "new operation",
+      "note": "The passes this session accepts, drawn from sample data: wallet view, pass.json and Card or Paper tickets, with the org's brand and zone."
+    },
+    {
+      "key": "GET /api/v1/scan/accepted-passes/{templateId}/assets/{name} new operation",
+      "class": "additive",
+      "operationId": "scan.getScanAcceptedPassesByTemplateIdAssetsByName",
+      "op": "GET /api/v1/scan/accepted-passes/{templateId}/assets/{name}",
+      "change": "new operation",
+      "note": "An image of an accepted pass sample."
+    }
+  ]
+}

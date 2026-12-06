@@ -20,10 +20,10 @@ async function open(caps: OrgCapability[] | undefined, status: AssistantStatus) 
   await screen.findByRole('link', { name: 'Copper card' });
 }
 
-describe('Describe it entry', () => {
+describe('Ask Buddy entry', () => {
   it('shows with templates:author while the assistant is available', async () => {
     await open(undefined, statusFixture());
-    expect(await screen.findByRole('link', { name: 'Describe it' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Ask Buddy' })).toBeInTheDocument();
   });
 
   it('stays hidden without templates:author', async () => {
@@ -31,17 +31,17 @@ describe('Describe it entry', () => {
       OrgCapabilitySchema.options.filter((c) => c !== 'templates:author'),
       statusFixture(),
     );
-    expect(screen.queryByRole('link', { name: 'Describe it' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Ask Buddy' })).toBeNull();
   });
 
   it('stays hidden when the platform is off', async () => {
     await open(undefined, statusFixture({ available: false, reason: 'platform_off' }));
-    expect(screen.queryByRole('link', { name: 'Describe it' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Ask Buddy' })).toBeNull();
   });
 
   it('stays hidden when the org is off', async () => {
     await open(undefined, statusFixture({ available: false, reason: 'org_off' }));
-    expect(screen.queryByRole('link', { name: 'Describe it' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Ask Buddy' })).toBeNull();
   });
 
   it('stays visible while the budget is paused', async () => {
@@ -49,11 +49,11 @@ describe('Describe it entry', () => {
       undefined,
       statusFixture({ available: false, reason: 'budget_paused', paused: true }),
     );
-    expect(await screen.findByRole('link', { name: 'Describe it' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Ask Buddy' })).toBeInTheDocument();
   });
 });
 
-describe('Describe it entry on Blueprints', () => {
+describe('Ask Buddy entry on Blueprints', () => {
   const blueprints = (caps: OrgCapability[] | undefined, status: AssistantStatus) =>
     renderApp('/admin/blueprints', {
       session: 'admin',
@@ -69,7 +69,7 @@ describe('Describe it entry on Blueprints', () => {
 
   it('links to the create flow', async () => {
     await blueprints(undefined, statusFixture());
-    const link = await screen.findByRole('link', { name: 'Describe it' });
+    const link = await screen.findByRole('link', { name: 'Ask Buddy' });
     expect(link.getAttribute('href')).toContain('/templates/describe');
   });
 
@@ -79,12 +79,12 @@ describe('Describe it entry on Blueprints', () => {
       statusFixture(),
     );
     await screen.findByRole('heading', { name: 'Blueprints' });
-    expect(screen.queryByRole('link', { name: 'Describe it' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Ask Buddy' })).toBeNull();
   });
 
   it('stays hidden when the org is off', async () => {
     await blueprints(undefined, statusFixture({ available: false, reason: 'org_off' }));
     await screen.findByRole('heading', { name: 'Blueprints' });
-    expect(screen.queryByRole('link', { name: 'Describe it' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Ask Buddy' })).toBeNull();
   });
 });

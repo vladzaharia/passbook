@@ -1,4 +1,5 @@
 import type { WbTool } from '../workbench.ts';
+import { SURFACE_WORDS } from './surfaces.ts';
 import { WB_AREA_WORDS } from './workbench-areas.ts';
 
 /**
@@ -16,7 +17,7 @@ export const WB_TAB_TITLE: Partial<Record<WbTool, string>> = { events: 'Events a
 export const WB_GROUPS = { make: 'Make', watch: 'Watch', setUp: 'Set up' } as const;
 
 export const WB_SHELL_COPY = {
-  mark: 'Workbench',
+  mark: SURFACE_WORDS.workbench,
   nav: 'Workbench',
   skipNav: 'Skip to navigation',
   skipTool: 'Skip to tool',

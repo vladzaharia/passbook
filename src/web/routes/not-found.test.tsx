@@ -24,13 +24,14 @@ vi.mock('../lib/guards.ts', async (importOriginal) => {
 });
 
 describe('unknown URLs', () => {
-  it('show the not-found page with Sign in to a signed-out visitor', async () => {
+  it('show the not-found card with its way home to a signed-out visitor', async () => {
     await renderApp('/no-such-page', { session: 'anon' });
     expect(await screen.findByRole('heading', { name: STATE_COPY.pageNotFound })).toBeVisible();
-    // The menubar's Sign in and the page's way out both lead to /login.
-    const links = await screen.findAllByRole('link', { name: 'Sign in' });
-    expect(links.length).toBeGreaterThan(0);
-    for (const link of links) expect(link).toHaveAttribute('href', '/login');
+    // The card's holder row has one way out whatever the session; / sends a signed-out visitor to sign-in.
+    expect(await screen.findByRole('link', { name: STATE_COPY.goToMyPasses })).toHaveAttribute(
+      'href',
+      '/',
+    );
   });
 
   it('send a signed-out visitor from a real holder page to Sign in', async () => {
@@ -59,13 +60,13 @@ describe('unknown URLs', () => {
     expect(router.state.location.hash).toBe('');
   });
 
-  it('offer no way out until the session is known', async () => {
+  it('show the card with its way home before the session is known', async () => {
     await renderApp('/no-such-page', {
       session: 'user',
       handlers: { '/api/v1/session': () => new Promise<Response>(() => {}) },
     });
     expect(await screen.findByRole('heading', { name: STATE_COPY.pageNotFound })).toBeVisible();
-    expect(screen.queryByRole('link', { name: STATE_COPY.goToMyPasses })).toBeNull();
+    expect(screen.getByRole('link', { name: STATE_COPY.goToMyPasses })).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull();
   });
 });

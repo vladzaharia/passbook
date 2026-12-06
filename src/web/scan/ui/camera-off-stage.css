@@ -1,0 +1,73 @@
+/* The camera view's place when the camera is not live. Always dark: it sits on the camera scrim. */
+.scan-off-stage {
+  position: absolute;
+  inset: 22% 24px auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  color: white;
+  transition: opacity var(--m-in, 200ms);
+}
+.scan-off-stage[data-hidden] {
+  opacity: 0;
+  transition-duration: var(--m-out, 150ms);
+}
+.scan-off-title {
+  margin: 0;
+  font: 600 22px / 28px var(--pk-font-sans);
+}
+.scan-off-ring {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  background: rgb(255 255 255 / 0.06);
+}
+.scan-off-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  margin: 0;
+  font: 500 15px / 20px var(--pk-font-sans);
+  color: #c3cbe0;
+}
+.scan-off-stage button {
+  pointer-events: auto;
+  background: white;
+  color: #0b0f1a;
+}
+.scan-off-inputs span::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  background: #4cd37b;
+}
+.scan-off-recent {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 320px;
+  margin-block-start: 8px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.1);
+  font-size: 15px;
+  line-height: 20px;
+}
+.scan-off-recent span {
+  color: #c3cbe0;
+  font-size: 13px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-off-stage {
+    transition: none;
+  }
+}

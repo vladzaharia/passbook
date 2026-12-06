@@ -1,4 +1,5 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { CUSTOMER_COPY } from '../src/shared/copy/scan-customer.ts';
 import { type Api, recentAdminApi, uid } from './helpers/api.ts';
 import {
   action,
@@ -43,13 +44,13 @@ test.afterEach(async () => {
   await context?.close();
 });
 
-const welcome = (text: RegExp) => page.getByTestId('kiosk-result').filter({ hasText: text });
+const welcome = (text: string) => page.getByTestId('kiosk-result').filter({ hasText: text });
 
 test('a member pass read at the kiosk checks the member in without naming them', async () => {
   const memberId = uid('MEM').toUpperCase();
   await issue(api, orgId, template, { holder: 'Mira Okafor', memberId });
   await hardwareCode(page, memberId);
-  await expect(welcome(/You're checked in/)).toBeVisible();
+  await expect(welcome(CUSTOMER_COPY.checkedIn)).toBeVisible();
   await expect(page.getByTestId('kiosk-result')).not.toContainText('Mira');
 });
 
@@ -61,7 +62,7 @@ test('find me by email lists one person and Yes checks them in', async () => {
   await page.getByTestId('kiosk-lookup-go').click();
   await expect(page.getByTestId('kiosk-chooser')).toBeVisible();
   await page.getByTestId('kiosk-yes').click();
-  await expect(welcome(/You're checked in/)).toBeVisible();
+  await expect(welcome(CUSTOMER_COPY.checkedIn)).toBeVisible();
 });
 
 test('find me with an unknown email says it could not find the person', async () => {
@@ -81,7 +82,7 @@ test('a shared email lists everyone on it and a tap checks the chosen person in'
   await expect(page.getByTestId('kiosk-chooser')).toBeVisible();
   await expect(page.getByTestId('kiosk-row')).toHaveCount(2);
   await page.getByTestId('kiosk-row').first().click();
-  await expect(welcome(/You're checked in/)).toBeVisible();
+  await expect(welcome(CUSTOMER_COPY.checkedIn)).toBeVisible();
 });
 
 test('Leaving checks a person who is inside out', async () => {
@@ -89,7 +90,7 @@ test('Leaving checks a person who is inside out', async () => {
   const memberId = uid('OUT').toUpperCase();
   await issue(api, orgId, template, { holder: 'Omar Haddad', memberId, email }, email);
   await hardwareCode(page, memberId);
-  await expect(welcome(/You're checked in/)).toBeVisible();
+  await expect(welcome(CUSTOMER_COPY.checkedIn)).toBeVisible();
   await page.getByTestId('kiosk-done').click();
   await expect(page.getByTestId('kiosk-attract')).toBeVisible();
   await action(page, 'leaving').click();
@@ -97,5 +98,5 @@ test('Leaving checks a person who is inside out', async () => {
   await page.getByTestId('kiosk-lookup-go').click();
   await expect(page.getByTestId('kiosk-chooser')).toBeVisible();
   await page.getByTestId('kiosk-yes').click();
-  await expect(welcome(/You're checked out/)).toBeVisible();
+  await expect(welcome(CUSTOMER_COPY.checkedOut)).toBeVisible();
 });
