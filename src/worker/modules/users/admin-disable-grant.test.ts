@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createFakeIdp, installFakeIdp } from '../../../../test/helpers/fake-idp.ts';
 import { fixtures, makeSession, makeUser } from '../../../../test/helpers/index.ts';
-import { all } from '../../platform/db.ts';
+import { all, first as firstRow, run } from '../../platform/db.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { signInOidc } from '../auth/oidc-sign-in.ts';
 import { setOidcTrust } from '../auth/oidc-trust-test-fixtures.ts';
@@ -46,7 +46,11 @@ describe('disabling a former platform admin', () => {
         headers: caller.headers,
         json: { status },
       });
+    await run(h.env.DB, 'DELETE FROM idp_dirty');
     expect((await set('disabled')).status).toBe(200);
+    expect(
+      await firstRow(h.env.DB, 'SELECT subject FROM idp_dirty WHERE subject = ?', [sub]),
+    ).not.toBeNull();
     expect(await liveGrantOf(h.env.DB, first.userId, 'platform_admin')).toBeNull();
     expect((await set('active')).status).toBe(200);
     const again = await signInOidc(ctx, claims, sign);

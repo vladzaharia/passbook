@@ -153,6 +153,31 @@ describe('RolePicker with a catalogue', () => {
     expect(link).toHaveAttribute('href', '/admin/o/o1/plan');
   });
 
+  it('in any mode: Any role is chosen when empty, clears on pick, and Admin does not cover add-ons', async () => {
+    const user = userEvent.setup();
+    function Any() {
+      const [roles, setRoles] = useState<OrgRole[]>([]);
+      return <RolePicker roles={roles} onChange={setRoles} any="Any role" legend="Org roles" />;
+    }
+    render(<Any />);
+    const any = screen.getByRole('checkbox', { name: 'Any role' });
+    expect(any).toBeChecked();
+    expect(any).toBeDisabled();
+    await user.click(screen.getByRole('checkbox', { name: 'Admin' }));
+    expect(any).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Billing' })).toBeEnabled();
+    expect(screen.getByRole('checkbox', { name: 'Billing' })).not.toBeChecked();
+    await user.click(any);
+    expect(any).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Admin' })).not.toBeChecked();
+  });
+
+  it('keeps roles not held disabled while pending', () => {
+    render(<RolePicker roles={['read_only']} onChange={() => {}} pending />);
+    expect(screen.getByRole('checkbox', { name: 'Billing' })).toBeDisabled();
+    expect(screen.getByRole('checkbox', { name: 'Viewer' })).toBeEnabled();
+  });
+
   it('has no axe violations with a locked row', async () => {
     const { container } = render(<RolePicker roles={[]} onChange={() => {}} catalog={catalog} />);
     expect((await axe(container)).violations).toEqual([]);

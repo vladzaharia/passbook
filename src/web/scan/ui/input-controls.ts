@@ -70,15 +70,9 @@ export function barControlsOf(f: BarFacts): BarControls {
   };
 }
 
-/**
- * The plan's say on NFC and readers is not on the client: `ScanSession` and the device config carry
- * no plan flag, and the server does not plan-gate `scanner.settings` at save (only secure tag
- * resolution checks the `nfc` entitlement, at scan time). So the bar gates on what the device does
- * carry: the event or scanner setting, the device's reader and a paired reader. A plan flag on the
- * session would be one more fact here.
- */
+/** `session.inputs` carries the plan's say on NFC and readers; `false` hides the control, absent allows it. */
 export function barFactsOf(
-  session: Pick<ScanSession, 'scanner'>,
+  session: Pick<ScanSession, 'scanner' | 'inputs'>,
   device: {
     hasCamera: boolean;
     camera: CameraStatus;
@@ -89,8 +83,11 @@ export function barFactsOf(
   return {
     hasCamera: device.hasCamera,
     camera: device.camera,
-    nfc: { enabled: nfcEnabled(session), device: device.nfc },
-    reader: { paired: device.readerPaired },
+    nfc: {
+      enabled: nfcEnabled(session),
+      device: session.inputs?.nfc === false ? null : device.nfc,
+    },
+    reader: { paired: device.readerPaired && session.inputs?.externalReaders !== false },
     type: session.scanner?.settings.lookup ?? true,
   };
 }

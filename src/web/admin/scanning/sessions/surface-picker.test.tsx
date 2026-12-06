@@ -9,7 +9,7 @@ const caps = (posture: string) =>
 describe('SurfacePicker Duo note', () => {
   it.each(['half-folded', 'unfolded'])('shows the note when %s', (posture) => {
     render(<SurfacePicker value="phone" onChange={() => {}} capabilities={caps(posture)} />);
-    expect(screen.getByText('Customer display makes this Duo screen-only.')).toBeInTheDocument();
+    expect(screen.getByText('Marquee makes this Duo screen-only.')).toBeInTheDocument();
   });
 
   it('hides the note otherwise', () => {

@@ -3,10 +3,18 @@ import type { Grant } from '../../platform/authority.ts';
 import { exists } from '../../platform/authority-cond.ts';
 import { inList, isNotNull, ne } from '../../platform/authority-expr.ts';
 import { loadKekRing } from '../../platform/crypto.ts';
+import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
-import { recordedLock, sealedWrites, type WriteRow } from './repo-tag-writes.ts';
-import { type WriteAuthority, writeGrant } from './tag-write-authority.ts';
+import {
+  boundPassOf,
+  endWrite,
+  foreignOpenedRefs,
+  recordedLock,
+  sealedWrites,
+  type WriteRow,
+} from './repo-tag-writes.ts';
+import { auditWho, type WriteAuthority, writeGrant } from './tag-write-authority.ts';
 import { openTagPassword } from './tag-write-seal.ts';
 
 /**
@@ -67,10 +75,12 @@ export function clearOthers(g: Grant, row: WriteRow, now: number): void {
 }
 
 /**
- * The passwords an earlier attempt may have set on this tag, for a hold that is about to rewrite it: the
- * last completed password write's (while the tag records a password lock, or an attempt was kept after it:
- * the attempt may have cleared the lock), then the attempts', newest first. Only an
- * actor who may open them gets any; the audit row carries the count and no value.
+ * The passwords an earlier attempt may have set on this tag, for a hold that is about to rewrite it (§4.1). The
+ * job and its creator decide, never the staff on the device: the seals this job made are always served (the
+ * retry after a lift); others only when the creator may (a person with `scanning:manage`, `org:manage` or
+ * admin), the tag is unbound or bound to the job's target pass, and the job's cap of tags is not used up. The
+ * last completed password write's counts while the tag records a password lock, or an attempt was kept after
+ * it. The audit row carries the count and no value.
  */
 export async function previousPasswords(
   ctx: ServiceContext,
@@ -78,11 +88,29 @@ export async function previousPasswords(
   hold: WriteRow,
 ): Promise<Offered | undefined> {
   if (!a.mayOpenPasswords) return undefined;
-  const { last, attempts } = splitSeals(
-    (await sealedWrites(ctx.env.DB, hold.orgId, hold.mode, hold.tagRef)).filter(
-      (r) => r.id !== hold.id,
-    ),
+  const sealed = (await sealedWrites(ctx.env.DB, hold.orgId, hold.mode, hold.tagRef)).filter(
+    (r) => r.id !== hold.id,
   );
+  const isOwn = (r: WriteRow) => a.jobId !== undefined && r.jobId === a.jobId;
+  const foreignAny = sealed.some((r) => !isOwn(r));
+  let foreign = false;
+  if (foreignAny && a.passwords?.foreign && a.jobId) {
+    const bound = await boundPassOf(ctx.env.DB, hold.orgId, hold.mode, hold.tagRef);
+    if (bound === null || (a.passwords.passId !== null && bound === a.passwords.passId)) {
+      const opened = await foreignOpenedRefs(ctx.env.DB, hold.orgId, hold.mode, a.jobId);
+      if (!opened.includes(hold.tagRef) && opened.length >= a.passwords.cap) {
+        const g = writeGrant(ctx, a);
+        endWrite(g, hold.id, 'aborted', ctx.clock.now());
+        await g.commit();
+        throw new ConflictError(
+          'This tag is locked. Ask a manager to write it.',
+          'TAG_PASSWORD_LOCKED',
+        );
+      }
+      foreign = true;
+    }
+  }
+  const { last, attempts } = splitSeals(sealed.filter((r) => foreign || isOwn(r)));
   const keepLast =
     last &&
     (attempts.some((r) => r.state === 'completed') ||
@@ -94,18 +122,25 @@ export async function previousPasswords(
   for (const r of rows)
     if (r.password)
       out.push(await openTagPassword(ring, { id: r.id, orgId: r.orgId, mode: r.mode }, r.password));
+  const retained = rows.some((r) => !isOwn(r));
   const g = writeGrant(ctx, a);
   grantedAudit(
     g,
     ctx,
     {
       orgId: a.orgId,
-      actorType: a.actor.type,
-      actorId: a.actor.id,
+      actorType: auditWho(a).type as 'scanner' | 'api_key' | 'user',
+      actorId: auditWho(a).id,
       action: 'tag.password.opened',
       targetType: 'tag_write',
       targetId: hold.id,
-      detail: { count: out.length, ...(a.actor.staffId ? { staffId: a.actor.staffId } : {}) },
+      detail: {
+        count: out.length,
+        source: retained ? 'retained' : 'own',
+        tagRef: hold.tagRef,
+        ...auditWho(a).detail,
+        ...(a.actor.staffId ? { staffId: a.actor.staffId } : {}),
+      },
     },
     [exists('nfc_tag_writes', { id: hold.id, state: 'started' })],
   );

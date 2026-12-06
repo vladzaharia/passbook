@@ -31,7 +31,7 @@ export function RoleSummary({ roles, maxAddOns = 3, className }: RoleSummaryProp
   const more = hidden.length;
   const hiddenNames = hidden.map((r) => ROLE_LABELS[r]).join(', ');
   return (
-    <span className={cn('inline-flex min-w-0 flex-wrap items-center gap-1.5', className)}>
+    <span className={cn('inline-flex min-w-0 flex-nowrap items-center gap-1.5', className)}>
       {level ? <RoleChip value={level} /> : null}
       {shown.map((role) => (
         <span

@@ -10,6 +10,7 @@ import {
   UnauthenticatedError,
   UnavailableError,
 } from '../../platform/errors.ts';
+import { entitledIn } from '../../platform/feature-guard.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scanLogoOf } from '../orgs/brand.ts';
 import { planCounts } from './counts.ts';
@@ -219,6 +220,7 @@ async function sessionFor(
         )
       : null;
   const user = peopleRows[0] as { name: string | null; primary_email: string } | undefined;
+  const nfcOn = await entitledIn(ctx, actor.orgId, 'nfc', actor.mode, 'basic');
   const workspace =
     scopedTemplates === null ? null : await scanWorkspace(ctx, actor, countAuthority);
   return {
@@ -277,5 +279,6 @@ async function sessionFor(
     csrfToken: null,
     undoWindowMinutes: undoWindow,
     counts: read.counts,
+    inputs: { nfc: nfcOn, externalReaders: nfcOn },
   };
 }
