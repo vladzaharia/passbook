@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useSvg } from './plan-icon.tsx';
+import { useSvg } from './svg-markup.tsx';
 
 function Probe({ markup }: { markup: string }) {
   return useSvg(markup);

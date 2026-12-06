@@ -56,7 +56,7 @@ export const supplierFixture = (over: Partial<Keyset> = {}) =>
 export const KEY = '00112233445566778899aabbccddeeff';
 const empty = () => json({ items: [], nextCursor: null });
 
-/** The Tags tab on its Secure keys view; `keysets` answer the list. */
+/** The Tags tab on its TrueTag keys view; `keysets` answer the list. */
 export function openKeys(
   keysets: Keyset[],
   extra: Record<string, (url: URL, init?: RequestInit) => Response | Promise<Response>> = {},
