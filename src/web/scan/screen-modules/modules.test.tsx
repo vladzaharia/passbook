@@ -120,6 +120,14 @@ describe('AcceptedHere', () => {
     expect(screen.getByTestId('accepted-more')).toHaveTextContent('+7');
   });
 
+  it('uses simplified cards at the default size and the full render from 120 px tall', () => {
+    const { container } = render(
+      <AcceptedHere media={[...MEDIA]} passes={acceptedPasses(2)} more={0} size="L" />,
+    );
+    expect(container.querySelectorAll('.pc-root')).toHaveLength(0);
+    expect(container.querySelectorAll('svg.sm-sil')).toHaveLength(2);
+  });
+
   it('draws a mini PassCard when render data exists and a silhouette when not', () => {
     const [a, b] = acceptedPasses(2);
     const { container } = render(
@@ -127,6 +135,7 @@ describe('AcceptedHere', () => {
         media={[...MEDIA]}
         passes={[a as AcceptedPass, { ...(b as AcceptedPass), view: undefined }]}
         more={0}
+        cardWidth={96}
       />,
     );
     expect(container.querySelectorAll('.pc-root')).toHaveLength(1);

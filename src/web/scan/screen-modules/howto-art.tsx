@@ -3,13 +3,13 @@ import type { ScreenWay } from './types.ts';
 
 /** Line art for a hand holding a phone; the moving part of the full drawings. */
 const HAND = (
-  <>
+  <g className="hd">
     <path d="M17 31V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v24" />
     <path d="M22 8h4" />
     <path d="M13 31v7a7 7 0 0 0 7 7h8a7 7 0 0 0 7-7v-7" />
     <path d="M31 17h4a3 3 0 0 1 0 6h-4" />
     <path d="M17 22l-4 9" />
-  </>
+  </g>
 );
 
 const hand = (transform: string) => (
@@ -22,10 +22,10 @@ const hand = (transform: string) => (
 );
 
 const PERSON = (
-  <>
+  <g className="pn">
     <circle cx="12" cy="5.5" r="3" />
     <path d="M7 14v-1.5a5 5 0 0 1 10 0V14" />
-  </>
+  </g>
 );
 
 /** Full: a person acts out the way (84x56). The phone or code is the moving part; the base pose is the end pose. */

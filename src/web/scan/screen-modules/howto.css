@@ -122,3 +122,9 @@ svg.sm-hws {
 .sm-hws .sl {
   stroke-width: 3.6;
 }
+/* People and hands carry the text ink (3:1 on the surface in both themes); the phone and cues stay org. */
+.sm-hw .hd,
+.sm-hw .pn,
+.sm-hws .pn {
+  stroke: var(--sm-ink);
+}

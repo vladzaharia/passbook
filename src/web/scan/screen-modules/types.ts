@@ -33,3 +33,8 @@ export type ModuleSize = 'S' | 'M' | 'L';
 export const ACCEPTED_CAP: Record<ModuleSize, number> = { S: 3, M: 4, L: 5 };
 
 export type ReaderEdge = 'top' | 'right' | 'bottom' | 'left';
+
+/** Card width per size (px). The full render only shows when the card is at least this tall. */
+export const CARD_WIDTH: Record<ModuleSize, number> = { S: 44, M: 56, L: 70 };
+export const FULL_RENDER_MIN_HEIGHT = 120;
+export const CARD_RATIO = 460 / 320;

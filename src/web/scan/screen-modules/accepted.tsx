@@ -1,7 +1,13 @@
 import { CUSTOMER_COPY } from '../../../shared/copy/scan-customer.ts';
 import { MediaTiles } from './media-tiles.tsx';
 import { PassFan } from './pass-fan.tsx';
-import { ACCEPTED_CAP, type AcceptedPass, type ModuleSize, type ScreenMedia } from './types.ts';
+import {
+  ACCEPTED_CAP,
+  type AcceptedPass,
+  CARD_WIDTH,
+  type ModuleSize,
+  type ScreenMedia,
+} from './types.ts';
 import './accepted.css';
 
 export interface AcceptedHereProps {
@@ -12,6 +18,8 @@ export interface AcceptedHereProps {
   /** Templates the server left out past its own cap. */
   more: number;
   size?: ModuleSize;
+  /** Card width in px; the full PassCard render shows only when the card is at least 120 px tall. */
+  cardWidth?: number;
   className?: string;
 }
 
@@ -26,6 +34,7 @@ export function AcceptedHere({
   passes,
   more: extra,
   size = 'M',
+  cardWidth,
   className,
 }: AcceptedHereProps) {
   if (media.length === 0) return null;
@@ -43,7 +52,12 @@ export function AcceptedHere({
         <p className="sm-names">{rest > 0 ? `${names} ${more(rest)}` : names}</p>
       ) : (
         <div role="img" aria-label={rest > 0 ? `${names}, ${more(rest)}` : names}>
-          <PassFan shown={shown} passes={passes} rest={rest} />
+          <PassFan
+            shown={shown}
+            passes={passes}
+            rest={rest}
+            cardWidth={cardWidth ?? CARD_WIDTH[size]}
+          />
         </div>
       )}
     </section>
