@@ -11,7 +11,7 @@ import {
   RowActions,
   useNow,
 } from '@/web/ui/index.ts';
-import { ROLE_LABELS } from './org-roles.ts';
+import { RoleSummary } from '@/web/ui/roles/index.ts';
 
 /** Invitations not yet accepted or revoked. An accepted one is a member now, in the table. */
 export const pendingInvitations = (items: readonly OrgInvitation[]) =>
@@ -36,15 +36,19 @@ export function InvitationList({
         <ListRows label="Invitations">
           {invitations.map((invitation) => {
             const expired = invitation.expiresAt <= now;
-            const roles = invitation.roles.map((role) => ROLE_LABELS[role]).join(', ');
             return (
               <ListRow
                 key={invitation.id}
                 rowId={invitation.id}
                 leading={<Mail aria-hidden />}
                 title={invitation.email}
-                pills={expired ? <Badge tone="warning">Expired</Badge> : null}
-                meta={`${roles} · Sent ${formatAgo(invitation.createdAt, now)} · ${
+                pills={
+                  <>
+                    <RoleSummary roles={invitation.roles} />
+                    {expired ? <Badge tone="warning">Expired</Badge> : null}
+                  </>
+                }
+                meta={`Sent ${formatAgo(invitation.createdAt, now)} · ${
                   expired ? 'Expired' : 'Expires'
                 } ${formatDateTime(invitation.expiresAt)}`}
                 trailing={

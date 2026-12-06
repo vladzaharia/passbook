@@ -2,6 +2,7 @@
 export const SCAN_HANDHELD_COPY = {
   ofGoal: '{n} of {goal}',
   tapForDetails: 'Tap for details',
+  noScansYet: 'No scans yet',
   why: 'Why',
   aimOut: 'Point at the code to check out',
   details: 'Details',

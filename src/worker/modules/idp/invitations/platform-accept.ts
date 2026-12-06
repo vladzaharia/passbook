@@ -1,11 +1,21 @@
 import { PROVISION_COPY } from '../../../../shared/copy/platform-invite.ts';
 import { INVITE_PREFIX } from '../../../../shared/invitation-link.ts';
+import { platformAdminGrantedEmail } from '../../../email/platform-admin-granted.ts';
+import { baseUrl } from '../../../platform/env.ts';
 import { AppError, ConflictError } from '../../../platform/errors.ts';
 import { sha256Hex } from '../../../platform/ids.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
+import { mailAdmins } from '../admin-mail.ts';
 import { idpClient } from '../client.ts';
+import { idpCodeOf } from '../errors.ts';
 import { markDirty } from '../repo-dirty.ts';
 import { claimsOfInvitation, insertClaim } from '../repo-invite-claims.ts';
+import {
+  emailOfUser,
+  liveAdminGrant,
+  markGroup,
+  owedGroupRemoval,
+} from '../repo-platform-admin.ts';
 import type { Target } from '../types.ts';
 import { ledgerOfPlatform, platformSignInRoles, platformTargets } from './platform-groups.ts';
 import type { PlatformInvite } from './platform-resolve.ts';
@@ -79,6 +89,7 @@ export async function acceptPlatformSubject(
   const { row } = invite;
   const grantedBy = await grantedByOf(ctx, invite, userId);
   if (platformSignInRoles(invite).length > 0 && !userId) throw platformChanged();
+  const adminGrantId = ctx.ids.id();
   let landed = false;
   for (let attempt = 0, from = 0; attempt < SLUG_TRIES && !landed; attempt++) {
     const org = await orgOf(ctx, invite, from);
@@ -92,12 +103,14 @@ export async function acceptPlatformSubject(
         developer: invite.developer,
         support: row.support === 1,
         personal: invite.personal,
+        platformAdmin: invite.platformAdmin,
         org,
         grantedBy: grantedBy ?? '',
         memberIds: invite.groups.map(() => ctx.ids.id()),
         grantId: ctx.ids.id(),
         supportGrantId: ctx.ids.id(),
         personalGrantId: ctx.ids.id(),
+        adminGrantId,
         membershipId: ctx.ids.id(),
         now: ctx.clock.now(),
       });
@@ -109,11 +122,62 @@ export async function acceptPlatformSubject(
     }
   }
   if (!landed) throw platformChanged();
+  if (invite.platformAdmin && userId)
+    await joinAdminGroup(ctx, invite, subject, userId, adminGrantId);
   await withdrawSetups(ctx, 'platform', row.id, INVITE_REASON.accepted);
   const claimed = (await claimsOfInvitation(ctx.env.DB, { platform: row.id })).map(
     (c) => c.subject,
   );
   for (const who of new Set([subject, ...proven, ...claimed])) await markDirty(ctx.env.DB, who);
+}
+
+/**
+ * The Polaris ID admin group for a person just made a platform admin, and the notice to every admin. The accepting
+ * person is the actor (the binding takes a person only); a failed add leaves the grant unmarked, so an admin
+ * completes it with the repeatable grant, and the roles follow from the grant through the drain.
+ */
+async function joinAdminGroup(
+  ctx: ServiceContext,
+  invite: PlatformInvite,
+  subject: string,
+  userId: string,
+  adminGrantId: string,
+): Promise<void> {
+  const db = ctx.env.DB;
+  const grant = await liveAdminGrant(db, userId);
+  // No grant of this accept (the person was already an admin, or the fence closed): nothing was granted to announce.
+  if (grant?.id !== adminGrantId) return;
+  try {
+    const rpc = idpClient(ctx.env, ctx.log);
+    // The same preconditions as the grant route: a binding that cannot change admins, or a removal still owed.
+    if (
+      !(await rpc.health()).features.protectedMembers ||
+      (await owedGroupRemoval(db, userId)).length > 0
+    ) {
+      ctx.log.warn('platform_invitation.admin_group', { code: 'IDP_ADMIN_PENDING' });
+      return await announce(ctx, invite);
+    }
+    const result = await rpc.setProtectedMember(subject, 'platform_admin', true, {
+      ref: `platform_admin_invite-${invite.row.id}`,
+      reason: 'platform_admin_invite',
+      actor: { kind: 'user', id: userId },
+    });
+    if (!result.dryRun && result.result === 'added') await markGroup(db, grant.id, 'added');
+  } catch (error) {
+    ctx.log.warn('platform_invitation.admin_group', {
+      code: idpCodeOf(error) ?? 'IDP_UNAVAILABLE',
+    });
+  }
+  await announce(ctx, invite);
+}
+
+async function announce(ctx: ServiceContext, invite: PlatformInvite): Promise<void> {
+  const db = ctx.env.DB;
+  const by = invite.row.created_by_user ? await emailOfUser(db, invite.row.created_by_user) : null;
+  await mailAdmins(
+    ctx,
+    platformAdminGrantedEmail(baseUrl(ctx.env), invite.row.email, by ?? invite.row.email),
+  );
 }
 
 /** Puts the invitation's groups on an account whose address matched the invited one; repeating it changes nothing. */

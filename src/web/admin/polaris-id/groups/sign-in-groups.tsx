@@ -22,7 +22,9 @@ export function SignInGroupsCard() {
               {
                 label: L.pinned,
                 value:
-                  data.oidc.platformAdminPinned > 0 ? String(data.oidc.platformAdminPinned) : T.off,
+                  data.oidc.platformAdminPinned > 0
+                    ? String(data.oidc.platformAdminPinned)
+                    : T.noPins,
               },
               { label: L.consoleRequired, value: data.oidc.consoleGroupRequired ? T.on : T.off },
             ]}

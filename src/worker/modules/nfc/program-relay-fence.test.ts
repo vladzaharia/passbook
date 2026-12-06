@@ -7,10 +7,6 @@ import { bindRights } from './program-relay.ts';
 import { type RelayHarness, relayHarness } from './program-relay-test-fixtures.ts';
 
 vi.mock('./ntag424/originality.ts', () => import('./program-originality-test-fixtures.ts'));
-vi.mock('./program-relay.ts', async (orig) => {
-  const m = await orig<typeof import('./program-relay.ts')>();
-  return { ...m, scannerProgramAuthority: vi.fn(m.scannerProgramAuthority) };
-});
 
 let h: RelayHarness;
 beforeAll(async () => {
@@ -33,13 +29,12 @@ async function withFlag(value: string | undefined, fn: () => Promise<void>) {
 }
 
 describe('first keying never runs on a device', () => {
-  it('with the flag unset, off or on, a Staff device with a Manager is granted, then refused', async () => {
+  it('with the flag unset, off or on, a Staff device with a Manager is refused', async () => {
     for (const flag of [undefined, '0', '1']) {
       await withFlag(flag, async () => {
         const d = await h.device({ report: 'ios' });
         const before = await h.programCount();
         const r = await h.start(d.scanner.headers, await h.hello(h.sim(), 'usb'));
-        expect(await h.granted()).toMatchObject({ manager: true, relay: { platform: 'device' } });
         await h.refuses(r, 'blank');
         expect(await h.programCount()).toBe(before);
       });
@@ -76,24 +71,19 @@ describe('an admin', () => {
     await h.device({ staff: null, report: 'ios' });
     await h.refuses(
       await h.start(adminHeaders(), { ...(await h.hello(h.sim(), 'usb')), scope: h.scope }),
-      'device',
+      'blank',
     );
   });
 
-  it("through a managed setup is granted on that device's own report, as a user, and not a Manager", async () => {
+  it('through a managed setup is refused first keying and starts nothing', async () => {
     const d = await managed('ios');
     const before = await h.programCount();
     const r = await h.start(adminHeaders(), await body(d));
-    expect(await h.granted()).toMatchObject({
-      actor: { type: 'scanner', id: d.scanner.id, userId: 'admin-1' },
-      relay: { platform: 'device', transport: 'usb' },
-      manager: false,
-    });
     await h.refuses(r, 'blank');
     expect(await h.programCount()).toBe(before);
   });
 
-  it('through a managed setup whose device reported a browser is granted alike and refused first keying', async () => {
+  it('through a managed setup whose device reported a browser is refused first keying alike', async () => {
     const d = await managed('browser');
     await h.refuses(await h.start(adminHeaders(), await body(d)), 'blank');
   });
@@ -104,7 +94,6 @@ describe('an admin', () => {
     const before = await h.programCount();
     const r = await h.start(adminHeaders(), await body(d));
     expect(r.status, await r.clone().text()).toBe(403);
-    expect(await h.granted()).toBeUndefined();
     expect(await h.programCount()).toBe(before);
   });
 });
@@ -117,28 +106,22 @@ describe('a hold started by a key', () => {
       ])
     )?.state;
 
-  it('is refused to a staff member demoted below Manager', async () => {
+  it('is refused to a scanner whose staff member was demoted', async () => {
     const id = await h.started();
     const d = await h.device();
     await run(h.db(), "UPDATE scan_staff SET role = 'desk' WHERE id = ?", [d.staff?.id ?? '']);
-    await h.refuses(
-      await h.f.kit.post(d.scanner.headers, `/tag-programs/${id}/auth`, step),
-      'staff',
-    );
+    await h.refuses(await h.f.kit.post(d.scanner.headers, `/tag-programs/${id}/auth`, step), 'job');
     expect(await stateOf(id)).toBe('started');
   });
 
-  it('is refused to a Manager who was disabled', async () => {
+  it('is refused to a scanner whose Manager was disabled', async () => {
     const id = await h.started();
     const d = await h.device();
     await run(h.db(), 'UPDATE scan_staff SET disabled_at = ? WHERE id = ?', [
       h.f.kit.clock.now(),
       d.staff?.id ?? '',
     ]);
-    await h.refuses(
-      await h.f.kit.post(d.scanner.headers, `/tag-programs/${id}/auth`, step),
-      'staff',
-    );
+    await h.refuses(await h.f.kit.post(d.scanner.headers, `/tag-programs/${id}/auth`, step), 'job');
     expect(await stateOf(id)).toBe('started');
   });
 });

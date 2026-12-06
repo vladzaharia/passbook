@@ -150,7 +150,7 @@ test('a plan without the feature shows Included from and the API refuses the typ
   }
 });
 
-test('a plan lapse suspends Kiosk, Customer screen and Operator, and a restored plan clears it', async ({
+test('a plan lapse suspends Kiosk, Marquee and Operator, and a restored plan clears it', async ({
   browser,
   page,
 }) => {

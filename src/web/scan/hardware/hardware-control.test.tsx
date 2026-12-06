@@ -5,6 +5,7 @@ import { initialState } from '../machine/initial-state.ts';
 import type { ScanState } from '../machine/types.ts';
 import type { ScanRuntime } from '../platform/runtime.ts';
 import { MonitorHardware, ScanHardware } from './hardware-control.tsx';
+import { resetReaderStore, setReaderSheet } from './reader-store.ts';
 
 const cams = [
   { kind: 'videoinput', deviceId: 'b', label: 'Back Camera', groupId: '' },
@@ -56,21 +57,22 @@ beforeEach(() => {
   }));
 });
 afterEach(() => {
+  resetReaderStore();
   vi.unstubAllGlobals();
   for (const key of ['mediaDevices', 'permissions', 'serial'])
     Reflect.deleteProperty(navigator, key);
 });
 
-const pill = () => screen.getByTestId('hardware-pill');
+const pill = () => screen.getByTestId('hardware-open');
+const openSheet = () => act(() => setReaderSheet(true));
 
-describe('scanner hardware pill and panel', () => {
+describe('scanner hardware panel', () => {
   it('shows the detected camera and opens the panel with how to scan', async () => {
     stubBrowser();
     const setChoice = vi.fn();
     const runtime = runtimeStub();
     render(<ScanHardware runtime={runtime} s={state()} lens={['back', setChoice]} camera />);
-    await waitFor(() => expect(pill()).toHaveAccessibleName(/Camera/));
-    fireEvent.click(pill());
+    openSheet();
     const dialog = await screen.findByRole('dialog', { name: 'Hardware' });
     expect(within(dialog).getByTestId('hw-camera:0')).toHaveTextContent(
       'Point the back camera at the code',
@@ -91,9 +93,8 @@ describe('scanner hardware pill and panel', () => {
         camera
       />,
     );
-    await waitFor(() => expect(pill()).toHaveAccessibleName(/Camera blocked/));
     expect(runtime.camera.start).not.toHaveBeenCalled();
-    fireEvent.click(pill());
+    openSheet();
     fireEvent.click(await screen.findByRole('button', { name: /^Allow/ }));
     expect(runtime.camera.start).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId('hw-camera:0')).toHaveTextContent('Allow the camera to scan');
@@ -103,22 +104,20 @@ describe('scanner hardware pill and panel', () => {
     stubBrowser();
     const runtime = runtimeStub();
     render(<ScanHardware runtime={runtime} s={state()} lens={['back', vi.fn()]} camera />);
-    fireEvent.click(pill());
+    openSheet();
     fireEvent.click(await screen.findByRole('button', { name: 'Start NFC' }));
     expect(runtime.arm).toHaveBeenCalledTimes(1);
-    // The open sheet hides the page from the tree: read the label itself.
-    await waitFor(() => expect(pill().getAttribute('aria-label')).toMatch(/NFC on/));
   });
 
   it('adds the scanner on its first read and announces it', async () => {
     stubBrowser();
     render(<ScanHardware runtime={runtimeStub()} s={state()} lens={['back', vi.fn()]} camera />);
-    await waitFor(() => expect(pill()).toHaveAccessibleName(/Camera/));
-    expect(pill()).not.toHaveAccessibleName(/Scanner/);
+    await act(async () => {
+      await new Promise((done) => setTimeout(done, 0));
+    });
     act(() => {
       window.dispatchEvent(new Event(WEDGE_SCAN_EVENT));
     });
-    await waitFor(() => expect(pill()).toHaveAccessibleName(/Scanner on/));
     await waitFor(() =>
       expect(screen.getAllByRole('status').some((s) => s.textContent === 'Scanner connected')).toBe(
         true,
@@ -130,7 +129,7 @@ describe('scanner hardware pill and panel', () => {
     const requestPort = vi.fn(() => Promise.reject(new DOMException('', 'NotFoundError')));
     stubBrowser({ serial: { getPorts: async () => [], requestPort: requestPort as never } });
     render(<ScanHardware runtime={runtimeStub()} s={state()} lens={['back', vi.fn()]} camera />);
-    fireEvent.click(pill());
+    openSheet();
     await screen.findByRole('dialog');
     expect(requestPort).not.toHaveBeenCalled();
     fireEvent.click(await screen.findByRole('button', { name: 'Connect Serial' }));
@@ -141,7 +140,7 @@ describe('scanner hardware pill and panel', () => {
     stubBrowser();
     const runtime = runtimeStub();
     render(<ScanHardware runtime={runtime} s={state()} lens={['back', vi.fn()]} camera />);
-    fireEvent.click(pill());
+    openSheet();
     fireEvent.click(await screen.findByRole('button', { name: 'Test Scanner' }));
     const box = screen.getByRole('textbox', { name: 'Test scan' });
     expect(box).toHaveFocus();
@@ -160,7 +159,7 @@ describe('scanner hardware pill and panel', () => {
     stubBrowser({ serial: serial as never });
     const runtime = runtimeStub();
     render(<ScanHardware runtime={runtime} s={state()} lens={['back', vi.fn()]} camera />);
-    fireEvent.click(pill());
+    openSheet();
     fireEvent.click(await screen.findByRole('button', { name: 'Test Scanner' }));
     const bytes = new TextEncoder().encode('SER-9\n');
     const port = {

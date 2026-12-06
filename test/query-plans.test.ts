@@ -14,9 +14,9 @@ import { activeBinding, lostBinding } from '../src/worker/modules/nfc/repo-tag-b
 import { listTags, passTagViews, tagByRef } from '../src/worker/modules/nfc/repo-tags.ts';
 import { orgUsage, plansOf } from '../src/worker/modules/orgs/repo-usage.ts';
 import { versionsToPurge } from '../src/worker/modules/passes/repo.ts';
-import { upsertAsset } from '../src/worker/modules/passes/repo-history-assets.ts';
 import { livePassesBy } from '../src/worker/modules/passes/repo-import-lookup.ts';
 import { listPasses } from '../src/worker/modules/passes/repo-list.ts';
+import { getPassAsset } from '../src/worker/modules/public/repo.ts';
 import { expiredTestPasses } from '../src/worker/modules/sandbox/repo.ts';
 import {
   countsRead,
@@ -270,23 +270,10 @@ describe('sweep and retention plans', () => {
     expect(text).not.toContain('passes_waiting_holder');
   });
 
-  it('pass versions: the purge probes by offset and a slot upsert reads one key', async () => {
+  it('pass versions: the purge probes by offset and a slot read uses one key', async () => {
     const purge = await plans((db) => versionsToPurge(db, 5, 10));
     expect(purge.join('\n')).toContain('CO-ROUTINE');
-    const asset = {
-      name: 'icon.png',
-      r2Key: 'k',
-      sha1: 's',
-      size: 1,
-      width: null,
-      height: null,
-      crc32: null,
-      createdAt: 1,
-    };
-    const lines = await plans((db) =>
-      // The insert has no pass to attach to; the read before it is what the plan covers.
-      upsertAsset(db, 'p', asset).catch(() => null),
-    );
+    const lines = await plans((db) => getPassAsset(db, 'p', 'icon.png'));
     expect(lines.join('\n')).toContain('sqlite_autoindex_pass_assets_1 (pass_id=? AND name=?)');
   });
 
