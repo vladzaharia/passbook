@@ -114,7 +114,6 @@ export function PrintKitReview({
       {onEdit ? (
         <WizardReview<KitStepId>
           onEdit={onEdit}
-          consequences={[{ icon: Printer, text: 'The files download as PDFs.' }]}
           sections={[
             {
               id: 'pieces',
