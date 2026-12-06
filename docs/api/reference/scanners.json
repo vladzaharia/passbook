@@ -572,6 +572,7 @@
           "timeZone": "America/Los_Angeles",
           "hold": null,
           "remoteApprovals": false,
+          "requirePractice": "off",
           "createdAt": 1794362400000,
           "updatedAt": 1795399200000,
           "deviceCount": 1,
@@ -635,6 +636,7 @@
       "timeZone": "America/Los_Angeles",
       "hold": null,
       "remoteApprovals": false,
+      "requirePractice": "off",
       "createdAt": 1794362400000,
       "updatedAt": 1795399200000,
       "deviceCount": 1,
@@ -853,6 +855,7 @@
       "timeZone": "America/Los_Angeles",
       "hold": null,
       "remoteApprovals": false,
+      "requirePractice": "off",
       "createdAt": 1794362400000,
       "updatedAt": 1795399200000,
       "deviceCount": 1,
@@ -1075,6 +1078,7 @@
         "until": 1795615200000
       },
       "remoteApprovals": false,
+      "requirePractice": "off",
       "createdAt": 1794362400000,
       "updatedAt": 1795572000000,
       "deviceCount": 1,
@@ -1925,6 +1929,7 @@
       "timeZone": "America/Los_Angeles",
       "hold": null,
       "remoteApprovals": false,
+      "requirePractice": "off",
       "createdAt": 1794362400000,
       "updatedAt": 1795399200000,
       "deviceCount": 1,
@@ -3366,6 +3371,7 @@
       "timeZone": "America/Los_Angeles",
       "hold": null,
       "remoteApprovals": false,
+      "requirePractice": "off",
       "createdAt": 1794362400000,
       "updatedAt": 1795399200000,
       "deviceCount": 1,
@@ -3581,6 +3587,7 @@
       "timeZone": "America/Los_Angeles",
       "hold": null,
       "remoteApprovals": false,
+      "requirePractice": "off",
       "createdAt": 1794362400000,
       "updatedAt": 1795399200000,
       "deviceCount": 1,
@@ -3918,6 +3925,7 @@
           "timeZone": "America/Los_Angeles",
           "hold": null,
           "remoteApprovals": false,
+          "requirePractice": "off",
           "createdAt": 1794362400000,
           "updatedAt": 1795399200000,
           "deviceCount": 1,
@@ -4249,11 +4257,7 @@
         "start": "check_in"
       },
       "noteSuggestions": ["noteSuggestion"],
-      "resultFrame": false,
-      "inputs": {
-        "nfc": false,
-        "externalReaders": false
-      }
+      "resultFrame": false
     }
   },
   "scanners.postScanningSessionsByIdStaffKitDoorGuide": {
@@ -4288,68 +4292,12 @@
       "greyscale": false
     }
   },
-  "scanners.postScanningSessionsByIdStaffKitPocketCards": {
+  "scanners.putScanningSessionsByIdRequirePractice": {
     "request": {
-      "pieces": ["door_guide"],
-      "stations": {
-        "door": 5,
-        "desk": 5
-      },
-      "cards": {
-        "scanner": 5,
-        "desk": 5
-      },
-      "setup": {
-        "roles": ["scanner"],
-        "preset": "gym",
-        "modulesOn": ["ins_outs"],
-        "modulesOff": ["ins_outs"],
-        "houseRules": ["houseRule"],
-        "contacts": ["contact"],
-        "replacedRows": {
-          "scanner": ["no_phone"],
-          "desk": ["no_phone"]
-        },
-        "requirePractice": "off"
-      },
-      "paper": "letter",
-      "cardStock": "badge_insert",
-      "cover": "panel",
-      "size": "standard",
-      "motif": "template_art",
-      "greyscale": false
-    }
-  },
-  "scanners.postScanningSessionsByIdStaffKitLobbyCard": {
-    "request": {
-      "pieces": ["door_guide"],
-      "stations": {
-        "door": 5,
-        "desk": 5
-      },
-      "cards": {
-        "scanner": 5,
-        "desk": 5
-      },
-      "setup": {
-        "roles": ["scanner"],
-        "preset": "gym",
-        "modulesOn": ["ins_outs"],
-        "modulesOff": ["ins_outs"],
-        "houseRules": ["houseRule"],
-        "contacts": ["contact"],
-        "replacedRows": {
-          "scanner": ["no_phone"],
-          "desk": ["no_phone"]
-        },
-        "requirePractice": "off"
-      },
-      "paper": "letter",
-      "cardStock": "badge_insert",
-      "cover": "panel",
-      "size": "standard",
-      "motif": "template_art",
-      "greyscale": false
+      "requirePractice": "off"
+    },
+    "response": {
+      "requirePractice": "off"
     }
   }
 }

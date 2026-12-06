@@ -6564,6 +6564,24 @@
       ]
     },
     {
+      "code": "PRACTICE_MANAGER_UNAVAILABLE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "PRACTICE_REQUIRED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "PRACTICE_SETTINGS",
       "statuses": [
         422
@@ -7968,6 +7986,15 @@
       "statuses": [
         422,
         403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "SCANNING_SESSION_TEST",
+      "statuses": [
+        409
       ],
       "modules": [
         "scan"
