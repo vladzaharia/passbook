@@ -159,7 +159,7 @@ export async function identify(
       ? resolveTag(ctx, actor, { ...base, input })
       : resolveOutcome(ctx, actor, {
           ...base,
-          input: stored ? { passId: stored, method: input.method } : input,
+          input: stored ? { passId: stored, method: 'nfc' as const } : input,
         });
   if (prior && stored === null)
     return {
