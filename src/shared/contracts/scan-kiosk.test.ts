@@ -138,6 +138,29 @@ const ALLOWED = new Set([
   'nfcReader.model',
   'nfcReader.connection',
   'readerEpoch',
+  // What the Accepted here and How to scan modules show: art by sha, never a template id.
+  'screen',
+  'screen.rev',
+  'screen.media',
+  'screen.passes',
+  'screen.passes[]',
+  'screen.passes[].key',
+  'screen.passes[].name',
+  'screen.passes[].style',
+  'screen.passes[].colors',
+  'screen.passes[].colors.bg',
+  'screen.passes[].colors.fg',
+  'screen.passes[].colors.label',
+  'screen.passes[].art',
+  'screen.passes[].art.logo',
+  'screen.passes[].art.strip',
+  'screen.passes[].art.background',
+  'screen.passes[].art.icon',
+  'screen.passes[].art.logoText',
+  'screen.more',
+  'screen.ways',
+  'screen.media[]',
+  'screen.ways[]',
   // The device type and what it shows (device type switch, T1): a type name and a plan key, no person.
   'type',
   'view',
@@ -177,6 +200,30 @@ describe('KioskConfigSchema, the privacy boundary', () => {
   ])('refuses %s', (_label, extra) => {
     expect(KioskConfigSchema.safeParse({ ...config, ...extra }).success).toBe(false);
     expect(strays({ ...config, ...extra })).not.toEqual([]);
+  });
+  it('keeps no template id: accepted passes come only as ScreenInfo, with no id of any kind', () => {
+    const screen = {
+      rev: '0123456789abcdef',
+      media: ['wallet'],
+      passes: [
+        {
+          key: 'fedcba9876543210',
+          name: 'Day pass',
+          style: 'generic',
+          colors: { bg: '#112233', fg: '#ffffff', label: '#cccccc' },
+          art: { logo: null, strip: null, background: null, icon: null, logoText: null },
+        },
+      ],
+      more: 0,
+      ways: ['camera'],
+    };
+    const parsed = KioskConfigSchema.parse({ ...config, screen });
+    expect(strays(parsed)).toEqual([]);
+    const withId = { ...screen, passes: [{ ...screen.passes[0], templateId: 't1' }] };
+    expect(KioskConfigSchema.safeParse({ ...config, screen: withId }).success).toBe(false);
+    expect(
+      KioskConfigSchema.safeParse({ ...config, screen: { ...screen, templateId: 't1' } }).success,
+    ).toBe(false);
   });
   it('refuses an extra field nested in the walk-in or an agreement', () => {
     const agreement = { ...config.walkIn.agreements[0], acceptedBy: 'Sam' };
@@ -374,6 +421,7 @@ describe('kiosk shape snapshots', () => {
       'name',
       'nfcReader',
       'readerEpoch',
+      'screen',
       'staffedHours',
       'timeZone',
       'type',

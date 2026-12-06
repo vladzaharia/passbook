@@ -16,6 +16,11 @@ import {
   UuidV7Schema,
 } from './scan-base.ts';
 import { ScanCountsSchema } from './scan-counts.ts';
+import { ScanCustomerViewSchema } from './scan-customer.ts';
+import {
+  CustomerDisplaySettingsReadSchema,
+  CustomerDisplaySettingsSchema,
+} from './scan-customer-display.ts';
 import { ScanDisplayReadSchema } from './scan-display.ts';
 import { ArrangementKeyReadSchema } from './scan-displays.ts';
 import { ScanOccupancySchema } from './scan-occupancy.ts';
@@ -98,7 +103,13 @@ export const ScannerSettingsSchema = z.object({
   /** A Screen's cues (customer display, kiosk). Absent is off. */
   sound: z.boolean().optional(),
   /** Screens. `arrangement` is the setup default preset; absent is `auto`. Reads keep a newer server's key; writes use `ScannerSettingsWriteSchema`. */
-  display: z.object({ arrangement: ArrangementKeyReadSchema.optional() }).optional(),
+  display: z
+    .object({
+      arrangement: ArrangementKeyReadSchema.optional(),
+      /** What a customer screen shows (Marquee). Read tolerantly; writes use `CustomerDisplaySettingsSchema`. */
+      customer: CustomerDisplaySettingsReadSchema.optional(),
+    })
+    .optional(),
   /** Identify mode on this device. Absent is `off` (`identifyOf`). */
   identify: ScanIdentifySettingSchema.optional(),
   /** Whether the camera starts on. Absent is `on` (`cameraOf`); a staff `cameraDefault` and the person's own last choice on the device come first. */
@@ -115,6 +126,7 @@ export const ScannerSettingsWriteSchema = ScannerSettingsSchema.extend({
         (key): boolean => acceptsArrangementKey(key),
         'Unknown arrangement',
       ).optional(),
+      customer: CustomerDisplaySettingsSchema.optional(),
     })
     .optional(),
 });
@@ -263,6 +275,8 @@ export const ScanOutcomeBaseSchema = z.object({
   occupancy: ScanOccupancySchema.nullable().optional(),
   /** The outcome's screen. Null for system screens and unknown passes, so refusals stay byte-equal across orgs. */
   display: ScanDisplayReadSchema.nullable(),
+  /** The customer screen's body, for a device that reports `native.customerDisplay.active` (the Duo outer screen). */
+  customer: ScanCustomerViewSchema.optional(),
 });
 /** A `choose` outcome is pinned to a non-overridable `heads_up`, so an older client cannot show it as `ok`. */
 export const ScanOutcomeSchema = ScanOutcomeBaseSchema.superRefine(refineChooseOutcome);

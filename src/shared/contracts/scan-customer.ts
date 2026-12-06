@@ -1,13 +1,61 @@
 import { z } from 'zod';
+import { PlainLineSchema } from './common.ts';
 import { ScanChipSchema, ScanDisplayPanelSchema, ScanIconSchema } from './scan-display.ts';
+import { ScreenShaSchema } from './scan-screen.ts';
 
-/**
- * What a customer screen is sent. No reason, staff word, note, photo, pass or scan id, count or
- * other holder: the screen cannot correlate people. `ref` only orders and replaces bodies.
- */
-export const ScanCustomerViewSchema = z.strictObject({
+/** The verdict glyphs, in two families so a wrong pairing cannot be configured (05 §1.2). */
+export const VERDICT_GLYPHS_GO = [
+  'check',
+  'check-circle',
+  'arrow',
+  'door-open',
+  'walk',
+  'ticket',
+  'wave',
+  'star',
+  'sparkles',
+  'gift',
+  'none',
+] as const;
+export const VERDICT_GLYPHS_DESK = [
+  'bell',
+  'staff',
+  'desk',
+  'chat',
+  'info',
+  'hand-raised',
+  'dots',
+] as const;
+/** The guest's walking instruction, in the guest's frame. `direction` already means in or out. */
+export const ROUTES = [
+  'ahead',
+  'left',
+  'right',
+  'ahead-left',
+  'ahead-right',
+  'up',
+  'down',
+  'back',
+] as const;
+export const VerdictGlyphGoSchema = z.enum(VERDICT_GLYPHS_GO);
+export const VerdictGlyphDeskSchema = z.enum(VERDICT_GLYPHS_DESK);
+export const RouteSchema = z.enum(ROUTES);
+export const LaneSchema = PlainLineSchema(10);
+
+/** The wire version of the customer view body. Absent on a hello: 1. */
+export const CUSTOMER_VIEW_LEVEL = 2;
+
+const SCREENS = ['ready', 'review', 'ok', 'hold', 'see_desk'] as const;
+const GlyphSchema = z.union([VerdictGlyphGoSchema, VerdictGlyphDeskSchema]);
+const ProgressSchema = z
+  .strictObject({
+    n: z.number().int().min(0).max(20),
+    goal: z.number().int().min(1).max(20),
+  })
+  .refine((p) => p.n <= p.goal, 'Progress cannot pass its goal.');
+
+const baseShape = {
   v: z.literal(1),
-  screen: z.enum(['ready', 'review', 'ok', 'see_desk']),
   ref: z.string().min(1).max(64),
   at: z.number().int().nonnegative(),
   where: z.string().max(40),
@@ -26,5 +74,95 @@ export const ScanCustomerViewSchema = z.strictObject({
   figure: z.string().max(24).optional(),
   /** The session's own welcome line. Absent: the fixed copy. */
   welcome: z.string().max(40).optional(),
-});
+};
+
+/**
+ * Level 2 (Marquee G13, every field optional, `v` stays 1). The server sends them only to a client
+ * whose hello says `level >= 2`; `downgradeCustomerView` strips them for the rest.
+ */
+const level2Shape = {
+  // C1b (after LC0): `liveCode: z.literal(true).optional()`. LiveCode verified live; only on ok,
+  // ready and review; absent means no cue. Never on refusal or hold.
+  /** Amber ok (low balance, last visit). Only with screen `ok`. */
+  partial: z.literal(true).optional(),
+  /** A check-in or check-out row. Absent: neither. */
+  direction: z.enum(['in', 'out']).optional(),
+  /** Stamps toward a reward. On ok and review only. */
+  progress: ProgressSchema.optional(),
+  /** "Good until 1:07 PM", formatted server-side in the org zone. Never a duration. */
+  until: z.string().max(24).optional(),
+  /** The resolved verdict glyph. Absent: the state's default. */
+  glyph: GlyphSchema.optional(),
+  /** An org mask, by sha. The screen draws `glyph` until the mask is cached. */
+  mark: ScreenShaSchema.optional(),
+  /** The resolved walking instruction. The screen never sees the rules that chose it. */
+  route: RouteSchema.optional(),
+  lane: LaneSchema.optional(),
+};
+
+const isDeskScreen = (screen: (typeof SCREENS)[number]) =>
+  screen === 'hold' || screen === 'see_desk';
+
+/**
+ * What a customer screen is sent. No reason, staff word, note, photo, pass or scan id, count or
+ * other holder: the screen cannot correlate people. `ref` only orders and replaces bodies.
+ */
+export const ScanCustomerViewSchema = z
+  .strictObject({ ...baseShape, screen: z.enum(SCREENS), ...level2Shape })
+  .superRefine((view, ctx) => {
+    const issue = (path: string, message: string) =>
+      ctx.addIssue({ code: 'custom', path: [path], message });
+    if (view.partial && view.screen !== 'ok') issue('partial', 'Partial goes only with ok.');
+    if (isDeskScreen(view.screen)) {
+      for (const key of ['partial', 'progress', 'until'] as const) {
+        if (view[key] !== undefined) issue(key, `${key} is absent on hold and see_desk.`);
+      }
+    }
+    if (view.progress && view.screen !== 'ok' && view.screen !== 'review') {
+      issue('progress', 'Progress goes only on ok and review.');
+    }
+    if (view.glyph) {
+      const deskGlyph = (VERDICT_GLYPHS_DESK as readonly string[]).includes(view.glyph);
+      if ((view.screen === 'ok' && deskGlyph) || (isDeskScreen(view.screen) && !deskGlyph)) {
+        issue('glyph', 'The glyph family must match the verdict.');
+      }
+    }
+  });
 export type ScanCustomerView = z.infer<typeof ScanCustomerViewSchema>;
+
+/**
+ * What a client parses with from level 2: unknown keys are stripped, an unknown `screen` reads as
+ * `see_desk`, and an unreadable level-2 field reads as absent. Matrix rules are the writer's job.
+ */
+export const ScanCustomerViewReadSchema = z.object({
+  ...baseShape,
+  screen: z.enum(SCREENS).catch('see_desk'),
+  partial: level2Shape.partial.catch(undefined),
+  direction: level2Shape.direction.catch(undefined),
+  progress: level2Shape.progress.catch(undefined),
+  until: level2Shape.until.catch(undefined),
+  glyph: level2Shape.glyph.catch(undefined),
+  mark: level2Shape.mark.catch(undefined),
+  route: level2Shape.route.catch(undefined),
+  lane: level2Shape.lane.catch(undefined),
+});
+
+/**
+ * The body for a client that said `level` in its hello (absent: 1). Below 2: `hold` reads as
+ * `see_desk` and every level-2 key goes. The resolved headline word already sits in `band`.
+ */
+export function downgradeCustomerView(view: ScanCustomerView, level?: number): ScanCustomerView {
+  if ((level ?? 1) >= CUSTOMER_VIEW_LEVEL) return view;
+  const {
+    partial: _partial,
+    direction: _direction,
+    progress: _progress,
+    until: _until,
+    glyph: _glyph,
+    mark: _mark,
+    route: _route,
+    lane: _lane,
+    ...rest
+  } = view;
+  return { ...rest, screen: view.screen === 'hold' ? 'see_desk' : view.screen };
+}

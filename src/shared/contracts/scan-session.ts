@@ -22,6 +22,7 @@ import * as seal from './scan-batch-seal.ts';
 import { DeviceTypeStateSchema } from './scan-device-type.ts';
 import { NOTE_SUGGESTION_CAP, NoteSchema } from './scan-history.ts';
 import { ScanIdentifyAccessSchema } from './scan-identify.ts';
+import { ScreenInfoSchema } from './scan-screen.ts';
 import { DeviceRoleSchema, ScannerKindSchema } from './scanners.ts';
 import { ScanWorkspaceSchema } from './scanning-sessions.ts';
 import { ScanRosterTagShape } from './tag-records.ts';
@@ -129,6 +130,8 @@ export const ScanSessionSchema = z.object({
   resultFrame: z.boolean().optional(),
   /** What the org's plan allows as input; an absent field means allowed. `false` hides the control. */
   inputs: ScanInputFactsSchema.optional(),
+  /** What a customer or monitor screen may know about its door; staff devices keep `templates`. */
+  screenInfo: ScreenInfoSchema.optional(),
 });
 export type ScanSession = z.infer<typeof ScanSessionSchema>;
 

@@ -12,6 +12,7 @@ import {
 } from './scan.ts';
 import { HoursSpanSchema, SESSION_DEVICE_CAP, ZoneIdsSchema } from './scan-access.ts';
 import { ScanCameraSettingSchema, ScanIdentifySettingSchema } from './scan-base.ts';
+import { SessionVerdictSchema } from './scan-customer-display.ts';
 import {
   CreatableDeviceRoleSchema,
   ReportedScanDeviceCapabilitiesSchema,
@@ -64,7 +65,9 @@ export type ScanDeviceOverrides = z.infer<typeof ScanDeviceOverridesSchema>;
 /** What a customer screen says. Each field is optional; the defaults are in `copy/scan-customer.ts`. */
 export const SessionCustomerSettingsSchema = z.strictObject({
   welcome: PlainLineSchema(40).optional(),
+  /** Read as `verdict.words.desk` when that is absent; write `verdict.words.desk`. Kept one release. */
   refusedLine: PlainLineSchema(40).optional(),
+  verdict: SessionVerdictSchema.optional(),
   greet: z.boolean().optional(),
   showReady: z.boolean().optional(),
   showDraft: z.boolean().optional(),
