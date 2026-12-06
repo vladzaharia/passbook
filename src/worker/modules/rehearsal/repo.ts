@@ -115,16 +115,37 @@ export async function deletePracticeOfLesson(
   return result.changes;
 }
 
-/** When I last started this lesson; null when I have not (or it is not in `started`). */
+/** My `started` row of this lesson: null when I have not started it; `startedAt` is null for a row from before starts were stamped. */
 export async function lessonStartedAt(
   db: D1Database,
   userId: string,
   lessonId: string,
-): Promise<number | null> {
+): Promise<{ startedAt: number | null } | null> {
   const row = await first<{ started_at: number | null }>(
     db,
     `SELECT started_at FROM user_tours WHERE user_id = ? AND tour_id = ? AND status = 'started'`,
     [userId, lessonId],
   );
-  return row?.started_at ?? null;
+  return row ? { startedAt: row.started_at } : null;
+}
+
+/** Who made a pass; null when the pass is gone or made by no signed-in person. */
+export async function passCreator(db: D1Database, passId: string): Promise<string | null> {
+  const row = await first<{ created_by: string | null }>(
+    db,
+    'SELECT created_by FROM passes WHERE id = ?',
+    [passId],
+  );
+  return row?.created_by ?? null;
+}
+
+/** Whether a template has a Live pass or a Live release, so it is not practice any more. */
+export async function templateIsLive(db: D1Database, templateId: string): Promise<boolean> {
+  const row = await first<{ found: number }>(
+    db,
+    `SELECT 1 AS found WHERE EXISTS (SELECT 1 FROM passes WHERE template_id = ? AND mode = 'live')
+       OR EXISTS (SELECT 1 FROM template_releases WHERE template_id = ? AND mode = 'live')`,
+    [templateId, templateId],
+  );
+  return !!row;
 }

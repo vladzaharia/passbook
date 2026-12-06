@@ -65,6 +65,7 @@ function ahead(a: TourProgress, b: TourProgress): boolean {
 export function mergeProgress(server: readonly TourProgress[], local: ProgressMap): ProgressMap {
   const out: Record<string, TourProgress> = { ...local };
   for (const row of server) {
+    if (row.kind === 'lesson') continue;
     const mine = out[row.tourId];
     if (!mine || ahead(row, mine)) out[row.tourId] = row;
   }

@@ -429,7 +429,7 @@
     "response": {
       "items": [
         {
-          "tourId": "northwind",
+          "tourId": "console",
           "status": "done",
           "step": 39,
           "version": 3,
@@ -461,7 +461,7 @@
       }
     },
     "response": {
-      "tourId": "northwind",
+      "tourId": "console",
       "status": "done",
       "step": 39,
       "version": 3,

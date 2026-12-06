@@ -6,16 +6,16 @@
           "kind": "northwind",
           "id": "0193a1b2-7c00-7000-8000-4d5a5008d182",
           "label": "Test template",
-          "lessonId": "northwind",
-          "piece": "northwind"
+          "lessonId": "first-pass",
+          "piece": "pass:alex"
         }
       ]
     }
   },
   "rehearsal.postPracticeKit": {
     "request": {
-      "lessonId": "northwind",
-      "pieces": ["northwind"]
+      "lessonId": "first-pass",
+      "pieces": ["pass:alex"]
     },
     "response": {
       "pieces": {
@@ -28,7 +28,7 @@
   },
   "rehearsal.postPracticeItems": {
     "request": {
-      "lessonId": "northwind",
+      "lessonId": "first-pass",
       "kind": "northwind",
       "id": "0193a1b2-7c00-7000-8000-415a24de3aec"
     },
@@ -36,13 +36,13 @@
       "kind": "northwind",
       "id": "0193a1b2-7c00-7000-8000-415a24de3aec",
       "label": "Test pass",
-      "lessonId": "northwind",
-      "piece": "northwind"
+      "lessonId": "first-pass",
+      "piece": "pass:alex"
     }
   },
   "rehearsal.postPracticeKeep": {
     "request": {
-      "lessonId": "northwind"
+      "lessonId": "first-pass"
     },
     "response": {
       "kept": 14
@@ -50,7 +50,7 @@
   },
   "rehearsal.postPracticeDiscard": {
     "request": {
-      "lessonId": "northwind"
+      "lessonId": "first-pass"
     },
     "response": {
       "discarded": 5,

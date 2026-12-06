@@ -80,7 +80,7 @@ export async function setMyTour(
     const event = (isLesson ? LESSON_EVENT_OF : EVENT_OF)[input.status];
     writeEvent(ctx.env, { event, outcome: tourId, value: input.step }, ctx.log);
   }
-  if (isLesson && input.status === 'started' && input.chapter > (before?.chapter ?? 0)) {
+  if (changed && isLesson && input.status === 'started' && input.chapter > (before?.chapter ?? 0)) {
     writeEvent(
       ctx.env,
       { event: 'lesson.chapter_done', outcome: tourId, value: input.chapter },

@@ -8,9 +8,11 @@ export interface PracticeScope {
   orgId: string;
 }
 
-/** What `verify` finds: the entity exists in this org's Test mode, and when it was made. */
+/** What `verify` finds: the entity exists in this org's Test mode, and when and by whom it was made. */
 export interface PracticeEntity {
   createdAt: number;
+  /** The person who made it; null when no signed-in person did (a key, the system, a deleted user). */
+  createdBy: string | null;
 }
 
 /**

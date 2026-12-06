@@ -96,8 +96,8 @@ export async function makeKit(
   registry: PracticeRegistry = defaultRegistry,
 ): Promise<PracticeKit> {
   const scope = await gate(ctx, auth, orgId, lessonId);
-  await enforceRateLimit(ctx.env, 'RL_REFRESH', `practice-kit:${auth.userId}`);
   const made: PracticeKit['pieces'] = {};
+  let limited = false;
   for (const piece of new Set(pieces)) {
     const builder = await builderOf(registry, piece);
     if (!builder)
@@ -106,6 +106,11 @@ export async function makeKit(
     if (have && (await stillThere(scope, registry, have))) {
       made[piece] = { kind: have.entityKind, id: have.entityId };
       continue;
+    }
+    // Only a call that builds something counts: a reload that finds every piece costs nothing.
+    if (!limited) {
+      await enforceRateLimit(ctx.env, 'RL_PRACTICE_KIT', `practice-kit:${orgId}:${auth.userId}`);
+      limited = true;
     }
     if (have) await deletePractice(ctx.env.DB, orgId, have.entityKind, have.entityId);
     const entity = await builder.build(scope, piece);
@@ -168,9 +173,20 @@ export async function markPractice(
   const scope = await gate(ctx, auth, orgId, input.lessonId);
   const kind = await kindOf(registry, input.kind);
   if (!kind) throw notFound();
-  const startedAt = await lessonStartedAt(ctx.env.DB, auth.userId, input.lessonId);
-  if (startedAt === null) throw notFound();
-  const entity = await kind.verify(scope, input.id);
+  const started = await lessonStartedAt(ctx.env.DB, auth.userId, input.lessonId);
+  if (!started) throw notFound();
+  const startedAt = started.startedAt;
+  if (startedAt === null)
+    throw new ConflictError(
+      'Restart the lesson to practise in it.',
+      'PRACTICE_LESSON_NOT_STAMPED',
+    );
+  // However a kind words its own miss, the caller sees one code.
+  const entity = await kind.verify(scope, input.id).catch((e: unknown) => {
+    throw e instanceof NotFoundError ? notFound() : e;
+  });
+  // Only what this person made counts; a colleague's item is not found.
+  if (entity.createdBy !== auth.userId) throw notFound();
   if (entity.createdAt < startedAt)
     throw new ConflictError(
       'That was made before the lesson started, so it is not practice.',

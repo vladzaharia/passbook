@@ -156009,7 +156009,7 @@
                 "example": {
                   "items": [
                     {
-                      "tourId": "northwind",
+                      "tourId": "console",
                       "status": "done",
                       "step": 39,
                       "version": 3,
@@ -156279,7 +156279,7 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "tourId": "northwind",
+                  "tourId": "console",
                   "status": "done",
                   "step": 39,
                   "version": 3,
@@ -157843,8 +157843,8 @@
                       "kind": "northwind",
                       "id": "0193a1b2-7c00-7000-8000-4d5a5008d182",
                       "label": "Test template",
-                      "lessonId": "northwind",
-                      "piece": "northwind"
+                      "lessonId": "first-pass",
+                      "piece": "pass:alex"
                     }
                   ]
                 }
@@ -157939,9 +157939,9 @@
                 "additionalProperties": false
               },
               "example": {
-                "lessonId": "northwind",
+                "lessonId": "first-pass",
                 "pieces": [
-                  "northwind"
+                  "pass:alex"
                 ]
               }
             }
@@ -158084,7 +158084,7 @@
                 "additionalProperties": false
               },
               "example": {
-                "lessonId": "northwind",
+                "lessonId": "first-pass",
                 "kind": "northwind",
                 "id": "0193a1b2-7c00-7000-8000-415a24de3aec"
               }
@@ -158137,8 +158137,8 @@
                   "kind": "northwind",
                   "id": "0193a1b2-7c00-7000-8000-415a24de3aec",
                   "label": "Test pass",
-                  "lessonId": "northwind",
-                  "piece": "northwind"
+                  "lessonId": "first-pass",
+                  "piece": "pass:alex"
                 }
               }
             }
@@ -158222,7 +158222,7 @@
                 "additionalProperties": false
               },
               "example": {
-                "lessonId": "northwind"
+                "lessonId": "first-pass"
               }
             }
           }
@@ -158326,7 +158326,7 @@
                 "additionalProperties": false
               },
               "example": {
-                "lessonId": "northwind"
+                "lessonId": "first-pass"
               }
             }
           }

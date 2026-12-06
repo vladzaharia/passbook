@@ -12,7 +12,8 @@ export const practiceKind: PracticeKind = {
     const authority = await authorizeApiKeys(ctx, auth, orgId, 'integrations:manage');
     const key = await reachable(ctx, authority, id);
     if (key.mode !== 'test' || key.org_id !== orgId) throw notFound();
-    return { createdAt: key.created_at };
+    // A key made by another key, or by no one, is not a person's practice.
+    return { createdAt: key.created_at, createdBy: key.created_by_key ? null : key.created_by };
   },
   async discard({ ctx, auth, orgId }, id) {
     const authority = await authorizeApiKeys(ctx, auth, orgId, 'integrations:manage');

@@ -164,6 +164,20 @@ describe('useSetLessonProgress', () => {
     expect(put.mock.calls[0]?.[0]).toBe('/api/v1/me/tours/first-pass');
   });
 
+  it('names the org on a write that carries a context', async () => {
+    window.history.pushState({}, '', '/admin/o/org-7/passes');
+    const { result } = renderHook(() => useSetLessonProgress(), { wrapper });
+    act(() =>
+      result.current('first-pass', {
+        ...next,
+        context: { deviceId: '8f14e45f-ceea-467a-9575-0d1d6d1e3a11' },
+      }),
+    );
+    await waitFor(() => expect(put).toHaveBeenCalled());
+    expect(put.mock.calls[0]?.[0]).toBe('/api/v1/me/tours/first-pass?orgId=org-7');
+    window.history.pushState({}, '', '/');
+  });
+
   it('sends no context as null on the row', () => {
     const { result } = renderHook(() => useSetLessonProgress(), { wrapper });
     act(() => result.current('first-pass', { status: 'started', step: 0, version: 1, chapter: 0 }));

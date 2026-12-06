@@ -47,6 +47,11 @@ beforeEach(() => {
 afterEach(() => setPerson(undefined));
 
 describe('mergeProgress', () => {
+  it('leaves lesson rows out, so they never light the tours dot', () => {
+    const lesson = row({ tourId: 'first-pass', kind: 'lesson', status: 'started' });
+    expect(mergeProgress([lesson], {})).toEqual({});
+  });
+
   it('keeps the newer row per tour', () => {
     const local = { console: row({ status: 'dismissed', updatedAt: 20 }) };
     expect(mergeProgress([row({ updatedAt: 5 })], local).console?.status).toBe('dismissed');

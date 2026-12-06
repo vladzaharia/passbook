@@ -73,7 +73,8 @@ const post = (
   headers: Record<string, string> = c.test,
   orgId = c.org.id,
 ) => h.call(url(path, orgId), { method: 'POST', headers, json });
-const testKey = (c: Ctx) => makeApiKey(f(), { orgId: c.org.id, mode: 'test' });
+const testKey = (c: Ctx, createdBy = c.user.id) =>
+  makeApiKey(f(), { orgId: c.org.id, mode: 'test', createdBy });
 
 describe('practice routes', () => {
   it('refuses Live', async () => {
@@ -95,9 +96,47 @@ describe('practice routes', () => {
     const c = await setup();
     const other = await makeOrg(f());
     const res = await h.call(url('', other.id), { headers: c.test });
-    expect([403, 404]).toContain(res.status);
-    expect((await post(c, '/keep', { lessonId: LESSON }, c.test, other.id)).status).toBeGreaterThan(
-      399,
+    expect(res.status).toBe(403);
+    expect((await post(c, '/keep', { lessonId: LESSON }, c.test, other.id)).status).toBe(403);
+  });
+
+  it('does not find another org\'s entity through my own org', async () => {
+    const c = await setup();
+    await startLesson(c);
+    h.clock.set(h.clock.now() + 1000);
+    const other = await makeOrg(f());
+    const theirs = await makeApiKey(f(), { orgId: other.id, mode: 'test', createdBy: c.user.id });
+    await expectProblem(
+      await post(c, '/items', { lessonId: LESSON, kind: 'api-key', id: theirs.id }),
+      404,
+      'PRACTICE_NOT_FOUND',
+    );
+  });
+
+  it('does not find a colleague\'s item, however new', async () => {
+    const c = await setup();
+    await startLesson(c);
+    h.clock.set(h.clock.now() + 1000);
+    const colleague = await makeUser(f());
+    const key = await testKey(c, colleague.id);
+    await expectProblem(
+      await post(c, '/items', { lessonId: LESSON, kind: 'api-key', id: key.id }),
+      404,
+      'PRACTICE_NOT_FOUND',
+    );
+  });
+
+  it('says so when the lesson row has no start time', async () => {
+    const c = await setup();
+    await startLesson(c);
+    await h.env.DB.prepare('UPDATE user_tours SET started_at = NULL WHERE user_id = ?')
+      .bind(c.user.id)
+      .run();
+    const key = await testKey(c);
+    await expectProblem(
+      await post(c, '/items', { lessonId: LESSON, kind: 'api-key', id: key.id }),
+      409,
+      'PRACTICE_LESSON_NOT_STAMPED',
     );
   });
 
@@ -188,10 +227,10 @@ describe('practice service', () => {
   const made = new Map<string, number>();
   const kind = (discard: PracticeKind['discard']): PracticeKind => ({
     label: 'Fake',
-    verify: async (_s, id) => {
+    verify: async (s, id) => {
       const at = made.get(id);
       if (at === undefined) throw new NotFoundError('gone');
-      return { createdAt: at };
+      return { createdAt: at, createdBy: s.auth.userId };
     },
     discard,
   });
@@ -234,6 +273,18 @@ describe('practice service', () => {
       discarded: 1,
       failed: [],
     });
+  });
+
+  it('counts only a kit call that builds something against the limit', async () => {
+    const { c, ctx, auth } = await scope();
+    const built: string[] = [];
+    const reg = registryOf(
+      kind(async () => {}),
+      built,
+    );
+    await makeKit(ctx, auth, c.org.id, LESSON, ['cone:a'], reg);
+    for (let i = 0; i < 30; i += 1) await makeKit(ctx, auth, c.org.id, LESSON, ['cone:a'], reg);
+    expect(built).toEqual(['cone:a']);
   });
 
   it('makes a kit piece once, and again only after its entity is gone', async () => {

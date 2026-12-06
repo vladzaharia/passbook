@@ -7,6 +7,8 @@ export const PRACTICE_ERROR_CODES = [
   'PRACTICE_NOT_FOUND',
   'PRACTICE_TOO_OLD',
   'PRACTICE_PIECE_UNKNOWN',
+  'PRACTICE_LESSON_NOT_STAMPED',
+  'PRACTICE_LIVE',
 ] as const;
 
 /** A lesson's id: the same space as a tour's. */
