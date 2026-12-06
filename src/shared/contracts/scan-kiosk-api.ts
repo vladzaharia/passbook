@@ -6,8 +6,6 @@ import { BadgePinSchema, BadgeSignInSchema } from './scan-badge-step-up.ts';
 import { ScanHelpStateSchema } from './scan-help.ts';
 import { KioskHostResultSchema } from './scan-hosts.ts';
 import {
-  KioskApprovePinSchema,
-  KioskApproveSchema,
   KioskCodeSchema,
   KioskConfigSchema,
   KioskConfirmSchema,
@@ -22,6 +20,7 @@ import {
   KioskViewSchema,
   KioskWalkInSchema,
 } from './scan-kiosk.ts';
+import { KioskApprovePinSchema, KioskApproveSchema } from './scan-kiosk-approval.ts';
 
 /** `POST /scan`: camera, HID or NFC only. No manual entry, no raw pass id. */
 export const KioskScanSchema = z.strictObject({

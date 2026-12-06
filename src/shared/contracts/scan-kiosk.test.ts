@@ -10,9 +10,6 @@ import {
 } from './scan-help.ts';
 import { KioskHostResultSchema, ScanHostCreateSchema } from './scan-hosts.ts';
 import {
-  KioskApprovalSchema,
-  KioskApprovePinSchema,
-  KioskApproveSchema,
   KioskConfigSchema,
   KioskDeviceSettingsSchema,
   KioskHeartbeatSchema,
@@ -31,6 +28,11 @@ import {
   KioskScanSchema,
   KioskStaffLookupResultSchema,
 } from './scan-kiosk-api.ts';
+import {
+  KioskApprovalSchema,
+  KioskApprovePinSchema,
+  KioskApproveSchema,
+} from './scan-kiosk-approval.ts';
 import {
   ScanBatchRequestSchema,
   ScanBatchResultSchema,
@@ -344,6 +346,7 @@ describe('kiosk shape snapshots', () => {
   const keys = (schema: { shape: Record<string, unknown> }) => Object.keys(schema.shape).sort();
   it('view, config, help and device bodies keep their keys', () => {
     expect(keys(KioskViewSchema)).toEqual([
+      'approval',
       'card',
       'greet',
       'handoff',
@@ -354,7 +357,9 @@ describe('kiosk shape snapshots', () => {
       'room',
       'rows',
       'screen',
+      'staffNote',
     ]);
+    expect(keys(KioskApprovalSchema)).toEqual(['expiresAt', 'grant', 'guest', 'needsPin', 'staff']);
     expect(keys(KioskConfigSchema)).toEqual([
       'configEpoch',
       'direction',
