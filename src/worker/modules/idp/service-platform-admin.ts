@@ -88,7 +88,7 @@ export async function limitRevokes(ctx: ServiceContext, actor: Actor): Promise<v
 }
 
 /** Whether Polaris ID already lists the subject in the admin group. Null when it cannot be read. */
-async function inGroup(
+export async function inGroup(
   ctx: ServiceContext,
   actor: Actor,
   subject: string,

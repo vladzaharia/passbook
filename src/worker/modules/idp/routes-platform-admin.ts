@@ -96,7 +96,7 @@ register(
     path: '/idp/groups/platform_admin/members',
     query: CursorQuerySchema,
     summary:
-      'Platform admins: PassBook grants, and accounts Polaris ID lists in the group that have none yet (`polaris_id`).',
+      'Platform admins: PassBook grants, and accounts Polaris ID lists in the group that have none yet (`polaris_id`). Names and emails are omitted for API-key callers.',
     operationId: 'polaris-groups.getPlatformIdpGroupsPlatformAdminMembers',
     response: PlatformAdminMemberListSchema,
     auth: GROUP_READ,

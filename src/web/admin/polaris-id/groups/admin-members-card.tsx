@@ -102,7 +102,7 @@ function AdminRow({
         onAsk: (kind) => onAsk({ kind, member, name: title }),
       })
     : [];
-  const subject = member.userId ? title : `${title} ${member.subject}`;
+  const subject = member.userId ? title : `${title} (${C.noAccount})`;
   return (
     <ListRow
       rowId={member.subject}

@@ -51,13 +51,27 @@ describe('remove an admin that has no PassBook account, by subject', () => {
     ).not.toBeNull();
   });
 
-  it('is idempotent', async () => {
+  it('answers 404 for a subject that is not in the group, before spending a removal', async () => {
     const c = await caller();
     const subject = unlinked();
     await start(url(subject), 'DELETE', c.headers);
-    const again = await start(url(subject), 'DELETE', c.headers);
-    expect(again.status).toBe(200);
-    expect(inGroup(subject)).toBe(false);
+    await expectProblem(await start(url(subject), 'DELETE', c.headers), 404, 'MEMBER_NOT_FOUND');
+    for (let i = 0; i < 5; i++)
+      await expectProblem(
+        await start(url('sub-ghost'), 'DELETE', c.headers),
+        404,
+        'MEMBER_NOT_FOUND',
+      );
+    const other = unlinked('sub-other');
+    expect((await start(url(other), 'DELETE', c.headers)).status).toBe(200);
+  });
+
+  it('maps a Polaris ID refusal to its own code, not 503', async () => {
+    const c = await caller();
+    const subject = unlinked();
+    rig.idp.failNext('IDP_REFUSED', 'setProtectedMember');
+    await expectProblem(await start(url(subject), 'DELETE', c.headers), 403, 'IDP_REFUSED');
+    expect(inGroup(subject)).toBe(true);
   });
 
   it('refuses a pinned subject', async () => {

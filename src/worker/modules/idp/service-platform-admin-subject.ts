@@ -1,16 +1,16 @@
 import type { PlatformAdminResult } from '../../../shared/contracts/idp-access.ts';
 import { PLATFORM_ADMIN_COPY as COPY } from '../../../shared/copy/platform-admin.ts';
 import type { Actor } from '../../platform/actor.ts';
-import { ConflictError, UnavailableError } from '../../platform/errors.ts';
+import { ConflictError, NotFoundError, UnavailableError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { configuredNames } from '../auth/service.ts';
 import { auditActorOf } from './actor.ts';
 import { idpClient } from './client.ts';
-import { idpCodeOf } from './errors.ts';
+import { idpCodeOf, mapIdpError } from './errors.ts';
 import { needBinding } from './ops-start.ts';
 import { peopleOfSubjects } from './repo-platform-admin.ts';
-import { limitRevokes, removePlatformAdmin, writeCtx } from './service-platform-admin.ts';
+import { inGroup, limitRevokes, removePlatformAdmin, writeCtx } from './service-platform-admin.ts';
 
 const ROLE = 'platform_admin';
 
@@ -31,7 +31,11 @@ export async function removeUnlinkedAdmin(
   const rpc = idpClient(ctx.env, ctx.log);
   if (!(await rpc.health()).features.protectedMembers)
     throw new UnavailableError(COPY.unavailable, 'IDP_UNAVAILABLE');
+  const member = await inGroup(ctx, actor, subject);
+  if (member === null) throw new UnavailableError(COPY.unavailable, 'IDP_UNAVAILABLE');
+  if (!member) throw new NotFoundError('Member not found.', 'MEMBER_NOT_FOUND');
   await limitRevokes(ctx, actor);
+  let removed = false;
   try {
     const result = await rpc.setProtectedMember(
       subject,
@@ -40,19 +44,20 @@ export async function removeUnlinkedAdmin(
       writeCtx(ctx, actor, 'remove_external'),
     );
     if (result.dryRun) return { userId: subject, platformAdmin: false, group: 'queued' };
-    if (result.result === 'removed')
-      await recordAudit(ctx, {
-        ...auditActorOf(actor),
-        action: 'idp.remove_external',
-        targetType: 'subject',
-        targetId: subject,
-        detail: { role: ROLE },
-      });
+    removed = result.result === 'removed';
   } catch (error) {
     ctx.log.warn('idp.platform_admin_group_queued', {
       code: idpCodeOf(error) ?? 'IDP_UNAVAILABLE',
     });
-    throw new UnavailableError(COPY.unavailable, 'IDP_UNAVAILABLE');
+    throw mapIdpError(error, ctx.log);
   }
+  if (removed)
+    await recordAudit(ctx, {
+      ...auditActorOf(actor),
+      action: 'idp.remove_external',
+      targetType: 'subject',
+      targetId: subject,
+      detail: { role: ROLE },
+    });
   return { userId: subject, platformAdmin: false, group: 'none' };
 }

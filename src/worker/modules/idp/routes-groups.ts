@@ -211,7 +211,7 @@ register(
     method: 'get',
     path: '/idp/groups/{key}/members',
     query: CursorQuerySchema,
-    summary: "List a group's members",
+    summary: "List a group's members. Names and emails are omitted for API-key callers.",
     params: GroupKeyParamSchema,
     response: GroupMemberListSchema,
     auth: READ,
