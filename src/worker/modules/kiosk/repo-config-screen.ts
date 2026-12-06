@@ -1,4 +1,5 @@
 import { all } from '../../platform/db.ts';
+import { templateVisibleSql, visibleBinds } from '../templates/repo-visibility.ts';
 
 export interface ScreenTemplateRow {
   id: string;
@@ -15,8 +16,8 @@ export function activeTemplatesByIds(db: D1Database, orgId: string, ids: readonl
   return all<ScreenTemplateRow>(
     db,
     `SELECT id, name FROM templates WHERE id IN (${marks}) AND status = 'active' AND blueprint = 0
-       AND (org_id = ? OR (org_id IS NULL AND shared = 1)) ORDER BY name LIMIT ${CAP}`,
-    [...ids, orgId],
+       AND ${templateVisibleSql('templates', '?')} ORDER BY name LIMIT ${CAP}`,
+    [...ids, ...visibleBinds(orgId)],
   );
 }
 
@@ -24,8 +25,8 @@ export function activeTemplatesByIds(db: D1Database, orgId: string, ids: readonl
 export const activeOrgTemplates = (db: D1Database, orgId: string) =>
   all<ScreenTemplateRow>(
     db,
-    `SELECT id, name FROM templates WHERE (org_id = ? OR (org_id IS NULL AND shared = 1)) AND status = 'active'
+    `SELECT id, name FROM templates WHERE ${templateVisibleSql('templates', '?')} AND status = 'active'
        AND blueprint = 0
-     ORDER BY name LIMIT ${CAP}`,
-    [orgId],
+     ORDER BY (org_id IS NULL), name LIMIT ${CAP}`,
+    visibleBinds(orgId),
   );

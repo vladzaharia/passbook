@@ -107,8 +107,12 @@ export async function kioskScreenInfo(
 ): Promise<KioskScreenInfo | undefined> {
   try {
     return await buildScreen(ctx, actor);
-  } catch {
-    ctx.log.error('kiosk.screen_failed', { orgId: actor.orgId, code: 'KIOSK_SCREEN_FAILED' });
+  } catch (error) {
+    ctx.log.error('kiosk.screen_failed', {
+      orgId: actor.orgId,
+      code: 'KIOSK_SCREEN_FAILED',
+      error,
+    });
     return undefined;
   }
 }
@@ -146,7 +150,7 @@ async function buildScreen(ctx: ServiceContext, actor: ScanActor): Promise<Kiosk
   const body = {
     media: kioskMediaOf({ hasPasses: resolved.length > 0, nfcTags }),
     passes: resolved,
-    more: Math.min(100, Math.max(0, ordered.length - shown.length)),
+    more: Math.min(100, Math.max(0, ordered.length - resolved.length)),
     ways,
     // LiveCode wiring arrives with G13.
     liveCodeMark: false,

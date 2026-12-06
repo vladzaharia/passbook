@@ -12,6 +12,7 @@ import * as builder from '../passes/builder.ts';
 import { createScannerStore } from '../scan/auth-store.ts';
 import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
+import { activeOrgTemplates } from './repo-config-screen.ts';
 
 let kit: ScanKit;
 let app: ReturnType<typeof createApp>;
@@ -108,6 +109,37 @@ describe('KioskConfig.screen', () => {
     await run(kit.env.DB, "UPDATE templates SET status = 'archived' WHERE id = ?", [ids[1] ?? '']);
     screen = (await configOf(k.headers)).config.screen;
     expect((screen?.passes.length ?? 0) + (screen?.more ?? 0)).toBe(13);
+  });
+
+  it('counts a pass that cannot be resolved in more', async () => {
+    const ids = [templateId];
+    for (let i = 0; i < 3; i++) ids.push(await kit.scanTemplate(`Pass ${i}`, SCAN));
+    const k = await pairKiosk(kit, templateId, {}, { templateIds: ids });
+    const real = builder.resolveTemplate;
+    const spy = vi
+      .spyOn(builder, 'resolveTemplate')
+      .mockImplementation((ctx, orgId, id) =>
+        id === ids[1] ? Promise.reject({ status: 404 }) : real(ctx, orgId, id),
+      );
+    try {
+      const screen = (await configOf(k.headers)).config.screen;
+      expect(screen?.passes).toHaveLength(3);
+      expect(screen?.more).toBe(1);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('accept-all query puts the org templates before platform ones', async () => {
+    const platform = await kit.scanTemplate('A platform', SCAN);
+    const own = await kit.scanTemplate('Z own', SCAN);
+    await run(kit.env.DB, 'UPDATE templates SET org_id = NULL, shared = 1 WHERE id = ?', [
+      platform,
+    ]);
+    const rows = await activeOrgTemplates(kit.env.DB, kit.org.id);
+    const ids = rows.map((r) => r.id);
+    expect(ids.indexOf(own)).toBeGreaterThanOrEqual(0);
+    expect(ids.indexOf(own)).toBeLessThan(ids.indexOf(platform));
   });
 
   describe('scope', () => {
