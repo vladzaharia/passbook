@@ -54,7 +54,7 @@ export const SCANNER_STEP_COPY = {
   },
   'scanner.manager': {
     title: 'A manager',
-    instruction: 'Scan Casey. Tap Ask a manager.',
+    instruction: 'Scan Casey. Tap Ask remotely.',
     happened: "Ask, and keep scanning. A manager's name goes on it.",
   },
   'scanner.grey': {
