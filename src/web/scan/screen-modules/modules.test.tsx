@@ -102,6 +102,12 @@ describe('AcceptedHere', () => {
     expect(screen.getByTestId('accepted-more')).toHaveTextContent('+5');
   });
 
+  it('M and L name the pass types under the fan; the stack reads "+N more"', () => {
+    render(<AcceptedHere media={[...MEDIA]} passes={acceptedPasses(6)} more={0} size="L" />);
+    expect(screen.getByText(/^Monthly, Day pass, Season/)).toBeInTheDocument();
+    expect(screen.getByTestId('accepted-more')).toHaveTextContent('+1more');
+  });
+
   it('S shows 3 names and "+N more" in one line, no cards', () => {
     const { container } = render(
       <AcceptedHere media={[...MEDIA]} passes={acceptedPasses(5)} more={1} size="S" />,

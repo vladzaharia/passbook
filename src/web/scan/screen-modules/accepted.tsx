@@ -51,14 +51,19 @@ export function AcceptedHere({
       {shown.length === 0 ? null : size === 'S' ? (
         <p className="sm-names">{rest > 0 ? `${names} ${more(rest)}` : names}</p>
       ) : (
-        <div role="img" aria-label={rest > 0 ? `${names}, ${more(rest)}` : names}>
-          <PassFan
-            shown={shown}
-            passes={passes}
-            rest={rest}
-            cardWidth={cardWidth ?? CARD_WIDTH[size]}
-          />
-        </div>
+        <>
+          <div role="img" aria-label={rest > 0 ? `${names}, ${more(rest)}` : names}>
+            <PassFan
+              shown={shown}
+              passes={passes}
+              rest={rest}
+              cardWidth={cardWidth ?? CARD_WIDTH[size]}
+            />
+          </div>
+          <p className="sm-names" aria-hidden="true">
+            {names}
+          </p>
+        </>
       )}
     </section>
   );

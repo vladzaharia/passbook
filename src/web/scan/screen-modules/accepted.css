@@ -74,13 +74,23 @@
     0 0 0 1px color-mix(in srgb, var(--sm-ink) 14%, transparent),
     0 calc(var(--cw) * 0.04) calc(var(--cw) * 0.1) calc(var(--cw) * -0.04) rgb(0 0 0 / 0.4);
 }
+.sm-stk b small {
+  font-size: 0.5em;
+  font-weight: 700;
+}
+.sm-stk b span {
+  line-height: 1;
+}
 .sm-stk b {
+  flex-direction: column;
+  gap: 1px;
+  align-content: center;
   position: absolute;
   inset: 0;
   z-index: 6;
   display: grid;
   place-items: center;
-  font-size: calc(var(--cw) * 0.3);
+  font-size: calc(var(--cw) * 0.34);
   font-weight: 800;
   color: #fff;
   text-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
@@ -211,6 +221,10 @@
 }
 .sm-tile svg .pg {
   fill: #fff;
+}
+.sm-tile svg path.pg {
+  stroke: #7a8296;
+  stroke-width: 2.4;
 }
 .sm-tile svg .gr {
   fill: #aeb4c4;

@@ -1,5 +1,8 @@
 import type { PassView } from '../../../shared/pass-view/index.ts';
 
+// SCREEN_WAYS, SCREEN_MEDIA and the caps below mirror the G13 contract (`ScreenInfo`).
+// They are swapped for the contract import when the modules are wired into a screen.
+
 /** Mirrors `SCREEN_WAYS` in the G13 contract (order = guide RANK). Swap for the contract import when it lands. */
 export const SCREEN_WAYS = ['reader', 'nfc', 'camera', 'typed'] as const;
 export type ScreenWay = (typeof SCREEN_WAYS)[number];

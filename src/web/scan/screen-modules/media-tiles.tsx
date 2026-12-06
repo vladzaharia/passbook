@@ -22,7 +22,7 @@ const ART: Record<ScreenMedia, ReactNode> = {
   ),
   print: (
     <>
-      <path className="pg ln" d="M11 3h18l8 8v32a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
+      <path className="pg" d="M11 3h18l8 8v32a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
       <rect className="gr" x="15" y="22" width="7" height="7" rx="1" />
       <rect className="gr" x="24" y="22" width="7" height="7" rx="1" />
       <rect className="gr" x="15" y="31" width="7" height="7" rx="1" />

@@ -1,7 +1,10 @@
 import type { CSSProperties } from 'react';
+import { CUSTOMER_COPY } from '../../../shared/copy/scan-customer.ts';
 import { PassCard } from '../../pass-card/index.tsx';
 import { Silhouette } from './silhouette.tsx';
 import { type AcceptedPass, CARD_RATIO, FULL_RENDER_MIN_HEIGHT } from './types.ts';
+
+const MORE_WORD = CUSTOMER_COPY.acceptedMore.replace('{n}', '').replace('+', '').trim();
 
 /** Mini PassCards fanned, one lifting at a time; the rest as a "+N" stacked card. */
 export function PassFan({
@@ -46,7 +49,10 @@ export function PassFan({
               />
             );
           })}
-          <b>+{rest}</b>
+          <b>
+            <span>+{rest}</span>
+            <small>{MORE_WORD}</small>
+          </b>
         </div>
       ) : null}
     </div>
