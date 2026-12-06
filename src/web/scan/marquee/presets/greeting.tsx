@@ -8,18 +8,19 @@ import './greeting.css';
 import { CueSlot, ModulesSlot } from './slots.tsx';
 import type { PresetDef } from './types.ts';
 
+/** The Buddy greets on idle only; every other state is Buddy-free, so a verdict is never shared with art. */
 const BUDDY: Record<SlotKind, CustomerBuddyStatus | null> = {
   idle: 'ready',
-  reading: 'checking',
-  review: 'review',
-  value: 'accepted',
-  partial: 'accepted',
-  hold: 'needsStaff',
-  in: 'accepted',
-  out: 'checkedOut',
-  desk: 'needsStaff',
-  undone: 'undone',
-  offline: 'needsStaff',
+  reading: null,
+  review: null,
+  value: null,
+  partial: null,
+  hold: null,
+  in: null,
+  out: null,
+  desk: null,
+  undone: null,
+  offline: null,
 };
 
 const stg = (i: number) => ({ '--i': i }) as React.CSSProperties;
