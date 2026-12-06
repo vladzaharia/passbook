@@ -293,7 +293,7 @@ export const SCAN_COPY = {
     title: 'PIN',
     verb: '{action} needs a Greenlight.',
     /** Under Approvals: Desk staff too. */
-    titleDesk: 'Approval code',
+    titleDesk: 'Greenlight PIN',
     verbDesk: '{action} needs a Greenlight.',
     approver: 'Approver',
     field: '6-digit code',

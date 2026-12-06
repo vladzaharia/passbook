@@ -3,7 +3,6 @@ import { rolesPhrase } from './invite.ts';
 /** The invitation page, for member and developer invitations alike. The email says the same things in its own words. */
 export const INVITATION_COPY = {
   invalid: 'This invitation is invalid or expired. Ask for a new one.',
-  otherDevice: 'Open the invitation link again on this device.',
   title: (kind: 'member' | 'developer' | 'platform', orgName: string | null) =>
     kind === 'platform'
       ? 'Your invitation'
