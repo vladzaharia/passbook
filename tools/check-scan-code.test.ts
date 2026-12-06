@@ -52,6 +52,18 @@ describe('check-scan-code', () => {
     );
   });
 
+  it('refuses the stored-pass-json openers on the scanner side, except the practice kit', () => {
+    for (const name of ['scanCodeOf', 'openStored', 'openStoredPassJson']) {
+      const call = `await ${name}(ctx, pass);`;
+      expect(scanCodeViolations('src/worker/modules/scan/lookup.ts', call), name).toHaveLength(1);
+      expect(
+        scanCodeViolations('src/worker/modules/scan/practice-kit.ts', call),
+        name,
+      ).toHaveLength(0);
+      expect(scanCodeViolations(OUTSIDE, call), name).toHaveLength(0);
+    }
+  });
+
   it('names the backfill, not a parameter, as the caller', () => {
     expect(
       scanCodeViolations('src/worker/modules/passes/repo-write-backfill.ts', 'mintScanCode(c, o);'),

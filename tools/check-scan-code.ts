@@ -36,6 +36,8 @@ const SEAM_CALLERS = new Set([
 
 const SEAM_CALL =
   /\b(?:revealScanCode|openPassJson|mintScanCode|freshScanCode|newScanCode|sealScanCode|readScanCodeSeal)\b/;
+/** The stored-pass-json openers: they reveal a code through the seam, so the scanner side may not call them either. */
+const SCANNER_OPENER = /\b(?:scanCodeOf|openStored|openStoredPassJson)\b/;
 /** The test switch, under any name: a production file never flips the at-rest switches. */
 const TEST_SWITCH = /\bsetAtRestForTests\b|test\/helpers\/at-rest(?:\.ts)?['"]/;
 const SENTINEL = /\[\[pb-scan-code\]\]/;
@@ -46,6 +48,8 @@ const SCANNER_ALLOWED = new Set([
   'src/worker/modules/scan/test-kit.ts',
   'src/worker/modules/scan/scan-code-test-fixtures.ts',
   'src/worker/modules/scan/jobs.ts',
+  // Reveals a practice pass's code through the seam to compute the kit's salted digest; the code goes no further.
+  'src/worker/modules/scan/practice-kit.ts',
   // Mints the practice kit's not-found code: a code that belongs to no pass, with no seal.
   'src/worker/modules/scan/practice-mirror.ts',
 ]);
@@ -132,6 +136,10 @@ export function scanCodeViolations(rel: string, text: string): string[] {
     out.push(`${rel}: reaches the at-rest test switch from non-test code`);
   if (SENTINEL.test(code)) out.push(`${rel}: names the scan-code sentinel outside the seam`);
   if (CODE_BYTES.test(code)) out.push(`${rel}: mints scan-code bytes outside the seam`);
+  if (rel.startsWith(SCANNER) && !SEAM_CALL.test(code) && SCANNER_OPENER.test(code)) {
+    if (!SCANNER_ALLOWED.has(rel))
+      out.push(`${rel}: the scanner side never reveals, opens or mints a scan code`);
+  }
   if (SEAM_CALL.test(code)) {
     if (rel.startsWith(SCANNER)) {
       if (!SCANNER_ALLOWED.has(rel))
