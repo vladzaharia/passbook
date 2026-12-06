@@ -236359,7 +236359,7 @@
     },
     "/api/v1/settings/badge-policy": {
       "get": {
-        "summary": "The org's badge sign-in policy",
+        "summary": "The org's BadgeIn policy",
         "tags": [
           "settings"
         ],
@@ -241211,7 +241211,7 @@
     },
     "/api/v1/scan/staff/badge/pin": {
       "post": {
-        "summary": "Finish a badge sign-in with the personal PIN",
+        "summary": "Finish a BadgeIn sign-in with the personal PIN",
         "tags": [
           "scan"
         ],
@@ -248616,7 +248616,7 @@
     },
     "/api/v1/scan/tag-programs": {
       "post": {
-        "summary": "Start setting up a Secure tag",
+        "summary": "Start setting up a TrueTag",
         "tags": [
           "scan"
         ],
@@ -250390,7 +250390,7 @@
     },
     "/api/v1/scan/tag-programs/{id}/result": {
       "post": {
-        "summary": "Finish setting up a Secure tag",
+        "summary": "Finish setting up a TrueTag",
         "tags": [
           "scan"
         ],
@@ -251221,7 +251221,7 @@
     },
     "/api/v1/scan/tag-programs/{id}/abort": {
       "post": {
-        "summary": "Stop setting up a Secure tag",
+        "summary": "Stop setting up a TrueTag",
         "tags": [
           "scan"
         ],
@@ -289215,7 +289215,7 @@
           "sdk": false,
           "reason": "A badge PIN is a sign-in credential: an org admin with a recent sign-in resets it, never a key."
         },
-        "description": "Clears a staff member's personal badge PIN, so badge sign-in asks for the staff PIN until a new one is chosen. Needs a person with org:manage and a recent sign-in.",
+        "description": "Clears a staff member's personal badge PIN, so BadgeIn asks for the staff PIN until a new one is chosen. Needs a person with org:manage and a recent sign-in.",
         "x-sign-in": "idp",
         "x-step-up": {
           "maxAgeSec": 600,
@@ -301228,7 +301228,7 @@
             "session": []
           }
         ],
-        "summary": "Start setting up a Secure tag",
+        "summary": "Start setting up a TrueTag",
         "tags": [
           "nfc-programs"
         ],
@@ -301607,7 +301607,7 @@
             "session": []
           }
         ],
-        "summary": "Finish setting up a Secure tag",
+        "summary": "Finish setting up a TrueTag",
         "tags": [
           "nfc-programs"
         ],
@@ -301733,7 +301733,7 @@
             "session": []
           }
         ],
-        "summary": "Stop setting up a Secure tag",
+        "summary": "Stop setting up a TrueTag",
         "tags": [
           "nfc-programs"
         ],

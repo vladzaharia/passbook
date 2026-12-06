@@ -3319,7 +3319,7 @@ func newNfcTagProgramsResource(c *core) *NfcTagProgramsResource {
 	}
 }
 
-// Cancel Stop setting up a Secure tag `POST /api/v1/nfc/tag-programs/{id}/abort`
+// Cancel Stop setting up a TrueTag `POST /api/v1/nfc/tag-programs/{id}/abort`
 func (r *NfcTagProgramsResource) Cancel(ctx context.Context, id string, body *NfcTagProgramsCancelBody, opts ...RequestOption) (*NfcTagProgramsCancelResult, error) {
 	var out NfcTagProgramsCancelResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-programs/" + pathEscape(id) + "/abort", body: body}, &out, opts); err != nil {
@@ -3328,7 +3328,7 @@ func (r *NfcTagProgramsResource) Cancel(ctx context.Context, id string, body *Nf
 	return &out, nil
 }
 
-// Complete Finish setting up a Secure tag `POST /api/v1/nfc/tag-programs/{id}/result`
+// Complete Finish setting up a TrueTag `POST /api/v1/nfc/tag-programs/{id}/result`
 func (r *NfcTagProgramsResource) Complete(ctx context.Context, id string, body *NfcTagProgramsCompleteBody, opts ...RequestOption) (NfcTagProgramsCompleteResult, error) {
 	var out NfcTagProgramsCompleteResult
 	err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-programs/" + pathEscape(id) + "/result", body: body}, &out, opts)
@@ -3351,7 +3351,7 @@ func (r *NfcTagProgramsResource) Probe(ctx context.Context, id string, body *Nfc
 	return out, err
 }
 
-// Start Start setting up a Secure tag `POST /api/v1/nfc/tag-programs`
+// Start Start setting up a TrueTag `POST /api/v1/nfc/tag-programs`
 func (r *NfcTagProgramsResource) Start(ctx context.Context, body *NfcTagProgramsStartBody, opts ...RequestOption) (*NfcTagProgramsStartResult, error) {
 	var out NfcTagProgramsStartResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-programs", body: body}, &out, opts); err != nil {
