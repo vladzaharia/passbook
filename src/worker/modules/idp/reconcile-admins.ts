@@ -2,6 +2,7 @@ import { configuredNames } from '../auth/service.ts';
 import { auditEffect, endSessions, noteDrift, type Who } from './effects.ts';
 import { revokeAdmin } from './repo-admin-revoke.ts';
 import { type DriftRow, resolveDrift } from './repo-drift.ts';
+import { markUserDirty } from './repo-platform-admin.ts';
 import { liveAdminGrantSubjects, ownGroupsOf } from './repo-role-grants.ts';
 import { linkedAdmins } from './repo-sync.ts';
 import type { RunEnv } from './run-env.ts';
@@ -143,6 +144,7 @@ async function retireAdminGrants(
       { job: 'idp-sync' },
       { userId, by: userId, unlessLast: false },
     );
+    await markUserDirty(ctx.env.DB, userId);
     await endSessions(ctx, who, 'admin', 'idp_removed');
     if (ended) await auditEffect(ctx, 'idp.platform_admin_ended', who, { reason: 'idp_removed' });
   }

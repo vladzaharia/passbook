@@ -6,6 +6,7 @@ import { scanPrincipal } from '../scan/authority-checks.ts';
 import { getScanner } from '../scan/repo-device.ts';
 import { readScannerScope } from '../scan/repo-scope.ts';
 import { bindScanningSession } from '../scan/scanning-workspace.ts';
+import { sunKeyset } from '../scan/sun-test-fixtures.ts';
 import { proofedScanActor } from '../scan/test-kit.ts';
 import { cancelDeviceTagJobs, JOB_CODES, JOB_TABLES } from './repo-tag-jobs-write.ts';
 import { type JobFixture, jobFixture } from './tag-jobs-test-fixtures.ts';
@@ -185,5 +186,40 @@ describe('device caps', () => {
     await put([]);
     expect(await f.count('nfc_tag_device_caps', 'scanner_id', d.scanner.id)).toBe(1);
     expect(await rev()).toBe(before);
+  });
+});
+
+// 0556 (L4): a resumed program takes the current job's id, and only a live job of its own scanner.
+describe('program job_id may move to a live job of the same scanner', () => {
+  it('moves once, and refuses another scanner, an ended job, no job and a foreign org', async () => {
+    const d = await f.device();
+    const other = await f.device();
+    const keyset = (await sunKeyset(f.kit, f.kit.org.id, { perTag: true })).id;
+    await f.run('UPDATE nfc_tag_keysets SET programmable = 1 WHERE id = ?', [keyset]);
+    await f.run(
+      `INSERT INTO nfc_tag_programs (id, org_id, mode, keyset_id, key_version, tag_ref, hint, actor_type, actor_key,
+         scanner_id, purpose, state, step, attempts, sess_kek_version, sess_iv, sess_wrapped_dek, sess_ciphertext,
+         created_at, updated_at, expires_at)
+       VALUES ('pj', ?, 'live', ?, 1, ?, 'BBBB', 'scanner', ?, ?, 'blank', 'started', 'auth', 1, 1, zeroblob(12), zeroblob(60), zeroblob(66), 1, 1, 61000)`,
+      [f.kit.org.id, keyset, 'b'.repeat(64), `scanner:${d.scanner.id}`, d.scanner.id],
+    );
+    await job('tj-l4-own', d.scanner.id);
+    await job('tj-l4-other', other.scanner.id);
+    const move = (to: string | null) =>
+      f.run('UPDATE nfc_tag_programs SET job_id = ? WHERE id = ?', [to, 'pj']);
+    await expect(move('tj-l4-other')).rejects.toThrow(/program_job/);
+    await expect(move('tj-missing')).rejects.toThrow(/program_job/);
+    await move('tj-l4-own');
+    await expect(move(null)).rejects.toThrow(/program_job/);
+    await f.run(
+      "UPDATE nfc_tag_jobs SET state = 'cancelled', ended_at = 2, ended_by = 'system' WHERE id = 'tj-l4-own'",
+    );
+    await job('tj-l4-next', d.scanner.id);
+    await move('tj-l4-next');
+    const row = await f.first<{ job_id: string }>(
+      'SELECT job_id FROM nfc_tag_programs WHERE id = ?',
+      ['pj'],
+    );
+    expect(row?.job_id).toBe('tj-l4-next');
   });
 });

@@ -153,6 +153,6 @@ describe('SCAN_COPY.readers', () => {
   });
   it('words the firmware and keyboard limits', () => {
     expect(SCAN_COPY.readers.firmware).toBe("Update the reader's firmware to read this tag.");
-    expect(SCAN_COPY.readers.keyboardLimit).toContain('Secure tags need NDEF');
+    expect(SCAN_COPY.readers.keyboardLimit).toContain('TrueTags need NDEF');
   });
 });

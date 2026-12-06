@@ -13,6 +13,8 @@ const selfPause = (s: ScanState) =>
  * is back, and a click on the console puts the cursor back in the field.
  */
 export function useWedgeReadiness(state: ScanState, runtime: ScanRuntime) {
+  // A reader shows only once one is set up or has read in this run: history is not a reader.
+  const reader = state.reader.kind !== 'none' || state.reader.lastAt !== null;
   const paused = selfPause(state);
   useEffect(() => {
     if (!paused) return;
@@ -33,5 +35,5 @@ export function useWedgeReadiness(state: ScanState, runtime: ScanRuntime) {
     const el = target instanceof Element ? target : null;
     if (!state.focused && !isInteractive(el) && zoneOf(el) !== 'text') focusSearch(false);
   };
-  return { readiness, hideCard: paused, refocus };
+  return { readiness, reader, hideCard: paused, refocus };
 }

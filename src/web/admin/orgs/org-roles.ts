@@ -1,1 +1,1 @@
-export { ROLE_LABELS, ROLES, toggleRole } from '@/web/ui/roles/role-set.ts';
+export { ROLE_LABELS, ROLES } from '@/web/ui/roles/role-set.ts';

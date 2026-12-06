@@ -2521,7 +2521,7 @@
   },
   "SCANNING_FOLLOWS_INVALID": {
     "title": "Scanners to follow not allowed",
-    "when": "A customer screen was given a scanner that is not a live scanner of its session, or its stored scanners no longer parse.",
+    "when": "A Marquee was given a scanner that is not a live scanner of its session, or its stored scanners no longer parse.",
     "fix": "Pick live scanners from the same session, after the session exists.",
     "retryable": false
   },
@@ -3174,9 +3174,9 @@
     "retryable": false
   },
   "TAG_ASSURANCE_LOW": {
-    "title": "Secure tag required",
+    "title": "TrueTag required",
     "when": "The pass needs a tag with stronger security than this one.",
-    "fix": "Assign a secure tag type to the pass.",
+    "fix": "Assign a TrueTag type to the pass.",
     "retryable": false
   },
   "TAG_CARD_AMBIGUOUS": {
@@ -3324,9 +3324,9 @@
     "retryable": false
   },
   "TAG_SECURE_REQUIRED": {
-    "title": "Secure tags only",
-    "when": "The session or tag type takes Secure tags and this one is Basic.",
-    "fix": "Use a Secure (SUN) tag, or lower the session's tag level.",
+    "title": "TrueTags only",
+    "when": "The session or tag type takes TrueTags and this one is Basic.",
+    "fix": "Use a TrueTag, or lower the session's tag level.",
     "retryable": false
   },
   "TAG_SUN_RATE_LIMITED": {
@@ -3415,7 +3415,7 @@
   },
   "TAG_TYPE_SYSTEM": {
     "title": "Tag type is for another tag system",
-    "when": "The tag type is for Basic tags and the tag is Secure, or the reverse.",
+    "when": "The tag type is for Basic tags and the tag is a TrueTag, or the reverse.",
     "fix": "Choose a tag type for this tag's system.",
     "retryable": false
   },
@@ -5527,8 +5527,8 @@
   },
   "OVERRIDE_FACTOR": {
     "title": "Badge too weak for an override",
-    "when": "The organization requires a rolling code or a secure tag for overrides, or the hourly allowance for static badges is used up.",
-    "fix": "Present a rolling code or a secure tag.",
+    "when": "The organization requires a rolling code or a TrueTag for overrides, or the hourly allowance for static badges is used up.",
+    "fix": "Present a rolling code or a TrueTag.",
     "retryable": false
   },
   "SCAN_LEVEL_TOP_REFUSED": {
@@ -5827,7 +5827,7 @@
   },
   "SCREEN_NETWORK": {
     "title": "Screen network",
-    "when": "The customer screen's request came from outside the network it is locked to, or its network lock could not be read.",
+    "when": "The Marquee's request came from outside the network it is locked to, or its network lock could not be read.",
     "fix": "Use the screen on its configured network, or correct the lock in its settings.",
     "retryable": false
   },
@@ -5853,6 +5853,54 @@
     "title": "Practice progress changed",
     "when": "The staff member's practice progress was written by another request at the same time.",
     "fix": "Read the progress again, then retry.",
+    "retryable": true
+  },
+  "TAG_PROGRAM_FAILED": {
+    "title": "Tag setup failed",
+    "when": "The tag refused a step of its setup.",
+    "fix": "Start a new job with POST /api/v1/nfc/tag-jobs and tap the tag again.",
+    "retryable": false
+  },
+  "TAG_READBACK_MISMATCH": {
+    "title": "Tag read-back differs",
+    "when": "The tag did not read back what was written.",
+    "fix": "Write the tag again; try another tag if it repeats.",
+    "retryable": false
+  },
+  "TAG_READ_ONLY": {
+    "title": "Tag is read-only",
+    "when": "The tag is locked and cannot take a link.",
+    "fix": "Use a writable tag.",
+    "retryable": false
+  },
+  "TAG_SECURE_NEEDS_TAP": {
+    "title": "Tap the tag",
+    "when": "A Secure tag is set up by tapping it in the app.",
+    "fix": "Tap the tag on the device that runs the job.",
+    "retryable": false
+  },
+  "TAG_TOO_SMALL": {
+    "title": "Tag too small",
+    "when": "The tag has no room for the link.",
+    "fix": "Use a tag with more memory.",
+    "retryable": false
+  },
+  "TAG_UNSUPPORTED": {
+    "title": "Tag not supported",
+    "when": "The tag type cannot take a link.",
+    "fix": "Use a supported tag type.",
+    "retryable": false
+  },
+  "TAG_WRITE_BUSY": {
+    "title": "Tag is being written",
+    "when": "Another device holds this tag, or the start key was used for another tag.",
+    "fix": "Wait for the hold to end, or start again with a new idem.",
+    "retryable": true
+  },
+  "TAG_WRITE_EXPIRED": {
+    "title": "Write timed out",
+    "when": "The hold on the tag lapsed before the write finished.",
+    "fix": "Start the write again.",
     "retryable": true
   }
 }

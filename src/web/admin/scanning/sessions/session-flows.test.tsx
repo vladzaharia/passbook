@@ -260,7 +260,7 @@ describe('session configuration flows', () => {
     await user.click(await screen.findByRole('button', { name: 'Add device' }));
     const dialog = screen.getByRole('dialog', { name: 'Add device' });
     expect(within(dialog).getByRole('button', { name: 'Kiosk' })).toBeEnabled();
-    await user.click(within(dialog).getByRole('radio', { name: /^Customer screen/ }));
+    await user.click(within(dialog).getByRole('radio', { name: /^Marquee/ }));
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
     await user.type(within(dialog).getByRole('textbox', { name: 'Device name' }), 'Visitor phone');
     await reach(user, dialog, 'Create pairing code');

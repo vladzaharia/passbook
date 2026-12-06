@@ -77,7 +77,7 @@ async function main() {
   } finally {
     await browser.close();
   }
-  writeFileSync(manifest, `${JSON.stringify({ source: hash })}\n`);
+  writeFileSync(manifest, `${JSON.stringify({ source: hash }, null, 2)}\n`);
 }
 
 if (import.meta.main) await main();

@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { BrandMarkData } from '@/generated/brand-marks/types.ts';
 import { cn } from '@/web/lib/cn.ts';
-import { useSvg } from './plan-icon.tsx';
+import { useSvg } from './svg-markup.tsx';
 import '@/generated/brand-marks.css';
 import './brand-mark.css';
 

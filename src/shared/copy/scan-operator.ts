@@ -305,6 +305,8 @@ export const OPERATOR_COPY = {
   input: {
     camera: 'Camera',
     closeCamera: 'Close',
+    reader: 'Reader',
+    readerReady: 'Ready · scan a code',
     checkInRow: 'Check in {name}',
     undoLast: 'Undo',
     undoLastLabel: 'Undo {what}',

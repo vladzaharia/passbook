@@ -11,19 +11,19 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmt } from '../audit/repo.ts';
 import { recordAudit } from '../audit/service.ts';
 import { configuredNames } from '../auth/service.ts';
-import { createEmailBindingMailer } from '../delivery/mailer.ts';
 import { requireUser } from '../users/service.ts';
 import { auditActorOf, bindingActorOf, byUserOf } from './actor.ts';
+import { mailAdmins } from './admin-mail.ts';
 import { idpClient } from './client.ts';
 import { endSessions } from './effects.ts';
 import { idpCodeOf } from './errors.ts';
 import { needBinding } from './ops-start.ts';
 import { revokeAdmin } from './repo-admin-revoke.ts';
 import {
-  adminEmails,
   insertAdminGrantStmt,
   liveAdminGrant,
   markGroup,
+  markUserDirty,
   namesAdmin,
   owedGroupRemoval,
   signedInSubjects,
@@ -46,26 +46,6 @@ async function targetSubject(ctx: ServiceContext, userId: string) {
   if (user.status !== 'active' || accounts.length !== 1 || !only?.used)
     throw refused(COPY.target, 'IDP_ADMIN_TARGET');
   return { user, subject: only.subject };
-}
-
-/** Everyone who must hear of a change: every live admin, and `also` (the one just removed). */
-async function mailAdmins(
-  ctx: ServiceContext,
-  mail: ReturnType<typeof platformAdminGrantedEmail>,
-  also: string[] = [],
-): Promise<void> {
-  const mailer = createEmailBindingMailer(ctx.env);
-  let failed = 0;
-  for (const to of new Set([...(await adminEmails(ctx.env.DB)), ...also])) {
-    try {
-      await mailer.send({ to, ...mail });
-    } catch {
-      // Provider errors can carry message content, so none is logged.
-      failed++;
-    }
-  }
-  if (failed)
-    ctx.log.error('idp.platform_admin_mail', { code: 'PLATFORM_ADMIN_MAIL_FAILED', failed });
 }
 
 /** The email of the person acting, for the notices. */
@@ -152,6 +132,7 @@ export async function grantPlatformAdmin(
         detail: {},
       }),
     ]);
+    await markUserDirty(db, userId);
     await mailAdmins(
       ctx,
       platformAdminGrantedEmail(
@@ -235,6 +216,8 @@ export async function removePlatformAdmin(
       : { ended: false };
   if (live && !ended && (await liveAdminGrant(db, userId)))
     throw refused(COPY.last, 'IDP_ADMIN_LAST');
+  // The role groups an admin held are no longer wanted: queue their removal before anything that can throw.
+  if (ended || external || residue) await markUserDirty(db, userId);
   // Before anything that can throw: the sessions and keys the admin role gave end whatever follows.
   await endSessions(ctx, { subject: subjects[0] ?? '', userId: user.id }, 'admin', 'admin_removed');
   if (ended)
