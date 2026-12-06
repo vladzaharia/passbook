@@ -2556,6 +2556,17 @@ POST /api/v1/scan/help/:id/cancel
 POST /api/v1/scan/help/:id/cancel
 POST /api/v1/scan/help/:id/cancel
 POST /api/v1/scan/help/:id/cancel
+ALL /api/v1/scan/screen/act
+ALL /api/v1/scan/screen/act/*
+POST /api/v1/scan/screen/act/read
+POST /api/v1/scan/screen/act/read
+POST /api/v1/scan/screen/act/read
+POST /api/v1/scan/screen/act/pin
+POST /api/v1/scan/screen/act/pin
+POST /api/v1/scan/screen/act/pin
+POST /api/v1/scan/screen/act
+POST /api/v1/scan/screen/act
+POST /api/v1/scan/screen/act
 ALL /api/v1/scan/approvals/override
 ALL /api/v1/scan/approvals/override/*
 POST /api/v1/scan/approvals/override

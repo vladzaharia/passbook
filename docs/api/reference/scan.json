@@ -8033,5 +8033,41 @@
         "expiresAt": 1798790399999
       }
     }
+  },
+  "scan.postScanScreenActRead": {
+    "request": {
+      "act": "pause",
+      "read": {
+        "code": "NW7K2Q",
+        "method": "camera"
+      }
+    },
+    "response": {
+      "grant": "0193a1b2-7c00-7000-8000-9bb709fe0687",
+      "expiresAt": 1798790399999,
+      "needsPin": true
+    }
+  },
+  "scan.postScanScreenActPin": {
+    "request": {
+      "grant": "0193a1b2-7c00-7000-8000-4fa5795aee86",
+      "pin": "393627",
+      "act": "pause"
+    },
+    "response": {
+      "grant": "0193a1b2-7c00-7000-8000-4fa5795aee86",
+      "expiresAt": 1798790399999,
+      "needsPin": true
+    }
+  },
+  "scan.postScanScreenAct": {
+    "request": {
+      "grant": "0193a1b2-7c00-7000-8000-6bf22975d6e3",
+      "act": "pause"
+    },
+    "response": {
+      "ok": true,
+      "act": "pause"
+    }
   }
 }

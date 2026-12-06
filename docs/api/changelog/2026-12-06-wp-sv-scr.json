@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-06",
+  "changes": [
+    {
+      "key": "POST /api/v1/scan/screen/act new operation",
+      "class": "additive",
+      "operationId": "scan.postScanScreenAct",
+      "op": "POST /api/v1/scan/screen/act",
+      "change": "new operation",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/screen/act/pin new operation",
+      "class": "additive",
+      "operationId": "scan.postScanScreenActPin",
+      "op": "POST /api/v1/scan/screen/act/pin",
+      "change": "new operation",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/screen/act/read new operation",
+      "class": "additive",
+      "operationId": "scan.postScanScreenActRead",
+      "op": "POST /api/v1/scan/screen/act/read",
+      "change": "new operation",
+      "note": ""
+    }
+  ]
+}

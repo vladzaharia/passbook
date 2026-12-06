@@ -8549,6 +8549,15 @@
       ]
     },
     {
+      "code": "SCREEN_ACT_NOT_ALLOWED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "SCREEN_NETWORK",
       "statuses": [
         403
