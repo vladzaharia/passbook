@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-06",
+  "changes": [
+    {
+      "key": "POST /api/v1/scan/kiosk/approve new operation",
+      "class": "additive",
+      "operationId": "scan.postScanKioskApprove",
+      "op": "POST /api/v1/scan/kiosk/approve",
+      "change": "new operation",
+      "note": "Kiosk staff badge approval step."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/approve/pin new operation",
+      "class": "additive",
+      "operationId": "scan.postScanKioskApprovePin",
+      "op": "POST /api/v1/scan/kiosk/approve/pin",
+      "change": "new operation",
+      "note": "Kiosk staff badge approval PIN step."
+    }
+  ]
+}

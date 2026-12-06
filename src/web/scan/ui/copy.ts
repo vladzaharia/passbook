@@ -1,20 +1,40 @@
 import { PAUSED_COPY } from '../../../shared/copy/scan-paused.ts';
 import { ADD_SCANNER_LABEL } from '../../../shared/copy/scan-setup.ts';
+
 /** Boot and Start strings that `SCAN_COPY` does not carry (SD 5.1). Everything else reads SCAN_COPY. */
+const POLARIS_SIGN_IN = 'Sign in with Polaris ID';
 export const UI_COPY = {
   scanPairingCode: 'Scan QR',
   pairType: 'Type code',
   pairNotCode: 'Not a pairing code.',
   pairCameraBlocked: 'Camera is blocked. Allow it in settings, or type the code.',
   pairCameraNone: 'No camera found. Type the code.',
-  managerSignIn: 'Manager sign-in',
+  polarisSignIn: POLARIS_SIGN_IN,
   manage: 'Manage',
   addScanner: ADD_SCANNER_LABEL,
   signOutPolaris: 'Sign out of Polaris ID',
   confirmTitle: 'Join {session}?',
   confirmLine: '{org} · {mode}',
   paired: 'Paired as {scanner}.',
-  scanAsAdmin: 'Scan as admin',
+  staffScope: {
+    title: 'Start scanning',
+    empty: 'No scanning access. Ask a manager to link your account.',
+    noEvents: 'No open events. Ask a manager to start one.',
+    join: 'Start',
+    usePairing: 'Use pairing code',
+    scanAsStaff: 'Scan as staff',
+    chooseOrganization: 'Choose an organization',
+    chooseEvent: 'Choose an event',
+  },
+  staffJoin: {
+    signedOut: `${POLARIS_SIGN_IN} again.`,
+    none: 'No access to this event. Ask a manager to link your account.',
+    oidc: `${POLARIS_SIGN_IN} to scan.`,
+    paused: 'This event is paused. Try again when it resumes.',
+    off: 'Staff sign-in is off for this event. Use a pairing code.',
+    deviceExists: 'You are already scanning on another device. Sign out there first.',
+    rateLimited: 'Too many tries. Wait a moment and try again.',
+  },
   organization: 'Organization',
   event: 'Event',
   templates: 'Templates',

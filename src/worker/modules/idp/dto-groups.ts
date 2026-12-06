@@ -27,6 +27,17 @@ export const toMember = (m: GroupMemberRow): GroupMember => ({
   id: m.id,
   subject: m.subject,
   userId: m.user_id,
+  name: null,
+  email: null,
   source: m.source,
   createdAt: m.created_at,
 });
+
+/** Names and emails go to a person's session only: a key reads subjects and user ids, never contact details. */
+export const forCaller = <T extends { name: string | null; email: string | null }>(
+  actor: { actorType: 'user' | 'api_key' },
+  page: { items: T[]; nextCursor: string | null },
+) =>
+  actor.actorType === 'user'
+    ? page
+    : { ...page, items: page.items.map((m) => ({ ...m, name: null, email: null })) };

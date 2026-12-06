@@ -917,6 +917,7 @@
           "timeZone": "America/Los_Angeles",
           "hold": null,
           "remoteApprovals": false,
+          "requirePractice": "off",
           "createdAt": 1794362400000,
           "updatedAt": 1795399200000,
           "deviceCount": 1,
@@ -1308,6 +1309,7 @@
           "timeZone": "America/Los_Angeles",
           "hold": null,
           "remoteApprovals": false,
+          "requirePractice": "off",
           "createdAt": 1794362400000,
           "updatedAt": 1795399200000,
           "deviceCount": 1,
@@ -1720,6 +1722,7 @@
           "timeZone": "America/Los_Angeles",
           "hold": null,
           "remoteApprovals": false,
+          "requirePractice": "off",
           "createdAt": 1794362400000,
           "updatedAt": 1795399200000,
           "deviceCount": 1,
@@ -2111,6 +2114,7 @@
           "timeZone": "America/Los_Angeles",
           "hold": null,
           "remoteApprovals": false,
+          "requirePractice": "off",
           "createdAt": 1794362400000,
           "updatedAt": 1795399200000,
           "deviceCount": 1,
@@ -2504,6 +2508,7 @@
             "timeZone": "America/Los_Angeles",
             "hold": null,
             "remoteApprovals": false,
+            "requirePractice": "off",
             "createdAt": 1794362400000,
             "updatedAt": 1795399200000,
             "deviceCount": 1,
@@ -4298,6 +4303,7 @@
         "timeZone": "America/Los_Angeles",
         "hold": null,
         "remoteApprovals": false,
+        "requirePractice": "off",
         "createdAt": 1794362400000,
         "updatedAt": 1795399200000,
         "deviceCount": 1,
@@ -5239,6 +5245,7 @@
           "timeZone": "America/Los_Angeles",
           "hold": null,
           "remoteApprovals": false,
+          "requirePractice": "off",
           "createdAt": 1794362400000,
           "updatedAt": 1795399200000,
           "deviceCount": 1,
@@ -6282,6 +6289,7 @@
           "timeZone": "America/Los_Angeles",
           "hold": null,
           "remoteApprovals": false,
+          "requirePractice": "off",
           "createdAt": 1794362400000,
           "updatedAt": 1795399200000,
           "deviceCount": 1,
@@ -6677,6 +6685,7 @@
           "timeZone": "America/Los_Angeles",
           "hold": null,
           "remoteApprovals": false,
+          "requirePractice": "off",
           "createdAt": 1794362400000,
           "updatedAt": 1795399200000,
           "deviceCount": 1,
@@ -7071,6 +7080,7 @@
           "timeZone": "America/Los_Angeles",
           "hold": null,
           "remoteApprovals": false,
+          "requirePractice": "off",
           "createdAt": 1794362400000,
           "updatedAt": 1795399200000,
           "deviceCount": 1,
@@ -7526,6 +7536,41 @@
       ]
     }
   },
+  "scan.postScanTagsWrites": {
+    "request": {
+      "tag": {
+        "uid": "04A3B2C1D5E680",
+        "uidRandom": false,
+        "tech": "a",
+        "source": "native"
+      },
+      "lock": "password",
+      "typeId": "0193a1b2-7c00-7000-8000-233092fbc45b",
+      "idem": "write-0001",
+      "bind": {
+        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+        "scope": "pass"
+      }
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000043",
+      "tier": "secure",
+      "expiresAt": 1798790399999,
+      "payload": {
+        "type": "U",
+        "value": "Day pass"
+      },
+      "record": {
+        "bytes": "northwind",
+        "id": "96e1f0fd7c03dc1e625dfedca3157ffd"
+      },
+      "lock": "password",
+      "password": {
+        "pwd": "1a2b3c4d",
+        "pack": "5e6f"
+      }
+    }
+  },
   "scan.postScanTagsWritesByIdComplete": {
     "request": {
       "readback": {
@@ -7820,6 +7865,11 @@
       ]
     }
   },
+  "scan.getScanPracticeKitCodes": {
+    "response": {
+      "personas": []
+    }
+  },
   "scan.postScanTagJobsByIdTags": {
     "request": {
       "idem": "idem ok ok",
@@ -7836,6 +7886,99 @@
       "hint": "0169",
       "scope": "pass",
       "bindingId": "0193a1b2-7c00-7000-8000-369dc80664c8"
+    }
+  },
+  "scan.postScanKioskApprovePin": {
+    "request": {
+      "grant": "0193a1b2-7c00-7000-8000-803b6cd233df",
+      "pin": "234766"
+    },
+    "response": {
+      "screen": "choose",
+      "greet": "Hi Ada",
+      "hostName": "Sam Rivera",
+      "maskedEmail": "s•••@e•••.com",
+      "card": {
+        "band": "in"
+      },
+      "reward": {
+        "ready": true
+      },
+      "rows": [
+        {
+          "handle": "northwind",
+          "firstName": "Sam",
+          "serialTail": "42"
+        }
+      ],
+      "room": 35,
+      "hostNotified": false,
+      "approval": {
+        "grant": "0193a1b2-7c00-7000-8000-803b6cd233df",
+        "expiresAt": 1798790399999,
+        "needsPin": true,
+        "staff": {
+          "name": "Sam Rivera"
+        },
+        "guest": {
+          "name": "Sam Rivera",
+          "passType": "Day pass",
+          "reason": "already_done",
+          "at": 1795570500000
+        }
+      },
+      "staffNote": "not_accepted",
+      "handoff": {
+        "id": "0193a1b2-7c00-7000-8000-c7e1b69380e9",
+        "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+        "expiresAt": 1798790399999
+      }
+    }
+  },
+  "scan.postScanKioskApprove": {
+    "request": {
+      "grant": "0193a1b2-7c00-7000-8000-c6304b748eb0"
+    },
+    "response": {
+      "screen": "choose",
+      "greet": "Hi Ada",
+      "hostName": "Sam Rivera",
+      "maskedEmail": "s•••@e•••.com",
+      "card": {
+        "band": "in"
+      },
+      "reward": {
+        "ready": true
+      },
+      "rows": [
+        {
+          "handle": "northwind",
+          "firstName": "Sam",
+          "serialTail": "42"
+        }
+      ],
+      "room": 35,
+      "hostNotified": false,
+      "approval": {
+        "grant": "0193a1b2-7c00-7000-8000-c6304b748eb0",
+        "expiresAt": 1798790399999,
+        "needsPin": true,
+        "staff": {
+          "name": "Sam Rivera"
+        },
+        "guest": {
+          "name": "Sam Rivera",
+          "passType": "Day pass",
+          "reason": "already_done",
+          "at": 1795570500000
+        }
+      },
+      "staffNote": "not_accepted",
+      "handoff": {
+        "id": "0193a1b2-7c00-7000-8000-a44c7c69f886",
+        "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+        "expiresAt": 1798790399999
+      }
     }
   },
   "scan.getScanAcceptedPasses": {

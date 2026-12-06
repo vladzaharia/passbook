@@ -1,18 +1,21 @@
 import type { CustomerSub } from '../../../shared/copy/scan-customer.ts';
 import { SCREEN, type ScreenTone } from '../result/screen-look.ts';
 import { Layer } from './layer.tsx';
+import type { MarqueeExtras } from './presets/types.ts';
 import './shared.css';
 import './type.css';
 import './stage.css';
 import './verdict.css';
 import './motion.css';
+import './presets/presets.css';
+import './styles/styles.css';
 import { useHandoff } from './use-handoff.ts';
 
 /**
  * A Screen's props. There is no `actions`, `onLetIn` or `onCancel`: a Screen never acts. Chrome has the
  * org mark and name, never an avatar.
  */
-export interface MarqueeScreenProps {
+export interface MarqueeScreenProps extends MarqueeExtras {
   tone: ScreenTone;
   replay: number;
   brandName: string;
