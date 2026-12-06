@@ -115,6 +115,16 @@ describe('thermal card visibility', () => {
   });
 });
 
+describe('ThermalCard camera on', () => {
+  it('offers Camera on once the camera is held off, even after the phone cools', () => {
+    const on = vi.fn();
+    render(<ThermalCard level="cooled" onCameraOn={on} />);
+    screen.getByRole('button', { name: /camera on/i }).click();
+    expect(on).toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: /camera off/i })).toBeNull();
+  });
+});
+
 describe('ThermalCard', () => {
   it('offers Camera off only while slowed; typing stays live', () => {
     const { rerender } = render(<ThermalCard level="slow" />);

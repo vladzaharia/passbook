@@ -75,7 +75,14 @@ export interface ScanShellProps {
   /** Wide screens: Recent, under the verdict in the result pane. */
   recent?: ReactNode;
   /** The phone is hot: a card in the pane, and the camera dims at `off`. Set from the shell's `thermalState` (never without a shell) or the gallery's `?thermal=`. */
-  thermal?: { level: ThermalLevel; onCameraOff?: () => void; onType?: () => void } | undefined;
+  thermal?:
+    | {
+        level: ThermalLevel;
+        onCameraOff?: () => void;
+        onCameraOn?: () => void;
+        onType?: () => void;
+      }
+    | undefined;
 }
 
 /**
@@ -142,6 +149,7 @@ export function ScanShell({
                 <ThermalCard
                   level={thermal.level}
                   onCameraOff={thermal.onCameraOff}
+                  onCameraOn={thermal.onCameraOn}
                   onType={thermal.onType}
                 />
               ) : null
