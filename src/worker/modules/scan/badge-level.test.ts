@@ -85,13 +85,12 @@ describe('scanCredentialOf', () => {
 });
 
 describe('minimums', () => {
-  const p = policy(true, { signIn: 'low', approve: 'high', access: 'medium' });
+  const p = policy(true, { signIn: 'low', approve: 'high' });
 
   it.each([
     ['signIn', 'low'],
     ['approve', 'high'],
     ['networkedApprove', 'high'],
-    ['access', 'medium'],
   ] as const)('%s reads %s from the policy', (action, level) => {
     expect(minimumFor(action, p)).toBe(level);
   });

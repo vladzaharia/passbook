@@ -1,4 +1,5 @@
 /** Shared passkit types. No Cloudflare or Hono imports: this module runs in Node and in Workers. */
+import type { AcceptedCodes } from '../shared/contracts/accepted-codes.ts';
 import type { LiveCodePlacementInput } from './art/placement.ts';
 import type { ArtManifest } from './art/schema.ts';
 import type { PassJson } from './schema/pass-types.ts';
@@ -193,8 +194,10 @@ export interface ScanManifest {
   display?: ScanDisplayDoc;
   /** An Access card: plans and zones decide the verdict. Every check-in repeats. */
   access?: AccessManifest;
-  /** The weakest tag that may be bound to or admit on this pass (absent: `basic`), and the uses it takes (absent: any). */
-  tags?: { min?: 'basic' | 'secure'; uses?: ('member' | 'staff' | 'visitor')[] };
+  /** The tag uses this pass takes (absent: any). */
+  tags?: { uses?: ('member' | 'staff' | 'visitor')[] };
+  /** The codes this template's passes accept (LiveCode, TrueTag, Basic tag, QuadCode, PassPrint); absent: the org's. */
+  acceptedCodes?: AcceptedCodes;
   checkIn?: ScanCheckIn;
   roles?: { guestCode?: string; hostEmail?: string };
   rolling?: { interval: 60 | 300 | 600 | 1800; createdScan?: true }; // seconds; needs a scan-code barcode; createdScan: the designer added this scan block with Rolling

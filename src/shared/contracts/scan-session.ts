@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { RosterRefuseSchema } from './accepted-codes.ts';
 import { SessionLevelsSchema, StaffAssuranceSchema } from './assurance.ts';
 import { IdSchema, ModeSchema, pageOf, TimestampSchema } from './common.ts';
 import { BrandingImageSchema, OrgBrandingSchema } from './orgs.ts';
@@ -288,6 +289,8 @@ export const ScanRosterSchema = z.object({
       day: z.boolean().optional(),
       /** A delta only: the pass left the session's scope, so the device deletes the hash instead of storing it. */
       gone: z.boolean().optional(),
+      /** The kinds this entry refuses on this device (`accepted-codes.ts`); absent: all accepted. */
+      refuse: RosterRefuseSchema.optional(),
       /** Ordinal within this response, shared by the entries of one pass (phone code, paper code): a door admits them as one. */
       g: z
         .string()

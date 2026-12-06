@@ -147,11 +147,9 @@ describe('old fixtures and stored settings parse', () => {
       assign: 'desk',
       assignAll: 'manager',
     });
+    // The retired `level` is dropped on read: tag tiers are `checkIn.acceptedCodes`.
     const session = ScanningSessionSettingsSchema.parse({ ...settings, tags: { level: 'secure' } });
-    expect(session.tags?.level).toBe('secure');
-    expect(
-      ScanningSessionSettingsSchema.safeParse({ ...settings, tags: { level: 'x' } }).success,
-    ).toBe(false);
+    expect(session.tags).not.toHaveProperty('level');
   });
 
   it('device NFC formats, with the new tag formats and no continuous flag', () => {

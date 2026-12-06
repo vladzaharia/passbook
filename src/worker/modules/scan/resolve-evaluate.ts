@@ -160,7 +160,7 @@ async function evaluateObserved(
     actor.tag &&
     !(
       candidateTakesTag(ctx, one, actor.tag.assurance) &&
-      levelAllows(actor.settings.tags?.level, actor.tag.assurance) &&
+      levelAllows(actor.settings.checkIn?.acceptedCodes, actor.tag.assurance) &&
       tagTypeHolds(actor, one)
     )
   )

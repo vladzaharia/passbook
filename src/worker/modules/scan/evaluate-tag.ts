@@ -128,7 +128,7 @@ export async function planTagReads(
       });
       const assurance = assuranceOfSystem(tag.system);
       // The session's level: a Secure-only door never takes a Basic tag, whatever the template says.
-      if (!levelAllows(actor.settings.tags?.level, assurance)) {
+      if (!levelAllows(actor.settings.checkIn?.acceptedCodes, assurance)) {
         ctx.log.info('scan.tag_refused', { orgId: actor.orgId, code: 'TAG_LEVEL_LOW' });
         return halt('tag_not_allowed');
       }
