@@ -100,6 +100,7 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'pass_bulk_runs',
   'pass_bulk_locks',
   'pass_views',
+  'rehearsal_practice',
   'operations',
   // Usage metering (0250, 0251): written by the periods job, never by a grant.
   'pass_live_spans',

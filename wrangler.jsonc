@@ -98,7 +98,9 @@
     // provisioned the device-test identity and the security review is signed off. Off is also the kill switch.
     "DEVICE_PASS_ENABLED": "0",
     // "0" is the kill switch for device-relayed Secure tag programs; the API-key path does not read it.
-    "DEVICE_PROGRAM_RELAY_ENABLED": "1"
+    "DEVICE_PROGRAM_RELAY_ENABLED": "1",
+    // "0" is the kill switch for Rehearsal, the Console lesson layer (progress and practice routes, the panel). On otherwise.
+    "REHEARSAL_ENABLED": "1"
   },
 
   "secrets": {

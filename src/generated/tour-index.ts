@@ -5,4 +5,11 @@ export const TOUR_INDEX = [
 
 export type TourId = (typeof TOUR_INDEX)[number]['id'];
 
-export const TOUR_IDS: readonly string[] = TOUR_INDEX.map((t) => t.id);
+export const LESSON_META = [
+  {"id":"rehearsal-sample","kind":"lesson","version":1,"title":"Rehearsal sample","area":"Rehearsal","minutes":1,"scope":"org","paths":[],"routes":[],"needs":{"caps":["org:read"]},"blockedUntil":"marker:rehearsal-sample","chapters":[{"title":"Find the button","minutes":1,"steps":3}]},
+] as const;
+
+export type LessonId = (typeof LESSON_META)[number]['id'];
+
+/** One id space: tours and lessons. */
+export const TOUR_IDS: readonly string[] = [...TOUR_INDEX.map((t) => t.id), ...LESSON_META.map((l) => l.id)];
