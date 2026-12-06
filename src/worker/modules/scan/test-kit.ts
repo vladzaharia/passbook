@@ -38,8 +38,8 @@ import type { IssuedPass } from '../passes/repo-map.ts';
 import { requireApprovedRelease } from '../templates/releases.ts';
 import { type ScanActor, scanScannerCsrfProof } from './actor.ts';
 import { createScannerStore } from './auth-store.ts';
+import { revealedCode } from './scan-code-fixtures.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
-import { revealedCode } from './test-kit-code.ts';
 import { captureTestEpochs, pinOrgClock } from './test-kit-epochs.ts';
 
 export const ORIGIN = 'https://wallet.test';
@@ -325,5 +325,5 @@ export function key(): string {
     Array.from({ length: n }, () => Math.floor(Math.random() * 16).toString(16)).join('');
   return `${hex(8)}-${hex(4)}-7${hex(3)}-a${hex(3)}-${hex(12)}`;
 }
-export { codeOf, setPass } from './test-kit-code.ts';
+export { codeOf, setPass } from './scan-code-fixtures.ts';
 export { DAY };

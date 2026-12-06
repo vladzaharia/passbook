@@ -44,7 +44,7 @@ const SCANNER = 'src/worker/modules/scan/';
 /** The only scanner files that name the seam: the test kit, and the legacy mint in `jobs.ts` (removed in W5). */
 const SCANNER_ALLOWED = new Set([
   'src/worker/modules/scan/test-kit.ts',
-  'src/worker/modules/scan/test-kit-code.ts',
+  'src/worker/modules/scan/scan-code-fixtures.ts',
   'src/worker/modules/scan/jobs.ts',
 ]);
 
