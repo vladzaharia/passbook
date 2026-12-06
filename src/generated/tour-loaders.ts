@@ -2,3 +2,7 @@
 export const TOUR_LOADERS = {
   "console": () => import('../shared/tours/console.ts'),
 } as const;
+
+export const LESSON_LOADERS = {
+  "rehearsal-sample": () => import('../shared/tours/lessons/rehearsal-sample/lesson.ts'),
+} as const;

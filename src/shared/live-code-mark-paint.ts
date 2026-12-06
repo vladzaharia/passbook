@@ -1,7 +1,14 @@
 // LiveCode mark types, geometry and Foil Run paint; the node builder is live-code-mark.ts.
 
 export type LiveCodeTone = 'foil' | 'mono' | 'brand';
-export type LiveCodeState = 'open' | 'closed' | 'verified' | 'offline' | 'reconnecting';
+export type LiveCodeState =
+  | 'open'
+  | 'closed'
+  | 'sealed'
+  | 'verified'
+  | 'offline'
+  | 'reconnecting'
+  | 'expired';
 export type LiveCodeScheme = 'light' | 'dark';
 export type LiveCodeShape = 'tick' | 'modules';
 export type LiveCodeForm = 'mark' | 'lockup' | 'pill';
@@ -43,10 +50,12 @@ export const LIVE_CODE_GEOMETRY = {
     modules: { d: 'M7.4 12.3L10.6 15.5L16.6 8.8', strokeWidth: 2.1 },
   },
   dots: 'M8.6 12h.01M12 12h.01M15.4 12h.01',
+  clock: { tick: 'M12 8V12l3 2', modules: 'M12 8.2V12l2.8 1.8' },
   openDash: '9.85 90.15',
   closedDash: '13.1 86.9',
   reconnecting: [12, 6, 16, 9],
   offline: { light: '#6B7280', dark: '#9CA3AF' },
+  caution: { light: '#B45309', dark: '#F2B441' },
 } as const;
 export const RING = LIVE_CODE_GEOMETRY.ring;
 export const OPEN_OFFSETS = [-12.25, -21.5, -30.75, -40, -49.25, -58.5, -3, -67.75];

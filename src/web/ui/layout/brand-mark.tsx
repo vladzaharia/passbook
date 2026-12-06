@@ -1,14 +1,24 @@
+import type { Ref } from 'react';
 import './brand-mark.css';
 
 /**
  * The PassBook mark: the buddy's face from the favicon, without its tile, redrawn on a 20-unit
  * grid with heavier lines for 20–24 px. The pocket is open (the surface shows through), so the
  * passes are cut at its top line instead of hidden behind a fill. SSR renders the same component
- * (worker/ssr/theme.ts). `hello`: the passes pop up and it winks (brand-mark.css).
+ * (worker/ssr/theme.ts). `hello`: marks the one that says hello; the motion chunk plays it on `ref` (ui/use-logo-motion.ts).
  */
-export function BrandMark({ className, hello }: { className?: string; hello?: boolean }) {
+export function BrandMark({
+  className,
+  hello,
+  ref,
+}: {
+  className?: string;
+  hello?: boolean;
+  ref?: Ref<SVGSVGElement>;
+}) {
   return (
     <svg
+      ref={ref}
       viewBox="0 0 20 20"
       className={className ? `wl-mark ${className}` : 'wl-mark'}
       data-hello={hello || undefined}

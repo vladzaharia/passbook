@@ -55,3 +55,34 @@ export async function sync(h: Record<string, string>, sessionId: string, staffId
   const res = await request('POST', '/scan-practice/kits', h, { sessionId, staffId });
   return { status: res.status, body: (await res.json()) as KitBody & { code?: string } };
 }
+
+/** Another template of the org with an approved Test release, as the pairing fixture makes the first. */
+export async function releasedTemplate(name: string) {
+  const id = await kit.scanTemplate(
+    name,
+    { actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in' }] },
+    { releaseModes: ['live'] },
+  );
+  const [author, reviewer] = [await headers(), await headers()];
+  const scope = { orgId: kit.org.id, mode: 'test', provider: 'apple' };
+  const base = `/templates/${id}`;
+  const cand = await request('POST', `${base}/candidates`, author, {
+    ...scope,
+    version: (await kit.registry.resolve(id)).version,
+  });
+  const candidate = (await cand.json()) as { id: string; candidateHash: string };
+  const appr = await request('POST', `${base}/candidates/${candidate.id}/approve`, reviewer, {
+    ...scope,
+    candidateHash: candidate.candidateHash,
+  });
+  const approval = (await appr.json()) as { id: string };
+  const rel = await request('POST', `${base}/releases`, author, {
+    ...scope,
+    candidateId: candidate.id,
+    approvalId: approval.id,
+    candidateHash: candidate.candidateHash,
+    expectedGeneration: 0,
+  });
+  if (rel.status !== 201) throw new Error(`release ${rel.status}`);
+  return id;
+}

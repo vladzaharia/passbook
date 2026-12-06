@@ -55,35 +55,33 @@ async function save(user: ReturnType<typeof userEvent.setup>, patches: unknown[]
 describe('option lines', () => {
   it('shows one line per option instead of the feature line', async () => {
     await open();
-    expect(cell('Basic NFC tags', 'Admit One').getAttribute('aria-label')).toMatch(/: On$/);
-    expect(cell('Secure NFC tags', 'Admit One').getAttribute('aria-label')).toMatch(/: Off$/);
-    expect(cell('Secure NFC tags', 'Season Pass').getAttribute('aria-label')).toMatch(/: On$/);
+    expect(cell('Basic tags', 'Admit One').getAttribute('aria-label')).toMatch(/: On$/);
+    expect(cell('TrueTag', 'Admit One').getAttribute('aria-label')).toMatch(/: Off$/);
+    expect(cell('TrueTag', 'Season Pass').getAttribute('aria-label')).toMatch(/: On$/);
     expect(screen.queryByRole('button', { name: /^NFC, / })).toBeNull();
   });
 
-  it('turns Secure NFC tags on and writes the level', async () => {
+  it('turns TrueTag on and writes the level', async () => {
     const { user, patches } = await open();
-    await user.click(cell('Secure NFC tags', 'Admit One'));
+    await user.click(cell('TrueTag', 'Admit One'));
     await user.click(await screen.findByRole('radio', { name: 'On' }));
     await user.click(screen.getByRole('button', { name: 'Done' }));
     await waitFor(() =>
-      expect(cell('Secure NFC tags', 'Admit One').getAttribute('aria-label')).toMatch(
-        /On, was Off/,
-      ),
+      expect(cell('TrueTag', 'Admit One').getAttribute('aria-label')).toMatch(/On, was Off/),
     );
-    expect(cell('Basic NFC tags', 'Admit One').getAttribute('aria-label')).not.toMatch(/was/);
+    expect(cell('Basic tags', 'Admit One').getAttribute('aria-label')).not.toMatch(/was/);
     expect(screen.getByText('1 change')).toBeInTheDocument();
     await save(user, patches);
     expect(patches).toEqual([{ planValues: { starter: { nfc: 'secure' } } }]);
   });
 
-  it('turns Basic NFC tags off and writes off', async () => {
+  it('turns Basic tags off and writes off', async () => {
     const { user, patches } = await open();
-    await user.click(cell('Basic NFC tags', 'Admit One'));
+    await user.click(cell('Basic tags', 'Admit One'));
     await user.click(await screen.findByRole('radio', { name: 'Off' }));
     await user.click(screen.getByRole('button', { name: 'Done' }));
     await waitFor(() =>
-      expect(cell('Basic NFC tags', 'Admit One').getAttribute('aria-label')).toMatch(/Off, was On/),
+      expect(cell('Basic tags', 'Admit One').getAttribute('aria-label')).toMatch(/Off, was On/),
     );
     await save(user, patches);
     expect(patches).toEqual([{ planValues: { starter: { nfc: 'off' } } }]);
@@ -91,13 +89,11 @@ describe('option lines', () => {
 
   it('turning Basic off on a secure plan turns Secure off too', async () => {
     const { user } = await open();
-    await user.click(cell('Basic NFC tags', 'Season Pass'));
+    await user.click(cell('Basic tags', 'Season Pass'));
     await user.click(await screen.findByRole('radio', { name: 'Off' }));
     await user.click(screen.getByRole('button', { name: 'Done' }));
     await waitFor(() =>
-      expect(cell('Secure NFC tags', 'Season Pass').getAttribute('aria-label')).toMatch(
-        /Off, was On/,
-      ),
+      expect(cell('TrueTag', 'Season Pass').getAttribute('aria-label')).toMatch(/Off, was On/),
     );
   });
 
@@ -141,11 +137,11 @@ describe('option lines', () => {
 
   it('closes Done on an untouched editor without an edit', async () => {
     const { user } = await open();
-    await user.click(cell('Secure NFC tags', 'Admit One'));
+    await user.click(cell('TrueTag', 'Admit One'));
     await user.click(await screen.findByRole('button', { name: 'Done' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(screen.queryByText(/\d+ changes?$/)).toBeNull();
-    expect(cell('Secure NFC tags', 'Admit One').getAttribute('aria-label')).not.toMatch(/was/);
+    expect(cell('TrueTag', 'Admit One').getAttribute('aria-label')).not.toMatch(/was/);
   });
 
   it('reverts only the line, keeping the key other edits', async () => {
@@ -193,10 +189,10 @@ describe('option lines', () => {
       },
     ]);
     await waitFor(() =>
-      expect(cell('Basic NFC tags', 'Admit One').getAttribute('aria-label')).toMatch(/error:/),
+      expect(cell('Basic tags', 'Admit One').getAttribute('aria-label')).toMatch(/error:/),
     );
-    expect(cell('Secure NFC tags', 'Admit One').getAttribute('aria-label')).toMatch(/error:/);
-    expect(cell('Secure NFC tags', 'Stub').getAttribute('aria-label')).not.toMatch(/error:/);
+    expect(cell('TrueTag', 'Admit One').getAttribute('aria-label')).toMatch(/error:/);
+    expect(cell('TrueTag', 'Stub').getAttribute('aria-label')).not.toMatch(/error:/);
   });
 
   it('gives a locked cell a lock and the reason as a tooltip', async () => {

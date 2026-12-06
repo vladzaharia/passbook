@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { makeOrg } from '../../../../test/helpers/factories.ts';
-import { run } from '../../platform/db.ts';
+import { first, run } from '../../platform/db.ts';
 import { scanCodeDigest } from '../passes/scan-code-at-rest.ts';
 import type { ScanActor } from './actor.ts';
 
@@ -13,6 +13,7 @@ import {
   request,
   setupPairingAuthorityFixture,
 } from './repo-pairing-authority-split-test-fixtures.ts';
+import { recordProgress } from './training-service.ts';
 
 setupPairingAuthorityFixture();
 
@@ -207,4 +208,28 @@ it('answers a paired Test scanner with a signed-in person and refuses the rest',
     '422 PRACTICE_TEST_MODE',
     '404 PRACTICE_KIT_NOT_FOUND',
   ]);
+});
+
+it("a chapter_reset progress update retires the person's current passes in the kit", async () => {
+  const { testSessionId } = await prepared();
+  const staffId = await staffMember('Lou');
+  const other = await staffMember('Mia');
+  const me = scanner(testSessionId, staffId);
+  await syncDeviceKit(kit.ctx, me);
+  await syncDeviceKit(kit.ctx, scanner(testSessionId, other));
+  const live = (id: string) =>
+    first<{ n: number }>(
+      kit.env.DB,
+      'SELECT COUNT(*) AS n FROM scan_practice_passes WHERE staff_id = ? AND archived_at IS NULL',
+      [id],
+    ).then((r) => r?.n ?? 0);
+  expect(await live(staffId)).toBeGreaterThan(0);
+  const others = await live(other);
+  await recordProgress(kit.ctx, me, {
+    kind: 'chapter_reset',
+    round: 'scanner',
+    chapter: 'ins_outs',
+  });
+  expect(await live(staffId)).toBe(0);
+  expect(await live(other)).toBe(others);
 });

@@ -55,7 +55,8 @@ export function BadgesSection() {
 
 function BadgeRow({ badge: b }: { badge: MyBadge }) {
   const [pinOpen, setPinOpen] = useState(false);
-  const rolling = useQuery(myPassQuery(b.passId)).data?.rolling;
+  const mine = useQuery(myPassQuery(b.passId)).data;
+  const rolling = mine?.rolling;
   return (
     <div className="flex flex-col gap-3 border-b border-border px-4 py-2 last:border-b-0">
       <div className="flex min-h-11 items-center gap-2">
@@ -70,7 +71,12 @@ function BadgeRow({ badge: b }: { badge: MyBadge }) {
         )}
       </div>
       {rolling ? (
-        <LiveCode passId={b.passId} intervalS={rolling.intervalS} className="mb-1" />
+        <LiveCode
+          passId={b.passId}
+          intervalS={rolling.intervalS}
+          paint={mine?.livePaint}
+          className="mb-1"
+        />
       ) : null}
       {b.pinSet ? (
         <div>

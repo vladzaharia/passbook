@@ -5,7 +5,7 @@ export type DeviceType = 'scanner' | 'operator' | 'customer' | 'kiosk';
 export const TYPE_NAME: Record<DeviceType, string> = {
   scanner: 'Scanner',
   operator: 'Operator',
-  customer: 'Customer screen',
+  customer: 'Marquee',
   kiosk: 'Kiosk',
 };
 

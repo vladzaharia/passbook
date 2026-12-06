@@ -308,6 +308,15 @@ const versionId = uploadAndMigrate({
       resolve(root, '.wrangler/d1-bookmarks.log'),
       `${new Date().toISOString()} ${bookmark}\n`,
     );
+    const summary = process.env.GITHUB_STEP_SUMMARY;
+    if (summary) {
+      try {
+        const at = new Date().toISOString();
+        appendFileSync(summary, `D1 bookmark before migrations: \`${bookmark}\` at ${at}\n`);
+      } catch {
+        console.warn('Could not write the run summary.');
+      }
+    }
     console.log(
       `D1 bookmark ${bookmark}. Last resort only: a restore drops everything written since, including pass tombstones.`,
     );

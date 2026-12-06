@@ -170,6 +170,7 @@ export async function preparePublishAttempt(
     templateVersion: next.templateVersion,
     personalization: next.personalization,
     status: next.status,
+    ...(options.rolling ? { rolling: true } : {}),
     prefetched: {
       identityRow: reads.identityRow,
       previewOnly: org.previewOnly,

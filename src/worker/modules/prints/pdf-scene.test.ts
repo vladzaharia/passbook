@@ -3,8 +3,8 @@ import { type PDFArray, type PDFDict, PDFDocument, PDFName, type PDFNumber } fro
 import { describe, expect, it } from 'vitest';
 import { fontRuns, textWidth } from '../../../passkit/print/measure.ts';
 import type { Scene, SceneCode, SceneItem, ScenePage } from '../../../passkit/print/scene.ts';
+import { drawPaperCode, symbolOnly } from '../../../shared/paper-drawing.ts';
 import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';
-import { drawPaperCode, symbolOnly } from '../../../web/paper/drawing.ts';
 import { readPdf } from './pdf-read.ts';
 import { readTextPositions } from './pdf-read-pos.ts';
 import { renderScene } from './pdf-scene.ts';

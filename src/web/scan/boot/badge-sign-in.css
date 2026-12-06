@@ -99,12 +99,6 @@
   .scan-listen-rings > i:nth-child(3) {
     animation-delay: 1.4s;
   }
-  .scan-listen[data-checking] .scan-listen-tile {
-    animation: scan-listen-check 0.9s var(--wl-ease-out) infinite alternate;
-  }
-}
-.scan-listen[data-checking] .scan-listen-rings > i {
-  animation-play-state: paused;
 }
 @keyframes scan-listen-ring {
   from {
@@ -114,11 +108,6 @@
   to {
     opacity: 0;
     scale: 1;
-  }
-}
-@keyframes scan-listen-check {
-  to {
-    scale: 0.92;
   }
 }
 

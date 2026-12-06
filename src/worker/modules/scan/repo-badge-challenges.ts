@@ -16,6 +16,8 @@ export interface BadgeChallengeRow {
   summaryHash: string | null;
   createdAt: number;
   expiresAt: number;
+  /** The staff epoch read when the challenge was issued; null when no person was bound. */
+  staffAuthEpoch: number | null;
   /** What the first read fenced on, committed again at the PIN step (`0472`); null on an override. */
   fence: ChallengeFence | null;
 }
@@ -40,6 +42,7 @@ interface Raw {
   summary_hash: string | null;
   created_at: number;
   expires_at: number;
+  staff_auth_epoch: number | null;
   binding_id: string | null;
   credential_generation: number | null;
   lifecycle_generation: number | null;
@@ -47,7 +50,7 @@ interface Raw {
 }
 
 const COLUMNS = `id, org_id, scanner_id, staff_id, badge_id, purpose, factor, request_hash, summary_hash, created_at, expires_at,
-  binding_id, credential_generation, lifecycle_generation, config_revision`;
+  staff_auth_epoch, binding_id, credential_generation, lifecycle_generation, config_revision`;
 
 const toRow = (r: Raw): BadgeChallengeRow => ({
   id: r.id,
@@ -61,6 +64,7 @@ const toRow = (r: Raw): BadgeChallengeRow => ({
   summaryHash: r.summary_hash,
   createdAt: r.created_at,
   expiresAt: r.expires_at,
+  staffAuthEpoch: r.staff_auth_epoch,
   fence:
     r.credential_generation === null ||
     r.lifecycle_generation === null ||

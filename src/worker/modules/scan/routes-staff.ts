@@ -19,6 +19,8 @@ import { registerTrainingAdmin, registerTrainingList } from './routes-training-a
 import { committedStaffOf, staffRateLimit } from './staff-admin.ts';
 import { resetUntaggedPins, unlockStaffPin } from './staff-admin-pins.ts';
 
+const ADMIN = { human: true, requestMode: true } as const;
+
 /** Console staff: /api/v1/scan-staff. Staff records are shared by an org's modes. */
 export const scanStaffRoutes = createRouter();
 scanStaffRoutes.use('*', async (c, next) => {
@@ -59,6 +61,7 @@ register(
     method: 'post',
     path: '/{id}/unlock-pin',
     summary: 'Lift a staff member’s daily PIN lock',
+    auth: ADMIN,
     params: IdParamSchema,
     query: OrgQuery,
     response: ScanStaffSchema,
@@ -84,6 +87,7 @@ register(
     method: 'post',
     path: '/reset-untagged',
     summary: 'Ask everyone whose PIN predates PIN tags for a new PIN at their next sign-in',
+    auth: ADMIN,
     query: OrgQuery,
     response: z.object({ flagged: z.number().int() }),
   },

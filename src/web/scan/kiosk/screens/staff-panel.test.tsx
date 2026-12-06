@@ -1,11 +1,11 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
-import { STAFF_SHEET_COPY } from '../../../../shared/copy/staff-sheet.ts';
+import { BADGE_IN_COPY, STAFF_SHEET_COPY } from '../../../../shared/copy/staff-sheet.ts';
 import { LAST_REFUSAL_FRESH_MS } from '../../../../shared/kiosk-refusal.ts';
 import { ScanApiError } from '../../api/scan-api.ts';
 import { sound } from '../../sound/player.ts';
-import { fresh } from '../fixtures.test-support.ts';
+import { fresh, T0 } from '../fixtures.test-support.ts';
 import { KIOSK_TIMING as T } from '../timing.ts';
 import type { KioskState } from '../types.ts';
 import { StaffHotspot } from './staff-hotspot.tsx';
@@ -189,7 +189,7 @@ describe('unpair confirm', () => {
 describe('staff PIN pad', () => {
   it('sends the PIN to the core after six digits', () => {
     const { dispatch } = show({}, { phase: 'pin', who: null });
-    expect(screen.getByText(S.pinTitle)).toBeTruthy();
+    expect(screen.getByText(BADGE_IN_COPY.orPin)).toBeTruthy();
     press('123456');
     expect(dispatch).toHaveBeenCalledWith({ type: 'staffPin', pin: '123456' });
   });
@@ -242,10 +242,10 @@ describe('staff entry', () => {
 describe('badge sign-in on the pad', () => {
   it('offers the badge until a read asks for the PIN, then titles the pad for the PIN', () => {
     show({}, { phase: 'pin', who: null });
-    expect(screen.getByText(S.badgeScan)).toBeTruthy();
+    expect(screen.getByText(BADGE_IN_COPY.tapOrShow)).toBeTruthy();
     cleanup();
-    show({}, { phase: 'pin', who: null, challenge: 'ch1' });
-    expect(screen.queryByText(S.badgeScan)).toBeNull();
+    show({}, { phase: 'pin', who: null, challenge: { id: 'ch1', expiresAt: T0 + 60_000 } });
+    expect(screen.queryByText(BADGE_IN_COPY.tapOrShow)).toBeNull();
     expect(screen.getAllByText(S.badgePinTitle).length).toBeGreaterThan(0);
   });
 });

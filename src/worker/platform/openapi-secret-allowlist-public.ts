@@ -147,6 +147,9 @@ export const PUBLIC: readonly Allowed[] = [
     },
   ),
   once('code', RESULT_CODE_OPS, 'result, status or error code', { at: [''] }),
+  once('code', ['scan.getScanAcceptedPasses'], 'fixed demo print code, never a pass code', {
+    at: ['card', 'paper'],
+  }),
   once('key', CONFIG_KEY_OPS, 'group, zone or linkage key', { at: [''] }),
   once('key', CONFIG_KEY_LIST_OPS, 'catalog, setting, group or zone key', { at: ['items'] }),
 
@@ -238,11 +241,13 @@ export const PUBLIC: readonly Allowed[] = [
   typed('personalKeys', ['integer'], 'count'),
   typed('badgePinSet', ['boolean', 'enum'], 'whether a personal badge PIN exists'),
   typed('pinSet', ['boolean'], 'whether a personal PIN exists'),
+  typed('needsPin', ['enum'], 'whether the approval waits for a PIN, never the PIN'),
   typed('pinLocked', ['boolean'], 'lock state'),
   typed('pinLockedToday', ['boolean'], 'lock state'),
   typed('pinLockScope', ['enum'], 'lock scope'),
   typed('pinOnlyOff', ['enum'], 'policy flag'),
   typed('pinResetRequired', ['boolean', 'enum'], 'reset flag'),
+  typed('needsPin', ['boolean', 'enum'], 'whether an approval needs a PIN, never the PIN'),
   typed('hasSecret', ['boolean'], 'whether a secret exists'),
   typed('hasWebhookSecret', ['boolean'], 'whether a webhook secret exists'),
   typed('pasteSecret', ['boolean'], 'whether the connector takes a pasted secret'),

@@ -4,7 +4,6 @@ import {
   ArrowLeftRight,
   BellRing,
   BookOpen,
-  CameraOff,
   Check,
   ChevronRight,
   GraduationCap,
@@ -13,6 +12,7 @@ import {
   LogOut,
   Nfc,
   QrCode,
+  ScanBarcode,
   ShieldUser,
   Sun,
   Timer,
@@ -42,7 +42,7 @@ import type { PushControl } from '../push/use-push.ts';
 import { MenuTrigger } from './capsule.tsx';
 import { UI_COPY } from './copy.ts';
 
-const PRACTICE_MENU = { label: 'Practice', approval: 'Manager approval' } as const;
+const PRACTICE_MENU = { label: 'Practice', approval: 'Greenlight practice' } as const;
 
 export type CameraChoice = 'back' | 'back-wide' | 'front';
 
@@ -105,11 +105,11 @@ export interface ScanMenuProps {
   cameraAvailable?: boolean;
   hasWide?: boolean;
   onCamera: (v: CameraChoice) => void;
-  /** The scanner has a reader: Camera off and Reader tips show. */
+  /** The scanner has a reader: Reader tips shows. */
   hasReader?: boolean;
-  cameraOff?: boolean;
-  onCameraOff?: (v: boolean) => void;
   onReaderTips?: () => void;
+  /** The hardware sheet, from the menu where there is no input bar (the operator desk). */
+  onReader?: () => void;
   /** Staff sign-in is on. */
   canSwitchStaff?: boolean;
   onSwitchStaff?: () => void;
@@ -233,20 +233,17 @@ export function ScanMenu(p: ScanMenuProps) {
             </DropdownMenuRadioGroup>
           </>
         ) : null}
+        {p.onReader ? (
+          <DropdownMenuItem onSelect={p.onReader} data-testid="scan-menu-reader">
+            <ScanBarcode aria-hidden />
+            Reader
+          </DropdownMenuItem>
+        ) : null}
         {p.hasReader && p.cameraAvailable !== false ? (
-          <>
-            <CheckItem
-              icon={<CameraOff aria-hidden />}
-              checked={p.cameraOff ?? false}
-              onCheckedChange={(v) => p.onCameraOff?.(v)}
-            >
-              Camera off
-            </CheckItem>
-            <DropdownMenuItem onSelect={p.onReaderTips}>
-              <BookOpen aria-hidden />
-              Reader tips
-            </DropdownMenuItem>
-          </>
+          <DropdownMenuItem onSelect={p.onReaderTips}>
+            <BookOpen aria-hidden />
+            Reader tips
+          </DropdownMenuItem>
         ) : null}
         {p.practice ? (
           <>

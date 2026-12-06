@@ -2,12 +2,14 @@ import type { z } from 'zod';
 import type { PassJson, Personalization } from '../../../passkit/types.ts';
 import type { OrgBrand } from '../../../shared/contracts/brand.ts';
 import type { MyPassSchema, MyTag } from '../../../shared/contracts/index.ts';
+import type { LivePaint } from '../../../shared/contracts/rolling-wallets.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { AppError, ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type HolderChannels, holderChannels, holderChannelsMany } from '../channels/gate.ts';
 import { voidedAt } from '../events/repo-voided.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
+import { orgLiveCodePaint } from '../orgs/live-code-paint.ts';
 import { assetNamesOf } from '../passes/detail.ts';
 import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
 import { passLinkToken } from '../passes/pass-links.ts';
@@ -213,8 +215,25 @@ export async function listMyPasses(
     brands.set(key, hit);
     return hit;
   };
-  const build = (row: repo.MyPassRow) =>
-    toPass(ctx, row, tags.get(row.id) ?? [], known.get(row.id), brandOf);
+  // The LiveCode paint is resolved once per (org, brand) on the page.
+  const paints = new Map<string, Promise<LivePaint | null>>();
+  const paintOf = (row: repo.MyPassRow) => {
+    const key = `${row.org_id}:${row.brand_id ?? ''}`;
+    // The brand read is shared with the pass build above: pass its accent, no second read.
+    const hit =
+      paints.get(key) ??
+      (row.brand_id
+        ? brandOf(row.org_id, row.brand_id).then((b) =>
+            orgLiveCodePaint(ctx, row.org_id, row.brand_id, b.accent),
+          )
+        : orgLiveCodePaint(ctx, row.org_id, null));
+    paints.set(key, hit);
+    return hit;
+  };
+  const build = async (row: repo.MyPassRow): Promise<MyPassDto> => {
+    const pass = await toPass(ctx, row, tags.get(row.id) ?? [], known.get(row.id), brandOf);
+    return row.rolling === 1 ? { ...pass, livePaint: await paintOf(row) } : pass;
+  };
   const built = await Promise.all(page.map(build));
   const snapshot = await repo.portfolioSnapshot(
     ctx.env.DB,
@@ -272,12 +291,15 @@ export async function getMyPass(ctx: ServiceContext, userId: string, passId: str
     ]);
     const current = await repo.getMyPassListed(ctx.env.DB, userId, passId);
     if (!current) throw new NotFoundError('Pass not found.', 'PASS_NOT_FOUND');
-    if (sameSnapshot(row, current))
+    if (sameSnapshot(row, current)) {
+      const rolling = await rollingWalletState(ctx, { id: row.id, orgId: row.org_id });
       return {
         ...pass,
         support,
-        rolling: await rollingWalletState(ctx, { id: row.id, orgId: row.org_id }),
+        rolling,
+        ...(rolling ? { livePaint: await orgLiveCodePaint(ctx, row.org_id, row.brand_id) } : {}),
       };
+    }
     if (attempt >= DETAIL_READS) {
       throw new ConflictError('This pass is changing. Reload in a moment.', 'PASS_CHANGING');
     }

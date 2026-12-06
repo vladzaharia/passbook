@@ -7,7 +7,7 @@ const m = menuKit();
 describe('Unpair on a warm guard cache', () => {
   it('the next request is a 401 that says unpaired', async () => {
     resetGuardCache();
-    const { staff, k } = await boundKiosk(m(), 'desk');
+    const { staff, k } = await boundKiosk(m(), 'manager');
     expect((await send(m(), 'GET', '/kiosk/config', k.headers)).status).toBe(200);
     expect(guardCacheSize()).toBeGreaterThan(0);
     const out = await send(m(), 'POST', '/kiosk/staff/exit', k.headers, { pin: staff.pin });

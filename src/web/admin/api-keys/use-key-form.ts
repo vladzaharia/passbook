@@ -3,7 +3,7 @@ import type { Mode } from '@/shared/contracts/common.ts';
 import type { OrgCapability } from '@/shared/contracts/org-membership.ts';
 import { formatDayIn } from '@/web/lib/format.ts';
 import { useToolMode } from '@/web/lib/tool-api.tsx';
-import { ROLE_LABELS, ROLES } from '../orgs/org-roles.ts';
+import { ROLE_LABELS, ROLES } from '@/web/ui/roles/index.ts';
 import { isIpOrCidr, splitIps } from './cidr.ts';
 import { expiresAt } from './key-expiry.ts';
 import {

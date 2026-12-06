@@ -1,4 +1,5 @@
 import { jobGrant } from '../../platform/authority.ts';
+import { entitled } from '../../platform/authority-entitled.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
 import { all, batch, first, run, stmt } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -140,6 +141,7 @@ export async function setOrgDefaultIdentity(
     orgId,
     target: identityId,
     tables: ['orgs'],
+    checks: [entitled('identity.managed')],
     codes: { stale: 'IDENTITY_CHANGED', config: 'IDENTITY_CHANGED' },
   });
   g.update('orgs', {

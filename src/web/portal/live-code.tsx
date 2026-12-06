@@ -1,9 +1,19 @@
-import { WifiOff } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import type { LivePaint } from '@/shared/contracts/rolling-wallets.ts';
 import { HOLDER_LIVE_COPY as COPY } from '@/shared/copy/holder-live.ts';
 import { cn } from '../lib/cn.ts';
-import { Badge, Button, Skeleton } from '../ui/index.ts';
+import { Button, LivePlate, Skeleton } from '../ui/index.ts';
 import { realClock, type TileClock, useHolderLive } from './use-holder-live.ts';
+
+const onNet = (cb: () => void) => {
+  addEventListener('online', cb);
+  addEventListener('offline', cb);
+  return () => {
+    removeEventListener('online', cb);
+    removeEventListener('offline', cb);
+  };
+};
+const isOffline = () => navigator.onLine === false;
 
 /** The warning colour takes over this long before the code ends. */
 const WARN_MS = 5000;
@@ -52,7 +62,7 @@ function useAwake(on: boolean) {
 }
 
 /**
- * The live code of one rolling pass, drawn from `/me/passes/{id}/code` as an image. Only mount it for a rolling pass (a 404 reloads the page once). Stale blurs the code with an Offline chip and Retry; the box keeps its
+ * The live code of one rolling pass, drawn from `/me/passes/{id}/code` as an image. Only mount it for a rolling pass (a 404 reloads the page once). Stale dims the code with Retry; the plate says Code expired (Offline when the browser is); the box keeps its
  * height in every state.
  */
 export function LiveCode({
@@ -60,14 +70,18 @@ export function LiveCode({
   clock = realClock,
   intervalS,
   className,
+  paint,
 }: {
   passId: string;
   clock?: TileClock;
   /** Rotation interval; the countdown never runs longer than this. */
   intervalS?: number;
   className?: string;
+  /** The org's LiveCode colours; absent is Foil Run. */
+  paint?: LivePaint | null | undefined;
 }) {
   const { state, retry, ref } = useHolderLive(passId, { clock, intervalS });
+  const offline = useSyncExternalStore(onNet, isOffline, () => false);
   const live = state.kind === 'live';
   const now = useNow(clock, live);
   useAwake(live);
@@ -86,7 +100,7 @@ export function LiveCode({
       ref={ref}
       aria-label={COPY.title}
       className={cn(
-        'relative mx-auto flex w-full max-w-[16rem] flex-col gap-2 rounded-lg border border-border bg-surface p-3',
+        'relative mx-auto flex w-full max-w-[16rem] flex-col gap-2 rounded-lg border border-border bg-surface-raised p-3',
         className,
       )}
     >
@@ -98,23 +112,38 @@ export function LiveCode({
             alt={COPY.alt}
             src={last.current ? dataUri(last.current) : TRANSPARENT}
             className={cn(
-              'size-full object-contain transition-[filter] duration-300',
-              state.kind === 'stale' && 'blur-md',
+              'size-full object-contain transition-opacity duration-300',
+              state.kind === 'stale' && 'opacity-[.12]',
             )}
             draggable={false}
           />
         )}
         {state.kind === 'stale' ? (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-surface/40">
-            <Badge tone="warning">
-              <WifiOff aria-hidden />
-              {COPY.offline}
-            </Badge>
-            <Button size="sm" variant="outline" onClick={retry}>
-              {COPY.retry}
-            </Button>
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-surface-raised/40">
+            <span className="rounded-md bg-surface-raised">
+              <Button size="sm" variant="outline" onClick={retry}>
+                {COPY.retry}
+              </Button>
+            </span>
           </div>
         ) : null}
+      </div>
+      <div className="flex h-5 items-center">
+        {state.kind === 'loading' ? null : (
+          <LivePlate
+            paint={paint}
+            fresh={state.kind === 'live' ? state.svg : ''}
+            state={
+              offline
+                ? 'offline'
+                : state.kind === 'stale'
+                  ? 'expired'
+                  : state.reconnecting
+                    ? 'reconnecting'
+                    : 'live'
+            }
+          />
+        )}
       </div>
       <div className="flex h-5 items-center gap-2">
         <div className="h-1 flex-1 overflow-hidden rounded-full bg-state-hover-tint">
@@ -129,7 +158,7 @@ export function LiveCode({
             warn ? 'text-warning' : 'text-fg-muted',
           )}
         >
-          {live && state.reconnecting ? COPY.reconnecting : live ? clockText(left) : ''}
+          {live && !state.reconnecting ? clockText(left) : ''}
         </span>
       </div>
     </section>

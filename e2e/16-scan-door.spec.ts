@@ -1,5 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { CONSOLE_MIN_WIDTH } from '../src/shared/scan-surfaces.ts';
+import { paneWidthFor } from '../src/web/scan/result/pane.ts';
 import { createPass, recentAdminApi, uid } from './helpers/api.ts';
 import { cloneMemberBarcode } from './helpers/member-barcode.ts';
 import { pairScanner } from './helpers/pair.ts';
@@ -131,14 +133,25 @@ test('pair, Android barcode check-in, duplicate protection and undo', async ({ b
       await page.emulateMedia({ colorScheme });
       for (const width of [320, 390, 820, 1180]) {
         await page.setViewportSize({ width, height: width === 1180 ? 820 : 844 });
+        // Crossing the console floor swaps the sheet for the pane in a later render; measure only once the shell has switched and the card is back.
+        const shell = page.getByRole('main', { name: 'Scanner' });
+        if (width < CONSOLE_MIN_WIDTH) await expect(shell).not.toHaveAttribute('data-wide');
+        else await expect(shell).toHaveAttribute('data-wide', '');
+        await expect(page.getByTestId('scan-result')).toBeVisible();
         const box = await page.getByTestId('scan-result').boundingBox();
         const dock = await page.getByTestId('scan-dock').boundingBox();
-        // Camera-first: the verdict is a bottom sheet joined to the input bar; the buddy steps aside.
-        const top = width < 640 ? 117 : width >= 1024 ? 108 : 117;
-        const bottom = Math.round((box?.y ?? 0) + (box?.height ?? 0));
-        expect(box?.y).toBeGreaterThanOrEqual(top);
-        expect(Math.abs(bottom - Math.round(dock?.y ?? 0))).toBeLessThanOrEqual(1);
-        await expect(page.locator('.scan-buddy-seat')).toHaveCSS('opacity', '0');
+        if (width < CONSOLE_MIN_WIDTH) {
+          // Camera-first: the verdict is a bottom sheet joined to the input bar; the buddy steps aside.
+          const top = 117;
+          const bottom = Math.round((box?.y ?? 0) + (box?.height ?? 0));
+          expect(box?.y).toBeGreaterThanOrEqual(top);
+          expect(Math.abs(bottom - Math.round(dock?.y ?? 0))).toBeLessThanOrEqual(1);
+          await expect(page.locator('.scan-buddy-seat')).toHaveCSS('opacity', '0');
+        } else {
+          // From the console floor the verdict is a column at the right edge (#1272 CF4c); the camera panel keeps the buddy.
+          expect(box?.x).toBeGreaterThanOrEqual(width - (paneWidthFor(width) ?? 0) - 1);
+          expect(box?.y).toBeGreaterThanOrEqual(0);
+        }
         const accessibility = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
           .analyze();
