@@ -64,13 +64,13 @@ export const MODULE_COPY: Record<TrainingModuleId, ModuleCopy> = {
     briefing: 'Full, and a member has a class.',
   },
   approval: {
-    name: 'Manager approval',
-    needs: 'Needs manager approval in this session',
+    name: 'Greenlight',
+    needs: 'Needs a Greenlight in this session',
     guide: {
-      title: 'Needs a manager',
+      title: 'Needs a Greenlight',
       body: 'Ask. Keep scanning. Far away: reach them. Never a PIN by phone.',
     },
-    briefing: 'Needs a manager, and the manager is on break.',
+    briefing: 'Needs a Greenlight, and the manager is on break.',
   },
   visitors: {
     name: 'Visitors and guests',

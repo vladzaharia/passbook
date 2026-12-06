@@ -6,6 +6,7 @@ import type {
   PocketRowId,
   ROLE_CARD_ROW_IDS,
 } from '../staff-training/situations.ts';
+import { SCAN_COPY, SCAN_REASON_COPY } from './scan.ts';
 
 type Line = { title: string; body: string };
 
@@ -23,7 +24,7 @@ export const POCKET_ROW_COPY: Record<PocketRowId, Line> = {
   offline: { title: 'Offline', body: '{mode}' },
   printed_ticket: { title: 'Printed ticket', body: 'Scan the code. Reprinted: check ID.' },
   full: { title: 'Full', body: 'Hold the line. Tell the manager.' },
-  needs_manager: { title: 'Needs a manager', body: 'Ask. Keep scanning.' },
+  needs_manager: { title: SCAN_REASON_COPY.needs_approval.headline, body: 'Ask. Keep scanning.' },
   guest: { title: 'Guest', body: 'Ended: send to the desk.' },
   tag: { title: 'Tag', body: 'Hold it flat. Lost: keep it.' },
   balance: { title: 'Balance', body: 'Read the line.' },
@@ -42,7 +43,10 @@ export const ROLE_CARD_COPY: Record<RoleCardId, Line> = {
   whos_in: { title: "Who's in", body: 'The room right now.' },
   mark_out: { title: 'Mark out', body: "Pick them in Who's in." },
   kiosk_sent: { title: 'Kiosk sent them', body: 'Scan their pass here.' },
-  needs_manager: { title: 'Needs a manager', body: 'Ask a manager or Manager PIN.' },
+  needs_manager: {
+    title: SCAN_REASON_COPY.needs_approval.headline,
+    body: `Get a Greenlight: ${SCAN_COPY.actions.askManager} or ${SCAN_COPY.actions.managerPin}.`,
+  },
   open: { title: 'Open', body: 'Online. Hold up your pass showing. Guided Access on.' },
   close: { title: 'Close', body: 'Pause on the device page. Do not revoke.' },
   lost_tablet: { title: 'Lost tablet', body: 'Tell an admin.' },
@@ -110,7 +114,7 @@ export const GUIDE_SITUATION_COPY: Record<GuideSituationId, Line> = {
 export const DECIDER_COPY: Record<DeciderId, string> = {
   door: "The door decides yellow within the door's rules.",
   desk: 'The desk adds Let in with a reason.',
-  manager: 'A manager approves.',
+  manager: 'A manager gives the Greenlight.',
   red: 'Red is final for everyone.',
   grey: 'Grey lets nobody in.',
 };
