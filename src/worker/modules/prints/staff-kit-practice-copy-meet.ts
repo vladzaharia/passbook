@@ -224,6 +224,10 @@ export const MEET_COPY = {
       paper: 'Scan the code on the paper.',
     },
     openPass: 'Open your pass',
+    mailReady: 'Your pass is ready',
+    mailHi: (name: string) => `Hi ${name},`,
+    mailLine: (org: string) => `Your ${org} pass is here.`,
+    yourPass: 'Your pass',
     noCode: 'No code here',
     // The scanner's own words (ACCEPTED_COPY in src/web/scan/accepted/copy.ts); the Worker cannot import web code.
     thisPassChip: 'This pass',

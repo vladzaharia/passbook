@@ -2,6 +2,8 @@ import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { ASSURANCE_LEVEL_LABEL, SCAN_BADGE_COPY } from '../../../shared/copy/scan-badges.ts';
 import { SCAN_STAFF_COPY } from '../../../shared/copy/scan-staff.ts';
 import { COLORS } from './pdf-kit.ts';
+import { contentBottom } from './staff-kit-furniture.ts';
+import { ruleColor } from './staff-kit-guide.ts';
 import { MEET_COPY } from './staff-kit-practice-copy-meet.ts';
 import { factsOf } from './staff-kit-practice-facts.ts';
 import type { Flow } from './staff-kit-practice-flow.ts';
@@ -9,8 +11,6 @@ import type { PracticeInput } from './staff-kit-practice-input.ts';
 import { screens, stepRow } from './staff-kit-practice-meet-phones.ts';
 import { ex, ruleHead } from './staff-kit-practice-meet-ui.ts';
 import { TABLE_COPY, chip as titlePill } from './staff-kit-practice-table.ts';
-import { contentBottom } from './staff-kit-furniture.ts';
-import { ruleColor } from './staff-kit-guide.ts';
 import { type ChipStyle, chip, chipSize } from './staff-kit-shapes.ts';
 import { pt, typeStyle, VERDICT_COLORS } from './staff-kit-tokens.ts';
 

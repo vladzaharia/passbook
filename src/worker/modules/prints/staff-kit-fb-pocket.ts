@@ -44,7 +44,13 @@ export function band(f: Flow, role: TrainingRole, x: number, y: number, w: numbe
   p.rect({ x: px, y: mid - 2.6, w: pw, h: 5.2 }, { stroke: COLORS.ink, w: pt(1), r: 1.2 });
   p.text(label, px, mid - p.pen.lineHeight(pill) / 2, pill, 'center', pw);
   const nx = x + pad + lt + 2;
-  const fit = fitLine(p.pen, f.meta.orgName, px - nx - 2, typeStyle('action', f.meta.size), pt(6.5));
+  const fit = fitLine(
+    p.pen,
+    f.meta.orgName,
+    px - nx - 2,
+    typeStyle('action', f.meta.size),
+    pt(6.5),
+  );
   p.text(fit.text, nx, mid - p.pen.lineHeight(fit.st) / 2, fit.st);
 }
 

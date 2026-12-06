@@ -169,7 +169,6 @@ export function screens(f: Flow) {
             stroke: COLORS.ink,
             w: pt(1),
             r: pt(3),
-            hatch: { color: COLORS.hair, gap: pt(3), w: pt(0.75) },
           },
         );
       tapButton(p, b, SCAN_STAFF_COPY.resetReady);
