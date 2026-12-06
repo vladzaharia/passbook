@@ -11,8 +11,8 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { genuineUid, startProgram } from './program.ts';
 import { tagRefOfTag } from './repo-tag-jobs.ts';
-import { jobTagAuthority } from './tag-jobs-authority.ts';
 import { isLive, jobGuarded, ownJob, settle } from './tag-job-device.ts';
+import { jobTagAuthority } from './tag-jobs-authority.ts';
 import { tagRef } from './tag-ref.ts';
 import { startWrite } from './tag-writes.ts';
 

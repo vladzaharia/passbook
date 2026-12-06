@@ -20,6 +20,11 @@ export interface WriteAuthority {
   mayLockForever: boolean;
   /** A Desk or Manager on a device, an admin, an org admin: is handed the passwords an earlier attempt may have set. */
   mayOpenPasswords: boolean;
+  /**
+   * Retained seals of other jobs (§4.1), decided by the job and its creator, never by the staff on the device:
+   * `foreign` is the creator's right, `passId` the job's target pass (null for spares), `cap` the foreign tags it may open.
+   */
+  passwords?: { foreign: boolean; passId: string | null; cap: number };
   /** What the actor may assign: to a pass, and to a person. */
   rights: { assign: boolean; assignAll: boolean };
   /** A key limited to templates: spare tags and pass-scope bindings only. */

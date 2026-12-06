@@ -29,8 +29,8 @@ import { abortProgram, probeProgram, reauthProgram } from './program-resume.ts';
 import { programJobOf } from './repo-program-device.ts';
 import type { ProgramAuthority } from './repo-programs.ts';
 import { jobRow } from './repo-tag-jobs.ts';
-import { jobTagAuthority } from './tag-jobs-authority.ts';
 import { startRekeyJob } from './tag-job-start.ts';
+import { jobTagAuthority } from './tag-jobs-authority.ts';
 
 /** The authority of one call. `transport` is null on a continuation: the hold carries the one it started with. */
 type AuthorityOf = (

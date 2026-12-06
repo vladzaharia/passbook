@@ -10,6 +10,7 @@ import type { ProgramAuthority } from './repo-programs.ts';
 import { creatorStands } from './repo-tag-creator.ts';
 import { type JobRow, jobRow } from './repo-tag-jobs.ts';
 import { writeById } from './repo-tag-writes.ts';
+import { creatorMayOpenForeign } from './tag-job-creator.ts';
 import type { WriteAuthority } from './tag-write-authority.ts';
 import { writeNotFound } from './tag-writes.ts';
 
@@ -69,7 +70,13 @@ export async function jobTagAuthority(
     },
     scannerId: scanner.id,
     mayLockForever: job.lock === 'permanent',
-    mayOpenPasswords: admin || actor.role === 'manager' || actor.role === 'desk',
+    // Seals of this job always; the rest by the creator's rights and the job's target (§4.1), never the staff's role.
+    mayOpenPasswords: true,
+    passwords: {
+      foreign: creatorMayOpenForeign(job.creatorEpoch),
+      passId: job.passId,
+      cap: job.kind === 'spares' ? Math.max(0, job.targetCount - job.doneCount) : 1,
+    },
     // The device's own setting now, not the job's: a device set to `never` after the job was made binds nothing (D11).
     rights: {
       assign: actor.settings.tags?.assign !== 'never',

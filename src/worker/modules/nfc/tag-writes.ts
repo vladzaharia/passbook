@@ -196,7 +196,8 @@ export async function startWrite(
     await planWriteBind(ctx, a, plan);
     // The grant checks, before the hold's own password or any earlier one is read out.
     await writeGrant(ctx, a).commit();
-    return startedWith(ctx, a, seen);
+    // A replay hands back the hold and its own PWD, never candidates (§4.1).
+    return startedOf(ctx, seen);
   }
   const lock = lockOf(a, tier, req.lock, req.tag);
   await planWriteBind(ctx, a, plan);
