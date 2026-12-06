@@ -5231,12 +5231,6 @@
     "fix": "Pick a date within the allowed range.",
     "retryable": false
   },
-  "GUEST_CODE_EXHAUSTED": {
-    "title": "No free guest code",
-    "when": "Eight random codes in a row were already taken.",
-    "fix": "Retry the request.",
-    "retryable": true
-  },
   "GUEST_CODE_NOT_ENABLED": {
     "title": "No guest code on this pass",
     "when": "The pass is not on a guest plan, or its template has no guest code field.",
