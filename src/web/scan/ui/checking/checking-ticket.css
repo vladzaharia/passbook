@@ -1,0 +1,160 @@
+.chk {
+  --u: calc(var(--chk-m) * var(--chk-k) * 1px);
+  display: inline-flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  color: var(--chk-ink);
+  font: 500 calc(14 * var(--u)) / 1.2 var(--pk-font-sans);
+  white-space: nowrap;
+  opacity: 0;
+}
+.chk[data-stack] {
+  flex-direction: column;
+  gap: calc(16 * var(--u));
+}
+.chk[data-phase="checking"],
+.chk[data-phase="long"],
+.chk[data-phase="offline"] {
+  opacity: 1;
+  animation: chk-in var(--chk-in) var(--chk-ease) backwards;
+}
+.chk-mark {
+  position: relative;
+  flex: none;
+  width: calc(56 * var(--u));
+  height: calc(36 * var(--u));
+}
+.chk-tk {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.chk-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.chk-fill {
+  fill: currentColor;
+  opacity: 0.07;
+}
+.chk-band {
+  transform: translateX(-26px);
+}
+.chk-glyph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.chk-ic,
+.chk-pass {
+  width: calc(18 * var(--u));
+  height: calc(18 * var(--u));
+  stroke-width: 2;
+}
+.chk-pass {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+}
+.chk-label {
+  min-width: 0;
+  color: var(--sd-strong, currentColor);
+  animation: chk-label var(--chk-label-in) var(--chk-ease) backwards;
+}
+.chk[data-phase="checking"] .chk-band {
+  animation: chk-sweep var(--chk-sweep) var(--chk-ease-sweep) infinite;
+}
+.chk[data-phase="long"] .chk-band {
+  animation: chk-sweep var(--chk-sweep-long) var(--chk-ease-sweep) infinite;
+}
+.chk[data-phase="offline"] {
+  color: var(--chk-off);
+}
+.chk[data-phase="offline"] .chk-line {
+  stroke-dasharray: 4 3;
+}
+.chk[data-phase="offline"] .chk-band,
+.chk[data-phase="offline"] .chk-fill {
+  display: none;
+}
+.chk[data-phase="offline"] .chk-label {
+  color: var(--sd-muted, currentColor);
+}
+.chk-dots {
+  display: flex;
+  gap: calc(4 * var(--u));
+}
+.chk-dots i {
+  width: calc(4 * var(--u));
+  height: calc(4 * var(--u));
+  border-radius: 50%;
+  background: currentColor;
+}
+/* The ghost of the checking card: the verdict is already on screen, this fades out over it. */
+.chk-ghost {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 2px solid var(--chk-ink);
+  border-radius: calc(16 * var(--chk-m) * var(--chk-k) * 1px);
+  animation: chk-ghost var(--chk-hand) var(--chk-ease) forwards;
+}
+.chk[data-reduced] .chk-band,
+.chk[data-reduced] .chk-label,
+.chk[data-reduced] {
+  animation: none;
+}
+.chk[data-reduced] .chk-band {
+  opacity: 0;
+}
+.chk[data-reduced] .chk-fill {
+  opacity: 0.18;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chk,
+  .chk .chk-band,
+  .chk .chk-label {
+    animation: none !important;
+  }
+  .chk .chk-band {
+    opacity: 0;
+  }
+  .chk .chk-fill {
+    opacity: 0.18;
+  }
+  .chk-ghost {
+    display: none;
+  }
+}
+@keyframes chk-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes chk-label {
+  from {
+    opacity: 0;
+    translate: 0 2px;
+  }
+}
+@keyframes chk-sweep {
+  from {
+    transform: translateX(-26px);
+  }
+  to {
+    transform: translateX(62px);
+  }
+}
+@keyframes chk-ghost {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}

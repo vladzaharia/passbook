@@ -59,12 +59,15 @@
   border-top-right-radius: 0;
   border-bottom-left-radius: 0;
 }
-.scan-aim[data-checking] .scan-reticle {
-  border: 3px solid var(--sd-accent);
+.scan-checking {
+  position: absolute;
+  top: clamp(384px, 54.5vh, 460px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
   border-radius: 18px;
-}
-.scan-aim[data-checking] i {
-  visibility: hidden;
+  background: rgb(10 12 20 / 0.62);
+  backdrop-filter: blur(20px);
 }
 .scan-live-pill {
   position: absolute;
