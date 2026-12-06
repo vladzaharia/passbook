@@ -89,16 +89,9 @@ function markNodes({ shape, tone, state, scheme, paint, bake }: MarkOptions): Li
   const pal = palette(scheme, paint);
   const ink = mono ? 'currentColor' : pal.ink;
   const head = mono ? 'currentColor' : pal.head;
-  const off = bake
-    ? mono
-      ? 'currentColor'
-      : LIVE_CODE_GEOMETRY.offline[scheme]
-    : 'var(--lc-offline)';
-  const warn = bake
-    ? mono
-      ? 'currentColor'
-      : LIVE_CODE_GEOMETRY.caution[scheme]
-    : 'var(--lc-caution)';
+  const tint = (baked: string, token: string) => (bake ? (mono ? 'currentColor' : baked) : token);
+  const off = tint(LIVE_CODE_GEOMETRY.offline[scheme], 'var(--lc-offline)');
+  const warn = tint(LIVE_CODE_GEOMETRY.caution[scheme], 'var(--lc-caution)');
   const ok = mono ? 'currentColor' : bake ? ink : 'var(--lc-ok)';
   const check = LIVE_CODE_GEOMETRY.check[shape];
   const ringG = (kids: LiveCodeNode[]): LiveCodeNode => ({
@@ -124,19 +117,10 @@ function markNodes({ shape, tone, state, scheme, paint, bake }: MarkOptions): Li
       strokeDashoffset: 0,
     });
 
-  if (state === 'offline') {
-    return [
-      ringG([closedSeg(off)]),
-      hidden(off),
-      glyph('lc-glyph', LIVE_CODE_GEOMETRY.dots, off, check.strokeWidth),
-    ];
-  }
-  if (state === 'expired') {
-    return [
-      ringG([closedSeg(warn)]),
-      hidden(warn),
-      glyph('lc-glyph', LIVE_CODE_GEOMETRY.clock[shape], warn, check.strokeWidth),
-    ];
+  if (state === 'offline' || state === 'expired') {
+    const c = state === 'offline' ? off : warn;
+    const g = state === 'offline' ? LIVE_CODE_GEOMETRY.dots : LIVE_CODE_GEOMETRY.clock[shape];
+    return [ringG([closedSeg(c)]), hidden(c), glyph('lc-glyph', g, c, check.strokeWidth)];
   }
   if (state === 'reconnecting') {
     const L = LIVE_CODE_GEOMETRY.reconnecting;

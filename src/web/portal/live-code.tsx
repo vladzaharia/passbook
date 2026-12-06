@@ -128,7 +128,7 @@ export function LiveCode({
         {state.kind === 'loading' ? null : (
           <LivePlate
             state={
-              offline && state.kind !== 'loading'
+              offline
                 ? 'offline'
                 : state.kind === 'stale'
                   ? 'expired'
