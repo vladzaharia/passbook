@@ -6601,6 +6601,24 @@
       ]
     },
     {
+      "code": "PRACTICE_LESSON_NOT_STAMPED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "rehearsal"
+      ]
+    },
+    {
+      "code": "PRACTICE_LIVE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "rehearsal"
+      ]
+    },
+    {
       "code": "PRACTICE_MANAGER_UNAVAILABLE",
       "statuses": [
         409
