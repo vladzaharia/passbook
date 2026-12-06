@@ -5,6 +5,7 @@ import type { ServiceContext } from '../../../platform/service-context.ts';
 import { auditStmtWhere } from '../../audit/repo.ts';
 import type { AuditEntry } from '../../audit/types.ts';
 import { platformById } from './repo-platform.ts';
+import { assertEntitlementColumns } from './repo-provision-columns.ts';
 import {
   type AcceptOrg,
   landedNot,
@@ -12,33 +13,11 @@ import {
   type PlatformAccept,
   type StaffLink,
 } from './repo-provision-open.ts';
+import { LIVE_LINK, STAFF_SLOT, STANDARD_ORG } from './repo-provision-staff.ts';
 
 // The platform invitation's accept: the secret and a strong session are the authority and the person holds no
 // membership yet. Reviewed raw writes (tools/authority-scope-allowlists.ts): one gate update the rest key on, fenced
 // in SQL by the open invitation, its live creator and a joinable org; the batch rolls back whole.
-
-/** The column order `addOrgEntitlements` writes per table; the sink binds by position, so a drift must stop here. */
-export const ENTITLEMENT_COLUMNS: Record<string, readonly string[]> = {
-  org_entitlements: ['org_id', 'preset', 'updated_at'],
-  billing_accounts: ['org_id', 'payer_org_id', 'billable', 'created_at', 'updated_at'],
-  billing_subscriptions: [
-    'id',
-    'org_id',
-    'catalog_version',
-    'plan_id',
-    'interval',
-    'status',
-    'starts_at',
-    'change_kind',
-  ],
-};
-
-/** A programming-error invariant: values bind by position, so any other table or column order throws. */
-export function assertEntitlementColumns(table: string, columns: readonly string[]): void {
-  const pinned = ENTITLEMENT_COLUMNS[table];
-  if (!pinned || pinned.join() !== columns.join())
-    throw new Error(`addOrgEntitlements changed its ${table} columns: ${columns.join()}`);
-}
 
 /** The org insert alone: it goes first, as the gate update must name it. */
 function newOrgInsert(ctx: ServiceContext, a: PlatformAccept, open: ReturnType<typeof openSql>) {
@@ -88,12 +67,6 @@ function newOrgRows(ctx: ServiceContext, a: PlatformAccept, gateParams: SqlValue
   }
   return rows;
 }
-
-const STANDARD_ORG = `EXISTS (SELECT 1 FROM orgs WHERE id = ? AND kind = 'standard' AND status = 'active' AND personal_user_id IS NULL)`;
-const LIVE_LINK = `EXISTS (SELECT 1 FROM scan_staff WHERE org_id = ? AND user_id = ? AND disabled_at IS NULL)`;
-const STAFF_SLOT = `COALESCE((SELECT CASE json_type(v.value) WHEN 'null' THEN 1
-    WHEN 'integer' THEN (SELECT COUNT(*) FROM scan_staff st WHERE st.org_id = ? AND st.disabled_at IS NULL AND st.practice = 0) < CAST(v.value AS INTEGER)
-    ELSE 0 END FROM org_entitlement_values v WHERE v.org_id = ? AND v.key = 'scanning.staff'), 0)`;
 
 /**
  * The staff link of one org, as R5's link leaves it: one live link per org and person (kept, no second row), a

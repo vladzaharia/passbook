@@ -88,6 +88,12 @@ describe('PlatformInvitationOrgInput', () => {
     expect(CreatePlatformInvitationSchema.safeParse({ ...base, org: bare }).success).toBe(false);
   });
 
+  it('a new org takes no roles: it always gets an admin, so it is never Staff-only', () => {
+    expect(
+      CreatePlatformInvitationSchema.safeParse({ ...base, org: { ...created, roles: [] } }).success,
+    ).toBe(false);
+  });
+
   it('refuses a bad slug and fields of the other mode', () => {
     expect(
       CreatePlatformInvitationSchema.safeParse({ ...base, org: { ...created, slug: 'Bad Slug' } })

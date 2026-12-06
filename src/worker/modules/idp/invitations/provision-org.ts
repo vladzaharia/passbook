@@ -5,7 +5,6 @@ import { INVITE_PREFIX } from '../../../../shared/invitation-link.ts';
 import { DEFAULT_TIME_ZONE } from '../../../../shared/time-zone.ts';
 import type { Actor } from '../../../platform/actor.ts';
 import { bump } from '../../../platform/counters.ts';
-import { first } from '../../../platform/db.ts';
 import { entitlementsOf } from '../../../platform/entitlements.ts';
 import {
   AppError,
@@ -29,6 +28,7 @@ import { orgTakesLinks } from '../../scan/repo-staff-link.ts';
 import { localDate, localMidnight } from '../../usage/periods.ts';
 import { orgSlugTaken } from './repo-platform.ts';
 import type { NewOrgSpec } from './repo-platform-row.ts';
+import { liveStaffCount } from './repo-provision-staff.ts';
 
 const MINUTE = 60_000;
 
@@ -101,12 +101,8 @@ async function assertStaffEligible(ctx: ServiceContext, orgId: string): Promise<
   if (!(await orgTakesLinks(db, orgId)))
     throw new ConflictError(PROVISION_COPY.staffNotAvailable, 'PROVISION_STAFF_UNAVAILABLE');
   const limit = (await entitlementsOf(ctx, orgId))['scanning.staff'];
-  const used = await first<{ n: number }>(
-    db,
-    'SELECT COUNT(*) AS n FROM scan_staff WHERE org_id = ? AND disabled_at IS NULL AND practice = 0',
-    [orgId],
-  );
-  if (limit !== null && !(typeof limit === 'number' && (used?.n ?? 0) < limit))
+  const used = await liveStaffCount(db, orgId);
+  if (limit !== null && !(typeof limit === 'number' && used < limit))
     throw new ConflictError(PROVISION_COPY.staffFull, 'PROVISION_STAFF_FULL');
 }
 

@@ -2,6 +2,30 @@
   "date": "2026-12-06",
   "changes": [
     {
+      "key": "GET /api/v1/me/access operation removed",
+      "class": "breaking",
+      "operationId": "me.getMeAccess",
+      "op": "GET /api/v1/me/access",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/me/passes 200.items[].livePaint: field removed",
+      "class": "breaking",
+      "operationId": "me.getMePasses",
+      "op": "GET /api/v1/me/passes",
+      "change": "200.items[].livePaint: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/me/passes/{id} 200.livePaint: field removed",
+      "class": "breaking",
+      "operationId": "me.getMePassesById",
+      "op": "GET /api/v1/me/passes/{id}",
+      "change": "200.livePaint: field removed",
+      "note": ""
+    },
+    {
       "key": "GET /api/v1/platform/invitations 200.items[].org.staff: field added",
       "class": "additive",
       "operationId": "platform-invitations.getPlatformInvitations",
@@ -39,7 +63,7 @@
       "operationId": "platform-invitations.postPlatformInvitations",
       "op": "POST /api/v1/platform/invitations",
       "change": "body.org|0.roles: default [] added",
-      "note": ""
+      "note": "An existing organization's roles may be empty when staff is true: the person gets the scan staff link and no Console membership."
     },
     {
       "key": "POST /api/v1/platform/invitations body.org|0.staff: optional input field added",
