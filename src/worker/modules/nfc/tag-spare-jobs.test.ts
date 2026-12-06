@@ -38,7 +38,7 @@ describe('a spares job takes tags (§1.3)', () => {
   });
 
   it('ends the job at its last item', async () => {
-    const jobId = await k.jobFor(mgr, '', 'none', 'pass', 'spares');
+    const jobId = await k.jobFor(mgr, '', 'none', 'user', 'spares');
     for (let i = 0; i < 5; i++) expect((await writeSpare(jobId)).status).toBe(200);
     expect(await jobOf(jobId)).toMatchObject({ done_count: 5, state: 'done' });
   });
