@@ -17,8 +17,8 @@ import {
 import { OrgRolePicker } from '@/web/ui/roles/index.ts';
 import { PlanCompareSheet } from '../../orgs/features/plan-compare-sheet.tsx';
 import { PlanPicker } from '../../orgs/features/plan-picker.tsx';
-import type { OrgSeats } from './org-seats.ts';
-import type { OrgRow } from './provision-draft.ts';
+import type { OrgSeats, RowSeats } from './org-seats.ts';
+import type { OrgRow, ProvisionDraft } from './provision-draft.ts';
 
 type Mode = OrgRow['mode'];
 

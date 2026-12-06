@@ -1,6 +1,6 @@
 import { PROVISION_COPY as COPY } from '@/shared/copy/platform-invite.ts';
 import type { WizardReviewSection } from '@/web/ui/index.ts';
-import { ROLE_LABELS } from '../../orgs/org-roles.ts';
+import { ROLE_LABELS } from '@/web/ui/roles/index.ts';
 import { needsOrg, type ProvisionDraft, rowStaff } from './provision-draft.ts';
 import type { RoleDef } from './provision-roles.ts';
 

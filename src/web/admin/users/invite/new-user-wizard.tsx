@@ -16,7 +16,7 @@ import { useOfferedPlanIds } from './offered-plans.ts';
 import { useRowSeats } from './org-seats.ts';
 import { OrgsStep } from './org-step.tsx';
 import { needsOrg, provisionBody, provisionErrors, useProvisionDraft } from './provision-draft.ts';
-import { provisionError } from './provision-errors.ts';
+import { provisionError, rowFieldKeys } from './provision-errors.ts';
 import { reviewSections } from './provision-review.ts';
 import { ALL_ROLES } from './provision-roles.ts';
 import { clearStash, stashDraft, stashedDraft } from './provision-stash.ts';
@@ -112,9 +112,7 @@ export function NewUserWizard({
       personal: 'access',
       platformAdmin: 'access',
       staff: 'access',
-      orgId: 'org',
-      roles: 'org',
-      slug: 'org',
+      ...Object.fromEntries(rowFieldKeys(d.orgs.length).map((k) => [k, 'org'])),
       'org.orgId': 'org',
       'org.roles': 'org',
       'org.name': 'org',
@@ -140,14 +138,14 @@ export function NewUserWizard({
         void client.invalidateQueries({ queryKey: ['orgs'] });
       setSent({ email: d.email.trim() });
     } catch (cause) {
-      if (!isStepUp(cause)) throw provisionError(cause);
+      if (!isStepUp(cause)) throw provisionError(cause, d);
       // The draft is kept for a full-page sign-in; a window leaves the wizard as it is at Review.
       stashDraft(d);
       requestStepUp({
         label: COPY.stepUp.label,
         retry: {
           label: COPY.stepUp.retry,
-          run: () => send().catch((e) => toast.error(provisionError(e), COPY.couldNotSend)),
+          run: () => send().catch((e) => toast.error(provisionError(e, d), COPY.couldNotSend)),
         },
       });
     }
