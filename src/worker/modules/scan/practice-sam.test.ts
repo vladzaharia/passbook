@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PRACTICE_MANAGER_PIN } from '../../../shared/staff-training/personas.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { findPracticeManager, practicePinApprover } from './practice-manager.ts';
@@ -284,6 +284,10 @@ describe('Sam Practice', () => {
 });
 
 describe('Sam Practice stays out of Live', () => {
+  beforeEach(async () => {
+    await sync(await headers(), await liveSession());
+  });
+
   it('is left out of the sign-in roster and the approvals check', async () => {
     const sam = await findPracticeManager(kit.ctx, kit.org.id);
     const roster = await staffListStmt(kit.env.DB, kit.org.id).all<{ id: string }>();
