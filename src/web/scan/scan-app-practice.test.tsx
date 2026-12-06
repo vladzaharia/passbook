@@ -28,6 +28,7 @@ describe('ScanApp on a Live session', () => {
       vi.fn(async (input: RequestInfo | URL) => {
         const url = String(input instanceof Request ? input.url : input);
         if (url.includes('/scan/session')) return json(sessionFixture());
+        if (url.includes('/scan/device/type')) return json({ type: 'scanner', configEpoch: 0 });
         return json([]);
       }),
     );
@@ -37,7 +38,7 @@ describe('ScanApp on a Live session', () => {
         <ScanApp />
       </QueryClientProvider>,
     );
-    await screen.findByTestId('scan-start', undefined, { timeout: 5000 });
+    await screen.findByTestId('scan-dock', undefined, { timeout: 5000 });
     await act(async () => {
       await new Promise((r) => setTimeout(r, 100));
     });
