@@ -128,7 +128,8 @@ export function createApiClient(deps: ApiClientDeps) {
     const data = await readBody(res);
     if (!res.ok) {
       const wait = Number(res.headers.get('retry-after'));
-      const error = problemToError(res.status, data, wait > 0 ? wait : undefined);
+      const headerId = res.headers.get('x-request-id') ?? res.headers.get('cf-ray') ?? undefined;
+      const error = problemToError(res.status, data, wait > 0 ? wait : undefined, headerId);
       // One dialog for every sensitive action, whichever screen made the call.
       if (isStepUp(error)) requestStepUp(error.signInUrl);
       if (

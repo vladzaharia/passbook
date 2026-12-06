@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-06",
+  "changes": [
+    {
+      "key": "GET /api/v1/scan/practice-kit/codes new operation",
+      "class": "additive",
+      "operationId": "scan.getScanPracticeKitCodes",
+      "op": "GET /api/v1/scan/practice-kit/codes",
+      "change": "new operation",
+      "note": "Scanner: practice codes of the Test kit for the No printout view; Test devices only, otherwise 404."
+    }
+  ]
+}

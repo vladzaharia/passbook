@@ -1,4 +1,5 @@
 /** The gallery's hardware views (`?visual=1&surface=hardware&view=&hw=&panel=1`). */
+import { ScanQrCode } from 'lucide-react';
 import { useState } from 'react';
 import { ScanPreviewScreen } from '../preview-screen.tsx';
 import { MenuTrigger } from '../ui/capsule.tsx';
@@ -7,9 +8,7 @@ import { OPERATOR_CASES, OperatorVisual } from '../visual-operator.tsx';
 import { HARDWARE_CASES, type HardwareCase, hardwareCase } from './fixtures.test-support.ts';
 import { panelRows } from './guide.ts';
 import { HardwarePanel } from './hardware-panel.tsx';
-import { HardwarePill } from './hardware-pill.tsx';
 import { hardwareItems } from './items.ts';
-import { pillIcons } from './pill-model.ts';
 
 function caseFromUrl(): HardwareCase {
   const hw = new URLSearchParams(location.search).get('hw');
@@ -25,7 +24,15 @@ export function VisualPill({ operator = false }: { operator?: boolean }) {
   const [testing, setTesting] = useState<string | null>(params.get('test'));
   return (
     <>
-      <HardwarePill icons={pillIcons(items)} onOpen={() => setOpen(true)} />
+      <button
+        type="button"
+        className="hw-open"
+        aria-label="Hardware"
+        data-testid="hardware-open"
+        onClick={() => setOpen(true)}
+      >
+        <ScanQrCode aria-hidden size={18} />
+      </button>
       {open ? (
         <HardwarePanel
           items={panelRows(items, { reads: live.reads, camera: !operator })}

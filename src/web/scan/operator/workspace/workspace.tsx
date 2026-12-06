@@ -114,7 +114,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
   const timeZone = session.workspace?.session.timeZone ?? session.scanner?.timeZone;
   const chip = sessionChip(session);
   const camera = useCamera(op, props.videoRef, !state.focused || state.loop.s === 'paused');
-  const { readiness, hideCard, refocus } = useWedgeReadiness(state, runtime);
+  const { readiness, reader, hideCard, refocus } = useWedgeReadiness(state, runtime);
   const scanCard = hideCard ? null : props.scanCard;
   // A boot or blocked card is a record too: on one column it must show over the list.
   const recordOpen = op.recordOpen || Boolean(scanCard);
@@ -221,7 +221,13 @@ export function OperatorWorkspace(props: WorkspaceProps) {
         />
         <div className="op-body" data-floor>
           <section className="op-list-pane" aria-label={OPERATOR_COPY.landmark.lists}>
-            <OperatorField op={op} readiness={readiness} camera={compact ? camera : null} />
+            <OperatorField
+              op={op}
+              readiness={readiness}
+              reader={reader}
+              camera={compact ? camera : null}
+              wide={compact ? null : camera}
+            />
             {call ? null : (
               <ViewTabs
                 views={views}

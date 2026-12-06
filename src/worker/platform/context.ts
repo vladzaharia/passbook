@@ -1,4 +1,5 @@
 import { createMiddleware } from 'hono/factory';
+import { safeBuildId, supportCode } from '../../shared/support-code.ts';
 import { scopeAppSessions } from './app-session-scope.ts';
 import type { AuthContext, AuthStores } from './auth.ts';
 import { type Clock, systemClock } from './clock.ts';
@@ -69,11 +70,18 @@ export function requestContext(options: ContextOptions) {
     }
     const stores = typeof options.stores === 'function' ? options.stores(c.env) : options.stores;
     c.set('stores', scopeAppSessions(c, stores));
-    const base = { requestId, build: c.env.CF_VERSION?.id };
+    const build = safeBuildId(c.env.CF_VERSION?.id);
+    const base = { requestId, supportCode: supportCode(requestId), build };
     c.set('log', options.logger ? options.logger(base) : createLogger(base));
     c.header('x-request-id', requestId);
     const started = clock.now();
     await next();
+    // An upgrade response (101 with a socket) is returned untouched.
+    if (build && c.res.status !== 101 && !(c.res as { webSocket?: unknown }).webSocket) {
+      // Copied: a static-asset response has immutable headers.
+      c.res = new Response(c.res.body, c.res);
+      c.res.headers.set('x-passbook-build', build);
+    }
     if (timing) {
       const { header, ...numbers } = timing.finish();
       if (header) c.res.headers.set('server-timing', header);

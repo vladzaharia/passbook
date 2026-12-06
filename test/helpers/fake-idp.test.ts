@@ -93,9 +93,16 @@ describe('fake IDP', () => {
     expect(await idp.setDisabled('ours', false, ctx)).toMatchObject({ result: 'enabled' });
     await expect(idp.setDisabled('theirs', false, ctx)).rejects.toThrow(/^IDP_NOT_MANAGED/);
     for (const s of ['pa', 'key', 'me']) {
-      await expect(idp.apply(s, { add: ['console'] }, ctx)).rejects.toThrow(/^IDP_REFUSED/);
+      if (s !== 'pa')
+        await expect(idp.apply(s, { add: ['console'] }, ctx)).rejects.toThrow(/^IDP_REFUSED/);
       await expect(idp.setDisabled(s, true, ctx)).rejects.toThrow(/^IDP_REFUSED/);
     }
+    idp.addAccount('old', { class: 'created', roles: ['platform_admin'], legacyAdmin: true });
+    await expect(idp.apply('old', { add: ['console'] }, ctx)).rejects.toThrow(/^IDP_REFUSED/);
+    // An admin-group member takes role edits from the drain, but not an override or a group.
+    await expect(
+      idp.apply('pa', { remove: ['console'] }, { ...ctx, override: true }),
+    ).rejects.toThrow(/^IDP_REFUSED/);
   });
 
   it('simulates the budget and the breaker', async () => {

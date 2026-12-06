@@ -49,6 +49,7 @@ export async function enableRolling(
     cause: actor.type === 'api_key' ? 'api' : 'admin',
     actor,
     force: true,
+    rolling: true,
     authority,
     extraChecks: [entitled('passes.rolling')],
     alsoCommit: (g, version) => {

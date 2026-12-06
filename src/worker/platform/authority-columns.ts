@@ -213,7 +213,8 @@ export const EPOCH_TABLES: EpochTable[] = [
       'pin_issued_binding',
       'pin_issue_repeats',
     ],
-    fixed: ['id', 'created_at', 'created_by'],
+    // practice (0558): set once at insert for the Test kit's practice manager; a trigger refuses any change.
+    fixed: ['id', 'created_at', 'created_by', 'practice'],
   },
   {
     table: 'scan_events',
@@ -257,6 +258,8 @@ export const EPOCH_TABLES: EpochTable[] = [
       'setup_template_id',
       'archived_at',
       'deleted_at',
+      // Read fresh at each sign-in, never captured into a fence (0558).
+      'require_practice',
     ],
     fixed: ['id', 'created_at', 'created_by'],
   },

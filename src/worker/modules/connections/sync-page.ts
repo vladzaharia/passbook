@@ -49,7 +49,7 @@ export async function fetchListPage(
   const context = await syncContext(sctx, p.connectionId, p.orgId, p.generation, p.mode);
   if (!context.conn) return { ok: false, result: stopped(null, true, p.cursor, context.staleCode) };
   const conn = context.conn;
-  const prep = await tryPrepare(sctx, conn);
+  const prep = await tryPrepare(sctx, conn, p.runId);
   if ('code' in prep) return { ok: false, result: stopped(prep, false, p.cursor) };
   if (!prep.def.listChanges) {
     const failure: Failure = { code: 'CONFIG', httpStatus: null, retryAfterMs: null };

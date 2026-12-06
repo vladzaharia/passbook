@@ -72,7 +72,7 @@ export const ROUND_COPY = {
   scanner: { name: 'Practice round', unit: 'steps', minutes: 5 },
   desk: { name: 'Desk practice', unit: 'chapters', minutes: 10 },
   approval: { name: 'Approval practice', unit: 'steps', minutes: 4 },
-  kiosk: { name: 'Opening the kiosk', unit: 'steps', minutes: 6 },
+  kiosk: { name: 'Opening the Lobby screen', unit: 'steps', minutes: 6 },
 } as const;
 
 export const CHAPTER_COPY = {
@@ -97,8 +97,8 @@ export const KIT_COPY = {
   pinLabel: 'Test only',
   practicePack: 'Practice pack',
   pocketCard: 'Pocket card',
-  kioskCard: 'Kiosk card',
-  kioskHeading: 'What the kiosk says',
+  kioskCard: 'Lobby screen card',
+  kioskHeading: 'What the Lobby screen says',
   situations: 'Situations',
 } as const;
 

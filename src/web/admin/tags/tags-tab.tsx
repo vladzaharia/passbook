@@ -50,7 +50,7 @@ export function TagsTab({ search }: { search: ScanningSearch }) {
   );
 }
 
-/** Tags, and Secure keys beside them: one more view of the same tab. */
+/** Tags, and TrueTag keys beside them: one more view of the same tab. */
 function TagsViews({
   orgId,
   search,

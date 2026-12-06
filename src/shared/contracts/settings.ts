@@ -123,7 +123,7 @@ export const PlatformSettingsSchema = z.object({
   'retention.photosMaxDays': maxDays('photos'),
   'retention.importsMaxDays': maxDays('imports'),
   'retention.webhooksMaxDays': maxDays('webhooks'),
-  /** Pass assistant kill switch. Off hides every entry point and stops running runs at the next call. */
+  /** Ask Buddy kill switch. Off hides every entry point and stops running runs at the next call. */
   'ai.enabled': z.boolean().default(true),
   /** US dollars the assistant may spend a month, in the platform zone. The provider-side limit is the backstop. */
   'ai.monthlyBudgetUsd': z.number().int().min(0).max(2000).default(190),

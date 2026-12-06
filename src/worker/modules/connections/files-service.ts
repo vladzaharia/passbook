@@ -190,6 +190,7 @@ export async function readDraft(ctx: ServiceContext, orgId: string, id: string):
 /** Reads the stored source again with another sheet or records path. Counts against the upload allowance. */
 export async function reparseDraft(
   ctx: ServiceContext,
+  actor: Actor,
   authority: ConnectionAuthority,
   id: string,
   patch: Patch,
@@ -218,7 +219,13 @@ export async function reparseDraft(
     rows: file.records.length,
     columns: file.columns.length,
   };
-  await updateDraft(ctx, { orgId, authority }, next, ctx.clock.now());
+  await updateDraft(
+    ctx,
+    { orgId, authority },
+    next,
+    ctx.clock.now(),
+    auditFile(actor, orgId, 'connection.file_reparse', null, next),
+  );
   await putSummary(ctx, orgId, id, summary);
   return draftDto(next, summary);
 }

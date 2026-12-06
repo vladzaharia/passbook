@@ -44,7 +44,7 @@ describe('every write on an archived session is fenced', () => {
     await archive(s.id);
     const base = `/scanning-sessions/${s.id}`;
     const kitRequest = {
-      pieces: ['door_guide'],
+      pieces: ['door_guide', 'pocket_cards', 'kiosk_card'],
       stations: { door: 1 },
       cards: {},
       setup: {
@@ -65,6 +65,10 @@ describe('every write on an archived session is fenced', () => {
     };
     const probes: Record<string, [string, unknown?]> = {
       'PATCH /api/v1/scanning-sessions/:id': [base, { name: 'x' }],
+      'PUT /api/v1/scanning-sessions/:id/require-practice': [
+        `${base}/require-practice`,
+        { requirePractice: 'required' },
+      ],
       'POST /api/v1/scanning-sessions/:id/hold': [`${base}/hold`, { action: 'clear' }],
       'POST /api/v1/scanning-sessions/:id/devices': [
         `${base}/devices`,
@@ -120,6 +124,14 @@ describe('every write on an archived session is fenced', () => {
             motif: kitRequest.motif,
           },
         },
+      ],
+      'POST /api/v1/scanning-sessions/:id/staff-kit/pocket-cards': [
+        `${base}/staff-kit/pocket-cards`,
+        kitRequest,
+      ],
+      'POST /api/v1/scanning-sessions/:id/staff-kit/lobby-card': [
+        `${base}/staff-kit/lobby-card`,
+        kitRequest,
       ],
     };
     const app = createApp({ stores: fake.stores });
