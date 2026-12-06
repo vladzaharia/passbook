@@ -5,7 +5,7 @@ import { setupStaffAdminTestKit, WireStaffSchema } from './staff-admin-test-fixt
 import { staffSessionFixture } from './staff-session-test-fixtures.ts';
 
 /** The column comes from this migration; a number change here is the only edit a renumbering needs. */
-const CAMERA_MIGRATION = '0559_scan_staff_camera';
+const CAMERA_MIGRATION = '0562_scan_staff_camera';
 
 const kit = setupStaffAdminTestKit();
 const fixture = staffSessionFixture();
