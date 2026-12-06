@@ -3147,15 +3147,6 @@
       ]
     },
     {
-      "code": "GUEST_CODE_EXHAUSTED",
-      "statuses": [
-        409
-      ],
-      "modules": [
-        "kiosk"
-      ]
-    },
-    {
       "code": "GUEST_CODE_NOT_ENABLED",
       "statuses": [
         409

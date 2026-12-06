@@ -58,7 +58,7 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   // The QuadCode row of a pass or print: written with the create, rotation, print mint and void, and the backfill job.
   pass_quad_codes: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   pass_rolling_marks: { org: null, edges: [edge('pass_id', 'pass_rolling', 'pass_id')] },
-  pass_rolling_quad_marks: { org: null, edges: [edge('pass_id', 'pass_rolling', 'pass_id')] },
+  pass_rolling_quad_marks: { org: null, edges: [edge('pass_id', 'passes')], pass: 'pass_id' },
   pass_rolling_state: { org: null, edges: [edge('pass_id', 'pass_rolling', 'pass_id')] },
   badge_device_supersedes: { org: null, edges: [edge('pass_id', 'passes')], pass: 'pass_id' },
   badge_move_acks: { org: null, edges: [edge('pass_id', 'passes')], pass: 'pass_id' },

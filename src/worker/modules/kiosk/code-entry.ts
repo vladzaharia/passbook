@@ -1,6 +1,9 @@
 import type { z } from 'zod';
 import type { KioskCodeSchema, KioskViewSchema } from '../../../shared/contracts/scan-kiosk.ts';
+import { normaliseQuadCode } from '../../../shared/quad-code.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { quadRefsOf } from '../quad-codes/derive.ts';
+import { livePassOfGuestRefs } from '../quad-codes/repo.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { type OrgCodeReservation, refundOrgCodeMiss, reserveOrgCodeMiss } from './code-caps.ts';
 import {
@@ -10,12 +13,10 @@ import {
   reserveKioskMiss,
   settleKioskMiss,
 } from './device-lock.ts';
-import { guestCodeDigest } from './guest-code.ts';
 import { cancelAdmitOnAct, issueHandles } from './handles.ts';
 import { admissibleOrNot, greetName, logCandidateFailure, serialTail } from './lookup.ts';
 import { withFloor } from './lookup-floor.ts';
 import { kioskSettingsOf, requireSelfCheckIn } from './lookup-gate.ts';
-import { passIdOfGuestCode } from './repo-guest-codes.ts';
 import { passRowsByIds } from './repo-lookup.ts';
 import { refundSharedMiss, reserveSharedMiss } from './shared-miss.ts';
 
@@ -27,8 +28,10 @@ const LOCKED: View = { screen: 'locked' };
 
 /** The pass a typed code opens, if it is live, active and one this kiosk's session lets in today. */
 async function passOfCode(ctx: ServiceContext, actor: ScanActor, code: string) {
-  const digest = await guestCodeDigest(ctx.env, actor.orgId, actor.mode, code);
-  const id = await passIdOfGuestCode(ctx.env.DB, actor.orgId, actor.mode, digest, ctx.clock.now());
+  const quad = normaliseQuadCode(code);
+  if (quad === null) return null;
+  const refs = await quadRefsOf(ctx.env, actor.orgId, actor.mode, quad);
+  const id = await livePassOfGuestRefs(ctx.env.DB, actor.orgId, actor.mode, refs, ctx.clock.now());
   if (!id) return null;
   try {
     const [pass] = await passRowsByIds(ctx.env.DB, actor.orgId, actor.mode, [id]);

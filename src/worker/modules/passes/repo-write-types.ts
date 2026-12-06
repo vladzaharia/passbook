@@ -67,6 +67,8 @@ export interface NewPassRow {
   scanCodeSeal: ScanCodeSeal;
   /** The row of the pass's QuadCode, planned before the grant; written with the pass. */
   quad?: QuadPlan;
+  /** The row of a guest pass's code, planned before the grant; written with the pass. */
+  guest?: QuadPlan;
   barcodeHash: string | null;
   lookupHash: string | null;
   execution: PassIssuanceExecution;

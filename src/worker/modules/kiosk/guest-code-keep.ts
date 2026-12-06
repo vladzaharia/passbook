@@ -3,6 +3,7 @@ import type { Personalization } from '../../../passkit/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { resolveTemplate } from '../passes/template-resolve.ts';
+import { assertNoGuestSentinel } from './guest-code.ts';
 
 /**
  * Every personalization write ends in one publish, so this is the one place a guest code is held: a write
@@ -25,6 +26,7 @@ export async function keepGuestCode(
   );
   const field = template.manifest.scan?.roles?.guestCode;
   const code = field ? current.personalization[field] : undefined;
+  assertNoGuestSentinel(next, field && typeof code === 'string' ? field : undefined);
   if (!field || typeof code !== 'string' || next[field] === code)
     return { personalization: next, template };
   return { personalization: { ...next, [field]: code }, template };

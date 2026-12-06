@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeOrg, makeScanner, setLimit } from '../../../../test/helpers/index.ts';
 import { run } from '../../platform/db.ts';
+import { guestTextOfPass } from '../quad-codes/guest-text.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { ORG_CODE_MISSES_PER_DAY, ORG_CODE_MISSES_PER_HOUR } from './code-caps.ts';
 import { LOCK_MS } from './device-lock.ts';
+import { mintGuest } from './guest-test-fixtures.ts';
 import { RESPONSE_FLOOR_MS } from './lookup-floor.ts';
 import { kioskSettings, pairKiosk } from './lookup-test-fixtures.ts';
 
@@ -23,11 +25,11 @@ const view = async (body: unknown, headers = kiosk) =>
     screen: string;
     rows?: { handle: string; firstName: string; serialTail: string }[];
   }>;
-const WRONG = { code: 'ZZZZZZ' };
+const WRONG = { code: '2222 2222' };
 
 async function issue(mode: 'live' | 'test' = 'live') {
   const pass = await kit.scanPass(tpl, { plan: 'guest', firstName: 'Anna' }, { mode });
-  return { pass, code: String(pass.personalization.memberNo) };
+  return { pass, code: await mintGuest(kit, pass, kit.clock.now() + 86_400_000) };
 }
 
 beforeEach(async () => {
@@ -56,7 +58,7 @@ describe('guest code entry', () => {
 
   it('reads the code as typed: any case, spaces and hyphens', async () => {
     const { code } = await issue();
-    const typed = `${code.slice(0, 3)}-${code.slice(3)}`.toLowerCase();
+    const typed = code.replace(' ', '-').toLowerCase();
     expect((await view({ code: typed })).screen).toBe('choose');
   });
 
@@ -72,8 +74,55 @@ describe('guest code entry', () => {
   it('answers see_desk to an unknown code and an expired one', async () => {
     const { code } = await issue();
     expect(await view(WRONG)).toEqual({ screen: 'see_desk' });
-    await run(kit.env.DB, 'UPDATE pass_guest_codes SET expires_at = ?', [kit.clock.now()]);
+    await run(kit.env.DB, "UPDATE pass_quad_codes SET expires_at = ? WHERE source = 'guest'", [
+      kit.clock.now(),
+    ]);
     expect(await view({ code })).toEqual({ screen: 'see_desk' });
+  });
+
+  it('gives identical bytes for every kind of miss, and each takes the lock budget', async () => {
+    const retired = await issue();
+    await mintGuest(kit, await kit.scanPass(tpl, { plan: 'guest' }));
+    const voided = await issue();
+    const nonGuest = await kit.scanPass(tpl, { plan: 'gold', firstName: 'Bo' });
+    await run(kit.env.DB, "UPDATE passes SET status = 'voided' WHERE id = ?", [voided.pass.id]);
+    await run(kit.env.DB, 'UPDATE pass_quad_codes SET retired_at = ? WHERE pass_id = ?', [
+      kit.clock.now(),
+      retired.pass.id,
+    ]);
+    const expired = await issue();
+    await run(kit.env.DB, 'UPDATE pass_quad_codes SET expires_at = ? WHERE pass_id = ?', [
+      kit.clock.now(),
+      expired.pass.id,
+    ]);
+    const { quadText } = await import('../../../shared/quad-code.ts');
+    const { quadOf } = await import('../quad-codes/derive.ts');
+    const printOf = quadText(
+      await quadOf(kit.env, {
+        source: 'pass',
+        orgId: kit.org.id,
+        mode: 'live',
+        fullKey: nonGuest.id,
+        gen: 0,
+        salt: 0,
+      }),
+    );
+    const bodies: string[] = [];
+    for (const code of [retired.code, expired.code, voided.code, printOf, '2222 2222']) {
+      const device = await pairKiosk(kit, tpl, withCode);
+      const res = await post({ code }, device.headers);
+      bodies.push(`${res.status} ${await res.text()}`);
+    }
+    expect(new Set(bodies).size).toBe(1);
+    expect(bodies[0]).toContain('see_desk');
+  });
+
+  it('hashes the unspaced code: spacing, case and hyphens all reach the same row', async () => {
+    const { code } = await issue();
+    for (const typed of [code.replace(' ', ''), code.toLowerCase(), code.replace(' ', ' - ')]) {
+      const device = await pairKiosk(kit, tpl, withCode);
+      expect((await view({ code: typed }, device.headers)).screen).toBe('choose');
+    }
   });
 
   it('answers see_desk to a code of another mode', async () => {
@@ -134,6 +183,13 @@ describe('guess caps', () => {
   it('does not count a hit', async () => {
     const { code } = await issue();
     for (let i = 0; i < 6; i++) expect((await view({ code })).screen).toBe('choose');
+  });
+
+  it('takes the code of a guest pass its create inserted', async () => {
+    const pass = await kit.scanPass(tpl, { plan: 'guest', firstName: 'Anna' });
+    const code = await guestTextOfPass(kit.ctx, pass);
+    expect(code).not.toBeNull();
+    expect((await view({ code })).screen).toBe('choose');
   });
 
   it('closes code entry on every kiosk of the org past the hourly cap', async () => {

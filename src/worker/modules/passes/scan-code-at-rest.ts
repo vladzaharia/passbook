@@ -45,6 +45,13 @@ export const SCAN_CODE_KIND: SecretKind = {
 };
 export const SCAN_CODE_SENTINEL = SCAN_CODE_KIND.sentinel;
 
+/** The guest slot's kind: the value is derived at emit from the pass's guest row, so storage holds only this. */
+export const GUEST_CODE_KIND: SecretKind = {
+  sentinel: '[[pb-guest-code]]',
+  reserved: () => new ValidationError('That value is reserved.', [], 'SCAN_CODE_RESERVED'),
+};
+export const GUEST_CODE_SENTINEL = GUEST_CODE_KIND.sentinel;
+
 declare const storedBrand: unique symbol;
 declare const openedBrand: unique symbol;
 /** A pass JSON that may be written to the database: the secret is replaced by its sentinel. */
@@ -132,3 +139,30 @@ export async function rosterHashOfColumn(column: string): Promise<string> {
 function isDigestColumn(column: string): boolean {
   return atRest.column && /^[0-9a-f]{64}$/.test(column);
 }
+
+/** A guest code in its spaced and unspaced forms. Both leave the stored JSON, whichever way a template prints it. */
+export function toStoredGuestJson<T extends PassJson>(json: T, text: string): T {
+  const spaced = redactSecret(GUEST_CODE_KIND, json, text);
+  // The sentinel the first pass wrote is not a clash: only the unspaced form is replaced here.
+  const pattern = new RegExp(escapeRegExp(text.replace(/\s+/g, '')), 'gi');
+  const stored = mapStrings(spaced, (s) => s.replace(pattern, () => GUEST_CODE_KIND.sentinel)) as T;
+  // Whatever the template did around the code, neither half of it may be left in what is stored.
+  const halves = text.split(/\s+/).filter((h) => h.length > 0);
+  const left = halves.map((h) => new RegExp(escapeRegExp(h), 'i'));
+  if (left.some((re) => JSON.stringify(stored).search(re) >= 0)) throw GUEST_CODE_KIND.reserved();
+  return stored;
+}
+
+/** The inverse of `toStoredGuestJson`: the spaced code in place of the sentinel. */
+export function openGuestJson<T extends PassJson>(stored: T, text: string): T {
+  return openSecret(GUEST_CODE_KIND, stored, text) as unknown as T;
+}
+
+/** The guest sentinel mapped to "": what a surface that never shows the code reads. */
+export function stripGuestJson<T extends PassJson>(stored: T): T {
+  return stripSecret(GUEST_CODE_KIND, stored) as unknown as T;
+}
+
+/** True when the JSON holds the guest sentinel. */
+export const hasGuestSentinel = (json: unknown): boolean =>
+  JSON.stringify(json).includes(GUEST_CODE_SENTINEL);

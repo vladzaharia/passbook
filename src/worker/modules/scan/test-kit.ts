@@ -59,6 +59,9 @@ export interface ScanKit extends Kit {
       /** The barcode message binding; the scan code by default. */
       barcode?: string;
       paper?: Record<string, unknown>;
+      /** Extra bindings after the base ones. */
+      bindings?: TemplateManifest['bindings'];
+      display?: TemplateManifest['display'];
     },
   ): Promise<string>;
   /** A real pass through the service (scan code, barcode hash and pass.json all written). */
@@ -259,8 +262,10 @@ export async function setupScanKit(options: Parameters<typeof setupKit>[0] = {})
         bindings: [
           ...kit.template.manifest.bindings,
           { to: { barcode: 0, prop: 'message' }, value: options.barcode ?? '{{pass.scanCode}}' },
+          ...(options.bindings ?? []),
         ],
         scan,
+        ...(options.display ? { display: options.display } : {}),
         ...(options.paper ? { paper: options.paper } : {}),
       } as TemplateManifest;
       const resolved = kit.registry.add({

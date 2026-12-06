@@ -8,9 +8,9 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { isPreviewOnlyOrg } from '../developer/fence.ts';
 import { ensurePlatformIdentity } from '../identities/repo.ts';
 import { PLATFORM_IDENTITY_ID } from '../identities/resolver.ts';
-import { withGuestCode } from '../kiosk/guest-code.ts';
+import { assertNoGuestSentinel, withGuestCode } from '../kiosk/guest-code.ts';
 import { indexKioskLookup } from '../kiosk/lookup-hook.ts';
-import { planPassQuad } from '../quad-codes/service.ts';
+import { isQuadCollision, planPassQuad, QuadCodeExhaustedError } from '../quad-codes/service.ts';
 import type { TemplateRelease } from '../templates/releases.ts';
 import { assertAccessInput } from './access-input.ts';
 import { brandedOrg } from './brand-layer.ts';
@@ -68,6 +68,7 @@ export async function createPassRowWithRelease(
     await ensurePlatformIdentity(ctx.env, ctx.clock.now(), ctx.log);
 
   const id = p.reservedPassId ?? p.passId ?? ctx.ids.id();
+  assertNoGuestSentinel(stamped);
   const { input, ...code } = await withGuestCode(ctx, p, id, template.manifest, stamped);
   const minted = await mintScanCode(ctx, { passId: id, orgId: p.orgId });
   const scanCode = minted.code;
@@ -94,6 +95,7 @@ export async function createPassRowWithRelease(
     templateId: template.id,
     templateVersion: template.version,
     personalization: input,
+    ...(code.text !== null ? { guestText: code.text } : {}),
     status: 'active',
   });
   // A public card's barcode is its scan code: a holder-typed value must never reach it.
@@ -128,7 +130,7 @@ export async function createPassRowWithRelease(
         'PASS_CONFLICT',
       );
     insertInFlight = true;
-    const inserted = await insertPass(ctx, {
+    const row: Parameters<typeof insertPass>[1] = {
       id,
       orgId: p.orgId,
       identityId: identity.id,
@@ -197,7 +199,17 @@ export async function createPassRowWithRelease(
       execution: p.execution,
       ...(p.joinKeys ? { joinKeys: p.joinKeys } : {}),
       now: ctx.clock.now(),
-    });
+    };
+    let inserted: Awaited<ReturnType<typeof insertPass>>;
+    try {
+      inserted = await insertPass(ctx, { ...row, ...(code.plan ? { guest: code.plan } : {}) });
+    } catch (error) {
+      // The salt was free when planned, so a taken reference is a true race. The pass is already signed with
+      // the planned code: fail the create (the batch rolled back) rather than store a different code.
+      if (!code.plan || !isQuadCollision(error)) throw error;
+      insertInFlight = false;
+      throw new QuadCodeExhaustedError();
+    }
     if (!inserted) {
       insertInFlight = false;
       if (uniqueExternalId && p.externalId) await assertExternalIdFree(db, scope, p.externalId);

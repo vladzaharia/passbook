@@ -48,3 +48,8 @@ CREATE TABLE pass_rolling_quad_marks (
 CREATE TRIGGER pass_rolling_seed_resets_quad_marks AFTER UPDATE OF handle_ref ON pass_rolling
 WHEN NEW.handle_ref IS NOT OLD.handle_ref
 BEGIN DELETE FROM pass_rolling_quad_marks WHERE pass_id = NEW.pass_id; END;
+
+-- Guest codes are rows of pass_quad_codes with source 'guest'; the old table goes with its triggers.
+DROP TRIGGER IF EXISTS pass_guest_codes_developer_no_live;
+DROP TRIGGER IF EXISTS pass_guest_codes_developer_no_live_update;
+DROP TABLE IF EXISTS pass_guest_codes;

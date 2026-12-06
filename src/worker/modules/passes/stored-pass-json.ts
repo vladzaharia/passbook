@@ -1,11 +1,15 @@
-import type { PassJson } from '../../../passkit/types.ts';
+import type { PassJson, Personalization } from '../../../passkit/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { guestTextOfPass } from '../quad-codes/guest-text.ts';
 import { readScanCodeSeal } from './repo-scan-code-seal.ts';
 import {
   atRest,
+  hasGuestSentinel,
+  openGuestJson,
   openPassJson,
   SCAN_CODE_SENTINEL,
   type StoredPassJson,
+  stripGuestJson,
   stripScanCode,
 } from './scan-code-at-rest.ts';
 import { revealScanCode, sealMissing } from './scan-code-seal.ts';
@@ -47,10 +51,31 @@ export async function openStored(
   stored: StoredPassJson,
   code?: string | null,
 ): Promise<PassJson> {
-  if (!atRest.redact) return stored;
+  const withGuest = await openGuest(ctx, pass, stored);
+  if (!atRest.redact) return withGuest;
   const opened = code === undefined ? await scanCodeOf(ctx, pass) : code;
-  assertCodeForSentinel(stored, opened);
-  return opened === null ? stored : openPassJson(stored, opened);
+  assertCodeForSentinel(withGuest, opened);
+  return opened === null ? withGuest : openPassJson(withGuest as StoredPassJson, opened);
+}
+
+/** A stored JSON holding the guest sentinel with the pass's guest code derived in its place (emit). */
+export async function openGuest<T extends PassJson>(
+  ctx: Pick<ServiceContext, 'env'>,
+  pass: { id: string; orgId: string },
+  json: T,
+): Promise<T> {
+  if (!hasGuestSentinel(json)) return json;
+  const text = await guestTextOfPass(ctx, pass);
+  return text === null ? stripGuestJson(json) : openGuestJson(json, text);
+}
+
+/** A pass's input with the guest sentinel replaced by its guest code, for a surface that renders from the input. */
+export async function guestInputOf(
+  ctx: Pick<ServiceContext, 'env'>,
+  pass: { id: string; orgId: string; personalization: Personalization },
+): Promise<Personalization> {
+  const input = pass.personalization as unknown as PassJson;
+  return (await openGuest(ctx, pass, input)) as unknown as Personalization;
 }
 
 /** `openStored` for a raw stored string. */
@@ -64,7 +89,8 @@ export async function openStoredPassJson(
 
 /** The JSON with the code's place left empty while the stored JSON holds the placeholder; unchanged otherwise. */
 export function stripStored<T extends PassJson>(json: T): T {
-  return atRest.redact ? (stripScanCode(json) as T) : json;
+  const bare = stripGuestJson(json);
+  return atRest.redact ? (stripScanCode(bare) as T) : bare;
 }
 
 /** A stored pass.json with the code's place left empty, for a surface that never shows it. */
