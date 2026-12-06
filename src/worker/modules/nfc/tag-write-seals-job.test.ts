@@ -70,7 +70,7 @@ describe('foreign seals', () => {
     await keySeal(p.pass.id, uid);
     const { res, body } = await begin(mgr, await k.jobFor(mgr, q.pass.id, 'password'), uid);
     expect(res.status).toBe(409);
-    expect(body.code).toBe('TAG_PASSWORD_LOCKED');
+    expect((body as unknown as { code: string }).code).toBe('TAG_PASSWORD_LOCKED');
   });
 
   it('are refused to a passes:operate person, who may not open them', async () => {
@@ -79,7 +79,7 @@ describe('foreign seals', () => {
     await keySeal(p.pass.id, uid);
     const { res, body } = await begin(mgr, await k.personJob(mgr, p.pass.id, 'pass_operator'), uid);
     expect(res.status).toBe(409);
-    expect(body.code).toBe('TAG_PASSWORD_LOCKED');
+    expect((body as unknown as { code: string }).code).toBe('TAG_PASSWORD_LOCKED');
   });
 
   it('are served to a scanning:manage creator on an unbound tag, whoever is signed in', async () => {

@@ -5243,12 +5243,6 @@
     "fix": "List the hosts and use one of their ids.",
     "retryable": false
   },
-  "KIOSK_APPROVAL_CAPPED": {
-    "title": "Too many kiosk approvals",
-    "when": "The kiosk asked for more staff approvals in a short window than allowed.",
-    "fix": "Wait a minute, then approve again.",
-    "retryable": true
-  },
   "KIOSK_NOT_FOUND": {
     "title": "Kiosk not found",
     "when": "The device id is not a kiosk in this session.",

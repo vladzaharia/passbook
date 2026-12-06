@@ -18,7 +18,6 @@ import {
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { tagsRefusal } from './policy.ts';
 import { activeBinding } from './repo-tag-bindings.ts';
-import { tagByRef } from './repo-tags.ts';
 import {
   endWrite,
   insertWrite,
@@ -30,6 +29,7 @@ import {
   writeById,
   writeByIdem,
 } from './repo-tag-writes.ts';
+import { tagByRef } from './repo-tags.ts';
 import { limitedKeyRefusal } from './route-access.ts';
 import { recogniseTag } from './systems/registry.ts';
 import { readableUid, tagRef } from './tag-ref.ts';

@@ -1,6 +1,7 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { grant } from '../../platform/authority.ts';
 import { grantedBatchWith } from '../../platform/authority-batch.ts';
+import { type GrantCond, tenantSql } from '../../platform/authority-cond.ts';
 import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type ScannerRow, scannerEpochsOf } from '../scan/repo-device.ts';
@@ -85,3 +86,15 @@ export async function writePinRehash(
     });
   });
 }
+
+/** Holds an admit to the refusal still being the kiosk's newest done scan, newest by (at, id). */
+export const noNewerKioskScan = (
+  scannerId: string,
+  refusal: { at: number; id: string },
+): GrantCond =>
+  tenantSql(
+    `NOT EXISTS (SELECT 1 FROM scans x WHERE x.org_id = {org} AND x.mode = {mode}
+       AND x.actor_key = ? AND x.state = 'done'
+       AND (x.at > ? OR (x.at = ? AND x.id > ?)))`,
+    [`s:${scannerId}`, refusal.at, refusal.at, refusal.id],
+  );
