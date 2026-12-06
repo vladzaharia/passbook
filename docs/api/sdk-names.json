@@ -2909,7 +2909,7 @@
   },
   "scan.getScanPracticeKitCodes": {
     "resource": "terminal.practice",
-    "method": "codes",
+    "method": "list",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
