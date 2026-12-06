@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { states } from '../../machine/fixtures.test-support.ts';
 import { setup } from './workspace.test-support.tsx';
@@ -50,14 +50,19 @@ describe('op-base', () => {
 });
 
 describe('op-reader', () => {
-  it('shows the reader card once a reader has read', async () => {
-    setup({ items: wedge('wedge') });
-    expect(await screen.findByTestId('op-reader')).toBeInTheDocument();
+  it('shows the reader card, with the ready line inside it, once a reader is set up', () => {
+    const { store } = setup({ items: [] });
+    expect(screen.queryByTestId('op-reader')).toBeNull();
+    act(() => store.dispatch({ type: 'reader', reader: { kind: 'barcode' } }));
+    const card = screen.getByTestId('op-reader');
+    expect(card.querySelector('.op-cap')?.textContent).toBe('Reader');
+    expect(card.textContent).toContain('Ready · scan a code');
+    expect(document.querySelector('.op-search-card .op-ready')).toBeNull();
     expect(document.querySelectorAll('.op-command .op-card')).toHaveLength(2);
   });
 
-  it('is absent when only other methods have scanned', () => {
-    setup({ items: wedge('camera') });
+  it('is absent from history alone', () => {
+    setup({ items: wedge('wedge') });
     expect(screen.queryByTestId('op-reader')).toBeNull();
   });
 });

@@ -27,7 +27,6 @@ import { OperatorField } from './command-field.tsx';
 import { useConsoleTier } from './console-tier.ts';
 import { DeskCoachSlot } from './desk-coach-slot.tsx';
 import { HelpSheet, shortcutsFor } from './help-sheet.tsx';
-import { InputCards } from './input-cards.tsx';
 import { InputModeContext } from './input-mode.ts';
 import { ListBody, searchLine } from './list-body.tsx';
 import { recordContext } from './record-context.ts';
@@ -227,7 +226,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
               readiness={readiness}
               reader={reader}
               camera={compact ? camera : null}
-              above={<InputCards op={op} camera={camera} reader={reader} compact={compact} />}
+              wide={compact ? null : camera}
             />
             {call ? null : (
               <ViewTabs

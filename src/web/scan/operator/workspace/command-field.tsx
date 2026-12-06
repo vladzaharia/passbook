@@ -11,6 +11,7 @@ import { searching } from '../operator-model.ts';
 import type { useOperator } from '../use-operator.ts';
 import type { CameraControl } from './camera-dock.tsx';
 import { searchField } from './focus.ts';
+import { InputCards } from './input-cards.tsx';
 import { useCurrentInputMode } from './input-mode.ts';
 
 const C = OPERATOR_COPY;
@@ -51,7 +52,6 @@ export function CommandField({
   pad = false,
   onPad,
   camera = null,
-  reader = true,
   above = null,
 }: {
   value: string;
@@ -65,8 +65,6 @@ export function CommandField({
   onPad?: (next: boolean) => void;
   /** Compact tier: the camera opens from the field, not from a dock. */
   camera?: CameraControl | null;
-  /** A reader has read this session. Without one the field stands alone, with no readiness line. */
-  reader?: boolean;
   /** The inputs that are present, as cards over the Search card. */
   above?: ReactNode;
 }) {
@@ -173,7 +171,7 @@ export function CommandField({
             </span>
           )}
         </div>
-        {offline || reader ? (
+        {offline ? (
           <p className="op-ready" data-state={readiness}>
             <span className="op-ready-live">
               <span className="op-pulse" aria-hidden />
@@ -197,13 +195,13 @@ export function OperatorField({
   readiness,
   camera = null,
   reader = true,
-  above = null,
+  wide = null,
 }: {
   op: ReturnType<typeof useOperator>;
   readiness: Readiness;
   camera?: CameraControl | null;
   reader?: boolean;
-  above?: ReactNode;
+  wide?: CameraControl | null;
 }) {
   const { ui, results } = op;
   const open = searching(ui);
@@ -220,8 +218,7 @@ export function OperatorField({
       pad={op.pad}
       onPad={op.setPad}
       camera={camera}
-      reader={reader}
-      above={above}
+      above={<InputCards op={op} camera={wide} reader={reader} readiness={readiness} />}
     />
   );
 }
