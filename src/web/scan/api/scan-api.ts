@@ -64,6 +64,7 @@ import {
 import { typeCalls } from '../type-switch/switch.ts';
 import { canReload, problemError, refuseSetupUrl, ScanApiError } from './errors.ts';
 import { resendSealed } from './resend.ts';
+import { acceptedCalls } from './scan-api-accepted.ts';
 import { badgeCalls } from './scan-api-badge.ts';
 import { diagnosticsCalls } from './scan-api-diagnostics.ts';
 import { helpCalls } from './scan-api-help.ts';
@@ -318,6 +319,7 @@ export function createScanApi(deps: ScanApiDeps) {
     ...helpCalls(request),
     ...badgeCalls(request),
     ...pushCalls(request),
+    ...acceptedCalls(request),
     ...typeCalls(request),
     ...diagnosticsCalls(request),
     signOutPerson: (body: z.infer<typeof SignOutRequestSchema>, call?: Call) =>
