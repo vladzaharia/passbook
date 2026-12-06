@@ -127,14 +127,12 @@ export function ErrorCard(props: ErrorCardProps) {
   const chip =
     m.audience === 'developer' ? m.statusLine : m.row.code ? String(m.status) : m.row.chip;
   // Staff and embedded cards carry no lockup row; a holder page shows the org's name.
-  const surfaceName =
-    m.surface && m.audience !== 'holder' ? `PassBook ${m.surface}` : undefined;
+  const surfaceName = m.surface && m.audience !== 'holder' ? `PassBook ${m.surface}` : undefined;
   const lockup =
     m.audience === 'staff' || embedded ? null : (
       <div
         className="ec-lockup"
-        role={surfaceName ? 'img' : undefined}
-        aria-label={surfaceName}
+        {...(surfaceName ? { role: 'img', 'aria-label': surfaceName } : {})}
       >
         {m.audience === 'holder' && m.org.name ? (
           <b>{m.org.name}</b>
