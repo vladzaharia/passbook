@@ -61,3 +61,16 @@
 .scan-shell[data-wide] .scan-tint[data-windowed] .scan-wash {
   inset-inline-start: calc((100% - var(--pane-w)) / 2 - var(--reticle-size) / 2 - 12px);
 }
+
+/* The LiveCode cue sits in the card's top-right, in a row of its own above the verdict; it grows leftward. */
+.scan-pane .scan-result:has(> .lcr) {
+  position: relative;
+  padding-block-start: 56px;
+}
+.scan-pane .scan-result > .lcr {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 16px;
+  z-index: 3;
+  max-width: calc(100% - 32px);
+}
