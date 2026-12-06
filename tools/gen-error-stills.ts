@@ -1,4 +1,4 @@
-// Writes public/error-stills/<scene>-<light|dark>-<wide|narrow>.png: each error scene's reduced-motion
+// Writes public/error-stills/<scene>-<light|dark>-<wide|mid|narrow>.png: each error scene's reduced-motion
 // still (its rest pose, behind the card's place), for the stage before the scene loads, under reduced
 // motion and when the scene's chunk fails. Part of `npm run gen`. Files are committed; a manifest holds
 // a hash of assets/error-scenes/** and this file, and the browser only starts when that hash changes.
@@ -12,7 +12,7 @@ import { SCENE_SLUGS } from '../src/web/ui/error-stage/scene-map.ts';
 const root = resolve(import.meta.dirname, '..');
 const src = join(root, 'assets/error-scenes');
 const out = join(root, 'public/error-stills');
-const SIZES = { wide: [1280, 800], narrow: [390, 844] } as const;
+const SIZES = { wide: [1280, 800], mid: [820, 860], narrow: [390, 844] } as const;
 const PAGE = { light: '#F6F8FF', dark: '#060912' } as const;
 
 export function sourceHash(): string {

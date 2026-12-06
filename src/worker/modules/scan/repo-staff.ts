@@ -272,17 +272,15 @@ export interface StaffBase {
   identify: boolean;
 }
 
-/** Stored camera defaults and identify flags by staff id: the activity read is at SQLite's column limit, so this rides beside it. */
+/** Stored camera defaults and identify flags by staff id: the activity read is at SQLite's column limit, so this runs on the zones trip. */
 export async function readStaffFlags(
   db: Db,
   orgId: string,
-  ids: string[],
 ): Promise<Map<string, { cameraDefault: ScanCameraSetting | null; identify: boolean }>> {
-  if (ids.length === 0) return new Map();
   const { results } = await stmt(
     db,
-    `SELECT id, camera_default, identify FROM scan_staff WHERE org_id = ? AND id IN (${ids.map(() => '?').join(',')})`,
-    [orgId, ...ids],
+    'SELECT id, camera_default, identify FROM scan_staff WHERE org_id = ? AND (camera_default IS NOT NULL OR identify = 1)',
+    [orgId],
   ).all<{ id: string; camera_default: ScanCameraSetting | null; identify: number }>();
   return new Map(
     results.map((r) => [r.id, { cameraDefault: r.camera_default, identify: !!r.identify }]),

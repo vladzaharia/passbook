@@ -27,6 +27,7 @@ const open = (secret = SECRET) => history.replaceState(null, '', `/invite#${secr
 
 beforeEach(() => {
   sessionStorage.clear();
+  localStorage.clear();
   window.turnstile = {
     render: vi.fn((_el, options: Record<string, unknown>) => {
       (options.callback as (token: string) => void)('ok');
@@ -56,7 +57,7 @@ describe('the invitation page', () => {
     expect(screen.getByRole('button', { name: copy.have })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: copy.signIn })).toHaveAttribute(
       'href',
-      '/auth/oidc/start?next=%2Finvite',
+      '/login?next=%2Finvite',
     );
   });
 
@@ -119,7 +120,11 @@ describe('the invitation page', () => {
       token: SECRET,
       turnstileToken: 'ok',
     });
-    expect(screen.getByRole('link', { name: copy.signIn })).toBeInTheDocument();
+    // /login discovery cannot find an account made a moment ago, so this link signs in at Polaris ID.
+    expect(screen.getByRole('link', { name: copy.signIn })).toHaveAttribute(
+      'href',
+      '/auth/oidc/start?next=%2Finvite',
+    );
   });
 
   it('confirms a platform invitation before signing in, then goes to sign-in when the server asks', async () => {
@@ -263,5 +268,46 @@ describe('the invitation page', () => {
     expect(await screen.findByText('This invitation is for a•••@agency.test.')).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: copy.create })).toBeInTheDocument();
     expect(screen.queryByText(copy.afterSetup)).toBeNull();
+  });
+
+  it('keeps the secret for a new tab when leaving for /login, and resumes there', async () => {
+    open();
+    await renderApp('/invite', { session: 'anon', handlers: previewed(preview()) });
+    await userEvent.click(await screen.findByRole('link', { name: copy.signIn }));
+    expect(JSON.parse(localStorage.getItem('passbook.invite.carry') ?? '{}').secret).toBe(SECRET);
+    sessionStorage.clear();
+    history.replaceState(null, '', '/invite');
+    document.body.innerHTML = '';
+    await renderApp('/invite', { session: 'anon', handlers: previewed(preview()) });
+    expect(await screen.findByRole('heading', { name: 'Join Agency' })).toBeInTheDocument();
+  });
+
+  it('ignores and removes an expired carried secret, and says to reopen the link', async () => {
+    localStorage.setItem(
+      'passbook.invite.carry',
+      JSON.stringify({ secret: SECRET, until: Date.now() - 1 }),
+    );
+    history.replaceState(null, '', '/invite');
+    await renderApp('/invite', { session: 'anon', handlers: previewed(preview()) });
+    expect(await screen.findByText(copy.otherDevice)).toBeInTheDocument();
+    expect(localStorage.getItem('passbook.invite.carry')).toBeNull();
+  });
+
+  it('clears the carried secret once accepted', async () => {
+    open();
+    localStorage.setItem(
+      'passbook.invite.carry',
+      JSON.stringify({ secret: SECRET, until: Date.now() + 60_000 }),
+    );
+    await renderApp('/invite', {
+      session: 'user',
+      handlers: {
+        ...previewed(preview()),
+        '/api/v1/invitations/accept': () =>
+          json({ outcome: 'joined', kind: 'member', orgName: 'Agency', membership: null }),
+      },
+    });
+    await userEvent.click(await screen.findByRole('button', { name: copy.accept }));
+    await waitFor(() => expect(localStorage.getItem('passbook.invite.carry')).toBeNull());
   });
 });

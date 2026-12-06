@@ -171,7 +171,7 @@ function buildCounts(
         }
         if (identifies) {
           identifiedAt = prepared.length;
-          prepared.push(identifiedTodayStmt(db, actorKey, orgId, mode, since));
+          prepared.push(identifiedTodayStmt(db, orgId, mode, since));
         }
       }
       return prepared;

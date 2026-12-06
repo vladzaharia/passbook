@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { run } from '../../platform/db.ts';
 import { localDayStart, planCounts } from './counts.ts';
 import { registerCountsCacheAuthorityCases } from './repo-counts-cache-authority-cases-test-fixtures.ts';
 import {
@@ -41,6 +42,25 @@ describe('event expected-count cache authority', () => {
     kit.clock.advance(60_000);
     expect((await read()).counts.event?.expected).toBe(2);
     expect(await cache(s.event.id)).toEqual({ expected: 2, expected_at: kit.clock.now() });
+  });
+  it('counts identifies across the org in this mode, whoever made them', async () => {
+    const s = await scenario();
+    const actor = await adminFor(s);
+    const seed = (key: string, mode: string, at: number) =>
+      run(
+        kit.env.DB,
+        `INSERT INTO scan_identifies (id, org_id, mode, scanner_id, actor_key, outcome, via, idempotency_key, at)
+         VALUES (?, ?, ?, ?, ?, 'not_found', 'lookup', ?, ?)`,
+        [kit.fx.ids.id(), kit.org.id, mode, s.scanner.id, key, kit.fx.ids.id(), at],
+      );
+    const now = kit.clock.now();
+    await seed(`scanner:${s.scanner.id}`, 'live', now);
+    await seed('staff:other', 'live', now);
+    await seed('staff:other', 'live', now - 3 * 86_400_000);
+    await seed('staff:other', 'test', now);
+    const plan = planCounts(kit.ctx, actor);
+    const { counts } = await plan.read(await kit.env.DB.batch(plan.stmts));
+    expect(counts.identified).toBe(2);
   });
   registerCountsCacheReadCases();
   registerCountsCacheAuthorityCases();
