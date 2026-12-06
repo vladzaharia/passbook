@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { useState } from 'react';
 import type { ScanSession } from '../../shared/contracts/scan-session.ts';
 import { SCAN_COPY } from '../../shared/copy/scan.ts';
 import { PHONE, useMediaQuery } from '../lib/media.ts';
@@ -17,7 +17,7 @@ import { capsuleStateOf, loopScreen, tagExtraActions, tintDismisses } from './lo
 import { nextChecking } from './machine/derive.ts';
 import type { ScanOutcome } from './machine/types.ts';
 import { useScanMachine } from './machine/use-scan-machine.ts';
-import { LazyOperatorPanel } from './operator/lazy-operator-panel.tsx';
+import { LazyOperatorPanel, LazyOperatorWorkspace } from './operator/lazy-operator-panel.tsx';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
 import { useVerdictHaptic } from './platform/use-verdict-haptic.ts';
@@ -41,10 +41,6 @@ import { useAccessUi } from './ui/use-access-ui.tsx';
 import { BarControlsHost, useBarState } from './ui/use-bar-controls.tsx';
 import { useOfflineSince } from './ui/use-offline-since.ts';
 import './buddy/beats.css';
-
-const OperatorWorkspace = lazy(() =>
-  import('./operator/workspace/workspace.tsx').then((m) => ({ default: m.OperatorWorkspace })),
-);
 
 export function ScanLoop({
   runtime,
@@ -289,18 +285,16 @@ export function ScanLoop({
   return (
     <DeskPracticeProvider practice={practice}>
       {workspace ? (
-        <Suspense fallback={null}>
-          <OperatorWorkspace
-            {...{ api, runtime, session, branding, logoUrl, menu, counts, announcement }}
-            modeLabel={modeLabel(session)}
-            chips={chipsNode}
-            testing={testChip}
-            scanCard={result && s.card && !s.block && !tags.card ? null : cardNode}
-            dock={tags.dock}
-            videoRef={videoRef}
-            onTitle={() => showPanel('shift')}
-          />
-        </Suspense>
+        <LazyOperatorWorkspace
+          {...{ api, runtime, session, branding, logoUrl, menu, counts, announcement }}
+          modeLabel={modeLabel(session)}
+          chips={chipsNode}
+          testing={testChip}
+          scanCard={result && s.card && !s.block && !tags.card ? null : cardNode}
+          dock={tags.dock}
+          videoRef={videoRef}
+          onTitle={() => showPanel('shift')}
+        />
       ) : (
         appView
       )}
