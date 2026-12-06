@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { OrgMembership } from '@/shared/contracts/org-membership.ts';
 import type { SessionResponse } from '@/shared/contracts/session.ts';
+import { LESSONS_KEY } from '../ui/lesson/progress.ts';
 import { setSessionPrincipalProvider } from './api.ts';
 import { ApiError } from './errors.ts';
 import { resetModeForTests, setMode } from './mode.ts';
@@ -71,6 +72,22 @@ describe('mode changes', () => {
     });
     expect(client.getQueryData(sessionQuery.queryKey)).toEqual(session);
     expect(client.getQueryData(membershipsQuery.queryKey)).toEqual(memberships);
+    client.clear();
+  });
+});
+
+describe('lesson progress and mode changes', () => {
+  afterEach(resetModeForTests);
+
+  it('a mode switch, which a lesson start causes, keeps the lesson progress', async () => {
+    resetModeForTests();
+    const client = createQueryClient();
+    const progress = { first: { tourId: 'first' } };
+    client.setQueryData(LESSONS_KEY, progress);
+    client.setQueryData(['admin', 'passes'], { items: ['live-pass'] });
+    setMode('test');
+    await vi.waitFor(() => expect(client.getQueryData(['admin', 'passes'])).toBeUndefined());
+    expect(client.getQueryData(LESSONS_KEY)).toEqual(progress);
     client.clear();
   });
 });

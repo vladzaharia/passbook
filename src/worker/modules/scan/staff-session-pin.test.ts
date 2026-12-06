@@ -63,6 +63,7 @@ describe('paired scanner staff sessions', () => {
       id: current.id,
       name: current.name,
       role: current.role,
+      cameraDefault: 'off',
     });
   });
 

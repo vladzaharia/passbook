@@ -9,6 +9,12 @@ const MACHINE = /^\/(?:api|hooks|wallet)(?:\/|$)/;
 const FORM = /^(?:application\/x-www-form-urlencoded|multipart\/form-data)/i;
 const PASS_LINK = /^\/p\/[^/]+(?:\/pass\.pkpass)?$/;
 
+/** What the error card shows of this request: its id (and the support code it yields) and the time. */
+export const errorSeen = (c: Context<AppBindings>) => ({
+  requestId: c.var.requestId,
+  now: c.var.clock.now(),
+});
+
 const isNavigation = (c: Context<AppBindings>) => c.req.method === 'GET' || c.req.method === 'HEAD';
 
 /**
@@ -53,15 +59,17 @@ export async function asBrowserPage(c: Context<AppBindings>, res: Response): Pro
   if (!(res.headers.get('content-type') ?? '').startsWith('application/problem+json')) return res;
   const nonce = c.var.nonce;
   const theme = requestTheme(c);
+  const seen = errorSeen(c);
   let html: string;
   if (res.status === 404 && PASS_LINK.test(c.req.path)) {
-    html = renderNotFoundPage(nonce, theme);
+    html = renderNotFoundPage(nonce, theme, seen);
   } else {
     const line = isNavigation(c) ? undefined : await detailOf(res);
     html = renderErrorPage({
       status: res.status,
       nonce,
       theme,
+      ...seen,
       retryAfter: retryAfterOf(res),
       ...(line ? { line } : {}),
       ...(isNavigation(c)

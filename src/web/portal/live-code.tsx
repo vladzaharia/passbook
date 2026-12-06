@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import type { LivePaint } from '@/shared/contracts/rolling-wallets.ts';
 import { HOLDER_LIVE_COPY as COPY } from '@/shared/copy/holder-live.ts';
 import { cn } from '../lib/cn.ts';
 import { Button, LivePlate, Skeleton } from '../ui/index.ts';
@@ -69,12 +70,15 @@ export function LiveCode({
   clock = realClock,
   intervalS,
   className,
+  paint,
 }: {
   passId: string;
   clock?: TileClock;
   /** Rotation interval; the countdown never runs longer than this. */
   intervalS?: number;
   className?: string;
+  /** The org's LiveCode colours; absent is Foil Run. */
+  paint?: LivePaint | null | undefined;
 }) {
   const { state, retry, ref } = useHolderLive(passId, { clock, intervalS });
   const offline = useSyncExternalStore(onNet, isOffline, () => false);
@@ -127,6 +131,8 @@ export function LiveCode({
       <div className="flex h-5 items-center">
         {state.kind === 'loading' ? null : (
           <LivePlate
+            paint={paint}
+            fresh={state.kind === 'live' ? state.svg : ''}
             state={
               offline
                 ? 'offline'

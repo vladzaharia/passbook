@@ -1,6 +1,16 @@
 import { act, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { IN_MS, LOGO_MS, OUT_MS, SurfaceLockup } from './surface-lockup.tsx';
+import { HELLO_DEADLINE_MS } from '../../lib/brand-timing.ts';
+import { IN_MS, OUT_MS, SurfaceLockup } from './surface-lockup.tsx';
+
+// The chunk's arrival and the logo's end are the test's to give, never a clock.
+let arrive: (m: unknown) => void = () => {};
+let endLogo: () => void = () => {};
+const playLogo = vi.fn(() => new Promise<void>((r) => (endLogo = r)));
+vi.mock('../use-brand-motion.ts', () => ({
+  loadedBrandMotion: () => null,
+  loadBrandMotion: () => new Promise((r) => (arrive = r)),
+}));
 
 function reducedMotion(reduce: boolean) {
   vi.stubGlobal(
@@ -18,6 +28,7 @@ const lockup = (c: HTMLElement) => c.querySelector('.wl-lk') as HTMLElement;
 const word = (c: HTMLElement) => c.querySelector('.wl-lk-word') as HTMLElement;
 
 beforeEach(() => {
+  playLogo.mockClear();
   vi.useFakeTimers();
   reducedMotion(false);
 });
@@ -33,11 +44,29 @@ describe('SurfaceLockup', () => {
     expect(word(container)).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('says hello after the mark: the word waits for the mark entrance', () => {
+  it('holds the bar and word while the mark plays, then starts them when it ends', async () => {
+    const { container } = render(<SurfaceLockup surface="Console" hello />);
+    expect(lockup(container)).toHaveAttribute('data-motion', 'hold');
+    expect(container.querySelector('svg.wl-mark')).toHaveAttribute('data-hello', 'true');
+    await act(async () => arrive({ playLogo, stopBrandMotion: vi.fn() }));
+    expect(playLogo).toHaveBeenCalled();
+    expect(lockup(container)).toHaveAttribute('data-motion', 'hold');
+    await act(async () => endLogo());
+    expect(lockup(container)).toHaveAttribute('data-motion', 'hello');
+  });
+
+  it('a chunk that misses the deadline skips the hello and starts the bar and word at once', () => {
+    const { container } = render(<SurfaceLockup surface="Console" hello />);
+    act(() => vi.advanceTimersByTime(HELLO_DEADLINE_MS));
+    expect(lockup(container)).toHaveAttribute('data-motion', 'hello');
+    expect(container.querySelector('svg.wl-mark')).not.toHaveAttribute('data-logo-motion');
+    expect(playLogo).not.toHaveBeenCalled();
+  });
+
+  it('under reduced motion the bar and word start at once', () => {
+    reducedMotion(true);
     const { container } = render(<SurfaceLockup surface="Console" hello />);
     expect(lockup(container)).toHaveAttribute('data-motion', 'hello');
-    expect(lockup(container).style.getPropertyValue('--wl-lk-wait')).toBe(`${LOGO_MS}ms`);
-    expect(container.querySelector('svg.wl-mark')).toHaveAttribute('data-hello', 'true');
   });
 
   it('on a surface switch, the old word goes back, then the new one comes out', () => {

@@ -1,0 +1,35 @@
+/* Sleep pose (src/web/scan/buddy/sleep.tsx). Eyes, Zs and the settle live in beats-1.css; this adds the
+   closed lids and the breathing. Motion is transform and opacity only, 4.8 s a breath. Reduced motion:
+   none of it moves. */
+.wl-buddy[data-pose="sleep"] [data-k="lids"] {
+  opacity: 1;
+}
+.wl-buddy:not([data-pose="sleep"]) [data-k="lids"] {
+  opacity: 0;
+}
+/* The Zs sit up and right of the card fan, on the background. */
+.wl-buddy[data-pose="sleep"] [data-k="zz"] {
+  translate: 9px -7px;
+}
+@keyframes wl-b-breathe {
+  50% {
+    scale: 1.012 1.022;
+  }
+}
+@keyframes wl-b-zz {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wl-buddy[data-pose="sleep"] [data-trunk] {
+    animation: wl-b-breathe 4.8s ease-in-out infinite;
+  }
+  .wl-buddy[data-pose="sleep"] [data-k="zz"] {
+    animation: wl-b-zz 4.8s ease-in-out infinite;
+  }
+}
