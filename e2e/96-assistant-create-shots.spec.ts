@@ -147,7 +147,7 @@ for (const [name, reason] of [
     const { org } = readSeed();
     await mock(page, { status: status({ available: false, reason }), run: run() });
     await page.goto(describePath(org.id));
-    await expect(page.getByText('The assistant is off')).toBeVisible();
+    await expect(page.getByText('Ask Buddy is off')).toBeVisible();
     await shoot(page, name);
   });
 }
