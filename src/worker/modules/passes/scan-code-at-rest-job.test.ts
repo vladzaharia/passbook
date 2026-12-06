@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { setAtRest } from '../../../../test/helpers/at-rest.ts';
 import { stagePendingCredentialTransfer } from '../../../../test/helpers/credential-transfer.ts';
-import { withoutTrigger } from '../../../../test/helpers/triggers.ts';
+import { stageLegacyScanCode } from '../../../../test/helpers/legacy-scan-code.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { createJobContext } from '../../platform/service-context.ts';
@@ -35,17 +35,19 @@ async function setup() {
     "DELETE FROM settings WHERE scope = 'system' AND key IN ('scan.backfillDone', 'passes.scanCodeAtRestDone')",
   );
   // Rows an earlier test left holding a plaintext code would keep the done flag from being set.
-  await withoutTrigger(kit.env.DB, 'pass_credential_transfer_pending_pass_guard', () =>
-    withoutTrigger(kit.env.DB, 'pass_credential_transfer_required', () =>
-      run(kit.env.DB, 'UPDATE passes SET scan_code = NULL WHERE length(scan_code) = 26'),
-    ),
+  await stageLegacyScanCode(
+    kit.env.DB,
+    'UPDATE passes SET scan_code = NULL WHERE length(scan_code) = 26',
   );
   // A pass as the plaintext writers left it: the code in the column, the barcode and a field.
   const make = async () => {
     kit.clock.advance(1);
     const pass = await makeLegacyScanPass(kit.fx, { orgId: kit.org.id, template });
     const code = nextCode();
-    await run(kit.env.DB, 'UPDATE passes SET scan_code = ? WHERE id = ?', [code, pass.id]);
+    await stageLegacyScanCode(kit.env.DB, 'UPDATE passes SET scan_code = ? WHERE id = ?', [
+      code,
+      pass.id,
+    ]);
     await run(
       kit.env.DB,
       `UPDATE pass_versions SET pass_json = json_set(pass_json, '$.barcodes',
@@ -56,11 +58,7 @@ async function setup() {
     return pass;
   };
   const ctx = createJobContext(kit.env, 'test', { clock: kit.clock });
-  // The conversion moves the column inside the batch; the migrated trigger of the time would refuse it.
-  const convert = () =>
-    withoutTrigger(kit.env.DB, 'pass_credential_transfer_required', () =>
-      convertScanCodesAtRest(ctx),
-    );
+  const convert = () => convertScanCodesAtRest(ctx);
   const flag = (key: string) =>
     first(kit.env.DB, "SELECT value FROM settings WHERE scope = 'system' AND key = ?", [key]);
   const setDone = (key: string) =>
@@ -252,9 +250,7 @@ it('treats a column that already holds 64 hex as converted', async () => {
   const { kit, make, convert, flag, setDone } = await setup();
   const pass = await make();
   const digest = await sha256Hex('anything');
-  await withoutTrigger(kit.env.DB, 'pass_credential_transfer_required', () =>
-    run(kit.env.DB, 'UPDATE passes SET scan_code = ? WHERE id = ?', [digest, pass.id]),
-  );
+  await run(kit.env.DB, 'UPDATE passes SET scan_code = ? WHERE id = ?', [digest, pass.id]);
   await setDone(BACKFILL_DONE);
   setAtRest({ column: true, redact: true });
   await convert();
@@ -267,6 +263,7 @@ it('does nothing while the switches are off', async () => {
   const pass = await make();
   const code = await codeOf(kit.env.DB, pass.id);
   await setDone(BACKFILL_DONE);
+  setAtRest({ column: false, redact: false });
   await convert();
   expect(await codeOf(kit.env.DB, pass.id)).toBe(code);
   expect(await flag(AT_REST_DONE)).toBeNull();

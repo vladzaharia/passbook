@@ -10,9 +10,9 @@ import { cleanCode, codeKeyOf } from '../scan/codes.ts';
  */
 
 /** Column half: `passes.scan_code` holds the digest. Off, it holds the code itself. */
-export const SCAN_CODE_AT_REST = false;
+export const SCAN_CODE_AT_REST = true;
 /** JSON half: the stored pass JSON holds the sentinel. Off, it holds the code itself. */
-export const SCAN_CODE_AT_REST_REDACT = false;
+export const SCAN_CODE_AT_REST_REDACT = true;
 
 const state = { column: SCAN_CODE_AT_REST, redact: SCAN_CODE_AT_REST_REDACT };
 
