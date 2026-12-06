@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-06",
+  "changes": [
+    {
+      "key": "GET /api/v1/me/passes/{id} 200.livePaint: field added",
+      "class": "additive",
+      "operationId": "me.getMePassesById",
+      "op": "GET /api/v1/me/passes/{id}",
+      "change": "200.livePaint: field added",
+      "note": "A rolling pass carries the organization's LiveCode brand paint, or null for the default."
+    },
+    {
+      "key": "GET /api/v1/me/passes 200.items[].livePaint: field added",
+      "class": "additive",
+      "operationId": "me.getMePasses",
+      "op": "GET /api/v1/me/passes",
+      "change": "200.items[].livePaint: field added",
+      "note": "A rolling pass carries the organization's LiveCode brand paint, or null for the default."
+    }
+  ]
+}

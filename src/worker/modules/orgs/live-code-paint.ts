@@ -28,7 +28,7 @@ export async function orgLiveCodePaint(
   const dark = resolve('dark');
   if (light.mode !== 'brand' && dark.mode !== 'brand') return null;
   return {
-    light: { ring: light.ring, head: light.head },
-    dark: { ring: dark.ring, head: dark.head },
+    light: { ring: [...light.ring] as [string, string, string], head: light.head },
+    dark: { ring: [...dark.ring] as [string, string, string], head: dark.head },
   };
 }

@@ -8,23 +8,20 @@
  * `env`, so tests never read the wall clock.
  */
 
-export interface LiveCodeMotionEnv {
-  /** Seed of the first mark; each attached mark takes the next one. Default: random. */
-  seed?: number;
-  timer?: { set: (fn: () => void, ms: number) => unknown; clear: (handle: unknown) => void };
-  /** True while the user asks for reduced motion. */
-  reduced?: () => boolean;
-  /** Calls back when the reduced-motion preference changes; returns the unsubscribe. */
-  watchReduced?: (cb: () => void) => () => void;
-  /** Calls back with whether the mark is on screen; returns the unsubscribe. */
-  observe?: (svg: Element, cb: (visible: boolean) => void) => () => void;
-}
+import type {
+  LiveCodeMotionEnv,
+  LiveCodeMotionHandle,
+  MotionAnim,
+  MotionEl,
+  MotionGlobals,
+} from './live-code-motion-types.ts';
 
-export interface LiveCodeMotionHandle {
-  /** A new code arrived: pops come sooner and the ring laps fast for a moment. */
-  fresh: () => void;
-  dispose: () => void;
-}
+export type {
+  LiveCodeMotionEnv,
+  LiveCodeMotionHandle,
+  MotionAnim,
+  MotionEl,
+} from './live-code-motion-types.ts';
 
 /* istanbul ignore next */
 export function createLiveCodeMotion(env: LiveCodeMotionEnv = {}) {
@@ -58,8 +55,9 @@ export function createLiveCodeMotion(env: LiveCodeMotionEnv = {}) {
     set: (fn: () => void, ms: number) => setTimeout(fn, ms),
     clear: (h: unknown) => clearTimeout(h as number),
   };
+  const g = globalThis as unknown as MotionGlobals;
   const query = () =>
-    typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+    typeof g.matchMedia === 'function' ? g.matchMedia('(prefers-reduced-motion: reduce)') : null;
   const reduced =
     env.reduced ||
     (() => {
@@ -70,15 +68,16 @@ export function createLiveCodeMotion(env: LiveCodeMotionEnv = {}) {
     env.watchReduced ||
     ((cb: () => void) => {
       const q = query();
-      if (!q || !q.addEventListener) return () => {};
+      if (!q?.addEventListener) return () => {};
       q.addEventListener('change', cb);
       return () => q.removeEventListener('change', cb);
     });
   const observe =
     env.observe ||
-    ((svg: Element, cb: (visible: boolean) => void) => {
-      if (typeof IntersectionObserver !== 'function') return () => {};
-      const io = new IntersectionObserver((es) => {
+    ((svg: MotionEl, cb: (visible: boolean) => void) => {
+      const IO = g.IntersectionObserver;
+      if (typeof IO !== 'function') return () => {};
+      const io = new IO((es) => {
         const last = es[es.length - 1];
         if (last) cb(last.isIntersecting);
       });
@@ -124,11 +123,11 @@ export function createLiveCodeMotion(env: LiveCodeMotionEnv = {}) {
     return rows;
   };
 
-  const attach = (svg: SVGElement): LiveCodeMotionHandle => {
+  const attach = (svg: MotionEl): LiveCodeMotionHandle => {
     const r = prng(seed++);
-    const mods = (): SVGElement[] => {
-      const m = [...svg.querySelectorAll<SVGElement>('.lc-m')];
-      return m.length ? m : [...svg.querySelectorAll<SVGElement>('rect.lc-core')];
+    const mods = (): MotionEl[] => {
+      const m = Array.from(svg.querySelectorAll('.lc-m'));
+      return m.length ? m : Array.from(svg.querySelectorAll('rect.lc-core'));
     };
     const mode = (): string =>
       svg.classList.contains('lc-rc')
@@ -137,15 +136,17 @@ export function createLiveCodeMotion(env: LiveCodeMotionEnv = {}) {
           ? 'still'
           : 'open';
     const beat = (svg.getAttribute('data-beat') || '').split(',').filter(Boolean);
-    const clocks = new Map<SVGElement, unknown>();
-    const anims: Animation[] = [];
+    const run = (el: MotionEl, keys: Record<string, unknown>[], opts: Record<string, unknown>) =>
+      (el.animate as unknown as (k: unknown, o: unknown) => MotionAnim).call(el, keys, opts);
+    const clocks = new Map<MotionEl, unknown>();
+    const anims: MotionAnim[] = [];
     let visible = true;
     let dead = false;
     let out = 0;
     let fastTimer: unknown = null;
 
-    const popKeys = (m: SVGElement, lone: boolean): Keyframe[] => {
-      const rest = m.getAttribute('fill') || getComputedStyle(m).fill;
+    const popKeys = (m: MotionEl, lone: boolean): Record<string, unknown>[] => {
+      const rest = m.getAttribute('fill') || (g.getComputedStyle ? g.getComputedStyle(m).fill : '');
       const c = beat.length ? (beat[Math.floor(r() * beat.length)] as string) : rest;
       return lone
         ? [
@@ -162,7 +163,7 @@ export function createLiveCodeMotion(env: LiveCodeMotionEnv = {}) {
             { transform: 'scale(1)', fill: rest },
           ];
     };
-    const at = (m: SVGElement, ms: number) => {
+    const at = (m: MotionEl, ms: number) => {
       timer.clear(clocks.get(m));
       clocks.set(
         m,
@@ -171,7 +172,7 @@ export function createLiveCodeMotion(env: LiveCodeMotionEnv = {}) {
     };
     // Each module runs its own clock. At most half are in the out half of a pop at once; a blocked
     // module draws a fresh gap instead of waiting its turn.
-    const tick = (m: SVGElement) => {
+    const tick = (m: MotionEl) => {
       if (dead || reduced() || mode() !== 'open') return void clocks.delete(m);
       const all = mods();
       const cap = Math.max(1, Math.floor(all.length / 2));
@@ -183,21 +184,20 @@ export function createLiveCodeMotion(env: LiveCodeMotionEnv = {}) {
           out--;
         }, dur * SPEC.out);
       }
-      if (typeof m.animate === 'function')
-        m.animate(popKeys(m, all.length === 1), { duration: dur });
+      if (typeof m.animate === 'function') run(m, popKeys(m, all.length === 1), { duration: dur });
       at(m, dur + between(r, SPEC.gap));
     };
 
-    const lapAnim = (): Animation | undefined => {
+    const lapAnim = (): MotionAnim | undefined => {
       const host = svg.closest('[data-lc-run]');
       if (!host || typeof host.getAnimations !== 'function') return undefined;
-      return host.getAnimations().find((a) => (a as CSSAnimation).animationName === 'lc-lap');
+      return host.getAnimations().find((a) => a.animationName === 'lc-lap');
     };
 
     // Reconnecting: the dashes drift round the track, each length easing on its own track.
     const startRc = () => {
       if (anims.length) return;
-      const segs = [...svg.querySelectorAll<SVGElement>('.lc-ring .lc-seg')];
+      const segs = Array.from(svg.querySelectorAll('.lc-ring .lc-seg'));
       const { n, lap, step, steps } = SPEC.rc;
       const lens = lengths(r);
       const ts = [0];
@@ -209,15 +209,17 @@ export function createLiveCodeMotion(env: LiveCodeMotionEnv = {}) {
           parseFloat((p.getAttribute('stroke-dasharray') || '').split(' ')[0] || '0') || 0;
         const o = (parseFloat(p.getAttribute('stroke-dashoffset') || '0') || 0) - head / 2;
         anims.push(
-          p.animate(
-            [{ strokeDashoffset: `${r3(o)}px` }, { strokeDashoffset: `${r3(o - 100)}px` }],
-            { duration: lap, iterations: Infinity, easing: 'linear' },
-          ),
+          run(p, [{ strokeDashoffset: `${r3(o)}px` }, { strokeDashoffset: `${r3(o - 100)}px` }], {
+            duration: lap,
+            iterations: Infinity,
+            easing: 'linear',
+          }),
         );
         if (segs.length !== n) return;
         const opt = { duration: T, iterations: Infinity };
         anims.push(
-          p.animate(
+          run(
+            p,
             lens.map((row, i) => ({
               strokeDasharray: `${row[j]} ${r3(100 - (row[j] as number))}`,
               offset: (ts[i] as number) / T,
@@ -225,7 +227,8 @@ export function createLiveCodeMotion(env: LiveCodeMotionEnv = {}) {
             })),
             opt,
           ),
-          p.animate(
+          run(
+            p,
             lens.map((row, i) => ({
               strokeDashoffset: `${r3((row[j] as number) / 2)}px`,
               offset: (ts[i] as number) / T,
@@ -275,7 +278,9 @@ export function createLiveCodeMotion(env: LiveCodeMotionEnv = {}) {
         for (const el of mods()) at(el, between(r, SPEC.soon));
         const a = lapAnim();
         if (!a) return;
-        const timing = a.effect && a.effect.getComputedTiming();
+        const timing = (
+          a.effect as { getComputedTiming(): { duration?: unknown } } | null | undefined
+        )?.getComputedTiming();
         const ms = timing && typeof timing.duration === 'number' ? timing.duration : SPEC.lap;
         const fast = ms / SPEC.fresh;
         a.playbackRate = fast;

@@ -218,6 +218,10 @@ describe('assets/livecode', () => {
       }
     }
     expected.set(
+      `live-code-sealed-modules-${name}.svg`,
+      liveCodeSvgString({ tone, scheme, state: 'sealed', size: 24, bake: true }),
+    );
+    expected.set(
       `live-code-lockup-${name}.svg`,
       liveCodeSvgString({ form: 'lockup', tone, scheme, bake: true }),
     );
@@ -231,7 +235,7 @@ describe('assets/livecode', () => {
 
   it('ships every file with no <text>, no font and no token', () => {
     expect(files.sort()).toEqual([...expected.keys()].sort());
-    expect(files).toHaveLength(35);
+    expect(files).toHaveLength(38);
     for (const f of files) {
       const svg = readFileSync(join(dir, f), 'utf8');
       expect(svg, f).not.toMatch(/<text|font-family|Rubik|var\(--lc/);
