@@ -141,16 +141,17 @@ describe('foreign seals', () => {
     const uid = k.uidOf();
     await keySeal(p.pass.id, uid);
     const { res, body } = await begin(mgr, await k.jobFor(mgr, q.pass.id, 'password'), uid);
-    expect(res.status).toBe(200);
-    expect(body.previousPasswords).toBeUndefined();
+    expect(res.status).toBe(409);
+    expect(body.code).toBe('TAG_PASSWORD_LOCKED');
   });
 
   it('are refused to a passes:operate person, who may not open them', async () => {
     const p = await k.f.pass();
     const uid = k.uidOf();
     await keySeal(p.pass.id, uid);
-    const { body } = await begin(mgr, await personJob(mgr, p.pass.id, 'pass_operator'), uid);
-    expect(body.previousPasswords).toBeUndefined();
+    const { res, body } = await begin(mgr, await personJob(mgr, p.pass.id, 'pass_operator'), uid);
+    expect(res.status).toBe(409);
+    expect(body.code).toBe('TAG_PASSWORD_LOCKED');
   });
 
   it('are served to a scanning:manage creator on an unbound tag, whoever is signed in', async () => {
@@ -173,6 +174,22 @@ describe('foreign seals', () => {
     expect((await k.abort(mgr, same.body.id)).status).toBe(200);
     const foreign = await begin(mgr, await personJob(mgr, other.pass.id, 'manager'), uid);
     expect(foreign.body.previousPasswords).toBeUndefined();
+  });
+
+  it('let one of two parallel starts through a cap of 1 (N1)', async () => {
+    const p = await k.f.pass();
+    const [u1, u2] = [k.uidOf(), k.uidOf()];
+    await keySeal(p.pass.id, u1);
+    await keySeal(p.pass.id, u2);
+    const job = await personJob(mgr, p.pass.id, 'manager');
+    const both = await Promise.all([begin(mgr, job, u1), begin(mgr, job, u2)]);
+    expect(both.map((r) => r.res.status).sort()).toEqual([200, 409]);
+    const opened = await all<{ n: number }>(
+      k.db(),
+      "SELECT COUNT(*) AS n FROM audit_log WHERE action = 'tag.password.opened' AND json_extract(detail, '$.source') = 'retained' AND target_id IN (SELECT id FROM nfc_tag_writes WHERE job_id = ?)",
+      [job],
+    );
+    expect(opened[0]?.n).toBe(1);
   });
 
   it('stop at the job cap with TAG_PASSWORD_LOCKED, and the same tag again is not counted twice', async () => {
