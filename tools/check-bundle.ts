@@ -124,6 +124,46 @@ export const PRINT_DESIGN_MARKER = 'print-design-module:';
 export const PRINT_ENGINE_BUDGET_BYTES = 70_000; // 62,335 B measured in sweep 29
 /** Each design's chunk, in gzip bytes. */
 export const PRINT_DESIGN_BUDGET_BYTES = 5_600; // 5,014 B measured for the poster design in sweep 34
+/** The Buddy rig carries its injected stylesheet id; every scene registers itself with `.scene("<slug>",`. */
+export const ERROR_RIG_MARKER = 'es-css';
+export const ERROR_SCENE_PATTERN = /\.scene\(["'`]([a-z-]+)["'`]/g;
+/** The shared rig chunk (rig, props, base styles), in gzip bytes. Measured 18,283 B; budget about 10 % over. */
+export const ERROR_RIG_BUDGET_BYTES = 20_100;
+/** Each scene's own chunk, in gzip bytes. Measured 7,481 B for the largest (bad-gateway); budget about 10 % over. */
+export const ERROR_SCENE_BUDGET_BYTES = 8_200;
+
+/** The rig and each error scene are lazy chunks: none may be in the entry, and each stays under its budget. */
+export function errorStageAssets(
+  read: (url: string) => string,
+  files: readonly string[],
+  entry: readonly string[],
+): { rig: number; scenes: Record<string, number>; errors: string[] } {
+  const js = files.filter((f) => f.endsWith('.js'));
+  const errors: string[] = [];
+  const rigFiles = js.filter((f) => read(f).includes(ERROR_RIG_MARKER));
+  const rig = rigFiles.reduce((sum, url) => sum + gzipSync(read(url)).length, 0);
+  if (rigFiles.length === 0) errors.push('error stage: no chunk carries the Buddy rig');
+  if (rig > ERROR_RIG_BUDGET_BYTES)
+    errors.push(`error stage rig gzip ${rig} B exceeds budget ${ERROR_RIG_BUDGET_BYTES} B`);
+  const scenes: Record<string, number> = {};
+  for (const url of js) {
+    const slugs = [
+      ...new Set([...read(url).matchAll(ERROR_SCENE_PATTERN)].map((m) => m[1] as string)),
+    ];
+    if (slugs.length === 0) continue;
+    const size = gzipSync(read(url)).length;
+    for (const slug of slugs) scenes[slug] = size;
+    if (slugs.length > 1) errors.push(`${url} carries error scenes ${slugs.join('+')}`);
+    if (size > ERROR_SCENE_BUDGET_BYTES)
+      errors.push(
+        `error scene ${slugs[0]} gzip ${size} B exceeds budget ${ERROR_SCENE_BUDGET_BYTES} B`,
+      );
+  }
+  for (const url of entry)
+    if (rigFiles.includes(url) || read(url).matchAll(ERROR_SCENE_PATTERN).next().done === false)
+      errors.push(`${url} is in the entry and carries the error stage`);
+  return { rig, scenes, errors };
+}
 /** Literal strings: this check matches text, so an identifier would not survive minification. */
 export const FORBIDDEN = [
   'cmdk-',
@@ -461,6 +501,14 @@ if (import.meta.main) {
     tour.errors.push(`tour engine gzip ${tourTotal} B exceeds budget ${TOUR_BUDGET_BYTES} B`);
   if (tour.errors.length > 0) {
     process.stderr.write(`${tour.errors.join('\n')}\n`);
+    failed = true;
+  }
+  const stage = errorStageAssets(read, assets, entry);
+  process.stdout.write(`error stage rig gzip: ${stage.rig} B\n`);
+  for (const [slug, size] of Object.entries(stage.scenes))
+    process.stdout.write(`error scene ${slug} gzip: ${size} B\n`);
+  if (stage.errors.length > 0) {
+    process.stderr.write(`${stage.errors.join('\n')}\n`);
     failed = true;
   }
   // Google and Samsung stay dark in every deployable Worker (docs/design/wallet-providers/e2e-release.md).
