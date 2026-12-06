@@ -16,10 +16,10 @@ import { duoPosture } from './platform/duo-division.ts';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
 import { useNativeCapabilities } from './platform/use-native-capabilities.ts';
-import { CheckingCard } from './result/checking-card.tsx';
 import type { Tint } from './result/result-frame.tsx';
 import { VerdictCard } from './result/verdict-card.tsx';
 import type { DockApproval } from './ui/approval-dock.tsx';
+import { CheckingSlot } from './ui/checking/checking-slot.tsx';
 import { DoorDock } from './ui/door-dock.tsx';
 import type { StripEntry } from './ui/last-scan-strip.tsx';
 import { RecentList } from './ui/recent-scans.tsx';
@@ -42,7 +42,7 @@ function useStaticStore(recent: Recent[], at: number) {
 export interface ScanPreviewScreenProps {
   /** None: the door is ready for the next code. */
   outcome: ScanOutcome | null;
-  /** The read is out and the verdict is not back: the card slot shows Checking… */
+  /** The read is out and the verdict is not back: the card slot shows the Checking pass indicator */
   checking?: boolean;
   /** The camera layer; a plain stage when absent. */
   camera?: ReactNode;
@@ -234,7 +234,7 @@ export function ScanPreviewScreen({
         }
         card={
           checking ? (
-            <CheckingCard />
+            <CheckingSlot />
           ) : outcome ? (
             <VerdictCard
               outcome={outcome}
