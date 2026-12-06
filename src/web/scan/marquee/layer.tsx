@@ -1,4 +1,8 @@
-import { CUSTOMER_REASON_SUB, type CustomerSub } from '../../../shared/copy/scan-customer.ts';
+import {
+  CUSTOMER_COPY,
+  CUSTOMER_REASON_SUB,
+  type CustomerSub,
+} from '../../../shared/copy/scan-customer.ts';
 import { CustomerBuddy } from '../live/customer-buddy.tsx';
 import { figureSlots } from '../live/customer-draft.ts';
 import { ScanOrgLogo } from '../platform/scan-branding.tsx';
@@ -59,7 +63,10 @@ function Body({ c }: { c: LayerContent }) {
   const anonymous = SCREEN_ANONYMOUS.includes(c.tone);
   const allowed =
     c.sub && (Object.values(CUSTOMER_REASON_SUB) as unknown[]).includes(c.sub) ? c.sub : '';
-  const words = (anonymous ? undefined : c.title) || look.title;
+  const words =
+    c.tone === 'failed'
+      ? CUSTOMER_COPY.refusedLine
+      : (anonymous ? undefined : c.title) || look.title;
   const greet = anonymous ? '' : c.eyebrow;
   const line = anonymous ? allowed || look.hint : c.note || look.hint;
   switch (slot.kind) {
