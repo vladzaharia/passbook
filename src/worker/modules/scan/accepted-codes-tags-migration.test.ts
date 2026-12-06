@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import migration from '../../../../migrations/0563_accepted_codes_tags.sql?raw';
+import migration from '../../../../migrations/0564_accepted_codes_tags.sql?raw';
 import { makeSession } from '../../../../test/helpers/index.ts';
 import { first, run } from '../../platform/db.ts';
 import { createSessionStore } from '../auth/sessions.ts';
@@ -83,7 +83,7 @@ const expected: Record<string, string[] | undefined> = {
   none: undefined,
 };
 
-describe('0563 accepted codes tags', () => {
+describe('0564 accepted codes tags', () => {
   it.each(Object.keys(LEGACY))(
     'converts %s on scanners and sessions, dropping the legacy keys',
     async (name) => {
