@@ -54,6 +54,13 @@ import {
 import { rawScopeOf, resolveAdminScope } from './scope.ts';
 import { bindingExpired, boundStaff, markGuestRoute, nextStamping } from './staff-binding.ts';
 
+const ownBudget = (namespace: 'draft' | 'image' | undefined, id: string) =>
+  namespace === 'draft'
+    ? { limiter: 'RL_SCAN_DRAFT' as const, key: `d:${id}` }
+    : namespace === 'image'
+      ? { limiter: 'RL_SCAN_IMAGE' as const, key: `i:${id}` }
+      : undefined;
+
 export type { ScanActor } from './actor.ts';
 export type { GuardOptions } from './guard-credential.ts';
 
@@ -175,7 +182,7 @@ async function establish(
         c,
         auth.orgId,
         key ? `k:${key.keyId}:s:${auth.scannerId}` : `s:${auth.scannerId}`,
-        options.rateNamespace === 'draft' ? `d:${auth.scannerId}` : undefined,
+        ownBudget(options.rateNamespace, auth.scannerId),
         key?.row
           ? async () => {
               reads = await scannerGuardReads(ctx.env.DB, auth, key.row);
@@ -256,12 +263,7 @@ async function establish(
       actor.amr = session.amr;
       actor.role = role;
       actor.tenantAuthority = await captureScanTenantAuthority(ctx, session, authority);
-      await admit(
-        c,
-        actor.orgId,
-        actor.actorKey,
-        options.rateNamespace === 'draft' ? `d:${session.userId}` : undefined,
-      );
+      await admit(c, actor.orgId, actor.actorKey, ownBudget(options.rateNamespace, session.userId));
       if (
         actor.scanner &&
         !isStaffDeviceRole(actor.scanner.deviceRole) &&

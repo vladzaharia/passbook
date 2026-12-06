@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { useState } from 'react';
 import type { ScanSession } from '../../shared/contracts/scan-session.ts';
 import { PHONE, useMediaQuery } from '../lib/media.ts';
 import { getMode } from '../lib/mode.ts';
@@ -18,7 +18,7 @@ import { LoopMenu } from './loop-menu.tsx';
 import { loopScreen, tagExtraActions, tintDismisses } from './loop-screen.tsx';
 import type { ScanOutcome } from './machine/types.ts';
 import { useScanMachine } from './machine/use-scan-machine.ts';
-import { LazyOperatorPanel } from './operator/lazy-operator-panel.tsx';
+import { LazyOperatorPanel, LazyOperatorWorkspace } from './operator/lazy-operator-panel.tsx';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
 import { useScanThermal } from './platform/use-scan-thermal.ts';
@@ -36,14 +36,11 @@ import { modeLabel } from './ui/mode-label.ts';
 import type { CameraChoice } from './ui/scan-menu.tsx';
 import { ScanOverlays, type ScanPanel } from './ui/scan-overlays.tsx';
 import { setSessionZone } from './ui/session-time.ts';
-import { dockStrip } from './ui/strip-of.ts';
+import { dockStrip, stripOf } from './ui/strip-of.ts';
 import { useAccessUi } from './ui/use-access-ui.tsx';
+import { BarControlsHost, useBarState } from './ui/use-bar-controls.tsx';
 import { useOfflineSince } from './ui/use-offline-since.ts';
 import './buddy/beats.css';
-
-const OperatorWorkspace = lazy(() =>
-  import('./operator/workspace/workspace.tsx').then((m) => ({ default: m.OperatorWorkspace })),
-);
 
 export function ScanLoop({
   runtime,
@@ -126,6 +123,7 @@ export function ScanLoop({
   });
   const thermal = useScanThermal(runtime, dispatch, open);
   const tags = useTagUi({ runtime, session, api, state: s, result, open, dispatch });
+  const bar = useBarState({ runtime, session, badge, camera: s.camera, reader: tags.reader });
   const { practice, acc } = useLoopLayers({
     ...{ api, session, s, runtime, workspace },
     ...{ handheld, phone, result, verdictKey: l.s === 'verdict' ? l.since : l.s },
@@ -158,7 +156,7 @@ export function ScanLoop({
   });
   const testChip = <TestChip mode={scanner?.mode ?? getMode()} />;
   const chipsNode = (
-    <LoopChips {...{ s, now }} staff={session.staff} after={practice.chip}>
+    <LoopChips {...{ s, now }} checking={l.s === 'checking'} staff={session.staff} after={practice.chip}>
       {access.chips}
       {tags.chip}
     </LoopChips>
@@ -193,8 +191,13 @@ export function ScanLoop({
             status={s.camera}
             checking={l.s === 'checking' || l.s === 'applying'}
             result={Boolean(result) || l.s === 'paused' || Boolean(s.block) || tags.dim}
-            onRetry={runtime.camera.start}
-            reader={readerUsable}
+            stage={{
+              controls: bar.controls,
+              nfcOn: bar.nfcOn,
+              recent: stripOf(last, false, now),
+              onAction: bar.onCamera,
+              desk: operator,
+            }}
             out={handheld && access.direction?.value === 'out'}
           />
         )
@@ -243,6 +246,7 @@ export function ScanLoop({
           )}
         </>
       }
+      controls={<BarControlsHost bar={bar} onType={() => open(true)} />}
       strip={
         tags.strip ??
         dockStrip(s, last, Boolean(lastUndo), now, handheld ? { since: offlineSince } : undefined)
@@ -254,18 +258,16 @@ export function ScanLoop({
   return (
     <DeskPracticeProvider practice={practice}>
       {workspace ? (
-        <Suspense fallback={null}>
-          <OperatorWorkspace
-            {...{ api, runtime, session, branding, logoUrl, menu, counts, announcement }}
-            modeLabel={modeLabel(session)}
-            chips={chipsNode}
-            testing={testChip}
-            scanCard={result && s.card && !s.block && !tags.card ? null : cardNode}
-            dock={tags.dock}
-            videoRef={videoRef}
-            onTitle={() => showPanel('shift')}
-          />
-        </Suspense>
+        <LazyOperatorWorkspace
+          {...{ api, runtime, session, branding, logoUrl, menu, counts, announcement }}
+          modeLabel={modeLabel(session)}
+          chips={chipsNode}
+          testing={testChip}
+          scanCard={result && s.card && !s.block && !tags.card ? null : cardNode}
+          dock={tags.dock}
+          videoRef={videoRef}
+          onTitle={() => showPanel('shift')}
+        />
       ) : (
         appView
       )}

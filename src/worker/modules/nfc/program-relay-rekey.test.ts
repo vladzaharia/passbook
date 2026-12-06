@@ -9,9 +9,9 @@ import { type RelayHarness, relayHarness } from './program-relay-test-fixtures.t
 import { bytesToHex, hexToBytes } from './sun.ts';
 
 vi.mock('./ntag424/originality.ts', () => import('./program-originality-test-fixtures.ts'));
-vi.mock('./program-relay.ts', async (orig) => {
-  const m = await orig<typeof import('./program-relay.ts')>();
-  return { ...m, scannerProgramAuthority: vi.fn(m.scannerProgramAuthority) };
+vi.mock('./tag-jobs-authority.ts', async (orig) => {
+  const m = await orig<typeof import('./tag-jobs-authority.ts')>();
+  return { ...m, jobTagAuthority: vi.fn(m.jobTagAuthority) };
 });
 
 let h: RelayHarness;
@@ -46,77 +46,147 @@ const rekeyed = (sim: Ntag424Sim) => {
   return h.f.expectKeysMatch(sim);
 };
 
-describe('a Manager device rekeys a keyed tag', () => {
+describe('a device rekeys a keyed tag under its job', () => {
   for (const flag of [undefined, '0', '1']) {
     for (const transport of ['usb', 'builtin', 'ble', undefined]) {
       it(`with the flag ${flag ?? 'unset'} over ${transport ?? 'no transport'}`, async () => {
         await withFlag(flag, async () => {
           const sim = await keyed();
           const d = await h.device({ report: 'ios' });
-          const port = httpPort(viaDevice(d.scanner.headers), { transport });
+          const jobId = await h.rekeyJob(d.scanner.id, sim);
+          const port = httpPort(viaDevice(d.scanner.headers), { transport, jobId });
           await programTag(h.f.sendOf(sim), port, 'rekey');
-          expect(await h.granted()).toMatchObject({ manager: true, relay: { platform: 'device' } });
+          expect(await h.granted()).toMatchObject({
+            jobKind: 'rekey',
+            jobId,
+            relay: { platform: 'device' },
+          });
           await rekeyed(sim);
         });
       });
     }
   }
 
-  it('whatever the device reported, even nothing', async () => {
-    for (const report of ['android', 'browser', null] as const) {
+  it('on either native platform, whatever the staff member signed in', async () => {
+    for (const [report, staff] of [
+      ['android', 'desk'],
+      ['ios', null],
+    ] as const) {
       const sim = await keyed();
-      const d = await h.device({ report });
-      await programTag(h.f.sendOf(sim), httpPort(viaDevice(d.scanner.headers)), 'rekey');
+      const d = await h.device({ report, staff });
+      const jobId = await h.rekeyJob(d.scanner.id, sim);
+      await programTag(h.f.sendOf(sim), httpPort(viaDevice(d.scanner.headers), { jobId }), 'rekey');
       await rekeyed(sim);
     }
+  });
+
+  it('a completed program settles its job: done, one item, ended by the device', async () => {
+    const sim = await keyed();
+    const d = await h.device();
+    const jobId = await h.rekeyJob(d.scanner.id, sim);
+    const state = () =>
+      first<{
+        state: string;
+        done_count: number;
+        ended_by: string | null;
+        ended_at: number | null;
+      }>(h.db(), 'SELECT state, done_count, ended_by, ended_at FROM nfc_tag_jobs WHERE id = ?', [
+        jobId,
+      ]);
+    expect((await state())?.state).not.toBe('done');
+    await programTag(h.f.sendOf(sim), httpPort(viaDevice(d.scanner.headers), { jobId }), 'rekey');
+    await rekeyed(sim);
+    expect(await state()).toMatchObject({ state: 'done', done_count: 1, ended_by: 'device' });
+    expect((await state())?.ended_at).not.toBeNull();
   });
 
   it('a second rekey returns the versions to the first set', async () => {
     const sim = await keyed();
     const d = await h.device();
-    const port = () => httpPort(viaDevice(d.scanner.headers));
-    await programTag(h.f.sendOf(sim), port(), 'rekey');
+    // The first rekey settles its job, so the second one is a new job.
+    const port = async () =>
+      httpPort(viaDevice(d.scanner.headers), { jobId: await h.rekeyJob(d.scanner.id, sim) });
+    await programTag(h.f.sendOf(sim), await port(), 'rekey');
     sim.reattach();
-    await programTag(h.f.sendOf(sim), port(), 'rekey');
+    await programTag(h.f.sendOf(sim), await port(), 'rekey');
     expect(sim.tag.versions).toEqual([1, 1, 1, 1, 1]);
     await h.f.expectKeysMatch(sim);
   });
 });
 
 describe('a rekey is refused', () => {
-  it('to a desk staff device, before anything is held', async () => {
+  it('with no job: 403 TAG_JOB_REQUIRED, before anything is held', async () => {
     const sim = await keyed();
-    const d = await h.device({ staff: 'desk' });
+    const d = await h.device();
     const before = await h.programCount();
-    await h.refuses(await h.start(d.scanner.headers, await h.hello(sim, 'usb', 'rekey')), 'staff');
+    const r = await h.start(d.scanner.headers, await h.hello(sim, 'usb', 'rekey'));
+    expect(r.status, await r.clone().text()).toBe(403);
+    expect((await h.problem(r)).code).toBe('TAG_JOB_REQUIRED');
     expect(await h.programCount()).toBe(before);
   });
 
-  it('on a tag the org does not know', async () => {
-    const d = await h.device();
-    const r = await h.start(d.scanner.headers, await h.hello(h.sim(), 'usb', 'rekey'));
-    expect(r.status, await r.clone().text()).toBe(409);
-    expect((await h.problem(r)).code).toBe('TAG_NOT_REKEYABLE');
+  it('without a native app report, whatever the transport (native.platform is required)', async () => {
+    for (const report of ['browser', null] as const) {
+      const sim = await keyed();
+      const d = await h.device({ report });
+      const jobId = await h.rekeyJob(d.scanner.id, sim);
+      const before = await h.programCount();
+      await h.refuses(
+        await h.start(d.scanner.headers, await h.hello(sim, 'usb', 'rekey', jobId)),
+        'platform',
+      );
+      expect(await h.programCount()).toBe(before);
+    }
   });
-});
 
-describe('an admin through a managed setup', () => {
-  it('rekeys a keyed tag, every step under the same header', async () => {
+  it('with a stale report', async () => {
     const sim = await keyed();
-    const d = await h.device({ staff: null, report: 'ios' });
+    const d = await h.device({ reportAgeMs: 16 * 60_000 });
+    const jobId = await h.rekeyJob(d.scanner.id, sim);
+    await h.refuses(
+      await h.start(d.scanner.headers, await h.hello(sim, 'usb', 'rekey', jobId)),
+      'platform',
+    );
+  });
+
+  it("on a tag that is not the job's: 409 TAG_JOB_MISMATCH, nothing held", async () => {
+    const sim = await keyed();
+    const d = await h.device();
+    const jobId = await h.rekeyJob(d.scanner.id, sim);
+    const before = await h.programCount();
+    const r = await h.start(d.scanner.headers, await h.hello(h.sim(), 'usb', 'rekey', jobId));
+    expect(r.status, await r.clone().text()).toBe(409);
+    expect((await h.problem(r)).code).toBe('TAG_JOB_MISMATCH');
+    expect(await h.programCount()).toBe(before);
+  });
+
+  it("on another device's job, an ended job and an unknown job: the same 404", async () => {
+    const sim = await keyed();
+    const d = await h.device();
+    const jobId = await h.rekeyJob(d.scanner.id, sim);
+    const other = await h.device();
+    const body = await h.hello(sim, 'usb', 'rekey', jobId);
+    expect((await h.start(other.scanner.headers, body)).status).toBe(404);
+    expect((await h.start(d.scanner.headers, { ...body, jobId: h.f.kit.fx.ids.id() })).status).toBe(
+      404,
+    );
     await run(
       h.db(),
-      `INSERT INTO scanner_setups (scanner_id, org_id, mode, admin_session, admin_user_id)
-       VALUES (?, ?, 'live', 1, ?)`,
-      [d.scanner.id, h.f.kit.org.id, 'admin-1'],
+      "UPDATE nfc_tag_jobs SET state = 'cancelled', ended_at = ?, ended_by = 'device' WHERE id = ?",
+      [h.f.kit.clock.now(), jobId],
     );
-    const headers = { ...h.f.kit.admin(), 'x-passbook-scan-admin': '1' };
-    const scope = { ...h.scope, setupId: d.scanner.id };
-    // An admin's scope rides on every step, not only the start.
-    const post = (path: string, body: unknown) =>
-      h.f.kit.post(headers, path, { ...(body as object), scope });
-    await programTag(h.f.sendOf(sim), httpPort(post, { transport: 'usb' }), 'rekey');
-    await rekeyed(sim);
+    const r = await h.start(d.scanner.headers, body);
+    expect(r.status).toBe(409);
+    expect((await h.problem(r)).code).toBe('TAG_JOB_ENDED');
+  });
+
+  it('with a body that carries a purpose or a scope beside the job', async () => {
+    const sim = await keyed();
+    const d = await h.device();
+    const jobId = await h.rekeyJob(d.scanner.id, sim);
+    const body = await h.hello(sim, 'usb', 'rekey', jobId);
+    for (const extra of [{ purpose: 'rekey' }, { scope: h.scope }])
+      expect((await h.start(d.scanner.headers, { ...body, ...extra })).status).toBe(422);
   });
 });
 
@@ -135,7 +205,8 @@ describe('a hold that changes under a rekey', () => {
     const sim = await keyed();
     const before = await h.f.stored(sim);
     const d = await h.device();
-    const port = httpPort(viaDevice(d.scanner.headers), { transport: 'usb' });
+    const jobId = await h.rekeyJob(d.scanner.id, sim);
+    const port = httpPort(viaDevice(d.scanner.headers), { transport: 'usb', jobId });
     const started = await port.start(await h.hello(sim, 'usb', 'rekey'));
     await run(h.db(), 'UPDATE scan_staff SET auth_epoch = auth_epoch + 1 WHERE id = ?', [
       d.staff?.id ?? '',
@@ -173,7 +244,8 @@ describe('a rekey body against an open blank row', () => {
     const keys = sim.tag.keys.map((k) => bytesToHex(k as Uint8Array));
 
     const d = await h.device();
-    const r = await h.start(d.scanner.headers, await h.hello(sim, 'usb', 'rekey'));
+    const jobId = await h.rekeyJob(d.scanner.id, sim);
+    const r = await h.start(d.scanner.headers, await h.hello(sim, 'usb', 'rekey', jobId));
     expect(r.status, await r.clone().text()).toBeGreaterThanOrEqual(400);
     const row = await first<{ state: string; purpose: string }>(
       h.db(),

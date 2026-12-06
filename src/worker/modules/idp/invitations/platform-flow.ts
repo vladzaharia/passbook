@@ -267,7 +267,8 @@ export async function acceptPlatformInvite(
       outcome:
         (!invite.developer || hasDeveloperAccess(session.roles)) &&
         (!platformHasOrg(invite) || has('console')) &&
-        (!invite.personal || has('personal'))
+        (!invite.personal || has('personal')) &&
+        (!invite.platformAdmin || has('admin'))
           ? 'joined'
           : 'refresh',
       kind: 'platform',

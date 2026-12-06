@@ -19,7 +19,7 @@ const door = (a: Pick<Addon, 'id' | 'name' | 'iconKey' | 'plans'> & Partial<Addo
 export const ADDONS_DOOR_V1: readonly Addon[] = [
   door({
     id: 'desk-approvals',
-    name: 'Desk console and approvals',
+    name: 'Operator and approvals',
     grants: [
       { key: 'scanning.desk', set: 1 },
       { key: 'scanning.approvals', set: 1 },
@@ -30,7 +30,7 @@ export const ADDONS_DOOR_V1: readonly Addon[] = [
   }),
   door({
     id: 'customer-screen',
-    name: 'Customer-facing screen',
+    name: 'Marquee',
     grants: [{ key: 'scanning.display', set: 1 }],
     includedFrom: 'standard',
     iconKey: 'customer-facing-screen',
@@ -38,7 +38,7 @@ export const ADDONS_DOOR_V1: readonly Addon[] = [
   }),
   door({
     id: 'self-check-in',
-    name: 'Self check-in kiosk',
+    name: 'Lobby',
     grants: [{ key: 'scanning.selfCheckIn', set: 1 }],
     includedFrom: 'standard',
     iconKey: 'self-check-in-kiosk',
@@ -64,7 +64,7 @@ export const ADDONS_DOOR_V1: readonly Addon[] = [
   }),
   door({
     id: 'kiosk-walk-ins',
-    name: 'Kiosk walk-ins and waivers',
+    name: 'Lobby walk-ins and waivers',
     grants: [{ key: 'scanning.kioskWalkIn', set: 1 }],
     includedFrom: 'business',
     requires: ['scanning.selfCheckIn'],

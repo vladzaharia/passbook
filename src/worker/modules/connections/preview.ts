@@ -134,7 +134,7 @@ export async function previewSync(
   const startedAt = sctx.clock.now();
   let loaded: Awaited<ReturnType<typeof prepare>>;
   try {
-    loaded = await prepare(sctx, conn);
+    loaded = await prepare(sctx, conn, { withLinked: false });
   } catch (error) {
     return failed(sctx, startedAt, error, id);
   }

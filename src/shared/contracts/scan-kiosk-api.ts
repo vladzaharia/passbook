@@ -20,6 +20,7 @@ import {
   KioskViewSchema,
   KioskWalkInSchema,
 } from './scan-kiosk.ts';
+import { KioskApprovePinSchema, KioskApproveSchema } from './scan-kiosk-approval.ts';
 
 /** `POST /scan`: camera, HID or NFC only. No manual entry, no raw pass id. */
 export const KioskScanSchema = z.strictObject({
@@ -27,6 +28,8 @@ export const KioskScanSchema = z.strictObject({
   method: z.enum(['camera', 'hid', 'nfc']),
   /** Names this scan, so a refusal can be raised to staff later as `kiosk_admit`. */
   scanId: IdSchema.optional(),
+  /** The `scanId` of the refused read on screen; a read that is a staff badge approves that refusal instead of scanning. */
+  approves: IdSchema.optional(),
 });
 
 /** `POST /scan/help`: the kiosk raises its own help or asks for an approval of its own scan. */
@@ -142,9 +145,11 @@ export const KIOSK_ALLOWED_ENDPOINTS: readonly KioskEndpoint[] = [
   ep('GET', '/scan/kiosk/live', 'answer', null, KioskLiveSnapshotSchema),
   ep('POST', '/scan/staff', 'answer', null, KioskStaffSessionSchema),
   ep('DELETE', '/scan/staff', 'answer', null, KioskStaffSessionSchema),
-  // Badge sign-in is the kiosk's second way into the staff menu (K2g); step-up and override stay off.
+  // Badge sign-in and see-desk approval; step-up and override stay off.
   ep('POST', '/scan/staff/badge', 'answer', BadgeSignInSchema, KioskStaffSessionSchema),
   ep('POST', '/scan/staff/badge/pin', 'answer', BadgePinSchema, KioskStaffSessionSchema),
+  ep('POST', '/scan/kiosk/approve/pin', 'refuse', KioskApprovePinSchema, KioskViewSchema),
+  ep('POST', '/scan/kiosk/approve', 'refuse', KioskApproveSchema, KioskViewSchema),
   ep('GET', '/scan/device/type', 'answer', null, null),
   ep('POST', '/scan/device', 'answer', null, KioskStaffSessionSchema),
   ep(

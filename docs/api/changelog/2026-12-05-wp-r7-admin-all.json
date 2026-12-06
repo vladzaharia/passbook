@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-05",
+  "changes": [
+    {
+      "key": "GET /api/v1/platform/invitations 200.items[].platformAdmin: field added",
+      "class": "additive",
+      "operationId": "platform-invitations.getPlatformInvitations",
+      "op": "GET /api/v1/platform/invitations",
+      "change": "200.items[].platformAdmin: field added",
+      "note": "Invitations report whether they make the person a Platform Admin."
+    },
+    {
+      "key": "POST /api/v1/platform/invitations 201.platformAdmin: field added",
+      "class": "additive",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "201.platformAdmin: field added",
+      "note": "Invitations report whether they make the person a Platform Admin."
+    },
+    {
+      "key": "POST /api/v1/platform/invitations body.platformAdmin: optional input field added",
+      "class": "additive",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "body.platformAdmin: optional input field added",
+      "note": "An invitation can also make the person a Platform Admin, which selects every role."
+    },
+    {
+      "key": "POST /api/v1/platform/invitations/{id}/resend 201.platformAdmin: field added",
+      "class": "additive",
+      "operationId": "platform-invitations.postPlatformInvitationsByIdResend",
+      "op": "POST /api/v1/platform/invitations/{id}/resend",
+      "change": "201.platformAdmin: field added",
+      "note": "Invitations report whether they make the person a Platform Admin."
+    }
+  ]
+}

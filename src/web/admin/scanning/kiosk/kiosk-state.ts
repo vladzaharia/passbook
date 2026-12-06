@@ -84,6 +84,7 @@ export const SCREEN_NAME: Record<NonNullable<KioskStatus['screen']>, string> = {
   choose: 'Choosing',
   partial: 'Part of a group',
   see_desk: 'See the desk',
+  staff_approve: 'Staff approving',
   locked: 'Locked',
   paused: 'Paused',
   closed: 'Closed',

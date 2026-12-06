@@ -92,10 +92,12 @@ export function createFakeIdp(options: FakeIdpOptions = {}): FakeIdp {
   const lease = (key: string): void => {
     if (leases.has(key)) refuse('IDP_CONFLICT');
   };
-  const protect = (subject: string, a: FakeAccount): void => {
+  /** `roleEdit`: a role edit by the drain, which a member of the canonical admin group takes. */
+  const protect = (subject: string, a: FakeAccount, roleEdit = false): void => {
     if (
       a.isAdmin ||
-      a.roles.has('platform_admin') ||
+      a.legacyAdmin ||
+      (!roleEdit && a.roles.has('platform_admin')) ||
       subject === options.keyUser ||
       subject === 'me'
     )

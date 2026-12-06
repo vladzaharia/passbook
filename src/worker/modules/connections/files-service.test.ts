@@ -119,7 +119,7 @@ describe('draft upload', () => {
     for (let i = 0; i < 29; i++) await takeUpload(kit.sctx, kit.org.id);
     const d = await draft();
     await expect(takeUpload(kit.sctx, kit.org.id)).rejects.toMatchObject({ status: 429 });
-    await expect(reparseDraft(kit.sctx, authority, d.id, {})).rejects.toMatchObject({
+    await expect(reparseDraft(kit.sctx, kit.actor, authority, d.id, {})).rejects.toMatchObject({
       status: 429,
     });
   });
@@ -143,11 +143,19 @@ describe('draft upload', () => {
       encoding: 'utf8' as const,
     };
     const d = await createDraft(kit.sctx, kit.actor, authority, json);
-    const again = await reparseDraft(kit.sctx, authority, d.id, { recordsPointer: '/a' });
+    const again = await reparseDraft(kit.sctx, kit.actor, authority, d.id, {
+      recordsPointer: '/a',
+    });
     expect(again).toMatchObject({ rows: 1, recordsPointer: '/a' });
     expect(again.columns.map((c) => c.label)).toEqual(['id']);
+    const audited = await kit.env.DB.prepare(
+      "SELECT detail FROM audit_log WHERE action = 'connection.file_reparse' AND org_id = ?",
+    )
+      .bind(kit.org.id)
+      .all<{ detail: string }>();
+    expect(audited.results).toHaveLength(1);
     await expect(
-      reparseDraft(kit.sctx, authority, d.id, { recordsPointer: '/nope' }),
+      reparseDraft(kit.sctx, kit.actor, authority, d.id, { recordsPointer: '/nope' }),
     ).rejects.toMatchObject({ code: 'FILE_RECORDS_NOT_FOUND' });
   });
 

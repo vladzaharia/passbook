@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { lazy } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { STATE_COPY } from '@/shared/copy/states.ts';
 import { ChunkBoundary } from './chunk-boundary.tsx';
 
 describe('ChunkBoundary', () => {
@@ -15,7 +16,7 @@ describe('ChunkBoundary', () => {
       </ChunkBoundary>,
     );
     expect(screen.getByText('Loading')).toBeTruthy();
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load this page');
+    expect(await screen.findByRole('alert')).toHaveTextContent(STATE_COPY.errorTitle);
     expect(screen.getByRole('button', { name: 'Reload' })).toBeTruthy();
   });
 });

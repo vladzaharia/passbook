@@ -61,8 +61,8 @@ describe('session pickers', () => {
     expect(within(dialog).getByRole('button', { name: 'Remove Pool' })).toBeInTheDocument();
     expect(within(dialog).getByText(/2 of 8\./)).toBeInTheDocument();
     await user.click(within(dialog).getByRole('radio', { name: /^Out/ }));
-    await reachStep(user, dialog, 'Set the customer screen');
-    await user.click(within(dialog).getByRole('switch', { name: 'Customise the customer screen' }));
+    await reachStep(user, dialog, 'Set the Marquee');
+    await user.click(within(dialog).getByRole('switch', { name: 'Customise the Marquee' }));
     await user.type(within(dialog).getByRole('textbox', { name: 'Welcome' }), 'Tap to enter');
     await user.click(within(dialog).getByRole('switch', { name: 'Greet by first name' }));
     await user.click(await reach(user, dialog, 'Create session'));
