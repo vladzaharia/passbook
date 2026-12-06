@@ -214,7 +214,7 @@ export async function createPlatformInvitation(
   await assertMayInviteAdmin(ctx, actor, input.platformAdmin);
   // Platform Admin implies developer access, which the person signs in with to accept.
   const developer = input.developer || input.platformAdmin;
-  assertSupportSignsIn({ ...input, developer, org: input.orgs[0] });
+  assertSupportSignsIn({ ...input, developer, org: input.orgs.find((o) => !isStaffOnly(o)) });
   await assertLive(ctx, { developer, org: input.orgs.some((o) => !isStaffOnly(o)) });
   await assertGroupsKnown(ctx, input.groups);
   const orgNames: (string | null)[] = [];

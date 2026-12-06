@@ -148,6 +148,7 @@ export async function prepareProvisionOrg(
   expires: number,
 ): Promise<PreparedOrg> {
   if (!org) return { newOrg: null, orgInvitationId: null, orgName: null };
+  if (actor.principal.kind !== 'platform') throw new NotFoundError();
   // Staff only: no org invitation, so no membership is made at accept.
   if (isStaffOnly(org)) return { newOrg: null, orgInvitationId: null, orgName: orgDisplayName };
   if (org.mode === 'new')
@@ -156,7 +157,6 @@ export async function prepareProvisionOrg(
       orgInvitationId: null,
       orgName: org.name,
     };
-  if (actor.principal.kind !== 'platform') throw new NotFoundError();
   const now = ctx.clock.now();
   const id = ctx.ids.id();
   await insertInvitation(

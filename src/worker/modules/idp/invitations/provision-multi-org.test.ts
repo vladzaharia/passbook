@@ -358,7 +358,7 @@ describe('staff without Console', () => {
     );
   });
 
-  it('refuses a row with no roles and no staff, and a new org without Console roles', async () => {
+  it('refuses a row with no roles and no staff, and a new org row that carries a roles key', async () => {
     const empty = await invite({
       orgs: [{ mode: 'existing', orgId: r.orgId, roles: [], staff: false }],
     });
@@ -371,6 +371,21 @@ describe('staff without Console', () => {
       ],
     });
     expect(fresh.res.status).toBe(422);
+  });
+
+  it('refuses support beside a staff-only org with 422 and counts nothing', async () => {
+    const before = await rowsOf(
+      r,
+      "SELECT COUNT(*) AS n FROM counters WHERE key LIKE 'provision:%'",
+    );
+    const { res } = await invite({
+      support: true,
+      orgs: [{ mode: 'existing', orgId: r.orgId, roles: [], staff: true }],
+    });
+    await expectProblem(res, 422, 'PROVISION_SUPPORT_ALONE');
+    expect(
+      await rowsOf(r, "SELECT COUNT(*) AS n FROM counters WHERE key LIKE 'provision:%'"),
+    ).toEqual(before);
   });
 
   it('Console and Staff together make both', async () => {
@@ -486,5 +501,84 @@ describe('platform invitation state', () => {
       [r.h.clock.now(), two.id, r.addr(EMAIL)],
     );
     expect(await state()).toBe('revoked');
+  });
+});
+
+describe('accept races across orgs', () => {
+  const NOTHING = { members: 0, staff: 0 };
+  const written = async (userId: string) => ({
+    members: (await rowsOf(r, 'SELECT id FROM org_memberships WHERE user_id = ?', [userId])).length,
+    staff: (await staffRows(userId)).length,
+  });
+  const twoConsole = async () => {
+    const two = await secondOrg();
+    const inv = await made({
+      orgs: [
+        { mode: 'existing', orgId: r.orgId, roles: ['pass_operator'], staff: true },
+        { mode: 'existing', orgId: two.id, roles: ['read_only'], staff: true },
+      ],
+    });
+    return { two, inv };
+  };
+
+  it("grants nothing when a later org's paired invitation was revoked", async () => {
+    const { two, inv } = await twoConsole();
+    const p = await signedIn(inv.secret);
+    await run(
+      r.h.env.DB,
+      'UPDATE org_invitations SET revoked_at = ? WHERE org_id = ? AND email = ?',
+      [r.h.clock.now(), two.id, r.addr(EMAIL)],
+    );
+    await expectProblem(await accept(inv.secret, p.session.headers), 409, 'INVITATION_CONFLICT');
+    expect(await written(p.user.id)).toEqual(NOTHING);
+  });
+
+  it('refuses when the person already belongs to a later org, and writes nothing more', async () => {
+    const { two, inv } = await twoConsole();
+    const p = await signedIn(inv.secret);
+    await run(
+      r.h.env.DB,
+      `INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at, accepted_at) VALUES ('old', ?, 'dev@agency.test', '["read_only"]', 'h-old', 1, 2, 1)`,
+      [two.id],
+    );
+    await run(
+      r.h.env.DB,
+      "INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at) VALUES ('old-m', ?, ?, 'old', '[\"org_admin\"]', 1)",
+      [two.id, p.user.id],
+    );
+    await expectProblem(await accept(inv.secret, p.session.headers), 409, 'INVITATION_CONFLICT');
+    expect(await memberRoles(p.user.id)).toEqual({ [two.id]: '["org_admin"]' });
+    expect(await staffRows(p.user.id)).toEqual([]);
+  });
+
+  it('a staff-only accept grants nothing after the creator lost platform admin', async () => {
+    const inv = await made({
+      orgs: [{ mode: 'existing', orgId: r.orgId, roles: [], staff: true }],
+    });
+    const p = await signedIn(inv.secret);
+    await run(r.h.env.DB, 'UPDATE users SET last_roles = \'["user"]\' WHERE id != ?', [p.user.id]);
+    await expectProblem(await accept(inv.secret, p.session.headers), 400, 'INVITATION_INVALID');
+    expect(await written(p.user.id)).toEqual(NOTHING);
+  });
+
+  it('grants nothing when a later org was suspended between create and accept', async () => {
+    const { two, inv } = await twoConsole();
+    const p = await signedIn(inv.secret);
+    await run(r.h.env.DB, "UPDATE orgs SET status = 'suspended' WHERE id = ?", [two.id]);
+    await expectProblem(await accept(inv.secret, p.session.headers), 409, 'INVITATION_CONFLICT');
+    expect(await written(p.user.id)).toEqual(NOTHING);
+  });
+
+  it('a staff-only accept into a suspended org uses the invitation and says staff was skipped', async () => {
+    const inv = await made({
+      orgs: [{ mode: 'existing', orgId: r.orgId, roles: [], staff: true }],
+    });
+    const p = await signedIn(inv.secret);
+    await run(r.h.env.DB, "UPDATE orgs SET status = 'suspended' WHERE id = ?", [r.orgId]);
+    expect((await accept(inv.secret, p.session.headers)).status).toBe(200);
+    expect(await staffRows(p.user.id)).toEqual([]);
+    const skipped = await auditsOf('idp.provision_accept', r.orgId);
+    expect(skipped).toHaveLength(1);
+    expect(String(skipped[0]?.detail)).toContain('"reason":"org"');
   });
 });

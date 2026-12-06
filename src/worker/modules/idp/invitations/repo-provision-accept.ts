@@ -15,11 +15,10 @@ import {
 } from './repo-provision-open.ts';
 import { LIVE_LINK, STAFF_SLOT, STANDARD_ORG } from './repo-provision-staff.ts';
 
-// The platform invitation's accept: the secret and a strong session are the authority and the person holds no
-// membership yet. Reviewed raw writes (tools/authority-scope-allowlists.ts): one gate update the rest key on, fenced
-// in SQL by the open invitation, its live creator and a joinable org; the batch rolls back whole.
+// The platform invitation's accept: the secret and a strong session are the authority. Reviewed raw writes
+// (tools/authority-scope-allowlists.ts): one gate update the rest key on, fenced by the open invitation, its live creator and a joinable org.
 
-/** The org insert alone: it goes first, as the gate update must name it. */
+/** The org insert goes first: the gate update names it. */
 function newOrgInsert(ctx: ServiceContext, a: PlatformAccept, open: ReturnType<typeof openSql>) {
   return a.orgs.flatMap((o) =>
     o.mode !== 'new'
@@ -38,7 +37,6 @@ function newOrgInsert(ctx: ServiceContext, a: PlatformAccept, open: ReturnType<t
 /** The rows every org insert writes (`addOrgEntitlements`), each fenced on the gate mark and on the org made here. */
 function newOrgRows(ctx: ServiceContext, a: PlatformAccept, gateParams: SqlValue[]) {
   const db = ctx.env.DB;
-  // The gate mark: this accept's update of the invitation row, as in `acceptPlatform`.
   const gate = `EXISTS (SELECT 1 FROM platform_invitations WHERE id = ? AND accepted_subject = ? AND accepted_at = ?)`;
   const fence = `(${gate}) AND EXISTS (SELECT 1 FROM orgs WHERE id = ? AND created_at = ?)`;
   const rowSql: Record<string, string> = {
@@ -68,11 +66,7 @@ function newOrgRows(ctx: ServiceContext, a: PlatformAccept, gateParams: SqlValue
   return rows;
 }
 
-/**
- * The staff link of one org, as R5's link leaves it: one live link per org and person (kept, no second row), a
- * standard org only, a `scanning.staff` seat, the lowest role, no usable PIN, a `scan_staff.link` audit row. At the
- * limit the link is skipped, the membership stands, and an `idp.provision_accept` row says so.
- */
+/** The staff link of one org: one live link per person (kept), a standard org, a `scanning.staff` seat, the lowest role, no usable PIN, a `scan_staff.link` audit row. A skipped link (limit, or an org that is not standard) gets an `idp.provision_accept` row. */
 function staffLink(
   ctx: ServiceContext,
   a: PlatformAccept,
@@ -82,7 +76,6 @@ function staffLink(
   gateParams: SqlValue[],
 ): D1PreparedStatement[] {
   const db = ctx.env.DB;
-  // A staff-only org has no membership: the guard is the gate, the org and the seat.
   const member =
     o.membershipId === null
       ? '1 = 1'
@@ -135,15 +128,23 @@ function staffLink(
       `${gate} AND ${written}`,
       [...gateParams, staff.id, o.orgId, a.userId],
     ),
-    auditStmtWhere(
-      db,
-      ctx,
-      entry('idp.provision_accept', 'platform_invitation', a.id, {
-        staffSkipped: true,
-        reason: 'limit',
-      }),
-      `${gate} AND ${member} AND ${STANDARD_ORG} AND NOT ${LIVE_LINK} AND NOT ${written}`,
-      [...gateParams, ...memberParams, o.orgId, o.orgId, a.userId, staff.id, o.orgId, a.userId],
+    ...(
+      [
+        [
+          'limit',
+          `${STANDARD_ORG} AND NOT ${LIVE_LINK} AND NOT ${written}`,
+          [o.orgId, o.orgId, a.userId, staff.id, o.orgId, a.userId],
+        ],
+        ['org', `NOT ${STANDARD_ORG}`, [o.orgId]],
+      ] as const
+    ).map(([reason, cond, params]) =>
+      auditStmtWhere(
+        db,
+        ctx,
+        entry('idp.provision_accept', 'platform_invitation', a.id, { staffSkipped: true, reason }),
+        `${gate} AND ${member} AND ${cond}`,
+        [...gateParams, ...memberParams, ...params],
+      ),
     ),
   ];
 }
