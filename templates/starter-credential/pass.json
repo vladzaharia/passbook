@@ -73,6 +73,11 @@
         "value": ""
       },
       {
+        "key": "quad-code-poster",
+        "label": "QuadCode",
+        "value": ""
+      },
+      {
         "key": "terms-poster",
         "label": "Terms",
         "value": "Scan the code to check this credential. It's valid only while it shows Active."
@@ -145,6 +150,11 @@
       {
         "key": "note",
         "label": "Note",
+        "value": ""
+      },
+      {
+        "key": "quad-code",
+        "label": "QuadCode",
         "value": ""
       },
       {

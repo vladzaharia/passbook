@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { EffectiveChannelsSchema } from './channels.ts';
 import { IdSchema, ModeSchema, OkSchema, pageOf, TimestampSchema } from './common.ts';
+import { QuadCodeSchema } from './quad-code.ts';
 import { RollingWalletStateSchema } from './rolling-wallets.ts';
 import { WalletProviderIssuanceSchema, WalletProviderSchema } from './wallet-providers.ts';
 
@@ -77,6 +78,8 @@ export const MyPassSchema = z.object({
   tags: z.array(MyTagSchema).default([]),
   /** Per-wallet state of a rolling code; null when the pass does not roll. */
   rolling: RollingWalletStateSchema.nullable().optional(),
+  /** The typed code: the pass's own, or this moment's for a rolling pass. Absent when the pass has none. */
+  quadCode: QuadCodeSchema.nullable().optional(),
   /** Apple device registration was reported; current installation is unknown (leaves Add all). */
   inWallet: z.boolean(),
   /** An ended pass listed before it was attached to this account: no refresh, remove or download. */

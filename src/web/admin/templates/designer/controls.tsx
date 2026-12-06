@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { QUAD_COPY } from '@/shared/copy/quad.ts';
 import type { Source } from '@/shared/designer-ops/bindings.ts';
 import { readInputs, scalarInputs } from '@/shared/designer-ops/inputs.ts';
 import type { Op } from '@/shared/designer-ops/types.ts';
@@ -134,6 +135,7 @@ export function PickEdit({
 const STATIC = '__static';
 const EXPR = '__expr';
 const SCAN = '__scan';
+const QUAD = '__quad';
 
 /** Where a value comes from: typed in the template, one input or a custom expression. */
 export function SourcePicker({
@@ -141,6 +143,7 @@ export function SourcePicker({
   source,
   onChange,
   scanCode = false,
+  quadCode = false,
   staticLabel = 'Text in the template',
   className,
 }: {
@@ -148,6 +151,8 @@ export function SourcePicker({
   source: Source;
   onChange: (source: Source) => void;
   scanCode?: boolean;
+  /** Offers the QuadCode of the pass (typed text), not the full key. */
+  quadCode?: boolean;
   staticLabel?: string;
   className?: string;
 }) {
@@ -157,6 +162,7 @@ export function SourcePicker({
     { value: STATIC, label: staticLabel },
     ...inputs.map((i) => ({ value: `in:${i.name}`, label: `Input: ${i.label}` })),
     ...(scanCode ? [{ value: SCAN, label: 'Scan code of the pass' }] : []),
+    ...(quadCode ? [{ value: QUAD, label: `${QUAD_COPY.label} of the pass` }] : []),
     ...(source.kind === 'expr' ? [{ value: EXPR, label: 'Custom expression' }] : []),
   ];
   const value =
@@ -164,6 +170,8 @@ export function SourcePicker({
       ? `in:${source.name}`
       : source.kind === 'scanCode'
         ? SCAN
+        : source.kind === 'quadCode'
+          ? QUAD
         : source.kind === 'expr'
           ? EXPR
           : STATIC;
@@ -178,6 +186,7 @@ export function SourcePicker({
       onPick={(v) => {
         if (v === STATIC) onChange({ kind: 'static' });
         else if (v === SCAN) onChange({ kind: 'scanCode' });
+        else if (v === QUAD) onChange({ kind: 'quadCode' });
         else if (v === EXPR) return;
         else onChange({ kind: 'input', name: v.slice(3) });
       }}

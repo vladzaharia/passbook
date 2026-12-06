@@ -54,7 +54,7 @@ export function BarcodeSection() {
           <SourcePicker
             label="Alt text from"
             source={s.altText}
-            scanCode
+            quadCode
             staticLabel="Text in the template"
             onChange={(altText) => set({ altText })}
           />

@@ -88,6 +88,7 @@ export async function createPassRowWithRelease(
     personal: issuer.personal,
     branding: issuer.branding,
     passId: id,
+    mode: p.mode,
     scanCode,
     serial,
     authToken: { fresh: authToken.token },

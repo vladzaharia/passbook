@@ -78,6 +78,7 @@ export function Detail({
       channels={pass.channels}
       printHref={printUrl}
       noSave={Boolean(pass.rolling)}
+      quadCode={pass.quadCode ? { code: pass.quadCode, live: Boolean(pass.rolling) } : null}
       walletOffers={pass.presentationEligible === true ? pass.walletOffers : []}
       issuance={pass.walletIssuance}
       barcodeHref={

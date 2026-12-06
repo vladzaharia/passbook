@@ -19,6 +19,7 @@ import {
   type StoredPassJson,
   toStoredGuestJson,
   toStoredPassJson,
+  toStoredQuadJson,
 } from './scan-code-at-rest.ts';
 
 export function displayOf(
@@ -102,12 +103,14 @@ export async function artifactOf(input: {
     ? toStoredPassJson(plainPassJson, req.scanCode)
     : (plainPassJson as StoredPassJson);
   // The guest code is derived at emit: the stored form holds only its sentinel.
-  const storedPassJson = req.guestText
+  const guarded = req.guestText
     ? toStoredGuestJson(redacted, req.guestText, {
         keys: guestFieldKeys(resolved.manifest),
         input: req.displayInput ?? req.personalization,
       })
     : redacted;
+  // The QuadCode is derived at emit too: the stored form holds only its sentinel.
+  const storedPassJson = req.quadText ? toStoredQuadJson(guarded, req.quadText) : guarded;
   return {
     bytes: input.bytes,
     previewOnly: input.previewOnly,

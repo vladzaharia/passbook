@@ -25,11 +25,12 @@ export function QuadCodeText({
     { id: 'b', cells: cells(groups[1], 'b') },
   ];
   return (
-    <span
-      className={className ? `wl-quad ${className}` : 'wl-quad'}
-      data-layout={layout}
-      data-tone={tone}
-    >
+    <span className="wl-quad-box">
+      <span
+        className={className ? `wl-quad ${className}` : 'wl-quad'}
+        data-layout={layout}
+        data-tone={tone}
+      >
       {parts.map((g) => (
         <span key={g.id} className="wl-quad-group">
           {g.cells.map((c) => (
@@ -39,6 +40,7 @@ export function QuadCodeText({
           ))}
         </span>
       ))}
+      </span>
     </span>
   );
 }

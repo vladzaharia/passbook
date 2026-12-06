@@ -26,7 +26,9 @@ import { orgBrandOf } from '../orgs/brand.ts';
 import { gateLiveView } from '../passes/holder-code.ts';
 import { svc } from '../passes/http.ts';
 import { linkedConfirmPage } from '../passes/linked-confirm.ts';
+import { holderQuadCode } from '../passes/rolling-holder.ts';
 import { holderPrintRoutes } from '../prints/routes-holder.ts';
+import { quadCodeOfPass } from '../quad-codes/service.ts';
 import { listWalletOffers } from '../wallet-providers/offers.ts';
 import { walletIssuanceByProvider } from '../wallet-providers/provider-policy.ts';
 import { downloadPass } from './download-pass.ts';
@@ -115,6 +117,9 @@ register(
         showZone: true,
         ...stateWordOption(pass),
       });
+      const holderQuad = model.rolling
+        ? await holderQuadCode(svcCtx, pass)
+        : await quadCodeOfPass(svcCtx, pass);
       const html = renderPassPage({
         view,
         passJson: model.passJson,
@@ -135,6 +140,7 @@ register(
         // The add QR opens this page on the phone, where the badge adds the pass.
         publicUrl: `${baseUrl(c.env)}${page}`,
         ...(model.rolling ? { rolling: true } : {}),
+        ...(holderQuad ? { quadCode: { code: holderQuad, live: model.rolling } } : {}),
         portalHref: `/passes/${pass.id}`,
         voided: pass.status === 'voided',
         removal: model.removal,

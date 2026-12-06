@@ -1,8 +1,10 @@
 import type { TimedKeys } from '../../../passkit/behaviors/upcoming-events/timed.ts';
 import { PassBuildError } from '../../../passkit/build.ts';
 import { buildPass, buildPassPreview, packagePassBytes, signPass } from '../../../passkit/index.ts';
+import { rollingOf } from '../../../passkit/template/scan-rolling.ts';
 import type { ResolvedTemplate } from '../../../passkit/template/registry.ts';
 import type { PassJson, Personalization, ValidationIssue } from '../../../passkit/types.ts';
+import type { Mode } from '../../../shared/contracts/common.ts';
 import { PREVIEW_PASS_IDENTITY } from '../../../shared/copy/developer.ts';
 import { type FieldIssue, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -16,6 +18,7 @@ import { type PrefetchedAuthSeal, plainAuthToken } from './build-auth-token.ts';
 import { type BuildInputs, readBuildInputs } from './build-reads.ts';
 import { brandedOverrides, withOverrides } from './builder-assets.ts';
 import { artifactOf, editPass, tenantOf } from './builder-finish.ts';
+import { quadTextForBuild, usesQuadCode } from './build-quad.ts';
 import { buildIssue } from './builder-issues.ts';
 import { backContactsFor } from './contacts.ts';
 import { depsOf } from './deps.ts';
@@ -50,6 +53,10 @@ export interface BuildRequest {
   status: PassStatus;
   /** Bound as `{{pass.scanCode}}`. */
   scanCode?: string;
+  /** The pass's mode, when the caller has it; read from the row otherwise. */
+  mode?: Mode;
+  /** The QuadCode in view (`XXXX XXXX`), derived in this build; stored forms hold a sentinel. */
+  quadText?: string;
   /** Raw `orgs.branding`; colours, logo and icon replace the template's (readBranding). */
   branding?: unknown;
   /**
@@ -122,13 +129,21 @@ async function withGuestText(ctx: ServiceContext, req: BuildRequest): Promise<Bu
 
 /** Resolves, builds, signs and packages one pass. Does not touch R2 or D1 state. */
 export async function buildArtifact(ctx: ServiceContext, input: BuildRequest): Promise<Artifact> {
-  const req = await withGuestText(ctx, input);
+  const guested = await withGuestText(ctx, input);
   const deps = depsOf(ctx.env);
   const held = req.prefetched?.template;
   const resolved =
     held && held.id === req.templateId && held.version === req.templateVersion
       ? held
-      : await resolveTemplate(ctx, req.orgId, req.templateId, req.templateVersion);
+      : await resolveTemplate(ctx, guested.orgId, guested.templateId, guested.templateVersion);
+  const quad =
+    usesQuadCode(resolved.manifest) &&
+    !guested.guestText &&
+    !(guested.rolling ?? false) &&
+    !rollingOf(resolved.manifest)
+      ? await quadTextForBuild(ctx, guested)
+      : null;
+  const req = quad === null ? guested : { ...guested, quadText: quad };
   // A developer org's pass is never signed: its identity is a placeholder and no key is ever read.
   const row = req.prefetched?.identityRow;
   const identity =
@@ -173,6 +188,7 @@ export async function buildArtifact(ctx: ServiceContext, input: BuildRequest): P
           organizationName: tenant.issuer,
           identity: PREVIEW_PASS_IDENTITY,
           ...(req.scanCode ? { scanCode: req.scanCode } : {}),
+          ...(req.quadText ? { quadCode: req.quadText } : {}),
         },
         behaviors: deps.behaviors,
         now,
@@ -204,6 +220,7 @@ export async function buildArtifact(ctx: ServiceContext, input: BuildRequest): P
         organizationName: tenant.issuer,
         identity,
         ...(req.scanCode ? { scanCode: req.scanCode } : {}),
+        ...(req.quadText ? { quadCode: req.quadText } : {}),
       },
       signing: identity.material,
       behaviors: deps.behaviors,

@@ -13,6 +13,8 @@ export interface ExprScope {
 
 export interface PassScope {
   scanCode?: string;
+  /** The typed QuadCode as `XXXX XXXX`, opened at emit. Never stored: the stored JSON holds a sentinel. */
+  quadCode?: string;
   stamps?: StampScope;
   counters?: Record<string, CounterScope>;
 }

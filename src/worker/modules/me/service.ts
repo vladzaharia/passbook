@@ -11,12 +11,13 @@ import { orgBrandOf } from '../orgs/brand.ts';
 import { assetNamesOf } from '../passes/detail.ts';
 import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
 import { passLinkToken } from '../passes/pass-links.ts';
-import { holderViewJson } from '../passes/rolling-holder.ts';
+import { holderQuadCode, holderViewJson } from '../passes/rolling-holder.ts';
 import { rollingWalletState } from '../passes/rolling-wallets.ts';
 import type { StoredPassJson } from '../passes/scan-code-at-rest.ts';
 import { stripStored } from '../passes/stored-pass-json.ts';
 import { canPresent } from '../public/presentation.ts';
 import { supportContacts } from '../public/service.ts';
+import { quadCodeOfPass } from '../quad-codes/service.ts';
 import { listWalletOffers } from '../wallet-providers/offers.ts';
 import { walletIssuanceByProvider } from '../wallet-providers/provider-policy.ts';
 import { bundleSnapshot } from './bundle.ts';
@@ -272,12 +273,14 @@ export async function getMyPass(ctx: ServiceContext, userId: string, passId: str
     ]);
     const current = await repo.getMyPassListed(ctx.env.DB, userId, passId);
     if (!current) throw new NotFoundError('Pass not found.', 'PASS_NOT_FOUND');
-    if (sameSnapshot(row, current))
-      return {
-        ...pass,
-        support,
-        rolling: await rollingWalletState(ctx, { id: row.id, orgId: row.org_id }),
-      };
+    if (sameSnapshot(row, current)) {
+      const rolling = await rollingWalletState(ctx, { id: row.id, orgId: row.org_id });
+      const holder = { id: row.id, orgId: row.org_id, mode: row.mode };
+      const quadCode = rolling
+        ? await holderQuadCode(ctx, holder)
+        : await quadCodeOfPass(ctx, { ...holder, scanCode: row.scan_code });
+      return { ...pass, support, rolling, quadCode };
+    }
     if (attempt >= DETAIL_READS) {
       throw new ConflictError('This pass is changing. Reload in a moment.', 'PASS_CHANGING');
     }

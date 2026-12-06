@@ -27,6 +27,8 @@ export interface ServerFields {
   identity: PassIdentity;
   /** Bound as `{{pass.scanCode}}`. A template that reads it without one gets an empty string. */
   scanCode?: string;
+  /** Bound as `{{pass.quadCode}}`: `XXXX XXXX`. A template that reads it without one gets an empty string. */
+  quadCode?: string;
 }
 
 /** A per-pass image. Replaces the template file of the same name. */
@@ -103,6 +105,7 @@ export function planPass(args: PlanInput & { signing?: SigningMaterial }): Plann
   try {
     ({ pass, droppedImages: dropped } = bindPass(template, input, {
       ...(server.scanCode ? { scanCode: server.scanCode } : {}),
+      ...(server.quadCode ? { quadCode: server.quadCode } : {}),
       ...derivedPassScope(template.manifest, derived),
     }));
   } catch (error) {
