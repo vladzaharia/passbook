@@ -15,15 +15,15 @@ const of = (state: Parameters<typeof req>[0], rang: number | null = 1) =>
   stageOf(req(state), null, rang);
 
 describe('the requester tray states', () => {
-  it('offers Ask a manager and sends the ask', () => {
+  it('offers Ask remotely and sends the ask', () => {
     const { help } = show({ s: 'idle' });
-    fireEvent.click(screen.getByRole('button', { name: 'Ask a manager' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ask remotely' }));
     expect(help.ask).toHaveBeenCalledOnce();
   });
 
   it('waiting shows the line and Cancel request, and Cancel cancels', () => {
     const { help } = show(of({ state: 'open' }));
-    expect(screen.getByRole('status')).toHaveTextContent('Waiting for a manager');
+    expect(screen.getByRole('status')).toHaveTextContent('Waiting for a Greenlight');
     fireEvent.click(screen.getByRole('button', { name: 'Cancel request' }));
     expect(help.cancel).toHaveBeenCalledOnce();
   });
@@ -51,7 +51,7 @@ describe('the requester tray states', () => {
     const { onPin } = show(of({ state: 'denied', denyReason: 'see_desk' }));
     expect(screen.getByRole('status')).toHaveTextContent('Denied. See the desk');
     expect(screen.queryByRole('button', { name: 'Ask again' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Manager PIN' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Enter PIN' }));
     expect(onPin).toHaveBeenCalledOnce();
   });
 
@@ -93,7 +93,7 @@ describe('networked approval on the requester', () => {
       cancel: vi.fn(),
     };
     render(<AskHelp help={help} onPin={vi.fn()} badges />);
-    expect(screen.getByTestId('scan-ask-here')).toHaveTextContent('Needs a manager here');
+    expect(screen.getByTestId('scan-ask-here')).toHaveTextContent('Needs a Greenlight at this device');
     expect(screen.queryByRole('button')).toBeNull();
   });
 });
