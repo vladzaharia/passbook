@@ -6,6 +6,7 @@ import type {
 import type { ResolvedScanAction, ResolvedScanManifest } from '../../../shared/scan-defaults.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { isNotFound } from '../passes/builder.ts';
+import { candidateAudit } from './candidate-audit.ts';
 import { type CardRead, historyPlan, readCard, readyOutcome, renderCardDisplay } from './card.ts';
 import type { CountsPlan } from './counts.ts';
 import type { CredentialTombstoneSnapshot } from './credential-input.ts';
@@ -16,7 +17,7 @@ import type { Candidate } from './repo-lookup.ts';
 import { SESSION_READ, scanAuthorizedStmt, scanReadAuthority } from './repo-read-authority.ts';
 import { ACTOR_TENANT, passLineageFence } from './repo-read-fences.ts';
 import { matchingPassSql } from './repo-resolve-passless-read.ts';
-import { accepts, candidateAudit, matchesEvent } from './resolve-candidates.ts';
+import { accepts, matchesEvent } from './resolve-candidates.ts';
 import { evaluate } from './resolve-evaluate.ts';
 import { currentFound } from './resolve-outcome-current.ts';
 import {

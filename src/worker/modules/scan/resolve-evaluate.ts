@@ -6,7 +6,7 @@ import { depsOf, overrideDeps } from '../passes/deps.ts';
 import { paperOff, printRefusal } from '../prints/door.ts';
 import { accessStop, joinReads, planAccessReads } from './access.ts';
 import { passRulesOf, planAdmission } from './admission.ts';
-import type { AdmissionPreread } from './admission-types.ts';
+import { candidateAudit } from './candidate-audit.ts';
 import {
   type CredentialTombstoneSnapshot,
   captureCredentialTombstoneSnapshot,
@@ -25,7 +25,6 @@ import { codeRotatedOut } from './repo-rotations.ts';
 import { activeFlags, type Evaluated, type Found, foundOf } from './resolve.ts';
 import {
   accepts,
-  candidateAudit,
   candidateCredentialSnapshotValid,
   candidateWallet,
   eventAcceptsPass,
@@ -33,28 +32,14 @@ import {
   matchesEvent,
 } from './resolve-candidates.ts';
 import { channelVerdict } from './resolve-channels.ts';
+import type { EvaluationOptions } from './resolve-evaluate-types.ts';
 import { exitGate, mayExit, suspendedOf, unavailable } from './resolve-exit.ts';
 import { liveQuadCandidates, stop, type Waive, windowStop } from './resolve-policy.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
 import { candidateTakesTag, levelAllows } from './tag-assurance.ts';
 import { tagCheck, tagTypeHolds } from './tag-confirm.ts';
 
-/** Additional request-local reads sharing the admission snapshot transaction. */
-export interface EvaluationReadPlan {
-  stmts: D1PreparedStatement[];
-  finish(results: readonly D1Result[]): Promise<void>;
-  /** The admission's history and presence, when the claim batch already read them. */
-  admission?: AdmissionPreread;
-}
-
-export interface EvaluationOptions {
-  candidateRead?: { candidates: Candidate[] | null };
-  prepareReads?: (found: Found) => Promise<EvaluationReadPlan | undefined>;
-  /** False when the request runs a value action: admission, presence and capacity are a check-in's. */
-  admits?: (found: Found) => boolean;
-  /** OC4: true only when the caller will commit a tap-out of this Found (an act with a concrete check-in action). */
-  commitsExit?: (found: Found) => boolean;
-}
+export type { EvaluationOptions, EvaluationReadPlan } from './resolve-evaluate-types.ts';
 
 /** SA 2.6 steps 5-13. A found pass that passes every step comes back as `found`. */
 export async function evaluate(

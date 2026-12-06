@@ -1,10 +1,11 @@
 import { validityOf } from '../../../shared/pass-view/validity.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type AccessReads, accessStop, isGuestPass } from './access.ts';
+import { candidateAudit } from './candidate-audit.ts';
 import type { ScanActor } from './guard.ts';
 import type { Candidate } from './repo-lookup.ts';
 import type { Found, Stop } from './resolve.ts';
-import { candidateAudit, candidateWallet } from './resolve-candidates.ts';
+import { candidateWallet } from './resolve-candidates.ts';
 import type { ChannelVerdict } from './resolve-channels.ts';
 import { stop } from './resolve-policy.ts';
 
