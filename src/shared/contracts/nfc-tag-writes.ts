@@ -91,7 +91,7 @@ export const TagHoldSchema = z
     /** E(RndB), the card's 16-byte answer to part 1, which the server built part 2 against; both with `part2Sha256` or neither. */
     challenge: Hex(16).optional(),
     /** SHA-256 of the 32 data bytes of part 2 (not the APDU). */
-    part2Sha256: Hex(32).optional(),
+    part2Sha256: Hex(32).describe('SHA-256 of the part-2 frame the hold allows, hex').optional(),
   })
   .refine(
     (h) =>

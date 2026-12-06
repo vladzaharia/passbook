@@ -132,7 +132,6 @@ export function PracticeVisual({ scenario }: { scenario: PracticeCase }) {
             status="live"
             checking={false}
             result={false}
-            reader={false}
             out={false}
           />
         }

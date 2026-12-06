@@ -115,12 +115,38 @@ describe('undo commit authority', () => {
     );
     if (!event) throw new Error('Missing undo event');
     expect(JSON.parse(event.data)).toMatchObject({ approvedBy: manager.id });
+    const audit = await first<{ detail: string }>(
+      kit.env.DB,
+      "SELECT detail FROM audit_log WHERE target_id=? AND action='scan.undo'",
+      [s.targetId],
+    );
+    expect(JSON.parse(audit?.detail ?? '{}')).toMatchObject({ approvedBy: manager.id });
     expect(event.data).not.toContain(JSON.stringify(newPin));
     expect(event.data).not.toContain(newHash);
     expect((await undo(kit.ctx, s.actor, s.targetId, req)).outcome).toMatchObject({
       kind: 'ok',
       replay: true,
       scanId: result.outcome.scanId,
+    });
+  });
+
+  it('names the signed-in staff member on the audit row', async () => {
+    const door = await kit.staff('door');
+    const s = await scenario(undefined, door.id);
+    const manager = await kit.staff('manager');
+    kit.clock.advance(11 * 60_000);
+    await undo(kit.ctx, s.actor, s.targetId, {
+      idempotencyKey: key(),
+      approval: { staffId: manager.id, pin: manager.pin },
+    });
+    const audit = await first<{ detail: string }>(
+      kit.env.DB,
+      "SELECT detail FROM audit_log WHERE target_id=? AND action='scan.undo'",
+      [s.targetId],
+    );
+    expect(JSON.parse(audit?.detail ?? '{}')).toMatchObject({
+      approvedBy: manager.id,
+      staffId: door.id,
     });
   });
 

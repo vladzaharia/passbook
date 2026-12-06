@@ -50,6 +50,11 @@ final class UsbReaders {
         void card(String reader, String session, String atr);
         void cardGone(String reader, String session);
         void apdu(String id, String session, List<String> responses, boolean refused, String code);
+        /** The hold check for armed holds (A11); null refuses every one. */
+        default ReaderCard.Holds holds() { return null; }
+        default void hold(String reader, String session, String intent, String lock, long expiresAt) {}
+        default void holdFailed(String reader, String session, String code) {}
+        default void apduExpired(String id, String session, List<String> responses) { apdu(id, session, responses, true, null); }
     }
 
     /** The slot a card sits in: all ACS readers here have one contactless slot. */
@@ -322,6 +327,7 @@ final class UsbReaders {
                 String fw = version;
                 boolean pass = ReaderModel.passThrough(kind, fw);
                 ReaderCard made = new ReaderCard(id, link0, this, SystemClock::elapsedRealtime, () -> UUID.randomUUID().toString(), arms, pass);
+                made.holds(sink.holds());
                 main.post(() -> ready(made, kind, fw, pass));
             });
         }
@@ -362,7 +368,7 @@ final class UsbReaders {
                 if (stopped) return;
                 if (n > 0) {
                     Ccid.SlotChange change = Ccid.parseSlotChange(Arrays.copyOf(buffer, n), SLOT);
-                    if (change != null && change.changed()) { submit(() -> watched.poll(change.present())); idle = 0; continue; }
+                    if (change != null && change.changed()) { submit(() -> watched.slotChange(change.present())); idle = 0; continue; }
                 }
                 if (SystemClock.elapsedRealtime() - began < MONITOR_MS / 2) {
                     try { Thread.sleep(MONITOR_MS / 2); } catch (InterruptedException interrupted) { return; }
@@ -412,6 +418,9 @@ final class UsbReaders {
         @Override public void apdu(String reqId, String session, List<String> responses, boolean refused, String failure) {
             main.post(() -> sink.apdu(reqId, session, responses, refused, failure));
         }
+        @Override public void hold(String session, String intent, String lock, long expiresAt) { main.post(() -> sink.hold(id, session, intent, lock, expiresAt)); }
+        @Override public void holdFailed(String session, String code) { main.post(() -> sink.holdFailed(id, session, code)); }
+        @Override public void apduExpired(String reqId, String session, List<String> responses) { main.post(() -> sink.apduExpired(reqId, session, responses)); }
         @Override public void changed() { main.post(UsbReaders.this::changed); }
         @Override public void deadline(long atMs) {
             main.post(() -> {

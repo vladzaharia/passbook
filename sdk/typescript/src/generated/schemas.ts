@@ -10277,6 +10277,9 @@ export type PlatformAdminsListResponse = {
   items: Array<{
     subject: string;
     userId: string | null;
+    name: string | null;
+    email: string | null;
+    pinned: boolean;
     source: "passbook" | "polaris_id";
     createdAt: number | null;
     pending: boolean;
@@ -13561,6 +13564,8 @@ export type PlatformGroupsMembersCreateResponse = {
   id: string;
   subject: string;
   userId: string | null;
+  name: string | null;
+  email: string | null;
   source: "manual" | "invitation" | "derived";
   createdAt: number;
 };
@@ -13574,6 +13579,8 @@ export type PlatformGroupsMembersListResponse = {
     id: string;
     subject: string;
     userId: string | null;
+    name: string | null;
+    email: string | null;
     source: "manual" | "invitation" | "derived";
     createdAt: number;
   }>;
@@ -13745,6 +13752,7 @@ export type PlatformIdpRetrieveResponse = {
   lastScimAt: number | null;
   drift: Record<string, number>;
   breakerOpen: boolean;
+  protectedMembers: boolean | null;
 };
 
 export type PlatformIdpScimBreakerClearResponse = {
@@ -15252,6 +15260,9 @@ export type PlatformUsersAccessRetrieveResponse = {
   userId: string;
   connected: boolean;
   platformAdmin: boolean;
+  adminGrant: boolean;
+  adminPending: boolean;
+  inUsersGroup: boolean;
   disabled: boolean;
   linked: boolean;
   account: {
@@ -15693,6 +15704,9 @@ export type PlatformUsersRolesRemoveExternalResponse = {
   userId: string;
   connected: boolean;
   platformAdmin: boolean;
+  adminGrant: boolean;
+  adminPending: boolean;
+  inUsersGroup: boolean;
   disabled: boolean;
   linked: boolean;
   account: {
@@ -15731,6 +15745,9 @@ export type PlatformUsersRolesSetResponse = {
   userId: string;
   connected: boolean;
   platformAdmin: boolean;
+  adminGrant: boolean;
+  adminPending: boolean;
+  inUsersGroup: boolean;
   disabled: boolean;
   linked: boolean;
   account: {
@@ -19477,6 +19494,7 @@ export type ScanRecord = {
   staffName: string | null;
   apiKeyId?: string | null;
   approvedBy: string | null;
+  approvedFor?: string | null;
   method: "camera" | "wedge" | "nfc" | "manual" | "auto";
   amount: number | null;
   before?: unknown;
@@ -19628,6 +19646,10 @@ export type ScanSession = {
   };
   noteSuggestions?: Array<string>;
   resultFrame?: boolean;
+  inputs?: {
+    nfc?: boolean;
+    externalReaders?: boolean;
+  };
 };
 
 export type ScanSessionOrKiosk = ScanSession | {
@@ -20590,6 +20612,7 @@ export type ScanSummary = {
       at: number;
       staffName: string | null;
       approvedBy: string | null;
+      approvedFor?: string | null;
       reason: string | null;
     }>;
   };
@@ -21438,6 +21461,7 @@ export type ScanningSession = {
     closesAt: number | null;
   };
   remoteApprovals: boolean;
+  requirePractice: "off" | "offer" | "required";
   createdAt: number;
   updatedAt: number;
   deviceCount: number;
@@ -21535,6 +21559,7 @@ export type ScanningSessionDetail = {
     closesAt: number | null;
   };
   remoteApprovals: boolean;
+  requirePractice: "off" | "offer" | "required";
   createdAt: number;
   updatedAt: number;
   deviceCount: number;
@@ -21916,7 +21941,7 @@ export type ScanningSessionsDevicesCreateParams = {
 };
 
 export type ScanningSessionsDevicesKioskStatusResponse = {
-  screen: "welcome" | "goodbye" | "choose" | "partial" | "see_desk" | "locked" | "paused" | "closed" | "home" | null;
+  screen: "welcome" | "goodbye" | "choose" | "partial" | "see_desk" | "staff_approve" | "locked" | "paused" | "closed" | "home" | null;
   at: number | null;
   battery: {
     pct: number;
@@ -22245,6 +22270,78 @@ export type ScanningSessionsDevicesUpdateParams = {
 };
 
 export type ScanningSessionsDownloadDoorGuideParams = {
+  pieces: Array<"door_guide" | "practice_pack" | "pocket_cards" | "kiosk_card">;
+  stations: {
+    door?: number;
+    desk?: number;
+    kiosk?: number;
+  };
+  cards: {
+    scanner?: number;
+    desk?: number;
+    kiosk?: number;
+    manager?: number;
+  };
+  setup: {
+    roles: Array<"scanner" | "desk" | "kiosk" | "manager">;
+    preset: "gym" | "events" | "festivals" | "clubs" | "conferences" | "attractions" | "building" | "campus" | "coworking" | "counter" | "custom";
+    modulesOn: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules">;
+    modulesOff: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules">;
+    houseRules: Array<string>;
+    contacts: Array<string>;
+    replacedRows: {
+      scanner?: Array<"no_phone" | "email_no_code" | "wont_scan" | "back_again" | "too_early" | "wrong_day" | "group" | "photo_not_them" | "screenshot" | "offline" | "printed_ticket" | "full" | "needs_manager" | "guest" | "tag" | "balance" | "pickup" | "id_first">;
+      desk?: Array<"no_phone" | "family" | "wrong_person" | "undo" | "whos_in" | "mark_out" | "kiosk_sent" | "needs_manager">;
+      kiosk?: Array<"open" | "close" | "lost_tablet">;
+      manager?: Array<"far_away" | "asked_pin" | "voided_paid" | "full" | "too_late" | "before_doors">;
+    };
+    requirePractice: "off" | "offer" | "required";
+  };
+  paper: "letter" | "legal" | "ledger" | "tabloid";
+  cardStock: "badge_insert" | "cr80";
+  cover: "panel" | "band" | "rule";
+  size: "standard" | "large";
+  motif: "template_art" | "none";
+  greyscale?: boolean;
+};
+
+export type ScanningSessionsDownloadLobbyCardParams = {
+  pieces: Array<"door_guide" | "practice_pack" | "pocket_cards" | "kiosk_card">;
+  stations: {
+    door?: number;
+    desk?: number;
+    kiosk?: number;
+  };
+  cards: {
+    scanner?: number;
+    desk?: number;
+    kiosk?: number;
+    manager?: number;
+  };
+  setup: {
+    roles: Array<"scanner" | "desk" | "kiosk" | "manager">;
+    preset: "gym" | "events" | "festivals" | "clubs" | "conferences" | "attractions" | "building" | "campus" | "coworking" | "counter" | "custom";
+    modulesOn: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules">;
+    modulesOff: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules">;
+    houseRules: Array<string>;
+    contacts: Array<string>;
+    replacedRows: {
+      scanner?: Array<"no_phone" | "email_no_code" | "wont_scan" | "back_again" | "too_early" | "wrong_day" | "group" | "photo_not_them" | "screenshot" | "offline" | "printed_ticket" | "full" | "needs_manager" | "guest" | "tag" | "balance" | "pickup" | "id_first">;
+      desk?: Array<"no_phone" | "family" | "wrong_person" | "undo" | "whos_in" | "mark_out" | "kiosk_sent" | "needs_manager">;
+      kiosk?: Array<"open" | "close" | "lost_tablet">;
+      manager?: Array<"far_away" | "asked_pin" | "voided_paid" | "full" | "too_late" | "before_doors">;
+    };
+    requirePractice: "off" | "offer" | "required";
+  };
+  paper: "letter" | "legal" | "ledger" | "tabloid";
+  cardStock: "badge_insert" | "cr80";
+  cover: "panel" | "band" | "rule";
+  size: "standard" | "large";
+  motif: "template_art" | "none";
+  greyscale?: boolean;
+};
+
+export type ScanningSessionsDownloadPocketCardsParams = {
   pieces: Array<"door_guide" | "practice_pack" | "pocket_cards" | "kiosk_card">;
   stations: {
     door?: number;

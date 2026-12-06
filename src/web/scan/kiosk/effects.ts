@@ -2,6 +2,7 @@ import { type KioskView, KioskWalkInSchema } from '../../../shared/contracts/sca
 import { ScanApiError } from '../api/scan-api.ts';
 import { BadgePinRequired } from '../api/scan-api-badge.ts';
 import type { KioskApi } from './api.ts';
+import { runApprove } from './effects-approve.ts';
 import type { KioskEffect, KioskInput, KioskSource, KioskState } from './types.ts';
 
 export interface EffectEnv {
@@ -61,23 +62,52 @@ export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> 
     case 'scan':
       try {
         const id = env.newId();
-        env.scanSent(id);
+        const send = (approves?: string) =>
+          api.scan({
+            code: fx.code,
+            method: fx.method,
+            scanId: id,
+            ...(approves ? { approves } : {}),
+          });
+        // A badge read is not the refused scan: it must not become the one staff are asked to admit.
+        if (!fx.approves) env.scanSent(id);
+        let answer: KioskView;
+        let fellBack = false;
+        try {
+          answer = await send(fx.approves);
+        } catch (error) {
+          // The worker answers an unknown `approves` field with 422 VALIDATION: send the read once as a plain scan. Remove after one deploy.
+          const unknown =
+            error instanceof ScanApiError && error.status === 422 && error.code === 'VALIDATION';
+          if (!fx.approves || !unknown) throw error;
+          fellBack = true;
+          answer = await send();
+        }
+        // A pass read that was no badge is a scan like any other: it is what admit-last takes.
+        if (fx.approves && (fellBack || (answer.screen !== 'staff_approve' && !answer.staffNote)))
+          env.scanSent(id);
+        // After the fallback the server is old and cannot approve, and the badge read is now its newest scan: no id to keep.
         dispatch({
           type: 'view',
           epoch: fx.epoch,
           source: 'pass',
-          view: await api.scan({ code: fx.code, method: fx.method, scanId: id }),
+          view: answer,
+          ...(fellBack ? {} : { scanId: id }),
         });
       } catch (error) {
         const f = classify(error);
         if (f.kind !== 'network')
           return dispatch({ type: 'fail', epoch: fx.epoch, source: 'pass', ...f });
-        // The connection dropped under the scan: answer it from the list when the policy allows.
+        // The connection dropped under the scan: answer it from the list when the policy allows. Never a badge read.
         dispatch({ type: 'net', online: false });
-        if (env.state().rosterQualifies) return env.offlineScan(fx.epoch, fx.code, fx.method);
+        if (!fx.approves && env.state().rosterQualifies)
+          return env.offlineScan(fx.epoch, fx.code, fx.method);
         dispatch({ type: 'fail', epoch: fx.epoch, source: 'pass', ...f });
       }
       return;
+    case 'approve':
+    case 'approvePin':
+      return runApprove(fx, env);
     case 'offlineScan':
       return env.offlineScan(fx.epoch, fx.code, fx.method);
     case 'lookup':
@@ -193,7 +223,12 @@ export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> 
         });
       } catch (error) {
         if (error instanceof BadgePinRequired)
-          return dispatch({ type: 'staffChallenge', epoch: fx.epoch, challenge: error.challenge });
+          return dispatch({
+            type: 'staffChallenge',
+            epoch: fx.epoch,
+            challenge: error.challenge,
+            expiresAt: error.expiresAt,
+          });
         const code = error instanceof ScanApiError ? error.code : 'server_error';
         // A refusal (4xx) bound nothing. Any other failure may have: the server's binding must not outlive it.
         const refused = error instanceof ScanApiError && error.status >= 400 && error.status < 500;

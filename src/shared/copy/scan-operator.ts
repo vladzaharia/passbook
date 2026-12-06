@@ -77,7 +77,7 @@ export const OPERATOR_COPY = {
     empty: 'Nothing needs you.',
     letIn: 'Let in',
     seen: 'Seen',
-    askManager: 'Ask a manager',
+    askManager: 'Ask remotely',
   },
   search: {
     label: 'Search results',
@@ -166,13 +166,13 @@ export const OPERATOR_COPY = {
     family: 'Check in family · {n}',
     markOut: 'Mark out',
     letIn: 'Let in',
-    askManager: 'Ask a manager',
+    askManager: 'Ask remotely',
     photo: 'Photo',
     undo: 'Undo',
     viewOnly: "View only. This scanner can't change this pass.",
     usesVisit: 'Uses 1 visit. {left} left after this.',
     usesLast: 'Uses 1 visit. None left after this.',
-    needsManager: 'A manager can approve this entry.',
+    needsManager: 'This entry needs a Greenlight.',
     openPass: 'Open pass',
     lookUp: 'Look up',
     facts: {
@@ -205,7 +205,7 @@ export const OPERATOR_COPY = {
     familyCount: '{n} of {total} in',
     familyNames: 'Others on this bundle are not listed here.',
     pin: {
-      title: 'Manager PIN',
+      title: 'Enter PIN',
       question: 'Let {name} in?',
       approves: 'Approves this entry only.',
     },
@@ -305,6 +305,8 @@ export const OPERATOR_COPY = {
   input: {
     camera: 'Camera',
     closeCamera: 'Close',
+    reader: 'Reader',
+    readerReady: 'Ready · scan a code',
     checkInRow: 'Check in {name}',
     undoLast: 'Undo',
     undoLastLabel: 'Undo {what}',

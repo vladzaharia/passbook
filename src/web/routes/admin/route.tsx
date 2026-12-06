@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, useRouterState } from '@tanstack/react-router';
+import { createFileRoute, useRouterState } from '@tanstack/react-router';
 import { needsPocketId } from '@/shared/spaces.ts';
 import { requireAdminConsole } from '../../lib/guards.ts';
 import { orgScopeSearchSchema } from '../../lib/route-search.ts';
@@ -8,6 +8,7 @@ import { AppShell } from '../../ui/layout/app-shell.tsx';
 import { StandaloneError } from '../../ui/layout/lazy-error-pages.tsx';
 import { PolarisIdRequired } from '../../ui/layout/polaris-id-required.tsx';
 import { PORTAL_BAR } from '../../ui/layout/portal-layout.tsx';
+import { RouteOutlet } from '../../ui/layout/route-outlet.tsx';
 
 function AdminRouteLayout() {
   const { authed } = useSession();
@@ -23,7 +24,7 @@ function AdminRouteLayout() {
   // The scope gates (platform/route.tsx, o/$orgId/route.tsx) decide what each page shows.
   return (
     <AdminLayout>
-      <Outlet />
+      <RouteOutlet />
     </AdminLayout>
   );
 }

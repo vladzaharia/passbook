@@ -89,11 +89,9 @@ function markNodes({ shape, tone, state, scheme, paint, bake }: MarkOptions): Li
   const pal = palette(scheme, paint);
   const ink = mono ? 'currentColor' : pal.ink;
   const head = mono ? 'currentColor' : pal.head;
-  const off = bake
-    ? mono
-      ? 'currentColor'
-      : LIVE_CODE_GEOMETRY.offline[scheme]
-    : 'var(--lc-offline)';
+  const tint = (baked: string, token: string) => (bake ? (mono ? 'currentColor' : baked) : token);
+  const off = tint(LIVE_CODE_GEOMETRY.offline[scheme], 'var(--lc-offline)');
+  const warn = tint(LIVE_CODE_GEOMETRY.caution[scheme], 'var(--lc-caution)');
   const ok = mono ? 'currentColor' : bake ? ink : 'var(--lc-ok)';
   const check = LIVE_CODE_GEOMETRY.check[shape];
   const ringG = (kids: LiveCodeNode[]): LiveCodeNode => ({
@@ -119,12 +117,10 @@ function markNodes({ shape, tone, state, scheme, paint, bake }: MarkOptions): Li
       strokeDashoffset: 0,
     });
 
-  if (state === 'offline') {
-    return [
-      ringG([closedSeg(off)]),
-      hidden(off),
-      glyph('lc-glyph', LIVE_CODE_GEOMETRY.dots, off, check.strokeWidth),
-    ];
+  if (state === 'offline' || state === 'expired') {
+    const c = state === 'offline' ? off : warn;
+    const g = state === 'offline' ? LIVE_CODE_GEOMETRY.dots : LIVE_CODE_GEOMETRY.clock[shape];
+    return [ringG([closedSeg(c)]), hidden(c), glyph('lc-glyph', g, c, check.strokeWidth)];
   }
   if (state === 'reconnecting') {
     const L = LIVE_CODE_GEOMETRY.reconnecting;
@@ -236,6 +232,7 @@ export function liveCodeSvg(spec: LiveCodeSpec = {}): LiveCodeSvg {
     closed: ' lc-closed',
     verified: ' lc-ok',
     offline: ' lc-closed lc-off',
+    expired: ' lc-closed lc-exp',
     reconnecting: ' lc-rc',
   };
   const cls = `lc lc-${shape}${suffix[state]}`;
@@ -251,7 +248,8 @@ export function liveCodeSvg(spec: LiveCodeSpec = {}): LiveCodeSvg {
       ...(bake ? { bake } : {}),
     });
   const root: Record<string, string> = {};
-  if (state !== 'reconnecting') root['data-k'] = mono || state === 'offline' ? '1' : '8';
+  if (state !== 'reconnecting')
+    root['data-k'] = mono || state === 'offline' || state === 'expired' ? '1' : '8';
   if (state === 'open' && !mono) root['data-beat'] = [...pal.stops, pal.head].join(',');
   if (form === 'mark') {
     return {

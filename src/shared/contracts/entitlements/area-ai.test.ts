@@ -18,7 +18,7 @@ it('ai.credits is a finite limit on every plan column, in registry order', () =>
     personal: 200,
   });
   for (const v of Object.values(def.presets)) expect(v).not.toBeNull();
-  expect(ENTITLEMENT_LABEL['ai.credits']).toBe('Assistant credits');
+  expect(ENTITLEMENT_LABEL['ai.credits']).toBe('Ask Buddy credits');
 });
 
 it('ai.credits is not test-waivable', () => {

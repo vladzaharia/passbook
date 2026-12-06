@@ -1,0 +1,108 @@
+/* The surface lockup (surface-lockup.tsx): mark, "PassBook", a foil bar, the surface word. Every
+   length is in S, the font size of "PassBook". The mark and its hello are brand-mark.css, unchanged;
+   the word starts after the mark's own entrance. Motion is transform, opacity and clip only. */
+.wl-lk {
+  --wl-lk-gap: 0.72727em; /* 0.5S at the word's size */
+  --wl-lk-emph: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --wl-lk-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+  display: inline-flex;
+  align-items: baseline;
+  line-height: 1;
+  white-space: nowrap;
+}
+.wl-lk > .wl-mark {
+  width: 1.25em;
+  height: 1.25em;
+  position: relative;
+  top: 0.275em; /* the box centre on the cap centre, 0.35S above the baseline */
+}
+.wl-lk-name {
+  margin-left: 0.5em;
+}
+.wl-lk-bar {
+  flex: none;
+  width: max(2px, 0.125em);
+  height: 0.875em;
+  margin-left: 0.625em;
+  border-radius: 99px;
+  background: linear-gradient(180deg, var(--wl-foil-1), var(--wl-foil-2) 55%, var(--wl-foil-3));
+  position: relative;
+  top: 0.0875em;
+}
+.wl-lk-word {
+  font-size: 0.6875em;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pk-text-muted, currentColor);
+  padding-left: var(--wl-lk-gap);
+  position: relative;
+  top: -0.15909em; /* lifts the word's cap centre to 0.35S */
+  clip-path: inset(-50% -1em -50% 0); /* the bar's right edge: the word comes out from behind it */
+}
+.wl-lk-word > span {
+  display: inline-block;
+  margin-right: -0.1em; /* trims the trailing tracking */
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wl-lk[data-motion="hello"] .wl-lk-bar {
+    animation: wl-lk-grow var(--wl-lk-grow-ms, 240ms) var(--wl-lk-emph) var(--wl-lk-wait, 0ms)
+      backwards;
+  }
+  .wl-lk[data-motion="hello"] .wl-lk-word > span {
+    animation: wl-lk-flow var(--wl-lk-arrive, 462ms) var(--wl-lk-emph)
+      calc(var(--wl-lk-wait, 0ms) + 160ms) backwards;
+  }
+  .wl-lk[data-motion="arrive"] .wl-lk-word > span {
+    animation: wl-lk-flow var(--wl-lk-arrive, 462ms) var(--wl-lk-emph) backwards;
+  }
+  .wl-lk[data-motion="out"] .wl-lk-word > span {
+    animation: wl-lk-back var(--wl-lk-out, 240ms) var(--wl-lk-exit) forwards;
+  }
+  .wl-lk[data-motion="in"] .wl-lk-word > span {
+    animation: wl-lk-flow var(--wl-lk-in, 431ms) var(--wl-lk-emph) backwards;
+  }
+  .wl-lk[data-motion="out"] .wl-lk-bar,
+  .wl-lk[data-motion="in"] .wl-lk-bar {
+    animation: wl-lk-dip 260ms linear 140ms backwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wl-lk[data-motion="hello"] :is(.wl-lk-bar, .wl-lk-word) {
+    animation: wl-lk-fade 120ms linear backwards;
+  }
+  .wl-lk[data-motion="arrive"] .wl-lk-word,
+  .wl-lk[data-motion="in"] .wl-lk-word {
+    animation: wl-lk-fade var(--wl-lk-out, 75ms) linear backwards;
+  }
+  .wl-lk[data-motion="out"] .wl-lk-word {
+    animation: wl-lk-fade var(--wl-lk-out, 75ms) linear reverse forwards;
+  }
+}
+
+@keyframes wl-lk-grow {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes wl-lk-flow {
+  from {
+    translate: calc(-100% - var(--wl-lk-gap)) 0;
+  }
+}
+@keyframes wl-lk-back {
+  to {
+    translate: calc(-100% - var(--wl-lk-gap)) 0;
+  }
+}
+@keyframes wl-lk-dip {
+  50% {
+    scale: 1 0.62;
+  }
+}
+@keyframes wl-lk-fade {
+  from {
+    opacity: 0;
+  }
+}

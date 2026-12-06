@@ -16102,7 +16102,8 @@
    "budget": {},
    "lastScimAt": 0,
    "drift": {},
-   "breakerOpen": false
+   "breakerOpen": false,
+   "protectedMembers": false
   }
  },
  {
@@ -16250,6 +16251,9 @@
     {
      "subject": "x",
      "userId": "x",
+     "name": "x",
+     "email": "x",
+     "pinned": false,
      "source": "passbook",
      "createdAt": 0,
      "pending": false
@@ -16385,6 +16389,8 @@
      "id": "x",
      "subject": "x",
      "userId": "x",
+     "name": "x",
+     "email": "x",
      "source": "manual",
      "createdAt": 0
     }
@@ -20966,6 +20972,7 @@
      },
      "timeZone": "x",
      "remoteApprovals": false,
+     "requirePractice": "off",
      "createdAt": 0,
      "updatedAt": 0,
      "deviceCount": 0,
@@ -21099,6 +21106,7 @@
    },
    "timeZone": "x",
    "remoteApprovals": false,
+   "requirePractice": "off",
    "createdAt": 0,
    "updatedAt": 0,
    "deviceCount": 0,
@@ -21200,6 +21208,7 @@
    },
    "timeZone": "x",
    "remoteApprovals": false,
+   "requirePractice": "off",
    "createdAt": 0,
    "updatedAt": 0,
    "deviceCount": 0,
@@ -21300,6 +21309,7 @@
    },
    "timeZone": "x",
    "remoteApprovals": false,
+   "requirePractice": "off",
    "createdAt": 0,
    "updatedAt": 0,
    "deviceCount": 0,
@@ -21970,6 +21980,7 @@
    },
    "timeZone": "x",
    "remoteApprovals": false,
+   "requirePractice": "off",
    "createdAt": 0,
    "updatedAt": 0,
    "deviceCount": 0,
@@ -22070,6 +22081,7 @@
    },
    "timeZone": "x",
    "remoteApprovals": false,
+   "requirePractice": "off",
    "createdAt": 0,
    "updatedAt": 0,
    "deviceCount": 0,
@@ -24011,6 +24023,9 @@
    "userId": "x",
    "connected": false,
    "platformAdmin": false,
+   "adminGrant": false,
+   "adminPending": false,
+   "inUsersGroup": false,
    "disabled": false,
    "linked": false,
    "account": {
@@ -24291,6 +24306,9 @@
    "userId": "x",
    "connected": false,
    "platformAdmin": false,
+   "adminGrant": false,
+   "adminPending": false,
+   "inUsersGroup": false,
    "disabled": false,
    "linked": false,
    "account": {

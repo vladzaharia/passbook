@@ -124,10 +124,10 @@ describe('primary action', () => {
       run: { t: 'override', actionId: 'check_in' },
     });
   });
-  it('is Ask a manager for a verdict that needs one', () => {
+  it('is Ask remotely for a verdict that needs one', () => {
     const o = fixtureOutcome('refused', 'needs_approval', { approvals: true });
     expect(actionsOf(o, facts()).primary).toMatchObject({
-      label: 'Ask a manager',
+      label: 'Ask remotely',
       run: { t: 'ask' },
     });
   });

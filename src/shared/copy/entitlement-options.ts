@@ -4,7 +4,7 @@ import { ENTITLEMENT_LABEL } from './entitlements/labels.ts';
 
 /** Level options by feature key and level name. */
 export const LEVEL_OPTION_LABEL: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  nfc: { basic: 'Basic NFC tags', secure: 'Secure NFC tags' },
+  nfc: { basic: 'Basic tags', secure: 'TrueTag' },
   'scanning.rules': { basic: 'Check-in', inout: 'Check-out', capacity: 'Hard limits' },
   api: { read: 'API read', full: 'API write' },
 };

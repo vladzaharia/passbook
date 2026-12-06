@@ -1,6 +1,8 @@
+import { SURFACE_WORDS } from './surfaces.ts';
+
 /** Words on the developer portal. Terse: labels, not paragraphs. */
 export const DEV_COPY = {
-  brand: 'Developers',
+  brand: SURFACE_WORDS.developers,
   nav: [
     { key: 'quickstart', label: 'Quickstart' },
     { key: 'guides', label: 'Guides' },

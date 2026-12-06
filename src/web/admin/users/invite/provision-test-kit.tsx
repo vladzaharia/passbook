@@ -20,6 +20,7 @@ export const created = {
   groups: [],
   developer: true,
   support: false,
+  platformAdmin: false,
   personal: true,
   org: null,
   orgs: [],
@@ -49,6 +50,7 @@ const status = (connected: boolean, mode = 'live') => ({
   lastScimAt: null,
   drift: {},
   breakerOpen: false,
+  protectedMembers: true,
 });
 const org = (id: string, name: string, personal = false) => ({
   id,

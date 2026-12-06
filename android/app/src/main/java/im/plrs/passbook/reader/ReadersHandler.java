@@ -4,6 +4,7 @@ import android.content.pm.PackageManager;
 import android.os.SystemClock;
 import im.plrs.passbook.reader.protocol.ApduAllowList.Intent;
 import im.plrs.passbook.reader.protocol.ReaderArms;
+import im.plrs.passbook.reader.protocol.ReaderCard;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -20,6 +21,7 @@ import org.json.JSONObject;
  */
 final class ReadersHandler implements BridgeHandler, UsbReaders.Sink {
     private static final String FEATURE = "nfcReaders";
+    private static final String HOLD_FEATURE = "readerHold";
     private static final int ID_MAX = 100;
     private static final long DEBOUNCE_MS = 200;
 
@@ -51,7 +53,7 @@ final class ReadersHandler implements BridgeHandler, UsbReaders.Sink {
     }
     @Override public List<String> features() {
         boolean trusted = ctx.config != null && TrustedOrigin.isTrusted(ctx.config.origin());
-        return trusted && supported() && usb() != null && usb().available() ? List.of(FEATURE) : List.of();
+        return trusted && supported() && usb() != null && usb().available() ? List.of(FEATURE, HOLD_FEATURE) : List.of();
     }
 
     @Override public void handle(JSONObject message, BridgeEmitter reply) {
@@ -107,10 +109,46 @@ final class ReadersHandler implements BridgeHandler, UsbReaders.Sink {
         };
         if (intent != null && intent != Intent.READ && ctx.windowBusy("usb")) { readerError(reader, "APDU_REFUSED"); return; }
         String hold = message.optString("hold", null);
+        String named = message.optString("session", "");
+        boolean windowed = intent != null && intent != Intent.READ;
+        if (windowed && !HoldVerifier.validHoldId(hold)) { holdFailed(reader, named.isEmpty() ? null : named, "HOLD_UNVERIFIED"); return; }
         long expires = message.opt("expiresAt") instanceof Number number ? number.longValue() : 0;
-        ReaderArms.Result result = arms.arm(reader, intent, hold, expires, System.currentTimeMillis(), SystemClock.elapsedRealtime());
-        if (!result.ok()) readerError(reader, "APDU_REFUSED");
+        ReaderArms.Result result = arms.arm(reader, intent, hold, expires, System.currentTimeMillis(), SystemClock.elapsedRealtime(), message.optBoolean("lock"));
+        if (!result.ok()) { readerError(reader, "APDU_REFUSED"); readers(); return; }
         readers();
+        if (windowed && !named.isEmpty()) {
+            // A card is already on the reader: its UID is read by the shell and the hold verified against it now.
+            if (!valid(named) || !reader.equals(sessions.get(named)) || found.card() == null) { arms.drop(reader); holdFailed(reader, valid(named) ? named : null, "SESSION_NOT_READ"); return; }
+            found.submit(() -> { if (found.card() != null) found.card().checkHold(named); });
+        }
+    }
+
+    @Override public ReaderCard.Holds holds() {
+        return (holdId, intent, uid) -> HoldVerifier.verify(ctx.holds(), holdId, intent, uid, System::currentTimeMillis);
+    }
+
+    @Override public void hold(String reader, String session, String intent, String lock, long expiresAt) {
+        JSONObject event = ctx.message("readerHold");
+        ReaderContext.put(event, "reader", reader); ReaderContext.put(event, "intent", intent);
+        if (session != null) ReaderContext.put(event, "session", session);
+        ReaderContext.put(event, "lock", lock); ReaderContext.put(event, "expiresAt", expiresAt);
+        ctx.send(event);
+    }
+
+    @Override public void holdFailed(String reader, String session, String code) {
+        JSONObject event = ctx.message("readerHoldFailed");
+        ReaderContext.put(event, "reader", reader);
+        if (session != null) ReaderContext.put(event, "session", session);
+        ReaderContext.put(event, "code", code);
+        ctx.send(event);
+    }
+
+    @Override public void apduExpired(String id, String session, List<String> responses) {
+        JSONObject event = ctx.message("readerApdu");
+        ReaderContext.put(event, "id", id); ReaderContext.put(event, "session", session);
+        ReaderContext.put(event, "responses", new JSONArray(responses));
+        ReaderContext.put(event, "refused", "HOLD_EXPIRED");
+        ctx.send(event);
     }
 
     private void relay(JSONObject message) {
