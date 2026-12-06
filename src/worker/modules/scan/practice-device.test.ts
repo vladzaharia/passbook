@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { makeOrg } from '../../../../test/helpers/factories.ts';
 import { run } from '../../platform/db.ts';
+import { scanCodeDigest } from '../passes/scan-code-at-rest.ts';
 import type { ScanActor } from './actor.ts';
 
 import { archivePracticePasses, resetDeviceKit, syncDeviceKit } from './practice-device.ts';
@@ -121,7 +122,8 @@ it('a retired pass no longer looks up, its successor does', async () => {
     )?.scanCode ?? '';
   const old = await code(await syncDeviceKit(kit.ctx, me));
   const fresh = await code(await resetDeviceKit(kit.ctx, me, 'ins_outs'));
-  const find = (c: string) => byScanCodeStmt(kit.env.DB, kit.org.id, c, 'test').first();
+  const find = async (c: string) =>
+    byScanCodeStmt(kit.env.DB, kit.org.id, await scanCodeDigest(c), 'test').first();
   expect(await find(old)).toBeNull();
   expect(await find(fresh)).not.toBeNull();
 });
