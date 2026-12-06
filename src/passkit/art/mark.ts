@@ -3,7 +3,8 @@
 // Static open pose only: a pass image cannot move.
 import { type LiveCodeNode, liveCodeSvg } from '../../shared/live-code-mark.ts';
 import type { Rgba } from '../stamps/png.ts';
-import { blend, luma, parseColor, type Rgb, WHITE } from './color.ts';
+import { blend, parseColor, type Rgb } from './color.ts';
+import { LIVE_CODE_BADGE, type LiveCodeGround, liveCodeInk } from './live-code-geometry.ts';
 import {
   dashes,
   flattenPath,
@@ -15,18 +16,6 @@ import {
 import { type LiveCodePlacement, liveCodeBox } from './placement.ts';
 import { fillCoverage } from './raster.ts';
 import { POSTER } from './schema.ts';
-
-/** What lies under the mark: the template's own ground, or a photo. */
-export type LiveCodeGround = 'light' | 'dark' | 'photo';
-
-/**
- * The mark's one ink. Light grounds take the pass's foreground; dark and photo grounds take the
- * foreground when it is already light, else white. There is no coloured form on a wallet.
- */
-export function liveCodeInk(foreground: Rgb, ground: LiveCodeGround): Rgb {
-  if (ground === 'light') return foreground;
-  return ground === 'dark' && luma(foreground) >= 0.6 ? foreground : WHITE;
-}
 
 /** A mark to draw into poster art: where, and its single mono ink (the type has no other paint). */
 export interface LiveCodeArt {
@@ -174,15 +163,6 @@ export function drawLiveCodeLockup(img: Rgba, mark: LiveCodeArt): void {
   );
 }
 
-/** The legacy thumbnail badge, in points from the thumbnail's bottom-right corner. */
-export const LIVE_CODE_BADGE = {
-  plate: 18,
-  inset: 4,
-  radius: 5,
-  mark: 14,
-  fill: '#0B1426',
-} as const;
-
 /**
  * The badge on a legacy front's thumbnail, in place: an 18 pt plate 4 pt in from the bottom-right
  * corner with the 14 pt Tick in the pass's ink, made light as the navy plate needs. `scale` is pixels
@@ -209,3 +189,5 @@ export function drawLiveCodeBadge(img: Rgba, scale: number, ink: Rgb): void {
     liveCodeInk(ink, 'dark'),
   );
 }
+
+export { LIVE_CODE_BADGE, type LiveCodeGround, liveCodeInk };

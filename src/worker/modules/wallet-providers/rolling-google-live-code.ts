@@ -1,6 +1,7 @@
 import { luma, type Rgb } from '../../../passkit/art/color.ts';
 import { ART_COMPOSITOR_VERSION } from '../../../passkit/art/compose.ts';
-import { drawLiveCode, liveCodeInk } from '../../../passkit/art/mark.ts';
+import { GOOGLE_HERO_LOCKUP, googleHeroInk } from '../../../passkit/art/live-code-geometry.ts';
+import { drawLiveCode } from '../../../passkit/art/mark.ts';
 import { LIVE_CODE_SIZE } from '../../../passkit/art/placement.ts';
 import {
   ART_BASE_MAX_PIXELS,
@@ -21,8 +22,8 @@ import type { GoogleGenericProjection } from './google-projection.ts';
 import { recordProjectionArt } from './repo-projection-art.ts';
 
 /** The hero renders at the card's width; the lockup sits 16, 12 in from its top-left (plan 1.3). */
-const CARD_W = 358;
-const LOCKUP_AT = { x: 16, y: 12 } as const;
+const CARD_W = GOOGLE_HERO_LOCKUP.cardW;
+const LOCKUP_AT = GOOGLE_HERO_LOCKUP.at;
 
 export const GOOGLE_LIVE_CODE_MODULE_ID = 'live-code';
 
@@ -85,10 +86,8 @@ export function withLiveCodeModule(projection: GoogleGenericProjection): LiveCod
 const HERO_PATH = /^(.*\/w\/i\/)([0-9a-f]{64})\.png$/u;
 /** Bump when the ink rule below changes: the ink follows from the source, so the key names the rule. */
 const INK_RULE = 1;
-/** The ink on a light hero: the dark the card uses for text. */
-const DARK_INK: Rgb = [28, 28, 30];
 
-/** Dark or light ink for the lockup box, from the hero's mean luminance under it (LC-A1's `liveCodeInk`). */
+/** Dark or light ink for the lockup box, from the hero's mean luminance under it (`googleHeroInk`). */
 function heroInk(img: Rgba, box: { x: number; y: number; w: number; h: number }): Rgb {
   const x0 = Math.max(0, Math.floor(box.x));
   const y0 = Math.max(0, Math.floor(box.y));
@@ -102,7 +101,7 @@ function heroInk(img: Rgba, box: { x: number; y: number; w: number; h: number })
       sum += luma([img.data[i] as number, img.data[i + 1] as number, img.data[i + 2] as number]);
       n++;
     }
-  return liveCodeInk(DARK_INK, n > 0 && sum / n < 0.5 ? 'dark' : 'light');
+  return googleHeroInk(n > 0 ? sum / n : 1);
 }
 
 /** Full colour while it fits the budget (a photo bands when paletted); the palette only as the fallback. */

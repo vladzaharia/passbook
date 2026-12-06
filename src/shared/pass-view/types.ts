@@ -1,3 +1,4 @@
+import type { LiveCodePlacement } from '../../passkit/art/placement.ts';
 import type { ImageSlot, PassStyle } from '../../passkit/types.ts';
 
 /** `ios27` honours posterGeneric and poster event tickets; `legacy` is iOS 26 and earlier. */
@@ -124,6 +125,15 @@ export interface LayoutView {
   approximate: boolean;
 }
 
+/** The LiveCode mark a rolling pass carries: where the lockup sits on poster art, and the one mono ink. */
+export interface LiveCodeView {
+  placement: LiveCodePlacement;
+  /** `rgb(r, g, b)` of the compositor's ink for this pass's ground. */
+  ink: string;
+  /** The Tick's ink on the thumbnail badge's dark plate. */
+  badgeInk: string;
+}
+
 export interface PassView {
   style: PassStyle;
   target: PassTarget;
@@ -143,6 +153,8 @@ export interface PassView {
   expired: boolean;
   invalid: 'voided' | 'expired' | null;
   suppressHeaderDarkening: boolean;
+  /** Set when the pass rolls its code: the wallet art then carries the mark. */
+  liveCode?: LiveCodeView;
   locations: { latitude: number; longitude: number; relevantText?: string }[];
   relevantDate?: string;
   locale: string;

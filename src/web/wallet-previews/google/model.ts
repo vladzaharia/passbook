@@ -19,6 +19,8 @@ export interface GoogleModel {
   images: string[];
   messages: { header: string; body: string }[];
   state: string;
+  /** The first text module is LiveCode's: the hero carries the lockup. */
+  liveCode: boolean;
 }
 
 type Dict = Record<string, unknown>;
@@ -221,5 +223,6 @@ export function googleModel(type: string, classBody: unknown, objectBody: unknow
       str(m.body) ? [{ header: str(m.header) ?? '', body: m.body as string }] : [],
     ),
     state: str(o.state) ?? 'ACTIVE',
+    liveCode: modules[0]?.id === 'live-code',
   };
 }

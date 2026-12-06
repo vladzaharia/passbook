@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LIVE_CODE_ANCHORS } from '@/passkit/art/placement.ts';
 import { ScanDisplayDocSchema } from '@/passkit/template/scan-display/schema.ts';
 import { ROLLING_INTERVALS } from '@/shared/rolling-code.ts';
 
@@ -56,6 +57,7 @@ export const ScanSchemas = {
     op: z.literal('scan-rolling'),
     interval: z.literal(ROLLING_INTERVALS).nullable(),
   }),
+  'live-code': z.strictObject({ op: z.literal('live-code'), anchor: z.enum(LIVE_CODE_ANCHORS) }),
   'scan-display': z.strictObject({ op: z.literal('scan-display'), display: ScanDisplayDocSchema }),
   'scan-enable': z.strictObject({ op: z.literal('scan-enable') }),
   'scan-action-add': z.strictObject({
