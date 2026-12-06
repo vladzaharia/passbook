@@ -1,25 +1,24 @@
-import { Shield, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
+import { BRAND as TAG } from '@/generated/brand-marks/tag.ts';
+import { BRAND as TRUETAG } from '@/generated/brand-marks/truetag.ts';
 import type { Tag } from '@/shared/contracts/nfc-tags.ts';
 import { TAG_COPY } from '@/shared/copy/tags.ts';
-import { Badge, FormField, Input } from '@/web/ui/index.ts';
+import { BrandPill } from '@/web/ui/brand-mark.tsx';
+import { FormField, Input } from '@/web/ui/index.ts';
 import { EnrollArt } from './enroll-art.tsx';
 import { TagCode } from './tag-code.tsx';
 import { tagName, worksWithLabel } from './words.ts';
 
-const K = TAG_COPY.kind;
+const BASIC_BRAND = { ...TAG, name: `${TAG_COPY.kind.basic} tag` };
 
+/** TrueTag, or the copyable Basic tag: the brand pill with its words from TAG_COPY. */
 export function KindPill({ assurance }: { assurance: Tag['assurance'] }) {
   return assurance === 'secure' ? (
-    <Badge tone="success">
-      <ShieldCheck aria-hidden />
-      {K.secure}
-    </Badge>
+    <BrandPill brand={{ ...TRUETAG, name: TAG_COPY.kind.secure }} size={24} />
   ) : (
-    <Badge title={TAG_COPY.basicTip} aria-description={TAG_COPY.basicTip}>
-      <Shield aria-hidden />
-      {K.basic}
-    </Badge>
+    <span title={TAG_COPY.basicTip} aria-description={TAG_COPY.basicTip} className="inline-flex">
+      <BrandPill brand={BASIC_BRAND} size={24} />
+    </span>
   );
 }
 

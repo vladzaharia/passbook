@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { type ComponentProps, createContext, type ReactNode, useContext, useState } from 'react';
 import { cn } from '../lib/cn.ts';
 import { DiscardDialog } from './alert-dialog.tsx';
+import { LessonHost } from './lesson/host.ts';
 import {
   DIALOG_ACTIONS,
   DIALOG_PANEL,
@@ -95,6 +96,7 @@ export function DialogContent({
           onCloseAutoFocus?.(e);
           if (!e.defaultPrevented) restoreOpener(opener)(e);
         }}
+        data-kit-dialog={size}
         className={cn(DIALOG_PANEL, SIZES[size], 'outline-none', className)}
         {...props}
       >
@@ -125,6 +127,7 @@ export function DialogContent({
         {footer ? (
           <div className={cn(DIALOG_ACTIONS, 'border-t border-border px-5 py-3')}>{footer}</div>
         ) : null}
+        <LessonHost />
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   );

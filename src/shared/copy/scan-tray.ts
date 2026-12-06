@@ -25,6 +25,7 @@ export const SCAN_TRAY_COPY = {
     desk: 'Desk',
     change: 'Change',
     approvedBy: 'Approved by {staff}',
+    greenlightFrom: 'Greenlight from {staff}',
     choose: 'Choose who approves',
     dots: 'PIN, {n} of {len} digits',
     count: '{n} of {len} digits',
