@@ -13,7 +13,7 @@ import type { SetValue } from '../../platform/authority-expr.ts';
 import { AppError } from '../../platform/errors.ts';
 import { RACE_PASS_PUBLISH } from '../../platform/race-tag.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { type QuadPlan, rotateQuadRow } from '../quad-codes/repo.ts';
+import { type PassQuadPlan, rotateQuadRow } from '../quad-codes/repo.ts';
 import type { TenantPassWrite } from './http.ts';
 import { capabilityChecks, tenantPrincipal } from './repo-authority.ts';
 import type { PassReleaseSnapshot } from './repo-release.ts';
@@ -66,7 +66,7 @@ export interface GrantedPublish {
   scanCodeSeal?: ScanCodeSeal | null | undefined;
   scanCodeDigest?: string | undefined;
   /** The QuadCode row of a newly minted code. */
-  quad?: QuadPlan | undefined;
+  quad?: PassQuadPlan | undefined;
 }
 
 /**

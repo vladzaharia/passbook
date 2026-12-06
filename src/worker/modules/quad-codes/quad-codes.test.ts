@@ -7,6 +7,7 @@ import { newPassCode } from '../passes/new-code.ts';
 import { scanCodeOf } from '../passes/stored-pass-json.ts';
 import { kit as scanKit, setupActionFixture, tpl } from '../scan/act-test-fixtures.ts';
 import { clearSettingsCache } from '../settings/service.ts';
+import { seedRolling } from '../wallet-providers/rolling-google-test-fixtures.ts';
 import { handleQuadBackfill } from './jobs.ts';
 import { swapGuestRow } from './repo-guest.ts';
 import {
@@ -288,5 +289,36 @@ describe('QuadCode rotation', () => {
     const after = await rows();
     expect(after).toHaveLength(2);
     expect(after.filter((r) => r.retired_at === null)).toMatchObject([{ gen: 1 }]);
+  });
+
+  const liveStatic = (id: string) =>
+    all<{ id: string }>(
+      scanKit.env.DB,
+      "SELECT id FROM pass_quad_codes WHERE pass_id = ? AND source = 'pass' AND retired_at IS NULL",
+      [id],
+    );
+
+  it('a new scan code leaves a rolling pass no live static row', async () => {
+    const pass = await scanKit.scanPass(tpl, {}, { holderEmail: 'holder@example.com' });
+    expect(await liveStatic(pass.id)).toHaveLength(1);
+    await seedRolling(scanKit, pass.id);
+    await newPassCode(jobCtxOf({ ctx: scanKit.ctx }), { type: 'system', id: null }, pass.id, null);
+    expect(await liveStatic(pass.id)).toHaveLength(0);
+  });
+
+  it('a new scan code leaves a guest pass no live static row', async () => {
+    const pass = await scanKit.scanPass(tpl, {}, { holderEmail: 'holder@example.com' });
+    const ctx = jobCtxOf({ ctx: scanKit.ctx });
+    const g = jobGrant(ctx, {
+      purpose: 'org_mode.job.kiosk.guest_mint',
+      job: 'kiosk.guest_mint',
+      orgId: pass.orgId,
+      mode: pass.mode,
+      tables: ['pass_quad_codes'],
+    });
+    swapGuestRow(g, null, await planGuestQuad(ctx, pass, 9999999999999), scanKit.clock.now());
+    await g.commit();
+    await newPassCode(ctx, { type: 'system', id: null }, pass.id, null);
+    expect(await liveStatic(pass.id)).toHaveLength(0);
   });
 });

@@ -48,6 +48,7 @@ const FINISH_TABLES = [
   'pass_auth_seals',
   'pass_scan_code_seals',
   'pass_quad_codes',
+  'pass_rolling',
 ];
 
 export const tenantOf = (a: CredentialTransferAuthority): TenantPassWrite | undefined =>

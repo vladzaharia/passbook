@@ -23,6 +23,9 @@ export const byQuadRefStmt = (
   LEFT JOIN pass_prints pr ON pr.id = q.print_id AND q.source = 'print' ${JOINS}
   WHERE q.org_id = ? AND q.mode = ? AND p.org_id = q.org_id AND p.mode = q.mode
     AND (q.expires_at IS NULL OR q.expires_at > ?)
+    AND NOT (q.source = 'pass' AND (
+      EXISTS (SELECT 1 FROM pass_rolling rl WHERE rl.pass_id = q.pass_id)
+      OR EXISTS (SELECT 1 FROM pass_quad_codes g WHERE g.pass_id = q.pass_id AND g.source = 'guest')))
     AND q.quad_ref IN (${refs.map(() => '?').join(',')}) AND ${ELIGIBLE}
   ORDER BY q.retired_at IS NULL DESC LIMIT 1`,
     [orgId, mode, now, ...refs],
