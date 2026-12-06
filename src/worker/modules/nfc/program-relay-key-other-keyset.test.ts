@@ -4,10 +4,6 @@ import { sunKeyset } from '../scan/sun-test-fixtures.ts';
 import { type RelayHarness, relayHarness } from './program-relay-test-fixtures.ts';
 
 vi.mock('./ntag424/originality.ts', () => import('./program-originality-test-fixtures.ts'));
-vi.mock('./program-relay.ts', async (orig) => {
-  const m = await orig<typeof import('./program-relay.ts')>();
-  return { ...m, scannerProgramAuthority: vi.fn(m.scannerProgramAuthority) };
-});
 
 let h: RelayHarness;
 beforeAll(async () => {

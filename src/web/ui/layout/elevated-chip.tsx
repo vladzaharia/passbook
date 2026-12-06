@@ -15,11 +15,14 @@ export function ElevatedChip({ now: fixed }: { now?: number }) {
   return (
     <span
       data-elevated=""
+      data-bar-extra
       data-last={left <= ELEVATION_LAST_MS ? '' : undefined}
       title={STEP_UP_COPY.chip.title}
       className="elevated-chip max-sm:px-1.5"
     >
-      <WalletArt size="xs" mood="happy" still beat={false} className="size-6 shrink-0" />
+      <span className="flex max-sm:hidden">
+        <WalletArt size="xs" mood="happy" still beat={false} className="size-6 shrink-0" />
+      </span>
       <span className="max-sm:sr-only">{STEP_UP_COPY.chip.label}</span>
       <span className="font-mono tabular-nums" role="timer">
         {formatCountdown(left)}

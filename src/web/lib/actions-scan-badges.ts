@@ -15,7 +15,7 @@ export const SCAN_BADGE_ACTIONS = {
     tone: 'warning',
   },
   'scan.badge_sign_in_refused': {
-    label: 'Badge sign-in refused',
+    label: 'BadgeIn refused',
     icon: ShieldAlert,
     tone: 'warning',
   },

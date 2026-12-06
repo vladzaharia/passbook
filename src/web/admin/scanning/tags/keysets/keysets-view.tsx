@@ -10,7 +10,7 @@ import { KeysetSheet } from './keyset-sheet.tsx';
 import { activeVersion, kindOf, retiringVersion, tagCount } from './words.ts';
 
 /**
- * Scanning > Tags > Secure keys: the org's keysets in the current mode. Open one for its versions and the
+ * Scanning > Tags > TrueTag keys: the org's keysets in the current mode. Open one for its versions and the
  * ways to rotate, revoke, import and move tags. Keys are never listed: they are shown once, when made.
  */
 export function KeysetsView({
@@ -74,7 +74,7 @@ export function KeysetsView({
     <>
       {rows.length ? <div className="mb-4 flex justify-end">{add}</div> : null}
       <DataTable
-        caption="Secure keysets"
+        caption="TrueTag keysets"
         data={rows}
         columns={columns}
         getRowId={(k) => k.id}
