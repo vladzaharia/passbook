@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { contractCodeFields, scanCodeViolations, unclassifiedPassJson } from './check-scan-code.ts';
+import {
+  contractCodeFields,
+  scanCodeViolations,
+  unclassifiedPassJson,
+  unreviewedScanCodeCompare,
+} from './check-scan-code.ts';
 
 const OUTSIDE = 'src/worker/modules/me/service.ts';
 
@@ -71,6 +76,36 @@ describe('check-scan-code', () => {
     expect(scanCodeViolations('src/worker/modules/passes/create-row.ts', call)).toHaveLength(0);
     expect(scanCodeViolations('src/worker/modules/me/service.test.ts', call)).toHaveLength(0);
     expect(scanCodeViolations(OUTSIDE, '// revealScanCode opens it')).toHaveLength(0);
+  });
+
+  it('fails a new SQL compare of scan_code with a parameter and passes a reviewed one', () => {
+    const sql = 'SELECT id FROM passes p WHERE p.scan_code = ?';
+    expect(unreviewedScanCodeCompare('src/worker/modules/foo/repo-new.ts', sql)).toHaveLength(1);
+    expect(
+      unreviewedScanCodeCompare(
+        'src/worker/modules/foo/repo-new.ts',
+        'WHERE p.scan_code IN (?, ?)',
+      ),
+    ).toHaveLength(1);
+    expect(unreviewedScanCodeCompare('tools/dev/new.ts', 'p.scan_code IS ?')).toHaveLength(1);
+    expect(
+      unreviewedScanCodeCompare('src/worker/modules/scan/repo-spec-pass.ts', sql),
+    ).toHaveLength(0);
+    expect(unreviewedScanCodeCompare('src/worker/modules/foo/repo-new.test.ts', sql)).toHaveLength(
+      0,
+    );
+    expect(unreviewedScanCodeCompare('src/worker/modules/foo/new-fixtures.ts', sql)).toHaveLength(
+      0,
+    );
+    expect(
+      unreviewedScanCodeCompare(
+        'src/worker/modules/foo/repo-new.ts',
+        'SELECT scan_code FROM passes',
+      ),
+    ).toHaveLength(0);
+    expect(
+      unreviewedScanCodeCompare('src/worker/modules/foo/repo-new.ts', `// scan_code = ?\nSELECT 1`),
+    ).toHaveLength(0);
   });
 
   it('fails a new pass_json reader and passes a classified one', () => {
