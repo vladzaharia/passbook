@@ -1,0 +1,501 @@
+import { QueryClient } from '@tanstack/react-query';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { LessonDefinition } from '../../../shared/tours/lesson-types.ts';
+import type { EntityAdapter } from './adapter.ts';
+import { type StoreDeps, createLessonStore } from './create-store.ts';
+import type { RouteRef } from './machine.ts';
+
+const def: LessonDefinition = {
+  id: 'demo',
+  version: 2,
+  title: 'Demo',
+  area: 'x',
+  minutes: 3,
+  scope: 'org',
+  paths: [],
+  routes: [],
+  needs: { caps: [] },
+  chapters: [
+    {
+      title: 'One',
+      result: 'r',
+      minutes: 1,
+      steps: [
+        { kind: 'do', title: 'Press it', body: 'Press it.', target: 'go' },
+        { kind: 'point', title: 'Read it', body: 'Read it.', target: 'note' },
+        {
+          kind: 'do',
+          title: 'Make it',
+          body: 'Make it.',
+          target: 'make',
+          check: { entity: 'template', where: { name: 'Gym' }, mark: 'tpl' },
+        },
+      ],
+    },
+    {
+      title: 'Two',
+      result: 'r',
+      minutes: 1,
+      blockedUntil: { flag: 'later' },
+      steps: [{ kind: 'do', title: 'Fill', body: 'Fill.', target: 'fill' }],
+    },
+    {
+      title: 'Three',
+      result: 'r',
+      minutes: 1,
+      steps: [
+        { kind: 'do', title: 'Last', body: 'Last.', target: 'last' },
+        { kind: 'do', title: 'Final', body: 'Final.', target: 'final' },
+      ],
+    },
+  ],
+};
+
+const html = (s: string) => {
+  document.body.innerHTML = s;
+};
+const visible = (id: string, tag = 'button', label = id) =>
+  `<${tag} data-tour="${id}" aria-label="${label}"></${tag}>`;
+
+let route: RouteRef;
+let routeListeners: Array<() => void>;
+let rows: Array<Record<string, unknown>>;
+let qc: QueryClient;
+let saves: Array<[string, unknown]>;
+let made: unknown[];
+let blocked: Set<string>;
+let deps: StoreDeps;
+const adapter: EntityAdapter = {
+  roots: [['tpl']],
+  read: () => rows,
+  refresh: async () => rows,
+};
+
+const go = (next: RouteRef) => {
+  route = next;
+  for (const l of routeListeners) l();
+};
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+    width: 10,
+    height: 10,
+  } as DOMRect);
+  route = { id: '/admin/templates', params: {} };
+  routeListeners = [];
+  rows = [];
+  qc = new QueryClient();
+  saves = [];
+  made = [];
+  blocked = new Set(['later']);
+  deps = {
+    qc,
+    adapters: { template: adapter, pass: adapter, 'api-key': adapter } as StoreDeps['adapters'],
+    scope: () => ({ orgId: 'o1' }),
+    route: {
+      current: () => route,
+      subscribe: (l) => {
+        routeListeners.push(l);
+        return () => {
+          routeListeners = routeListeners.filter((x) => x !== l);
+        };
+      },
+    },
+    isBlocked: (until) => until !== undefined && 'flag' in until && blocked.has(until.flag),
+    kit: () => ({}),
+    save: (id, next) => void saves.push([id, next]),
+    upNext: () => ({ id: 'next', title: 'Next' }),
+    onMade: (_id, mark) => void made.push(mark),
+    settleMs: 100,
+    waitMs: 1000,
+  };
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+  document.body.innerHTML = '';
+});
+
+const click = (id: string) => document.querySelector<HTMLElement>(`[data-tour="${id}"]`)?.click();
+const tick = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+
+describe('start and the view', () => {
+  it('is null before a lesson starts, then seeks the first control', () => {
+    const store = createLessonStore(deps);
+    expect(store.getSnapshot()).toBeNull();
+    store.start(def);
+    const view = store.getSnapshot();
+    expect(view?.phase).toBe('seeking');
+    expect(view?.step?.title).toBe('Press it');
+    expect(view?.chapters.map((c) => c.state)).toEqual(['current', 'skipped', 'todo']);
+    store.stop();
+  });
+
+  it('finds the control, shows its words, and writes started once per step', () => {
+    html(visible('go', 'button', 'Create template'));
+    const store = createLessonStore(deps);
+    const seen = vi.fn();
+    store.subscribe(seen);
+    store.start(def);
+    expect(store.getSnapshot()?.phase).toBe('step');
+    expect(store.getSnapshot()?.step?.control).toBe('Create template');
+    expect(seen).toHaveBeenCalled();
+    expect(saves).toEqual([
+      ['demo', { status: 'started', step: 0, chapter: 0, version: 2, context: null }],
+    ]);
+    store.stop();
+  });
+
+  it('a snapshot is stable until something changes', () => {
+    html(visible('go'));
+    const store = createLessonStore(deps);
+    store.start(def);
+    expect(store.getSnapshot()).toBe(store.getSnapshot());
+    store.stop();
+  });
+
+  it('unsubscribes a listener', () => {
+    const store = createLessonStore(deps);
+    const seen = vi.fn();
+    const off = store.subscribe(seen);
+    off();
+    store.start(def);
+    expect(seen).not.toHaveBeenCalled();
+    store.stop();
+  });
+});
+
+describe('a click step and a point step', () => {
+  it('passes on the click, settles, then moves to the point step', async () => {
+    html(visible('go') + visible('note'));
+    const store = createLessonStore(deps);
+    store.start(def);
+    click('go');
+    await tick(120);
+    expect(store.getSnapshot()?.phase).toBe('passed');
+    expect(store.getSnapshot()?.tick).toBe(1);
+    await tick(100);
+    expect(store.getSnapshot()?.step?.title).toBe('Read it');
+    expect(store.getSnapshot()?.phase).toBe('step');
+    store.stop();
+  });
+
+  it('Next on a point step passes it with no skipped mark and moves on at once', async () => {
+    html(visible('note'));
+    const store = createLessonStore(deps);
+    store.start(def, { resume: { step: 1, chapter: 0, version: 2, context: null } });
+    expect(store.getSnapshot()?.step?.point).toBe(true);
+    store.actions.skip();
+    expect(store.getSnapshot()?.step?.title).toBe('Make it');
+    store.stop();
+  });
+
+  it('skip on a checked step moves on', () => {
+    html(visible('go'));
+    const store = createLessonStore(deps);
+    store.start(def);
+    store.actions.skip();
+    expect(store.getSnapshot()?.step?.title).toBe('Read it');
+    store.stop();
+  });
+});
+
+describe('entity checks', () => {
+  it('passes when the row appears after a mutation, and keeps it as made', async () => {
+    html(visible('make'));
+    const store = createLessonStore(deps);
+    store.start(def, { resume: { step: 2, chapter: 0, version: 2, context: null } });
+    expect(store.getSnapshot()?.phase).toBe('step');
+    rows = [{ id: 't1', name: 'Gym' }];
+    await qc.getMutationCache().build(qc, { mutationFn: async () => 'ok' }).execute(undefined);
+    await tick(130);
+    expect(store.getSnapshot()?.phase).toBe('passed');
+    expect(made).toEqual([{ name: 'tpl', kind: 'template', id: 't1' }]);
+    await tick(100);
+    // chapter two is held back by the flag, so the last chapter is next
+    expect(store.getSnapshot()?.step?.title).toBe('Last');
+    store.actions.skip();
+    store.actions.skip();
+    expect(store.getSnapshot()?.phase).toBe('finished');
+    expect(store.getSnapshot()?.made).toEqual([{ id: 't1', kind: 'Template', label: 'Gym' }]);
+    expect(store.getSnapshot()?.upNext).toEqual({ id: 'next', title: 'Next' });
+    expect(saves.at(-1)).toEqual([
+      'demo',
+      { status: 'done', step: 5, chapter: 2, version: 2, context: null },
+    ]);
+    store.stop();
+  });
+
+  it('a kind with no adapter or no scope reads as no rows', () => {
+    html(visible('make'));
+    deps.scope = () => null;
+    const store = createLessonStore(deps);
+    store.start(def, { resume: { step: 2, chapter: 0, version: 2, context: null } });
+    expect(store.getSnapshot()?.phase).toBe('step');
+    store.stop();
+  });
+
+  it('does not repeat the made entry for one mark', async () => {
+    html(visible('make'));
+    rows = [{ id: 't1', title: 'Named' }, { id: 't2' }];
+    deps.adapters = { template: { ...adapter, read: () => rows } } as StoreDeps['adapters'];
+    const store = createLessonStore({
+      ...deps,
+      adapters: deps.adapters,
+    });
+    store.start(def, { resume: { step: 2, chapter: 0, version: 2, context: null } });
+    expect(made).toEqual([]);
+    store.stop();
+  });
+});
+
+describe('a missing control', () => {
+  it('waits, then blocks and offers the next reachable chapter', async () => {
+    const store = createLessonStore(deps);
+    store.start(def);
+    await tick(1000);
+    const view = store.getSnapshot();
+    expect(view?.phase).toBe('blocked');
+    expect(view?.blocked).toEqual({ need: 'Press it', next: 'c2' });
+    store.actions.nextChapter();
+    expect(store.getSnapshot()?.step?.title).toBe('Last');
+    store.stop();
+  });
+
+  it('a control that shows up late ends the wait', async () => {
+    const store = createLessonStore(deps);
+    store.start(def);
+    await tick(500);
+    html(visible('go'));
+    await tick(130);
+    expect(store.getSnapshot()?.phase).toBe('step');
+    await tick(1000);
+    expect(store.getSnapshot()?.phase).toBe('step');
+    store.stop();
+  });
+
+  it('the last wait with a control found on the final look does not block', async () => {
+    const store = createLessonStore(deps);
+    store.start(def);
+    await tick(990);
+    html(visible('go'));
+    await tick(20);
+    expect(store.getSnapshot()?.phase).toBe('step');
+    store.stop();
+  });
+});
+
+describe('wrong turn', () => {
+  it('leaving the step screen is a wrong turn; Back returns and seeks again', async () => {
+    html(visible('go'));
+    const navigate = vi.fn();
+    const store = createLessonStore({ ...deps, navigate });
+    store.start(def);
+    expect(store.getSnapshot()?.phase).toBe('step');
+    go({ id: '/admin/passes', params: {} });
+    await tick(130);
+    expect(store.getSnapshot()?.phase).toBe('wrongTurn');
+    store.actions.back();
+    expect(navigate).toHaveBeenCalledWith({ id: '/admin/templates', params: {} });
+    expect(store.getSnapshot()?.phase).toBe('step');
+    store.stop();
+  });
+
+  it('coming back by hand clears it', async () => {
+    html(visible('go'));
+    const store = createLessonStore(deps);
+    store.start(def);
+    go({ id: '/admin/passes', params: {} });
+    await tick(130);
+    expect(store.getSnapshot()?.phase).toBe('wrongTurn');
+    go({ id: '/admin/templates', params: {} });
+    await tick(130);
+    expect(store.getSnapshot()?.phase).toBe('step');
+    store.stop();
+  });
+
+  it('Back outside a wrong turn does not navigate', () => {
+    html(visible('go'));
+    const navigate = vi.fn();
+    const store = createLessonStore({ ...deps, navigate });
+    store.start(def);
+    store.actions.back();
+    expect(navigate).not.toHaveBeenCalled();
+    store.stop();
+  });
+});
+
+describe('panel actions', () => {
+  it('pauses and resumes', () => {
+    html(visible('go'));
+    const store = createLessonStore(deps);
+    store.start(def);
+    store.actions.pause();
+    expect(store.getSnapshot()?.phase).toBe('paused');
+    store.actions.resume();
+    expect(store.getSnapshot()?.phase).toBe('step');
+    store.stop();
+  });
+
+  it('toggles the hint, collapses, and resets the hint on the next step', () => {
+    html(visible('go'));
+    const store = createLessonStore(deps);
+    store.start(def);
+    store.actions.toggleHint();
+    expect(store.getSnapshot()?.hintOpen).toBe(true);
+    store.actions.setCollapsed(true);
+    expect(store.getSnapshot()?.collapsed).toBe(true);
+    store.actions.skip();
+    expect(store.getSnapshot()?.hintOpen).toBe(false);
+    store.stop();
+  });
+
+  it('show me rings the control, when a ring is wired', () => {
+    html(visible('go'));
+    const spotlight = vi.fn();
+    const store = createLessonStore({ ...deps, spotlight });
+    store.start(def);
+    store.actions.showMe();
+    expect(spotlight).toHaveBeenCalledWith([document.querySelector('[data-tour="go"]')]);
+    store.stop();
+    const bare = createLessonStore(deps);
+    bare.actions.showMe();
+    bare.start(def);
+    bare.actions.showMe();
+    bare.stop();
+  });
+
+  it('keep, discard and start next call their hooks and clear the lesson', () => {
+    const onKeep = vi.fn();
+    const onDiscard = vi.fn();
+    const onStartNext = vi.fn();
+    const run = (act: 'keep' | 'discard' | 'startNext') => {
+      html(visible('last') + visible('final'));
+      const store = createLessonStore({ ...deps, onKeep, onDiscard, onStartNext });
+      store.start(def, { resume: { step: 4, chapter: 2, version: 2, context: null } });
+      store.actions.skip();
+      store.actions.skip();
+      expect(store.getSnapshot()?.phase).toBe('finished');
+      store.actions[act]();
+      expect(store.getSnapshot()).toBeNull();
+    };
+    run('keep');
+    run('discard');
+    run('startNext');
+    expect(onKeep).toHaveBeenCalledWith('demo');
+    expect(onDiscard).toHaveBeenCalledWith('demo');
+    expect(onStartNext).toHaveBeenCalledWith('demo', 'next');
+  });
+
+  it('actions with no lesson running do nothing and call no hook', () => {
+    const onKeep = vi.fn();
+    const store = createLessonStore({ ...deps, onKeep });
+    store.actions.keep();
+    store.actions.discard();
+    store.actions.startNext();
+    store.actions.pause();
+    store.actions.skip();
+    expect(onKeep).not.toHaveBeenCalled();
+    expect(store.getSnapshot()).toBeNull();
+  });
+});
+
+describe('resume and end', () => {
+  it('resumes at the stored step when the version matches, with the stored context', () => {
+    html(visible('last'));
+    const store = createLessonStore(deps);
+    const context = { deviceId: '0198a0f0-0000-7000-8000-000000000001' };
+    store.start(def, { resume: { step: 5, chapter: 2, version: 2, context } });
+    expect(store.getSnapshot()?.step?.title).toBe('Final');
+    expect(saves.at(-1)).toEqual([
+      'demo',
+      { status: 'started', step: 5, chapter: 2, version: 2, context },
+    ]);
+    store.stop();
+  });
+
+  it('restarts the chapter when the lesson changed since', () => {
+    html(visible('last'));
+    const store = createLessonStore(deps);
+    store.start(def, { resume: { step: 4, chapter: 2, version: 1, context: null } });
+    expect(store.getSnapshot()?.step?.title).toBe('Last');
+    store.stop();
+  });
+
+  it('a given context wins over the stored one', () => {
+    html(visible('go'));
+    const store = createLessonStore(deps);
+    const context = { sessionId: '0198a0f0-0000-7000-8000-000000000002' };
+    store.start(def, { context });
+    expect(saves[0]?.[1]).toMatchObject({ context });
+    store.stop();
+  });
+
+  it('end writes dismissed at the current step and clears', () => {
+    html(visible('go'));
+    const store = createLessonStore(deps);
+    store.start(def);
+    store.end();
+    expect(saves.at(-1)).toEqual([
+      'demo',
+      { status: 'dismissed', step: 0, chapter: 0, version: 2, context: null },
+    ]);
+    expect(store.getSnapshot()).toBeNull();
+    store.end();
+    expect(saves).toHaveLength(2);
+  });
+
+  it('stop writes nothing', () => {
+    html(visible('go'));
+    const store = createLessonStore(deps);
+    store.start(def);
+    store.stop();
+    expect(saves).toHaveLength(1);
+  });
+
+  it('a lesson with fewer than two reachable steps ends quietly, with no done write', () => {
+    blocked = new Set(['later']);
+    const tiny: LessonDefinition = {
+      ...def,
+      chapters: [def.chapters[1] as LessonDefinition['chapters'][number]],
+    };
+    const store = createLessonStore(deps);
+    store.start(tiny);
+    expect(store.getSnapshot()?.phase).toBe('finished');
+    expect(saves).toEqual([]);
+    store.stop();
+  });
+
+  it('a blocked whole lesson finishes quietly', () => {
+    const whole: LessonDefinition = { ...def, blockedUntil: { flag: 'later' } };
+    const store = createLessonStore(deps);
+    store.start(whole);
+    expect(store.getSnapshot()?.phase).toBe('finished');
+    store.stop();
+  });
+
+  it('starting another lesson replaces the first', () => {
+    html(visible('go'));
+    const store = createLessonStore(deps);
+    store.start(def);
+    store.start({ ...def, id: 'other' });
+    expect(store.getSnapshot()?.lessonId).toBe('other');
+    store.stop();
+  });
+});
+
+describe('watchers', () => {
+  it('stop listening to the page and the router once the lesson ends', async () => {
+    html(visible('go'));
+    const store = createLessonStore(deps);
+    store.start(def);
+    expect(routeListeners).toHaveLength(1);
+    store.stop();
+    expect(routeListeners).toHaveLength(0);
+    click('go');
+    await tick(500);
+    expect(store.getSnapshot()).toBeNull();
+  });
+});
