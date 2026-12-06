@@ -86,7 +86,7 @@ describe('Add scanner replacing a device', () => {
     const srv = server();
     const sheet = await open(srv);
     const user = userEvent.setup();
-    await user.click(await sheet.findByRole('combobox', { name: 'Replace device' }));
+    await user.click(await sheet.findByRole('combobox', { name: /^Replace device/ }));
     await user.click(await screen.findByRole('option', { name: 'Replace Front door' }));
     await waitFor(() =>
       expect(srv.calls.find((c) => c.path === '/api/v1/scanners/n1/pairing')?.body).toEqual({
@@ -103,7 +103,7 @@ describe('Add scanner replacing a device', () => {
     const srv = server(true);
     const sheet = await open(srv);
     const user = userEvent.setup();
-    await user.click(await sheet.findByRole('combobox', { name: 'Replace device' }));
+    await user.click(await sheet.findByRole('combobox', { name: /^Replace device/ }));
     await user.click(await screen.findByRole('option', { name: 'Replace Front door' }));
     await waitFor(
       () =>
@@ -121,6 +121,6 @@ describe('Add scanner replacing a device', () => {
       json({ ...structuredClone(managedSession), devices: [] });
     const sheet = await open(srv);
     await sheet.findByText('0 paired');
-    expect(sheet.queryByRole('combobox', { name: 'Replace device' })).not.toBeInTheDocument();
+    expect(sheet.queryByRole('combobox', { name: /^Replace device/ })).not.toBeInTheDocument();
   });
 });
