@@ -1,6 +1,15 @@
 {
   "codes": [
     {
+      "code": "ACCEPTED_SCOPE_INVALID",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "ACCESS_MAIL_UNAVAILABLE",
       "statuses": [
         503
@@ -8720,6 +8729,15 @@
       "code": "STAFF_DEVICE_FIELDS_UNAVAILABLE",
       "statuses": [
         422
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "STAFF_DEVICE_REQUIRED",
+      "statuses": [
+        403
       ],
       "modules": [
         "scan"

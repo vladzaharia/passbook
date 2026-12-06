@@ -248137,6 +248137,7 @@
           }
         ],
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -248333,6 +248334,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -248603,6 +248605,7 @@
           }
         ],
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -248799,6 +248802,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -249071,6 +249075,7 @@
           }
         ],
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -249267,6 +249272,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -249460,6 +249466,7 @@
           }
         ],
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -249656,6 +249663,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -250289,6 +250297,7 @@
           }
         ],
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -250485,6 +250494,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -250685,6 +250695,7 @@
           }
         ],
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -250881,6 +250892,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -266101,6 +266113,7 @@
           }
         ],
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -266297,6 +266310,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -266449,6 +266463,7 @@
           }
         ],
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -266645,6 +266660,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -269263,6 +269279,392 @@
           "SCANNING_SESSION_SETTINGS_INVALID",
           "SCAN_CONFIG_CHANGED",
           "SCAN_STAFF_CHANGED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/scan/accepted-passes": {
+      "get": {
+        "summary": "Passes this session accepts, drawn from sample data",
+        "tags": [
+          "scan"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "test"
+                      ]
+                    },
+                    "org": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "color": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "color"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "holder": {
+                      "type": "string"
+                    },
+                    "timeZone": {
+                      "type": "string"
+                    },
+                    "now": {
+                      "type": "string"
+                    },
+                    "templates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "passJson": {
+                            "type": "object",
+                            "additionalProperties": {}
+                          },
+                          "view": {
+                            "type": "object",
+                            "additionalProperties": {}
+                          },
+                          "card": {
+                            "type": "object",
+                            "properties": {
+                              "content": {
+                                "type": "object",
+                                "additionalProperties": {}
+                              },
+                              "design": {
+                                "type": "object",
+                                "additionalProperties": {}
+                              },
+                              "code": {
+                                "type": "string"
+                              },
+                              "drawing": {
+                                "type": "object",
+                                "additionalProperties": {}
+                              },
+                              "mark": {
+                                "type": "string",
+                                "enum": [
+                                  "full",
+                                  "small",
+                                  "none"
+                                ]
+                              },
+                              "assets": {
+                                "type": "object",
+                                "properties": {
+                                  "logo": {
+                                    "type": "string"
+                                  },
+                                  "art": {
+                                    "type": "string"
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "content",
+                              "design",
+                              "code",
+                              "mark"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "paper": {
+                            "type": "object",
+                            "properties": {
+                              "content": {
+                                "type": "object",
+                                "additionalProperties": {}
+                              },
+                              "design": {
+                                "type": "object",
+                                "additionalProperties": {}
+                              },
+                              "code": {
+                                "type": "string"
+                              },
+                              "drawing": {
+                                "type": "object",
+                                "additionalProperties": {}
+                              },
+                              "mark": {
+                                "type": "string",
+                                "enum": [
+                                  "full",
+                                  "small",
+                                  "none"
+                                ]
+                              },
+                              "assets": {
+                                "type": "object",
+                                "properties": {
+                                  "logo": {
+                                    "type": "string"
+                                  },
+                                  "art": {
+                                    "type": "string"
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "content",
+                              "design",
+                              "code",
+                              "mark"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "passJson",
+                          "view"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 100
+                    }
+                  },
+                  "required": [
+                    "mode",
+                    "org",
+                    "holder",
+                    "timeZone",
+                    "now",
+                    "templates"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "mode": "live",
+                  "org": {
+                    "name": "Northwind Climbing",
+                    "color": "#112a4a"
+                  },
+                  "holder": "Ada Example",
+                  "timeZone": "America/Los_Angeles",
+                  "now": "2026-12-05T18:00:00.000Z",
+                  "templates": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-0000000000b1",
+                      "name": "Day pass",
+                      "passJson": {
+                        "formatVersion": 1,
+                        "passTypeIdentifier": "pass.mobile.passbook.northwind",
+                        "serialNumber": "0193a1b2-7c00-7000-8000-0000000000c2",
+                        "organizationName": "Northwind Climbing",
+                        "description": "Quickstart ticket",
+                        "backgroundColor": "rgb(17, 42, 74)",
+                        "foregroundColor": "rgb(255, 255, 255)",
+                        "labelColor": "rgb(255, 196, 0)",
+                        "eventTicket": {
+                          "primaryFields": [
+                            {
+                              "key": "event",
+                              "label": "Event",
+                              "value": "Friday Night Bouldering"
+                            }
+                          ],
+                          "secondaryFields": [
+                            {
+                              "key": "venue",
+                              "label": "Venue",
+                              "value": "Northwind Climbing"
+                            },
+                            {
+                              "key": "starts",
+                              "label": "Starts",
+                              "value": "2026-12-04T18:00:00-08:00"
+                            }
+                          ],
+                          "auxiliaryFields": [
+                            {
+                              "key": "attendee",
+                              "label": "Attendee",
+                              "value": "Ada Example"
+                            }
+                          ]
+                        }
+                      },
+                      "view": {
+                        "tier": null
+                      },
+                      "card": {
+                        "content": {
+                          "tier": null
+                        },
+                        "design": {
+                          "tier": null
+                        },
+                        "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+                        "drawing": {
+                          "tier": null
+                        },
+                        "mark": "full",
+                        "assets": {
+                          "logo": "/api/v1/scan/accepted-passes/tpl/assets/logo.png?v=1",
+                          "art": "/api/v1/scan/accepted-passes/tpl/assets/logo.png?v=1"
+                        }
+                      },
+                      "paper": {
+                        "content": {
+                          "tier": null
+                        },
+                        "design": {
+                          "tier": null
+                        },
+                        "code": "NW7K2Q",
+                        "drawing": {
+                          "tier": null
+                        },
+                        "mark": "full",
+                        "assets": {
+                          "logo": "/api/v1/scan/accepted-passes/tpl/assets/logo.png?v=1",
+                          "art": "/api/v1/scan/accepted-passes/tpl/assets/logo.png?v=1"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.getScanAcceptedPasses",
+        "x-sdk": {
+          "resource": "terminal.acceptedPasses",
+          "method": "list",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
+          "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "STAFF_DEVICE_REQUIRED",
+          "TEMPLATE_NOT_FOUND",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
+    "/api/v1/scan/accepted-passes/{templateId}/assets/{name}": {
+      "get": {
+        "summary": "Image of an accepted pass sample",
+        "tags": [
+          "scan"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "templateId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "name",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.getScanAcceptedPassesByTemplateIdAssetsByName",
+        "x-sdk": {
+          "resource": "terminal.acceptedPasses",
+          "method": "download",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "ASSET_NOT_FOUND",
+          "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "STAFF_DEVICE_REQUIRED",
+          "TEMPLATE_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -278303,6 +278705,7 @@
         "description": "Pauses a kiosk: it shows the paused screen until resumed. Repeating it changes nothing.",
         "x-sign-in": "idp",
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_MISSING",
@@ -278501,6 +278904,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -278633,6 +279037,7 @@
         "description": "Resumes a paused kiosk. Repeating it changes nothing.",
         "x-sign-in": "idp",
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_MISSING",
@@ -278831,6 +279236,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -278963,6 +279369,7 @@
         "description": "Makes a kiosk reload its settings on its next check-in.",
         "x-sign-in": "idp",
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_MISSING",
@@ -279161,6 +279568,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -284706,6 +285114,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -284903,6 +285312,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -285017,6 +285427,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -285214,6 +285625,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -288109,6 +288521,7 @@
           "conditional": false
         },
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -288306,6 +288719,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -288488,6 +288902,7 @@
           "conditional": false
         },
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -288685,6 +289100,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -288867,6 +289283,7 @@
           "conditional": false
         },
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -289064,6 +289481,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -290111,6 +290529,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -290308,6 +290727,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -290422,6 +290842,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -290619,6 +291040,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
