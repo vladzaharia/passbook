@@ -39,7 +39,7 @@
       "operationId": "rehearsal.postPracticeDiscard",
       "op": "POST /api/v1/practice/discard",
       "change": "new operation",
-      "note": "Discards the practice items; one that fails keeps its row and is reported."
+      "note": "Discards the practice items; one that fails keeps its row and is reported. A template Live passes use is reported as LIVE and kept."
     },
     {
       "key": "POST /api/v1/practice/items new operation",
@@ -47,7 +47,7 @@
       "operationId": "rehearsal.postPracticeItems",
       "op": "POST /api/v1/practice/items",
       "change": "new operation",
-      "note": "Marks something made during a lesson as practice, so it can be discarded."
+      "note": "Marks something made during a lesson as practice, so it can be discarded. Answers 409 PRACTICE_LESSON_NOT_STAMPED when the lesson has no start time, and 409 PRACTICE_LIVE for a template Live passes use."
     },
     {
       "key": "POST /api/v1/practice/keep new operation",
@@ -63,7 +63,7 @@
       "operationId": "rehearsal.postPracticeKit",
       "op": "POST /api/v1/practice/kit",
       "change": "new operation",
-      "note": "Makes the practice pieces a lesson needs, once per person and org."
+      "note": "Makes the practice pieces a lesson needs, once per person and org; limited to 20 a minute."
     },
     {
       "key": "PUT /api/v1/me/tours/{tourId} 200.chapter: field added",
