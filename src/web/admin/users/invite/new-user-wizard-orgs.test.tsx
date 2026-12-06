@@ -96,7 +96,7 @@ describe('New user wizard organizations', () => {
     await renderApp('/admin/users', handlers(true, sendOk(bodies)));
     const { ui, dialog } = await open();
     await toAccess(ui, dialog);
-    await pickRoles(ui, dialog, 'Staff');
+    await pickRoles(ui, dialog, 'Console Access', 'Staff');
     await ui.click(within(row(dialog, 1)).getByRole('radio', { name: 'New' }));
     await ui.type(within(row(dialog, 1)).getByLabelText(/Name/), 'One');
     await addOrg(ui, dialog);

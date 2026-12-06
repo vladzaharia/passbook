@@ -85,6 +85,53 @@ describe('New user wizard, staff without Console', () => {
   });
 });
 
+describe('New user wizard, new organization needs Console', () => {
+  it('offers only existing organizations to staff without Console', async () => {
+    await renderApp('/admin/users', handlers(true));
+    const { ui, dialog } = await open();
+    await toAccess(ui, dialog);
+    await pickRoles(ui, dialog, 'Staff');
+    expect(within(dialog).queryByRole('radio', { name: 'New' })).toBeNull();
+    expect(within(dialog).getByRole('combobox', { name: /Organization/ })).toBeInTheDocument();
+  });
+
+  it('turns a New row into an Existing one when Console is turned off', async () => {
+    await renderApp('/admin/users', handlers(true));
+    const { ui, dialog } = await open();
+    await toAccess(ui, dialog);
+    await pickRoles(ui, dialog, 'Console Access', 'Staff');
+    await ui.click(within(dialog).getByRole('radio', { name: 'New' }));
+    expect(within(dialog).getByRole('textbox', { name: /Name/ })).toBeInTheDocument();
+    await ui.click(within(dialog).getByRole('button', { name: 'Back' }));
+    await ui.click(within(dialog).getByRole('checkbox', { name: /Console Access/ }));
+    await next(ui, dialog);
+    expect(within(dialog).queryByRole('radio', { name: 'New' })).toBeNull();
+    expect(within(dialog).queryByRole('textbox', { name: /Name/ })).toBeNull();
+    expect(within(dialog).getByRole('combobox', { name: /Organization/ })).toBeInTheDocument();
+  });
+
+  it('shows the mode refusal on its row', async () => {
+    await renderApp(
+      '/admin/users',
+      handlers(true, {
+        '/api/v1/platform/invitations': () =>
+          problem(422, 'VALIDATION_FAILED', 'Refused.', [
+            { path: 'orgs.0.mode', message: 'A new organization needs Console Access.' },
+          ]),
+      }),
+    );
+    const { ui, dialog } = await open();
+    await toAccess(ui, dialog);
+    await pickRoles(ui, dialog, 'Staff');
+    await chooseOrg(ui, dialog, 'Acme');
+    await next(ui, dialog);
+    await ui.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
+    expect(
+      await within(row(dialog, 1)).findByText('A new organization needs Console Access.'),
+    ).toBeInTheDocument();
+  });
+});
+
 describe('New user wizard, organization step', () => {
   it('offers neither sandbox nor personal organizations', async () => {
     await renderApp('/admin/users', handlers(true));

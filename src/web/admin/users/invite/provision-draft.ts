@@ -77,7 +77,13 @@ export function useProvisionDraft(org?: { id: string; name: string }) {
       const roles = { ...d.roles, [key]: on };
       // Platform Admin selects the others.
       if (key === 'platformAdmin' && on) for (const k of ADMIN_SELECTS) roles[k] = true;
-      const orgs = roles.console || roles.staff ? d.orgs : [emptyRow()];
+      // A new organization needs an admin, so without Console every row is an existing one.
+      const orgs =
+        roles.console || roles.staff
+          ? roles.console
+            ? d.orgs
+            : d.orgs.map((o): OrgRow => (o.mode === 'new' ? { ...o, mode: 'existing' } : o))
+          : [emptyRow()];
       return { ...d, roles, orgs };
     });
   };
