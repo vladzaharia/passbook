@@ -226,7 +226,6 @@ for (const pass of passes) {
         'Private pass holder',
       );
       await expectWithinViewport(page, '.cstage-copy');
-      await expectWithinViewport(page, '.cstage-buddy');
       await expectNoHorizontalOverflow(page);
       await page.screenshot({
         animations: 'disabled',

@@ -262,7 +262,7 @@ export async function trainingStaffPage(
   return all<TrainingStaffRaw>(
     db,
     `SELECT st.id, st.name, st.role, st.disabled_at FROM scan_staff st
-     WHERE st.org_id = ? AND ${match.sql} ${after.sql} ${filterSql(page.filter)}
+     WHERE st.org_id = ? AND st.practice = 0 AND ${match.sql} ${after.sql} ${filterSql(page.filter)}
      ORDER BY (st.disabled_at IS NOT NULL), st.name COLLATE NOCASE, st.id LIMIT ?`,
     params,
   );

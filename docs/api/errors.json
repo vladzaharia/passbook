@@ -4895,6 +4895,15 @@
       ]
     },
     {
+      "code": "KIOSK_APPROVAL_CAPPED",
+      "statuses": [
+        429
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "KIOSK_FIELDS_UNAVAILABLE",
       "statuses": [
         422
@@ -6555,6 +6564,24 @@
       ]
     },
     {
+      "code": "PRACTICE_MANAGER_UNAVAILABLE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "PRACTICE_REQUIRED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "PRACTICE_SETTINGS",
       "statuses": [
         422
@@ -7959,6 +7986,15 @@
       "statuses": [
         422,
         403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "SCANNING_SESSION_TEST",
+      "statuses": [
+        409
       ],
       "modules": [
         "scan"
