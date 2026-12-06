@@ -7,11 +7,12 @@ import { renderApp } from '../../lib/test-utils.tsx';
 afterEach(() => vi.unstubAllGlobals());
 
 /** The buddy's face, decorative: three passes, two eyes (one winks), a smile. */
-function expectFace(link: HTMLElement, size: 'size-5' | 'size-6' = 'size-5') {
-  const svgs = link.querySelectorAll(':scope > svg');
+function expectFace(link: HTMLElement, size: 'size-5' | 'size-6' | null = 'size-5') {
+  const svgs = link.querySelectorAll('svg.wl-mark');
   expect(svgs).toHaveLength(1);
   const mark = svgs[0] as SVGSVGElement;
-  expect(mark).toHaveClass('wl-mark', 'text-accent-fg', size);
+  expect(mark).toHaveClass('wl-mark', 'text-accent-fg');
+  if (size) expect(mark).toHaveClass(size);
   expect(mark).toHaveAttribute('aria-hidden', 'true');
   expect(mark).toHaveAttribute('viewBox', '0 0 20 20');
   expect(mark.querySelectorAll('[data-p]')).toHaveLength(3);
@@ -22,49 +23,40 @@ function expectFace(link: HTMLElement, size: 'size-5' | 'size-6' = 'size-5') {
 }
 
 describe('every wordmark wears the face', () => {
-  it('names its surface after a hidden rule, and the link says both', async () => {
+  it('names its surface after a foil bar, and the link says both', async () => {
     await renderApp('/admin', { session: 'admin' });
     const [link] = await screen.findAllByRole('link', { name: 'PassBook Console' });
-    const spans = Array.from((link as HTMLElement).querySelectorAll(':scope > span[aria-hidden]'));
-    expect(spans).toHaveLength(2);
-    expect(spans[0]).toHaveClass('w-px', 'bg-border');
-    expect(spans[1]).toHaveTextContent('Console');
-    expect(spans[1]).toHaveClass('uppercase', 'text-xs', 'text-fg-muted');
+    const lockup = (link as HTMLElement).querySelector('.wl-lk') as HTMLElement;
+    expect(lockup.querySelector('.wl-lk-bar')).toHaveAttribute('aria-hidden', 'true');
+    const word = lockup.querySelector('.wl-lk-word') as HTMLElement;
+    expect(word).toHaveTextContent('Console');
+    expect(word).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('in the phone top bar, the rule and the surface name drop below 26 rem; the sidebar keeps them', async () => {
+  it('in the phone top bar, "PassBook" drops below 26 rem and the mark, bar and word stay; the sidebar keeps it', async () => {
     await renderApp('/admin', { session: 'admin' });
     const links = await screen.findAllByRole('link', { name: 'PassBook Console' });
-    const hidden = links.map((link) =>
-      Array.from(link.querySelectorAll(':scope > span[aria-hidden]')).map((span) =>
-        span.classList.contains('max-[26rem]:hidden'),
-      ),
+    const dropped = links.map((link) =>
+      link
+        .querySelector('.wl-lk > span:not([aria-hidden])')
+        ?.classList.contains('max-[26rem]:sr-only'),
     );
-    expect(hidden).toEqual([
-      [false, false],
-      [true, true],
-    ]);
+    expect(dropped).toEqual([false, true]);
+    for (const link of links) {
+      expect(link.querySelector('.wl-lk-bar')).not.toBeNull();
+      expect(link.querySelector('.wl-lk-word')).not.toBeNull();
+    }
   });
 
   it('in the admin sidebar and the nav sheet, which never says hello', async () => {
     await renderApp('/admin', { session: 'admin' });
     const [sidebar] = await screen.findAllByRole('link', { name: 'PassBook Console' });
     expect(sidebar).toHaveAttribute('href', '/admin/platform');
-    expectFace(sidebar as HTMLElement);
+    expectFace(sidebar as HTMLElement, null);
     await userEvent.click(screen.getByRole('button', { name: 'Menu' }));
     const sheet = await screen.findByRole('dialog');
-    const mark = expectFace(within(sheet).getByRole('link', { name: 'PassBook Console' }));
+    const mark = expectFace(within(sheet).getByRole('link', { name: 'PassBook Console' }), null);
     expect(mark).not.toHaveAttribute('data-hello');
-  });
-
-  it('in the admin bar, the name collapses to the mark on a crowded phone but stays the link name', async () => {
-    await renderApp('/admin', { session: 'admin' });
-    const links = await screen.findAllByRole('link', { name: 'PassBook Console' });
-    const bar = links.find((l) => l.closest('[data-menubar]')) as HTMLElement;
-    expect(bar.querySelector('span')).toHaveClass(
-      'group-has-[[data-bar-extra],[data-operation-tray]]/bar:max-[26rem]:sr-only',
-    );
-    expect(bar.closest('.group\\/bar')).not.toBeNull();
   });
 
   it('in the portal header with its word on every page, pass views included', async () => {
@@ -90,7 +82,7 @@ describe('every wordmark wears the face', () => {
     await renderApp('/', {
       handlers: { '/api/v1/session': () => new Response('boom', { status: 500 }) },
     });
-    await screen.findByRole('alert');
+    await screen.findByRole('heading', { name: 'Something broke on our side', level: 1 });
     expectFace(screen.getByRole('link', { name: 'PassBook' }));
   });
 });

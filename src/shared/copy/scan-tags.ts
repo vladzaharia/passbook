@@ -24,7 +24,7 @@ export const SCAN_TAG_COPY = {
     cantAssign: "Can't assign a tag to a {voided} pass.",
   },
   /** A tag's tier on result cards and lists; never on a Customer screen. */
-  tier: { basic: 'Basic', secure: 'Secure' },
+  tier: { basic: 'Basic', secure: 'TrueTag' },
   write: {
     unsupported: { headline: "Can't use this tag", sub: 'Try another tag.' },
     mismatch: { headline: 'Tag was copied', sub: 'Send to the desk.' },
@@ -86,8 +86,8 @@ export const SCAN_TAG_COPY = {
   err: {
     alreadyHere: { headline: 'Already on this pass', sub: 'Assigned {date} by {staff}.' },
     lost: { headline: 'Tag reported lost', sub: 'Reported {date}. An admin can restore it.' },
-    secureNeeded: { headline: 'Secure tag needed', sub: '{org} needs a secure tag. Ask an admin.' },
-    secureNeededDoor: { headline: 'Secure tag needed', sub: "Basic tags don't open {zone}." },
+    secureNeeded: { headline: 'TrueTag needed', sub: '{org} needs a TrueTag. Ask an admin.' },
+    secureNeededDoor: { headline: 'TrueTag needed', sub: "Basic tags don't open {zone}." },
     failedCheck: { headline: 'Tag failed its check', sub: 'It may be a copy. Use another tag.' },
     unreadable: { headline: "Can't read this tag", sub: 'Try another tag.' },
     incomplete: { headline: 'Tag read cut short', sub: 'Tap it again.' },

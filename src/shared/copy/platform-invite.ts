@@ -5,6 +5,7 @@ export interface PlatformInviteItems {
   developer: boolean;
   support: boolean;
   personal: boolean;
+  platformAdmin?: boolean;
   /** Polaris ID groups chosen. */
   groups: number;
   org: { mode: 'existing' | 'new'; name: string; roles: readonly string[] } | null;
@@ -20,6 +21,7 @@ export const PLATFORM_INVITE_EMAIL = {
     ...(i.developer ? ['Developer access'] : []),
     ...(i.support ? ['Support'] : []),
     ...(i.personal ? ['Your own organization'] : []),
+    ...(i.platformAdmin ? ['Platform admin'] : []),
     ...(i.org
       ? [
           i.org.mode === 'new'

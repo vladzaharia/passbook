@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { fakeAuth } from '../../../../test/helpers/index.ts';
+import { fakeAuth, fixtures, makeUser } from '../../../../test/helpers/index.ts';
+import { withoutTrigger } from '../../../../test/helpers/triggers.ts';
 import type { QuoteInput } from '../../../shared/contracts/quotes.ts';
 import type { QuoteDto } from '../../../shared/contracts/quotes-saved.ts';
 import { createApp } from '../../app.ts';
@@ -119,6 +120,36 @@ describe('save', () => {
       expect([res.status, q.code]).toEqual([403, 'ORG_INACTIVE']);
     } finally {
       await run(rk.kit.env.DB, "UPDATE orgs SET status = 'active' WHERE id = ?", [rk.kit.org.id]);
+    }
+  });
+
+  it('answers a key naming a personal org as for an unknown org', async () => {
+    const owner = await makeUser(fixtures(rk.kit.env, rk.kit.clock));
+    const setPersonal = (id: string | null) =>
+      withoutTrigger(rk.kit.env.DB, 'orgs_personal_fixed', () =>
+        run(rk.kit.env.DB, 'UPDATE orgs SET personal_user_id = ? WHERE id = ?', [
+          id,
+          rk.kit.org.id,
+        ]),
+      );
+    await setPersonal(owner.id);
+    try {
+      const mine = await save({ input: input('', rk.kit.org.id) });
+      const gone = await save({ input: input('', 'no-such-org') });
+      expect([mine.res.status, mine.q.code]).toEqual([404, 'ORG_NOT_FOUND']);
+      expect([gone.res.status, gone.q.code]).toEqual([404, 'ORG_NOT_FOUND']);
+      const accept = async (orgId: string) =>
+        codeOf(
+          await call(
+            { ...(await key()), 'idempotency-key': `a-${orgId}` },
+            'POST',
+            `${BASE}/${'0'.repeat(8)}-0000-7000-8000-${'0'.repeat(12)}/accept`,
+            { orgId },
+          ),
+        );
+      expect(await accept(rk.kit.org.id)).toBe(await accept('no-such-org'));
+    } finally {
+      await setPersonal(null);
     }
   });
 

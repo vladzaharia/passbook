@@ -84,22 +84,15 @@ describe('a write with no pass', () => {
 
 describe('job_id', () => {
   it('is stored on insert and never changes', async () => {
-    // The insert trigger (tag jobs migration) needs the job to exist in the same org and mode.
-    const scanner = await k.staffed('manager');
-    await run(
-      k.db(),
-      `INSERT INTO nfc_tag_jobs (id, org_id, mode, kind, state, scanner_id, created_by_type, created_by_id,
-         created_by_name, creator_epoch, lock, target_count, created_at)
-       VALUES ('job-1', ?, 'live', 'spares', 'pending', ?, 'user', 'u', '', '{}', 'none', 1, 1)`,
-      [k.f.kit.org.id, scanner.id],
-    );
-    const id = await insert({ job_id: 'job-1' });
+    const mgr = await k.staffed('manager');
+    const jobId = await k.jobFor(mgr, (await k.f.pass()).pass.id);
+    const id = await insert({ job_id: jobId });
     const stored = await first<{ job_id: string | null }>(
       k.db(),
       'SELECT job_id FROM nfc_tag_writes WHERE id = ?',
       [id],
     );
-    expect(stored?.job_id).toBe('job-1');
+    expect(stored?.job_id).toBe(jobId);
     await expect(
       run(k.db(), "UPDATE nfc_tag_writes SET job_id = 'job-2' WHERE id = ?", [id]),
     ).rejects.toThrow('write_fixed');
@@ -169,7 +162,12 @@ async function openOnWrittenTag(s: Staff, lock?: string) {
   );
   k.f.kit.clock.advance(1000);
   const open = await k.j<{ id: string }>(
-    await k.start(s, p.pass.id, k.ntag(uid), lock ? { lock } : {}),
+    await k.start(
+      s,
+      p.pass.id,
+      k.ntag(uid),
+      lock ? { lock: lock as 'password' | 'permanent' } : {},
+    ),
   );
   return { first: first1.id, open: open.id, tagId: tag?.tag_id ?? '' };
 }

@@ -99,6 +99,12 @@ export function removeWithTransition(update: () => void): void {
   });
 }
 
+let outletHeld = false;
+/** RouteOutlet reports that it is showing its skeleton: that navigation has no page to slide out. */
+export function markOutletHeld(held: boolean): void {
+  outletHeld = held;
+}
+
 const depth = (path: string) => path.split('/').filter(Boolean).length;
 
 /**
@@ -110,7 +116,7 @@ export function routeTransitionTypes(info: {
   toLocation: { pathname: string };
   pathChanged: boolean;
 }): string[] | false {
-  if (!info.pathChanged || !info.fromLocation || prefersReducedMotion()) return false;
+  if (!info.pathChanged || !info.fromLocation || outletHeld || prefersReducedMotion()) return false;
   const from = depth(info.fromLocation.pathname);
   const to = depth(info.toLocation.pathname);
   return [to > from ? 'forward' : to < from ? 'back' : 'swap'];

@@ -65,11 +65,13 @@ sec_arg() {
 
 # security_stdin COMMAND: runs one `security` command read from its standard input, so no password reaches a command
 # line. `security -i` exits 0 even when the command fails, so its "<command>: returned <status>" line decides. Prints
-# what security said: on success to standard output, on failure to standard error, returning 1.
+# what security said on success to standard output. On failure it prints the ": returned N" line and a fixed message to
+# standard error, returning 1.
 security_stdin() {
     local output
     if ! output="$(printf '%s\n' "$1" | security -i 2>&1)" || grep -qE ': returned -?[0-9]+$' <<< "$output"; then
-        printf '%s\n' "$output" >&2
+        grep -E ': returned -?[0-9]+$' <<< "$output" | tail -n 1 >&2
+        echo "security command failed" >&2
         return 1
     fi
     if [[ -n "$output" ]]; then printf '%s\n' "$output"; fi

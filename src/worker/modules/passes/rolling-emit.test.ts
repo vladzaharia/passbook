@@ -92,6 +92,15 @@ describe('rolling emit', () => {
     expect((await currentFile(kit.ctx, voided)).variant).toBeDefined();
   });
 
+  it('gives a stopped pass neither a rolling code nor the LiveCode fields', async () => {
+    const pass = await kit.pass();
+    await startRolling(kit, pass);
+    expect(await rollingEmit(kit.ctx, pass)).not.toBeNull();
+    await kit.env.DB.prepare('DELETE FROM pass_rolling WHERE pass_id = ?').bind(pass.id).run();
+    expect(await rollingEmit(kit.ctx, pass)).toBeNull();
+    expect((await currentFile(kit.ctx, pass)).variant).toBeUndefined();
+  });
+
   it('hands out the Google key only, in hex', async () => {
     const pass = await kit.pass();
     await startRolling(kit, pass);

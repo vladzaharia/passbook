@@ -1,0 +1,25 @@
+export type StageTheme = 'light' | 'dark';
+
+export interface SceneMountOptions {
+  theme: StageTheme;
+  reduced: boolean;
+  seed?: number;
+  cardEl?: Element | null;
+  /** Injected clock for tests; the browser's by default. */
+  now?: () => number;
+  raf?: (fn: (now: number) => void) => number;
+  caf?: (id: number) => void;
+}
+
+export interface SceneHandle {
+  destroy(): void;
+}
+
+export interface SceneApi {
+  mount(stageEl: Element, options: SceneMountOptions): SceneHandle;
+}
+
+declare global {
+  // The rig registers each scene here when its chunk evaluates.
+  var ErrorScenes: Record<string, SceneApi> | undefined;
+}

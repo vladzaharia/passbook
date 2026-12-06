@@ -139,11 +139,12 @@ function Body({
 /** The list body, and in touch the dock under it. */
 export function ListBody(props: Parameters<typeof Body>[0]) {
   const { op, camera, compact } = props;
-  if (!op.touch) return <Body {...props} />;
+  // Wide, the camera is a card over the field (input-cards.tsx); compact opens it over the record.
+  if (!op.touch || !compact) return <Body {...props} />;
   return (
     <>
       <Body {...props} />
-      <CameraDock op={op} camera={camera} button={!compact} />
+      <CameraDock op={op} camera={camera} />
     </>
   );
 }
