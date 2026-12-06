@@ -106,6 +106,7 @@ export function MembersPanel({
           developers={access.developersAvailable}
           orgId={org.id}
           planHref={planHref}
+          idpRoles={access.idpRoles}
         />
       )}
       <ChangeRolesDialog
@@ -113,6 +114,7 @@ export function MembersPanel({
         name={editing ? memberName(editing) : ''}
         orgId={org.id}
         planHref={planHref}
+        idpRoles={access.idpRoles}
         onClose={() => setEditing(null)}
         onSave={async (member, roles) => {
           try {

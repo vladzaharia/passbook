@@ -41,6 +41,6 @@ describe('kiosk scan keys (E15)', () => {
       ['door', false, 'kiosk-walk-ins-and-waivers'],
     ]);
     expect(rows.map((r) => ROW_ICONS[r.iconKey])).not.toContain(undefined);
-    expect(Object.keys(ROW_ICONS)).toHaveLength(114);
+    expect(Object.keys(ROW_ICONS)).toHaveLength(116);
   });
 });

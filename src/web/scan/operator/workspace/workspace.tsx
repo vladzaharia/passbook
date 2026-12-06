@@ -1,8 +1,9 @@
-import { type ReactNode, useMemo, useRef } from 'react';
+import { type ReactNode, useMemo, useRef, useState } from 'react';
 import type { ScanCounts } from '../../../../shared/contracts/scan.ts';
 import type { ScanBranding, ScanSession } from '../../../../shared/contracts/scan-session.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { Toaster } from '../../../ui/toaster.tsx';
+import type { CurrentTemplate } from '../../accepted/model.ts';
 import type { ScanApi } from '../../api/scan-api.ts';
 import { useScanMachine } from '../../machine/use-scan-machine.ts';
 import type { ScanRuntime } from '../../platform/runtime.ts';
@@ -11,6 +12,7 @@ import { resultOf } from '../../result/desk.ts';
 import type { Announcement } from '../../ui/live-announcer.tsx';
 import { LiveAnnouncer } from '../../ui/live-announcer.tsx';
 import { isDeskRole, trackedPlace } from '../../ui/place.ts';
+import { AcceptedDesk } from '../accepted/accepted-desk.tsx';
 import { Floor } from '../floor/floor.tsx';
 import { viewsFor } from '../floor/floor-model.ts';
 import { RollCallDialogs, useRollControls } from '../floor/roll-call-dialogs.tsx';
@@ -23,6 +25,7 @@ import { useOperator } from '../use-operator.ts';
 import { useCamera } from './camera-dock.tsx';
 import { OperatorField } from './command-field.tsx';
 import { useConsoleTier } from './console-tier.ts';
+import { DeskCoachSlot } from './desk-coach-slot.tsx';
 import { HelpSheet, shortcutsFor } from './help-sheet.tsx';
 import { InputModeContext } from './input-mode.ts';
 import { ListBody, searchLine } from './list-body.tsx';
@@ -31,6 +34,7 @@ import { RecordNav, RecordSlot } from './record-slot.tsx';
 import { inNowOf, sessionChip } from './session-state.ts';
 import { StatusBar } from './status-bar.tsx';
 import { TopBar, undoOf } from './top-bar.tsx';
+import { useDeskExits } from './use-desk-exits.ts';
 import { useTierFocus } from './use-tier-focus.ts';
 import { useWedgeReadiness } from './use-wedge-readiness.ts';
 import { useWorkspaceInput } from './use-workspace-input.ts';
@@ -120,6 +124,8 @@ export function OperatorWorkspace(props: WorkspaceProps) {
     ? (ui.front === 'record' && recordOpen) || camera.open || Boolean(scanCard)
     : recordOpen;
   const covered = compact && front;
+  useDeskExits({ recordOpen: op.recordCommitted, view });
+  const coachOnRecord = compact && front;
   op.frontRef.current = front ? 'record' : 'list';
   useTierFocus(measured ? tier : null, front ? 'record' : 'list', input.mode === 'touch');
   // One polite region (design 12): a refusal must not interrupt a busy desk. The verdict word comes first.
@@ -149,6 +155,15 @@ export function OperatorWorkspace(props: WorkspaceProps) {
     />
   );
   const result = resultOf(state.loop, counts);
+  // The open record's template, for the stack's "This pass": a read's outcome, else the live scan's.
+  const [opened, setOpened] = useState<CurrentTemplate | null>(null);
+  // A record opened from a list has no outcome: the row it came from names the template.
+  const ref = op.record;
+  const row = ref?.kind === 'pass' ? op.results.find((r) => r.passId === ref.passId) : undefined;
+  const listed: CurrentTemplate | null = row ? { name: row.templateName } : null;
+  const template: CurrentTemplate | null = recordOpen
+    ? (result?.template ?? opened ?? listed)
+    : null;
   const ctx = recordContext({
     op,
     props,
@@ -157,6 +172,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
     machine,
     buddy: result ? scanView.buddy : null,
     result,
+    onTemplate: setOpened,
   });
   const record = (
     <RecordSlot
@@ -232,6 +248,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
             >
               {list}
             </div>
+            <DeskCoachSlot where="list" recordFront={coachOnRecord} />
           </section>
           <main
             className="op-record-pane"
@@ -243,7 +260,9 @@ export function OperatorWorkspace(props: WorkspaceProps) {
               <RecordNav onClose={op.close} keys={input.mode === 'keys'} />
             ) : null}
             {record}
+            <DeskCoachSlot where="record" recordFront={coachOnRecord} />
           </main>
+          <AcceptedDesk session={session} current={template} />
           <Floor
             floor={floor}
             online={state.online}

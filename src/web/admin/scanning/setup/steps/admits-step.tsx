@@ -1,7 +1,7 @@
 import { Pencil, Plus, Sparkles, X } from 'lucide-react';
 import { useState } from 'react';
 import { formatCalendarDate } from '@/web/lib/format.ts';
-import { Button, CheckboxField, DependentSettings, IconButton, SwitchRow } from '@/web/ui/index.ts';
+import { Button, CheckboxField, IconButton, SegmentedControl } from '@/web/ui/index.ts';
 import { type EventDraft, newEvent } from '../draft.ts';
 import { EventForm } from './event-form.tsx';
 import type { StepProps } from './step-props.ts';
@@ -74,35 +74,38 @@ export function AdmitsStep({ draft, set, ctx }: StepProps) {
   const liveEvents = ctx.events;
   return (
     <div className="grid gap-6">
-      <div className="grid gap-4 rounded-lg border border-border bg-surface-raised p-4">
-        <SwitchRow
-          label="Any pass type"
-          checked={draft.any}
-          onCheckedChange={(any) => set({ any })}
+      <div className="grid gap-3">
+        <SegmentedControl
+          label="Pass types"
+          block
+          value={draft.any ? 'any' : 'chosen'}
+          options={[
+            { value: 'any', label: 'Any pass type' },
+            { value: 'chosen', label: 'Chosen types' },
+          ]}
+          onValueChange={(v) => set({ any: v === 'any' })}
         />
-        <DependentSettings open={!draft.any}>
-          {ctx.templates.length === 0 ? (
-            <p className="text-sm text-fg-muted">No approved pass types.</p>
-          ) : (
-            <fieldset className="grid gap-2 sm:grid-cols-2">
-              <legend className="sr-only">Pass types</legend>
-              {ctx.templates.map((t) => (
-                <div
-                  key={t.id}
-                  className="rounded-lg border border-border-strong px-3 py-1 has-[[data-state=checked]]:border-accent has-[[data-state=checked]]:bg-accent-subtle"
-                >
-                  <CheckboxField
-                    label={t.name}
-                    checked={draft.templateIds.includes(t.id)}
-                    onCheckedChange={(on) =>
-                      set({ templateIds: toggle(draft.templateIds, t.id, on === true) })
-                    }
-                  />
-                </div>
-              ))}
-            </fieldset>
-          )}
-        </DependentSettings>
+        {draft.any ? null : ctx.templates.length === 0 ? (
+          <p className="text-sm text-fg-muted">No approved pass types.</p>
+        ) : (
+          <fieldset className="grid gap-2 sm:grid-cols-2">
+            <legend className="sr-only">Chosen pass types</legend>
+            {ctx.templates.map((t) => (
+              <div
+                key={t.id}
+                className="rounded-lg border border-border-strong px-3 py-1 has-[[data-state=checked]]:border-accent has-[[data-state=checked]]:bg-accent-subtle"
+              >
+                <CheckboxField
+                  label={t.name}
+                  checked={draft.templateIds.includes(t.id)}
+                  onCheckedChange={(on) =>
+                    set({ templateIds: toggle(draft.templateIds, t.id, on === true) })
+                  }
+                />
+              </div>
+            ))}
+          </fieldset>
+        )}
       </div>
       <section aria-label="Events" className="grid gap-3">
         <div className="flex items-center justify-between gap-2">

@@ -103,6 +103,25 @@ describe('counters', () => {
     expect(await total('scan:miss:', kit.org.id)).toBe(1);
   });
 
+  it('keeps one day and hour budget across an org zone change in mid-day', async () => {
+    const device = await pairKiosk(kit, tpl, withCode);
+    await kioskPost(device.headers, WRONG);
+    await run(
+      kit.env.DB,
+      "INSERT OR REPLACE INTO settings (scope, key, value, updated_at) VALUES (?, 'org.timeZone', ?, ?)",
+      [`org:${kit.org.id}`, JSON.stringify('Pacific/Auckland'), kit.clock.now()],
+    );
+    await kioskPost(device.headers, WRONG);
+    for (const prefix of ['kiosk:code:h:', 'kiosk:code:d:']) {
+      const rows = await all<{ count: number }>(
+        kit.env.DB,
+        'SELECT count FROM counters WHERE key LIKE ?',
+        [`${prefix}${kit.org.id}%`],
+      );
+      expect(rows.map((r) => r.count)).toEqual([2]);
+    }
+  });
+
   it('never lets parallel guesses past the org hourly cap', async () => {
     const devices = [];
     for (let i = 0; i < 10; i++) devices.push(await pairKiosk(kit, tpl, withCode));

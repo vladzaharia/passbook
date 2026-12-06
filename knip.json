@@ -51,6 +51,7 @@
     "src/web/ui/operation/**": ["exports", "types"],
     "src/web/ui/webhook-setup/**": ["exports", "types"],
     "src/web/pass-card/index.tsx": ["types"],
+    "src/web/pass-forms/index.ts": ["files", "exports", "types"],
     "src/web/admin/passes/schema-form/index.ts": ["types"],
     "src/web/billing/sleeve/index.ts": ["files", "exports", "types"],
     "src/web/billing/inclusions/item.ts": ["exports", "types"],

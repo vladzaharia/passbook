@@ -24,6 +24,19 @@ describe('kit lint', () => {
     }
   });
 
+  it('draws the LiveCode mark only through the kit mark, with outlined text and no token fallbacks', () => {
+    const mark = files.find((f) => f.path === 'ui/live-code-mark.tsx');
+    expect(mark?.text).toContain('liveCodeSvg');
+    const barrel = files.find((f) => f.path === 'ui/index.ts');
+    expect(barrel?.text).toContain("'./live-code-mark.tsx'");
+    for (const { path, text } of files) {
+      if (path === 'ui/live-code-mark.tsx') continue;
+      expect(text, path).not.toMatch(/aria-label=["']LiveCode/);
+      expect(text, path).not.toMatch(/stroke-dasharray=["']9\.85 90\.15/);
+    }
+    expect(mark?.text).not.toMatch(/<text|var\(--lc-[a-z-]+,/);
+  });
+
   it('keeps the scanner Keypad inside scan', () => {
     for (const { path, text } of files) {
       if (path.startsWith('scan/')) continue;

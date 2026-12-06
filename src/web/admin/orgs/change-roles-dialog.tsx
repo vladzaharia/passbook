@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { OrgMember, OrgRole } from '@/shared/contracts/org-membership.ts';
+import { idpRoleNotice } from '@/shared/copy/org-roles.ts';
 import { Button, Dialog, DialogContent, Form, useFormErrors } from '@/web/ui/index.ts';
 import { OrgRolePicker } from '@/web/ui/roles/index.ts';
 
@@ -9,6 +10,7 @@ export function ChangeRolesDialog({
   name,
   orgId,
   planHref,
+  idpRoles,
   onClose,
   onSave,
 }: {
@@ -17,6 +19,8 @@ export function ChangeRolesDialog({
   orgId: string;
   /** The Plan page; only with org:manage. */
   planHref?: string | undefined;
+  /** Roles an org rule also maps to a Polaris ID group. */
+  idpRoles?: readonly OrgRole[] | undefined;
   onClose: () => void;
   /** True when it saved; the caller toasts a failure and the dialog keeps the draft. */
   onSave: (member: OrgMember, roles: OrgRole[]) => Promise<boolean>;
@@ -26,6 +30,10 @@ export function ChangeRolesDialog({
   // The picker starts from the member's roles each time the dialog opens on someone.
   const roles = member ? (picked?.id === member.id ? picked.roles : member.roles) : [];
   const check = useFormErrors({ roles: roles.length ? undefined : 'Choose at least one role.' });
+  const notice = idpRoleNotice(
+    roles.filter((role) => !member?.roles.includes(role)),
+    idpRoles,
+  );
   const dirty = member ? roles.join() !== member.roles.join() : false;
 
   function close() {
@@ -66,6 +74,11 @@ export function ChangeRolesDialog({
             error={check.errors.roles}
             idPrefix="member-role"
           />
+          {idpRoles?.length ? (
+            <p role="status" className="mt-2 min-h-4 text-xs text-fg-muted">
+              {notice}
+            </p>
+          ) : null}
         </Form>
       </DialogContent>
     </Dialog>

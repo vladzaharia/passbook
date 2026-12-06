@@ -1,7 +1,7 @@
 import type { ScanReason } from '../../shared/contracts/scan.ts';
 import { FIXTURE_NOW, fixtureOutcome } from './machine/fixture-data.test-support.ts';
 import type { Recent, ScanOutcome } from './machine/types.ts';
-import type { Tint } from './result/verdict-ring.tsx';
+import type { Tint } from './result/result-frame.tsx';
 import type { SCAN_VISUAL_CASES } from './visual-cases.test-support.ts';
 
 const ID = '01900000-0000-7000-8000-000000000001';

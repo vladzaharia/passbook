@@ -20,12 +20,11 @@ import {
   ScanTagInspectResponseSchema,
 } from '../../../shared/contracts/nfc-tags.ts';
 import {
-  type ScanActRequestSchema,
   ScanCountsSchema,
   ScanOutcomeSchema,
-  type ScanResolveRequestSchema,
   type ScanUndoRequestSchema,
 } from '../../../shared/contracts/scan.ts';
+import type { ScanActRequest, ScanResolveRequest } from '../../../shared/contracts/scan-act.ts';
 import type { ScanOverrideRequestSchema } from '../../../shared/contracts/scan-occupancy.ts';
 import {
   RollCallCurrentSchema,
@@ -64,6 +63,7 @@ import {
 } from '../inside/inside-types.ts';
 import { typeCalls } from '../type-switch/switch.ts';
 import { canReload, problemError, refuseSetupUrl, ScanApiError } from './errors.ts';
+import { resendSealed } from './resend.ts';
 import { badgeCalls } from './scan-api-badge.ts';
 import { diagnosticsCalls } from './scan-api-diagnostics.ts';
 import { helpCalls } from './scan-api-help.ts';
@@ -224,9 +224,9 @@ export function createScanApi(deps: ScanApiDeps) {
         undefined,
         call,
       ),
-    resolve: (body: z.infer<typeof ScanResolveRequestSchema>, call?: Call) =>
+    resolve: (body: ScanResolveRequest, call?: Call) =>
       request('POST', '/resolve', ScanOutcomeSchema, body, call),
-    act: (body: z.infer<typeof ScanActRequestSchema>, call?: Call) =>
+    act: (body: ScanActRequest, call?: Call) =>
       request('POST', '/actions', ScanOutcomeSchema, body, call),
     undo: (scanId: string, body: z.infer<typeof ScanUndoRequestSchema>, call?: Call) =>
       request('POST', `/scans/${encodeURIComponent(scanId)}/undo`, ScanOutcomeSchema, body, call),
@@ -261,6 +261,8 @@ export function createScanApi(deps: ScanApiDeps) {
       request('GET', `/roster${rosterQuery(cursor, since)}`, ScanRosterSchema, undefined, call),
     batch: (body: z.infer<typeof ScanBatchRequestSchema>, call?: Call) =>
       request('POST', '/batch', ScanBatchResultSchema, body, call),
+    resend: (item: Parameters<typeof resendSealed>[0], call?: Call) =>
+      resendSealed(item, (body) => request('POST', '/batch', ScanBatchResultSchema, body, call)),
     inside: (query: InsideQuery, call?: Call) => {
       const entries = Object.entries(query).filter(([, v]) => v !== undefined);
       const qs = new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString();

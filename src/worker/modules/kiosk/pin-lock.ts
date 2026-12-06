@@ -26,6 +26,7 @@ const MARKERS = (id: string) => [
   kioskAuditKey('scanner.kiosk_pin_paused', id),
   kioskAuditKey('scanner.kiosk_pin_daily_limit', id),
   kioskLockedKey(id),
+  `${kioskLockedKey(id)}:d`,
 ];
 
 /** Which budget refuses staff sign-in now, read as the sign-in counts it (the org's local day). */

@@ -1,4 +1,5 @@
-import { formatDateTimeIn, formatZoneAbbr } from '@/web/lib/format.ts';
+import { STAFF_PRESENCE_LABEL } from '@/shared/copy/staff-presence.ts';
+import { formatDateTimeIn, formatShortDateIn, formatZoneAbbr } from '@/web/lib/format.ts';
 
 /** Console-only words for badge onboarding; shared words live in `BADGE_SETUP_COPY`. */
 export const BADGE_ADMIN_COPY = {
@@ -15,7 +16,7 @@ export const BADGE_ADMIN_COPY = {
   inviteFailed: 'Could not send the invite',
   personMissing: 'This staff member is not in this organization.',
   person: 'staff member',
-  badge: 'badge',
+  badge: 'Badge',
   close: 'Close',
   cardTest: 'Test badge',
   notMe: 'Not me',
@@ -26,6 +27,10 @@ export const BADGE_ADMIN_COPY = {
   unlink: 'Unlink',
   unlinked: 'Badge unlinked',
   badgeTitle: 'Staff badge',
+  setupSteps: 'Badge setup',
+  ladderLabel: (at: string, approve: string) => `Signs in at ${at}. Approve needs ${approve}.`,
+  scans: 'Scans',
+  never: 'Never',
   invited: 'Invited',
   pinSet: 'PIN set',
   inWallet: 'In Wallet',
@@ -36,8 +41,38 @@ export const BADGE_ADMIN_COPY = {
   cardSteps: ['Scan the code.', 'Sign in with your email.', 'Choose a PIN.'],
   cardTitle: 'Staff badge',
   done: 'Done',
+  resetPin: 'Reset badge PIN',
+  level: 'Level',
+  filterLabel: 'Filter staff',
+  filterAll: 'All',
+  filterLive: STAFF_PRESENCE_LABEL.live,
+  filterAction: 'Needs action',
+  filterNone: 'No badge',
+  headStaff: 'Staff',
+  headSignIn: 'Sign-in',
+  headOverrides: 'Overrides',
+  headToday: 'Today',
+  needsPin: 'Needs a new PIN',
+  lockedScanner: 'Locked on a scanner',
+  lockedToday: STAFF_PRESENCE_LABEL.locked,
+  disabled: STAFF_PRESENCE_LABEL.disabled,
+  noScans: 'No scans',
+  openBadge: (name: string) => `Open badge panel for ${name}`,
+  lastScan: 'Last scan',
+  linkedPerson: 'Linked to a person',
+  anonLink: 'PassBook user',
+  staffCount: (n: number) => `${n} staff`,
+  loadMore: 'Load more',
+  addStaff: 'Add staff',
+  rosterLabel: 'Staff',
+  noMatch: 'No staff match',
+  todayTipLabel: 'About Today',
+  todayTip: 'Successful scans today, not undone, since each scanner midnight.',
 } as const;
 
 /** A badge time in the org zone, with the zone named: "Dec 9, 5:00 PM PST". */
 export const orgTime = (ms: number, timeZone: string): string =>
   `${formatDateTimeIn(ms, timeZone)} ${formatZoneAbbr(ms, timeZone)}`;
+
+/** A short date in the org zone for the step track: "Dec 4". */
+export const orgDay = (ms: number, timeZone: string): string => formatShortDateIn(ms, timeZone);

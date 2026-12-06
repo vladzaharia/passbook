@@ -123,7 +123,9 @@
         "sound": false,
         "display": {
           "arrangement": "operator-customer"
-        }
+        },
+        "identify": "off",
+        "camera": "on"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -183,7 +185,9 @@
         "sound": false,
         "display": {
           "arrangement": "operator-customer"
-        }
+        },
+        "identify": "off",
+        "camera": "on"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -247,7 +251,9 @@
         "sound": false,
         "display": {
           "arrangement": "operator-customer"
-        }
+        },
+        "identify": "off",
+        "camera": "on"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -316,7 +322,9 @@
         "sound": false,
         "display": {
           "arrangement": "operator-customer"
-        }
+        },
+        "identify": "off",
+        "camera": "on"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -337,6 +345,9 @@
       "code": "7K3M9QX2TA",
       "url": "https://passbook.mobile/scan#pair=7K3M9QX2TA",
       "expiresAt": 1795572600000
+    },
+    "request": {
+      "replaces": "0193a1b2-7c00-7000-8000-4e508a9639d6"
     }
   },
   "scanners.getScannersByIdPairing": {
@@ -404,7 +415,9 @@
             "sound": false,
             "display": {
               "arrangement": "operator-customer"
-            }
+            },
+            "identify": "off",
+            "camera": "on"
           },
           "timeZone": "America/Los_Angeles",
           "status": "paired",
@@ -478,7 +491,9 @@
         "sound": false,
         "display": {
           "arrangement": "operator-customer"
-        }
+        },
+        "identify": "off",
+        "camera": "on"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -549,13 +564,9 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
-            "customer": {
-              "welcome": "Welcome to Northwind",
-              "refusedLine": "Please see the front desk",
-              "greet": false,
-              "showReady": false,
-              "showDraft": false
-            }
+            "identify": "off",
+            "camera": "on",
+            "resultFrame": false
           },
           "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
           "timeZone": "America/Los_Angeles",
@@ -616,13 +627,9 @@
         "appearance": "system",
         "monitorAudience": "public",
         "sound": false,
-        "customer": {
-          "welcome": "Welcome to Northwind",
-          "refusedLine": "Please see the front desk",
-          "greet": false,
-          "showReady": false,
-          "showDraft": false
-        }
+        "identify": "off",
+        "camera": "on",
+        "resultFrame": false
       },
       "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
       "timeZone": "America/Los_Angeles",
@@ -681,7 +688,10 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "identify": "off",
+            "camera": "on",
+            "resultFrame": false
           },
           "capabilities": {
             "width": 320,
@@ -835,13 +845,9 @@
         "appearance": "system",
         "monitorAudience": "public",
         "sound": false,
-        "customer": {
-          "welcome": "Welcome to Northwind",
-          "refusedLine": "Please see the front desk",
-          "greet": false,
-          "showReady": false,
-          "showDraft": false
-        }
+        "identify": "off",
+        "camera": "on",
+        "resultFrame": false
       },
       "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
       "timeZone": "America/Los_Angeles",
@@ -900,7 +906,10 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "identify": "off",
+            "camera": "on",
+            "resultFrame": false
           },
           "capabilities": {
             "width": 320,
@@ -1055,13 +1064,9 @@
         "appearance": "system",
         "monitorAudience": "public",
         "sound": false,
-        "customer": {
-          "welcome": "Welcome to Northwind",
-          "refusedLine": "Please see the front desk",
-          "greet": false,
-          "showReady": false,
-          "showDraft": false
-        }
+        "identify": "off",
+        "camera": "on",
+        "resultFrame": false
       },
       "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
       "timeZone": "America/Los_Angeles",
@@ -1123,7 +1128,10 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "identify": "off",
+            "camera": "on",
+            "resultFrame": false
           },
           "capabilities": {
             "width": 320,
@@ -1281,7 +1289,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "identify": "off",
+        "camera": "on",
+        "resultFrame": false
       },
       "capabilities": {
         "width": 320,
@@ -1438,7 +1449,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "identify": "off",
+        "camera": "on",
+        "resultFrame": false
       },
       "capabilities": {
         "width": 320,
@@ -1593,7 +1607,9 @@
         "sound": false,
         "display": {
           "arrangement": "operator-customer"
-        }
+        },
+        "identify": "off",
+        "camera": "on"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -1654,7 +1670,9 @@
             "sound": false,
             "display": {
               "arrangement": "operator-customer"
-            }
+            },
+            "identify": "off",
+            "camera": "on"
           },
           "timeZone": "America/Los_Angeles",
           "status": "paired",
@@ -1732,7 +1750,9 @@
         "sound": false,
         "display": {
           "arrangement": "operator-customer"
-        }
+        },
+        "identify": "off",
+        "camera": "on"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -1810,7 +1830,9 @@
         "sound": false,
         "display": {
           "arrangement": "operator-customer"
-        }
+        },
+        "identify": "off",
+        "camera": "on"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -1895,13 +1917,9 @@
         "appearance": "system",
         "monitorAudience": "public",
         "sound": false,
-        "customer": {
-          "welcome": "Welcome to Northwind",
-          "refusedLine": "Please see the front desk",
-          "greet": false,
-          "showReady": false,
-          "showDraft": false
-        }
+        "identify": "off",
+        "camera": "on",
+        "resultFrame": false
       },
       "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
       "timeZone": "America/Los_Angeles",
@@ -1960,7 +1978,10 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "identify": "off",
+            "camera": "on",
+            "resultFrame": false
           },
           "capabilities": {
             "width": 320,
@@ -2245,7 +2266,9 @@
         "sound": false,
         "display": {
           "arrangement": "operator-customer"
-        }
+        },
+        "identify": "off",
+        "camera": "on"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -2333,7 +2356,8 @@
           "resolvedBy": "responder",
           "grantExpiresAt": 1795570500000,
           "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
-          "version": 3
+          "version": 3,
+          "noteCount": 22
         }
       ],
       "nextCursor": "c1.4812"
@@ -2431,6 +2455,9 @@
       "paused": false,
       "at": 1795570500000
     }
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdNfcReaderForget": {
+    "description": "Makes a Staff device or kiosk drop its paired NFC reader on its next check-in. Repeating it is safe."
   },
   "scanners.postScanningSessionsByIdDevicesByDeviceIdReload": {
     "description": "Makes a kiosk reload its settings on its next check-in.",
@@ -3134,7 +3161,9 @@
         "display": {
           "arrangement": "operator-customer"
         },
-        "follows": ["follow"]
+        "follows": ["follow"],
+        "identify": "off",
+        "camera": "on"
       },
       "settings": {
         "checkIn": {
@@ -3166,7 +3195,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "identify": "off",
+        "camera": "on",
+        "resultFrame": false
       },
       "capabilities": {
         "width": 320,
@@ -3326,13 +3358,9 @@
         "appearance": "system",
         "monitorAudience": "public",
         "sound": false,
-        "customer": {
-          "welcome": "Welcome to Northwind",
-          "refusedLine": "Please see the front desk",
-          "greet": false,
-          "showReady": false,
-          "showDraft": false
-        }
+        "identify": "off",
+        "camera": "on",
+        "resultFrame": false
       },
       "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
       "timeZone": "America/Los_Angeles",
@@ -3391,7 +3419,10 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "identify": "off",
+            "camera": "on",
+            "resultFrame": false
           },
           "capabilities": {
             "width": 320,
@@ -3542,13 +3573,9 @@
         "appearance": "system",
         "monitorAudience": "public",
         "sound": false,
-        "customer": {
-          "welcome": "Welcome to Northwind",
-          "refusedLine": "Please see the front desk",
-          "greet": false,
-          "showReady": false,
-          "showDraft": false
-        }
+        "identify": "off",
+        "camera": "on",
+        "resultFrame": false
       },
       "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
       "timeZone": "America/Los_Angeles",
@@ -3607,7 +3634,10 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "identify": "off",
+            "camera": "on",
+            "resultFrame": false
           },
           "capabilities": {
             "width": 320,
@@ -3725,6 +3755,102 @@
       "devices": []
     }
   },
+  "scanners.postScanPracticeKits": {
+    "request": {
+      "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "staffId": "0193a1b2-7c00-7000-8000-000000000022"
+    },
+    "response": {
+      "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "edition": "A3F9",
+      "syncedAt": 1795570500000,
+      "passes": [
+        {
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "personaId": "0193a1b2-7c00-7000-8000-dc2772fa112c",
+          "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "generation": 3,
+          "codeDigest": "3f9a0c4e1b7d2a6f8e5c0b9d4a7f1e3c6b2d8a0f5e9c1b4d7a3f6e0c2b8d5a19",
+          "mark": "Practice"
+        }
+      ],
+      "unmirroredTemplateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "droppedEvents": false,
+      "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+      "codeSalt": "q7Lm2Xc9Vt4Rp8Ks1Dw6Hy3Bn5Fj0Ga7Ze2Uo9Ci4Tx",
+      "refill": false
+    }
+  },
+  "scanners.getScanPracticeKitsBySessionId": {
+    "description": "Returns the Test mirror of a Live scan session with its persona passes. Pass staffId to include that person's own passes. Needs scanning:read.",
+    "response": {
+      "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "edition": "A3F9",
+      "syncedAt": 1795570500000,
+      "passes": [
+        {
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "personaId": "0193a1b2-7c00-7000-8000-e11ea1fe8518",
+          "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "generation": 3,
+          "codeDigest": "3f9a0c4e1b7d2a6f8e5c0b9d4a7f1e3c6b2d8a0f5e9c1b4d7a3f6e0c2b8d5a19",
+          "mark": "Practice"
+        }
+      ],
+      "unmirroredTemplateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "droppedEvents": false,
+      "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+      "codeSalt": "q7Lm2Xc9Vt4Rp8Ks1Dw6Hy3Bn5Fj0Ga7Ze2Uo9Ci4Tx",
+      "refill": false
+    }
+  },
+  "scanners.postScanPracticeKitsBySessionIdStaffByStaffIdReset": {
+    "request": {
+      "chapter": "ins_outs"
+    },
+    "response": {
+      "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "edition": "A3F9",
+      "syncedAt": 1795570500000,
+      "passes": [
+        {
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "personaId": "0193a1b2-7c00-7000-8000-09c9de33dc27",
+          "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "generation": 3,
+          "codeDigest": "3f9a0c4e1b7d2a6f8e5c0b9d4a7f1e3c6b2d8a0f5e9c1b4d7a3f6e0c2b8d5a19",
+          "mark": "Practice"
+        }
+      ],
+      "unmirroredTemplateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "droppedEvents": false,
+      "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+      "codeSalt": "q7Lm2Xc9Vt4Rp8Ks1Dw6Hy3Bn5Fj0Ga7Ze2Uo9Ci4Tx",
+      "refill": false
+    }
+  },
+  "scanners.getScanPracticeKitsBySessionIdStaffByStaffIdHistory": {
+    "description": "Lists one staff member's practice scans on the Test mirror, newest first, with the number of chapter resets. Needs scanning:read.",
+    "response": {
+      "scans": [
+        {
+          "scanId": "0193a1b2-7c00-7000-8000-000000000043",
+          "at": 1795570500000,
+          "personaId": "0193a1b2-7c00-7000-8000-607d093a9e49",
+          "outcome": "ok",
+          "reason": "Pass was voided at the desk.",
+          "mark": "Practice"
+        }
+      ],
+      "resets": 16
+    }
+  },
   "scanners.putScanningSessionsByIdDevicesByDeviceIdNetwork": {
     "description": "Replaces the networks a customer or monitor screen may attach from. Send the CIDR ranges and, as previous, the list you last read; an empty list allows any network.",
     "request": {
@@ -3733,6 +3859,429 @@
     },
     "response": {
       "cidrs": ["203.0.113.0/24"]
+    }
+  },
+  "scanners.postScanningSessionsJoinStaff": {
+    "request": {
+      "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "deviceKey": "0193a1b2-7c00-7000-8000-000000000021"
+    },
+    "response": {
+      "workspace": {
+        "session": {
+          "id": "0193a1b2-7c00-7000-8000-000000000091",
+          "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "orgName": "Northwind Climbing",
+          "mode": "live",
+          "name": "Evening shift",
+          "status": "active",
+          "accepts": {
+            "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+            "eventIds": ["0193a1b2-7c00-7000-8000-0000000000e1"]
+          },
+          "settings": {
+            "checkIn": {
+              "mode": "daily"
+            },
+            "direction": "in",
+            "showPhoto": false,
+            "acceptAllTemplates": false,
+            "flow": "auto",
+            "defaultActionId": "admit",
+            "roleWithoutSignIn": "door",
+            "staffSignIn": false,
+            "letInAgain": "anyone",
+            "reader": "barcode",
+            "lookup": false,
+            "offline": false,
+            "whenOffline": "stop",
+            "dailyAmount": 30,
+            "hardLimit": false,
+            "approvals": "managers",
+            "tags": {
+              "assign": "desk",
+              "assignAll": "desk",
+              "level": "off",
+              "types": ["generic"],
+              "confirmBasic": "staff",
+              "chooseSeconds": 0,
+              "offlineRecordMaxAge": 30
+            },
+            "appearance": "system",
+            "monitorAudience": "public",
+            "sound": false,
+            "identify": "off",
+            "camera": "on",
+            "resultFrame": false
+          },
+          "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
+          "timeZone": "America/Los_Angeles",
+          "hold": null,
+          "remoteApprovals": false,
+          "createdAt": 1794362400000,
+          "updatedAt": 1795399200000,
+          "deviceCount": 1,
+          "onlineCount": 1,
+          "today": 142,
+          "archivedAt": null
+        },
+        "device": {
+          "id": "0193a1b2-7c00-7000-8000-000000000012",
+          "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+          "name": "Front desk tablet",
+          "deviceRole": "scan",
+          "surface": "auto",
+          "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
+          "overrides": {},
+          "settings": {
+            "checkIn": {
+              "mode": "daily"
+            },
+            "direction": "in",
+            "showPhoto": false,
+            "acceptAllTemplates": false,
+            "flow": "auto",
+            "defaultActionId": "admit",
+            "roleWithoutSignIn": "door",
+            "staffSignIn": false,
+            "letInAgain": "anyone",
+            "reader": "barcode",
+            "lookup": false,
+            "offline": false,
+            "whenOffline": "stop",
+            "dailyAmount": 30,
+            "hardLimit": false,
+            "approvals": "managers",
+            "tags": {
+              "assign": "desk",
+              "assignAll": "desk",
+              "level": "off",
+              "types": ["generic"],
+              "confirmBasic": "staff",
+              "chooseSeconds": 0,
+              "offlineRecordMaxAge": 30
+            },
+            "appearance": "system",
+            "monitorAudience": "public",
+            "sound": false,
+            "identify": "off",
+            "camera": "on",
+            "resultFrame": false
+          },
+          "capabilities": {
+            "width": 320,
+            "height": 100,
+            "touch": false,
+            "camera": "available",
+            "keyboard": false,
+            "nativeBarcode": false,
+            "native": {
+              "platform": "ios",
+              "appVersion": "1.4.2",
+              "camera": {
+                "available": false,
+                "permission": "prompt"
+              },
+              "keyboard": {
+                "supported": false,
+                "connected": false,
+                "connectionObservable": false
+              },
+              "nfc": {
+                "available": false,
+                "reading": false,
+                "continuous": false,
+                "formats": ["ndef"]
+              },
+              "haptics": false,
+              "lock": "manual",
+              "vas": {
+                "deviceSupported": false,
+                "available": false,
+                "reader": "proximityReader",
+                "reason": ""
+              },
+              "externalReader": {
+                "mode": "keyboard",
+                "connected": false
+              },
+              "customerDisplay": {
+                "supported": false,
+                "available": false,
+                "active": true
+              },
+              "layout": {
+                "posture": "folded",
+                "division": {
+                  "x": 38,
+                  "y": 19,
+                  "width": 320,
+                  "height": 100
+                }
+              }
+            },
+            "hardware": [
+              {
+                "kind": "camera",
+                "count": 12,
+                "builtIn": false,
+                "connected": false,
+                "state": "active"
+              }
+            ],
+            "nfcReader": {
+              "state": "ready",
+              "model": "acr1555u",
+              "transport": "usb",
+              "pinned": false,
+              "pinnedBy": "device",
+              "label": "Front desk",
+              "firmware": "1.3.1",
+              "battery": {
+                "percent": 4,
+                "low": false,
+                "charging": false
+              },
+              "code": "READER_NOT_FOUND"
+            },
+            "displays": [
+              {
+                "id": "main",
+                "kind": "inner",
+                "width": 320,
+                "height": 100
+              }
+            ],
+            "arrangement": {
+              "key": "tier",
+              "source": "device"
+            },
+            "draftFailures": 1,
+            "surfaces": ["phone"],
+            "preferred": "phone"
+          },
+          "reportedAt": 1795570500000,
+          "paired": true,
+          "online": true,
+          "revoked": false,
+          "lastSeenAt": 1795570500000,
+          "updatedAt": 1795399200000,
+          "configRevision": 3,
+          "signIn": "paired",
+          "adminName": "Sam Rivera"
+        }
+      },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
+      "principal": "scanner",
+      "state": "ready",
+      "branding": {
+        "accent": "#ffc400",
+        "logo": {
+          "sha": "8d495149c0b5b976696a7b1a85004daf05f763e38018d8d1592f69d25fa6bb45",
+          "w": 480,
+          "h": 150
+        }
+      },
+      "pausedBy": "door",
+      "scanner": {
+        "id": "0193a1b2-7c00-7000-8000-000000000031",
+        "name": "Front desk",
+        "kind": "device",
+        "deviceRole": "scan",
+        "mode": "live",
+        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "orgName": "Northwind Climbing",
+        "timeZone": "America/Los_Angeles",
+        "settings": {
+          "checkIn": {
+            "mode": "daily"
+          },
+          "direction": "in",
+          "showPhoto": false,
+          "acceptAllTemplates": false,
+          "flow": "auto",
+          "defaultActionId": "admit",
+          "roleWithoutSignIn": "door",
+          "staffSignIn": false,
+          "letInAgain": "anyone",
+          "reader": "barcode",
+          "lookup": false,
+          "offline": false,
+          "whenOffline": "stop",
+          "dailyAmount": 30,
+          "hardLimit": false,
+          "approvals": "managers",
+          "tags": {
+            "assign": "desk",
+            "assignAll": "desk",
+            "level": "off",
+            "types": ["scan"],
+            "confirmBasic": "staff",
+            "chooseSeconds": 0,
+            "offlineRecordMaxAge": 30
+          },
+          "appearance": "system",
+          "monitorAudience": "public",
+          "sound": false,
+          "display": {
+            "arrangement": "operator-customer"
+          },
+          "identify": "off",
+          "camera": "on"
+        },
+        "type": "scanner",
+        "view": {
+          "type": "scanner",
+          "suspended": {
+            "key": "scanning.desk",
+            "includedFrom": "standard"
+          }
+        }
+      },
+      "admin": {
+        "name": "Sam Rivera",
+        "orgs": [
+          {
+            "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+            "name": "Sam Rivera"
+          }
+        ]
+      },
+      "event": {
+        "id": "0193a1b2-7c00-7000-8000-0000000000e1",
+        "name": "Open climbing",
+        "opensAt": 1795570500000,
+        "closesAt": 1798162500000,
+        "timeZone": "America/Los_Angeles",
+        "reentry": false,
+        "note": "Doors open 30 minutes early for members."
+      },
+      "templates": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0000000000b1",
+          "name": "Day pass",
+          "style": "generic",
+          "formats": ["qr"],
+          "actions": [
+            {
+              "id": "0193a1b2-7c00-7000-8000-000000000073",
+              "label": "Admit",
+              "kind": "check_in"
+            }
+          ]
+        }
+      ],
+      "formats": ["qr"],
+      "staff": {
+        "id": "0193a1b2-7c00-7000-8000-000000000022",
+        "name": "Sam Rivera",
+        "role": "door",
+        "pinResetRequired": true,
+        "assurance": {
+          "level": "low",
+          "via": {
+            "factor": "static",
+            "pin": "personal"
+          },
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
+        },
+        "cameraDefault": "on"
+      },
+      "levels": {
+        "signIn": "low",
+        "approve": "low",
+        "access": "low"
+      },
+      "badges": false,
+      "staffEnded": {
+        "by": "Sam Rivera",
+        "at": 1795570500000
+      },
+      "staffList": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-06a2c6647892",
+          "name": "Sam Rivera",
+          "role": "door"
+        }
+      ],
+      "staffTruncated": false,
+      "approvals": false,
+      "csrfToken": "csrf_demo_northwind",
+      "undoWindowMinutes": 2,
+      "counts": {
+        "today": 142,
+        "event": {
+          "arrived": 46,
+          "inside": 38,
+          "expected": 128,
+          "capacity": 120
+        },
+        "place": null,
+        "byType": [
+          {
+            "templateId": "0193a1b2-7c00-7000-8000-408acad72872",
+            "name": "Monthly membership",
+            "count": 96
+          },
+          {
+            "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+            "name": "Quickstart ticket",
+            "count": 35
+          }
+        ],
+        "asOf": 1795570500000,
+        "configRev": 7
+      },
+      "identify": {
+        "allowed": true,
+        "start": "check_in"
+      },
+      "noteSuggestions": ["noteSuggestion"],
+      "resultFrame": false
+    }
+  },
+  "scanners.postScanningSessionsByIdStaffKitDoorGuide": {
+    "request": {
+      "pieces": ["door_guide"],
+      "stations": {
+        "door": 5,
+        "desk": 5
+      },
+      "cards": {
+        "scanner": 5,
+        "desk": 5
+      },
+      "setup": {
+        "roles": ["scanner"],
+        "preset": "gym",
+        "modulesOn": ["ins_outs"],
+        "modulesOff": ["ins_outs"],
+        "houseRules": ["houseRule"],
+        "contacts": ["contact"],
+        "replacedRows": {
+          "scanner": ["no_phone"],
+          "desk": ["no_phone"]
+        },
+        "requirePractice": "off"
+      },
+      "paper": "letter",
+      "cardStock": "badge_insert",
+      "cover": "panel",
+      "size": "standard",
+      "motif": "template_art",
+      "greyscale": false
     }
   }
 }
