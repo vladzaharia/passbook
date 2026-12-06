@@ -1,17 +1,10 @@
+import { LIVE_CODE_CLASH_COPY as CLASH } from '../../shared/copy/live-code.ts';
 import {
-  type LiveCodeClash,
   type LiveCodePlacement,
   liveCodeClashes,
   liveCodePlacementSchema,
 } from '../art/placement.ts';
 import type { TemplateManifest, ValidationIssue } from '../types.ts';
-
-const CLASH: Record<LiveCodeClash, string> = {
-  poster: 'The LiveCode lockup leaves the poster.',
-  header: 'The LiveCode lockup overlaps the header row. Keep it at least 68 pt from the top.',
-  plate: 'The LiveCode lockup overlaps the title or barcode. Keep its bottom above 106 pt.',
-  footer: 'The LiveCode lockup overlaps the name and fields at the bottom.',
-};
 
 /**
  * The `liveCode` block: where the lockup sits on poster art. A placement that collides with the header
