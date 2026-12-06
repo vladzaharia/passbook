@@ -26,12 +26,9 @@ import {
   useFormErrors,
 } from '@/web/ui/index.ts';
 import { QueryFailed } from '@/web/ui/query-failed.tsx';
+import { NoAccount } from '../../polaris-id/groups/no-account.tsx';
 import { useUser } from '../../users/queries.ts';
 import { useGroupActions, useGroupMembers } from './queries.ts';
-
-/** A short, safe stand-in for a Polaris ID subject. */
-const shortSubject = (subject: string) =>
-  subject.length > 12 ? `${subject.slice(0, 8)}…${subject.slice(-4)}` : subject;
 
 function MemberLine({
   member,
@@ -58,7 +55,7 @@ function MemberLine({
       title={title}
       meta={
         <>
-          {linked ? null : <code className="font-mono">{shortSubject(member.subject)}</code>}
+          {linked ? null : <NoAccount subject={member.subject} />}
           {member.source === 'invitation' ? ' From an invitation' : null}
         </>
       }
