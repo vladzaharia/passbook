@@ -27,12 +27,12 @@ CREATE TRIGGER pass_quad_codes_owner BEFORE INSERT ON pass_quad_codes
 WHEN NOT EXISTS (SELECT 1 FROM passes p WHERE p.id = NEW.pass_id AND p.org_id = NEW.org_id AND p.mode = NEW.mode)
 BEGIN SELECT RAISE(ABORT, 'quad_code_pass_org'); END;
 
-CREATE TRIGGER pass_quad_codes_fixed BEFORE UPDATE OF id, org_id, mode, source, pass_id, print_id, quad_ref, gen, salt, key_version, created_at ON pass_quad_codes
+CREATE TRIGGER pass_quad_codes_fixed BEFORE UPDATE OF id, org_id, mode, source, print_id, quad_ref, gen, salt, key_version, created_at ON pass_quad_codes
 WHEN NEW.id IS NOT OLD.id OR NEW.org_id IS NOT OLD.org_id OR NEW.mode IS NOT OLD.mode OR NEW.source IS NOT OLD.source
-  OR NEW.pass_id IS NOT OLD.pass_id OR NEW.print_id IS NOT OLD.print_id OR NEW.quad_ref IS NOT OLD.quad_ref
+  OR NEW.print_id IS NOT OLD.print_id OR NEW.quad_ref IS NOT OLD.quad_ref
   OR NEW.gen IS NOT OLD.gen OR NEW.salt IS NOT OLD.salt OR NEW.key_version IS NOT OLD.key_version
   OR NEW.created_at IS NOT OLD.created_at
-BEGIN SELECT RAISE(ABORT, 'pass_quad_codes is immutable but for retirement'); END;
+BEGIN SELECT RAISE(ABORT, 'pass_quad_codes is immutable but for retirement and a print moving to another pass'); END;
 
 -- Rolling (LiveCode) locator: Q4 fills these.
 ALTER TABLE pass_rolling ADD COLUMN quad_loc_ref TEXT;

@@ -1,6 +1,6 @@
-import { all } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { readSystemValue, writeSystemValue } from '../settings/repo.ts';
+import { orgIds } from './repo.ts';
 
 /** System flag: the backfill of existing passes and prints was queued. */
 export const QUAD_BACKFILL_QUEUED = 'quad.backfillQueued';
@@ -12,9 +12,8 @@ export const QUAD_BACKFILL_QUEUED = 'quad.backfillQueued';
 export async function startQuadBackfill(ctx: ServiceContext): Promise<void> {
   const db = ctx.env.DB;
   if ((await readSystemValue(db, QUAD_BACKFILL_QUEUED)) === true) return;
-  const orgs = await all<{ id: string }>(db, 'SELECT id FROM orgs ORDER BY id');
-  for (const org of orgs)
-    await ctx.env.JOBS.send({ kind: 'quad.backfill', orgId: org.id, after: '' });
+  const orgs = await orgIds(db);
+  for (const id of orgs) await ctx.env.JOBS.send({ kind: 'quad.backfill', orgId: id, after: '' });
   await writeSystemValue(db, QUAD_BACKFILL_QUEUED, true, ctx.clock.now());
   ctx.log.info('quad.backfill_queued', { orgs: orgs.length });
 }

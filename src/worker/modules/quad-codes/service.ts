@@ -1,12 +1,27 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { quadText } from '../../../shared/quad-code.ts';
 import { classifyD1Error } from '../../platform/db.ts';
-import { ConflictError } from '../../platform/errors.ts';
+import { AppError, ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scanCodeOf } from '../passes/stored-pass-json.ts';
 import { printCodeOf } from '../prints/codes.ts';
-import { currentQuadKeyVersion, QUAD_SALTS, type QuadSource, quadOf, quadRefOf } from './derive.ts';
-import { livePrintQuadRows, liveQuadRow, type QuadPlan, takenRefs, topGen } from './repo.ts';
+import {
+  currentQuadKeyVersion,
+  QUAD_SALTS,
+  type QuadSource,
+  quadOf,
+  quadRefOf,
+  quadRefsOf,
+} from './derive.ts';
+import {
+  codePassIds,
+  livePrintQuadRows,
+  liveQuadRow,
+  type QuadPlan,
+  staticQuadEligible,
+  takenRefs,
+  topGen,
+} from './repo.ts';
 
 /** Every salt of a generation names a code that is taken: the caller retries, a new generation clears it. */
 export class QuadCodeExhaustedError extends ConflictError {
@@ -55,13 +70,16 @@ export async function withQuadRetry<T>(
  */
 export async function planQuad(ctx: ServiceContext, spec: QuadSpec): Promise<QuadPlan> {
   const keyVersion = currentQuadKeyVersion(ctx.env);
-  const refs: string[] = [];
+  // A code is taken under any live key version, so a retired one cannot come back after a root bump.
+  const codes: string[] = [];
+  const refSets: string[][] = [];
   for (let salt = 0; salt < QUAD_SALTS; salt += 1) {
     const q = await quadOf(ctx.env, { ...spec, salt, keyVersion });
-    refs.push(await quadRefOf(ctx.env, spec.orgId, spec.mode, q, keyVersion));
+    codes.push(q);
+    refSets.push(await quadRefsOf(ctx.env, spec.orgId, spec.mode, q));
   }
-  const taken = await takenRefs(ctx.env.DB, spec.orgId, spec.mode, refs);
-  const salt = refs.findIndex((r) => !taken.has(r));
+  const taken = await takenRefs(ctx.env.DB, spec.orgId, spec.mode, refSets.flat());
+  const salt = refSets.findIndex((set) => !set.some((r) => taken.has(r)));
   if (salt < 0) {
     ctx.log.error('quad.mint_exhausted', {
       code: 'QUAD_CODE_EXHAUSTED',
@@ -77,7 +95,7 @@ export async function planQuad(ctx: ServiceContext, spec: QuadSpec): Promise<Qua
     source: spec.source,
     passId: spec.passId,
     printId: spec.printId ?? null,
-    ref: refs[salt] as string,
+    ref: await quadRefOf(ctx.env, spec.orgId, spec.mode, codes[salt] as string, keyVersion),
     gen: spec.gen,
     salt,
     keyVersion,
@@ -105,9 +123,19 @@ export async function planPassQuad(
 /** The plan for a new print's code (the 32-character print code is the full key). */
 export async function planPrintQuad(
   ctx: ServiceContext,
-  print: { id: string; passId: string; orgId: string; mode: Mode; keyVersion: number },
+  print: {
+    id: string;
+    passId: string;
+    codePassId?: string | null;
+    orgId: string;
+    mode: Mode;
+    keyVersion: number;
+  },
 ): Promise<QuadPlan> {
-  const fullKey = await printCodeOf(ctx.env, print);
+  const fullKey = await printCodeOf(ctx.env, {
+    ...print,
+    passId: print.codePassId ?? print.passId,
+  });
   return planQuad(ctx, {
     source: 'print',
     orgId: print.orgId,
@@ -126,7 +154,16 @@ export async function quadCodeOfPass(
 ): Promise<string | null> {
   const row = await liveQuadRow(ctx.env.DB, pass.orgId, pass.id, 'pass');
   if (!row) return null;
-  const fullKey = await scanCodeOf(ctx, pass);
+  // A rolling or guest pass has no static code.
+  if (!(await staticQuadEligible(ctx.env.DB, pass.orgId, pass.id))) return null;
+  let fullKey: string | null;
+  try {
+    fullKey = await scanCodeOf(ctx, pass);
+  } catch (error) {
+    if (!(error instanceof AppError) || error.code !== 'SCAN_CODE_SEAL_MISSING') throw error;
+    ctx.log.error('quad.code_unavailable', { code: 'SCAN_CODE_SEAL_MISSING', orgId: pass.orgId });
+    return null;
+  }
   if (fullKey === null) return null;
   return quadText(
     await quadOf(ctx.env, {
@@ -148,13 +185,14 @@ export async function quadCodesOfPrints(
   prints: { id: string; codeKeyVersion: number }[],
 ): Promise<Map<string, string>> {
   const rows = await livePrintQuadRows(ctx.env.DB, pass.orgId, pass.id);
+  const codePass = await codePassIds(ctx.env.DB, pass.orgId, pass.id);
   const out = new Map<string, string>();
   for (const print of prints) {
     const row = rows.get(print.id);
     if (!row) continue;
     const fullKey = await printCodeOf(ctx.env, {
       id: print.id,
-      passId: pass.id,
+      passId: codePass.get(print.id) ?? pass.id,
       orgId: pass.orgId,
       mode: pass.mode,
       keyVersion: print.codeKeyVersion,

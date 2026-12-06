@@ -1,3 +1,4 @@
+import { rollingOf } from '../../../passkit/template/scan-rolling.ts';
 import { writeEvent } from '../../platform/analytics.ts';
 import { issueToken } from '../../platform/capability-token.ts';
 import { classifyD1Error } from '../../platform/db.ts';
@@ -180,7 +181,11 @@ export async function createPassRowWithRelease(
       ...(p.replacement ? { replacement: true } : {}),
       scanCode: minted.digest,
       scanCodeSeal: minted.seal,
-      quad: await planPassQuad(ctx, { id, orgId: p.orgId, mode: p.mode }, scanCode),
+      // A rolling or guest pass has no static code.
+      quad:
+        rollingOf(template.manifest) || input !== stamped
+          ? undefined
+          : await planPassQuad(ctx, { id, orgId: p.orgId, mode: p.mode }, scanCode),
       barcodeHash: artifact.barcodeHash,
       lookupHash: artifact.lookupHash,
       credentialKeysetCommitment: keysetCommitment,

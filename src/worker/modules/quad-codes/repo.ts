@@ -198,6 +198,8 @@ export async function passesWithoutQuad(
     db,
     `SELECT p.id, p.mode, p.scan_code FROM passes p
      WHERE p.org_id = ? AND p.id > ? AND p.scan_code IS NOT NULL
+       AND NOT EXISTS (SELECT 1 FROM pass_rolling r WHERE r.pass_id = p.id)
+       AND NOT EXISTS (SELECT 1 FROM pass_guest_codes g WHERE g.pass_id = p.id)
        AND NOT EXISTS (SELECT 1 FROM pass_quad_codes q WHERE q.pass_id = p.id AND q.source = 'pass' AND q.retired_at IS NULL)
      ORDER BY p.id LIMIT ?`,
     [orgId, after, limit],
@@ -210,10 +212,18 @@ export async function printsWithoutQuad(
   db: D1Database,
   orgId: string,
   limit: number,
-): Promise<{ id: string; passId: string; mode: Mode; keyVersion: number }[]> {
-  const rows = await all<{ id: string; pass_id: string; mode: Mode; code_key_version: number }>(
+): Promise<
+  { id: string; passId: string; codePassId: string | null; mode: Mode; keyVersion: number }[]
+> {
+  const rows = await all<{
+    id: string;
+    pass_id: string;
+    code_pass_id: string | null;
+    mode: Mode;
+    code_key_version: number;
+  }>(
     db,
-    `SELECT p.id, p.pass_id, p.mode, p.code_key_version FROM pass_prints p
+    `SELECT p.id, p.pass_id, p.code_pass_id, p.mode, p.code_key_version FROM pass_prints p
      WHERE p.org_id = ? AND p.status = 'active'
        AND NOT EXISTS (SELECT 1 FROM pass_quad_codes q WHERE q.print_id = p.id AND q.source = 'print' AND q.retired_at IS NULL)
      ORDER BY p.id LIMIT ?`,
@@ -222,7 +232,44 @@ export async function printsWithoutQuad(
   return rows.map((r) => ({
     id: r.id,
     passId: r.pass_id,
+    codePassId: r.code_pass_id,
     mode: r.mode,
     keyVersion: r.code_key_version,
   }));
+}
+
+/** False for a pass that rolls or carries a guest code: it has no static QuadCode. */
+export async function staticQuadEligible(
+  db: D1Database,
+  orgId: string,
+  passId: string,
+): Promise<boolean> {
+  const row = await first<{ x: number }>(
+    db,
+    `SELECT 1 AS x FROM passes p WHERE p.org_id = ? AND p.id = ?
+       AND NOT EXISTS (SELECT 1 FROM pass_rolling r WHERE r.pass_id = p.id)
+       AND NOT EXISTS (SELECT 1 FROM pass_guest_codes g WHERE g.pass_id = p.id)`,
+    [orgId, passId],
+  );
+  return row !== null;
+}
+
+/** The pass each print's code was made for, by print id (the code stays with it when the print moves). */
+export async function codePassIds(
+  db: D1Database,
+  orgId: string,
+  passId: string,
+): Promise<Map<string, string>> {
+  const rows = await all<{ id: string; code_pass_id: string | null }>(
+    db,
+    'SELECT id, code_pass_id FROM pass_prints WHERE org_id = ? AND pass_id = ?',
+    [orgId, passId],
+  );
+  return new Map(rows.flatMap((r) => (r.code_pass_id ? [[r.id, r.code_pass_id] as const] : [])));
+}
+
+/** Every org id, in order. */
+export async function orgIds(db: D1Database): Promise<string[]> {
+  const rows = await all<{ id: string }>(db, 'SELECT id FROM orgs ORDER BY id');
+  return rows.map((r) => r.id);
 }

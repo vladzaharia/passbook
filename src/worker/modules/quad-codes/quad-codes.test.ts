@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { all, first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { ruleKit } from '../message-rules/test-kit.ts';
+import { newPassCode } from '../passes/new-code.ts';
+import { kit as scanKit, setupActionFixture, tpl } from '../scan/act-test-fixtures.ts';
 import { clearSettingsCache } from '../settings/service.ts';
 import { handleQuadBackfill } from './jobs.ts';
 import {
@@ -87,16 +89,6 @@ describe(`QuadCode storage (${MIGRATION_0560})`, () => {
     await expect(planQuad(ctx, spec)).rejects.toBeInstanceOf(QuadCodeExhaustedError);
   });
 
-  it('a rotation retires the old row and moves the generation', async () => {
-    const { api, pass, rows } = await setup();
-    const res = await api('POST', `/passes/${pass.id}/rotate-credentials`, {});
-    if (res.status === 200) {
-      const all2 = await rows(pass.id);
-      expect(all2.filter((r) => r.retired_at === null)).toHaveLength(1);
-      expect(all2.length).toBeGreaterThan(1);
-    }
-  });
-
   it('a print gets its own row and a replace retires the old one', async () => {
     const { api, pass, rows } = await setup();
     expect(
@@ -127,14 +119,40 @@ describe(`QuadCode storage (${MIGRATION_0560})`, () => {
     const ctx = jobCtxOf(kit);
     await handleQuadBackfill({ kind: 'quad.backfill', orgId: pass.orgId, after: '' }, ctx);
     expect(await rows(pass.id)).toHaveLength(1);
+    const stored = await first<{ scan_code: string }>(
+      kit.env.DB,
+      'SELECT scan_code FROM passes WHERE id = ?',
+      [pass.id],
+    );
     const after = await quadCodeOfPass(ctx, {
       id: pass.id,
       orgId: pass.orgId,
       mode: pass.mode,
-      scanCode: null,
+      scanCode: stored?.scan_code ?? null,
     });
-    expect(after === null || TEXT.test(after)).toBe(true);
+    expect(after).toBe(before);
     expect(before).toMatch(TEXT);
+  });
+
+  it('a guest pass has no static code and the backfill skips it', async () => {
+    const { kit, pass, rows } = await setup();
+    await run(kit.env.DB, 'DELETE FROM pass_quad_codes WHERE pass_id = ?', [pass.id]);
+    await run(
+      kit.env.DB,
+      "INSERT INTO pass_guest_codes (org_id, mode, code_digest, pass_id, expires_at, created_at) VALUES (?, ?, 'd', ?, 9999999999999, 1)",
+      [pass.orgId, pass.mode, pass.id],
+    );
+    const ctx = jobCtxOf(kit);
+    await handleQuadBackfill({ kind: 'quad.backfill', orgId: pass.orgId, after: '' }, ctx);
+    expect(await rows(pass.id)).toHaveLength(0);
+    expect(
+      await quadCodeOfPass(ctx, {
+        id: pass.id,
+        orgId: pass.orgId,
+        mode: pass.mode,
+        scanCode: null,
+      }),
+    ).toBeNull();
   });
 
   it('plans one generation above the pass', async () => {
@@ -220,7 +238,7 @@ describe(`QuadCode storage (${MIGRATION_0560})`, () => {
     const ctx = jobCtxOf(kit);
     const sent: unknown[] = [];
     const jobs = { send: async (m: unknown) => void sent.push(m) };
-    const hookCtx = { ...ctx, env: { ...ctx.env, JOBS: jobs } } as typeof ctx;
+    const hookCtx = { ...ctx, env: { ...ctx.env, JOBS: jobs } } as unknown as typeof ctx;
     await startQuadBackfill(hookCtx);
     await startQuadBackfill(hookCtx);
     expect(sent.length).toBeGreaterThan(0);
@@ -234,5 +252,24 @@ describe(`QuadCode storage (${MIGRATION_0560})`, () => {
     await handleQuadBackfill({ kind: 'quad.backfill', orgId: pass.orgId, after: '' }, ctx);
     const made = await rows(pass.id);
     expect(made.map((r) => r.source).sort()).toEqual(['pass', 'print']);
+  });
+});
+
+describe('QuadCode rotation', () => {
+  beforeAll(setupActionFixture);
+
+  it('a new scan code retires the old row and adds the next generation', async () => {
+    const pass = await scanKit.scanPass(tpl, {}, { holderEmail: 'holder@example.com' });
+    const rows = () =>
+      all<{ gen: number; retired_at: number | null }>(
+        scanKit.env.DB,
+        'SELECT gen, retired_at FROM pass_quad_codes WHERE pass_id = ? ORDER BY gen',
+        [pass.id],
+      );
+    expect(await rows()).toHaveLength(1);
+    await newPassCode(jobCtxOf({ ctx: scanKit.ctx }), { type: 'system', id: null }, pass.id, null);
+    const after = await rows();
+    expect(after).toHaveLength(2);
+    expect(after.filter((r) => r.retired_at === null)).toMatchObject([{ gen: 1 }]);
   });
 });
