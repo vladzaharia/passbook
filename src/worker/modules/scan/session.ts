@@ -142,7 +142,7 @@ async function sessionFor(
     actor.scanner?.kind === 'device' && actor.principal === 'scanner' && !actor.apiKeyId
       ? sealKeyStmt(db, actor.scanner.id)
       : null;
-  const [results, undoWindow] = await Promise.all([
+  const [results, undoWindow, nfcOn] = await Promise.all([
     db.batch([
       scanAuthorizedStmt(db, countAuthority.at(now)),
       orgNameStmt(db, actor.orgId),
@@ -152,6 +152,7 @@ async function sessionFor(
       ...(counts?.stmts ?? []),
     ]),
     undoWindowMinutes(ctx),
+    entitledIn(ctx, actor.orgId, 'nfc', actor.mode, 'basic'),
   ]);
   if ((results[0]?.results?.[0] as { authorized?: number } | undefined)?.authorized !== 1)
     throw await authorityLost(ctx, sourceActor);
@@ -225,7 +226,6 @@ async function sessionFor(
     actor.scanner && actor.principal === 'scanner' && isStaffDeviceRole(actor.scanner.deviceRole)
       ? await linkedScannersOf(db, actor.orgId, actor.mode, actor.scanner.id)
       : [];
-  const nfcOn = await entitledIn(ctx, actor.orgId, 'nfc', actor.mode, 'basic');
   const workspace =
     scopedTemplates === null ? null : await scanWorkspace(ctx, actor, countAuthority);
   return {

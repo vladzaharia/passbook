@@ -24662,6 +24662,7 @@ type ScanningSession struct {
 	Hold            map[string]any          `json:"hold,omitempty"`
 	Window          *ScanningSessionWindow  `json:"window,omitempty"`
 	RemoteApprovals bool                    `json:"remoteApprovals"`
+	RequirePractice string                  `json:"requirePractice"`
 	CreatedAt       int64                   `json:"createdAt"`
 	UpdatedAt       int64                   `json:"updatedAt"`
 	DeviceCount     int64                   `json:"deviceCount"`
@@ -24700,6 +24701,7 @@ type ScanningSessionDetail struct {
 	Hold            map[string]any                      `json:"hold,omitempty"`
 	Window          *ScanningSessionDetailWindow        `json:"window,omitempty"`
 	RemoteApprovals bool                                `json:"remoteApprovals"`
+	RequirePractice string                              `json:"requirePractice"`
 	CreatedAt       int64                               `json:"createdAt"`
 	UpdatedAt       int64                               `json:"updatedAt"`
 	DeviceCount     int64                               `json:"deviceCount"`

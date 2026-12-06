@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
-import type { PassJson } from '@/passkit/types.ts';
+import { rollingOf } from '@/passkit/template/scan-rolling.ts';
+import type { PassJson, TemplateManifest } from '@/passkit/types.ts';
 import { allKeys, type DraftAsset } from '@/shared/designer-ops/doc.ts';
 import { previewAssetMap } from '@/shared/designer-ops/images.ts';
 import { normalize, type PassTarget, type PassView } from '@/shared/pass-view/index.ts';
@@ -72,6 +73,7 @@ export function DesignerPreview({
   stripUrl,
   assetOverrides,
   target = 'ios27',
+  manifest,
 }: {
   passJson: Record<string, unknown> | null | undefined;
   assets: readonly DraftAsset[];
@@ -83,6 +85,8 @@ export function DesignerPreview({
   assetOverrides?: Record<string, string> | undefined;
   /** The face the Edit layout toggle has selected; iOS 27 when the pass has one layout. */
   target?: PassTarget;
+  /** The template's manifest: a rolling one draws the LiveCode mark where the build puts it. */
+  manifest?: TemplateManifest | undefined;
 }) {
   const host = usePartDrop(passJson);
   // Kept across the phone breakpoint, which replaces the card with another tree.
@@ -98,12 +102,18 @@ export function DesignerPreview({
         files['strip@2x.png'] = stripUrl;
         files['strip@3x.png'] = stripUrl;
       }
-      return normalize(passJson as unknown as PassJson, { assets: files });
+      const rolling = manifest ? rollingOf(manifest) : null;
+      return normalize(passJson as unknown as PassJson, {
+        assets: files,
+        ...(rolling
+          ? { liveCode: { placement: manifest?.liveCode, photo: Boolean(manifest?.art) } }
+          : {}),
+      });
     } catch {
       // A pass the card cannot read shows the fallback line; the issues list says why.
       return null;
     }
-  }, [passJson, loaded, stripUrl, assetOverrides]);
+  }, [passJson, loaded, stripUrl, assetOverrides, manifest]);
   return (
     <div className="flex flex-col items-center gap-3" data-testid="designer-preview">
       <div ref={host} className="relative w-full">
