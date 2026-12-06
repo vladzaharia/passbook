@@ -62,7 +62,8 @@ export function createObserver(deps: ObserverDeps): Observer {
       const scope = deps.scope();
       if (scope) {
         const results = await Promise.allSettled(watched().map((a) => a.refresh(deps.qc, scope)));
-        for (const r of results) if (r.status === 'rejected') warn('lesson.refresh_failed', r.reason);
+        for (const r of results)
+          if (r.status === 'rejected') warn('lesson.refresh_failed', r.reason);
         if (stopped) return;
       }
     }

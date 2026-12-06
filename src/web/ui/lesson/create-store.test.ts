@@ -2,7 +2,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LessonDefinition } from '../../../shared/tours/lesson-types.ts';
 import type { EntityAdapter } from './adapter.ts';
-import { type StoreDeps, createLessonStore } from './create-store.ts';
+import { createLessonStore, type StoreDeps } from './create-store.ts';
 import type { RouteRef } from './machine.ts';
 
 const def: LessonDefinition = {
@@ -36,7 +36,7 @@ const def: LessonDefinition = {
       title: 'Two',
       result: 'r',
       minutes: 1,
-      blockedUntil: { flag: 'later' },
+      blockedUntil: 'flag:later',
       steps: [{ kind: 'do', title: 'Fill', body: 'Fill.', target: 'fill' }],
     },
     {
@@ -88,7 +88,7 @@ beforeEach(() => {
   qc = new QueryClient();
   saves = [];
   made = [];
-  blocked = new Set(['later']);
+  blocked = new Set(['flag:later']);
   deps = {
     qc,
     adapters: { template: adapter, pass: adapter, 'api-key': adapter } as StoreDeps['adapters'],
@@ -102,7 +102,7 @@ beforeEach(() => {
         };
       },
     },
-    isBlocked: (until) => until !== undefined && 'flag' in until && blocked.has(until.flag),
+    isBlocked: (until) => until !== undefined && blocked.has(until),
     kit: () => ({}),
     save: (id, next) => void saves.push([id, next]),
     upNext: () => ({ id: 'next', title: 'Next' }),
@@ -209,7 +209,10 @@ describe('entity checks', () => {
     store.start(def, { resume: { step: 2, chapter: 0, version: 2, context: null } });
     expect(store.getSnapshot()?.phase).toBe('step');
     rows = [{ id: 't1', name: 'Gym' }];
-    await qc.getMutationCache().build(qc, { mutationFn: async () => 'ok' }).execute(undefined);
+    await qc
+      .getMutationCache()
+      .build(qc, { mutationFn: async () => 'ok' })
+      .execute(undefined);
     await tick(130);
     expect(store.getSnapshot()?.phase).toBe('passed');
     expect(made).toEqual([{ name: 'tpl', kind: 'template', id: 't1' }]);
@@ -456,7 +459,7 @@ describe('resume and end', () => {
   });
 
   it('a lesson with fewer than two reachable steps ends quietly, with no done write', () => {
-    blocked = new Set(['later']);
+    blocked = new Set(['flag:later']);
     const tiny: LessonDefinition = {
       ...def,
       chapters: [def.chapters[1] as LessonDefinition['chapters'][number]],
@@ -469,7 +472,7 @@ describe('resume and end', () => {
   });
 
   it('a blocked whole lesson finishes quietly', () => {
-    const whole: LessonDefinition = { ...def, blockedUntil: { flag: 'later' } };
+    const whole: LessonDefinition = { ...def, blockedUntil: 'flag:later' };
     const store = createLessonStore(deps);
     store.start(whole);
     expect(store.getSnapshot()?.phase).toBe('finished');

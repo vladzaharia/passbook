@@ -105,7 +105,11 @@ describe('useLessonProgress', () => {
   it('serves the browser copy at first, then the merge once the server answers', async () => {
     writeLocal({ 'first-pass': row({ step: 3 }) });
     get.mockResolvedValue({
-      items: [row({ step: 1 }), row({ tourId: 'console', kind: 'tour' }), row({ tourId: 'second', step: 2 })],
+      items: [
+        row({ step: 1 }),
+        row({ tourId: 'console', kind: 'tour' }),
+        row({ tourId: 'second', step: 2 }),
+      ],
     });
     const { result } = renderHook(() => useLessonProgress(), { wrapper });
     expect(result.current.settled).toBe(false);
@@ -117,7 +121,9 @@ describe('useLessonProgress', () => {
 
   it('reads the server answer leniently: v1 rows come back as tours', async () => {
     get.mockImplementation(async (_p: string, schema: { parse(v: unknown): unknown }) =>
-      schema.parse({ items: [{ tourId: 'console', status: 'done', step: 2, version: 1, updatedAt: 1 }] }),
+      schema.parse({
+        items: [{ tourId: 'console', status: 'done', step: 2, version: 1, updatedAt: 1 }],
+      }),
     );
     const { result } = renderHook(() => useLessonProgress(), { wrapper });
     await waitFor(() => expect(result.current.settled).toBe(true));
@@ -140,9 +146,19 @@ describe('useSetLessonProgress', () => {
 
   it('records the row at once, then writes it to the server', async () => {
     const { result } = renderHook(() => useSetLessonProgress(), { wrapper });
-    act(() => result.current('first-pass', { ...next, context: { deviceId: '8f14e45f-ceea-467a-9575-0d1d6d1e3a11' } }));
+    act(() =>
+      result.current('first-pass', {
+        ...next,
+        context: { deviceId: '8f14e45f-ceea-467a-9575-0d1d6d1e3a11' },
+      }),
+    );
     const held = qc.getQueryData<Record<string, LessonProgress>>(LESSONS_KEY)?.['first-pass'];
-    expect(held).toMatchObject({ kind: 'lesson', chapter: 1, step: 4, context: { deviceId: '8f14e45f-ceea-467a-9575-0d1d6d1e3a11' } });
+    expect(held).toMatchObject({
+      kind: 'lesson',
+      chapter: 1,
+      step: 4,
+      context: { deviceId: '8f14e45f-ceea-467a-9575-0d1d6d1e3a11' },
+    });
     expect(readLocal()['first-pass']?.step).toBe(4);
     await waitFor(() => expect(put).toHaveBeenCalled());
     expect(put.mock.calls[0]?.[0]).toBe('/api/v1/me/tours/first-pass');
@@ -151,7 +167,9 @@ describe('useSetLessonProgress', () => {
   it('sends no context as null on the row', () => {
     const { result } = renderHook(() => useSetLessonProgress(), { wrapper });
     act(() => result.current('first-pass', { status: 'started', step: 0, version: 1, chapter: 0 }));
-    expect(qc.getQueryData<Record<string, LessonProgress>>(LESSONS_KEY)?.['first-pass']?.context).toBeNull();
+    expect(
+      qc.getQueryData<Record<string, LessonProgress>>(LESSONS_KEY)?.['first-pass']?.context,
+    ).toBeNull();
   });
 
   it('merges the server row in on success', async () => {
@@ -159,7 +177,9 @@ describe('useSetLessonProgress', () => {
     const { result } = renderHook(() => useSetLessonProgress(), { wrapper });
     act(() => result.current('first-pass', next));
     await waitFor(() =>
-      expect(qc.getQueryData<Record<string, LessonProgress>>(LESSONS_KEY)?.['first-pass']?.step).toBe(9),
+      expect(
+        qc.getQueryData<Record<string, LessonProgress>>(LESSONS_KEY)?.['first-pass']?.step,
+      ).toBe(9),
     );
   });
 
@@ -176,7 +196,9 @@ describe('useSetLessonProgress', () => {
     put.mockRejectedValue(new Error('down'));
     const { result } = renderHook(() => useSetLessonProgress(), { wrapper });
     act(() => result.current('first-pass', next));
-    await waitFor(() => expect(warn).toHaveBeenCalledWith('lessons.save_failed', expect.any(Error)));
+    await waitFor(() =>
+      expect(warn).toHaveBeenCalledWith('lessons.save_failed', expect.any(Error)),
+    );
     warn.mockRestore();
   });
 });

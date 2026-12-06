@@ -58,6 +58,12 @@
     "src/web/billing/sleeve/index.ts": ["files", "exports", "types"],
     "src/web/billing/inclusions/item.ts": ["exports", "types"],
     "src/web/ui/lesson/{panel.tsx,fake-store.ts,store.ts}": ["files", "exports", "types"],
+    "src/web/ui/lesson/{adapter,create-store,evaluate,lesson-view,machine,observe,probes,progress,store-support}.ts": [
+      "files",
+      "exports",
+      "types"
+    ],
+    "src/web/ui/lesson/entities/*.ts": ["files", "exports", "types"],
     "src/web/ui/tour/tour-chip.tsx": ["files"],
     "src/generated/tour-index.ts": ["types"],
     "src/generated/tour-loaders.ts": ["exports"],

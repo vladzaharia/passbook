@@ -23,7 +23,12 @@ const def: LessonDefinition = {
         { kind: 'point', title: 'Read it', body: 'Read it.', target: 'note' },
       ],
     },
-    { title: 'Two', result: 'r', minutes: 1, steps: [{ kind: 'do', title: 'Fill', body: 'Fill.', target: 'f' }] },
+    {
+      title: 'Two',
+      result: 'r',
+      minutes: 1,
+      steps: [{ kind: 'do', title: 'Fill', body: 'Fill.', target: 'f' }],
+    },
   ],
 };
 
@@ -35,7 +40,14 @@ const extras = {
   upNext: { id: 'next', title: 'Next' },
 };
 const start = (): LessonState =>
-  lessonReducer(IDLE, { type: 'start', lessonId: 'demo', plan: [{ steps: 2, blocked: false }, { steps: 1, blocked: false }] });
+  lessonReducer(IDLE, {
+    type: 'start',
+    lessonId: 'demo',
+    plan: [
+      { steps: 2, blocked: false },
+      { steps: 1, blocked: false },
+    ],
+  });
 
 describe('toView', () => {
   it('is null while idle', () => {
@@ -91,7 +103,12 @@ describe('toView', () => {
 
   it('marks a point step, and a step with no hint has none', () => {
     const s = lessonReducer(start(), { type: 'skip' });
-    expect(toView(def, s, extras)?.step).toMatchObject({ id: '0.1', point: true, hint: null, n: 2 });
+    expect(toView(def, s, extras)?.step).toMatchObject({
+      id: '0.1',
+      point: true,
+      hint: null,
+      n: 2,
+    });
   });
 
   it('has no step once finished', () => {
@@ -105,7 +122,10 @@ describe('toView', () => {
     const last = lessonReducer(IDLE, {
       type: 'start',
       lessonId: 'demo',
-      plan: [{ steps: 2, blocked: false }, { steps: 1, blocked: false }],
+      plan: [
+        { steps: 2, blocked: false },
+        { steps: 1, blocked: false },
+      ],
       at: { chapter: 1 },
     });
     const s = lessonReducer(last, { type: 'missing', need: 'fill' });
@@ -116,12 +136,19 @@ describe('toView', () => {
   });
 
   it('names the next chapter when one is reachable', () => {
-    const wide: LessonDefinition = { ...def, chapters: [...def.chapters, def.chapters[1] as never] };
+    const wide: LessonDefinition = {
+      ...def,
+      chapters: [...def.chapters, def.chapters[1] as never],
+    };
     const s = lessonReducer(
       lessonReducer(IDLE, {
         type: 'start',
         lessonId: 'demo',
-        plan: [{ steps: 2, blocked: false }, { steps: 1, blocked: false }, { steps: 1, blocked: false }],
+        plan: [
+          { steps: 2, blocked: false },
+          { steps: 1, blocked: false },
+          { steps: 1, blocked: false },
+        ],
       }),
       { type: 'missing', need: 'go' },
     );
@@ -129,7 +156,12 @@ describe('toView', () => {
   });
 
   it('falls back to the missing target when the step is out of range', () => {
-    const s: LessonState = { ...start(), phase: 'blocked', chapter: 9, lack: { need: 'go', next: null } };
+    const s: LessonState = {
+      ...start(),
+      phase: 'blocked',
+      chapter: 9,
+      lack: { need: 'go', next: null },
+    };
     expect(toView(def, s, extras)?.blocked).toEqual({ need: 'go', next: null });
   });
 

@@ -89,7 +89,9 @@ function checkOpen(c: Extract<Check, { open: string }>, snap: Snapshot): boolean
 function checkEntity(c: Extract<Check, { entity: EntityKind }>, snap: Snapshot): Verdict {
   const wanted = Object.entries(c.where).map(([k, v]) => [k, resolve(v, snap)] as const);
   if (wanted.some(([, v]) => v === undefined)) return NO;
-  const hits = (snap.entities[c.entity] ?? []).filter((row) => wanted.every(([k, v]) => row[k] === v));
+  const hits = (snap.entities[c.entity] ?? []).filter((row) =>
+    wanted.every(([k, v]) => row[k] === v),
+  );
   if (hits.length < (c.min ?? 1)) return NO;
   const id = hits[0]?.id;
   if (c.mark === undefined || typeof id !== 'string') return YES;

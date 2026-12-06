@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Check } from '../../../shared/tours/lesson-types.ts';
-import { type Snapshot, entityKinds, evaluate, resolveRef } from './evaluate.ts';
+import { entityKinds, evaluate, resolveRef, type Snapshot } from './evaluate.ts';
 
 const snap = (over: Partial<Snapshot> = {}): Snapshot => ({
   route: { id: '/admin/templates/$id', params: { id: 't1' } },
@@ -118,7 +118,9 @@ describe('entity', () => {
   });
 
   it('marks the first matching row', () => {
-    expect(evaluate({ entity: 'template', where: { name: 'Gym pass' }, mark: 'tpl' }, snap())).toMatchInlineSnapshot(`
+    expect(
+      evaluate({ entity: 'template', where: { name: 'Gym pass' }, mark: 'tpl' }, snap()),
+    ).toMatchInlineSnapshot(`
       {
         "marks": [
           {

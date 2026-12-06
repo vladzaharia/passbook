@@ -1,7 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { type EntityAdapter, createAdapter } from './adapter.ts';
-import { OBSERVE_DEBOUNCE_MS, createObserver } from './observe.ts';
+import { createAdapter, type EntityAdapter } from './adapter.ts';
+import { createObserver, OBSERVE_DEBOUNCE_MS } from './observe.ts';
 
 const SCOPE = { orgId: 'o1' };
 let qc: QueryClient;
@@ -27,7 +27,13 @@ const thing = (over: Partial<Parameters<typeof createAdapter>[0]> = {}): EntityA
     ...over,
   });
 
-function setup(over: { kinds?: string[]; scope?: typeof SCOPE | null; adapters?: Record<string, EntityAdapter> } = {}) {
+function setup(
+  over: {
+    kinds?: string[];
+    scope?: typeof SCOPE | null;
+    adapters?: Record<string, EntityAdapter>;
+  } = {},
+) {
   const onChange = vi.fn();
   const warn = vi.fn();
   const observer = createObserver({
@@ -44,13 +50,23 @@ function setup(over: { kinds?: string[]; scope?: typeof SCOPE | null; adapters?:
 const flush = () => vi.advanceTimersByTimeAsync(OBSERVE_DEBOUNCE_MS);
 
 /** A mutation that succeeds, the way a feature's `useMutation` would. */
-const mutate = () => qc.getMutationCache().build(qc, { mutationFn: async () => 'ok' }).execute(undefined);
+const mutate = () =>
+  qc
+    .getMutationCache()
+    .build(qc, { mutationFn: async () => 'ok' })
+    .execute(undefined);
 
 describe('queries', () => {
   it('re-runs once, debounced, when a watched cache gets an answer', async () => {
     const { onChange } = setup();
-    await qc.fetchQuery({ queryKey: ['feat', 'things', 'list'], queryFn: async () => ({ items: rows }) });
-    await qc.fetchQuery({ queryKey: ['feat', 'things', 'detail'], queryFn: async () => ({ id: 'a' }) });
+    await qc.fetchQuery({
+      queryKey: ['feat', 'things', 'list'],
+      queryFn: async () => ({ items: rows }),
+    });
+    await qc.fetchQuery({
+      queryKey: ['feat', 'things', 'detail'],
+      queryFn: async () => ({ id: 'a' }),
+    });
     expect(onChange).not.toHaveBeenCalled();
     await flush();
     expect(onChange).toHaveBeenCalledTimes(1);
@@ -63,7 +79,7 @@ describe('queries', () => {
     const other = setup({ adapters: { thing: thing() }, kinds: ['thing'] });
     await qc.fetchQuery({ queryKey: ['elsewhere'], queryFn: async () => 1 });
     await qc.fetchQuery({ queryKey: ['feat'], queryFn: async () => 1 });
-    qc.invalidateQueries({ queryKey: ['feat', 'things'] });
+    await qc.invalidateQueries({ queryKey: ['feat', 'things'] });
     await flush();
     expect(onChange).not.toHaveBeenCalled();
     expect(other.onChange).not.toHaveBeenCalled();

@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   type ChapterPlan,
+  chapterState,
+  flatIndex,
   IDLE,
   type LessonAction,
   type LessonState,
-  MIN_REACHABLE,
-  chapterState,
-  flatIndex,
   lessonReducer,
   locate,
+  MIN_REACHABLE,
   nextReachable,
   position,
   reachableSteps,
@@ -32,7 +32,13 @@ const passed = () => run([{ type: 'passed' }], onStep());
 describe('start', () => {
   it('begins at the first reachable chapter, seeking', () => {
     const s = start();
-    expect(s).toMatchObject({ lessonId: 'l', chapter: 0, step: 0, phase: 'seeking', outcome: null });
+    expect(s).toMatchObject({
+      lessonId: 'l',
+      chapter: 0,
+      step: 0,
+      phase: 'seeking',
+      outcome: null,
+    });
   });
 
   it('skips a blocked first chapter', () => {
@@ -54,14 +60,23 @@ describe('start', () => {
   it('finishes quietly when nothing is reachable after the resume point', () => {
     const s = start(PLAN, { chapter: 1 });
     expect(s.chapter).toBe(2);
-    const none = start([{ steps: 3, blocked: false }, { steps: 3, blocked: true }], { chapter: 1 });
+    const none = start(
+      [
+        { steps: 3, blocked: false },
+        { steps: 3, blocked: true },
+      ],
+      { chapter: 1 },
+    );
     expect(none).toMatchObject({ phase: 'finished', outcome: 'done' });
   });
 
   it('finishes quietly on an empty plan or a single reachable step', () => {
     expect(start([])).toMatchObject({ phase: 'finished', outcome: 'quiet' });
     expect(start([{ steps: 1, blocked: false }])).toMatchObject({ phase: 'seeking' });
-    expect(start([{ steps: 3, blocked: true }])).toMatchObject({ phase: 'finished', outcome: 'quiet' });
+    expect(start([{ steps: 3, blocked: true }])).toMatchObject({
+      phase: 'finished',
+      outcome: 'quiet',
+    });
   });
 });
 
@@ -91,7 +106,10 @@ describe('transitions', () => {
   });
 
   it('advance past the last step marks the chapter done and skips blocked chapters', () => {
-    const s = run([{ type: 'advance' }, { type: 'found', route }, { type: 'passed' }, { type: 'advance' }], passed());
+    const s = run(
+      [{ type: 'advance' }, { type: 'found', route }, { type: 'passed' }, { type: 'advance' }],
+      passed(),
+    );
     expect(s).toMatchObject({ chapter: 2, step: 0, phase: 'seeking', done: [0] });
   });
 
@@ -103,12 +121,7 @@ describe('transitions', () => {
   it('finishes done after the last step of the last reachable chapter', () => {
     const plan = [{ steps: 2, blocked: false }];
     const s = run(
-      [
-        { type: 'skip' },
-        { type: 'found', route },
-        { type: 'passed' },
-        { type: 'advance' },
-      ],
+      [{ type: 'skip' }, { type: 'found', route }, { type: 'passed' }, { type: 'advance' }],
       start(plan),
     );
     expect(s).toMatchObject({ phase: 'finished', outcome: 'done', done: [0], skipped: ['0.0'] });
@@ -230,7 +243,10 @@ describe('missing control', () => {
       { steps: 2, blocked: false },
       { steps: 2, blocked: false },
     ];
-    const s = run([{ type: 'missing', need: 'x' }, { type: 'nextChapter' }], start(plan, { chapter: 1 }));
+    const s = run(
+      [{ type: 'missing', need: 'x' }, { type: 'nextChapter' }],
+      start(plan, { chapter: 1 }),
+    );
     expect(s).toMatchObject({ phase: 'finished', outcome: 'done' });
   });
 });
@@ -238,12 +254,7 @@ describe('missing control', () => {
 describe('nextChapter', () => {
   it('on the last passed step of a chapter completes it', () => {
     const s = run(
-      [
-        { type: 'advance' },
-        { type: 'found', route },
-        { type: 'passed' },
-        { type: 'nextChapter' },
-      ],
+      [{ type: 'advance' }, { type: 'found', route }, { type: 'passed' }, { type: 'nextChapter' }],
       passed(),
     );
     expect(s).toMatchObject({ chapter: 2, done: [0], left: [] });
@@ -256,7 +267,10 @@ describe('nextChapter', () => {
   });
 
   it('on a passed step that is not the last also leaves the chapter', () => {
-    expect(lessonReducer(passed(), { type: 'nextChapter' })).toMatchObject({ chapter: 2, left: [0] });
+    expect(lessonReducer(passed(), { type: 'nextChapter' })).toMatchObject({
+      chapter: 2,
+      left: [0],
+    });
   });
 
   it('leaving the last reachable chapter finishes', () => {
@@ -280,7 +294,10 @@ describe('derived values', () => {
   });
 
   it('chapterState', () => {
-    const s = run([{ type: 'advance' }, { type: 'found', route }, { type: 'passed' }, { type: 'advance' }], passed());
+    const s = run(
+      [{ type: 'advance' }, { type: 'found', route }, { type: 'passed' }, { type: 'advance' }],
+      passed(),
+    );
     expect(chapterState(s, 0)).toBe('done');
     expect(chapterState(s, 1)).toBe('skipped');
     expect(chapterState(s, 2)).toBe('current');

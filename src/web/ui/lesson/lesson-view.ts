@@ -1,5 +1,5 @@
 import type { LessonDefinition } from '../../../shared/tours/lesson-types.ts';
-import { type LessonState, chapterState, position } from './machine.ts';
+import { chapterState, type LessonState, position } from './machine.ts';
 import type { LessonMadeView, LessonView } from './store.ts';
 
 /** What the panel keeps beside the machine. */

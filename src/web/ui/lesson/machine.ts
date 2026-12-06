@@ -53,7 +53,12 @@ export interface LessonState {
 }
 
 export type LessonAction =
-  | { type: 'start'; lessonId: string; plan: readonly ChapterPlan[]; at?: { chapter: number; step?: number } }
+  | {
+      type: 'start';
+      lessonId: string;
+      plan: readonly ChapterPlan[];
+      at?: { chapter: number; step?: number };
+    }
   /** The control is on screen. */
   | { type: 'found'; route: RouteRef }
   /** The control never appeared. */
@@ -150,7 +155,11 @@ export function lessonReducer(s: LessonState, a: LessonAction): LessonState {
       if (s.phase !== 'seeking') return s;
       const missed = { ...s, missed: [...s.missed, s.chapter] };
       if (reachableSteps(missed) < MIN_REACHABLE) return finish(missed);
-      return { ...missed, phase: 'blocked', lack: { need: a.need, next: nextReachable(missed, s.chapter) } };
+      return {
+        ...missed,
+        phase: 'blocked',
+        lack: { need: a.need, next: nextReachable(missed, s.chapter) },
+      };
     }
     case 'passed':
       return s.phase === 'step' ? { ...s, phase: 'passed', tick: s.tick + 1 } : s;

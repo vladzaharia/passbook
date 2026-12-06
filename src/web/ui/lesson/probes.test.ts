@@ -35,7 +35,9 @@ describe('readFields', () => {
 
 describe('wizardStepOf', () => {
   it('is the 1-based place of the current step in its list', () => {
-    html(`<div id="d"><ol><li>a</li><li><span aria-current="step">b</span></li><li>c</li></ol></div>`);
+    html(
+      `<div id="d"><ol><li>a</li><li><span aria-current="step">b</span></li><li>c</li></ol></div>`,
+    );
     expect(wizardStepOf(document.getElementById('d') as Element)).toBe(2);
   });
 
@@ -91,7 +93,9 @@ describe('labels and targets', () => {
 
 describe('watchDom', () => {
   it('reports clicks on a target or inside one, and any input or change', () => {
-    html('<button data-tour="go"><span id="in">Go</span></button><p id="plain">x</p><input id="i" />');
+    html(
+      '<button data-tour="go"><span id="in">Go</span></button><p id="plain">x</p><input id="i" />',
+    );
     const onClick = vi.fn();
     const onChange = vi.fn();
     const stop = watchDom({ onClick, onChange });

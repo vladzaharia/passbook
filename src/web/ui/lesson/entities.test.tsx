@@ -111,7 +111,10 @@ describe('rowsOf', () => {
     const row = { id: 'a' };
     expect(rowsOf([row, 3, null])).toEqual([row]);
     expect(rowsOf({ items: [row, 'x'] })).toEqual([row]);
-    expect(rowsOf({ pages: [{ items: [row] }, { items: [{ id: 'b' }] }] })).toEqual([row, { id: 'b' }]);
+    expect(rowsOf({ pages: [{ items: [row] }, { items: [{ id: 'b' }] }] })).toEqual([
+      row,
+      { id: 'b' },
+    ]);
     expect(rowsOf(row)).toEqual([row]);
     expect(rowsOf({ id: 4 })).toEqual([]);
     expect(rowsOf(null)).toEqual([]);
@@ -160,7 +163,9 @@ describe('api-key adapter', () => {
   });
 
   it('counts a row held by two caches once', async () => {
-    qc.setQueryData(['api-keys', 'context', 'u1', 'o1', 'live'], { items: [keyRow('k1', 'Build')] });
+    qc.setQueryData(['api-keys', 'context', 'u1', 'o1', 'live'], {
+      items: [keyRow('k1', 'Build')],
+    });
     await apiKey.refresh(qc, scope);
     expect(apiKey.read(qc, scope)).toHaveLength(1);
   });

@@ -1,84 +1,26 @@
-import type { QueryClient } from '@tanstack/react-query';
 import type { LessonContext, SetLessonProgress } from '../../../shared/contracts/tours.ts';
-import type {
-  BlockedUntil,
-  Check,
-  EntityKind,
-  LessonDefinition,
-  LessonStep,
-} from '../../../shared/tours/lesson-types.ts';
+import type { LessonDefinition, LessonStep } from '../../../shared/tours/lesson-types.ts';
 import { TARGET_WAIT_MS } from '../tour/engine/targets.ts';
-import type { EntityAdapter, EntityScope } from './adapter.ts';
-import { type Mark, type Row, type Snapshot, entityKinds, evaluate } from './evaluate.ts';
+import { entityKinds, evaluate, type Mark, type Snapshot } from './evaluate.ts';
 import { toView } from './lesson-view.ts';
+import { flatIndex, IDLE, type LessonAction, lessonReducer, locate } from './machine.ts';
+import { createObserver, type Observer } from './observe.ts';
+import { findTarget, labelOf, watchDom } from './probes.ts';
+import type { LessonMadeView, LessonView } from './store.ts';
 import {
-  IDLE,
-  type LessonAction,
-  type RouteRef,
-  flatIndex,
-  lessonReducer,
-  locate,
-} from './machine.ts';
-import { type Observer, createObserver } from './observe.ts';
-import { findTarget, labelOf, readFields, readOpen, watchDom } from './probes.ts';
-import type { LessonMadeView, LessonPanelStore, LessonView } from './store.ts';
+  buildSnapshot,
+  checkOf,
+  kindLabel,
+  type LessonEngine,
+  labelOfRow,
+  type Made,
+  type StoreDeps,
+} from './store-support.ts';
+
+export type { LessonEngine, StartOptions, StoreDeps } from './store-support.ts';
 
 /** How long a passed step stays on screen before the next one. */
 export const SETTLE_MS = 600;
-
-export interface StoreDeps {
-  qc: QueryClient;
-  /** Entity adapters by kind (the generated registry). */
-  adapters: Readonly<Record<EntityKind, EntityAdapter>>;
-  scope(): EntityScope | null;
-  /** The router: where the person is now, and a call when that changes. */
-  route: { current(): RouteRef; subscribe(listener: () => void): () => void };
-  /** Whether a flag or marker still holds a chapter, or the lesson, back. */
-  isBlocked(until: BlockedUntil | undefined): boolean;
-  /** The kit pieces made so far, by key, for `{ kit }` refs. */
-  kit(): Readonly<Record<string, string>>;
-  /** Progress sink: `useSetLessonProgress`. */
-  save(lessonId: string, next: SetLessonProgress): void;
-  upNext?(lessonId: string): { id: string; title: string } | null;
-  navigate?(to: RouteRef): void;
-  /** Show me: the v1 ring on the control. */
-  spotlight?(els: HTMLElement[]): void;
-  /** A row a check marked; the lesson keeps it as "made". */
-  onMade?(lessonId: string, mark: Mark): void;
-  onKeep?(lessonId: string): void;
-  onDiscard?(lessonId: string): void;
-  onStartNext?(lessonId: string, nextId: string | null): void;
-  root?: Document;
-  waitMs?: number;
-  settleMs?: number;
-}
-
-export interface StartOptions {
-  /** Stored progress to resume from. */
-  resume?: { step: number; chapter: number; version: number; context: LessonContext | null };
-  context?: LessonContext | null;
-}
-
-/** The panel's store, plus what the runtime calls. */
-export interface LessonEngine extends LessonPanelStore {
-  start(def: LessonDefinition, opts?: StartOptions): void;
-  /** The person closes the lesson: progress is kept as dismissed. */
-  end(): void;
-  /** Tears down with no write (unmount). */
-  stop(): void;
-}
-
-interface Made extends Mark {
-  label: string;
-}
-
-const KIND_LABEL: Record<string, string> = { template: 'Template', pass: 'Pass', 'api-key': 'API key' };
-const kindLabel = (k: string) => KIND_LABEL[k] ?? k.charAt(0).toUpperCase() + k.slice(1);
-const labelOfRow = (row: Row | undefined, id: string) =>
-  String(row?.name ?? row?.title ?? row?.label ?? id);
-
-const checkOf = (step: LessonStep): Check =>
-  step.check ?? (step.kind === 'point' ? { next: true } : { clicked: step.target });
 
 export function createLessonStore(deps: StoreDeps): LessonEngine {
   const root = deps.root ?? document;
@@ -177,34 +119,15 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
     emit();
   }
 
-  function snapshot(check: Check): Snapshot {
-    const scope = deps.scope();
-    const entities: Record<string, readonly Row[]> = {};
-    for (const kind of entityKinds(check)) {
-      const adapter = deps.adapters[kind];
-      entities[kind] = scope && adapter ? adapter.read(deps.qc, scope) : [];
-    }
-    return {
-      route: deps.route.current(),
-      clicked,
-      fields: readFields(root),
-      open: readOpen(root),
-      entities,
-      refs: {
-        kit: deps.kit(),
-        context: (context ?? {}) as Record<string, string>,
-        made: Object.fromEntries(made.map((m) => [m.name, m.id])),
-      },
-      next: pressedNext,
-    };
-  }
-
   function remember(marks: readonly Mark[], snap: Snapshot) {
     let changed = false;
     for (const mark of marks) {
       if (made.some((m) => m.name === mark.name && m.id === mark.id)) continue;
       const row = snap.entities[mark.kind]?.find((r) => r.id === mark.id);
-      made = [...made.filter((m) => m.name !== mark.name), { ...mark, label: labelOfRow(row, mark.id) }];
+      made = [
+        ...made.filter((m) => m.name !== mark.name),
+        { ...mark, label: labelOfRow(row, mark.id) },
+      ];
       if (def) deps.onMade?.(def.id, mark);
       changed = true;
     }
@@ -217,10 +140,17 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
     if (!current) return;
     const here = deps.route.current().id;
     if (state.phase === 'seeking') {
-      if (findTarget(current.target, root).length) dispatch({ type: 'found', route: deps.route.current() });
+      if (findTarget(current.target, root).length)
+        dispatch({ type: 'found', route: deps.route.current() });
     } else if (state.phase === 'step') {
       const check = checkOf(current);
-      const snap = snapshot(check);
+      const snap = buildSnapshot(deps, root, {
+        check,
+        context,
+        made,
+        clicked,
+        next: pressedNext,
+      });
       const verdict = evaluate(check, snap);
       if (verdict.ok) {
         remember(verdict.marks, snap);
@@ -241,7 +171,8 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
       seekTimer ??= setTimeout(() => {
         seekTimer = null;
         look();
-        if (state.phase === 'seeking' && current) dispatch({ type: 'missing', need: current.target });
+        if (state.phase === 'seeking' && current)
+          dispatch({ type: 'missing', need: current.target });
         settle();
       }, waitMs);
     } else if (state.phase === 'passed') {
@@ -264,13 +195,15 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
   }
 
   function watch() {
-    const current = observer ?? createObserver({
-      qc: deps.qc,
-      adapters: deps.adapters,
-      kinds: () => entityKinds(step() ? checkOf(step() as LessonStep) : undefined),
-      scope: deps.scope,
-      onChange: settle,
-    });
+    const current =
+      observer ??
+      createObserver({
+        qc: deps.qc,
+        adapters: deps.adapters,
+        kinds: () => entityKinds(step() ? checkOf(step() as LessonStep) : undefined),
+        scope: deps.scope,
+        onChange: settle,
+      });
     observer = current;
     watchers = [
       watchDom(
@@ -312,7 +245,11 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
         blocked: deps.isBlocked(next.blockedUntil) || deps.isBlocked(c.blockedUntil),
       }));
       const r = opts.resume;
-      const at = r ? (r.version === next.version ? locate(plan, r.step) : { chapter: r.chapter }) : undefined;
+      const at = r
+        ? r.version === next.version
+          ? locate(plan, r.step)
+          : { chapter: r.chapter }
+        : undefined;
       dispatch({ type: 'start', lessonId: next.id, plan, at });
       if (state.phase === 'seeking') {
         watch();
@@ -320,7 +257,8 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
       }
     },
     end() {
-      if (state.phase !== 'idle' && state.phase !== 'finished') write('dismissed', state.chapter, state.step);
+      if (state.phase !== 'idle' && state.phase !== 'finished')
+        write('dismissed', state.chapter, state.step);
       reset();
     },
     stop: reset,

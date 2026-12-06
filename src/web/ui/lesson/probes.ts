@@ -42,7 +42,9 @@ const targetsIn = (el: Element): string[] =>
 /** The dialogs, sheets and menus open now, with the lesson targets inside each. */
 export function readOpen(root: ParentNode = document): OpenState[] {
   const out: OpenState[] = [];
-  for (const el of root.querySelectorAll('[role="dialog"][data-state="open"], [role="alertdialog"]')) {
+  for (const el of root.querySelectorAll(
+    '[role="dialog"][data-state="open"], [role="alertdialog"]',
+  )) {
     out.push({
       kind: el.querySelector('[data-sheet-grip]') ? 'sheet' : 'dialog',
       targets: targetsIn(el),
