@@ -22,7 +22,8 @@ import type { PlatformInvite } from './platform-resolve.ts';
 import { INVITE_REASON } from './reasons.ts';
 import { freeSlugSuffix, keyOwner, widenPlatformWindow } from './repo-platform.ts';
 import { moreOrgsOf, type NewOrgSpec } from './repo-platform-row.ts';
-import { type AcceptOrg, acceptPlatform, slugRaced } from './repo-provision-accept.ts';
+import { acceptPlatform } from './repo-provision-accept.ts';
+import { type AcceptOrg, slugRaced } from './repo-provision-open.ts';
 import { withdrawSetups } from './withdraw.ts';
 
 const DAY = 24 * 60 * 60 * 1000;

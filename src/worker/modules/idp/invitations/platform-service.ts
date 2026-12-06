@@ -1,7 +1,6 @@
 import type {
   CreatePlatformInvitation,
   PlatformInvitationCreated,
-  PlatformInvitationOrgInput,
 } from '../../../../shared/contracts/platform-invitations.ts';
 import { PROVISION_COPY } from '../../../../shared/copy/platform-invite.ts';
 import { INVITE_PATH, INVITE_PREFIX } from '../../../../shared/invitation-link.ts';
@@ -18,14 +17,13 @@ import { sha256Hex } from '../../../platform/ids.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { recordAudit } from '../../audit/service.ts';
 import { createEmailBindingMailer } from '../../delivery/mailer.ts';
-import { idpReady } from '../../dev-access/availability.ts';
 import { userName } from '../../orgs/repo-members.ts';
 import { auditActorOf } from '../actor.ts';
-import { idpClient, idpConfigured } from '../client.ts';
 import { liveAdminGrant } from '../repo-platform-admin.ts';
 import { platformInvitationEmail } from './platform-email.ts';
 import { dto } from './platform-list.ts';
 import { platformInviteOf } from './platform-resolve.ts';
+import { assertLive, detailOf, endRow, type Issued, orgsOfRow } from './platform-rows.ts';
 import {
   assertSupportSignsIn,
   checkProvisionOrg,
@@ -38,13 +36,11 @@ import {
   groupNames,
   insertPlatform,
   openPlatformFor,
-  type PlatformRow,
   platformById,
   revokePlatform,
   secondOpen,
 } from './repo-platform.ts';
-import { type MoreOrg, moreOrgsOf, type NewOrgSpec, platformOrg } from './repo-platform-row.ts';
-import { withdrawSetups } from './withdraw.ts';
+import type { MoreOrg, NewOrgSpec } from './repo-platform-row.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
 const TTL = 7 * DAY;
@@ -53,66 +49,6 @@ const pending = () =>
     'This address already has a pending invitation. Revoke it to send a new one.',
     'PLATFORM_INVITE_PENDING',
   );
-
-/** Polaris ID changes are refused in dry run, and unless it is reachable, healthy and has the groups sign-in reads. */
-async function assertLive(
-  ctx: ServiceContext,
-  needs: { developer: boolean; org: boolean },
-): Promise<void> {
-  if (
-    await idpReady(ctx, [
-      ...(needs.developer ? ['developer' as const] : []),
-      ...(needs.org ? ['console' as const] : []),
-    ])
-  )
-    return;
-  const dry =
-    idpConfigured(ctx.env) &&
-    (await idpClient(ctx.env, ctx.log)
-      .health()
-      .then((h) => h.mode === 'dry_run')
-      .catch(() => false));
-  throw dry
-    ? new ConflictError('Polaris ID changes are in dry run.', 'IDP_DRY_RUN')
-    : new UnavailableError(
-        'Polaris ID is not reachable. Try again in a few minutes.',
-        'IDP_UNAVAILABLE',
-      );
-}
-
-interface Issued {
-  email: string;
-  name: string | null;
-  groups: readonly string[];
-  developer: boolean;
-  support: boolean;
-  personal: boolean;
-  platformAdmin: boolean;
-  orgs: readonly PlatformInvitationOrgInput[];
-  /** Each existing org's name, from the checks (null for a new org). */
-  orgNames: readonly (string | null)[];
-}
-
-/** The audit detail: what was granted, never the address. */
-function detailOf(op: string, input: Issued, prepared: readonly PreparedOrg[]) {
-  return {
-    op,
-    groups: input.groups.length,
-    developer: input.developer,
-    ...(input.support && { support: true }),
-    ...(input.personal && { personal: true }),
-    ...(input.platformAdmin && { platformAdmin: true }),
-    ...(input.orgs.length > 0 && {
-      orgs: input.orgs.map((o, i) => ({
-        org: o.mode,
-        ...(o.staff && { staff: true }),
-        ...(o.mode === 'existing'
-          ? { orgId: o.orgId, roles: o.roles }
-          : { preset: prepared[i]?.newOrg?.preset }),
-      })),
-    }),
-  };
-}
 
 /** Writes the rows and mails the link; a failed mail revokes both rows. The link comes back once. */
 async function issue(
@@ -289,42 +225,6 @@ export async function createPlatformInvitation(
     orgs: input.orgs,
     orgNames,
   });
-}
-
-/** The org choices a stored row stands for, to check and write again. */
-function orgsOfRow(row: PlatformRow): PlatformInvitationOrgInput[] {
-  const org = platformOrg(row);
-  if (!org) return [];
-  const spec = JSON.parse(row.new_org ?? '{}') as NewOrgSpec;
-  const first: PlatformInvitationOrgInput =
-    org.mode === 'existing' && org.id
-      ? { mode: 'existing', orgId: org.id, roles: org.roles, staff: org.staff }
-      : {
-          mode: 'new',
-          name: spec.name,
-          slug: spec.slug,
-          preset: spec.preset as never,
-          staff: org.staff,
-        };
-  return [
-    first,
-    ...moreOrgsOf(row).map(
-      (o): PlatformInvitationOrgInput =>
-        o.mode === 'existing'
-          ? { mode: 'existing', orgId: o.orgId, roles: o.roles, staff: o.staff }
-          : { mode: 'new', name: o.name, slug: o.slug, preset: o.preset as never, staff: o.staff },
-    ),
-  ];
-}
-
-/** Ends the row and its paired org invitation, and withdraws its setups. True when the row was open. */
-async function endRow(ctx: ServiceContext, actor: Actor, row: PlatformRow): Promise<boolean> {
-  if (!(await revokePlatform(ctx.env.DB, row.id, ctx.clock.now()))) return false;
-  await undoProvisionOrg(ctx, actor, row.org_invitation_org, row.org_invitation_id);
-  for (const o of moreOrgsOf(row))
-    if (o.mode === 'existing') await undoProvisionOrg(ctx, actor, o.orgId, o.invitationId);
-  await withdrawSetups(ctx, 'platform', row.id);
-  return true;
 }
 
 /** A new secret on a new row; the old row is revoked (rows are immutable). Pending and expired invitations only. */

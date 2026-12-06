@@ -4,103 +4,18 @@ import { addOrgEntitlements } from '../../../platform/entitlements.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { auditStmtWhere } from '../../audit/repo.ts';
 import type { AuditEntry } from '../../audit/types.ts';
-import { platformCreatorLive } from '../repo-key-creator.ts';
 import { platformById } from './repo-platform.ts';
+import {
+  type AcceptOrg,
+  landedNot,
+  openSql,
+  type PlatformAccept,
+  type StaffLink,
+} from './repo-provision-open.ts';
 
-// The platform invitation's accept: the secret and a strong session holding the invited address are the authority and
-// the person holds no membership yet, so no grant principal exists. These are the reviewed raw writes of
-// tools/authority-scope-allowlists.ts: one gate update the rest key on, fenced in SQL by the invitation being open, its
-// creator still a live platform admin (or its key live), and the org still joinable; the batch rolls back whole.
-
-/** Nothing paired; an existing org through its paired org invitation; or a new org made here, its slug chosen. */
-export type AcceptOrg = { membershipId: string; staff: StaffLink | null } & (
-  | { mode: 'existing'; orgId: string; invitationId: string }
-  | {
-      mode: 'new';
-      orgId: string;
-      slug: string;
-      name: string;
-      preset: string;
-      invitationId: string;
-      tokenHash: string;
-      /** 0 for the asked slug, else the `-N` it took. */
-      suffix: number;
-    }
-);
-
-/** The scan staff row an org's accept also writes for the person: no PIN is usable until they set one. */
-export interface StaffLink {
-  id: string;
-  name: string;
-  /** An unusable value, never a PIN's hash. */
-  pinHash: string;
-}
-
-export interface PlatformAccept {
-  id: string;
-  subject: string;
-  /** The PassBook user, when the person signed in; null for the mailbox-only paths. */
-  userId: string | null;
-  email: string;
-  groups: readonly string[];
-  developer: boolean;
-  support: boolean;
-  personal: boolean;
-  /** Also the Platform Admin grant, which selects every role (the Polaris ID group is added after the batch). */
-  platformAdmin: boolean;
-  /** The first org is the one `accepted_org_id` records. */
-  orgs: readonly AcceptOrg[];
-  /** Who the platform grants are by: the inviter, or the acceptor when no user invited. */
-  grantedBy: string;
-  memberIds: readonly string[];
-  grantId: string;
-  supportGrantId: string;
-  personalGrantId: string;
-  adminGrantId: string;
-  now: number;
-}
-
-/** The batch's own refusals: the closing check, or a second membership for one invitation (a trigger). */
-const landedNot = (error: unknown) =>
-  error instanceof Error &&
-  /malformed JSON|UNIQUE constraint failed: org_memberships\.invitation_id/i.test(
-    `${error.message} ${String(error.cause)}`,
-  );
-
-/** A slug another org took between the choice and the batch: the caller picks the next one. */
-export const slugRaced = (error: unknown) =>
-  error instanceof Error &&
-  /UNIQUE constraint failed: orgs\.slug/i.test(`${error.message} ${String(error.cause)}`);
-
-/** The invitation `p` is still open, its creator still holds what it held, and the org can still be joined. */
-function openSql(a: PlatformAccept) {
-  // A demoted, disabled or drifted creator's invitations grant nothing; nor does a dead key's.
-  const live = platformCreatorLive('p', a.now);
-  const sql = [
-    'p.id = ? AND p.accepted_at IS NULL AND p.revoked_at IS NULL AND p.claim_until > ?',
-    live.sql,
-  ];
-  const params: SqlValue[] = [a.id, a.now, ...live.params];
-  if (a.userId) {
-    sql.push(`EXISTS (SELECT 1 FROM users u JOIN user_emails e ON e.user_id = u.id
-      WHERE u.id = ? AND u.status = 'active' AND e.email = p.email)`);
-    params.push(a.userId);
-  }
-  for (const org of a.orgs) {
-    if (org.mode !== 'existing') continue;
-    sql.push(`EXISTS (SELECT 1 FROM org_invitations i JOIN orgs o ON o.id = i.org_id
-      WHERE (i.id = p.org_invitation_id
-          OR EXISTS (SELECT 1 FROM json_each(p.more_orgs) j WHERE json_extract(j.value, '$.invitationId') = i.id))
-        AND i.id = ? AND i.revoked_at IS NULL AND i.accepted_at IS NULL
-        AND i.expires_at > ? AND o.status = 'active' AND o.personal_user_id IS NULL
-        AND NOT EXISTS (SELECT 1 FROM org_memberships x WHERE x.org_id = o.id AND x.user_id = ? AND x.revoked_at IS NULL))`);
-    params.push(org.invitationId, a.now, a.userId ?? '');
-  }
-  return {
-    sql: `EXISTS (SELECT 1 FROM platform_invitations p WHERE ${sql.join(' AND ')})`,
-    params,
-  };
-}
+// The platform invitation's accept: the secret and a strong session are the authority and the person holds no
+// membership yet. Reviewed raw writes (tools/authority-scope-allowlists.ts): one gate update the rest key on, fenced
+// in SQL by the open invitation, its live creator and a joinable org; the batch rolls back whole.
 
 /** The column order `addOrgEntitlements` writes per table; the sink binds by position, so a drift must stop here. */
 export const ENTITLEMENT_COLUMNS: Record<string, readonly string[]> = {
@@ -172,6 +87,88 @@ function newOrgRows(ctx: ServiceContext, a: PlatformAccept, gateParams: SqlValue
     );
   }
   return rows;
+}
+
+const STANDARD_ORG = `EXISTS (SELECT 1 FROM orgs WHERE id = ? AND kind = 'standard' AND personal_user_id IS NULL)`;
+const LIVE_LINK = `EXISTS (SELECT 1 FROM scan_staff WHERE org_id = ? AND user_id = ? AND disabled_at IS NULL)`;
+const STAFF_SLOT = `COALESCE((SELECT CASE json_type(v.value) WHEN 'null' THEN 1
+    WHEN 'integer' THEN (SELECT COUNT(*) FROM scan_staff st WHERE st.org_id = ? AND st.disabled_at IS NULL) < CAST(v.value AS INTEGER)
+    ELSE 0 END FROM org_entitlement_values v WHERE v.org_id = ? AND v.key = 'scanning.staff'), 0)`;
+
+/**
+ * The staff link of one org, as R5's link leaves it: one live link per org and person (kept, no second row), a
+ * standard org only, a `scanning.staff` seat, the lowest role, no usable PIN, a `scan_staff.link` audit row. At the
+ * limit the link is skipped, the membership stands, and an `idp.provision_accept` row says so.
+ */
+function staffLink(
+  ctx: ServiceContext,
+  a: PlatformAccept,
+  o: AcceptOrg,
+  staff: StaffLink,
+  gate: string,
+  gateParams: SqlValue[],
+): D1PreparedStatement[] {
+  const db = ctx.env.DB;
+  const member = `EXISTS (SELECT 1 FROM org_memberships m WHERE m.id = ? AND m.org_id = ? AND m.user_id = ?)`;
+  const memberParams = [o.membershipId, o.orgId, a.userId];
+  const written = `EXISTS (SELECT 1 FROM scan_staff WHERE id = ? AND org_id = ? AND user_id = ?)`;
+  const entry = (
+    action: string,
+    targetType: string,
+    targetId: string,
+    detail: Record<string, unknown>,
+  ): AuditEntry => ({
+    orgId: o.orgId,
+    actorType: 'user',
+    actorId: a.userId ?? undefined,
+    action,
+    targetType,
+    targetId,
+    detail,
+  });
+  return [
+    stmt(
+      db,
+      `INSERT INTO scan_staff (id, org_id, name, role, pin_hash, pin_set_at, pin_reset_required, user_id, created_by, created_at, updated_at)
+       SELECT ?, ?, ?, 'door', ?, ?, 1, ?, ?, ?, ? WHERE ${gate} AND ${member}
+         AND ${STANDARD_ORG} AND NOT ${LIVE_LINK} AND ${STAFF_SLOT}`,
+      [
+        staff.id,
+        o.orgId,
+        staff.name,
+        staff.pinHash,
+        a.now,
+        a.userId,
+        a.grantedBy || null,
+        a.now,
+        a.now,
+        ...gateParams,
+        ...memberParams,
+        o.orgId,
+        o.orgId,
+        a.userId,
+        o.orgId,
+        o.orgId,
+      ],
+    ),
+    auditStmtWhere(
+      db,
+      ctx,
+      entry('scan_staff.link', 'scan_staff', staff.id, { userId: a.userId, via: 'invitation' }),
+      `${gate} AND ${written}`,
+      [...gateParams, staff.id, o.orgId, a.userId],
+    ),
+    auditStmtWhere(
+      db,
+      ctx,
+      entry('idp.provision_accept', 'platform_invitation', a.id, {
+        staffSkipped: true,
+        reason: 'limit',
+      }),
+      `${gate} AND ${member} AND ${STANDARD_ORG} AND NOT ${LIVE_LINK} AND NOT ${written}`,
+      [...gateParams, ...memberParams, o.orgId, o.orgId, a.userId, staff.id, o.orgId, a.userId],
+    ),
+  ];
 }
 
 /**
@@ -273,31 +270,7 @@ export async function acceptPlatform(ctx: ServiceContext, a: PlatformAccept): Pr
              WHERE i.id = ? AND i.accepted_at = ? AND ${gate}`,
         [o.membershipId, a.userId, a.now, a.now, o.invitationId, a.now, ...gateParams],
       ),
-      ...(o.staff && a.userId
-        ? [
-            stmt(
-              db,
-              `INSERT INTO scan_staff (id, org_id, name, role, pin_hash, pin_set_at, pin_reset_required, user_id, created_by, created_at, updated_at)
-             SELECT ?, ?, ?, 'door', ?, ?, 1, ?, ?, ?, ? WHERE ${gate}
-               AND EXISTS (SELECT 1 FROM org_memberships m WHERE m.id = ? AND m.org_id = ? AND m.user_id = ?)`,
-              [
-                o.staff.id,
-                o.orgId,
-                o.staff.name,
-                o.staff.pinHash,
-                a.now,
-                a.userId,
-                a.grantedBy || null,
-                a.now,
-                a.now,
-                ...gateParams,
-                o.membershipId,
-                o.orgId,
-                a.userId,
-              ],
-            ),
-          ]
-        : []),
+      ...(o.staff && a.userId ? staffLink(ctx, a, o, o.staff, gate, gateParams) : []),
       ...(o.mode === 'new'
         ? [
             audit({

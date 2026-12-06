@@ -319,6 +319,7 @@ describe('0443 rows through the repo', () => {
       id: null,
       name: 'Rain City Fit',
       roles: ['org_admin'],
+      staff: false,
     });
     const madeOrg = await makeOrg(f, { slug: s, name: 'Rain City Fit Co' });
     expect(await accept(fresh, madeOrg.id)).toBeNull();
