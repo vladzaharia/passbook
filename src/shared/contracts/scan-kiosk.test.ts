@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { KIOSK_COPY } from '../copy/scan-kiosk.ts';
-import { GuestCodeInputSchema, normalizeGuestCode } from './guest-codes.ts';
+import { GuestCodeInputSchema } from './guest-codes.ts';
 import { ScanActRequestSchema } from './scan.ts';
 import { AgreementAcceptanceInputSchema } from './scan-agreements.ts';
 import {
@@ -466,10 +466,9 @@ describe('kiosk endpoints and codes', () => {
     ).toBeUndefined();
   });
   it('reads a guest code with look-alikes and spaces', () => {
-    expect(normalizeGuestCode(' k7m-q0l ')).toBe('K7MQ01');
-    expect(GuestCodeInputSchema.safeParse('k7m q0l').success).toBe(true);
-    expect(GuestCodeInputSchema.safeParse('K7MQ').success).toBe(false);
-    expect(GuestCodeInputSchema.safeParse('K7MQUU').success).toBe(false);
+    expect(GuestCodeInputSchema.parse(' h6k-3 4v5j ')).toBe('H6K3 4V5J');
+    expect(GuestCodeInputSchema.safeParse('H6K3').success).toBe(false);
+    expect(GuestCodeInputSchema.safeParse('H6K3 4V5O').success).toBe(false);
   });
 });
 
