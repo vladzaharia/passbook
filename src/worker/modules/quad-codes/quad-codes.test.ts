@@ -147,7 +147,7 @@ describe(`QuadCode storage (${MIGRATION_0560})`, () => {
     );
     const ctx = jobCtxOf(kit);
     await handleQuadBackfill({ kind: 'quad.backfill', orgId: pass.orgId, after: '' }, ctx);
-    expect(await rows(pass.id)).toHaveLength(0);
+    expect((await rows(pass.id)).map((r) => r.source)).toEqual(['guest']);
     expect(
       await quadCodeOfPass(ctx, {
         id: pass.id,

@@ -33,6 +33,7 @@ export async function addCreateStatements(
   g.assert('stale', [exists('passes', { id: row.id })]);
   insertScanCodeSeal(g, row.id, row.scanCode, row.scanCodeSeal);
   if (row.quad) insertQuadRow(g, row.quad, row.now, row.scanCode);
+  if (row.guest) insertQuadRow(g, row.guest, row.now);
   g.include(...sealPart('pass', row.id, row.downloadToken, row.tokenSeal, { holder: g.pinned }));
   g.include(...sealPart('apple-auth', row.id, row.authToken, row.authSeal, { holder: g.pinned }));
   if (row.sendEmail && row.holderEmail) {

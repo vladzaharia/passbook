@@ -10,7 +10,8 @@ import { ensurePlatformIdentity } from '../identities/repo.ts';
 import { PLATFORM_IDENTITY_ID } from '../identities/resolver.ts';
 import { withGuestCode } from '../kiosk/guest-code.ts';
 import { indexKioskLookup } from '../kiosk/lookup-hook.ts';
-import { planPassQuad } from '../quad-codes/service.ts';
+import type { QuadPlan } from '../quad-codes/repo.ts';
+import { isQuadCollision, planGuestQuad, planPassQuad } from '../quad-codes/service.ts';
 import type { TemplateRelease } from '../templates/releases.ts';
 import { assertAccessInput } from './access-input.ts';
 import { brandedOrg } from './brand-layer.ts';
@@ -128,76 +129,88 @@ export async function createPassRowWithRelease(
         'PASS_CONFLICT',
       );
     insertInFlight = true;
-    const inserted = await insertPass(ctx, {
-      id,
-      orgId: p.orgId,
-      identityId: identity.id,
-      brandId,
-      serial,
-      templateId: template.id,
-      templateVersion: template.version,
-      release: {
-        id: release.id,
-        generation: release.generation,
-        orgId: release.orgId,
-        candidateHash: release.candidateHash,
-        provider: 'apple',
-      },
-      authToken: authToken.mac,
-      authSeal: authToken.seal,
-      downloadToken: downloadToken.mac,
-      tokenSeal: downloadToken.seal,
-      webServiceUrl,
-      personalization: input,
-      // A bound pass takes its fields from the connection until an admin edits them.
-      fieldSources: Object.fromEntries(
-        Object.keys(input).map((k) => [
-          k,
-          p.connectionId
-            ? 'connection'
-            : (p.fieldSource ?? (p.source === 'kiosk' ? 'manual' : p.source)),
-        ]),
-      ),
-      displayTitle: artifact.title,
-      displaySubtitle: artifact.subtitle,
-      externalId: p.externalId ?? null,
-      uniqueExternalId,
-      holderEmail,
-      connectionId: p.connectionId ?? null,
-      connectionGeneration,
-      expectedConnectionMode: p.expectedConnectionMode,
-      externalRef: p.externalRef ?? null,
-      objectKey,
-      objectSha256: artifact.sha256,
-      objectSize: artifact.bytes.length,
-      contentHash: artifact.contentHash,
-      createdBy: p.actor.type === 'user' ? p.actor.id : null,
-      passJson: JSON.stringify(artifact.storedPassJson),
-      actorType: p.actor.type,
-      source: p.source,
-      actorId: p.actor.id,
-      requestId: ctx.requestId,
-      mode: p.mode,
-      ...(p.replacement ? { replacement: true } : {}),
-      scanCode: minted.digest,
-      scanCodeSeal: minted.seal,
-      // A rolling or guest pass has no static code.
-      quad:
-        rollingOf(template.manifest) || input !== stamped
-          ? undefined
-          : await planPassQuad(ctx, { id, orgId: p.orgId, mode: p.mode }, scanCode),
-      barcodeHash: artifact.barcodeHash,
-      lookupHash: artifact.lookupHash,
-      credentialKeysetCommitment: keysetCommitment,
-      credentialRefs,
-      ...(p.reservedPassId !== undefined
-        ? { reservedPassId: p.reservedPassId, retainedClaim: p.retainedClaim }
-        : {}),
-      sendEmail: Boolean(p.sendEmail && holderEmail),
-      execution: p.execution,
-      ...(p.joinKeys ? { joinKeys: p.joinKeys } : {}),
-      now: ctx.clock.now(),
-    });
+    const insertRow = async (guest: QuadPlan | null) =>
+      insertPass(ctx, {
+        id,
+        orgId: p.orgId,
+        identityId: identity.id,
+        brandId,
+        serial,
+        templateId: template.id,
+        templateVersion: template.version,
+        release: {
+          id: release.id,
+          generation: release.generation,
+          orgId: release.orgId,
+          candidateHash: release.candidateHash,
+          provider: 'apple',
+        },
+        authToken: authToken.mac,
+        authSeal: authToken.seal,
+        downloadToken: downloadToken.mac,
+        tokenSeal: downloadToken.seal,
+        webServiceUrl,
+        personalization: input,
+        // A bound pass takes its fields from the connection until an admin edits them.
+        fieldSources: Object.fromEntries(
+          Object.keys(input).map((k) => [
+            k,
+            p.connectionId
+              ? 'connection'
+              : (p.fieldSource ?? (p.source === 'kiosk' ? 'manual' : p.source)),
+          ]),
+        ),
+        displayTitle: artifact.title,
+        displaySubtitle: artifact.subtitle,
+        externalId: p.externalId ?? null,
+        uniqueExternalId,
+        holderEmail,
+        connectionId: p.connectionId ?? null,
+        connectionGeneration,
+        expectedConnectionMode: p.expectedConnectionMode,
+        externalRef: p.externalRef ?? null,
+        objectKey,
+        objectSha256: artifact.sha256,
+        objectSize: artifact.bytes.length,
+        contentHash: artifact.contentHash,
+        createdBy: p.actor.type === 'user' ? p.actor.id : null,
+        passJson: JSON.stringify(artifact.storedPassJson),
+        actorType: p.actor.type,
+        source: p.source,
+        actorId: p.actor.id,
+        requestId: ctx.requestId,
+        mode: p.mode,
+        ...(p.replacement ? { replacement: true } : {}),
+        scanCode: minted.digest,
+        scanCodeSeal: minted.seal,
+        // A rolling or guest pass has no static code.
+        quad:
+          rollingOf(template.manifest) || input !== stamped
+            ? undefined
+            : await planPassQuad(ctx, { id, orgId: p.orgId, mode: p.mode }, scanCode),
+        barcodeHash: artifact.barcodeHash,
+        lookupHash: artifact.lookupHash,
+        credentialKeysetCommitment: keysetCommitment,
+        credentialRefs,
+        ...(p.reservedPassId !== undefined
+          ? { reservedPassId: p.reservedPassId, retainedClaim: p.retainedClaim }
+          : {}),
+        sendEmail: Boolean(p.sendEmail && holderEmail),
+        execution: p.execution,
+        ...(p.joinKeys ? { joinKeys: p.joinKeys } : {}),
+        ...(guest ? { guest } : {}),
+        now: ctx.clock.now(),
+      });
+    let inserted: Awaited<ReturnType<typeof insertRow>>;
+    try {
+      inserted = await insertRow(code.plan);
+    } catch (error) {
+      // Another mint took the guest code first: the taken reference now shows, so plan again once.
+      if (!code.plan || !isQuadCollision(error)) throw error;
+      inserted = await insertRow(
+        await planGuestQuad(ctx, { id, orgId: p.orgId, mode: p.mode }, code.plan.expiresAt ?? 0),
+      );
+    }
     if (!inserted) {
       insertInFlight = false;
       if (uniqueExternalId && p.externalId) await assertExternalIdFree(db, scope, p.externalId);

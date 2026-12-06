@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeOrg, makeScanner, setLimit } from '../../../../test/helpers/index.ts';
 import { run } from '../../platform/db.ts';
+import { guestTextOfPass } from '../quad-codes/guest-text.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
@@ -28,7 +29,7 @@ const WRONG = { code: '2222 2222' };
 
 async function issue(mode: 'live' | 'test' = 'live') {
   const pass = await kit.scanPass(tpl, { plan: 'guest', firstName: 'Anna' }, { mode });
-  return { pass, code: await mintGuest(kit, pass) };
+  return { pass, code: await mintGuest(kit, pass, kit.clock.now() + 86_400_000) };
 }
 
 beforeEach(async () => {
@@ -182,6 +183,13 @@ describe('guess caps', () => {
   it('does not count a hit', async () => {
     const { code } = await issue();
     for (let i = 0; i < 6; i++) expect((await view({ code })).screen).toBe('choose');
+  });
+
+  it('takes the code of a guest pass its create inserted', async () => {
+    const pass = await kit.scanPass(tpl, { plan: 'guest', firstName: 'Anna' });
+    const code = await guestTextOfPass(kit.ctx, pass);
+    expect(code).not.toBeNull();
+    expect((await view({ code })).screen).toBe('choose');
   });
 
   it('closes code entry on every kiosk of the org past the hourly cap', async () => {

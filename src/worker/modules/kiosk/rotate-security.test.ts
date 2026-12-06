@@ -3,13 +3,13 @@ import { fakeAuth } from '../../../../test/helpers/fake-auth.ts';
 import { setLimit } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
-import { createServiceContext } from '../../platform/service-context.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { createScannerStore } from '../scan/auth-store.ts';
 import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { sweepGuestCodes } from './guest-code-jobs.ts';
 import { mintGuest } from './guest-test-fixtures.ts';
+import { pairKiosk } from './lookup-test-fixtures.ts';
 
 const flags = vi.hoisted(() => ({ failAfterCommit: false, failBuild: false }));
 vi.mock('../passes/builder.ts', async (importOriginal) => {
@@ -135,7 +135,7 @@ describe('sweep', () => {
     const gone = await kit.scanPass(tpl, { plan: 'guest' });
     await mintGuest(kit, gone, kit.clock.now() + 1_000);
     kit.clock.advance(2_000);
-    await sweepGuestCodes(createServiceContext(kit.env));
+    await sweepGuestCodes(kit.ctx);
     expect(await rowsOf(live.id)).toHaveLength(1);
     expect(await rowsOf(gone.id)).toHaveLength(0);
   });
