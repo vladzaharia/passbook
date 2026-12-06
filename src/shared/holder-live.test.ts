@@ -352,7 +352,7 @@ describe('the /p/live.js script in a page', () => {
       setAttribute: () => {},
       removeAttribute: () => {},
       getAttribute: () => null,
-      querySelector: () => ({ hidden: true, removeAttribute: () => {} }),
+      querySelector: () => ({ hidden: true, getAttribute: () => null, removeAttribute: () => {} }),
     };
     const calls: Array<{ url: string; credentials: string }> = [];
     const listeners: Record<string, () => void> = {};

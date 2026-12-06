@@ -94,6 +94,11 @@ function markNodes({ shape, tone, state, scheme, paint, bake }: MarkOptions): Li
       ? 'currentColor'
       : LIVE_CODE_GEOMETRY.offline[scheme]
     : 'var(--lc-offline)';
+  const warn = bake
+    ? mono
+      ? 'currentColor'
+      : LIVE_CODE_GEOMETRY.caution[scheme]
+    : 'var(--lc-caution)';
   const ok = mono ? 'currentColor' : bake ? ink : 'var(--lc-ok)';
   const check = LIVE_CODE_GEOMETRY.check[shape];
   const ringG = (kids: LiveCodeNode[]): LiveCodeNode => ({
@@ -124,6 +129,13 @@ function markNodes({ shape, tone, state, scheme, paint, bake }: MarkOptions): Li
       ringG([closedSeg(off)]),
       hidden(off),
       glyph('lc-glyph', LIVE_CODE_GEOMETRY.dots, off, check.strokeWidth),
+    ];
+  }
+  if (state === 'expired') {
+    return [
+      ringG([closedSeg(warn)]),
+      hidden(warn),
+      glyph('lc-glyph', LIVE_CODE_GEOMETRY.clock[shape], warn, check.strokeWidth),
     ];
   }
   if (state === 'reconnecting') {
@@ -236,6 +248,7 @@ export function liveCodeSvg(spec: LiveCodeSpec = {}): LiveCodeSvg {
     closed: ' lc-closed',
     verified: ' lc-ok',
     offline: ' lc-closed lc-off',
+    expired: ' lc-closed lc-exp',
     reconnecting: ' lc-rc',
   };
   const cls = `lc lc-${shape}${suffix[state]}`;
@@ -251,7 +264,8 @@ export function liveCodeSvg(spec: LiveCodeSpec = {}): LiveCodeSvg {
       ...(bake ? { bake } : {}),
     });
   const root: Record<string, string> = {};
-  if (state !== 'reconnecting') root['data-k'] = mono || state === 'offline' ? '1' : '8';
+  if (state !== 'reconnecting')
+    root['data-k'] = mono || state === 'offline' || state === 'expired' ? '1' : '8';
   if (state === 'open' && !mono) root['data-beat'] = [...pal.stops, pal.head].join(',');
   if (form === 'mark') {
     return {

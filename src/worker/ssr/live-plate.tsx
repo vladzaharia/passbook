@@ -13,7 +13,7 @@ const MARKS = [
   ['live', 'open'],
   ['reconnecting', 'reconnecting'],
   ['offline', 'offline'],
-  ['expired', 'closed'],
+  ['expired', 'expired'],
 ] as const;
 
 /**

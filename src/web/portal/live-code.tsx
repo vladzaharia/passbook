@@ -1,8 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { HOLDER_LIVE_COPY as COPY } from '@/shared/copy/holder-live.ts';
 import { cn } from '../lib/cn.ts';
 import { Button, LivePlate, Skeleton } from '../ui/index.ts';
 import { realClock, type TileClock, useHolderLive } from './use-holder-live.ts';
+
+const onNet = (cb: () => void) => {
+  addEventListener('online', cb);
+  addEventListener('offline', cb);
+  return () => {
+    removeEventListener('online', cb);
+    removeEventListener('offline', cb);
+  };
+};
+const isOffline = () => navigator.onLine === false;
 
 /** The warning colour takes over this long before the code ends. */
 const WARN_MS = 5000;
@@ -51,7 +61,7 @@ function useAwake(on: boolean) {
 }
 
 /**
- * The live code of one rolling pass, drawn from `/me/passes/{id}/code` as an image. Only mount it for a rolling pass (a 404 reloads the page once). Stale blurs the code with Retry; the plate says Offline; the box keeps its
+ * The live code of one rolling pass, drawn from `/me/passes/{id}/code` as an image. Only mount it for a rolling pass (a 404 reloads the page once). Stale dims the code with Retry; the plate says Code expired (Offline when the browser is); the box keeps its
  * height in every state.
  */
 export function LiveCode({
@@ -67,6 +77,7 @@ export function LiveCode({
   className?: string;
 }) {
   const { state, retry, ref } = useHolderLive(passId, { clock, intervalS });
+  const offline = useSyncExternalStore(onNet, isOffline, () => false);
   const live = state.kind === 'live';
   const now = useNow(clock, live);
   useAwake(live);
@@ -97,17 +108,19 @@ export function LiveCode({
             alt={COPY.alt}
             src={last.current ? dataUri(last.current) : TRANSPARENT}
             className={cn(
-              'size-full object-contain transition-[filter] duration-300',
-              state.kind === 'stale' && 'blur-md',
+              'size-full object-contain transition-opacity duration-300',
+              state.kind === 'stale' && 'opacity-[.12]',
             )}
             draggable={false}
           />
         )}
         {state.kind === 'stale' ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-surface/40">
-            <Button size="sm" variant="outline" onClick={retry}>
-              {COPY.retry}
-            </Button>
+            <span className="rounded-md bg-surface">
+              <Button size="sm" variant="outline" onClick={retry}>
+                {COPY.retry}
+              </Button>
+            </span>
           </div>
         ) : null}
       </div>
@@ -115,7 +128,13 @@ export function LiveCode({
         {state.kind === 'loading' ? null : (
           <LivePlate
             state={
-              state.kind === 'stale' ? 'offline' : state.reconnecting ? 'reconnecting' : 'live'
+              offline && state.kind !== 'loading'
+                ? 'offline'
+                : state.kind === 'stale'
+                  ? 'expired'
+                  : state.reconnecting
+                    ? 'reconnecting'
+                    : 'live'
             }
           />
         )}

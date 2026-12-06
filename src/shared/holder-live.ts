@@ -249,12 +249,20 @@ export const HOLDER_LIVE_SOURCE = `(() => {
       } catch {}
     },
     onStale: () => {
-      img.hidden = true;
-      img.removeAttribute('src');
+      img.hidden = !img.getAttribute('src');
       state('stale');
     },
     onGone: () => location.reload(),
   });
+  const net = () => {
+    if (root.getAttribute('data-state') !== 'live') return;
+    if (navigator.onLine === false) root.setAttribute('data-net', 'offline');
+    else if (root.getAttribute('data-net') === 'offline') root.removeAttribute('data-net');
+    const n = root.getAttribute('data-net') || 'live';
+    if (label) label.textContent = root.getAttribute('data-text-' + n) || '';
+  };
+  addEventListener('offline', net);
+  addEventListener('online', net);
   document.addEventListener('visibilitychange', live.visibilityChanged);
   addEventListener('pageshow', live.visibilityChanged);
   addEventListener('online', live.visibilityChanged);

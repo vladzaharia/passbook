@@ -85,15 +85,24 @@ describe('LiveCode', () => {
     expect(screen.queryByText('2:45')).toBeNull();
   });
 
-  it('blurs a stale code with Offline and Retry, then recovers on Retry', async () => {
+  it('dims a stale code with Code expired and Retry, then recovers on Retry', async () => {
     const t = setup([() => ok(20_000), () => ok()]);
     const img = await screen.findByRole('img', { name: 'LiveCode' });
     await t.advance(20_000);
-    expect(screen.getByText('Offline')).toBeVisible();
-    expect(img.className).toContain('blur');
+    expect(screen.getByText('Code expired')).toBeVisible();
+    expect(img.className).toContain('opacity-[.12]');
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await screen.findByText('1:00');
-    expect(screen.queryByText('Offline')).toBeNull();
+    expect(screen.queryByText('Code expired')).toBeNull();
+  });
+
+  it('says Offline when the browser is offline', async () => {
+    const t = setup([() => ok(20_000), () => ok()]);
+    await screen.findByRole('img', { name: 'LiveCode' });
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    await t.advance(20_000);
+    expect(screen.getByText('Offline')).toBeVisible();
+    vi.restoreAllMocks();
   });
 
   it('keeps the code on a refusal and waits out Retry-After', async () => {
@@ -116,7 +125,7 @@ describe('LiveCode', () => {
     expect(t.calls).toHaveLength(1);
     t.view.unmount();
     const t2 = setup([() => status(404)]);
-    await screen.findByText('Offline');
+    await screen.findByText('Code expired');
     expect(t2.calls).toHaveLength(1);
     expect(reload).toHaveBeenCalledTimes(1);
   });

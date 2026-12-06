@@ -92,6 +92,25 @@ describe('LiveCodeMark', () => {
     expect(segs).toContain('#778899');
   });
 
+  it('draws expired as a closed ring in --lc-caution with the clock and no centre', () => {
+    expect(GEO.clock).toEqual({ tick: 'M12 8V12l3 2', modules: 'M12 8.2V12l2.8 1.8' });
+    expect(GEO.caution).toEqual({ light: '#B45309', dark: '#F2B441' });
+    for (const [size, d] of [
+      [24, 'M12 8.2V12l2.8 1.8'],
+      [14, 'M12 8V12l3 2'],
+    ] as const) {
+      const svg = svgOf(<LiveCodeMark state="expired" size={size} />);
+      expect(svg.innerHTML).toContain('var(--lc-caution)');
+      expect(svg.innerHTML).not.toMatch(/#[0-9A-F]{6}/i);
+      expect(svg.getAttribute('class')).toContain('lc-closed');
+      expect(svg.querySelectorAll('rect')).toHaveLength(0);
+      const ring = svg.querySelectorAll('.lc-seg');
+      expect(ring).toHaveLength(1);
+      expect(ring[0]?.getAttribute('stroke-dasharray')).toBe('100 0');
+      expect(svg.querySelector('.lc-glyph')?.getAttribute('d')).toBe(d);
+    }
+  });
+
   it('draws offline as a closed frame with the dots, in --lc-offline only', () => {
     const svg = svgOf(<LiveCodeMark state="offline" size={24} />);
     const html = svg.innerHTML;

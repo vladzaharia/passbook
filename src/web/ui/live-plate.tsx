@@ -12,7 +12,7 @@ const MARK: Record<LivePlateState, LiveCodeState> = {
   live: 'open',
   reconnecting: 'reconnecting',
   offline: 'offline',
-  expired: 'closed',
+  expired: 'expired',
 };
 const WORD: Record<LivePlateState, string> = {
   live: LIVE_CODE_COPY.name,
