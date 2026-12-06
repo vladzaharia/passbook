@@ -45,7 +45,7 @@ async function caller(c: C, id: string, capability: 'scanning:read' | 'scanning:
 const control = (action: 'pause' | 'resume' | 'reload') => ({
   method: 'post' as const,
   path: `/{id}/devices/{deviceId}/${action}`,
-  summary: `${action[0]?.toUpperCase()}${action.slice(1)} a kiosk`,
+  summary: `${action[0]?.toUpperCase()}${action.slice(1)} a Lobby`,
   // Pausing needs no plan: an admin can always stop a kiosk.
   auth: action === 'pause' ? { scope: WRITE.scope, capability: WRITE.capability } : WRITE,
   params: KioskDeviceParamsSchema,
@@ -73,7 +73,7 @@ export function registerKioskAdmin(router: Router): void {
     {
       method: 'post',
       path: '/{id}/devices/{deviceId}/clear-pin-lock',
-      summary: 'Clear a kiosk’s PIN lock',
+      summary: 'Clear a Lobby’s PIN lock',
       // Like pausing, it needs no plan: a locked kiosk is always the admin's to free.
       auth: { scope: WRITE.scope, capability: WRITE.capability },
       params: KioskDeviceParamsSchema,
@@ -91,7 +91,7 @@ export function registerKioskAdmin(router: Router): void {
     {
       method: 'get',
       path: '/{id}/devices/{deviceId}/kiosk-status',
-      summary: 'A kiosk’s live state and today’s counts',
+      summary: 'A Lobby’s live state and today’s counts',
       auth: { ...READ, capability: 'scanning:read' },
       params: KioskDeviceParamsSchema,
       response: KioskStatusSchema,
@@ -113,7 +113,7 @@ register(
   {
     method: 'get',
     path: '/',
-    summary: 'Kiosk presets',
+    summary: 'Lobby presets',
     auth: { scope: 'scan-setup:read' },
     response: KioskPresetListSchema,
   },

@@ -1,5 +1,7 @@
+import { formatDateTimeIn } from '../../lib/format.ts';
 import { FilterBar, type FilterDef } from '../../ui/index.ts';
 import { useConnections } from '../connections/api.ts';
+import { useOrgTimeZone } from '../settings/use-org-time-zone.ts';
 import type { PassFilters } from './api.ts';
 
 export interface ListSearch extends Omit<PassFilters, 'orgId' | 'orgIds' | 'match'> {
@@ -18,12 +20,21 @@ export const CLEARED: { [K in keyof Required<ListSearch>]: undefined } = {
   holderState: undefined,
   onDevice: undefined,
   noScanDays: undefined,
+  voidedBy: undefined,
+  voidedSince: undefined,
   m: undefined,
   orgIds: undefined,
 };
 
 const ANY = 'all';
 const pick = <T extends string>(v: string): T | undefined => (v === ANY ? undefined : (v as T));
+
+/** A cleared chip unmounts its select; focus goes back to the connection filter it belongs to. */
+function refocusConnection() {
+  requestAnimationFrame(() =>
+    document.querySelector<HTMLElement>('[role="combobox"][aria-label^="Connection"]')?.focus(),
+  );
+}
 
 /** Status and Holder inline; the rest join Filters below 1280. Search and Template are the query bar's. */
 export function PassListFilters({
@@ -39,6 +50,7 @@ export function PassListFilters({
   onChange: (patch: Partial<ListSearch>) => void;
 }) {
   const connections = useConnections({ orgId });
+  const zone = useOrgTimeZone(orgId);
   const defs: FilterDef[] = [
     {
       id: 'status',
@@ -99,8 +111,52 @@ export function PassListFilters({
         { value: ANY, label: 'Any' },
         ...(connections.data?.items ?? []).map((c) => ({ value: c.id, label: c.name })),
       ],
-      onChange: (v) => onChange({ connectionId: pick(v) }),
+      // What a connection voided means nothing without the connection.
+      onChange: (v) =>
+        onChange({
+          connectionId: pick(v),
+          ...(v === ANY ? { voidedBy: undefined, voidedSince: undefined } : {}),
+        }),
     },
+    ...(search.voidedBy
+      ? [
+          {
+            id: 'voidedBy',
+            label: 'Voided by',
+            value: search.voidedBy,
+            defaultValue: ANY,
+            options: [
+              { value: ANY, label: 'Anyone' },
+              { value: 'connection', label: 'This connection' },
+            ],
+            onChange: (v: string) => {
+              onChange({ voidedBy: v === ANY ? undefined : 'connection', voidedSince: undefined });
+              refocusConnection();
+            },
+          },
+        ]
+      : []),
+    ...(search.voidedBy && search.voidedSince !== undefined
+      ? [
+          {
+            id: 'voidedSince',
+            label: 'Voided since',
+            value: String(search.voidedSince),
+            defaultValue: ANY,
+            options: [
+              { value: ANY, label: 'Any time' },
+              {
+                value: String(search.voidedSince),
+                label: formatDateTimeIn(search.voidedSince, zone),
+              },
+            ],
+            onChange: (v: string) => {
+              onChange({ voidedSince: v === ANY ? undefined : search.voidedSince });
+              refocusConnection();
+            },
+          },
+        ]
+      : []),
     ...(search.importId
       ? [
           {
@@ -117,7 +173,8 @@ export function PassListFilters({
         ]
       : []),
   ];
-  // Connections and imports belong to one organization.
-  const filters = all ? defs.filter((f) => f.id !== 'connection' && f.id !== 'import') : defs;
+  // Connections, imports and what a connection voided belong to one organization.
+  const SINGLE_ORG = ['connection', 'import', 'voidedBy', 'voidedSince'];
+  const filters = all ? defs.filter((f) => !SINGLE_ORG.includes(f.id)) : defs;
   return <FilterBar maxInline={5} filters={filters} onClear={() => onChange(CLEARED)} />;
 }

@@ -37,7 +37,7 @@ export function VerdictGlyph({ kind, size = 'hero' }: { kind: string; size?: 'he
       {shapeOf(kind)}
       <g
         fill="none"
-        stroke={disc ? 'var(--vg-on)' : 'var(--v)'}
+        stroke={disc ? 'var(--vg-on)' : 'var(--vg-mark, var(--v-sheet))'}
         strokeWidth={disc ? 9 : 6.5}
         strokeLinecap="round"
         strokeLinejoin="round"

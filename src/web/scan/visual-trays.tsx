@@ -99,6 +99,15 @@ function OpenMenu() {
       {...(new URLSearchParams(location.search).get('manager') === '1'
         ? { onManage: () => undefined, onPolarisSignOut: () => undefined }
         : {})}
+      {...(new URLSearchParams(location.search).get('practice') === '1'
+        ? {
+            practice: {
+              label: 'Practice round',
+              onSelect: () => undefined,
+              approval: () => undefined,
+            },
+          }
+        : {})}
       open
       handheld={{
         sunlight: look.sun,

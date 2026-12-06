@@ -487,6 +487,9 @@ const FIELD: Record<string, Maker> = {
   requestBody: t('{"limit":25}'),
   responseBody: t('{"items":[],"nextCursor":null}'),
   orgSlug: t(ORG_SLUG),
+  svg: t(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29"><path d="M0 0h7v7H0z"/></svg>',
+  ),
   setupCode: t('7KCM-4XHF'),
   kid: t('k7Qm2xVd9LpA'),
   spki: t(
@@ -515,6 +518,7 @@ const FIELD: Record<string, Maker> = {
   prevMac: h(64),
   refsDigest: h(64),
   certSha256: h(64),
+  part2Sha256: h(64),
   sig: h(64),
   presetLabel: t('Standard'),
   parentVersion: t('2'),

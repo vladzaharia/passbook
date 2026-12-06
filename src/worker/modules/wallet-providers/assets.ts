@@ -143,6 +143,15 @@ export async function deriveWalletArt(
   return { sha256, path: `/w/i/${sha256}.png`, width, height };
 }
 
+/** Stores a derived copy under a name the caller owns (a content key); the name is its public path. */
+export async function storeWalletArt(env: AppEnv, name: string, bytes: Uint8Array): Promise<void> {
+  await env.BUCKET.put(`${IMAGE_PREFIX}${name}`, bytes, {
+    onlyIf: new Headers({ 'If-None-Match': '*' }),
+    httpMetadata: { contentType: 'image/png' },
+    customMetadata: { kind: KIND },
+  });
+}
+
 /** The derived copy for a hash, or null when there is none or it is not template art. */
 export async function openWalletArt(env: AppEnv, sha256: string): Promise<R2ObjectBody | null> {
   const object = await env.BUCKET.get(`${IMAGE_PREFIX}${sha256}`);

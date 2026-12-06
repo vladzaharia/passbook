@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-05",
+  "changes": [
+    {
+      "key": "GET /api/v1/scan-staff/{id} new operation",
+      "class": "additive",
+      "operationId": "scan-staff.getScanStaffById",
+      "op": "GET /api/v1/scan-staff/{id}",
+      "change": "new operation",
+      "note": "Get one staff member; session or scanning:admin key."
+    }
+  ]
+}
