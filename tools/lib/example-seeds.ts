@@ -38,6 +38,7 @@ import { OVERLAY_SEEDS } from './example-seeds-overlay.ts';
 import { PURCHASE_SEEDS } from './example-seeds-purchases.ts';
 import { QUOTE_SEEDS } from './example-seeds-quotes.ts';
 import { SETUP_SEEDS } from './example-seeds-setup.ts';
+import { TRAINING_SEEDS } from './example-seeds-training.ts';
 import { USAGE_SEEDS } from './example-seeds-usage.ts';
 import { WALLET_HEALTH_SEEDS } from './example-seeds-wallet-health.ts';
 import { API, hex, IDS, IMPORT, IMPORT_PLAN, PASS, T, TEMPLATE } from './example-world.ts';
@@ -198,6 +199,7 @@ export const SEEDS: Record<string, unknown> = {
   ...DEV_ACCESS_SEEDS,
   ...CATALOG_SEEDS,
   ...SETUP_SEEDS,
+  ...TRAINING_SEEDS,
   ...USAGE_SEEDS,
   ...PURCHASE_SEEDS,
   ...OVERLAY_SEEDS,
