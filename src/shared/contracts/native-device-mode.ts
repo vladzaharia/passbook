@@ -107,12 +107,12 @@ export const THERMAL_STATES = ['nominal', 'slow', 'off'] as const;
 export const ThermalStateSchema = z.enum(THERMAL_STATES);
 export type ThermalState = z.infer<typeof ThermalStateSchema>;
 
-/** Battery, at most once a minute (the shell rate-limits; the page ignores a faster stream). A change of `thermalState` is sent at once. */
+/** Battery, at most once a minute (the shell rate-limits; the page ignores a faster stream). A change of `thermalState` is sent at once. Without a battery reading `pct` and `charging` are absent (unknown, not 0%). */
 export const NativePowerEventSchema = z.object({
   version: Version,
   event: z.literal('power'),
-  pct: z.number().int().min(0).max(100),
-  charging: z.boolean(),
+  pct: z.number().int().min(0).max(100).optional(),
+  charging: z.boolean().optional(),
   thermalState: ThermalStateSchema.optional(),
 });
 

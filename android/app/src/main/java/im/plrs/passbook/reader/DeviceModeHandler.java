@@ -123,7 +123,10 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         request(id == null || id.isEmpty() ? null : id);
     }
 
-    @Override public void onHello() { request((String) null); }
+    @Override public void onHello() {
+        request((String) null);
+        sendPower(true);
+    }
     @Override public void onPageStarted() { if (!quiet) request((String) null); }
     @Override public void onStart() { registerBattery(); }
     @Override public void onStop() { unregisterBattery(); }
@@ -426,29 +429,41 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         if (battery == null) return;
         try { ctx.activity.unregisterReceiver(battery); } catch (IllegalArgumentException gone) { /* already */ }
         battery = null;
+        lastPct = -1;
+    }
+
+    /** The battery's percent, or -1 when the reading is missing (the page then gets heat only). */
+    static int batteryPct(int level, int scale) {
+        if (level < 0 || scale <= 0) return -1;
+        return Math.max(0, Math.min(100, Math.round(level * 100f / scale)));
     }
 
     private void power(Intent intent) {
-        long now = SystemClock.elapsedRealtime();
-        if (now - lastPower < POWER_MS || !eventsOpen() || !ctx.feature("power")) return;
         int level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
         int scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
-        if (level < 0 || scale <= 0) return;
+        int pct = batteryPct(level, scale);
+        if (pct < 0) return;
         int status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
-        boolean charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL;
+        // Kept even while the page's channel is closed: the first send after it opens reports it.
+        lastPct = pct;
+        lastCharging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL;
+        long now = SystemClock.elapsedRealtime();
+        if (now - lastPower < POWER_MS || !eventsOpen() || !ctx.feature("power")) return;
         lastPower = now;
-        lastPct = Math.max(0, Math.min(100, Math.round(level * 100f / scale)));
-        lastCharging = charging;
         sendPower(false);
     }
 
-    /** A heat change goes out at once with the last battery reading; below API 29 no heat is sent. */
+    /** A heat change or a newly open channel goes out at once with the last battery reading, if any; below API 29 no heat is sent. */
     private void sendPower(boolean thermalChanged) {
-        if (lastPct < 0 || !eventsOpen() || !ctx.feature("power")) return;
+        if (!eventsOpen() || !ctx.feature("power")) return;
+        boolean heat = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q;
+        if (lastPct < 0 && !heat) return;
         JSONObject event = ctx.message("power");
-        ReaderContext.put(event, "pct", lastPct);
-        ReaderContext.put(event, "charging", lastCharging);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        if (lastPct >= 0) {
+            ReaderContext.put(event, "pct", lastPct);
+            ReaderContext.put(event, "charging", lastCharging);
+        }
+        if (heat) {
             PowerManager pm = (PowerManager) ctx.activity.getSystemService(Context.POWER_SERVICE);
             if (pm != null) ReaderContext.put(event, "thermalState", thermalName(pm.getCurrentThermalStatus()));
         }

@@ -27,6 +27,14 @@ public final class DeviceModeGlueTest {
         for (int hot : new int[] {4, 5, 6}) assertEquals("off", DeviceModeHandler.thermalName(hot));
     }
 
+    @Test public void aMissingBatteryReadingIsUnknownNotZero() {
+        assertEquals(-1, DeviceModeHandler.batteryPct(-1, 100));
+        assertEquals(-1, DeviceModeHandler.batteryPct(50, 0));
+        assertEquals(0, DeviceModeHandler.batteryPct(0, 100));
+        assertEquals(50, DeviceModeHandler.batteryPct(25, 50));
+        assertEquals(100, DeviceModeHandler.batteryPct(120, 100));
+    }
+
     @Test public void unlockedStartIsUntouched() {
         assertNull(DeviceModeHandler.lockedStart(false, null, ORIGIN));
         assertEquals(ORIGIN + "/admin", DeviceModeHandler.lockedStart(false, ORIGIN + "/admin", ORIGIN));

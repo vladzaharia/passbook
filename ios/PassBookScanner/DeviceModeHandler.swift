@@ -71,6 +71,7 @@ final class DeviceModeHandler: BridgeHandler, DeviceModePlatform {
 
     func postHello(_ message: BridgeMessage) {
         if let last = controller.lastEvent { send(last) }
+        sendPower(thermalChanged: true)
     }
 
     func pageStarted() { controller.pageStarted() }
@@ -130,9 +131,18 @@ final class DeviceModeHandler: BridgeHandler, DeviceModePlatform {
     /// A heat change goes out at once, outside the once-a-minute battery throttle.
     private func sendPower(thermalChanged: Bool = false) {
         let device = UIDevice.current
-        guard device.batteryLevel >= 0, thermalChanged || throttle.allow(at: clock()) else { return }
-        let charging = device.batteryState == .charging || device.batteryState == .full
-        emitter.emit(["event": "power", "pct": min(100, max(0, Int((device.batteryLevel * 100).rounded()))), "charging": charging,
-                      "thermalState": thermalStateName(ProcessInfo.processInfo.thermalState)])
+        guard thermalChanged || throttle.allow(at: clock()) else { return }
+        emitter.emit(DeviceModeHandler.powerFields(level: device.batteryLevel, state: device.batteryState,
+                                                   thermal: ProcessInfo.processInfo.thermalState))
+    }
+
+    /// No battery level (-1) leaves `pct` and `charging` out; the heat still goes.
+    static func powerFields(level: Float, state: UIDevice.BatteryState, thermal: ProcessInfo.ThermalState) -> [String: Any] {
+        var fields: [String: Any] = ["event": "power", "thermalState": thermalStateName(thermal)]
+        if level >= 0 {
+            fields["pct"] = min(100, max(0, Int((level * 100).rounded())))
+            fields["charging"] = state == .charging || state == .full
+        }
+        return fields
     }
 }
