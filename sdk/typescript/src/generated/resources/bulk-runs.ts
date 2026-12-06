@@ -18,7 +18,7 @@ export class BulkRunsResource {
     return this.core.request({ method: 'GET', path: `/api/v1/passes/bulk-runs/${encodeURIComponent(id)}` }, options);
   }
 
-  /** Void, email or remove every pass a filter matches, in the background `POST /api/v1/passes/bulk-runs` */
+  /** Void, unvoid, email or remove every pass a filter matches, in the background `POST /api/v1/passes/bulk-runs` */
   start(body: BulkRunsStartBody, options?: RequestOptions): Promise<BulkRunsStartResult> {
     return this.core.request({ method: 'POST', path: '/api/v1/passes/bulk-runs', body }, options);
   }

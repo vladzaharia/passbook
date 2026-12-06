@@ -3755,6 +3755,15 @@
       ]
     },
     {
+      "code": "IDP_ADMIN_REVOKE_LIMIT",
+      "statuses": [
+        429
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
       "code": "IDP_APPLY_FAILED",
       "statuses": [
         502
@@ -5299,6 +5308,7 @@
         "brands",
         "broadcasts",
         "connections",
+        "nfc",
         "orgs",
         "platform",
         "scan",
@@ -5588,6 +5598,15 @@
       ],
       "modules": [
         "billing"
+      ]
+    },
+    {
+      "code": "ON_MISSING_UNSUPPORTED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "connections"
       ]
     },
     {
@@ -6509,9 +6528,36 @@
       ]
     },
     {
+      "code": "PRACTICE_KIT_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "PRACTICE_SETTINGS",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "PRACTICE_STEP_NOT_IN_ROUND",
       "statuses": [
         400
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "PRACTICE_TEST_MODE",
+      "statuses": [
+        422
       ],
       "modules": [
         "scan"
@@ -8313,9 +8359,36 @@
       ]
     },
     {
+      "code": "SCAN_STAFF_DEVICE_EXISTS",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "SCAN_STAFF_LINK_NONE",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "SCAN_STAFF_NOT_FOUND",
       "statuses": [
         404
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "SCAN_STAFF_SIGN_IN_OFF",
+      "statuses": [
+        409
       ],
       "modules": [
         "scan"
@@ -8763,6 +8836,15 @@
       ]
     },
     {
+      "code": "STAFF_SIGN_IN_OIDC",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "STAFF_SIGN_IN_REQUIRED",
       "statuses": [
         403,
@@ -8998,6 +9080,24 @@
       ]
     },
     {
+      "code": "TAG_DEVICE_BUSY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_DEVICE_UNREACHABLE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
       "code": "TAG_HOLDER_CHANGED",
       "statuses": [
         409
@@ -9024,6 +9124,24 @@
       "modules": [
         "apple",
         "workbench"
+      ]
+    },
+    {
+      "code": "TAG_JOB_ENDED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_JOB_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "nfc"
       ]
     },
     {
@@ -9169,6 +9287,15 @@
     },
     {
       "code": "TAG_READ_ONLY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_REKEY_LIVE_ONLY",
       "statuses": [
         409
       ],
@@ -10071,6 +10198,7 @@
         422
       ],
       "modules": [
+        "idp",
         "passes",
         "platform",
         "templates"
@@ -10117,6 +10245,15 @@
       "code": "VIEWS_CHANGED",
       "statuses": [
         409
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
+      "code": "VOIDED_BY_NEEDS_CONNECTION",
+      "statuses": [
+        422
       ],
       "modules": [
         "passes"

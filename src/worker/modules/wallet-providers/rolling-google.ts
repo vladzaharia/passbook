@@ -7,6 +7,12 @@ import type { GoogleGenericProjection } from './google-projection.ts';
 import { googleInstanceHeld } from './repo-google-badge-saves.ts';
 import { getRollingEmitted, rollingFingerprint, setRollingEmitted } from './repo-rolling-google.ts';
 import { heldGoogleOverlay, runHoldSteps } from './rolling-google-hold.ts';
+import {
+  googleAlternateText,
+  withLiveCodeHero,
+  withLiveCodeModule,
+  withoutLiveCodeModule,
+} from './rolling-google-live-code.ts';
 
 export const ROLLING_WALLET_UNAVAILABLE = 'ROLLING_WALLET_UNAVAILABLE' as const;
 
@@ -33,7 +39,11 @@ export function applyGoogleRolling(
   const { barcode: _static, ...rest } = projection;
   return {
     ...rest,
-    rotatingBarcode: { ...rotating, renderEncoding: 'UTF_8', alternateText: '' },
+    rotatingBarcode: {
+      ...rotating,
+      renderEncoding: 'UTF_8',
+      alternateText: googleAlternateText(projection),
+    },
   } as GoogleGenericProjection;
 }
 
@@ -48,16 +58,21 @@ export async function googleRollingWrite(
   ctx: ServiceContext,
   op: { orgId: string; mode: string; passId: string; instanceId: string },
   projection: GoogleGenericProjection,
+  art: { candidateId?: string; classHero?: unknown } = {},
 ): Promise<GoogleRollingWrite> {
   // A held badge (second Google save) stays INACTIVE with no code, whatever the seed is now.
   if (await googleInstanceHeld(ctx.env.DB, op.instanceId)) {
     await runHoldSteps(ctx, op.instanceId);
-    return { projection: heldGoogleOverlay(projection), replaceCodes: true, rolling: false };
+    return {
+      projection: withoutLiveCodeModule(heldGoogleOverlay(projection)),
+      replaceCodes: true,
+      rolling: false,
+    };
   }
   const m = await googleMaterial(ctx, { id: op.passId, orgId: op.orgId, mode: op.mode });
   if (!m) {
     const was = await getRollingEmitted(ctx.env.DB, op);
-    return { projection, replaceCodes: was, rolling: false };
+    return { projection: withoutLiveCodeModule(projection), replaceCodes: was, rolling: false };
   }
   ctx.log.info('wallet.google_rolling_emit', {
     orgId: op.orgId,
@@ -66,8 +81,20 @@ export async function googleRollingWrite(
     intervalS: m.intervalS,
   });
   const rotating = googleRotatingBarcode(m.handle, m.key, m.intervalS);
+  const withModule = withLiveCodeModule(applyGoogleRolling(projection, rotating));
+  // The compiler leads with LiveCode already; only a projection written without it can still lose a module here.
+  if (withModule.dropped)
+    ctx.log.info('wallet.google_rolling_module_dropped', {
+      orgId: op.orgId,
+      code: 'WALLET_GOOGLE_ROLLING_MODULE_DROPPED',
+    });
   return {
-    projection: applyGoogleRolling(projection, rotating),
+    projection: await withLiveCodeHero(
+      ctx,
+      { orgId: op.orgId, ...(art.candidateId ? { candidateId: art.candidateId } : {}) },
+      withModule.projection,
+      art.classHero,
+    ),
     replaceCodes: true,
     rolling: true,
   };

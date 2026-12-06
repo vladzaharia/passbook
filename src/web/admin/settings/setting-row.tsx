@@ -2,7 +2,16 @@ import { type ReactNode, useId } from 'react';
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { localZone, zoneLabel, zoneOptions } from '@/web/lib/timezones.ts';
-import { Button, Combobox, Input, Label, NumberField, SwitchRow } from '@/web/ui/index.ts';
+import {
+  Button,
+  Combobox,
+  Input,
+  Label,
+  NumberField,
+  SegmentedControl,
+  SwitchRow,
+} from '@/web/ui/index.ts';
+import { ColorSwatch } from '../orgs/color-field.tsx';
 import type { SettingField } from './fields.ts';
 
 export interface SettingRowProps {
@@ -17,6 +26,8 @@ export interface SettingRowProps {
   placeholder?: string;
   /** A platform kill switch is off: the control does nothing. */
   disabled?: boolean;
+  /** Why a plan-gated control is locked: the kit's tooltip and description on each choice. */
+  lockReason?: string;
   /** Org scope: the reset reads "Use default". */
   inherits?: boolean;
   onReset?: () => void;
@@ -43,6 +54,7 @@ function Control({
   invalid,
   placeholder,
   disabled,
+  lockReason,
   onChange,
 }: Omit<SettingRowProps, 'error' | 'flat' | 'inherits'> & {
   id: string;
@@ -66,6 +78,25 @@ function Control({
         step={1}
         value={text === '' ? null : Number(text)}
         onValueChange={(n) => onChange(n === null ? '' : String(n))}
+      />
+    );
+  }
+  if (field.kind === 'choice' && field.options) {
+    const options = field.options.map((o) =>
+      lockReason ? { ...o, reason: lockReason } : { ...o, disabled },
+    );
+    const current =
+      !disabled && options.some((o) => o.value === value)
+        ? String(value)
+        : (field.fallback ?? options[0]?.value);
+    return (
+      <SegmentedControl
+        label={field.label}
+        options={options}
+        value={current ?? ''}
+        onValueChange={onChange}
+        aria-describedby={describedBy}
+        block
       />
     );
   }
@@ -95,12 +126,11 @@ function Control({
   if (field.kind !== 'color') return input;
   return (
     <div className="flex w-full items-center gap-2">
-      <input
-        type="color"
-        aria-label={`${field.label} picker`}
-        value={/^#[0-9a-f]{6}$/i.test(String(value)) ? String(value) : '#000000'}
-        onChange={(e) => onChange(e.target.value)}
-        className="size-9 shrink-0 cursor-pointer rounded-md border border-border-strong bg-transparent p-0.5"
+      <ColorSwatch
+        label={field.label}
+        value={String(value)}
+        fallback="#000000"
+        onChange={onChange}
       />
       {input}
     </div>
@@ -121,6 +151,7 @@ export function SettingRow({
   meta,
   placeholder,
   disabled,
+  lockReason,
   inherits,
   onReset,
   onChange,
@@ -209,6 +240,7 @@ export function SettingRow({
         invalid={Boolean(error)}
         placeholder={placeholder}
         disabled={disabled}
+        lockReason={lockReason}
         onChange={onChange}
       />
       {error ? (

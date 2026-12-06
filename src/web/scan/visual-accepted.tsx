@@ -2,11 +2,8 @@
 import { useState } from 'react';
 import type { ScanSession } from '../../shared/contracts/scan-session.ts';
 import { PHONE, useMediaQuery } from '../lib/media.ts';
-import type { FormsData } from '../pass-forms/index.ts';
 import { Buddy } from '../ui/art/buddy.tsx';
-import fixture from './accepted/forms-fixture.json' with { type: 'json' };
-import { formsOf } from './accepted/model.ts';
-import { type AcceptedSource, setAcceptedSource } from './accepted/source.ts';
+import { installAccepted } from './accepted/demo-source.ts';
 import { useAccepted } from './accepted/use-accepted.tsx';
 import { ScanAppView } from './app.tsx';
 import { ScanStoreContext } from './machine/use-scan-machine.ts';
@@ -20,20 +17,6 @@ export type AcceptedCase = (typeof ACCEPTED_CASES)[number];
 
 const NAMES = ['Day pass', 'Season pass', 'Guest pass'];
 const noop = () => undefined;
-
-/** The pass-forms fixture, built once in node and stored as JSON: the browser cannot run the blueprint build. */
-const forms = (): FormsData =>
-  JSON.parse(JSON.stringify(fixture), (_k, v) =>
-    v && typeof v === 'object' && '$date' in v ? new Date(v.$date) : v,
-  );
-
-const fixtureSource = (names: string[], fail: boolean): AcceptedSource => ({
-  load: async () => {
-    if (fail) throw new Error('offline');
-    const data = forms();
-    return names.map((name, i) => ({ id: `t${i}`, name, forms: formsOf(data), data }));
-  },
-});
 
 export function AcceptedVisual({ scenario }: { scenario: AcceptedCase }) {
   const store = useStaticStore();
@@ -49,7 +32,7 @@ export function AcceptedVisual({ scenario }: { scenario: AcceptedCase }) {
   const session = {
     templates: names.map((name, i) => ({ id: `t${i}`, name })),
   } as unknown as ScanSession;
-  useState(() => setAcceptedSource(fixtureSource(names, scenario === 'error')));
+  useState(() => installAccepted(names, scenario === 'error'));
   const acc = useAccepted({
     session,
     handheld: true,

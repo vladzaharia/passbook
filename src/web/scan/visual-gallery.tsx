@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ScanSession } from '../../shared/contracts/scan-session.ts';
 import type { ScanLiveRow } from '../../shared/contracts/scan-setups.ts';
-import { PHONE, useMediaQuery } from '../lib/media.ts';
 import type { ScanApi } from './api/scan-api.ts';
 import { sessionFixture } from './boot/session.test-support.ts';
 import { CustomerDisplayPage } from './customer-display.tsx';
@@ -197,7 +196,8 @@ function ScanResultVisual({
 }) {
   const params = new URLSearchParams(location.search);
   const sheet = params.get('sheet');
-  const handheld = useMediaQuery(PHONE) && surface !== 'operator';
+  // Everything but the operator pane is the handheld at any width, as in the live loop.
+  const handheld = surface !== 'operator';
   const [inspection, setInspection] = useState<PassInspection | null>(
     sheet === 'pass' || sheet === 'recent'
       ? { ...withCard(withKind(selected, params)), live: true, tab: sheet }

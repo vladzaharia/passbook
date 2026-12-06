@@ -2,21 +2,7 @@
 .kpanel {
   --signal: var(--scan-org-accent, var(--pk-accent));
   --signal-on: var(--pk-accent-on);
-  position: relative;
-  z-index: 5;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 0.6em;
-  min-height: 0;
-  max-height: 80dvh;
-  padding: 1em 1.4em 1.4em;
-  overflow: auto;
-  margin: 0 clamp(12px, 2vmin, 28px) clamp(12px, 2vmin, 28px);
-  border: 1px solid var(--pk-border-strong);
-  border-radius: 28px;
-  background: var(--pk-surface-raised);
-  box-shadow: 0 -8px 40px color-mix(in oklab, var(--pk-text-strong) 14%, transparent);
-  animation: kpanel-up var(--wl-dur-card, 210ms) var(--wl-ease-card, ease-out) both;
+  --ssheet-accent: var(--signal);
 }
 .kiosk[data-panel] {
   display: grid;
@@ -70,80 +56,30 @@
   .kiosk[data-panel] .kstage-finder {
     grid-column: 1;
   }
-  .kpanel {
-    max-height: none;
-    margin: clamp(12px, 2.4vmin, 32px) clamp(12px, 2.4vmin, 32px) clamp(12px, 2.4vmin, 32px) 0;
-    padding: 1.2em 1.4em;
-    box-shadow: 0 12px 48px color-mix(in oklab, var(--pk-text-strong) 18%, transparent);
-    animation-name: kpanel-in;
-  }
 }
-@keyframes kpanel-up {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-}
-@keyframes kpanel-in {
-  from {
-    opacity: 0;
-    transform: translateX(24px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .kpanel {
-    animation: none;
-  }
-}
-
-.kpanel-head {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.8em;
-}
-.kpanel-head h2 {
-  color: var(--pk-text-strong);
-  font-size: 1.6em;
-  font-weight: 750;
-  line-height: 1.1;
-}
-.kpanel-back,
 .kpanel-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 64px;
   min-height: 64px;
-  border: 1px solid var(--pk-border-strong);
+  border: 1px solid transparent;
   border-radius: 1em;
-  background: var(--pk-surface-page);
-  color: var(--pk-text-strong);
   font: inherit;
   font-weight: 650;
-}
-.kpanel-back svg {
-  width: 1.6em;
-  height: 1.6em;
-}
-.kpanel-link {
   padding: 0 1.2em;
-  border-color: transparent;
   background: none;
   color: var(--signal);
 }
-.kpanel-back:active,
 .kpanel-link:active,
 .kpanel-row:active {
   scale: 0.97;
 }
-.kpanel-back:focus-visible,
 .kpanel-link:focus-visible,
 .kpanel-row:focus-visible {
   outline: 3px solid var(--pk-focus);
   outline-offset: 3px;
 }
-.kpanel-body,
 .kpanel-form {
   display: flex;
   flex-direction: column;
@@ -154,7 +90,7 @@
 .kpanel-body > .kpanel-form {
   flex: 1;
 }
-.kpanel .kbtn {
+.kpanel .ssheet-btn {
   gap: 0.5em;
   min-height: max(56px, 2.9em);
 }
@@ -239,9 +175,6 @@
 }
 
 @media (max-width: 480px) {
-  .kpanel {
-    padding: 0.8em 0.8em 1em;
-  }
   .kiosk .kpanel-input {
     height: 52px;
   }

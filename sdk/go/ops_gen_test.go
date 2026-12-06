@@ -1221,6 +1221,38 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"nfc.tagJobs.create", "POST", "/api/v1/nfc/tag-jobs", false,
+		`{"deviceId":"x","kind":"write"}`, `{"id":"x","kind":"write","state":"pending","mode":"live","deviceId":"x","deviceName":"x","passId":"x","passTitle":"x","tagId":"x","binding":"pass","lock":"none","targetCount":0,"doneCount":0,"tagHint":"x","createdAt":0,"expiresAt":0,"shownAt":0,"lastDeviceAt":0,"endedAt":0,"endedBy":"creator","errorCode":"TAG_JOB_REQUIRED","lastItem":{"via":"write","state":"started","reason":"moved","errorCode":"TAG_JOB_REQUIRED","at":0},"takeOver":false}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b NfcTagJobsCreateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.NFC.TagJobs.Create(ctx, &b)
+		},
+	},
+	{
+		"nfc.tagJobs.retrieve", "GET", "/api/v1/nfc/tag-jobs/id1", false,
+		"", `{"id":"x","kind":"write","state":"pending","mode":"live","deviceId":"x","deviceName":"x","passId":"x","passTitle":"x","tagId":"x","binding":"pass","lock":"none","targetCount":0,"doneCount":0,"tagHint":"x","createdAt":0,"expiresAt":0,"shownAt":0,"lastDeviceAt":0,"endedAt":0,"endedBy":"creator","errorCode":"TAG_JOB_REQUIRED","lastItem":{"via":"write","state":"started","reason":"moved","errorCode":"TAG_JOB_REQUIRED","at":0},"takeOver":false}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.NFC.TagJobs.Retrieve(ctx, "id1")
+		},
+	},
+	{
+		"nfc.tagJobs.cancel", "POST", "/api/v1/nfc/tag-jobs/id1/cancel", false,
+		"", `{"id":"x","kind":"write","state":"pending","mode":"live","deviceId":"x","deviceName":"x","passId":"x","passTitle":"x","tagId":"x","binding":"pass","lock":"none","targetCount":0,"doneCount":0,"tagHint":"x","createdAt":0,"expiresAt":0,"shownAt":0,"lastDeviceAt":0,"endedAt":0,"endedBy":"creator","errorCode":"TAG_JOB_REQUIRED","lastItem":{"via":"write","state":"started","reason":"moved","errorCode":"TAG_JOB_REQUIRED","at":0},"takeOver":false}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.NFC.TagJobs.Cancel(ctx, "id1")
+		},
+	},
+	{
+		"nfc.tagJobs.takeOver", "POST", "/api/v1/nfc/tag-jobs/id1/take-over", false,
+		"", `{"id":"x","kind":"write","state":"pending","mode":"live","deviceId":"x","deviceName":"x","passId":"x","passTitle":"x","tagId":"x","binding":"pass","lock":"none","targetCount":0,"doneCount":0,"tagHint":"x","createdAt":0,"expiresAt":0,"shownAt":0,"lastDeviceAt":0,"endedAt":0,"endedBy":"creator","errorCode":"TAG_JOB_REQUIRED","lastItem":{"via":"write","state":"started","reason":"moved","errorCode":"TAG_JOB_REQUIRED","at":0},"takeOver":false}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.NFC.TagJobs.TakeOver(ctx, "id1")
+		},
+	},
+	{
 		"nfc.tagPrograms.start", "POST", "/api/v1/nfc/tag-programs", false,
 		`{"uid":"x","version":"x","sig":"x","auth1":"x","purpose":"blank","idem":"x"}`, `{"id":"x","resume":false,"apdus":["x"],"expiresAt":0}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
@@ -1991,17 +2023,6 @@ var generatedOps = []opCase{
 		"", `{"items":[{"row":0,"action":"create","state":"planned","result":"created","passId":"x","externalId":"x","code":"x","message":"x","emailed":false}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.PassImports.Rows.List(ctx, "id1", nil).All(ctx)
-		},
-	},
-	{
-		"passImports.undo", "POST", "/api/v1/pass-imports/id1/undo", false,
-		`{}`, `{"state":"running","removed":0,"restored":0,"keptTotal":0,"kept":[{"passId":"x","code":"x"}],"emailsCancelled":0}`,
-		func(ctx context.Context, c *Client, body []byte) (any, error) {
-			var b PassImportsUndoBody
-			if err := json.Unmarshal(body, &b); err != nil {
-				return nil, err
-			}
-			return c.PassImports.Undo(ctx, "id1", &b)
 		},
 	},
 	{
@@ -2869,6 +2890,13 @@ var generatedOps = []opCase{
 				return nil, err
 			}
 			return c.Platform.Groups.Ensure(ctx, &b)
+		},
+	},
+	{
+		"platform.admins.list", "GET", "/api/v1/platform/idp/groups/platform_admin/members", false,
+		"", `{"items":[{"subject":"x","userId":"x","source":"passbook","createdAt":0,"pending":false}],"nextCursor":null}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Admins.List(ctx, nil).All(ctx)
 		},
 	},
 	{

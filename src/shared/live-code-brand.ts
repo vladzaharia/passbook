@@ -59,6 +59,11 @@ const L_STEP = 0.03;
 const GREY_CHROMA = 0.03;
 const GREY_STEPS = [0.12, 0.06, 0] as const;
 
+/** Ring stops sit at least this far apart (OKLab) after the contrast shift, so the ring never repeats or bunches. */
+export const LIVE_CODE_STOP_GAP = 0.04;
+const SPREAD_STEP = 0.02;
+const SPREAD_MAX = 0.2;
+
 const HEX = /^#[0-9a-fA-F]{6}$/;
 type Lab = [number, number, number];
 
@@ -163,6 +168,38 @@ function fitStop(hex: string, theme: LiveCodeTheme): { c: string; from: LiveCode
   return null;
 }
 
+type Fitted = { c: string; from: LiveCodeSource };
+
+/**
+ * The contrast shift moves each stop alone, so two can land on one colour. A stop closer than `LIVE_CODE_STOP_GAP` to an
+ * earlier one moves in lightness (toward contrast first, then away) to the nearest value that still holds.
+ */
+function spreadStops(stops: Fitted[], theme: LiveCodeTheme): Fitted[] {
+  const dir = theme === 'light' ? -1 : 1;
+  // Foil Run fallback stops stay put; the brand stops spread against them as well.
+  const out: Fitted[] = stops.map((stop) => stop);
+  const fixed = new Set(stops.flatMap((stop, i) => (stop.from === 'foil' ? [i] : [])));
+  const placed: string[] = stops.filter((_, i) => fixed.has(i)).map((stop) => stop.c);
+  for (const [i, stop] of stops.entries()) {
+    if (fixed.has(i)) continue;
+    const clear = (c: string) => placed.every((o) => distance(c, o) >= LIVE_CODE_STOP_GAP);
+    if (clear(stop.c)) {
+      placed.push(stop.c);
+      continue;
+    }
+    const [L, a, b] = toLab(stop.c);
+    let moved: string | undefined;
+    for (let s = SPREAD_STEP; s <= SPREAD_MAX + 1e-9 && !moved; s += SPREAD_STEP) {
+      moved = [dir * s, -dir * s]
+        .map((dl) => fromLab([L + dl, a, b]))
+        .find((c) => holds(c, theme) && clear(c));
+    }
+    out[i] = moved ? { c: moved, from: 'shifted' } : stop;
+    placed.push(out[i]?.c ?? stop.c);
+  }
+  return out;
+}
+
 function foilPaint(theme: LiveCodeTheme): LiveCodePaint {
   const f = FOIL_RUN[theme];
   return {
@@ -212,10 +249,11 @@ export function liveCodePaint(input: LiveCodePaintInput): LiveCodePaint {
   const primary =
     input.primary && HEX.test(input.primary) ? input.primary.toUpperCase() : undefined;
   const foil = FOIL_RUN[theme].ring;
-  const stops = brandStops(accent, primary, theme).map((c, i) => {
+  const fittedStops = brandStops(accent, primary, theme).map((c, i): Fitted => {
     const fitted = fitStop(c, theme);
-    return fitted ?? { c: foil[i] ?? foil[0], from: 'foil' as const };
+    return fitted ?? { c: foil[i] ?? foil[0] ?? c, from: 'foil' };
   });
+  const stops = spreadStops(fittedStops, theme);
   if (stops.every((s) => s.from === 'foil')) return foilPaint(theme);
   const [a, b, c] = stops as [(typeof stops)[0], (typeof stops)[0], (typeof stops)[0]];
   const ring: Stops = [a.c, b.c, c.c];
