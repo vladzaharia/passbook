@@ -65,6 +65,7 @@ export const SCAN_IDENTIFY_COPY = {
   errors: {
     IDENTIFY_NOT_ALLOWED: 'Look up is off for you here. Ask a manager to turn it on.',
     IDENTIFY_DEVICE: "This device can't look up. Use a scanner or operator device.",
+    IDENTIFY_KEY_REUSED: 'That request was already used for another read. Scan again.',
     IDENTIFY_ORIGIN: 'That record is out of date. Scan again, then check in.',
     NOTE_DEVICE: "This device can't add notes. Use a scanner or operator device.",
     NOTE_TARGET: 'Note not saved: the code is not a pass here.',

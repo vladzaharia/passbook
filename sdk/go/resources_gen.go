@@ -5416,6 +5416,15 @@ func (r *TerminalResource) Act(ctx context.Context, body *TerminalActBody, opts 
 	return &out, nil
 }
 
+// Identify Look up a code `POST /api/v1/scan/identify`
+func (r *TerminalResource) Identify(ctx context.Context, body *TerminalIdentifyBody, opts ...RequestOption) (*TerminalIdentifyResult, error) {
+	var out TerminalIdentifyResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scan/identify", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Resolve Read a code `POST /api/v1/scan/resolve`
 func (r *TerminalResource) Resolve(ctx context.Context, body *TerminalResolveBody, opts ...RequestOption) (*TerminalResolveResult, error) {
 	var out TerminalResolveResult

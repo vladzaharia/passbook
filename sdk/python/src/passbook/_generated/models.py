@@ -3655,6 +3655,25 @@ __all__ = [
     "TerminalActParamsOrigin",
     "TerminalActParamsScope",
     "TerminalActResult",
+    "TerminalIdentifyBody",
+    "TerminalIdentifyParams",
+    "TerminalIdentifyParamsInput1",
+    "TerminalIdentifyParamsInput2",
+    "TerminalIdentifyParamsInput3",
+    "TerminalIdentifyParamsInput3Tag",
+    "TerminalIdentifyParamsInput3TagNdef",
+    "TerminalIdentifyParamsScope",
+    "TerminalIdentifyResponse",
+    "TerminalIdentifyResponseRecord",
+    "TerminalIdentifyResponseRecordHolder",
+    "TerminalIdentifyResponseRecordNotes",
+    "TerminalIdentifyResponseRecordNotesItemsItem",
+    "TerminalIdentifyResponseRecordPassesItem",
+    "TerminalIdentifyResponseRecordPassesItemActionsItem",
+    "TerminalIdentifyResponseRecordPassesItemRolling",
+    "TerminalIdentifyResponseRecordPassesItemValidity",
+    "TerminalIdentifyResponseRecordRecentItem",
+    "TerminalIdentifyResult",
     "TerminalResolveBody",
     "TerminalResolveParams",
     "TerminalResolveParamsInput1",
@@ -26923,6 +26942,115 @@ class TerminalActParamsScope(_Model):
     templateIds: _List[str] | None = None
     timeZone: str
 
+class TerminalIdentifyParams(_Model):
+    idempotencyKey: str
+    input: TerminalIdentifyParamsInput1 | TerminalIdentifyParamsInput2 | TerminalIdentifyParamsInput3
+    clientTs: int
+    dayStart: int | None = None
+    scope: TerminalIdentifyParamsScope | None = None
+    via: _Literal["scan", "lookup", "help"] | str
+    helpRequestId: str | None = None
+
+class TerminalIdentifyParamsInput1(_Model):
+    code: str
+    method: _Literal["camera", "wedge", "nfc", "manual"] | str
+
+class TerminalIdentifyParamsInput2(_Model):
+    passId: str
+    method: _Literal["manual"] | str
+
+class TerminalIdentifyParamsInput3(_Model):
+    tag: TerminalIdentifyParamsInput3Tag
+    method: _Literal["nfc"] | str
+    passId: str | None = None
+    chooseOf: str | None = None
+    choice: int | None = None
+
+class TerminalIdentifyParamsInput3Tag(_Model):
+    uid: str | None = None
+    uidRandom: bool | None = None
+    tech: _Literal["a", "b", "isodep", "v", "f", "unknown"] | str
+    type: _Literal["type2", "type3", "type4", "type5", "classic", "unknown"] | str | None = None
+    chip: str | None = None
+    ndefWritable: bool | None = None
+    capacity: int | None = None
+    locked: bool | None = None
+    ndef: TerminalIdentifyParamsInput3TagNdef | None = None
+    incomplete: bool | None = None
+    record: str | None = None
+    source: _Literal["native", "webnfc", "reader", "keyboard"] | str
+
+class TerminalIdentifyParamsInput3TagNdef(_Model):
+    type: _Literal["U", "T"] | str
+    value: str
+
+class TerminalIdentifyParamsScope(_Model):
+    setupId: str | None = None
+    orgId: str
+    eventId: str | None = None
+    templateIds: _List[str] | None = None
+    timeZone: str
+
+class TerminalIdentifyResponse(_Model):
+    id: str
+    at: int
+    outcome: _Literal["identified", "not_found", "refused"] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose"] | str | None = None
+    record: TerminalIdentifyResponseRecord | None = None
+
+class TerminalIdentifyResponseRecord(_Model):
+    holder: TerminalIdentifyResponseRecordHolder
+    passes: _List[TerminalIdentifyResponseRecordPassesItem]
+    recent: _List[TerminalIdentifyResponseRecordRecentItem]
+    notes: TerminalIdentifyResponseRecordNotes | None = None
+
+class TerminalIdentifyResponseRecordHolder(_Model):
+    title: str
+    subtitle: str | None
+    photoUrl: str | None
+    display: _Dict[str, _Any] | None
+
+class TerminalIdentifyResponseRecordNotes(_Model):
+    items: _List[TerminalIdentifyResponseRecordNotesItemsItem]
+    total: int
+
+class TerminalIdentifyResponseRecordNotesItemsItem(_Model):
+    id: str
+    at: int
+    body: str
+    by: str
+    own: bool
+    edited: bool
+
+class TerminalIdentifyResponseRecordPassesItem(_Model):
+    passId: str
+    title: str
+    status: _Literal["active", "voided", "expired", "removed"] | str
+    validity: TerminalIdentifyResponseRecordPassesItemValidity
+    inNow: _Dict[str, _Any] | None
+    rolling: TerminalIdentifyResponseRecordPassesItemRolling | None = None
+    actions: _List[TerminalIdentifyResponseRecordPassesItemActionsItem]
+
+class TerminalIdentifyResponseRecordPassesItemActionsItem(_Model):
+    id: _Literal["check_in"] | str
+    label: str
+    allowed: bool
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose"] | str | None = None
+
+class TerminalIdentifyResponseRecordPassesItemRolling(_Model):
+    fresh: _Literal[True]
+
+class TerminalIdentifyResponseRecordPassesItemValidity(_Model):
+    from_: int | None = _Field(alias="from")
+    until: int | None
+
+class TerminalIdentifyResponseRecordRecentItem(_Model):
+    scanId: str
+    at: int
+    actionLabel: str
+    outcome: _Literal["ok", "heads_up", "refused", "ready"] | str
+    scannerName: str
+
 class TerminalResolveParams(_Model):
     idempotencyKey: str
     input: TerminalResolveParamsInput1 | TerminalResolveParamsInput2 | TerminalResolveParamsInput3
@@ -29198,6 +29326,10 @@ TemplatesVersionsRetrieveWalletReportsResult = TemplatesVersionsRetrieveWalletRe
 TerminalActBody = TerminalActParams
 
 TerminalActResult = ScanOutcome
+
+TerminalIdentifyBody = TerminalIdentifyParams
+
+TerminalIdentifyResult = TerminalIdentifyResponse
 
 TerminalResolveBody = TerminalResolveParams
 
