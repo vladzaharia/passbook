@@ -6,6 +6,7 @@ import { withRegionSize } from '@/passkit/template/paper-region.ts';
 import type { PassJson, TemplateManifest } from '@/passkit/types.ts';
 import { useNeededDesigns } from '@/web/admin/templates/designer/print-design-load.ts';
 import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';
+import { DEMO_QUAD_CODE } from '../../../shared/quad-code.ts';
 import { specDesignIn, specScene } from '../../../worker/modules/prints/pdf-spec-scene.ts';
 import type { PreviewSource } from '../../channel-previews/types.ts';
 import { localZone } from '../../lib/timezones.ts';
@@ -93,6 +94,7 @@ export default function LivePaper({ source }: { source: PreviewSource }) {
           design,
           content,
           code: SAMPLE_CODE,
+          quad: DEMO_QUAD_CODE,
           mode: 'test',
           mark: 'full',
           secrets: { scanCode: null, barcodeMessages: [] },
@@ -146,7 +148,7 @@ export default function LivePaper({ source }: { source: PreviewSource }) {
       <PaperTicket
         content={content}
         design={design}
-        code={SAMPLE_CODE}
+        quad={DEMO_QUAD_CODE}
         mark="full"
         drawing={drawing}
         testBand

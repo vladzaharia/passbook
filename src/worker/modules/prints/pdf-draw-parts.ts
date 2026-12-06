@@ -2,7 +2,7 @@ import { setGraphicsState } from 'pdf-lib';
 import { PAPER_SPECS, type PaperSpec } from '../../../passkit/template/paper.ts';
 import type { BrandMark } from '../../../shared/contracts/orgs.ts';
 import { type PassbookCredit, passbookCredit } from '../../../shared/copy/passbook-credit.ts';
-import { PRINT_COPY, printCodeRows } from '../../../shared/copy/print.ts';
+import { PRINT_COPY, quadCodeRows } from '../../../shared/copy/print.ts';
 import { codePerRowIn, MONO_ADVANCE, PRINT_CODE_GAP } from '../../../shared/print-code-layout.ts';
 import { CREDIT_GAP } from '../../../web/paper/badge-back.ts';
 import { codeLabel } from '../../../web/paper/ticket-parts.tsx';
@@ -72,7 +72,7 @@ export function plate(
   );
 }
 
-/** The label and the print code in groups, centred under `cx`, from `top`. Returns the height. */
+/** The label and the QuadCode as two groups (side by side or stacked), centred under `cx`, from `top`. Returns the height. */
 export function typedCode(
   pen: Pen,
   s: Sheet,
@@ -86,6 +86,7 @@ export function typedCode(
     label?: TextStyle;
   } = {},
 ): number {
+  if (!s.quad) return 0;
   const label = codeLabel(s.content);
   const lbl = options.label ?? LBL;
   if (options.align === 'left') pen.text(label, cx, top, lbl);
@@ -101,7 +102,7 @@ export function typedCode(
     height: options.maxHeight,
     tracking,
   });
-  const lines = printCodeRows(s.code, perRow).map((r) => r.split(' '));
+  const lines = quadCodeRows(s.quad, perRow).map((r) => r.split(' '));
   for (const r of lines) {
     let x = options.align === 'left' ? cx : cx - widthOf(r) / 2;
     for (const g of r) x += pen.text(g, x, y, codeSt) + gap;

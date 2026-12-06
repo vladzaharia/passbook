@@ -8,6 +8,7 @@
  * size per save.
  */
 import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';
+import { DEMO_QUAD_CODE } from '../../../shared/quad-code.ts';
 import type { PaperSize } from '../../template/paper-sizes.ts';
 import { C128_MODULES } from '../check-types.ts';
 import { layoutFaces } from '../layout.ts';
@@ -97,6 +98,7 @@ export function worstCase(
     images: { logo: 'logo', photo: 'photo', art },
     code: {
       value: DEMO_PRINT_CODE,
+      quad: DEMO_QUAD_CODE,
       draw: (sym) =>
         sym === 'qr' ? { drawing: 'qr', modules: 25 } : { drawing: 'c128', modules: C128_MODULES },
     },

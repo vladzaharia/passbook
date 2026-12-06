@@ -4,11 +4,14 @@
  * dates fall after `SAMPLE_NOW`. The worst-case variant is `worstContent(SAMPLE_FIELD_KEYS)`.
  */
 import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
+import { DEMO_QUAD_CODE } from '../../shared/quad-code.ts';
 import type { LayoutContent } from './layout-types.ts';
 import { ROLES } from './roles.ts';
 
 /** A made-up 27 character print code: the preview carries no real credential. */
 export const SAMPLE_CODE = DEMO_PRINT_CODE;
+/** The QuadCode the preview types; the symbol carries `SAMPLE_CODE`. */
+export const SAMPLE_QUAD = DEMO_QUAD_CODE;
 
 /** The fixed "today" of every sample: 1 Mar 2026, noon Pacific. */
 export const SAMPLE_NOW = Date.parse('2026-03-01T20:00:00Z');

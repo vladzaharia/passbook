@@ -110,6 +110,8 @@ export interface SpecSheet {
   design: PaperDesign;
   content: PaperContent;
   code: string;
+  /** The QuadCode the sheet types as `XXXX XXXX`; empty when the print has none yet. */
+  quad: string;
   mode: 'live' | 'test';
   mark: BrandMark;
   issued?: { generation: number; at?: string };
@@ -182,6 +184,7 @@ export function specInput(
     },
     code: {
       value: sheet.code,
+      quad: sheet.quad,
       draw: (symbology) => {
         const drawn = drawPaperCode(toSvg, symbology, sheet.code);
         if (!drawn) throw new Error(`The print code does not fit ${symbology}.`);
