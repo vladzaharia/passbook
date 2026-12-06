@@ -138,7 +138,9 @@ export async function rosterHashOfColumn(column: string): Promise<string> {
 /** A guest code in its spaced and unspaced forms. Both leave the stored JSON, whichever way a template prints it. */
 export function toStoredGuestJson<T extends PassJson>(json: T, text: string): T {
   const spaced = redactSecret(GUEST_CODE_KIND, json, text);
-  return redactSecret(GUEST_CODE_KIND, spaced, text.replace(/\s+/g, '')) as unknown as T;
+  // The sentinel the first pass wrote is not a clash: only the unspaced form is replaced here.
+  const pattern = new RegExp(escapeRegExp(text.replace(/\s+/g, '')), 'gi');
+  return mapStrings(spaced, (s) => s.replace(pattern, () => GUEST_CODE_KIND.sentinel)) as T;
 }
 
 /** The inverse of `toStoredGuestJson`: the spaced code in place of the sentinel. */

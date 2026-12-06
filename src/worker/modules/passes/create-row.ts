@@ -10,7 +10,7 @@ import { ensurePlatformIdentity } from '../identities/repo.ts';
 import { PLATFORM_IDENTITY_ID } from '../identities/resolver.ts';
 import { withGuestCode } from '../kiosk/guest-code.ts';
 import { indexKioskLookup } from '../kiosk/lookup-hook.ts';
-import { isQuadCollision, planGuestQuad, planPassQuad } from '../quad-codes/service.ts';
+import { isQuadCollision, planPassQuad, QuadCodeExhaustedError } from '../quad-codes/service.ts';
 import type { TemplateRelease } from '../templates/releases.ts';
 import { assertAccessInput } from './access-input.ts';
 import { brandedOrg } from './brand-layer.ts';
@@ -203,14 +203,11 @@ export async function createPassRowWithRelease(
     try {
       inserted = await insertPass(ctx, { ...row, ...(code.plan ? { guest: code.plan } : {}) });
     } catch (error) {
-      // Another mint took the guest code first: the taken reference now shows, so plan again once.
+      // The salt was free when planned, so a taken reference is a true race. The pass is already signed with
+      // the planned code: fail the create (the batch rolled back) rather than store a different code.
       if (!code.plan || !isQuadCollision(error)) throw error;
-      const guest = await planGuestQuad(
-        ctx,
-        { id, orgId: p.orgId, mode: p.mode },
-        code.plan.expiresAt ?? 0,
-      );
-      inserted = await insertPass(ctx, { ...row, guest });
+      insertInFlight = false;
+      throw new QuadCodeExhaustedError();
     }
     if (!inserted) {
       insertInFlight = false;

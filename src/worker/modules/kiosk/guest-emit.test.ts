@@ -2,8 +2,9 @@ import { unzipSync } from 'fflate';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { fakeAuth } from '../../../../test/helpers/fake-auth.ts';
 import { createApp } from '../../app.ts';
-import { all, first } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
+import { readTimedSource } from '../passes/timed-source.ts';
 import { pageModel } from '../public/service.ts';
 import { guestTextOfPass } from '../quad-codes/guest-text.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
@@ -16,11 +17,23 @@ let tpl: string;
 let rotate: (passId: string) => Promise<Response>;
 beforeAll(async () => {
   kit = await setupScanKit();
-  tpl = await kit.scanTemplate('Guest card', {
-    actions: [CHECK_IN],
-    access: ACCESS,
-    roles: { guestCode: 'memberNo' },
-  });
+  tpl = await kit.scanTemplate(
+    'Guest card',
+    {
+      actions: [CHECK_IN],
+      access: ACCESS,
+      roles: { guestCode: 'memberNo' },
+    },
+    {
+      passStyle: {
+        generic: {
+          primaryFields: [{ key: 'name', label: 'Member', value: '' }],
+          secondaryFields: [{ key: 'code', label: 'Code', value: '' }],
+        },
+      },
+      bindings: [{ to: { field: 'code' }, value: '{{memberNo}}' }],
+    },
+  );
   const fake = fakeAuth(ORIGIN);
   fake.bindSessions(kit.env.DB, kit.clock);
   const app = createApp({
@@ -108,5 +121,41 @@ describe('guest code at emit', () => {
         )
       )?.n,
     ).toBeGreaterThan(0);
+  });
+});
+
+describe('guest code at emit: other paths', () => {
+  it('hands the timed source the derived code, not the stored sentinel', async () => {
+    const pass = await kit.scanPass(tpl, { plan: 'guest' });
+    const text = (await guestTextOfPass(kit.ctx, pass)) as string;
+    const source = await readTimedSource(kit.ctx, pass.id);
+    expect(source?.personalization.memberNo).toBe(text);
+  });
+
+  it('fails the create on a lost race for the code, leaving no pass or file behind', async () => {
+    const before = (await kit.env.BUCKET.list({ prefix: 'passes/' })).objects.length;
+    await run(
+      kit.env.DB,
+      `CREATE TRIGGER force_quad_collision BEFORE INSERT ON pass_quad_codes WHEN NEW.source = 'guest'
+       BEGIN SELECT RAISE(ABORT, 'UNIQUE constraint failed: pass_quad_codes.org_id, pass_quad_codes.mode, pass_quad_codes.quad_ref'); END`,
+    );
+    try {
+      await expect(
+        kit.scanPass(tpl, { plan: 'guest', memberName: 'Raced Guest' }),
+      ).rejects.toMatchObject({
+        code: 'QUAD_CODE_EXHAUSTED',
+      });
+    } finally {
+      await run(kit.env.DB, 'DROP TRIGGER force_quad_collision');
+    }
+    expect((await kit.env.BUCKET.list({ prefix: 'passes/' })).objects.length).toBe(before);
+    expect(
+      (
+        await first<{ n: number }>(
+          kit.env.DB,
+          "SELECT COUNT(*) AS n FROM passes WHERE personalization LIKE '%Raced Guest%'",
+        )
+      )?.n,
+    ).toBe(0);
   });
 });

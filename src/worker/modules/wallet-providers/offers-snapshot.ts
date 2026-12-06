@@ -90,7 +90,7 @@ export async function offerPassSnapshot(
       ctx,
       pass.id,
       passJson as PassJson,
-      pass.personalization,
+      await guestInputOf(ctx, pass),
       template,
       now,
     ) as Record<string, unknown>;
