@@ -40,7 +40,7 @@ export interface BoundStaff {
   /** The person has not taken the new PIN the server set: nothing but the reset goes through. */
   pinResetRequired: boolean;
   /** The camera this person starts with; null follows the device. */
-  cameraDefault: 'on' | 'off' | null;
+  cameraDefault?: 'on' | 'off' | null;
   /** A badge sign-in's level, raised by a live step-up; null for a PIN sign-in (its level is the staff PIN's). */
   level: AssuranceLevel | null;
 }

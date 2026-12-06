@@ -166,7 +166,7 @@ export function StaffFormDialog({
         <SegmentedControl
           label="Camera starts"
           value={camera}
-          onValueChange={setCamera}
+          onValueChange={(v) => setCamera(v as CameraChoice)}
           options={cameraOptions(role)}
         />
       </FormDialog>
