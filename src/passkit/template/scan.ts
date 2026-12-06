@@ -31,6 +31,7 @@ const SCAN_KEYS = new Set([
   'checkIn',
   'roles',
   'rolling',
+  'acceptedCodes',
 ]);
 const CHECK_IN_KEYS = new Set(['mode', 'days', 'durationMinutes', 'durationFrom']);
 const WINDOW_KEYS = new Set(['from', 'until', 'earlyMinutes', 'lateMinutes']);
