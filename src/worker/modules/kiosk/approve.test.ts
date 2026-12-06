@@ -2,8 +2,12 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { setLimit } from '../../../../test/helpers/index.ts';
 import { KioskViewSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import { first } from '../../platform/db.ts';
+import { AppError } from '../../platform/errors.ts';
+import { scannerActor } from '../scan/actor.ts';
 import { type FlowKit, flowKit } from '../scan/badge-flow-test-fixtures.ts';
+import { seedRolling } from '../scan/rolling-test-fixtures.ts';
 import { codeOf, key } from '../scan/test-kit.ts';
+import { redeemApproval } from './approve.ts';
 import { kioskSettings } from './lookup-test-fixtures.ts';
 
 let f: FlowKit;
@@ -42,6 +46,13 @@ async function refused(k: Awaited<ReturnType<typeof kiosk>>) {
   return { res, scanId };
 }
 
+const approvedAdmits = () =>
+  f.countOf(
+    'audit_log',
+    "action = 'scan.kiosk.admit' AND detail LIKE '%badge_approval%' AND org_id = ?",
+    [f.kit.org.id],
+  );
+
 describe('badge approval on a kiosk', () => {
   it('Low: a read asks for the PIN, the PIN gives the sheet, the tap spends the grant once', async () => {
     await f.policy('low');
@@ -60,8 +71,9 @@ describe('badge approval on a kiosk', () => {
     expect(sheet.approval?.guest?.reason).toBe('already_done');
     expect(sheet.approval?.staff?.name).toBeTruthy();
     const body = { grant: sheet.approval?.grant };
-    // The tap spends the grant whatever the act answers; the admit itself needs the act to take an approver.
-    await f.post(k, '/kiosk/approve', body);
+    const tap = await f.post(k, '/kiosk/approve', body);
+    expect((await view(tap)).screen).toBe('welcome');
+    expect(await approvedAdmits()).toBe(1);
     const again = await f.post(k, '/kiosk/approve', body);
     expect([again.status, (await f.body<{ code: string }>(again)).code]).toEqual([
       400,
@@ -105,5 +117,69 @@ describe('badge approval on a kiosk', () => {
       pin: '000000',
     });
     expect(res.status).toBeGreaterThanOrEqual(400);
+  });
+
+  it('Medium: a rolling badge read alone gives the sheet and the tap admits once', async () => {
+    await f.policy('medium');
+    const { pass } = await f.linked();
+    const code = await (await seedRolling(f.kit, pass)).code('G');
+    const k = await kiosk();
+    const r = await refused(k);
+    const sheet = await view(await scan(k, code, r.scanId));
+    expect(sheet.approval?.needsPin).toBeUndefined();
+    expect(sheet.approval?.guest?.reason).toBe('already_done');
+    const body = { grant: sheet.approval?.grant };
+    expect((await view(await f.post(k, '/kiosk/approve', body))).screen).toBe('welcome');
+    expect((await f.post(k, '/kiosk/approve', body)).status).toBe(400);
+    expect(await approvedAdmits()).toBe(1);
+  });
+
+  it('a bearer terminal is refused at the tap and admits nothing', async () => {
+    await f.policy('medium');
+    const { pass } = await f.linked();
+    const code = await (await seedRolling(f.kit, pass)).code('G');
+    const k = await kiosk();
+    const r = await refused(k);
+    const sheet = await view(await scan(k, code, r.scanId));
+    const row = await f.scannerRow(k);
+    const actor = scannerActor(f.kit.ctx, row, 'live', 'bearer', { event: null, templateIds: [] });
+    const error = await redeemApproval(f.kit.ctx, actor, {
+      grant: sheet.approval?.grant ?? '',
+    }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(AppError);
+    expect((error as AppError).code).toBe('BADGE_CHALLENGE_INVALID');
+    expect(await approvedAdmits()).toBe(0);
+  });
+
+  it('a PIN made under an older MAC root is rewritten on the PIN step', async () => {
+    await f.policy('low');
+    const { read, staffId } = await f.person();
+    const old = await f.setPin(staffId, '482913', 1);
+    const k = await kiosk();
+    const r = await refused(k);
+    const asked = await view(await scan(k, read.code, r.scanId));
+    const env = f.kit.env as unknown as Record<string, string | undefined>;
+    const before = { v: env.MAC_KEY_VERSION, p: env.MAC_KEY_VERSION_PREVIOUS };
+    env.KEK_V2 = btoa(String.fromCharCode(...new Uint8Array(32).fill(9)));
+    env.MAC_KEY_VERSION = '2';
+    env.MAC_KEY_VERSION_PREVIOUS = '1';
+    try {
+      const res = await f.post(k, '/kiosk/approve/pin', {
+        grant: asked.approval?.grant,
+        pin: '482913',
+      });
+      expect(res.status).toBe(200);
+      const row = await first<{ hash: string; v: number }>(
+        f.db,
+        'SELECT badge_pin_hash AS hash, badge_pin_mac_version AS v FROM scan_staff WHERE id = ?',
+        [staffId],
+      );
+      expect(row?.v).toBe(2);
+      expect(row?.hash).not.toBe(old);
+    } finally {
+      env.KEK_V2 = undefined;
+      env.MAC_KEY_VERSION = before.v;
+      env.MAC_KEY_VERSION_PREVIOUS = before.p;
+    }
   });
 });

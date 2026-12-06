@@ -10,12 +10,17 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import { type ResolvedBadge, resolveBadgeRead } from '../scan/badge-resolve.ts';
 import type { ScanActor } from '../scan/guard.ts';
-import { reserveKioskApprovalBudget } from '../scan/kiosk-approval-budget.ts';
+import { oneActApprover } from '../scan/kiosk-approval-actor.ts';
+import {
+  checkKioskApprovalBudget,
+  reserveKioskApprovalBudget,
+} from '../scan/kiosk-approval-budget.ts';
 import {
   type ApprovalKind,
   approvalPinNeeded,
   issueApprovalGrant,
   takeApprovalGrant,
+  takeApprovalPin,
 } from '../scan/kiosk-approval-grant.ts';
 import {
   refundKioskBudget,
@@ -23,14 +28,14 @@ import {
   reserveKioskBadgeReadBudget,
   reserveKioskPinStepBudget,
 } from '../scan/kiosk-badge-budget.ts';
-import { verifyBadgePin } from '../scan/staff-badge-pin.ts';
 import { auditApprovalRefused, limitBadgeReads } from '../scan/staff-badge-refusals.ts';
 import { challengeInvalid, commitOfChallenge } from '../scan/staff-badge-sign-in.ts';
 import { readBadgePolicy } from '../settings/badge-settings.ts';
 import { approverOf, type KioskBadgeRead, noteOf, scannerOf } from './approve-checks.ts';
 import { guestOf, staffShortName } from './approve-view.ts';
 import { greetName } from './lookup.ts';
-import { scanIdOfKey } from './repo-approve.ts';
+import { kioskSettingsOf } from './lookup-gate.ts';
+import { scanIdOfKey, writePinRehash } from './repo-approve.ts';
 import { passRowsByIds } from './repo-lookup.ts';
 import { type LastRefusal, lastRefusalOf } from './repo-staff-menu.ts';
 import { admitPass, SOFT_REASONS } from './staff-menu.ts';
@@ -123,8 +128,8 @@ export async function issueApproval(
       await auditApprovalRefused(ctx, actor, { code: 'LEVEL_TOO_LOW', cause: 'level_too_low' });
       return note('not_accepted');
     }
-    // Checked now to refuse early; spent only when the admit succeeds.
-    await (await reserveKioskApprovalBudget(ctx, scanner, staff.id))();
+    // Read only: the caps are spent when the admit succeeds.
+    await checkKioskApprovalBudget(ctx, scanner, staff.id);
     const view =
       needed === 'personal'
         ? await pinSheet(ctx, actor, resolved, refusal)
@@ -167,17 +172,13 @@ export async function pinApproval(
   if (!refusal || !SOFT_REASONS.has(refusal.reason)) throw stale(ctx, actor);
   await requireKioskStaffOn(ctx, scanner);
   const refund = await reserveKioskPinStepBudget(ctx, scanner);
-  const row = await takeApprovalGrant(ctx, actor, body.grant, refusal, 'pin');
+  const { row, rehash } = await takeApprovalPin(ctx, actor, body.grant, refusal, body.pin);
   if (!row.staffId || !row.badgeId || !row.factor) throw challengeInvalid();
-  await verifyBadgePin(
-    ctx,
-    { orgId: actor.orgId, scannerId: scanner.id, staffId: row.staffId },
-    body.pin,
-  );
   const commit = await commitOfChallenge(ctx, actor, row);
   if (!commit) throw challengeInvalid();
   const staff = await approverOf(ctx, actor, scanner, row.staffId);
   await refundKioskBudget(ctx, actor, scanner, refund);
+  if (rehash) await writePinRehash(ctx, scanner, row.staffId, rehash);
   const resolved = {
     ok: true,
     badgeId: row.badgeId,
@@ -200,24 +201,19 @@ export async function redeemApproval(
   const refusal = await currentRefusal(ctx, actor, scanner.id);
   if (!refusal || !SOFT_REASONS.has(refusal.reason)) throw stale(ctx, actor);
   await requireKioskStaffOn(ctx, scanner);
-  const row = await takeApprovalGrant(ctx, actor, body.grant, refusal, 'redeem');
+  const row = await takeApprovalGrant(ctx, actor, body.grant, refusal);
   if (!row.staffId) throw challengeInvalid();
-  const commit = await commitOfChallenge(ctx, actor, row);
-  if (!commit) throw challengeInvalid();
+  // A bearer terminal skips the staff checks, so only a cookie session takes an approver.
+  if (actor.terminal) throw challengeInvalid();
   const staff = await approverOf(ctx, actor, scanner, row.staffId);
+  const approver = await oneActApprover(
+    ctx,
+    actor,
+    row,
+    kioskSettingsOf(actor)?.kioskOverrideRole ?? 'manager',
+  );
+  if (!approver) throw challengeInvalid();
   const refund = await reserveKioskApprovalBudget(ctx, scanner, staff.id);
-  const approver: ScanActor = {
-    ...actor,
-    role: staff.role,
-    staff: {
-      id: staff.id,
-      name: staff.name,
-      role: staff.role,
-      updatedAt: staff.updatedAt,
-      pinResetRequired: false,
-      level: null,
-    },
-  };
   const audit = {
     orgId: actor.orgId,
     actorType: 'scanner' as const,
@@ -235,15 +231,6 @@ export async function redeemApproval(
   };
   const done = await admitPass(ctx, approver, refusal.passId, refusal.id, (g, _scanId, won) => {
     grantedAudit(g, ctx, audit, won);
-  }).catch(async (error: unknown) => {
-    // The act's authority checks know a person on a kiosk only as its bound sign-in. Until they take a
-    // one-act approver, the tap fails closed: nothing is admitted and nothing is spent.
-    if (!(error instanceof AppError) || error.code !== 'SCAN_EPOCHS_MISSING') throw error;
-    ctx.log.error('kiosk.approval_unsupported', {
-      orgId: actor.orgId,
-      code: 'KIOSK_APPROVAL_UNSUPPORTED',
-    });
-    return false;
   });
   if (!done) {
     await refund();

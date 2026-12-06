@@ -2,14 +2,12 @@ import type { z } from 'zod';
 import type { KioskViewSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import { AppError, ForbiddenError, RateLimitedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { resolveBadgeRead } from '../scan/badge-resolve.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import type { ScannerRow } from '../scan/repo-device.ts';
 import { getStaff, type ScanStaffRow } from '../scan/repo-staff.ts';
 import { ROLE_RANK } from '../scan/rules.ts';
 import { notAccepted } from '../scan/staff-badge-refusals.ts';
 import { checkSignInFence } from '../scan/staff-sign-in-fence.ts';
-import { readBadgePolicy } from '../settings/badge-settings.ts';
 import { kioskSettingsOf } from './lookup-gate.ts';
 
 /** The kiosk's own device row; a request with none is not a kiosk call. */
@@ -65,27 +63,3 @@ export const badgeReadOf = (body: {
   code: body.code,
   method: body.method === 'hid' ? 'wedge' : body.method,
 });
-
-/**
- * Whether a read names a pass with an active staff badge link: the probe of `classifyBadgeCode`, but
- * with the read's method, which the resolver needs to accept the read at all. It consumes nothing.
- */
-export async function isBadgeRead(
-  ctx: ServiceContext,
-  actor: ScanActor,
-  read: KioskBadgeRead,
-): Promise<boolean> {
-  const policy = await readBadgePolicy(ctx, actor.orgId);
-  const resolved = await resolveBadgeRead(
-    ctx,
-    { orgId: actor.orgId, mode: actor.mode, actorKey: `scanner:${actor.scanner?.id ?? ''}` },
-    read,
-    policy,
-  );
-  if (resolved.ok) return true;
-  return (
-    resolved.cause === 'rolling_used' ||
-    resolved.cause === 'pass_inactive' ||
-    resolved.cause === 'print_inactive'
-  );
-}

@@ -3,13 +3,14 @@ import { type KioskView, KioskViewSchema } from '../../../shared/contracts/scan-
 import type { KioskScanSchema } from '../../../shared/contracts/scan-kiosk-api.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { act } from '../scan/act.ts';
+import { classifyBadgeCode } from '../scan/badge-classify.ts';
 import { deepFreeze } from '../scan/freeze.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { publishScan } from '../scan/live.ts';
 import { capturingContext } from '../scan/scan-capture.ts';
 import { cloneObservedScanActor } from '../scan/scanning-workspace-observation.ts';
 import { issueApproval } from './approve.ts';
-import { badgeReadOf, isBadgeRead } from './approve-checks.ts';
+import { badgeReadOf } from './approve-checks.ts';
 import { cancelAdmitOnAct } from './handles.ts';
 import { kioskSettingsOf } from './lookup-gate.ts';
 import { passRowOfScan } from './repo-lookup.ts';
@@ -32,7 +33,7 @@ export async function kioskScan(
   if (!settings?.entries.pass) return { screen: 'see_desk' };
   // On see-desk a badge is never a guest's act: it approves the refused read. A guest pass scans as usual.
   const read = badgeReadOf(body);
-  if (body.approves && (await isBadgeRead(ctx, actor, read)))
+  if (body.approves && (await classifyBadgeCode(ctx, actor, read.code, read.method)))
     return KioskViewSchema.parse(await issueApproval(ctx, actor, read, body.approves));
   // The kiosk contract calls a keyboard-wedge reader `hid`; the scan pipeline calls it `wedge`.
   const method = body.method === 'hid' ? 'wedge' : body.method;

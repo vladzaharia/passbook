@@ -1,5 +1,10 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
+import { grant } from '../../platform/authority.ts';
+import { grantedBatchWith } from '../../platform/authority-batch.ts';
 import { first } from '../../platform/db.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { type ScannerRow, scannerEpochsOf } from '../scan/repo-device.ts';
+import { addPinRehash, type PinRehash } from '../scan/repo-device-badge-bind.ts';
 
 /** The kiosk's own scan the badge read approves: found by the key the kiosk named it with. */
 export async function scanIdOfKey(
@@ -47,4 +52,26 @@ export async function earlierCheckInAt(
     [orgId, mode, passId, before],
   );
   return row?.at ?? null;
+}
+
+/** A PIN that verified under an older MAC root, rewritten under the current one. It lands only while the stored hash is the verified one. */
+export async function writePinRehash(
+  ctx: ServiceContext,
+  scanner: ScannerRow,
+  staffId: string,
+  rehash: PinRehash,
+): Promise<void> {
+  const g = grant(ctx, {
+    purpose: 'org_mode.scan.kiosk.approval_pin_rehash',
+    principal: {
+      kind: 'scanner',
+      scannerId: scanner.id,
+      credentialEpoch: scannerEpochsOf(scanner).credential,
+    },
+    checks: [],
+    target: scanner.id,
+    codes: {},
+  });
+  addPinRehash(g, staffId, rehash, ctx.clock.now());
+  await grantedBatchWith(ctx.env.DB, [g], []);
 }
