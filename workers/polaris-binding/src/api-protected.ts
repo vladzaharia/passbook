@@ -17,7 +17,11 @@ import {
 } from './types.ts';
 
 /** The group an add targets: the rename target's name, else a prefixed name, else the first one of the role. */
-function canonicalId(s: Shared, registry: Registry, role: ProtectedMemberRole): string | undefined {
+export function canonicalId(
+  s: Shared,
+  registry: Registry,
+  role: ProtectedMemberRole,
+): string | undefined {
   const renamed = (parseRenames(s.env) ?? []).filter((r) => r.role === role).map((r) => r.to);
   const mine = registry.entries.filter((e) => e.role === role);
   return (

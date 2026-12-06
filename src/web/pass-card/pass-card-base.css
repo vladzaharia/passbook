@@ -291,3 +291,17 @@
     font-size: max(11px, calc(var(--u) * 10));
   }
 }
+
+/* The legacy thumbnail wrapped so the LiveCode badge sits on its corner. */
+.pc-thumb-box {
+  position: relative;
+  flex: none;
+  display: block;
+  line-height: 0;
+}
+.pc-lc-badge {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}

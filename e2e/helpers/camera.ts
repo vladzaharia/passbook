@@ -135,6 +135,16 @@ export async function installCamera(
         MediaDevices.prototype.enumerateDevices = async () => {
           throw new DOMException('Optional device list denied', 'NotAllowedError');
         };
+      else
+        MediaDevices.prototype.enumerateDevices = async () => [
+          {
+            deviceId: 'camera-test',
+            groupId: 'camera-test',
+            kind: 'videoinput',
+            label: '',
+            toJSON: () => ({}),
+          } as MediaDeviceInfo,
+        ];
       MediaDevices.prototype.getUserMedia = async (constraints) => {
         state.attempts++;
         state.constraints.push(constraints ?? {});

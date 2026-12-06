@@ -109,7 +109,7 @@ describe('settings page', () => {
     });
     const user = userEvent.setup();
     const paper = await screen.findByRole('switch', {
-      name: 'Paper and card for all organizations',
+      name: 'PassPrint for all organizations',
     });
     expect(paper.closest('li')).not.toHaveTextContent('Not available');
     expect(screen.getAllByText('Not available')).toHaveLength(2);

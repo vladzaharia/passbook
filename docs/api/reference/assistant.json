@@ -1,6 +1,6 @@
 {
   "assistant.getAssistantStatus": {
-    "description": "Whether the pass assistant can be used by the organization, why not if it cannot, and the credits used this period.",
+    "description": "Whether Ask Buddy can be used by the organization, why not if it cannot, and the credits used this period.",
     "response": {
       "available": false,
       "reason": null,
@@ -19,7 +19,7 @@
     }
   },
   "assistant.getPlatformAssistantBudget": {
-    "description": "Assistant spend against the monthly budget, the thresholds hit this month and the kill switch.",
+    "description": "Ask Buddy spend against the monthly budget, the thresholds hit this month and the kill switch.",
     "response": {
       "month": "2026-11",
       "spentUsd": 152.4,
@@ -228,7 +228,7 @@
     }
   },
   "assistant.getAssistantTemplatesByIdHistory": {
-    "description": "Per template version an assistant run saved: the run, credits spent, the caller's own prompt, and a restored mark when the head moved back onto an older version.",
+    "description": "Per template version an Ask Buddy run saved: the run, credits spent, the caller's own prompt, and a restored mark when the head moved back onto an older version.",
     "response": {
       "headVersion": "3",
       "versions": [

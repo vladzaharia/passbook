@@ -153,7 +153,8 @@ describe('previous passwords', () => {
     const a2 = await attempt(mgr, p.pass.id, uid);
     expect(a2.previousPasswords).toEqual([a1.password]);
     const viaDesk = await attempt(desk, p.pass.id, uid);
-    expect(viaDesk.previousPasswords).toEqual([a2.password, a1.password]);
+    // another scanner's job and a key creator: foreign seals are not served (§4.1)
+    expect(viaDesk.previousPasswords).toBeUndefined();
   });
 
   it('offers nothing to an actor who may not open them, and nothing for a non-password start', async () => {
@@ -172,7 +173,7 @@ describe('previous passwords', () => {
     k.f.kit.clock.advance(1000);
     const plain = await k.j<Started>(await k.start(mgr, p.pass.id, k.ntag(uid)));
     expect(plain.password).toBeNull();
-    expect(plain.previousPasswords).toEqual([a1.password]);
+    expect(plain.previousPasswords).toBeUndefined();
   });
 
   it('audits the opening with a count and no password', async () => {

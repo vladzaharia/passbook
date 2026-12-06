@@ -11,6 +11,7 @@ import { voidPass } from '../passes/service.ts';
 import type { activeRelease } from '../templates/releases.ts';
 import {
   currentPasses,
+  formsPasses,
   markVoided,
   type PracticePassRow,
   registerPass,
@@ -133,7 +134,7 @@ async function issue(
   w: PassWriter,
   place: KitPlace,
   release: Release,
-  personaId: PersonaId,
+  personaId: string,
   slot: number,
 ) {
   if (await slotHeld(ctx.env.DB, { ...place, personaId, slot })) return null;
@@ -146,7 +147,7 @@ async function issue(
     templateVersion: release.version,
     releaseId: release.id,
     releaseGeneration: release.generation,
-    input: labelled(manifest.sample, PERSONAS[personaId].name ?? personaId),
+    input: labelled(manifest.sample, PERSONAS[personaId as PersonaId]?.name ?? 'Forms'),
     passId,
     source: 'manual',
     mode: 'test',
@@ -252,4 +253,20 @@ export async function swapOwnPasses(
     ...claims(db, c),
   ]);
   return (archived?.meta.changes ?? 0) > 0;
+}
+
+/** The persona id of a template's shared forms pass: the code its forms pages print. */
+export const FORMS_PERSONA = 'forms';
+
+/** One shared forms pass for a mirrored template; a resync finds it held and makes no second. */
+export async function stockFormsPass(
+  ctx: ServiceContext,
+  w: PassWriter,
+  place: KitPlace,
+  release: Release,
+) {
+  const held = (await formsPasses(ctx.env.DB, place.orgId, place.liveSessionId)).some(
+    (p) => p.template_id === place.templateId,
+  );
+  if (!held) await issue(ctx, w, place, release, FORMS_PERSONA, 0);
 }

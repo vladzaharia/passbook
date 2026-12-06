@@ -3,7 +3,7 @@ import { PAPER_SIZES, type PaperSize, stockOf } from '../../passkit/template/pap
 export const STOCK_LABEL = { paper: 'Paper', card: 'Card' } as const;
 
 /** Where no single size is in context. */
-export const PRINT_ANY = 'Paper and card';
+export const PRINT_ANY = 'PassPrint';
 
 export const known = (size?: string): size is PaperSize => PAPER_SIZES.some((s) => s === size);
 

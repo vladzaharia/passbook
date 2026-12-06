@@ -101,8 +101,23 @@ function refusedDevices(body: unknown): { devices?: { id: string; code: string }
   return found.success ? { devices: found.data.devices } : {};
 }
 
-/** Maps a non-2xx response body (problem+json or anything else) to an ApiError. */
-export function problemToError(status: number, body: unknown, retryAfter?: number): ApiError {
+const REQUEST_ID = /^[\w.-]{1,64}$/;
+
+/** A request id fit to show and put in a support mail: 64 characters of letters, digits, _ . -. */
+export function cleanRequestId(id: string | null | undefined): string | undefined {
+  return id && REQUEST_ID.test(id) ? id : undefined;
+}
+
+/**
+ * Maps a non-2xx response body (problem+json or anything else) to an ApiError. `headerRequestId` is
+ * the response's `x-request-id` or `cf-ray`, used when the body names none.
+ */
+export function problemToError(
+  status: number,
+  body: unknown,
+  retryAfter?: number,
+  headerRequestId?: string,
+): ApiError {
   const parsed = ProblemSchema.safeParse(body);
   if (parsed.success) {
     const p = parsed.data;
@@ -115,7 +130,7 @@ export function problemToError(status: number, body: unknown, retryAfter?: numbe
       code: p.code,
       title: p.title,
       detail: p.detail,
-      requestId: p.requestId,
+      requestId: cleanRequestId(p.requestId) ?? cleanRequestId(headerRequestId),
       fields,
       issues: p.issues ?? [],
       signInUrl: p.signInUrl,
@@ -127,10 +142,12 @@ export function problemToError(status: number, body: unknown, retryAfter?: numbe
       ...(retryAfter !== undefined ? { retryAfter } : {}),
     });
   }
+  const fallbackId = cleanRequestId(headerRequestId);
   return new ApiError({
     status,
     code: status >= 500 ? 'server_error' : 'request_failed',
     detail: status >= 500 ? STATE_COPY.error : 'Request failed.',
+    ...(fallbackId ? { requestId: fallbackId } : {}),
     ...(retryAfter !== undefined ? { retryAfter } : {}),
   });
 }

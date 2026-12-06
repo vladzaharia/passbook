@@ -38,9 +38,9 @@ describe('settingChanges', () => {
         },
       }),
     ).toEqual([
-      { key: 'print', label: 'Paper and card', from: 'On', to: 'Off' },
+      { key: 'print', label: 'PassPrint', from: 'On', to: 'Off' },
       { key: 'passes.live', label: 'Live passes', from: 'No limit', to: '100' },
-      { key: 'nfc#secure', label: 'Secure NFC tags', from: 'On', to: 'Off' },
+      { key: 'nfc#secure', label: 'TrueTag', from: 'On', to: 'Off' },
     ]);
   });
 
@@ -51,7 +51,7 @@ describe('settingChanges', () => {
 
   it('reads a split feature as one line per changed option', () => {
     expect(settingChanges({ changes: { nfc: { from: 'basic', to: 'secure' } } })).toEqual([
-      { key: 'nfc#secure', label: 'Secure NFC tags', from: 'Off', to: 'On' },
+      { key: 'nfc#secure', label: 'TrueTag', from: 'Off', to: 'On' },
     ]);
   });
 

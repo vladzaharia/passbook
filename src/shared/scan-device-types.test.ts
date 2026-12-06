@@ -195,7 +195,7 @@ describe('typeView: a lapsed plan never raises trust', () => {
 
   it('names every type and reason', () => {
     expect(Object.keys(DEVICE_TYPE_COPY.names)).toEqual([...DEVICE_TYPES]);
-    expect(DEVICE_TYPE_COPY.names.customer).toBe('Customer screen');
+    expect(DEVICE_TYPE_COPY.names.customer).toBe('Marquee');
   });
 });
 

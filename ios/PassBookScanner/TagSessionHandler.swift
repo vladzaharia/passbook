@@ -8,8 +8,11 @@ import UIKit
 final class TagSessionHandler: BridgeHandler {
     static let feature = "tagProgram"
 
-    let ops: Set<String> = ["tagSession", "apdu", "tagSessionEnd"]
-    var features: [String] { isAvailable() ? [Self.feature] : [] }
+    static let holdFeature = "tagHold"
+
+    let ops: Set<String> = ["tagSession", "apdu", "tagSessionEnd", "tagSessionHold"]
+    /// `tagHold` is listed only when the shell can fetch a hold itself.
+    var features: [String] { isAvailable() ? [Self.feature] + (machine.holds == nil ? [] : [Self.holdFeature]) : [] }
 
     private let machine: TagSessionMachine
     private let clock: TagSessionClock
@@ -61,6 +64,15 @@ final class TagSessionHandler: BridgeHandler {
                 return
             }
             machine.relay(id: id, session: session, apdus: apdus)
+        case "tagSessionHold":
+            guard let id = Self.id(body["id"]) else { return }
+            guard let session = Self.id(body["session"]), let hold = body["hold"] as? String, (1...100).contains(hold.count),
+                  let name = body["intent"] as? String, name == "write" || name == "program",
+                  let intent = ReaderIntent(rawValue: name) else {
+                reply.emit(["event": "tagHoldFailed", "id": id, "session": Self.id(body["session"]) ?? id, "code": HoldRefusal.unverified.rawValue])
+                return
+            }
+            machine.upgrade(id: id, session: session, hold: hold, intent: intent)
         default:
             guard let session = Self.id(body["session"]) else { return }
             let message = body["message"] as? String

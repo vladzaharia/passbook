@@ -1,11 +1,11 @@
 ---
 id: use-the-assistant
-title: Use the assistant
+title: Use Ask Buddy
 line: Describe, change, apply
 status: ready
 ops: assistant.getAssistantStatus, assistant.postAssistantRuns, assistant.getAssistantRunsById, assistant.postAssistantRunsByIdApply, assistant.getAssistantThreadsById
 ---
-Start a pass assistant run from a description, read it until it ends, and apply what it proposes. The assistant works on templates, and on Test passes for a signed-in member. A key needs the `assistant:run` scope, which only a Test key can hold, and `templates:write`. Without the scope the answer is `403` [AI_KEY_SCOPE_MISSING](/developers/errors/AI_KEY_SCOPE_MISSING); a live key is [KEY_TEST_ONLY](/developers/errors/KEY_TEST_ONLY). Set `RUN_ID` and `THREAD_ID` to the ids in the answers below.
+Start an Ask Buddy run from a description, read it until it ends, and apply what it proposes. Ask Buddy works on templates, and on Test passes for a signed-in member. A key needs the `assistant:run` scope, which only a Test key can hold, and `templates:write`. Without the scope the answer is `403` [AI_KEY_SCOPE_MISSING](/developers/errors/AI_KEY_SCOPE_MISSING); a live key is [KEY_TEST_ONLY](/developers/errors/KEY_TEST_ONLY). Set `RUN_ID` and `THREAD_ID` to the ids in the answers below.
 
 ## Check it is on
 
