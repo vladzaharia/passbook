@@ -5,6 +5,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 type Migration = { name: string; queries: string[] };
 const migrations = (env as unknown as { TEST_MIGRATIONS: Migration[] }).TEST_MIGRATIONS;
 const number = (m: Migration) => Number.parseInt(m.name.slice(0, 4), 10);
+/** This file's own migration: 0565_identify_input_hash.sql. */
+const OWN = 565;
 const db = (env as unknown as Record<string, D1Database>).KEYSET_TEST_DB_30 as D1Database;
 const rows = async <T>(sql: string) => (await db.prepare(sql).all<T>()).results;
 const COLUMNS =
@@ -15,7 +17,7 @@ let before: unknown[];
 beforeAll(async () => {
   await applyD1Migrations(
     db,
-    migrations.filter((m) => number(m) < 563),
+    migrations.filter((m) => number(m) < OWN),
   );
   await db.batch([
     db.prepare(
@@ -30,11 +32,11 @@ beforeAll(async () => {
   before = await rows(`SELECT ${COLUMNS} FROM scan_identifies ORDER BY id`);
   await applyD1Migrations(
     db,
-    migrations.filter((m) => number(m) <= 563),
+    migrations.filter((m) => number(m) <= OWN),
   );
 });
 
-describe('0563 rebuilds scan_identifies', () => {
+describe('0565 rebuilds scan_identifies', () => {
   it('keeps every row and column, with a null input hash', async () => {
     expect(before).toHaveLength(2);
     expect(await rows(`SELECT ${COLUMNS} FROM scan_identifies ORDER BY id`)).toEqual(before);
