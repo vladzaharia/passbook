@@ -24178,6 +24178,7 @@ class ScanningSession(_Model):
     hold: _Dict[str, _Any] | None = None
     window: ScanningSessionWindow | None = None
     remoteApprovals: bool
+    requirePractice: _Literal["off", "offer", "required"] | str
     createdAt: int
     updatedAt: int
     deviceCount: int
@@ -24212,6 +24213,7 @@ class ScanningSessionDetail(_Model):
     hold: _Dict[str, _Any] | None = None
     window: ScanningSessionDetailWindow | None = None
     remoteApprovals: bool
+    requirePractice: _Literal["off", "offer", "required"] | str
     createdAt: int
     updatedAt: int
     deviceCount: int

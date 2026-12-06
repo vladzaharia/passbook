@@ -10,11 +10,13 @@ import { auditStmt } from '../audit/repo.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { activeRelease } from '../templates/releases.ts';
 import { storedAdmits } from './admits.ts';
+import { ensurePracticeManagerRow } from './practice-manager-make.ts';
 import { ensureMirror, mirrorInputs } from './practice-mirror.ts';
-import { claimOwnPasses, PER_STAFF, stockPasses } from './practice-passes.ts';
+import { claimOwnPasses, PER_STAFF, stockFormsPass, stockPasses } from './practice-passes.ts';
 import {
   archiveOtherTemplates,
   currentPasses,
+  formsPasses,
   kitRow,
   type PracticeKitRow,
   practiceScans,
@@ -56,7 +58,12 @@ export async function kitView(
   staffId: string | null,
 ): Promise<PracticeKit> {
   const rows = kit.template_id
-    ? await currentPasses(ctx.env.DB, kit.org_id, kit.live_session_id, kit.template_id, staffId)
+    ? [
+        ...(
+          await currentPasses(ctx.env.DB, kit.org_id, kit.live_session_id, kit.template_id, staffId)
+        ).filter((r) => r.persona_id !== 'forms'),
+        ...(await formsPasses(ctx.env.DB, kit.org_id, kit.live_session_id)),
+      ]
     : [];
   const own = new Set(rows.filter((r) => r.staff_id !== null).map((r) => r.persona_id));
   return {
@@ -131,10 +138,11 @@ export async function syncPracticeKit(
   const { released, unmirrored } = await releasedSplit(ctx, live.org_id, admits);
   const mirror = await mirrorInputs(ctx, live, admits, [...released.keys()]);
   const { kit, created } = await ensureMirror(ctx, live, actor, mirror.input, mirror.edition);
+  await ensurePracticeManagerRow(ctx, actor, live.org_id);
   const [templateId, release] = [...released.entries()][0] ?? [null, null];
   const now = ctx.clock.now();
   if (templateId !== kit.template_id)
-    await archiveOtherTemplates(db, live.org_id, live.id, templateId, now);
+    await archiveOtherTemplates(db, live.org_id, live.id, templateId, now, [...released.keys()]);
   const synced: PracticeKitRow = {
     ...kit,
     template_id: templateId,
@@ -157,6 +165,8 @@ export async function syncPracticeKit(
   if (templateId && release) {
     const place = { orgId: live.org_id, liveSessionId: live.id, templateId };
     await stockPasses(ctx, actor, place, release);
+    for (const [id, rel] of released)
+      await stockFormsPass(ctx, actor, { ...place, templateId: id }, rel);
     if (staffId) await claimOwnPasses(ctx, place, staffId);
   }
   return kitView(ctx, synced, { unmirrored, dropped: mirror.dropped }, staffId);
