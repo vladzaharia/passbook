@@ -7,6 +7,7 @@ import {
   type IdentifyResult,
   type ScanIdentifyRequest,
 } from '../../../shared/contracts/scan-identify.ts';
+import type { ScanReason } from '../../../shared/contracts/scan-reasons.ts';
 import { SCAN_IDENTIFY_COPY } from '../../../shared/copy/scan-identify.ts';
 import { classifyRollingRead } from '../../../shared/rolling-code.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
@@ -16,7 +17,6 @@ import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './actor.ts';
 import { mayReadNotes } from './history-scope.ts';
-import type { ScanReason } from '../../../shared/contracts/scan-reasons.ts';
 import { classify, holderOf, passOf } from './identify-project.ts';
 import { mayIdentify } from './identify-scope.ts';
 import { noteOf } from './notes.ts';
