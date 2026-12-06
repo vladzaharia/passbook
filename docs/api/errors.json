@@ -3746,6 +3746,15 @@
       ]
     },
     {
+      "code": "IDP_ADMIN_PINNED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
       "code": "IDP_ADMIN_REVOKE_LIMIT",
       "statuses": [
         429

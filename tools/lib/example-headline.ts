@@ -69,6 +69,16 @@ const MEMBER = {
   source: 'manual',
   createdAt: 1764000000000,
 };
+const ADMIN_MEMBER = {
+  subject: MEMBER.subject,
+  userId: MEMBER.userId,
+  name: MEMBER.name,
+  email: MEMBER.email,
+  pinned: false,
+  source: 'passbook',
+  createdAt: 1764000000000,
+  pending: false,
+};
 
 /** `<operationId> <request|response>` to its example. */
 /** Setup half done: the groups are placed, the app is not restricted yet, and the SCIM items wait for it. */
@@ -189,6 +199,10 @@ export const HEADLINE: Record<string, unknown> = {
   'polaris-groups.postPlatformIdpGroupsByKeyRules response': RULE,
   'polaris-groups.getPlatformIdpGroupsByKeyMembers response': {
     items: [MEMBER],
+    nextCursor: null,
+  },
+  'polaris-groups.getPlatformIdpGroupsPlatformAdminMembers response': {
+    items: [ADMIN_MEMBER],
     nextCursor: null,
   },
   'polaris-groups.postPlatformIdpGroupsByKeyMembers request': { userId: MEMBER.userId },

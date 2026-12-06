@@ -77,7 +77,7 @@ const REVOKES_PER_HOUR = 3;
 const HOUR = 3_600_000;
 
 /** At most 3 removals an hour per caller, so one hijacked session cannot strip every admin. */
-async function limitRevokes(ctx: ServiceContext, actor: Actor): Promise<void> {
+export async function limitRevokes(ctx: ServiceContext, actor: Actor): Promise<void> {
   const now = ctx.clock.now();
   const window = Math.floor(now / HOUR) * HOUR;
   const used = await bump(ctx.env.DB, `idp.admin_revoke:${actor.actorId}`, window);

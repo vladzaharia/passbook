@@ -53,12 +53,22 @@ describe('users group members', () => {
       ipAllow: ['198.51.100.0/24'],
     });
     const keyed = { ...key.headers, 'cf-connecting-ip': '198.51.100.7' };
-    for (const headers of [admin.headers, keyed]) {
+    for (const [headers, contact] of [
+      [admin.headers, { email: user.primaryEmail }],
+      [keyed, { name: null, email: null }],
+    ] as const) {
       const res = await h.call(URL, { headers });
       expect(res.status).toBe(200);
       expect(await res.json()).toMatchObject({
         items: [
-          { id: 'sub-a', subject: 'sub-a', userId: user.id, source: 'derived', createdAt: 5 },
+          {
+            id: 'sub-a',
+            subject: 'sub-a',
+            userId: user.id,
+            source: 'derived',
+            createdAt: 5,
+            ...contact,
+          },
         ],
       });
     }

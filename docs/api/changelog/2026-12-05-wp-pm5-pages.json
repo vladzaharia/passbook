@@ -2,6 +2,54 @@
   "date": "2026-12-05",
   "changes": [
     {
+      "key": "GET /api/v1/nfc/tag-devices operation removed",
+      "class": "breaking",
+      "operationId": "nfc-tags.getNfcTagDevices",
+      "op": "GET /api/v1/nfc/tag-devices",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/nfc/tag-jobs/{id} operation removed",
+      "class": "breaking",
+      "operationId": "nfc-tags.getNfcTagJobsById",
+      "op": "GET /api/v1/nfc/tag-jobs/{id}",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/bulk-runs/{id} 200.action: enum value \"unvoid\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesBulkRunsById",
+      "op": "GET /api/v1/passes/bulk-runs/{id}",
+      "change": "200.action: enum value \"unvoid\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/bulk-runs/current 200.run.action: enum value \"unvoid\" removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesBulkRunsCurrent",
+      "op": "GET /api/v1/passes/bulk-runs/current",
+      "change": "200.run.action: enum value \"unvoid\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/views 200.items[].filter.voidedBy: field removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesViews",
+      "op": "GET /api/v1/passes/views",
+      "change": "200.items[].filter.voidedBy: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/views 200.items[].filter.voidedSince: field removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesViews",
+      "op": "GET /api/v1/passes/views",
+      "change": "200.items[].filter.voidedSince: field removed",
+      "note": ""
+    },
+    {
       "key": "GET /api/v1/platform/idp 200.protectedMembers: field added",
       "class": "additive",
       "operationId": "polaris-platform.getPlatformIdp",
@@ -15,7 +63,7 @@
       "operationId": "polaris-groups.getPlatformIdpGroupsByKeyMembers",
       "op": "GET /api/v1/platform/idp/groups/{key}/members",
       "change": "200.items[].email: field added",
-      "note": "The member's email when the member is a PassBook account; null otherwise."
+      "note": "The member's email when the member is a PassBook account and the caller is a signed-in person; null otherwise, and always for an API key."
     },
     {
       "key": "GET /api/v1/platform/idp/groups/{key}/members 200.items[].name: field added",
@@ -23,7 +71,71 @@
       "operationId": "polaris-groups.getPlatformIdpGroupsByKeyMembers",
       "op": "GET /api/v1/platform/idp/groups/{key}/members",
       "change": "200.items[].name: field added",
-      "note": "The member's name when the member is a PassBook account; null otherwise."
+      "note": "The member's name when the member is a PassBook account and the caller is a signed-in person; null otherwise, and always for an API key."
+    },
+    {
+      "key": "GET /api/v1/platform/idp/groups/platform_admin/members 200.items[].email: field added",
+      "class": "additive",
+      "operationId": "polaris-groups.getPlatformIdpGroupsPlatformAdminMembers",
+      "op": "GET /api/v1/platform/idp/groups/platform_admin/members",
+      "change": "200.items[].email: field added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/platform/idp/groups/platform_admin/members 200.items[].name: field added",
+      "class": "additive",
+      "operationId": "polaris-groups.getPlatformIdpGroupsPlatformAdminMembers",
+      "op": "GET /api/v1/platform/idp/groups/platform_admin/members",
+      "change": "200.items[].name: field added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/platform/idp/groups/platform_admin/members 200.items[].pinned: field added",
+      "class": "additive",
+      "operationId": "polaris-groups.getPlatformIdpGroupsPlatformAdminMembers",
+      "op": "GET /api/v1/platform/idp/groups/platform_admin/members",
+      "change": "200.items[].pinned: field added",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scan-practice/kits/{sessionId} operation removed",
+      "class": "breaking",
+      "operationId": "scanners.getScanPracticeKitsBySessionId",
+      "op": "GET /api/v1/scan-practice/kits/{sessionId}",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scan-practice/kits/{sessionId}/staff/{staffId}/history operation removed",
+      "class": "breaking",
+      "operationId": "scanners.getScanPracticeKitsBySessionIdStaffByStaffIdHistory",
+      "op": "GET /api/v1/scan-practice/kits/{sessionId}/staff/{staffId}/history",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scan/me/access operation removed",
+      "class": "breaking",
+      "operationId": "scan.getScanMeAccess",
+      "op": "GET /api/v1/scan/me/access",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scan/tag-jobs/current operation removed",
+      "class": "breaking",
+      "operationId": "scan.getScanTagJobsCurrent",
+      "op": "GET /api/v1/scan/tag-jobs/current",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scan/tags/writes/{id}/hold operation removed",
+      "class": "breaking",
+      "operationId": "scan.getScanTagsWritesByIdHold",
+      "op": "GET /api/v1/scan/tags/writes/{id}/hold",
+      "change": "operation removed",
+      "note": ""
     },
     {
       "key": "GET /api/v1/users/{id}/access 200.adminGrant: field added",
@@ -50,6 +162,94 @@
       "note": "True when the account is in the Polaris ID users group."
     },
     {
+      "key": "POST /api/v1/nfc/tag-jobs operation removed",
+      "class": "breaking",
+      "operationId": "nfc-tags.postNfcTagJobs",
+      "op": "POST /api/v1/nfc/tag-jobs",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-jobs/{id}/cancel operation removed",
+      "class": "breaking",
+      "operationId": "nfc-tags.postNfcTagJobsByIdCancel",
+      "op": "POST /api/v1/nfc/tag-jobs/{id}/cancel",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-jobs/{id}/take-over operation removed",
+      "class": "breaking",
+      "operationId": "nfc-tags.postNfcTagJobsByIdTakeOver",
+      "op": "POST /api/v1/nfc/tag-jobs/{id}/take-over",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes/bulk body.action: enum value \"unvoid\" removed",
+      "class": "breaking",
+      "operationId": "passes.postPassesBulk",
+      "op": "POST /api/v1/passes/bulk",
+      "change": "body.action: enum value \"unvoid\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes/bulk body.selection|1.filter.voidedBy: input field removed",
+      "class": "breaking",
+      "operationId": "passes.postPassesBulk",
+      "op": "POST /api/v1/passes/bulk",
+      "change": "body.selection|1.filter.voidedBy: input field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes/bulk body.selection|1.filter.voidedSince: input field removed",
+      "class": "breaking",
+      "operationId": "passes.postPassesBulk",
+      "op": "POST /api/v1/passes/bulk",
+      "change": "body.selection|1.filter.voidedSince: input field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes/bulk-runs 202.action: enum value \"unvoid\" removed",
+      "class": "breaking",
+      "operationId": "passes.postPassesBulkRuns",
+      "op": "POST /api/v1/passes/bulk-runs",
+      "change": "202.action: enum value \"unvoid\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes/bulk-runs body.action: enum value \"unvoid\" removed",
+      "class": "breaking",
+      "operationId": "passes.postPassesBulkRuns",
+      "op": "POST /api/v1/passes/bulk-runs",
+      "change": "body.action: enum value \"unvoid\" removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes/bulk-runs body.selection.filter.voidedBy: input field removed",
+      "class": "breaking",
+      "operationId": "passes.postPassesBulkRuns",
+      "op": "POST /api/v1/passes/bulk-runs",
+      "change": "body.selection.filter.voidedBy: input field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes/bulk-runs body.selection.filter.voidedSince: input field removed",
+      "class": "breaking",
+      "operationId": "passes.postPassesBulkRuns",
+      "op": "POST /api/v1/passes/bulk-runs",
+      "change": "body.selection.filter.voidedSince: input field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/passes/bulk-runs/{id}/stop 200.action: enum value \"unvoid\" removed",
+      "class": "breaking",
+      "operationId": "passes.postPassesBulkRunsByIdStop",
+      "op": "POST /api/v1/passes/bulk-runs/{id}/stop",
+      "change": "200.action: enum value \"unvoid\" removed",
+      "note": ""
+    },
+    {
       "key": "POST /api/v1/platform/idp/groups/{key}/members 201.email: field added",
       "class": "additive",
       "operationId": "polaris-groups.postPlatformIdpGroupsByKeyMembers",
@@ -64,6 +264,70 @@
       "op": "POST /api/v1/platform/idp/groups/{key}/members",
       "change": "201.name: field added",
       "note": "The member's name when the member is a PassBook account; null otherwise."
+    },
+    {
+      "key": "POST /api/v1/scan-practice/kits operation removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanPracticeKits",
+      "op": "POST /api/v1/scan-practice/kits",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan-practice/kits/{sessionId}/staff/{staffId}/reset operation removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanPracticeKitsBySessionIdStaffByStaffIdReset",
+      "op": "POST /api/v1/scan-practice/kits/{sessionId}/staff/{staffId}/reset",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/practice-kit/reset operation removed",
+      "class": "breaking",
+      "operationId": "scan.postScanPracticeKitReset",
+      "op": "POST /api/v1/scan/practice-kit/reset",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/practice-kit/sync operation removed",
+      "class": "breaking",
+      "operationId": "scan.postScanPracticeKitSync",
+      "op": "POST /api/v1/scan/practice-kit/sync",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/tag-jobs/{id}/cancel operation removed",
+      "class": "breaking",
+      "operationId": "scan.postScanTagJobsByIdCancel",
+      "op": "POST /api/v1/scan/tag-jobs/{id}/cancel",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/tag-jobs/{id}/shown operation removed",
+      "class": "breaking",
+      "operationId": "scan.postScanTagJobsByIdShown",
+      "op": "POST /api/v1/scan/tag-jobs/{id}/shown",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/staff-kit/door-guide operation removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdStaffKitDoorGuide",
+      "op": "POST /api/v1/scanning-sessions/{id}/staff-kit/door-guide",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/join-staff operation removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsJoinStaff",
+      "op": "POST /api/v1/scanning-sessions/join-staff",
+      "change": "operation removed",
+      "note": ""
     },
     {
       "key": "POST /api/v1/users/{id}/roles 200.adminGrant: field added",
@@ -112,6 +376,46 @@
       "op": "POST /api/v1/users/{id}/roles/{role}/remove-external",
       "change": "200.inUsersGroup: field added",
       "note": "True when the account is in the Polaris ID users group."
+    },
+    {
+      "key": "PUT /api/v1/passes/views 200.items[].filter.voidedBy: field removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesViews",
+      "op": "PUT /api/v1/passes/views",
+      "change": "200.items[].filter.voidedBy: field removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/views 200.items[].filter.voidedSince: field removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesViews",
+      "op": "PUT /api/v1/passes/views",
+      "change": "200.items[].filter.voidedSince: field removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/views body.items[].filter.voidedBy: input field removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesViews",
+      "op": "PUT /api/v1/passes/views",
+      "change": "body.items[].filter.voidedBy: input field removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/passes/views body.items[].filter.voidedSince: input field removed",
+      "class": "breaking",
+      "operationId": "passes.putPassesViews",
+      "op": "PUT /api/v1/passes/views",
+      "change": "body.items[].filter.voidedSince: input field removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/scan/tag-devices/me operation removed",
+      "class": "breaking",
+      "operationId": "scan.putScanTagDevicesMe",
+      "op": "PUT /api/v1/scan/tag-devices/me",
+      "change": "operation removed",
+      "note": ""
     }
   ]
 }

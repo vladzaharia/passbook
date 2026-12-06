@@ -69,10 +69,13 @@ export function useAdminActions() {
       onSuccess: refresh,
     }),
     revoke: useMutation({
-      mutationFn: (v: { userId: string; external?: boolean }) =>
-        api.deleteJson(userPath(v.userId), PlatformAdminResultSchema, {
-          query: v.external ? { group: 'remove_external' } : {},
-        }),
+      // `subject`: an account with no PassBook user, taken out of the group by its Polaris ID subject.
+      mutationFn: (v: { id: string; external?: boolean; subject?: boolean }) =>
+        api.deleteJson(
+          v.subject ? `${ADMIN_MEMBERS}/${encodeURIComponent(v.id)}` : userPath(v.id),
+          PlatformAdminResultSchema,
+          { query: v.external || v.subject ? { group: 'remove_external' } : {} },
+        ),
       onSuccess: refresh,
     }),
   };

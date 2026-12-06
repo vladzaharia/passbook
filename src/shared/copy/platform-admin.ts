@@ -13,6 +13,7 @@ export const PLATFORM_ADMIN_COPY = {
   pinnedBadge: 'Pinned',
   pending: 'Removal pending',
   unknown: 'Polaris ID account',
+  noAccount: 'No PassBook account',
   pickUser: 'Pick a user.',
   more: 'Show more',
   grantRow: 'Platform admin',

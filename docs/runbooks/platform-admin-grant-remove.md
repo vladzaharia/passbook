@@ -13,6 +13,8 @@ Platform admin is managed in the Console. Grant and remove need a platform admin
 
 A row badged Added in Polaris ID was added in Polaris ID directly. Confirm adopts it into PassBook; Remove in Polaris ID takes it out of the group. The Access card shows the same two actions.
 
+A row marked No PassBook account has not signed in to PassBook yet. It can only be removed in Polaris ID (by its Polaris ID subject; a pinned one cannot); Confirm appears after their first sign-in.
+
 ## Remove
 
 1. Platform, Polaris ID, Groups, Platform admins, Remove on the row. If Polaris ID is frozen or unreachable, the removal is queued and the row shows Removal pending.

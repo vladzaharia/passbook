@@ -107,7 +107,7 @@ export function AccessCard({
     const external = askingAdmin === 'external';
     return withStepUp(
       STEP_UP_ACTIONS.revokeAdmin,
-      () => admin.revoke.mutateAsync({ userId, external }),
+      () => admin.revoke.mutateAsync({ id: userId, external }),
       toastRemoved,
     );
   };
@@ -239,7 +239,7 @@ export function AccessCard({
       <CardBody>
         <div className="flex flex-col gap-4">
           <KeyValue items={[{ label: 'Account', value: accountLabel }]} />
-          <ListRows label="Platform">
+          <ListRows label="Access">
             <ListRow
               leading={<ShieldCheck aria-hidden />}
               title={C.grantRow}
@@ -261,8 +261,6 @@ export function AccessCard({
                 )
               }
             />
-          </ListRows>
-          <ListRows label="Roles">
             {access.roles.map((r) => (
               <ListRow
                 key={r.role}

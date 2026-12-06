@@ -15,9 +15,7 @@ import {
 } from '@/web/ui/index.ts';
 import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useUsersMembers } from './admin-queries.ts';
-
-const shortSubject = (subject: string) =>
-  subject.length > 12 ? `${subject.slice(0, 8)}…${subject.slice(-4)}` : subject;
+import { NoAccount } from './no-account.tsx';
 
 /** Everyone PassBook put in the users group. It follows PassBook access, so there is nothing to edit. */
 export function UsersMembersCard() {
@@ -64,7 +62,7 @@ export function UsersMembersCard() {
                           m.email
                         ) : undefined
                       ) : (
-                        <code className="font-mono">{shortSubject(m.subject)}</code>
+                        <NoAccount subject={m.subject} />
                       )
                     }
                   />

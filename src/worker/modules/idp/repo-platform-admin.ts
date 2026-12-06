@@ -141,3 +141,7 @@ export const namesAdmin = async (db: D1Database, userId: string): Promise<boolea
   (await first(db, `SELECT 1 FROM users WHERE id = ? AND last_roles LIKE '%"admin"%'`, [
     userId,
   ])) !== null;
+
+/** Whether `id` names a PassBook user, so a removal by id is a user's and not a bare Polaris ID subject's. */
+export const userExists = async (db: D1Database, id: string): Promise<boolean> =>
+  (await first(db, 'SELECT 1 FROM users WHERE id = ?', [id])) !== null;

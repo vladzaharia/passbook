@@ -159,6 +159,38 @@ describe('Platform admins and Users on Groups', () => {
     await waitFor(() => expect(urls).toEqual(['DELETE ?group=remove_external']));
   });
 
+  it('removes an account with no PassBook account by its subject, with no Confirm', async () => {
+    const calls: string[] = [];
+    await open({
+      [ADMINS]: list([
+        member({
+          subject: 'sub-nobody-0001',
+          userId: null,
+          name: null,
+          email: null,
+          source: 'polaris_id',
+          createdAt: null,
+        }),
+      ]),
+      [`${ADMINS}/sub-nobody-0001`]: (u, init) => {
+        calls.push(`${init?.method} ${u.search}`);
+        return json({ userId: 'sub-nobody-0001', platformAdmin: false, group: 'none' });
+      },
+    });
+    const admins = await card();
+    expect(await within(admins).findByText(C.noAccount)).toHaveAttribute(
+      'title',
+      'sub-nobody-0001',
+    );
+    expect(within(admins).queryByText(/sub-nobody/)).toBeNull();
+    expect(within(admins).queryByRole('button', { name: C.confirm })).toBeNull();
+    const ui = userEvent.setup();
+    await ui.click(await within(admins).findByRole('button', { name: C.removeExternal }));
+    const dialog = await screen.findByRole('alertdialog');
+    await ui.click(within(dialog).getByRole('button', { name: 'Remove' }));
+    await waitFor(() => expect(calls).toEqual(['DELETE ?group=remove_external']));
+  });
+
   it.each([
     [409, 'IDP_ADMIN_TARGET', 'Not allowed for this account.'],
     [429, 'IDP_ADMIN_REVOKE_LIMIT', 'Too many removals. Try again later.'],
@@ -231,8 +263,7 @@ describe('Platform admins and Users on Groups', () => {
   it('shows the unavailable sentence when a write gets a 503', async () => {
     await open({
       [ADMINS]: list([member(), member({ subject: 'sub-b', ...bob })]),
-      '/api/v1/users/u2/platform-admin': () =>
-        problem(503, 'IDP_UNAVAILABLE', 'Polaris ID cannot change admins yet.'),
+      '/api/v1/users/u2/platform-admin': () => problem(503, 'IDP_UNAVAILABLE', C.unavailable),
     });
     const ui = userEvent.setup();
     await ui.click((await screen.findAllByRole('button', { name: C.remove }))[0] as HTMLElement);

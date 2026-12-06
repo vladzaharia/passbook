@@ -33,11 +33,9 @@ import {
 } from '@/web/ui/index.ts';
 import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { toastRemoved, useAdminActions, usePlatformAdmins, withStepUp } from './admin-queries.ts';
+import { NoAccount } from './no-account.tsx';
 
 type Ask = { kind: 'confirm' | 'remove' | 'external'; member: PlatformAdminMember; name: string };
-
-const shortSubject = (subject: string) =>
-  subject.length > 12 ? `${subject.slice(0, 8)}…${subject.slice(-4)}` : subject;
 
 const nameOf = (m: PlatformAdminMember) =>
   m.userId ? personLabel({ name: m.name, primaryEmail: m.email }) : C.unknown;
@@ -50,7 +48,19 @@ function actionsOf(
   m: PlatformAdminMember,
   opts: { self: boolean; lastPassbook: boolean; onAsk: (kind: Ask['kind']) => void },
 ): RowAction[] {
-  if (m.userId === null || opts.self || m.pending) return [];
+  if (opts.self || m.pending) return [];
+  // No PassBook account yet: it can only be taken out of the group, and confirmed after its first sign-in.
+  if (m.userId === null)
+    return m.pinned
+      ? []
+      : [
+          {
+            label: C.removeExternal,
+            icon: ShieldOff,
+            destructive: true,
+            onSelect: () => opts.onAsk('external'),
+          },
+        ];
   if (m.source === 'polaris_id')
     return [
       { label: C.confirm, icon: Check, onSelect: () => opts.onAsk('confirm') },
@@ -92,7 +102,7 @@ function AdminRow({
         onAsk: (kind) => onAsk({ kind, member, name: title }),
       })
     : [];
-  const subject = member.userId ? title : `${title} ${shortSubject(member.subject)}`;
+  const subject = member.userId ? title : `${title} ${member.subject}`;
   return (
     <ListRow
       rowId={member.subject}
@@ -119,7 +129,7 @@ function AdminRow({
             member.email
           ) : undefined
         ) : (
-          <code className="font-mono">{shortSubject(member.subject)}</code>
+          <NoAccount subject={member.subject} />
         )
       }
       trailing={
@@ -149,9 +159,10 @@ export function AdminMembersCard({ canWrite }: { canWrite: boolean }) {
         : removeExternalAdminConfirm(asking.name);
 
   const run = async () => {
-    const userId = asking?.member.userId;
-    if (!asking || !userId) return;
+    if (!asking) return;
+    const userId = asking.member.userId;
     if (asking.kind === 'confirm') {
+      if (!userId) return;
       await withStepUp(
         STEP_UP_ACTIONS.grantAdmin,
         () => confirm.mutateAsync(userId),
@@ -160,9 +171,10 @@ export function AdminMembersCard({ canWrite }: { canWrite: boolean }) {
       return;
     }
     const external = asking.kind === 'external';
+    const subject = userId === null;
     await withStepUp(
       STEP_UP_ACTIONS.revokeAdmin,
-      () => revoke.mutateAsync({ userId, external }),
+      () => revoke.mutateAsync({ id: userId ?? asking.member.subject, external, subject }),
       toastRemoved,
     );
   };

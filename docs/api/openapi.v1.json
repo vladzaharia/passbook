@@ -184326,17 +184326,17 @@
                 "example": {
                   "items": [
                     {
-                      "subject": "Your Northwind Climbing pass",
-                      "userId": "0193a1b2-7c00-7000-8000-000000000011",
-                      "name": "Route setters",
+                      "subject": "b8e3f1c2-5d4a-4e7b-9c1d-2a3b4c5d6e7f",
+                      "userId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                      "name": "Ada Okafor",
                       "email": "ada@example.com",
                       "pinned": false,
                       "source": "passbook",
-                      "createdAt": 1794362400000,
+                      "createdAt": 1764000000000,
                       "pending": false
                     }
                   ],
-                  "nextCursor": "c1.4812"
+                  "nextCursor": null
                 }
               }
             }
@@ -184509,7 +184509,7 @@
         ],
         "x-human-only": true,
         "x-platform-scope": "platform:groups",
-        "summary": "Remove a platform admin by user id. Same rules, and `group=remove_external`, as `DELETE /users/{id}/platform-admin`.",
+        "summary": "Remove a platform admin by user id. Same rules, and `group=remove_external`, as `DELETE /users/{id}/platform-admin`. With `group=remove_external`, `id` may also be the Polaris ID subject of an account that has no PassBook user: it leaves the group (409 `IDP_ADMIN_PINNED` for a pinned subject; 503 `IDP_UNAVAILABLE` if Polaris ID cannot be reached).",
         "operationId": "polaris-groups.deletePlatformIdpGroupsPlatformAdminMembersById",
         "tags": [
           "polaris-access"
@@ -184605,6 +184605,7 @@
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDP_ADMIN_PINNED",
           "IDP_ADMIN_REVOKE_LIMIT",
           "IDP_BUDGET",
           "IDP_CLIENT",

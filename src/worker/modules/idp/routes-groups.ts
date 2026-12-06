@@ -18,6 +18,7 @@ import { platformActorOf } from '../../platform/actor.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
+import { forCaller } from './dto-groups.ts';
 import { idpIdempotent } from './idempotent.ts';
 import { addMember, listMembers, removeMember } from './service-group-members.ts';
 import { addRule, endRule, listRules } from './service-group-rules.ts';
@@ -216,9 +217,12 @@ register(
     auth: READ,
   },
   async (c) => {
-    platformActorOf(c);
+    const actor = platformActorOf(c);
     return c.json(
-      await listMembers(serviceContext(c), c.req.valid('param').key, c.req.valid('query').cursor),
+      forCaller(
+        actor,
+        await listMembers(serviceContext(c), c.req.valid('param').key, c.req.valid('query').cursor),
+      ),
     );
   },
 );
