@@ -307,6 +307,7 @@ describe('0443 rows through the repo', () => {
         id: org.id,
         name: 'Acme',
         roles: ['pass_operator', 'template_author'],
+        staff: false,
       },
     });
 

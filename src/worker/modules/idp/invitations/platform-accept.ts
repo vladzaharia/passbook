@@ -65,8 +65,7 @@ async function orgsOf(
   const out: AcceptOrg[] = [];
   const newOrg = async (spec: NewOrgSpec, staff: boolean): Promise<AcceptOrg> => {
     const suffix = await freeSlugSuffix(ctx.env.DB, spec.slug, from);
-    if (suffix === null)
-      throw new ConflictError(PROVISION_COPY.slugTaken, 'PROVISION_SLUG_TAKEN');
+    if (suffix === null) throw new ConflictError(PROVISION_COPY.slugTaken, 'PROVISION_SLUG_TAKEN');
     return {
       mode: 'new',
       orgId: ctx.ids.id(),

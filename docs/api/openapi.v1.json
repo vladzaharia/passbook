@@ -71064,6 +71064,10 @@
                     },
                     "minItems": 1,
                     "maxItems": 8
+                  },
+                  "staff": {
+                    "type": "boolean",
+                    "default": false
                   }
                 },
                 "required": [
@@ -71102,6 +71106,10 @@
                       "enterprise",
                       "legacy"
                     ]
+                  },
+                  "staff": {
+                    "type": "boolean",
+                    "default": false
                   }
                 },
                 "required": [
@@ -71112,6 +71120,101 @@
                 "additionalProperties": false
               }
             ]
+          },
+          "orgs": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "existing"
+                      ]
+                    },
+                    "orgId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "org_admin",
+                          "manager",
+                          "pass_operator",
+                          "read_only",
+                          "integration_admin",
+                          "template_author",
+                          "template_reviewer",
+                          "billing"
+                        ]
+                      },
+                      "minItems": 1,
+                      "maxItems": 8
+                    },
+                    "staff": {
+                      "type": "boolean",
+                      "default": false
+                    }
+                  },
+                  "required": [
+                    "mode",
+                    "orgId",
+                    "roles"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "new"
+                      ]
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    "slug": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+                    },
+                    "preset": {
+                      "type": "string",
+                      "enum": [
+                        "trial",
+                        "starter",
+                        "standard",
+                        "business",
+                        "premium",
+                        "enterprise",
+                        "legacy"
+                      ]
+                    },
+                    "staff": {
+                      "type": "boolean",
+                      "default": false
+                    }
+                  },
+                  "required": [
+                    "mode",
+                    "name",
+                    "slug"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "maxItems": 10,
+            "default": []
           }
         },
         "required": [
@@ -71193,14 +71296,70 @@
                     "billing"
                   ]
                 }
+              },
+              "staff": {
+                "type": "boolean"
               }
             },
             "required": [
               "mode",
               "id",
               "name",
-              "roles"
+              "roles",
+              "staff"
             ]
+          },
+          "orgs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "existing",
+                    "new"
+                  ]
+                },
+                "id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "name": {
+                  "type": "string"
+                },
+                "roles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "org_admin",
+                      "manager",
+                      "pass_operator",
+                      "read_only",
+                      "integration_admin",
+                      "template_author",
+                      "template_reviewer",
+                      "billing"
+                    ]
+                  }
+                },
+                "staff": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "mode",
+                "id",
+                "name",
+                "roles",
+                "staff"
+              ]
+            }
           },
           "state": {
             "type": "string",
@@ -71275,6 +71434,7 @@
           "personal",
           "platformAdmin",
           "org",
+          "orgs",
           "state",
           "createdAt",
           "expiresAt",
@@ -71362,14 +71522,70 @@
                           "billing"
                         ]
                       }
+                    },
+                    "staff": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
                     "mode",
                     "id",
                     "name",
-                    "roles"
+                    "roles",
+                    "staff"
                   ]
+                },
+                "orgs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "mode": {
+                        "type": "string",
+                        "enum": [
+                          "existing",
+                          "new"
+                        ]
+                      },
+                      "id": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "roles": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "org_admin",
+                            "manager",
+                            "pass_operator",
+                            "read_only",
+                            "integration_admin",
+                            "template_author",
+                            "template_reviewer",
+                            "billing"
+                          ]
+                        }
+                      },
+                      "staff": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "mode",
+                      "id",
+                      "name",
+                      "roles",
+                      "staff"
+                    ]
+                  }
                 },
                 "state": {
                   "type": "string",
@@ -71441,6 +71657,7 @@
                 "personal",
                 "platformAdmin",
                 "org",
+                "orgs",
                 "state",
                 "createdAt",
                 "expiresAt",
@@ -71550,14 +71767,70 @@
                     "billing"
                   ]
                 }
+              },
+              "staff": {
+                "type": "boolean"
               }
             },
             "required": [
               "mode",
               "id",
               "name",
-              "roles"
+              "roles",
+              "staff"
             ]
+          },
+          "orgs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "existing",
+                    "new"
+                  ]
+                },
+                "id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "name": {
+                  "type": "string"
+                },
+                "roles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "org_admin",
+                      "manager",
+                      "pass_operator",
+                      "read_only",
+                      "integration_admin",
+                      "template_author",
+                      "template_reviewer",
+                      "billing"
+                    ]
+                  }
+                },
+                "staff": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "mode",
+                "id",
+                "name",
+                "roles",
+                "staff"
+              ]
+            }
           },
           "state": {
             "type": "string",
@@ -71632,6 +71905,7 @@
           "personal",
           "platformAdmin",
           "org",
+          "orgs",
           "state",
           "createdAt",
           "expiresAt",
@@ -187596,8 +187870,20 @@
                     "name": "Northwind Climbing",
                     "roles": [
                       "org_admin"
-                    ]
+                    ],
+                    "staff": false
                   },
+                  "orgs": [
+                    {
+                      "mode": "existing",
+                      "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+                      "name": "Northwind Climbing",
+                      "roles": [
+                        "org_admin"
+                      ],
+                      "staff": false
+                    }
+                  ],
                   "state": "accepted",
                   "createdAt": 1794362400000,
                   "expiresAt": 1798790399999,
@@ -187751,8 +188037,20 @@
                         "name": "Northwind Climbing",
                         "roles": [
                           "org_admin"
-                        ]
+                        ],
+                        "staff": false
                       },
+                      "orgs": [
+                        {
+                          "mode": "existing",
+                          "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+                          "name": "Northwind Climbing",
+                          "roles": [
+                            "org_admin"
+                          ],
+                          "staff": false
+                        }
+                      ],
                       "state": "accepted",
                       "createdAt": 1794362400000,
                       "expiresAt": 1798790399999,
@@ -187930,8 +188228,20 @@
                     "name": "Northwind Climbing",
                     "roles": [
                       "org_admin"
-                    ]
+                    ],
+                    "staff": false
                   },
+                  "orgs": [
+                    {
+                      "mode": "existing",
+                      "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+                      "name": "Northwind Climbing",
+                      "roles": [
+                        "org_admin"
+                      ],
+                      "staff": false
+                    }
+                  ],
                   "state": "accepted",
                   "createdAt": 1794362400000,
                   "expiresAt": 1798790399999,

@@ -267,13 +267,17 @@ export async function createPlatformInvitation(
   await assertMayInviteAdmin(ctx, actor, input.platformAdmin);
   // Platform Admin implies developer access, which the person signs in with to accept.
   const developer = input.developer || input.platformAdmin;
-  assertSupportSignsIn({ ...input, developer });
+  assertSupportSignsIn({ ...input, developer, org: input.orgs[0] });
   await assertLive(ctx, { developer, org: input.orgs.length > 0 });
   await assertGroupsKnown(ctx, input.groups);
   const orgNames: (string | null)[] = [];
   for (const o of input.orgs) orgNames.push(await checkProvisionOrg(ctx, actor, o));
   if (await openPlatformFor(ctx.env.DB, input.email, ctx.clock.now())) throw pending();
-  await checkProvisionRate(ctx, actor, input.orgs.some((o) => o.mode === 'new'));
+  await checkProvisionRate(
+    ctx,
+    actor,
+    input.orgs.some((o) => o.mode === 'new'),
+  );
   return issue(ctx, actor, 'create', {
     email: input.email,
     name: input.name ?? null,
@@ -295,7 +299,13 @@ function orgsOfRow(row: PlatformRow): PlatformInvitationOrgInput[] {
   const first: PlatformInvitationOrgInput =
     org.mode === 'existing' && org.id
       ? { mode: 'existing', orgId: org.id, roles: org.roles, staff: org.staff }
-      : { mode: 'new', name: spec.name, slug: spec.slug, preset: spec.preset as never, staff: org.staff };
+      : {
+          mode: 'new',
+          name: spec.name,
+          slug: spec.slug,
+          preset: spec.preset as never,
+          staff: org.staff,
+        };
   return [
     first,
     ...moreOrgsOf(row).map(

@@ -22,6 +22,8 @@ export const created = {
   support: false,
   personal: true,
   org: null,
+  orgs: [],
+  platformAdmin: false,
   state: 'pending',
   createdAt: 1,
   expiresAt: 2,

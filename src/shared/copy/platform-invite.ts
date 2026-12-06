@@ -31,7 +31,9 @@ export const PLATFORM_INVITE_EMAIL = {
             : `${i.org.name} as ${rolesPhrase(i.org.roles)}`,
         ]
       : []),
-    ...(i.moreOrgs ? [`${i.moreOrgs} more ${i.moreOrgs === 1 ? 'organization' : 'organizations'}`] : []),
+    ...(i.moreOrgs
+      ? [`${i.moreOrgs} more ${i.moreOrgs === 1 ? 'organization' : 'organizations'}`]
+      : []),
     ...(i.groups > 0 ? ['Polaris ID access'] : []),
   ],
   ...INVITE_EMAIL,
@@ -65,6 +67,17 @@ export const PROVISION_COPY = {
   org: { existing: 'Existing', new: 'New' },
   roles: {
     group: 'Works in',
+    adminGroup: 'Platform',
+    platformAdmin: {
+      name: 'Platform Admin',
+      meaning: 'Every role, in every organization',
+      tag: 'Selects the others',
+    },
+    staff: {
+      name: 'Staff',
+      meaning: 'Scans at the door of an organization',
+      tag: 'Needs an organization',
+    },
     developer: {
       name: 'Developer Access',
       meaning: 'Developers and Workbench, with a Test sandbox',
@@ -80,9 +93,17 @@ export const PROVISION_COPY = {
   required: 'Required.',
   slugFormat: 'Use 2 to 64 lowercase letters, digits or hyphens.',
   chooseOrg: 'Choose an organization.',
+  orgTwice: 'An organization is listed twice.',
   seats: (used: number, limit: number, plan: string) =>
     `${used} of ${limit} console users \u00b7 ${plan}`,
   seatsFull: 'No console seats left.',
+  staffSeats: (used: number, limit: number, plan: string) =>
+    `${used} of ${limit} staff \u00b7 ${plan}`,
+  staffSeatsFull: 'No staff seats left.',
+  staffLink: 'Also scan staff here',
+  addOrg: 'Add organization',
+  removeOrg: 'Remove organization',
+  orgN: (n: number) => `Organization ${n}`,
   upgrade: 'Upgrade',
   newAdmin: 'Organization admin',
   orgLabel: 'Organization',

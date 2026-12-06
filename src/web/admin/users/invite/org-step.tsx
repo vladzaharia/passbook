@@ -1,13 +1,20 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import type { PresetOptionDto } from '@/shared/contracts/entitlement-admin.ts';
 import { PLAN_COPY } from '@/shared/copy/plans.ts';
 import { PROVISION_COPY as COPY } from '@/shared/copy/platform-invite.ts';
 import { Button } from '@/web/ui/button.tsx';
 import { EntityPicker } from '@/web/ui/entity-picker.tsx';
-import { FormField, Input, SegmentedControl, SkeletonRows } from '@/web/ui/index.ts';
-import { RolePicker } from '@/web/ui/roles/index.ts';
+import {
+  FormField,
+  IconButton,
+  Input,
+  SegmentedControl,
+  SkeletonRows,
+  SwitchRow,
+} from '@/web/ui/index.ts';
+import { OrgRolePicker } from '@/web/ui/roles/index.ts';
 import { PlanCompareSheet } from '../../orgs/features/plan-compare-sheet.tsx';
 import { PlanPicker } from '../../orgs/features/plan-picker.tsx';
 import type { OrgSeats } from './org-seats.ts';
@@ -21,19 +28,33 @@ export interface OrgRowProps {
   clear: (field: string) => void;
   patch: (next: Partial<OrgRow>) => void;
   setNewName: (name: string) => void;
-  seats: OrgSeats;
+  seats: RowSeats;
+  /** Console Access is chosen: members are counted. */
+  console: boolean;
+  /** Staff is chosen: the staff link and its seats show. */
+  staff: boolean;
+  /** The row's own switch; the first row cannot turn it off. */
+  canSkipStaff: boolean;
   plans: readonly PresetOptionDto[];
   plansPending: boolean;
   /** The organization is fixed (the wizard opened from its Members page). */
   locked?: boolean;
 }
 
-function SeatLine({ orgId, seats }: { orgId: string; seats: OrgSeats }) {
+function SeatLine({
+  orgId,
+  seats,
+  line,
+}: {
+  orgId: string;
+  seats: OrgSeats;
+  line: (used: number, limit: number, plan: string) => string;
+}) {
   if (seats.used === undefined || typeof seats.limit !== 'number') return null;
   return (
     <div className="flex min-h-9 items-center justify-between gap-3 text-sm">
       <span className={seats.full ? 'text-danger' : 'text-fg-muted'}>
-        {COPY.seats(seats.used, seats.limit, seats.plan ?? '')}
+        {line(seats.used, seats.limit, seats.plan ?? '')}
       </span>
       {seats.full ? (
         <Button variant="outline" size="sm" iconEnd={<ArrowRight aria-hidden />} asChild>
@@ -57,7 +78,17 @@ function FixedOrg({ name }: { name?: string | undefined }) {
   );
 }
 
-function ExistingOrg({ row, errors, clear, patch, seats, locked }: OrgRowProps) {
+function ExistingOrg({
+  row,
+  errors,
+  clear,
+  patch,
+  seats,
+  locked,
+  console: consoleOn,
+  staff,
+  canSkipStaff,
+}: OrgRowProps) {
   return (
     <>
       {locked ? (
@@ -83,21 +114,58 @@ function ExistingOrg({ row, errors, clear, patch, seats, locked }: OrgRowProps) 
           )}
         </FormField>
       )}
-      {row.orgId ? <SeatLine orgId={row.orgId} seats={seats} /> : null}
-      <RolePicker
+      {row.orgId && consoleOn ? (
+        <SeatLine orgId={row.orgId} seats={seats.members} line={COPY.seats} />
+      ) : null}
+      {row.orgId && staff ? (
+        <SeatLine orgId={row.orgId} seats={seats.staff} line={COPY.staffSeats} />
+      ) : null}
+      <OrgRolePicker
+        orgId={row.orgId}
+        planHref={row.orgId ? `/admin/o/${row.orgId}/plan` : undefined}
         roles={row.roles}
         onChange={(roles) => {
           patch({ roles });
           clear('roles');
         }}
         error={errors.roles}
-        idPrefix="provision-role"
+        idPrefix={`provision-role-${row.orgId ?? 'new'}`}
       />
+      {staff ? <StaffSwitch row={row} patch={patch} canSkip={canSkipStaff} /> : null}
     </>
   );
 }
 
-function NewOrg({ row, errors, clear, patch, setNewName, plans, plansPending }: OrgRowProps) {
+function StaffSwitch({
+  row,
+  patch,
+  canSkip,
+}: {
+  row: OrgRow;
+  patch: (next: Partial<OrgRow>) => void;
+  canSkip: boolean;
+}) {
+  return (
+    <SwitchRow
+      label={COPY.staffLink}
+      checked={canSkip ? row.staff : true}
+      disabled={!canSkip}
+      onCheckedChange={(staff) => patch({ staff })}
+    />
+  );
+}
+
+function NewOrg({
+  row,
+  errors,
+  clear,
+  patch,
+  setNewName,
+  plans,
+  plansPending,
+  staff,
+  canSkipStaff,
+}: OrgRowProps) {
   const [comparing, setComparing] = useState(false);
   return (
     <>
@@ -155,6 +223,7 @@ function NewOrg({ row, errors, clear, patch, setNewName, plans, plansPending }: 
           />
         )}
       </fieldset>
+      {staff ? <StaffSwitch row={row} patch={patch} canSkip={canSkipStaff} /> : null}
       {comparing ? (
         <PlanCompareSheet
           plans={plans}
@@ -189,6 +258,96 @@ export function OrgRowView(props: OrgRowProps) {
         />
       )}
       {row.mode === 'existing' || props.locked ? <ExistingOrg {...props} /> : <NewOrg {...props} />}
+    </div>
+  );
+}
+
+export interface OrgsStepProps {
+  d: ProvisionDraft;
+  errors: Record<string, string | undefined>;
+  clear: (field: string) => void;
+  patchRow: (index: number, next: Partial<OrgRow>) => void;
+  setNewName: (index: number, name: string) => void;
+  addRow: () => void;
+  removeRow: (index: number) => void;
+  seats: readonly RowSeats[];
+  plans: readonly PresetOptionDto[];
+  plansPending: boolean;
+  locked: boolean;
+}
+
+const NO_SEATS: RowSeats['members'] = {
+  plan: undefined,
+  used: undefined,
+  limit: undefined,
+  loading: false,
+  full: false,
+};
+
+/** The organization rows: each Existing or New with its roles and staff link, and Add organization. */
+export function OrgsStep(props: OrgsStepProps) {
+  const { d, errors, clear, patchRow, setNewName, addRow, removeRow, seats, locked } = props;
+  // A row's errors are keyed `<index>.<field>`; the first row's are bare.
+  const errorsOf = (i: number) =>
+    i === 0
+      ? errors
+      : Object.fromEntries(
+          Object.entries(errors).flatMap(([k, v]) =>
+            k.startsWith(`${i}.`) ? [[k.slice(`${i}.`.length), v]] : [],
+          ),
+        );
+  return (
+    <div className="flex flex-col gap-4">
+      {d.orgs.map((row, i) => (
+        <section
+          // biome-ignore lint/suspicious/noArrayIndexKey: rows have no id; removal keeps order.
+          key={i}
+          aria-label={COPY.orgN(i + 1)}
+          className="flex flex-col gap-4 rounded-md border border-border-strong p-3 sm:p-4"
+        >
+          {d.orgs.length > 1 ? (
+            <div className="flex min-h-9 items-center justify-between gap-3">
+              <h3 className="text-sm font-medium text-fg-strong">{COPY.orgN(i + 1)}</h3>
+              <IconButton
+                label={COPY.removeOrg}
+                size="sm"
+                variant="ghost"
+                icon={<X aria-hidden />}
+                onClick={() => removeRow(i)}
+              />
+            </div>
+          ) : null}
+          <OrgRowView
+            row={row}
+            errors={errorsOf(i)}
+            clear={(field) => clear(i === 0 ? field : `${i}.${field}`)}
+            patch={(next) => patchRow(i, next)}
+            setNewName={(name) => setNewName(i, name)}
+            seats={seats[i] ?? { members: NO_SEATS, staff: NO_SEATS }}
+            plans={props.plans}
+            plansPending={props.plansPending}
+            locked={locked && i === 0}
+            console={d.roles.console}
+            staff={d.roles.staff}
+            canSkipStaff={i > 0}
+          />
+        </section>
+      ))}
+      {errors.orgId && d.orgs.length > 1 && d.orgs.every((_, i) => !errorsOf(i).orgId) ? (
+        <p role="alert" className="text-xs text-danger">
+          {errors.orgId}
+        </p>
+      ) : null}
+      {locked ? null : (
+        <Button
+          variant="outline"
+          iconStart={<Plus aria-hidden />}
+          className="self-start"
+          onClick={addRow}
+        >
+          {COPY.addOrg}
+        </Button>
+      )}
     </div>
   );
 }

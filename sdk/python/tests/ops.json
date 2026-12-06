@@ -16681,8 +16681,20 @@
       "name": "x",
       "roles": [
        "org_admin"
-      ]
+      ],
+      "staff": false
      },
+     "orgs": [
+      {
+       "mode": "existing",
+       "id": "x",
+       "name": "x",
+       "roles": [
+        "org_admin"
+       ],
+       "staff": false
+      }
+     ],
      "state": "pending",
      "createdAt": 0,
      "expiresAt": 0,

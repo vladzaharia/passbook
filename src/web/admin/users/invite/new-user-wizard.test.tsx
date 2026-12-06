@@ -33,12 +33,18 @@ describe('New user wizard', () => {
       within(dialog)
         .getAllByRole('checkbox')
         .map((c) => c.getAttribute('aria-labelledby')),
-    ).toHaveLength(3);
-    for (const name of ['Developer Access', 'Console Access', 'Personal']) {
+    ).toHaveLength(5);
+    for (const name of [
+      'Platform Admin',
+      'Developer Access',
+      'Console Access',
+      'Staff',
+      'Personal',
+    ]) {
       expect(within(dialog).getByRole('checkbox', { name })).not.toBeChecked();
     }
     expect(within(dialog).queryByRole('tablist')).toBeNull();
-    expect(within(dialog).queryByText(/Support|Staff|Platform Admin|Beta|passbook_/)).toBeNull();
+    expect(within(dialog).queryByText(/Support|Beta|passbook_/)).toBeNull();
     expect(dialog.textContent).not.toMatch(/Pocket\s+ID/);
   });
 
@@ -66,6 +72,7 @@ describe('New user wizard', () => {
         developer: true,
         support: false,
         personal: false,
+        platformAdmin: false,
       },
     ]);
     expect(keys[0]).toBeTruthy();
@@ -80,7 +87,14 @@ describe('New user wizard', () => {
     await ui.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
     await screen.findByText('Invitation sent', {}, { timeout: 4000 });
     expect(bodies).toEqual([
-      { email: 'new@example.com', groups: [], developer: false, support: false, personal: true },
+      {
+        email: 'new@example.com',
+        groups: [],
+        developer: false,
+        support: false,
+        personal: true,
+        platformAdmin: false,
+      },
     ]);
   });
 
@@ -124,7 +138,8 @@ describe('New user wizard', () => {
         developer: false,
         support: false,
         personal: false,
-        org: { mode: 'existing', orgId: 'acme', roles: ['pass_operator'] },
+        platformAdmin: false,
+        orgs: [{ mode: 'existing', orgId: 'acme', roles: ['pass_operator'], staff: false }],
       },
     ]);
   });
@@ -167,7 +182,8 @@ describe('New user wizard', () => {
         developer: true,
         support: false,
         personal: true,
-        org: { mode: 'existing', orgId: 'acme', roles: ['pass_operator'] },
+        platformAdmin: false,
+        orgs: [{ mode: 'existing', orgId: 'acme', roles: ['pass_operator'], staff: false }],
       },
     ]);
   });
@@ -216,7 +232,16 @@ describe('New user wizard', () => {
     await screen.findByText('Invitation sent', {}, { timeout: 4000 });
     expect(bodies[0]).toMatchObject({
       personal: false,
-      org: { mode: 'new', name: 'Rain City Fit', slug: 'rain-city-fit', preset: 'starter' },
+      platformAdmin: false,
+      orgs: [
+        {
+          mode: 'new',
+          name: 'Rain City Fit',
+          slug: 'rain-city-fit',
+          preset: 'starter',
+          staff: false,
+        },
+      ],
     });
   });
 
