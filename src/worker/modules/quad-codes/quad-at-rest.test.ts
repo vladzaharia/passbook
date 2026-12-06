@@ -123,8 +123,8 @@ describe('QuadCode with the scan-code switches on', () => {
     const tag = [...mac]
       .map((b) => b.toString(16).padStart(2, '0'))
       .join('')
-      .slice(0, 32);
-    expect(body.entries.some((e) => e.q === tag)).toBe(true);
+      .slice(0, 6);
+    expect(body.entries.some((e) => (e as { q?: string }).q === tag)).toBe(true);
   });
 
   it('answers null, not an error, when the seal is gone', async () => {

@@ -165,6 +165,38 @@ describe('offline QuadCode roster tags', () => {
   });
 });
 
+describe('offline QuadCode tag width and shared tags', () => {
+  it('computes a 6-hex tag', async () => {
+    expect(await tagFor(QUAD)).toMatch(/^[0-9a-f]{6}$/);
+  });
+
+  it('lists a tag shared by several passes without telling them apart', async () => {
+    const s = stores();
+    const store = createRosterStore(s.rows, s.meta, s.keys);
+    const a = await rosterHash('PASS-A');
+    const b = await rosterHash('PASS-B');
+    const q = await tagFor(QUAD);
+    const entries = [
+      { h: a, status: 'active' as const, state: 'in' as const, q },
+      { h: b, status: 'active' as const, state: null, q },
+    ];
+    await store.refresh({ roster: async () => page(entries) }, NOW, 'S:1', DAY_OF);
+    const found = await store.findQuad(QUAD);
+    expect(found?.vias.sort()).toEqual([a, b].sort());
+    expect(found?.status).toBe('active');
+    expect(found?.state).toBeNull();
+    // A delta that drops one leaves the other, now an exact hit.
+    await store.refresh(
+      { roster: async () => page([{ h: a, status: 'active', state: 'in', gone: true }]) },
+      NOW + 1000,
+      'S:1',
+      DAY_OF,
+    );
+    const left = await store.findQuad(QUAD);
+    expect(left?.vias).toEqual([b]);
+  });
+});
+
 describe('offline typed QuadCode Let in', () => {
   async function setup() {
     const s = stores();
@@ -234,7 +266,7 @@ describe('kiosk boot after a Scanner', () => {
     const tag = await tagFor(QUAD);
     await kv.roster.set('h1', { status: 'active', state: null, q: tag });
     (kv.roster as unknown as ReturnType<typeof createMemoryKeyValue<unknown>>).set(`q:${tag}`, {
-      via: 'h1',
+      vias: ['h1'],
     });
     const kiosk = createKioskOffline({
       api: {} as never,

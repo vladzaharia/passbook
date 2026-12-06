@@ -1,4 +1,3 @@
-import type { Mode } from '../../../shared/contracts/common.ts';
 import { derivedHmacKey } from '../../platform/crypto.ts';
 import { AppError } from '../../platform/errors.ts';
 import { toBase64Url, toHex } from '../../platform/ids.ts';
@@ -24,10 +23,10 @@ async function deviceKey(
   return new Uint8Array(await crypto.subtle.sign('HMAC', root, encoder.encode(frame)));
 }
 
-/** The 32-hex tag a device matches a typed code against: HMAC(K_dev, canonical Q), truncated. */
+/** The 6-hex tag a device matches a typed code against: HMAC(K_dev, canonical Q), truncated. */
 async function tagOf(key: CryptoKey, quad: string): Promise<string> {
   const mac = await crypto.subtle.sign('HMAC', key, encoder.encode(quad));
-  return toHex(new Uint8Array(mac)).slice(0, 32);
+  return toHex(new Uint8Array(mac)).slice(0, 6);
 }
 
 export interface RosterQuads {
@@ -58,27 +57,30 @@ export async function rosterQuads(
   for (const pass of passes) {
     const row = rows.get(pass.id);
     if (!row) continue;
-    let fullKey: string | null;
+    // A row under a retired key root, or a seal gone missing, costs that pass its tag, not the roster.
     try {
-      fullKey = await scanCodeOf(ctx, {
+      const fullKey = await scanCodeOf(ctx, {
         id: pass.id,
         orgId: actor.orgId,
         scanCode: pass.scan_code,
       });
+      if (fullKey === null) continue;
+      const quad = await quadOf(ctx.env, {
+        source: 'pass',
+        orgId: actor.orgId,
+        mode: actor.mode,
+        fullKey,
+        ...row,
+      });
+      tags.set(pass.id, await tagOf(key, quad));
     } catch (error) {
-      if (!(error instanceof AppError) || error.code !== 'SCAN_CODE_SEAL_MISSING') throw error;
+      if (
+        !(error instanceof AppError) ||
+        (error.code !== 'SCAN_CODE_SEAL_MISSING' && error.code !== 'MAC_ROOT_UNAVAILABLE')
+      )
+        throw error;
       ctx.log.error('quad.code_unavailable', { code: error.code, orgId: actor.orgId });
-      continue;
     }
-    if (fullKey === null) continue;
-    const quad = await quadOf(ctx.env, {
-      source: 'pass',
-      orgId: actor.orgId,
-      mode: actor.mode,
-      fullKey,
-      ...row,
-    });
-    tags.set(pass.id, await tagOf(key, quad));
   }
   return { key: toBase64Url(raw), tags };
 }
