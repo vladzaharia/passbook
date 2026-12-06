@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { IdSchema, TimestampSchema } from './common.ts';
+import { QuadCodeSchema } from './quad-code.ts';
 
 /** `used` is reserved and never written: single use lives on the pass. Removing it would break clients. */
 export const PRINT_STATUSES = ['active', 'voided', 'used'] as const;
@@ -39,6 +40,8 @@ export const PassPrintSchema = z.object({
   claimedAt: TimestampSchema.nullable(),
   /** The paper size of the active print's design (`cr80`, `a4`); only the list sets it. */
   size: z.string().optional(),
+  /** The print's 8-character code, derived on read; absent when it cannot be derived. */
+  quadCode: QuadCodeSchema.nullable().optional(),
 });
 export type PassPrint = z.infer<typeof PassPrintSchema>;
 

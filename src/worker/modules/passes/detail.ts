@@ -5,6 +5,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { holderChannels } from '../channels/gate.ts';
 import { listOutboxForPass } from '../delivery/repo.ts';
 import { isPreviewOnlyOrg } from '../developer/fence.ts';
+import { quadCodeOfPass } from '../quad-codes/service.ts';
 import { seesAccountEmails } from './account-email.ts';
 import { replacedBy } from './assets.ts';
 import { resolveTemplate } from './builder.ts';
@@ -183,6 +184,7 @@ export async function detailOf(
   const detail = {
     ...toSummary(pass),
     pushBudget: await pushBudgetOf(ctx, pass.id),
+    quadCode: await quadCodeOfPass(ctx, pass),
     ownerName: owner?.name ?? null,
     ownerEmail: withEmail ? (owner?.email ?? null) : owner ? pass.holderEmail : null,
     personalization: pass.personalization,

@@ -9,6 +9,7 @@ import { ensurePlatformIdentity } from '../identities/repo.ts';
 import { PLATFORM_IDENTITY_ID } from '../identities/resolver.ts';
 import { withGuestCode } from '../kiosk/guest-code.ts';
 import { indexKioskLookup } from '../kiosk/lookup-hook.ts';
+import { planPassQuad } from '../quad-codes/service.ts';
 import type { TemplateRelease } from '../templates/releases.ts';
 import { assertAccessInput } from './access-input.ts';
 import { brandedOrg } from './brand-layer.ts';
@@ -179,6 +180,7 @@ export async function createPassRowWithRelease(
       ...(p.replacement ? { replacement: true } : {}),
       scanCode: minted.digest,
       scanCodeSeal: minted.seal,
+      quad: await planPassQuad(ctx, { id, orgId: p.orgId, mode: p.mode }, scanCode),
       barcodeHash: artifact.barcodeHash,
       lookupHash: artifact.lookupHash,
       credentialKeysetCommitment: keysetCommitment,

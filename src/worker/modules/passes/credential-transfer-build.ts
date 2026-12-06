@@ -4,6 +4,8 @@ import { tokenMac } from '../../platform/capability-token.ts';
 import { credentialAad, decryptSecretText, loadKekRing } from '../../platform/crypto.ts';
 import { ConflictError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import type { QuadPlan } from '../quad-codes/repo.ts';
+import { planPassQuad } from '../quad-codes/service.ts';
 import {
   activeRelease,
   requireApprovedRelease,
@@ -163,6 +165,8 @@ interface NewCredentials {
   /** What the column stores for it. */
   scanCodeDigest: string;
   scanCodeSeal: ScanCodeSeal;
+  /** The QuadCode row the new code takes. */
+  quad: QuadPlan;
 }
 export interface TransferBuild {
   credentials: NewCredentials;
@@ -202,6 +206,7 @@ export async function buildTransfer(
     scanCode: minted.code,
     scanCodeDigest: minted.digest,
     scanCodeSeal: minted.seal,
+    quad: await planPassQuad(ctx, p, minted.code),
   };
   if (
     credentials.serial === p.serial ||

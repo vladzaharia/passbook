@@ -6,6 +6,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { redactDetail } from '../audit/redact.ts';
 import { grantIssuanceInsert } from '../delivery/repo-issuance.ts';
 import { sanitizeEventData } from '../events/record.ts';
+import { insertQuadRow } from '../quad-codes/repo.ts';
 import { insertedPassRevisionPart } from './repo-create-read.ts';
 import { insertScanCodeSeal } from './repo-scan-code-seal.ts';
 import { grantPassInsert } from './repo-write-insert-statement.ts';
@@ -31,6 +32,7 @@ export async function addCreateStatements(
   const insert = grantPassInsert(g, row, ownerUserId);
   g.assert('stale', [exists('passes', { id: row.id })]);
   insertScanCodeSeal(g, row.id, row.scanCode, row.scanCodeSeal);
+  if (row.quad) insertQuadRow(g, row.quad, row.now, row.scanCode);
   g.include(...sealPart('pass', row.id, row.downloadToken, row.tokenSeal, { holder: g.pinned }));
   g.include(...sealPart('apple-auth', row.id, row.authToken, row.authSeal, { holder: g.pinned }));
   if (row.sendEmail && row.holderEmail) {
