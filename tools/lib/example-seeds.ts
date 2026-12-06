@@ -33,6 +33,7 @@ import {
 import { CATALOG_SEEDS } from './example-seeds-catalog.ts';
 import { COLLECT_SEEDS } from './example-seeds-collect.ts';
 import { DEV_ACCESS_SEEDS } from './example-seeds-dev-access.ts';
+import { IDENTIFY_SEEDS } from './example-seeds-identify.ts';
 import { IDP_SEEDS } from './example-seeds-idp.ts';
 import { OVERLAY_SEEDS } from './example-seeds-overlay.ts';
 import { PURCHASE_SEEDS } from './example-seeds-purchases.ts';
@@ -201,6 +202,7 @@ export const SEEDS: Record<string, unknown> = {
   ...USAGE_SEEDS,
   ...PURCHASE_SEEDS,
   ...OVERLAY_SEEDS,
+  ...IDENTIFY_SEEDS,
   ...QUOTE_SEEDS,
   ...COLLECT_SEEDS,
   ...WALLET_HEALTH_SEEDS,

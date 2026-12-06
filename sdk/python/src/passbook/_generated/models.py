@@ -3403,10 +3403,23 @@ __all__ = [
     "ScanningSessionsUpdateParamsSettingsCustomer",
     "ScanningSessionsUpdateParamsSettingsTags",
     "ScanningSessionsUpdateResult",
+    "ScansListItem3",
+    "ScansListItem4",
+    "ScansListItem51",
+    "ScansListItem61",
     "ScansListResponse",
     "ScansListResponse1",
     "ScansListResponse2",
+    "ScansListResponse3",
+    "ScansListResponse3ItemsItem",
+    "ScansListResponse4",
+    "ScansListResponse4ItemsItem",
+    "ScansListResponse5",
+    "ScansListResponse5ItemsItem1",
+    "ScansListResponse6",
+    "ScansListResponse6ItemsItem1",
     "ScansListResult",
+    "ScansRetrieveIdentifyResponse",
     "ScansUndoParams",
     "SessionActivity",
     "SessionActivityItemsItem",
@@ -22063,6 +22076,7 @@ class ScanCounts(_Model):
     event: _Dict[str, _Any] | None
     place: _Dict[str, _Any] | None = None
     byType: _List[ScanCountsByTypeItem] | None = None
+    identified: int | None = None
     asOf: int
     configRev: int
 
@@ -25351,6 +25365,74 @@ class ScanningSessionsUpdateParamsSettingsTags(_Model):
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
     offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
 
+class ScansListItem3(_Model):
+    id: str
+    at: int
+    kind: _Literal["identify"] | str
+    outcome: _Literal["identified", "not_found", "refused"] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    via: _Literal["scan", "lookup", "help"] | str
+    method: _Literal["camera", "wedge", "nfc", "manual", "auto", None] | str
+    passId: str | None
+    templateId: str | None
+    scannerId: str | None
+    scannerName: str | None
+    usedScanId: str | None
+    passTitle: str | None
+    templateName: str | None
+    staffId: str | None
+    staffName: str | None
+    apiKeyId: str | None
+    helpRequestId: str | None
+
+class ScansListItem4(_Model):
+    id: str
+    at: int
+    kind: _Literal["identify"] | str
+    outcome: _Literal["identified", "not_found", "refused"] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    via: _Literal["scan", "lookup", "help"] | str
+    method: _Literal["camera", "wedge", "nfc", "manual", "auto", None] | str
+    passId: str | None
+    templateId: str | None
+    scannerId: str | None
+    scannerName: str | None
+    usedScanId: str | None
+
+class ScansListItem51(_Model):
+    id: str
+    at: int
+    kind: _Literal["identify"] | str
+    outcome: _Literal["identified", "not_found", "refused"] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    via: _Literal["scan", "lookup", "help"] | str
+    method: _Literal["camera", "wedge", "nfc", "manual", "auto", None] | str
+    passId: str | None
+    templateId: str | None
+    scannerId: str | None
+    scannerName: str | None
+    usedScanId: str | None
+    passTitle: str | None
+    templateName: str | None
+    staffId: str | None
+    staffName: str | None
+    apiKeyId: str | None
+    helpRequestId: str | None
+
+class ScansListItem61(_Model):
+    id: str
+    at: int
+    kind: _Literal["identify"] | str
+    outcome: _Literal["identified", "not_found", "refused"] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    via: _Literal["scan", "lookup", "help"] | str
+    method: _Literal["camera", "wedge", "nfc", "manual", "auto", None] | str
+    passId: str | None
+    templateId: str | None
+    scannerId: str | None
+    scannerName: str | None
+    usedScanId: str | None
+
 class ScansListResponse1(_Model):
     items: _List[ScanRecord]
     nextCursor: str | None
@@ -25358,6 +25440,110 @@ class ScansListResponse1(_Model):
 class ScansListResponse2(_Model):
     items: _List[ScanFeedRow]
     nextCursor: str | None
+
+class ScansListResponse3(_Model):
+    items: _List[ScansListResponse3ItemsItem]
+    nextCursor: str | None
+
+class ScansListResponse3ItemsItem(_Model):
+    id: str
+    at: int
+    kind: _Literal["identify"] | str
+    outcome: _Literal["identified", "not_found", "refused"] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    via: _Literal["scan", "lookup", "help"] | str
+    method: _Literal["camera", "wedge", "nfc", "manual", "auto", None] | str
+    passId: str | None
+    templateId: str | None
+    scannerId: str | None
+    scannerName: str | None
+    usedScanId: str | None
+    passTitle: str | None
+    templateName: str | None
+    staffId: str | None
+    staffName: str | None
+    apiKeyId: str | None
+    helpRequestId: str | None
+
+class ScansListResponse4(_Model):
+    items: _List[ScansListResponse4ItemsItem]
+    nextCursor: str | None
+
+class ScansListResponse4ItemsItem(_Model):
+    id: str
+    at: int
+    kind: _Literal["identify"] | str
+    outcome: _Literal["identified", "not_found", "refused"] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    via: _Literal["scan", "lookup", "help"] | str
+    method: _Literal["camera", "wedge", "nfc", "manual", "auto", None] | str
+    passId: str | None
+    templateId: str | None
+    scannerId: str | None
+    scannerName: str | None
+    usedScanId: str | None
+
+class ScansListResponse5(_Model):
+    items: _List[ScansListResponse5ItemsItem1 | ScanRecord]
+    nextCursor: str | None
+
+class ScansListResponse5ItemsItem1(_Model):
+    id: str
+    at: int
+    kind: _Literal["identify"] | str
+    outcome: _Literal["identified", "not_found", "refused"] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    via: _Literal["scan", "lookup", "help"] | str
+    method: _Literal["camera", "wedge", "nfc", "manual", "auto", None] | str
+    passId: str | None
+    templateId: str | None
+    scannerId: str | None
+    scannerName: str | None
+    usedScanId: str | None
+    passTitle: str | None
+    templateName: str | None
+    staffId: str | None
+    staffName: str | None
+    apiKeyId: str | None
+    helpRequestId: str | None
+
+class ScansListResponse6(_Model):
+    items: _List[ScansListResponse6ItemsItem1 | ScanFeedRow]
+    nextCursor: str | None
+
+class ScansListResponse6ItemsItem1(_Model):
+    id: str
+    at: int
+    kind: _Literal["identify"] | str
+    outcome: _Literal["identified", "not_found", "refused"] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    via: _Literal["scan", "lookup", "help"] | str
+    method: _Literal["camera", "wedge", "nfc", "manual", "auto", None] | str
+    passId: str | None
+    templateId: str | None
+    scannerId: str | None
+    scannerName: str | None
+    usedScanId: str | None
+
+class ScansRetrieveIdentifyResponse(_Model):
+    id: str
+    at: int
+    kind: _Literal["identify"] | str
+    outcome: _Literal["identified", "not_found", "refused"] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    via: _Literal["scan", "lookup", "help"] | str
+    method: _Literal["camera", "wedge", "nfc", "manual", "auto", None] | str
+    passId: str | None
+    templateId: str | None
+    scannerId: str | None
+    scannerName: str | None
+    usedScanId: str | None
+    passTitle: str | None
+    templateName: str | None
+    staffId: str | None
+    staffName: str | None
+    apiKeyId: str | None
+    helpRequestId: str | None
 
 class ScansUndoParams(_Model):
     idempotencyKey: str
@@ -29068,7 +29254,7 @@ ScanningSessionsUpdateBody = ScanningSessionsUpdateParams
 
 ScanningSessionsUpdateResult = ScanningSessionDetail
 
-ScansListResponse = ScansListResponse1 | ScansListResponse2
+ScansListResponse = ScansListResponse1 | ScansListResponse2 | ScansListResponse3 | ScansListResponse4 | ScansListResponse5 | ScansListResponse6
 
 ScansListResult = ScansListResponse
 

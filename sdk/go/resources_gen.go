@@ -5529,7 +5529,7 @@ func newScansResource(c *core) *ScansResource {
 	}
 }
 
-// List List scans (admins) or the scan feed (API keys with scans:read) `GET /api/v1/scans`
+// List List scans (admins) or the scan feed (API keys with scans:read); `kind` adds identifies `GET /api/v1/scans`
 func (r *ScansResource) List(ctx context.Context, query *ScansListQuery, opts ...RequestOption) *Pager[any] {
 	return newPager[any](r.c, call{method: "GET", path: "/api/v1/scans", query: queryValues(query)}, "cursor", opts)
 }

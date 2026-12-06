@@ -3397,6 +3397,15 @@
       ]
     },
     {
+      "code": "IDENTIFY_DEVICE",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "IDENTITY_ALREADY_PROVISIONED",
       "statuses": [
         409

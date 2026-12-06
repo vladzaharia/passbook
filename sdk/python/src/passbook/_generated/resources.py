@@ -5143,8 +5143,8 @@ class ScansResource:
         created_before: int | None | None = None,
         kind: _Literal["scan", "identify", "all"] | None = None,
         **opts: _Unpack[RequestOptions],
-    ) -> Page[m.ScanRecord | m.ScanFeedRow]:
-        """List scans (admins) or the scan feed (API keys with scans:read) `GET /api/v1/scans`"""
+    ) -> Page[m.ScanRecord | m.ScanFeedRow | m.ScansListItem3 | m.ScansListItem4 | m.ScansListItem51 | m.ScanRecord | m.ScansListItem61 | m.ScanFeedRow]:
+        """List scans (admins) or the scan feed (API keys with scans:read); `kind` adds identifies `GET /api/v1/scans`"""
         return self._core.paginate("GET", "/api/v1/scans", query={"cursor": cursor, "limit": limit, "q": q, "scannerId": scanner_id, "staffId": staff_id, "eventId": event_id, "templateId": template_id, "passId": pass_id, "outcome": outcome, "reason": reason, "from": from_, "to": to, "createdAfter": created_after, "createdBefore": created_before, "kind": kind}, result=m.ScansListResult, cursor_param="cursor", **opts)
 
 

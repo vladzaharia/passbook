@@ -923,6 +923,12 @@
     "fix": "Use a signed-in Scanner or Operator device, then send the request again.",
     "retryable": false
   },
+  "IDENTIFY_DEVICE": {
+    "title": "Look up not available here",
+    "when": "The device is a kiosk, customer or monitor screen, and the setting turns Look up on.",
+    "fix": "Use a scanner or operator device, or set Look up to off.",
+    "retryable": false
+  },
   "LINKAGE_ALREADY_DECIDED": {
     "title": "Finding already decided",
     "when": "The linkage finding was already combined or dismissed.",

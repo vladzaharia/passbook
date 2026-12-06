@@ -3115,6 +3115,10 @@
     "resource": "scans",
     "method": "retrieve"
   },
+  "scans.getScansIdentifiesById": {
+    "resource": "scans",
+    "method": "retrieveIdentify"
+  },
   "scans.getScansExport": {
     "resource": "scans",
     "method": "export"

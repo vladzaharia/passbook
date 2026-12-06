@@ -8,7 +8,7 @@ export class ScansResource {
     this.core = core;
   }
 
-  /** List scans (admins) or the scan feed (API keys with scans:read) `GET /api/v1/scans` */
+  /** List scans (admins) or the scan feed (API keys with scans:read); `kind` adds identifies `GET /api/v1/scans` */
   list(query?: ScansListQuery, options?: RequestOptions): PagePromise<ScansListResult> {
     return this.core.paginate({ method: 'GET', path: '/api/v1/scans', query }, 'cursor', options);
   }
