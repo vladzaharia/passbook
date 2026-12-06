@@ -16537,6 +16537,7 @@
                         "level_too_low",
                         "rolling_failed",
                         "rolling_static",
+                        "code_not_accepted",
                         "already_done",
                         "cooldown",
                         "not_yet_valid",
