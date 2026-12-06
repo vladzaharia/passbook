@@ -12,7 +12,7 @@ import type { ClockPort } from '../machine/ports.ts';
 import type { Counts, ScanInput, ScanOutcome } from '../machine/types.ts';
 import { decide } from './decide.ts';
 import { rollingRosterForm, rosterHash } from './hash.ts';
-import { pendingOf, type QueueStore } from './queue-store.ts';
+import { pendingOf, QueueRefusedError, type QueueStore } from './queue-store.ts';
 import { type QueueView, queueView } from './queue-view.ts';
 import type { RosterApi, RosterStore } from './roster.ts';
 import { type BatchApi, syncQueue } from './sync.ts';
@@ -170,15 +170,22 @@ export function createOfflineController(d: OfflineDeps) {
       });
       if (verdict.door) {
         const staffId = d.staffId?.();
-        await d.queue.add({
-          key,
-          scannerId: d.scannerId,
-          code,
-          method: input.method,
-          clientTs: now,
-          door: verdict.door,
-          ...(staffId ? { staffId } : {}),
-        });
+        try {
+          await d.queue.add({
+            key,
+            scannerId: d.scannerId,
+            code,
+            method: input.method,
+            clientTs: now,
+            door: verdict.door,
+            ...(staffId ? { staffId } : {}),
+          });
+        } catch (error) {
+          if (!(error instanceof QueueRefusedError)) throw error;
+          // No seal key: the read is not kept and the door says it needs a connection.
+          d.emit.outcome(key, localOutcome('system', 'network', d.counts()));
+          return;
+        }
         if (verdict.markIn) for (const h of hashes) await d.roster.markIn(h, dayOf(now));
       }
       d.emit.outcome(key, verdict.outcome);

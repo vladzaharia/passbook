@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-05",
+  "changes": [
+    {
+      "key": "GET /api/v1/scan/tags/writes/{id}/hold new operation",
+      "class": "additive",
+      "operationId": "scan.getScanTagsWritesByIdHold",
+      "op": "GET /api/v1/scan/tags/writes/{id}/hold",
+      "change": "new operation",
+      "note": "New: the native app checks a live tag write or setup hold of this scanner, sending the held tag's UID in x-tag-uid."
+    }
+  ]
+}

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { type CustomerViewOptions, okHeadline, renderCustomerView } from './customer.ts';
-import { customerIssues } from './customer-issues.ts';
+import {
+  type CustomerViewOptions,
+  customerScope,
+  okHeadline,
+  renderCustomerView,
+} from './customer.ts';
+import { bannedForCustomer, customerIssues } from './customer-issues.ts';
 import type { ScanDisplayDoc } from './schema.ts';
 import { FORMAT, NOW, scopeOf } from './test-kit.ts';
 
@@ -221,5 +226,23 @@ describe('renderCustomerView', () => {
     expect(failures).toHaveLength(1);
     expect(view.panel).toBeNull();
     expect(view.greet).toBeNull();
+  });
+
+  it('keeps exactly the access keys the customer may bind', () => {
+    const access = {
+      plan: 'Gold',
+      kind: 'plan',
+      zone: 'Pool',
+      closesAt: 1,
+      nextOpenAt: 2,
+      until: 3,
+      hours: '6-9',
+      visits: { used: 1, limit: 2, left: 1 },
+    };
+    const out = customerScope({ ...scopeOf(), access } as never).access as Record<string, unknown>;
+    const allowed = Object.keys(access).filter((k) => !bannedForCustomer(`access.${k}`));
+    expect(Object.keys(out).sort()).toEqual(allowed.sort());
+    expect(out).not.toHaveProperty('zone');
+    expect(out).not.toHaveProperty('hours');
   });
 });

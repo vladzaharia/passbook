@@ -1,0 +1,181 @@
+{
+  "date": "2026-12-05",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/nfc/bindings/{bindingId} 200.keyedBy: field added",
+      "class": "additive",
+      "operationId": "nfc-tags.deleteNfcBindingsByBindingId",
+      "op": "DELETE /api/v1/nfc/bindings/{bindingId}",
+      "change": "200.keyedBy: field added",
+      "note": "Tags report keyedBy, who keyed the tag."
+    },
+    {
+      "key": "GET /api/v1/nfc/keysets 200.items[].pageKeying: field added",
+      "class": "additive",
+      "operationId": "nfc-keysets.getNfcKeysets",
+      "op": "GET /api/v1/nfc/keysets",
+      "change": "200.items[].pageKeying: field added",
+      "note": "Keysets report pageKeying, how the keyset keys the tag page."
+    },
+    {
+      "key": "GET /api/v1/nfc/passes/{passId}/tags 200.items[].keyedBy: field added",
+      "class": "additive",
+      "operationId": "nfc-tags.getNfcPassesByPassIdTags",
+      "op": "GET /api/v1/nfc/passes/{passId}/tags",
+      "change": "200.items[].keyedBy: field added",
+      "note": "Tags report keyedBy, who keyed the tag."
+    },
+    {
+      "key": "GET /api/v1/nfc/tags 200.items[].keyedBy: field added",
+      "class": "additive",
+      "operationId": "nfc-tags.getNfcTags",
+      "op": "GET /api/v1/nfc/tags",
+      "change": "200.items[].keyedBy: field added",
+      "note": "Tags report keyedBy, who keyed the tag."
+    },
+    {
+      "key": "GET /api/v1/nfc/tags optional parameter query:keyedBy added",
+      "class": "additive",
+      "operationId": "nfc-tags.getNfcTags",
+      "op": "GET /api/v1/nfc/tags",
+      "change": "optional parameter query:keyedBy added",
+      "note": "Tag list filters by keyedBy."
+    },
+    {
+      "key": "GET /api/v1/nfc/tags/{id} 200.keyedBy: field added",
+      "class": "additive",
+      "operationId": "nfc-tags.getNfcTagsById",
+      "op": "GET /api/v1/nfc/tags/{id}",
+      "change": "200.keyedBy: field added",
+      "note": "Tags report keyedBy, who keyed the tag."
+    },
+    {
+      "key": "GET /api/v1/nfc/users/{userId}/tags 200.items[].keyedBy: field added",
+      "class": "additive",
+      "operationId": "nfc-tags.getNfcUsersByUserIdTags",
+      "op": "GET /api/v1/nfc/users/{userId}/tags",
+      "change": "200.items[].keyedBy: field added",
+      "note": "Tags report keyedBy, who keyed the tag."
+    },
+    {
+      "key": "PATCH /api/v1/nfc/bindings/{bindingId} 200.keyedBy: field added",
+      "class": "additive",
+      "operationId": "nfc-tags.patchNfcBindingsByBindingId",
+      "op": "PATCH /api/v1/nfc/bindings/{bindingId}",
+      "change": "200.keyedBy: field added",
+      "note": "Tags report keyedBy, who keyed the tag."
+    },
+    {
+      "key": "PATCH /api/v1/nfc/tags/{id} 200.keyedBy: field added",
+      "class": "additive",
+      "operationId": "nfc-tags.patchNfcTagsById",
+      "op": "PATCH /api/v1/nfc/tags/{id}",
+      "change": "200.keyedBy: field added",
+      "note": "Tags report keyedBy, who keyed the tag."
+    },
+    {
+      "key": "POST /api/v1/nfc/keysets 201.pageKeying: field added",
+      "class": "additive",
+      "operationId": "nfc-keysets.postNfcKeysets",
+      "op": "POST /api/v1/nfc/keysets",
+      "change": "201.pageKeying: field added",
+      "note": "Keysets report pageKeying, how the keyset keys the tag page."
+    },
+    {
+      "key": "POST /api/v1/nfc/keysets body|0.pageKeying: optional input field added",
+      "class": "additive",
+      "operationId": "nfc-keysets.postNfcKeysets",
+      "op": "POST /api/v1/nfc/keysets",
+      "change": "body|0.pageKeying: optional input field added",
+      "note": "Keysets report pageKeying, how the keyset keys the tag page."
+    },
+    {
+      "key": "POST /api/v1/nfc/keysets body|1.pageKeying: optional input field added",
+      "class": "additive",
+      "operationId": "nfc-keysets.postNfcKeysets",
+      "op": "POST /api/v1/nfc/keysets",
+      "change": "body|1.pageKeying: optional input field added",
+      "note": "Keysets report pageKeying, how the keyset keys the tag page."
+    },
+    {
+      "key": "POST /api/v1/nfc/keysets/{id}/disable 200.pageKeying: field added",
+      "class": "additive",
+      "operationId": "nfc-keysets.postNfcKeysetsByIdDisable",
+      "op": "POST /api/v1/nfc/keysets/{id}/disable",
+      "change": "200.pageKeying: field added",
+      "note": "Keysets report pageKeying, how the keyset keys the tag page."
+    },
+    {
+      "key": "POST /api/v1/nfc/keysets/{id}/keys/{version}/retire 200.pageKeying: field added",
+      "class": "additive",
+      "operationId": "nfc-keysets.postNfcKeysetsByIdKeysByVersionRetire",
+      "op": "POST /api/v1/nfc/keysets/{id}/keys/{version}/retire",
+      "change": "200.pageKeying: field added",
+      "note": "Keysets report pageKeying, how the keyset keys the tag page."
+    },
+    {
+      "key": "POST /api/v1/nfc/keysets/{id}/keys/{version}/revoke 200.pageKeying: field added",
+      "class": "additive",
+      "operationId": "nfc-keysets.postNfcKeysetsByIdKeysByVersionRevoke",
+      "op": "POST /api/v1/nfc/keysets/{id}/keys/{version}/revoke",
+      "change": "200.pageKeying: field added",
+      "note": "Keysets report pageKeying, how the keyset keys the tag page."
+    },
+    {
+      "key": "POST /api/v1/nfc/keysets/{id}/reenrol 200.keyset.pageKeying: field added",
+      "class": "additive",
+      "operationId": "nfc-keysets.postNfcKeysetsByIdReenrol",
+      "op": "POST /api/v1/nfc/keysets/{id}/reenrol",
+      "change": "200.keyset.pageKeying: field added",
+      "note": "Keysets report pageKeying, how the keyset keys the tag page."
+    },
+    {
+      "key": "POST /api/v1/nfc/keysets/{id}/rotate 200.pageKeying: field added",
+      "class": "additive",
+      "operationId": "nfc-keysets.postNfcKeysetsByIdRotate",
+      "op": "POST /api/v1/nfc/keysets/{id}/rotate",
+      "change": "200.pageKeying: field added",
+      "note": "Keysets report pageKeying, how the keyset keys the tag page."
+    },
+    {
+      "key": "POST /api/v1/nfc/passes/{passId}/tags 200.keyedBy: field added",
+      "class": "additive",
+      "operationId": "nfc-tags.postNfcPassesByPassIdTags",
+      "op": "POST /api/v1/nfc/passes/{passId}/tags",
+      "change": "200.keyedBy: field added",
+      "note": "Tags report keyedBy, who keyed the tag."
+    },
+    {
+      "key": "POST /api/v1/nfc/passes/{passId}/tags/assign 200.keyedBy: field added",
+      "class": "additive",
+      "operationId": "nfc-tags.postNfcPassesByPassIdTagsAssign",
+      "op": "POST /api/v1/nfc/passes/{passId}/tags/assign",
+      "change": "200.keyedBy: field added",
+      "note": "Tags report keyedBy, who keyed the tag."
+    },
+    {
+      "key": "POST /api/v1/nfc/tags/{id}/lost 200.keyedBy: field added",
+      "class": "additive",
+      "operationId": "nfc-tags.postNfcTagsByIdLost",
+      "op": "POST /api/v1/nfc/tags/{id}/lost",
+      "change": "200.keyedBy: field added",
+      "note": "Tags report keyedBy, who keyed the tag."
+    },
+    {
+      "key": "POST /api/v1/nfc/tags/{id}/restore 200.keyedBy: field added",
+      "class": "additive",
+      "operationId": "nfc-tags.postNfcTagsByIdRestore",
+      "op": "POST /api/v1/nfc/tags/{id}/restore",
+      "change": "200.keyedBy: field added",
+      "note": "Tags report keyedBy, who keyed the tag."
+    },
+    {
+      "key": "POST /api/v1/nfc/tags/{id}/retire 200.keyedBy: field added",
+      "class": "additive",
+      "operationId": "nfc-tags.postNfcTagsByIdRetire",
+      "op": "POST /api/v1/nfc/tags/{id}/retire",
+      "change": "200.keyedBy: field added",
+      "note": "Tags report keyedBy, who keyed the tag."
+    }
+  ]
+}

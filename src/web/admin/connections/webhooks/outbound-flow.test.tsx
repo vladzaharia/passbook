@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MODE_HEADER } from '@/shared/contracts/common.ts';
 import { resetModeForTests, setMode } from '../../../lib/mode.ts';
-import { json, renderApp } from '../../../lib/test-utils.tsx';
+import { json, membershipFixture, problem, renderApp } from '../../../lib/test-utils.tsx';
 import { CONNECTOR } from '../../passes/test-fixtures.ts';
 import { comeBack, returnTarget } from './outbound-return.ts';
 import { type Calls, endpoint, hooks, manager } from './test-fixtures.ts';
@@ -24,14 +24,15 @@ describe('every way in lands in the wizard, on the outbound path', () => {
   ])('%s', async (path) => {
     await open(path, []);
     expect(await screen.findByRole('heading', { name: 'Where to send', level: 2 })).toBeVisible();
-    expect(screen.getByRole('group', { name: 'On your server' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Send to your server', level: 1 })).toBeVisible();
+    expect(screen.getByRole('navigation', { name: 'Steps' })).toBeVisible();
   });
 
   it('opens in Test, where endpoints live, with no picker to go back to', async () => {
     setMode('test');
     await open('/admin/o/org1/connections/webhooks/new', []);
     expect(await screen.findByRole('heading', { name: 'Where to send', level: 2 })).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Change type' })).toBeNull();
   });
 
   it('sends the Test mode header on tenant requests when opened in Test', async () => {
@@ -47,7 +48,7 @@ describe('every way in lands in the wizard, on the outbound path', () => {
     }
   });
 
-  it('is the Send events tile of the picker, and Back returns to it', async () => {
+  it('is the Send events tile of the picker, and Change type returns to it', async () => {
     const user = userEvent.setup();
     const calls: Calls[] = [];
     await open(
@@ -62,9 +63,9 @@ describe('every way in lands in the wizard, on the outbound path', () => {
       }),
     );
     await user.click(await screen.findByRole('radio', { name: /Send to your server/ }));
-    await user.click(screen.getByRole('button', { name: 'Set up sending' }));
+    await user.click(await screen.findByRole('button', { name: 'Set up sending' }));
     expect(await screen.findByRole('heading', { name: 'Where to send', level: 2 })).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Back' }));
+    await user.click(screen.getByRole('button', { name: 'Change type' }));
     expect(await screen.findByRole('radio', { name: /Send to your server/ })).toBeVisible();
   });
 });
@@ -73,15 +74,111 @@ describe('resuming an endpoint that exists', () => {
   it.each([
     '/admin/connections/webhooks/we1/setup',
     '/admin/o/org1/connections/webhooks/we1/setup',
-  ])('%s opens at Verify, with the first phase and the secret done', async (path) => {
+  ])('%s opens on the server steps, with the secret already shown once', async (path) => {
     await open(path, []);
-    expect(
-      await screen.findByRole('heading', { name: 'Check the signature', level: 2 }),
-    ).toBeVisible();
+    expect(await screen.findByText("Check each request's signature")).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Copy signing secret' })).toBeNull();
     expect(screen.getByRole('heading', { name: 'Set up your server', level: 1 })).toBeVisible();
     expect(screen.getByRole('button', { name: 'New secret' })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Add endpoint' })).toBeNull();
+  });
+
+  it('keeps the rotation form out of any wizard form, and a new secret creates nothing', async () => {
+    const user = userEvent.setup();
+    const calls: Calls[] = [];
+    await open('/admin/connections/webhooks/we1/setup', calls);
+    const button = await screen.findByRole('button', { name: 'New secret' });
+    expect(document.querySelectorAll('form form')).toHaveLength(0);
+    await user.click(button);
+    expect(calls.some((c) => c.method === 'POST' && c.path === '/api/v1/webhook-endpoints')).toBe(
+      false,
+    );
+  });
+});
+
+describe('a refused address', () => {
+  it("returns to Endpoint with the server's reason", async () => {
+    const user = userEvent.setup();
+    const calls: Calls[] = [];
+    await open(
+      '/admin/o/org1/connections/webhooks/new',
+      calls,
+      hooks(calls, undefined, {
+        '/api/v1/webhook-endpoints': (url, init) =>
+          (init?.method ?? 'GET').toUpperCase() === 'POST' && !url.searchParams.get('validate')
+            ? problem(422, 'UNSAFE_URL', 'That host is not allowed.')
+            : json({ items: [], nextCursor: null }),
+      }),
+    );
+    await user.type(
+      await screen.findByRole('textbox', { name: /URL/ }),
+      'https://hooks.example.com/x',
+    );
+    const next = async () => user.click(await screen.findByRole('button', { name: 'Next' }));
+    await next();
+    await next();
+    await user.click(await screen.findByRole('button', { name: 'Add endpoint' }));
+    expect(await screen.findByText('That host is not allowed.')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Where to send', level: 2 })).toBeVisible();
+  });
+});
+
+describe('switching organization', () => {
+  it('drops the old endpoint and its reveal', async () => {
+    const user = userEvent.setup();
+    const calls: Calls[] = [];
+    const other = membershipFixture('org2', { orgName: 'Other', orgSlug: 'other' });
+    const { router } = await renderApp('/admin/o/org1/connections/webhooks/new', {
+      session: 'admin',
+      memberships: [manager, other],
+      selectedOrg: 'org1',
+      handlers: hooks(calls),
+    });
+    await user.type(
+      await screen.findByRole('textbox', { name: /URL/ }),
+      'https://hooks.example.com/x',
+    );
+    const next = async () => user.click(await screen.findByRole('button', { name: 'Next' }));
+    await next();
+    await next();
+    await user.click(await screen.findByRole('button', { name: 'Add endpoint' }));
+    expect(await screen.findByRole('button', { name: 'Copy signing secret' })).toBeVisible();
+    await router.navigate({
+      to: '/admin/o/$orgId/connections/webhooks/new',
+      params: { orgId: 'org2' },
+    });
+    expect(await screen.findByRole('heading', { name: 'Where to send', level: 2 })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Copy signing secret' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'New secret' })).toBeNull();
+  });
+});
+
+describe('other refusals', () => {
+  it('sends an unknown template back to Events, not to the URL', async () => {
+    const user = userEvent.setup();
+    const calls: Calls[] = [];
+    await open(
+      '/admin/o/org1/connections/webhooks/new',
+      calls,
+      hooks(calls, undefined, {
+        '/api/v1/webhook-endpoints': (url, init) =>
+          (init?.method ?? 'GET').toUpperCase() === 'POST' && !url.searchParams.get('validate')
+            ? problem(422, 'UNKNOWN_TEMPLATE', 'A template was not found.', [
+                { path: 'templateIds', message: 'A template was not found.' },
+              ])
+            : json({ items: [], nextCursor: null }),
+      }),
+    );
+    await user.type(
+      await screen.findByRole('textbox', { name: /URL/ }),
+      'https://hooks.example.com/x',
+    );
+    const next = async () => user.click(await screen.findByRole('button', { name: 'Next' }));
+    await next();
+    await next();
+    await user.click(await screen.findByRole('button', { name: 'Add endpoint' }));
+    expect(await screen.findByText('A template was not found.')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Choose events', level: 2 })).toBeVisible();
   });
 });
 
@@ -153,7 +250,8 @@ describe('a sandbox at its endpoint quota', () => {
           }),
       }),
     });
-    expect(await screen.findByText('3 of 3 endpoints. Delete one to add another.')).toBeVisible();
+    expect(await screen.findByText('3 of 3 endpoints')).toBeVisible();
+    expect(screen.getByText('Delete one to add another.')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Next' })).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByText('Endpoint limit reached.')).toBeVisible();
   });
@@ -177,19 +275,14 @@ describe('the way back', () => {
       await screen.findByRole('textbox', { name: /URL/ }),
       'https://hooks.example.com/x',
     );
-    const next = () => user.click(screen.getByRole('button', { name: 'Next' }));
+    const next = async () => user.click(await screen.findByRole('button', { name: 'Next' }));
     await next();
     await next();
     await user.click(await screen.findByRole('button', { name: 'Add endpoint' }));
-    await user.click(await screen.findByRole('checkbox', { name: 'I saved the secret' }));
-    await next();
-    await next();
+    expect(await screen.findByRole('button', { name: 'Copy signing secret' })).toBeVisible();
     await user.click(await screen.findByRole('button', { name: 'Send test' }));
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Done' })).not.toHaveAttribute('aria-disabled'),
-    );
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Done' })).toBeVisible());
     await user.click(screen.getByRole('button', { name: 'Done' }));
-    await user.click(await screen.findByRole('button', { name: 'Open endpoint' }));
     expect(assign).toHaveBeenCalledWith('/workbench/o/org1/events?tab=endpoints#we-new');
     vi.unstubAllGlobals();
   });

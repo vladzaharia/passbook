@@ -2,7 +2,6 @@ import { env } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { makeEnv } from '../../../../test/helpers/index.ts';
 import { createFixtureIdentity } from '../../../passkit/testing/fixture-identity.ts';
-import type { SigningMaterial } from '../../../passkit/types.ts';
 import { first } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { createLogger, nullLogger } from '../../platform/log.ts';
@@ -10,7 +9,7 @@ import { ensurePlatformIdentity } from './repo.ts';
 import { createEnvIdentityResolver, PLATFORM_IDENTITY_ID, readEnvIdentity } from './resolver.ts';
 
 let appEnv: AppEnv;
-let rotatedIdentity: SigningMaterial;
+let rotatedIdentity: Awaited<ReturnType<typeof createFixtureIdentity>>;
 beforeAll(async () => {
   appEnv = await makeEnv();
   rotatedIdentity = await createFixtureIdentity();

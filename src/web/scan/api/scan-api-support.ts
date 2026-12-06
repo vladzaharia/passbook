@@ -74,7 +74,7 @@ export type ScanRequest = <S extends z.ZodType>(
 ) => Promise<z.infer<S>>;
 
 /**
- * Adds the believed type to every request and reports a `DEVICE_TYPE_CHANGED` answer. Never retried.
+ * Adds the believed type to every request and reports a 409 or 403 answer (the switch reads its code). Never retried.
  * The live WebSocket and the pass preview send none; a missing header passes the fence.
  */
 export function typedFetch(deps: ScanApiDeps) {
@@ -90,7 +90,7 @@ export function typedFetch(deps: ScanApiDeps) {
           }
         : init,
     );
-    if (res.status === 409) deps.typeChanged?.(res.clone?.());
+    if (res.status === 409 || res.status === 403) deps.typeChanged?.(res.clone?.());
     return res;
   }) as typeof fetch;
 }
