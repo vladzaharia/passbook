@@ -541,23 +541,15 @@ describe('route guards in the app', () => {
     expect(
       await screen.findByRole('heading', { name: 'Page not found', level: 1 }),
     ).toBeInTheDocument();
-    const art = container.querySelector('[data-art]');
-    expect(art).toHaveAttribute('data-art', 'wallet');
-    expect(art).toHaveAttribute('data-state', 'lost');
+    expect(container.querySelector('.ec[data-slug="not-found"]')).not.toBeNull();
+    expect(container.querySelector('[data-error-stage="not-found"]')).not.toBeNull();
   });
 
   it('renders the admin not found page as the holder one, with a palette search', async () => {
     const user = userEvent.setup();
     const { container } = await renderApp('/admin/nope', { session: 'admin' });
-    expect(
-      await screen.findByRole('heading', { name: 'Page not found', level: 1 }),
-    ).toBeInTheDocument();
-    // A route not found is the lost buddy peeking (an item not found mends the torn pass).
-    const buddy = container.querySelector('main [data-buddy]');
-    expect(buddy).toHaveAttribute('data-scene', 'peek');
-    expect(buddy?.querySelector('[data-art="wallet"]')).toHaveAttribute('data-state', 'lost');
-    expect(buddy?.querySelector('[data-art="torn"]')).toBeNull();
-    expect(container.querySelector('main [data-part="w"]')).toHaveAttribute('data-mood', 'sad');
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
+    expect(container.querySelector('.ec[data-audience="console"]')).not.toBeNull();
     expect(screen.getByRole('link', { name: 'Go to Overview' })).toBeInTheDocument();
     await user.click(within(screen.getByRole('main')).getByRole('button', { name: 'Search' }));
     expect(await screen.findByRole('combobox', { name: 'Search' })).toBeInTheDocument();
@@ -567,7 +559,9 @@ describe('route guards in the app', () => {
     const { findByRole } = await renderApp('/', {
       handlers: { '/api/v1/session': () => new Response('boom', { status: 500 }) },
     });
-    expect(await findByRole('alert')).toHaveTextContent('Something went wrong. Try again.');
+    expect(
+      await findByRole('heading', { name: 'Something broke on our side', level: 1 }),
+    ).toBeInTheDocument();
   });
 });
 

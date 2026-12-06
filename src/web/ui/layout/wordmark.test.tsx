@@ -90,7 +90,7 @@ describe('every wordmark wears the face', () => {
     await renderApp('/', {
       handlers: { '/api/v1/session': () => new Response('boom', { status: 500 }) },
     });
-    await screen.findByRole('alert');
+    await screen.findByRole('heading', { name: 'Something broke on our side', level: 1 });
     expectFace(screen.getByRole('link', { name: 'PassBook' }));
   });
 });

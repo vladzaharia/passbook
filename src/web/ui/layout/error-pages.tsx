@@ -1,24 +1,21 @@
 import { type ErrorComponentProps, Link, useRouter, useRouterState } from '@tanstack/react-router';
-import { LayoutDashboard, LogIn, Search, WalletCards } from 'lucide-react';
+import { LayoutDashboard, LogIn, WalletCards } from 'lucide-react';
 import { useEffect } from 'react';
+import type { ErrorAudience } from '@/shared/copy/error-card.ts';
 import { AUTH_PAGE_COPY } from '@/shared/copy/sign-in.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { isApiError } from '../../lib/errors.ts';
 import { isAdminPath } from '../../lib/guards.ts';
 import { usePalette } from '../../lib/palette.ts';
 import { signOut, useSession } from '../../lib/session.ts';
-import { StateArt } from '../art/state-art.tsx';
 import { Button } from '../button.tsx';
-import { ErrorState, isChunkLoadError } from '../error-state.tsx';
-import { HostedCard } from '../hosted-card.tsx';
+import { ErrorCard, type ErrorCardProps } from '../error-card/error-card.tsx';
+import { isChunkLoadError } from '../error-state.tsx';
 import { StateView } from '../state-view.tsx';
 import { AppShell } from './app-shell.tsx';
 import { PORTAL_BAR } from './portal-layout.tsx';
-import { Wordmark } from './wordmark.tsx';
 
-// Words, art and action weights match the SSR pages (worker/ssr/error-page.tsx): outline ways back.
-
-const useInAdmin = () => useRouterState({ select: (s) => isAdminPath(s.location.pathname) });
+// Failures render the error card (ui/error-card); the pages below keep their own words for access.
 
 const ToMyPasses = () => (
   <Button variant="outline" asChild>
@@ -132,55 +129,61 @@ export function ScopeRefusal({
   );
 }
 
-/**
- * A route that is not there: the hosted card, the same markup and sheet as the SSR 404
- * (ui/hosted-card.tsx). Outside the console the page is bare, so the card's band is the one brand;
- * the console's header carries its own.
- */
-export function NotFoundPage() {
-  const inAdmin = useInAdmin();
-  const palette = usePalette();
-  const { session } = useSession();
-  const signedOut = session !== undefined && !session.authenticated;
-  return (
-    <HostedCard
-      inline={inAdmin}
-      state="lost"
-      brand={inAdmin ? null : <Wordmark hello={false} size="lg" />}
-      scene={<StateArt name="lost" size="xl" playOnLoad />}
-      title={STATE_COPY.pageNotFound}
-    >
-      {inAdmin ? (
-        <div className="flex flex-col gap-2">
-          {palette ? (
-            <Button variant="outline" iconStart={<Search aria-hidden />} onClick={palette.open}>
-              {STATE_COPY.search}
-            </Button>
-          ) : null}
-          <Button asChild variant="outline">
-            <Link to="/admin">
-              <LayoutDashboard aria-hidden />
-              {STATE_COPY.goToOverview}
-            </Link>
-          </Button>
-        </div>
-      ) : session === undefined ? null : signedOut ? (
-        <Button variant="outline" asChild>
-          <Link to="/login" reloadDocument>
-            <LogIn aria-hidden />
-            {AUTH_PAGE_COPY.signIn}
-          </Link>
-        </Button>
-      ) : (
-        <ToMyPasses />
-      )}
-    </HostedCard>
-  );
+/** The card's audience from where the failure happened. */
+function audienceOf(pathname: string): ErrorAudience {
+  if (isAdminPath(pathname)) return 'console';
+  return pathname.startsWith('/workbench') || pathname.startsWith('/developers')
+    ? 'developer'
+    : 'holder';
 }
 
 /**
- * Route error component: 403 gets the forbidden page; a chunk that failed to load (offline,
- * deploy) asks for a reload and keeps the shell; everything else is an ErrorState.
+ * The error card with this app's actions wired: search opens the palette, switching accounts signs
+ * out, Polaris ID or the holder sign-in opens from here. In the console the card sits in the page;
+ * elsewhere it is the page, with the stage mount behind it.
+ */
+function AppErrorCard(props: ErrorCardProps) {
+  const { pathname, href } = useRouterState({
+    select: (s) => ({ pathname: s.location.pathname, href: s.location.href }),
+  });
+  const palette = usePalette();
+  const { authed } = useSession();
+  const audience = audienceOf(pathname);
+  const inConsole = audience === 'console';
+  const hrefs = {
+    home: inConsole ? '/admin' : '/',
+    'sign-in': inConsole ? `/auth/oidc/start?next=${encodeURIComponent(href)}` : '/login',
+    ...props.hrefs,
+  };
+  const onAction = (id: string) => {
+    if (id === 'search' && palette) palette.open();
+    else if (id === 'switch-account') void signOut(authed?.csrfToken, { next: href });
+    else return props.onAction?.(id);
+    return true;
+  };
+  return (
+    <ErrorCard
+      audience={audience}
+      size={inConsole ? 'embedded' : 'auto'}
+      stage={!inConsole}
+      landmark={false}
+      path={pathname}
+      {...props}
+      hrefs={hrefs}
+      onAction={onAction}
+    />
+  );
+}
+
+/** A route that is not there. */
+export function NotFoundPage() {
+  return <AppErrorCard slug="not-found" status={404} />;
+}
+
+/**
+ * Route error component: 403 gets the forbidden page; Polaris ID sign-in its own; everything else
+ * is the card for the error's status. A chunk that failed to load (offline, deploy) asks for a
+ * reload and keeps the shell.
  */
 export function RouteError({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
@@ -202,16 +205,27 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
   }, [offlineFailure, chunk, reset, router]);
   if (isApiError(error) && error.code === 'IDP_SIGN_IN_REQUIRED') return <PolarisIdPage />;
   if (isApiError(error) && error.isForbidden) return <ForbiddenPage />;
+  const retry = () => {
+    reset();
+    void router.invalidate();
+  };
   if (chunk) {
+    return <AppErrorCard slug="stale-app" onRetry={() => window.location.reload()} />;
+  }
+  if (isApiError(error)) {
+    const wait = error.retryAfter;
     return (
-      <ErrorState
-        title={STATE_COPY.pageLoadFailed}
-        onRetry={() => window.location.reload()}
-        retryLabel={STATE_COPY.reload}
+      <AppErrorCard
+        status={error.status}
+        code={error.code}
+        requestId={error.requestId}
+        onRetry={retry}
+        retrySeconds={wait}
+        {...(error.status === 429 && wait ? { retryMode: 'wait' as const } : {})}
       />
     );
   }
-  return <ErrorState error={error} onRetry={reset} />;
+  return <AppErrorCard slug="unknown" code="client_error" onRetry={retry} retryMode={null} />;
 }
 
 /**
