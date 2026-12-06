@@ -2,8 +2,10 @@ import { DEV_COPY } from '../../../shared/copy/developers.ts';
 import { opUrl, PATHS } from '../../../shared/developers.ts';
 import { wbHref } from '../../../shared/workbench.ts';
 import { operations } from '../model/dates.ts';
+import { errorExample } from '../model/error-example.ts';
 import { pagePath } from '../model/markdown.ts';
 import type { ErrorEntry, Site } from '../model/types.ts';
+import { JsonBlock } from '../ui/code.tsx';
 import { MethodPill } from '../ui/method-pill.tsx';
 
 export function Head({ title, line }: { title: string; line?: string }) {
@@ -94,7 +96,7 @@ export function ErrorsIndex({ site }: { site: Site }) {
                           <a href={`${PATHS.errors}/${e.code}`}>{e.code}</a>
                         </td>
                         <td className="mono">{e.statusText ?? e.status ?? ''}</td>
-                        <td>{e.fix || e.title}</td>
+                        <td>{e.fix}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -127,18 +129,15 @@ export function ErrorEntryView({ entry }: { entry: ErrorEntry }) {
           {DEV_COPY.reference.seeInLogs}
         </a>
       </div>
-      {entry.fix ? (
-        <>
-          <h2 className="h2 mt8">Fix</h2>
-          <p className="mt2 prose">{entry.fix}</p>
-        </>
-      ) : null}
-      {entry.when ? (
-        <>
-          <h2 className="h2 mt8">When</h2>
-          <p className="mt2 prose">{entry.when}</p>
-        </>
-      ) : null}
+      <h2 className="h2 mt8">What happened</h2>
+      <p className="mt2 prose">{entry.when}</p>
+      <h2 className="h2 mt8">What to do</h2>
+      <p className="mt2 prose">{entry.fix}</p>
+      <h2 className="h2 mt8">Example</h2>
+      <p className="muted sm mt2">Base members. The detail varies, and some codes add members.</p>
+      <div className="mt4">
+        <JsonBlock json={errorExample(entry)} label={`${entry.code} problem+json`} />
+      </div>
       {entry.usedBy.length > 0 ? (
         <>
           <h2 className="h2 mt8">Returned by</h2>

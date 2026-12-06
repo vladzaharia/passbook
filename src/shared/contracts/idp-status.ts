@@ -56,4 +56,6 @@ export const IdpStatusSchema = z.object({
   lastScimAt: TimestampSchema.nullable(),
   drift: z.record(z.string(), z.number().int()),
   breakerOpen: z.boolean(),
+  /** The binding can add and remove protected members (platform admins); null when it did not answer. */
+  protectedMembers: z.boolean().nullable(),
 });

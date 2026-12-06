@@ -10277,6 +10277,9 @@ export type PlatformAdminsListResponse = {
   items: Array<{
     subject: string;
     userId: string | null;
+    name: string | null;
+    email: string | null;
+    pinned: boolean;
     source: "passbook" | "polaris_id";
     createdAt: number | null;
     pending: boolean;
@@ -13561,6 +13564,8 @@ export type PlatformGroupsMembersCreateResponse = {
   id: string;
   subject: string;
   userId: string | null;
+  name: string | null;
+  email: string | null;
   source: "manual" | "invitation" | "derived";
   createdAt: number;
 };
@@ -13574,6 +13579,8 @@ export type PlatformGroupsMembersListResponse = {
     id: string;
     subject: string;
     userId: string | null;
+    name: string | null;
+    email: string | null;
     source: "manual" | "invitation" | "derived";
     createdAt: number;
   }>;
@@ -13745,6 +13752,7 @@ export type PlatformIdpRetrieveResponse = {
   lastScimAt: number | null;
   drift: Record<string, number>;
   breakerOpen: boolean;
+  protectedMembers: boolean | null;
 };
 
 export type PlatformIdpScimBreakerClearResponse = {
@@ -15214,6 +15222,9 @@ export type PlatformUsersAccessRetrieveResponse = {
   userId: string;
   connected: boolean;
   platformAdmin: boolean;
+  adminGrant: boolean;
+  adminPending: boolean;
+  inUsersGroup: boolean;
   disabled: boolean;
   linked: boolean;
   account: {
@@ -15655,6 +15666,9 @@ export type PlatformUsersRolesRemoveExternalResponse = {
   userId: string;
   connected: boolean;
   platformAdmin: boolean;
+  adminGrant: boolean;
+  adminPending: boolean;
+  inUsersGroup: boolean;
   disabled: boolean;
   linked: boolean;
   account: {
@@ -15693,6 +15707,9 @@ export type PlatformUsersRolesSetResponse = {
   userId: string;
   connected: boolean;
   platformAdmin: boolean;
+  adminGrant: boolean;
+  adminPending: boolean;
+  inUsersGroup: boolean;
   disabled: boolean;
   linked: boolean;
   account: {
@@ -21406,6 +21423,7 @@ export type ScanningSession = {
     closesAt: number | null;
   };
   remoteApprovals: boolean;
+  requirePractice: "off" | "offer" | "required";
   createdAt: number;
   updatedAt: number;
   deviceCount: number;
@@ -21503,6 +21521,7 @@ export type ScanningSessionDetail = {
     closesAt: number | null;
   };
   remoteApprovals: boolean;
+  requirePractice: "off" | "offer" | "required";
   createdAt: number;
   updatedAt: number;
   deviceCount: number;

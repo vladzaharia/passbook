@@ -1,0 +1,268 @@
+/* M1 Accepted here. Props-only; colours come from the host's --ink, --org, --stage (fallbacks keep it usable alone). */
+.sm-mod {
+  --sm-ink: var(--ink, currentColor);
+  --sm-org: var(--org, var(--accent, currentColor));
+  font-family: inherit;
+}
+.sm-acc {
+  --cw: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--sm-ink);
+}
+.sm-acc-S {
+  --cw: 44px;
+}
+.sm-acc-L {
+  --cw: 70px;
+}
+.sm-acc.sm-row {
+  flex-direction: row;
+  gap: 20px;
+}
+.sm-fan {
+  margin-top: 10px;
+  position: relative;
+  flex: none;
+  width: calc(var(--cw) * (1 + (var(--n) - 1) * 0.8));
+  height: calc(var(--cw) * 1.4375 * 1.08);
+}
+.sm-pc {
+  position: absolute;
+  left: calc(var(--j) * var(--cw) * 0.8);
+  bottom: calc(var(--cw) * 0.06);
+  width: var(--cw);
+  aspect-ratio: 64 / 92;
+  rotate: calc((var(--j) - var(--m)) * 3deg);
+  transform-origin: 50% 130%;
+  border-radius: calc(var(--cw) * 0.0625);
+  z-index: calc(10 - var(--j));
+  box-shadow:
+    0 calc(var(--cw) * 0.06) calc(var(--cw) * 0.14) calc(var(--cw) * -0.04) rgb(0 0 0 / 0.42),
+    0 0 0 1px color-mix(in srgb, var(--sm-ink) 10%, transparent);
+}
+.sm-pc > .pc-root,
+.sm-pc .sm-sil {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.sm-pc .pc-root {
+  height: auto;
+}
+.sm-pc .pc-card {
+  box-shadow: none;
+}
+.sm-pc:not(:first-child) .pc-card {
+  gap: 0;
+}
+.sm-stk {
+  box-shadow: none;
+  background: none;
+}
+.sm-se {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--sm-edge, #7e8699);
+  translate: calc(var(--k) * var(--cw) * 0.1) calc(var(--k) * var(--cw) * -0.06);
+  z-index: calc(5 - var(--k));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--sm-ink) 14%, transparent),
+    0 calc(var(--cw) * 0.04) calc(var(--cw) * 0.1) calc(var(--cw) * -0.04) rgb(0 0 0 / 0.4);
+}
+.sm-stk b small {
+  font-size: 0.5em;
+  font-weight: 700;
+}
+.sm-stk b span {
+  line-height: 1;
+}
+.sm-stk b {
+  flex-direction: column;
+  gap: 1px;
+  align-content: center;
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--cw) * 0.34);
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+}
+/* One card lifts at a time. */
+@media (prefers-reduced-motion: no-preference) {
+  .sm-pc:not(.sm-stk) {
+    animation: var(--an) calc(var(--n) * 2.4s) cubic-bezier(0.45, 0, 0.55, 1) calc(var(--j) * 2.4s)
+      infinite both;
+  }
+  .sm-fan[style*="--n: 3"] {
+    --an: sm-lift3;
+  }
+  .sm-fan[style*="--n: 4"] {
+    --an: sm-lift4;
+  }
+  .sm-fan[style*="--n: 5"] {
+    --an: sm-lift5;
+  }
+  .sm-fan[style*="--n: 6"] {
+    --an: sm-lift6;
+  }
+}
+@keyframes sm-lift3 {
+  0%,
+  33.4%,
+  100% {
+    translate: 0 0;
+  }
+  7%,
+  26% {
+    translate: 0 -14%;
+    z-index: 20;
+  }
+}
+@keyframes sm-lift4 {
+  0%,
+  25%,
+  100% {
+    translate: 0 0;
+  }
+  5.5%,
+  19.5% {
+    translate: 0 -14%;
+    z-index: 20;
+  }
+}
+@keyframes sm-lift5 {
+  0%,
+  20%,
+  100% {
+    translate: 0 0;
+  }
+  4.5%,
+  15.5% {
+    translate: 0 -14%;
+    z-index: 20;
+  }
+}
+@keyframes sm-lift6 {
+  0%,
+  16.7%,
+  100% {
+    translate: 0 0;
+  }
+  3.8%,
+  13% {
+    translate: 0 -14%;
+    z-index: 20;
+  }
+}
+
+.sm-acc {
+  --th: 112px;
+  gap: 12px;
+  width: 100%;
+}
+.sm-acc-S {
+  --th: 88px;
+}
+.sm-acc-L {
+  --th: 138px;
+}
+.sm-tiles {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(var(--t), minmax(88px, 200px));
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Four tiles that do not fit one row go 2x2, never 3+1. */
+@container (max-width: 420px) {
+  .sm-tiles[style*="--t: 4"] {
+    grid-template-columns: repeat(2, minmax(88px, 200px));
+  }
+}
+.sm-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--th) * 0.08);
+  height: var(--th);
+  min-width: 0;
+  padding: 0 8px;
+  border-radius: 16px;
+  background: var(--raised, color-mix(in srgb, var(--sm-ink) 6%, transparent));
+  border: 1px solid var(--border, color-mix(in srgb, var(--sm-ink) 16%, transparent));
+}
+.sm-tile svg {
+  height: calc(var(--th) * 0.55);
+  width: auto;
+  aspect-ratio: 1;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sm-tile svg .ln {
+  stroke: var(--sm-ink);
+  stroke-width: 2.4;
+}
+.sm-tile svg .org {
+  fill: var(--sm-org);
+}
+.sm-tile svg .pg {
+  fill: #fff;
+}
+.sm-tile svg path.pg {
+  stroke: #7a8296;
+  stroke-width: 2.4;
+}
+.sm-tile svg .gr {
+  fill: #aeb4c4;
+}
+.sm-tile svg .card {
+  fill: #f59e0b;
+}
+.sm-tile svg .chip {
+  fill: #fff;
+  opacity: 0.85;
+}
+.sm-tile svg .wh {
+  stroke: #fff;
+  stroke-width: 2.6;
+}
+.sm-tile b {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--sm-ink);
+  text-align: center;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.sm-acc-L .sm-tile b {
+  font-size: 1.0625rem;
+}
+.sm-names {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink2, var(--sm-ink));
+  text-align: center;
+}
+.sm-title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: center;
+  color: var(--muted, var(--sm-ink));
+  opacity: 0.85;
+}

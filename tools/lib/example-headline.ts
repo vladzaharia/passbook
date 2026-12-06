@@ -64,8 +64,20 @@ const MEMBER = {
   id: '0193a1b2-7c00-7000-8000-4e9c1a7b5d32',
   subject: 'b8e3f1c2-5d4a-4e7b-9c1d-2a3b4c5d6e7f',
   userId: '0193a1b2-7c00-7000-8000-0000000000b1',
+  name: 'Ada Okafor',
+  email: 'ada@example.com',
   source: 'manual',
   createdAt: 1764000000000,
+};
+const ADMIN_MEMBER = {
+  subject: MEMBER.subject,
+  userId: MEMBER.userId,
+  name: MEMBER.name,
+  email: MEMBER.email,
+  pinned: false,
+  source: 'passbook',
+  createdAt: 1764000000000,
+  pending: false,
 };
 
 /** `<operationId> <request|response>` to its example. */
@@ -187,6 +199,10 @@ export const HEADLINE: Record<string, unknown> = {
   'polaris-groups.postPlatformIdpGroupsByKeyRules response': RULE,
   'polaris-groups.getPlatformIdpGroupsByKeyMembers response': {
     items: [MEMBER],
+    nextCursor: null,
+  },
+  'polaris-groups.getPlatformIdpGroupsPlatformAdminMembers response': {
+    items: [ADMIN_MEMBER],
     nextCursor: null,
   },
   'polaris-groups.postPlatformIdpGroupsByKeyMembers request': { userId: MEMBER.userId },
