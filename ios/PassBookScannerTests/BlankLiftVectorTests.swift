@@ -74,11 +74,6 @@ final class BlankLiftVectorTests: XCTestCase {
             var outcome = "skipped", code: String?
             if let apdu = f["apdu"] as? String {
                 guard wasActive else { XCTAssertEqual(expect, "skipped", label); continue }
-                if expect == "sent", apdu.uppercased().hasPrefix("FF") {
-                    // `FF xx` reader pseudo-APDUs pass the list but never reach a built-in card: the shell refuses them by design.
-                    XCTAssertTrue(ApduAllowList.isAllowed(apdu, intent: .program), label)
-                    continue
-                }
                 s.tag.answers[apdu.uppercased()] = ApduAllowList.bytes(try XCTUnwrap(f["response"] as? String))
                 let before = s.tag.sent.count
                 s.machine.relay(id: "a\(n)", session: "S\(sessions.firstIndex { $0 === s }!)", apdus: [apdu])
