@@ -180,7 +180,7 @@ function stringFor(key: string, kind: string, ctx: Ctx): string | undefined {
     [/^currency$/, 'USD'],
     [/^(sha|sha1)$/, () => hex(`${ctx.op}${k}`, 40)],
     [
-      /^(candidateHash|contentHash|sourceReleaseHash|providerIdentityHash|hash)$/,
+      /^(candidateHash|contentHash|sourceReleaseHash|providerIdentityHash|part2Sha256|hash)$/,
       () => hex(`${ctx.op}${k}`, 64),
     ],
     [

@@ -4218,7 +4218,11 @@
         "start": "check_in"
       },
       "noteSuggestions": ["noteSuggestion"],
-      "resultFrame": false
+      "resultFrame": false,
+      "inputs": {
+        "nfc": false,
+        "externalReaders": false
+      }
     }
   },
   "scanners.postScanningSessionsByIdStaffKitDoorGuide": {

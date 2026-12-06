@@ -114,7 +114,7 @@ export const doorConfirm = (
 export function assertSessionLevel(kinds: AcceptedCodes | undefined, system: TagSystemId): void {
   if (levelAllows(kinds, assuranceOfSystem(system))) return;
   throw levelAllows(kinds, 'secure')
-    ? new ConflictError('This site takes secure tags only.', 'TAG_SECURE_REQUIRED')
+    ? new ConflictError('This site takes TrueTags only.', 'TAG_SECURE_REQUIRED')
     : new ConflictError('Tags are off at this site.', 'TAGS_OFF');
 }
 

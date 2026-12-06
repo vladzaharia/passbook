@@ -2991,6 +2991,7 @@ __all__ = [
     "ScanRosterSubjectsItemPItem",
     "ScanSession",
     "ScanSessionIdentify",
+    "ScanSessionInputs",
     "ScanSessionLevels",
     "ScanSessionOfflineSeal",
     "ScanSessionOrKiosk",
@@ -17220,6 +17221,7 @@ class PlatformInvitationsCreateParams(_Model):
     developer: bool | None = None
     support: bool | None = None
     personal: bool | None = None
+    platformAdmin: bool | None = None
     org: PlatformInvitationsCreateParamsOrg1 | PlatformInvitationsCreateParamsOrg2 | None = None
 
 class PlatformInvitationsCreateParamsOrg1(_Model):
@@ -17241,6 +17243,7 @@ class PlatformInvitationsCreateResponse(_Model):
     developer: bool
     support: bool
     personal: bool
+    platformAdmin: bool
     org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
@@ -17263,6 +17266,7 @@ class PlatformInvitationsListItem(_Model):
     developer: bool
     support: bool
     personal: bool
+    platformAdmin: bool
     org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
@@ -17288,6 +17292,7 @@ class PlatformInvitationsListResponseItemsItem(_Model):
     developer: bool
     support: bool
     personal: bool
+    platformAdmin: bool
     org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
@@ -17309,6 +17314,7 @@ class PlatformInvitationsResendResponse(_Model):
     developer: bool
     support: bool
     personal: bool
+    platformAdmin: bool
     org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
@@ -22507,10 +22513,15 @@ class ScanSession(_Model):
     identify: ScanSessionIdentify | None = None
     noteSuggestions: _List[str] | None = None
     resultFrame: bool | None = None
+    inputs: ScanSessionInputs | None = None
 
 class ScanSessionIdentify(_Model):
     allowed: bool
     start: _Literal["check_in", "identify"] | str
+
+class ScanSessionInputs(_Model):
+    nfc: bool | None = None
+    externalReaders: bool | None = None
 
 class ScanSessionLevels(_Model):
     signIn: _Literal["low", "medium", "high", "top"] | str

@@ -45,6 +45,7 @@ export function MembersPage() {
           <MembersPanel
             key={membership.orgId}
             org={{ id: membership.orgId, name: membership.orgName, personal: membership.personal }}
+            canManage={membership.capabilities.includes('org:manage')}
             inviteOpen={inviteOpen}
             onInviteOpenChange={(next) =>
               provision && next ? setProvisioning(true) : setInviteOpen(next)

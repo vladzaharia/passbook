@@ -60,13 +60,14 @@ export function useBarState({
   /** A badge tray waits for a tap: an iPhone opens its sheet on its own. */
   badge?: { view: string } | undefined;
 }): BarState {
+  const listening = badge?.view === 'listen';
   const hasCamera = useHasCamera();
   const paired = useReaderPaired();
   const off = useSyncExternalStore(subscribeNfc, nfcOff, () => false);
   const device = reader.kind === 'continuous' || reader.kind === 'sheet' ? reader.kind : null;
-  const controls = barControlsOf(
-    barFactsOf(session, { hasCamera, camera, readerPaired: paired, nfc: device }),
-  );
+  const facts = barFactsOf(session, { hasCamera, camera, readerPaired: paired, nfc: device });
+  const controls = barControlsOf(facts);
+  const autoOpen = autoOpensTag(facts.nfc.device, listening);
   useEffect(
     () =>
       runtime.onTagEnded((why) => {
@@ -74,10 +75,9 @@ export function useBarState({
       }),
     [runtime],
   );
-  const listening = badge?.view === 'listen';
   useEffect(() => {
-    if (autoOpensTag(device, listening)) runtime.readTag();
-  }, [listening, device, runtime]);
+    if (autoOpen) runtime.readTag();
+  }, [autoOpen, runtime]);
   return {
     controls,
     nfcOn: !off,

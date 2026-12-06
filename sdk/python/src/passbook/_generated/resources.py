@@ -3061,7 +3061,7 @@ class NfcTagProgramsResource:
         body: m.NfcTagProgramsCancelBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.NfcTagProgramsCancelResult:
-        """Stop setting up a Secure tag `POST /api/v1/nfc/tag-programs/{id}/abort`"""
+        """Stop setting up a TrueTag `POST /api/v1/nfc/tag-programs/{id}/abort`"""
         return self._core.request("POST", f"/api/v1/nfc/tag-programs/{_p(id)}/abort", body=body, result=m.NfcTagProgramsCancelResult, **opts)
 
     def complete(
@@ -3070,7 +3070,7 @@ class NfcTagProgramsResource:
         body: m.NfcTagProgramsCompleteBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.NfcTagProgramsCompleteResult:
-        """Finish setting up a Secure tag `POST /api/v1/nfc/tag-programs/{id}/result`"""
+        """Finish setting up a TrueTag `POST /api/v1/nfc/tag-programs/{id}/result`"""
         return self._core.request("POST", f"/api/v1/nfc/tag-programs/{_p(id)}/result", body=body, result=m.NfcTagProgramsCompleteResult, **opts)
 
     def confirm(

@@ -1,5 +1,6 @@
+import { useRouterState } from '@tanstack/react-router';
 import { Compass } from 'lucide-react';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { cn } from '../../lib/cn.ts';
 import { DropdownMenuItem } from '../dropdown-menu.tsx';
 import { IconButton } from '../icon-button.tsx';
@@ -37,12 +38,59 @@ export function ToursDot({ className }: { className?: string }) {
   );
 }
 
+/** How long "Tours are here" stays before it fades out by itself. */
+export const POINTER_MS = 5000;
+/** Covers the fade-out (`--wl-dur-exit`) before the pointer unmounts. */
+export const POINTER_FADE_MS = 200;
+
 /** "Tours are here", once, under the button (under the avatar on phones). */
 export function ToursPointer({ className }: { className?: string }) {
   const tours = useTours();
-  if (!tours?.pointer) return null;
+  const pathname = useRouterState({ select: (r) => r.location.pathname });
+  const shown = Boolean(tours?.pointer);
+  const clear = tours?.clearPointer;
+  const [leaving, setLeaving] = useState(false);
+  const first = useRef(pathname);
+
+  useEffect(() => {
+    if (!shown || !clear) return;
+    setLeaving(false);
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    let fade: ReturnType<typeof setTimeout> | undefined;
+    const hide = setTimeout(() => {
+      if (reduced) return clear();
+      setLeaving(true);
+      fade = setTimeout(clear, POINTER_FADE_MS);
+    }, POINTER_MS);
+    // Listen from the next tick, so the click or key that ended the tour does not dismiss it.
+    let listening: ReturnType<typeof setTimeout> | undefined = setTimeout(() => {
+      listening = undefined;
+      document.addEventListener('pointerdown', clear, true);
+      document.addEventListener('keydown', clear, true);
+    }, 0);
+    return () => {
+      clearTimeout(hide);
+      clearTimeout(fade);
+      clearTimeout(listening);
+      document.removeEventListener('pointerdown', clear, true);
+      document.removeEventListener('keydown', clear, true);
+    };
+  }, [shown, clear]);
+
+  useEffect(() => {
+    if (pathname !== first.current) {
+      first.current = pathname;
+      if (shown) clear?.();
+    }
+  }, [pathname, shown, clear]);
+
+  if (!shown) return null;
   return (
-    <span role="status" className={cn('wl-tours-pointer', className)}>
+    <span
+      role="status"
+      data-leaving={leaving || undefined}
+      className={cn('wl-tours-pointer', className)}
+    >
       Tours are here
     </span>
   );

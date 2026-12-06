@@ -1244,7 +1244,11 @@
         "start": "check_in"
       },
       "noteSuggestions": ["noteSuggestion"],
-      "resultFrame": false
+      "resultFrame": false,
+      "inputs": {
+        "nfc": false,
+        "externalReaders": false
+      }
     }
   },
   "scan.getScanSession": {
@@ -1627,7 +1631,11 @@
         "start": "check_in"
       },
       "noteSuggestions": ["noteSuggestion"],
-      "resultFrame": false
+      "resultFrame": false,
+      "inputs": {
+        "nfc": false,
+        "externalReaders": false
+      }
     }
   },
   "scan.getScanStaff": {
@@ -2031,7 +2039,11 @@
         "start": "check_in"
       },
       "noteSuggestions": ["noteSuggestion"],
-      "resultFrame": false
+      "resultFrame": false,
+      "inputs": {
+        "nfc": false,
+        "externalReaders": false
+      }
     }
   },
   "scan.deleteScanStaff": {
@@ -2414,7 +2426,11 @@
         "start": "check_in"
       },
       "noteSuggestions": ["noteSuggestion"],
-      "resultFrame": false
+      "resultFrame": false,
+      "inputs": {
+        "nfc": false,
+        "externalReaders": false
+      }
     }
   },
   "scan.postScanStaffPin": {
@@ -2799,7 +2815,11 @@
           "start": "check_in"
         },
         "noteSuggestions": ["noteSuggestion"],
-        "resultFrame": false
+        "resultFrame": false,
+        "inputs": {
+          "nfc": false,
+          "externalReaders": false
+        }
       }
     }
   },
@@ -5525,7 +5545,11 @@
         "start": "check_in"
       },
       "noteSuggestions": ["noteSuggestion"],
-      "resultFrame": false
+      "resultFrame": false,
+      "inputs": {
+        "nfc": false,
+        "externalReaders": false
+      }
     }
   },
   "scan.postScanDevicesByIdSignOut": {
@@ -5847,10 +5871,10 @@
       "version": "04040404040404040404040404040404040404040404040404040404",
       "sig": "abababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
       "auth1": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
-      "purpose": "blank",
       "transport": "builtin",
-      "keysetId": "0193a1b2-7c00-7000-8000-000000000041",
-      "idem": "program-0001"
+      "idem": "program-0001",
+      "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+      "keyingId": "0193a1b2-7c00-7000-8000-1d2ec3ffcb43"
     },
     "response": {
       "id": "0193a1b2-7c00-7000-8000-000000000043",
@@ -6560,7 +6584,11 @@
         "start": "check_in"
       },
       "noteSuggestions": ["noteSuggestion"],
-      "resultFrame": false
+      "resultFrame": false,
+      "inputs": {
+        "nfc": false,
+        "externalReaders": false
+      }
     }
   },
   "scan.postScanStaffBadgePin": {
@@ -6947,7 +6975,11 @@
         "start": "check_in"
       },
       "noteSuggestions": ["noteSuggestion"],
-      "resultFrame": false
+      "resultFrame": false,
+      "inputs": {
+        "nfc": false,
+        "externalReaders": false
+      }
     }
   },
   "scan.postScanStaffStepUp": {
@@ -7333,7 +7365,11 @@
         "start": "check_in"
       },
       "noteSuggestions": ["noteSuggestion"],
-      "resultFrame": false
+      "resultFrame": false,
+      "inputs": {
+        "nfc": false,
+        "externalReaders": false
+      }
     }
   },
   "scan.postScanApprovalsOverride": {
@@ -7452,41 +7488,6 @@
           "synced": false
         }
       ]
-    }
-  },
-  "scan.postScanTagsWrites": {
-    "request": {
-      "tag": {
-        "uid": "04A3B2C1D5E680",
-        "uidRandom": false,
-        "tech": "a",
-        "source": "native"
-      },
-      "lock": "password",
-      "typeId": "0193a1b2-7c00-7000-8000-233092fbc45b",
-      "idem": "write-0001",
-      "bind": {
-        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
-        "scope": "pass"
-      }
-    },
-    "response": {
-      "id": "0193a1b2-7c00-7000-8000-000000000043",
-      "tier": "secure",
-      "expiresAt": 1798790399999,
-      "payload": {
-        "type": "U",
-        "value": "Day pass"
-      },
-      "record": {
-        "bytes": "northwind",
-        "id": "96e1f0fd7c03dc1e625dfedca3157ffd"
-      },
-      "lock": "password",
-      "password": {
-        "pwd": "1a2b3c4d",
-        "pack": "5e6f"
-      }
     }
   },
   "scan.postScanTagsWritesByIdComplete": {
@@ -7781,6 +7782,24 @@
           ]
         }
       ]
+    }
+  },
+  "scan.postScanTagJobsByIdTags": {
+    "request": {
+      "idem": "idem ok ok",
+      "read": {
+        "uid": "04A3B2C1D5E680",
+        "uidRandom": false,
+        "tech": "a",
+        "source": "native"
+      }
+    },
+    "response": {
+      "linked": true,
+      "tier": "secure",
+      "hint": "0169",
+      "scope": "pass",
+      "bindingId": "0193a1b2-7c00-7000-8000-369dc80664c8"
     }
   },
   "scan.getScanAcceptedPasses": {

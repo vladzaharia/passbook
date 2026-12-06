@@ -46,6 +46,8 @@ function harness(
                 .sort()
                 .filter((r) => r > after)
                 .slice(0, limit),
+            unseen: async () => [],
+            counts: async () => ({ linked: 0, seen: 0, unseen: 0 }),
           },
         }
       : {}),
@@ -384,5 +386,17 @@ describe('mapping through the shared core', () => {
     const record = r?.changes[0]?.record ?? {};
     const out = applyMapping({ name: { from: '/Member Name' }, odd: { from: '/a~1b' } }, record);
     expect(out).toEqual({ name: 'Maya', odd: 'x' });
+  });
+});
+
+describe('skipRemovals', () => {
+  it('moves a cursor at its removals to done, keeping hash and check', () => {
+    expect(connector.skipRemovals?.('c1:gone:YQ:abc:g')).toBe('c1:done::abc:g');
+    expect(connector.skipRemovals?.('c1:gone::abc')).toBe('c1:done::abc');
+  });
+
+  it('returns null for any other cursor', () => {
+    expect(connector.skipRemovals?.(null)).toBeNull();
+    expect(connector.skipRemovals?.('c1:rows:3:abc')).toBeNull();
   });
 });

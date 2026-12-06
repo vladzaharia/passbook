@@ -2,7 +2,7 @@
 export const SCAN_SETTINGS_COPY = {
   tab: 'Settings',
   badges: 'Badges',
-  badgeSignIn: 'Badge sign-in',
+  badgeSignIn: 'BadgeIn',
   levels: 'Levels',
   signIn: 'Sign in',
   approve: 'Approve',
