@@ -4,7 +4,7 @@ import { assertOnMissing, effectiveOnMissing } from './on-missing-policy.ts';
 import type { ConnectionRow } from './repo.ts';
 
 const def = { type: 'http-json' };
-const list = { baseUrl: 'https://api.example.com', list: { path: '/members' } };
+const list = { baseUrl: 'https://api.example.com', list: { path: '/members', listing: 'feed' } };
 const flagged = { ...list, list: { path: '/members', deletedPointer: '/gone' } };
 
 describe('assertOnMissing', () => {

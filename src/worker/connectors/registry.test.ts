@@ -105,7 +105,13 @@ describe('built-in capability declarations', () => {
       [
         'http-json',
         {
-          read: { fetch: true, list: true, delta: true, objects: ['records'] },
+          read: {
+            fetch: true,
+            list: true,
+            delta: true,
+            missingFromSnapshot: true,
+            objects: ['records'],
+          },
           inbound: { webhook: 'manual' },
           auth: 'secret',
           poll: true,
