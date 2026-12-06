@@ -154,6 +154,8 @@ export const OrgSettingsSchema = z.object({
     .optional(),
   /** LiveCode colours: Foil Run, or the brand colours (needs `brand.liveCode`). Unset: Foil Run. */
   'branding.liveCode': z.enum(['foil', 'brand']).optional(),
+  /** White-label title of the printed Rehearsal Guide. Unset: "Rehearsal Guide". */
+  'rehearsal.title': PlainLineSchema(60).optional(),
   'support.email': z
     .string()
     .max(254)
