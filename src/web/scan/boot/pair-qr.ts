@@ -1,7 +1,8 @@
 import { crockfordCode } from '../../ui/code-field.tsx';
 
 export const PAIR_CODE_LENGTH = 10;
-export const MANAGER_SIGN_IN_HREF = '/login?next=/scan';
+/** Polaris ID, back to the scanner. */
+export const POLARIS_SIGN_IN_HREF = '/auth/oidc/start?next=%2Fscan';
 
 const CODE = /^[0-9A-Za-z\s-]+$/;
 

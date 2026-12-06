@@ -147,6 +147,7 @@ export const KIOSK_COPY = {
     unsentExit: 'Exit anyway',
     unsentKeep: 'Cancel',
     pinWrong: 'Wrong PIN. Try again.',
+    setPinFirst: 'Set a personal PIN first',
     pinReset: 'Your PIN was reset. Set a new one on a staff device.',
     paused: 'This Lobby is paused. Resume it first.',
     network: 'This network is not allowed. Use a staff device.',

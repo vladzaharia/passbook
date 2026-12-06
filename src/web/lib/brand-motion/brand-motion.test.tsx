@@ -78,9 +78,10 @@ const LENGTH: Record<string, number> = {
 };
 
 describe('signatures', () => {
-  it('gives every brand but QuadCode a signature', () => {
+  // Greenlight's motion is CSS only (the scanner never loads this engine).
+  it('gives every brand but QuadCode and Greenlight a signature', () => {
     expect(Object.keys(SIGNATURES).sort()).toEqual(
-      BRAND_IDS.filter((id) => id !== 'quadcode').sort(),
+      BRAND_IDS.filter((id) => id !== 'quadcode' && id !== 'greenlight').sort(),
     );
   });
 
