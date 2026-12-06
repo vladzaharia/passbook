@@ -263903,6 +263903,7 @@
           "SANDBOX_TEST_ONLY",
           "SCANNER_REPAIR",
           "SCANNER_UNAUTHENTICATED",
+          "SCAN_CODE_INVALID",
           "SCAN_CONFIG_CHANGED",
           "SCAN_IN_PROGRESS",
           "SCAN_OVERRIDE_TAKEN",
