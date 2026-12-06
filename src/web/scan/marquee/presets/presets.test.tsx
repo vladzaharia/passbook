@@ -1,134 +1,151 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-import { MarqueeScreen, type MarqueeScreenProps } from '../marquee-screen.tsx';
+import { render } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CUSTOMER_COPY } from '../../../../shared/copy/scan-customer.ts';
+import { SCREEN, type ScreenTone } from '../../result/screen-look.ts';
+import type { PresetId } from '../content.ts';
+import { defaultPreset, presetOverride, sizeClassOf } from '../defaults.ts';
+import { MarqueeScreen } from '../marquee-screen.tsx';
+import { SLOT } from '../slots.ts';
 
-const base = { replay: 0, brandName: 'Henry', logoUrl: null } as const;
-const show = (p: Partial<MarqueeScreenProps> & Pick<MarqueeScreenProps, 'tone'>) =>
-  render(<MarqueeScreen {...base} {...p} />).container;
+const PRESET_CLASS = { greeting: 'p3', line: 'p6', strip: 'p7' } as const;
+const TONES = Object.keys(SCREEN) as ScreenTone[];
+const base = { replay: 0, brandName: 'Rain City Fit', logoUrl: null };
 
-describe('V4 split lanes', () => {
-  it.each(['ready', 'checking', 'accepted', 'checkedOut', 'rejected'] as const)(
-    '%s draws two panes and one divider',
-    (tone) => {
-      const c = show({ tone, vstyle: 'v4' });
-      expect(c.querySelectorAll('.dv')).toHaveLength(1);
-      expect(c.querySelectorAll('.hf')).toHaveLength(2);
-    },
-  );
-  it('lights the entry pane for a go and the desk pane for a desk call', () => {
-    expect(
-      show({ tone: 'accepted', vstyle: 'v4' })
-        .querySelector('.hf[data-on]')
-        ?.getAttribute('data-side'),
-    ).toBe('l');
-    expect(
-      show({ tone: 'rejected', vstyle: 'v4' })
-        .querySelector('.hf[data-on]')
-        ?.getAttribute('data-side'),
-    ).toBe('r');
-  });
-  it('draws the frame only when a pane is lit', () => {
-    expect(show({ tone: 'ready', vstyle: 'v4' }).querySelector('.fr')).toBeNull();
-    expect(show({ tone: 'accepted', vstyle: 'v4' }).querySelector('.fr')).not.toBeNull();
-  });
-  it('keeps the system words on offline', () => {
-    const c = show({ tone: 'offline', vstyle: 'v4' });
-    expect(c.querySelector('.dv')).toBeNull();
-  });
-});
+const draw = (preset: PresetId, tone: ScreenTone, more = {}) =>
+  render(<MarqueeScreen {...base} tone={tone} preset={preset} {...more} />);
 
-describe('verdict styles on the stage', () => {
-  it('partial is the warn tone with a dot', () => {
-    const c = show({ tone: 'accepted', vstyle: 'v2', partial: true });
-    expect(c.querySelector('.layer')?.getAttribute('data-tone')).toBe('warn');
-    expect(c.querySelector('[data-partial]')).not.toBeNull();
+describe.each(['greeting', 'line', 'strip'] as const)('preset %s', (preset) => {
+  it('renders every slot kind', () => {
+    const kinds = new Set<string>();
+    for (const tone of TONES) {
+      const { container, unmount } = draw(preset, tone, {
+        draft: tone === 'review' ? { label: 'To pay', value: '$12.00' } : undefined,
+      });
+      const layer = container.querySelector('.layer');
+      expect(layer?.classList.contains(PRESET_CLASS[preset])).toBe(true);
+      expect(layer?.getAttribute('data-slot')).toBe(SLOT[tone].kind);
+      expect(container.querySelector('h1')?.textContent).toBeTruthy();
+      kinds.add(SLOT[tone].kind);
+      unmount();
+    }
+    expect(kinds.size).toBe(8);
   });
-  it('a hold has no name, time or reason', () => {
-    const c = show({
-      tone: 'attention',
-      vstyle: 'v6',
-      hold: true,
-      title: 'Dana',
-      note: 'Back at 9 PM',
-      sub: 'Your plan opens 9 AM.' as never,
-      lane: 'Lane 2',
+
+  it('paints the verdict word on the first frame, with no late class', () => {
+    const { container } = draw(preset, 'accepted', { eyebrow: 'Hi, Priya' });
+    expect(container.querySelector('h1')?.textContent).toBe(CUSTOMER_COPY.checkedIn);
+    expect(container.querySelector('.late')).toBeNull();
+  });
+
+  it('keeps a refused card anonymous', () => {
+    const { container } = draw(preset, 'rejected', {
+      title: 'Dana R. is expired',
+      eyebrow: 'Hi Dana',
+      note: 'Membership expired',
     });
-    expect(c.textContent).toContain('One moment');
-    expect(c.textContent).not.toMatch(/Dana|9 PM|plan opens|Lane 2/);
+    expect(container.textContent).not.toMatch(/Dana|expired/i);
+    expect(container.textContent).toContain(CUSTOMER_COPY.refusedLine);
   });
-  it('an unstaffed desk says one moment please and drops the route', () => {
-    const c = show({ tone: 'rejected', vstyle: 'v3', deskRoute: 'l', staffed: false });
-    expect(c.textContent).toContain('One moment please');
-    expect(c.textContent).not.toMatch(/Desk on your/);
+
+  it('says Waiting for connection offline, with no frame on offline, undone or hold', () => {
+    const off = draw(preset, 'offline');
+    expect(off.container.querySelector('h1')?.textContent).toBe(CUSTOMER_COPY.reconnecting);
+    expect(off.container.querySelector('.fr')).toBeNull();
+    off.unmount();
+    const undone = draw(preset, 'undone');
+    expect(undone.container.querySelector('.fr')).toBeNull();
+    undone.unmount();
+    const hold = draw(preset, 'accepted', { hold: true });
+    expect(hold.container.querySelector('h1')?.textContent).toBe(CUSTOMER_COPY.holdHeadline);
+    expect(hold.container.querySelector('.layer')?.getAttribute('data-slot')).toBe('hold');
+    expect(hold.container.querySelector('.fr')).toBeNull();
   });
-  it('V5 greets by first name only', () => {
-    show({ tone: 'accepted', vstyle: 'v5', person: 'Priya Nair' });
-    expect(screen.getByRole('heading', { name: 'Welcome, Priya' })).toBeTruthy();
-  });
-  it('V9 shows no glyph', () => {
-    expect(show({ tone: 'accepted', vstyle: 'v9' }).querySelector('.gl')).toBeNull();
+
+  it('has no control and no action', () => {
+    const { container } = draw(preset, 'accepted');
+    expect(container.querySelector('button, a, input')).toBeNull();
   });
 });
 
-describe('P4 Receipt', () => {
-  it('shows the label, the figure and the balance', () => {
-    const c = show({
-      tone: 'accepted',
-      preset: 'receipt',
-      receipt: { label: 'Paid', value: '$12.00', note: 'Balance $3.00' },
-    });
-    expect(c.querySelector('.rc .fg')?.textContent).toBe('$12.00');
-    expect(c.textContent).toContain('Balance $3.00');
+describe('preset parts', () => {
+  it('greeting shows the greeting and line on a verdict, line shows neither', () => {
+    const more = { eyebrow: 'Hi, Priya', note: 'Good until 10 PM' };
+    expect(draw('greeting', 'accepted', more).container.textContent).toContain('Hi, Priya');
+    expect(draw('line', 'accepted', more).container.textContent).not.toContain('Hi, Priya');
+    expect(draw('strip', 'accepted', more).container.textContent).not.toContain('Good until');
   });
-  it('other verdicts keep the styled body', () => {
-    expect(show({ tone: 'checkedOut', preset: 'receipt' }).textContent).toContain('Checked out');
+  it('the strip has no brand header, the others keep it', () => {
+    expect(draw('strip', 'ready').container.querySelector('.cstage-brand')).toBeNull();
+    expect(draw('line', 'ready').container.querySelector('.cstage-brand')).not.toBeNull();
+    expect(draw('greeting', 'ready').container.querySelector('.cstage-brand')).not.toBeNull();
   });
-});
-
-describe('P5 Frame', () => {
-  it('docks the scanner sheet at its compact detent with a poster behind', () => {
-    const c = show({ tone: 'accepted', preset: 'frame', vstyle: 'v2' });
-    expect(c.querySelector('[data-testid="scan-sheet"]')?.getAttribute('data-detent')).toBe(
-      'compact',
-    );
-    expect(c.querySelector('.base .poster')).not.toBeNull();
-    expect(c.querySelector('.vw')?.textContent).toBe('Go');
+  it('greeting draws the real Buddy, the strip and line draw none', () => {
+    expect(
+      draw('greeting', 'accepted').container.querySelector('.cstage-buddy-art'),
+    ).not.toBeNull();
+    expect(draw('line', 'accepted').container.querySelector('.cstage-buddy-art')).toBeNull();
+    expect(draw('strip', 'accepted').container.querySelector('.cstage-buddy-art')).toBeNull();
   });
-  it('shows every state in the sheet', () => {
-    for (const tone of ['ready', 'checking', 'rejected', 'undone', 'offline'] as const) {
-      expect(show({ tone, preset: 'frame' }).querySelector('.vw')?.textContent).toBeTruthy();
+  it('draws the reader cue in the cue slot on idle, a passed-in cue replacing it', () => {
+    for (const preset of ['greeting', 'line', 'strip'] as const) {
+      const { container, unmount } = draw(preset, 'ready', { cue: <i data-testid="cue" /> });
+      expect(container.querySelector('.mq-slot-cue [data-testid="cue"]')).not.toBeNull();
+      unmount();
+      const bare = draw(preset, 'ready');
+      expect(bare.container.querySelector('.mq-slot-cue [data-testid="mq-cue"]')).not.toBeNull();
+      bare.unmount();
+    }
+    expect(draw('greeting', 'ready').container.querySelector('.mq-slot-modules')).not.toBeNull();
+  });
+  it('greeting shows the Buddy drooping offline, with no glyph disc', () => {
+    const { container } = draw('greeting', 'offline');
+    expect(container.querySelector('.cstage-buddy-art')).not.toBeNull();
+    expect(container.querySelector('.gl')).toBeNull();
+  });
+  it('shows an amount under review in every preset', () => {
+    for (const preset of ['greeting', 'line', 'strip'] as const) {
+      const { getByTestId, unmount } = draw(preset, 'review', {
+        draft: { label: 'To pay', value: '$12.00' },
+      });
+      expect(getByTestId('customer-draft').textContent).toContain('$12.00');
+      unmount();
     }
   });
 });
 
-describe('the full-display frame', () => {
-  it.each(['frame', 'validator', 'receipt'] as const)(
-    '%s draws none on hold or offline',
-    (preset) => {
-      expect(
-        show({ tone: 'attention', hold: true, preset, vstyle: 'v1' }).querySelector('.fr'),
-      ).toBeNull();
-      expect(show({ tone: 'offline', preset, vstyle: 'v1' }).querySelector('.fr')).toBeNull();
-    },
-  );
-  it('V4 points the arrow with the route', () => {
-    const c = show({ tone: 'accepted', vstyle: 'v4', route: 'r' });
-    expect(c.querySelector('.hf[data-on] h1')?.textContent).toBe('Go right');
-    expect(c.querySelector('.hf[data-on] .rt-r')).not.toBeNull();
+describe('defaults', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    window.history.pushState({}, '', '/');
   });
-  it('V4 lights the desk pane on a hold', () => {
-    const c = show({ tone: 'attention', hold: true, vstyle: 'v4' });
-    expect(c.querySelector('.hf[data-on]')?.getAttribute('data-side')).toBe('r');
+  it('picks by size class', () => {
+    expect(sizeClassOf(744, 1133)).toBe('L');
+    expect(sizeClassOf(1024, 600)).toBe('S');
+    expect(defaultPreset(1024, 600)).toBe('validator');
+    expect(defaultPreset(1080, 1920)).toBe('greeting');
+    expect(defaultPreset(1280, 400)).toBe('strip');
+    expect(defaultPreset(400, 1280)).not.toBe('strip');
   });
-  it('P5 shows the greeting and the note', () => {
-    const c = show({
-      tone: 'accepted',
-      preset: 'frame',
-      vstyle: 'v1',
-      eyebrow: 'Welcome, Priya',
-      note: 'Good until 10 PM',
-    });
-    expect(c.textContent).toContain('Welcome, Priya');
-    expect(c.textContent).toContain('Good until 10 PM');
+  it('reads ?preset= in dev and the gallery, ignores a bad value', () => {
+    expect(presetOverride('?preset=line')).toBe('line');
+    expect(presetOverride('?preset=nope')).toBeNull();
+    expect(presetOverride('')).toBeNull();
+  });
+  it('ignores ?preset= in production and picks by size class', () => {
+    vi.stubEnv('DEV', false);
+    vi.stubEnv('VITE_E2E', '');
+    window.history.pushState({}, '', '/?preset=line');
+    expect(presetOverride(window.location.search)).toBeNull();
+    const classes = (w: number, h: number) => {
+      vi.stubGlobal('innerWidth', w);
+      vi.stubGlobal('innerHeight', h);
+      const { container, unmount } = render(<MarqueeScreen {...base} tone="ready" />);
+      const cls = container.querySelector('.layer')?.className ?? '';
+      unmount();
+      return cls;
+    };
+    expect(classes(1024, 600)).not.toMatch(/\bp[367]\b/);
+    expect(classes(1080, 1920)).toMatch(/\bp3\b/);
   });
 });

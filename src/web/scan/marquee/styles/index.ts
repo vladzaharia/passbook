@@ -24,6 +24,7 @@ export const VSLOTS: readonly VSlot[] = [
 export function slotFor(tone: ScreenTone, x: MarqueeExtras): VSlot | null {
   switch (tone) {
     case 'accepted':
+      if (x.hold) return 'hold';
       return x.receipt ? 'value' : x.partial ? 'partial' : 'in';
     case 'checkedOut':
       return 'out';
@@ -67,7 +68,9 @@ export function resolveVerdict(style: VStyle, tone: ScreenTone, x: MarqueeExtras
   const glyph = GLYPHS[style][kind];
   if (kind === 'hold') {
     const kicker = w.hold.startsWith(CUSTOMER_HOLD_KICKER) ? undefined : CUSTOMER_HOLD_KICKER;
-    return { slot, word: w.hold, glyph, kicker, half: style === 'v4' ? 'r' : undefined };
+    // A hold is not a desk call: with nobody at the desk, V4 lights neither pane.
+    const half = style === 'v4' && x.staffed !== false ? 'r' : undefined;
+    return { slot, word: w.hold, glyph, kicker, half };
   }
   if (kind === 'desk') {
     const side = x.deskRoute === 'l' ? 'left' : x.deskRoute === 'r' ? 'right' : '';

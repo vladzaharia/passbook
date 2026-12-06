@@ -1,23 +1,35 @@
 import type { ScreenTone } from '../../result/screen-look.ts';
-import { SLOT } from '../slots.ts';
+import type { PresetId, VStyle } from '../content.ts';
 import { resolveVerdict } from '../styles/index.ts';
 import { SplitBody } from '../styles/split-layer.tsx';
 import { VerdictBody } from '../styles/verdict-body.tsx';
+import { slotOf } from '../words.ts';
+import { desk } from './desk.tsx';
 import { FrameBody } from './frame.tsx';
+import { greeting } from './greeting.tsx';
+import { line } from './line.tsx';
 import { ReceiptBody } from './receipt.tsx';
-import type { LayerContent, LayerHooks, VStyle } from './types.ts';
+import { split } from './split.tsx';
+import { strip } from './strip.tsx';
+import type { LayerContent, LayerHooks, PresetDef } from './types.ts';
 
-const SPLIT_KINDS = new Set(['idle', 'reading', 'in', 'out', 'desk']);
+/** The presets that replace P1's body. `validator`, `receipt` and `frame` have no entry; they go through `layerHooks`. */
+export const PRESETS: Partial<Record<PresetId, PresetDef>> = { greeting, line, strip, split, desk };
+
+const SPLIT_KINDS = new Set(['idle', 'reading', 'in', 'out', 'desk', 'hold']);
+const HOOKED = new Set<PresetId | undefined>([undefined, 'validator', 'receipt', 'frame']);
 
 /**
- * The one hook Layer calls. Without a preset or style the MQ1 Validator body stands (the hooks carry
- * nothing); otherwise a style resolves the words and a preset or V4 may replace the body and the frame.
+ * The hook for Receipt, Frame and the verdict styles. Without a style the Validator body stands (the
+ * hooks carry nothing); otherwise a style resolves the words and Receipt, Frame or V4 may replace the
+ * body and the frame. Presets with their own entry in `PRESETS` take none.
  */
 export function layerHooks(c: LayerContent): LayerHooks | null {
+  if (!HOOKED.has(c.preset)) return null;
   const preset = c.preset ?? 'validator';
   if (preset === 'validator' && !c.vstyle) return null;
   const style: VStyle = c.vstyle ?? 'v1';
-  const slot = SLOT[c.tone];
+  const slot = slotOf(c);
   const v = resolveVerdict(style, c.tone as ScreenTone, c);
   const h: LayerHooks = { cls: `pr-${preset} vs-${style}`, style, v };
   if (v?.slot === 'partial') h.tone = 'warn';
@@ -28,7 +40,7 @@ export function layerHooks(c: LayerContent): LayerHooks | null {
     h.Body = FrameBody;
     return h;
   }
-  if (style === 'v4' && SPLIT_KINDS.has(slot.kind)) {
+  if (style === 'v4' && SPLIT_KINDS.has(slot.kind) && !(v?.slot === 'hold' && !v.half)) {
     h.cls += ' split';
     h.bg = 'brand';
     h.frame = Boolean(v) && slot.frame && !bare;
