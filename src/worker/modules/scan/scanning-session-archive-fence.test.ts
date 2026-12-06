@@ -65,6 +65,10 @@ describe('every write on an archived session is fenced', () => {
     };
     const probes: Record<string, [string, unknown?]> = {
       'PATCH /api/v1/scanning-sessions/:id': [base, { name: 'x' }],
+      'PUT /api/v1/scanning-sessions/:id/require-practice': [
+        `${base}/require-practice`,
+        { requirePractice: 'required' },
+      ],
       'POST /api/v1/scanning-sessions/:id/hold': [`${base}/hold`, { action: 'clear' }],
       'POST /api/v1/scanning-sessions/:id/devices': [
         `${base}/devices`,

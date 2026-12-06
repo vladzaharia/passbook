@@ -70,7 +70,7 @@ export const eventTemplateLinks = (db: Db, ids: string[]) =>
 export const activeStaff = (db: Db, orgId: string) =>
   all<{ id: string; role: 'door' | 'desk' | 'manager' }>(
     db,
-    'SELECT id, role FROM scan_staff WHERE org_id = ? AND disabled_at IS NULL LIMIT 1000',
+    'SELECT id, role FROM scan_staff WHERE org_id = ? AND practice = 0 AND disabled_at IS NULL LIMIT 1000',
     [orgId],
   );
 
