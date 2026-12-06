@@ -1,6 +1,5 @@
 import { type ErrorComponentProps, Link, useRouter, useRouterState } from '@tanstack/react-router';
 import { LayoutDashboard, LogIn } from 'lucide-react';
-import { useEffect } from 'react';
 import type { ErrorAudience } from '@/shared/copy/error-card.ts';
 import { AUTH_PAGE_COPY } from '@/shared/copy/sign-in.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
@@ -153,37 +152,33 @@ export function NotFoundPage() {
   return <AppErrorCard slug="not-found" status={404} />;
 }
 
+/** A deploy replaced the build this page runs: one action, reload. */
+export function StaleAppPage() {
+  return <AppErrorCard slug="stale-app" onRetry={() => window.location.reload()} />;
+}
+
 /**
  * Route error component: 403 gets the forbidden page; Polaris ID sign-in its own; everything else
- * is the card for the error's status. A chunk that failed to load (offline, deploy) asks for a
- * reload and keeps the shell.
+ * is the card for the error's status. Without a network (a page's chunk or its data) it is the
+ * offline card, which retries once when the connection returns; a chunk that fails while online
+ * is the stale-app card (chunk-reload already reloaded once). The shell stays.
  */
 export function RouteError({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   const chunk = isChunkLoadError(error);
-  // Back online, a page that failed for want of a network loads again with no click. Server
-  // answers (API errors) are not network failures and wait for Retry.
-  const offlineFailure = chunk || !isApiError(error);
-  useEffect(() => {
-    if (!offlineFailure) return;
-    const retry = () => {
-      if (chunk) window.location.reload();
-      else {
-        reset();
-        void router.invalidate();
-      }
-    };
-    window.addEventListener('online', retry);
-    return () => window.removeEventListener('online', retry);
-  }, [offlineFailure, chunk, reset, router]);
   if (isApiError(error) && error.code === 'IDP_SIGN_IN_REQUIRED') return <PolarisIdPage />;
   if (isApiError(error) && error.isForbidden) return <ForbiddenPage />;
   const retry = () => {
     reset();
     void router.invalidate();
   };
+  const down = typeof navigator !== 'undefined' && navigator.onLine === false;
   if (chunk) {
-    return <AppErrorCard slug="stale-app" onRetry={() => window.location.reload()} />;
+    return down ? (
+      <AppErrorCard slug="offline" onRetry={() => window.location.reload()} />
+    ) : (
+      <StaleAppPage />
+    );
   }
   if (isApiError(error)) {
     const wait = error.retryAfter;
@@ -198,6 +193,7 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
       />
     );
   }
+  if (down) return <AppErrorCard slug="offline" onRetry={retry} />;
   return <AppErrorCard slug="unknown" code="client_error" onRetry={retry} retryMode={null} />;
 }
 

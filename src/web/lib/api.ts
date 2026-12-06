@@ -2,6 +2,7 @@ import { keepPreviousData } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
 import type { z } from 'zod';
 import { STATE_COPY } from '@/shared/copy/states.ts';
+import { BUILD_HEADER, noteServerBuild } from './build-id.ts';
 import { ApiError, problemToError } from './errors.ts';
 import { modeHeaders } from './mode.ts';
 import { safeNext } from './redirect.ts';
@@ -119,6 +120,7 @@ export function createApiClient(deps: ApiClientDeps) {
         detail: STATE_COPY.network,
       });
     }
+    noteServerBuild(res.headers.get(BUILD_HEADER));
     const data = await readBody(res);
     if (!res.ok) {
       const wait = Number(res.headers.get('retry-after'));

@@ -13,6 +13,7 @@ import { createQueryClient } from './lib/query-client.ts';
 import { sessionQuery } from './lib/session.ts';
 import { setStepUpSession } from './lib/step-up.ts';
 import { createAppRouter } from './router.tsx';
+import { prefetchOfflineCard } from './ui/error-stage/prefetch.ts';
 import './styles/app.css';
 
 // zod's JIT probes new Function(), which the CSP (no unsafe-eval) reports on every page.
@@ -21,6 +22,7 @@ z.config({ jitless: true });
 installInputModality();
 
 installChunkReload();
+prefetchOfflineCard();
 
 const queryClient = createQueryClient();
 setStepUpSession({

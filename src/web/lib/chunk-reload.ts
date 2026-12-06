@@ -1,6 +1,6 @@
 /**
  * A deploy replaces hashed chunks; reload once to pick up the new shell. Offline, a reload would
- * lose the shell: the route shows "Could not load this page" with Reload instead (RouteError).
+ * lose the shell: the route shows the offline card instead (RouteError).
  * Shared by the SPA and /scan. Never `preventDefault()` a failed module: Vite then resolves the
  * import to `undefined` and the router's lazy component throws `undefined[exportName ?? 'default']`.
  */

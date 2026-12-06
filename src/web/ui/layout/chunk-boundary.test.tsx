@@ -15,7 +15,7 @@ describe('ChunkBoundary', () => {
       </ChunkBoundary>,
     );
     expect(screen.getByText('Loading')).toBeTruthy();
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load this page');
+    expect(await screen.findByRole('alert')).toHaveTextContent('PassBook was updated');
     expect(screen.getByRole('button', { name: 'Reload' })).toBeTruthy();
   });
 });
