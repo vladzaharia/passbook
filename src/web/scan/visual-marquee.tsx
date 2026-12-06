@@ -11,19 +11,23 @@ export const MARQUEE_CASES = [
   'desk',
   'undone',
   'review',
+  'hold',
   'offline',
   'failed',
-  'hold',
 ] as const;
 export type MarqueeCase = (typeof MARQUEE_CASES)[number];
 
 const FIXTURE: Record<
   MarqueeCase,
-  Pick<MarqueeScreenProps, 'tone' | 'eyebrow' | 'note' | 'draft' | 'title'>
+  Pick<MarqueeScreenProps, 'tone' | 'eyebrow' | 'note' | 'draft' | 'hold'>
 > = {
   idle: { tone: 'ready', note: 'Open until 10 PM' },
   reading: { tone: 'checking' },
-  in: { tone: 'accepted', eyebrow: 'Welcome, Priya', note: 'Good until 10 PM' },
+  in: {
+    tone: 'accepted',
+    eyebrow: CUSTOMER_COPY.greet.replace('{name}', 'Priya'),
+    note: 'Good until 10 PM',
+  },
   out: { tone: 'checkedOut', eyebrow: 'See you soon' },
   desk: { tone: 'rejected' },
   undone: { tone: 'undone' },
@@ -32,9 +36,9 @@ const FIXTURE: Record<
     draft: { label: CUSTOMER_COPY.toPay, value: '$12.00' },
     note: 'Balance $3.00',
   },
+  hold: { tone: 'accepted', hold: true },
   offline: { tone: 'offline' },
   failed: { tone: 'failed' },
-  hold: { tone: 'undone', title: CUSTOMER_COPY.holdHeadline },
 };
 
 const ROWS = [
@@ -46,13 +50,10 @@ const ROWS = [
 
 export function MarqueeVisual({ params }: { params: URLSearchParams }) {
   const scenario = MARQUEE_CASES.find((c) => c === params.get('case')) ?? 'in';
-  const preset = params.get('preset');
   return (
     <MarqueeScreen
       {...FIXTURE[scenario]}
-      preset={preset ?? undefined}
       rows={ROWS}
-      clock="7:15 PM"
       replay={1}
       brandName="Rain City Fit"
       logoUrl={null}

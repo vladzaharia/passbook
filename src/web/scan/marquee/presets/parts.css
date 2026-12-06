@@ -64,12 +64,17 @@
   color: var(--sd-strong);
   font-weight: 800;
 }
-/* Empty slots the Accepted here module (MQ7) and the reader cue (MQ5) fill; the preset only places them. */
-.cstage .mq-slot {
+/* Slots the Accepted here module (MQ7) and the reader cue (MQ5) fill; Split and Desk place them in the flow. */
+.cstage .layer:is([data-preset="split"], [data-preset="desk"]) .mq-slot-modules,
+.cstage .layer:is([data-preset="split"], [data-preset="desk"]) .mq-slot-cue {
   position: relative;
+  inset: auto;
+  translate: none;
   min-width: 0;
+  pointer-events: auto;
 }
-.cstage .mq-slot:empty {
+.cstage .layer:is([data-preset="split"], [data-preset="desk"]) .mq-slot-modules[data-empty],
+.cstage .layer:is([data-preset="split"], [data-preset="desk"]) .mq-slot-cue[data-empty] {
   min-height: 0;
 }
 .cstage .mq-bfoot {
@@ -79,7 +84,8 @@
   gap: var(--s4);
   align-self: stretch;
 }
-.cstage .mq-bfoot > .mq-slot-cue {
+.cstage .layer:is([data-preset="split"], [data-preset="desk"]) .mq-bfoot > .mq-slot-cue {
+  justify-content: flex-start;
   flex: 1;
 }
 /* The amount label reads on dark: the accent lightened toward the text colour. */

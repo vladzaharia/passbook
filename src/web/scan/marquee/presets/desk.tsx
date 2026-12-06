@@ -1,10 +1,14 @@
 import { CustomerBuddy, type CustomerBuddyStatus } from '../../live/customer-buddy.tsx';
 import type { ScreenTone } from '../../result/screen-look.ts';
+import { Brand, Copy } from '../chrome.tsx';
+import type { LayerContent } from '../content.ts';
 import { Glyph } from '../glyphs.tsx';
-import { Body, Brand, Copy, type PresetComponent, wordsOf } from '../layer.tsx';
-import { SLOT } from '../slots.ts';
+import { ValidatorBody } from '../validator.tsx';
+import { slotOf, slotWords } from '../words.ts';
 import { DetailRows, IdleBody, PosterPane } from './parts.tsx';
 import './desk.css';
+import type { PresetDef } from './types.ts';
+import { useClock } from './use-clock.ts';
 
 const BUDDY: Record<ScreenTone, CustomerBuddyStatus> = {
   ready: 'ready',
@@ -26,9 +30,10 @@ const stg = (i: number) => ({ '--i': i }) as React.CSSProperties;
  * over it, the Buddy on the words' bottom line. A verdict puts its glyph and word on top and the
  * details beside the greeting.
  */
-export const Desk: PresetComponent = ({ c, live }) => {
-  const slot = SLOT[c.tone];
-  const { words, greet, line } = wordsOf(c);
+function DeskLayout({ c, live }: { c: LayerContent; live: boolean }) {
+  const clock = useClock(undefined, c.timeZone);
+  const slot = slotOf(c);
+  const { words, greet, line } = slotWords(c);
   const hasRows = slot.kind === 'in' && c.rows && c.rows.length > 0;
   const buddy =
     slot.kind === 'reading' ? null : (
@@ -42,7 +47,7 @@ export const Desk: PresetComponent = ({ c, live }) => {
       <div className="dk-words">
         <div className="dk-hd">
           <Brand c={c} />
-          {c.clock ? <span className="clk">{c.clock}</span> : null}
+          <span className="clk">{clock}</span>
         </div>
         <Copy live={live} className="dk-copy">
           {verdict ? (
@@ -74,7 +79,7 @@ export const Desk: PresetComponent = ({ c, live }) => {
             </div>
           ) : (
             <div className="dk-plain" data-kind={slot.kind}>
-              {slot.kind === 'idle' ? <IdleBody c={c} buddy={buddy} /> : <Body c={c} />}
+              {slot.kind === 'idle' ? <IdleBody c={c} buddy={buddy} /> : <ValidatorBody c={c} />}
               {slot.kind === 'idle' ? null : buddy}
             </div>
           )}
@@ -83,4 +88,6 @@ export const Desk: PresetComponent = ({ c, live }) => {
       <PosterPane art={c.poster} />
     </>
   );
-};
+}
+
+export const desk: PresetDef = { cls: 'p8', header: true, Body: ValidatorBody, Layout: DeskLayout };

@@ -2,8 +2,10 @@ import type { ReactNode } from 'react';
 import { DisplayRowView } from '../../display/panel.tsx';
 import '../../display/display.css';
 import './parts.css';
+import type { LayerContent } from '../content.ts';
 import { ClockIcon } from '../glyphs.tsx';
-import { type LayerContent, wordsOf } from '../layer.tsx';
+import { slotWords } from '../words.ts';
+import { CueSlot, ModulesSlot } from './slots.tsx';
 
 /**
  * The poster pane. Posters (G6) are not in this wave: a layer's `poster` replaces the fixture art,
@@ -61,7 +63,7 @@ export function DetailRows({ rows }: { rows: NonNullable<LayerContent['rows']> }
  * Accepted here module (MQ7) and the reader cue (MQ5). The Buddy sits with the cue.
  */
 export function IdleBody({ c, buddy }: { c: LayerContent; buddy: ReactNode }) {
-  const { words } = wordsOf(c);
+  const { words } = slotWords(c);
   return (
     <div className="bdy idle">
       <div className="tx">
@@ -73,9 +75,9 @@ export function IdleBody({ c, buddy }: { c: LayerContent; buddy: ReactNode }) {
           </p>
         ) : null}
       </div>
-      <div className="mq-slot mq-slot-accepted" />
+      <ModulesSlot c={c} />
       <div className="mq-bfoot">
-        <div className="mq-slot mq-slot-cue" />
+        <CueSlot c={c} />
         {buddy}
       </div>
     </div>
