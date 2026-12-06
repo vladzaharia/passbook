@@ -56,7 +56,8 @@ function MemberLine({
       meta={
         <>
           {linked ? null : <NoAccount subject={member.subject} />}
-          {member.source === 'invitation' ? ' From an invitation' : null}
+          {!linked && member.source === 'invitation' ? ' · ' : null}
+          {member.source === 'invitation' ? 'From an invitation' : null}
         </>
       }
       trailing={

@@ -118,7 +118,17 @@ export function keyColumns({
       id: 'scopes',
       cell: ({ row }) => {
         const { roles, scopes: held } = row.original;
-        if (roles.length) return <RoleSummary roles={roles} />;
+        if (roles.length)
+          return (
+            <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+              <RoleSummary roles={roles} />
+              {held.length ? (
+                <span className="whitespace-nowrap text-xs text-fg-muted">
+                  {held.length} {held.length === 1 ? 'scope' : 'scopes'}
+                </span>
+              ) : null}
+            </span>
+          );
         return (
           <span className="block max-w-72 whitespace-normal break-words text-fg">
             {held.map((s) => SCOPE_LABEL[s] ?? s).join(', ')}
