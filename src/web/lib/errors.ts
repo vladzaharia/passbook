@@ -101,8 +101,16 @@ function refusedDevices(body: unknown): { devices?: { id: string; code: string }
   return found.success ? { devices: found.data.devices } : {};
 }
 
-/** Maps a non-2xx response body (problem+json or anything else) to an ApiError. */
-export function problemToError(status: number, body: unknown, retryAfter?: number): ApiError {
+/**
+ * Maps a non-2xx response body (problem+json or anything else) to an ApiError. `headerRequestId` is
+ * the response's `x-request-id` or `cf-ray`, used when the body names none.
+ */
+export function problemToError(
+  status: number,
+  body: unknown,
+  retryAfter?: number,
+  headerRequestId?: string,
+): ApiError {
   const parsed = ProblemSchema.safeParse(body);
   if (parsed.success) {
     const p = parsed.data;
@@ -115,7 +123,7 @@ export function problemToError(status: number, body: unknown, retryAfter?: numbe
       code: p.code,
       title: p.title,
       detail: p.detail,
-      requestId: p.requestId,
+      requestId: p.requestId ?? headerRequestId,
       fields,
       issues: p.issues ?? [],
       signInUrl: p.signInUrl,
@@ -131,6 +139,7 @@ export function problemToError(status: number, body: unknown, retryAfter?: numbe
     status,
     code: status >= 500 ? 'server_error' : 'request_failed',
     detail: status >= 500 ? STATE_COPY.error : 'Request failed.',
+    ...(headerRequestId ? { requestId: headerRequestId } : {}),
     ...(retryAfter !== undefined ? { retryAfter } : {}),
   });
 }

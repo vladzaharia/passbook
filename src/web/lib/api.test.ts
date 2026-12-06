@@ -107,6 +107,19 @@ describe('api client', () => {
     expect((init.headers as Record<string, string>)['if-match']).toBe('"3"');
   });
 
+  it('takes the request id from the response header when the body has none', async () => {
+    const res = new Response(
+      JSON.stringify({ type: 't', title: 'Boom', status: 500, code: 'internal' }),
+      {
+        status: 500,
+        headers: { 'content-type': 'application/problem+json', 'x-request-id': 'hdr-1' },
+      },
+    );
+    const { api } = client(res);
+    const e = (await api.post('/x', Item, {}).catch((err: unknown) => err)) as ApiError;
+    expect(e.requestId).toBe('hdr-1');
+  });
+
   it('maps problem+json to ApiError with code and field errors', async () => {
     const { api } = client(
       problemResponse(422, {
