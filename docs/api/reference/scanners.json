@@ -4283,5 +4283,121 @@
       "motif": "template_art",
       "greyscale": false
     }
+  },
+  "scanners.getScanningSessionsByIdTrainingSetup": {
+    "response": {
+      "setup": {
+        "roles": ["scanner"],
+        "preset": "gym",
+        "modulesOn": ["ins_outs"],
+        "modulesOff": ["ins_outs"],
+        "houseRules": ["houseRule"],
+        "contacts": ["contact"],
+        "replacedRows": {
+          "scanner": ["no_phone"],
+          "desk": ["no_phone"],
+          "kiosk": ["open"],
+          "manager": ["far_away"]
+        },
+        "requirePractice": "off",
+        "updatedAt": 1795399200000,
+        "updatedBy": "0193a1b2-7c00-7000-8000-000000000011",
+        "printedEdition": "printedEdition"
+      },
+      "controls": {
+        "pieces": ["door_guide"],
+        "stations": {
+          "door": 5,
+          "desk": 8,
+          "kiosk": 11
+        },
+        "cards": {
+          "scanner": 5,
+          "desk": 8,
+          "kiosk": 11,
+          "manager": 14
+        },
+        "paper": "letter",
+        "cardStock": "badge_insert",
+        "cover": "panel",
+        "size": "standard",
+        "motif": "template_art"
+      },
+      "currentEdition": "currentEdition"
+    }
+  },
+  "scanners.putScanningSessionsByIdTrainingSetup": {
+    "request": {
+      "setup": {
+        "roles": ["scanner"],
+        "preset": "gym",
+        "modulesOn": ["ins_outs"],
+        "modulesOff": ["ins_outs"],
+        "houseRules": ["houseRule"],
+        "contacts": ["contact"],
+        "replacedRows": {
+          "scanner": ["no_phone"],
+          "desk": ["no_phone"]
+        },
+        "requirePractice": "off"
+      },
+      "controls": {
+        "pieces": ["door_guide"],
+        "stations": {
+          "door": 5,
+          "desk": 5
+        },
+        "cards": {
+          "scanner": 5,
+          "desk": 5
+        },
+        "paper": "letter",
+        "cardStock": "badge_insert",
+        "cover": "panel",
+        "size": "standard",
+        "motif": "template_art"
+      },
+      "printed": false
+    },
+    "response": {
+      "setup": {
+        "roles": ["scanner"],
+        "preset": "gym",
+        "modulesOn": ["ins_outs"],
+        "modulesOff": ["ins_outs"],
+        "houseRules": ["houseRule"],
+        "contacts": ["contact"],
+        "replacedRows": {
+          "scanner": ["no_phone"],
+          "desk": ["no_phone"],
+          "kiosk": ["open"],
+          "manager": ["far_away"]
+        },
+        "requirePractice": "off",
+        "updatedAt": 1795399200000,
+        "updatedBy": "0193a1b2-7c00-7000-8000-000000000011",
+        "printedEdition": "printedEdition"
+      },
+      "controls": {
+        "pieces": ["door_guide"],
+        "stations": {
+          "door": 5,
+          "desk": 8,
+          "kiosk": 11
+        },
+        "cards": {
+          "scanner": 5,
+          "desk": 8,
+          "kiosk": 11,
+          "manager": 14
+        },
+        "paper": "letter",
+        "cardStock": "badge_insert",
+        "cover": "panel",
+        "size": "standard",
+        "motif": "template_art"
+      },
+      "currentEdition": "currentEdition"
+    }
   }
 }

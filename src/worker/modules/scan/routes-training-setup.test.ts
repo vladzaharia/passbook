@@ -33,7 +33,9 @@ describe('training setup', () => {
   it('is empty before a save, then keeps what was saved and the printed edition', async () => {
     const s = await fixture.parent('Training');
     const base = `/scanning-sessions/${s.id}/training-setup`;
-    const empty = TrainingSetupStateSchema.parse(await (await fixture.call('GET', base)).json());
+    const got = await fixture.call('GET', base);
+    expect(await got.clone().text()).toContain('setup');
+    const empty = TrainingSetupStateSchema.parse(await got.json());
     expect(empty.setup).toBeNull();
 
     const draft = await fixture.call('PUT', base, save(false));
