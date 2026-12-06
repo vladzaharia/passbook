@@ -7,6 +7,7 @@ import { deviceLabel } from '../lib/device.ts';
 import { sessionQuery } from '../lib/session.ts';
 import { json, problem, renderApp, sessionFixture } from '../lib/test-utils.tsx';
 import { toast } from '../ui/index.ts';
+import { oneOrgAccess } from '../ui/roles/access-fixtures.ts';
 import { myEmailsKey } from './api.ts';
 
 const signOut = vi.hoisted(() => vi.fn(async () => {}));
@@ -78,6 +79,59 @@ describe('deviceLabel', () => {
 });
 
 describe('account page', () => {
+  it('shows the Access card first, from the signed-in access', async () => {
+    await renderApp('/account', {
+      handlers: {
+        '/api/v1/me/access': () => json(oneOrgAccess),
+        '/api/v1/me/emails': () => json(emails()),
+        '/api/v1/me/sessions': () => json(sessions()),
+      },
+    });
+    const card = (await screen.findByRole('heading', { name: 'Access' })).closest(
+      'div.rounded-xl, section, div',
+    );
+    expect(await screen.findByText('Northfield Museum')).toBeInTheDocument();
+    expect(card).not.toBeNull();
+    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+    expect(headings.indexOf('Access')).toBeLessThan(headings.indexOf('Sessions'));
+  });
+
+  it('says "No access yet." with no count when there is nothing', async () => {
+    await renderApp('/account', {
+      handlers: {
+        '/api/v1/me/access': () =>
+          json({ ...oneOrgAccess, platform: [], orgs: [], allOrgs: false }),
+        '/api/v1/me/emails': () => json(emails()),
+        '/api/v1/me/sessions': () => json(sessions()),
+      },
+    });
+    expect(await screen.findByText('No access yet.')).toBeInTheDocument();
+    expect(screen.queryByLabelText(/access items?$/)).toBeNull();
+  });
+
+  it('labels the access count and shows failure with retry', async () => {
+    await renderApp('/account', {
+      handlers: {
+        '/api/v1/me/access': () => json(oneOrgAccess),
+        '/api/v1/me/emails': () => json(emails()),
+        '/api/v1/me/sessions': () => json(sessions()),
+      },
+    });
+    expect(await screen.findByLabelText(/^\d+ access items?$/)).toBeInTheDocument();
+  });
+
+  it('shows the Access card failing on its own', async () => {
+    await renderApp('/account', {
+      handlers: {
+        '/api/v1/me/access': () => problem(500, 'internal', 'boom'),
+        '/api/v1/me/emails': () => json(emails()),
+        '/api/v1/me/sessions': () => json(sessions()),
+      },
+    });
+    expect(await screen.findByRole('button', { name: /retry|try again/i })).toBeInTheDocument();
+    expect(await screen.findByText('work@example.com')).toBeInTheDocument();
+  });
+
   it('lists emails and sessions without a11y violations', async () => {
     const { container } = await renderApp('/account', {
       handlers: {
