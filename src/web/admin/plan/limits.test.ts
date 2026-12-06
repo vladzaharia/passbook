@@ -13,7 +13,7 @@ describe('plan view features', () => {
     });
     const features = viewOfOrgPlan(plan).features;
     expect(features).toEqual(
-      expect.arrayContaining(['Basic NFC tags', 'Secure NFC tags', 'API read', 'API write']),
+      expect.arrayContaining(['Basic NFC tags', 'TrueTag', 'API read', 'API write']),
     );
     expect(features).not.toContain('NFC tags');
     expect(features.join()).not.toMatch(/read only|Copy-proof/);
@@ -30,13 +30,13 @@ describe('plan view features', () => {
     ).features;
     expect(features).toContain('Basic NFC tags');
     expect(features).toContain('API read');
-    expect(features).not.toContain('Secure NFC tags');
+    expect(features).not.toContain('TrueTag');
     expect(features).not.toContain('API write');
   });
 
   it('shows a plan tile NFC by option too', () => {
     expect(viewOfValues({ nfc: 'secure' }).features).toEqual(
-      expect.arrayContaining(['Basic NFC tags', 'Secure NFC tags']),
+      expect.arrayContaining(['Basic NFC tags', 'TrueTag']),
     );
     expect(viewOfValues({}).features.join()).not.toMatch(/NFC/);
   });

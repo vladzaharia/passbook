@@ -16,7 +16,7 @@ const TYPES = Object.keys(CONNECTOR_NAME);
 
 describe('which features split', () => {
   it('lists the options in order and leaves other features alone', () => {
-    expect(optionLines('nfc')?.map((l) => l.label)).toEqual(['Basic NFC tags', 'Secure NFC tags']);
+    expect(optionLines('nfc')?.map((l) => l.label)).toEqual(['Basic NFC tags', 'TrueTag']);
     expect(optionLines('scanning.rules')?.map((l) => l.label)).toEqual([
       'Check-in',
       'Check-out',

@@ -34,7 +34,7 @@ describe('kiosk scan keys (E15)', () => {
 
   it('has two unlisted pricing rows whose icons exist', () => {
     const rows = CATALOG_V1.rows.filter((r) =>
-      ['Self check-in kiosk', 'Kiosk walk-ins and waivers'].includes(r.label),
+      ['Lobby', 'Lobby walk-ins and waivers'].includes(r.label),
     );
     expect(rows.map((r) => [r.group, r.listed, r.iconKey])).toEqual([
       ['door', false, 'self-check-in-kiosk'],
