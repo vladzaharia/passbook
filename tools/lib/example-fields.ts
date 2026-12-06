@@ -182,6 +182,9 @@ const RULES: Rule[] = [
   [/^scan\./, /(\.input|\.card|\.items\[\d+\])\.code$/, SCAN_CODE],
   [/^roll-calls\.|RollCall/, /\.results\[\d+\]\.code$/, OMIT],
   [ANY, /\.customer\.greet$/, 'Hi, Ada'],
+  [ANY, /\.customer\.until$/, 'Good until 1:07 PM'],
+  [ANY, /\.customer\.lane$/, 'A'],
+  [ANY, /\.screenInfo\.passes\[\d+\]\.art\.logoText$/, 'Northwind'],
   // Links: a bundle's and a join link's pages, the org's web logo, an endpoint's URL (bundles/service.ts,
   // join/links-state.ts, orgs/brand.ts).
   [/^bundles\./, /(^|\.items\[\d+\])\.url$/, BUNDLE_URL],

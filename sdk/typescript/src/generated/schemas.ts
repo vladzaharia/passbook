@@ -3433,6 +3433,7 @@ export type CreatedScanningDevice = {
     appearance?: "system" | "light" | "dark";
     display?: {
       arrangement?: string;
+      customer?: Record<string, unknown>;
     };
     follows?: Array<string>;
     identify?: "off" | "allowed" | "default";
@@ -19382,6 +19383,150 @@ export type ScanOutcome = {
       refused: string | null;
     };
   } | null;
+  customer?: {
+    v: 1;
+    ref: string;
+    at: number;
+    where: string;
+    band: {
+      headline: string;
+      sub: string | null;
+    };
+    greet: string | null;
+    chips: Array<{
+      id: string;
+      text: string;
+      tone: "neutral" | "teal" | "violet" | "gold";
+      icon: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
+    }>;
+    panel: {
+      id: string;
+      kind: "membership" | "loyalty" | "balance" | "ticket" | "offer" | "access" | "details" | "note" | "custom";
+      title: string | null;
+      icon: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
+      tone: "neutral" | "teal" | "violet" | "gold" | null;
+      rows: Array<{
+        type: "heading";
+        id: string;
+        text: string;
+        detail: string | null;
+      } | {
+        type: "field";
+        id: string;
+        label: string;
+        value: string;
+        icon: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
+        strong: boolean;
+      } | {
+        type: "big";
+        id: string;
+        label: string | null;
+        value: string;
+        unit: string | null;
+        tone: "neutral" | "teal" | "violet" | "gold" | null;
+      } | {
+        type: "columns";
+        id: string;
+        size: "big" | "normal";
+        oneLine: boolean;
+        items: Array<{
+          label: string;
+          value: string;
+        }>;
+      } | {
+        type: "progress";
+        id: string;
+        value: number;
+        goal: number;
+        before: number | null;
+        style: "stamps" | "bar";
+        icon: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
+        rewards: number;
+        caption: string;
+      } | {
+        type: "money";
+        id: string;
+        label: string | null;
+        amount: number;
+        currency: string | null;
+        text: string;
+        before: number | null;
+        change: number | null;
+        low: boolean;
+        pending: Array<string>;
+      } | {
+        type: "history";
+        id: string;
+        items: Array<{
+          at: number | null;
+          when: string | null;
+          amount: string | null;
+          delta: number | null;
+          where: string | null;
+          label: string | null;
+          elsewhere: boolean;
+        }>;
+        empty: string | null;
+      } | {
+        type: "image";
+        id: string;
+        source: "thumbnail" | "strip";
+        url: string | null;
+        alt: string;
+        title: string | null;
+        detail: string | null;
+      } | {
+        type: "chips";
+        id: string;
+        items: Array<{
+          id: string;
+          text: string;
+          tone: "neutral" | "teal" | "violet" | "gold";
+          icon: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
+        }>;
+      } | {
+        type: "list";
+        id: string;
+        pair: boolean;
+        oneLine: boolean;
+        items: Array<{
+          id: string;
+          icon: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane";
+          text: string;
+          detail: string | null;
+        }>;
+      } | {
+        type: "note";
+        id: string;
+        text: string;
+        tone: "neutral" | "info" | "attention";
+        icon: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
+      } | {
+        type: "divider";
+        id: string;
+      }>;
+    } | null;
+    lines: Array<{
+      icon: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane";
+      text: string;
+    }>;
+    milestone: "count" | "all_in" | "reward" | null;
+    test: boolean;
+    figure?: string;
+    welcome?: string;
+    screen: "ready" | "review" | "ok" | "hold" | "see_desk";
+    partial?: true;
+    direction?: "in" | "out";
+    progress?: {
+      n: number;
+      goal: number;
+    };
+    until?: string;
+    glyph?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots";
+    mark?: string;
+    route?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+    lane?: string;
+  };
 };
 
 export type ScanPrevious = {
@@ -19595,6 +19740,29 @@ export type ScanSession = {
     nfc?: boolean;
     externalReaders?: boolean;
   };
+  screenInfo?: {
+    rev: string;
+    media: Array<"wallet" | "print" | "tag" | "code">;
+    passes: Array<{
+      key: string;
+      name: string;
+      style: "generic" | "posterGeneric" | "storeCard" | "coupon" | "eventTicket" | "boardingPass";
+      colors: {
+        bg: string;
+        fg: string;
+        label: string;
+      };
+      art: {
+        logo: string | null;
+        strip: string | null;
+        background: string | null;
+        icon: string | null;
+        logoText: string | null;
+      };
+    }>;
+    more: number;
+    ways: Array<"reader" | "nfc" | "camera" | "typed">;
+  };
 };
 
 export type ScanSessionOrKiosk = ScanSession | {
@@ -19782,6 +19950,15 @@ export type ScanSetupAnswer = {
       customer?: {
         welcome?: string;
         refusedLine?: string;
+        verdict?: {
+          words?: {
+            in?: string;
+            out?: string;
+            value?: string;
+            hold?: string;
+            desk?: string;
+          };
+        };
         greet?: boolean;
         showReady?: boolean;
         showDraft?: boolean;
@@ -19801,6 +19978,7 @@ export type ScanSetupAnswer = {
         appearance?: "system" | "light" | "dark";
         display?: {
           arrangement?: string;
+          customer?: Record<string, unknown>;
         };
         follows?: Array<string>;
         identify?: "off" | "allowed" | "default";
@@ -19892,6 +20070,143 @@ export type ScanSetupsCreateParams = {
     sound?: boolean;
     display?: {
       arrangement?: string;
+      customer?: {
+        preset?: "auto" | "validator" | "split" | "greeting" | "receipt" | "frame" | "line" | "strip" | "desk";
+        readerEdge?: "auto" | "top" | "bottom" | "left" | "right" | "none";
+        dwell?: {
+          okMs?: number;
+          seeDeskMs?: number;
+        };
+        modules?: Array<{
+          kind: "accepted";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          show: "art" | "tiles";
+        } | {
+          kind: "howto";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          motion: "full" | "simple";
+        } | {
+          kind: "hours";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "event";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "getPass";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "message";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          text: string;
+        } | {
+          kind: "wifi";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          network: string;
+          key: string;
+          qr: boolean;
+        } | {
+          kind: "help";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        }>;
+        posters?: Array<string>;
+        verdict?: {
+          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
+          fill?: "wash" | "sheet";
+          glyphSize?: "normal" | "hero";
+          caps?: boolean;
+          split?: {
+            go: "left" | "right" | "top" | "bottom";
+            desk: "left" | "right" | "top" | "bottom";
+            words: [string, string];
+          };
+          slots?: {
+            in?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            out?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            value?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            hold?: {
+              word?: string;
+              icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            desk?: {
+              word?: string;
+              icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+          };
+          routes?: Array<{
+            when: {
+              templates?: Array<string>;
+              variants?: Array<{
+                template: string;
+                variant: string;
+              }>;
+              zones?: Array<string>;
+            };
+            route: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
+          }>;
+          deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+          holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+        };
+      };
     };
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
@@ -20104,6 +20419,143 @@ export type ScanSetupsUpdateParams = {
     sound?: boolean;
     display?: {
       arrangement?: string;
+      customer?: {
+        preset?: "auto" | "validator" | "split" | "greeting" | "receipt" | "frame" | "line" | "strip" | "desk";
+        readerEdge?: "auto" | "top" | "bottom" | "left" | "right" | "none";
+        dwell?: {
+          okMs?: number;
+          seeDeskMs?: number;
+        };
+        modules?: Array<{
+          kind: "accepted";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          show: "art" | "tiles";
+        } | {
+          kind: "howto";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          motion: "full" | "simple";
+        } | {
+          kind: "hours";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "event";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "getPass";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "message";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          text: string;
+        } | {
+          kind: "wifi";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          network: string;
+          key: string;
+          qr: boolean;
+        } | {
+          kind: "help";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        }>;
+        posters?: Array<string>;
+        verdict?: {
+          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
+          fill?: "wash" | "sheet";
+          glyphSize?: "normal" | "hero";
+          caps?: boolean;
+          split?: {
+            go: "left" | "right" | "top" | "bottom";
+            desk: "left" | "right" | "top" | "bottom";
+            words: [string, string];
+          };
+          slots?: {
+            in?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            out?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            value?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            hold?: {
+              word?: string;
+              icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            desk?: {
+              word?: string;
+              icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+          };
+          routes?: Array<{
+            when: {
+              templates?: Array<string>;
+              variants?: Array<{
+                template: string;
+                variant: string;
+              }>;
+              zones?: Array<string>;
+            };
+            route: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
+          }>;
+          deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+          holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+        };
+      };
     };
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
@@ -20618,6 +21070,7 @@ export type ScanWorkspace = {
       appearance?: "system" | "light" | "dark";
       display?: {
         arrangement?: string;
+        customer?: Record<string, unknown>;
       };
       identify?: "off" | "allowed" | "default";
       camera?: "on" | "off";
@@ -20980,6 +21433,7 @@ export type ScannerSettings = {
   sound?: boolean;
   display?: {
     arrangement?: string;
+    customer?: Record<string, unknown>;
   };
   identify?: "off" | "allowed" | "default";
   camera?: "on" | "off";
@@ -21098,6 +21552,143 @@ export type ScannersCreateParams = {
     sound?: boolean;
     display?: {
       arrangement?: string;
+      customer?: {
+        preset?: "auto" | "validator" | "split" | "greeting" | "receipt" | "frame" | "line" | "strip" | "desk";
+        readerEdge?: "auto" | "top" | "bottom" | "left" | "right" | "none";
+        dwell?: {
+          okMs?: number;
+          seeDeskMs?: number;
+        };
+        modules?: Array<{
+          kind: "accepted";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          show: "art" | "tiles";
+        } | {
+          kind: "howto";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          motion: "full" | "simple";
+        } | {
+          kind: "hours";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "event";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "getPass";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "message";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          text: string;
+        } | {
+          kind: "wifi";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          network: string;
+          key: string;
+          qr: boolean;
+        } | {
+          kind: "help";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        }>;
+        posters?: Array<string>;
+        verdict?: {
+          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
+          fill?: "wash" | "sheet";
+          glyphSize?: "normal" | "hero";
+          caps?: boolean;
+          split?: {
+            go: "left" | "right" | "top" | "bottom";
+            desk: "left" | "right" | "top" | "bottom";
+            words: [string, string];
+          };
+          slots?: {
+            in?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            out?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            value?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            hold?: {
+              word?: string;
+              icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            desk?: {
+              word?: string;
+              icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+          };
+          routes?: Array<{
+            when: {
+              templates?: Array<string>;
+              variants?: Array<{
+                template: string;
+                variant: string;
+              }>;
+              zones?: Array<string>;
+            };
+            route: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
+          }>;
+          deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+          holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+        };
+      };
     };
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
@@ -21200,6 +21791,143 @@ export type ScannersUpdateParams = {
     sound?: boolean;
     display?: {
       arrangement?: string;
+      customer?: {
+        preset?: "auto" | "validator" | "split" | "greeting" | "receipt" | "frame" | "line" | "strip" | "desk";
+        readerEdge?: "auto" | "top" | "bottom" | "left" | "right" | "none";
+        dwell?: {
+          okMs?: number;
+          seeDeskMs?: number;
+        };
+        modules?: Array<{
+          kind: "accepted";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          show: "art" | "tiles";
+        } | {
+          kind: "howto";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          motion: "full" | "simple";
+        } | {
+          kind: "hours";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "event";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "getPass";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "message";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          text: string;
+        } | {
+          kind: "wifi";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          network: string;
+          key: string;
+          qr: boolean;
+        } | {
+          kind: "help";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        }>;
+        posters?: Array<string>;
+        verdict?: {
+          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
+          fill?: "wash" | "sheet";
+          glyphSize?: "normal" | "hero";
+          caps?: boolean;
+          split?: {
+            go: "left" | "right" | "top" | "bottom";
+            desk: "left" | "right" | "top" | "bottom";
+            words: [string, string];
+          };
+          slots?: {
+            in?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            out?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            value?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            hold?: {
+              word?: string;
+              icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            desk?: {
+              word?: string;
+              icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+          };
+          routes?: Array<{
+            when: {
+              templates?: Array<string>;
+              variants?: Array<{
+                template: string;
+                variant: string;
+              }>;
+              zones?: Array<string>;
+            };
+            route: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
+          }>;
+          deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+          holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+        };
+      };
     };
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
@@ -21255,6 +21983,7 @@ export type ScanningDevice = {
     appearance?: "system" | "light" | "dark";
     display?: {
       arrangement?: string;
+      customer?: Record<string, unknown>;
     };
     follows?: Array<string>;
     identify?: "off" | "allowed" | "default";
@@ -21376,6 +22105,15 @@ export type ScanningSession = {
     customer?: {
       welcome?: string;
       refusedLine?: string;
+      verdict?: {
+        words?: {
+          in?: string;
+          out?: string;
+          value?: string;
+          hold?: string;
+          desk?: string;
+        };
+      };
       greet?: boolean;
       showReady?: boolean;
       showDraft?: boolean;
@@ -21474,6 +22212,15 @@ export type ScanningSessionDetail = {
     customer?: {
       welcome?: string;
       refusedLine?: string;
+      verdict?: {
+        words?: {
+          in?: string;
+          out?: string;
+          value?: string;
+          hold?: string;
+          desk?: string;
+        };
+      };
       greet?: boolean;
       showReady?: boolean;
       showDraft?: boolean;
@@ -21586,6 +22333,15 @@ export type ScanningSessionsCreateParams = {
     customer?: {
       welcome?: string;
       refusedLine?: string;
+      verdict?: {
+        words?: {
+          in?: string;
+          out?: string;
+          value?: string;
+          hold?: string;
+          desk?: string;
+        };
+      };
       greet?: boolean;
       showReady?: boolean;
       showDraft?: boolean;
@@ -21717,6 +22473,7 @@ export type ScanningSessionsDevicesBulkSetTypeResponse = {
       appearance?: "system" | "light" | "dark";
       display?: {
         arrangement?: string;
+        customer?: Record<string, unknown>;
       };
       follows?: Array<string>;
       identify?: "off" | "allowed" | "default";
@@ -21822,6 +22579,143 @@ export type ScanningSessionsDevicesCreateParams = {
     appearance?: "system" | "light" | "dark";
     display?: {
       arrangement?: string;
+      customer?: {
+        preset?: "auto" | "validator" | "split" | "greeting" | "receipt" | "frame" | "line" | "strip" | "desk";
+        readerEdge?: "auto" | "top" | "bottom" | "left" | "right" | "none";
+        dwell?: {
+          okMs?: number;
+          seeDeskMs?: number;
+        };
+        modules?: Array<{
+          kind: "accepted";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          show: "art" | "tiles";
+        } | {
+          kind: "howto";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          motion: "full" | "simple";
+        } | {
+          kind: "hours";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "event";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "getPass";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "message";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          text: string;
+        } | {
+          kind: "wifi";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          network: string;
+          key: string;
+          qr: boolean;
+        } | {
+          kind: "help";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        }>;
+        posters?: Array<string>;
+        verdict?: {
+          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
+          fill?: "wash" | "sheet";
+          glyphSize?: "normal" | "hero";
+          caps?: boolean;
+          split?: {
+            go: "left" | "right" | "top" | "bottom";
+            desk: "left" | "right" | "top" | "bottom";
+            words: [string, string];
+          };
+          slots?: {
+            in?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            out?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            value?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            hold?: {
+              word?: string;
+              icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            desk?: {
+              word?: string;
+              icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+          };
+          routes?: Array<{
+            when: {
+              templates?: Array<string>;
+              variants?: Array<{
+                template: string;
+                variant: string;
+              }>;
+              zones?: Array<string>;
+            };
+            route: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
+          }>;
+          deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+          holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+        };
+      };
     };
     follows?: Array<string>;
     identify?: "off" | "allowed" | "default";
@@ -22053,6 +22947,7 @@ export type ScanningSessionsDevicesSetTypeResponse = {
     appearance?: "system" | "light" | "dark";
     display?: {
       arrangement?: string;
+      customer?: Record<string, unknown>;
     };
     follows?: Array<string>;
     identify?: "off" | "allowed" | "default";
@@ -22150,6 +23045,143 @@ export type ScanningSessionsDevicesUpdateParams = {
     appearance?: "system" | "light" | "dark";
     display?: {
       arrangement?: string;
+      customer?: {
+        preset?: "auto" | "validator" | "split" | "greeting" | "receipt" | "frame" | "line" | "strip" | "desk";
+        readerEdge?: "auto" | "top" | "bottom" | "left" | "right" | "none";
+        dwell?: {
+          okMs?: number;
+          seeDeskMs?: number;
+        };
+        modules?: Array<{
+          kind: "accepted";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          show: "art" | "tiles";
+        } | {
+          kind: "howto";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          motion: "full" | "simple";
+        } | {
+          kind: "hours";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "event";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "getPass";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        } | {
+          kind: "message";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          text: string;
+        } | {
+          kind: "wifi";
+          on: boolean;
+          position: "auto" | "start" | "end";
+          network: string;
+          key: string;
+          qr: boolean;
+        } | {
+          kind: "help";
+          on: boolean;
+          position: "auto" | "start" | "end";
+        }>;
+        posters?: Array<string>;
+        verdict?: {
+          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
+          fill?: "wash" | "sheet";
+          glyphSize?: "normal" | "hero";
+          caps?: boolean;
+          split?: {
+            go: "left" | "right" | "top" | "bottom";
+            desk: "left" | "right" | "top" | "bottom";
+            words: [string, string];
+          };
+          slots?: {
+            in?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            out?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            value?: {
+              word?: string;
+              icon?: "check" | "check-circle" | "arrow" | "door-open" | "walk" | "ticket" | "wave" | "star" | "sparkles" | "gift" | "none" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            hold?: {
+              word?: string;
+              icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+            desk?: {
+              word?: string;
+              icon?: "bell" | "staff" | "desk" | "chat" | "info" | "hand-raised" | "dots" | {
+                mark: string;
+              };
+              sub?: {
+                kind: "none" | "until" | "greet" | "lane" | "stayed";
+              } | {
+                kind: "text";
+                text: string;
+              };
+            };
+          };
+          routes?: Array<{
+            when: {
+              templates?: Array<string>;
+              variants?: Array<{
+                template: string;
+                variant: string;
+              }>;
+              zones?: Array<string>;
+            };
+            route: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
+          }>;
+          deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+          holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+        };
+      };
     };
     follows?: Array<string>;
     identify?: "off" | "allowed" | "default";
@@ -22509,6 +23541,15 @@ export type ScanningSessionsSetupParams = {
       customer?: {
         welcome?: string;
         refusedLine?: string;
+        verdict?: {
+          words?: {
+            in?: string;
+            out?: string;
+            value?: string;
+            hold?: string;
+            desk?: string;
+          };
+        };
         greet?: boolean;
         showReady?: boolean;
         showDraft?: boolean;
@@ -22571,6 +23612,15 @@ export type ScanningSessionsUpdateParams = {
     customer?: {
       welcome?: string;
       refusedLine?: string;
+      verdict?: {
+        words?: {
+          in?: string;
+          out?: string;
+          value?: string;
+          hold?: string;
+          desk?: string;
+        };
+      };
       greet?: boolean;
       showReady?: boolean;
       showDraft?: boolean;

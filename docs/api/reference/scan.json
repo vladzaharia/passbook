@@ -1135,7 +1135,8 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "operator-customer"
+            "arrangement": "operator-customer",
+            "customer": {}
           },
           "identify": "off",
           "camera": "on"
@@ -1253,6 +1254,31 @@
       "inputs": {
         "nfc": false,
         "externalReaders": false
+      },
+      "screenInfo": {
+        "rev": "96dd12dfce1cdaf1",
+        "media": ["wallet"],
+        "passes": [
+          {
+            "key": "ea1a62982c1d108f",
+            "name": "Day pass",
+            "style": "generic",
+            "colors": {
+              "bg": "#112a4a",
+              "fg": "#112a4a",
+              "label": "#ffc400"
+            },
+            "art": {
+              "logo": "bcd7cde494b6dd7afd94792994d27b86df23b3c912a8530dff711103d8639fb0",
+              "strip": "74c90b90b2f6216574e592770eb57fb42f5d5d22cef7218ab69e981728b7de4a",
+              "background": "5f1ee3872cbfd4cadb27aa28f8c37c239105d7eec8c1dbfd6321341a2749f362",
+              "icon": "8b31da90b170b014fb1e1495715b797d2bcc37d550487db00d4abc548013ab05",
+              "logoText": "Northwind"
+            }
+          }
+        ],
+        "more": 24,
+        "ways": ["reader"]
       }
     }
   },
@@ -1527,7 +1553,8 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "operator-customer"
+            "arrangement": "operator-customer",
+            "customer": {}
           },
           "identify": "off",
           "camera": "on"
@@ -1645,6 +1672,31 @@
       "inputs": {
         "nfc": false,
         "externalReaders": false
+      },
+      "screenInfo": {
+        "rev": "9c8906dc2cfaaa3d",
+        "media": ["wallet"],
+        "passes": [
+          {
+            "key": "b6140fc7a9a92856",
+            "name": "Day pass",
+            "style": "generic",
+            "colors": {
+              "bg": "#112a4a",
+              "fg": "#112a4a",
+              "label": "#ffc400"
+            },
+            "art": {
+              "logo": "01142488fcee32cd5358213d2613ef941ebd11afa9f4c0dba9d479c3b8b8f96f",
+              "strip": "8007e9fd8af74f2d9c0e3dcd10a3101038e3b4ccc2cfdd17fbfb36f2d6a3d4df",
+              "background": "0ac9cbbe7d7ae590f026415b0e8653522414a2d86ff7cd0e2f1068566e9c6e14",
+              "icon": "659c4cd481b960904eb0ea9bed8725d19275ab2378fd588cf3bca9ddfb66e6dc",
+              "logoText": "Northwind"
+            }
+          }
+        ],
+        "more": 24,
+        "ways": ["reader"]
       }
     }
   },
@@ -1940,7 +1992,8 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "operator-customer"
+            "arrangement": "operator-customer",
+            "customer": {}
           },
           "identify": "off",
           "camera": "on"
@@ -2058,6 +2111,31 @@
       "inputs": {
         "nfc": false,
         "externalReaders": false
+      },
+      "screenInfo": {
+        "rev": "72ca728c3769ddab",
+        "media": ["wallet"],
+        "passes": [
+          {
+            "key": "1fe817a4cb842223",
+            "name": "Day pass",
+            "style": "generic",
+            "colors": {
+              "bg": "#112a4a",
+              "fg": "#112a4a",
+              "label": "#ffc400"
+            },
+            "art": {
+              "logo": "386c7f5545f3577442997c4ce504292dcb8ba4538c987e7fb3bde070a12b7d8d",
+              "strip": "85924ce647c2acbcb44b24a14229da93250dcbac1216f232e3b85c8681997566",
+              "background": "92ecb2cc3b5a5bddd71c6ee95759fbb5583d0d9848ee7a3dc7eaaa46bd7b9528",
+              "icon": "522435526dd40167b74592cb7e308e7cc0090bcb6503f7351d1a4cc8c1387c13",
+              "logoText": "Northwind"
+            }
+          }
+        ],
+        "more": 24,
+        "ways": ["reader"]
       }
     }
   },
@@ -2332,7 +2410,8 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "operator-customer"
+            "arrangement": "operator-customer",
+            "customer": {}
           },
           "identify": "off",
           "camera": "on"
@@ -2450,6 +2529,31 @@
       "inputs": {
         "nfc": false,
         "externalReaders": false
+      },
+      "screenInfo": {
+        "rev": "29bf61351ef49b3c",
+        "media": ["wallet"],
+        "passes": [
+          {
+            "key": "6696104921d86039",
+            "name": "Day pass",
+            "style": "generic",
+            "colors": {
+              "bg": "#112a4a",
+              "fg": "#112a4a",
+              "label": "#ffc400"
+            },
+            "art": {
+              "logo": "3a2b8959c8173a2ed4ca51137af6394eb0ac9c98e9908481af38c08b3860bc4a",
+              "strip": "b71998851ceaba6626fc36ad87746b34c96a95482415d2e5fc08c9d5a1df819f",
+              "background": "e5b595d7bee4bbde50d2869183ff9f98dc16ee391113284e4b251032be724bdb",
+              "icon": "ab12e5f82d4172c3d6718d03c7a6cbf76cb7abd69d04cc7e19a5b0a0a831ed01",
+              "logoText": "Northwind"
+            }
+          }
+        ],
+        "more": 24,
+        "ways": ["reader"]
       }
     }
   },
@@ -2726,7 +2830,8 @@
             "monitorAudience": "public",
             "sound": false,
             "display": {
-              "arrangement": "operator-customer"
+              "arrangement": "operator-customer",
+              "customer": {}
             },
             "identify": "off",
             "camera": "on"
@@ -2844,6 +2949,31 @@
         "inputs": {
           "nfc": false,
           "externalReaders": false
+        },
+        "screenInfo": {
+          "rev": "29fcbfcdf9d7bb26",
+          "media": ["wallet"],
+          "passes": [
+            {
+              "key": "2bf85740b3a4e617",
+              "name": "Day pass",
+              "style": "generic",
+              "colors": {
+                "bg": "#112a4a",
+                "fg": "#112a4a",
+                "label": "#ffc400"
+              },
+              "art": {
+                "logo": "bed0522f380f75d49bab08912d2c963c3a9921f855053582242045f0f9b7499c",
+                "strip": "1dca5baa2ec560814b792edd8f7d52ecb0dfeefe7efef03b302c1bdd018c179b",
+                "background": "fd83995cff50d6df7b192e24afdb6cbf2f9d57d38c8c5bde7cff3f4ee929bdff",
+                "icon": "a977e840469d680956e5aab85341f5213d3b978eafc282ec768d038cc6eb2c72",
+                "logoText": "Northwind"
+              }
+            }
+          ],
+          "more": 24,
+          "ways": ["reader"]
         }
       }
     }
@@ -4709,7 +4839,6 @@
           "replaces": "0193a1b2-7c00-7000-8000-c7dd3bf79506",
           "customer": {
             "v": 1,
-            "screen": "ok",
             "ref": "booking_8841",
             "at": 1795570500000,
             "where": "passes",
@@ -4750,7 +4879,19 @@
             "milestone": null,
             "test": false,
             "figure": "$12.00",
-            "welcome": "Welcome to Northwind"
+            "welcome": "Welcome to Northwind",
+            "screen": "ok",
+            "partial": true,
+            "direction": "in",
+            "progress": {
+              "n": 17,
+              "goal": 6
+            },
+            "until": "Good until 1:07 PM",
+            "glyph": "check",
+            "mark": "69d92ca1cee71266d968b6718fc36a595bd30661250b01cb0c3ec7c3ab84c656",
+            "route": "ahead",
+            "lane": "A"
           }
         }
       ],
@@ -5463,7 +5604,8 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "operator-customer"
+            "arrangement": "operator-customer",
+            "customer": {}
           },
           "identify": "off",
           "camera": "on"
@@ -5581,6 +5723,31 @@
       "inputs": {
         "nfc": false,
         "externalReaders": false
+      },
+      "screenInfo": {
+        "rev": "619df09c7093fdfe",
+        "media": ["wallet"],
+        "passes": [
+          {
+            "key": "2410e82197368756",
+            "name": "Day pass",
+            "style": "generic",
+            "colors": {
+              "bg": "#112a4a",
+              "fg": "#112a4a",
+              "label": "#ffc400"
+            },
+            "art": {
+              "logo": "f36971223e9a4933dcd07671e99033a63936c9b106e4a7bdcc80f3666b7ca57e",
+              "strip": "8063f128daf7e2b01b54df12d35cb1c5cb04ed923613356f9fe7364f3217e7e7",
+              "background": "48ae9fe5e2ae540f1ceaabd81afef79227421029f95bfdc4613fc692fbedf11b",
+              "icon": "ce61a18d5daff1479ce73465419e265360a5105a6aeff5075d1dfd6b70a9a125",
+              "logoText": "Northwind"
+            }
+          }
+        ],
+        "more": 24,
+        "ways": ["reader"]
       }
     }
   },
@@ -6507,7 +6674,8 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "operator-customer"
+            "arrangement": "operator-customer",
+            "customer": {}
           },
           "identify": "off",
           "camera": "on"
@@ -6625,6 +6793,31 @@
       "inputs": {
         "nfc": false,
         "externalReaders": false
+      },
+      "screenInfo": {
+        "rev": "371ccec2238ae40c",
+        "media": ["wallet"],
+        "passes": [
+          {
+            "key": "ce4e36809ecf37bb",
+            "name": "Day pass",
+            "style": "generic",
+            "colors": {
+              "bg": "#112a4a",
+              "fg": "#112a4a",
+              "label": "#ffc400"
+            },
+            "art": {
+              "logo": "546de9860cdc6ffd2499478ba12e9a884eb57cc88e3b39f2ea5de2c111dcdf04",
+              "strip": "cac0fecb0ac6ef594cb8a2c8149cf55f91408947df03caff06b8346b6120165c",
+              "background": "bf309c4926cb1a20a946f376dd00ed133e6200be9303086278c12d87afbfc826",
+              "icon": "8ba86d2b45512d8f6b63d1c7b690edfd0fb6fa92f2537814970bab813304f921",
+              "logoText": "Northwind"
+            }
+          }
+        ],
+        "more": 24,
+        "ways": ["reader"]
       }
     }
   },
@@ -6903,7 +7096,8 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "operator-customer"
+            "arrangement": "operator-customer",
+            "customer": {}
           },
           "identify": "off",
           "camera": "on"
@@ -7021,6 +7215,31 @@
       "inputs": {
         "nfc": false,
         "externalReaders": false
+      },
+      "screenInfo": {
+        "rev": "508e453c8c49fc01",
+        "media": ["wallet"],
+        "passes": [
+          {
+            "key": "0674faf04010e829",
+            "name": "Day pass",
+            "style": "generic",
+            "colors": {
+              "bg": "#112a4a",
+              "fg": "#112a4a",
+              "label": "#ffc400"
+            },
+            "art": {
+              "logo": "c04a1be4b6e9d78bb8d106af1754813b9b36f5290f1a8a35c739d1e3cae8215c",
+              "strip": "73fc1c219b5da1b5ebab0f8280694311126f93fdb6a1539a999ef106c759816d",
+              "background": "74dcd3db708ceb12c7da142017339c9317a80145ac65320988bea01bc5cee4cd",
+              "icon": "c77d2ac153372d3f1976c0f4b5bbd09ee87ef762ddd7d000a16bfbaada89d7ae",
+              "logoText": "Northwind"
+            }
+          }
+        ],
+        "more": 24,
+        "ways": ["reader"]
       }
     }
   },
@@ -7298,7 +7517,8 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "operator-customer"
+            "arrangement": "operator-customer",
+            "customer": {}
           },
           "identify": "off",
           "camera": "on"
@@ -7416,6 +7636,31 @@
       "inputs": {
         "nfc": false,
         "externalReaders": false
+      },
+      "screenInfo": {
+        "rev": "b4de405553b02853",
+        "media": ["wallet"],
+        "passes": [
+          {
+            "key": "281e3c5af7f5d269",
+            "name": "Day pass",
+            "style": "generic",
+            "colors": {
+              "bg": "#112a4a",
+              "fg": "#112a4a",
+              "label": "#ffc400"
+            },
+            "art": {
+              "logo": "93b54350570281106c254b9b8664880cd15a699d7cf9a382a2ed05f8a18c76b5",
+              "strip": "6344a13f5dbc4c282a2b4fde8351c809900a8498b958f0ef71d5e16b0c5cb2fb",
+              "background": "a987e7d3468bfcdc23f423e17cd4530b817cf36df86a40835b746c0b673a6440",
+              "icon": "7ac72346688c299799b7562c63fcf9e0231a9a6f42ab7cae54f8b85527ad0b87",
+              "logoText": "Northwind"
+            }
+          }
+        ],
+        "more": 24,
+        "ways": ["reader"]
       }
     }
   },

@@ -21,7 +21,7 @@ export type ScreenMedia = z.infer<typeof ScreenMediaSchema>;
 
 export const ACCEPTED_PASS_CAP = 12;
 
-const HexColorSchema = z.string().regex(/^#[0-9a-f]{6}$/);
+const HexColorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 /** A stored image asset, by sha-256. The art route serves only shas listed in the caller's own `ScreenInfo`. */
 export const ScreenShaSchema = z.string().regex(/^[0-9a-f]{64}$/);
 const KeySchema = z.string().regex(/^[0-9a-f]{16}$/);
