@@ -68,7 +68,12 @@ export function items(
 /** The Buddy and a speech tag of eight words or fewer, at the foot of the page's content. */
 export function buddyNote(f: Flow, pose: BuddyPose, line: string): void {
   const s = 16;
-  f.need(s + 2);
+  // The Buddy never opens a page of its own: it sits in the room left, or not at all.
+  if (f.y + s + 2 > contentBottom(f.g)) return;
+  f.filler(() => buddyAt(f, pose, line, s));
+}
+
+function buddyAt(f: Flow, pose: BuddyPose, line: string, s: number): void {
   const st = { ...typeStyle('action', f.meta.size) };
   const w = Math.min(f.g.w - s - 6, f.page.pen.measure(line, st) + 8);
   const x = f.g.x + f.g.w - s - w - 2;

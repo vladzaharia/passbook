@@ -77,6 +77,10 @@ export function coach(f: Flow, text: string, pose: BuddyPose): void {
   const bw = BUDDY_MM.default;
   const bh = bw * BUDDY_RATIO;
   if (f.y + bh + 3 > contentBottom(f.g)) return;
+  f.filler(() => coachAt(f, text, pose, bw, bh));
+}
+
+function coachAt(f: Flow, text: string, pose: BuddyPose, bw: number, bh: number): void {
   const st = typeStyle('action', f.meta.size);
   const w = f.page.pen.measure(text, st) + 8;
   const h = Math.max(8, f.page.pen.lineHeight(st) + 4);

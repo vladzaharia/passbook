@@ -7,6 +7,7 @@ import { COLORS } from './pdf-kit.ts';
 import { KIT_PRINT_COPY } from './staff-kit-copy.ts';
 import { miniTag } from './staff-kit-draw-fb.ts';
 import { greenlit } from './staff-kit-fb-greenlight.ts';
+import { planPages } from './staff-kit-fb-steps.ts';
 import { contentBottom } from './staff-kit-furniture.ts';
 import { ruleColor } from './staff-kit-guide.ts';
 import { PACK_COPY, verdictWords } from './staff-kit-practice-copy.ts';
@@ -240,11 +241,16 @@ export function drillPage(f: Flow, input: PracticeInput): void {
     ),
   );
   const room = contentBottom(f.g) - f.y;
-  const sum = inner.reduce((a, b) => a + b, 0);
-  const pad = Math.max(2.4, Math.min(14, (room - sum) / rows.length));
+  const rest = contentBottom(f.g) - f.freshTop() - f.measure(head);
+  const span = (i: number, j: number, pad: number) =>
+    inner.slice(i, j).reduce((a, b) => a + b + pad, 0);
+  const chunks = planPages(rows.length, (i, j) => span(i, j, 2.4), room, rest, 0);
+  const firstN = (chunks[0]?.[1] ?? rows.length) - (chunks[0]?.[0] ?? 0);
+  const pad = Math.max(2.4, Math.min(14, (room - span(0, firstN, 0)) / firstN));
+  const breaks = new Set(chunks.slice(1).map(([i]) => i));
   rows.forEach((s, i) => {
     const h = (inner[i] ?? 0) + pad;
-    if (f.y + h > contentBottom(f.g)) {
+    if (breaks.has(i)) {
       f.next();
       head();
     }

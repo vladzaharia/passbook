@@ -1,6 +1,7 @@
 import type { BuddyPose } from '../../../shared/paper-buddy.ts';
 import { RULE, type RuleTone } from '../../../shared/staff-training/rule.ts';
 import { COLORS } from './pdf-kit.ts';
+import { contentBottom } from './staff-kit-furniture.ts';
 import { buddySay } from './staff-kit-guide.ts';
 import { fillExample } from './staff-kit-practice-copy.ts';
 import type { Flow } from './staff-kit-practice-flow.ts';
@@ -89,8 +90,8 @@ export function table(f: Flow, fr: readonly number[], rows: readonly (readonly s
 /** The page's one Buddy and its line, at most eight words. */
 export function coach(f: Flow, pose: BuddyPose, line: string): void {
   const size = 18;
-  f.need(size + 2);
-  buddySay(f.page, f.meta, { x: f.g.x, y: f.y, w: size, h: size }, pose, line, 70);
+  if (f.y + size + 2 > contentBottom(f.g)) return;
+  f.filler(() => buddySay(f.page, f.meta, { x: f.g.x, y: f.y, w: size, h: size }, pose, line, 70));
   f.y += size + 2;
 }
 
