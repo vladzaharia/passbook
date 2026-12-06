@@ -103,11 +103,12 @@ describe('a device rekeys a keyed tag under its job', () => {
   it('a second rekey returns the versions to the first set', async () => {
     const sim = await keyed();
     const d = await h.device();
-    const jobId = await h.rekeyJob(d.scanner.id, sim);
-    const port = () => httpPort(viaDevice(d.scanner.headers), { jobId });
-    await programTag(h.f.sendOf(sim), port(), 'rekey');
+    // The first rekey settles its job, so the second one is a new job.
+    const port = async () =>
+      httpPort(viaDevice(d.scanner.headers), { jobId: await h.rekeyJob(d.scanner.id, sim) });
+    await programTag(h.f.sendOf(sim), await port(), 'rekey');
     sim.reattach();
-    await programTag(h.f.sendOf(sim), port(), 'rekey');
+    await programTag(h.f.sendOf(sim), await port(), 'rekey');
     expect(sim.tag.versions).toEqual([1, 1, 1, 1, 1]);
     await h.f.expectKeysMatch(sim);
   });

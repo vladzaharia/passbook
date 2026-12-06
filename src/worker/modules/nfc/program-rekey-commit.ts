@@ -97,10 +97,10 @@ export async function commitRekey(
     refusal: null,
   });
   // A rekey job has the one item: the program's end settles it in the same batch.
-  if (row.jobId)
+  if (a.jobId)
     g.update('nfc_tag_jobs', {
       set: { state: 'done', ended_at: now, ended_by: 'device', done_count: 1, error_code: null },
-      where: { id: row.jobId, kind: 'rekey', ended_at: null },
+      where: { id: a.jobId, kind: 'rekey', ended_at: null },
     });
   grantedAudit(g, ctx, programAudit(a, row, 'nfc_tag.rekeyed', { tagId, gen: m.gen + 1 }), [
     exists('nfc_tag_programs', { id: row.id, state: 'programmed' }),
