@@ -9,10 +9,10 @@ import type { CameraStatus } from '../machine/types.ts';
 import type { ScanRuntime } from '../platform/runtime.ts';
 import { BarControls } from './bar-controls.tsx';
 import {
+  autoOpensTag,
   type BarControls as BarControlsOf,
   barControlsOf,
-  nfcEnabled,
-  planAllows,
+  barFactsOf,
 } from './input-controls.ts';
 
 /** The device has a camera. Assumed until the browser says otherwise, so the bar does not jump. */
@@ -64,13 +64,9 @@ export function useBarState({
   const paired = useReaderPaired();
   const off = useSyncExternalStore(subscribeNfc, nfcOff, () => false);
   const device = reader.kind === 'continuous' || reader.kind === 'sheet' ? reader.kind : null;
-  const controls = barControlsOf({
-    hasCamera,
-    camera,
-    nfc: { plan: planAllows(session, 'nfc'), enabled: nfcEnabled(session), device },
-    reader: { paired, plan: planAllows(session, 'reader') },
-    type: session.scanner?.settings.lookup ?? true,
-  });
+  const controls = barControlsOf(
+    barFactsOf(session, { hasCamera, camera, readerPaired: paired, nfc: device }),
+  );
   useEffect(
     () =>
       runtime.onTagEnded((why) => {
@@ -80,8 +76,8 @@ export function useBarState({
   );
   const listening = badge?.view === 'listen';
   useEffect(() => {
-    if (listening && controls.nfc === 'read') runtime.readTag();
-  }, [listening, controls.nfc, runtime]);
+    if (autoOpensTag(device, listening)) runtime.readTag();
+  }, [listening, device, runtime]);
   return {
     controls,
     nfcOn: !off,

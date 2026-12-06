@@ -7,14 +7,12 @@ export interface BarFacts {
   hasCamera: boolean;
   camera: CameraStatus;
   nfc: {
-    /** The plan includes NFC. */
-    plan: boolean;
     /** NFC is on for this event or scanner. */
     enabled: boolean;
     /** The device reads NFC: how it reads decides the control. */
     device: 'continuous' | 'sheet' | null;
   };
-  reader: { paired: boolean; plan: boolean };
+  reader: { paired: boolean };
   /** Manual entry is allowed. */
   type: boolean;
   /** Another scanner feeds this device's scans (an Operator linked to a Scanner). */
@@ -63,23 +61,43 @@ export function barControlsOf(f: BarFacts): BarControls {
       : f.camera === 'blocked' || f.camera === 'unavailable' || f.camera === 'decoder_failed'
         ? 'unavailable'
         : 'on';
-  const nfcOn = f.nfc.plan && f.nfc.enabled && f.nfc.device !== null;
+  const nfcOn = f.nfc.enabled && f.nfc.device !== null;
   return {
     camera,
     nfc: nfcOn ? (f.nfc.device === 'sheet' ? 'read' : 'toggle') : null,
     type: f.type,
-    reader: f.reader.paired && f.reader.plan,
+    reader: f.reader.paired,
   };
 }
 
 /**
- * The plan's say on a feature. The session carries no plan flag yet: the server refuses to save a
- * scanner that reads NFC or pairs a reader without the plan, so `nfcEnabled` and a paired reader
- * already imply it. This is the one place to read a real flag from when the session adds one.
+ * The plan's say on NFC and readers is not on the client: `ScanSession` and the device config carry
+ * no plan flag, and the server does not plan-gate `scanner.settings` at save (only secure tag
+ * resolution checks the `nfc` entitlement, at scan time). So the bar gates on what the device does
+ * carry: the event or scanner setting, the device's reader and a paired reader. A plan flag on the
+ * session would be one more fact here.
  */
-export function planAllows(_session: Pick<ScanSession, 'scanner'>, _feature: 'nfc' | 'reader') {
-  return true;
+export function barFactsOf(
+  session: Pick<ScanSession, 'scanner'>,
+  device: {
+    hasCamera: boolean;
+    camera: CameraStatus;
+    readerPaired: boolean;
+    nfc: BarFacts['nfc']['device'];
+  },
+): BarFacts {
+  return {
+    hasCamera: device.hasCamera,
+    camera: device.camera,
+    nfc: { enabled: nfcEnabled(session), device: device.nfc },
+    reader: { paired: device.readerPaired },
+    type: session.scanner?.settings.lookup ?? true,
+  };
 }
+
+/** An iPhone opens its NFC sheet on its own while a badge tray listens: the device decides, not the event's NFC setting. */
+export const autoOpensTag = (device: BarFacts['nfc']['device'], listening: boolean) =>
+  listening && device === 'sheet';
 
 /** NFC is on for this event or scanner. */
 export function nfcEnabled(session: Pick<ScanSession, 'scanner'>): boolean {

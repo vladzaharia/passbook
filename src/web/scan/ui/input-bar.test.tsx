@@ -3,26 +3,29 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { BarControls } from './bar-controls.tsx';
 import { CameraLayer } from './camera-layer.tsx';
-import { type BarFacts, barControlsOf, nfcEnabled, waysOf } from './input-controls.ts';
+import { autoOpensTag, barControlsOf, barFactsOf, nfcEnabled, waysOf } from './input-controls.ts';
 
-const facts = (over: Partial<BarFacts> = {}): BarFacts => ({
-  hasCamera: true,
-  camera: 'live',
-  nfc: { plan: true, enabled: true, device: 'continuous' },
-  reader: { paired: true, plan: true },
-  type: true,
-  ...over,
+type Device = Parameters<typeof barFactsOf>[1];
+const live: Device = { hasCamera: true, camera: 'live', readerPaired: true, nfc: 'continuous' };
+
+/** A session as the device receives it: the scanner's settings decide NFC and manual entry. */
+const sessionOf = (settings: object = { reader: 'nfc' }) => ({ scanner: { settings } }) as never;
+const factsOf = (settings?: object, device: Partial<Device> = {}) =>
+  barFactsOf(sessionOf(settings), { ...live, ...device });
+const controlsOf = (settings?: object, device: Partial<Device> = {}) =>
+  barControlsOf(factsOf(settings, device));
+
+const handlersOf = (on: Partial<Record<string, () => void>> = {}) => ({
+  onCamera: vi.fn(),
+  onNfc: vi.fn(),
+  onType: vi.fn(),
+  onReader: vi.fn(),
+  ...on,
 });
 
-function bar(over: Partial<BarFacts> = {}, on: Partial<Record<string, () => void>> = {}) {
-  const handlers = {
-    onCamera: vi.fn(),
-    onNfc: vi.fn(),
-    onType: vi.fn(),
-    onReader: vi.fn(),
-    ...on,
-  };
-  render(<BarControls controls={barControlsOf(facts(over))} nfcOn {...handlers} />);
+function bar(settings?: object, device: Partial<Device> = {}) {
+  const handlers = handlersOf();
+  render(<BarControls controls={controlsOf(settings, device)} nfcOn {...handlers} />);
   return handlers;
 }
 
@@ -33,67 +36,45 @@ describe('the input bar controls show only when they work', () => {
       expect(screen.getByTestId(id)).toBeInTheDocument();
   });
 
-  it('hides NFC when the plan lacks it, it is off for the event, or the device has none', () => {
-    for (const nfc of [
-      { plan: false, enabled: true, device: 'continuous' as const },
-      { plan: true, enabled: false, device: 'continuous' as const },
-      { plan: true, enabled: true, device: null },
-    ]) {
+  it('hides NFC when it is off for the event or scanner, or the device has none', () => {
+    for (const [settings, device] of [
+      [{ reader: 'barcode' }, { nfc: 'continuous' as const }],
+      [{ reader: 'nfc' }, { nfc: null }],
+    ] as const) {
       const { unmount } = render(
-        <BarControls
-          controls={barControlsOf(facts({ nfc }))}
-          nfcOn
-          onCamera={vi.fn()}
-          onNfc={vi.fn()}
-          onType={vi.fn()}
-          onReader={vi.fn()}
-        />,
+        <BarControls controls={controlsOf(settings, device)} nfcOn {...handlersOf()} />,
       );
       expect(screen.queryByTestId('bar-nfc')).toBeNull();
       unmount();
     }
   });
 
-  it('hides the reader chip with no reader paired or no plan', () => {
-    bar({ reader: { paired: false, plan: true } });
+  it('hides the reader chip with no reader paired', () => {
+    bar(undefined, { readerPaired: false });
     expect(screen.queryByTestId('reader-chip')).toBeNull();
   });
 
-  it('hides the reader chip when the plan does not allow it', () => {
-    bar({ reader: { paired: true, plan: false } });
-    expect(screen.queryByTestId('reader-chip')).toBeNull();
-  });
-
-  it('hides Type when manual entry is not allowed', () => {
-    bar({ type: false });
+  it('hides Type when the scanner turns manual entry off', () => {
+    bar({ reader: 'nfc', lookup: false });
     expect(screen.queryByTestId('bar-type')).toBeNull();
   });
 
   it('a device with no camera has no camera control, and nothing else leaves a gap', () => {
-    bar({ hasCamera: false, nfc: { plan: false, enabled: false, device: null } });
+    bar({ reader: 'barcode' }, { hasCamera: false, nfc: null });
     expect(screen.queryByTestId('bar-camera')).toBeNull();
     expect(screen.getByTestId('bar-controls').children).toHaveLength(2);
   });
 
   it('an Operator desk with no camera, reader or NFC shows only the typed field: no stage, no reticle, no chip', () => {
-    const controls = barControlsOf(
-      facts({
-        hasCamera: false,
-        camera: 'off',
-        nfc: { plan: true, enabled: true, device: null },
-        reader: { paired: false, plan: true },
-      }),
-    );
+    const controls = controlsOf(undefined, {
+      hasCamera: false,
+      camera: 'off',
+      nfc: null,
+      readerPaired: false,
+    });
     render(
       <>
-        <BarControls
-          controls={controls}
-          nfcOn
-          onCamera={vi.fn()}
-          onNfc={vi.fn()}
-          onType={vi.fn()}
-          onReader={vi.fn()}
-        />
+        <BarControls controls={controls} nfcOn {...handlersOf()} />
         <CameraLayer
           videoRef={{ current: null }}
           status="off"
@@ -111,7 +92,7 @@ describe('the input bar controls show only when they work', () => {
   });
 
   it('waysOf reports the visible inputs, with no React involved', () => {
-    expect(waysOf(facts())).toEqual({
+    expect(waysOf(factsOf())).toEqual({
       camera: true,
       nfc: true,
       reader: true,
@@ -119,41 +100,29 @@ describe('the input bar controls show only when they work', () => {
       linked: false,
     });
     expect(
-      waysOf(
-        facts({
-          hasCamera: false,
-          nfc: { plan: false, enabled: true, device: 'continuous' },
-          reader: { paired: true, plan: false },
-          linked: true,
-        }),
-      ),
+      waysOf({
+        ...factsOf({ reader: 'barcode' }, { hasCamera: false, readerPaired: false }),
+        linked: true,
+      }),
     ).toEqual({ camera: false, nfc: false, reader: false, typed: true, linked: true });
   });
 
   it('renders nothing when no control works', () => {
-    bar({
-      hasCamera: false,
-      nfc: { plan: false, enabled: false, device: null },
-      reader: { paired: false, plan: true },
-      type: false,
-    });
+    bar({ reader: 'barcode', lookup: false }, { hasCamera: false, nfc: null, readerPaired: false });
     expect(screen.queryByTestId('bar-controls')).toBeNull();
   });
 
   it('labels the camera by state, with a flag when it cannot open', () => {
     const { unmount } = render(
       <BarControls
-        controls={barControlsOf(facts({ camera: 'blocked' }))}
+        controls={controlsOf(undefined, { camera: 'blocked' })}
         nfcOn
-        onCamera={vi.fn()}
-        onNfc={vi.fn()}
-        onType={vi.fn()}
-        onReader={vi.fn()}
+        {...handlersOf()}
       />,
     );
     expect(screen.getByRole('button', { name: 'Camera, unavailable' })).toBeInTheDocument();
     unmount();
-    bar({ camera: 'disabled' });
+    bar(undefined, { camera: 'disabled' });
     expect(screen.getByRole('button', { name: 'Camera, off' })).toHaveAttribute(
       'aria-pressed',
       'false',
@@ -172,7 +141,7 @@ describe('the input bar controls show only when they work', () => {
   });
 
   it('an iPhone has Read NFC tag with no pressed state', () => {
-    bar({ nfc: { plan: true, enabled: true, device: 'sheet' } });
+    bar(undefined, { nfc: 'sheet' });
     expect(screen.getByRole('button', { name: 'Read NFC tag' })).not.toHaveAttribute(
       'aria-pressed',
     );
@@ -190,9 +159,17 @@ describe('the input bar controls show only when they work', () => {
   });
 
   it('NFC is enabled by a reader setting or a tags setting', () => {
-    const scanner = (settings: object) => ({ scanner: { settings } }) as never;
-    expect(nfcEnabled(scanner({ reader: 'nfc' }))).toBe(true);
-    expect(nfcEnabled(scanner({ tags: { assign: 'desk' } }))).toBe(true);
-    expect(nfcEnabled(scanner({ reader: 'camera' }))).toBe(false);
+    expect(nfcEnabled(sessionOf({ reader: 'nfc' }))).toBe(true);
+    expect(nfcEnabled(sessionOf({ tags: { assign: 'desk' } }))).toBe(true);
+    expect(nfcEnabled(sessionOf({ reader: 'camera' }))).toBe(false);
+  });
+
+  it('an iPhone opens its sheet for a staff badge read whatever the event NFC setting says', () => {
+    const off = factsOf({ reader: 'barcode' }, { nfc: 'sheet' });
+    expect(off.nfc.enabled).toBe(false);
+    expect(autoOpensTag(off.nfc.device, true)).toBe(true);
+    expect(autoOpensTag(off.nfc.device, false)).toBe(false);
+    expect(autoOpensTag('continuous', true)).toBe(false);
+    expect(autoOpensTag(null, true)).toBe(false);
   });
 });
