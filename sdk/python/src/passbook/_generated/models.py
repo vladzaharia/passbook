@@ -24646,7 +24646,7 @@ class ScanningSessionsDevicesCreateParamsOverridesDisplay(_Model):
     arrangement: str | None = None
 
 class ScanningSessionsDevicesKioskStatusResponse(_Model):
-    screen: _Literal["welcome", "goodbye", "choose", "partial", "see_desk", "locked", "paused", "closed"] | str | _Literal["home"] | str | None
+    screen: _Literal["welcome", "goodbye", "choose", "partial", "see_desk", "staff_approve", "locked", "paused", "closed"] | str | _Literal["home"] | str | None
     at: int | None
     battery: _Dict[str, _Any] | None
     camera: _Literal["unknown", "available", "unavailable", None] | str
