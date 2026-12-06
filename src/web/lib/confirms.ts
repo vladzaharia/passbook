@@ -12,6 +12,7 @@ import { CHANNEL_COPY } from '@/shared/copy/channels.ts';
 import { PRINT_COPY } from '@/shared/copy/print.ts';
 
 export { unvoidConfirm, voidConfirm } from './confirms-passes.ts';
+export { resetPracticeConfirm, undoSignOffConfirm } from './confirms-training.ts';
 
 export interface ConfirmCopy {
   title: string;
@@ -207,26 +208,6 @@ export function revokeScannerConfirm(name: string): ConfirmCopy {
     title: `Revoke ${name}?`,
     confirmLabel: 'Revoke',
     description: `The device stops scanning at once. Its scans stay. ${CANNOT_UNDO}`,
-    typed: false,
-  };
-}
-
-/** Undoing a sign-off: reversible by signing off again, so a plain confirm. */
-export function undoSignOffConfirm(name: string): ConfirmCopy {
-  return {
-    title: `Undo ${name}'s sign-off?`,
-    confirmLabel: 'Undo sign-off',
-    description: 'Every signed-off round goes back to not signed off. Practice stays.',
-    typed: false,
-  };
-}
-
-/** Resetting practice: the person does the rounds again. */
-export function resetPracticeConfirm(name: string): ConfirmCopy {
-  return {
-    title: `Reset ${name}'s practice?`,
-    confirmLabel: 'Reset practice',
-    description: 'Their practice progress starts over. Sign-offs stay.',
     typed: false,
   };
 }

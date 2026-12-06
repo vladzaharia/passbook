@@ -1,6 +1,7 @@
 import type { TrainingRoundStatus } from '@/shared/contracts/scan-training-progress.ts';
 import { formatShortDate } from '@/web/lib/format.ts';
 import { ROUND_LABEL } from './staff-training.ts';
+import './staff-training.css';
 
 export function chipState(r: TrainingRoundStatus): {
   text: string;

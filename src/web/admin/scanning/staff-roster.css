@@ -82,6 +82,15 @@
   align-items: center;
   padding: 0 12px 0 16px;
 }
+.wl-rhead > .sr-only {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  clip: auto;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
 .wl-rhead {
   height: 40px;
   font-size: 12px;
@@ -288,48 +297,6 @@
   .wl-roster[data-dense] .wl-c-sign {
     padding-left: 40px;
   }
-}
-.wl-c-trn {
-  min-width: 0;
-}
-.wl-trn {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.wl-trn-chip {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 0;
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--pk-text-muted);
-}
-.wl-trn-chip b {
-  flex: none;
-  width: 56px;
-  font-weight: 600;
-  color: var(--pk-text-default);
-}
-.wl-trn-chip span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.wl-trn-chip[data-tone="done"] span {
-  color: var(--pk-success);
-  font-weight: 500;
-}
-.wl-trn-chip[data-tone="part"] span {
-  color: var(--pk-text-strong);
-}
-.wl-trn-none {
-  font-size: 13px;
-  color: var(--pk-text-muted);
 }
 @media (prefers-reduced-motion: no-preference) {
   .wl-rrow[data-enter] {
