@@ -127,3 +127,15 @@
     transform: translateY(18px) scale(0.98);
   }
 }
+
+/* The badge glyph: a manager may read a badge here. Decoration only, not a tap target. */
+.kview-corner {
+  position: absolute;
+  top: 1.3em;
+  right: 1.3em;
+  width: 1.8em;
+  height: 1.8em;
+  opacity: 0.55;
+  color: var(--w-neu-on);
+  pointer-events: none;
+}

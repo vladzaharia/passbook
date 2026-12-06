@@ -75,6 +75,9 @@
 .cstage .layer[data-under] {
   z-index: 2;
 }
+.cstage .layer[data-under] :is(.wl-buddy, .cstage-buddy) {
+  visibility: hidden;
+}
 .cstage .layer > * {
   min-width: 0;
   min-height: 0;

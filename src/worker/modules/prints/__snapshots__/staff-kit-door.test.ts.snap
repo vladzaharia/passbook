@@ -91,7 +91,7 @@ exports[`door guide layout > matches the layout snapshot 1`] = `
     "Say this",
     "The door decides yellow within the door's rules.",
     "The desk adds Let in with a reason.",
-    "A manager approves.",
+    "A manager gives the Greenlight.",
     "Red is final for everyone.",
     "Grey lets nobody in.",
     "I can't let you in on this pass. The desk can help.",

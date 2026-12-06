@@ -20,7 +20,7 @@ const SPEC_ROWS: Record<string, string> = {
   Offline: 'offline',
   'Printed ticket': 'printed_ticket',
   Full: 'full',
-  'Needs a manager': 'needs_manager',
+  'Needs a Greenlight': 'needs_manager',
   Guest: 'guest',
   Tag: 'tag',
   Balance: 'balance',
@@ -30,17 +30,17 @@ const SPEC_ROWS: Record<string, string> = {
 
 /** Spec 7.1: the six pocket card rows of each preset. */
 const SPEC_POCKET: Record<string, string> = {
-  gym: "No phone, Email no code, Won't scan, Back again, Photo not them, Needs a manager",
+  gym: "No phone, Email no code, Won't scan, Back again, Photo not them, Needs a Greenlight",
   events: 'Screenshot, Wrong day, Back again, Group, Email no code, Offline',
   festivals: "Wrong day, Offline, Back again, Group, Screenshot, Won't scan",
-  clubs: 'ID first, Full, Screenshot, Back again, Needs a manager, Offline',
+  clubs: 'ID first, Full, Screenshot, Back again, Needs a Greenlight, Offline',
   conferences: 'Wrong day, No phone, Printed ticket, Full, Photo not them, Email no code',
   attractions: 'Too early, Group, Full, Printed ticket, Back again, Email no code',
-  building: 'Photo not them, Tag, Guest, Too early, Needs a manager, No phone',
+  building: 'Photo not them, Tag, Guest, Too early, Needs a Greenlight, No phone',
   campus: 'Photo not them, Tag, Guest, Too early, Back again, No phone',
   coworking: 'Guest, Too early, Photo not them, Tag, No phone, Email no code',
   counter: "Balance, Pickup, Photo not them, No phone, Won't scan, Email no code",
-  custom: "No phone, Email no code, Won't scan, Back again, Offline, Needs a manager",
+  custom: "No phone, Email no code, Won't scan, Back again, Offline, Needs a Greenlight",
 };
 
 /** Spec 7.1: the modules of the presets that name them. */

@@ -1,9 +1,11 @@
 import { formatDayIn } from '../../shared/format-date.ts';
+import { formatTimeIn } from '../../shared/format-zoned.ts';
 import { CALENDAR_ZONE, DEFAULT_TIME_ZONE, isCalendarMidnight } from '../../shared/time-zone.ts';
 
 export { formatClockIn, formatFullIn, formatStampIn } from '../../shared/format-clock.ts';
 export { formatCount } from '../../shared/format-count.ts';
 export { formatEndedOn } from '../../shared/format-date.ts';
+export { formatDateTimeIn, formatZoneAbbr } from '../../shared/format-zoned.ts';
 export { formatDayIn };
 
 // Every date and number a person reads in the app, in one locale. Engines join a date and a time
@@ -21,7 +23,6 @@ const TIME = new Intl.DateTimeFormat(LOCALE, {
   hour: 'numeric',
   minute: '2-digit',
 });
-const ZONED_TIME = new Map<string, Intl.DateTimeFormat>();
 const HOUR = new Intl.DateTimeFormat(LOCALE, { hour: 'numeric' });
 const UTC_DAY = new Intl.DateTimeFormat(LOCALE, {
   month: 'short',
@@ -102,20 +103,9 @@ export function formatShortDate(ms: number): string {
   return SHORT.format(ms);
 }
 
-/** Nov 27, 2026, 2:53 AM, on the clock of `timeZone`: the one date-time shape, in the org's zone. */
-export function formatDateTimeIn(ms: number, timeZone: string): string {
-  return `${formatDayIn(ms, timeZone)}, ${formatTime(ms, timeZone)}`;
-}
-
 /** 6:17 PM. */
 export function formatTime(ms: number, timeZone?: string): string {
-  if (!timeZone) return TIME.format(ms);
-  let formatter = ZONED_TIME.get(timeZone);
-  if (!formatter) {
-    formatter = new Intl.DateTimeFormat(LOCALE, { hour: 'numeric', minute: '2-digit', timeZone });
-    ZONED_TIME.set(timeZone, formatter);
-  }
-  return formatter.format(ms);
+  return timeZone ? formatTimeIn(ms, timeZone) : TIME.format(ms);
 }
 
 const EXPIRY = new Map<string, Intl.DateTimeFormat>();
@@ -277,15 +267,6 @@ export function formatWeekdayTime(ms: number, timeZone: string): string {
 }
 
 export { personLabel } from './person-label.ts';
-
-/** The zone's short name ("EDT") at `ms`, to tell apart the two 1:00 AM hours of a clock change. */
-export function formatZoneAbbr(ms: number, timeZone: string): string {
-  return (
-    new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'short' })
-      .formatToParts(ms)
-      .find((p) => p.type === 'timeZoneName')?.value ?? ''
-  );
-}
 
 /** `rgb(20,26,43)` or `#14dd2b` as `#141A2B`; anything else (a name) as it came. */
 export function formatColor(css: string): string {

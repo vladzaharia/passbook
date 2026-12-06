@@ -1,6 +1,7 @@
 import type { CheckInPolicy } from '@/shared/contracts/check-in.ts';
 import type { ScannerSetup } from '@/shared/contracts/scan-setups.ts';
 import type { ScannerDto } from '@/shared/contracts/scanners.ts';
+import { cameraOf } from '@/shared/scan-defaults.ts';
 
 /** What a monitor follows. A field that is present (even empty) is the chosen kind of watch. */
 export interface WatchDraft {
@@ -50,6 +51,8 @@ export interface ScannerDraft {
   direction: 'pass' | 'in' | 'out' | 'both';
   showPhoto: boolean;
   sound: boolean;
+  /** Whether the camera starts on; staff and the person's own choice come first (`cameraOf`). */
+  camera: 'on' | 'off';
 }
 
 export const EMPTY_DRAFT: ScannerDraft = {
@@ -75,6 +78,7 @@ export const EMPTY_DRAFT: ScannerDraft = {
   direction: 'pass',
   showPhoto: true,
   sound: false,
+  camera: 'on',
 };
 
 export function draftOf(s: ScannerDto & Partial<ScannerSetup>): ScannerDraft {
@@ -104,6 +108,7 @@ export function draftOf(s: ScannerDto & Partial<ScannerSetup>): ScannerDraft {
     direction: s.settings.direction ?? 'pass',
     showPhoto: s.settings.showPhoto ?? true,
     sound: s.settings.sound ?? false,
+    camera: cameraOf(s.settings),
   };
 }
 
@@ -155,5 +160,6 @@ export const settingsOf = (d: ScannerDraft) => ({
   checkIn: d.checkIn,
   direction: d.direction === 'pass' ? undefined : d.direction,
   showPhoto: d.showPhoto,
+  camera: d.camera,
   ...(d.deviceRole === 'customer' ? { sound: d.sound } : {}),
 });

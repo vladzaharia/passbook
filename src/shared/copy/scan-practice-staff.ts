@@ -1,0 +1,20 @@
+/** Words on the Staff tab's Trained column, its filter and its actions. */
+export const STAFF_TRAINING_COPY = {
+  head: 'Trained',
+  none: 'None',
+  signedOff: 'Signed off',
+  practised: 'Practised',
+  notStarted: 'Not started',
+  inProgress: 'In progress',
+  any: 'Any',
+  notPractised: 'Not practised',
+  notSignedOff: 'Not signed off',
+  actionSignOff: 'Sign off',
+  actionUndo: 'Undo sign-off',
+  actionReset: 'Reset practice',
+  chooseRound: 'Choose a round.',
+  toastSignedOff: 'Signed off',
+  toastUndone: 'Sign-off undone',
+  toastReset: 'Practice reset',
+  signOffTitle: (name: string) => `Sign off ${name}`,
+} as const;

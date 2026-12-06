@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { cn } from '../lib/cn.ts';
 import { prefersReducedMotion } from '../lib/motion.ts';
+import { LessonHost } from './lesson/host.ts';
 import { DialogOverlay, OVERLAY_TITLE, restoreOpener, useOpener } from './overlay.tsx';
 
 const SheetOpener = createContext<{ current: HTMLElement | null } | null>(null);
@@ -230,6 +231,7 @@ export function SheetContent({
             {footer}
           </div>
         ) : null}
+        <LessonHost />
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   );
