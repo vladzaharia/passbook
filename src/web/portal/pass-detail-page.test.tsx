@@ -456,7 +456,7 @@ describe('pass detail', () => {
       handlers: { '/api/v1/me/passes/p1': () => json(passFixture({ rolling })) },
     });
     await screen.findByRole('heading', { name: 'Membership', level: 1 });
-    expect(await screen.findByRole('region', { name: 'Live code' })).toBeVisible();
+    expect(await screen.findByRole('region', { name: 'LiveCode' })).toBeVisible();
     expect(screen.queryByText(HOLDER_COPY.saveToPhone)).toBeNull();
   });
 
@@ -466,6 +466,6 @@ describe('pass detail', () => {
       handlers: { '/api/v1/me/passes/p1': () => json(passFixture()) },
     });
     await screen.findByRole('heading', { name: 'Membership', level: 1 });
-    expect(screen.queryByRole('region', { name: 'Live code' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'LiveCode' })).toBeNull();
   });
 });

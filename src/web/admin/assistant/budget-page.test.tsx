@@ -53,15 +53,15 @@ describe('assistant budget page', () => {
     expect(screen.getByText('of $190.00')).toBeInTheDocument();
     expect(screen.getByText('Spend in November')).toBeInTheDocument();
     expect(screen.getByRole('meter')).toHaveAttribute('aria-valuetext', '$131.40 of $190.00');
-    expect(screen.getByText('Pause the assistant')).toBeInTheDocument();
+    expect(screen.getByText('Pause Ask Buddy')).toBeInTheDocument();
     expect(screen.getByText('Reached')).toBeInTheDocument();
-    expect(screen.getByText('Assistant is on')).toBeInTheDocument();
+    expect(screen.getByText('Ask Buddy is on')).toBeInTheDocument();
   });
 
   it('shows the paused callout with the reset date', async () => {
     await setup(budget({ spentUsd: 190, paused: true, thresholds: [50, 80, 100] }));
     expect(
-      await screen.findByText('Assistant is paused until Tue, Dec 1, 2026.'),
+      await screen.findByText('Ask Buddy is paused until Tue, Dec 1, 2026.'),
     ).toBeInTheDocument();
   });
 
@@ -70,7 +70,7 @@ describe('assistant budget page', () => {
     await setup(budget({ killed: true }), (b) => {
       body = b;
     });
-    expect(await screen.findByText('Assistant is off', { selector: 'div,b' })).toBeInTheDocument();
+    expect(await screen.findByText('Ask Buddy is off', { selector: 'div,b' })).toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Turn on' }));
     await waitFor(() =>
       expect(body).toMatchObject({ scope: 'platform', values: { 'ai.enabled': true } }),
@@ -86,7 +86,7 @@ describe('assistant budget page', () => {
     await user.click(await screen.findByRole('button', { name: 'Turn off' }));
     const confirm = screen.getAllByRole('button', { name: 'Turn off' }).at(-1);
     expect(confirm).toBeDisabled();
-    await user.type(screen.getByRole('textbox'), 'assistant');
+    await user.type(screen.getByRole('textbox'), 'Ask Buddy');
     await user.click(screen.getAllByRole('button', { name: 'Turn off' }).at(-1) as HTMLElement);
     await waitFor(() =>
       expect(body).toMatchObject({ scope: 'platform', values: { 'ai.enabled': false } }),

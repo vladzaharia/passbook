@@ -23,7 +23,7 @@ export const BADGE_WIZARD_COPY = {
   notMeAsk: 'Admins are told.',
   sideload: 'Sideload',
   noApps: 'No app link yet.',
-  ladder: { badge: 'Badge', pin: '+ PIN', tag: 'Tags', tagKind: 'Secure tag' },
+  ladder: { badge: 'Badge', pin: '+ PIN', tag: 'Tags', tagKind: 'TrueTag' },
   badges: 'Staff badges',
   ready: 'Ready',
 } as const;

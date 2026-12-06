@@ -16,7 +16,7 @@ struct BridgeKit {
 enum BridgeFactory {
     @MainActor
     static func make(hardware: ScannerHardware, state: BridgeState, context: BridgeContext,
-                     deviceMode: DeviceModeHandler? = nil,
+                     deviceMode: DeviceModeHandler? = nil, holds: HoldFetching? = nil,
                      displaySource: DisplaySource = SecondaryDisplayHosts.shared) -> BridgeKit {
         let router = BridgeRouter(state: state, emitter: context.emitter, context: context)
         let scan = ScanHandler(hardware: hardware, state: state, emitter: context.emitter)
@@ -33,7 +33,7 @@ enum BridgeFactory {
             onActiveChange: { [weak hardware] active in
                 hardware?.tagSessionActive = active
                 hardware?.setNFCReading(active)
-            })
+            }, holds: holds)
         router.register(TagSessionHandler(machine: tagMachine, clock: clock, isAvailable: { CoreNFCTagSession.available },
                                           isBusy: { [weak scan, weak hardware] in (scan?.isBusy ?? false) || (hardware?.tagReading ?? false) }))
         router.register(TagWriteHandler(machine: tagMachine, isAvailable: { CoreNFCTagSession.available }))

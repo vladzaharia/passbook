@@ -82,7 +82,7 @@ export const SCAN_SURFACE_LABELS: Record<ScanSurfaceChoice, string> = {
 };
 export const DEVICE_KIND_LABELS: Record<DeviceRole, string> = {
   scan: 'Staff device',
-  customer: 'Customer screen',
+  customer: 'Marquee',
   monitor: 'Monitor',
   kiosk: 'Kiosk',
 };

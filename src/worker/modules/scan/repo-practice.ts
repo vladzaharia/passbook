@@ -175,27 +175,49 @@ export const archiveStaffStmt = (
         [now, orgId, staffId, liveSessionId],
       );
 
-/** Retires every pass of a kit on another template than its current one, spares included. */
+/**
+ * Retires every pass of a kit on another template than its current one, spares included. A forms pass
+ * (one shared pass per mirrored template) stays while its template is still mirrored.
+ */
 export const archiveOtherTemplates = (
   db: D1Database,
   orgId: string,
   liveSessionId: string,
   templateId: string | null,
   now: number,
-) =>
-  templateId === null
-    ? run(
-        db,
-        `UPDATE scan_practice_passes SET archived_at=?
-         WHERE org_id=? AND live_session_id=? AND archived_at IS NULL`,
-        [now, orgId, liveSessionId],
-      )
-    : run(
-        db,
-        `UPDATE scan_practice_passes SET archived_at=?
-         WHERE org_id=? AND live_session_id=? AND archived_at IS NULL AND template_id<>?`,
-        [now, orgId, liveSessionId, templateId],
-      );
+  formsTemplateIds: readonly string[] = [],
+) => {
+  const keep = formsTemplateIds.map(() => '?').join(',');
+  return run(
+    db,
+    `UPDATE scan_practice_passes SET archived_at=?
+     WHERE org_id=? AND live_session_id=? AND archived_at IS NULL
+       ${templateId === null ? '' : 'AND template_id<>?'}
+       ${keep ? `AND NOT (persona_id='forms' AND template_id IN (${keep}))` : ''}`,
+    [now, orgId, liveSessionId, ...(templateId === null ? [] : [templateId]), ...formsTemplateIds],
+  );
+};
+
+/** The kit's shared forms passes, one per mirrored template. */
+export const formsPasses = (db: D1Database, orgId: string, liveSessionId: string) =>
+  all<PracticePassRow>(
+    db,
+    `SELECT pp.pass_id,pp.persona_id,pp.template_id,pp.staff_id,pp.generation,p.scan_code,p.status
+     FROM scan_practice_passes pp JOIN passes p ON p.id=pp.pass_id AND p.org_id=pp.org_id
+     WHERE pp.org_id=? AND pp.live_session_id=? AND pp.persona_id='forms' AND pp.archived_at IS NULL
+       AND p.mode='test' AND pp.slot=0 AND pp.staff_id IS NULL
+     ORDER BY pp.template_id`,
+    [orgId, liveSessionId],
+  );
+
+/** Retires the kit's forms passes: a console reset of a person makes the next sync issue fresh ones. */
+export const archiveForms = (db: D1Database, orgId: string, liveSessionId: string, now: number) =>
+  run(
+    db,
+    `UPDATE scan_practice_passes SET archived_at=?
+     WHERE org_id=? AND live_session_id=? AND persona_id='forms' AND archived_at IS NULL`,
+    [now, orgId, liveSessionId],
+  );
 
 /** Retired passes still to void, oldest first, a bounded batch. */
 export const retiredUnvoided = async (

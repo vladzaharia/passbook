@@ -56,22 +56,28 @@ final class TagWriteTests: XCTestCase {
     private var clock = FakeClock()
     private var port = FakePort()
     private var machine: TagSessionMachine!
+    private var holds: StubHolds!
 
     override func setUp() async throws {
         emitter = RecordingEmitter()
         clock = FakeClock()
         port = FakePort()
-        machine = TagSessionMachine(emitter: emitter, clock: clock, makePort: { [port] _, _ in port }, newSessionId: { "S1" })
+        holds = StubHolds(now: { [clock] in clock.nowMs })
+        machine = TagSessionMachine(emitter: emitter, clock: clock, makePort: { [port] _, _ in port }, newSessionId: { "S1" }, holds: holds)
     }
 
     private func settle() async { for _ in 0..<40 { await Task.yield() } }
     private func events(_ name: String) -> [[String: Any]] { emitter.events.filter { $0["event"] as? String == name } }
 
-    private func open(_ tag: WriteTag, intent: ReaderIntent = .write, expiresIn: Int = 60_000) {
+    private func open(_ tag: WriteTag, intent: ReaderIntent = .write, expiresIn: Int = 60_000, lock: TagLock = .none) async {
+        holds.intent = intent
+        holds.ttl = expiresIn
+        holds.lock = lock
         let request = TagSessionRequest(id: "r1", prompt: "Hold tag", timeoutMs: 20_000, intent: intent,
                                         hold: intent == .read ? nil : "h1", expiresAt: intent == .read ? nil : clock.nowMs + expiresIn)
         XCTAssertEqual(machine.start(request), .started)
         machine.portDetected(tag)
+        await settle()
     }
 
     private let link = ["type": "U", "value": "https://passbook.mobile/t/AbCdEfGhIjKlMnOpQrStUv"]
@@ -123,7 +129,7 @@ final class TagWriteTests: XCTestCase {
             let tag = WriteTag(type: "type2", chip: c["chip"] as? String)
             tag.page3 = bytes(c["cc"] as? String ?? "E1100000")
             tag.script = responses.map(bytes)
-            open(tag)
+            await open(tag)
             machine.command(id: "c1", session: "S1", frames: frames)
             await settle()
             let reply = try XCTUnwrap(events("tagCommand").first, "\(c["name"] ?? "")")
@@ -140,7 +146,7 @@ final class TagWriteTests: XCTestCase {
         let chip = blank["chip"] as? String
         let tag = WriteTag(type: "type2", chip: chip)
         tag.page3 = [0, 0, 0, 0]
-        open(tag)
+        await open(tag)
         machine.command(id: "c1", session: "S1", frames: [format])
         await settle()
         XCTAssertNil(events("tagCommand")[0]["refused"])
@@ -151,7 +157,7 @@ final class TagWriteTests: XCTestCase {
         XCTAssertEqual(tag.frames, ["PAGE3", format])
         setUpFresh()
         let formatted = WriteTag(type: "type2", chip: chip)
-        open(formatted)
+        await open(formatted)
         machine.command(id: "c3", session: "S1", frames: [format])
         await settle()
         XCTAssertEqual(events("tagCommand")[0]["refused"] as? String, "APDU_REFUSED")
@@ -162,7 +168,8 @@ final class TagWriteTests: XCTestCase {
         emitter = RecordingEmitter()
         clock = FakeClock()
         port = FakePort()
-        machine = TagSessionMachine(emitter: emitter, clock: clock, makePort: { [port] _, _ in port }, newSessionId: { "S1" })
+        holds = StubHolds(now: { [clock] in clock.nowMs })
+        machine = TagSessionMachine(emitter: emitter, clock: clock, makePort: { [port] _, _ in port }, newSessionId: { "S1" }, holds: holds)
     }
 
     // MARK: tagCommand
@@ -171,7 +178,7 @@ final class TagWriteTests: XCTestCase {
         let permanent = try XCTUnwrap(vectorCases().first { $0["lockFlag"] as? Bool == true && ($0["chip"] as? String) == "ntag213" })
         let frames = try XCTUnwrap(permanent["frames"] as? [String])
         let tag = WriteTag(type: "type2", chip: "ntag213")
-        open(tag)
+        await open(tag)
         machine.command(id: "c1", session: "S1", frames: frames)
         await settle()
         let reply = events("tagCommand")[0]
@@ -181,13 +188,13 @@ final class TagWriteTests: XCTestCase {
 
     func testCommandNeedsAWriteSessionOnAType2Tag() async {
         let read = WriteTag(type: "type2", chip: "ntag213")
-        open(read, intent: .read)
+        await open(read, intent: .read)
         machine.command(id: "c1", session: "S1", frames: ["3004"])
         await settle()
         XCTAssertEqual(events("tagCommand")[0]["refused"] as? String, "APDU_REFUSED")
         setUpFresh()
         let type4 = WriteTag(type: "type4")
-        open(type4)
+        await open(type4)
         machine.command(id: "c2", session: "S1", frames: ["3004"])
         await settle()
         XCTAssertEqual(events("tagCommand")[0]["refused"] as? String, "APDU_REFUSED")
@@ -199,7 +206,7 @@ final class TagWriteTests: XCTestCase {
     func testANakStopsTheRunAndIsReported() async {
         let tag = WriteTag(type: "type2", chip: "ntag213")
         tag.script = [[0x0A], [0x04], [0x0A]]
-        open(tag)
+        await open(tag)
         machine.command(id: "c1", session: "S1", frames: ["A20400000000", "A20500000000", "A20600000000"])
         await settle()
         let reply = events("tagCommand")[0]
@@ -210,7 +217,7 @@ final class TagWriteTests: XCTestCase {
     func testCommandLostTagEndsTheSession() async {
         let tag = WriteTag(type: "type2", chip: "ntag213")
         tag.lostOnFrame = 0
-        open(tag)
+        await open(tag)
         machine.command(id: "c1", session: "S1", frames: ["A20400000000"])
         await settle()
         XCTAssertEqual(events("tagCommand")[0]["refused"] as? String, "APDU_REFUSED")
@@ -222,19 +229,19 @@ final class TagWriteTests: XCTestCase {
 
     func testCommandAfterTheHoldExpiresEndsTheSession() async {
         let tag = WriteTag(type: "type2", chip: "ntag213")
-        open(tag, expiresIn: 5_000)
+        await open(tag, expiresIn: 5_000)
         clock.nowMs += 6_000
         machine.command(id: "c1", session: "S1", frames: ["A20400000000"])
         await settle()
         XCTAssertTrue(tag.frames.isEmpty || tag.frames == ["PAGE3"])
         XCTAssertEqual(events("tagLost").count, 1)
-        XCTAssertEqual(events("tagCommand")[0]["refused"] as? String, "APDU_REFUSED")
+        XCTAssertEqual(events("tagCommand")[0]["refused"] as? String, "HOLD_EXPIRED")
     }
 
     func testSecureChipsRefuseABasicWrite() async {
         for chip in ["ntag424", "desfire"] {
             let tag = WriteTag(type: "type4", chip: chip)
-            open(tag)
+            await open(tag)
             machine.write(id: "w1", session: "S1", records: NdefWrite.records([link]), lock: false)
             await settle()
             XCTAssertTrue(tag.written.isEmpty, chip)
@@ -251,19 +258,19 @@ final class TagWriteTests: XCTestCase {
 
     func testSettingTheWallClockBackDoesNotExtendTheHold() async {
         let tag = WriteTag(type: "type2", chip: "ntag213")
-        open(tag, expiresIn: 5_000)
+        await open(tag, expiresIn: 5_000)
         clock.syncMono = false
         clock.nowMs -= 3_600_000
         clock.mono += 6_000
         machine.command(id: "c1", session: "S1", frames: ["A20400000000"])
         await settle()
         XCTAssertEqual(events("tagLost").count, 1)
-        XCTAssertEqual(events("tagCommand")[0]["refused"] as? String, "APDU_REFUSED")
+        XCTAssertEqual(events("tagCommand")[0]["refused"] as? String, "HOLD_EXPIRED")
     }
 
     func testSettingTheWallClockForwardDoesNotEndTheHoldEarly() async {
         let tag = WriteTag(type: "type2", chip: "ntag213")
-        open(tag, expiresIn: 5_000)
+        await open(tag, expiresIn: 5_000)
         clock.syncMono = false
         clock.nowMs += 3_600_000
         machine.command(id: "c1", session: "S1", frames: ["A20400000000"])
@@ -273,7 +280,7 @@ final class TagWriteTests: XCTestCase {
 
     func testWriteAfterTheHoldExpiresIsRefused() async {
         let tag = WriteTag(type: "type4")
-        open(tag, expiresIn: 5_000)
+        await open(tag, expiresIn: 5_000)
         clock.nowMs += 6_000
         machine.write(id: "w1", session: "S1", records: NdefWrite.records([link]), lock: false)
         await settle()
@@ -281,9 +288,9 @@ final class TagWriteTests: XCTestCase {
         XCTAssertEqual(events("tagLost").count, 1)
     }
 
-    func testTheHoldTimerEndsAnIdleWriteSession() {
+    func testTheHoldTimerEndsAnIdleWriteSession() async {
         let tag = WriteTag(type: "type4")
-        open(tag, expiresIn: 5_000)
+        await open(tag, expiresIn: 5_000)
         let timer = clock.timers.last
         XCTAssertEqual(timer?.ms, 5_000)
         timer?.fire()
@@ -298,7 +305,7 @@ final class TagWriteTests: XCTestCase {
         var back = tag.read
         back.ndefWritable = true
         tag.readBackResult = back
-        open(tag)
+        await open(tag)
         machine.write(id: "w1", session: "S1", records: NdefWrite.records([link]), lock: false)
         await settle()
         let done = try XCTUnwrap(events("tagWritten").first)
@@ -312,15 +319,14 @@ final class TagWriteTests: XCTestCase {
 
     func testPermanentLockWritesTheLockOnlyWhenTheHoldAllowsIt() async {
         let refused = WriteTag(type: "type5")
-        open(refused)
+        await open(refused)
         machine.write(id: "w1", session: "S1", records: NdefWrite.records([link]), lock: true)
         await settle()
         XCTAssertEqual(events("tagWriteFailed")[0]["code"] as? String, "UNSUPPORTED")
         XCTAssertTrue(refused.written.isEmpty)
         setUpFresh()
-        machine.holdAllowsLock = { $0 == "h1" ? .permanent : .none }
         let tag = WriteTag(type: "type5")
-        open(tag)
+        await open(tag, lock: .permanent)
         machine.write(id: "w2", session: "S1", records: NdefWrite.records([link]), lock: true)
         await settle()
         XCTAssertEqual(events("tagWritten").count, 1)
@@ -340,7 +346,7 @@ final class TagWriteTests: XCTestCase {
             setUpFresh()
             let tag = WriteTag(type: "type4")
             arrange(tag)
-            open(tag)
+            await open(tag)
             machine.write(id: "w1", session: "S1", records: NdefWrite.records([link]), lock: false)
             await settle()
             XCTAssertEqual(events("tagWriteFailed").first?["code"] as? String, code)
@@ -352,7 +358,7 @@ final class TagWriteTests: XCTestCase {
     func testALostTagDuringWriteFailsTheOpAndEndsTheSession() async {
         let tag = WriteTag(type: "type3")
         tag.writeError = TagWriteError.lost
-        open(tag)
+        await open(tag)
         machine.write(id: "w1", session: "S1", records: NdefWrite.records([link]), lock: false)
         await settle()
         XCTAssertEqual(events("tagWriteFailed").count, 1)
@@ -363,17 +369,17 @@ final class TagWriteTests: XCTestCase {
 
     func testWriteRefusedOnType2ReadSessionsAndBadRecords() async {
         let type2 = WriteTag(type: "type2", chip: "ntag213")
-        open(type2)
+        await open(type2)
         machine.write(id: "w1", session: "S1", records: NdefWrite.records([link]), lock: false)
         XCTAssertEqual(events("tagWriteFailed")[0]["code"] as? String, "UNSUPPORTED")
         setUpFresh()
         let read = WriteTag(type: "type4")
-        open(read, intent: .read)
+        await open(read, intent: .read)
         machine.write(id: "w2", session: "S1", records: NdefWrite.records([link]), lock: false)
         XCTAssertEqual(events("tagWriteFailed")[0]["code"] as? String, "UNSUPPORTED")
         setUpFresh()
         let tag = WriteTag(type: "type4")
-        open(tag)
+        await open(tag)
         machine.write(id: "w3", session: "S1", records: NdefWrite.records([["type": "B", "value": "not base64!"]]), lock: false)
         XCTAssertEqual(events("tagWriteFailed")[0]["code"] as? String, "UNSUPPORTED")
         XCTAssertTrue(tag.written.isEmpty)
@@ -381,7 +387,7 @@ final class TagWriteTests: XCTestCase {
 
     func testTheSheetTextStaysTerse() async {
         let tag = WriteTag(type: "type4")
-        open(tag)
+        await open(tag)
         machine.write(id: "w1", session: "S1", records: NdefWrite.records([link]), lock: false)
         await settle()
         XCTAssertEqual(port.alerts, ["Writing. Hold still.", "Written."])

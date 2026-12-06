@@ -10,6 +10,7 @@ import {
   declareCapabilities,
   type UpstreamRecord,
 } from '../types.ts';
+import { skipRemovals } from './cursor.ts';
 import { list } from './list.ts';
 
 const HASH_CHARS = 16;
@@ -124,6 +125,7 @@ const definition: ConnectorDefinition<Config, unknown> = {
   configSchema: config,
   outputFields: {},
   urls: (c) => [c.url],
+  skipRemovals,
   // No egress pin: it sends no credentials, and published links redirect to export hosts; each hop is SSRF-checked.
   hasList: () => true,
   defaults: {

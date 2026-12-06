@@ -45,14 +45,22 @@ export const CreatePlatformInvitationSchema = z
     support: z.boolean().default(false),
     /** Also grants the personal-org role at accept. Signs the person in on its own. */
     personal: z.boolean().default(false),
+    /** Also grants Platform Admin at the signed-in accept, which selects every role. A person with a step-up session only. */
+    platformAdmin: z.boolean().default(false),
     /** Omitted: no org. */
     org: PlatformInvitationOrgInputSchema.optional(),
   })
   .refine(
-    (v) => v.developer || v.support || v.personal || v.groups.length > 0 || v.org !== undefined,
+    (v) =>
+      v.developer ||
+      v.support ||
+      v.personal ||
+      v.platformAdmin ||
+      v.groups.length > 0 ||
+      v.org !== undefined,
     'Choose developer access, support, personal access, a group or an organization.',
   )
-  .refine((v) => !v.support || v.developer || v.org !== undefined, {
+  .refine((v) => !v.support || v.developer || v.platformAdmin || v.org !== undefined, {
     message: 'Support needs developer access or an organization.',
     path: ['support'],
   });
@@ -73,6 +81,7 @@ export const PlatformInvitationSchema = z.object({
   developer: z.boolean(),
   support: z.boolean(),
   personal: z.boolean(),
+  platformAdmin: z.boolean(),
   /**
    * Null without an org. `id` is the existing org, or the new org once accepted (null before); a new org's `roles`
    * are `org_admin`.
