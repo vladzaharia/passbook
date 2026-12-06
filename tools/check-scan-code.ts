@@ -119,7 +119,7 @@ const SCAN_CODE_COMPARERS = new Set([
   'src/worker/modules/scan/repo-spec-pass.ts',
   'src/worker/modules/scan/repo-badge-reads.ts',
   'src/worker/modules/scan/repo-search.ts',
-  'src/worker/modules/scan/repo-lookup.ts',
+  'src/worker/modules/scan/repo-lookup-code.ts',
   // These match or set the column through a builder object, each with the stored spelling.
   'src/worker/modules/passes/repo-scan-code-seal.ts',
   'src/worker/modules/passes/repo-credential-transfer-finish.ts',

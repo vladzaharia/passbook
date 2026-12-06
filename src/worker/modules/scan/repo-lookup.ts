@@ -196,7 +196,7 @@ const ELIGIBLE = `p.deleted_at IS NULL AND p.test_data_quarantined = 0
       },
     )}))`;
 
-const SELECT = `${PROJECTION} FROM passes p ${JOINS} WHERE p.org_id = ? AND ${ELIGIBLE}`;
+export const SELECT = `${PROJECTION} FROM passes p ${JOINS} WHERE p.org_id = ? AND ${ELIGIBLE}`;
 
 /** The pass behind a print code (`print_code_hash`, keyed), with the print's state beside it. */
 const printSelect = (refs: number) => `${PROJECTION.replace(
@@ -232,18 +232,6 @@ const lookup = (
     mode ? [orgId, value, mode] : [orgId, value],
   );
 
-/** `scanCodeDigest` is the stored spelling of the presented code (the digest when the column holds one). */
-export const byScanCodeStmt = (
-  db: Db,
-  orgId: string,
-  scanCodeDigest: string,
-  mode: 'live' | 'test',
-) =>
-  stmt(db, `${SELECT} AND p.scan_code = ? ORDER BY (p.mode = ?) DESC LIMIT 2`, [
-    orgId,
-    scanCodeDigest,
-    mode,
-  ]);
 export const byBarcodeHashStmt = (db: Db, orgId: string, hash: string, mode: 'live' | 'test') =>
   lookup(db, orgId, 'barcode_hash', hash, 5, mode);
 export const byLookupHashStmt = (db: Db, orgId: string, hash: string, mode: 'live' | 'test') =>
