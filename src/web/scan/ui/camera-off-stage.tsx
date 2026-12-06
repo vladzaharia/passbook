@@ -22,7 +22,11 @@ export function liveInputs(controls: BarControls, nfcOn: boolean): string[] {
     controls.reader ? C.stage.live.reader : null,
     controls.nfc === 'write'
       ? C.stage.live.nfcWrite
-      : controls.nfc === 'read' ? C.stage.live.nfcTap : controls.nfc && nfcOn ? C.stage.live.nfc : null,
+      : controls.nfc === 'read'
+        ? C.stage.live.nfcTap
+        : controls.nfc && nfcOn
+          ? C.stage.live.nfc
+          : null,
     controls.type ? C.stage.live.type : null,
   ];
   return found.filter((x): x is string => x !== null);
@@ -79,10 +83,10 @@ export function CameraOffStage({
         {state === 'write'
           ? C.stage.write.title
           : state === 'none'
-          ? C.stage.none.title
-          : state === 'starting'
-            ? C.stage.starting
-            : words?.title}
+            ? C.stage.none.title
+            : state === 'starting'
+              ? C.stage.starting
+              : words?.title}
       </p>
       {inputs.length > 0 ? (
         <p className="scan-off-inputs" data-testid="stage-inputs">

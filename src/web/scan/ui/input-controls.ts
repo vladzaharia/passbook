@@ -56,7 +56,8 @@ export interface BarControls {
  * camera; a blocked or busy camera shows as unavailable, never hidden.
  */
 export function barControlsOf(f: BarFacts): BarControls {
-  if (f.writing && f.nfc.device !== null) return { camera: null, nfc: 'write', type: false, reader: false };
+  if (f.writing && f.nfc.device !== null)
+    return { camera: null, nfc: 'write', type: false, reader: false };
   const camera: CameraControl | null = !f.hasCamera
     ? null
     : f.camera === 'disabled' || f.camera === 'off'
