@@ -65,8 +65,8 @@ export const ASSURANCE_LEVEL_LABEL = {
 
 /** Badge onboarding: wizard, admin dialog, chips and the invite notice. `{host}` is the canonical host. */
 export const BADGE_SETUP_COPY = {
-  finishSetup: 'Finish badge setup',
-  setUpRow: 'Staff badge: Set up',
+  finishSetup: 'Finish BadgeIn setup',
+  setUpRow: 'BadgeIn: Set up',
   setUp: 'Set up',
   steps: ['Badge', 'Code', 'PIN', 'Wallet', 'Scanner app', 'Done'],
   claimPending: 'Claim pending. Check your email.',
@@ -140,7 +140,7 @@ export const CREDENTIAL_CHIP_LABEL = {
   printed: 'Printed',
   rolling: 'Rolling',
   'basic-nfc': 'Basic tag',
-  'secure-nfc': 'Secure tag',
+  'secure-nfc': 'TrueTag',
   'staff-pin': 'Staff PIN',
   polaris: 'Polaris ID',
   pin: '+ PIN',

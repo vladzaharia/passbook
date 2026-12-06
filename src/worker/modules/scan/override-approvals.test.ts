@@ -186,7 +186,7 @@ describe('N4: Not me clears the badge PIN and blocks the same pass until its cod
     };
     expect(await link()).toBe('BADGE_PASS_DISOWNED');
     await vi.waitFor(() => expect(mail.length).toBeGreaterThan(0));
-    expect(JSON.stringify(mail)).toContain('rotate the pass code');
+    expect(JSON.stringify(mail)).toContain('rotate the QuadCode');
     expect(JSON.stringify(mail)).toContain('unlink them');
     // Once the pass code is not the one disowned, the block lifts.
     await run(bk.db, "UPDATE scan_staff_badges SET disowned_code_hash = 'old' WHERE pass_id = ?", [

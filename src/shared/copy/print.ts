@@ -120,7 +120,7 @@ export const PAPER_COPY = {
 
 /** Labels a print design names by copy key (`label` on a text, lines or grid slot). */
 export const PRINT_LABELS: Readonly<Record<string, string>> = {
-  'pass-code': 'Pass code',
+  'pass-code': 'QuadCode',
   'at-print': 'At print',
   section: 'Section',
   row: 'Row',

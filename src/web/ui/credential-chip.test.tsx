@@ -25,7 +25,7 @@ describe('credentialChips', () => {
   });
   it('renders the labels', () => {
     render(<CredentialChips credential={{ factor: 'secure-nfc', pin: 'personal' }} />);
-    expect(screen.getByText('Secure tag')).toBeTruthy();
+    expect(screen.getByText('TrueTag')).toBeTruthy();
     expect(screen.getByText('+ PIN')).toBeTruthy();
   });
 });

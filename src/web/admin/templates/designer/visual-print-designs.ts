@@ -28,7 +28,7 @@ for (const d of FIXTURES) remember(d);
 
 const LOCKED = [
   { id: 'v-code', type: 'code', label: 'Door code' },
-  { id: 'v-typed', type: 'typed', label: 'Pass code' },
+  { id: 'v-typed', type: 'typed', label: 'QuadCode' },
   { id: 'v-footer', type: 'credit', label: 'Footer' },
 ];
 

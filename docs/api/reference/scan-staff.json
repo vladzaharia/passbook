@@ -158,7 +158,7 @@
     }
   },
   "scan-staff.postScanStaffByIdBadgePinReset": {
-    "description": "Clears a staff member's personal badge PIN, so badge sign-in asks for the staff PIN until a new one is chosen. Needs a person with org:manage and a recent sign-in.",
+    "description": "Clears a staff member's personal badge PIN, so BadgeIn asks for the staff PIN until a new one is chosen. Needs a person with org:manage and a recent sign-in.",
     "response": {
       "badgePinSet": false,
       "setup": {

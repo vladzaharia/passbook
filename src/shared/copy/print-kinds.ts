@@ -23,7 +23,7 @@ const CODE = {
   booking: 'Booking code',
   badge: 'Badge code',
   card: 'Card code',
-  pass: 'Pass code',
+  pass: 'QuadCode',
 } as const;
 
 /** The label over the typed print code. A permit, coupon and pickup name their own. */

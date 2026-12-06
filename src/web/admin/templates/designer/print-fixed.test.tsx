@@ -5,7 +5,7 @@ import { PrintFixed } from './print-fixed.tsx';
 
 const LABELS: Record<string, string> = {
   title: 'Title',
-  serial: 'Pass code',
+  serial: 'QuadCode',
   code: 'Door code',
   footer: 'Footer',
 };
@@ -50,9 +50,9 @@ describe('fixed group', () => {
     const shuffled = [slots[3], slots[0], slots[2], slots[1]] as typeof slots;
     render(<PrintFixed slots={shuffled} face="front" edits={{}} onEdit={vi.fn()} />);
     const names = screen
-      .getAllByText(/^(Title|Pass code|Door code|Footer)$/)
+      .getAllByText(/^(Title|QuadCode|Door code|Footer)$/)
       .map((n) => n.textContent);
-    expect(names).toEqual(['Title', 'Pass code', 'Door code', 'Footer']);
+    expect(names).toEqual(['Title', 'QuadCode', 'Door code', 'Footer']);
   });
 
   it('follows the API flags, not the slot type', () => {
