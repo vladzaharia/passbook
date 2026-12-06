@@ -49,7 +49,12 @@ describe('bundle guard', () => {
 
   it('the walker fails on an import() it cannot follow', () => {
     const file = join(mkdtempSync(join(tmpdir(), 'graph-')), 'dyn.ts');
-    writeFileSync(file, 'const a = 1;\nexport const load = (n: string) => import(`./${n}.ts`);\n');
+    writeFileSync(
+      file,
+      ['const a = 1;', 'export const load = (n: string) => import(`./$' + '{n}.ts`);', ''].join(
+        '\n',
+      ),
+    );
     expect(() => importGraph(file)).toThrow(/dyn\.ts:2: import\(\) with a non-literal/);
   });
 
