@@ -52,3 +52,8 @@
 .cstage [data-preset="split"] .bdy.idle {
   justify-content: space-between;
 }
+/* The fixture bars sit at the art's top edge, which a wide pane crops. */
+.cstage [data-preset="split"] .pa-bar,
+.cstage [data-preset="split"] .pa-bar2 {
+  display: none;
+}

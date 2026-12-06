@@ -46,7 +46,7 @@ export function Layer({
       data-bg={h?.bg ?? slot.bg}
       data-slot={slot.kind}
       data-preset={preset ? c.preset : undefined}
-      data-edge={idle && !paused && !h?.Body ? edge : undefined}
+      data-edge={idle && !paused && !(h?.Body && c.preset === 'frame') ? edge : undefined}
       {...(over ? { 'data-under': '' } : {})}
       {...(live ? {} : { 'aria-hidden': true })}
     >

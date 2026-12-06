@@ -85,6 +85,19 @@ describe.each(['split', 'desk'] as const)('%s preset', (preset) => {
   });
 });
 
+describe.each(['split', 'desk'] as const)('%s idle', (preset) => {
+  it('keeps the headline and the foot in one column, with the cue and the Buddy in the foot', () => {
+    const { container } = render(<MarqueeScreen {...base} preset={preset} tone="ready" />);
+    expect(container.querySelectorAll('.bdy.idle > .tx h1.hl')).toHaveLength(1);
+    expect(container.querySelector('.bdy.idle > .mq-bfoot [data-testid="mq-cue"]')).not.toBeNull();
+    expect(
+      container.querySelector(
+        '.bdy.idle > .mq-bfoot .wl-buddy, .bdy.idle > .mq-bfoot .cstage-buddy',
+      ),
+    ).not.toBeNull();
+  });
+});
+
 describe('desk clock', () => {
   it('shows the clock beside the brand, only on Desk', () => {
     const desk = render(<MarqueeScreen {...base} preset="desk" tone="ready" />);

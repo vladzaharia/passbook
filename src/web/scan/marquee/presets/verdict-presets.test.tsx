@@ -99,6 +99,15 @@ describe('P4 Receipt', () => {
   });
 });
 
+describe('P4 Receipt idle', () => {
+  it('welcomes with the cue and the Buddy like the Validator', () => {
+    const c = show({ tone: 'ready', preset: 'receipt' });
+    expect(c.querySelector('h1.hl')?.textContent).toBeTruthy();
+    expect(c.querySelector('[data-testid="mq-cue"]')).not.toBeNull();
+    expect(c.querySelector('.cstage-buddy')).not.toBeNull();
+  });
+});
+
 describe('P5 Frame', () => {
   it('docks the scanner sheet at its compact detent with a poster behind', () => {
     const c = show({ tone: 'accepted', preset: 'frame', vstyle: 'v2' });
@@ -109,9 +118,16 @@ describe('P5 Frame', () => {
     expect(c.querySelector('.vw')?.textContent).toBe('Go');
   });
   it('shows every state in the sheet', () => {
-    for (const tone of ['ready', 'checking', 'rejected', 'undone', 'offline'] as const) {
+    for (const tone of ['checking', 'rejected', 'undone', 'offline'] as const) {
       expect(show({ tone, preset: 'frame' }).querySelector('.vw')?.textContent).toBeTruthy();
     }
+  });
+  it('idles as a small welcome chip with the reader cue over the poster', () => {
+    const c = show({ tone: 'ready', preset: 'frame' });
+    expect(c.querySelector('.base .poster')).not.toBeNull();
+    expect(c.querySelector('.fp-chip .fp-wel')?.textContent).toContain('Henry');
+    expect(c.querySelector('.fp-chip [data-testid="mq-cue"] .cue-way svg')).not.toBeNull();
+    expect(c.querySelector('[data-testid="scan-sheet"]')).toBeNull();
   });
 });
 

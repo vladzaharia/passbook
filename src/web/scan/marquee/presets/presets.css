@@ -143,41 +143,6 @@
   border: 1px solid var(--wv-frame, var(--pk-border, transparent));
   border-radius: calc(var(--sheet-radius) * 1.25);
 }
-.cstage .fsh[data-idle] .scan-sheet {
-  width: min(100%, 94%);
-}
-.cstage .fsh[data-idle] .vw {
-  white-space: nowrap;
-  font-size: calc(var(--mq-verdict) * 0.55);
-}
-.cstage .fsh[data-idle] .tx {
-  flex: none;
-}
-.cstage .fsh[data-idle] .fp-row {
-  flex-wrap: wrap;
-}
-.cstage .fsh[data-idle] .fp-hint {
-  flex-basis: 100%;
-  margin: 0;
-}
-.cstage .fp-hint {
-  white-space: nowrap;
-  font-size: calc(var(--mq-greet) * 0.8);
-  display: flex;
-  align-items: center;
-  gap: var(--s3);
-  margin: 0 0 0 auto;
-  color: var(--ink2);
-  font-weight: 700;
-}
-.cstage .fp-scan {
-  flex: none;
-  width: calc(var(--mq-greet) * 1.6);
-  aspect-ratio: 1;
-  border: 3px solid var(--wv-frame, var(--ink));
-  border-radius: 6px;
-  opacity: 0.8;
-}
 .cstage .fan {
   position: relative;
   flex: none;
@@ -243,11 +208,5 @@
   }
   .cstage .fp-row {
     flex-wrap: wrap;
-  }
-  .cstage .fp-hint {
-    white-space: normal;
-    font-size: var(--mq-greet);
-    margin: 0;
-    flex-basis: 100%;
   }
 }

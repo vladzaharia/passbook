@@ -94,3 +94,19 @@
     color: color-mix(in srgb, var(--org) 55%, white);
   }
 }
+/* Idle in Split and Desk stacks in the words column: headline on top, cue and Buddy at the foot.
+   The free-standing landscape idle (Buddy beside the words) does not apply here. */
+.cstage .layer:is([data-preset="split"], [data-preset="desk"])[data-slot="idle"] .bdy.idle {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: var(--s6);
+  text-align: left;
+}
+.cstage .layer:is([data-preset="split"], [data-preset="desk"])[data-slot="idle"] .bdy.idle .tx {
+  flex: none;
+  align-items: flex-start;
+}
+.cstage .layer:is([data-preset="split"], [data-preset="desk"])[data-slot="idle"] .bdy.idle .hl {
+  text-wrap: balance;
+}
