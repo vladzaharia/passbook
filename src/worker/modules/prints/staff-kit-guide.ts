@@ -21,11 +21,28 @@ export function guideHead(page: KitPage, g: Grid, m: KitMeta, chip: string): num
   const name = { ...typeStyle('action', m.size), size: pt(9), lh: 1.2 };
   const nameY = y + (s - page.pen.lineHeight(name)) / 2;
   page.text(page.pen.wrap(m.orgName, g.w / 2 - s, name, 1)[0] ?? '', g.x + s + pt(6), nameY, name);
+  const { x, w: cw } = testChip(page, g.x + g.w, y + s / 2, chip);
+  const door = { ...typeStyle('caption'), size: pt(9), lh: 1.2 };
+  const dw = g.w / 2 - cw - pt(8);
+  const label = page.pen.wrap(m.sessionName, dw, door, 1)[0] ?? '';
+  page.text(label, x - pt(8) - dw, y + (s - page.pen.lineHeight(door)) / 2, door, 'right', dw);
+  const ry = y + s + pt(6);
+  page.rect({ x: g.x, y: ry, w: g.w, h: pt(1.5) }, { fill: ruleColor(m) });
+  return ry + pt(1.5) + pt(12);
+}
+
+/** The hatched Test chip, right edge at `right`, centred on `midY`. Returns its box. */
+export function testChip(
+  page: KitPage,
+  right: number,
+  midY: number,
+  chip: string,
+): { x: number; y: number; w: number; h: number } {
   const ct = { ...typeStyle('eyebrow'), size: pt(7.5), lh: 1.2 };
-  const cw = page.pen.measure(chip, ct) + 2 * pt(6);
-  const ch = pt(15);
-  const box = { x: g.x + g.w - cw, y: y + (s - ch) / 2, w: cw, h: ch };
-  const { x, y: by, w, h } = box;
+  const w = page.pen.measure(chip, ct) + 2 * pt(6);
+  const h = pt(15);
+  const x = right - w;
+  const by = midY - h / 2;
   page.poly(
     [
       [x, by],
@@ -35,15 +52,10 @@ export function guideHead(page: KitPage, g: Grid, m: KitMeta, chip: string): num
     ],
     { fill: WHITE, hatch: { color: '#c9ced8', gap: pt(4), w: pt(1) } },
   );
+  const box = { x, y: by, w, h };
   page.rect(box, { stroke: COLORS.ink, w: pt(0.75), r: pt(3) });
   page.text(chip, x, by + (h - page.pen.lineHeight(ct)) / 2, ct, 'center', w);
-  const door = { ...typeStyle('caption'), size: pt(9), lh: 1.2 };
-  const dw = g.w / 2 - cw - pt(8);
-  const label = page.pen.wrap(m.sessionName, dw, door, 1)[0] ?? '';
-  page.text(label, x - pt(8) - dw, y + (s - page.pen.lineHeight(door)) / 2, door, 'right', dw);
-  const ry = y + s + pt(6);
-  page.rect({ x: g.x, y: ry, w: g.w, h: pt(1.5) }, { fill: ruleColor(m) });
-  return ry + pt(1.5) + pt(12);
+  return box;
 }
 
 /** The title with its org-colour eyebrow above it. The title item is pushed first: the flow rewrites it as "Title · n/m". */

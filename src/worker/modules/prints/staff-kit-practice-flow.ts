@@ -1,11 +1,12 @@
 import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';
 import { drawPaperCode, type PaperDrawing } from '../../../web/paper/drawing.ts';
 import { ConflictError } from '../../platform/errors.ts';
+import { COLORS } from './pdf-kit.ts';
 import { contentBottom, type KitMeta } from './staff-kit-furniture.ts';
 import { guideFoot, guideHead, guideTitle, ruleColor, spikeCorners } from './staff-kit-guide.ts';
 import type { KitPage } from './staff-kit-model.ts';
 import { PACK_COPY } from './staff-kit-practice-copy.ts';
-import type { Grid } from './staff-kit-tokens.ts';
+import { type Grid, pt, typeStyle } from './staff-kit-tokens.ts';
 
 /** Minimum clear space between two codes, edge to edge: 0.75 in. */
 export const CODE_CLEAR = 19.05;
@@ -67,16 +68,40 @@ export class Flow {
     this.section.pages.push(this.page);
   }
 
+  /**
+   * A new section that shares the page when its title and `minH` mm of content fit below a hairline;
+   * otherwise it starts a page like `start`. Short sections run on through this.
+   */
+  join(name: string, eyebrow: string, minH: number): void {
+    const titleH =
+      this.page.pen.lineHeight(typeStyle('eyebrow')) +
+      this.page.pen.lineHeight(typeStyle('title', this.meta.size));
+    const gap = pt(26);
+    if (!this.section || this.y + gap + titleH + pt(12) + minH > contentBottom(this.g)) {
+      this.start(name, true, eyebrow);
+      return;
+    }
+    this.section = { name, pages: [this.page], titles: [] };
+    this.sections.push(this.section);
+    const rule = this.y + gap / 2;
+    this.page.line(this.g.x, rule, this.g.x + this.g.w, rule, COLORS.ink, pt(1));
+    const before = this.page.items.length;
+    this.y = guideTitle(this.page, this.g, this.meta, this.y + gap, name, eyebrow);
+    this.eyebrow = eyebrow;
+    const item = this.page.items[before];
+    this.section.titles.push(item && item.k === 'text' ? item : { text: name });
+  }
+
   /** The running head with the Test chip; returns where the content starts. */
   private furniture(): number {
     return guideHead(this.page, this.g, this.meta, PACK_COPY.testBand);
   }
 
-  /** The cover page, first in the pack, filled in at the end. Returns its content top. */
+  /** The cover page, first in the pack, filled in at the end. It draws its own head; returns the grid top. */
   reserveCover(): { page: KitPage; y: number } {
     this.page = this.blank();
     this.pages.push(this.page);
-    return { page: this.page, y: this.furniture() };
+    return { page: this.page, y: this.g.y };
   }
 
   /** A fresh page of the current section. */

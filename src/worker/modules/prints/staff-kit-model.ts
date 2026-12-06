@@ -12,7 +12,17 @@ export type KitItem =
       fill?: string;
       stroke?: string;
       w?: number;
-      r?: number;
+      /** One radius, or top-left, top-right, bottom-right, bottom-left. */
+      r?: Radius;
+      dash?: [number, number];
+    }
+  | {
+      k: 'path';
+      /** SVG path data in mm from the page's top-left: M, L, C, Q, A, Z and the rest. */
+      d: string;
+      fill?: string;
+      stroke?: string;
+      w?: number;
       dash?: [number, number];
     }
   | {
@@ -56,6 +66,8 @@ export type KitItem =
   | { k: 'buddy'; box: Box; pose: BuddyPose }
   | { k: 'credit'; mark: BrandMark; right: number; baseline: number; size: number; color: string };
 
+export type Radius = number | [number, number, number, number];
+
 const round = (n: number) => Math.round(n * 100) / 100;
 
 /** A page being laid out: the pen measures and wraps text, the items collect what `drawItems` replays. */
@@ -70,9 +82,14 @@ export class KitPage {
 
   rect(
     box: Box,
-    o: { fill?: string; stroke?: string; w?: number; r?: number; dash?: [number, number] } = {},
+    o: { fill?: string; stroke?: string; w?: number; r?: Radius; dash?: [number, number] } = {},
   ) {
     this.items.push({ k: 'rect', box, ...o });
+  }
+
+  /** A free shape: curves, arcs, open lines. `d` is SVG path data in mm from the page's top-left. */
+  path(d: string, o: Omit<Extract<KitItem, { k: 'path' }>, 'k' | 'd'> = {}) {
+    this.items.push({ k: 'path', d, ...o });
   }
 
   line(

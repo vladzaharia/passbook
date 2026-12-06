@@ -1,9 +1,12 @@
 import type { BuddyPose } from '../../../shared/paper-buddy.ts';
+import { RULE, type RuleTone } from '../../../shared/staff-training/rule.ts';
 import { COLORS } from './pdf-kit.ts';
 import { buddySay } from './staff-kit-guide.ts';
 import { fillExample } from './staff-kit-practice-copy.ts';
 import type { Flow } from './staff-kit-practice-flow.ts';
-import { pt, typeStyle } from './staff-kit-tokens.ts';
+import { runIn } from './staff-kit-shapes.ts';
+import { verdictShape } from './staff-kit-tag.ts';
+import { pt, TAG_BORDER, typeStyle } from './staff-kit-tokens.ts';
 
 const HAIR = '#C9CED8';
 const GAP = 4;
@@ -92,3 +95,46 @@ export function coach(f: Flow, pose: BuddyPose, line: string): void {
 }
 
 export const ex = (s: string, extra: Record<string, string> = {}): string => fillExample(s, extra);
+
+/** A block heading over a 1 pt ink rule, at any column. Returns where the block's content starts. */
+export function ruleHead(f: Flow, text: string, x: number, y: number, w: number): number {
+  const st = { ...typeStyle('heading', f.meta.size), size: pt(14), lh: 1.2 };
+  if (x === f.g.x) {
+    f.y = y;
+    f.need(f.page.pen.lineHeight(st) + pt(60));
+    y = f.y;
+  }
+  f.page.text(text, x, y, st);
+  const ry = y + f.page.pen.lineHeight(st) + pt(5);
+  f.page.line(x, ry, x + w, ry, COLORS.ink, pt(1));
+  return ry + pt(9);
+}
+
+/**
+ * A boxed note in a verdict tone: the tone's shape at left, then a bold run-in head and the line.
+ * Moves the cursor past it.
+ */
+export function callout(f: Flow, tone: RuleTone, head: string, line: string): void {
+  const p = f.page;
+  const pad = pt(12);
+  const s = pt(22);
+  const tx = f.g.x + pad + s + pt(12);
+  const tw = f.g.x + f.g.w - pad - tx;
+  const body = { ...typeStyle('body', f.meta.size), size: pt(11) };
+  const bold = { ...body, font: 'semibold' as const };
+  const th = runIn(p, head, line, tx, 0, tw, bold, body, false);
+  const h = Math.max(th, s) + 2 * pad;
+  f.need(h + pt(10));
+  const y = f.y + pt(4);
+  p.rect({ x: f.g.x, y, w: f.g.w, h }, { stroke: TAG_BORDER[tone], w: pt(1.25), r: pt(8) });
+  verdictShape(
+    p,
+    RULE.find((r) => r.tone === tone)?.shape ?? 'circle',
+    tone,
+    f.g.x + pad,
+    y + (h - s) / 2,
+    s,
+  );
+  runIn(p, head, line, tx, y + (h - th) / 2, tw, bold, body);
+  f.y = y + h + pt(10);
+}

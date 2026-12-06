@@ -1,9 +1,11 @@
 import { SCAN_REASON_COPY } from '../../../shared/copy/scan.ts';
 import { CUSTOMER_COPY, CUSTOMER_REASON_SUB } from '../../../shared/copy/scan-customer.ts';
+import { OPERATOR_COPY } from '../../../shared/copy/scan-operator.ts';
 import { fillExample } from './staff-kit-practice-copy.ts';
 
+/** A reason as the screen shows it, "Headline · Sub"; a code row joins several with newlines. */
 const reason = (k: keyof typeof SCAN_REASON_COPY): string =>
-  `${fillExample(SCAN_REASON_COPY[k].headline)}. ${fillExample(SCAN_REASON_COPY[k].sub)}`;
+  `${fillExample(SCAN_REASON_COPY[k].headline)} · ${fillExample(SCAN_REASON_COPY[k].sub)}`;
 
 /** Words only the Meet the door pages print (02-content 2.3). Verdict and sign-in words are the app's own. */
 export const MEET_COPY = {
@@ -15,6 +17,7 @@ export const MEET_COPY = {
     curtain: 'Curtain call',
   },
   read: 'read',
+  rehearsal: 'Rehearsal',
   min: 'min',
   page: 'p',
   forLabel: 'For',
@@ -23,8 +26,6 @@ export const MEET_COPY = {
   coachCover: 'Twenty minutes here saves a rough first shift.',
   coachRun: 'Let them press the wrong button.',
   coachColours: 'Green needs nothing. Every other colour does.',
-  coachScreens: 'Their screen is kind. Yours tells why.',
-  coachSignIn: 'Your PIN is yours. Nobody asks.',
   coachCodes: 'LiveCode changes. Old copies read Old code.',
   coachCodesPlain: 'Not sure? Scan it. The card names it.',
   coachAccepted: "Don't know a pass? Check here first.",
@@ -50,27 +51,54 @@ export const MEET_COPY = {
     buttons: 'What each button does',
     onRed: 'On red, a manager can fix the pass. Nobody can let this scan in.',
     order: 'Shape first. Then the word. Then the colour.',
+    final: 'Final: no one lets it in.',
   },
   screens: {
     title: 'Your screens',
     rows: {
-      scanner: [
-        'Scanner',
-        'Scan codes. Read the card. Act on it. Door staff. Guests see nothing, unless a Marquee follows it.',
-      ],
-      operator: [
-        'Operator',
-        "The desk. Find people by name. Fix what the door couldn't. Tabs: Activity, Problems, Who's in. Desk and managers.",
-      ],
-      desk: ['Desk', 'The job at the Operator, not a device. It can Let in with a reason.'],
-      monitor: [
-        'Monitor',
-        'A board. It never scans or acts. Public shows counts. Staff shows names too.',
-      ],
-      marquee: ['Marquee', 'Faces the guest. It never shows the reason. Your screen does.'],
-      lobby: ['Lobby', "Guests check themselves in. It calls you when it can't."],
-      duo: ['Duo', 'One device, two screens. The outside screen is read-only.'],
-      roll: ['Roll call', "On the Operator, lists who's in. Not practised."],
+      scanner: {
+        name: 'Scanner',
+        lead: 'Scan codes. Read the card. Act on it.',
+        info: [
+          ['Who', 'Door staff.'],
+          ['Guests see', 'Nothing, unless a Marquee follows it.'],
+        ],
+      },
+      operator: {
+        name: 'Operator',
+        lead: "The desk. Find people by name. Fix what the door couldn't.",
+        info: [
+          [
+            'Tabs',
+            `${OPERATOR_COPY.tabs.activity} · ${OPERATOR_COPY.tabs.problems} · ${OPERATOR_COPY.tabs.inside}`,
+          ],
+          ['Search', OPERATOR_COPY.field.label],
+          ['Who', 'Desk and managers.'],
+        ],
+        note: 'Desk is the job at the Operator. It can Let in with a reason.',
+      },
+      monitor: {
+        name: 'Monitor',
+        lead: 'A board. It never scans or acts.',
+        info: [
+          ['Public', 'Counts only.'],
+          ['Staff', 'Names too.'],
+        ],
+      },
+      marquee: {
+        name: 'Marquee',
+        lead: 'Faces the guest. It never shows the reason. Your screen does.',
+      },
+      lobby: { name: 'Lobby', lead: "Guests check themselves in. It calls you when it can't." },
+      duo: {
+        name: 'Duo',
+        lead: 'One device, two screens: Operator inside, Marquee outside. The outside screen is read-only.',
+      },
+      roll: {
+        name: 'Roll call',
+        lead: "On the Operator, Roll call lists who's in, for an evacuation.",
+        note: 'Not practised.',
+      },
     },
     guestSees: 'Guest sees',
     youDo: 'You do',
@@ -83,29 +111,34 @@ export const MEET_COPY = {
       [CUSTOMER_COPY.entryUndone, 'You pressed Undo. Check them in again if right.'],
       [CUSTOMER_COPY.reconnecting, "You're offline."],
     ],
+    fixedHead: "Can't change it here",
     fixed: 'An admin switches a device type in the Console. Not at the device.',
   },
   signIn: {
     title: 'Signing in',
     pin: 'With your PIN',
-    badge: 'With your badge',
-    more: 'When it asks for more',
+    badge: 'BadgeIn',
+    more: 'Step-up',
     rules: 'Rules',
-    pinSteps: ['Tap your name.', 'Type your PIN.', "You're in."],
-    badgeSteps: [
-      'Tap Use badge.',
-      'Hold the badge pass to the camera, or tap it.',
-      'Type your PIN.',
-      'Signed in.',
+    pinSteps: [
+      ['Enter your PIN', 'Cover the keypad as you type.'],
+      ["Who's scanning?", 'Only if the PIN is shared.'],
+      ['Scan screen', 'It opens. Tap'],
     ],
-    moreLine: 'Some actions need a stronger sign-in. Can’t? Ask a manager.',
-    ruleOne: 'Nobody asks for your PIN: not a manager, not an admin.',
-    ruleTwo: 'Leaving the device? Sign out.',
+    badgeNote: 'To the camera, or tap it.',
+    wrong: 'Wrong PIN',
+    lockWait: '5 min',
+    moreLine: 'Some actions need a stronger sign-in. You see one prompt.',
+    cant: 'Can’t? Ask a manager, in person.',
+    ruleOne: ['Your PIN is yours.', 'Nobody asks for it: not a manager, not an admin.'],
+    ruleTwo: 'Leaving the device?',
   },
   codes: {
     title: 'Codes at this door',
     lead: 'One pass can carry several codes. This door takes these.',
-    same: 'After one checks in, the rest say Already in.',
+    sameHead: 'Same pass.',
+    same: 'One pass, many codes. After one checks in, the rest say Already in.',
+    cols: ['Looks like', 'You do', 'If it fails, the screen says'],
     offline: 'Tags need a connection. Scan the pass QR instead.',
     wallet: [
       'Wallet code',
@@ -117,31 +150,31 @@ export const MEET_COPY = {
       'LiveCode',
       'A code on their phone that changes by itself.',
       'Scan it on their phone.',
-      `${reason('rolling_static')} ${reason('code_expired')}`,
+      [reason('rolling_static'), reason('code_expired')].join('\n'),
     ],
     trueTag: [
       'TrueTag',
       'A card, fob, sticker or wristband with the seal.',
       'Hold it to the top of the phone.',
-      `${reason('tag_invalid')} ${reason('tag_lost')} ${reason('tag_not_allowed')}`,
+      [reason('tag_invalid'), reason('tag_lost'), reason('tag_not_allowed')].join('\n'),
     ],
     basic: [
       'Basic tag',
       'The same tag, without the seal. It can be copied.',
       'Tap it, then look at the photo.',
-      `${reason('tag_invalid')} ${reason('tag_lost')}`,
+      [reason('tag_invalid'), reason('tag_lost')].join('\n'),
     ],
     quad: [
       'QuadCode',
       'Eight groups of four, printed under the code.',
       'Tap Look up. Type it.',
-      `${reason('ambiguous')}`,
+      reason('ambiguous'),
     ],
     print: [
       'PassPrint',
       'Card is wallet size. Paper is a page. The code sits in the art.',
       'Scan the code on the card.',
-      `${reason('print_replaced')} ${reason('print_voided')}`,
+      [reason('print_replaced'), reason('print_voided')].join('\n'),
     ],
   },
   accepted: {
@@ -149,6 +182,22 @@ export const MEET_COPY = {
     lead: 'This door takes these passes.',
     email: 'The email has no code. Ask them to tap Open your pass.',
     code: 'CODE',
+    weAccept: 'We accept',
+    onTablet: 'On a tablet',
+    onPhone: 'On a phone',
+    formsOf: 'The forms of one pass',
+    dock: 'The stack at the end of the dock.',
+    thisPass: 'The pass you just scanned. The camera stays live.',
+    tapWallet: 'Tap the wallet',
+    swipe: 'Swipe, or tap the arrow.',
+    ask: {
+      wallet: 'Scan the code on the pass.',
+      email: 'Ask them to tap Open your pass.',
+      page: 'Scan the code on the page.',
+      card: 'Scan the code on the card.',
+      paper: 'Scan the code on the paper.',
+    },
+    openPass: 'Open your pass',
     forms: {
       wallet: 'In the wallet',
       email: 'In the email',

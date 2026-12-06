@@ -60,6 +60,23 @@ function drawPoly(pen: Pen, p: Poly): void {
     );
 }
 
+function drawPath(pen: Pen, p: Extract<KitItem, { k: 'path' }>): void {
+  pen.page.drawSvgPath(p.d, {
+    x: pen.px(0),
+    y: pen.py(0),
+    scale: PT,
+    ...(p.fill ? { color: pen.color(p.fill) } : {}),
+    ...(p.stroke
+      ? {
+          borderColor: pen.color(p.stroke),
+          borderWidth: p.w ?? 0.3,
+          borderLineCap: 1,
+          ...(p.dash ? { borderDashArray: [...p.dash] } : {}),
+        }
+      : {}),
+  });
+}
+
 /** Replays a page's items on its pen. */
 export function drawItems(pen: Pen, items: readonly KitItem[], pictures?: PictureOf): void {
   for (const it of items) {
@@ -69,6 +86,7 @@ export function drawItems(pen: Pen, items: readonly KitItem[], pictures?: Pictur
     } else if (it.k === 'text') pen.text(it.text, it.x, it.y, it.st, it.align, it.boxW);
     else if (it.k === 'line') pen.line(it.x1, it.y1, it.x2, it.y2, it.color, it.w, it.dash);
     else if (it.k === 'poly') drawPoly(pen, it);
+    else if (it.k === 'path') drawPath(pen, it);
     else if (it.k === 'icon') {
       const art = iconArt(it.name);
       const scale = (it.size * PT) / art.box;
