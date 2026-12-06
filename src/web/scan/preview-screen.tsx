@@ -5,7 +5,6 @@ import { SCAN_COPY } from '../../shared/copy/scan.ts';
 import { Buddy } from '../ui/art/buddy.tsx';
 import type { ScanApi } from './api/scan-api.ts';
 import { ScanAppView, type ScanAppViewProps } from './app.tsx';
-import { RecentList } from './ui/recent-scans.tsx';
 import type { ShownDirection } from './machine/direction-view.ts';
 import { initialState } from './machine/initial-state.ts';
 import { moodOf } from './machine/present.ts';
@@ -23,6 +22,7 @@ import { VerdictCard } from './result/verdict-card.tsx';
 import type { DockApproval } from './ui/approval-dock.tsx';
 import { DoorDock } from './ui/door-dock.tsx';
 import type { StripEntry } from './ui/last-scan-strip.tsx';
+import { RecentList } from './ui/recent-scans.tsx';
 import './visual-gallery.css';
 
 const DEMO_BRANDING: ScanBranding = {

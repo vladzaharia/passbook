@@ -18,7 +18,6 @@ import { ClosedVisual } from './visual-closed.tsx';
 import { DESK_PRACTICE_CASES, DeskPracticeVisual } from './visual-desk-practice.tsx';
 import { DOOR_CASES, DoorVisual } from './visual-door.tsx';
 import { lookFromUrl, recentRows, TINT, withCard, withGroup, withKind } from './visual-handheld.ts';
-import { thermalFromUrl } from './visual-thermal.ts';
 import { KioskVisual } from './visual-kiosk.tsx';
 import { VisualLookup } from './visual-lookup.tsx';
 import { OFFLINE_SCENARIOS, OfflineVisual } from './visual-offline.tsx';
@@ -28,6 +27,7 @@ import { PRACTICE_CASES, PracticeVisual } from './visual-practice.tsx';
 import { PinResetVisual, StaffVisual } from './visual-staff.tsx';
 import { STAGE_KINDS, StageVisual } from './visual-stage.tsx';
 import { TAG_SCENARIOS, TagVisual } from './visual-tags.tsx';
+import { thermalFromUrl } from './visual-thermal.ts';
 import { TRAY_CASES, TrayVisual } from './visual-trays.tsx';
 import './visual-gallery.css';
 
