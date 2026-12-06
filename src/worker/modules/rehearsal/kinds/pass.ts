@@ -1,4 +1,3 @@
-import { actorOf } from '../../../platform/context.ts';
 import { AppError, NotFoundError } from '../../../platform/errors.ts';
 import { tenantAuthorityOf } from '../../passes/http.ts';
 import { getPassForWrite } from '../../passes/pass-access.ts';
@@ -32,6 +31,6 @@ export const practiceKind: PracticeKind = {
     await testPass(scope, id);
     const { ctx, auth, orgId } = scope;
     const authority = await tenantAuthorityOf(ctx, auth, orgId, 'passes:operate');
-    await deletePass(ctx, actorOf(auth), id, scopeOf(orgId), authority);
+    await deletePass(ctx, { type: 'user', id: auth.userId }, id, scopeOf(orgId), authority);
   },
 };

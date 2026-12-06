@@ -67,12 +67,12 @@ export async function upsertTour(
   if (created.changes > 0) return true;
   if (status === 'offered') return false;
   // `started_at` moves only when the lesson (re)starts: a step or chapter within a start keeps it.
-  const set = `SET started_at = CASE WHEN ? = 'started' AND status <> 'started' THEN ? ELSE started_at END,
+  const restart = status === 'started';
+  const set = `SET ${restart ? "started_at = CASE WHEN status <> 'started' THEN ? ELSE started_at END," : ''}
     status = ?, step = ?, version = ?, updated_at = ?, chapter = ?, context = ?
     WHERE user_id = ? AND tour_id = ? AND version <= ?`;
   const args = [
-    status,
-    updatedAt,
+    ...(restart ? [updatedAt] : []),
     status,
     step,
     version,
@@ -82,7 +82,7 @@ export async function upsertTour(
     userId,
     tourId,
     version,
-  ] as const;
+  ];
   const moved = await run(db, `UPDATE user_tours ${set} AND status <> ?`, [...args, status]);
   if (moved.changes > 0) return true;
   await run(db, `UPDATE user_tours ${set}`, args);

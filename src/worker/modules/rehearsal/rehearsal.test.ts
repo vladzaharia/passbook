@@ -9,8 +9,8 @@ import {
 } from '../../../../test/helpers/index.ts';
 import type { OrgRole } from '../../../shared/contracts/org-membership.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
-import { NotFoundError, ValidationError } from '../../platform/errors.ts';
 import { run } from '../../platform/db.ts';
+import { NotFoundError, ValidationError } from '../../platform/errors.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { harness, type TestHarness } from '../auth/test-support.ts';
 import type { PracticeRegistry } from './registry.ts';
@@ -66,8 +66,13 @@ const startLesson = (c: Ctx, body: object = {}) =>
     headers: c.test,
     json: { status: 'started', step: 0, version: 1, chapter: 0, context: null, ...body },
   });
-const post = (c: Ctx, path: string, json: object, headers = c.test, orgId = c.org.id) =>
-  h.call(url(path, orgId), { method: 'POST', headers, json });
+const post = (
+  c: Ctx,
+  path: string,
+  json: object,
+  headers: Record<string, string> = c.test,
+  orgId = c.org.id,
+) => h.call(url(path, orgId), { method: 'POST', headers, json });
 const testKey = (c: Ctx) => makeApiKey(f(), { orgId: c.org.id, mode: 'test' });
 
 describe('practice routes', () => {
@@ -223,7 +228,7 @@ describe('practice service', () => {
       await markPractice(ctx, auth, c.org.id, { lessonId: LESSON, kind: 'fake', id }, reg);
     const first = await discardPractice(ctx, auth, c.org.id, LESSON, reg);
     expect(first.discarded).toBe(1);
-    expect(first.failed).toEqual([{ kind: 'fake', id: 'bad', code: 'FAILED' }]);
+    expect(first.failed).toEqual([{ kind: 'fake', id: 'bad', reason: 'FAILED' }]);
     fail = false;
     expect(await discardPractice(ctx, auth, c.org.id, LESSON, reg)).toEqual({
       discarded: 1,

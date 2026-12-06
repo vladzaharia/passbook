@@ -155472,31 +155472,31 @@
                             "properties": {
                               "deviceId": {
                                 "type": "string",
-                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                               },
                               "scannerId": {
                                 "type": "string",
-                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                               },
                               "sessionId": {
                                 "type": "string",
-                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                               },
                               "templateId": {
                                 "type": "string",
-                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                               },
                               "passId": {
                                 "type": "string",
-                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                               },
                               "eventId": {
                                 "type": "string",
-                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                               },
                               "bundleId": {
                                 "type": "string",
-                                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                               }
                             },
                             "additionalProperties": false
@@ -155529,7 +155529,18 @@
                       "status": "done",
                       "step": 39,
                       "version": 3,
-                      "updatedAt": 1795399200000
+                      "updatedAt": 1795399200000,
+                      "kind": "tour",
+                      "chapter": 20,
+                      "context": {
+                        "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+                        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                        "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                        "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                        "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
+                        "bundleId": "0193a1b2-7c00-7000-8000-000000000032"
+                      }
                     }
                   ]
                 }
@@ -155637,31 +155648,31 @@
                     "properties": {
                       "deviceId": {
                         "type": "string",
-                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                       },
                       "scannerId": {
                         "type": "string",
-                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                       },
                       "sessionId": {
                         "type": "string",
-                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                       },
                       "templateId": {
                         "type": "string",
-                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                       },
                       "passId": {
                         "type": "string",
-                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                       },
                       "eventId": {
                         "type": "string",
-                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                       },
                       "bundleId": {
                         "type": "string",
-                        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                       }
                     },
                     "additionalProperties": false
@@ -155677,7 +155688,12 @@
               "example": {
                 "status": "done",
                 "step": 39,
-                "version": 3
+                "version": 3,
+                "chapter": 20,
+                "context": {
+                  "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+                  "scannerId": "0193a1b2-7c00-7000-8000-000000000031"
+                }
               }
             }
           }
@@ -155736,31 +155752,31 @@
                       "properties": {
                         "deviceId": {
                           "type": "string",
-                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                         },
                         "scannerId": {
                           "type": "string",
-                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                         },
                         "sessionId": {
                           "type": "string",
-                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                         },
                         "templateId": {
                           "type": "string",
-                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                         },
                         "passId": {
                           "type": "string",
-                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                         },
                         "eventId": {
                           "type": "string",
-                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                         },
                         "bundleId": {
                           "type": "string",
-                          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i"
+                          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                         }
                       },
                       "additionalProperties": false
@@ -155783,7 +155799,18 @@
                   "status": "done",
                   "step": 39,
                   "version": 3,
-                  "updatedAt": 1795399200000
+                  "updatedAt": 1795399200000,
+                  "kind": "tour",
+                  "chapter": 20,
+                  "context": {
+                    "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+                    "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                    "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                    "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                    "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                    "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
+                    "bundleId": "0193a1b2-7c00-7000-8000-000000000032"
+                  }
                 }
               }
             }
@@ -157325,6 +157352,17 @@
                     "items"
                   ],
                   "additionalProperties": false
+                },
+                "example": {
+                  "items": [
+                    {
+                      "kind": "northwind",
+                      "id": "0193a1b2-7c00-7000-8000-4d5a5008d182",
+                      "label": "Test template",
+                      "lessonId": "northwind",
+                      "piece": "northwind"
+                    }
+                  ]
                 }
               }
             }
@@ -157341,6 +157379,12 @@
           }
         },
         "operationId": "rehearsal.getPractice",
+        "x-sdk": {
+          "resource": "rehearsal.practice",
+          "method": "list",
+          "sdk": false,
+          "reason": "Signed-in people only; API keys are refused."
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "CONSOLE_ACCESS_REQUIRED",
@@ -157409,6 +157453,12 @@
                   "pieces"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "lessonId": "northwind",
+                "pieces": [
+                  "northwind"
+                ]
               }
             }
           }
@@ -157448,6 +157498,14 @@
                     "pieces"
                   ],
                   "additionalProperties": false
+                },
+                "example": {
+                  "pieces": {
+                    "tier": {
+                      "kind": "northwind",
+                      "id": "0193a1b2-7c00-7000-8000-fd68903952ff"
+                    }
+                  }
                 }
               }
             }
@@ -157464,6 +157522,12 @@
           }
         },
         "operationId": "rehearsal.postPracticeKit",
+        "x-sdk": {
+          "resource": "rehearsal.practice",
+          "method": "makeKit",
+          "sdk": false,
+          "reason": "Signed-in people only; API keys are refused."
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "CONSOLE_ACCESS_REQUIRED",
@@ -157534,6 +157598,11 @@
                   "id"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "lessonId": "northwind",
+                "kind": "northwind",
+                "id": "0193a1b2-7c00-7000-8000-415a24de3aec"
               }
             }
           }
@@ -157579,6 +157648,13 @@
                     "piece"
                   ],
                   "additionalProperties": false
+                },
+                "example": {
+                  "kind": "northwind",
+                  "id": "0193a1b2-7c00-7000-8000-415a24de3aec",
+                  "label": "Test pass",
+                  "lessonId": "northwind",
+                  "piece": "northwind"
                 }
               }
             }
@@ -157595,6 +157671,12 @@
           }
         },
         "operationId": "rehearsal.postPracticeItems",
+        "x-sdk": {
+          "resource": "rehearsal.practice",
+          "method": "mark",
+          "sdk": false,
+          "reason": "Signed-in people only; API keys are refused."
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "CONSOLE_ACCESS_REQUIRED",
@@ -157654,6 +157736,9 @@
                   "lessonId"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "lessonId": "northwind"
               }
             }
           }
@@ -157675,6 +157760,9 @@
                     "kept"
                   ],
                   "additionalProperties": false
+                },
+                "example": {
+                  "kept": 14
                 }
               }
             }
@@ -157691,6 +157779,12 @@
           }
         },
         "operationId": "rehearsal.postPracticeKeep",
+        "x-sdk": {
+          "resource": "rehearsal.practice",
+          "method": "keep",
+          "sdk": false,
+          "reason": "Signed-in people only; API keys are refused."
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "CONSOLE_ACCESS_REQUIRED",
@@ -157746,6 +157840,9 @@
                   }
                 },
                 "additionalProperties": false
+              },
+              "example": {
+                "lessonId": "northwind"
               }
             }
           }
@@ -157776,7 +157873,7 @@
                             "minLength": 1,
                             "maxLength": 64
                           },
-                          "code": {
+                          "reason": {
                             "type": "string",
                             "enum": [
                               "LIVE",
@@ -157788,7 +157885,7 @@
                         "required": [
                           "kind",
                           "id",
-                          "code"
+                          "reason"
                         ],
                         "additionalProperties": false
                       },
@@ -157800,6 +157897,16 @@
                     "failed"
                   ],
                   "additionalProperties": false
+                },
+                "example": {
+                  "discarded": 5,
+                  "failed": [
+                    {
+                      "kind": "northwind",
+                      "id": "0193a1b2-7c00-7000-8000-0f6bc4898b42",
+                      "reason": "LIVE"
+                    }
+                  ]
                 }
               }
             }
@@ -157816,6 +157923,12 @@
           }
         },
         "operationId": "rehearsal.postPracticeDiscard",
+        "x-sdk": {
+          "resource": "rehearsal.practice",
+          "method": "discard",
+          "sdk": false,
+          "reason": "Signed-in people only; API keys are refused."
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "CONSOLE_ACCESS_REQUIRED",

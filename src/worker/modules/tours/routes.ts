@@ -5,8 +5,8 @@ import {
   SetLessonProgressSchema,
   TourIdSchema,
 } from '../../../shared/contracts/tours.ts';
-import type { AuthContext } from '../../platform/auth-types.ts';
 import { currentUserId } from '../../platform/auth.ts';
+import type { AuthContext } from '../../platform/auth-types.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { listMyTours, setMyTour } from './service.ts';

@@ -237,7 +237,7 @@ export async function discardPractice(
       await deletePractice(ctx.env.DB, orgId, row.entityKind, row.entityId);
       discarded += 1;
     } else {
-      failed.push({ kind: row.entityKind, id: row.entityId, code });
+      failed.push({ kind: row.entityKind, id: row.entityId, reason: code });
     }
   }
   if (discarded > 0 || rows.length === 0) {

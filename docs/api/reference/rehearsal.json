@@ -1,0 +1,66 @@
+{
+  "rehearsal.getPractice": {
+    "response": {
+      "items": [
+        {
+          "kind": "northwind",
+          "id": "0193a1b2-7c00-7000-8000-4d5a5008d182",
+          "label": "Test template",
+          "lessonId": "northwind",
+          "piece": "northwind"
+        }
+      ]
+    }
+  },
+  "rehearsal.postPracticeKit": {
+    "request": {
+      "lessonId": "northwind",
+      "pieces": ["northwind"]
+    },
+    "response": {
+      "pieces": {
+        "tier": {
+          "kind": "northwind",
+          "id": "0193a1b2-7c00-7000-8000-fd68903952ff"
+        }
+      }
+    }
+  },
+  "rehearsal.postPracticeItems": {
+    "request": {
+      "lessonId": "northwind",
+      "kind": "northwind",
+      "id": "0193a1b2-7c00-7000-8000-415a24de3aec"
+    },
+    "response": {
+      "kind": "northwind",
+      "id": "0193a1b2-7c00-7000-8000-415a24de3aec",
+      "label": "Test pass",
+      "lessonId": "northwind",
+      "piece": "northwind"
+    }
+  },
+  "rehearsal.postPracticeKeep": {
+    "request": {
+      "lessonId": "northwind"
+    },
+    "response": {
+      "kept": 14
+    }
+  },
+  "rehearsal.postPracticeDiscard": {
+    "request": {
+      "lessonId": "northwind"
+    },
+    "response": {
+      "discarded": 5,
+      "failed": [
+        {
+          "kind": "northwind",
+          "id": "0193a1b2-7c00-7000-8000-0f6bc4898b42",
+          "reason": "LIVE"
+        }
+      ]
+    }
+  }
+}

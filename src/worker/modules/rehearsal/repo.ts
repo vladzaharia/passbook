@@ -42,9 +42,9 @@ export async function practiceOf(
   const rows = await all<Raw>(
     db,
     `SELECT ${COLUMNS} FROM rehearsal_practice
-     WHERE org_id = ? AND user_id = ? AND (? IS NULL OR lesson_id = ?)
+     WHERE org_id = ? AND user_id = ?${lessonId ? ' AND lesson_id = ?' : ''}
      ORDER BY created_at DESC, entity_id DESC`,
-    [orgId, userId, lessonId ?? null, lessonId ?? null],
+    lessonId ? [orgId, userId, lessonId] : [orgId, userId],
   );
   return rows.map(toRow);
 }

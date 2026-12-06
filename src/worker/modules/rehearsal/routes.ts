@@ -1,3 +1,4 @@
+import type { Context } from 'hono';
 import {
   PracticeDiscardRequestSchema,
   PracticeDiscardSchema,
@@ -11,12 +12,11 @@ import {
   PracticeMarkRequestSchema,
   PracticeOrgQuerySchema,
 } from '../../../shared/contracts/rehearsal.ts';
+import type { SessionAuth } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
-import type { Context } from 'hono';
-import type { SessionAuth } from '../../platform/auth.ts';
 import { discardPractice, keepPractice, listPractice, makeKit, markPractice } from './service.ts';
 
 export const practiceRoutes = createRouter();

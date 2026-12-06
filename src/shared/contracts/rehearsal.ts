@@ -82,7 +82,7 @@ export const PracticeDiscardSchema = z.strictObject({
       z.strictObject({
         kind: PracticeKindSchema,
         id: PracticeIdSchema,
-        code: PracticeFailCodeSchema,
+        reason: PracticeFailCodeSchema,
       }),
     )
     .max(500),
