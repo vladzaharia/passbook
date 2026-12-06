@@ -40,10 +40,11 @@ export async function staffViews<T = never>(
     throw error;
   }
   const now = ctx.clock.now();
-  // One trip: the scanner zones, the org's own and `beside`.
-  const [zones, orgZone, extra] = await Promise.all([
+  // One trip: the scanner zones, the org's own, the stored camera defaults and `beside`.
+  const [zones, orgZone, cameras, extra] = await Promise.all([
     staffTimeZones(ctx.env.DB, consoleReadAuthority(ctx, actor)),
     readOrgTimeZone(ctx.env.DB, actor.orgId),
+    readStaffCameras(ctx.env.DB, actor.orgId),
     beside?.(),
   ]);
   const raws = await readStaffActivity(
@@ -59,11 +60,6 @@ export async function staffViews<T = never>(
   if (scope.snapshot_ok !== 1)
     throw new ConflictError('Scanner activity changed. Reload and retry.', 'SCAN_STAFF_CHANGED');
   const rows = raws.slice(0, page.limit);
-  const cameras = await readStaffCameras(
-    ctx.env.DB,
-    actor.orgId,
-    rows.flatMap((raw) => (raw.m_id ? [raw.m_id] : [])),
-  );
   const scanned = rows.filter((raw) => raw.id !== null).map(toHistoryRow);
   const evidence = await withKeyset(ctx, scanned, () =>
     historyEvidenceOf(ctx, scanned, {

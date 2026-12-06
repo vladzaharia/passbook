@@ -1,5 +1,6 @@
 // The org-role kit. Not in ui/index.ts: OrgRolePicker pulls the api client and react-query.
 // @public: RB6, RB7 and RB9 import these before every one has a caller.
+export { AccessSummary, accessCount } from './access-summary.tsx';
 /** @public */
 export { OrgRolePicker, useOrgRoleCatalog } from './org-role-picker.tsx';
 /** @public */
