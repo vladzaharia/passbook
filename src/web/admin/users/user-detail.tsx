@@ -133,7 +133,13 @@ export function UserDetailPage({ userId }: { userId: string }) {
         ) : null}
         <UserOperation id={opId} onClose={() => setOpId(null)} />
         {access.available && access.data ? (
-          <AccessCard access={access.data} person={name} userId={user.id} onStarted={setOpId} />
+          <AccessCard
+            access={access.data}
+            person={name}
+            userId={user.id}
+            self={self}
+            onStarted={setOpId}
+          />
         ) : null}
         <UserTagsCard
           userId={user.id}

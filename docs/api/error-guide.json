@@ -5243,12 +5243,6 @@
     "fix": "List the hosts and use one of their ids.",
     "retryable": false
   },
-  "KIOSK_APPROVAL_CAPPED": {
-    "title": "Too many kiosk approvals",
-    "when": "The kiosk asked for more staff approvals in a short window than allowed.",
-    "fix": "Wait a minute, then approve again.",
-    "retryable": true
-  },
   "KIOSK_NOT_FOUND": {
     "title": "Kiosk not found",
     "when": "The device id is not a kiosk in this session.",
@@ -5445,6 +5439,12 @@
     "title": "Kiosk paused",
     "when": "The kiosk is paused, so it refuses guest requests.",
     "fix": "Resume the kiosk, then repeat the request.",
+    "retryable": false
+  },
+  "KIOSK_APPROVAL_CAPPED": {
+    "title": "Kiosk approvals capped",
+    "when": "This person or this kiosk reached the hourly limit of staff approvals.",
+    "fix": "Try again in the next hour, or admit the guest from a staff device.",
     "retryable": false
   },
   "KIOSK_PIN_LOCKED": {
@@ -5709,6 +5709,12 @@
     "title": "No practice kit",
     "when": "The Live scan session has no practice kit yet.",
     "fix": "Create the kit with POST /api/v1/scan-practice/kits, then send the request again.",
+    "retryable": false
+  },
+  "PRACTICE_CODES_NOT_FOUND": {
+    "title": "No practice codes",
+    "when": "This device has no practice kit to read: it is not a Test device with a signed-in staff member, or its kit is not set up.",
+    "fix": "Set up the practice kit in the Console, then open the practice view on a Test device again.",
     "retryable": false
   },
   "PRACTICE_SETTINGS": {

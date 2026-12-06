@@ -203,4 +203,12 @@ export const ISSUED: readonly Allowed[] = [
     'HMAC-SHA-256 of a Test practice pass scan code under the kit salt; not the code',
     { at: ['passes'] },
   ),
+  // Canary exemption, SK23 (Blue Team review opinion, not owner approval): Test practice
+  // codes for the No printout sheet. One route, one field; rolling-canary-names.ts holds the same pair.
+  once(
+    'practiceCode',
+    ['scan.getScanPracticeKitCodes'],
+    "scan code of a Test practice pass of the device's own Test mirror, same exposure as the printed pack",
+    { at: ['personas'] },
+  ),
 ];

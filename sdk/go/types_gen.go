@@ -11919,6 +11919,9 @@ type PassesVoidResult = PassSummary
 type PlatformAdminsListItem struct {
 	Subject   string  `json:"subject"`
 	UserID    *string `json:"userId"`
+	Name      *string `json:"name"`
+	Email     *string `json:"email"`
+	Pinned    bool    `json:"pinned"`
 	Source    string  `json:"source"`
 	CreatedAt *int64  `json:"createdAt"`
 	Pending   bool    `json:"pending"`
@@ -11936,6 +11939,9 @@ type PlatformAdminsListResponse struct {
 type PlatformAdminsListResponseItemsItem struct {
 	Subject   string  `json:"subject"`
 	UserID    *string `json:"userId"`
+	Name      *string `json:"name"`
+	Email     *string `json:"email"`
+	Pinned    bool    `json:"pinned"`
 	Source    string  `json:"source"`
 	CreatedAt *int64  `json:"createdAt"`
 	Pending   bool    `json:"pending"`
@@ -15860,6 +15866,8 @@ type PlatformGroupsMembersCreateResponse struct {
 	ID        string  `json:"id"`
 	Subject   string  `json:"subject"`
 	UserID    *string `json:"userId"`
+	Name      *string `json:"name"`
+	Email     *string `json:"email"`
 	Source    string  `json:"source"`
 	CreatedAt int64   `json:"createdAt"`
 }
@@ -15872,6 +15880,8 @@ type PlatformGroupsMembersListItem struct {
 	ID        string  `json:"id"`
 	Subject   string  `json:"subject"`
 	UserID    *string `json:"userId"`
+	Name      *string `json:"name"`
+	Email     *string `json:"email"`
 	Source    string  `json:"source"`
 	CreatedAt int64   `json:"createdAt"`
 }
@@ -15889,6 +15899,8 @@ type PlatformGroupsMembersListResponseItemsItem struct {
 	ID        string  `json:"id"`
 	Subject   string  `json:"subject"`
 	UserID    *string `json:"userId"`
+	Name      *string `json:"name"`
+	Email     *string `json:"email"`
 	Source    string  `json:"source"`
 	CreatedAt int64   `json:"createdAt"`
 }
@@ -16057,23 +16069,24 @@ type PlatformIdpPauseResponse struct {
 }
 
 type PlatformIdpRetrieveResponse struct {
-	Connected    bool                                              `json:"connected"`
-	State        string                                            `json:"state"`
-	Transport    string                                            `json:"transport"`
-	Layout       *string                                           `json:"layout"`
-	Origin       *string                                           `json:"origin"`
-	Mode         *string                                           `json:"mode"`
-	Frozen       *bool                                             `json:"frozen"`
-	KeyExpiresAt *int64                                            `json:"keyExpiresAt"`
-	Problems     []string                                          `json:"problems"`
-	SetupBlock   []string                                          `json:"setupBlock"`
-	Issues       []PlatformIdpRetrieveResponseIssuesItem           `json:"issues"`
-	Signup       map[string]any                                    `json:"signup"`
-	Client       map[string]any                                    `json:"client"`
-	Budget       map[string]PlatformIdpRetrieveResponseBudgetValue `json:"budget"`
-	LastScimAt   *int64                                            `json:"lastScimAt"`
-	Drift        map[string]int64                                  `json:"drift"`
-	BreakerOpen  bool                                              `json:"breakerOpen"`
+	Connected        bool                                              `json:"connected"`
+	State            string                                            `json:"state"`
+	Transport        string                                            `json:"transport"`
+	Layout           *string                                           `json:"layout"`
+	Origin           *string                                           `json:"origin"`
+	Mode             *string                                           `json:"mode"`
+	Frozen           *bool                                             `json:"frozen"`
+	KeyExpiresAt     *int64                                            `json:"keyExpiresAt"`
+	Problems         []string                                          `json:"problems"`
+	SetupBlock       []string                                          `json:"setupBlock"`
+	Issues           []PlatformIdpRetrieveResponseIssuesItem           `json:"issues"`
+	Signup           map[string]any                                    `json:"signup"`
+	Client           map[string]any                                    `json:"client"`
+	Budget           map[string]PlatformIdpRetrieveResponseBudgetValue `json:"budget"`
+	LastScimAt       *int64                                            `json:"lastScimAt"`
+	Drift            map[string]int64                                  `json:"drift"`
+	BreakerOpen      bool                                              `json:"breakerOpen"`
+	ProtectedMembers *bool                                             `json:"protectedMembers"`
 }
 
 type PlatformIdpRetrieveResponseBudgetValue struct {
@@ -18087,6 +18100,9 @@ type PlatformUsersAccessRetrieveResponse struct {
 	UserID        string                                         `json:"userId"`
 	Connected     bool                                           `json:"connected"`
 	PlatformAdmin bool                                           `json:"platformAdmin"`
+	AdminGrant    bool                                           `json:"adminGrant"`
+	AdminPending  bool                                           `json:"adminPending"`
+	InUsersGroup  bool                                           `json:"inUsersGroup"`
 	Disabled      bool                                           `json:"disabled"`
 	Linked        bool                                           `json:"linked"`
 	Account       PlatformUsersAccessRetrieveResponseAccount     `json:"account"`
@@ -18599,6 +18615,9 @@ type PlatformUsersRolesRemoveExternalResponse struct {
 	UserID        string                                              `json:"userId"`
 	Connected     bool                                                `json:"connected"`
 	PlatformAdmin bool                                                `json:"platformAdmin"`
+	AdminGrant    bool                                                `json:"adminGrant"`
+	AdminPending  bool                                                `json:"adminPending"`
+	InUsersGroup  bool                                                `json:"inUsersGroup"`
 	Disabled      bool                                                `json:"disabled"`
 	Linked        bool                                                `json:"linked"`
 	Account       PlatformUsersRolesRemoveExternalResponseAccount     `json:"account"`
@@ -18651,6 +18670,9 @@ type PlatformUsersRolesSetResponse struct {
 	UserID        string                                   `json:"userId"`
 	Connected     bool                                     `json:"connected"`
 	PlatformAdmin bool                                     `json:"platformAdmin"`
+	AdminGrant    bool                                     `json:"adminGrant"`
+	AdminPending  bool                                     `json:"adminPending"`
+	InUsersGroup  bool                                     `json:"inUsersGroup"`
 	Disabled      bool                                     `json:"disabled"`
 	Linked        bool                                     `json:"linked"`
 	Account       PlatformUsersRolesSetResponseAccount     `json:"account"`

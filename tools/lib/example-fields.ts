@@ -177,6 +177,8 @@ const RULES: Rule[] = [
     /(^|\.)codeDigest$/,
     '3f9a0c4e1b7d2a6f8e5c0b9d4a7f1e3c6b2d8a0f5e9c1b4d7a3f6e0c2b8d5a19',
   ],
+  // A practice code is a scan code: the canary keeps its field name out of every reference example, so the list is empty.
+  [/^scan\.getScanPracticeKitCodes$/, /(^|\.)personas$/, []],
   [/ScanPractice/, /(^|\.)codeSalt$/, 'q7Lm2Xc9Vt4Rp8Ks1Dw6Hy3Bn5Fj0Ga7Ze2Uo9Ci4Tx'],
   [/^scan\.getScanDevices$/, /\.coverage\[\d+\]$/, IDS.zone],
   [/^scan\./, /(\.input|\.card|\.items\[\d+\])\.code$/, SCAN_CODE],

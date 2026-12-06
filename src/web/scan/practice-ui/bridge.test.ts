@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { ScanState } from '../machine/types.ts';
 import { createPracticeStore } from '../practice/store.ts';
 import { noteApprover } from './approver.ts';
@@ -215,6 +215,32 @@ describe('the bridge over a run', () => {
     const b = run({ steps: 1 });
     b.go(st({ block: 'revoked' }));
     expect(b.store.getSnapshot().endedBy).toBe('session_ended');
+  });
+});
+
+describe('the bridge when the kit digest fails', () => {
+  it('logs a stable code, and the scan still counts', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const store = createPracticeStore({
+      sync: { send: async () => undefined },
+      now: () => 1_000,
+      mode: 'test',
+      inKit: (c) => c.startsWith('P'),
+    });
+    store.startRun({ round: 'scanner', run: 'round' });
+    const scanned = vi.spyOn(store, 'scanned');
+    const prime = vi.fn(async () => {
+      throw new TypeError('no crypto');
+    });
+    const hook = renderHook(
+      ({ s }: { s: ScanState }) =>
+        usePracticeBridge(store, s, () => 1_000, 'a', true, undefined, undefined, undefined, prime),
+      { initialProps: { s: st({}) } },
+    );
+    hook.rerender({ s: checking('P1') });
+    await vi.waitFor(() => expect(scanned).toHaveBeenCalledWith('P1'));
+    expect(log).toHaveBeenCalledWith('scan.practice_prime_failed', { error: 'TypeError' });
+    log.mockRestore();
   });
 });
 
