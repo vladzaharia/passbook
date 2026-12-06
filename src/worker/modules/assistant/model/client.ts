@@ -1,4 +1,5 @@
-import Anthropic, { APIError } from '@anthropic-ai/sdk';
+import type Anthropic from '@anthropic-ai/sdk';
+import type { APIError } from '@anthropic-ai/sdk';
 import type { AppEnv } from '../../../platform/env.ts';
 import { AiUnavailableError } from '../../../platform/errors-ai.ts';
 import type { Logger } from '../../../platform/log.ts';
@@ -28,8 +29,10 @@ export interface ModelClientOptions {
 }
 
 const defaultSleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
-const retryable = (error: unknown): error is APIError =>
-  error instanceof APIError && (error.status === 429 || error.status === 529);
+/** The SDK is about 1 MB, so it loads on the first model call, not at Worker startup. */
+export const loadSdk = () => import('@anthropic-ai/sdk');
+const retryable = (error: unknown, sdk: Awaited<ReturnType<typeof loadSdk>>): error is APIError =>
+  error instanceof sdk.APIError && (error.status === 429 || error.status === 529);
 
 /**
  * The SDK retries nothing (`maxRetries: 0`): this client retries 429 and 529 twice, at 2 s and 8 s,
@@ -42,27 +45,35 @@ export function createModelClient(
 ): ModelClient {
   const apiKey = env.ANTHROPIC_API_KEY;
   if (!apiKey) throw new AiUnavailableError();
-  const sdk = new Anthropic({
-    apiKey,
-    maxRetries: 0,
-    fetch: (input, init) => globalThis.fetch(input, init),
-  });
+  let loaded: Promise<{ module: Awaited<ReturnType<typeof loadSdk>>; sdk: Anthropic }> | undefined;
+  const load = () => {
+    loaded ??= loadSdk().then((module) => ({
+      module,
+      sdk: new module.default({
+        apiKey,
+        maxRetries: 0,
+        fetch: (input, init) => globalThis.fetch(input, init),
+      }),
+    }));
+    return loaded;
+  };
   const sleep = options.sleep ?? defaultSleep;
   return {
     async create(params) {
       for (let attempt = 0; ; attempt++) {
         await options.beforeAttempt?.(attempt + 1);
         let message: Message;
+        const { module, sdk } = await load();
         try {
           message = await sdk.beta.messages.create(params);
         } catch (error) {
           await options.onAttempt?.({
             n: attempt + 1,
-            status: error instanceof APIError ? (error.status ?? null) : null,
+            status: error instanceof module.APIError ? (error.status ?? null) : null,
             message: null,
           });
           const delay = RETRY_DELAYS_MS[attempt];
-          if (delay === undefined || !retryable(error)) throw error;
+          if (delay === undefined || !retryable(error, module)) throw error;
           options.log?.warn('ai.model.retry', {
             code: 'AI_MODEL_RETRY',
             status: error.status,

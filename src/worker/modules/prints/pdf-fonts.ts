@@ -1,4 +1,3 @@
-import fontkit from '@pdf-lib/fontkit';
 import type { PDFDocument, PDFFont } from 'pdf-lib';
 
 /** Static subsets of the brand fonts, served from `public/fonts/pdf` (tools/build-pdf-fonts.sh). */
@@ -72,7 +71,8 @@ export async function embedFonts(
   assets: AssetSource,
   withAlt = false,
 ): Promise<PdfFonts> {
-  doc.registerFontkit(fontkit);
+  // Loaded on first use: fontkit decompresses its Unicode tables when evaluated, about 150 ms of Worker startup.
+  doc.registerFontkit((await import('@pdf-lib/fontkit')).default);
   const out = {} as PdfFonts;
   const alts = new Map<string, { font: PDFFont; has: Set<number> }>();
   for (const [key, name] of Object.entries(FILES) as [FontKey, string][]) {
