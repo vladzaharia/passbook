@@ -198,6 +198,8 @@ export const EPOCH_TABLES: EpochTable[] = [
         'auth_bump',
         // The staff link (0537): a link set, moved or cleared ends every binding (0544).
         'user_id',
+        // Identify mode (0559): the flag also grants writing person notes, so it controls writes and ends bindings.
+        'identify',
       ],
     },
     volatile: [
@@ -209,6 +211,8 @@ export const EPOCH_TABLES: EpochTable[] = [
       'badge_pin_changed_at',
       'pin_tag',
       'pin_reset_required',
+      // A preference for the camera at sign-in: no authority.
+      'camera_default',
       'pin_issued_at',
       'pin_issued_binding',
       'pin_issue_repeats',

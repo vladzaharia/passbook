@@ -5,7 +5,7 @@ import { Turnstile } from '../portal/turnstile.tsx';
 import { Button, Callout, Skeleton } from '../ui/index.ts';
 import { Wordmark } from '../ui/layout/wordmark.tsx';
 import { LegalLinks } from '../ui/legal-links.tsx';
-import { SIGN_IN_HREF, useInvite } from './use-invite.ts';
+import { POLARIS_HREF, SIGN_IN_HREF, useInvite } from './use-invite.ts';
 
 /**
  * The one invitation page, for member and developer invitations. It reads the secret from the fragment, names the
@@ -37,7 +37,7 @@ export function InvitePage() {
             </div>
           ) : view.kind === 'invalid' ? (
             <h1 className="text-2xl font-semibold tracking-[-0.015em] text-fg-strong">
-              {copy.invalid}
+              {view.noSecret ? copy.otherDevice : copy.invalid}
             </h1>
           ) : (
             <Body invite={invite} />
@@ -105,7 +105,7 @@ function Body({ invite }: { invite: ReturnType<typeof useInvite> }) {
             </Button>
           ) : (
             <Button asChild>
-              <a href={SIGN_IN_HREF}>{copy.signIn}</a>
+              <a href={POLARIS_HREF}>{copy.signIn}</a>
             </Button>
           )}
         </>
@@ -138,7 +138,9 @@ function Choices({
   // Already signed in (by email link, or as someone else): signing in again leads. A stranger starts with an account.
   const signIn = (
     <Button asChild variant={weak || !polaris ? 'primary' : 'outline'}>
-      <a href={SIGN_IN_HREF}>{copy.signIn}</a>
+      <a href={SIGN_IN_HREF} onClick={invite.stash}>
+        {copy.signIn}
+      </a>
     </Button>
   );
   if (canAccept)
@@ -146,7 +148,9 @@ function Choices({
       <div className="flex flex-col gap-3">
         <Button onClick={() => void invite.accept()}>{copy.accept}</Button>
         <Button asChild variant="outline">
-          <a href={SIGN_IN_HREF}>{copy.otherAccount}</a>
+          <a href={SIGN_IN_HREF} onClick={invite.stash}>
+            {copy.otherAccount}
+          </a>
         </Button>
       </div>
     );

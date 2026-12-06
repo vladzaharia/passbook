@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-06",
+  "changes": [
+    {
+      "key": "GET /api/v1/me/access new operation",
+      "class": "additive",
+      "operationId": "me.getMeAccess",
+      "op": "GET /api/v1/me/access",
+      "change": "new operation",
+      "note": "Read what the signed-in person has access to: platform roles, then each organization with plan, roles, areas and staff link."
+    }
+  ]
+}
