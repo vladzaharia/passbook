@@ -3,6 +3,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { readBadgePolicy } from '../settings/badge-settings.ts';
 import { minimumFor } from './badge-level.ts';
 import type { ScanActor } from './guard.ts';
+import { helpNotesFor } from './help-notes.ts';
 import { sessionMinimum } from './help-level.ts';
 import { maskedName, summaryOf } from './override-start.ts';
 import { type HelpRow, requesterDeviceName } from './repo-help.ts';
@@ -56,6 +57,7 @@ export async function helpDetail(
     deviceName,
     needsLevel: await needsLevelOf(ctx, actor, row),
     summary,
+    notes: await helpNotesFor(ctx, row.id, deviceName ?? 'Requester'),
   };
 }
 
