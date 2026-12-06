@@ -1,8 +1,9 @@
-import { ShieldCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { BRAND as BADGEIN } from '@/generated/brand-marks/badgein.ts';
 import { ASSURANCE_LEVELS, OVERRIDE_BUDGET } from '@/shared/contracts/assurance.ts';
 import { SCAN_BADGE_COPY } from '@/shared/copy/scan-badges.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
+import { BrandMark } from '@/web/ui/brand-mark.tsx';
 import {
   Callout,
   Card,
@@ -67,7 +68,7 @@ export function ScanSettingsTab({ orgId }: { orgId: string }) {
             label={
               <span className="inline-flex items-center gap-1.5">
                 {C.badgeSignIn}
-                <ShieldCheck aria-hidden className="size-4 text-fg-muted" />
+                <BrandMark brand={BADGEIN} size={20} />
               </span>
             }
             checked={enabled}
