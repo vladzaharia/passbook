@@ -1,9 +1,5 @@
 import { z } from 'zod';
-import {
-  AssuranceLevelSchema,
-  OverrideBudgetSchema,
-  OverrideFactorSchema,
-} from './assurance.ts';
+import { AssuranceLevelSchema, OverrideBudgetSchema, OverrideFactorSchema } from './assurance.ts';
 import { IdSchema, ModeSchema, TimestampSchema } from './common.ts';
 import { ScanPinSchema, ScanRoleSchema, ScanUndoRequestSchema } from './scan.ts';
 import { ScanActRequestBaseSchema } from './scan-act.ts';

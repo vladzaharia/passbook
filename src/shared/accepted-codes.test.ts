@@ -46,16 +46,18 @@ describe('acceptedCodesFor', () => {
   });
 
   it('derives per template without a pass, as the customer screen does', () => {
-    expect(acceptedCodesFor({ org: ['live'], template: ['live', 'typed'], event: ['typed'] })).toEqual({
+    expect(
+      acceptedCodesFor({ org: ['live'], template: ['live', 'typed'], event: ['typed'] }),
+    ).toEqual({
       kinds: ['typed'],
       from: { pass: 'template', door: 'event' },
     });
   });
 
   it('treats null as unset', () => {
-    expect(acceptedCodesFor({ pass: null, template: ['live'], scanner: null, event: null }).kinds).toEqual(
-      ['live'],
-    );
+    expect(
+      acceptedCodesFor({ pass: null, template: ['live'], scanner: null, event: null }).kinds,
+    ).toEqual(['live']);
   });
 });
 

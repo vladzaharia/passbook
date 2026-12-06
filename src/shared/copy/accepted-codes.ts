@@ -29,7 +29,13 @@ export const ACCEPTED_CODES_COPY = {
   pickOne: 'Pick at least one code.',
   effective: 'Effective: {kinds}',
   effectiveFrom: 'Effective: {kinds} (from {layer})',
-  layer: { org: 'organization', template: 'template', pass: 'pass', event: 'event', scanner: 'scanner' },
+  layer: {
+    org: 'organization',
+    template: 'template',
+    pass: 'pass',
+    event: 'event',
+    scanner: 'scanner',
+  },
   none: 'None',
   noLiveCodeUsesScanCode: 'Passes without LiveCode use their scan code',
   printingOff: 'Printing is off',
@@ -40,7 +46,10 @@ export const ACCEPTED_CODES_COPY = {
 
 /** Refusal sub-lines by kind; `copy/scan.ts` carries the `code_not_accepted` line itself. */
 export const ACCEPTED_CODES_REFUSAL = {
-  codeNotAccepted: { headline: 'Code not accepted', sub: '{kind} not accepted here. Ask for another code.' },
+  codeNotAccepted: {
+    headline: 'Code not accepted',
+    sub: '{kind} not accepted here. Ask for another code.',
+  },
   tagNotAccepted: { basic: 'Basic tags not accepted here.', any: 'Tags not accepted here.' },
   codeExpired: 'Ask them to reopen the pass.',
   rollingStatic: 'Ask for the LiveCode.',

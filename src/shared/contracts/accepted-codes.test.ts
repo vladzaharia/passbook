@@ -14,7 +14,9 @@ describe('AcceptedCodesSchema', () => {
   });
 
   it('refuses empty, repeated and unknown kinds', () => {
-    expect(AcceptedCodesSchema.safeParse([]).error?.issues[0]?.message).toBe('Pick at least one code.');
+    expect(AcceptedCodesSchema.safeParse([]).error?.issues[0]?.message).toBe(
+      'Pick at least one code.',
+    );
     expect(AcceptedCodesSchema.safeParse(['live', 'live']).error?.issues[0]?.message).toBe(
       'Each code once.',
     );

@@ -48,7 +48,7 @@ export function BadgeVisual({ by }: { by: string }) {
     state: 'staff_required',
     branding: { accent: '#0f766e', logo: null },
     badges: true,
-    levels: { signIn: level, approve: 'high', access: 'medium' },
+    levels: { signIn: level, approve: 'high' },
     staffList: [{ id: 'a', name: 'Dana Door', role: 'door' }],
   }) as ScanSession;
   // The gallery has no camera; hold the view instead of falling back to Name and PIN.
