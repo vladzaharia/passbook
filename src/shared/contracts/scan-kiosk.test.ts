@@ -405,6 +405,8 @@ describe('kiosk shape snapshots', () => {
       'DELETE /scan/staff',
       'POST /scan/staff/badge',
       'POST /scan/staff/badge/pin',
+      'POST /scan/kiosk/approve/pin',
+      'POST /scan/kiosk/approve',
       'GET /scan/device/type',
       'POST /scan/device',
       'POST /scan/kiosk/staff/lookup',

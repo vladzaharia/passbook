@@ -132924,6 +132924,7 @@
                   "choose",
                   "partial",
                   "see_desk",
+                  "staff_approve",
                   "locked",
                   "paused",
                   "closed"
@@ -261388,6 +261389,7 @@
                           "choose",
                           "partial",
                           "see_desk",
+                          "staff_approve",
                           "locked",
                           "paused",
                           "closed"
@@ -261983,6 +261985,11 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 64
+                  },
+                  "approves": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
                   }
                 },
                 "required": [
@@ -262015,6 +262022,7 @@
                         "choose",
                         "partial",
                         "see_desk",
+                        "staff_approve",
                         "locked",
                         "paused",
                         "closed"
@@ -262102,6 +262110,86 @@
                     },
                     "hostNotified": {
                       "type": "boolean"
+                    },
+                    "approval": {
+                      "type": "object",
+                      "properties": {
+                        "grant": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "expiresAt": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "needsPin": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "staff": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            }
+                          },
+                          "required": [
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "guest": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            },
+                            "passType": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40
+                            },
+                            "reason": {
+                              "type": "string",
+                              "enum": [
+                                "already_done",
+                                "still_inside",
+                                "full",
+                                "outside_hours"
+                              ]
+                            },
+                            "at": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "passType",
+                            "reason"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "grant",
+                        "expiresAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "staffNote": {
+                      "type": "string",
+                      "enum": [
+                        "not_accepted",
+                        "locked"
+                      ]
                     },
                     "handoff": {
                       "type": "object",
@@ -262721,6 +262809,7 @@
                         "choose",
                         "partial",
                         "see_desk",
+                        "staff_approve",
                         "locked",
                         "paused",
                         "closed"
@@ -262808,6 +262897,86 @@
                     },
                     "hostNotified": {
                       "type": "boolean"
+                    },
+                    "approval": {
+                      "type": "object",
+                      "properties": {
+                        "grant": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "expiresAt": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "needsPin": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "staff": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            }
+                          },
+                          "required": [
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "guest": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            },
+                            "passType": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40
+                            },
+                            "reason": {
+                              "type": "string",
+                              "enum": [
+                                "already_done",
+                                "still_inside",
+                                "full",
+                                "outside_hours"
+                              ]
+                            },
+                            "at": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "passType",
+                            "reason"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "grant",
+                        "expiresAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "staffNote": {
+                      "type": "string",
+                      "enum": [
+                        "not_accepted",
+                        "locked"
+                      ]
                     },
                     "handoff": {
                       "type": "object",
@@ -263249,6 +263418,7 @@
                         "choose",
                         "partial",
                         "see_desk",
+                        "staff_approve",
                         "locked",
                         "paused",
                         "closed"
@@ -263336,6 +263506,86 @@
                     },
                     "hostNotified": {
                       "type": "boolean"
+                    },
+                    "approval": {
+                      "type": "object",
+                      "properties": {
+                        "grant": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "expiresAt": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "needsPin": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "staff": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            }
+                          },
+                          "required": [
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "guest": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            },
+                            "passType": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40
+                            },
+                            "reason": {
+                              "type": "string",
+                              "enum": [
+                                "already_done",
+                                "still_inside",
+                                "full",
+                                "outside_hours"
+                              ]
+                            },
+                            "at": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "passType",
+                            "reason"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "grant",
+                        "expiresAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "staffNote": {
+                      "type": "string",
+                      "enum": [
+                        "not_accepted",
+                        "locked"
+                      ]
                     },
                     "handoff": {
                       "type": "object",
@@ -263499,6 +263749,7 @@
                         "choose",
                         "partial",
                         "see_desk",
+                        "staff_approve",
                         "locked",
                         "paused",
                         "closed"
@@ -263586,6 +263837,86 @@
                     },
                     "hostNotified": {
                       "type": "boolean"
+                    },
+                    "approval": {
+                      "type": "object",
+                      "properties": {
+                        "grant": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "expiresAt": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "needsPin": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "staff": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            }
+                          },
+                          "required": [
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "guest": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            },
+                            "passType": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40
+                            },
+                            "reason": {
+                              "type": "string",
+                              "enum": [
+                                "already_done",
+                                "still_inside",
+                                "full",
+                                "outside_hours"
+                              ]
+                            },
+                            "at": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "passType",
+                            "reason"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "grant",
+                        "expiresAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "staffNote": {
+                      "type": "string",
+                      "enum": [
+                        "not_accepted",
+                        "locked"
+                      ]
                     },
                     "handoff": {
                       "type": "object",
@@ -263774,6 +264105,7 @@
                         "choose",
                         "partial",
                         "see_desk",
+                        "staff_approve",
                         "locked",
                         "paused",
                         "closed"
@@ -263861,6 +264193,86 @@
                     },
                     "hostNotified": {
                       "type": "boolean"
+                    },
+                    "approval": {
+                      "type": "object",
+                      "properties": {
+                        "grant": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "expiresAt": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "needsPin": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "staff": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            }
+                          },
+                          "required": [
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "guest": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            },
+                            "passType": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40
+                            },
+                            "reason": {
+                              "type": "string",
+                              "enum": [
+                                "already_done",
+                                "still_inside",
+                                "full",
+                                "outside_hours"
+                              ]
+                            },
+                            "at": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "passType",
+                            "reason"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "grant",
+                        "expiresAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "staffNote": {
+                      "type": "string",
+                      "enum": [
+                        "not_accepted",
+                        "locked"
+                      ]
                     },
                     "handoff": {
                       "type": "object",
@@ -264311,6 +264723,7 @@
                         "choose",
                         "partial",
                         "see_desk",
+                        "staff_approve",
                         "locked",
                         "paused",
                         "closed"
@@ -264398,6 +264811,86 @@
                     },
                     "hostNotified": {
                       "type": "boolean"
+                    },
+                    "approval": {
+                      "type": "object",
+                      "properties": {
+                        "grant": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "expiresAt": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "needsPin": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "staff": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            }
+                          },
+                          "required": [
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "guest": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            },
+                            "passType": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40
+                            },
+                            "reason": {
+                              "type": "string",
+                              "enum": [
+                                "already_done",
+                                "still_inside",
+                                "full",
+                                "outside_hours"
+                              ]
+                            },
+                            "at": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "passType",
+                            "reason"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "grant",
+                        "expiresAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "staffNote": {
+                      "type": "string",
+                      "enum": [
+                        "not_accepted",
+                        "locked"
+                      ]
                     },
                     "handoff": {
                       "type": "object",
