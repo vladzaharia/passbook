@@ -142,6 +142,14 @@
 .scan-sheet-actions .scan-dock-btn[data-shape="square"] {
   width: 52px;
 }
+@media (max-width: 639px) {
+  .scan-sheet-actions .scan-dock-btn {
+    height: 56px;
+  }
+  .scan-sheet-actions .scan-dock-btn[data-shape="square"] {
+    width: 56px;
+  }
+}
 /* Without a card the actions rise as a tray above the bar. */
 .scan-actions-tray {
   position: absolute;

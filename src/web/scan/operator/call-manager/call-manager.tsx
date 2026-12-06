@@ -4,10 +4,10 @@ import { SCAN_HELP_COPY } from '../../../../shared/copy/scan-help.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { BrandMark } from '../../../ui/brand-mark.tsx';
 import { Button } from '../../../ui/button.tsx';
-import { Input } from '../../../ui/input.tsx';
 import { Popover, PopoverContent, PopoverTrigger } from '../../../ui/popover.tsx';
 import { toast } from '../../../ui/toaster.tsx';
 import { serverNow } from '../../api/server-clock.ts';
+import { ScanTextField } from '../../input/wedge-field.tsx';
 import type { CallManager } from './use-call-manager.ts';
 import './call-manager.css';
 
@@ -66,7 +66,7 @@ function Details({ m, close }: { m: CallManager; close: () => void }) {
             submit();
           }}
         >
-          <Input
+          <ScanTextField
             autoFocus
             value={text}
             maxLength={280}
