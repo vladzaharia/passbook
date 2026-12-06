@@ -6,12 +6,15 @@ import type { AppBindings } from './platform/context.ts';
  * hundred chunks through the Worker, so a rare asset-layer failure would otherwise break most page
  * loads after a deploy.
  */
-export async function assetFetch(c: Context<AppBindings>): Promise<Response> {
+export async function assetFetch(
+  c: Context<AppBindings>,
+  request: Request = c.req.raw,
+): Promise<Response> {
   const once = c.req.method !== 'GET' && c.req.method !== 'HEAD';
   for (let attempt = once ? 2 : 1; ; attempt++) {
     let failure: unknown;
     try {
-      const res = await c.env.ASSETS.fetch(c.req.raw);
+      const res = await c.env.ASSETS.fetch(request);
       if (res.status < 500) return res;
       if (attempt === 2) {
         const headers = new Headers(res.headers);
