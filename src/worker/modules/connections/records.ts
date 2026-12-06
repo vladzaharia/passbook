@@ -185,7 +185,6 @@ export async function applyIncoming(
   }
   if (snapshot === undefined) return { outcome: 'fenced' };
   const preserveBinding = !!options.retainedBinding;
-
   if (await fenced()) return { outcome: 'fenced', effectFree: true };
   const fail = async (error: unknown): Promise<Applied> => {
     if (!snapshot && (await fenced())) return { outcome: 'fenced' };
@@ -206,9 +205,8 @@ export async function applyIncoming(
     return snapshot ? appliedSnapshot('invalid', snapshot, pass) : { outcome: 'invalid' };
   };
   // A listed record whose own fetch was refused: the pass is in error, so it is not read as missing.
-  if (incoming.kind === 'invalid') {
+  if (incoming.kind === 'invalid')
     return snapshot ? fail({ code: 'RECORD_INVALID' }) : { outcome: 'invalid' };
-  }
   if (incoming.kind === 'unchanged') {
     return snapshot
       ? markIncomingSynced(sctx, snapshot, pass, now, nextSyncAt)
