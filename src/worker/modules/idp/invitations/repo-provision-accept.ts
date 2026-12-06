@@ -13,7 +13,7 @@ import { platformById } from './repo-platform.ts';
 // creator still a live platform admin (or its key live), and the org still joinable; the batch rolls back whole.
 
 /** Nothing paired; an existing org through its paired org invitation; or a new org made here, its slug chosen. */
-export type AcceptOrg =
+export type AcceptOrg = { membershipId: string; staff: StaffLink | null } & (
   | { mode: 'existing'; orgId: string; invitationId: string }
   | {
       mode: 'new';
@@ -25,7 +25,16 @@ export type AcceptOrg =
       tokenHash: string;
       /** 0 for the asked slug, else the `-N` it took. */
       suffix: number;
-    };
+    }
+);
+
+/** The scan staff row an org's accept also writes for the person: no PIN is usable until they set one. */
+export interface StaffLink {
+  id: string;
+  name: string;
+  /** An unusable value, never a PIN's hash. */
+  pinHash: string;
+}
 
 export interface PlatformAccept {
   id: string;
@@ -39,7 +48,8 @@ export interface PlatformAccept {
   personal: boolean;
   /** Also the Platform Admin grant, which selects every role (the Polaris ID group is added after the batch). */
   platformAdmin: boolean;
-  org: AcceptOrg | null;
+  /** The first org is the one `accepted_org_id` records. */
+  orgs: readonly AcceptOrg[];
   /** Who the platform grants are by: the inviter, or the acceptor when no user invited. */
   grantedBy: string;
   memberIds: readonly string[];
@@ -47,7 +57,6 @@ export interface PlatformAccept {
   supportGrantId: string;
   personalGrantId: string;
   adminGrantId: string;
-  membershipId: string;
   now: number;
 }
 
@@ -77,12 +86,15 @@ function openSql(a: PlatformAccept) {
       WHERE u.id = ? AND u.status = 'active' AND e.email = p.email)`);
     params.push(a.userId);
   }
-  if (a.org?.mode === 'existing') {
+  for (const org of a.orgs) {
+    if (org.mode !== 'existing') continue;
     sql.push(`EXISTS (SELECT 1 FROM org_invitations i JOIN orgs o ON o.id = i.org_id
-      WHERE i.id = p.org_invitation_id AND i.id = ? AND i.revoked_at IS NULL AND i.accepted_at IS NULL
+      WHERE (i.id = p.org_invitation_id
+          OR EXISTS (SELECT 1 FROM json_each(p.more_orgs) j WHERE json_extract(j.value, '$.invitationId') = i.id))
+        AND i.id = ? AND i.revoked_at IS NULL AND i.accepted_at IS NULL
         AND i.expires_at > ? AND o.status = 'active' AND o.personal_user_id IS NULL
         AND NOT EXISTS (SELECT 1 FROM org_memberships x WHERE x.org_id = o.id AND x.user_id = ? AND x.revoked_at IS NULL))`);
-    params.push(a.org.invitationId, a.now, a.userId ?? '');
+    params.push(org.invitationId, a.now, a.userId ?? '');
   }
   return {
     sql: `EXISTS (SELECT 1 FROM platform_invitations p WHERE ${sql.join(' AND ')})`,
@@ -115,27 +127,26 @@ export function assertEntitlementColumns(table: string, columns: readonly string
 
 /** The org insert alone: it goes first, as the gate update must name it. */
 function newOrgInsert(ctx: ServiceContext, a: PlatformAccept, open: ReturnType<typeof openSql>) {
-  const o = a.org;
-  if (o?.mode !== 'new') return [];
-  return [
-    stmt(
-      ctx.env.DB,
-      `INSERT INTO orgs (id, slug, name, status, default_identity_id, branding, created_at, updated_at)
+  return a.orgs.flatMap((o) =>
+    o.mode !== 'new'
+      ? []
+      : [
+          stmt(
+            ctx.env.DB,
+            `INSERT INTO orgs (id, slug, name, status, default_identity_id, branding, created_at, updated_at)
        SELECT ?, ?, ?, 'active', NULL, '{}', ?, ? WHERE (${open.sql})`,
-      [o.orgId, o.slug, o.name, a.now, a.now, ...open.params],
-    ),
-  ];
+            [o.orgId, o.slug, o.name, a.now, a.now, ...open.params],
+          ),
+        ],
+  );
 }
 
 /** The rows every org insert writes (`addOrgEntitlements`), each fenced on the gate mark and on the org made here. */
 function newOrgRows(ctx: ServiceContext, a: PlatformAccept, gateParams: SqlValue[]) {
   const db = ctx.env.DB;
-  const o = a.org;
-  if (o?.mode !== 'new') return [];
   // The gate mark: this accept's update of the invitation row, as in `acceptPlatform`.
   const gate = `EXISTS (SELECT 1 FROM platform_invitations WHERE id = ? AND accepted_subject = ? AND accepted_at = ?)`;
   const fence = `(${gate}) AND EXISTS (SELECT 1 FROM orgs WHERE id = ? AND created_at = ?)`;
-  const fenceParams = [...gateParams, o.orgId, a.now];
   const rowSql: Record<string, string> = {
     org_entitlements: `INSERT INTO org_entitlements (org_id, preset, updated_at) SELECT ?, ?, ? WHERE ${fence}`,
     billing_accounts: `INSERT INTO billing_accounts (org_id, payer_org_id, billable, created_at, updated_at)
@@ -144,18 +155,22 @@ function newOrgRows(ctx: ServiceContext, a: PlatformAccept, gateParams: SqlValue
        SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE ${fence}`,
   };
   const rows: D1PreparedStatement[] = [];
-  addOrgEntitlements(
-    {
-      insertSelect: (table, columns, values) => {
-        assertEntitlementColumns(table, columns);
-        rows.push(stmt(db, rowSql[table] ?? '', [...values, ...fenceParams]));
+  for (const o of a.orgs) {
+    if (o.mode !== 'new') continue;
+    const fenceParams = [...gateParams, o.orgId, a.now];
+    addOrgEntitlements(
+      {
+        insertSelect: (table, columns, values) => {
+          assertEntitlementColumns(table, columns);
+          rows.push(stmt(db, rowSql[table] ?? '', [...values, ...fenceParams]));
+        },
       },
-    },
-    ctx.ids,
-    o.orgId,
-    o.preset as EntitlementPreset,
-    a.now,
-  );
+      ctx.ids,
+      o.orgId,
+      o.preset as EntitlementPreset,
+      a.now,
+    );
+  }
   return rows;
 }
 
@@ -181,7 +196,6 @@ export async function acceptPlatform(ctx: ServiceContext, a: PlatformAccept): Pr
       [id, a.userId, role, a.grantedBy, a.now, ...gateParams, a.userId, role],
     );
   const audit = (entry: AuditEntry) => auditStmtWhere(db, ctx, entry, gate, gateParams);
-  const o = a.org;
   const userAudit = (orgId: string, action: string, targetType: string, targetId: string) =>
     audit({
       orgId,
@@ -191,14 +205,14 @@ export async function acceptPlatform(ctx: ServiceContext, a: PlatformAccept): Pr
       targetType,
       targetId,
     });
-  const provision = a.support || o !== null || a.platformAdmin;
+  const provision = a.support || a.orgs.length > 0 || a.platformAdmin;
   const statements = [
     ...newOrgInsert(ctx, a, open),
     stmt(
       db,
       `UPDATE platform_invitations SET accepted_at = ?, accepted_subject = ?, accepted_org_id = ?
        WHERE id = ? AND (${open.sql})`,
-      [a.now, a.subject, o?.orgId ?? null, a.id, ...open.params],
+      [a.now, a.subject, a.orgs[0]?.orgId ?? null, a.id, ...open.params],
     ),
     ...newOrgRows(ctx, a, gateParams),
     ...a.groups.map((key, i) =>
@@ -235,54 +249,70 @@ export async function acceptPlatform(ctx: ServiceContext, a: PlatformAccept): Pr
           ),
         ]
       : []),
-    ...(o?.mode === 'existing'
-      ? [
-          stmt(
-            db,
-            `UPDATE org_invitations SET accepted_at = ?
+    ...a.orgs.flatMap((o) => [
+      ...(o.mode === 'existing'
+        ? [
+            stmt(
+              db,
+              `UPDATE org_invitations SET accepted_at = ?
              WHERE id = ? AND revoked_at IS NULL AND accepted_at IS NULL AND ${gate}`,
-            [a.now, o.invitationId, ...gateParams],
-          ),
-        ]
-      : []),
-    ...(o?.mode === 'new'
-      ? [
-          after(
-            `INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at, accepted_at)
+              [a.now, o.invitationId, ...gateParams],
+            ),
+          ]
+        : [
+            after(
+              `INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at, accepted_at)
              SELECT ?, ?, ?, '["org_admin"]', ?, ?, ?, ?`,
-            [o.invitationId, o.orgId, a.email, o.tokenHash, a.now, a.now, a.now],
-          ),
-        ]
-      : []),
-    ...(o
-      ? [
-          stmt(
-            db,
-            `INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at, joined_at)
+              [o.invitationId, o.orgId, a.email, o.tokenHash, a.now, a.now, a.now],
+            ),
+          ]),
+      stmt(
+        db,
+        `INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at, joined_at)
              SELECT ?, i.org_id, ?, i.id, i.roles, ?, ? FROM org_invitations i
              WHERE i.id = ? AND i.accepted_at = ? AND ${gate}`,
-            [a.membershipId, a.userId, a.now, a.now, o.invitationId, a.now, ...gateParams],
-          ),
-        ]
-      : []),
-    ...(o?.mode === 'new'
-      ? [
-          audit({
-            orgId: o.orgId,
-            actorType: 'system',
-            action: 'org.create',
-            targetType: 'org',
-            targetId: o.orgId,
-            detail: { slug: o.slug, preset: o.preset, via: 'provision' },
-          }),
-        ]
-      : []),
-    ...(o
-      ? [
-          userAudit(o.orgId, 'org_invitation.accept', 'org_invitation', o.invitationId),
-          userAudit(o.orgId, 'org_membership.create', 'org_membership', a.membershipId),
-        ]
-      : []),
+        [o.membershipId, a.userId, a.now, a.now, o.invitationId, a.now, ...gateParams],
+      ),
+      ...(o.staff && a.userId
+        ? [
+            stmt(
+              db,
+              `INSERT INTO scan_staff (id, org_id, name, role, pin_hash, pin_set_at, pin_reset_required, user_id, created_by, created_at, updated_at)
+             SELECT ?, ?, ?, 'door', ?, ?, 1, ?, ?, ?, ? WHERE ${gate}
+               AND EXISTS (SELECT 1 FROM org_memberships m WHERE m.id = ? AND m.org_id = ? AND m.user_id = ?)`,
+              [
+                o.staff.id,
+                o.orgId,
+                o.staff.name,
+                o.staff.pinHash,
+                a.now,
+                a.userId,
+                a.grantedBy || null,
+                a.now,
+                a.now,
+                ...gateParams,
+                o.membershipId,
+                o.orgId,
+                a.userId,
+              ],
+            ),
+          ]
+        : []),
+      ...(o.mode === 'new'
+        ? [
+            audit({
+              orgId: o.orgId,
+              actorType: 'system',
+              action: 'org.create',
+              targetType: 'org',
+              targetId: o.orgId,
+              detail: { slug: o.slug, preset: o.preset, via: 'provision' },
+            }),
+          ]
+        : []),
+      userAudit(o.orgId, 'org_invitation.accept', 'org_invitation', o.invitationId),
+      userAudit(o.orgId, 'org_membership.create', 'org_membership', o.membershipId),
+    ]),
     audit({
       actorType: 'system',
       action: provision ? 'idp.provision_accept' : 'idp.invite_platform',
@@ -295,22 +325,26 @@ export async function acceptPlatform(ctx: ServiceContext, a: PlatformAccept): Pr
         ...(a.support && { support: true }),
         ...(a.personal && { personal: true }),
         ...(a.platformAdmin && { platformAdmin: true }),
-        ...(o && { org: o.mode, orgId: o.orgId }),
-        ...(o?.mode === 'new' && { suffix: o.suffix }),
+        ...(a.orgs.length > 0 && {
+          orgs: a.orgs.map((o) => ({
+            org: o.mode,
+            orgId: o.orgId,
+            ...(o.staff && { staff: true }),
+            ...(o.mode === 'new' && { suffix: o.suffix }),
+          })),
+        }),
       },
     }),
     // json('{') is malformed: the error rolls the whole batch back when a made or wanted org lacks its membership.
-    ...(o
-      ? [
-          stmt(
-            db,
-            `SELECT json('{') WHERE (${gate} AND NOT EXISTS (SELECT 1 FROM org_memberships m
+    ...a.orgs.map((o) =>
+      stmt(
+        db,
+        `SELECT json('{') WHERE (${gate} AND NOT EXISTS (SELECT 1 FROM org_memberships m
                 WHERE m.id = ? AND m.invitation_id = ? AND m.org_id = ?))
               OR (EXISTS (SELECT 1 FROM orgs WHERE id = ? AND created_at = ?) AND NOT ${gate})`,
-            [...gateParams, a.membershipId, o.invitationId, o.orgId, o.orgId, a.now, ...gateParams],
-          ),
-        ]
-      : []),
+        [...gateParams, o.membershipId, o.invitationId, o.orgId, o.orgId, a.now, ...gateParams],
+      ),
+    ),
   ];
   try {
     await batch(db, statements);

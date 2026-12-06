@@ -9,6 +9,8 @@ export interface PlatformInviteItems {
   /** Polaris ID groups chosen. */
   groups: number;
   org: { mode: 'existing' | 'new'; name: string; roles: readonly string[] } | null;
+  /** Organizations past the first. */
+  moreOrgs?: number;
 }
 
 /** The platform invitation email: what the person gets, one line each. */
@@ -29,6 +31,7 @@ export const PLATFORM_INVITE_EMAIL = {
             : `${i.org.name} as ${rolesPhrase(i.org.roles)}`,
         ]
       : []),
+    ...(i.moreOrgs ? [`${i.moreOrgs} more ${i.moreOrgs === 1 ? 'organization' : 'organizations'}`] : []),
     ...(i.groups > 0 ? ['Polaris ID access'] : []),
   ],
   ...INVITE_EMAIL,

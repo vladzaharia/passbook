@@ -43,7 +43,7 @@ import {
   revokePlatform,
   secondOpen,
 } from './repo-platform.ts';
-import { type NewOrgSpec, platformOrg } from './repo-platform-row.ts';
+import { type MoreOrg, moreOrgsOf, type NewOrgSpec, platformOrg } from './repo-platform-row.ts';
 import { withdrawSetups } from './withdraw.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -88,13 +88,13 @@ interface Issued {
   support: boolean;
   personal: boolean;
   platformAdmin: boolean;
-  org: PlatformInvitationOrgInput | undefined;
-  /** An existing org's name, from the checks. */
-  orgName: string | null;
+  orgs: readonly PlatformInvitationOrgInput[];
+  /** Each existing org's name, from the checks (null for a new org). */
+  orgNames: readonly (string | null)[];
 }
 
 /** The audit detail: what was granted, never the address. */
-function detailOf(op: string, input: Issued, prepared: PreparedOrg) {
+function detailOf(op: string, input: Issued, prepared: readonly PreparedOrg[]) {
   return {
     op,
     groups: input.groups.length,
@@ -102,11 +102,14 @@ function detailOf(op: string, input: Issued, prepared: PreparedOrg) {
     ...(input.support && { support: true }),
     ...(input.personal && { personal: true }),
     ...(input.platformAdmin && { platformAdmin: true }),
-    ...(input.org && {
-      org: input.org.mode,
-      ...(input.org.mode === 'existing'
-        ? { orgId: input.org.orgId, roles: input.org.roles }
-        : { preset: prepared.newOrg?.preset }),
+    ...(input.orgs.length > 0 && {
+      orgs: input.orgs.map((o, i) => ({
+        org: o.mode,
+        ...(o.staff && { staff: true }),
+        ...(o.mode === 'existing'
+          ? { orgId: o.orgId, roles: o.roles }
+          : { preset: prepared[i]?.newOrg?.preset }),
+      })),
     }),
   };
 }
@@ -122,15 +125,46 @@ async function issue(
   const now = ctx.clock.now();
   const secret = `${INVITE_PREFIX.platform}${ctx.ids.token(32)}`;
   const id = ctx.ids.id();
-  const orgId = input.org?.mode === 'existing' ? input.org.orgId : null;
-  const prepared = await prepareProvisionOrg(
-    ctx,
-    actor,
-    input.org,
-    input.email,
-    input.orgName,
-    now + TTL + DAY,
-  );
+  const prepared: PreparedOrg[] = [];
+  const undoAll = async () => {
+    for (const [i, o] of input.orgs.entries())
+      await undoProvisionOrg(
+        ctx,
+        actor,
+        o.mode === 'existing' ? o.orgId : null,
+        prepared[i]?.orgInvitationId ?? null,
+      );
+  };
+  try {
+    for (const [i, o] of input.orgs.entries())
+      prepared.push(
+        await prepareProvisionOrg(
+          ctx,
+          actor,
+          o,
+          input.email,
+          input.orgNames[i] ?? null,
+          now + TTL + DAY,
+        ),
+      );
+  } catch (error) {
+    await undoAll();
+    throw error;
+  }
+  const [head, ...rest] = prepared;
+  const more: MoreOrg[] = rest.map((p, i): MoreOrg => {
+    const o = input.orgs[i + 1];
+    if (o?.mode === 'existing')
+      return {
+        mode: 'existing',
+        invitationId: p.orgInvitationId ?? '',
+        orgId: o.orgId,
+        name: p.orgName ?? '',
+        roles: o.roles,
+        staff: o.staff,
+      };
+    return { mode: 'new', staff: o?.staff ?? false, ...(p.newOrg as NewOrgSpec) };
+  });
   try {
     await insertPlatform(
       ctx,
@@ -144,8 +178,10 @@ async function issue(
         platformAdmin: input.platformAdmin,
         name: input.name,
         support: input.support,
-        orgInvitationId: prepared.orgInvitationId,
-        newOrg: prepared.newOrg,
+        orgInvitationId: head?.orgInvitationId ?? null,
+        newOrg: head?.newOrg ?? null,
+        orgStaff: input.orgs[0]?.staff ?? false,
+        moreOrgs: more,
         createdByUser: actor.userId,
         createdByKey: actor.keyId,
         now,
@@ -161,7 +197,7 @@ async function issue(
       },
     );
   } catch (error) {
-    await undoProvisionOrg(ctx, actor, orgId, prepared.orgInvitationId);
+    await undoAll();
     throw (await secondOpen(db, input.email, now, error)) ? pending() : error;
   }
   const link = `${baseUrl(ctx.env)}${INVITE_PATH}#${secret}`;
@@ -179,13 +215,14 @@ async function issue(
           personal: input.personal,
           platformAdmin: input.platformAdmin,
           groups: input.groups.length,
-          org: prepared.orgName
+          org: head?.orgName
             ? {
-                mode: input.org?.mode ?? 'new',
-                name: prepared.orgName,
-                roles: input.org?.mode === 'existing' ? input.org.roles : [],
+                mode: input.orgs[0]?.mode ?? 'new',
+                name: head.orgName,
+                roles: input.orgs[0]?.mode === 'existing' ? input.orgs[0].roles : [],
               }
             : null,
+          moreOrgs: rest.length,
         },
       }),
     });
@@ -193,7 +230,7 @@ async function issue(
     // Provider errors can contain message content, including the secret link, so none is logged.
     ctx.log.error('platform_invitation.send_failed', { code: 'PROVISION_SEND_FAILED' });
     await revokePlatform(db, id, ctx.clock.now());
-    await undoProvisionOrg(ctx, actor, orgId, prepared.orgInvitationId);
+    await undoAll();
     throw new UnavailableError(PROVISION_COPY.sendFailed, 'PROVISION_SEND_FAILED');
   }
   const row = await platformById(db, id, ctx.clock.now());
@@ -231,11 +268,12 @@ export async function createPlatformInvitation(
   // Platform Admin implies developer access, which the person signs in with to accept.
   const developer = input.developer || input.platformAdmin;
   assertSupportSignsIn({ ...input, developer });
-  await assertLive(ctx, { developer, org: input.org !== undefined });
+  await assertLive(ctx, { developer, org: input.orgs.length > 0 });
   await assertGroupsKnown(ctx, input.groups);
-  const orgName = await checkProvisionOrg(ctx, actor, input.org);
+  const orgNames: (string | null)[] = [];
+  for (const o of input.orgs) orgNames.push(await checkProvisionOrg(ctx, actor, o));
   if (await openPlatformFor(ctx.env.DB, input.email, ctx.clock.now())) throw pending();
-  await checkProvisionRate(ctx, actor, input.org?.mode === 'new');
+  await checkProvisionRate(ctx, actor, input.orgs.some((o) => o.mode === 'new'));
   return issue(ctx, actor, 'create', {
     email: input.email,
     name: input.name ?? null,
@@ -244,25 +282,37 @@ export async function createPlatformInvitation(
     support: input.support,
     personal: input.personal,
     platformAdmin: input.platformAdmin,
-    org: input.org,
-    orgName,
+    orgs: input.orgs,
+    orgNames,
   });
 }
 
-/** The org choice a stored row stands for, to check and write again. */
-function orgOfRow(row: PlatformRow): PlatformInvitationOrgInput | undefined {
+/** The org choices a stored row stands for, to check and write again. */
+function orgsOfRow(row: PlatformRow): PlatformInvitationOrgInput[] {
   const org = platformOrg(row);
-  if (!org) return undefined;
-  if (org.mode === 'existing' && org.id)
-    return { mode: 'existing', orgId: org.id, roles: org.roles };
+  if (!org) return [];
   const spec = JSON.parse(row.new_org ?? '{}') as NewOrgSpec;
-  return { mode: 'new', name: spec.name, slug: spec.slug, preset: spec.preset as never };
+  const first: PlatformInvitationOrgInput =
+    org.mode === 'existing' && org.id
+      ? { mode: 'existing', orgId: org.id, roles: org.roles, staff: org.staff }
+      : { mode: 'new', name: spec.name, slug: spec.slug, preset: spec.preset as never, staff: org.staff };
+  return [
+    first,
+    ...moreOrgsOf(row).map(
+      (o): PlatformInvitationOrgInput =>
+        o.mode === 'existing'
+          ? { mode: 'existing', orgId: o.orgId, roles: o.roles, staff: o.staff }
+          : { mode: 'new', name: o.name, slug: o.slug, preset: o.preset as never, staff: o.staff },
+    ),
+  ];
 }
 
 /** Ends the row and its paired org invitation, and withdraws its setups. True when the row was open. */
 async function endRow(ctx: ServiceContext, actor: Actor, row: PlatformRow): Promise<boolean> {
   if (!(await revokePlatform(ctx.env.DB, row.id, ctx.clock.now()))) return false;
   await undoProvisionOrg(ctx, actor, row.org_invitation_org, row.org_invitation_id);
+  for (const o of moreOrgsOf(row))
+    if (o.mode === 'existing') await undoProvisionOrg(ctx, actor, o.orgId, o.invitationId);
   await withdrawSetups(ctx, 'platform', row.id);
   return true;
 }
@@ -280,10 +330,11 @@ export async function resendPlatformInvitation(
   if (!invite || invite.state === 'accepted' || invite.state === 'revoked')
     throw new ConflictError('This invitation has ended.', 'PLATFORM_INVITE_CONFLICT');
   await assertMayInviteAdmin(ctx, actor, invite.platformAdmin);
-  const org = orgOfRow(old);
-  await assertLive(ctx, { developer: invite.developer, org: org !== undefined });
+  const orgs = orgsOfRow(old);
+  await assertLive(ctx, { developer: invite.developer, org: orgs.length > 0 });
   // Every check runs before the old row ends, so a refusal leaves it as it was.
-  const orgName = await checkProvisionOrg(ctx, actor, org, id);
+  const orgNames: (string | null)[] = [];
+  for (const o of orgs) orgNames.push(await checkProvisionOrg(ctx, actor, o, id));
   await checkProvisionRate(ctx, actor);
   if (!(await endRow(ctx, actor, old)))
     throw new ConflictError('This invitation has ended.', 'PLATFORM_INVITE_CONFLICT');
@@ -295,8 +346,8 @@ export async function resendPlatformInvitation(
     support: old.support === 1,
     personal: invite.personal,
     platformAdmin: invite.platformAdmin,
-    org,
-    orgName,
+    orgs,
+    orgNames,
   });
 }
 
