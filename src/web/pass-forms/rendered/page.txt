@@ -337,6 +337,20 @@ button{border:0;background:none;cursor:pointer}
   }
 }
 
+/* The legacy thumbnail wrapped so the LiveCode badge sits on its corner. */
+.pc-thumb-box {
+  position: relative;
+  flex: none;
+  display: block;
+  line-height: 0;
+}
+.pc-lc-badge {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
 /* posterGeneric and poster event ticket: 358x500 card, art 358x448 anchored top */
 .pc-root[data-style="posterGeneric"] .pc-card,
 .pc-root[data-poster] .pc-card {
@@ -507,6 +521,20 @@ button{border:0;background:none;cursor:pointer}
   }
 }
 
+/* The LiveCode lockup baked into the art: under the shade, over the image. */
+.pc-root .pc-card > .pc-lc-lockup {
+  position: absolute;
+  z-index: 0;
+  display: block;
+  line-height: 0;
+  pointer-events: none;
+}
+.pc-lc-lockup > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 /* Front values are one line each with an ellipsis, as Wallet truncates them; the card keeps its
    height per style, so the barcode is never pushed out. */
 .pc-root[data-face="front"] .pc-row {
@@ -531,10 +559,18 @@ button{border:0;background:none;cursor:pointer}
   font-size: calc(var(--u) * 24);
 }
 /* Beside a thumbnail the primary has less room: step down earlier, and once more when long. */
-.pc-root[data-face="front"] .pc-main:has(> .pc-thumb) .pc-primary .pc-field[data-mid] > .pc-value {
+.pc-root[data-face="front"]
+  .pc-main:has(> .pc-thumb, > .pc-thumb-box)
+  .pc-primary
+  .pc-field[data-mid]
+  > .pc-value {
   font-size: calc(var(--u) * 24);
 }
-.pc-root[data-face="front"] .pc-main:has(> .pc-thumb) .pc-primary .pc-field[data-long] > .pc-value {
+.pc-root[data-face="front"]
+  .pc-main:has(> .pc-thumb, > .pc-thumb-box)
+  .pc-primary
+  .pc-field[data-long]
+  > .pc-value {
   font-size: calc(var(--u) * 20);
 }
 .pc-poster-meta {

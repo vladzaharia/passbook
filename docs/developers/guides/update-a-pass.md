@@ -35,6 +35,25 @@ Handle it by reading the pass again, applying your change to what you read, and 
 
 The activity list is newest first. `pass.updated` carries the new `version`. With `notify`, a `push.queued` entry follows: a sandbox queues the push and never sends it. The pass detail lists every version.
 
+## Start LiveCode
+
+A pass whose template declares `scan.rolling` can show LiveCode: a scan code that changes on its own. Starting it needs the `passes:write` scope and the `passes.rolling` feature (Season Pass and up). The call is `POST /api/v1/passes/{id}/rolling`; it republishes the pass, so Wallet fetches the first LiveCode.
+
+```bash
+curl -X POST "https://passbook.mobile/api/v1/passes/$PASS_ID/rolling" \
+  -H "Authorization: Bearer $PASSBOOK_KEY"
+```
+
+A pass that already rolls is left as it is. Refusals:
+
+| Status | Code | Cause |
+| --- | --- | --- |
+| `403` | [FEATURE_NOT_INCLUDED](/developers/errors/FEATURE_NOT_INCLUDED) | The plan lacks `passes.rolling` |
+| `400` | [ROLLING_NOT_CONFIGURED](/developers/errors/ROLLING_NOT_CONFIGURED) | The template has no `scan.rolling` |
+| `409` | [PASS_NOT_ACTIVE](/developers/errors/PASS_NOT_ACTIVE) | The pass is voided or removed |
+
+The holder sees the code change on its own, every `scan.rolling.interval` seconds. A screenshot stops scanning when the code moves on, so a copied code is no use at the door.
+
 ## Void a pass
 
 A voided pass shows as void and scans are refused. The record and its link stay.

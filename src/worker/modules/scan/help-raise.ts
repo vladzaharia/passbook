@@ -17,6 +17,8 @@ import { sessionMinimum } from './help-level.ts';
 import { helpError, ringHelp } from './help-raise-errors.ts';
 import { deriveHelpFacts } from './help-raise-facts.ts';
 import { reachableResponders } from './help-reach.ts';
+import { isPracticeMirror } from './practice-manager.ts';
+import { respondAfterDelay } from './practice-responder.ts';
 import { pushHelp } from './push.ts';
 import { helpById, helpByKey, helpOf, insertHelp, remoteApprovalsOn } from './repo-help.ts';
 import { helpLoad } from './repo-help-load.ts';
@@ -117,6 +119,9 @@ export async function raiseHelp(
   );
   // Never awaited: a slow push service must not hold the raise.
   ctx.waitUntil(pushHelp(ctx, { orgId, mode, sessionId, scannerId: scanner.id }, id));
+  // The practice kit answers its own approvals; the check inside re-proves the session and the pass.
+  if (mode === 'test' && row.kind === 'approval' && (await isPracticeMirror(ctx, orgId, sessionId)))
+    ctx.waitUntil(respondAfterDelay(ctx, id, orgId, mode));
   const reachable = await reachableResponders(ctx, {
     orgId,
     mode,

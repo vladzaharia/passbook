@@ -7,6 +7,7 @@ import {
 } from '../../../shared/staff-training/rule.ts';
 import { holdVerbs } from '../machine/access-view.ts';
 import type { ScanOutcome, ScanState } from '../machine/types.ts';
+import { logPracticeCode } from '../practice/log.ts';
 import type { PracticeStore } from '../practice/store.ts';
 import type { CallAnswer, PracticeEvent } from '../practice/types.ts';
 import { approvalAnswerBetween, approvalExits, approvalHeld, pinSent } from './approval.ts';
@@ -82,6 +83,7 @@ export function usePracticeBridge(
   onCall?: (letInOffered: boolean) => void,
   isCasey: (code: string) => boolean = () => false,
   onBusy?: (on: boolean) => void,
+  prime?: (code: string) => Promise<void>,
 ) {
   const prev = useRef(s);
   const staff = useRef(staffId);
@@ -103,8 +105,18 @@ export function usePracticeBridge(
     const def = store.getSnapshot().step;
     const approval = def?.round === 'approval';
     if (before.loop.s !== 'checking' && s.loop.s === 'checking') {
-      lastCode.current = codeOf(s);
-      store.scanned(lastCode.current);
+      const read = codeOf(s);
+      lastCode.current = read;
+      // The kit is digested; the read joins it before the scan is counted.
+      if (prime)
+        void prime(read)
+          .catch((e: unknown) =>
+            logPracticeCode('scan.practice_prime_failed', {
+              error: e instanceof Error ? e.name : 'unknown',
+            }),
+          )
+          .then(() => store.scanned(read));
+      else store.scanned(read);
     }
     if (!pinSent(before) && pinSent(s)) {
       const by = takeApprover();
@@ -158,5 +170,5 @@ export function usePracticeBridge(
       if (onBusy) onBusy(busy);
       else store.dispatch({ type: 'busy', on: busy, now: t });
     }
-  }, [s, store, now, enabled, onCall, isCasey, onBusy]);
+  }, [s, store, now, enabled, onCall, isCasey, onBusy, prime]);
 }

@@ -572,6 +572,7 @@
           "timeZone": "America/Los_Angeles",
           "hold": null,
           "remoteApprovals": false,
+          "requirePractice": "off",
           "createdAt": 1794362400000,
           "updatedAt": 1795399200000,
           "deviceCount": 1,
@@ -635,6 +636,7 @@
       "timeZone": "America/Los_Angeles",
       "hold": null,
       "remoteApprovals": false,
+      "requirePractice": "off",
       "createdAt": 1794362400000,
       "updatedAt": 1795399200000,
       "deviceCount": 1,
@@ -853,6 +855,7 @@
       "timeZone": "America/Los_Angeles",
       "hold": null,
       "remoteApprovals": false,
+      "requirePractice": "off",
       "createdAt": 1794362400000,
       "updatedAt": 1795399200000,
       "deviceCount": 1,
@@ -1075,6 +1078,7 @@
         "until": 1795615200000
       },
       "remoteApprovals": false,
+      "requirePractice": "off",
       "createdAt": 1794362400000,
       "updatedAt": 1795572000000,
       "deviceCount": 1,
@@ -1925,6 +1929,7 @@
       "timeZone": "America/Los_Angeles",
       "hold": null,
       "remoteApprovals": false,
+      "requirePractice": "off",
       "createdAt": 1794362400000,
       "updatedAt": 1795399200000,
       "deviceCount": 1,
@@ -3366,6 +3371,7 @@
       "timeZone": "America/Los_Angeles",
       "hold": null,
       "remoteApprovals": false,
+      "requirePractice": "off",
       "createdAt": 1794362400000,
       "updatedAt": 1795399200000,
       "deviceCount": 1,
@@ -3581,6 +3587,7 @@
       "timeZone": "America/Los_Angeles",
       "hold": null,
       "remoteApprovals": false,
+      "requirePractice": "off",
       "createdAt": 1794362400000,
       "updatedAt": 1795399200000,
       "deviceCount": 1,
@@ -3918,6 +3925,7 @@
           "timeZone": "America/Los_Angeles",
           "hold": null,
           "remoteApprovals": false,
+          "requirePractice": "off",
           "createdAt": 1794362400000,
           "updatedAt": 1795399200000,
           "deviceCount": 1,
@@ -4286,6 +4294,14 @@
       "size": "standard",
       "motif": "template_art",
       "greyscale": false
+    }
+  },
+  "scanners.putScanningSessionsByIdRequirePractice": {
+    "request": {
+      "requirePractice": "off"
+    },
+    "response": {
+      "requirePractice": "off"
     }
   },
   "scanners.postScanningSessionsByIdStaffKitPocketCards": {

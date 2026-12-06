@@ -13,12 +13,13 @@ const brands = composeBrandMarks(root);
 const { marks } = brands;
 
 describe('brand marks', () => {
-  it('has the eleven brands and TrueTag pair as its own entry', () => {
+  it('has the twelve brands and TrueTag pair as its own entry', () => {
     expect(Object.keys(marks).sort()).toEqual(
       [
         'askbuddy',
         'autoup',
         'badgein',
+        'greenlight',
         'lobby',
         'livecode',
         'marquee',
@@ -96,6 +97,44 @@ describe('brand marks', () => {
   });
 });
 
+describe('greenlight, pill, tokens', () => {
+  const modeIds = ['greenlight-badge', 'greenlight-pin', 'greenlight-remote'];
+
+  it('has Greenlight and one mark, mono pair per mode, each its own module', () => {
+    expect(Object.keys(brands.modes).sort()).toEqual(modeIds);
+    const files = brandMarksFiles(brands);
+    for (const id of modeIds) {
+      const m = brands.modes[id];
+      expect(m?.mark, id).toContain('viewBox="0 0 24 24"');
+      expect(m?.mono, id).toContain('currentColor');
+      expect(files[`brand-marks/${id}.ts`], id).toContain(`"id": "${id}"`);
+      expect(files['brand-marks.ts']).not.toContain(id);
+    }
+    for (const form of ['mark', 'mono', 'small', 'ticket', 'ticketMono'] as const)
+      expect(marks.greenlight?.[form], form).toBeTruthy();
+    expect(marks.greenlight?.mono).toContain('currentColor');
+  });
+
+  it('flags no brand as a placeholder and keeps the pass-code name', () => {
+    for (const [id, m] of Object.entries(marks)) expect(m.placeholder, id).toBe(false);
+    expect(marks.quadcode?.name).toBe('QuadCode');
+  });
+
+  it('uses the one pill background for every brand', () => {
+    for (const f of Object.values(brands.foils)) {
+      expect(f.light.pillBg).toBe('#ECEEFB');
+      expect(f.dark.pillBg).toBe('#1A1F38');
+    }
+  });
+
+  it('emits the PassBook master foil and the pass-code digit default', () => {
+    const css = brandMarksCss(brands);
+    expect(css).toContain('--brand-passbook-f2: #7A2FFF;');
+    expect(css).toContain('--brand-quadcode-digit: #0076C3;');
+    expect(css).toContain('--brand-quadcode-digit: #85C4FF;');
+  });
+});
+
 describe('brand marks against the designer files', () => {
   const dir = resolve(root, 'assets/brands/svg');
   const source = JSON.parse(readFileSync(resolve(root, 'assets/brands/brands.json'), 'utf8')) as {
@@ -127,6 +166,16 @@ describe('brand marks against the designer files', () => {
       }
   });
 
+  it('has the mode icons in step with the designer files', () => {
+    const gl = source.brands.find((b) => b.id === 'greenlight') as unknown as {
+      modes: Record<string, { mark: string; mono: string }>;
+    };
+    for (const [mode, m] of Object.entries(gl.modes)) {
+      expect(file('greenlight', `greenlight-mode-${mode}.svg`)).toBe(m.mark.trim());
+      expect(file('greenlight', `greenlight-mode-${mode}-mono.svg`)).toBe(m.mono.trim());
+    }
+  });
+
   it('has the small mono form on disk as the generated one', () => {
     for (const { dir, id } of entries)
       expect(inner(file(dir, `${id}-small-mono.svg`)), id).toBe(inner(marks[id]?.smallMono ?? ''));
@@ -135,8 +184,10 @@ describe('brand marks against the designer files', () => {
   it('has dark forms that differ from the light ones only in colour values', () => {
     for (const { dir, id } of entries)
       for (const form of ['mark', 'small', 'pill', 'lockup']) {
-        const light = file(dir, `${id}-${form}-light.svg`);
-        const dark = file(dir, `${id}-${form}-dark.svg`);
+        // Greenlight's pills are per mode: pill-greenlight, pill-badge, ...
+        const name = id === 'greenlight' && form === 'pill' ? 'pill-greenlight' : form;
+        const light = file(dir, `${id}-${name}-light.svg`);
+        const dark = file(dir, `${id}-${name}-dark.svg`);
         expect(fallbacks(dark), `${id} ${form}`).toBe(fallbacks(light));
       }
   });

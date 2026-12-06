@@ -2,6 +2,7 @@ import type { ResolvedScanAction } from '../../../shared/scan-defaults.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { answerWithoutRow } from './act-answer.ts';
+import { approvalReservation } from './act-approval-reservation.ts';
 import { commitCheckIn } from './act-check-in.ts';
 import { type ActRequest, claimOf, failActionClaimStmt } from './act-claim.ts';
 import {
@@ -25,6 +26,7 @@ import { needsOf } from './help-raise-facts.ts';
 import type { PreparedPhotoGrant } from './member-photo.ts';
 import { hardLimited } from './occupancy/place.ts';
 import { closeHelpOnDevice } from './override-close-help.ts';
+import { practicePinFor } from './practice-manager.ts';
 import { approvalReservationPredicate } from './repo-act-approval.ts';
 import { scanReadAuthority } from './repo-read-authority.ts';
 import { passAnswerFence, underAuthorityCtes } from './repo-read-fences.ts';
@@ -33,7 +35,7 @@ import { pristineClaimFence, releaseClaimStmt } from './repo-scans.ts';
 import type { Found } from './resolve.ts';
 import { overridePolicyKind, scanPolicy } from './rules.ts';
 import type { ScanEvaluation } from './scan-evaluation.ts';
-import { ANY_MANAGER, type PinStaffSnapshot, preparePinReservation } from './staff-pin.ts';
+import type { PinStaffSnapshot } from './staff-pin.ts';
 
 interface ActionApprovalInput {
   ctx: ServiceContext;
@@ -199,18 +201,15 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
     ctes: staged.ctes,
     cteParams: staged.params,
   });
-  const reservation = approval
-    ? preparePinReservation(
-        ctx,
-        {
-          scannerId: authorityActor.scanner?.id ?? authorityActor.actorKey,
-          orgId: authorityActor.orgId,
-          staffId: approval.staffId ?? ANY_MANAGER,
-          ...(approval.staffId ? {} : { testedManagers: approver.length }),
-        },
-        guard,
-      )
-    : null;
+  const sam = approval && (await practicePinFor(ctx, authorityActor, approval.pin, found.pass.id));
+  const reservation = approvalReservation(
+    ctx,
+    authorityActor,
+    approval,
+    approver.length,
+    guard,
+    sam || null,
+  );
   let failureCommitted = false;
   const recordFailure = () => {
     failureCommitted = true;
@@ -230,11 +229,12 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
     const pool = alone && mine ? [mine] : others;
     const results = reservation ? await ctx.env.DB.batch(reservation.stmts) : [];
     const verified =
-      reservation && approval
+      sam ??
+      (reservation && approval
         ? await (approval.staffId && !alone
             ? reservation.verify(results, pool[0] ?? null, approval.pin, true, failure, deskOk)
             : reservation.verifyAny(results, pool, approval.pin, failure, false, deskOk))
-        : null;
+        : null);
     if (reservation && !verified) throw new StaleScanAuthority();
     const decided = approvedAs
       ? approveAsDecision(approvedAs)

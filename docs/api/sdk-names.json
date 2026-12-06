@@ -2901,6 +2901,12 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.getScanPracticeKitCodes": {
+    "resource": "terminal.practice",
+    "method": "list",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanPracticeKitReset": {
     "resource": "terminal.practice",
     "method": "reset",
@@ -3010,6 +3016,12 @@
     "method": "reset",
     "sdk": false,
     "reason": "Console only: practice runs as a person in Test; a key never runs it."
+  },
+  "scanners.putScanningSessionsByIdRequirePractice": {
+    "resource": "scanningSessions",
+    "method": "setRequirePractice",
+    "sdk": false,
+    "reason": "Console only: a person sets whether staff must practise; a key cannot."
   },
   "scanners.putScanningSessionsByIdDevicesByDeviceIdNetwork": {
     "resource": "scanningSessions.devices",
@@ -3878,6 +3890,18 @@
   "scan.postScanKioskConfirm": {
     "resource": "terminal.kiosk",
     "method": "confirm",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanKioskApprove": {
+    "resource": "terminal.kiosk",
+    "method": "approve",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanKioskApprovePin": {
+    "resource": "terminal.kiosk",
+    "method": "approvePin",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },

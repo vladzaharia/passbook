@@ -1,4 +1,4 @@
-import { KeyRound, ScanLine, ShieldCheck } from 'lucide-react';
+import { KeyRound, ScanLine, ShieldCheck, UserCheck } from 'lucide-react';
 import { type FormEvent, type Ref, useEffect, useId, useRef, useState } from 'react';
 import { LEGAL_LINKS_TEXT } from '../../../shared/copy/legal-links.ts';
 import { SCAN_COPY, scanLine } from '../../../shared/copy/scan.ts';
@@ -7,7 +7,7 @@ import { CodeField } from '../../ui/code-field.tsx';
 import { Label } from '../../ui/label.tsx';
 import { UI_COPY } from '../ui/copy.ts';
 import { StageCard } from '../ui/stage-card.tsx';
-import { MANAGER_SIGN_IN_HREF } from './pair-qr.ts';
+import { POLARIS_SIGN_IN_HREF } from './pair-qr.ts';
 import { PairScan } from './pair-scan.tsx';
 
 const PAIR_LENGTH = 10;
@@ -20,6 +20,7 @@ export function PairView({
   busy,
   inputRef,
   onAdmin,
+  onStaff,
   adminWho,
   hasPolarisSession = false,
   initialCode = '',
@@ -31,9 +32,11 @@ export function PairView({
   busy?: boolean;
   inputRef?: Ref<HTMLInputElement>;
   onAdmin?: () => void;
+  /** Opens the staff event sheet: the person has a live staff link. */
+  onStaff?: () => void;
   /** Who the admin scan would use: their name or email. */
   adminWho?: string | null | undefined;
-  /** A Polaris ID session exists: Manager sign-in has nothing to add. */
+  /** The session is a Polaris ID sign-in: signing in has nothing to add. */
   hasPolarisSession?: boolean;
   /** A code whose preview failed (a link, refused or offline), so Pair can be pressed again. */
   initialCode?: string;
@@ -106,34 +109,45 @@ export function PairView({
           </Button>
         </form>
       )}
-      {scanning ? null : onAdmin ? (
+      {scanning ? null : onAdmin || onStaff || !hasPolarisSession ? (
         <div className="flex flex-col gap-3">
           <p className="scan-boot-divider">or</p>
-          <Button
-            variant="secondary"
-            size="lg"
-            className="w-full"
-            iconStart={<ShieldCheck aria-hidden />}
-            onClick={onAdmin}
-          >
-            Scan as Admin
-          </Button>
-          {adminWho ? (
+          {onAdmin ? (
+            <Button
+              variant="secondary"
+              size="lg"
+              className="w-full"
+              iconStart={<ShieldCheck aria-hidden />}
+              onClick={onAdmin}
+            >
+              Scan as Admin
+            </Button>
+          ) : null}
+          {onStaff ? (
+            <Button
+              variant="secondary"
+              size="lg"
+              className="w-full"
+              iconStart={<UserCheck aria-hidden />}
+              onClick={onStaff}
+            >
+              {UI_COPY.staffScope.scanAsStaff}
+            </Button>
+          ) : null}
+          {onAdmin && adminWho ? (
             <p className="scan-card-line text-center">{scanLine(b.adminAs, { who: adminWho })}</p>
           ) : null}
+          {!onAdmin && !onStaff && !hasPolarisSession ? (
+            <a
+              className={`${buttonVariants({ variant: 'secondary', size: 'lg' })} w-full`}
+              href={POLARIS_SIGN_IN_HREF}
+            >
+              <KeyRound aria-hidden />
+              {UI_COPY.polarisSignIn}
+            </a>
+          ) : null}
         </div>
-      ) : hasPolarisSession ? null : (
-        <div className="flex flex-col gap-3">
-          <p className="scan-boot-divider">or</p>
-          <a
-            className={`${buttonVariants({ variant: 'secondary', size: 'lg' })} w-full`}
-            href={MANAGER_SIGN_IN_HREF}
-          >
-            <KeyRound aria-hidden />
-            {UI_COPY.managerSignIn}
-          </a>
-        </div>
-      )}
+      ) : null}
       {scanning ? null : (
         <p className="scan-card-line text-center" data-testid="pair-legal">
           {LEGAL_LINKS_TEXT.join(' | ').replaceAll('https://', '')}
