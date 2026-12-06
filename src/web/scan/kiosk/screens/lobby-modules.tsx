@@ -5,10 +5,11 @@ import type {
 } from '../../../../shared/contracts/scan-kiosk-screen.ts';
 import {
   AcceptedHere,
+  type AcceptedHereProps,
   type AcceptedPass,
   HowToScan,
+  type HowToScanProps,
   mediaForWays,
-  type ReaderEdge,
   type ScreenWay,
 } from '../../screen-modules/index.ts';
 
@@ -51,7 +52,7 @@ export function LobbyAccepted({
   size,
 }: {
   info: ReturnType<typeof lobbyScreen>;
-  size: 'S' | 'L';
+  size: NonNullable<AcceptedHereProps['size']>;
 }) {
   if (info.media.length === 0) return null;
   return (
@@ -67,7 +68,7 @@ export function LobbyHowTo({
   edge = 'top',
 }: {
   info: ReturnType<typeof lobbyScreen>;
-  edge?: ReaderEdge;
+  edge?: HowToScanProps['edge'];
 }) {
   if (info.ways.length === 0) return null;
   return (
