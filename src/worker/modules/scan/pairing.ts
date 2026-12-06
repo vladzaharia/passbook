@@ -11,6 +11,12 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { deviceLabel } from './dto-console.ts';
+import {
+  type CancelledJob,
+  cancelJobsOnDeviceChange,
+  ringCancelledJobs,
+  TAG_JOB_TABLE,
+} from './device-job-cancel.ts';
 import { kickScreen } from './live.ts';
 import { addReplacement, replaceable, replacementChecks } from './pairing-replace.ts';
 import {
@@ -231,6 +237,7 @@ export async function completePairing(
   raw: string,
 ): Promise<Paired> {
   const { hit, hash } = await openCode(ctx, ip, raw);
+  const cancelled: CancelledJob[] = [];
   const done = await withCredential(ctx, 'device', deviceLabel(agent), async (c) => {
     const g = grant(ctx, {
       purpose: 'org_mode.scan.pairing.redeem',
@@ -239,12 +246,27 @@ export async function completePairing(
       principal: { kind: 'scanner', scannerId: hit.id, credentialEpoch: hit.credentialEpoch },
       target: hit.id,
       codes: REDEEM_CODES,
-      tables: ['scanners', 'scanning_devices', 'counters'],
+      tables: ['scanners', 'scanning_devices', 'counters', TAG_JOB_TABLE],
       // Org and mode come from the scope; the epoch moves on a mode change, a re-pair and a restore.
       checks: replacementChecks(hit),
     });
     addCodeCredential(g, hit.id, hash, c);
     g.include(clearDeviceDayPart(hit.id));
+    // D15: a new credential for this scanner id, and a replaced device, both end their live tag job in this grant.
+    cancelled.length = 0;
+    cancelled.push(
+      ...(await cancelJobsOnDeviceChange(ctx, g, hit.orgId, hit.mode, [hit.id], 'DEVICE_REPAIRED')),
+      ...(hit.replacesId
+        ? await cancelJobsOnDeviceChange(
+            ctx,
+            g,
+            hit.orgId,
+            hit.mode,
+            [hit.replacesId],
+            'DEVICE_REPLACED',
+          )
+        : []),
+    );
     addReplacement(g, ctx, hit, ip);
     g.add(
       audited(g, ctx, {
@@ -271,6 +293,7 @@ export async function completePairing(
     await recordMiss(ctx, ip);
     throw invalid();
   }
+  await ringCancelledJobs(ctx, cancelled);
   // The old device's credential is already gone: a failed kick must not cost the new device its token.
   if (hit.replacesId)
     await kickScreen(ctx, hit.orgId, hit.mode, hit.replacesId).catch(() =>

@@ -6,6 +6,7 @@ import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
+import { cancelJobsOnDeviceChange, ringCancelledJobs, TAG_JOB_TABLE } from './device-job-cancel.ts';
 import {
   adminActorOf,
   adminGrant,
@@ -20,7 +21,7 @@ const CODES = {
   lineage: 'SCANNING_DEVICE_CHANGED',
   stale: 'SCANNING_DEVICE_CHANGED',
 } as const;
-const TABLES = ['scanners', 'scanning_devices', 'scanner_type_changes'] as const;
+const TABLES = ['scanners', 'scanning_devices', 'scanner_type_changes', TAG_JOB_TABLE] as const;
 
 export interface TypeSwitchPlan {
   userId: string;
@@ -71,6 +72,14 @@ export async function commitTypeSwitch(ctx: ServiceContext, p: TypeSwitchPlan): 
     id,
     TABLES,
   );
+  const cancelled = await cancelJobsOnDeviceChange(
+    ctx,
+    g,
+    p.orgId,
+    p.authority.mode,
+    [id],
+    'DEVICE_TYPE_CHANGED',
+  );
   for (const statement of addTypeSwitch(g, p.write)) g.add(statement);
   g.add(
     audited(g, ctx, {
@@ -92,4 +101,5 @@ export async function commitTypeSwitch(ctx: ServiceContext, p: TypeSwitchPlan): 
       );
     throw error;
   }
+  await ringCancelledJobs(ctx, cancelled);
 }
