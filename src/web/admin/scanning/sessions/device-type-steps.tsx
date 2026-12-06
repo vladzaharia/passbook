@@ -5,8 +5,10 @@ import type { ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
 import { DEVICE_TYPE_COPY } from '@/shared/copy/scan-device-types.ts';
 import type { DeviceType } from '@/shared/scan-roles.ts';
 import { cn } from '@/web/lib/cn.ts';
+import { BrandMark } from '@/web/ui/brand-mark.tsx';
 import { firstPlan } from '@/web/ui/included-gate.tsx';
 import { Callout } from '@/web/ui/index.ts';
+import { brandOfDeviceName } from '../device-kind-brand.ts';
 import { TYPE_REFUSAL, TYPE_WARNING } from './device-type-copy.ts';
 
 /** The four types an admin picks; Monitor is the Customer screen's old feed. */
@@ -40,6 +42,7 @@ export function TypeStep({
     <div className="grid gap-2 sm:grid-cols-2">
       {PICKABLE_TYPES.map((type) => {
         const Icon = ICON[type];
+        const brand = brandOfDeviceName(DEVICE_TYPE_COPY.names[type]);
         const locked = planOption(devices, type);
         const plan = locked?.key ? firstPlan(locked.key) : undefined;
         const on = value === type;
@@ -59,7 +62,11 @@ export function TypeStep({
             )}
           >
             <span className="shrink-0 rounded-md bg-surface-sunken p-2">
-              <Icon aria-hidden className="size-5 text-fg-muted" />
+              {brand ? (
+                <BrandMark brand={brand} size={20} />
+              ) : (
+                <Icon aria-hidden className="size-5 text-fg-muted" />
+              )}
             </span>
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-2 text-sm font-semibold text-fg-strong">

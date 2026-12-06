@@ -8,6 +8,7 @@ import { ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
 import { storedAdmits } from '../scan/admits.ts';
+import type { Admits } from '../../../shared/contracts/scanners.ts';
 import { undoWindowMinutes } from '../scan/outcome.ts';
 import type { ScanningSessionRow } from '../scan/repo-scanning-sessions.ts';
 import { readValidEventScopes } from '../scan/repo-scope-events.ts';
@@ -63,6 +64,22 @@ export function hoursToday(raw: string | null, now: number, zone: string): strin
 const fmt = (ms: number, zone: string, o: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('en-US', { ...o, timeZone: zone }).format(ms);
 
+/** What the door admits: the session's templates plus its events' own, null for any pass. */
+export async function acceptedTemplates(
+  ctx: ServiceContext,
+  row: ScanningSessionRow,
+  settings: { acceptAllTemplates?: boolean | undefined },
+  admits: Admits | null,
+): Promise<string[] | null> {
+  // An unusable event makes the whole scope invalid (scanning-session-dto.ts), so nothing is admitted.
+  const scopes = admits
+    ? await readValidEventScopes(ctx.env.DB, row.org_id, row.mode, admits.eventIds)
+    : [];
+  if (admits === null) return settings.acceptAllTemplates === true ? null : [];
+  if (scopes === null) return [];
+  return [...new Set([...admits.templateIds, ...scopes.flatMap((s) => s.templateIds)])];
+}
+
 /** Everything the Door guide prints for a session, from the session row, the org and the request. Dates are in the session's zone. */
 export async function loadDoorInput(
   ctx: ServiceContext,
@@ -75,19 +92,7 @@ export async function loadDoorInput(
   if (admits === undefined) throw new ValidationError('The session accepts cannot be read.');
   const zone = row.time_zone;
   const now = ctx.clock.now();
-  // What the door admits: the session's templates plus its events' own templates.
-  // An unusable event makes the whole scope invalid (scanning-session-dto.ts), so nothing is admitted.
-  const scopes = admits
-    ? await readValidEventScopes(ctx.env.DB, row.org_id, row.mode, admits.eventIds)
-    : [];
-  const accepted =
-    admits === null
-      ? settings.data.acceptAllTemplates === true
-        ? null
-        : []
-      : scopes === null
-        ? []
-        : [...new Set([...admits.templateIds, ...scopes.flatMap((s) => s.templateIds)])];
+  const accepted = await acceptedTemplates(ctx, row, settings.data, admits);
   const [brand, undo, tpl, events, approvers, fromData, forms] = await Promise.all([
     orgBrandOf(ctx, row.org_id),
     undoWindowMinutes(ctx),

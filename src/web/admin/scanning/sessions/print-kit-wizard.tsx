@@ -5,6 +5,7 @@ import { useSettings } from '@/web/admin/settings/queries.ts';
 import { saveBlob } from '@/web/lib/save-file.ts';
 import { Dialog, DialogContent, QueryFailed, useWizard, WizardDialog } from '@/web/ui/index.ts';
 import {
+  applyFacts,
   controlsOf,
   draftFrom,
   KIT_STEPS,
@@ -16,7 +17,13 @@ import {
 } from './print-kit-draft.ts';
 import { PrintKitReview } from './print-kit-review.tsx';
 import { PaperStep, PIECE_LABEL, PiecesStep, TextStep, UseStep } from './print-kit-steps.tsx';
-import { PIECE_FILE, renderPiece, useSaveTrainingSetup, useTrainingSetup } from './training-api.ts';
+import {
+  PIECE_FILE,
+  renderPiece,
+  useSaveTrainingSetup,
+  useTrainingFacts,
+  useTrainingSetup,
+} from './training-api.ts';
 
 export const DEFAULT_REHEARSAL_TITLE = 'Rehearsal Guide';
 
@@ -75,7 +82,9 @@ function KitBody({
   title: string;
   onClose: () => void;
 }) {
-  const [draft, setDraft] = useState(initial);
+  const facts = useTrainingFacts(session.id).data;
+  const [raw, setDraft] = useState(initial);
+  const draft = applyFacts(raw, facts);
   const [made, setMade] = useState<Made>();
   const save = useSaveTrainingSetup(session.id);
   const urls = useRef<string[]>([]);
@@ -131,9 +140,26 @@ function KitBody({
   const body = () => {
     switch (w.id) {
       case 'pieces':
-        return <PiecesStep draft={draft} set={set} errors={w.errors} rehearsalTitle={title} />;
+        return (
+          <PiecesStep
+            draft={draft}
+            set={set}
+            errors={w.errors}
+            rehearsalTitle={title}
+            lobby={facts?.lobby === true}
+          />
+        );
       case 'use':
-        return <UseStep draft={draft} set={set} />;
+        return (
+          <UseStep
+            draft={draft}
+            set={set}
+            facts={facts}
+            sessionId={session.id}
+            orgId={session.orgId}
+            onLeave={onClose}
+          />
+        );
       case 'text':
         return <TextStep draft={draft} set={set} errors={w.errors} />;
       case 'paper':

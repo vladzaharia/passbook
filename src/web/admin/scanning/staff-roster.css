@@ -77,7 +77,7 @@
 }
 .wl-rgrid {
   display: grid;
-  grid-template-columns: minmax(220px, 1fr) 236px 150px 92px 40px;
+  grid-template-columns: minmax(180px, 1fr) fit-content(236px) fit-content(150px) 300px 92px 40px;
   column-gap: 20px;
   align-items: center;
   padding: 0 12px 0 16px;
@@ -215,9 +215,9 @@
 .wl-roster[data-dense] .wl-si-mt:not([data-tone]) {
   display: none;
 }
-@container (max-width: 860px) {
+@container (max-width: 1140px) {
   .wl-rgrid {
-    grid-template-columns: minmax(180px, 1fr) 214px 128px 40px;
+    grid-template-columns: minmax(160px, 1fr) fit-content(214px) fit-content(128px) 300px 40px;
   }
   .wl-c-today,
   .wl-rhead .wl-ctd {
@@ -230,13 +230,38 @@
     display: inline;
   }
 }
+@container (max-width: 860px) {
+  .wl-rgrid {
+    grid-template-columns: minmax(180px, 1fr) 214px 128px 40px;
+    grid-template-areas: "id sg hr act" "id tr tr tr";
+    row-gap: 8px;
+  }
+  .wl-rgrid > :nth-child(1) {
+    grid-area: id;
+  }
+  .wl-rgrid > .wl-c-sign {
+    grid-area: sg;
+  }
+  .wl-rgrid > .wl-c-hr {
+    grid-area: hr;
+  }
+  .wl-rgrid > .wl-c-trn {
+    grid-area: tr;
+  }
+  .wl-rgrid > .wl-act {
+    grid-area: act;
+  }
+  .wl-rhead .wl-htrn {
+    display: none;
+  }
+}
 @container (max-width: 600px) {
   .wl-rhead {
     display: none;
   }
   .wl-rgrid {
     grid-template-columns: 1fr auto;
-    grid-template-areas: "id act" "sg sg";
+    grid-template-areas: "id act" "sg sg" "tr tr";
     row-gap: 8px;
     padding: 12px 8px 12px 14px;
   }
@@ -253,6 +278,9 @@
   }
   .wl-rgrid > .wl-c-hr {
     display: none;
+  }
+  .wl-rgrid > .wl-c-trn {
+    padding-left: 48px;
   }
   .wl-c-sign .wl-hm-m {
     display: inline-grid;

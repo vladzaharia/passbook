@@ -31,6 +31,7 @@ import { assertPassSnapshot } from '../public/snapshot.ts';
 import { registerMyTours } from '../tours/routes.ts';
 import { myPassesBundle } from './bundle.ts';
 import { assertOwnerPass, presentationForOwner } from './presentation.ts';
+import { registerMyAccess } from './routes-access.ts';
 import { registerMyApprovals } from './routes-approvals.ts';
 import { registerMyBadges } from './routes-badges.ts';
 import { registerMyCode } from './routes-code.ts';
@@ -184,6 +185,7 @@ meRoutes.openapi(
   },
 );
 registerMyPassHelp(meRoutes);
+registerMyAccess(meRoutes);
 registerMyApprovals(meRoutes);
 registerMyTours(meRoutes);
 register(

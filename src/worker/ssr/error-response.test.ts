@@ -21,9 +21,10 @@ describe('browser error pages', () => {
     expect(res.headers.get('content-type')).toContain('text/html');
     expect(res.headers.get('content-security-policy')).toContain("'nonce-");
     const html = await res.text();
-    expect(html).toContain('data-state="not-found"');
+    expect(html).toContain('data-slug="not-found"');
     expect(html).toMatch(/<h1[^>]*>Page not found<\/h1>/);
-    expect(html).toMatch(/<a class="btn outline" href="\/">.*Go to My passes<\/a>/);
+    expect(html).toMatch(/<a class="ec-btn" data-kind="primary" data-action="home" href="\/">/);
+    expect(html).toMatch(/<span>Support code<\/span> <b dir="ltr">[^<]+<\/b>/);
   });
 
   // wrangler.jsonc runs the Worker first for file-like paths public/ does not ship, so a stray
@@ -96,7 +97,7 @@ describe('browser error pages', () => {
     expect(res.headers.get('content-type')).toContain('text/html');
     expect(res.headers.get('retry-after')).toBe('60');
     const html = await res.text();
-    expect(html).toMatch(/<h1[^>]*>Too many requests<\/h1>/);
+    expect(html).toMatch(/<h1[^>]*>Too many tries<\/h1>/);
     expect(html).toContain('Try again in a minute.');
   });
 });

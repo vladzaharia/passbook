@@ -10,7 +10,12 @@ import {
   type TrainingRole,
   type TrainingSetup,
 } from '@/shared/contracts/scan-practice.ts';
-import type { KitControls, TrainingSetupState } from '@/shared/contracts/scan-training-setup.ts';
+import type {
+  KitControls,
+  TrainingFacts,
+  TrainingSetupState,
+} from '@/shared/contracts/scan-training-setup.ts';
+import { MODULES } from '@/shared/staff-training/modules.ts';
 import { TRAINING_PRESETS } from '@/shared/staff-training/presets.ts';
 
 export const KIT_STEPS = [
@@ -21,6 +26,8 @@ export const KIT_STEPS = [
   { id: 'review', title: 'Review', heading: 'Review' },
 ] as const;
 export type KitStepId = (typeof KIT_STEPS)[number]['id'];
+
+export type KitStation = 'door' | 'desk' | 'kiosk';
 
 export type KitDraft = {
   pieces: KitPiece[];
@@ -38,8 +45,10 @@ export type KitDraft = {
   cover: KitCover;
   size: KitSize;
   motif: KitControls['motif'];
-  /** Copies per role: its Door guide station and its pocket card. */
-  copies: Partial<Record<TrainingRole, number>>;
+  /** Door guide copies per station. */
+  stationCopies: Partial<Record<KitStation, number>>;
+  /** Pocket card copies per role. */
+  cardCopies: Partial<Record<TrainingRole, number>>;
   greyscale: boolean;
 };
 
@@ -62,7 +71,8 @@ export function emptyKitDraft(): KitDraft {
     cover: preset?.cover ?? 'panel',
     size: preset?.size ?? 'standard',
     motif: 'template_art',
-    copies: { scanner: 1 },
+    stationCopies: { door: 1 },
+    cardCopies: { scanner: 1 },
     greyscale: false,
   };
 }
@@ -80,13 +90,6 @@ export function draftFrom(
 ): KitDraft {
   const base = { ...emptyKitDraft(), requirePractice };
   const { setup, controls } = state ?? { setup: null, controls: null };
-  const copies: KitDraft['copies'] = { ...base.copies };
-  if (controls) {
-    copies.scanner = controls.stations.door ?? controls.cards.scanner ?? 1;
-    copies.desk = controls.stations.desk ?? controls.cards.desk;
-    copies.kiosk = controls.stations.kiosk ?? controls.cards.kiosk;
-    copies.manager = controls.cards.manager;
-  }
   return {
     ...base,
     ...(controls
@@ -97,7 +100,8 @@ export function draftFrom(
           cover: controls.cover,
           size: controls.size,
           motif: controls.motif,
-          copies,
+          stationCopies: controls.stations,
+          cardCopies: controls.cards,
         }
       : {}),
     ...(setup
@@ -153,6 +157,22 @@ export function withModule(d: KitDraft, id: TrainingModuleId, on: boolean): KitD
   return { ...d, modulesOn, modulesOff };
 }
 
+/** Modules the session cannot support: they teach a verdict none of its signals can produce. */
+export const unsupportedModules = (facts: TrainingFacts | undefined): TrainingModuleId[] =>
+  facts
+    ? MODULES.filter(
+        (m) =>
+          m.autoOn.signals.length > 0 && !m.autoOn.signals.some((s) => facts.signals.includes(s)),
+      ).map((m) => m.id)
+    : [];
+
+/** The draft with the unsupported modules off and the Lobby card dropped when no Lobby is paired. */
+export function applyFacts(d: KitDraft, facts: TrainingFacts | undefined): KitDraft {
+  if (!facts) return d;
+  const base = unsupportedModules(facts).reduce((acc, id) => withModule(acc, id, false), d);
+  return facts.lobby ? base : { ...base, pieces: base.pieces.filter((p) => p !== 'kiosk_card') };
+}
+
 export function setupOf(d: KitDraft): TrainingSetup {
   return {
     roles: d.roles,
@@ -168,7 +188,8 @@ export function setupOf(d: KitDraft): TrainingSetup {
   };
 }
 
-const STATION: Partial<Record<TrainingRole, 'door' | 'desk' | 'kiosk'>> = {
+/** The station a role's Door guide is posted at; Manager has none. */
+export const STATION: Partial<Record<TrainingRole, KitStation>> = {
   scanner: 'door',
   desk: 'desk',
   kiosk: 'kiosk',
@@ -178,10 +199,9 @@ export function controlsOf(d: KitDraft): KitControls {
   const stations: KitControls['stations'] = {};
   const cards: KitControls['cards'] = {};
   for (const role of d.roles) {
-    const copies = d.copies[role] ?? 1;
     const station = STATION[role];
-    if (station) stations[station] = copies;
-    cards[role] = copies;
+    if (station) stations[station] = d.stationCopies[station] ?? 1;
+    cards[role] = d.cardCopies[role] ?? 1;
   }
   return {
     pieces: d.pieces,

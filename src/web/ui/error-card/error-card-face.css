@@ -25,17 +25,27 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.ec-lockup > i {
-  flex: none;
-  inline-size: 1px;
-  block-size: 16px;
-  background: var(--ec-ctl-edge);
+/* The kit lockup (layout/surface-lockup.tsx) at S 16; the card only sets its type and foil. */
+.ec-lockup > .wl-lk {
+  font: 600 16px / 1 var(--ec-sans);
+  color: var(--ec-strong);
 }
-.ec-lockup > span {
-  font: 500 12px / 16px var(--ec-sans);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+.ec-lockup .wl-lk-word {
   color: var(--ec-muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Bar 240 ms, then the word from +160 ms over 462 ms. */
+  .ec-lockup .wl-lk[data-motion="arrive"] .wl-lk-bar {
+    animation: wl-lk-grow 240ms var(--wl-lk-emph) backwards;
+  }
+  .ec-lockup .wl-lk[data-motion="arrive"] .wl-lk-word > span {
+    animation-delay: 160ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ec-lockup .wl-lk[data-motion="arrive"] :is(.wl-lk-bar, .wl-lk-word) {
+    animation: wl-lk-fade 120ms linear backwards;
+  }
 }
 .ec-chip {
   flex: none;

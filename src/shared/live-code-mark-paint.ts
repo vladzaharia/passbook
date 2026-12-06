@@ -1,7 +1,14 @@
 // LiveCode mark types, geometry and Foil Run paint; the node builder is live-code-mark.ts.
 
 export type LiveCodeTone = 'foil' | 'mono' | 'brand';
-export type LiveCodeState = 'open' | 'closed' | 'verified' | 'offline' | 'reconnecting' | 'expired';
+export type LiveCodeState =
+  | 'open'
+  | 'closed'
+  | 'sealed'
+  | 'verified'
+  | 'offline'
+  | 'reconnecting'
+  | 'expired';
 export type LiveCodeScheme = 'light' | 'dark';
 export type LiveCodeShape = 'tick' | 'modules';
 export type LiveCodeForm = 'mark' | 'lockup' | 'pill';

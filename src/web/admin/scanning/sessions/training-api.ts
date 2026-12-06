@@ -6,6 +6,7 @@ import {
   RequirePracticeSchema,
 } from '@/shared/contracts/scan-practice.ts';
 import {
+  type TrainingFacts,
   type TrainingSetupSave,
   TrainingSetupStateSchema,
 } from '@/shared/contracts/scan-training-setup.ts';
@@ -38,6 +39,21 @@ export function useTrainingSetup(sessionId: string, enabled = true) {
     enabled,
     queryFn: ({ signal }) =>
       api.get(`${BASE(sessionId)}/training-setup`, TrainingSetupStateSchema, { signal }),
+  });
+}
+
+/** What the session can support, for the wizard's module switches and the Lobby card. */
+export function useTrainingFacts(sessionId: string) {
+  return useQuery({
+    queryKey: [...trainingKeys(sessionId), 'facts'],
+    queryFn: ({ signal }) =>
+      api
+        .get(
+          `${BASE(sessionId)}/training-setup?facts=1`,
+          TrainingSetupStateSchema.pick({ facts: true }),
+          { signal },
+        )
+        .then((r): TrainingFacts | undefined => r.facts),
   });
 }
 

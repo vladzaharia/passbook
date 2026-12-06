@@ -1,5 +1,6 @@
 import { IdParamSchema } from '../../../shared/contracts/common.ts';
 import {
+  TrainingFactsQuerySchema,
   TrainingSetupSaveSchema,
   TrainingSetupStateSchema,
 } from '../../../shared/contracts/scan-training-setup.ts';
@@ -11,6 +12,7 @@ import { authOf } from '../passes/http.ts';
 import { writer } from './routes-sessions-key.ts';
 import { loadScanningSession } from './scanning-sessions.ts';
 import { sessionAuthority } from './target-authority.ts';
+import { trainingFacts } from './training-facts.ts';
 import { saveTrainingSetup, trainingSetupState } from './training-setup.ts';
 
 type Router = ReturnType<typeof createRouter>;
@@ -28,6 +30,7 @@ export function registerTrainingSetupRoutes(router: Router): void {
       summary: 'The saved staff kit setup for a session',
       auth: AUTH,
       params: IdParamSchema,
+      query: TrainingFactsQuerySchema,
       response: TrainingSetupStateSchema,
     },
     async (c) => {
@@ -36,7 +39,10 @@ export function registerTrainingSetupRoutes(router: Router): void {
       if (auth.kind !== 'session') throw new UnauthenticatedError();
       const row = await loadScanningSession(ctx, c.req.valid('param').id, modeOf(auth));
       await sessionAuthority(ctx, auth, row.org_id, 'scanning:read');
-      return c.json(await trainingSetupState(ctx, row));
+      const state = await trainingSetupState(ctx, row);
+      return c.json(
+        c.req.valid('query').facts ? { ...state, facts: await trainingFacts(ctx, row) } : state,
+      );
     },
   );
   register(

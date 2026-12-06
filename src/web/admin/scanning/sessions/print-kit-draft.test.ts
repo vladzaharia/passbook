@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TRAINING_PRESETS } from '@/shared/staff-training/presets.ts';
 import {
+  applyFacts,
   controlsOf,
   differsFromPreset,
   draftFrom,
@@ -10,6 +11,7 @@ import {
   requestOf,
   resetToPreset,
   setupOf,
+  unsupportedModules,
   withModule,
 } from './print-kit-draft.ts';
 
@@ -47,11 +49,26 @@ describe('print kit draft', () => {
     const d = {
       ...emptyKitDraft(),
       roles: ['scanner', 'manager'] as const,
-      copies: { scanner: 3, manager: 2 },
+      stationCopies: { door: 3 },
+      cardCopies: { scanner: 5, manager: 2 },
     };
     const c = controlsOf({ ...d, roles: [...d.roles] });
     expect(c.stations).toEqual({ door: 3 });
-    expect(c.cards).toEqual({ scanner: 3, manager: 2 });
+    expect(c.cards).toEqual({ scanner: 5, manager: 2 });
+  });
+
+  it('turns off modules the session cannot support and drops the Lobby card without a Lobby', () => {
+    const base = {
+      ...resetToPreset(emptyKitDraft(), 'custom'),
+      pieces: ['door_guide', 'kiosk_card'] as const,
+      modulesOn: ['groups' as const],
+    };
+    const none = applyFacts({ ...base, pieces: [...base.pieces] }, { signals: [], lobby: false });
+    expect(unsupportedModules({ signals: [], lobby: false })).toContain('groups');
+    expect(moduleIsOn(none, 'groups')).toBe(false);
+    expect(none.pieces).toEqual(['door_guide']);
+    const lobby = applyFacts({ ...base, pieces: [...base.pieces] }, { signals: [], lobby: true });
+    expect(lobby.pieces).toEqual(['door_guide', 'kiosk_card']);
   });
 
   it('splits text into trimmed lines in the request', () => {

@@ -128,4 +128,31 @@ describe('training setup', () => {
     const res = await call('POST', `/scanning-sessions/${s.id}/staff-kit/door-guide`, body);
     expect(res.status, await res.clone().text()).toBe(200);
   });
+  it('gives the session facts only when asked, with no Lobby paired', async () => {
+    const s = await fixture.parent('Training facts');
+    const base = `/scanning-sessions/${s.id}/training-setup`;
+    const plain = TrainingSetupStateSchema.parse(await (await fixture.call('GET', base)).json());
+    expect(plain.facts).toBeUndefined();
+    const asked = TrainingSetupStateSchema.parse(
+      await (await fixture.call('GET', `${base}?facts=1`)).json(),
+    );
+    expect(asked.facts?.lobby).toBe(false);
+    expect(Array.isArray(asked.facts?.signals)).toBe(true);
+  });
+
+  it('refuses a setup with repeated or too many roles and modules', async () => {
+    const s = await fixture.parent('Training bounds');
+    const base = `/scanning-sessions/${s.id}/training-setup`;
+    const body = save(false);
+    const bad = (setup: object) =>
+      fixture.call('PUT', base, { ...body, setup: { ...body.setup, ...setup } });
+    expect((await bad({ roles: ['scanner', 'scanner'] })).status).toBe(422);
+    expect((await bad({ modulesOn: ['pickup', 'pickup'] })).status).toBe(422);
+    expect((await bad({ modulesOn: ['pickup'], modulesOff: ['pickup'] })).status).toBe(422);
+    const pieces = await fixture.call('PUT', base, {
+      ...body,
+      controls: { ...body.controls, pieces: ['door_guide', 'door_guide'] },
+    });
+    expect(pieces.status).toBe(422);
+  });
 });

@@ -66,7 +66,7 @@ describe('Show me ring targets resolve in the real scanner DOM', () => {
     const { container } = render(dock(o));
     expect(resolves('let_in', container)).toBe(true);
   });
-  it('ask_manager and manager_pin ring the Manager PIN primary', () => {
+  it('ask_manager and manager_pin ring the Greenlight PIN primary', () => {
     const { container } = render(
       <ApprovalDock
         outcome={fixtureOutcome('heads_up', 'needs_approval', {
