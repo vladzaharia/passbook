@@ -280919,6 +280919,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -281116,6 +281117,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -281280,6 +281282,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -281477,6 +281480,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -281641,6 +281645,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -281838,6 +281843,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
