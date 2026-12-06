@@ -1,7 +1,7 @@
 import { PATH_INDEX } from '../../../generated/lesson-paths.ts';
 import { LESSON_META } from '../../../generated/tour-index.ts';
-import type { LessonProgress } from '../../../shared/contracts/tours.ts';
 import { BLOCKED_MARKERS } from '../../../shared/blocked-markers.ts';
+import type { LessonProgress } from '../../../shared/contracts/tours.ts';
 import type { BlockedUntil, LessonMeta } from '../../../shared/tours/lesson-types.ts';
 import { onLessonRoute } from './route-guard.ts';
 
