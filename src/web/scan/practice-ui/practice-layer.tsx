@@ -23,17 +23,16 @@ import { Finish } from './finish.tsx';
 import { FirstRealNote } from './first-real-note.tsx';
 import { HeldCoach } from './held-coach.tsx';
 import { Intro } from './intro.tsx';
-import { kitHas, type PracticeKit, presetOf } from './kit.ts';
+import { kitHas, type PracticeKit, personaOf, presetOf, primeKit } from './kit.ts';
 import { NoPrintout } from './no-printout.tsx';
 import { namespacedKeyValue } from './persist.ts';
 import { StartExtra } from './start-extra.tsx';
+import { useKit, useKitCodes } from './use-kit.ts';
 import { coachView, type StepBefore } from './view.ts';
 import './practice-sheets.css';
 
 type Sheet = 'intro' | 'approval' | 'noprintout' | null;
 const UNDO_MINUTES = 5;
-// SK2 serves the kit's codes and page numbers; until then no code is in the kit and none is shown.
-const useKit = (): PracticeKit | null => null;
 
 /** Mounts the practice layer on the real scanner: coach, offer, finish, Start row, chip and note. */
 export function usePracticeLayer({
@@ -54,7 +53,6 @@ export function usePracticeLayer({
   round?: 'scanner' | 'desk';
 }) {
   const mode = session.scanner?.mode ?? getMode();
-  const kit = useKit();
   const staffId = session.staff?.id ?? 'device';
   // The sync and the seen notes outlive a Switch staff: they read the current staff member, never the first.
   const staffRef = useRef(session.staff?.id);
@@ -90,9 +88,13 @@ export function usePracticeLayer({
     }),
     [calls, round],
   );
-  const inKit = useCallback((code: string) => kitHas(kit, code), [kit]);
-  const casey = kit?.codes.p6;
-  const isCasey = useCallback((code: string) => Boolean(casey) && code === casey, [casey]);
+  // The kit by digest; `codes` join it below, once the No printout sheet asks.
+  const base = useKit(calls, mode === 'test', session.staff?.id);
+  const baseRef = useRef(base);
+  baseRef.current = base;
+  const inKit = useCallback((code: string) => kitHas(baseRef.current, code), []);
+  const isCasey = useCallback((code: string) => personaOf(baseRef.current, code) === 'p6', []);
+  const prime = useCallback((code: string) => primeKit(baseRef.current, code), []);
   const { snapshot: snap, store } = usePractice({
     sync,
     now,
@@ -102,6 +104,12 @@ export function usePracticeLayer({
     progress,
   });
   const [sheet, setSheet] = useState<Sheet>(null);
+  const kit: PracticeKit | null = useKitCodes(
+    calls,
+    base,
+    sheet === 'noprintout',
+    snap.run.status === 'running' || snap.run.status === 'paused',
+  );
   const [from, setFrom] = useState<'intro' | 'approval'>('intro');
   const noPrintout = (of: 'intro' | 'approval') => () => {
     setFrom(of);
@@ -125,6 +133,7 @@ export function usePracticeLayer({
     onCall,
     isCasey,
     desk.setBase,
+    prime,
   );
   // On a Live session, or without a kit, the Desk's own actions reach nothing.
   const signal = mode === 'test' && kit && round === 'desk' ? desk.signal : NO_SIGNAL;

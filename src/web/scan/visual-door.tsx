@@ -25,6 +25,7 @@ export const DOOR_CASES = [
   'ready-in',
   'ready-out',
   'ready-fixed-out',
+  'checking',
   'bundle',
   'bundle-heads',
   'bundle-done',
@@ -235,11 +236,12 @@ export function DoorVisual({ scenario }: { scenario: DoorCase }) {
   return (
     <ScanPreviewScreen
       outcome={outcome}
+      checking={scenario === 'checking'}
       camera={
         <CameraLayer
           videoRef={{ current: null }}
           status="live"
-          checking={false}
+          checking={scenario === 'checking'}
           result={outcome !== null}
           out={direction?.value === 'out'}
         />

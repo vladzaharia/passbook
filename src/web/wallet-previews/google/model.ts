@@ -1,3 +1,4 @@
+import { GOOGLE_LIVE_CODE_MODULE_ID } from '../../../shared/copy/live-code.ts';
 import { formatCount, formatExpiry, formatMoney } from '../../lib/format.ts';
 
 /** What a Google card draws, read off the compiled class and object bodies. */
@@ -19,6 +20,8 @@ export interface GoogleModel {
   images: string[];
   messages: { header: string; body: string }[];
   state: string;
+  /** The first text module is LiveCode's: the hero carries the lockup. */
+  liveCode: boolean;
 }
 
 type Dict = Record<string, unknown>;
@@ -221,5 +224,6 @@ export function googleModel(type: string, classBody: unknown, objectBody: unknow
       str(m.body) ? [{ header: str(m.header) ?? '', body: m.body as string }] : [],
     ),
     state: str(o.state) ?? 'ACTIVE',
+    liveCode: modules[0]?.id === GOOGLE_LIVE_CODE_MODULE_ID,
   };
 }

@@ -63,7 +63,7 @@ afterEach(() => {
 });
 
 describe('customer live screen Buddy', () => {
-  it('uses a large idle scene and replays status-specific motion for each scan result', () => {
+  it('uses a large idle scene and a Buddy-free verdict for each scan result', () => {
     const base = sessionFixture();
     const session = {
       ...base,
@@ -81,21 +81,19 @@ describe('customer live screen Buddy', () => {
 
     act(() => socket?.publish(row('ok', `${ID.slice(0, -1)}2`)));
     expect(hero).toHaveAttribute('data-status', 'accepted');
-    expect(art).toHaveAttribute('data-scene', 'cheer');
-    expect(art).toHaveAttribute('data-run');
+    expect(hero?.querySelector('h1')).toHaveTextContent('Checked in');
+    expect(hero?.querySelector('[data-buddy]')).toBeNull();
     const checkout = {
       ...row('ok', `${ID.slice(0, -1)}4`),
       direction: 'out' as const,
       label: 'Checked out',
     };
     act(() => socket?.publish(checkout));
-    expect(art).toHaveAttribute('data-scene', 'wave');
     expect(hero?.querySelector('h1')).toHaveTextContent('Checked out');
 
     act(() => socket?.publish(row('refused', `${ID.slice(0, -1)}5`)));
     expect(hero).toHaveAttribute('data-status', 'rejected');
-    expect(art).toHaveAttribute('data-scene', 'sorry');
-    expect(art).toHaveAttribute('data-run');
+    expect(hero?.querySelector('h1')).toHaveTextContent('Please see the desk');
   });
   it('returns the customer screen to the welcome wave after the result hold', () => {
     vi.useFakeTimers();
@@ -107,15 +105,14 @@ describe('customer live screen Buddy', () => {
     const { container } = render(<LiveScreen session={session} refetch={vi.fn(async () => {})} />);
     const socket = LiveSocket.instances[0];
     const hero = container.querySelector('[data-testid="duo-customer-display"]');
-    const buddy = hero?.querySelector('[data-buddy]');
 
     act(() => socket?.publish(row('ok', `${ID.slice(0, -1)}4`)));
     expect(hero).toHaveAttribute('data-status', 'accepted');
-    expect(buddy).toHaveAttribute('data-scene', 'cheer');
+    expect(hero?.querySelector('[data-buddy]')).toBeNull();
 
     act(() => vi.advanceTimersByTime(4_001));
     expect(hero).toHaveAttribute('data-status', 'ready');
-    expect(buddy).toHaveAttribute('data-scene', 'wave');
+    expect(hero?.querySelector('[data-buddy]')).toHaveAttribute('data-scene', 'wave');
   });
 
   it('uses the org accent and logo in the customer header without exposing pass identity', () => {
@@ -164,7 +161,7 @@ describe('customer live screen Buddy', () => {
     expect(hero?.querySelector('[aria-live="polite"]')).not.toBeNull();
   });
 
-  it('shows Offline and Waiting for connection with no button after a drop', () => {
+  it('shows Waiting for connection with no button after a drop', () => {
     vi.useFakeTimers();
     const base = sessionFixture();
     const session = {
@@ -177,8 +174,7 @@ describe('customer live screen Buddy', () => {
     act(() => LiveSocket.instances.at(-1)?.close());
     const hero = container.querySelector('[data-testid="duo-customer-display"]');
     expect(hero).toHaveAttribute('data-status', 'offline');
-    expect(container.querySelector('h1')).toHaveTextContent('Offline');
-    expect(container).toHaveTextContent('Waiting for connection');
+    expect(hero?.querySelector('[aria-live="polite"]')).toHaveTextContent('Waiting for connection');
     expect(container.querySelector('button, img')).toBeNull();
   });
 

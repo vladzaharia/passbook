@@ -21,4 +21,12 @@ describe('practiceCalls', () => {
     await api.sendUpdate(update);
     expect(request).toHaveBeenCalledWith('POST', '/practice/progress', null, update, undefined);
   });
+
+  it('reads the codes as a sensitive call, so the fetch is no-store', async () => {
+    const request = vi.fn(async (..._args: unknown[]) => ({ personas: [] }));
+    await practiceCalls(request as unknown as ScanRequest).getKitCodes();
+    expect(request.mock.calls[0]?.[0]).toBe('GET');
+    expect(request.mock.calls[0]?.[1]).toBe('/practice-kit/codes');
+    expect(request.mock.calls[0]?.[4]).toMatchObject({ sensitive: true });
+  });
 });

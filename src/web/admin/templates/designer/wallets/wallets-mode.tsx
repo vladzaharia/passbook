@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import type { ValidationIssue } from '@/passkit/types.ts';
+import type { TemplateManifest, ValidationIssue } from '@/passkit/types.ts';
 import { PREVIEW_COPY } from '@/shared/copy/previews.ts';
 import { readWallets } from '@/shared/designer-ops/apply-wallets.ts';
 import { type Dict, legacyStyleOf, previewTargetOf } from '@/shared/designer-ops/doc.ts';
@@ -131,6 +131,7 @@ export function WalletsMode({
                   assets={doc.assets}
                   assetBase={assetBase}
                   checking={false}
+                  manifest={doc.manifest as unknown as TemplateManifest}
                   target={previewTargetOf(doc.passJson, doc.target) ?? 'ios27'}
                 />
               }

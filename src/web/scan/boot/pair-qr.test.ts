@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MANAGER_SIGN_IN_HREF, parsePairQr } from './pair-qr.ts';
+import { POLARIS_SIGN_IN_HREF, parsePairQr } from './pair-qr.ts';
 
 describe('parsePairQr', () => {
   it('reads a bare code, grouped or lower case', () => {
@@ -24,6 +24,6 @@ describe('parsePairQr', () => {
       expect(parsePairQr(junk), junk).toBeNull();
   });
   it('signs a manager in through Polaris ID and returns to the scanner', () => {
-    expect(MANAGER_SIGN_IN_HREF).toBe('/login?next=/scan');
+    expect(POLARIS_SIGN_IN_HREF).toBe('/auth/oidc/start?next=%2Fscan');
   });
 });

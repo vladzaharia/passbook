@@ -68,6 +68,9 @@ describe('access view', () => {
       connected: true,
       linked: true,
       platformAdmin: false,
+      adminGrant: false,
+      adminPending: false,
+      inUsersGroup: false,
       disabled: false,
       account: { class: 'linked', disabledInIdp: false },
     });
@@ -100,7 +103,7 @@ describe('access view', () => {
     const boss1 = AccessViewSchema.parse(
       await (await start(`${base(boss.id)}/access`, 'GET', a.headers)).json(),
     );
-    expect(boss1.platformAdmin).toBe(true);
+    expect(boss1).toMatchObject({ platformAdmin: true, adminGrant: false });
     expect(boss1.roles.every((r) => !r.wanted)).toBe(true);
     removeFakeIdp(rig.h.env);
     const gone = AccessViewSchema.parse(
