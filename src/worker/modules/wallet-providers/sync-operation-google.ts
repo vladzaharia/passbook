@@ -1,6 +1,7 @@
 import type { PassJson } from '../../../passkit/types.ts';
 import { withMessageHistory } from '../../../passkit/wallets/google/messages.ts';
 import type { GoogleObjectCommon } from '../../../passkit/wallets/google/types.ts';
+import { AppError } from '../../platform/errors.ts';
 import { currentPassJson, getPass } from '../passes/repo-read-pass.ts';
 import type { StoredPassJson } from '../passes/scan-code-at-rest.ts';
 import { openStored } from '../passes/stored-pass-json.ts';
@@ -92,8 +93,16 @@ export async function runGoogleWalletProviderOperation(
       const found = await getPass(ctx.env.DB, op.passId);
       const own = found?.orgId === op.orgId && found.mode === op.mode ? found : null;
       // The object's barcode carries the code: opened from the seal while the stored JSON holds the placeholder.
-      if (passJson !== null && typeof passJson === 'object' && own)
+      if (passJson !== null && typeof passJson === 'object') {
+        // Without the owning pass the stored form cannot be opened, and it is never rendered.
+        if (!own)
+          return complete(ctx, claim, op, {
+            kind: 'failure',
+            reason: 'rejected',
+            retryable: false,
+          });
         passJson = await openStored(ctx, own, passJson as StoredPassJson);
+      }
       if (
         approved?.projection.provider !== 'google' ||
         approved.release.id !== op.projectionReleaseId ||
@@ -279,6 +288,17 @@ export async function runGoogleWalletProviderOperation(
       return holdClaim();
     }
     if (!providerStarted) {
+      if (error instanceof AppError && error.code === 'SCAN_CODE_SEAL_MISSING') {
+        ctx.log.error('wallet.google_sync_seal_missing', {
+          code: 'SCAN_CODE_SEAL_MISSING',
+          orgId: op.orgId,
+        });
+        return complete(ctx, claim, op, {
+          kind: 'failure',
+          reason: 'unavailable',
+          retryable: true,
+        });
+      }
       return complete(ctx, claim, op, { kind: 'failure', reason: 'rejected', retryable: false });
     }
     const failure = classifyWalletSyncFailure('google', op.attempts, error, op.kind);
