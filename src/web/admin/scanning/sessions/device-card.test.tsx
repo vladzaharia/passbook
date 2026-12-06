@@ -27,7 +27,7 @@ describe('DeviceCard kind and owner', () => {
   });
   it('shows no owner on a screen', () => {
     show({ deviceRole: 'customer' });
-    expect(screen.getByText('Customer screen')).toBeInTheDocument();
+    expect(screen.getByText('Marquee')).toBeInTheDocument();
     expect(screen.queryByText('Shared')).toBeNull();
   });
 });

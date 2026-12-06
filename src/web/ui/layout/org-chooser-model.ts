@@ -1,5 +1,4 @@
-import type { OrgMembership, OrgRole } from '@/shared/contracts/org-membership.ts';
-import { ROLE_LABELS } from '../../admin/orgs/org-roles.ts';
+import type { OrgMembership } from '@/shared/contracts/org-membership.ts';
 import { canAccessAdminPath } from '../../lib/guards.ts';
 import { firstAllowedPath } from '../../lib/nav.ts';
 import { type AdminScope, orgPath, platformPath } from '../../lib/scope.ts';
@@ -59,13 +58,6 @@ export function matchesChoice(choice: Choice, query: string): boolean {
   if (!q) return true;
   const slug = choice.kind === 'org' ? choice.membership.orgSlug : '';
   return choice.name.toLowerCase().includes(q) || slug.toLowerCase().includes(q);
-}
-
-/** "Designer, Issuer +1": two roles, then a count. */
-export function rolesLine(roles: readonly OrgRole[]): string {
-  const shown = roles.slice(0, 2).map((r) => ROLE_LABELS[r]);
-  const more = roles.length - shown.length;
-  return more > 0 ? `${shown.join(', ')} +${more}` : shown.join(', ');
 }
 
 /**

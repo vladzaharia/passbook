@@ -64,7 +64,7 @@ export async function planWriteBind(
   const candidate = await assertPassTakesTag(ctx, a.orgId, pass.id);
   const tag = await tagByRef(ctx.env.DB, a.orgId, a.mode, t.tagRef);
   if (tag && tag.system !== 'uid')
-    throw new ConflictError('This is a Secure tag. Tap it on a scanner.', 'TAG_SECURE_NEEDS_TAP');
+    throw new ConflictError('This is a TrueTag. Tap it on a scanner.', 'TAG_SECURE_NEEDS_TAP');
   const active = tag ? await activeBinding(ctx.env.DB, tag.id) : null;
   const decision = decideBind(tag, active, pass, { scope: t.scope, move: false }, ctx.clock.now());
   const tagId = tag?.id ?? ctx.ids.id();

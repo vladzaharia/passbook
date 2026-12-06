@@ -12,12 +12,13 @@ import {
   type UpstreamRecord,
 } from '../types.ts';
 import { type Config, config, type Secrets, secrets } from './config.ts';
-import { decodeCursor, encodeCursor } from './cursor.ts';
+import { decodeCursor, encodeCursor, runDigest } from './cursor.ts';
 import { highest, maxOf, sinceParam } from './incremental.ts';
 import { migrate } from './migrate.ts';
 import { advance, pageUrl, repeatOf } from './pagination.ts';
 import { exhaustedUntil, holdUntil } from './rate-limit.ts';
 import { assertCredential, authParamOf, endpoint, getJson } from './request.ts';
+import { carry, endOfPass, gone, skipped, snapshotList } from './snapshot.ts';
 
 const MAX_WEBHOOK_REFS = 100;
 /** Records per page; a longer page is refused rather than cut, because a cut page breaks paging. */
@@ -59,7 +60,7 @@ const definition: ConnectorDefinition<Config, Secrets> = {
   objects: RECORDS_OBJECT,
   order: 10,
   capabilities: declareCapabilities({
-    read: { fetch: true, list: true, delta: true, objects: ['records'] },
+    read: { fetch: true, list: true, delta: true, missingFromSnapshot: true, objects: ['records'] },
     inbound: { webhook: 'manual' },
     auth: 'secret',
   }),
@@ -70,6 +71,11 @@ const definition: ConnectorDefinition<Config, Secrets> = {
   urls: (c) => [c.baseUrl],
   egress: (c) => [new URL(c.baseUrl).origin],
   hasList: (c) => c.list !== undefined,
+  snapshotList,
+  skipRemovals(cursor) {
+    const next = skipped(decodeCursor(cursor).state);
+    return next ? encodeCursor(next) : null;
+  },
   migrate,
   defaults: {
     intervalSeconds: 900,
@@ -125,8 +131,22 @@ const definition: ConnectorDefinition<Config, Secrets> = {
   async listChanges(ctx, cursor) {
     const { list, baseUrl } = ctx.connection.config;
     if (!list) throw new ConnectorError('CONFIG', { permanent: true });
-    const { state, damaged } = decodeCursor(cursor);
-    if (damaged) ctx.log('rest.cursor_reset');
+    const decoded = decodeCursor(cursor);
+    let { state } = decoded;
+    if (decoded.damaged) ctx.log('rest.cursor_reset');
+    const run = ctx.runId === undefined ? undefined : await runDigest(ctx.runId);
+    if (state.x !== undefined && ctx.linked) {
+      if (run !== undefined && state.r === run) return gone(ctx, state, run);
+      ctx.log('rest.removals_relist');
+      const { h, g, z, w } = state;
+      state = {
+        p: null,
+        ...(h === undefined ? {} : { h }),
+        ...(g === undefined ? {} : { g }),
+        ...(z === undefined ? {} : { z }),
+        ...(w === undefined ? {} : { w }),
+      };
+    }
     await holdUntil(state.w, ctx.now(), ctx.signal);
 
     const base = new URL(baseUrl);
@@ -164,10 +184,15 @@ const definition: ConnectorDefinition<Config, Secrets> = {
     const h = state.h;
     const hold = h === undefined ? {} : { h };
     const seen = m === undefined ? {} : { m };
+    const marks = carry(ctx, state, changes.length);
 
     if (step.more && !capped && !repeated && step.next) {
       const p = { ...step.next, k: pages, ...(stored === undefined ? {} : { s: stored }) };
-      return { changes, cursor: encodeCursor({ p, ...hold, ...seen, ...keep }), hasMore: true };
+      return {
+        changes,
+        cursor: encodeCursor({ p, ...hold, ...seen, ...marks, ...keep }),
+        hasMore: true,
+      };
     }
     if (list.listing === 'full') {
       // A listing cut at maxPages carries on from the next page on the next run, with the mark held,
@@ -175,15 +200,23 @@ const definition: ConnectorDefinition<Config, Secrets> = {
       if (capped)
         return {
           changes,
-          cursor: encodeCursor({ p: step.next, ...hold, ...seen, ...keep }),
+          cursor: encodeCursor({ p: step.next, ...hold, ...seen, ...marks, ...keep }),
           hasMore: false,
           note: note(pages),
         };
-      const end = repeated ? h : maxOf(h, m);
+      // A repeating listing is no complete pass: its start and count are dropped, the last complete one kept.
+      if (repeated) {
+        const g = marks.g;
+        return {
+          changes,
+          cursor: encodeCursor({ p: null, ...hold, ...(g === undefined ? {} : { g }), ...keep }),
+          hasMore: false,
+        };
+      }
+      const end = maxOf(h, m);
       return {
         changes,
-        cursor: encodeCursor({ p: null, ...(end === undefined ? {} : { h: end }), ...keep }),
-        hasMore: false,
+        ...endOfPass(marks, { ...(end === undefined ? {} : { h: end }), ...keep }, run),
       };
     }
     return {

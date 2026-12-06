@@ -1,0 +1,45 @@
+/* The console's cards: the inputs that are present, then Search. */
+.op-list-pane > .op-command {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--op-page);
+  border-bottom: 1px solid var(--op-line);
+}
+.op-card {
+  padding: 14px;
+  border: 1px solid var(--op-line);
+  border-radius: 14px;
+  background: var(--op-raised);
+  box-shadow: 0 1px 3px color-mix(in oklab, var(--pk-text-strong) 8%, transparent);
+}
+.op-cap {
+  margin: 0 0 10px;
+  color: var(--op-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+.op-list-pane > .op-command > .op-dock {
+  padding: 14px;
+  border-top: 1px solid var(--op-line);
+}
+.op-reader-card .op-ready {
+  margin: 0;
+}
+.op-cam-window {
+  position: relative;
+  aspect-ratio: 16 / 7;
+  max-height: 200px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--scan-camera, #05070c);
+  color: #fff;
+}
+.op-cam-window .op-camera-close {
+  height: 44px;
+  padding: 0 14px;
+  inset: 8px 8px auto auto;
+}

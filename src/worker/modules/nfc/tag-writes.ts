@@ -49,7 +49,8 @@ export const WRITE_HOLD_MS = 120_000;
 const NDEF_OVERHEAD = 5;
 const NTAG21X = /NTAG\s?21\d/i;
 
-export const actorKeyOf = (a: WriteAuthority): string => `${a.actor.type}:${a.actor.id}`;
+export const actorKeyOf = (a: WriteAuthority): string =>
+  a.jobId ? `job:${a.jobId}:scanner:${a.actor.id}` : `${a.actor.type}:${a.actor.id}`;
 
 /**
  * What the server does with a read: NTAG 424 is Secure and is set up by programming; MIFARE Classic is bound
@@ -195,7 +196,8 @@ export async function startWrite(
     await planWriteBind(ctx, a, plan);
     // The grant checks, before the hold's own password or any earlier one is read out.
     await writeGrant(ctx, a).commit();
-    return startedWith(ctx, a, seen);
+    // A replay hands back the hold and its own PWD, never candidates (§4.1).
+    return startedOf(ctx, seen);
   }
   const lock = lockOf(a, tier, req.lock, req.tag);
   await planWriteBind(ctx, a, plan);
@@ -232,6 +234,7 @@ export async function startWrite(
     scope: bind.scope,
     typeId: req.typeId ?? null,
     idem: req.idem,
+    jobId: a.jobId ?? null,
     password,
     now,
     expiresAt: now + WRITE_HOLD_MS,

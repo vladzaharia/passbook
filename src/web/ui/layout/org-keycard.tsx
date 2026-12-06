@@ -1,11 +1,12 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowRight } from 'lucide-react';
 import { type CSSProperties, useId } from 'react';
+import type { OrgRole } from '@/shared/contracts/org-membership.ts';
 import { cn } from '../../lib/cn.ts';
 import { hueOf } from '../avatar.tsx';
 import { Badge } from '../badge.tsx';
+import { addOnsOf, levelOf, ROLE_LABELS, RoleSummary } from '../roles/index.ts';
 import type { Choice } from './org-chooser-model.ts';
-import { rolesLine } from './org-chooser-model.ts';
 import { OrgMark, PlatformMark } from './scope-switcher.tsx';
 
 /** The personal band takes the accent's hue, as its mark does; the platform's is slate blue. */
@@ -20,6 +21,12 @@ function bandStyle(choice: Choice, index: number): CSSProperties {
   return { '--i': index, '--h': hue } as CSSProperties;
 }
 
+/** The level, then each add-on, as text for the card's description. */
+function roleNames(roles: readonly OrgRole[]): string {
+  const level = levelOf(roles);
+  return [...(level ? [level] : []), ...addOnsOf(roles)].map((r) => ROLE_LABELS[r]).join(', ');
+}
+
 /**
  * An organization as an access badge: its colour band with the lanyard slot and the building's
  * windows, the mark over the band's edge, then the name, your roles and what sets it apart. The
@@ -30,7 +37,6 @@ function bandStyle(choice: Choice, index: number): CSSProperties {
 export function OrgKeycard({ choice, index }: { choice: Choice; index: number }) {
   const id = useId();
   const org = choice.kind === 'org' ? choice.membership : undefined;
-  const meta = org ? rolesLine(org.roles) : 'Platform admin';
   return (
     <li style={bandStyle(choice, index)} className="wl-kc-item flex min-w-0">
       <div
@@ -62,8 +68,17 @@ export function OrgKeycard({ choice, index }: { choice: Choice; index: number })
             <ArrowRight aria-hidden className="wl-kc-go size-4 shrink-0 text-fg-muted" />
           </span>
           <span className="flex min-w-0 flex-col gap-2">
-            <span id={`${id}-r`} className="truncate text-xs text-fg-muted">
-              {meta}
+            <span id={`${id}-r`} className="min-w-0 text-xs text-fg-muted">
+              {org ? (
+                <>
+                  <span className="sr-only">{roleNames(org.roles)}</span>
+                  <span aria-hidden>
+                    <RoleSummary roles={org.roles} />
+                  </span>
+                </>
+              ) : (
+                'Platform admin'
+              )}
             </span>
             {choice.last ? (
               <span className="flex flex-wrap gap-1.5">
