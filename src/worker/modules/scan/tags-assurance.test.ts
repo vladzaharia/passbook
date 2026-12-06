@@ -128,6 +128,44 @@ describe('template accepted tags', () => {
   });
 });
 
+describe('stored legacy tag tiers (until LC1)', () => {
+  const refused = { kind: 'refused', reason: 'tag_not_allowed' };
+
+  it('a stored template tags.min of secure still refuses a Basic tag', async () => {
+    const t = await f.kit.scanTemplate('Legacy min', { actions: [CHECK_IN] });
+    const s = await f.desk({ templateIds: [t] });
+    const { card } = await f.pass({ template: t });
+    const tag = f.read();
+    expect((await f.bind(s, { card, tag })).status).toBe(200);
+    expect(await post(s, '/resolve', tagInput(tag))).toMatchObject({ kind: 'ready' });
+    await run(f.kit.env.DB, 'DROP TRIGGER IF EXISTS template_versions_immutable');
+    await run(
+      f.kit.env.DB,
+      "UPDATE template_versions SET manifest = json_set(manifest, '$.scan.tags.min', 'secure') WHERE template_id = ?",
+      [t],
+    );
+    expect(await post(s, '/resolve', tagInput(tag))).toMatchObject(refused);
+  });
+
+  it.each(['off', 'secure'])(
+    'a stored scanner tags.level of %s still refuses a Basic tag',
+    async (level) => {
+      const t = await f.kit.scanTemplate(`Legacy level ${level}`, { actions: [CHECK_IN] });
+      const s = await f.desk({ templateIds: [t] });
+      const { card } = await f.pass({ template: t });
+      const tag = f.read();
+      expect((await f.bind(s, { card, tag })).status).toBe(200);
+      expect(await post(s, '/resolve', tagInput(tag))).toMatchObject({ kind: 'ready' });
+      await run(
+        f.kit.env.DB,
+        "UPDATE scanners SET settings = json_set(settings, '$.tags.level', ?) WHERE id = ?",
+        [level, s.id],
+      );
+      expect(await post(s, '/resolve', tagInput(tag))).toMatchObject(refused);
+    },
+  );
+});
+
 describe('evaluateObserved', () => {
   it('refuses a tag actor on a secure template and still admits a plain code actor', async () => {
     const s = await f.desk({ templateIds: [secure] });
