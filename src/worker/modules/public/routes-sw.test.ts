@@ -9,8 +9,16 @@ describe('/p/live.js', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('is self-contained text', () => {
-    expect(DOOR_LIVE_SOURCE).not.toMatch(/\b(import|require|cov_|__name)\b/);
+    expect(DOOR_LIVE_SOURCE).not.toMatch(/\b(import|require|cov_)\b/);
     expect(() => new Function('document', 'location', DOOR_LIVE_SOURCE)).not.toThrow();
+  });
+
+  it('runs where the bundler left name-keeping calls in the motion text', () => {
+    // wrangler keeps names by default: the text then calls __name(fn, "name") inside the motion.
+    const kept = DOOR_LIVE_SOURCE.replace('((__name) => (', '((__name) => (__name(() => 0, "x"), ');
+    expect(kept).not.toBe(DOOR_LIVE_SOURCE);
+    const doc = { querySelector: () => ({ querySelectorAll: () => [] }) };
+    expect(() => new Function('document', 'location', kept)(doc, {})).not.toThrow();
   });
 
   it('gives every plate mark the motion and does nothing without a live root', () => {

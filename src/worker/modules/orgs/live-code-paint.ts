@@ -14,15 +14,15 @@ export async function orgLiveCodePaint(
   ctx: ServiceContext,
   orgId: string,
   brandId?: string | null,
+  /** The accent the caller already loaded for this org and brand: no second brand read. */
+  known?: string | null,
 ): Promise<LivePaint | null> {
-  const [settings, entitlements] = await Promise.all([
-    getOrgSettings(ctx, orgId),
-    entitlementsOf(ctx, orgId),
-  ]);
-  const setting = settings['branding.liveCode'];
-  const entitled = isEntitled(entitlements, 'brand.liveCode');
-  if (setting !== 'brand' || !entitled) return null;
-  const { accent } = await orgBrandOf(ctx, orgId, brandId);
+  // The setting is the cheap gate: most orgs stay on Foil Run and stop after one read.
+  const setting = (await getOrgSettings(ctx, orgId))['branding.liveCode'];
+  if (setting !== 'brand') return null;
+  const entitled = isEntitled(await entitlementsOf(ctx, orgId), 'brand.liveCode');
+  if (!entitled) return null;
+  const accent = known !== undefined ? known : (await orgBrandOf(ctx, orgId, brandId)).accent;
   const resolve = (theme: 'light' | 'dark') => liveCodePaint({ setting, entitled, accent, theme });
   const light = resolve('light');
   const dark = resolve('dark');

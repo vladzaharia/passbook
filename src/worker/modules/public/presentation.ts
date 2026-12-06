@@ -116,7 +116,7 @@ export async function presentationForPass(ctx: ServiceContext, pass: Pass) {
     // A rolling pass never falls back to the static scan code (D11).
     barcode: shown ? barcodeOf(shown, rolling ? null : pass.scanCode) : null,
     rolling,
-    livePaint: rolling ? await orgLiveCodePaint(ctx, pass.orgId, pass.brandId) : null,
+    livePaint: rolling ? await orgLiveCodePaint(ctx, pass.orgId, pass.brandId, brand.accent) : null,
     orgName,
     brand,
     passTitle: pass.displayTitle ?? shown?.description ?? orgName,

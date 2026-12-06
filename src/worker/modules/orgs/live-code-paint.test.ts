@@ -41,3 +41,13 @@ describe('orgLiveCodePaint', () => {
     expect(paint?.light).not.toEqual(paint?.dark);
   });
 });
+
+describe('orgLiveCodePaint reads', () => {
+  it('uses the accent the caller already has', async () => {
+    state.setting = 'brand';
+    state.entitled = true;
+    const withKnown = await orgLiveCodePaint(ctx, 'o', null, '#be123c');
+    const fallback = await orgLiveCodePaint(ctx, 'o');
+    expect(withKnown?.light.ring[0]).not.toEqual(fallback?.light.ring[0]);
+  });
+});

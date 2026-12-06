@@ -140,13 +140,15 @@ export function createLiveCodeMotion(env: LiveCodeMotionEnv = {}) {
       (el.animate as unknown as (k: unknown, o: unknown) => MotionAnim).call(el, keys, opts);
     const clocks = new Map<MotionEl, unknown>();
     const anims: MotionAnim[] = [];
+    const pops = new Set<MotionAnim>(); // recent pops only: a finished one cancels harmlessly
+    const outs = new Set<unknown>();
     let visible = true;
     let dead = false;
     let out = 0;
     let fastTimer: unknown = null;
 
     const popKeys = (m: MotionEl, lone: boolean): Record<string, unknown>[] => {
-      const rest = m.getAttribute('fill') || (g.getComputedStyle ? g.getComputedStyle(m).fill : '');
+      const rest = g.getComputedStyle?.(m).fill || m.getAttribute('fill') || '';
       const c = beat.length ? (beat[Math.floor(r() * beat.length)] as string) : rest;
       return lone
         ? [
@@ -180,11 +182,17 @@ export function createLiveCodeMotion(env: LiveCodeMotionEnv = {}) {
       const dur = Math.round(SPEC.dur * (1 - SPEC.vary + r() * 2 * SPEC.vary));
       if (all.length > 1) {
         out++;
-        timer.set(() => {
+        const h = timer.set(() => {
+          outs.delete(h);
           out--;
         }, dur * SPEC.out);
+        outs.add(h);
       }
-      if (typeof m.animate === 'function') run(m, popKeys(m, all.length === 1), { duration: dur });
+      if (typeof m.animate === 'function') {
+        const a = run(m, popKeys(m, all.length === 1), { duration: dur });
+        pops.add(a);
+        if (pops.size > 16) for (const old of pops) if (pops.delete(old) && pops.size <= 8) break;
+      }
       at(m, dur + between(r, SPEC.gap));
     };
 
@@ -255,6 +263,11 @@ export function createLiveCodeMotion(env: LiveCodeMotionEnv = {}) {
     const stop = () => {
       for (const h of clocks.values()) timer.clear(h);
       clocks.clear();
+      for (const h of outs) timer.clear(h);
+      outs.clear();
+      out = 0;
+      for (const a of pops) a.cancel();
+      pops.clear();
       stopRc();
     };
     const sync = () => {
@@ -265,6 +278,13 @@ export function createLiveCodeMotion(env: LiveCodeMotionEnv = {}) {
     const unwatch = watchReduced(sync);
     const unobserve = observe(svg, (v) => {
       visible = v;
+      if (dead) return;
+      if (mode() === 'open') {
+        // Off screen the pop clocks stop; entering starts them again.
+        if (v) start();
+        else stop();
+        return;
+      }
       for (const a of anims) {
         if (v) a.play();
         else a.pause();

@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import type { Personalization } from '../../../passkit/types.ts';
 import type { OrgBrand } from '../../../shared/contracts/brand.ts';
-import type { MyPassSchema, MyTag } from '../../../shared/contracts/index.ts';
+import type { LivePaint, MyPassSchema, MyTag } from '../../../shared/contracts/index.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { AppError, ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -190,8 +190,18 @@ export async function listMyPasses(
     brands.set(key, hit);
     return hit;
   };
-  const build = (row: repo.MyPassRow) =>
-    toPass(ctx, row, tags.get(row.id) ?? [], known.get(row.id), brandOf);
+  // The LiveCode paint is resolved once per (org, brand) on the page.
+  const paints = new Map<string, Promise<LivePaint | null>>();
+  const paintOf = (row: repo.MyPassRow) => {
+    const key = `${row.org_id}:${row.brand_id ?? ''}`;
+    const hit = paints.get(key) ?? orgLiveCodePaint(ctx, row.org_id, row.brand_id);
+    paints.set(key, hit);
+    return hit;
+  };
+  const build = async (row: repo.MyPassRow): Promise<MyPassDto> => {
+    const pass = await toPass(ctx, row, tags.get(row.id) ?? [], known.get(row.id), brandOf);
+    return row.rolling === 1 ? { ...pass, livePaint: await paintOf(row) } : pass;
+  };
   const built = await Promise.all(page.map(build));
   const snapshot = await repo.portfolioSnapshot(
     ctx.env.DB,

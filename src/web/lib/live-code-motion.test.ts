@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { liveCodeSvgString } from '@/shared/live-code-mark.ts';
 import { createLiveCodeMotion, type LiveCodeMotionEnv } from './live-code-motion.ts';
 
@@ -71,6 +71,8 @@ function setup(env: LiveCodeMotionEnv & { reducedNow?: boolean } = {}, state = {
   return { c, pops, svg, motion };
 }
 
+afterEach(() => vi.unstubAllGlobals());
+
 describe('shimmer', () => {
   it('pops each square on its own clock with 450 ms +-20 % and 0.25 to 1 s gaps', () => {
     const { c, pops, svg, motion } = setup();
@@ -141,6 +143,7 @@ describe('shimmer', () => {
   });
 
   it('pops in the beat colours and returns to the resting fill', () => {
+    vi.stubGlobal('getComputedStyle', () => ({ fill: 'rgb(6, 9, 18)' }));
     const { c, svg, motion } = setup();
     motion.attach(svg);
     c.advance(3000);
@@ -149,8 +152,18 @@ describe('shimmer', () => {
     const beat = (svg.getAttribute('data-beat') ?? '').split(',');
     expect(beat.length).toBeGreaterThan(1);
     expect(beat).toContain(frames[1]?.fill);
-    expect(frames[0]?.fill).toBe(svg.querySelector('.lc-m')?.getAttribute('fill'));
+    expect(frames[0]?.fill).toBe('rgb(6, 9, 18)');
     expect(frames[4]?.fill).toBe(frames[0]?.fill);
+  });
+
+  it('falls back to the fill attribute when no computed fill is known', () => {
+    vi.stubGlobal('getComputedStyle', () => ({ fill: '' }));
+    const { c, svg, motion } = setup();
+    motion.attach(svg);
+    c.advance(3000);
+    const m = svg.querySelector('.lc-m') as unknown as { animate: ReturnType<typeof vi.fn> };
+    const frames = m.animate.mock.calls[0]?.[0] as { fill: string }[];
+    expect(frames[0]?.fill).toBe(svg.querySelector('.lc-m')?.getAttribute('fill'));
   });
 
   it('pulls the next pop forward by 0 to 300 ms on a new code', () => {
@@ -187,6 +200,40 @@ describe('shimmer', () => {
     seen(true);
     c.advance(3000);
     expect(pops.length).toBeGreaterThan(0);
+  });
+
+  it('clears the clocks off screen and restarts them on entry', () => {
+    let seen: (v: boolean) => void = () => {};
+    const { c, svg, motion } = setup({
+      observe: (_s, cb) => {
+        seen = cb;
+        return () => {};
+      },
+    });
+    motion.attach(svg);
+    expect(c.pending()).toBeGreaterThan(0);
+    seen(false);
+    expect(c.pending()).toBe(0);
+    seen(true);
+    expect(c.pending()).toBeGreaterThan(0);
+  });
+
+  it('disposing clears the out-half timers and cancels running pops', () => {
+    const { c, pops, svg, motion } = setup();
+    const cancels: ReturnType<typeof vi.fn>[] = [];
+    for (const el of svg.querySelectorAll('.lc-m')) {
+      (el as unknown as { animate: unknown }).animate = vi.fn(() => {
+        const cancel = vi.fn();
+        cancels.push(cancel);
+        return { cancel, pause: vi.fn(), play: vi.fn() };
+      });
+    }
+    const h = motion.attach(svg);
+    c.advance(1200);
+    expect(pops.length + cancels.length).toBeGreaterThan(0);
+    h.dispose();
+    expect(c.pending()).toBe(0);
+    for (const cancel of cancels) expect(cancel).toHaveBeenCalled();
   });
 
   it('runs no loop on closed, offline and expired marks', () => {

@@ -23,7 +23,8 @@ swRoutes.get('/sw.js', () => new Response(PASS_SW_SOURCE, { headers: SCRIPT_HEAD
 export const DOOR_LIVE_SOURCE = `${HOLDER_LIVE_SOURCE}(() => {
   const root = document.querySelector('[data-live]');
   if (!root) return;
-  const motion = (${createLiveCodeMotion.toString()})();
+  // A bundler that keeps names (wrangler's default) leaves __name(fn, "name") calls in the text.
+  const motion = ((__name) => (${createLiveCodeMotion.toString()}))((f) => f)();
   const handles = [...root.querySelectorAll('[data-plate] svg')].map((svg) => motion.attach(svg));
   const img = root.querySelector('[data-live-img]');
   if (img && typeof MutationObserver === 'function') {
