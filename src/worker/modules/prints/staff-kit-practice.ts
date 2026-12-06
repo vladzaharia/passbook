@@ -6,10 +6,13 @@ import { pictures } from './staff-kit-image.ts';
 import { KitPage } from './staff-kit-model.ts';
 import { Flow } from './staff-kit-practice-flow.ts';
 import { compactForms, formsPage } from './staff-kit-practice-forms.ts';
-import { briefingPage, coverPage, drillPage } from './staff-kit-practice-front.ts';
+import { briefingPage, coverPage } from './staff-kit-practice-front.ts';
 import type { PracticeInput } from './staff-kit-practice-input.ts';
-import { round, roundsOn } from './staff-kit-practice-rounds.ts';
+import { morePage } from './staff-kit-practice-more.ts';
+import { roundsOn } from './staff-kit-practice-rounds.ts';
 import { redPage, sayPages } from './staff-kit-practice-say.ts';
+import { drillPage } from './staff-kit-practice-situations.ts';
+import { roundPage } from './staff-kit-practice-steps.ts';
 import { gridOf, KIT_PAPER_MM, type KitPaperId } from './staff-kit-tokens.ts';
 
 /** Above this many pages the forms pages go compact. */
@@ -21,13 +24,14 @@ function build(pen: Pen, paper: KitPaperId, input: PracticeInput, compact: boole
   const cover = f.reserveCover();
   const scanner = input.door.setup.roles.includes('scanner');
   briefingPage(f, input);
-  for (const r of roundsOn(input)) round(f, input, r);
+  for (const r of roundsOn(input)) roundPage(f, input, r);
+  if (scanner) morePage(f, input);
   if (compact) compactForms(f, input);
   else for (const [i, t] of input.templates.entries()) formsPage(f, t, input, i === 0);
   if (scanner) {
     sayPages(f, input);
     redPage(f, input);
-    drillPage(f);
+    drillPage(f, input);
   }
   coverPage(cover, f, input, f.sections);
   f.finish();
