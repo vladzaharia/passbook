@@ -6,6 +6,7 @@
 import { normalisePrintCode } from '../../../shared/print-code.ts';
 import type { OfflineMode } from '../../../shared/scan-offline.ts';
 import { todayKey } from '../../lib/format.ts';
+import { QUAD_LENGTH } from '../../../shared/quad-code.ts';
 import { typedCode } from '../input/typed-print-code.ts';
 import { localOutcome } from '../machine/outcome.ts';
 import type { ClockPort } from '../machine/ports.ts';
@@ -151,10 +152,20 @@ export function createOfflineController(d: OfflineDeps) {
         d.emit.outcome(key, localOutcome('refused', 'not_found', d.counts()));
         return;
       }
-      const hashes = d.mode === 'list' ? await hashesOf(code) : [];
+      // A typed 8-character code is a QuadCode: it matches the keyed tags, never a scan-code hash.
+      const quad =
+        d.mode === 'list' && input.method === 'manual'
+          ? (typedCode(code) as { code: string } | null)?.code
+          : undefined;
+      const quadCode = quad && quad.length === QUAD_LENGTH ? quad : null;
+      const hashes = d.mode === 'list' && !quadCode ? await hashesOf(code) : [];
       const stamp = await d.roster.meta();
       const fresh = stamp !== null && stamp.scopeKey === d.scope() && stamp.validUntil > now;
-      const found = fresh ? await d.roster.find(hashes) : null;
+      const found = fresh
+        ? quadCode
+          ? await d.roster.findQuad(quadCode)
+          : await d.roster.find(hashes)
+        : null;
       // A daily `in` from an earlier venue day no longer holds.
       const entry =
         found?.day && found.state === 'in' && found.inDay !== dayOf(now)
@@ -167,6 +178,7 @@ export function createOfflineController(d: OfflineDeps) {
         listAt: fresh && stamp ? stamp.asOf : null,
         counts: d.counts(),
         now,
+        ...(quadCode ? { quad: true } : {}),
       });
       if (verdict.door) {
         const staffId = d.staffId?.();

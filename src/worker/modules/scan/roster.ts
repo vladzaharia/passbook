@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import { effectiveChannels } from '../../../shared/channels.ts';
 import type { ScanRosterSchema } from '../../../shared/contracts/scan-session.ts';
 import { ROSTER_MAX_ENTRIES, ROSTER_TTL_MS } from '../../../shared/scan-offline.ts';
+import { isKioskRole } from '../../../shared/scan-roles.ts';
 import { derivedHmacKey } from '../../platform/crypto.ts';
 import { ValidationError } from '../../platform/errors.ts';
 import { toBase64Url } from '../../platform/ids.ts';
@@ -15,6 +16,7 @@ import { localDay } from './counts.ts';
 import { requireOfflineList } from './offline-policy.ts';
 import { type RosterRow, rosterPage, rotatedCodesSince, voidedPrintsSince } from './repo-roster.ts';
 import { rollingRosterHashes } from './roster-rolling.ts';
+import { rosterQuads } from './roster-quad.ts';
 import { configEpochOf, credentialEpochOfActor } from './scan-epochs.ts';
 
 type Roster = z.infer<typeof ScanRosterSchema>;
@@ -63,6 +65,8 @@ async function entriesOf(
     group: () => string;
     /** A rolling pass's roster hash: it lists instead of the scan code, and offline reads it as static. */
     rolling: string | null;
+    /** The device's keyed tag of the pass's QuadCode: static passes only, on the scan-code entry. */
+    quad: string | null;
   },
   ended: readonly string[],
 ): Promise<{ live: Entry[]; gone: Entry[] }> {
@@ -74,7 +78,8 @@ async function entriesOf(
         : 'active';
   const hashes = new Set<string>();
   // A rolling pass lists its live handle, not its static code: the door refuses that code, so offline does too (BL12b).
-  if (row.scan_code && !opts.rolling) hashes.add(await rosterHashOfColumn(row.scan_code));
+  const scanHash = row.scan_code && !opts.rolling ? await rosterHashOfColumn(row.scan_code) : null;
+  if (scanHash) hashes.add(scanHash);
   if (opts.rolling) hashes.add(opts.rolling);
   // Paper that is not effectively on is left off, so offline never admits what the online door refuses.
   if (row.print_hash && opts.paper) hashes.add(row.print_hash);
@@ -86,7 +91,14 @@ async function entriesOf(
   // An ordinal shared by one pass's entries in this response lets the device mark the phone and paper codes together.
   const g = hashes.size > 1 ? { g: opts.group() } : {};
   return {
-    live: [...hashes].map((h) => ({ h, status, state, ...day, ...g })),
+    live: [...hashes].map((h) => ({
+      h,
+      status,
+      state,
+      ...day,
+      ...g,
+      ...(opts.quad && h === scanHash ? { q: opts.quad } : {}),
+    })),
     // On a delta the device still holds a print that paper-off took off the list: tell it to drop it.
     gone: [
       ...ended,
@@ -172,6 +184,15 @@ export async function rosterFor(
       templateVersion: r.template_version,
     })),
   );
+  // A kiosk gets no QuadCode tags and no key; it never types a quad against a list.
+  const quads = isKioskRole(actor.scanner?.deviceRole)
+    ? null
+    : await rosterQuads(
+        ctx,
+        actor,
+        scopeKeyOf(actor),
+        inScope.filter((r) => !rolling.has(r.id)),
+      );
   let ordinal = 0;
   // A pass that left the event filter is taken off a door that still holds it. `gone` tells the device to
   // delete the hash, not store it: a pass it never held stays unlisted, not "voided". Old codes and prints
@@ -201,6 +222,7 @@ export async function rosterFor(
         delta: since !== null,
         group: () => String(++ordinal),
         rolling: rolling.get(row.id) ?? null,
+        quad: quads?.tags.get(row.id) ?? null,
       },
       ended.get(row.id) ?? [],
     );
@@ -222,5 +244,6 @@ export async function rosterFor(
     asOf: now,
     validUntil,
     sig: await rosterSig(ctx, actor, now, validUntil),
+    ...(quads ? { quadKey: quads.key } : {}),
   };
 }

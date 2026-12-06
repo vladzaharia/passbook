@@ -79,7 +79,10 @@ export function DoorDock({
   if (approval && outcome.reason === 'needs_approval')
     return <ApprovalDock outcome={outcome} approval={approval} busy={approving} />;
   const check =
-    (outcome.reason === 'check_required' || outcome.reason === 'offline_decide') && outcome.action;
+    (outcome.reason === 'check_required' ||
+      outcome.reason === 'offline_decide' ||
+      outcome.reason === 'quad_listed') &&
+    outcome.action;
   const verbs = check ? [] : holdVerbs(outcome);
   const unknown = tags?.assignUnknown ?? null;
   const more = Boolean(check) || verbs.length > 0 || Boolean(unknown) || Boolean(tags?.addTag);

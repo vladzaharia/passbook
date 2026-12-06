@@ -17,7 +17,7 @@
   display: inline-flex;
 }
 .wl-quad[data-tone="two-tone"] .wl-quad-ch[data-kind="digit"] {
-  color: var(--quad-digit, var(--pk-brand-violet));
+  color: var(--quad-digit, light-dark(#007E90, #00D5F2));
 }
 @container (max-width: 359px) {
   .wl-quad[data-layout="auto"] {
