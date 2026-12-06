@@ -1,13 +1,12 @@
 import { createRootRouteWithContext, Outlet, useRouterState } from '@tanstack/react-router';
-import { Fragment, lazy, type ReactNode, useRef } from 'react';
+import { Fragment, lazy, type ReactNode } from 'react';
 import { isWorkbenchPath } from '@/shared/workbench.ts';
-import { useStaleBuild } from '../lib/build-id.ts';
 import { isAdminPath, isKnownPortalPath, isPublicPath, requireSession } from '../lib/guards.ts';
 import { RouteAnnouncer, SkipLink } from '../lib/route-focus.tsx';
 import type { RouterContext } from '../lib/router-context.ts';
 import { useSession } from '../lib/session.ts';
 import { ChunkBoundary } from '../ui/layout/chunk-boundary.tsx';
-import { StaleAppPage, StandaloneError } from '../ui/layout/lazy-error-pages.tsx';
+import { StandaloneError } from '../ui/layout/lazy-error-pages.tsx';
 import { Skeleton } from '../ui/skeleton.tsx';
 import { StepUpGate } from '../ui/step-up-gate.tsx';
 
@@ -36,13 +35,6 @@ export function PrincipalBoundary({ children }: { children: ReactNode }) {
  */
 function RootComponent() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const href = useRouterState({ select: (s) => s.location.href });
-  const stale = useStaleBuild();
-  // A newer build answered: the page the person is on stays; the next navigation is the stale-app card.
-  const seen = useRef<string | null>(null);
-  if (!stale) seen.current = null;
-  else if (seen.current === null) seen.current = href;
-  if (stale && seen.current !== href) return <StaleAppPage />;
   const workbench = isWorkbenchPath(pathname);
   return (
     <PrincipalBoundary>

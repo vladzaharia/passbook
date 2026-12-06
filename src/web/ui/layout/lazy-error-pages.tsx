@@ -1,10 +1,9 @@
 import type { ErrorComponentProps } from '@tanstack/react-router';
 import { lazy } from 'react';
-import { ChunkBoundary, ChunkFallback } from './chunk-boundary.tsx';
+import { ChunkBoundary } from './chunk-boundary.tsx';
 
 const Pages = {
   NotFound: lazy(() => import('./error-pages.tsx').then((m) => ({ default: m.NotFoundPage }))),
-  Stale: lazy(() => import('./error-pages.tsx').then((m) => ({ default: m.StaleAppPage }))),
   Route: lazy(() => import('./error-pages.tsx').then((m) => ({ default: m.RouteError }))),
   Standalone: lazy(() => import('./error-pages.tsx').then((m) => ({ default: m.StandaloneError }))),
 };
@@ -30,15 +29,6 @@ export function StandaloneError(props: ErrorComponentProps) {
   return (
     <ChunkBoundary>
       <Pages.Standalone {...props} />
-    </ChunkBoundary>
-  );
-}
-
-/** The stale-app card for a build mismatch; the entry's own card shows while its chunk loads or if it never does. */
-export function StaleAppPage() {
-  return (
-    <ChunkBoundary fallback={<ChunkFallback />}>
-      <Pages.Stale />
     </ChunkBoundary>
   );
 }

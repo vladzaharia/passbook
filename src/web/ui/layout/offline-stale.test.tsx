@@ -7,14 +7,15 @@ import {
 } from '@tanstack/react-router';
 import { act, render, screen } from '@testing-library/react';
 import { lazy } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { errorCardCopy } from '@/shared/copy/error-card.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
+import { installChunkReload } from '../../lib/chunk-reload.ts';
 import { ApiError } from '../../lib/errors.ts';
 import { AppProviders } from '../../lib/providers.tsx';
 import { createQueryClient } from '../../lib/query-client.ts';
 import { ChunkBoundary } from './chunk-boundary.tsx';
-import { RouteError, StaleAppPage } from './error-pages.tsx';
+import { RouteError } from './error-pages.tsx';
 
 const setOnline = (value: boolean) => vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(value);
 
@@ -52,7 +53,7 @@ describe('offline', () => {
     expect(await screen.findByRole('heading', { name: STATE_COPY.offline })).toBeInTheDocument();
   });
 
-  it('retries the route once when the connection returns', async () => {
+  it('retries the route once when the connection returns; a second failure does not retry', async () => {
     setOnline(false);
     const reset = vi.fn();
     const error = new ApiError({ status: 0, code: 'network', detail: STATE_COPY.network });
@@ -67,8 +68,19 @@ describe('offline', () => {
 });
 
 describe('stale app', () => {
-  it('shows the stale-app card when a chunk still fails while online', async () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    installChunkReload();
+  });
+
+  const markReloaded = () => {
+    sessionStorage.setItem('chunk-reload', '1');
+    installChunkReload();
+  };
+
+  it('shows the stale-app card when a chunk still fails online after the one reload', async () => {
     setOnline(true);
+    markReloaded();
     await show(<RouteError {...props(new Error('Failed to fetch dynamically imported module'))} />);
     expect(
       await screen.findByRole('heading', { name: errorCardCopy('stale-app', 'holder').title }),
@@ -76,13 +88,25 @@ describe('stale app', () => {
     expect(screen.getByRole('button', { name: STATE_COPY.reload })).toBeInTheDocument();
   });
 
-  it('shows the stale-app card for a build mismatch page', async () => {
-    await show(<StaleAppPage />);
-    expect(await screen.findByRole('button', { name: STATE_COPY.reload })).toBeInTheDocument();
+  it('says nothing about an update before the reload has happened', async () => {
+    setOnline(true);
+    await show(<RouteError {...props(new Error('Failed to fetch dynamically imported module'))} />);
+    expect(screen.queryByText(STATE_COPY.staleApp)).toBeNull();
+    expect(await screen.findByRole('button', { name: /Reload|Try again/ })).toBeInTheDocument();
+  });
+
+  it('never reloads twice: the marker stops a second reload', () => {
+    setOnline(true);
+    const reload = vi.fn();
+    vi.spyOn(window, 'location', 'get').mockReturnValue({ reload } as unknown as Location);
+    window.dispatchEvent(new Event('vite:preloadError'));
+    window.dispatchEvent(new Event('vite:preloadError'));
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 
   it('draws the entry still and the reload action with no chunk and no request', async () => {
     setOnline(true);
+    markReloaded();
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const Broken = lazy(() =>
@@ -96,9 +120,24 @@ describe('stale app', () => {
     const card = await screen.findByRole('alert');
     expect(card).toHaveAttribute('data-error-card', 'stale-app');
     expect(card.querySelector('svg[data-still="stale-app"]')).not.toBeNull();
-    expect(card).toHaveTextContent(STATE_COPY.staleApp);
+    expect(screen.getByRole('heading', { name: STATE_COPY.staleApp })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: STATE_COPY.reload })).toBeInTheDocument();
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('the entry card is a plain failure before any reload', async () => {
+    setOnline(true);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const Broken = lazy(() =>
+      Promise.reject(new Error('Failed to fetch dynamically imported module')),
+    );
+    render(
+      <ChunkBoundary>
+        <Broken />
+      </ChunkBoundary>,
+    );
+    expect(await screen.findByRole('alert')).toHaveAttribute('data-error-card', 'failed');
+    expect(screen.getByRole('heading', { name: STATE_COPY.errorTitle })).toBeInTheDocument();
   });
 
   it('draws the offline card from the entry when the chunk fails offline', async () => {

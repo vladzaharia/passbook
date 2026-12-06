@@ -4,6 +4,7 @@ import type { ErrorAudience } from '@/shared/copy/error-card.ts';
 import { AUTH_PAGE_COPY } from '@/shared/copy/sign-in.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { useOrgTimeZone } from '../../admin/settings/use-org-time-zone.ts';
+import { hasReloadedForChunk } from '../../lib/chunk-reload.ts';
 import { isApiError } from '../../lib/errors.ts';
 import { isAdminPath } from '../../lib/guards.ts';
 import { usePalette } from '../../lib/palette.ts';
@@ -152,7 +153,7 @@ export function NotFoundPage() {
   return <AppErrorCard slug="not-found" status={404} />;
 }
 
-/** A deploy replaced the build this page runs: one action, reload. */
+/** A lazy chunk still fails after the one reload: a deploy replaced the build this page runs. One action, reload. */
 export function StaleAppPage() {
   return <AppErrorCard slug="stale-app" onRetry={() => window.location.reload()} />;
 }
@@ -161,7 +162,8 @@ export function StaleAppPage() {
  * Route error component: 403 gets the forbidden page; Polaris ID sign-in its own; everything else
  * is the card for the error's status. Without a network (a page's chunk or its data) it is the
  * offline card, which retries once when the connection returns; a chunk that fails while online
- * is the stale-app card (chunk-reload already reloaded once). The shell stays.
+ * is the stale-app card once chunk-reload has reloaded (before that, the page is about to reload and
+ * the card is the generic one). The shell stays.
  */
 export function RouteError({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
@@ -174,11 +176,10 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
   };
   const down = typeof navigator !== 'undefined' && navigator.onLine === false;
   if (chunk) {
-    return down ? (
-      <AppErrorCard slug="offline" onRetry={() => window.location.reload()} />
-    ) : (
-      <StaleAppPage />
-    );
+    const reload = () => window.location.reload();
+    if (down) return <AppErrorCard slug="offline" onRetry={reload} />;
+    if (hasReloadedForChunk()) return <StaleAppPage />;
+    return <AppErrorCard slug="unknown" code="client_error" onRetry={reload} retryMode={null} />;
   }
   if (isApiError(error)) {
     const wait = error.retryAfter;
