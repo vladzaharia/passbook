@@ -1,0 +1,69 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
+import { enqueuePassEmail } from '../delivery/issuance-intent.ts';
+import { handleEmailSend } from '../delivery/jobs.ts';
+import { getPass } from '../passes/repo-read-pass.ts';
+import { GUEST_CODE_SENTINEL, QUAD_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
+import { paperTicket } from '../prints/paper.ts';
+import { guestTextOfPass } from '../quad-codes/guest-text.ts';
+import { ACCESS } from '../scan/access-test-fixtures.ts';
+import { CHECK_IN } from '../scan/act-test-fixtures.ts';
+import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
+
+let kit: ScanKit;
+let tpl: string;
+beforeAll(async () => {
+  kit = await setupScanKit();
+  tpl = await kit.scanTemplate(
+    'Guest sinks',
+    { actions: [CHECK_IN], access: ACCESS, roles: { guestCode: 'memberNo' } },
+    {
+      passStyle: {
+        generic: {
+          primaryFields: [{ key: 'name', label: 'Member', value: '' }],
+          secondaryFields: [
+            { key: 'code', label: 'Code', value: '' },
+            { key: 'quad', label: 'QuadCode', value: '' },
+          ],
+        },
+      },
+      email: { subject: 'Code {{memberNo}}' },
+      bindings: [
+        { to: { field: 'code' }, value: '{{memberNo}}' },
+        { to: { field: 'quad' }, value: '{{pass.quadCode}}', omitIfEmpty: true },
+      ],
+    },
+  );
+}, 30_000);
+
+describe('stored placeholders never reach an email or a paper', () => {
+  it('opens the guest code in the subject and drops the placeholders from the body and the paper', async () => {
+    const issued = await kit.scanPass(tpl, { plan: 'guest' });
+    const pass = await getPass(kit.env.DB, issued.id);
+    if (!pass) throw new Error('pass missing');
+    const guest = (await guestTextOfPass(kit.ctx, pass)) as string;
+    expect(guest).toMatch(/^[A-Z0-9]{4} [A-Z0-9]{4}$/);
+
+    const { outboxId } = await enqueuePassEmail(jobCtxOf(kit), {
+      passId: pass.id,
+      to: 'guest@example.com',
+      attach: false,
+      expected: pass,
+    });
+    await handleEmailSend({ kind: 'email.send', outboxId }, jobCtxOf(kit));
+    const sent = kit.mailer.sent.at(-1);
+    if (!sent) throw new Error('nothing sent');
+    expect(sent.subject).toBe(`Code ${guest}`);
+    const mail = JSON.stringify(sent);
+    expect(mail).not.toContain(GUEST_CODE_SENTINEL);
+    expect(mail).not.toContain(QUAD_CODE_SENTINEL);
+
+    for (const audience of ['holder', 'staff'] as const) {
+      const ticket = await paperTicket(kit.ctx, pass, audience);
+      expect(ticket).not.toBeNull();
+      const paper = JSON.stringify(ticket?.content);
+      expect(paper).not.toContain(GUEST_CODE_SENTINEL);
+      expect(paper).not.toContain(QUAD_CODE_SENTINEL);
+    }
+  });
+});

@@ -12,7 +12,12 @@ import { ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { resolveTemplate } from '../passes/builder.ts';
 import type { Pass } from '../passes/repo-map.ts';
-import { openStored, readStoredPassJson, scanCodeOf } from '../passes/stored-pass-json.ts';
+import {
+  guestInputOf,
+  openStored,
+  readStoredPassJson,
+  scanCodeOf,
+} from '../passes/stored-pass-json.ts';
 import { passJsonAtVersion } from '../public/repo.ts';
 import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import { getOrgSettings } from '../settings/service.ts';
@@ -114,7 +119,7 @@ export async function paperTicket(
       TemplateManifest,
       'wallets' | 'behaviors' | 'inputs' | 'lookups' | 'scan' | 'display' | 'name' | 'bindings'
     >,
-    personalization: pass.personalization,
+    personalization: await guestInputOf(ctx, pass),
     scanCode,
     design: base,
     images,

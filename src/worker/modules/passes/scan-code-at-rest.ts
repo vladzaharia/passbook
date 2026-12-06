@@ -216,11 +216,39 @@ export function stripGuestJson<T extends PassJson>(stored: T): T {
 export const hasGuestSentinel = (json: unknown): boolean =>
   JSON.stringify(json).includes(GUEST_CODE_SENTINEL);
 
-/** The QuadCode text (`XXXX XXXX`, also unspaced) leaves the stored JSON, whichever way a template prints it. */
-export function toStoredQuadJson<T extends PassJson>(json: T, text: string): T {
+/** The keys of the fields a manifest binds to `{{pass.quadCode}}`, alone or inside a longer value. */
+export function quadFieldKeys(manifest: TemplateManifest): Set<string> {
+  const keys = new Set<string>();
+  for (const b of manifest.bindings ?? []) {
+    if (!('field' in b.to) || typeof b.value !== 'string' || !/pass\.quadCode\b/.test(b.value))
+      continue;
+    for (const k of [b.to.field].flat()) keys.add(k);
+  }
+  return keys;
+}
+
+/**
+ * The QuadCode text (`XXXX XXXX`, also unspaced) leaves the stored JSON, whichever way a template prints it.
+ * With a scope, neither half may survive in the fields bound to the code: a form the redaction missed fails
+ * closed instead of being stored.
+ */
+export function toStoredQuadJson<T extends PassJson>(
+  json: T,
+  text: string,
+  scope?: { keys: ReadonlySet<string> },
+): T {
   const spaced = redactSecret(QUAD_CODE_KIND, json, text);
   const pattern = new RegExp(escapeRegExp(text.replace(/\s+/g, '')), 'gi');
-  return mapStrings(spaced, (s) => s.replace(pattern, () => QUAD_CODE_KIND.sentinel)) as T;
+  const stored = mapStrings(spaced, (s) => s.replace(pattern, () => QUAD_CODE_KIND.sentinel)) as T;
+  if (scope) {
+    const left = text
+      .split(/\s+/)
+      .filter((h) => h.length > 0)
+      .map((h) => new RegExp(escapeRegExp(h), 'i'));
+    const checked = scopedStrings(stored, { keys: scope.keys, input: undefined });
+    if (checked.some((s) => left.some((re) => re.test(s)))) throw QUAD_CODE_KIND.reserved();
+  }
+  return stored;
 }
 
 /** The inverse of `toStoredQuadJson`: the text in place of the sentinel. */

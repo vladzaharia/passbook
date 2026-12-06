@@ -14,7 +14,7 @@ import { guestTextOfPass } from '../quad-codes/guest-text.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import { appliedBranding, readBranding } from './branding.ts';
 import { type PrefetchedAuthSeal, plainAuthToken } from './build-auth-token.ts';
-import { quadTextForBuild, usesQuadCode } from './build-quad.ts';
+import { altReadsScanCode, quadTextForBuild, usesQuadCode } from './build-quad.ts';
 import { type BuildInputs, readBuildInputs } from './build-reads.ts';
 import { brandedOverrides, withOverrides } from './builder-assets.ts';
 import { artifactOf, editPass, tenantOf } from './builder-finish.ts';
@@ -136,7 +136,7 @@ export async function buildArtifact(ctx: ServiceContext, input: BuildRequest): P
       ? held
       : await resolveTemplate(ctx, guested.orgId, guested.templateId, guested.templateVersion);
   const quad =
-    usesQuadCode(resolved.manifest) &&
+    (usesQuadCode(resolved.manifest) || altReadsScanCode(resolved.manifest)) &&
     !guested.guestText &&
     !(guested.rolling ?? false) &&
     !rollingOf(resolved.manifest)

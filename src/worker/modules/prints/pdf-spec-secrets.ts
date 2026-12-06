@@ -3,7 +3,12 @@ import type { PassJson } from '../../../passkit/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { lookupValueOf } from '../passes/scan-code.ts';
-import { openStored, readStoredPassJson, scanCodeOf } from '../passes/stored-pass-json.ts';
+import {
+  guestInputOf,
+  openStored,
+  readStoredPassJson,
+  scanCodeOf,
+} from '../passes/stored-pass-json.ts';
 import { passJsonAtVersion } from '../public/repo.ts';
 import type { DoorSecrets } from './pdf-spec-input.ts';
 import * as repo from './repo.ts';
@@ -23,7 +28,9 @@ export async function doorSecrets(ctx: ServiceContext, pass: Pass): Promise<Door
   const input = (manifest?.scan as { lookup?: { input?: unknown } } | undefined)?.lookup?.input;
   // The door's own reading of the value, so the guard and the door agree on what is a credential.
   const lookup =
-    typeof input === 'string' ? lookupValueOf(pass.personalization, input)?.trim() : undefined;
+    typeof input === 'string'
+      ? lookupValueOf(await guestInputOf(ctx, pass), input)?.trim()
+      : undefined;
   // A template that declares its lookup public prints it, and the alt text is often that value.
   const open = lookup !== undefined && manifest ? lookupIsPublic(manifest) : false;
   const barcodeMessages = [

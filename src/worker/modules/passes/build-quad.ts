@@ -12,6 +12,16 @@ import { planPassQuad } from '../quad-codes/service.ts';
 export const usesQuadCode = (manifest: TemplateManifest): boolean =>
   /pass\.quadCode\b/.test(JSON.stringify([manifest.bindings ?? [], manifest.display ?? null]));
 
+/** True when a barcode's alt text is bound to `{{pass.scanCode}}`: the build swaps it for the typed code. */
+export const altReadsScanCode = (manifest: TemplateManifest): boolean =>
+  (manifest.bindings ?? []).some(
+    (b) =>
+      'barcode' in b.to &&
+      b.to.prop === 'altText' &&
+      typeof b.value === 'string' &&
+      /pass\.scanCode\b/.test(b.value),
+  );
+
 /**
  * The QuadCode text for a build that reads `pass.quadCode`: the pass's live row when it was made for this scan
  * code, else the row the write that follows will plan (same generation and salt, so the signed text matches).

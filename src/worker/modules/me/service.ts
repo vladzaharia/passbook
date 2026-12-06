@@ -9,6 +9,7 @@ import { type HolderChannels, holderChannels, holderChannelsMany } from '../chan
 import { voidedAt } from '../events/repo-voided.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
 import { assetNamesOf } from '../passes/detail.ts';
+import { barcodeShown } from '../passes/holder-code.ts';
 import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
 import { passLinkToken } from '../passes/pass-links.ts';
 import { holderQuadCode, holderViewJson } from '../passes/rolling-holder.ts';
@@ -138,7 +139,7 @@ async function toPass(
       { voided: passJson.voided, expirationDate: passJson.expirationDate },
       ctx.clock.now(),
     );
-  if (!presentationEligible || !channels.mobile.on) {
+  if (!barcodeShown(presentationEligible, channels.mobile.on)) {
     delete passJson.barcode;
     delete passJson.barcodes;
   }
@@ -276,9 +277,14 @@ export async function getMyPass(ctx: ServiceContext, userId: string, passId: str
     if (sameSnapshot(row, current)) {
       const rolling = await rollingWalletState(ctx, { id: row.id, orgId: row.org_id });
       const holder = { id: row.id, orgId: row.org_id, mode: row.mode };
-      const quadCode = rolling
-        ? await holderQuadCode(ctx, holder)
-        : await quadCodeOfPass(ctx, { ...holder, scanCode: row.scan_code });
+      const quadCode = !barcodeShown(
+        pass.presentationEligible === true,
+        pass.channels?.mobile.on === true,
+      )
+        ? null
+        : rolling
+          ? await holderQuadCode(ctx, holder)
+          : await quadCodeOfPass(ctx, { ...holder, scanCode: row.scan_code });
       return { ...pass, support, rolling, quadCode };
     }
     if (attempt >= DETAIL_READS) {

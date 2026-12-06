@@ -91,6 +91,29 @@ export async function holderCodeAccess(
 }
 
 /**
+ * Whether the holder may be shown the typed QuadCode of this pass: only where the code route would answer, since
+ * showing the code is showing the barcode. The same gate as `holderCodeAccess`, never a second copy of it.
+ */
+export async function holderQuadShown(
+  ctx: ServiceContext,
+  pass: Pass,
+  req: { withholdLinked: boolean },
+): Promise<boolean> {
+  try {
+    await holderCodeAccess(ctx, pass, req);
+    return true;
+  } catch (error) {
+    if (error instanceof AppError && error.status === 404) return false;
+    throw error;
+  }
+}
+
+/** The barcode of a portal pass is kept only for a presentable pass whose mobile channel is on; Q follows it. */
+export function barcodeShown(presentationEligible: boolean, mobileOn: boolean): boolean {
+  return presentationEligible && mobileOn;
+}
+
+/**
  * A door view's model for rendering: the live view only where the code route would answer, else the plain
  * view. `rolling` stays as it was for the headers (a rolling pass is never saved).
  */

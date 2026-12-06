@@ -93,6 +93,21 @@ export interface PlannedPass {
   assets: ShippedAsset[];
 }
 
+/**
+ * A barcode's alt text is printed under the code and read by every wallet: where it holds the full scan code, that
+ * occurrence becomes the typed QuadCode, and with none the alt text is dropped.
+ */
+function swapAltCode(pass: PassJson, scanCode: string, quad: string | undefined): void {
+  const pattern = new RegExp(scanCode.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+  const entries = [pass.barcode, ...(Array.isArray(pass.barcodes) ? pass.barcodes : [])];
+  for (const entry of entries) {
+    if (!entry || typeof entry.altText !== 'string' || !pattern.test(entry.altText)) continue;
+    pattern.lastIndex = 0;
+    if (quad) entry.altText = entry.altText.replace(pattern, () => quad);
+    else delete entry.altText;
+  }
+}
+
 /** Everything up to and including validation. No I/O, no signing. */
 export function planPass(args: PlanInput & { signing?: SigningMaterial }): PlannedPass {
   const { template, input, server } = args;
@@ -112,6 +127,8 @@ export function planPass(args: PlanInput & { signing?: SigningMaterial }): Plann
     if (error instanceof Error) fail('TEMPLATE', `Binding failed: ${error.message}`);
     throw error;
   }
+
+  if (server.scanCode) swapAltCode(pass, server.scanCode, server.quadCode);
 
   const full = applyDefaults(template.manifest, input);
   for (const use of template.manifest.behaviors ?? []) {

@@ -60,6 +60,7 @@ export interface ScanKit extends Kit {
       /** Extra bindings after the base ones. */
       bindings?: TemplateManifest['bindings'];
       display?: TemplateManifest['display'];
+      email?: TemplateManifest['email'];
     },
   ): Promise<string>;
   /** A real pass through the service (scan code, barcode hash and pass.json all written). */
@@ -241,6 +242,7 @@ export async function setupScanKit(options: Parameters<typeof setupKit>[0] = {})
         ],
         scan,
         ...(options.display ? { display: options.display } : {}),
+        ...(options.email ? { email: options.email } : {}),
         ...(options.paper ? { paper: options.paper } : {}),
       } as TemplateManifest;
       const resolved = kit.registry.add({

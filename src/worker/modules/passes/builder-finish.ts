@@ -16,6 +16,9 @@ import type { AssetRow } from './repo-history-assets.ts';
 import { barcodeHashOf, lookupHashOf, lookupValueOf } from './scan-code.ts';
 import {
   guestFieldKeys,
+  hasQuadSentinel,
+  QUAD_CODE_KIND,
+  quadFieldKeys,
   type StoredPassJson,
   toStoredGuestJson,
   toStoredPassJson,
@@ -109,8 +112,13 @@ export async function artifactOf(input: {
         input: req.displayInput ?? req.personalization,
       })
     : redacted;
+  // The sentinel is the server's, whatever the template reads: no input may carry it.
+  if (hasQuadSentinel([plainPassJson, req.personalization, req.displayInput]))
+    throw QUAD_CODE_KIND.reserved();
   // The QuadCode is derived at emit too: the stored form holds only its sentinel.
-  const storedPassJson = req.quadText ? toStoredQuadJson(guarded, req.quadText) : guarded;
+  const storedPassJson = req.quadText
+    ? toStoredQuadJson(guarded, req.quadText, { keys: quadFieldKeys(resolved.manifest) })
+    : guarded;
   return {
     bytes: input.bytes,
     previewOnly: input.previewOnly,
