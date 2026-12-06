@@ -42,7 +42,7 @@ describe('print design slots: label, order, locks', () => {
       expect(s.hideable).toBe(!s.locked);
       expect(s.editable).toBe(!s.locked);
     }
-    expect(all.some((s) => s.type === 'typed' && s.label === 'QuadCode')).toBe(true);
+    expect(all.some((s) => s.type === 'typed' && s.label === 'Pass code')).toBe(true);
     expect(all.some((s) => s.type === 'meta' && s.label === 'Footer')).toBe(true);
     expect(all.some((s) => s.hideable)).toBe(true);
   });

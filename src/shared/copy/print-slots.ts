@@ -1,7 +1,7 @@
 /** Names of a print design's fixed slots, by slot id first, then by slot type. */
 const BY_ID: Record<string, string> = {
   code: 'Code',
-  typed: 'QuadCode',
+  typed: 'Pass code',
   meta: 'Footer',
   credit: 'Footer',
   title: 'Title',
@@ -22,7 +22,7 @@ const BY_ID: Record<string, string> = {
 
 const BY_TYPE: Record<string, string> = {
   code: 'Code',
-  typed: 'QuadCode',
+  typed: 'Pass code',
   credit: 'Footer',
   meta: 'Footer',
   photo: 'Photo',

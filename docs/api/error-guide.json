@@ -678,7 +678,7 @@
     "retryable": false
   },
   "CHANNEL_CLAIMED_ROTATE": {
-    "title": "QuadCode not replaced",
+    "title": "Pass code not replaced",
     "when": "The pass has a copy on a phone and its code could not be replaced yet.",
     "fix": "Send the request again.",
     "retryable": true
@@ -5510,7 +5510,7 @@
   "BADGE_PASS_DISOWNED": {
     "title": "Badge reported as not theirs",
     "when": "The holder reported an approval made with this pass as not theirs, and the pass still has the same code.",
-    "fix": "Rotate the QuadCode, then link the pass again.",
+    "fix": "Rotate the pass code, then link the pass again.",
     "retryable": false
   },
   "OVERRIDE_FACTOR": {

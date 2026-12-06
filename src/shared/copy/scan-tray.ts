@@ -3,7 +3,7 @@ export const SCAN_TRAY_COPY = {
   enterCode: 'Enter code',
   field: 'Name, email or code',
   fieldCode: 'Code',
-  codeLabel: 'QuadCode',
+  codeLabel: 'Pass code',
   lookUp: 'Look up',
   notRecognised: 'Code not recognised. Check it and try again.',
   several: 'More than one pass. Search by name.',
