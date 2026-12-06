@@ -159,6 +159,16 @@ describe('native shell', () => {
     expect(deviceMode.mock.calls[1]?.[0]).toMatchObject({ event: 'power', pct: 80 });
   });
 
+  it('hands the thermal state on a power event to the hook', () => {
+    const deviceMode = vi.fn();
+    const { ready, emit } = setup({ deviceMode });
+    ready(['deviceMode', 'power']);
+    emit({ event: 'power', pct: 80, charging: false, thermalState: 'slow' });
+    emit({ event: 'power', pct: 80, charging: false, thermalState: 'hot' });
+    expect(deviceMode).toHaveBeenCalledTimes(1);
+    expect(deviceMode.mock.calls[0]?.[0]).toMatchObject({ thermalState: 'slow' });
+  });
+
   it('logs a code and ignores malformed or unadvertised shell events', () => {
     const crashReports = vi.fn();
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});

@@ -20,6 +20,7 @@ import { useScanMachine } from './machine/use-scan-machine.ts';
 import { LazyOperatorPanel } from './operator/lazy-operator-panel.tsx';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
+import { useThermalState } from './platform/thermal-state.ts';
 import { useVerdictHaptic } from './platform/use-verdict-haptic.ts';
 import { canPractise } from './practice/live-guard.ts';
 import { DeskPracticeProvider } from './practice-ui/desk-signal.tsx';
@@ -124,6 +125,7 @@ export function ScanLoop({
     scopeDirection: s.scope.direction,
     hosts: !workspace,
   });
+  const heat = useThermalState();
   const tags = useTagUi({ runtime, session, api, state: s, result, open, dispatch });
   const { practice, acc } = useLoopLayers({
     ...{ api, session, s, runtime, workspace },
@@ -214,6 +216,11 @@ export function ScanLoop({
       tint={tags.tint ?? view.tint}
       tintKey={result?.requestId}
       look={{ sun: s.prefs.sunlight, leftHand: s.prefs.leftHand }}
+      thermal={
+        heat === 'nominal'
+          ? undefined
+          : { level: heat, onCameraOff: () => runtime.camera.stop(), onType: () => open(true) }
+      }
       {...(tintDismisses(handheld, result, Boolean(s.overlay || tags.card))
         ? { onRetract: () => dispatch({ type: 'dismiss' }) }
         : {})}
