@@ -8,7 +8,8 @@ import type { Flow } from './staff-kit-practice-flow.ts';
 import type { PracticeInput } from './staff-kit-practice-input.ts';
 import { type PackParts, pageRef, roleChip, rolesOf } from './staff-kit-practice-meet-cover.ts';
 import { heading, words } from './staff-kit-practice-meet-ui.ts';
-import { chipSize, speech } from './staff-kit-shapes.ts';
+import { chipSize } from './staff-kit-shapes.ts';
+import { speech } from './staff-kit-stage.ts';
 import { pt, typeStyle } from './staff-kit-tokens.ts';
 
 const span = (r: [number, number]): string =>

@@ -6,6 +6,7 @@ import { embedFonts } from './pdf-fonts.ts';
 import { Pen, PT } from './pdf-kit.ts';
 import { pdfText } from './pdf-read.ts';
 import { layoutPracticePack, renderPracticePack } from './staff-kit-practice.ts';
+import { MEET_COPY } from './staff-kit-practice-copy-meet.ts';
 import { practiceInput } from './staff-kit-practice-fixtures.ts';
 import { KIT_PAPER_MM } from './staff-kit-tokens.ts';
 
@@ -86,9 +87,11 @@ describe('the Practice pack', () => {
       { lossy: false },
       size.h,
     );
-    const { pages } = layoutPracticePack(pen, 'letter', practiceInput('typical'));
+    const flow = layoutPracticePack(pen, 'letter', practiceInput('typical'));
+    // G Accepted passes signs off with its own Trainer strip, outside the round tables.
+    const g = flow.sections.find((s) => s.name === MEET_COPY.accepted.title)?.pages ?? [];
     const xs = new Set<number>();
-    for (const p of pages)
+    for (const p of flow.pages.filter((q) => !g.includes(q)))
       for (const it of p.items)
         if (it.k === 'text' && it.text === 'Trainer') xs.add(Math.round(it.x * 100));
     expect(xs.size).toBe(1);

@@ -9,7 +9,8 @@ import { TABLE_COPY, chip as titlePill } from './staff-kit-practice-table.ts';
 import { runIn } from './staff-kit-shapes.ts';
 import { pt, typeStyle } from './staff-kit-tokens.ts';
 
-type CodeRow = readonly [string, string, string, string];
+/** Name, looks like, you do, failures (one per line), then optional plain lines under you do. */
+type CodeRow = readonly [string, string, string, string, string?];
 const FR = [0.19, 0.26, 0.22, 0.33];
 const GAP = pt(12);
 
@@ -24,7 +25,7 @@ function colX(f: Flow): { x: number; w: number }[] {
 }
 
 /** One code: icon over its name, how it looks, what you do (bold), then each failure as a bold head and its line. Returns the height; draws only when `draw`. */
-function row(f: Flow, icon: string, r: CodeRow, y: number, draw: boolean): number {
+function row(f: Flow, icon: string, r: CodeRow, y: number, draw: boolean, sample = ''): number {
   const p = f.page;
   const k = f.meta.size === 'large' ? 1.1 : 1;
   const name = { ...typeStyle('heading', f.meta.size), size: pt(14 * k), lh: 1.2 };
@@ -47,8 +48,14 @@ function row(f: Flow, icon: string, r: CodeRow, y: number, draw: boolean): numbe
     p.para(r[2], c2.x, top, c2.w, bold);
   }
   const h0 = ic + pt(5) + p.pen.paraHeight(r[0], c0.w, name);
-  const h1 = p.pen.paraHeight(r[1], c1.w, body);
-  const h2 = p.pen.paraHeight(r[2], c2.w, bold);
+  let h1 = p.pen.paraHeight(r[1], c1.w, body);
+  if (sample) h1 += pt(4) + codeSample(f, sample, c1.x, top + h1 + pt(4), draw);
+  let h2 = p.pen.paraHeight(r[2], c2.w, bold);
+  for (const l of r[4]?.split('\n') ?? []) {
+    h2 += pt(4);
+    if (draw) p.para(l, c2.x, top + h2, c2.w, fail);
+    h2 += p.pen.paraHeight(l, c2.w, fail);
+  }
   let h3 = 0;
   for (const l of r[3].split('\n')) {
     const [head = '', ...rest] = l.split(' · ');
@@ -62,6 +69,20 @@ function row(f: Flow, icon: string, r: CodeRow, y: number, draw: boolean): numbe
     h3 += hh + pt(3);
   }
   return Math.max(h0, h1, h2, h3) + pt(20);
+}
+
+/** A pass code in mono type, digits in the brand colour and letters in ink. Returns the height. */
+function codeSample(f: Flow, code: string, x: number, y: number, draw: boolean): number {
+  const st = { ...typeStyle('body', f.meta.size), font: 'mono' as const, size: pt(15) };
+  if (draw) {
+    let cx = x;
+    for (const ch of code) {
+      const color = /[0-9]/.test(ch) ? ruleColor(f.meta) : COLORS.ink;
+      f.page.text(ch, cx, y, { ...st, color });
+      cx += f.page.pen.measure(ch, st);
+    }
+  }
+  return f.page.pen.lineHeight(st);
 }
 
 /** The column heads in eyebrow type over a 1 pt ink rule. */
@@ -91,18 +112,21 @@ export function codesPage(f: Flow, input: PracticeInput): void {
     ...(facts.quad ? [['rectangle-ellipsis', c.quad] as [string, CodeRow]] : []),
     ...(facts.print ? [['file-text', c.print] as [string, CodeRow]] : []),
   ];
-  f.join(c.title, MEET_COPY.part.meet, pt(70) + row(f, 'wallet-cards', c.wallet, 0, false));
-  titlePill(f, `${MEET_COPY.rehearsal} · 1 ${TABLE_COPY.minutes}`);
+  const sampleOf = (r: CodeRow): string => (r === c.quad ? c.sample : '');
   const lead = { ...typeStyle('body', f.meta.size), font: 'semibold' as const, size: pt(12) };
+  // The page never splits: the whole table joins the page above or starts its own.
+  const all = rows.reduce((h, [ic, r]) => h + row(f, ic, r, 0, false, sampleOf(r)), 0);
+  f.join(c.title, MEET_COPY.part.meet, pt(110) + all);
+  titlePill(f, `${MEET_COPY.rehearsal} · 1 ${TABLE_COPY.minutes}`);
   f.y += f.page.para(c.lead, f.g.x, f.y, f.g.w, lead) + pt(12);
   head(f);
   rows.forEach(([icon, r], i) => {
-    const h = row(f, icon, r, 0, false);
+    const h = row(f, icon, r, 0, false, sampleOf(r));
     const before = f.page;
     f.need(h);
     if (f.page !== before) head(f);
     else if (i > 0) f.page.line(f.g.x, f.y, f.g.x + f.g.w, f.y, COLORS.hair, pt(0.75));
-    row(f, icon, r, f.y, true);
+    row(f, icon, r, f.y, true, sampleOf(r));
     f.y += h;
   });
   f.y += pt(4);

@@ -94,10 +94,19 @@ export function phoneScreen(
   art: PassArt,
   box: { x: number; y: number; w: number; h: number },
   code: string | undefined,
+  time?: string,
 ): void {
   const { page } = f;
-  const { x, y, w, h } = box;
+  const { x, w, h } = box;
   page.rect(box, { stroke: '#14141a', w: pt(1.25), r: 7 * (w / 71.5) });
+  let y = box.y;
+  if (time) {
+    const st = { ...typeStyle('caption', f.meta.size), font: 'semibold' as const };
+    page.text(time, x + 5, y + 3.5, st);
+    page.rect({ x: x + w / 2 - 6, y: y + 3.5, w: 12, h: 3 }, { fill: '#14141a', r: 1.5 });
+    page.rect({ x: x + w - 11, y: y + 4.2, w: 6, h: 2.4 }, { stroke: '#14141a', w: pt(0.9), r: 1 });
+    y += 7;
+  }
   const ix = x + 3;
   const iw = w - 6;
   if (id === 'email') {
@@ -110,7 +119,7 @@ export function phoneScreen(
     top += 5;
   }
   const o = code ? codeBox(f, code) : 0;
-  const faceH = Math.min(h - (top - y) - 6, code ? o + 2 * BRACKET + 50 : 70);
+  const faceH = Math.min(h - (top - box.y) - 6, code ? o + 2 * BRACKET + 50 : 70);
   passFace(f, art, { x: ix, y: top, w: iw, h: faceH }, code);
 }
 

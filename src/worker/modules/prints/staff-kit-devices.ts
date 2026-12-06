@@ -9,7 +9,7 @@ export type DeviceKind = 'scanner' | 'operator' | 'monitor' | 'marquee' | 'lobby
 const n = (v: number): string => (Math.round(v * 1000) / 1000).toString();
 
 /**
- * A device drawn in line art inside a `s` mm square at x, y: the phone with its aim, the desk window,
+ * A device drawn in line art inside a `s` mm square at x, y: the camera-first phone with its aim and input bar, the desk window,
  * the board, the guest-facing screen, the kiosk, the two-screen Duo and the roll-call siren.
  * `accent` marks the part the device is known by (the aim, the guest, the second screen).
  */
@@ -44,13 +44,15 @@ export function deviceIcon(
     case 'scanner': {
       box(14, 2, 20, 44, 4);
       for (const [cx, cy, dx, dy] of [
-        [18, 9, 1, 1],
-        [30, 9, -1, 1],
-        [18, 27, 1, -1],
-        [30, 27, -1, -1],
+        [18, 11, 1, 1],
+        [30, 11, -1, 1],
+        [18, 29, 1, -1],
+        [30, 29, -1, -1],
       ] as const)
         ink(`M${cx} ${cy + dy * 3}L${cx} ${cy}L${cx + dx * 3} ${cy}`, { color: accent });
-      box(18, 33, 12, 7, 1.5);
+      ink('M14 36H34');
+      box(17, 38.5, 5, 5, 2.5, true);
+      box(24.5, 38.5, 7, 5, 2.5);
       return;
     }
     case 'operator': {

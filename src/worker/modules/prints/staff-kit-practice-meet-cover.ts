@@ -9,7 +9,8 @@ import { MEET_COPY } from './staff-kit-practice-copy-meet.ts';
 import { factsOf } from './staff-kit-practice-facts.ts';
 import type { Flow } from './staff-kit-practice-flow.ts';
 import type { PracticeInput } from './staff-kit-practice-input.ts';
-import { type ChipStyle, chip, chipSize, speech, stageFrame } from './staff-kit-shapes.ts';
+import { type ChipStyle, chip, chipSize } from './staff-kit-shapes.ts';
+import { speech, stageFrame } from './staff-kit-stage.ts';
 import { pt, typeStyle } from './staff-kit-tokens.ts';
 
 /** Where each part of the pack sits, 1-based page numbers. */

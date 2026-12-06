@@ -54,7 +54,7 @@ function cell(f: Flow, c: Cell, x: number, y: number, w: number, h: number | nul
     verdictShape(f.page, c.rule.shape, c.rule.tone, x + pad, y + pad, s);
   }
   let cy = y + pad - pt(1);
-  const put = (t: string, st: typeof head): void => {
+  const put = (t: string, st: Parameters<typeof f.page.para>[4]): void => {
     if (draw) f.page.para(t, tx, cy, tw, st);
     cy += f.page.pen.paraHeight(t, tw, st);
   };

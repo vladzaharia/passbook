@@ -1,6 +1,7 @@
 import { SCAN_REASON_COPY } from '../../../shared/copy/scan.ts';
 import { CUSTOMER_COPY, CUSTOMER_REASON_SUB } from '../../../shared/copy/scan-customer.ts';
 import { OPERATOR_COPY } from '../../../shared/copy/scan-operator.ts';
+import { SCAN_TAG_COPY } from '../../../shared/copy/scan-tags.ts';
 import { fillExample } from './staff-kit-practice-copy.ts';
 
 /** A reason as the screen shows it, "Headline · Sub"; a code row joins several with newlines. */
@@ -19,6 +20,7 @@ export const MEET_COPY = {
   read: 'read',
   rehearsal: 'Rehearsal',
   min: 'min',
+  sec: 's',
   page: 'p',
   forLabel: 'For',
   inGuide: 'In this guide',
@@ -157,6 +159,10 @@ export const MEET_COPY = {
       'A card, fob, sticker or wristband with the seal.',
       'Hold it to the top of the phone.',
       [reason('tag_invalid'), reason('tag_lost'), reason('tag_not_allowed')].join('\n'),
+      [
+        `iPhone: tap ${SCAN_TAG_COPY.tag.readButton} first.`,
+        `Reader: ${SCAN_TAG_COPY.tag.usb}.`,
+      ].join('\n'),
     ],
     basic: [
       'Basic tag',
@@ -164,8 +170,10 @@ export const MEET_COPY = {
       'Tap it, then look at the photo.',
       [reason('tag_invalid'), reason('tag_lost')].join('\n'),
     ],
+    /** A made-up pass code: two groups of four, digits in the brand colour. */
+    sample: 'H6K3 4V5J',
     quad: [
-      'QuadCode',
+      'Pass code',
       'Two groups of four, printed under the code.',
       'Tap Look up. Type it.',
       reason('ambiguous'),
@@ -186,10 +194,11 @@ export const MEET_COPY = {
     onTablet: 'On a tablet',
     onPhone: 'On a phone',
     formsOf: 'The forms of one pass',
-    dock: 'The stack at the end of the dock.',
+    bar: 'The wallet in the bottom bar.',
+    tap: 'Tap',
     thisPass: 'The pass you just scanned. The camera stays live.',
     tapWallet: 'Tap the wallet',
-    swipe: 'Swipe, or tap the arrow.',
+    swipe: 'Swipe, or tap ›.',
     ask: {
       wallet: 'Scan the code on the pass.',
       email: 'Ask them to tap Open your pass.',
@@ -198,6 +207,12 @@ export const MEET_COPY = {
       paper: 'Scan the code on the paper.',
     },
     openPass: 'Open your pass',
+    noCode: 'No code here',
+    // The scanner's own words (ACCEPTED_COPY in src/web/scan/accepted/copy.ts); the Worker cannot import web code.
+    thisPassChip: 'This pass',
+    next: 'Next pass',
+    count: (n: number) => `Accepted passes · ${n}`,
+    position: (i: number, n: number) => `${i} of ${n}`,
     forms: {
       wallet: 'In the wallet',
       email: 'In the email',

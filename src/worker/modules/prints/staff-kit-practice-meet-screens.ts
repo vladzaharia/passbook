@@ -42,7 +42,7 @@ function device(
   const val = typeStyle('body', f.meta.size);
   const note = typeStyle('body', f.meta.size, COLORS.muted);
   const labelW = pt(66);
-  let cy = y + pt(12);
+  let cy = y + pt(10);
   if (draw) deviceIcon(p, kind, x, cy, icon, ruleColor(f.meta));
   const put = (t: string, st: typeof val, px = tx, pw = tw): number => {
     const h = p.pen.paraHeight(t, pw, st);
@@ -62,7 +62,7 @@ function device(
 /** "This device is a screen": a drawn screen beside the line that only an admin changes a device. */
 function fixedBox(f: Flow): void {
   const p = f.page;
-  const pad = pt(12);
+  const pad = pt(10);
   const head = { ...typeStyle('heading', f.meta.size), size: pt(13), lh: 1.2 };
   const line = { ...typeStyle('body', f.meta.size), font: 'semibold' as const };
   const t1 = { ...typeStyle('body', f.meta.size), font: 'semibold' as const };
@@ -72,7 +72,7 @@ function fixedBox(f: Flow): void {
       p.pen.measure(SCAN_COPY.boot.screenOnlyTitle, t1),
       p.pen.measure(SCAN_COPY.boot.screenOnlyLine, t2),
     ) + pt(22);
-  const sh = pt(64);
+  const sh = pt(46);
   const h = sh + 2 * pad;
   f.need(h + pt(8));
   const y = f.y + pt(6);
