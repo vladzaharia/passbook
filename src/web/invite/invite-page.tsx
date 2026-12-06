@@ -5,7 +5,7 @@ import { Turnstile } from '../portal/turnstile.tsx';
 import { Button, Callout, Skeleton } from '../ui/index.ts';
 import { Wordmark } from '../ui/layout/wordmark.tsx';
 import { LegalLinks } from '../ui/legal-links.tsx';
-import { SIGN_IN_HREF, useInvite } from './use-invite.ts';
+import { POLARIS_HREF, SIGN_IN_HREF, useInvite } from './use-invite.ts';
 
 /**
  * The one invitation page, for member and developer invitations. It reads the secret from the fragment, names the
@@ -105,9 +105,7 @@ function Body({ invite }: { invite: ReturnType<typeof useInvite> }) {
             </Button>
           ) : (
             <Button asChild>
-              <a href={SIGN_IN_HREF} onClick={invite.stash}>
-                {copy.signIn}
-              </a>
+              <a href={POLARIS_HREF}>{copy.signIn}</a>
             </Button>
           )}
         </>
