@@ -2,8 +2,10 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   fixtures,
   makeOrg,
+  makePass,
   makeScanStaff,
   makeSession,
+  makeTemplate,
   makeUser,
 } from '../../../../test/helpers/index.ts';
 import type { MyAccess } from '../../../shared/contracts/index.ts';
@@ -119,7 +121,7 @@ describe('GET /me/access', () => {
     ]);
   });
 
-  it('ignores a disabled staff link and an ended membership', async () => {
+  it('ignores a disabled staff link', async () => {
     const fx = f();
     const user = await makeUser(fx);
     const session = await makeSession(fx, { userId: user.id });
@@ -127,6 +129,81 @@ describe('GET /me/access', () => {
     const staff = await makeScanStaff(fx, { orgId: org.id, disabled: true });
     await run(h.env.DB, 'UPDATE scan_staff SET user_id = ? WHERE id = ?', [user.id, staff.id]);
     expect((await read(session.headers)).orgs).toEqual([]);
+  });
+
+  it('drops an org once the membership ends', async () => {
+    const fx = f();
+    const user = await makeUser(fx);
+    const session = await makeSession(fx, { userId: user.id });
+    const org = await makeOrg(fx, { name: 'Left' });
+    await member(user.id, org.id, ['manager']);
+    expect((await read(session.headers)).orgs).toHaveLength(1);
+    await run(h.env.DB, 'UPDATE org_memberships SET revoked_at = ? WHERE user_id = ?', [
+      h.clock.now(),
+      user.id,
+    ]);
+    expect((await read(session.headers)).orgs).toEqual([]);
+  });
+
+  it('shows a badge-only org and no Staff role, and drops it when the pass is deleted', async () => {
+    const fx = f();
+    const user = await makeUser(fx);
+    const session = await makeSession(fx, { userId: user.id });
+    const org = await makeOrg(fx, { name: 'Badge Co' });
+    const pass = await makePass(fx, {
+      orgId: org.id,
+      template: makeTemplate({ id: `tpl-${fx.ids.id()}` }).resolved,
+      ownerUserId: user.id,
+    });
+    const staff = await makeScanStaff(fx, { orgId: org.id, role: 'manager' });
+    await run(
+      h.env.DB,
+      `INSERT INTO scan_staff_badges (id, org_id, staff_id, pass_id, mode, created_at) VALUES (?, ?, ?, ?, ?, 1)`,
+      [fx.ids.id(), org.id, staff.id, pass.id, 'live'],
+    );
+    const body = await read(session.headers);
+    expect(body.orgs[0]).toMatchObject({
+      name: 'Badge Co',
+      staff: { station: 'manager', via: 'badge' },
+      via: { kind: 'staff', at: null },
+    });
+    expect(body.platform).toEqual([]);
+    await run(h.env.DB, 'UPDATE passes SET deleted_at = ? WHERE id = ?', [h.clock.now(), pass.id]);
+    const after = await read(session.headers);
+    expect(after.orgs).toEqual([]);
+    expect(after.platform).toEqual([]);
+  });
+
+  it('gives no Staff role for a link in a sandbox org', async () => {
+    const fx = f();
+    const user = await makeUser(fx);
+    const session = await makeSession(fx, { userId: user.id });
+    const org = await makeOrg(fx, { name: 'Sandbox', kind: 'developer' });
+    const staff = await makeScanStaff(fx, { orgId: org.id, role: 'door' });
+    await run(h.env.DB, 'UPDATE scan_staff SET user_id = ? WHERE id = ?', [user.id, staff.id]);
+    const body = await read(session.headers);
+    expect(body.orgs[0]?.staff).toMatchObject({ via: 'link' });
+    expect(body.platform).toEqual([]);
+  });
+
+  it('does not count a personal org as Console Access', async () => {
+    const fx = f();
+    const user = await makeUser(fx);
+    const session = await makeSession(fx, { userId: user.id, roles: ['user', 'personal'] });
+    const org = await makeOrg(fx, { name: 'Mine', personalUserId: user.id });
+    await member(user.id, org.id, ['org_admin']);
+    const body = await read(session.headers);
+    expect(body.platform.map((p) => p.role)).toEqual(['personal']);
+  });
+
+  it('reads Manage on every area for an Admin', async () => {
+    const fx = f();
+    const user = await makeUser(fx);
+    const session = await makeSession(fx, { userId: user.id });
+    const org = await makeOrg(fx, { name: 'Admin Co' });
+    await member(user.id, org.id, ['org_admin']);
+    const areas = areaMap((await read(session.headers)).orgs[0]?.areas ?? []);
+    expect(Object.values(areas).every((level) => level === 'manage')).toBe(true);
   });
 
   it('marks a personal org and shows platform admin as all orgs', async () => {
