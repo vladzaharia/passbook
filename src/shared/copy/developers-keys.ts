@@ -14,7 +14,7 @@ export const KEYS_COPY = {
   limit: 'Key limit reached. Revoke one first.',
   columns: { key: 'Key', access: 'Access', expires: 'Expires', used: 'Last used' },
   never: 'Never',
-  rolling: 'Rolling',
+  rolling: 'LiveCode',
   expired: 'Expired',
   roll: 'Roll',
   more: 'More',

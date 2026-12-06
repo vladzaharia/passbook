@@ -660,9 +660,12 @@
   "billing get /billing/quotes/{id}": [
     "QUOTE_NOT_FOUND"
   ],
-  "billing get /billing/statements": [],
+  "billing get /billing/statements": [
+    "UNAUTHENTICATED"
+  ],
   "billing get /billing/statements/{sid}": [
-    "STATEMENT_NOT_FOUND"
+    "STATEMENT_NOT_FOUND",
+    "UNAUTHENTICATED"
   ],
   "billing get /orgs/{id}/billing/credits": [
     "ORG_NOT_FOUND"
@@ -4831,6 +4834,17 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "nfc-programs post /tag-programs": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "TAGS_OFF",
+    "TAG_PROGRAM_FAILED",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "nfc-tags delete /bindings/{bindingId}": [
     "CONFLICT",
     "CONSOLE_ACCESS_REQUIRED",
@@ -5648,6 +5662,7 @@
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
     "SANDBOX_TEST_ONLY",
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
@@ -7973,6 +7988,7 @@
     "ORG_SLUG_RESERVED",
     "ORG_SLUG_TAKEN",
     "PERSON_REQUIRED",
+    "PLATFORM_ADMIN_REQUIRED",
     "PLATFORM_INVITE_PENDING",
     "PROVISION_ORG_NOT_FOUND",
     "PROVISION_ORG_PERSONAL",
@@ -8002,6 +8018,7 @@
     "ORG_SLUG_RESERVED",
     "ORG_SLUG_TAKEN",
     "PERSON_REQUIRED",
+    "PLATFORM_ADMIN_REQUIRED",
     "PLATFORM_INVITE_CONFLICT",
     "PLATFORM_INVITE_PENDING",
     "PROVISION_ORG_NOT_FOUND",
@@ -9428,6 +9445,29 @@
     "SCAN_CREDENTIAL_CHANGED",
     "SCAN_LIVE_ORIGIN",
     "SCREEN_REQUIRED"
+  ],
+  "scan get /accepted-passes": [
+    "ACCEPTED_SCOPE_INVALID",
+    "IDENTITY_BRAND_MISMATCH",
+    "IDENTITY_EXPIRED",
+    "IDENTITY_NOT_CONFIGURED",
+    "IDENTITY_NOT_FOUND",
+    "IDENTITY_RETIRED",
+    "ORG_NOT_FOUND",
+    "SCANNER_UNAUTHENTICATED",
+    "STAFF_DEVICE_REQUIRED",
+    "TEMPLATE_NOT_FOUND"
+  ],
+  "scan get /accepted-passes/{templateId}/assets/{name}": [
+    "ASSET_NOT_FOUND",
+    "IDENTITY_BRAND_MISMATCH",
+    "IDENTITY_EXPIRED",
+    "IDENTITY_NOT_CONFIGURED",
+    "IDENTITY_NOT_FOUND",
+    "IDENTITY_RETIRED",
+    "SCANNER_UNAUTHENTICATED",
+    "STAFF_DEVICE_REQUIRED",
+    "TEMPLATE_NOT_FOUND"
   ],
   "scan get /activity": [
     "ACTOR_CHANGED",
@@ -11395,6 +11435,54 @@
     "TAG_JOB_ENDED",
     "TAG_JOB_NOT_FOUND"
   ],
+  "scan post /tag-jobs/{id}/tags": [
+    "CONFLICT",
+    "INVALID_API_KEY",
+    "PASS_NOT_FOUND",
+    "SCANNER_NOT_FOUND",
+    "SCANNER_UNAUTHENTICATED",
+    "TAGS_OFF",
+    "TAG_ASSIGN_FORBIDDEN",
+    "TAG_ASSURANCE_LOW",
+    "TAG_JOB_ENDED",
+    "TAG_JOB_MISMATCH",
+    "TAG_JOB_NOT_FOUND",
+    "TAG_KEY_LIMITED",
+    "TAG_LIMIT",
+    "TAG_LOCK_FORBIDDEN",
+    "TAG_NO_ACCOUNT",
+    "TAG_PASSWORD_LOCKED",
+    "TAG_PASS_EXPIRED",
+    "TAG_READ_ONLY",
+    "TAG_SECURE_NEEDS_TAP",
+    "TAG_TOO_SMALL",
+    "TAG_TYPED_OFF",
+    "TAG_TYPE_ARCHIVED",
+    "TAG_TYPE_CHOOSE",
+    "TAG_TYPE_LIMIT",
+    "TAG_TYPE_MISMATCH",
+    "TAG_TYPE_NOT_FOUND",
+    "TAG_TYPE_SCOPE",
+    "TAG_TYPE_SET",
+    "TAG_TYPE_SYSTEM",
+    "TAG_UID_RANDOM",
+    "TAG_UNREADABLE",
+    "TAG_UNSUPPORTED",
+    "TAG_USE_MISMATCH",
+    "TAG_WRITE_BUSY",
+    "TAG_WRITE_EXPIRED"
+  ],
+  "scan post /tag-programs": [
+    "INVALID_API_KEY",
+    "SCANNER_NOT_FOUND",
+    "SCANNER_UNAUTHENTICATED",
+    "TAGS_OFF",
+    "TAG_JOB_ENDED",
+    "TAG_JOB_MISMATCH",
+    "TAG_JOB_NOT_FOUND",
+    "TAG_JOB_REQUIRED",
+    "TAG_PROGRAM_FAILED"
+  ],
   "scan post /tags/bind": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
@@ -11487,41 +11575,8 @@
     "TAG_UID_RANDOM",
     "TAG_UNREADABLE"
   ],
-  "scan post /tags/writes": [
-    "CONFLICT",
-    "PASS_NOT_FOUND",
-    "SCANNER_UNAUTHENTICATED",
-    "TAGS_OFF",
-    "TAG_ASSIGN_FORBIDDEN",
-    "TAG_ASSURANCE_LOW",
-    "TAG_KEY_LIMITED",
-    "TAG_LIMIT",
-    "TAG_LOCK_FORBIDDEN",
-    "TAG_NO_ACCOUNT",
-    "TAG_PASS_EXPIRED",
-    "TAG_READ_ONLY",
-    "TAG_SCANNER_ONLY",
-    "TAG_SECURE_NEEDS_TAP",
-    "TAG_TOO_SMALL",
-    "TAG_TYPED_OFF",
-    "TAG_TYPE_ARCHIVED",
-    "TAG_TYPE_CHOOSE",
-    "TAG_TYPE_LIMIT",
-    "TAG_TYPE_MISMATCH",
-    "TAG_TYPE_NOT_FOUND",
-    "TAG_TYPE_SCOPE",
-    "TAG_TYPE_SET",
-    "TAG_TYPE_SYSTEM",
-    "TAG_UID_RANDOM",
-    "TAG_UNREADABLE",
-    "TAG_UNSUPPORTED",
-    "TAG_USE_MISMATCH",
-    "TAG_WRITE_BUSY",
-    "TAG_WRITE_EXPIRED"
-  ],
   "scan post /tags/writes/{id}/abort": [
     "SCANNER_UNAUTHENTICATED",
-    "TAG_ASSIGN_FORBIDDEN",
     "TAG_NOT_FOUND",
     "TAG_SCANNER_ONLY"
   ],
@@ -13055,20 +13110,6 @@
     "SCAN_MODE_LIVE_ONLY",
     "STAFF_NOT_BOUND",
     "UNAUTHENTICATED",
-    "WORKBENCH_TEST_ONLY"
-  ],
-  "scanners post /{id}/staff-kit/door-guide": [
-    "CONSOLE_ACCESS_REQUIRED",
-    "FORBIDDEN",
-    "NOT_FOUND",
-    "ORG_FORBIDDEN",
-    "ORG_NOT_FOUND",
-    "SANDBOX_TEST_ONLY",
-    "SCANNER_NOT_FOUND",
-    "SCANNING_SESSION_ARCHIVED",
-    "SCANNING_SESSION_NOT_FOUND",
-    "UNAUTHENTICATED",
-    "VALIDATION",
     "WORKBENCH_TEST_ONLY"
   ],
   "scanners post /{id}/token": [

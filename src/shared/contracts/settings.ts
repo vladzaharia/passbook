@@ -4,8 +4,8 @@ import { strictEmail } from '../email.ts';
 import { checkFromName } from '../email-from-name.ts';
 import { DATA_CLASSES, type RetentionClass } from '../privacy/data-classes.ts';
 import { DEFAULT_TIME_ZONE } from '../time-zone.ts';
+import { AcceptedCodesSchema } from './accepted-codes.ts';
 import {
-  AccessMinimumSchema,
   AssuranceLevelSchema,
   DEFAULT_MINIMUMS,
   OVERRIDE_BUDGET,
@@ -123,7 +123,7 @@ export const PlatformSettingsSchema = z.object({
   'retention.photosMaxDays': maxDays('photos'),
   'retention.importsMaxDays': maxDays('imports'),
   'retention.webhooksMaxDays': maxDays('webhooks'),
-  /** Pass assistant kill switch. Off hides every entry point and stops running runs at the next call. */
+  /** Ask Buddy kill switch. Off hides every entry point and stops running runs at the next call. */
   'ai.enabled': z.boolean().default(true),
   /** US dollars the assistant may spend a month, in the platform zone. The provider-side limit is the backstop. */
   'ai.monthlyBudgetUsd': z.number().int().min(0).max(2000).default(190),
@@ -212,7 +212,8 @@ export const OrgSettingsSchema = z.object({
   /** Minimum assurance level to sign in and to approve. Lowering needs a step-up (`POLICY_STEP_UP`). */
   'scan.levels.signIn': AssuranceLevelSchema.default(DEFAULT_MINIMUMS.signIn),
   'scan.levels.approve': AssuranceLevelSchema.default(DEFAULT_MINIMUMS.approve),
-  'scan.levels.access': AccessMinimumSchema.default('low'),
+  /** The org default of accepted codes (`accepted-codes.ts`). Unset: all five. Adding a kind needs a step-up. */
+  'scan.acceptedCodes': AcceptedCodesSchema.optional(),
   /** In-person overrides: `dynamic` needs a rolling code or Secure NFC. */
   'scan.overrideFactor': OverrideFactorSchema.default('any'),
   /** In-person overrides one Manager may approve an hour. */

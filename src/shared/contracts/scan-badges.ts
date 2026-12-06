@@ -1,10 +1,5 @@
 import { z } from 'zod';
-import {
-  AccessMinimumSchema,
-  AssuranceLevelSchema,
-  OverrideBudgetSchema,
-  OverrideFactorSchema,
-} from './assurance.ts';
+import { AssuranceLevelSchema, OverrideBudgetSchema, OverrideFactorSchema } from './assurance.ts';
 import { IdSchema, ModeSchema, TimestampSchema } from './common.ts';
 import { ScanPinSchema, ScanRoleSchema, ScanUndoRequestSchema } from './scan.ts';
 import { ScanActRequestBaseSchema } from './scan-act.ts';
@@ -44,6 +39,9 @@ export const BADGE_LIMITS = {
   pinMissesPerHour: 20,
   /** Approvals per approver per hour (D16 cap). */
   approvalsPerHour: 60,
+  /** Kiosk approvals per staff member and per device per hour. */
+  kioskApprovalsPerStaffHour: 10,
+  kioskApprovalsPerDeviceHour: 20,
   /** Active links per staff member. */
   linksPerStaff: 3,
 } as const;
@@ -92,6 +90,10 @@ export const OverrideGrantSchema = z.strictObject({
 });
 /** The `approval` arm of an act or undo that redeems a grant (joins the approval unions after #562). */
 export const OverrideApprovalSchema = ScanOverrideApprovalSchema;
+
+/** Audit actions and log codes of the kiosk approval grant. */
+export const KIOSK_APPROVAL_AUDIT_ACTIONS = ['scan.kiosk.approval_refused'] as const;
+export const KIOSK_APPROVAL_LOG_CODES = ['KIOSK_APPROVAL_CAPPED', 'KIOSK_APPROVAL_STALE'] as const;
 
 export const BADGE_ERROR_CODES = [
   'BADGE_PIN_REQUIRED',
@@ -268,7 +270,8 @@ export const BadgePolicySchema = z.strictObject({
   levels: z.strictObject({
     signIn: AssuranceLevelSchema,
     approve: AssuranceLevelSchema,
-    access: AccessMinimumSchema,
+    /** Retired with `scan.levels.access`: still sent as `low` for one deploy so an older Console parses. */
+    access: z.literal('low').optional(),
   }),
   overrideFactor: OverrideFactorSchema,
   overrideBudgetPerHour: OverrideBudgetSchema,

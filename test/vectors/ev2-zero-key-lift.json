@@ -1925,22 +1925,22 @@
       "frames": [
         {
           "session": 0,
-          "apdu": "FFCA000000",
-          "response": "04A1B2C3D4E5809000",
+          "apdu": "9060000000",
+          "response": "04010100180591AF",
           "expect": "sent"
         },
         {
           "session": 0,
-          "apdu": "FFCA000000",
-          "response": "04A1B2C3D4E5809000",
+          "apdu": "9060000000",
+          "response": "04010100180591AF",
           "expect": "refused",
           "answer": "HOLD_EXPIRED",
           "nowMs": 1060001
         },
         {
           "session": 0,
-          "apdu": "FFCA000000",
-          "response": "04A1B2C3D4E5809000",
+          "apdu": "9060000000",
+          "response": "04010100180591AF",
           "expect": "skipped"
         }
       ]

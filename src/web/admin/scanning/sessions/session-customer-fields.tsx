@@ -18,11 +18,11 @@ export function SessionCustomerFields({
   return (
     <SectionHead
       icon={MonitorSmartphone}
-      title="Customer screen"
+      title="Marquee"
       id="session-customer"
       toggle={{
         checked: customerOn(draft),
-        label: 'Customise the customer screen',
+        label: 'Customise the Marquee',
         onChange: (next) =>
           setDraft(next ? { customerOpen: true } : { customer: {}, customerOpen: false }),
       }}

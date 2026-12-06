@@ -2991,6 +2991,7 @@ __all__ = [
     "ScanRosterSubjectsItemPItem",
     "ScanSession",
     "ScanSessionIdentify",
+    "ScanSessionInputs",
     "ScanSessionLevels",
     "ScanSessionOfflineSeal",
     "ScanSessionOrKiosk",
@@ -3344,6 +3345,16 @@ __all__ = [
     "ScanningSessionsDownloadDoorGuideParamsSetup",
     "ScanningSessionsDownloadDoorGuideParamsSetupReplacedRows",
     "ScanningSessionsDownloadDoorGuideParamsStations",
+    "ScanningSessionsDownloadLobbyCardParams",
+    "ScanningSessionsDownloadLobbyCardParamsCards",
+    "ScanningSessionsDownloadLobbyCardParamsSetup",
+    "ScanningSessionsDownloadLobbyCardParamsSetupReplacedRows",
+    "ScanningSessionsDownloadLobbyCardParamsStations",
+    "ScanningSessionsDownloadPocketCardsParams",
+    "ScanningSessionsDownloadPocketCardsParamsCards",
+    "ScanningSessionsDownloadPocketCardsParamsSetup",
+    "ScanningSessionsDownloadPocketCardsParamsSetupReplacedRows",
+    "ScanningSessionsDownloadPocketCardsParamsStations",
     "ScanningSessionsKioskPresetsResponse",
     "ScanningSessionsKioskPresetsResponseItemsItem",
     "ScanningSessionsKioskPresetsResponseItemsItemSettings",
@@ -7388,11 +7399,11 @@ class CreatedScanningDeviceSettingsCheckIn(_Model):
     durationMinutes: int | None = None
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
 
 class CreatedScanningDeviceSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
-    level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
@@ -13198,6 +13209,7 @@ class PassesCheckInRulesRetrieveResponseDefaults(_Model):
     durationMinutes: int | None = None
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
 
 class PassesCheckInRulesRetrieveResponseEffective(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -13207,6 +13219,7 @@ class PassesCheckInRulesRetrieveResponseEffective(_Model):
     durationMinutes: int | None = None
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
 
 class PassesCheckInRulesRetrieveResponseRules(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -13216,6 +13229,7 @@ class PassesCheckInRulesRetrieveResponseRules(_Model):
     durationMinutes: int | None = None
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
 
 class PassesCheckInRulesUpdateParams(_Model):
     rules: PassesCheckInRulesUpdateParamsRules
@@ -13228,6 +13242,7 @@ class PassesCheckInRulesUpdateParamsRules(_Model):
     durationMinutes: int | None = None
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
 
 class PassesCheckInRulesUpdateResponse(_Model):
     passId: str
@@ -13245,6 +13260,7 @@ class PassesCheckInRulesUpdateResponseDefaults(_Model):
     durationMinutes: int | None = None
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
 
 class PassesCheckInRulesUpdateResponseEffective(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -13254,6 +13270,7 @@ class PassesCheckInRulesUpdateResponseEffective(_Model):
     durationMinutes: int | None = None
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
 
 class PassesCheckInRulesUpdateResponseRules(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -13263,6 +13280,7 @@ class PassesCheckInRulesUpdateResponseRules(_Model):
     durationMinutes: int | None = None
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
 
 class PassesConnectionUpdateParams(_Model):
     connectionId: str | None
@@ -17203,6 +17221,7 @@ class PlatformInvitationsCreateParams(_Model):
     developer: bool | None = None
     support: bool | None = None
     personal: bool | None = None
+    platformAdmin: bool | None = None
     org: PlatformInvitationsCreateParamsOrg1 | PlatformInvitationsCreateParamsOrg2 | None = None
 
 class PlatformInvitationsCreateParamsOrg1(_Model):
@@ -17224,6 +17243,7 @@ class PlatformInvitationsCreateResponse(_Model):
     developer: bool
     support: bool
     personal: bool
+    platformAdmin: bool
     org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
@@ -17246,6 +17266,7 @@ class PlatformInvitationsListItem(_Model):
     developer: bool
     support: bool
     personal: bool
+    platformAdmin: bool
     org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
@@ -17271,6 +17292,7 @@ class PlatformInvitationsListResponseItemsItem(_Model):
     developer: bool
     support: bool
     personal: bool
+    platformAdmin: bool
     org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
@@ -17292,6 +17314,7 @@ class PlatformInvitationsResendResponse(_Model):
     developer: bool
     support: bool
     personal: bool
+    platformAdmin: bool
     org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
@@ -21994,7 +22017,7 @@ class ScanCardAction(_Model):
     kind: _Literal["check_in", "add", "take", "set", "use_up"] | str
     available: bool
     lock: _Literal["role", "approval", "max", None] | str
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "code_not_accepted", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
     amount: ScanCardActionAmount1 | ScanCardActionAmount2 | None
     confirm: bool
     confirmAbove: float | None
@@ -22050,6 +22073,7 @@ class ScanEvent(_Model):
     reentry: bool
     hardLimit: bool | None = None
     note: str | None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
     status: _Literal["upcoming", "live", "ended", "archived"] | str
     arrived: int
     expected: int
@@ -22070,6 +22094,7 @@ class ScanEventsCreateParams(_Model):
     reentry: bool | None = None
     hardLimit: bool | None = None
     note: str | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
 
 class ScanEventsListInsideResponse(_Model):
     items: _List[ScanEventsListInsideResponseItemsItem]
@@ -22119,6 +22144,7 @@ class ScanEventsUpdateParams(_Model):
     reentry: bool | None = None
     hardLimit: bool | None = None
     note: str | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
     archived: bool | None = None
 
 class ScanFeedRow(_Model):
@@ -22131,7 +22157,7 @@ class ScanFeedRow(_Model):
     actionId: str | None
     kind: _Literal["check_in", "add", "take", "set", "use_up", "undo", None] | str
     outcome: _Literal["ok", "heads_up", "refused"] | str
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "code_not_accepted", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
     amount: float | None
     before: _Any | None = None
     after: _Any | None = None
@@ -22328,13 +22354,15 @@ class ScanOutcome(_Model):
     checkIn: ScanOutcomeCheckIn | None = None
     scanId: str | None
     kind: _Literal["ok", "heads_up", "refused", "ready"] | str
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "code_not_accepted", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
     replay: bool
     action: _Dict[str, _Any] | None
     card: ScanCard
     previous: ScanPrevious
     event: _Dict[str, _Any] | None = None
     credential: _Dict[str, _Any] | None = None
+    code: _Literal["live", "secure-nfc", "basic-nfc", "typed", "print", "static"] | str | None = None
+    liveCode: _Literal["verified", "unverified", "other"] | str | None = None
     template: ScanTemplateRef
     at: int | None
     cooldownRemainingMs: int | None
@@ -22374,7 +22402,7 @@ class ScanRecentItemsItem(_Model):
     scanId: str
     at: int
     outcome: _Literal["ok", "heads_up", "refused"] | str
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "code_not_accepted", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
     actionLabel: str
     title: str | None
     value: _Dict[str, _Any] | None
@@ -22386,7 +22414,7 @@ class ScanRecord(_Model):
     id: str
     at: int
     outcome: _Literal["ok", "heads_up", "refused"] | str
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "code_not_accepted", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
     kind: _Literal["check_in", "add", "take", "set", "use_up", "undo", None] | str
     actionId: str | None
     actionLabel: str | None
@@ -22403,6 +22431,7 @@ class ScanRecord(_Model):
     staffName: str | None
     apiKeyId: str | None = None
     approvedBy: str | None
+    approvedFor: str | None = None
     method: _Literal["camera", "wedge", "nfc", "manual", "auto"] | str
     amount: float | None
     before: _Any | None = None
@@ -22440,6 +22469,7 @@ class ScanRosterEntriesItem(_Model):
     state: _Literal["in", "out", None] | str
     day: bool | None = None
     gone: bool | None = None
+    refuse: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
     g: str | None = None
 
 class ScanRosterKeysItem(_Model):
@@ -22483,15 +22513,19 @@ class ScanSession(_Model):
     identify: ScanSessionIdentify | None = None
     noteSuggestions: _List[str] | None = None
     resultFrame: bool | None = None
+    inputs: ScanSessionInputs | None = None
 
 class ScanSessionIdentify(_Model):
     allowed: bool
     start: _Literal["check_in", "identify"] | str
 
+class ScanSessionInputs(_Model):
+    nfc: bool | None = None
+    externalReaders: bool | None = None
+
 class ScanSessionLevels(_Model):
     signIn: _Literal["low", "medium", "high", "top"] | str
     approve: _Literal["low", "medium", "high", "top"] | str
-    access: _Literal["low", "medium"] | str
 
 class ScanSessionOfflineSeal(_Model):
     kid: str
@@ -22723,6 +22757,7 @@ class ScanSetupAnswer2SessionsItemSettingsCheckIn(_Model):
     durationMinutes: int | None = None
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
 
 class ScanSetupAnswer2SessionsItemSettingsCustomer(_Model):
     welcome: str | None = None
@@ -22734,7 +22769,6 @@ class ScanSetupAnswer2SessionsItemSettingsCustomer(_Model):
 class ScanSetupAnswer2SessionsItemSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
-    level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
@@ -22820,6 +22854,7 @@ class ScanSetupsCreateParamsSettingsCheckIn(_Model):
     durationMinutes: int | None = None
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
 
 class ScanSetupsCreateParamsSettingsDisplay(_Model):
     arrangement: str | None = None
@@ -22827,7 +22862,6 @@ class ScanSetupsCreateParamsSettingsDisplay(_Model):
 class ScanSetupsCreateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
-    level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
@@ -23033,6 +23067,7 @@ class ScanSetupsUpdateParamsSettingsCheckIn(_Model):
     durationMinutes: int | None = None
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
 
 class ScanSetupsUpdateParamsSettingsDisplay(_Model):
     arrangement: str | None = None
@@ -23040,7 +23075,6 @@ class ScanSetupsUpdateParamsSettingsDisplay(_Model):
 class ScanSetupsUpdateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
-    level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
@@ -23464,6 +23498,7 @@ class ScanSummaryOverridesLatestItem(_Model):
     at: int
     staffName: str | None
     approvedBy: str | None
+    approvedFor: str | None = None
     reason: str | None
 
 class ScanWorkspaceOrKiosk2(_Model):
@@ -23789,6 +23824,7 @@ class ScannerSettingsCheckIn(_Model):
     durationMinutes: int | None = None
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
 
 class ScannerSettingsDisplay(_Model):
     arrangement: str | None = None
@@ -23796,7 +23832,6 @@ class ScannerSettingsDisplay(_Model):
 class ScannerSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
-    level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
@@ -23920,6 +23955,7 @@ class ScannersCreateParamsSettingsCheckIn(_Model):
     durationMinutes: int | None = None
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
 
 class ScannersCreateParamsSettingsDisplay(_Model):
     arrangement: str | None = None
@@ -23927,7 +23963,6 @@ class ScannersCreateParamsSettingsDisplay(_Model):
 class ScannersCreateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
-    level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
@@ -24014,6 +24049,7 @@ class ScannersUpdateParamsSettingsCheckIn(_Model):
     durationMinutes: int | None = None
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
 
 class ScannersUpdateParamsSettingsDisplay(_Model):
     arrangement: str | None = None
@@ -24021,7 +24057,6 @@ class ScannersUpdateParamsSettingsDisplay(_Model):
 class ScannersUpdateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
-    level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
@@ -24121,11 +24156,11 @@ class ScanningDeviceSettingsCheckIn(_Model):
     durationMinutes: int | None = None
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
 
 class ScanningDeviceSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
-    level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
@@ -24219,7 +24254,7 @@ class ScanningSessionDetailActivityItem(_Model):
     outcome: _Literal["ok", "heads_up", "refused", "undone"] | str
     direction: _Literal["in", "out", None] | str
     scanId: str | None = None
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str = None
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "code_not_accepted", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str = None
     staff: str | None = None
     method: _Literal["camera", "wedge", "nfc", "manual", "auto", None] | str = None
     undoable: bool | None = None
@@ -24259,6 +24294,7 @@ class ScanningSessionDetailSettingsCheckIn(_Model):
     durationMinutes: int | None = None
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
 
 class ScanningSessionDetailSettingsCustomer(_Model):
     welcome: str | None = None
@@ -24270,7 +24306,6 @@ class ScanningSessionDetailSettingsCustomer(_Model):
 class ScanningSessionDetailSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
-    level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
@@ -24316,6 +24351,7 @@ class ScanningSessionSettingsCheckIn(_Model):
     durationMinutes: int | None = None
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
 
 class ScanningSessionSettingsCustomer(_Model):
     welcome: str | None = None
@@ -24327,7 +24363,6 @@ class ScanningSessionSettingsCustomer(_Model):
 class ScanningSessionSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
-    level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
@@ -24392,6 +24427,7 @@ class ScanningSessionsCreateParamsSettingsCheckIn(_Model):
     durationMinutes: int | None = None
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
 
 class ScanningSessionsCreateParamsSettingsCustomer(_Model):
     welcome: str | None = None
@@ -24403,7 +24439,6 @@ class ScanningSessionsCreateParamsSettingsCustomer(_Model):
 class ScanningSessionsCreateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
-    level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
@@ -24555,11 +24590,11 @@ class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsCheckIn(_Mode
     durationMinutes: int | None = None
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
 
 class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
-    level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
@@ -24646,7 +24681,7 @@ class ScanningSessionsDevicesCreateParamsOverridesDisplay(_Model):
     arrangement: str | None = None
 
 class ScanningSessionsDevicesKioskStatusResponse(_Model):
-    screen: _Literal["welcome", "goodbye", "choose", "partial", "see_desk", "locked", "paused", "closed"] | str | _Literal["home"] | str | None
+    screen: _Literal["welcome", "goodbye", "choose", "partial", "see_desk", "staff_approve", "locked", "paused", "closed"] | str | _Literal["home"] | str | None
     at: int | None
     battery: _Dict[str, _Any] | None
     camera: _Literal["unknown", "available", "unavailable", None] | str
@@ -24838,11 +24873,11 @@ class ScanningSessionsDevicesSetTypeResponseSettingsCheckIn(_Model):
     durationMinutes: int | None = None
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
 
 class ScanningSessionsDevicesSetTypeResponseSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
-    level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
@@ -24958,6 +24993,84 @@ class ScanningSessionsDownloadDoorGuideParamsSetupReplacedRows(_Model):
     manager: _List[_Literal["far_away", "asked_pin", "voided_paid", "full", "too_late", "before_doors"] | str] | None = None
 
 class ScanningSessionsDownloadDoorGuideParamsStations(_Model):
+    door: int | None = None
+    desk: int | None = None
+    kiosk: int | None = None
+
+class ScanningSessionsDownloadLobbyCardParams(_Model):
+    pieces: _List[_Literal["door_guide", "practice_pack", "pocket_cards", "kiosk_card"] | str]
+    stations: ScanningSessionsDownloadLobbyCardParamsStations
+    cards: ScanningSessionsDownloadLobbyCardParamsCards
+    setup: ScanningSessionsDownloadLobbyCardParamsSetup
+    paper: _Literal["letter", "legal", "ledger", "tabloid"] | str
+    cardStock: _Literal["badge_insert", "cr80"] | str
+    cover: _Literal["panel", "band", "rule"] | str
+    size: _Literal["standard", "large"] | str
+    motif: _Literal["template_art", "none"] | str
+    greyscale: bool | None = None
+
+class ScanningSessionsDownloadLobbyCardParamsCards(_Model):
+    scanner: int | None = None
+    desk: int | None = None
+    kiosk: int | None = None
+    manager: int | None = None
+
+class ScanningSessionsDownloadLobbyCardParamsSetup(_Model):
+    roles: _List[_Literal["scanner", "desk", "kiosk", "manager"] | str]
+    preset: _Literal["gym", "events", "festivals", "clubs", "conferences", "attractions", "building", "campus", "coworking", "counter", "custom"] | str
+    modulesOn: _List[_Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str]
+    modulesOff: _List[_Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str]
+    houseRules: _List[str]
+    contacts: _List[str]
+    replacedRows: ScanningSessionsDownloadLobbyCardParamsSetupReplacedRows
+    requirePractice: _Literal["off", "offer", "required"] | str
+
+class ScanningSessionsDownloadLobbyCardParamsSetupReplacedRows(_Model):
+    scanner: _List[_Literal["no_phone", "email_no_code", "wont_scan", "back_again", "too_early", "wrong_day", "group", "photo_not_them", "screenshot", "offline", "printed_ticket", "full", "needs_manager", "guest", "tag", "balance", "pickup", "id_first"] | str] | None = None
+    desk: _List[_Literal["no_phone", "family", "wrong_person", "undo", "whos_in", "mark_out", "kiosk_sent", "needs_manager"] | str] | None = None
+    kiosk: _List[_Literal["open", "close", "lost_tablet"] | str] | None = None
+    manager: _List[_Literal["far_away", "asked_pin", "voided_paid", "full", "too_late", "before_doors"] | str] | None = None
+
+class ScanningSessionsDownloadLobbyCardParamsStations(_Model):
+    door: int | None = None
+    desk: int | None = None
+    kiosk: int | None = None
+
+class ScanningSessionsDownloadPocketCardsParams(_Model):
+    pieces: _List[_Literal["door_guide", "practice_pack", "pocket_cards", "kiosk_card"] | str]
+    stations: ScanningSessionsDownloadPocketCardsParamsStations
+    cards: ScanningSessionsDownloadPocketCardsParamsCards
+    setup: ScanningSessionsDownloadPocketCardsParamsSetup
+    paper: _Literal["letter", "legal", "ledger", "tabloid"] | str
+    cardStock: _Literal["badge_insert", "cr80"] | str
+    cover: _Literal["panel", "band", "rule"] | str
+    size: _Literal["standard", "large"] | str
+    motif: _Literal["template_art", "none"] | str
+    greyscale: bool | None = None
+
+class ScanningSessionsDownloadPocketCardsParamsCards(_Model):
+    scanner: int | None = None
+    desk: int | None = None
+    kiosk: int | None = None
+    manager: int | None = None
+
+class ScanningSessionsDownloadPocketCardsParamsSetup(_Model):
+    roles: _List[_Literal["scanner", "desk", "kiosk", "manager"] | str]
+    preset: _Literal["gym", "events", "festivals", "clubs", "conferences", "attractions", "building", "campus", "coworking", "counter", "custom"] | str
+    modulesOn: _List[_Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str]
+    modulesOff: _List[_Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str]
+    houseRules: _List[str]
+    contacts: _List[str]
+    replacedRows: ScanningSessionsDownloadPocketCardsParamsSetupReplacedRows
+    requirePractice: _Literal["off", "offer", "required"] | str
+
+class ScanningSessionsDownloadPocketCardsParamsSetupReplacedRows(_Model):
+    scanner: _List[_Literal["no_phone", "email_no_code", "wont_scan", "back_again", "too_early", "wrong_day", "group", "photo_not_them", "screenshot", "offline", "printed_ticket", "full", "needs_manager", "guest", "tag", "balance", "pickup", "id_first"] | str] | None = None
+    desk: _List[_Literal["no_phone", "family", "wrong_person", "undo", "whos_in", "mark_out", "kiosk_sent", "needs_manager"] | str] | None = None
+    kiosk: _List[_Literal["open", "close", "lost_tablet"] | str] | None = None
+    manager: _List[_Literal["far_away", "asked_pin", "voided_paid", "full", "too_late", "before_doors"] | str] | None = None
+
+class ScanningSessionsDownloadPocketCardsParamsStations(_Model):
     door: int | None = None
     desk: int | None = None
     kiosk: int | None = None
@@ -25095,6 +25208,7 @@ class ScanningSessionsSetupParamsDoorsItemMoreCheckIn(_Model):
     durationMinutes: int | None = None
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
 
 class ScanningSessionsSetupParamsDoorsItemMoreCustomer(_Model):
     welcome: str | None = None
@@ -25106,7 +25220,6 @@ class ScanningSessionsSetupParamsDoorsItemMoreCustomer(_Model):
 class ScanningSessionsSetupParamsDoorsItemMoreTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
-    level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
@@ -25209,6 +25322,7 @@ class ScanningSessionsUpdateParamsSettingsCheckIn(_Model):
     durationMinutes: int | None = None
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
 
 class ScanningSessionsUpdateParamsSettingsCustomer(_Model):
     welcome: str | None = None
@@ -25220,7 +25334,6 @@ class ScanningSessionsUpdateParamsSettingsCustomer(_Model):
 class ScanningSessionsUpdateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
-    level: _Literal["off", "basic", "secure"] | str | None = None
     types: _List[str | _Literal["standard"] | str] | None = None
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
@@ -25250,7 +25363,7 @@ class SessionActivityItemsItem(_Model):
     outcome: _Literal["ok", "heads_up", "refused", "undone"] | str
     direction: _Literal["in", "out", None] | str
     scanId: str | None = None
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str = None
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "code_not_accepted", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str = None
     staff: str | None = None
     method: _Literal["camera", "wedge", "nfc", "manual", "auto", None] | str = None
     undoable: bool | None = None
@@ -25265,7 +25378,7 @@ class SettingsBadgePolicyRetrieveResponse(_Model):
 class SettingsBadgePolicyRetrieveResponseLevels(_Model):
     signIn: _Literal["low", "medium", "high", "top"] | str
     approve: _Literal["low", "medium", "high", "top"] | str
-    access: _Literal["low", "medium"] | str
+    access: _Literal["low"] | str | None = None
 
 class SettingsReplyToConfirmParams(_Model):
     orgId: str

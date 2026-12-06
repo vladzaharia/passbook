@@ -3061,7 +3061,7 @@ class NfcTagProgramsResource:
         body: m.NfcTagProgramsCancelBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.NfcTagProgramsCancelResult:
-        """Stop setting up a Secure tag `POST /api/v1/nfc/tag-programs/{id}/abort`"""
+        """Stop setting up a TrueTag `POST /api/v1/nfc/tag-programs/{id}/abort`"""
         return self._core.request("POST", f"/api/v1/nfc/tag-programs/{_p(id)}/abort", body=body, result=m.NfcTagProgramsCancelResult, **opts)
 
     def complete(
@@ -3070,7 +3070,7 @@ class NfcTagProgramsResource:
         body: m.NfcTagProgramsCompleteBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.NfcTagProgramsCompleteResult:
-        """Finish setting up a Secure tag `POST /api/v1/nfc/tag-programs/{id}/result`"""
+        """Finish setting up a TrueTag `POST /api/v1/nfc/tag-programs/{id}/result`"""
         return self._core.request("POST", f"/api/v1/nfc/tag-programs/{_p(id)}/result", body=body, result=m.NfcTagProgramsCompleteResult, **opts)
 
     def confirm(
@@ -4451,7 +4451,7 @@ class PassesResource:
         id: str,
         **opts: _Unpack[RequestOptions],
     ) -> m.PassesStartRollingResult:
-        """Start rolling wallet codes on a pass whose template rolls `POST /api/v1/passes/{id}/rolling`"""
+        """Start LiveCode on a pass whose template rolls `POST /api/v1/passes/{id}/rolling`"""
         return self._core.request("POST", f"/api/v1/passes/{_p(id)}/rolling", result=m.PassesStartRollingResult, **opts)
 
     def unvoid(
@@ -5136,7 +5136,7 @@ class ScansResource:
         template_id: str | None = None,
         pass_id: str | None = None,
         outcome: _Literal["ok", "heads_up", "refused", "undone"] | None = None,
-        reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose"] | None = None,
+        reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "code_not_accepted", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose"] | None = None,
         from_: int | None | None = None,
         to: int | None | None = None,
         created_after: int | None | None = None,

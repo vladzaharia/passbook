@@ -115,7 +115,13 @@ export type LockedIdentity = { deviceId: string; orgId: string };
 
 /** What the shell's own read returned: a type for a device, or a 401 with or without a reason. */
 export type ModeRead =
-  | { kind: 'type'; deviceId: string; orgId: string; type: (typeof DEVICE_TYPES)[number] }
+  | {
+      kind: 'type';
+      deviceId: string;
+      orgId: string;
+      type: (typeof DEVICE_TYPES)[number];
+      replaces?: string;
+    }
   | {
       kind: 'unauthorized';
       reason?: 'unpaired' | 'removed';
@@ -160,6 +166,32 @@ export function nextLockedIdentity(
 ): LockedIdentity | null {
   if (locked !== null) return locked;
   return entering ? { deviceId: read.deviceId, orgId: read.orgId } : null;
+}
+
+/**
+ * Replacement rebind (kiosk lock recovery). A `type` read for a device D other than the locked X
+ * rebinds the lock to `{deviceId: D, orgId: O}` only when `replaces === X` and the read's `orgId`
+ * is the locked O. Nothing else rebinds: another mismatch, an `unauthorized` read or no locked
+ * identity returns `locked` unchanged (foreign handling, wipe). Once rebound, D matches and the
+ * rule no longer applies, so it fires at most once per replacement. After a rebind the read counts as
+ * the new device's own read: the server's type decides the lock as for an in-place type switch (a
+ * kiosk stays locked; a scanner or operator releases it with no wipe). `replaces === deviceId` never rebinds. The shell persists the new
+ * identity atomically, then handles the read as a matching one.
+ */
+export function reboundIdentity(
+  locked: LockedIdentity | null,
+  read: ModeRead,
+): LockedIdentity | null {
+  if (
+    locked === null ||
+    read.kind !== 'type' ||
+    read.deviceId === locked.deviceId ||
+    read.replaces !== locked.deviceId ||
+    read.orgId !== locked.orgId
+  ) {
+    return locked;
+  }
+  return { deviceId: read.deviceId, orgId: locked.orgId };
 }
 
 /**

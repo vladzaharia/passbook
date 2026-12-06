@@ -158,7 +158,7 @@ describe('Add device', () => {
   it('swaps the code for "{name} is paired" once a device takes it', async () => {
     stub(true);
     const { user, dialog } = await open();
-    await user.click(within(dialog).getByRole('radio', { name: /^Customer screen/ }));
+    await user.click(within(dialog).getByRole('radio', { name: /^Marquee/ }));
     await named(user, dialog, 'Lobby');
     await user.click(await reach(user, dialog, 'Create pairing code'));
     expect(

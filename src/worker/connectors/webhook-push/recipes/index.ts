@@ -84,12 +84,19 @@ export async function verifyRecipe(
   const verifier = VERIFIERS[recipe.verifier];
   const now = ctx.now();
   const signed = await verifier.verify(req, webhookSecretsOf(ctx), now);
+  const topic = recipe.topicHeader ? req.headers.get(recipe.topicHeader) : null;
+  const body = recipe.tolerateNonJson
+    ? decodeOrUndefined(signed.bytes)
+    : decodeJsonStrict(signed.bytes);
+  // A non-JSON body is the sender's ping, which the recipe ignores by shape.
+  if (recipe.topicHeader && topic === null && body !== undefined)
+    throw new ConnectorError('INVALID_PAYLOAD', { detail: 'missing' });
   const out = recipe.adapt({
-    body: recipe.tolerateNonJson ? decodeOrUndefined(signed.bytes) : decodeJsonStrict(signed.bytes),
+    body,
     digest: signed.digest,
     now,
     config,
-    topic: recipe.topicHeader ? req.headers.get(recipe.topicHeader) : null,
+    topic,
   });
   const eventId = out.eventId ?? `${recipe.idPrefix}:${signed.digest}`;
   const previous = signed.usedPrevious ? { usedPreviousSecret: true as const } : {};

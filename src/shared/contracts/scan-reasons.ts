@@ -35,6 +35,8 @@ export const SCAN_REFUSED_REASONS = [
   'rolling_failed',
   /** A rolling pass's static scan code: refused, the live code is the credential. */
   'rolling_static',
+  /** A LiveCode, QuadCode or PassPrint code this door does not accept (`accepted-codes.ts`); tags keep `tag_not_allowed`. */
+  'code_not_accepted',
 ] as const;
 export const SCAN_HEADS_UP_REASONS = [
   'already_done',

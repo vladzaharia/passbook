@@ -4426,19 +4426,19 @@ type CreatedScanningDeviceSettings struct {
 }
 
 type CreatedScanningDeviceSettingsCheckIn struct {
-	Mode            *string `json:"mode,omitempty"`
-	EventID         *string `json:"eventId,omitempty"`
-	ValidFrom       *int64  `json:"validFrom,omitempty"`
-	ValidUntil      *int64  `json:"validUntil,omitempty"`
-	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
-	DurationFrom    *string `json:"durationFrom,omitempty"`
-	Days            *int64  `json:"days,omitempty"`
+	Mode            *string  `json:"mode,omitempty"`
+	EventID         *string  `json:"eventId,omitempty"`
+	ValidFrom       *int64   `json:"validFrom,omitempty"`
+	ValidUntil      *int64   `json:"validUntil,omitempty"`
+	DurationMinutes *int64   `json:"durationMinutes,omitempty"`
+	DurationFrom    *string  `json:"durationFrom,omitempty"`
+	Days            *int64   `json:"days,omitempty"`
+	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
 }
 
 type CreatedScanningDeviceSettingsTags struct {
 	Assign              *string  `json:"assign,omitempty"`
 	AssignAll           *string  `json:"assignAll,omitempty"`
-	Level               *string  `json:"level,omitempty"`
 	Types               []string `json:"types,omitempty"`
 	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
 	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
@@ -11397,33 +11397,36 @@ type PassesCheckInRulesRetrieveResponse struct {
 }
 
 type PassesCheckInRulesRetrieveResponseDefaults struct {
-	Mode            *string `json:"mode,omitempty"`
-	EventID         *string `json:"eventId,omitempty"`
-	ValidFrom       *int64  `json:"validFrom,omitempty"`
-	ValidUntil      *int64  `json:"validUntil,omitempty"`
-	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
-	DurationFrom    *string `json:"durationFrom,omitempty"`
-	Days            *int64  `json:"days,omitempty"`
+	Mode            *string  `json:"mode,omitempty"`
+	EventID         *string  `json:"eventId,omitempty"`
+	ValidFrom       *int64   `json:"validFrom,omitempty"`
+	ValidUntil      *int64   `json:"validUntil,omitempty"`
+	DurationMinutes *int64   `json:"durationMinutes,omitempty"`
+	DurationFrom    *string  `json:"durationFrom,omitempty"`
+	Days            *int64   `json:"days,omitempty"`
+	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
 }
 
 type PassesCheckInRulesRetrieveResponseEffective struct {
-	Mode            *string `json:"mode,omitempty"`
-	EventID         *string `json:"eventId,omitempty"`
-	ValidFrom       *int64  `json:"validFrom,omitempty"`
-	ValidUntil      *int64  `json:"validUntil,omitempty"`
-	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
-	DurationFrom    *string `json:"durationFrom,omitempty"`
-	Days            *int64  `json:"days,omitempty"`
+	Mode            *string  `json:"mode,omitempty"`
+	EventID         *string  `json:"eventId,omitempty"`
+	ValidFrom       *int64   `json:"validFrom,omitempty"`
+	ValidUntil      *int64   `json:"validUntil,omitempty"`
+	DurationMinutes *int64   `json:"durationMinutes,omitempty"`
+	DurationFrom    *string  `json:"durationFrom,omitempty"`
+	Days            *int64   `json:"days,omitempty"`
+	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
 }
 
 type PassesCheckInRulesRetrieveResponseRules struct {
-	Mode            *string `json:"mode,omitempty"`
-	EventID         *string `json:"eventId,omitempty"`
-	ValidFrom       *int64  `json:"validFrom,omitempty"`
-	ValidUntil      *int64  `json:"validUntil,omitempty"`
-	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
-	DurationFrom    *string `json:"durationFrom,omitempty"`
-	Days            *int64  `json:"days,omitempty"`
+	Mode            *string  `json:"mode,omitempty"`
+	EventID         *string  `json:"eventId,omitempty"`
+	ValidFrom       *int64   `json:"validFrom,omitempty"`
+	ValidUntil      *int64   `json:"validUntil,omitempty"`
+	DurationMinutes *int64   `json:"durationMinutes,omitempty"`
+	DurationFrom    *string  `json:"durationFrom,omitempty"`
+	Days            *int64   `json:"days,omitempty"`
+	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
 }
 
 type PassesCheckInRulesRetrieveResult = PassesCheckInRulesRetrieveResponse
@@ -11435,13 +11438,14 @@ type PassesCheckInRulesUpdateParams struct {
 }
 
 type PassesCheckInRulesUpdateParamsRules struct {
-	Mode            *string `json:"mode,omitempty"`
-	EventID         *string `json:"eventId,omitempty"`
-	ValidFrom       *int64  `json:"validFrom,omitempty"`
-	ValidUntil      *int64  `json:"validUntil,omitempty"`
-	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
-	DurationFrom    *string `json:"durationFrom,omitempty"`
-	Days            *int64  `json:"days,omitempty"`
+	Mode            *string  `json:"mode,omitempty"`
+	EventID         *string  `json:"eventId,omitempty"`
+	ValidFrom       *int64   `json:"validFrom,omitempty"`
+	ValidUntil      *int64   `json:"validUntil,omitempty"`
+	DurationMinutes *int64   `json:"durationMinutes,omitempty"`
+	DurationFrom    *string  `json:"durationFrom,omitempty"`
+	Days            *int64   `json:"days,omitempty"`
+	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
 }
 
 type PassesCheckInRulesUpdateResponse struct {
@@ -11454,33 +11458,36 @@ type PassesCheckInRulesUpdateResponse struct {
 }
 
 type PassesCheckInRulesUpdateResponseDefaults struct {
-	Mode            *string `json:"mode,omitempty"`
-	EventID         *string `json:"eventId,omitempty"`
-	ValidFrom       *int64  `json:"validFrom,omitempty"`
-	ValidUntil      *int64  `json:"validUntil,omitempty"`
-	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
-	DurationFrom    *string `json:"durationFrom,omitempty"`
-	Days            *int64  `json:"days,omitempty"`
+	Mode            *string  `json:"mode,omitempty"`
+	EventID         *string  `json:"eventId,omitempty"`
+	ValidFrom       *int64   `json:"validFrom,omitempty"`
+	ValidUntil      *int64   `json:"validUntil,omitempty"`
+	DurationMinutes *int64   `json:"durationMinutes,omitempty"`
+	DurationFrom    *string  `json:"durationFrom,omitempty"`
+	Days            *int64   `json:"days,omitempty"`
+	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
 }
 
 type PassesCheckInRulesUpdateResponseEffective struct {
-	Mode            *string `json:"mode,omitempty"`
-	EventID         *string `json:"eventId,omitempty"`
-	ValidFrom       *int64  `json:"validFrom,omitempty"`
-	ValidUntil      *int64  `json:"validUntil,omitempty"`
-	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
-	DurationFrom    *string `json:"durationFrom,omitempty"`
-	Days            *int64  `json:"days,omitempty"`
+	Mode            *string  `json:"mode,omitempty"`
+	EventID         *string  `json:"eventId,omitempty"`
+	ValidFrom       *int64   `json:"validFrom,omitempty"`
+	ValidUntil      *int64   `json:"validUntil,omitempty"`
+	DurationMinutes *int64   `json:"durationMinutes,omitempty"`
+	DurationFrom    *string  `json:"durationFrom,omitempty"`
+	Days            *int64   `json:"days,omitempty"`
+	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
 }
 
 type PassesCheckInRulesUpdateResponseRules struct {
-	Mode            *string `json:"mode,omitempty"`
-	EventID         *string `json:"eventId,omitempty"`
-	ValidFrom       *int64  `json:"validFrom,omitempty"`
-	ValidUntil      *int64  `json:"validUntil,omitempty"`
-	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
-	DurationFrom    *string `json:"durationFrom,omitempty"`
-	Days            *int64  `json:"days,omitempty"`
+	Mode            *string  `json:"mode,omitempty"`
+	EventID         *string  `json:"eventId,omitempty"`
+	ValidFrom       *int64   `json:"validFrom,omitempty"`
+	ValidUntil      *int64   `json:"validUntil,omitempty"`
+	DurationMinutes *int64   `json:"durationMinutes,omitempty"`
+	DurationFrom    *string  `json:"durationFrom,omitempty"`
+	Days            *int64   `json:"days,omitempty"`
+	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
 }
 
 type PassesCheckInRulesUpdateResult = PassesCheckInRulesUpdateResponse
@@ -16283,13 +16290,14 @@ type PlatformIdpSetupStartResponseOperationStepsItem struct {
 type PlatformIdpSetupStartResult = PlatformIdpSetupStartResponse
 
 type PlatformInvitationsCreateParams struct {
-	Email     string   `json:"email"`
-	Name      *string  `json:"name,omitempty"`
-	Groups    []string `json:"groups,omitempty"`
-	Developer *bool    `json:"developer,omitempty"`
-	Support   *bool    `json:"support,omitempty"`
-	Personal  *bool    `json:"personal,omitempty"`
-	Org       any      `json:"org,omitempty"`
+	Email         string   `json:"email"`
+	Name          *string  `json:"name,omitempty"`
+	Groups        []string `json:"groups,omitempty"`
+	Developer     *bool    `json:"developer,omitempty"`
+	Support       *bool    `json:"support,omitempty"`
+	Personal      *bool    `json:"personal,omitempty"`
+	PlatformAdmin *bool    `json:"platformAdmin,omitempty"`
+	Org           any      `json:"org,omitempty"`
 }
 
 type PlatformInvitationsCreateParamsOrg1 struct {
@@ -16306,21 +16314,22 @@ type PlatformInvitationsCreateParamsOrg2 struct {
 }
 
 type PlatformInvitationsCreateResponse struct {
-	ID         string                                     `json:"id"`
-	Email      string                                     `json:"email"`
-	Name       *string                                    `json:"name"`
-	Groups     []string                                   `json:"groups"`
-	Developer  bool                                       `json:"developer"`
-	Support    bool                                       `json:"support"`
-	Personal   bool                                       `json:"personal"`
-	Org        map[string]any                             `json:"org"`
-	State      string                                     `json:"state"`
-	CreatedAt  int64                                      `json:"createdAt"`
-	ExpiresAt  int64                                      `json:"expiresAt"`
-	AcceptedAt *int64                                     `json:"acceptedAt"`
-	RevokedAt  *int64                                     `json:"revokedAt"`
-	CreatedBy  PlatformInvitationsCreateResponseCreatedBy `json:"createdBy"`
-	Link       *string                                    `json:"link,omitempty"`
+	ID            string                                     `json:"id"`
+	Email         string                                     `json:"email"`
+	Name          *string                                    `json:"name"`
+	Groups        []string                                   `json:"groups"`
+	Developer     bool                                       `json:"developer"`
+	Support       bool                                       `json:"support"`
+	Personal      bool                                       `json:"personal"`
+	PlatformAdmin bool                                       `json:"platformAdmin"`
+	Org           map[string]any                             `json:"org"`
+	State         string                                     `json:"state"`
+	CreatedAt     int64                                      `json:"createdAt"`
+	ExpiresAt     int64                                      `json:"expiresAt"`
+	AcceptedAt    *int64                                     `json:"acceptedAt"`
+	RevokedAt     *int64                                     `json:"revokedAt"`
+	CreatedBy     PlatformInvitationsCreateResponseCreatedBy `json:"createdBy"`
+	Link          *string                                    `json:"link,omitempty"`
 }
 
 type PlatformInvitationsCreateResponseCreatedBy struct {
@@ -16330,20 +16339,21 @@ type PlatformInvitationsCreateResponseCreatedBy struct {
 }
 
 type PlatformInvitationsListItem struct {
-	ID         string                               `json:"id"`
-	Email      string                               `json:"email"`
-	Name       *string                              `json:"name"`
-	Groups     []string                             `json:"groups"`
-	Developer  bool                                 `json:"developer"`
-	Support    bool                                 `json:"support"`
-	Personal   bool                                 `json:"personal"`
-	Org        map[string]any                       `json:"org"`
-	State      string                               `json:"state"`
-	CreatedAt  int64                                `json:"createdAt"`
-	ExpiresAt  int64                                `json:"expiresAt"`
-	AcceptedAt *int64                               `json:"acceptedAt"`
-	RevokedAt  *int64                               `json:"revokedAt"`
-	CreatedBy  PlatformInvitationsListItemCreatedBy `json:"createdBy"`
+	ID            string                               `json:"id"`
+	Email         string                               `json:"email"`
+	Name          *string                              `json:"name"`
+	Groups        []string                             `json:"groups"`
+	Developer     bool                                 `json:"developer"`
+	Support       bool                                 `json:"support"`
+	Personal      bool                                 `json:"personal"`
+	PlatformAdmin bool                                 `json:"platformAdmin"`
+	Org           map[string]any                       `json:"org"`
+	State         string                               `json:"state"`
+	CreatedAt     int64                                `json:"createdAt"`
+	ExpiresAt     int64                                `json:"expiresAt"`
+	AcceptedAt    *int64                               `json:"acceptedAt"`
+	RevokedAt     *int64                               `json:"revokedAt"`
+	CreatedBy     PlatformInvitationsListItemCreatedBy `json:"createdBy"`
 }
 
 type PlatformInvitationsListItemCreatedBy struct {
@@ -16364,20 +16374,21 @@ type PlatformInvitationsListResponse struct {
 }
 
 type PlatformInvitationsListResponseItemsItem struct {
-	ID         string                                            `json:"id"`
-	Email      string                                            `json:"email"`
-	Name       *string                                           `json:"name"`
-	Groups     []string                                          `json:"groups"`
-	Developer  bool                                              `json:"developer"`
-	Support    bool                                              `json:"support"`
-	Personal   bool                                              `json:"personal"`
-	Org        map[string]any                                    `json:"org"`
-	State      string                                            `json:"state"`
-	CreatedAt  int64                                             `json:"createdAt"`
-	ExpiresAt  int64                                             `json:"expiresAt"`
-	AcceptedAt *int64                                            `json:"acceptedAt"`
-	RevokedAt  *int64                                            `json:"revokedAt"`
-	CreatedBy  PlatformInvitationsListResponseItemsItemCreatedBy `json:"createdBy"`
+	ID            string                                            `json:"id"`
+	Email         string                                            `json:"email"`
+	Name          *string                                           `json:"name"`
+	Groups        []string                                          `json:"groups"`
+	Developer     bool                                              `json:"developer"`
+	Support       bool                                              `json:"support"`
+	Personal      bool                                              `json:"personal"`
+	PlatformAdmin bool                                              `json:"platformAdmin"`
+	Org           map[string]any                                    `json:"org"`
+	State         string                                            `json:"state"`
+	CreatedAt     int64                                             `json:"createdAt"`
+	ExpiresAt     int64                                             `json:"expiresAt"`
+	AcceptedAt    *int64                                            `json:"acceptedAt"`
+	RevokedAt     *int64                                            `json:"revokedAt"`
+	CreatedBy     PlatformInvitationsListResponseItemsItemCreatedBy `json:"createdBy"`
 }
 
 type PlatformInvitationsListResponseItemsItemCreatedBy struct {
@@ -16387,21 +16398,22 @@ type PlatformInvitationsListResponseItemsItemCreatedBy struct {
 }
 
 type PlatformInvitationsResendResponse struct {
-	ID         string                                     `json:"id"`
-	Email      string                                     `json:"email"`
-	Name       *string                                    `json:"name"`
-	Groups     []string                                   `json:"groups"`
-	Developer  bool                                       `json:"developer"`
-	Support    bool                                       `json:"support"`
-	Personal   bool                                       `json:"personal"`
-	Org        map[string]any                             `json:"org"`
-	State      string                                     `json:"state"`
-	CreatedAt  int64                                      `json:"createdAt"`
-	ExpiresAt  int64                                      `json:"expiresAt"`
-	AcceptedAt *int64                                     `json:"acceptedAt"`
-	RevokedAt  *int64                                     `json:"revokedAt"`
-	CreatedBy  PlatformInvitationsResendResponseCreatedBy `json:"createdBy"`
-	Link       *string                                    `json:"link,omitempty"`
+	ID            string                                     `json:"id"`
+	Email         string                                     `json:"email"`
+	Name          *string                                    `json:"name"`
+	Groups        []string                                   `json:"groups"`
+	Developer     bool                                       `json:"developer"`
+	Support       bool                                       `json:"support"`
+	Personal      bool                                       `json:"personal"`
+	PlatformAdmin bool                                       `json:"platformAdmin"`
+	Org           map[string]any                             `json:"org"`
+	State         string                                     `json:"state"`
+	CreatedAt     int64                                      `json:"createdAt"`
+	ExpiresAt     int64                                      `json:"expiresAt"`
+	AcceptedAt    *int64                                     `json:"acceptedAt"`
+	RevokedAt     *int64                                     `json:"revokedAt"`
+	CreatedBy     PlatformInvitationsResendResponseCreatedBy `json:"createdBy"`
+	Link          *string                                    `json:"link,omitempty"`
 }
 
 type PlatformInvitationsResendResponseCreatedBy struct {
@@ -22139,23 +22151,24 @@ type ScanDisplaysPreviewResponse struct {
 }
 
 type ScanEvent struct {
-	ID          string         `json:"id"`
-	OrgID       string         `json:"orgId"`
-	Mode        string         `json:"mode"`
-	Name        string         `json:"name"`
-	TemplateIds []string       `json:"templateIds"`
-	Match       map[string]any `json:"match"`
-	OpensAt     int64          `json:"opensAt"`
-	ClosesAt    int64          `json:"closesAt"`
-	TimeZone    string         `json:"timeZone"`
-	Capacity    *int64         `json:"capacity"`
-	Reentry     bool           `json:"reentry"`
-	HardLimit   *bool          `json:"hardLimit,omitempty"`
-	Note        *string        `json:"note"`
-	Status      string         `json:"status"`
-	Arrived     int64          `json:"arrived"`
-	Expected    int64          `json:"expected"`
-	Scanners    int64          `json:"scanners"`
+	ID            string         `json:"id"`
+	OrgID         string         `json:"orgId"`
+	Mode          string         `json:"mode"`
+	Name          string         `json:"name"`
+	TemplateIds   []string       `json:"templateIds"`
+	Match         map[string]any `json:"match"`
+	OpensAt       int64          `json:"opensAt"`
+	ClosesAt      int64          `json:"closesAt"`
+	TimeZone      string         `json:"timeZone"`
+	Capacity      *int64         `json:"capacity"`
+	Reentry       bool           `json:"reentry"`
+	HardLimit     *bool          `json:"hardLimit,omitempty"`
+	Note          *string        `json:"note"`
+	AcceptedCodes []string       `json:"acceptedCodes,omitempty"`
+	Status        string         `json:"status"`
+	Arrived       int64          `json:"arrived"`
+	Expected      int64          `json:"expected"`
+	Scanners      int64          `json:"scanners"`
 }
 
 type ScanEventsArchiveResult = ScanEvent
@@ -22171,17 +22184,18 @@ type ScanEventsAttachScannersResult = ScanEvent
 type ScanEventsCreateBody = ScanEventsCreateParams
 
 type ScanEventsCreateParams struct {
-	OrgID       string         `json:"orgId"`
-	Name        string         `json:"name"`
-	TemplateIds []string       `json:"templateIds"`
-	Match       map[string]any `json:"match,omitempty"`
-	OpensAt     int64          `json:"opensAt"`
-	ClosesAt    int64          `json:"closesAt"`
-	TimeZone    string         `json:"timeZone"`
-	Capacity    *int64         `json:"capacity,omitempty"`
-	Reentry     *bool          `json:"reentry,omitempty"`
-	HardLimit   *bool          `json:"hardLimit,omitempty"`
-	Note        *string        `json:"note,omitempty"`
+	OrgID         string         `json:"orgId"`
+	Name          string         `json:"name"`
+	TemplateIds   []string       `json:"templateIds"`
+	Match         map[string]any `json:"match,omitempty"`
+	OpensAt       int64          `json:"opensAt"`
+	ClosesAt      int64          `json:"closesAt"`
+	TimeZone      string         `json:"timeZone"`
+	Capacity      *int64         `json:"capacity,omitempty"`
+	Reentry       *bool          `json:"reentry,omitempty"`
+	HardLimit     *bool          `json:"hardLimit,omitempty"`
+	Note          *string        `json:"note,omitempty"`
+	AcceptedCodes []string       `json:"acceptedCodes,omitempty"`
 }
 
 type ScanEventsCreateResult = ScanEvent
@@ -22240,17 +22254,18 @@ type ScanEventsRetrieveResult = ScanEvent
 type ScanEventsUpdateBody = ScanEventsUpdateParams
 
 type ScanEventsUpdateParams struct {
-	Name        *string        `json:"name,omitempty"`
-	TemplateIds []string       `json:"templateIds,omitempty"`
-	Match       map[string]any `json:"match,omitempty"`
-	OpensAt     *int64         `json:"opensAt,omitempty"`
-	ClosesAt    *int64         `json:"closesAt,omitempty"`
-	TimeZone    *string        `json:"timeZone,omitempty"`
-	Capacity    *int64         `json:"capacity,omitempty"`
-	Reentry     *bool          `json:"reentry,omitempty"`
-	HardLimit   *bool          `json:"hardLimit,omitempty"`
-	Note        *string        `json:"note,omitempty"`
-	Archived    *bool          `json:"archived,omitempty"`
+	Name          *string        `json:"name,omitempty"`
+	TemplateIds   []string       `json:"templateIds,omitempty"`
+	Match         map[string]any `json:"match,omitempty"`
+	OpensAt       *int64         `json:"opensAt,omitempty"`
+	ClosesAt      *int64         `json:"closesAt,omitempty"`
+	TimeZone      *string        `json:"timeZone,omitempty"`
+	Capacity      *int64         `json:"capacity,omitempty"`
+	Reentry       *bool          `json:"reentry,omitempty"`
+	HardLimit     *bool          `json:"hardLimit,omitempty"`
+	Note          *string        `json:"note,omitempty"`
+	AcceptedCodes []string       `json:"acceptedCodes,omitempty"`
+	Archived      *bool          `json:"archived,omitempty"`
 }
 
 type ScanEventsUpdateResult = ScanEvent
@@ -22507,6 +22522,8 @@ type ScanOutcome struct {
 	Previous            ScanPrevious        `json:"previous"`
 	Event               map[string]any      `json:"event,omitempty"`
 	Credential          map[string]any      `json:"credential,omitempty"`
+	Code                *string             `json:"code,omitempty"`
+	LiveCode            *string             `json:"liveCode,omitempty"`
 	Template            ScanTemplateRef     `json:"template"`
 	At                  *int64              `json:"at"`
 	CooldownRemainingMs *int64              `json:"cooldownRemainingMs"`
@@ -22581,6 +22598,7 @@ type ScanRecord struct {
 	StaffName        *string         `json:"staffName"`
 	APIKeyID         *string         `json:"apiKeyId,omitempty"`
 	ApprovedBy       *string         `json:"approvedBy"`
+	ApprovedFor      *string         `json:"approvedFor,omitempty"`
 	Method           string          `json:"method"`
 	Amount           *float64        `json:"amount"`
 	Before           any             `json:"before,omitempty"`
@@ -22616,12 +22634,13 @@ type ScanRoster struct {
 }
 
 type ScanRosterEntriesItem struct {
-	H      string  `json:"h"`
-	Status string  `json:"status"`
-	State  *string `json:"state"`
-	Day    *bool   `json:"day,omitempty"`
-	Gone   *bool   `json:"gone,omitempty"`
-	G      *string `json:"g,omitempty"`
+	H      string   `json:"h"`
+	Status string   `json:"status"`
+	State  *string  `json:"state"`
+	Day    *bool    `json:"day,omitempty"`
+	Gone   *bool    `json:"gone,omitempty"`
+	Refuse []string `json:"refuse,omitempty"`
+	G      *string  `json:"g,omitempty"`
 }
 
 type ScanRosterKeysItem struct {
@@ -22668,6 +22687,7 @@ type ScanSession struct {
 	Identify          *ScanSessionIdentify       `json:"identify,omitempty"`
 	NoteSuggestions   []string                   `json:"noteSuggestions,omitempty"`
 	ResultFrame       *bool                      `json:"resultFrame,omitempty"`
+	Inputs            *ScanSessionInputs         `json:"inputs,omitempty"`
 }
 
 type ScanSessionIdentify struct {
@@ -22675,10 +22695,14 @@ type ScanSessionIdentify struct {
 	Start   string `json:"start"`
 }
 
+type ScanSessionInputs struct {
+	NFC             *bool `json:"nfc,omitempty"`
+	ExternalReaders *bool `json:"externalReaders,omitempty"`
+}
+
 type ScanSessionLevels struct {
 	SignIn  string `json:"signIn"`
 	Approve string `json:"approve"`
-	Access  string `json:"access"`
 }
 
 type ScanSessionOfflineSeal struct {
@@ -22942,13 +22966,14 @@ type ScanSetupAnswer2SessionsItemSettings struct {
 }
 
 type ScanSetupAnswer2SessionsItemSettingsCheckIn struct {
-	Mode            *string `json:"mode,omitempty"`
-	EventID         *string `json:"eventId,omitempty"`
-	ValidFrom       *int64  `json:"validFrom,omitempty"`
-	ValidUntil      *int64  `json:"validUntil,omitempty"`
-	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
-	DurationFrom    *string `json:"durationFrom,omitempty"`
-	Days            *int64  `json:"days,omitempty"`
+	Mode            *string  `json:"mode,omitempty"`
+	EventID         *string  `json:"eventId,omitempty"`
+	ValidFrom       *int64   `json:"validFrom,omitempty"`
+	ValidUntil      *int64   `json:"validUntil,omitempty"`
+	DurationMinutes *int64   `json:"durationMinutes,omitempty"`
+	DurationFrom    *string  `json:"durationFrom,omitempty"`
+	Days            *int64   `json:"days,omitempty"`
+	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
 }
 
 type ScanSetupAnswer2SessionsItemSettingsCustomer struct {
@@ -22962,7 +22987,6 @@ type ScanSetupAnswer2SessionsItemSettingsCustomer struct {
 type ScanSetupAnswer2SessionsItemSettingsTags struct {
 	Assign              *string  `json:"assign,omitempty"`
 	AssignAll           *string  `json:"assignAll,omitempty"`
-	Level               *string  `json:"level,omitempty"`
 	Types               []string `json:"types,omitempty"`
 	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
 	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
@@ -23052,13 +23076,14 @@ type ScanSetupsCreateParamsSettings struct {
 }
 
 type ScanSetupsCreateParamsSettingsCheckIn struct {
-	Mode            *string `json:"mode,omitempty"`
-	EventID         *string `json:"eventId,omitempty"`
-	ValidFrom       *int64  `json:"validFrom,omitempty"`
-	ValidUntil      *int64  `json:"validUntil,omitempty"`
-	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
-	DurationFrom    *string `json:"durationFrom,omitempty"`
-	Days            *int64  `json:"days,omitempty"`
+	Mode            *string  `json:"mode,omitempty"`
+	EventID         *string  `json:"eventId,omitempty"`
+	ValidFrom       *int64   `json:"validFrom,omitempty"`
+	ValidUntil      *int64   `json:"validUntil,omitempty"`
+	DurationMinutes *int64   `json:"durationMinutes,omitempty"`
+	DurationFrom    *string  `json:"durationFrom,omitempty"`
+	Days            *int64   `json:"days,omitempty"`
+	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
 }
 
 type ScanSetupsCreateParamsSettingsDisplay struct {
@@ -23068,7 +23093,6 @@ type ScanSetupsCreateParamsSettingsDisplay struct {
 type ScanSetupsCreateParamsSettingsTags struct {
 	Assign              *string  `json:"assign,omitempty"`
 	AssignAll           *string  `json:"assignAll,omitempty"`
-	Level               *string  `json:"level,omitempty"`
 	Types               []string `json:"types,omitempty"`
 	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
 	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
@@ -23299,13 +23323,14 @@ type ScanSetupsUpdateParamsSettings struct {
 }
 
 type ScanSetupsUpdateParamsSettingsCheckIn struct {
-	Mode            *string `json:"mode,omitempty"`
-	EventID         *string `json:"eventId,omitempty"`
-	ValidFrom       *int64  `json:"validFrom,omitempty"`
-	ValidUntil      *int64  `json:"validUntil,omitempty"`
-	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
-	DurationFrom    *string `json:"durationFrom,omitempty"`
-	Days            *int64  `json:"days,omitempty"`
+	Mode            *string  `json:"mode,omitempty"`
+	EventID         *string  `json:"eventId,omitempty"`
+	ValidFrom       *int64   `json:"validFrom,omitempty"`
+	ValidUntil      *int64   `json:"validUntil,omitempty"`
+	DurationMinutes *int64   `json:"durationMinutes,omitempty"`
+	DurationFrom    *string  `json:"durationFrom,omitempty"`
+	Days            *int64   `json:"days,omitempty"`
+	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
 }
 
 type ScanSetupsUpdateParamsSettingsDisplay struct {
@@ -23315,7 +23340,6 @@ type ScanSetupsUpdateParamsSettingsDisplay struct {
 type ScanSetupsUpdateParamsSettingsTags struct {
 	Assign              *string  `json:"assign,omitempty"`
 	AssignAll           *string  `json:"assignAll,omitempty"`
-	Level               *string  `json:"level,omitempty"`
 	Types               []string `json:"types,omitempty"`
 	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
 	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
@@ -23813,11 +23837,12 @@ type ScanSummaryOverrides struct {
 }
 
 type ScanSummaryOverridesLatestItem struct {
-	ScanID     string  `json:"scanId"`
-	At         int64   `json:"at"`
-	StaffName  *string `json:"staffName"`
-	ApprovedBy *string `json:"approvedBy"`
-	Reason     *string `json:"reason"`
+	ScanID      string  `json:"scanId"`
+	At          int64   `json:"at"`
+	StaffName   *string `json:"staffName"`
+	ApprovedBy  *string `json:"approvedBy"`
+	ApprovedFor *string `json:"approvedFor,omitempty"`
+	Reason      *string `json:"reason"`
 }
 
 type ScanTemplateRef = map[string]any
@@ -24194,13 +24219,14 @@ type ScannerSettings struct {
 }
 
 type ScannerSettingsCheckIn struct {
-	Mode            *string `json:"mode,omitempty"`
-	EventID         *string `json:"eventId,omitempty"`
-	ValidFrom       *int64  `json:"validFrom,omitempty"`
-	ValidUntil      *int64  `json:"validUntil,omitempty"`
-	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
-	DurationFrom    *string `json:"durationFrom,omitempty"`
-	Days            *int64  `json:"days,omitempty"`
+	Mode            *string  `json:"mode,omitempty"`
+	EventID         *string  `json:"eventId,omitempty"`
+	ValidFrom       *int64   `json:"validFrom,omitempty"`
+	ValidUntil      *int64   `json:"validUntil,omitempty"`
+	DurationMinutes *int64   `json:"durationMinutes,omitempty"`
+	DurationFrom    *string  `json:"durationFrom,omitempty"`
+	Days            *int64   `json:"days,omitempty"`
+	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
 }
 
 type ScannerSettingsDisplay struct {
@@ -24210,7 +24236,6 @@ type ScannerSettingsDisplay struct {
 type ScannerSettingsTags struct {
 	Assign              *string  `json:"assign,omitempty"`
 	AssignAll           *string  `json:"assignAll,omitempty"`
-	Level               *string  `json:"level,omitempty"`
 	Types               []string `json:"types,omitempty"`
 	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
 	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
@@ -24344,13 +24369,14 @@ type ScannersCreateParamsSettings struct {
 }
 
 type ScannersCreateParamsSettingsCheckIn struct {
-	Mode            *string `json:"mode,omitempty"`
-	EventID         *string `json:"eventId,omitempty"`
-	ValidFrom       *int64  `json:"validFrom,omitempty"`
-	ValidUntil      *int64  `json:"validUntil,omitempty"`
-	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
-	DurationFrom    *string `json:"durationFrom,omitempty"`
-	Days            *int64  `json:"days,omitempty"`
+	Mode            *string  `json:"mode,omitempty"`
+	EventID         *string  `json:"eventId,omitempty"`
+	ValidFrom       *int64   `json:"validFrom,omitempty"`
+	ValidUntil      *int64   `json:"validUntil,omitempty"`
+	DurationMinutes *int64   `json:"durationMinutes,omitempty"`
+	DurationFrom    *string  `json:"durationFrom,omitempty"`
+	Days            *int64   `json:"days,omitempty"`
+	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
 }
 
 type ScannersCreateParamsSettingsDisplay struct {
@@ -24360,7 +24386,6 @@ type ScannersCreateParamsSettingsDisplay struct {
 type ScannersCreateParamsSettingsTags struct {
 	Assign              *string  `json:"assign,omitempty"`
 	AssignAll           *string  `json:"assignAll,omitempty"`
-	Level               *string  `json:"level,omitempty"`
 	Types               []string `json:"types,omitempty"`
 	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
 	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
@@ -24480,13 +24505,14 @@ type ScannersUpdateParamsSettings struct {
 }
 
 type ScannersUpdateParamsSettingsCheckIn struct {
-	Mode            *string `json:"mode,omitempty"`
-	EventID         *string `json:"eventId,omitempty"`
-	ValidFrom       *int64  `json:"validFrom,omitempty"`
-	ValidUntil      *int64  `json:"validUntil,omitempty"`
-	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
-	DurationFrom    *string `json:"durationFrom,omitempty"`
-	Days            *int64  `json:"days,omitempty"`
+	Mode            *string  `json:"mode,omitempty"`
+	EventID         *string  `json:"eventId,omitempty"`
+	ValidFrom       *int64   `json:"validFrom,omitempty"`
+	ValidUntil      *int64   `json:"validUntil,omitempty"`
+	DurationMinutes *int64   `json:"durationMinutes,omitempty"`
+	DurationFrom    *string  `json:"durationFrom,omitempty"`
+	Days            *int64   `json:"days,omitempty"`
+	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
 }
 
 type ScannersUpdateParamsSettingsDisplay struct {
@@ -24496,7 +24522,6 @@ type ScannersUpdateParamsSettingsDisplay struct {
 type ScannersUpdateParamsSettingsTags struct {
 	Assign              *string  `json:"assign,omitempty"`
 	AssignAll           *string  `json:"assignAll,omitempty"`
-	Level               *string  `json:"level,omitempty"`
 	Types               []string `json:"types,omitempty"`
 	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
 	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
@@ -24597,19 +24622,19 @@ type ScanningDeviceSettings struct {
 }
 
 type ScanningDeviceSettingsCheckIn struct {
-	Mode            *string `json:"mode,omitempty"`
-	EventID         *string `json:"eventId,omitempty"`
-	ValidFrom       *int64  `json:"validFrom,omitempty"`
-	ValidUntil      *int64  `json:"validUntil,omitempty"`
-	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
-	DurationFrom    *string `json:"durationFrom,omitempty"`
-	Days            *int64  `json:"days,omitempty"`
+	Mode            *string  `json:"mode,omitempty"`
+	EventID         *string  `json:"eventId,omitempty"`
+	ValidFrom       *int64   `json:"validFrom,omitempty"`
+	ValidUntil      *int64   `json:"validUntil,omitempty"`
+	DurationMinutes *int64   `json:"durationMinutes,omitempty"`
+	DurationFrom    *string  `json:"durationFrom,omitempty"`
+	Days            *int64   `json:"days,omitempty"`
+	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
 }
 
 type ScanningDeviceSettingsTags struct {
 	Assign              *string  `json:"assign,omitempty"`
 	AssignAll           *string  `json:"assignAll,omitempty"`
-	Level               *string  `json:"level,omitempty"`
 	Types               []string `json:"types,omitempty"`
 	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
 	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
@@ -24749,13 +24774,14 @@ type ScanningSessionDetailSettings struct {
 }
 
 type ScanningSessionDetailSettingsCheckIn struct {
-	Mode            *string `json:"mode,omitempty"`
-	EventID         *string `json:"eventId,omitempty"`
-	ValidFrom       *int64  `json:"validFrom,omitempty"`
-	ValidUntil      *int64  `json:"validUntil,omitempty"`
-	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
-	DurationFrom    *string `json:"durationFrom,omitempty"`
-	Days            *int64  `json:"days,omitempty"`
+	Mode            *string  `json:"mode,omitempty"`
+	EventID         *string  `json:"eventId,omitempty"`
+	ValidFrom       *int64   `json:"validFrom,omitempty"`
+	ValidUntil      *int64   `json:"validUntil,omitempty"`
+	DurationMinutes *int64   `json:"durationMinutes,omitempty"`
+	DurationFrom    *string  `json:"durationFrom,omitempty"`
+	Days            *int64   `json:"days,omitempty"`
+	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
 }
 
 type ScanningSessionDetailSettingsCustomer struct {
@@ -24769,7 +24795,6 @@ type ScanningSessionDetailSettingsCustomer struct {
 type ScanningSessionDetailSettingsTags struct {
 	Assign              *string  `json:"assign,omitempty"`
 	AssignAll           *string  `json:"assignAll,omitempty"`
-	Level               *string  `json:"level,omitempty"`
 	Types               []string `json:"types,omitempty"`
 	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
 	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
@@ -24811,13 +24836,14 @@ type ScanningSessionSettings struct {
 }
 
 type ScanningSessionSettingsCheckIn struct {
-	Mode            *string `json:"mode,omitempty"`
-	EventID         *string `json:"eventId,omitempty"`
-	ValidFrom       *int64  `json:"validFrom,omitempty"`
-	ValidUntil      *int64  `json:"validUntil,omitempty"`
-	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
-	DurationFrom    *string `json:"durationFrom,omitempty"`
-	Days            *int64  `json:"days,omitempty"`
+	Mode            *string  `json:"mode,omitempty"`
+	EventID         *string  `json:"eventId,omitempty"`
+	ValidFrom       *int64   `json:"validFrom,omitempty"`
+	ValidUntil      *int64   `json:"validUntil,omitempty"`
+	DurationMinutes *int64   `json:"durationMinutes,omitempty"`
+	DurationFrom    *string  `json:"durationFrom,omitempty"`
+	Days            *int64   `json:"days,omitempty"`
+	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
 }
 
 type ScanningSessionSettingsCustomer struct {
@@ -24831,7 +24857,6 @@ type ScanningSessionSettingsCustomer struct {
 type ScanningSessionSettingsTags struct {
 	Assign              *string  `json:"assign,omitempty"`
 	AssignAll           *string  `json:"assignAll,omitempty"`
-	Level               *string  `json:"level,omitempty"`
 	Types               []string `json:"types,omitempty"`
 	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
 	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
@@ -24898,13 +24923,14 @@ type ScanningSessionsCreateParamsSettings struct {
 }
 
 type ScanningSessionsCreateParamsSettingsCheckIn struct {
-	Mode            *string `json:"mode,omitempty"`
-	EventID         *string `json:"eventId,omitempty"`
-	ValidFrom       *int64  `json:"validFrom,omitempty"`
-	ValidUntil      *int64  `json:"validUntil,omitempty"`
-	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
-	DurationFrom    *string `json:"durationFrom,omitempty"`
-	Days            *int64  `json:"days,omitempty"`
+	Mode            *string  `json:"mode,omitempty"`
+	EventID         *string  `json:"eventId,omitempty"`
+	ValidFrom       *int64   `json:"validFrom,omitempty"`
+	ValidUntil      *int64   `json:"validUntil,omitempty"`
+	DurationMinutes *int64   `json:"durationMinutes,omitempty"`
+	DurationFrom    *string  `json:"durationFrom,omitempty"`
+	Days            *int64   `json:"days,omitempty"`
+	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
 }
 
 type ScanningSessionsCreateParamsSettingsCustomer struct {
@@ -24918,7 +24944,6 @@ type ScanningSessionsCreateParamsSettingsCustomer struct {
 type ScanningSessionsCreateParamsSettingsTags struct {
 	Assign              *string  `json:"assign,omitempty"`
 	AssignAll           *string  `json:"assignAll,omitempty"`
-	Level               *string  `json:"level,omitempty"`
 	Types               []string `json:"types,omitempty"`
 	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
 	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
@@ -25079,19 +25104,19 @@ type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettings struct {
 }
 
 type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsCheckIn struct {
-	Mode            *string `json:"mode,omitempty"`
-	EventID         *string `json:"eventId,omitempty"`
-	ValidFrom       *int64  `json:"validFrom,omitempty"`
-	ValidUntil      *int64  `json:"validUntil,omitempty"`
-	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
-	DurationFrom    *string `json:"durationFrom,omitempty"`
-	Days            *int64  `json:"days,omitempty"`
+	Mode            *string  `json:"mode,omitempty"`
+	EventID         *string  `json:"eventId,omitempty"`
+	ValidFrom       *int64   `json:"validFrom,omitempty"`
+	ValidUntil      *int64   `json:"validUntil,omitempty"`
+	DurationMinutes *int64   `json:"durationMinutes,omitempty"`
+	DurationFrom    *string  `json:"durationFrom,omitempty"`
+	Days            *int64   `json:"days,omitempty"`
+	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
 }
 
 type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsTags struct {
 	Assign              *string  `json:"assign,omitempty"`
 	AssignAll           *string  `json:"assignAll,omitempty"`
-	Level               *string  `json:"level,omitempty"`
 	Types               []string `json:"types,omitempty"`
 	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
 	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
@@ -25419,19 +25444,19 @@ type ScanningSessionsDevicesSetTypeResponseSettings struct {
 }
 
 type ScanningSessionsDevicesSetTypeResponseSettingsCheckIn struct {
-	Mode            *string `json:"mode,omitempty"`
-	EventID         *string `json:"eventId,omitempty"`
-	ValidFrom       *int64  `json:"validFrom,omitempty"`
-	ValidUntil      *int64  `json:"validUntil,omitempty"`
-	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
-	DurationFrom    *string `json:"durationFrom,omitempty"`
-	Days            *int64  `json:"days,omitempty"`
+	Mode            *string  `json:"mode,omitempty"`
+	EventID         *string  `json:"eventId,omitempty"`
+	ValidFrom       *int64   `json:"validFrom,omitempty"`
+	ValidUntil      *int64   `json:"validUntil,omitempty"`
+	DurationMinutes *int64   `json:"durationMinutes,omitempty"`
+	DurationFrom    *string  `json:"durationFrom,omitempty"`
+	Days            *int64   `json:"days,omitempty"`
+	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
 }
 
 type ScanningSessionsDevicesSetTypeResponseSettingsTags struct {
 	Assign              *string  `json:"assign,omitempty"`
 	AssignAll           *string  `json:"assignAll,omitempty"`
-	Level               *string  `json:"level,omitempty"`
 	Types               []string `json:"types,omitempty"`
 	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
 	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
@@ -25569,6 +25594,94 @@ type ScanningSessionsDownloadDoorGuideParamsSetupReplacedRows struct {
 }
 
 type ScanningSessionsDownloadDoorGuideParamsStations struct {
+	Door  *int64 `json:"door,omitempty"`
+	Desk  *int64 `json:"desk,omitempty"`
+	Kiosk *int64 `json:"kiosk,omitempty"`
+}
+
+type ScanningSessionsDownloadLobbyCardParams struct {
+	Pieces    []string                                        `json:"pieces"`
+	Stations  ScanningSessionsDownloadLobbyCardParamsStations `json:"stations"`
+	Cards     ScanningSessionsDownloadLobbyCardParamsCards    `json:"cards"`
+	Setup     ScanningSessionsDownloadLobbyCardParamsSetup    `json:"setup"`
+	Paper     string                                          `json:"paper"`
+	CardStock string                                          `json:"cardStock"`
+	Cover     string                                          `json:"cover"`
+	Size      string                                          `json:"size"`
+	Motif     string                                          `json:"motif"`
+	Greyscale *bool                                           `json:"greyscale,omitempty"`
+}
+
+type ScanningSessionsDownloadLobbyCardParamsCards struct {
+	Scanner *int64 `json:"scanner,omitempty"`
+	Desk    *int64 `json:"desk,omitempty"`
+	Kiosk   *int64 `json:"kiosk,omitempty"`
+	Manager *int64 `json:"manager,omitempty"`
+}
+
+type ScanningSessionsDownloadLobbyCardParamsSetup struct {
+	Roles           []string                                                 `json:"roles"`
+	Preset          string                                                   `json:"preset"`
+	ModulesOn       []string                                                 `json:"modulesOn"`
+	ModulesOff      []string                                                 `json:"modulesOff"`
+	HouseRules      []string                                                 `json:"houseRules"`
+	Contacts        []string                                                 `json:"contacts"`
+	ReplacedRows    ScanningSessionsDownloadLobbyCardParamsSetupReplacedRows `json:"replacedRows"`
+	RequirePractice string                                                   `json:"requirePractice"`
+}
+
+type ScanningSessionsDownloadLobbyCardParamsSetupReplacedRows struct {
+	Scanner []string `json:"scanner,omitempty"`
+	Desk    []string `json:"desk,omitempty"`
+	Kiosk   []string `json:"kiosk,omitempty"`
+	Manager []string `json:"manager,omitempty"`
+}
+
+type ScanningSessionsDownloadLobbyCardParamsStations struct {
+	Door  *int64 `json:"door,omitempty"`
+	Desk  *int64 `json:"desk,omitempty"`
+	Kiosk *int64 `json:"kiosk,omitempty"`
+}
+
+type ScanningSessionsDownloadPocketCardsParams struct {
+	Pieces    []string                                          `json:"pieces"`
+	Stations  ScanningSessionsDownloadPocketCardsParamsStations `json:"stations"`
+	Cards     ScanningSessionsDownloadPocketCardsParamsCards    `json:"cards"`
+	Setup     ScanningSessionsDownloadPocketCardsParamsSetup    `json:"setup"`
+	Paper     string                                            `json:"paper"`
+	CardStock string                                            `json:"cardStock"`
+	Cover     string                                            `json:"cover"`
+	Size      string                                            `json:"size"`
+	Motif     string                                            `json:"motif"`
+	Greyscale *bool                                             `json:"greyscale,omitempty"`
+}
+
+type ScanningSessionsDownloadPocketCardsParamsCards struct {
+	Scanner *int64 `json:"scanner,omitempty"`
+	Desk    *int64 `json:"desk,omitempty"`
+	Kiosk   *int64 `json:"kiosk,omitempty"`
+	Manager *int64 `json:"manager,omitempty"`
+}
+
+type ScanningSessionsDownloadPocketCardsParamsSetup struct {
+	Roles           []string                                                   `json:"roles"`
+	Preset          string                                                     `json:"preset"`
+	ModulesOn       []string                                                   `json:"modulesOn"`
+	ModulesOff      []string                                                   `json:"modulesOff"`
+	HouseRules      []string                                                   `json:"houseRules"`
+	Contacts        []string                                                   `json:"contacts"`
+	ReplacedRows    ScanningSessionsDownloadPocketCardsParamsSetupReplacedRows `json:"replacedRows"`
+	RequirePractice string                                                     `json:"requirePractice"`
+}
+
+type ScanningSessionsDownloadPocketCardsParamsSetupReplacedRows struct {
+	Scanner []string `json:"scanner,omitempty"`
+	Desk    []string `json:"desk,omitempty"`
+	Kiosk   []string `json:"kiosk,omitempty"`
+	Manager []string `json:"manager,omitempty"`
+}
+
+type ScanningSessionsDownloadPocketCardsParamsStations struct {
 	Door  *int64 `json:"door,omitempty"`
 	Desk  *int64 `json:"desk,omitempty"`
 	Kiosk *int64 `json:"kiosk,omitempty"`
@@ -25739,13 +25852,14 @@ type ScanningSessionsSetupParamsDoorsItemMore struct {
 }
 
 type ScanningSessionsSetupParamsDoorsItemMoreCheckIn struct {
-	Mode            *string `json:"mode,omitempty"`
-	EventID         *string `json:"eventId,omitempty"`
-	ValidFrom       *int64  `json:"validFrom,omitempty"`
-	ValidUntil      *int64  `json:"validUntil,omitempty"`
-	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
-	DurationFrom    *string `json:"durationFrom,omitempty"`
-	Days            *int64  `json:"days,omitempty"`
+	Mode            *string  `json:"mode,omitempty"`
+	EventID         *string  `json:"eventId,omitempty"`
+	ValidFrom       *int64   `json:"validFrom,omitempty"`
+	ValidUntil      *int64   `json:"validUntil,omitempty"`
+	DurationMinutes *int64   `json:"durationMinutes,omitempty"`
+	DurationFrom    *string  `json:"durationFrom,omitempty"`
+	Days            *int64   `json:"days,omitempty"`
+	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
 }
 
 type ScanningSessionsSetupParamsDoorsItemMoreCustomer struct {
@@ -25759,7 +25873,6 @@ type ScanningSessionsSetupParamsDoorsItemMoreCustomer struct {
 type ScanningSessionsSetupParamsDoorsItemMoreTags struct {
 	Assign              *string  `json:"assign,omitempty"`
 	AssignAll           *string  `json:"assignAll,omitempty"`
-	Level               *string  `json:"level,omitempty"`
 	Types               []string `json:"types,omitempty"`
 	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
 	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
@@ -25877,13 +25990,14 @@ type ScanningSessionsUpdateParamsSettings struct {
 }
 
 type ScanningSessionsUpdateParamsSettingsCheckIn struct {
-	Mode            *string `json:"mode,omitempty"`
-	EventID         *string `json:"eventId,omitempty"`
-	ValidFrom       *int64  `json:"validFrom,omitempty"`
-	ValidUntil      *int64  `json:"validUntil,omitempty"`
-	DurationMinutes *int64  `json:"durationMinutes,omitempty"`
-	DurationFrom    *string `json:"durationFrom,omitempty"`
-	Days            *int64  `json:"days,omitempty"`
+	Mode            *string  `json:"mode,omitempty"`
+	EventID         *string  `json:"eventId,omitempty"`
+	ValidFrom       *int64   `json:"validFrom,omitempty"`
+	ValidUntil      *int64   `json:"validUntil,omitempty"`
+	DurationMinutes *int64   `json:"durationMinutes,omitempty"`
+	DurationFrom    *string  `json:"durationFrom,omitempty"`
+	Days            *int64   `json:"days,omitempty"`
+	AcceptedCodes   []string `json:"acceptedCodes,omitempty"`
 }
 
 type ScanningSessionsUpdateParamsSettingsCustomer struct {
@@ -25897,7 +26011,6 @@ type ScanningSessionsUpdateParamsSettingsCustomer struct {
 type ScanningSessionsUpdateParamsSettingsTags struct {
 	Assign              *string  `json:"assign,omitempty"`
 	AssignAll           *string  `json:"assignAll,omitempty"`
-	Level               *string  `json:"level,omitempty"`
 	Types               []string `json:"types,omitempty"`
 	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
 	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
@@ -25969,9 +26082,9 @@ type SettingsBadgePolicyRetrieveResponse struct {
 }
 
 type SettingsBadgePolicyRetrieveResponseLevels struct {
-	SignIn  string `json:"signIn"`
-	Approve string `json:"approve"`
-	Access  string `json:"access"`
+	SignIn  string  `json:"signIn"`
+	Approve string  `json:"approve"`
+	Access  *string `json:"access,omitempty"`
 }
 
 type SettingsReplyToConfirmParams struct {

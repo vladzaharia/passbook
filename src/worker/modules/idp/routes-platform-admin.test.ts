@@ -589,3 +589,43 @@ describe('drain guards', () => {
     expect(inGroup(t.subject)).toBe(true);
   });
 });
+
+describe('admin roles follow the grant', () => {
+  const drain = () => drainIdp(createJobContext(rig.h.env, 'idp.test', { clock: rig.h.clock }));
+  const roleGroups = (subject: string) =>
+    [...(rig.idp.accounts.get(subject)?.roles ?? [])]
+      .filter((x) => x !== 'platform_admin' && x !== 'users')
+      .sort();
+  const dirty = (subject: string) =>
+    first(rig.h.env.DB, 'SELECT subject FROM idp_dirty WHERE subject = ?', [subject]);
+
+  it('a grant queues the subject, and the next drain adds the six role groups', async () => {
+    const c = await caller();
+    const t = await candidate();
+    await run(rig.h.env.DB, 'DELETE FROM idp_dirty');
+    await start(grantUrl(t.id), 'POST', c.headers);
+    expect(await dirty(t.subject)).not.toBeNull();
+    await drain();
+    expect(roleGroups(t.subject)).toEqual([
+      'beta',
+      'console',
+      'developer',
+      'personal',
+      'staff',
+      'support',
+    ]);
+  });
+
+  it('a revoke queues the subject, and the next drain removes the role groups', async () => {
+    const c = await caller();
+    const t = await candidate();
+    await start(grantUrl(t.id), 'POST', c.headers);
+    await drain();
+    expect(roleGroups(t.subject)).toHaveLength(6);
+    await run(rig.h.env.DB, 'DELETE FROM idp_dirty');
+    await start(grantUrl(t.id), 'DELETE', c.headers);
+    expect(await dirty(t.subject)).not.toBeNull();
+    await drain();
+    expect(roleGroups(t.subject)).toEqual([]);
+  });
+});

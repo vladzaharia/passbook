@@ -18,6 +18,8 @@ export const CUSTOMER_COPY = {
   bye: 'Bye, {name}',
   checkedIn: 'Checked in',
   checkedOut: 'Checked out',
+  holdHeadline: 'Already in',
+  calmDesk: 'One moment please',
   stayed: 'Stayed {stay}',
   added: 'Added {amount}',
   paid: 'Paid {amount}',
@@ -82,6 +84,7 @@ const REASON_SUB = {
   level_too_low: null,
   rolling_failed: null,
   rolling_static: null,
+  code_not_accepted: null,
 } as const satisfies Record<ScanReason, string | null>;
 
 export const CUSTOMER_REASON_SUB: Record<ScanReason, string | null> = REASON_SUB;

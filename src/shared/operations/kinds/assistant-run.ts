@@ -9,12 +9,12 @@ export const assistantRun = defineOperationKind({
   retry: false,
   stepUp: false,
   stallMs: 10 * 60_000,
-  title: 'Pass assistant',
-  doneTitle: 'Assistant finished',
-  failTitle: 'Assistant stopped',
+  title: 'Ask Buddy',
+  doneTitle: 'Ask Buddy finished',
+  failTitle: 'Ask Buddy stopped',
   errors: {
-    AI_RUN_FAILED: 'The assistant could not finish. No credits were used.',
-    WORKFLOW_START: 'The assistant did not start. Try again.',
+    AI_RUN_FAILED: 'Ask Buddy could not finish. No credits were used.',
+    WORKFLOW_START: 'Ask Buddy did not start. Try again.',
   },
   steps: [
     { key: 'reading', label: 'Read the request', active: 'Reading the request' },

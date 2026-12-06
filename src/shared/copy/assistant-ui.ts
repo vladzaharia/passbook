@@ -1,7 +1,7 @@
 /** Words of the pass assistant's create flow (admin). Terse: labels and one-line states. */
 export const AI_UI = {
-  entry: 'Describe it',
-  title: 'Describe it',
+  entry: 'Ask Buddy',
+  title: 'Ask Buddy',
   steps: { describe: 'Describe', build: 'Build', review: 'Review' },
   heading: 'Describe the pass',
   placeholder: 'A free-drink coupon',
@@ -54,7 +54,7 @@ export const AI_UI = {
   tryAgain: 'Try again',
   editDescription: 'Edit description',
   refused: { title: "Can't make that pass", body: 'Describe a pass or event. No credits used.' },
-  killed: { title: 'Run stopped', body: 'PassBook paused the assistant. No credits used.' },
+  killed: { title: 'Run stopped', body: 'PassBook paused Ask Buddy. No credits used.' },
   capped: { title: 'Stopped at its limit' },
   stopped: { title: 'Stopped' },
   question: { title: 'Asks a question' },
@@ -66,7 +66,7 @@ export const AI_UI = {
   },
   linksMessage: 'Add these links:',
   nothingSaved: 'Nothing was saved.',
-  loadFailed: 'Could not load the assistant',
+  loadFailed: 'Could not load Ask Buddy',
 } as const;
 
 export const aiAbout = (n: number) => `About ${n} credits`;
@@ -74,7 +74,7 @@ export const aiLeft = (n: number) => `${n} left`;
 export const aiUsed = (n: number) => `${n} credits used`;
 export const aiOutOfCredits = (date: string) => `Out of credits until ${date}.`;
 export const aiLow = (n: number, date: string) => `${n} credits left until ${date}.`;
-export const aiPaused = (date: string) => `Assistant is paused until ${date}.`;
+export const aiPaused = (date: string) => `Ask Buddy is paused until ${date}.`;
 export const aiCapped = (n: number) => `It used ${n} credits and didn't finish. Nothing was saved.`;
 export const aiStoppedBody = (n: number) => `${n} credits used. Nothing was saved.`;
 /** Credits a create run is expected to cost (design 03, charging). */
@@ -105,7 +105,7 @@ export const AI_CHANGE = {
   applied: 'Change applied',
   failed: { title: "Couldn't change it", body: 'Nothing was changed. No credits used.' },
   stale: { title: 'The template changed', body: 'Nothing was applied. Try again.' },
-  noChanges: { title: 'Nothing to change', body: 'The assistant made no changes.' },
+  noChanges: { title: 'Nothing to change', body: 'Ask Buddy made no changes.' },
   history: 'Versions',
   current: 'Current',
   restore: 'Restore',

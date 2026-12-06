@@ -96,7 +96,9 @@ describe('re-binding an existing tag', () => {
 
 describe("a session's tag rules, set on the session and read at the door", () => {
   it('a Secure-only session refuses a Basic tag at completion', async () => {
-    const scanner = await f.device('desk', { tags: { level: 'secure' } });
+    const scanner = await f.device('desk', {
+      checkIn: { acceptedCodes: ['live', 'secure-nfc', 'typed', 'print'] },
+    });
     const socket = await f.connect(scanner.id);
     const { pass } = await f.pass();
     const made = await f.nfc(f.operator.headers, 'POST', `/passes/${pass.id}/enrollments`, {

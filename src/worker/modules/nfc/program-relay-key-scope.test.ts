@@ -5,10 +5,6 @@ import { sunKeyset } from '../scan/sun-test-fixtures.ts';
 import { type RelayHarness, relayHarness } from './program-relay-test-fixtures.ts';
 
 vi.mock('./ntag424/originality.ts', () => import('./program-originality-test-fixtures.ts'));
-vi.mock('./program-relay.ts', async (orig) => {
-  const m = await orig<typeof import('./program-relay.ts')>();
-  return { ...m, scannerProgramAuthority: vi.fn(m.scannerProgramAuthority) };
-});
 
 let h: RelayHarness;
 beforeAll(async () => {
@@ -55,7 +51,7 @@ describe('first keying (blank) by caller', () => {
     const headers = { ...h.f.kit.admin(), 'x-passbook-scan-admin': '1' };
     await h.device({ staff: null, report: 'ios' });
     const r = await h.start(headers, { ...(await h.hello(h.sim(), 'usb')), scope: h.scope });
-    await h.refuses(r, 'device');
+    await h.refuses(r, 'blank');
     expect(await h.programCount()).toBe(before);
   });
 

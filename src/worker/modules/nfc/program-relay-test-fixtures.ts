@@ -1,8 +1,10 @@
 import { expect, vi } from 'vitest';
+import type { z } from 'zod';
 import { makeApiKey } from '../../../../test/helpers/index.ts';
+import { TagJobProgramStartSchema } from '../../../shared/contracts/nfc-tag-jobs-device.ts';
 import { TagProgramStartSchema } from '../../../shared/contracts/nfc-tag-programs.ts';
 import { createApp } from '../../app.ts';
-import { all, run } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 import { createAuthStores } from '../../stores.ts';
 import { DEFAULT_SETTINGS } from '../scan/dto-console.ts';
 import { workspace } from '../scan/repo-session-activity-authority-test-fixtures.ts';
@@ -10,9 +12,10 @@ import { INS, native, selectNdefApp, splitResponse } from './ntag424/apdu.ts';
 import { authFirstApdu } from './ntag424/ev2.ts';
 import { countingRandom } from './ntag424/sim/fixtures.ts';
 import { Ntag424Sim } from './ntag424/sim/tag.ts';
-import { scannerProgramAuthority } from './program-relay.ts';
 import { programFixture } from './program-test-fixtures.ts';
 import { bytesToHex } from './sun.ts';
+import { jobTagAuthority } from './tag-jobs-authority.ts';
+import { tagRef } from './tag-ref.ts';
 
 const REPORT = {
   width: 800,
@@ -40,7 +43,7 @@ export type Platform = 'ios' | 'android' | 'browser' | null;
 
 /**
  * The program fixture and the helpers the relay tests share. The test file must mock `./program-relay.ts` so
- * that `scannerProgramAuthority` is a spy (see `granted`).
+ * that `jobTagAuthority` (`./tag-jobs-authority.ts`) is a spy (see `granted`).
  */
 export async function relayHarness() {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -60,7 +63,23 @@ export async function relayHarness() {
       random: countingRandom(),
     });
 
-  async function hello(tag: Ntag424Sim, transport?: string, purpose: 'blank' | 'rekey' = 'blank') {
+  async function hello(
+    tag: Ntag424Sim,
+    transport?: string,
+    purpose?: 'blank' | 'rekey',
+  ): Promise<z.infer<typeof TagProgramStartSchema>>;
+  async function hello(
+    tag: Ntag424Sim,
+    transport: string | undefined,
+    purpose: 'blank' | 'rekey',
+    jobId: string,
+  ): Promise<z.infer<typeof TagJobProgramStartSchema>>;
+  async function hello(
+    tag: Ntag424Sim,
+    transport?: string,
+    purpose: 'blank' | 'rekey' = 'blank',
+    jobId?: string,
+  ) {
     const send = f.sendOf(tag);
     await send(selectNdefApp());
     const hw = splitResponse(await send(native(INS.getVersion))).data;
@@ -68,15 +87,63 @@ export async function relayHarness() {
     const prod = splitResponse(await send(native(INS.additional))).data;
     const sig = splitResponse(await send(native(INS.readSig, new Uint8Array([0])))).data;
     const auth1 = splitResponse(await send(authFirstApdu(0))).data;
-    return TagProgramStartSchema.parse({
+    const body = {
       uid: bytesToHex(prod.slice(0, 7)),
       version: bytesToHex(new Uint8Array([...hw, ...sw, ...prod])),
       sig: bytesToHex(sig),
       auth1: bytesToHex(auth1),
-      purpose,
       ...(transport ? { transport } : {}),
       idem: `relay-${++seq}-${Math.random().toString(36).slice(2)}`,
-    });
+    };
+    return jobId
+      ? TagJobProgramStartSchema.parse({ ...body, jobId })
+      : TagProgramStartSchema.parse({ ...body, purpose });
+  }
+
+  /**
+   * A live `rekey` job of the device for the org's tag the simulator holds, made by an `nfc:keys` key (its
+   * creator epoch is that key's). The tag must already be known to the org (first keyed).
+   */
+  async function rekeyJob(scannerId: string, tag: Ntag424Sim, over: { tagId?: string } = {}) {
+    const creator = await key();
+    const { ref } = await tagRef(
+      f.kit.env,
+      f.kit.org.id,
+      'live',
+      bytesToHex(tag.tag.uid as Uint8Array),
+    );
+    const row = await first<{ id: string }>(
+      db(),
+      'SELECT id FROM nfc_tags WHERE org_id = ? AND mode = ? AND tag_ref = ?',
+      [f.kit.org.id, 'live', ref],
+    );
+    const org = await first<{ access_revision: number }>(
+      db(),
+      'SELECT access_revision FROM orgs WHERE id = ?',
+      [f.kit.org.id],
+    );
+    const id = f.kit.fx.ids.id();
+    await run(
+      db(),
+      `INSERT INTO nfc_tag_jobs (id, org_id, mode, kind, state, scanner_id, created_by_type, created_by_id,
+         created_by_name, creator_epoch, tag_id, binding, lock, target_count, created_at)
+       VALUES (?, ?, 'live', 'rekey', 'pending', ?, 'api_key', ?, 'key', ?, ?, NULL, 'none', 1, ?)`,
+      [
+        id,
+        f.kit.org.id,
+        scannerId,
+        creator.id,
+        JSON.stringify({
+          kind: 'api_key',
+          keyId: creator.id,
+          scope: 'nfc:keys',
+          orgAccessRevision: org?.access_revision ?? 1,
+        }),
+        over.tagId ?? row?.id ?? '',
+        f.kit.clock.now(),
+      ],
+    );
+    return id;
   }
 
   /** Stores a device report for a scanner, `ageMs` old. */
@@ -149,7 +216,7 @@ export async function relayHarness() {
 
   /** What the last device call was granted, before the route's own rules; undefined when it was refused. */
   async function granted() {
-    const last = vi.mocked(scannerProgramAuthority).mock.results.at(-1);
+    const last = vi.mocked(jobTagAuthority).mock.results.at(-1);
     return last?.type === 'return' ? await last.value.catch(() => undefined) : undefined;
   }
 
@@ -204,6 +271,7 @@ export async function relayHarness() {
     db,
     sim,
     hello,
+    rekeyJob,
     report,
     device,
     start,
