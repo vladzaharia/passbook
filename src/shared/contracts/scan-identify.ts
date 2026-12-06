@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LiveCodeOutcomeSchema, PresentedCodeSchema } from './accepted-codes.ts';
 import { IdSchema, pageOf, TimestampSchema } from './common.ts';
 import { ScanOutcomeKindSchema, ScanReasonSchema, ScanRecordMethodSchema } from './scan.ts';
 import { ScanResolveRequestSchema } from './scan-act.ts';
@@ -80,8 +81,10 @@ export const IdentifyPassSchema = z.object({
   validity: z.object({ from: TimestampSchema.nullable(), until: TimestampSchema.nullable() }),
   /** A neutral fact, never a warning. */
   inNow: z.object({ since: TimestampSchema }).nullable(),
-  /** The read was a live rolling code: a check-in raises its mark. */
-  rolling: z.object({ fresh: z.literal(true) }).optional(),
+  /** What was read (`accepted-codes.ts`); absent on a name search. */
+  code: PresentedCodeSchema.optional(),
+  /** Only when the pass has LiveCode, as the scan outcome's. */
+  liveCode: LiveCodeOutcomeSchema.optional(),
   actions: z.array(IdentifyActionSchema).max(1),
 });
 export const IdentifyRecentSchema = z.object({

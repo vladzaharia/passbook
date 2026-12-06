@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ROSTER_MAX_ENTRIES } from '../scan-offline.ts';
+import { RosterRefuseSchema } from './accepted-codes.ts';
 import { IdSchema, PlainLineSchema, TimestampSchema } from './common.ts';
 import { UuidV7Schema } from './scan.ts';
 import { BadgePinSchema, BadgeSignInSchema } from './scan-badge-step-up.ts';
@@ -56,6 +57,8 @@ export const KioskRosterSchema = z.strictObject({
         status: z.enum(['active', 'voided', 'removed']),
         state: z.enum(['in', 'out']).nullable(),
         day: z.boolean().optional(),
+        /** As the staff roster's `refuse`. */
+        refuse: RosterRefuseSchema.optional(),
       }),
     )
     .max(ROSTER_MAX_ENTRIES),

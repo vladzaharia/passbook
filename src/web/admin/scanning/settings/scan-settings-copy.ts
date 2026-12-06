@@ -6,7 +6,6 @@ export const SCAN_SETTINGS_COPY = {
   levels: 'Levels',
   signIn: 'Sign in',
   approve: 'Approve',
-  access: 'Door access',
   overrides: 'Overrides',
   managerBadge: 'Manager badge',
   anyBadge: 'Any badge',
