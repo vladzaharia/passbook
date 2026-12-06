@@ -14,7 +14,7 @@ import {
 import { issueWalletOffer } from './offers.ts';
 import { setupWalletOfferKit } from './offers-test-fixtures.ts';
 import { setWalletProvidersEnabledForTest } from './provider-policy.ts';
-import { codeSource } from './scan-code-wallet-fixtures.ts';
+import { codeSource } from './scan-code-wallet-test-fixtures.ts';
 
 afterEach(() => {
   setAtRest();

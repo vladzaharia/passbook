@@ -6,7 +6,7 @@ import { setupSamsungCallbacks } from './callbacks-test-fixtures.ts';
 import { testEnv } from './google-runtime-test-fixtures.ts';
 import { setWalletProvidersEnabledForTest } from './provider-policy.ts';
 import { decryptCard } from './samsung-card-test-fixtures.ts';
-import { codeSource } from './scan-code-wallet-fixtures.ts';
+import { codeSource } from './scan-code-wallet-test-fixtures.ts';
 
 beforeAll(() => {
   setWalletProvidersEnabledForTest(true);
