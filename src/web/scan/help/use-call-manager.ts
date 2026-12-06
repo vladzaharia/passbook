@@ -3,11 +3,9 @@ import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { SCAN_HELP_COPY } from '../../../shared/copy/scan-help.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { toast } from '../../ui/toaster.tsx';
-import type { ScanApi } from '../api/scan-api.ts';
-import { useHub } from '../operator/floor/use-hub.ts';
 import { fill } from '../ui/copy.ts';
 import type { ScannerHelpState } from './requester.ts';
-import { useHelp } from './use-help.ts';
+import type { UseHelp } from './use-help.ts';
 
 /** The handheld scanner can call a manager: paired, session open, approvals on, not a Screen or kiosk. */
 export function callManagerAvailable(session: ScanSession, online: boolean): boolean {
@@ -36,7 +34,7 @@ export interface CallManagerHandle {
   /** The server refused the call because help is off here: the button goes away. */
   off: boolean;
   call(): void;
-  cancel(): void;
+  cancel(): Promise<boolean>;
   /** True when the note was added; false when it failed, so the caller keeps the text. */
   note(text: string): Promise<boolean>;
 }
@@ -61,10 +59,8 @@ export function callLine(status: CallStatus, name: string | undefined, time?: st
   return time ? fill(C.callElapsed, { time }) : C.callWaiting;
 }
 
-/** The scanner's Call manager: one hub socket and help store for the scanner_help request only. */
-export function useCallManager(api: ScanApi, enabled: boolean): CallManagerHandle {
-  const hub = useHub(enabled);
-  const { store, snapshot } = useHelp({ api, hub, responder: false, enabled });
+/** The scanner's Call manager: reads the device's one help store, scanner_help request only. */
+export function useCallManager({ store, snapshot }: UseHelp): CallManagerHandle {
   const [busy, setBusy] = useState(false);
   const [off, setOff] = useState(false);
   const help = snapshot.scannerHelp;
@@ -93,7 +89,7 @@ export function useCallManager(api: ScanApi, enabled: boolean): CallManagerHandl
     busy,
     off,
     call: () => void run(() => store.raiseScannerHelp()),
-    cancel: () => void run(() => store.cancelScannerHelp()),
+    cancel: () => run(() => store.cancelScannerHelp()),
     note: (text) => run(() => store.addScannerHelpNote(text)),
   };
 }

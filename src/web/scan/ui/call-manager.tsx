@@ -79,22 +79,34 @@ export function CallManager({
       </button>
       {live ? (
         <div className="scan-cm-tab" data-status={status} data-testid="scan-call-tab">
-          <span className="scan-cm-line" role="status" aria-live="polite">
+          <span className="scan-sr" role="status" aria-live="polite">
             {line}
           </span>
           <button
             type="button"
-            className="scan-cm-open"
-            aria-label={C.callManager}
+            className="scan-cm-line"
+            aria-label={C.callStatusOpen}
             onClick={() => setSheet(true)}
-          />
-          <button type="button" className="scan-cm-cancel" disabled={busy} onClick={cancel}>
+          >
+            <span aria-hidden>{line}</span>
+          </button>
+          <button
+            type="button"
+            className="scan-cm-cancel"
+            disabled={busy}
+            onClick={() => void cancel()}
+          >
             {C.cancelShort}
           </button>
         </div>
       ) : null}
       {sheet && live ? (
-        <Tray label={C.callManager} onClose={() => setSheet(false)} testId="scan-call-sheet">
+        <Tray
+          label={C.callManager}
+          onClose={() => setSheet(false)}
+          testId="scan-call-sheet"
+          className="scan-cm-tray"
+        >
           <div className="scan-tray-body">
             <p className="scan-cm-sheet-line">
               <span>{sheetLine}</span>
@@ -124,9 +136,8 @@ export function CallManager({
               type="button"
               className="scan-tray-btn"
               disabled={busy}
-              onClick={() => {
-                cancel();
-                setSheet(false);
+              onClick={async () => {
+                if (await cancel()) setSheet(false);
               }}
             >
               {C.cancel}

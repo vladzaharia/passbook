@@ -40,7 +40,10 @@ export function CallManagerVisual({ scenario }: { scenario: CallCase }) {
     busy: false,
     off: false,
     call: () => setStatus('waiting'),
-    cancel: () => setStatus('idle'),
+    cancel: async () => {
+      setStatus('idle');
+      return true;
+    },
     note: async () => true,
   };
   return (

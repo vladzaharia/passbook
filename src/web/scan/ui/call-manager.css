@@ -99,8 +99,7 @@
   font: 600 15px / 20px var(--pk-font-sans);
 }
 .scan-cm-line,
-.scan-cm-cancel,
-.scan-cm-open {
+.scan-cm-cancel {
   display: inline-flex;
   align-items: center;
   height: 40px;
@@ -130,14 +129,7 @@
   opacity: 0.4;
   cursor: default;
 }
-.scan-cm-open {
-  position: absolute;
-  inset-block: 0;
-  inset-inline: 0 88px;
-  height: auto;
-}
 .scan-cm-line:focus-visible,
-.scan-cm-open:focus-visible,
 .scan-cm-cancel:focus-visible {
   outline: 2px solid var(--sd-accent);
   outline-offset: -2px;
@@ -179,4 +171,12 @@
 /* The buddy stands on the tab's top edge, not behind it. */
 .scan-shell:has(.scan-cm-tab) .scan-buddy-seat {
   inset-block-end: calc(var(--dock-h) + 36px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Tablet and up the sheet stands above the bar and its tab (64 + 40 px, the tray is outside .scan-shell's tokens). */
+@media (min-width: 640px) {
+  .scan-tray.scan-cm-tray {
+    inset-block-end: calc(var(--tray-bottom, 0px) + 112px + env(safe-area-inset-bottom, 0px));
+    border-radius: 28px;
+  }
 }

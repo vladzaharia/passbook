@@ -11,7 +11,7 @@ const handle = (over: Partial<CallManagerHandle> = {}): CallManagerHandle => ({
   busy: false,
   off: false,
   call: vi.fn(),
-  cancel: vi.fn(),
+  cancel: vi.fn(async () => true),
   note: vi.fn(async () => true),
   ...over,
 });
@@ -112,6 +112,34 @@ describe('Call manager sheet', () => {
     const h = show({ status: 'claimed', name: 'Maya R.', raisedAt: Date.now() }, true);
     fireEvent.click(screen.getByRole('button', { name: 'Cancel request' }));
     expect(h.cancel).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the sheet when the cancel fails', async () => {
+    const h = show(
+      {
+        status: 'waiting',
+        raisedAt: Date.now(),
+        cancel: vi.fn(async () => false),
+      },
+      true,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel request' }));
+    await waitFor(() => expect(h.cancel).toHaveBeenCalled());
+    expect(screen.getByTestId('scan-call-sheet')).toBeInTheDocument();
+  });
+
+  it('closes the sheet when the cancel works', async () => {
+    show({ status: 'waiting', raisedAt: Date.now() }, true);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel request' }));
+    await waitFor(() => expect(screen.queryByTestId('scan-call-sheet')).toBeNull());
+  });
+
+  it('the status line is its own button, named apart from the round one', () => {
+    const h = show({ status: 'waiting', raisedAt: Date.now() });
+    expect(screen.getAllByRole('button', { name: 'Call manager' })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Call manager status, open' }));
+    expect(h.call).not.toHaveBeenCalled();
+    expect(screen.getByTestId('scan-call-sheet')).toBeInTheDocument();
   });
 
   it('closes when the call clears', () => {
