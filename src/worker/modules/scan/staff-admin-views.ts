@@ -12,6 +12,7 @@ import {
   withKeyset,
 } from './history-row-evidence.ts';
 import { readOrgTimeZone } from './repo-org-clock.ts';
+import { readStaffCameras } from './repo-staff.ts';
 import { readStaffActivity, staffTimeZones } from './repo-staff-activity.ts';
 import type { StaffPage } from './repo-staff-page.ts';
 import { type AdminStaffResult, noStaff, staffItem } from './repo-staff-rows.ts';
@@ -58,6 +59,11 @@ export async function staffViews<T = never>(
   if (scope.snapshot_ok !== 1)
     throw new ConflictError('Scanner activity changed. Reload and retry.', 'SCAN_STAFF_CHANGED');
   const rows = raws.slice(0, page.limit);
+  const cameras = await readStaffCameras(
+    ctx.env.DB,
+    actor.orgId,
+    rows.flatMap((raw) => (raw.m_id ? [raw.m_id] : [])),
+  );
   const scanned = rows.filter((raw) => raw.id !== null).map(toHistoryRow);
   const evidence = await withKeyset(ctx, scanned, () =>
     historyEvidenceOf(ctx, scanned, {
@@ -80,7 +86,8 @@ export async function staffViews<T = never>(
           ? passless || evidence.get(raw.id)?.policy?.scannerNameVisible(name)
           : false;
       const item = staffItem(raw, shown ? name : null);
-      return item ? [item] : [];
+      const camera = item ? cameras.get(item.id) : undefined;
+      return item ? [camera ? { ...item, cameraDefault: camera } : item] : [];
     }),
   };
 }
