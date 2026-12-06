@@ -11,7 +11,6 @@
   --duo-operator-width: 50%;
   --duo-operator-height: 100%;
   --duo-operator-bottom: 0px;
-  --dock-h: calc(174px + var(--bar-row));
   --scan-card-top: calc(var(--duo-scan-top) + env(safe-area-inset-top, 0px) + 72px);
   --scan-buddy-room: 100px;
   --scan-card-w: min(560px, calc(var(--duo-scan-width) - 32px));
@@ -60,19 +59,12 @@
   height: var(--duo-scan-height);
 }
 
-.scan-shell[data-surface="duo"] > .scan-dock {
+.scan-shell[data-surface="duo"] > .scan-input-bar {
   inset: auto;
   left: var(--duo-scan-left);
   right: auto;
   bottom: var(--duo-scan-bottom);
   width: var(--duo-scan-width);
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  gap: 10px;
-  height: calc(var(--dock-h) - 42px + max(42px, env(safe-area-inset-bottom, 0px) + 8px));
-  padding: 24px 16px max(42px, calc(env(safe-area-inset-bottom, 0px) + 8px));
-  border-radius: 28px 28px 0 0;
 }
 
 .scan-shell[data-surface="duo"] .scan-capsule {

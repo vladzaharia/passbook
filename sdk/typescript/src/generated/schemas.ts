@@ -19612,6 +19612,17 @@ export type ScanSession = {
     nfc?: boolean;
     externalReaders?: boolean;
   };
+  linked?: Array<{
+    id: string;
+    name: string;
+    role: "scanner";
+    online: boolean;
+    lastScan?: {
+      verdict: "ok" | "out" | "heads_up" | "refused" | "undone";
+      reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+      at: number;
+    };
+  }>;
 };
 
 export type ScanSessionOrKiosk = ScanSession | {

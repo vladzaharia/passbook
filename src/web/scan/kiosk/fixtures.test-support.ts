@@ -80,3 +80,45 @@ export function run(
 
 export const welcome: KioskView = { screen: 'welcome', greet: 'Ada' };
 export const seeDesk: KioskView = { screen: 'see_desk' };
+
+const PASS_COLORS = [
+  ['#0f766e', '#ffffff', '#cdeee9'],
+  ['#f59e0b', '#1a1204', '#4a3208'],
+  ['#4338ca', '#ffffff', '#d9d6ff'],
+  ['#be123c', '#ffffff', '#ffd9e2'],
+  ['#0369a1', '#ffffff', '#d3ecfb'],
+] as const;
+const PASS_NAMES = ['Member', 'Day pass', 'Class pack', 'Guest', 'Trainer'];
+
+/** A door that takes five pass types and two more, over a phone, a card and paper. */
+export const SCREEN_INFO: NonNullable<KioskConfig['screen']> = {
+  rev: '0123456789abcdef',
+  media: ['wallet', 'tag', 'print'],
+  passes: PASS_NAMES.map((name, i) => {
+    const [bg, fg, label] = PASS_COLORS[i] as readonly [string, string, string];
+    return {
+      key: `${i}`.padStart(16, 'a'),
+      name,
+      style: 'generic' as const,
+      colors: { bg, fg, label },
+      art: { logo: null, strip: null, background: null, icon: null, logoText: 'Rain City Fit' },
+    };
+  }),
+  more: 2,
+  ways: ['camera', 'nfc'],
+  liveCodeMark: false,
+};
+export const SCREEN_CAMERA_ONLY: NonNullable<KioskConfig['screen']> = {
+  ...SCREEN_INFO,
+  media: ['wallet', 'print'],
+  passes: SCREEN_INFO.passes.slice(0, 2),
+  more: 0,
+  ways: ['camera'],
+};
+export const SCREEN_EMPTY: NonNullable<KioskConfig['screen']> = {
+  ...SCREEN_INFO,
+  media: [],
+  passes: [],
+  more: 0,
+  ways: [],
+};

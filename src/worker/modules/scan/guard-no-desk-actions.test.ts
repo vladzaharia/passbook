@@ -1,4 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { fakeAuth } from '../../../../test/helpers/index.ts';
+import { createApp } from '../../app.ts';
 import { kit, setupActionFixture } from './act-test-fixtures.ts';
 import {
   DISPLAY_TPL,
@@ -8,6 +10,49 @@ import {
   useKit,
 } from './occupancy/whos-in-test-fixtures.ts';
 import { key } from './test-kit.ts';
+
+const SCREEN_REACHABLE = [
+  'GET /session',
+  'POST /tag-programs',
+  'POST /tag-programs/x/auth',
+  'POST /tag-programs/x/probe',
+  'POST /tag-programs/x/reauth',
+  'POST /tag-programs/x/result',
+  'POST /tag-programs/x/abort',
+  'POST /batch',
+  'GET /branding/logo',
+  'POST /help',
+  'GET /help',
+  'GET /help/x',
+  'POST /help/x/claim',
+  'POST /help/x/release',
+  'POST /help/x/resolve',
+  'POST /help/x/cancel',
+  'GET /kiosk/config',
+  'POST /kiosk/heartbeat',
+  'POST /kiosk/handoff/x/revoke',
+  'GET /kiosk/live',
+  'POST /kiosk/approve/pin',
+  'POST /kiosk/approve',
+  'POST /kiosk/staff/admit',
+  'POST /kiosk/staff/pause',
+  'POST /kiosk/staff/resume',
+  'POST /kiosk/staff/exit',
+  'POST /kiosk/lookup',
+  'POST /kiosk/code',
+  'POST /kiosk/confirm',
+  'POST /kiosk/staff/lookup',
+  'POST /kiosk/walk-in',
+  'POST /device/diagnostics',
+  'GET /device/type',
+  'GET /approvers',
+  'POST /device',
+  'GET /me/access',
+  'GET /kiosk/hosts',
+  'GET /live',
+  'GET /live/passes/x/assets/member.png',
+  'POST /live/beat',
+];
 
 let tpl: string;
 beforeAll(async () => {
@@ -49,5 +94,50 @@ describe('no acting monitor (SD12)', () => {
     expect(await list.text()).toContain('SCREEN_ONLY');
     const signedIn = await station([tpl], [pool.id], { signedIn: true });
     expect((await kit.get(signedIn.headers, '/live/inside')).status).toBe(200);
+  });
+
+  it('a customer screen reaches only the three screen-act routes', async () => {
+    const screen = await kit.scanner({ deviceRole: 'customer', templateIds: [tpl] });
+    for (const [path, body] of [
+      ['/actions', {}],
+      ['/lookup', { q: 'an' }],
+      ['/mark-out', {}],
+      ['/overrides', {}],
+      ['/sign-out', {}],
+      ['/roll-call', {}],
+      ['/staff/pin', {}],
+      ['/staff/badge', {}],
+    ] as const) {
+      const res = await kit.post(screen.headers, path, body);
+      expect(res.status, path).toBe(403);
+      expect(await res.text(), path).toContain('SCREEN_ONLY');
+    }
+    // the screen-act routes pass the device gate: a bad body is a 422, not SCREEN_ONLY
+    for (const path of ['/screen/act/read', '/screen/act/pin', '/screen/act']) {
+      const res = await kit.post(screen.headers, path, {});
+      expect(res.status, path).toBe(422);
+    }
+  });
+
+  it('every other scan route refuses a customer screen', async () => {
+    const screen = await kit.scanner({ deviceRole: 'customer', templateIds: [tpl] });
+    const routes = createApp({ stores: fakeAuth().stores })
+      .routes.filter((r) => r.method !== 'ALL' && r.path.startsWith('/api/v1/scan/'))
+      .map((r) => `${r.method} ${r.path.slice('/api/v1/scan'.length).replace(/:[^/]+/g, 'x')}`);
+    const seen: string[] = [];
+    for (const route of [...new Set(routes)]) {
+      const [method, path] = route.split(' ') as [string, string];
+      // The three screen acts, and pairing itself (a screen unpairs itself; /unpair ends its token).
+      if (path.startsWith('/screen/act') || ['/pair', '/pair/preview', '/unpair'].includes(path))
+        continue;
+      const res =
+        method === 'GET'
+          ? await kit.get(screen.headers, path)
+          : await kit.post(screen.headers, path, {});
+      if (res.status === 403 && (await res.text()).includes('SCREEN_ONLY')) continue;
+      seen.push(route);
+    }
+    // Routes that take a screen (or answer it with their own gate) by design; a new route must join this list on purpose.
+    expect(seen).toEqual(SCREEN_REACHABLE);
   });
 });

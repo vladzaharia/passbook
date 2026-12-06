@@ -1,11 +1,13 @@
-import { CameraOff, Keyboard, Thermometer } from 'lucide-react';
+import { Camera, CameraOff, Keyboard, Thermometer } from 'lucide-react';
 import './thermal-card.css';
 
-export type ThermalLevel = 'slow' | 'off';
+/** `cooled`: the phone is fine again, but the camera stays off until staff turn it on. */
+export type ThermalLevel = 'slow' | 'off' | 'cooled';
 
 const COPY = {
   slow: { title: 'Camera slowed', line: 'Phone is hot' },
   off: { title: 'Camera off', line: 'Phone is too hot' },
+  cooled: { title: 'Camera off', line: 'Phone has cooled' },
 } as const;
 
 /**
@@ -15,10 +17,13 @@ const COPY = {
 export function ThermalCard({
   level,
   onCameraOff,
+  onCameraOn,
   onType,
 }: {
   level: ThermalLevel;
   onCameraOff?: (() => void) | undefined;
+  /** Set while the camera is off for heat: the card offers to turn it back on. */
+  onCameraOn?: (() => void) | undefined;
   onType?: (() => void) | undefined;
 }) {
   const copy = COPY[level];
@@ -28,7 +33,12 @@ export function ThermalCard({
       <h2>{copy.title}</h2>
       <p>{copy.line}</p>
       <div className="scan-thermal-actions">
-        {level === 'slow' ? (
+        {onCameraOn ? (
+          <button type="button" onClick={onCameraOn}>
+            <Camera aria-hidden size={20} />
+            Camera on
+          </button>
+        ) : level === 'slow' ? (
           <button type="button" onClick={onCameraOff}>
             <CameraOff aria-hidden size={20} />
             Camera off

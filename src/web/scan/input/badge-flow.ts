@@ -23,6 +23,7 @@ import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { ScanApiError } from '../api/errors.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import { BadgePinRequired } from '../api/scan-api-badge.ts';
+import { serverNow } from '../api/server-clock.ts';
 import type { ClockPort } from '../machine/ports.ts';
 import type { InputClaims } from './claim.ts';
 
@@ -69,6 +70,8 @@ export interface BadgeFlowDeps {
   >;
   claims: InputClaims;
   clock: Pick<ClockPort, 'now' | 'setTimeout' | 'clearTimeout'>;
+  /** The server's clock, for the deadlines it sets; the device clock only times the timers. */
+  serverNow?: () => number;
 }
 
 export interface BadgeFlow {
@@ -93,6 +96,7 @@ function quietly(fn: () => void, at: string): void {
 
 export function openBadgeFlow(deps: BadgeFlowDeps, purpose: BadgePurpose, ui: BadgeUi): BadgeFlow {
   const { api, clock } = deps;
+  const serverClock = deps.serverNow ?? serverNow;
   let step: BadgeStep = purpose.kind === 'override' ? 'starting' : 'listening';
   let done = false;
   // The only places a credential lives, all wiped in `finish`.
@@ -199,9 +203,9 @@ export function openBadgeFlow(deps: BadgeFlowDeps, purpose: BadgePurpose, ui: Ba
       if (e instanceof BadgePinRequired && pin === undefined) {
         // Only the challenge survives; the read is already gone.
         pinChallenge = e.challenge;
-        const now = clock.now();
-        const until = now + Math.min(Math.max(0, e.expiresAt - now), BADGE_LIMITS.challengeMs);
-        expireIn(until - now);
+        const left = Math.min(Math.max(0, e.expiresAt - serverClock()), BADGE_LIMITS.challengeMs);
+        const until = clock.now() + left;
+        expireIn(left);
         pinUntil = until;
         return setStep('pin', undefined, until);
       }
@@ -237,10 +241,12 @@ export function openBadgeFlow(deps: BadgeFlowDeps, purpose: BadgePurpose, ui: Ba
       .then((started) => {
         if (done) return;
         overrideChallenge = started.challenge;
-        const now = clock.now();
-        const until =
-          now + Math.min(Math.max(0, started.expiresAt - now), BADGE_LIMITS.overrideChallengeMs);
-        expireIn(until - now);
+        const left = Math.min(
+          Math.max(0, started.expiresAt - serverClock()),
+          BADGE_LIMITS.overrideChallengeMs,
+        );
+        const until = clock.now() + left;
+        expireIn(left);
         setStep('listening', started.summary, until);
       })
       .catch((e) => finish(failed(e)));

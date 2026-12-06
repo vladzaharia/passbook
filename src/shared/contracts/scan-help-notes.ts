@@ -5,7 +5,7 @@ import { NOTE_MAX, NoteSchema } from './scan-history.ts';
 /** Notes one help request keeps. */
 export const HELP_NOTE_CAP = 10;
 
-/** `POST /scan/help/{id}/notes`: the requester device, or a Desk-and-up responder, while open or claimed. */
+/** `POST /scan/help/{id}/notes`: the requester device only, while the request is open or claimed. */
 export const ScanHelpNoteRequestSchema = z.strictObject({
   body: NoteSchema,
   idempotencyKey: IdSchema,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ScreenTone } from '../result/screen-look.ts';
-import { DROP_MS, isVerdict, SLOT, transitionKind, UNDER } from './slots.ts';
+import { DROP_MS, HOLD, isVerdict, SLOT, transitionKind, UNDER } from './slots.ts';
 
 const TONES = Object.keys(SLOT) as ScreenTone[];
 
@@ -12,9 +12,9 @@ describe('marquee slots', () => {
     );
   });
 
-  it('draws a frame on every verdict except undo, and on nothing else', () => {
-    for (const tone of TONES)
-      expect(SLOT[tone].frame).toBe((isVerdict(tone) || tone === 'failed') && tone !== 'undone');
+  it('draws a frame on in, out and desk only; never on undone or hold', () => {
+    for (const tone of TONES) expect(SLOT[tone].frame).toBe(isVerdict(tone) && tone !== 'undone');
+    expect(HOLD.frame).toBe(false);
   });
 
   it('paints the verdict as the first frame of an entry', () => {

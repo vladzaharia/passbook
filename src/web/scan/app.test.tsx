@@ -3,11 +3,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { type BootScreen, ScanAppView, type ScanAppViewProps } from './app.tsx';
 import type { BlockKind } from './boot/block-panel.tsx';
+import { BarExtras } from './ui/bar-extras.tsx';
 import { CountChip, SyncChip, TestChip } from './ui/chips.tsx';
-import { DoorThumbRow } from './ui/dock.tsx';
 import { ANNOUNCE_DELAY_MS, LiveAnnouncer } from './ui/live-announcer.tsx';
 
-const noop = () => undefined;
+const _noop = () => undefined;
 const BLOCKS: BlockKind[] = ['removed', 'expired', 'suspended', 'unassigned', 'signed_out'];
 const start = (over: Partial<Extract<BootScreen, { s: 'start' }>> = {}): BootScreen => ({
   s: 'start',
@@ -52,7 +52,7 @@ const view = (screenState: BootScreen, over: Partial<ScanAppViewProps> = {}) => 
       ),
     }}
     strip={{ kind: 'ok', title: 'Leo Park', meta: '6:42 PM', undoable: true }}
-    dockRow={<DoorThumbRow onLookUp={noop} />}
+    extras={<BarExtras />}
     {...over}
   />
 );
@@ -168,7 +168,7 @@ describe('every boot state', () => {
 
   it('has the C14 test ids it owns', () => {
     const { container } = render(view({ s: 'loop' }));
-    for (const id of ['scan-count', 'scan-last', 'scan-dock']) {
+    for (const id of ['scan-count', 'scan-last', 'scan-actions-tray']) {
       expect(container.querySelector(`[data-testid="${id}"]`), id).not.toBeNull();
     }
     const s = render(view(start()));

@@ -50,3 +50,11 @@
     animation: none;
   }
 }
+.cstage .p3 .cstage-draft-label,
+.cstage .p3 .cstage-draft-figure,
+.cstage .p6 .cstage-draft-label,
+.cstage .p6 .cstage-draft-figure,
+.cstage .p7 .cstage-draft-label,
+.cstage .p7 .cstage-draft-figure {
+  color: var(--ink);
+}

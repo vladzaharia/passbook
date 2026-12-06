@@ -183,6 +183,10 @@ test('offline, a saved check-in shows the queue line and View opens the queue', 
     await read(page, 'q1', passes[0]?.memberId ?? '');
     await page.getByRole('button', { name: 'Let in', exact: true }).click();
     await expect(page.getByTestId('scan-result')).toContainText('Not confirmed yet');
+    // The sheet's actions hold the line until the verdict is dismissed; the strip returns above the bar.
+    const done = page.getByRole('button', { name: 'Done', exact: true });
+    await expect(done).toBeVisible();
+    await done.click();
     const line = page.getByTestId('scan-last');
     await expect(line).toContainText('1 waiting to sync');
     await expect(line).toContainText('Offline since');
