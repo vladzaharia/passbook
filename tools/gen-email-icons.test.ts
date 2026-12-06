@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import brands from '../assets/brands/brands.json' with { type: 'json' };
 import { BRAND_IDS } from '../src/generated/brand-marks.ts';
 import { PLAN_ICONS, ROW_ICONS } from '../src/generated/plan-icons.ts';
-import { brandIconPath } from '../src/shared/email-art.ts';
+import { brandIconPath, EMAIL_BRAND_EXCLUDED } from '../src/shared/email-art.ts';
 
 const emailDir = (kind: string) => resolve(import.meta.dirname, '../public/email', kind);
 const expected = (ids: string[]) => ids.flatMap((id) => [`${id}-2x.png`, `${id}-3x.png`]).sort();
@@ -28,7 +28,9 @@ describe('email icon PNGs', () => {
   });
 
   it('match the feature brands, one ticket icon each', () => {
-    expect(readdirSync(emailDir('brands')).sort()).toEqual(expected([...BRAND_IDS]));
+    expect(readdirSync(emailDir('brands')).sort()).toEqual(
+      expected(BRAND_IDS.filter((id) => !EMAIL_BRAND_EXCLUDED.includes(id))),
+    );
     for (const id of BRAND_IDS) {
       for (const d of [2, 3] as const) {
         expect(brandIconPath(id, d)).toBe(`/email/brands/${id}-${d}x.png`);

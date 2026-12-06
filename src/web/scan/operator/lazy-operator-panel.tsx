@@ -12,3 +12,16 @@ export function LazyOperatorPanel(props: ComponentProps<typeof OperatorPanel>) {
     </Suspense>
   );
 }
+
+const OperatorWorkspace = lazy(() =>
+  import('./workspace/workspace.tsx').then((m) => ({ default: m.OperatorWorkspace })),
+);
+
+/** The desk's wide workspace, loaded when a wide operator first opens it. */
+export function LazyOperatorWorkspace(props: ComponentProps<typeof OperatorWorkspace>) {
+  return (
+    <Suspense fallback={null}>
+      <OperatorWorkspace {...props} />
+    </Suspense>
+  );
+}

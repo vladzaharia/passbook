@@ -33,14 +33,21 @@ export async function linkBadge(
   admin: Api,
   orgId: string,
   mode: BadgeMode = 'live',
+  staffRole: 'door' | 'manager' = 'door',
+  memberId?: string,
 ): Promise<LinkedBadge> {
   const email = `${uid('badge')}@example.test`;
-  const pass = await createPass(admin, orgId, { holder: uid('Badge Holder'), email, mode });
+  const pass = await createPass(admin, orgId, {
+    holder: uid('Badge Holder'),
+    email,
+    mode,
+    ...(memberId ? { memberId } : {}),
+  });
   const staffName = uid('Badge Staff');
   const staff = await admin.send(
     'POST',
     '/api/v1/scan-staff',
-    { orgId, name: staffName, role: 'door' },
+    { orgId, name: staffName, role: staffRole },
     { 'x-passbook-mode': mode },
   );
   const link = await admin.send(

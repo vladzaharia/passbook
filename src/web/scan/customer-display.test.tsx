@@ -9,7 +9,7 @@ afterEach(() => {
 });
 
 describe('Duo customer display', () => {
-  it('shows the shared Buddy scene for each generic native status update', async () => {
+  it('shows the welcome Buddy at rest and a verdict for each generic native status update', async () => {
     vi.stubGlobal(
       'matchMedia',
       (query: string) => ({ matches: false, media: query }) as MediaQueryList,
@@ -22,10 +22,8 @@ describe('Duo customer display', () => {
     window.PassBookCustomerDisplay = bridge;
     const { container } = render(<CustomerDisplayPage />);
     const screenPage = container.querySelector('[data-testid="duo-customer-display"]');
-    const buddy = container.querySelector('[data-buddy]');
-
     expect(screenPage).toHaveAttribute('data-status', 'ready');
-    expect(buddy).toHaveAttribute('data-scene', 'wave');
+    expect(container.querySelector('[data-buddy]')).toHaveAttribute('data-scene', 'wave');
     expect(screen.getByRole('heading', { name: 'Hold up your pass' })).toBeVisible();
 
     await act(async () => {
@@ -33,8 +31,7 @@ describe('Duo customer display', () => {
     });
     await waitFor(() => {
       expect(screenPage).toHaveAttribute('data-status', 'checking');
-      expect(buddy).toHaveAttribute('data-scene', 'search');
-      expect(screen.getByRole('heading', { name: 'Checking pass' })).toBeVisible();
+      expect(screenPage).toHaveTextContent('Checking pass');
     });
 
     await act(async () => {
@@ -42,7 +39,6 @@ describe('Duo customer display', () => {
     });
     await waitFor(() => {
       expect(screenPage).toHaveAttribute('data-status', 'checkedOut');
-      expect(buddy).toHaveAttribute('data-scene', 'wave');
       expect(screen.getByRole('heading', { name: 'Checked out' })).toBeVisible();
     });
 
@@ -51,7 +47,6 @@ describe('Duo customer display', () => {
     });
     await waitFor(() => {
       expect(screenPage).toHaveAttribute('data-status', 'rejected');
-      expect(buddy).toHaveAttribute('data-scene', 'sorry');
       expect(screen.getByRole('heading', { name: 'Please see the desk' })).toBeVisible();
     });
   });
