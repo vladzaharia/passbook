@@ -96,6 +96,7 @@ export function DialogContent({
           onCloseAutoFocus?.(e);
           if (!e.defaultPrevented) restoreOpener(opener)(e);
         }}
+        data-kit-dialog={size}
         className={cn(DIALOG_PANEL, SIZES[size], 'outline-none', className)}
         {...props}
       >

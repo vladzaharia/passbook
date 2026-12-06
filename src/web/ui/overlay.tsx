@@ -2,6 +2,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { type ComponentProps, useLayoutEffect, useRef } from 'react';
 import { cn } from '../lib/cn.ts';
 import { installInputModality } from '../lib/input-modality.ts';
+import { lessonHoldsFocus } from './lesson/host.ts';
 
 /** The element to refocus: a dropdown item resolves to its menu trigger, which outlives the item. */
 function openerOf(active: HTMLElement): HTMLElement {
@@ -26,10 +27,14 @@ export function useOpener(open: boolean | undefined) {
  * Onclose auto-focus handler: returns focus to the opener when Radix has no trigger to use. An
  * opener inside an overlay that is closing too (a discard confirm over a dirty dialog) is skipped,
  * so that overlay's own opener takes focus. Focus the page already moved on to (a refused save
- * focusing its field) is left alone.
+ * focusing its field) is left alone, and so is focus the Rehearsal lesson panel is taking back.
  */
 export function restoreOpener(opener: { current: HTMLElement | null } | null) {
   return (e: Event) => {
+    if (lessonHoldsFocus()) {
+      e.preventDefault();
+      return;
+    }
     const active = document.activeElement;
     if (
       active instanceof HTMLElement &&

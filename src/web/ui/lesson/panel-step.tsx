@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, MousePointerClick } from 'lucide-react';
+import { ChevronDown, ChevronUp, MousePointerClick, Pause } from 'lucide-react';
 import { REHEARSAL_COPY as C, stepOf } from '../../../shared/copy/rehearsal.ts';
 import { Button } from '../button.tsx';
 import { IconButton } from '../icon-button.tsx';
@@ -43,15 +43,20 @@ export function PanelStep({ view }: { view: LessonView }) {
   );
 }
 
-/** Show me, Hint, Skip step (Next on a read-only step), Pause. */
+/** Show me, Hint, Skip step (Next on a read-only step). A passed step hides the two it just used. */
 export function StepFooter({ view, actions }: { view: LessonView; actions: LessonActions }) {
   const { step } = view;
   if (!step) return null;
   const passed = view.phase === 'passed';
   return (
-    <div className="flex flex-wrap items-center gap-1.5 border-t border-border px-4 py-3">
+    <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3">
       {step.control ? (
-        <Button size="sm" data-lesson-focus="showMe" disabled={passed} onClick={actions.showMe}>
+        <Button
+          size="sm"
+          data-lesson-focus="showMe"
+          className={passed ? 'invisible' : undefined}
+          onClick={actions.showMe}
+        >
           {C.showMe}
         </Button>
       ) : null}
@@ -70,19 +75,10 @@ export function StepFooter({ view, actions }: { view: LessonView; actions: Lesso
         size="sm"
         variant={step.point ? 'primary' : 'outline'}
         data-lesson-focus="skip"
-        disabled={passed}
+        className={passed ? 'invisible' : undefined}
         onClick={actions.skip}
       >
         {step.point ? C.next : C.skipStep}
-      </Button>
-      <Button
-        size="sm"
-        variant="ghost"
-        className="-mr-2 ml-auto"
-        data-lesson-focus="pause"
-        onClick={actions.pause}
-      >
-        {C.pause}
       </Button>
     </div>
   );
@@ -96,6 +92,19 @@ export function LessonLine({ step }: { step: LessonStepView | null }) {
       <span className="shrink-0 text-xs text-fg-muted tabular-nums">{stepOf(step.n, step.of)}</span>
       <span className="min-w-0 truncate text-sm font-medium text-fg-strong">{step.title}</span>
     </div>
+  );
+}
+
+/** Pause sits in the header beside Collapse, so the footer row never wraps it alone. */
+export function PauseButton({ onPause }: { onPause: () => void }) {
+  return (
+    <IconButton
+      size="sm"
+      label={C.pause}
+      data-lesson-focus="pause"
+      icon={<Pause aria-hidden />}
+      onClick={onPause}
+    />
   );
 }
 

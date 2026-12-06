@@ -6,7 +6,7 @@
  * end make the page and any open dialog or sheet leave room for it.
  */
 
-/* The Rehearsal foil (the Curtain mark's pink). It is a local token until the brands data lands. */
+/* The Rehearsal foil (the Curtain mark's pink). A local token until the brands data lands (#1234). */
 [data-lesson-scope] {
   --rh-foil: #ff70d6;
   --pk-accent: var(--rh-foil);
@@ -16,11 +16,13 @@
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) [data-lesson-scope] {
+    --pk-accent: #c2188f;
     --pk-accent-fg: #a3106f;
     --pk-accent-subtle: #fde7f7;
   }
 }
 [data-theme="light"] [data-lesson-scope] {
+  --pk-accent: #c2188f;
   --pk-accent-fg: #a3106f;
   --pk-accent-subtle: #fde7f7;
 }
@@ -65,7 +67,7 @@
 [data-lesson-scope][data-pill] {
   top: auto;
   right: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom));
+  bottom: calc(max(var(--wl-bottom-bar, 0px), env(safe-area-inset-bottom)) + 16px);
   left: auto;
   translate: none;
   width: auto;
@@ -134,12 +136,24 @@ body:has([data-lesson-panel] .wl-buddy) .wl-buddy:not([data-lesson-panel] *) {
   }
 }
 
+/* A panel that moved to another host does not make an entrance again. */
+[data-lesson-scope][data-moved] {
+  animation: none;
+}
+
 /* The page leaves room: the docked panel on the right, a bar or sheet at the bottom. */
 html[data-lesson-dock] #root {
   padding-right: var(--lesson-dock);
 }
 html[data-lesson-bar] #root {
   padding-bottom: var(--lesson-bar);
+}
+/* Fixed bars (SaveBar, SelectionBar, the wizard's) sit above the bar or sheet and left of the dock. */
+html[data-lesson-dock] .wl-bar {
+  right: var(--lesson-dock);
+}
+html[data-lesson-bar] .wl-bar {
+  bottom: var(--lesson-bar);
 }
 
 /* A wizard or dialog moves left of the dock, and up out of the way of a bar or sheet. */
@@ -155,7 +169,7 @@ html[data-lesson-bar] #root {
     top: calc(50% - var(--lesson-bar) / 2);
     max-height: calc(100dvh - 2rem - var(--lesson-bar));
   }
-  html[data-lesson-bar][data-lesson-hosted] .wl-dialog[class*="top-[8vh]"] {
+  html[data-lesson-bar][data-lesson-hosted] .wl-dialog[data-kit-dialog="xl"] {
     top: 8vh;
     max-height: calc(100dvh - 8vh - 1rem - var(--lesson-bar));
   }
@@ -169,7 +183,7 @@ html[data-lesson-bar] #root {
     max-height: calc(100dvh - var(--lesson-bar));
     padding-bottom: 0;
   }
-  html[data-lesson-bar][data-lesson-hosted] .wl-dialog[class*="max-sm:h-dvh"] {
+  html[data-lesson-bar][data-lesson-hosted] .wl-dialog[data-kit-dialog="xl"] {
     height: calc(100dvh - var(--lesson-bar));
   }
 }
