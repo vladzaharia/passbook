@@ -3,6 +3,7 @@ import type { LayerContent } from './content.ts';
 import { Draft } from './draft.tsx';
 import { ClockIcon, Glyph } from './glyphs.tsx';
 import { CueSlot } from './presets/slots.tsx';
+import { ReadingTicket } from './reading-ticket.tsx';
 import { slotWords } from './words.ts';
 
 const stg = (i: number) => ({ '--i': i }) as React.CSSProperties;
@@ -28,8 +29,7 @@ export function ValidatorBody({ c }: { c: LayerContent }) {
     case 'reading':
       return (
         <div className="bdy">
-          <div className="ld" aria-hidden="true" />
-          <p className="eb late">{words}</p>
+          <ReadingTicket />
         </div>
       );
     case 'review':

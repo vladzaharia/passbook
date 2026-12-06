@@ -1034,6 +1034,10 @@
         403,
         409
       ],
+      "primary": [
+        403,
+        409
+      ],
       "modules": [
         "scan"
       ]
@@ -5098,6 +5102,15 @@
       ]
     },
     {
+      "code": "LESSON_CONTEXT_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "tours"
+      ]
+    },
+    {
       "code": "LEVEL_TOO_LOW",
       "statuses": [
         403
@@ -6592,12 +6605,48 @@
       ]
     },
     {
+      "code": "PRACTICE_LESSON_NOT_STAMPED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "rehearsal"
+      ]
+    },
+    {
+      "code": "PRACTICE_LIVE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "rehearsal"
+      ]
+    },
+    {
       "code": "PRACTICE_MANAGER_UNAVAILABLE",
       "statuses": [
         409
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "PRACTICE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "rehearsal"
+      ]
+    },
+    {
+      "code": "PRACTICE_PIECE_UNKNOWN",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "rehearsal"
       ]
     },
     {
@@ -6634,6 +6683,24 @@
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "PRACTICE_TEST_ONLY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "rehearsal"
+      ]
+    },
+    {
+      "code": "PRACTICE_TOO_OLD",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "rehearsal"
       ]
     },
     {
@@ -8573,6 +8640,15 @@
       ],
       "modules": [
         "idp"
+      ]
+    },
+    {
+      "code": "SCREEN_ACT_NOT_ALLOWED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {

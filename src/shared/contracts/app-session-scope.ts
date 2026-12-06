@@ -80,6 +80,7 @@ export const APP_DENIED_GROUPS: readonly string[] = [
   '/api/v1/orgs',
   '/api/v1/pass-imports',
   '/api/v1/passes',
+  '/api/v1/practice',
   '/api/v1/public',
   '/api/v1/request-logs',
   '/api/v1/resolve',

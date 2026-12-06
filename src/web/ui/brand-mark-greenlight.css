@@ -1,0 +1,65 @@
+/* Greenlight's entrance without the motion engine: the lamp lights and the core pops (0-200 ms), then
+   each ray slides out from the lamp on its own (160-300, 240-380, 320-460). Put `pb-gl-on` on the mark,
+   or on any ancestor of it, when it appears; the class replays when it is removed and added again.
+   Translate, scale and opacity only. Reduced motion shows the mark lit. For /scan, which never loads
+   the motion chunk; the Console plays the same timeline from lib/brand-motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .pb-gl-on [data-gl] {
+    transform-box: view-box;
+    transform-origin: 9px 12px;
+  }
+  .pb-gl-on .pbm-small [data-gl] {
+    transform-origin: 8.5px 12px;
+  }
+  .pb-gl-on [data-gl="lamp"] {
+    animation: pb-gl-lamp 200ms cubic-bezier(0, 0, 0, 1) backwards;
+  }
+  .pb-gl-on [data-gl="core"] {
+    animation: pb-gl-core 200ms cubic-bezier(0, 0, 0, 1) backwards;
+  }
+  .pb-gl-on [data-gl="ray1"] {
+    animation: pb-gl-ray1 140ms cubic-bezier(0, 0, 0, 1) 160ms backwards;
+  }
+  .pb-gl-on [data-gl="ray2"] {
+    animation: pb-gl-ray2 140ms cubic-bezier(0, 0, 0, 1) 240ms backwards;
+  }
+  .pb-gl-on [data-gl="ray3"] {
+    animation: pb-gl-ray3 140ms cubic-bezier(0, 0, 0, 1) 320ms backwards;
+  }
+}
+@keyframes pb-gl-lamp {
+  from {
+    opacity: 0.35;
+  }
+}
+@keyframes pb-gl-core {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+  35% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+    scale: 1.15;
+  }
+}
+@keyframes pb-gl-ray1 {
+  from {
+    opacity: 0;
+    translate: -1.6px 0.8px;
+  }
+}
+@keyframes pb-gl-ray2 {
+  from {
+    opacity: 0;
+    translate: -2px 0;
+  }
+}
+@keyframes pb-gl-ray3 {
+  from {
+    opacity: 0;
+    translate: -1.6px -0.8px;
+  }
+}
