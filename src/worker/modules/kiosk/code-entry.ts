@@ -2,7 +2,6 @@ import type { z } from 'zod';
 import type { KioskCodeSchema, KioskViewSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from '../scan/guard.ts';
-import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import { type OrgCodeReservation, refundOrgCodeMiss, reserveOrgCodeMiss } from './code-caps.ts';
 import {
   countKioskLookup,
@@ -53,11 +52,7 @@ export function kioskCode(ctx: ServiceContext, actor: ScanActor, body: Body): Pr
       await requireSelfCheckIn(ctx, actor);
       await cancelAdmitOnAct(ctx, actor);
       if (!kioskSettingsOf(actor)?.entries.code) return SEE_DESK;
-      // The org zone is read beside the lock state: one round trip, not two in a row.
-      const [lock, zone] = await Promise.all([
-        kioskLockState(ctx, actor),
-        readOrgTimeZone(ctx.env.DB, actor.orgId),
-      ]);
+      const lock = await kioskLockState(ctx, actor);
       if (lock.state !== 'open') return LOCKED;
       await countKioskLookup(ctx, actor);
       const reserved = await reserveKioskMiss(ctx, actor);
@@ -65,7 +60,7 @@ export function kioskCode(ctx: ServiceContext, actor: ScanActor, body: Body): Pr
       let org: OrgCodeReservation | null = null;
       let sharedAt = reserved.at;
       try {
-        org = await reserveOrgCodeMiss(ctx, actor, zone);
+        org = await reserveOrgCodeMiss(ctx, actor);
         if (org.refused) {
           await refundKioskMiss(ctx, actor, reserved.at);
           ctx.log.info('kiosk.code.refused', { orgId: actor.orgId, code: 'KIOSK_CODE_ORG_CAP' });

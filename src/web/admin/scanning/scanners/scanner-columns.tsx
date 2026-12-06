@@ -21,6 +21,7 @@ export const deviceLine = (s: ScannerDto): string =>
 
 export function scannerColumns(
   now: number,
+  zone: string,
   eventName: (id: string) => string | undefined,
   session: (id: string | undefined) => { id: string; name: string; orgId: string } | undefined,
   staffName: (id: string) => string | undefined = () => undefined,
@@ -137,7 +138,7 @@ export function scannerColumns(
         row.original.lastSeenAt === null ? (
           <span className="text-fg-muted">Never</span>
         ) : (
-          <RelTime at={row.original.lastSeenAt} now={now} />
+          <RelTime at={row.original.lastSeenAt} now={now} zone={zone} />
         ),
     },
   ];

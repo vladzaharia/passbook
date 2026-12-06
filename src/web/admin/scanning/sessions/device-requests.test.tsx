@@ -8,6 +8,7 @@ vi.mock('@/web/lib/api.ts', () => ({
   api: { get: (...a: unknown[]) => get(...a), post: (...a: unknown[]) => post(...a) },
 }));
 
+import { ScanHelpAdminQuerySchema } from '@/shared/contracts/scan-help.ts';
 import { DeviceRequests } from './device-requests.tsx';
 import { renderRouted } from './test-router.tsx';
 
@@ -41,6 +42,8 @@ describe('DeviceRequests', () => {
     expect(screen.getByText('Approved')).toBeInTheDocument();
     expect(get.mock.calls[0]?.[2].query).toMatchObject({ scannerId: 'sc1' });
     expect(typeof get.mock.calls[0]?.[2].query.from).toBe('number');
+    // The server's query schema is strict: an unknown key is a 400.
+    expect(ScanHelpAdminQuerySchema.safeParse(get.mock.calls[0]?.[2].query).success).toBe(true);
   });
   it('starts the day at local midnight in the session zone, not UTC', async () => {
     // 23:30 on 29 Nov in Pacific (UTC-8) is already 30 Nov in UTC.

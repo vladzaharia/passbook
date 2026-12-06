@@ -1,4 +1,10 @@
-import { type AssuranceLevel, maxLevel } from '../../../shared/contracts/assurance.ts';
+import type { z } from 'zod';
+import {
+  AssuranceFactorSchema,
+  type AssuranceLevel,
+  maxLevel,
+  type StaffAssuranceSchema,
+} from '../../../shared/contracts/assurance.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import { BADGE_LIMITS } from '../../../shared/contracts/scan-badges.ts';
 import { isKioskRole } from '../../../shared/scan-roles.ts';
@@ -60,6 +66,51 @@ export const stepUpLive = (scanner: ScannerRow, now: number): boolean =>
     Math.min(BADGE_LIMITS.stepUpIdleMs, staffLimitsOf(scanner.deviceRole).idleMs) &&
   now <= bindingEnd(scanner);
 
+/** When a live step-up lapses unless a gesture touches it, or null when none is live. */
+export const stepUpEnd = (scanner: ScannerRow, now: number): number | null =>
+  stepUpLive(scanner, now) && scanner.staffStepSeenAt !== null
+    ? Math.min(
+        scanner.staffStepSeenAt +
+          Math.min(BADGE_LIMITS.stepUpIdleMs, staffLimitsOf(scanner.deviceRole).idleMs),
+        bindingEnd(scanner),
+      )
+    : null;
+
+const FACTORS = AssuranceFactorSchema.options;
+const viaOf = (scanner: ScannerRow): z.infer<typeof StaffAssuranceSchema>['via'] => {
+  const factor = FACTORS.find((f) => f === scanner.staffFactor);
+  return {
+    factor: factor ?? 'static',
+    pin:
+      scanner.staffPinKind === 'personal' || scanner.staffPinKind === 'staff'
+        ? scanner.staffPinKind
+        : null,
+  };
+};
+
+/**
+ * The session's `staff.assurance` for a badge binding: its level, and the step-up with its deadline while
+ * one holds. `via` is what the binding was made with (`0540`). A binding that predates those columns has
+ * no stored factor and the contract requires `via`, so it reads as the weakest factor, `static`.
+ */
+export function assuranceOf(
+  scanner: ScannerRow | null,
+  level: AssuranceLevel | null,
+  now: number,
+): { assurance?: z.infer<typeof StaffAssuranceSchema> } {
+  if (!scanner || !level) return {};
+  const until = stepUpEnd(scanner, now);
+  return {
+    assurance: {
+      level,
+      via: viaOf(scanner),
+      ...(until !== null && scanner.staffStepLevel
+        ? { stepLevel: scanner.staffStepLevel, stepUntil: until }
+        : {}),
+    },
+  };
+}
+
 /** The level of a badge binding now: its sign-in level, or the live step-up if higher. */
 export function bindingLevel(scanner: ScannerRow, now: number): AssuranceLevel | null {
   if (scanner.staffVia !== 'badge' || !scanner.staffLevel) return null;
@@ -120,6 +171,8 @@ function endReason(
   if (bindingExpired(scanner, now)) return null;
   if (!staff || staff.id !== scanner.staffId || staff.orgId !== scanner.orgId) return 'removed';
   if (staff.disabledAt !== null) return 'disabled';
+  // A link sign-in lives only while the staff row is linked to someone.
+  if (scanner.staffVia === 'link' && staff.userId === null) return 'unlinked';
   // A PIN set after this sign-in began (an admin reset, or the person's own) ends it everywhere else.
   if (staff.pinSetAt > (scanner.staffSince ?? 0)) return 'pin_changed';
   if (staff.authEpoch === undefined || staff.authEpoch !== scanner.staffAuthEpoch)

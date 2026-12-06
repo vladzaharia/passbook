@@ -5,7 +5,13 @@ import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './actor.ts';
 import { scanActorChecks, scanPrincipal } from './authority-checks.ts';
-import { addApplied, addRefused, latestChange, stillLatest } from './repo-device-type.ts';
+import {
+  addApplied,
+  addRefused,
+  epochReached,
+  latestChange,
+  stillLatest,
+} from './repo-device-type.ts';
 import { scannerRefusal } from './scanner-credential-lost.ts';
 
 const STALE = 'TYPE_CHANGE_STALE';
@@ -45,8 +51,11 @@ export async function recordApplied(
   if (!actor.scanner) return;
   const change = await latestChange(ctx.env.DB, actor.scanner);
   if (!change || change.applied_at !== null) return;
-  await commitFor(ctx, actor, [stillLatest(actor.scanner.id, change)], (g, id) =>
-    addApplied(g, id, change, applied, ctx.clock.now()),
+  await commitFor(
+    ctx,
+    actor,
+    [stillLatest(actor.scanner.id, change), epochReached(actor.scanner.id, applied.configEpoch)],
+    (g, id) => addApplied(g, id, change, applied, ctx.clock.now()),
   );
 }
 

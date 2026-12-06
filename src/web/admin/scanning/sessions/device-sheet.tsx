@@ -1,4 +1,4 @@
-import { QrCode, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { ScanInputPin, ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
 import { SCAN_MONITOR_NO_LOCK_NOTE, SCAN_MONITOR_STAFF_NOTE } from '@/shared/copy/scan-setup.ts';
@@ -21,6 +21,7 @@ import { useSwitchDeviceType, useUpdateSessionDevice } from './api.ts';
 import { DeviceFollows, followable } from './device-follows.tsx';
 import { DeviceNetwork } from './device-network.tsx';
 import { DeviceOverrides } from './device-overrides.tsx';
+import { DeviceActions } from './device-replace.tsx';
 import { DeviceRequests } from './device-requests.tsx';
 import { HardwareBadges } from './hardware-badges.tsx';
 import { InputPinField } from './input-pin-field.tsx';
@@ -34,6 +35,8 @@ export function DeviceSheet({
   onClose,
   onPair,
   onRevoke,
+  onReplace,
+  onRestore,
 }: {
   device: ScanningDevice;
   session: SessionDetailData;
@@ -41,6 +44,8 @@ export function DeviceSheet({
   onClose: () => void;
   onPair: () => void;
   onRevoke: () => void;
+  onReplace: () => void;
+  onRestore: () => void;
 }) {
   const formId = useId();
   const [discard, setDiscard] = useState(false);
@@ -125,23 +130,13 @@ export function DeviceSheet({
                 >
                   Save device
                 </Button>
-                <div className="grid grid-cols-2 gap-3">
-                  {device.signIn === 'paired' && !device.revoked ? (
-                    <Button variant="outline" iconStart={<QrCode aria-hidden />} onClick={onPair}>
-                      {device.paired ? 'Pair again' : 'Pair device'}
-                    </Button>
-                  ) : null}
-                  {!device.revoked ? (
-                    <Button
-                      variant="ghost"
-                      className="text-danger"
-                      aria-label="Revoke device"
-                      onClick={onRevoke}
-                    >
-                      Revoke
-                    </Button>
-                  ) : null}
-                </div>
+                <DeviceActions
+                  device={device}
+                  onPair={onPair}
+                  onRevoke={onRevoke}
+                  onReplace={onReplace}
+                  onRestore={onRestore}
+                />
               </>
             ) : null
           }

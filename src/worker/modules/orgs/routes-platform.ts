@@ -15,6 +15,7 @@ import { modeOf } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { UnauthenticatedError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
+import { assertKeyMayReadOrg, keyOrgNotFound } from '../../platform/repo-own-personal.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { requestActor } from '../audit/http.ts';
@@ -90,14 +91,16 @@ register(
     params: IdParamSchema,
     response: PlatformOrgSummarySchema,
   },
-  async (c) =>
-    c.json(
+  async (c) => {
+    const ctx = serviceContext(c);
+    const { id } = c.req.valid('param');
+    await assertKeyMayReadOrg(ctx, c.var.auth, id, keyOrgNotFound);
+    return c.json(
       PlatformOrgSummarySchema.parse(
-        await getOrg(serviceContext(c), c.req.valid('param').id, modeOf(c.var.auth), {
-          userId: platformActorOf(c).userId ?? '',
-        }),
+        await getOrg(ctx, id, modeOf(c.var.auth), { userId: platformActorOf(c).userId ?? '' }),
       ),
-    ),
+    );
+  },
 );
 
 register(

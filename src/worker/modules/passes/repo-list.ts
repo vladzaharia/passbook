@@ -1,8 +1,10 @@
 import type { PassMatch } from '../../../shared/contracts/broadcasts.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { all, first, prefixMatch } from '../../platform/db.ts';
+import { NOT_PERSONAL_ORG_SQL } from '../../platform/repo-own-personal.ts';
 import { inputMatchSql } from './repo-input-match.ts';
 import { mapPass, PASS_SELECT, type Pass, type PassDbRow, type PassStatus } from './repo-map.ts';
+import { voidedByConnectionFilter } from './repo-void-source.ts';
 
 export interface PassListFilter {
   orgId?: string | null;
@@ -16,6 +18,10 @@ export interface PassListFilter {
   connectionId?: string;
   /** Passes a pass import (of the same organization) created or updated. */
   importId?: string;
+  /** With `connectionId`: voided passes whose current void the connection wrote. */
+  voidedBy?: 'connection';
+  /** With `voidedBy`: voids written at or after this time (ms). */
+  voidedSince?: number;
   /** `voided` leaves out removed passes; `removed` is those alone. */
   status?: PassStatus | 'removed';
   holderEmail?: string;
@@ -27,6 +33,8 @@ export interface PassListFilter {
   match?: PassMatch;
   /** Passes on this template version or on a version with the same build. */
   version?: string;
+  /** Leaves out passes of personal organizations (a platform key's cross-org lists). */
+  excludePersonal?: boolean;
   /** Skips passes removed from Wallet. */
   excludeRemoved?: boolean;
   q?: string;
@@ -56,6 +64,7 @@ export function passFilterSql(filter: PassListFilter): {
   if (filter.orgId) add('org_id = ?', filter.orgId);
   if (filter.orgIds)
     add('org_id IN (SELECT value FROM json_each(?))', JSON.stringify(filter.orgIds));
+  if (filter.excludePersonal) where.push(NOT_PERSONAL_ORG_SQL);
   if (filter.mode) add('mode = ?', filter.mode);
   if (filter.templateId) add('template_id = ?', filter.templateId);
   if (filter.templateIds?.length)
@@ -67,6 +76,10 @@ export function passFilterSql(filter: PassListFilter): {
         WHERE r.pass_id = passes.id AND r.import_id = ? AND r.result IN ('created', 'updated') AND i.org_id = passes.org_id)`,
       filter.importId,
     );
+  if (filter.voidedBy && filter.connectionId) {
+    const v = voidedByConnectionFilter(filter.connectionId, filter.voidedSince);
+    add(`(${v.sql})`, ...v.params);
+  }
   if (filter.status === 'removed') where.push('removed_at IS NOT NULL');
   else if (filter.status) {
     add('status = ?', filter.status);
@@ -117,6 +130,7 @@ export function passFilterSql(filter: PassListFilter): {
       scope.push('org_id IN (SELECT value FROM json_each(?))');
       scopeParams.push(JSON.stringify(filter.orgIds));
     }
+    if (filter.excludePersonal) scope.push(NOT_PERSONAL_ORG_SQL);
     if (filter.mode) {
       scope.push('mode = ?');
       scopeParams.push(filter.mode);
