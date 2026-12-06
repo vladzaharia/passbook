@@ -45,8 +45,12 @@ describe('typed QuadCode guards', () => {
     const { text, orgId } = await quadOf(pass.id);
     const gone = `${text.slice(0, -1)}${text.endsWith('2') ? '3' : '2'}`;
     const before = await orgMisses(orgId);
-    const res = await kit.post(s.headers, '/act', body({ code: gone, method: 'manual' }));
-    expect(((await res.json()) as { reason?: string }).reason).toBe('not_found');
+    const res = await kit.post(s.headers, '/actions', {
+      ...body({ code: gone, method: 'manual' }),
+      actionId: 'check_in',
+    });
+    const j = await res.json();
+    expect((j as { reason?: string }).reason).toBe('not_found');
     expect(await orgMisses(orgId)).toBe(before + 1);
   });
 
@@ -68,7 +72,7 @@ describe('typed QuadCode guards', () => {
     expect(serial?.s).toBeTruthy();
     const found = await resolve(s.headers, { code: serial?.s, method: 'manual' });
     expect(found.out.card?.passId).toBe(pass.id);
-    const nothing = await resolve(s.headers, { code: 'ABCD EFGH', method: 'manual' });
+    const nothing = await resolve(s.headers, { code: '2345 6789', method: 'manual' });
     expect(nothing.status).toBe(429);
     await run(kit.env.DB, 'DELETE FROM counters WHERE key = ?', [`quad:miss:h:${orgId}:live`]);
   });

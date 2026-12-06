@@ -10,6 +10,7 @@ beforeAll(async () => {
 
 describe('a tag is never assigned through a replaced code', () => {
   it('a retired QuadCode names no pass', async () => {
+    const mgr = await f.kit.staff('manager');
     const s = await f.desk();
     const { pass } = await f.pass();
     const row = await first<{ org_id: string }>(
@@ -31,6 +32,7 @@ describe('a tag is never assigned through a replaced code', () => {
     const res = await f.bind(s, {
       card: { code: text, method: 'manual' },
       tag: f.read(),
+      approval: { staffId: mgr.id, pin: mgr.pin },
     });
     expect(await res.clone().json()).toMatchObject({ code: 'PASS_NOT_FOUND' });
     expect(res.status).toBe(404);
