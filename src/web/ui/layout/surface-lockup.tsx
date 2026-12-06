@@ -11,10 +11,6 @@ export const OUT_MS = 240;
 export const FADE_MS = 75;
 /** The new word coming out (wl-lk-flow on a switch). */
 export const IN_MS = 431;
-/** The first word, after the hello wait or on arrival (wl-lk-flow). */
-export const ARRIVE_MS = 462;
-/** The bar growing at hello (wl-lk-grow). */
-export const GROW_MS = 240;
 
 const QUERY = '(prefers-reduced-motion: reduce)';
 const subscribeReduced = (notify: () => void) => {
@@ -95,10 +91,7 @@ export function SurfaceLockup({
       style={
         {
           '--wl-lk-wait': hello ? `${LOGO_MS}ms` : undefined,
-          '--wl-lk-out': `${outMs}ms`,
-          '--wl-lk-in': `${inMs}ms`,
-          '--wl-lk-arrive': `${ARRIVE_MS}ms`,
-          '--wl-lk-grow-ms': `${GROW_MS}ms`,
+          '--wl-lk-out': reduced ? `${outMs}ms` : undefined,
           minWidth: pin,
         } as React.CSSProperties
       }
