@@ -7,6 +7,7 @@ import type {
   TagWriteStarted,
   TagWriteTier,
 } from '../../../shared/contracts/nfc-tag-writes.ts';
+import { tenantCheck } from '../../platform/authority-cond.ts';
 import { loadKekRing } from '../../platform/crypto.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import {
@@ -166,6 +167,8 @@ type PlannedBind = Parameters<typeof planWriteBind>[2];
 /** A spare is for a tag nobody holds: a bound tag is refused (§1.3). */
 async function assertUnbound(ctx: ServiceContext, a: WriteAuthority, ref: string): Promise<void> {
   const tag = await tagByRef(ctx.env.DB, a.orgId, a.mode, ref);
+  if (tag && tag.system !== 'uid')
+    throw new ConflictError('This is a Secure tag. Tap it on a scanner.', 'TAG_SECURE_NEEDS_TAP');
   const again = a.jobId && (await jobWroteRef(ctx.env.DB, a.orgId, a.mode, a.jobId, ref));
   if (again || (tag && (await activeBinding(ctx.env.DB, tag.id))))
     throw new ConflictError('This tag is already assigned.', 'TAG_ALREADY_ASSIGNED');
@@ -256,7 +259,23 @@ export async function startWrite(
     now,
     expiresAt: now + WRITE_HOLD_MS,
   };
-  const g = writeGrant(ctx, a, [], ['nfc_tag_writes']);
+  // A write job takes one tag at a time: no other open hold of the job, checked where the hold is inserted.
+  const g = writeGrant(
+    ctx,
+    a,
+    !spare && a.jobId
+      ? [
+          tenantCheck(
+            'stale',
+            `NOT EXISTS (SELECT 1 FROM nfc_tag_writes o WHERE o.org_id = {org} AND o.mode = {mode}
+              AND o.job_id = ? AND o.state = 'started' AND o.expires_at > ?)`,
+            [a.jobId, now],
+          ),
+        ]
+      : [],
+    ['nfc_tag_writes'],
+    { lineage: 'TAG_HOLDER_CHANGED', stale: 'TAG_WRITE_BUSY' },
+  );
   insertWrite(g, w);
   if (password)
     clearSeals(g, sealsToClear(await sealedWrites(ctx.env.DB, a.orgId, a.mode, ref)), now);
