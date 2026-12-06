@@ -1,7 +1,7 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { all } from '../../platform/db.ts';
 
-/** Passes in scope with a live pass-source row. Guest codes are source 'guest' rows, so they never match; rolling passes are left out. */
+/** Passes in scope with a live pass-source row. Guest codes are source 'guest' rows, so they never match; rolling passes and passes that carry a guest code are left out, whatever rows they hold. */
 export async function liveRows(
   db: D1Database,
   orgId: string,
@@ -14,7 +14,8 @@ export async function liveRows(
     `SELECT q.pass_id, q.gen, q.salt, q.key_version FROM pass_quad_codes q
      WHERE q.org_id = ? AND q.mode = ? AND q.source = 'pass' AND q.retired_at IS NULL
        AND q.pass_id IN (SELECT value FROM json_each(?))
-       AND NOT EXISTS (SELECT 1 FROM pass_rolling r WHERE r.pass_id = q.pass_id)`,
+       AND NOT EXISTS (SELECT 1 FROM pass_rolling r WHERE r.pass_id = q.pass_id)
+       AND NOT EXISTS (SELECT 1 FROM pass_quad_codes g WHERE g.pass_id = q.pass_id AND g.source = 'guest')`,
     [orgId, mode, JSON.stringify(passIds)],
   );
   return new Map(

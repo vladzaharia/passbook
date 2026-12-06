@@ -23762,7 +23762,7 @@
                 },
                 "q": {
                   "type": "string",
-                  "pattern": "^[0-9a-f]{32}$"
+                  "pattern": "^[0-9a-f]{6}$"
                 }
               },
               "required": [
@@ -254918,7 +254918,7 @@
                       "day": false,
                       "gone": false,
                       "g": "1",
-                      "q": "0dd3a25af2ddfbef0ee0876a85e60327"
+                      "q": "a1b2c3"
                     }
                   ],
                   "cursor": "c1.4812",

@@ -294,7 +294,7 @@ export const ScanRosterSchema = z.object({
         .string()
         .regex(/^[0-9]{1,6}$/)
         .optional(),
-      /** Static passes only: HMAC(quadKey, QuadCode), 32 hex. Typed quads match it offline as "listed", never as a verified pass. */
+      /** Static passes only: HMAC(quadKey, QuadCode), 6 hex. Typed quads match it offline as "listed", never as a verified pass. */
       q: QuadRosterTagSchema.optional(),
     }),
   ),

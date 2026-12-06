@@ -789,6 +789,7 @@ function str(ctx: Ctx, s: Json, key: string, path: string, kind: string): string
           ? '#ffc400'
           : '#112a4a';
   if (s.pattern === '^[0-9]{2}$') return '42';
+  if (s.pattern === '^[0-9a-f]{6}$') return 'a1b2c3';
   if (s.pattern === '^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$') return 'K7M2 R9WX';
   if (key === 'quadCode') return 'K7M2 R9WX';
   if (key === 'maskedEmail' || key === 'holderEmailMasked')

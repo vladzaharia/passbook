@@ -11,6 +11,7 @@ import {
   rosterOf,
   ticketTemplate,
 } from './offline-test-fixtures.ts';
+import { seedRolling } from './rolling-test-fixtures.ts';
 
 beforeAll(setupActionFixture);
 afterEach(() => kit.clock.set(TEST_NOW));
@@ -29,7 +30,7 @@ async function tagOf(quadKey: string, quad: string) {
     'sign',
   ]);
   const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(quad));
-  return hex(sig).slice(0, 32);
+  return hex(sig).slice(0, 6);
 }
 
 async function quadOf(passId: string) {
@@ -53,29 +54,40 @@ describe('the offline roster quad tags', () => {
     const quad = await quadOf(pass.id);
     const scanHash = await hashOf(pass.scanCode ?? '');
     const mine = body.entries.find((e) => e.h === scanHash) as Entry;
+    expect(mine.q).toMatch(/^[0-9a-f]{6}$/);
     expect(mine.q).toBe(await tagOf(body.quadKey ?? '', quad.replace(/\s/g, '')));
     expect(JSON.stringify(body)).not.toContain('"n"');
   });
 
-  it('gives no tag to a guest pass or a rolling pass', async () => {
+  it('gives no tag to a guest pass or a rolling pass, even with a live pass row', async () => {
     const tpl = await ticketTemplate();
     const guest = await kit.scanPass(tpl);
+    const rolling = await kit.scanPass(tpl);
+    const plain = await kit.scanPass(tpl);
     await run(
       kit.env.DB,
       "INSERT INTO pass_quad_codes (id, org_id, mode, source, pass_id, quad_ref, key_version, created_at) VALUES (?, ?, 'live', 'guest', ?, ?, 1, 1)",
       [`guest-${guest.id}`, kit.org.id, guest.id, `ref-${guest.id}`],
     );
-    // A guest pass has a guest row and no live pass row: the roster tags only pass-source rows.
-    await run(
-      kit.env.DB,
-      "UPDATE pass_quad_codes SET retired_at = 1 WHERE pass_id = ? AND source = 'pass'",
-      [guest.id],
-    );
+    await seedRolling(kit, rolling);
+    // Both passes keep a live pass-source row; the roster still holds no tag for either.
+    const live = await kit.env.DB.prepare(
+      "SELECT pass_id FROM pass_quad_codes WHERE source = 'pass' AND retired_at IS NULL AND pass_id IN (?, ?)",
+    )
+      .bind(guest.id, rolling.id)
+      .all();
+    expect(live.results.length).toBe(2);
     const door = await kit.scanner({ templateIds: [tpl], settings: LIST });
     const body = (await rosterOf(door.headers)) as Body;
-    const guestHash = await hashOf(guest.scanCode ?? '');
-    const row = body.entries.find((e) => e.h === guestHash) as Entry;
-    expect(row.q).toBeUndefined();
+    const rowOf = async (p: { scanCode?: string | null }) => {
+      const h = await hashOf(p.scanCode ?? '');
+      return body.entries.find((e) => e.h === h) as Entry;
+    };
+    for (const p of [guest, rolling]) {
+      expect((await rowOf(p))?.q).toBeUndefined();
+    }
+    const mine = await rowOf(plain);
+    expect(mine.q).toMatch(/^[0-9a-f]{6}$/);
   });
 
   it('keys differ per device', async () => {
