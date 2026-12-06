@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-05",
+  "changes": [
+    {
+      "key": "GET /api/v1/platform/assistant/budget description: changed",
+      "class": "notable",
+      "operationId": "assistant.getPlatformAssistantBudget",
+      "op": "GET /api/v1/platform/assistant/budget",
+      "change": "description: changed",
+      "note": "The description names Ask Buddy."
+    },
+    {
+      "key": "GET /api/v1/assistant/status description: changed",
+      "class": "notable",
+      "operationId": "assistant.getAssistantStatus",
+      "op": "GET /api/v1/assistant/status",
+      "change": "description: changed",
+      "note": "The description names Ask Buddy."
+    },
+    {
+      "key": "GET /api/v1/assistant/templates/{id}/history description: changed",
+      "class": "notable",
+      "operationId": "assistant.getAssistantTemplatesByIdHistory",
+      "op": "GET /api/v1/assistant/templates/{id}/history",
+      "change": "description: changed",
+      "note": "The description names Ask Buddy."
+    }
+  ]
+}

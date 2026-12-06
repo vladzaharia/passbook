@@ -66,7 +66,7 @@ describe('option rows in buildMatrix', () => {
         plan: 'standard',
         key: 'nfc',
         label: 'NFC tags',
-        from: 'Basic NFC tags, TrueTag',
+        from: 'Basic tags, TrueTag',
         to: 'None',
       }),
     ]);

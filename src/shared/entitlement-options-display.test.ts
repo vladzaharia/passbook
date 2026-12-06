@@ -16,7 +16,7 @@ describe('optionRows', () => {
     optionRows(key, value)?.map((r) => `${r.line.label}=${r.read.state}`);
 
   it('reads every option of a split feature, the base line on', () => {
-    expect(ids('nfc', 'basic')).toEqual(['Basic NFC tags=on', 'TrueTag=off']);
+    expect(ids('nfc', 'basic')).toEqual(['Basic tags=on', 'TrueTag=off']);
     expect(ids('scanning.rules', 'inout')).toEqual([
       'Check-in=on',
       'Check-out=on',
