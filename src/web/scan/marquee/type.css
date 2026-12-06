@@ -72,3 +72,23 @@
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
+
+/* Portrait screens: a bigger glyph over larger words, as the board's P1 tall. */
+@media (max-aspect-ratio: 5 / 6) {
+  .cstage {
+    --gl: calc(var(--mq-verdict) * 2.3);
+  }
+  .cstage .bdy {
+    gap: var(--s8);
+  }
+  .cstage .bdy .hl {
+    font-size: calc(var(--mq-verdict) * 1.3);
+    line-height: 1.02;
+  }
+  .cstage .bdy .fg {
+    font-size: calc(var(--mq-figure) * 1.3);
+  }
+  .cstage .bdy .ln {
+    font-size: calc(var(--mq-line) * 1.15);
+  }
+}
