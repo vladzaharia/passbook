@@ -5,6 +5,7 @@
 // A redrawn mark is a data-only change: copy the new brands.json (and svg/), run `npm run gen`.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { readPill, withPill } from './brand-marks-pill.ts';
 import { assertColour, assertSafeSvg } from './svg-guard.ts';
 
 interface Foil {
@@ -128,15 +129,6 @@ const entry = (
   ticketMono: bare(s.ticketMono ?? null),
 });
 
-/** One pill background for every brand, from foils.json `pill`. */
-const withPill = (
-  f: FoilSource['brands'][string],
-  pill: FoilSource['pill'],
-): { light: Theme; dark: Theme } => ({
-  light: { ...f.light, pillBg: pill.light },
-  dark: { ...f.dark, pillBg: pill.dark },
-});
-
 export function composeBrandMarks(root: string): BrandMarks {
   const read = <T>(f: string): T =>
     JSON.parse(readFileSync(resolve(root, 'assets/brands', f), 'utf8'));
@@ -145,7 +137,7 @@ export function composeBrandMarks(root: string): BrandMarks {
     passbook: { foil: Record<'light' | 'dark', string[]> & { accent: Foil['accent'] } };
   }>('brands.json');
   const foilSource = read<FoilSource>('foils.json').brands;
-  const pill = read<FoilSource>('foils.json').pill;
+  const pill = readPill(read<Partial<FoilSource>>('foils.json'));
   const marks: BrandMarks['marks'] = {};
   const modes: BrandMarks['modes'] = {};
   const foils: BrandMarks['foils'] = {};

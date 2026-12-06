@@ -139,7 +139,7 @@ describe('signatures', () => {
 });
 
 describe('in and out', () => {
-  it.each(BRAND_IDS.filter((id) => id !== 'askbuddy' && id !== 'greenlight'))(
+  it.each(BRAND_IDS.filter((id) => id !== 'askbuddy'))(
     '%s draws in and ends at rest',
     async (id) => {
       const svg = mount(id);
