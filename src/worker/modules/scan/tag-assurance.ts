@@ -1,6 +1,6 @@
+import { layerOf } from '../../../shared/accepted-codes.ts';
 import type { AcceptedCodes } from '../../../shared/contracts/accepted-codes.ts';
 import type { ScanTag } from '../../../shared/contracts/nfc-tags.ts';
-import { withLegacyTagTier } from '../../../shared/legacy-tag-tier.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { UID_SYSTEM } from '../nfc/systems/uid.ts';
 import type { ScanActor } from './actor.ts';
@@ -29,9 +29,7 @@ export function tagFit(
     return 'unreadable';
   }
   const { scan } = templates.active.manifest;
-  // Remove in LC1: a stored `scan.tags.min` keeps its effect as a tier in the accepted codes.
-  const min = (scan?.tags as { min?: unknown } | undefined)?.min;
-  return levelAllows(withLegacyTagTier(scan?.acceptedCodes, min), tag) ? 'ok' : 'low';
+  return levelAllows(layerOf(scan?.acceptedCodes), tag) ? 'ok' : 'low';
 }
 
 export const candidateTakesTag = (

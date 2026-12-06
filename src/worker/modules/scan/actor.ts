@@ -4,7 +4,6 @@ import {
   ScannerSettingsSchema,
   type ScanRole,
 } from '../../../shared/contracts/scan.ts';
-import { withLegacyLevel } from '../../../shared/legacy-tag-tier.ts';
 import { isKioskRole } from '../../../shared/scan-roles.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
 import { derivedHmacKey } from '../../platform/crypto.ts';
@@ -220,7 +219,7 @@ const LOCKED_SETTINGS: ScannerSettings = {
 function settingsOf(ctx: ServiceContext, row: ScannerRow): ScannerSettings {
   try {
     const parsed = ScannerSettingsSchema.safeParse(JSON.parse(row.settings));
-    if (parsed.success) return withLegacyLevel(parsed.data, row.settings);
+    if (parsed.success) return parsed.data;
   } catch {} // falls through to the log below
   ctx.log.error('scan.settings_invalid', { code: 'SCAN_SETTINGS_INVALID', scannerId: row.id });
   return LOCKED_SETTINGS;

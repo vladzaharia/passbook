@@ -13,7 +13,7 @@ export { DYNAMIC_KINDS } from './contracts/accepted-codes.ts';
 export type AcceptedLayer = readonly AcceptedCodeKind[] | null | undefined;
 
 /** One stored layer: unset inherits (null), an invalid value accepts nothing from that layer. */
-function layerOf(raw: unknown): readonly AcceptedCodeKind[] | null {
+export function layerOf(raw: unknown): readonly AcceptedCodeKind[] | null {
   if (raw === null || raw === undefined) return null;
   const parsed = AcceptedCodesSchema.safeParse(raw);
   return parsed.success ? parsed.data : [];
