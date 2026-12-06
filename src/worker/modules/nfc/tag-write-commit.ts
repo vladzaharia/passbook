@@ -105,7 +105,9 @@ async function commitWrite(
       ...(job && spares ? [spareCheck(job.id, row.tagRef, row.id)] : []),
     ],
     ['nfc_tag_writes', 'nfc_tags', 'tag_bindings', ...(job ? ['nfc_tag_jobs'] : [])],
-    spares ? { lineage: 'TAG_HOLDER_CHANGED', stale: 'TAG_ALREADY_ASSIGNED' } : undefined,
+    spares
+      ? { lineage: 'TAG_HOLDER_CHANGED', stale: 'TAG_JOB_ENDED', release: 'TAG_ALREADY_ASSIGNED' }
+      : undefined,
   );
   if (bind.plan) addBind(g, ctx, bind.plan);
   else if (bind.newTag)

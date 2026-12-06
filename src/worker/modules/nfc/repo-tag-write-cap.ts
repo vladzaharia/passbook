@@ -16,7 +16,7 @@ export const capCheck = (jobId: string, ref: string, cap: number) =>
 /** A spare tag is unbound and not yet written in this job, at the moment of the commit (§1.3). */
 export const spareCheck = (jobId: string, ref: string, writeId: string) =>
   tenantCheck(
-    'stale',
+    'release',
     `NOT EXISTS (SELECT 1 FROM nfc_tags t JOIN tag_bindings b ON b.tag_id = t.id AND b.ended_at IS NULL
         WHERE t.org_id = {org} AND t.mode = {mode} AND t.tag_ref = ?)
       AND NOT EXISTS (SELECT 1 FROM nfc_tag_writes w WHERE w.org_id = {org} AND w.mode = {mode}
@@ -27,7 +27,7 @@ export const spareCheck = (jobId: string, ref: string, writeId: string) =>
 /** A write job takes one tag at a time: no other open hold of the job, checked where the hold is inserted. */
 export const oneHoldCheck = (jobId: string, now: number) =>
   tenantCheck(
-    'stale',
+    'release',
     `NOT EXISTS (SELECT 1 FROM nfc_tag_writes o WHERE o.org_id = {org} AND o.mode = {mode}
       AND o.job_id = ? AND o.state = 'started' AND o.expires_at > ?)`,
     [jobId, now],

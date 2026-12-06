@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { bump } from '../../platform/counters.ts';
 import { first, run } from '../../platform/db.ts';
 import { sunCounter, sunKeyset, sunTap } from '../scan/sun-test-fixtures.ts';
 import { tagRef } from './tag-ref.ts';
@@ -149,15 +150,56 @@ describe('a write job meets a prepared Secure spare (D10)', () => {
     expect((await who(tag2))?.actor_type).toBe('user');
   });
 
-  it('a creator without the right to assign is refused', async () => {
+  it('a person job on a device set to assign never is refused and binds nothing', async () => {
+    const dev = await k.staffed('manager');
     const p = await k.f.pass();
     const uid = sunUid();
     const tagId = await spare(ks, uid);
-    const r = await post(
-      await k.personJob(mgr, p.pass.id, 'pass_operator'),
-      await sunTap(ks, uid, 2),
+    const jobId = await k.personJob(dev, p.pass.id, 'pass_operator');
+    await run(
+      k.db(),
+      'UPDATE scanners SET settings = json_set(settings, \'$.tags\', json(\'{"assign":"never"}\')) WHERE id = ?',
+      [dev.id],
     );
-    expect([200, 403]).toContain(r.status);
-    if (r.status === 403) expect((await bindings(tagId))?.n).toBe(0);
+    const r = await k.f.kit.post(dev.headers, `/tag-jobs/${jobId}/tags`, {
+      idem: k.idem(),
+      read: await sunTap(ks, uid, 2),
+    });
+    expect(r.status, await r.clone().text()).toBe(403);
+    expect((await k.j(r)).code).toBe('TAG_ASSIGN_FORBIDDEN');
+    expect((await bindings(tagId))?.n).toBe(0);
+    expect(await jobRow(jobId)).toMatchObject({ done_count: 0 });
+  });
+
+  it('counts a SUN bind against the enrollment bind cap', async () => {
+    const dev = await k.staffed('manager');
+    const p = await k.f.pass();
+    const uid = sunUid();
+    const tagId = await spare(ks, uid);
+    const now = k.f.kit.clock.now();
+    await bump(k.db(), `scan:tag:bind:${dev.id}`, now - (now % 3_600_000), 60);
+    const jobId = await k.jobFor(dev, p.pass.id);
+    const r = await k.f.kit.post(dev.headers, `/tag-jobs/${jobId}/tags`, {
+      idem: k.idem(),
+      read: await sunTap(ks, uid, 2),
+    });
+    expect(r.status).toBe(429);
+    expect((await bindings(tagId))?.n).toBe(0);
+  });
+
+  it('refuses a TrueTag in a spares job', async () => {
+    const dev = await k.staffed('manager');
+    const p = await k.f.pass();
+    const uid = sunUid();
+    const tagId = await spare(ks, uid);
+    const jobId = await k.jobFor(dev, p.pass.id, 'none', 'pass', 'spares');
+    const r = await k.f.kit.post(dev.headers, `/tag-jobs/${jobId}/tags`, {
+      idem: k.idem(),
+      read: await sunTap(ks, uid, 2),
+    });
+    expect(r.status).toBe(409);
+    expect((await k.j(r)).code).toBe('TAG_JOB_MISMATCH');
+    expect((await bindings(tagId))?.n).toBe(0);
+    expect(await jobRow(jobId)).toMatchObject({ done_count: 0 });
   });
 });

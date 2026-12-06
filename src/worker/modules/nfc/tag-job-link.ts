@@ -6,6 +6,7 @@ import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { ScanActor } from '../scan/guard.ts';
+import { bumpTagCap } from '../scan/repo-tags-bind.ts';
 import { assertReadMatches, identifyRead, sunUsedMeanwhile } from '../scan/tags-sun.ts';
 import { tagsRefusal } from './policy.ts';
 import type { JobRow } from './repo-tag-jobs.ts';
@@ -30,6 +31,8 @@ export async function linkJobTag(
 ): Promise<ScanTagJobLinked> {
   const off = await tagsRefusal(ctx, a.orgId);
   if (off) throw off;
+  // The enrollment bind cap, so a job is no way around it for guessing SUN reads.
+  await bumpTagCap(ctx.env.DB, 'bind', actor.scanner?.id ?? actor.actorKey, ctx.clock.now());
   const identity = await identifyRead(ctx, actor, read, actor);
   const bind = await planWriteBind(ctx, a, {
     tagRef: identity.ref,

@@ -42,6 +42,8 @@ export function startJobTag(
     const job = await liveJob(ctx, actor, jobId);
     // `spares` and `key` have their own steps; until they land, the start says so and changes nothing.
     if (job.kind === 'spares') {
+      if (recogniseTag(req.read, ctx.env)?.system === 'sun')
+        throw wrongKind('This job takes blank tags, not a TrueTag.');
       const a = await jobTagAuthority(ctx, actor, job, { live: true });
       return startWrite(
         ctx,
