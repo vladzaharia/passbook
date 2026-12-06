@@ -25,9 +25,7 @@
 }
 .wl-trn-chip span {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .wl-trn-chip[data-tone="done"] span {
   color: var(--pk-success);

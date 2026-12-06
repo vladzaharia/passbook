@@ -77,7 +77,7 @@
 }
 .wl-rgrid {
   display: grid;
-  grid-template-columns: minmax(200px, 1fr) 236px 150px 230px 92px 40px;
+  grid-template-columns: minmax(180px, 1fr) fit-content(236px) fit-content(150px) 300px 92px 40px;
   column-gap: 20px;
   align-items: center;
   padding: 0 12px 0 16px;
@@ -226,7 +226,7 @@
 }
 @container (max-width: 1100px) {
   .wl-rgrid {
-    grid-template-columns: minmax(180px, 1fr) 214px 128px 220px 40px;
+    grid-template-columns: minmax(160px, 1fr) fit-content(214px) fit-content(128px) 300px 40px;
   }
   .wl-c-today,
   .wl-rhead .wl-ctd {
