@@ -1,5 +1,5 @@
 import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
-import { prefersReducedMotion } from '@/web/lib/motion.ts';
+import { prefersReducedMotion } from '../lib/motion.ts';
 
 /** `in` draws the mark in; `signature` plays the brand's own motion (at most 480 ms, once). */
 export type BrandMotion = 'in' | 'signature' | 'none';
@@ -19,11 +19,11 @@ export interface BrandMotionProps {
   onMotionEnd?: () => void;
 }
 
-type Chunk = typeof import('@/web/lib/brand-motion/brand-motion.ts');
+type Chunk = typeof import('../lib/brand-motion/brand-motion.ts');
 let chunk: Chunk | null = null;
 let loading: Promise<Chunk | null> | null = null;
 const load = () =>
-  (loading ??= import('@/web/lib/brand-motion/brand-motion.ts').then(
+  (loading ??= import('../lib/brand-motion/brand-motion.ts').then(
     (m) => (chunk = m),
     () => {
       // chunk-reload.ts reloads a stale deploy; offline, marks stay at rest for this page load.

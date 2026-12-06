@@ -1,5 +1,5 @@
-import { LOGO_OUT_MS, SNAP_MS, TUCK_MS } from '@/web/lib/brand-timing.ts';
-import { prefersReducedMotion } from '@/web/lib/motion.ts';
+import { LOGO_OUT_MS, SNAP_MS, TUCK_MS } from '../lib/brand-timing.ts';
+import { prefersReducedMotion } from '../lib/motion.ts';
 import { loadBrandMotion } from './use-brand-motion.ts';
 
 /** Why the Buddy or the logo is leaving: Snap is for these two only, and at most once a session. */

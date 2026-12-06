@@ -1,5 +1,5 @@
 import { type RefObject, useContext, useLayoutEffect } from 'react';
-import { prefersReducedMotion, watchReducedMotion } from '@/web/lib/motion.ts';
+import { prefersReducedMotion, watchReducedMotion } from '../lib/motion.ts';
 import { BuddyMotionContext } from './art/buddy-motion-context.ts';
 
 /**

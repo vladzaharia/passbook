@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
-import { HELLO_DEADLINE_MS } from '@/web/lib/brand-timing.ts';
-import { prefersReducedMotion, watchReducedMotion } from '@/web/lib/motion.ts';
+import { HELLO_DEADLINE_MS } from '../lib/brand-timing.ts';
+import { prefersReducedMotion, watchReducedMotion } from '../lib/motion.ts';
 import { loadBrandMotion } from './use-brand-motion.ts';
 
 /**
