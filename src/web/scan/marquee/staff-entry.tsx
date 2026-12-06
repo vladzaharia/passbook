@@ -8,8 +8,8 @@ import { signInMethods } from '../boot/staff-sign-in.tsx';
 import { useBadgeInput, useSignInClaims } from '../boot/use-badge-input.ts';
 import { useBadgeSignIn } from '../boot/use-badge-sign-in.ts';
 import type { CameraStatus } from '../machine/types.ts';
+import { BadgeIn } from '../staff-sheet/badge-in.tsx';
 import { StaffHotspot } from '../staff-sheet/staff-hotspot.tsx';
-import { StaffPin } from '../staff-sheet/staff-pin.tsx';
 import { deviceLine, StaffMenu } from './staff-menu.tsx';
 
 const S = KIOSK_COPY.staff;
@@ -19,6 +19,8 @@ const IDS = {
   device: 'mq-staff-device',
   done: 'mq-staff-done',
 };
+
+const NO_WAYS = { camera: false, hid: false, nfc: false };
 
 type Phase = 'closed' | 'badge' | 'pin' | 'menu';
 
@@ -120,10 +122,16 @@ export function StaffEntry({
         />
       ) : null}
       {phase === 'pin' ? (
-        <StaffPin
+        <BadgeIn
           testId="mq-staff-pin"
           ids={IDS}
-          title={badge.view === 'pin' ? S.badgePinTitle : S.pinTitle}
+          purpose="sheet"
+          phase={badge.view === 'pin' ? 'pin' : 'read'}
+          challenge={null}
+          allowStaffPin
+          ways={NO_WAYS}
+          now={Date.now}
+          locked={false}
           busy={busy}
           error={error}
           shake={shake}

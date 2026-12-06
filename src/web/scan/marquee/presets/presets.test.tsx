@@ -125,6 +125,7 @@ describe('defaults', () => {
     expect(defaultPreset(1024, 600)).toBe('validator');
     expect(defaultPreset(1080, 1920)).toBe('greeting');
     expect(defaultPreset(1280, 400)).toBe('strip');
+    expect(defaultPreset(400, 1280)).not.toBe('strip');
   });
   it('reads ?preset= in dev and the gallery, ignores a bad value', () => {
     expect(presetOverride('?preset=line')).toBe('line');

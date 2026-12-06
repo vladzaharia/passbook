@@ -57,18 +57,3 @@
     --mq-figure: calc(13 * var(--u));
   }
 }
-@media (max-aspect-ratio: 1 / 1) {
-  .cstage .p7 .st {
-    justify-content: center;
-  }
-  .cstage .p7 .st h1.cstage-draft {
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: var(--s2);
-  }
-  .cstage .layer.p7 {
-    --mq-verdict: calc(10 * var(--u));
-    --mq-figure: calc(16 * var(--u));
-  }
-}

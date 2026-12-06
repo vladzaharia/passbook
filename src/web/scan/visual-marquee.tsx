@@ -2,7 +2,7 @@ import { CUSTOMER_COPY } from '../../shared/copy/scan-customer.ts';
 import { MarqueeScreen, type MarqueeScreenProps } from './marquee/marquee-screen.tsx';
 import { StaffMenu } from './marquee/staff-menu.tsx';
 import { scanBrandStyle } from './platform/scan-branding.tsx';
-import { StaffPin } from './staff-sheet/staff-pin.tsx';
+import { BadgeIn } from './staff-sheet/badge-in.tsx';
 
 /** One gallery frame per Marquee slot: `?visual=1&surface=marquee&case=<name>`. */
 export const MARQUEE_CASES = [
@@ -72,8 +72,14 @@ function staffFor(scenario: MarqueeCase) {
   if (scenario === 'staff-pin')
     return (
       <div className="mq-staff">
-        <StaffPin
-          title="Staff PIN"
+        <BadgeIn
+          testId="mq-staff-pin"
+          purpose="sheet"
+          phase="read"
+          challenge={null}
+          allowStaffPin
+          ways={{ camera: false, hid: false, nfc: false }}
+          now={() => 0}
           busy={false}
           error={null}
           shake={0}

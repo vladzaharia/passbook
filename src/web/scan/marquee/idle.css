@@ -94,17 +94,17 @@
 .cue[data-edge="right"] .cue-ar svg {
   rotate: -90deg;
 }
-/* Room for the cue so it never sits on the headline or Buddy. */
-.cstage .layer[data-edge="top"] > .cstage-copy {
+/* Room for the cue so it never sits on the headline or Buddy. Strip keeps the cue in its row. */
+.cstage .layer:not([data-preset="strip"])[data-edge="top"] > .cstage-copy {
   padding-top: calc(var(--mq-verdict) * 1.2 + var(--mq-line) * 2 + var(--s6));
 }
-.cstage .layer[data-edge="bottom"] > .cstage-copy {
+.cstage .layer:not([data-preset="strip"])[data-edge="bottom"] > .cstage-copy {
   padding-bottom: calc(var(--mq-verdict) * 1.2 + var(--mq-line) * 2 + var(--s6));
 }
-.cstage .layer[data-edge="left"] > .cstage-copy {
+.cstage .layer:not([data-preset="strip"])[data-edge="left"] > .cstage-copy {
   padding-left: calc(var(--mq-verdict) * 1.2 + var(--mq-line) * 9);
 }
-.cstage .layer[data-edge="right"] > .cstage-copy {
+.cstage .layer:not([data-preset="strip"])[data-edge="right"] > .cstage-copy {
   padding-right: calc(var(--mq-verdict) * 1.2 + var(--mq-line) * 9);
 }
 
@@ -196,4 +196,13 @@
   position: relative;
   inset: auto;
   translate: none;
+}
+/* Strip is short: the chevron sits beside the ways, not above them. */
+.cstage.mq .layer[data-preset="strip"] .mq-slot-cue .cue[data-edge] {
+  flex-direction: row;
+}
+.cstage.mq .layer[data-preset="strip"] .cue-ways {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s1);
 }
