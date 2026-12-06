@@ -5,7 +5,6 @@ import { RULE, verdict } from '../../../shared/staff-training/rule.ts';
 import { barNote, phone } from './staff-kit-draw-fb.ts';
 import {
   buddyFit,
-  codeGrid,
   codeStrip,
   columns,
   groupUnit,
@@ -79,7 +78,6 @@ export function redPage(f: Flow, input: PracticeInput): void {
     const text = id === 'p4' ? input.codes.notFound : input.codes.byPersona[id];
     return text ? [{ drawing: codeDrawing(text), label: personaLabel(id) }] : [];
   });
-  if (!can.length) units.push(codeGrid(f, codes));
   fin.forEach((v, i) => {
     const u = tagUnit(f, v.words, v.ref, personaOf(v.ref, input));
     units.push(i === 0 && !can.length ? { ...u, col: true } : u);
@@ -127,6 +125,6 @@ export function redPage(f: Flow, input: PracticeInput): void {
   }
   columns(f, units);
   f.y += 2;
-  if (can.length) codeStrip(f, codes);
+  codeStrip(f, codes);
   buddyFit(f, 'ready', RED_COPY.kind);
 }

@@ -96,14 +96,19 @@ export function rules(f: Flow, input: PracticeInput, role: TrainingRole, c: Col,
   const sub = { ...typeStyle('caption', size), color: COLORS.muted };
   const tx = c.x + SHAPE + 3;
   const tw = c.w - SHAPE - 3;
-  const lines = ruleLines(f, input, role, tw);
-  const hs = lines.map(
-    (l) =>
-      p.pen.lineHeight(head) +
-      p.pen.wrap(l.action, tw, act).length * p.pen.lineHeight(act) +
-      (l.sub ? p.pen.lineHeight(sub) : 0),
-  );
-  const pad = Math.max(1.2, (h - hs.reduce((a, b) => a + b, 0)) / lines.length / 2);
+  const full = ruleLines(f, input, role, tw);
+  const heights = (ls: RuleLine[]) =>
+    ls.map(
+      (l) =>
+        p.pen.lineHeight(head) +
+        p.pen.wrap(l.action, tw, act).length * p.pen.lineHeight(act) +
+        (l.sub ? p.pen.lineHeight(sub) : 0),
+    );
+  const fits = (hs: number[]) => hs.reduce((a, b) => a + b, 0) + 1.6 * hs.length <= h;
+  // Long role actions drop the example lines before they run into the contacts below.
+  const lines = fits(heights(full)) ? full : full.map((l) => ({ ...l, sub: '' }));
+  const hs = heights(lines);
+  const pad = Math.max(0.8, (h - hs.reduce((a, b) => a + b, 0)) / lines.length / 2);
   let y = c.y;
   lines.forEach((l, i) => {
     const rh = (hs[i] ?? 0) + 2 * pad;

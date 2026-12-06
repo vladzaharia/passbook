@@ -20,6 +20,8 @@ export type KitItem =
       k: 'path';
       /** SVG path data in mm from the page's top-left: M, L, C, Q, A, Z and the rest. */
       d: string;
+      /** Where the path's origin sits, in mm; 0, 0 when unset. */
+      at?: { x: number; y: number };
       fill?: string;
       stroke?: string;
       w?: number;

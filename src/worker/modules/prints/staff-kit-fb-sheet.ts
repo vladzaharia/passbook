@@ -20,6 +20,12 @@ const cap = () => typeStyle('caption');
 const capB = () => ({ ...typeStyle('caption'), font: 'semibold' as const });
 const BAR = 6;
 
+/** `st`, made smaller when `text` would run past `w` on one line. */
+const shrinkTo = (page: KitPage, text: string, w: number, st: ReturnType<typeof cap>) => {
+  const m = page.pen.measure(text, st);
+  return m > w ? { ...st, size: (st.size * w) / m } : st;
+};
+
 function bar(page: KitPage, s: Box, accent: string): number {
   const y = s.y + s.h - BAR;
   page.rect({ x: s.x, y, w: s.w, h: BAR }, { fill: WHITE, stroke: COLORS.ink, w: pt(0.75), r: 1 });
@@ -41,6 +47,9 @@ function bar(page: KitPage, s: Box, accent: string): number {
   page.rect({ x: tx, y: cy, w: half, h: d }, { fill: COLORS.ink, r: d / 2 });
   const st = { ...typeStyle('caption'), size: pt(tw < 16 ? 4 : 5) };
   const ty = cy + (d - page.pen.lineHeight(st)) / 2;
+  // Too narrow for the words: the toggle stays a shape rather than printing clipped words.
+  const words = [SCAN_IDENTIFY_COPY.mode.checkIn, SCAN_IDENTIFY_COPY.mode.identify];
+  if (Math.max(...words.map((w) => page.pen.measure(w, st))) > half - 0.8) return y;
   page.text(
     SCAN_IDENTIFY_COPY.mode.checkIn,
     tx,
@@ -70,9 +79,16 @@ export const sheetScreen =
 /** A verdict tag in the sheet: the head only, wrapped to the sheet. */
 export const tagSheet = (t: TagWords, tone: RuleTone) =>
   sheetScreen(12, (page, b) => {
-    const st = capB();
     const s = 4.2;
-    const lines = page.pen.wrap(t.head, b.w - s - 3.4, st, 3);
+    const tw = b.w - s - 3.4;
+    // A narrow phone shrinks the words rather than breaking one: no word is ever split.
+    const words = t.head.split(/\s+/);
+    const long = words.reduce(
+      (a, w) => (page.pen.measure(w, capB()) > page.pen.measure(a, capB()) ? w : a),
+      '',
+    );
+    const st = shrinkTo(page, long, tw, capB());
+    const lines = page.pen.wrap(t.head, tw, st, 3);
     const h = Math.max(s + 2, lines.length * page.pen.lineHeight(st) + 1.6);
     page.rect(
       { ...b, h },
@@ -85,13 +101,13 @@ export const tagSheet = (t: TagWords, tone: RuleTone) =>
       },
     );
     verdictShape(page, t.shape, tone, b.x + 1.2, b.y + (h - s) / 2, s);
-    page.para(t.head, b.x + s + 2.2, b.y + 0.8, b.w - s - 3.4, st, 3);
+    page.para(t.head, b.x + s + 2.2, b.y + 0.8, tw, st, 3);
   });
 
 /** Get a Greenlight: what it is for, then Ask remotely or Enter PIN. */
 export const chooseSheet = (action: string): Screen =>
   sheetScreen(24, (page, b, accent) => {
-    page.text(GREENLIGHT.get, b.x, b.y, capB());
+    page.text(GREENLIGHT.get, b.x, b.y, shrinkTo(page, GREENLIGHT.get, b.w, capB()));
     let y = b.y + page.pen.lineHeight(capB());
     y += page.para(SCAN_TRAY_COPY.pin.approves.replace('{action}', action), b.x, y, b.w, cap(), 2);
     y += 1.5;

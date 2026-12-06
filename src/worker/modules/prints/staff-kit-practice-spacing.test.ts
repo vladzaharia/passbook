@@ -24,6 +24,13 @@ async function pages(load: 'min' | 'typical' | 'max', paper: 'letter' | 'tabloid
   return layoutPracticePack(pen, paper, practiceInput(load, paper)).pages;
 }
 
+/** The symbol inside a code's box: the quiet zone around it is clear paper. */
+const symbol = (c: Code): Code['box'] => {
+  const s = (c.box.w * c.drawing.symbol) / c.drawing.whole;
+  const m = (c.box.w - s) / 2;
+  return { x: c.box.x + m, y: c.box.y + m, w: s, h: s };
+};
+
 const gap = (a: Code['box'], b: Code['box']) =>
   Math.hypot(
     Math.max(0, a.x - (b.x + b.w), b.x - (a.x + a.w)),
@@ -46,7 +53,7 @@ describe('printed practice codes', () => {
         }
         for (const [i, a] of codes.entries())
           for (const b of codes.slice(i + 1))
-            expect(gap(a.box, b.box)).toBeGreaterThanOrEqual(0.75 * IN - 0.01);
+            expect(gap(symbol(a), symbol(b))).toBeGreaterThanOrEqual(0.75 * IN - 0.01);
       }
     });
 });

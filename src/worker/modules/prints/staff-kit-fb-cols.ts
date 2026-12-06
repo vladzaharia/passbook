@@ -137,9 +137,15 @@ export function codeStrip(
   const lab = typeStyle('caption', f.meta.size);
   const h = outer + f.page.pen.lineHeight(lab) + 3;
   f.need(h);
+  // Rows as even as the width allows (4 codes go 4 across or 2 and 2, never 3 and 1).
+  // 0.75 in between symbols: the quiet zones count as clear paper.
+  const clear = CODE_CLEAR - (outer - area);
+  const fit = Math.max(1, Math.floor((f.g.w + clear) / (outer + clear)));
+  const per = Math.ceil(codes.length / Math.ceil(codes.length / fit));
+  const gap = per > 1 ? Math.min(CODE_CLEAR + 6, (f.g.w - per * outer) / (per - 1)) : 0;
   let x = f.g.x;
-  for (const c of codes) {
-    if (x + outer > f.g.x + f.g.w) {
+  codes.forEach((c, i) => {
+    if (i > 0 && i % per === 0) {
       f.y += h + CODE_CLEAR - 3;
       f.need(h);
       x = f.g.x;
@@ -147,8 +153,8 @@ export function codeStrip(
     const y = f.codeY('L', f.y);
     putCode(f.page, c.drawing, x, y, area, f.meta.accent);
     f.page.text(c.label, x, y + outer + 1, lab);
-    x += outer + CODE_CLEAR + 6;
-  }
+    x += outer + gap;
+  });
   f.noteCode('L', f.y + outer);
   f.y += h;
 }
@@ -157,30 +163,4 @@ export function codeStrip(
 export function buddyFit(f: Flow, pose: BuddyPose, line: string): void {
   if (f.y + 18 > contentBottom(f.g)) return;
   buddyNote(f, pose, line);
-}
-
-/** Practice codes two to a row inside a column, 0.75 in apart both ways, each with its label. */
-export function codeGrid(
-  f: Flow,
-  codes: readonly { drawing: PaperDrawing; label: string }[],
-): Unit {
-  const area = codeAreaMm(f.meta.size, f.g.page.w > 250);
-  const lab = typeStyle('caption', f.meta.size);
-  return {
-    draw: (p, x, y, w) => {
-      const first = codes[0];
-      if (!first) return 0;
-      const outer = codeOuter(first.drawing, area).outer;
-      const per = Math.max(1, Math.floor((w + CODE_CLEAR) / (outer + CODE_CLEAR)));
-      const rowH = outer + p.pen.lineHeight(lab) + 1;
-      codes.forEach((c, i) => {
-        const cx = x + (i % per) * (outer + CODE_CLEAR);
-        const cy = y + 3 + Math.floor(i / per) * (Math.max(rowH, outer + CODE_CLEAR) + 1);
-        putCode(p, c.drawing, cx, cy, area, f.meta.accent);
-        p.text(c.label, cx, cy + outer + 1, lab);
-      });
-      const rows = Math.ceil(codes.length / per);
-      return 3 + rows * rowH + (rows - 1) * (Math.max(rowH, outer + CODE_CLEAR) + 1 - rowH) + 3;
-    },
-  };
 }

@@ -66,10 +66,10 @@ function cols(f: Flow): Cols {
   return { doX: g.x, doW, seeX: g.x + doW + GAP, seeW: rest - doW, tick: g.x + g.w - TICK_W };
 }
 
-/** How many codes fit across one strip row with 0.75 in between them. */
-function perRow(f: Flow, outer: number): number {
+/** How many codes fit across one strip row with 0.75 in between their symbols (quiet zones are clear paper). */
+function perRow(f: Flow): number {
   let n = 1;
-  while (n < 6 && f.g.w / (n + 1) - outer >= CODE_CLEAR) n++;
+  while (n < 6 && f.g.w / (n + 1) - area(f) >= CODE_CLEAR) n++;
   return n;
 }
 
@@ -78,7 +78,7 @@ export function stripHeight(f: Flow, codes: readonly KeyCode[]): number {
   const c0 = codes[0];
   if (!c0) return 0;
   const outer = codeOuter(c0.drawing, area(f)).outer;
-  const rows = Math.ceil(codes.length / perRow(f, outer));
+  const rows = Math.ceil(codes.length / perRow(f));
   const one = outer + 6.5;
   return rows * one + (rows - 1) * (CODE_CLEAR - 6.5) + 3;
 }
@@ -88,7 +88,7 @@ export function keyStrip(f: Flow, codes: readonly KeyCode[]): void {
   const c0 = codes[0];
   if (!c0) return;
   const outer = codeOuter(c0.drawing, area(f)).outer;
-  const n = Math.min(codes.length, perRow(f, outer));
+  const n = Math.min(codes.length, perRow(f));
   const cell = f.g.w / n;
   const cap = typeStyle('caption', f.meta.size);
   const acc = ruleColor(f.meta);

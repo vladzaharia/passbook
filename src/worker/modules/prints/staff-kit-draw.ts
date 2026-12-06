@@ -62,8 +62,8 @@ function drawPoly(pen: Pen, p: Poly): void {
 
 function drawPath(pen: Pen, p: Extract<KitItem, { k: 'path' }>): void {
   pen.page.drawSvgPath(p.d, {
-    x: pen.px(0),
-    y: pen.py(0),
+    x: pen.px(p.at?.x ?? 0),
+    y: pen.py(p.at?.y ?? 0),
     scale: PT,
     ...(p.fill ? { color: pen.color(p.fill) } : {}),
     ...(p.stroke
