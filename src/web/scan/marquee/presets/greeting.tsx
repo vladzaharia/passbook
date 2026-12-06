@@ -11,6 +11,9 @@ const BUDDY: Record<SlotKind, CustomerBuddyStatus | null> = {
   idle: 'ready',
   reading: 'checking',
   review: 'review',
+  value: 'accepted',
+  partial: 'accepted',
+  hold: 'needsStaff',
   in: 'accepted',
   out: 'checkedOut',
   desk: 'needsStaff',
@@ -40,6 +43,7 @@ function Body({ c }: { c: LayerContent }) {
   else if (kind === 'review')
     text = c.draft ? (
       <div className="rv">
+        {w.greet ? <p className="gw">{w.greet}</p> : null}
         <Draft draft={c.draft} leaving={c.leaving} />
         {w.line ? <p className="sb">{w.line}</p> : null}
       </div>

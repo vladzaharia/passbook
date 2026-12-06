@@ -54,7 +54,13 @@ export function MarqueeScreen({ style, preset: chosen, ...rest }: MarqueeScreenP
       style={style}
     >
       {handoff.old ? (
-        <Layer key="old" c={handoff.old} cls={`to-${handoff.kind}`} live={false} />
+        <Layer
+          key="old"
+          c={handoff.old}
+          cls={`to-${handoff.kind}`}
+          live={false}
+          over={handoff.under}
+        />
       ) : null}
       <Layer
         key={`${content.tone}-${content.replay}`}

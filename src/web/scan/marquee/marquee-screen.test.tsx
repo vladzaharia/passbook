@@ -1,8 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SCREEN, type ScreenTone } from '../result/screen-look.ts';
 import { MarqueeScreen } from './marquee-screen.tsx';
 
+const motion = readFileSync('src/web/scan/marquee/motion.css', 'utf8');
 const base = { replay: 0, brandName: 'Henry', logoUrl: null };
 
 describe('MarqueeScreen', () => {
@@ -72,7 +74,14 @@ describe('MarqueeScreen', () => {
     const { container, rerender } = render(<MarqueeScreen {...base} tone="ready" />);
     rerender(<MarqueeScreen {...base} tone="accepted" replay={1} />);
     const live = container.querySelector('[aria-live="polite"]');
-    expect(live?.querySelector('h1')).toHaveTextContent(SCREEN.accepted.title);
+    const word = live?.querySelector('h1');
+    expect(word).toHaveTextContent(SCREEN.accepted.title);
+    expect(word?.classList.contains('late')).toBe(false);
+    expect(word?.getAttribute('style') ?? '').not.toMatch(/opacity|animation/);
+    // Every rule that fades `.stg` in leaves the verdict word (`.hl`) out.
+    const fades = motion.match(/\.stg[^{,]*(?=[,{])/g) ?? [];
+    expect(fades.length).toBeGreaterThan(0);
+    for (const sel of fades) expect(sel).toContain(':not(.hl)');
     expect(container.querySelectorAll('.layer')).toHaveLength(1);
   });
   it('drops the old layer at once under reduced motion', () => {
