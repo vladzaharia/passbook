@@ -7661,6 +7661,57 @@
       "updatedAt": 1795399200000
     }
   },
+  "scan.postScanPracticeKitSync": {
+    "response": {
+      "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "edition": "A3F9",
+      "syncedAt": 1795570500000,
+      "passes": [
+        {
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "personaId": "0193a1b2-7c00-7000-8000-2d49d62dc506",
+          "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "generation": 3,
+          "codeDigest": "3f9a0c4e1b7d2a6f8e5c0b9d4a7f1e3c6b2d8a0f5e9c1b4d7a3f6e0c2b8d5a19",
+          "mark": "Practice"
+        }
+      ],
+      "unmirroredTemplateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "droppedEvents": false,
+      "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+      "codeSalt": "q7Lm2Xc9Vt4Rp8Ks1Dw6Hy3Bn5Fj0Ga7Ze2Uo9Ci4Tx",
+      "refill": false
+    }
+  },
+  "scan.postScanPracticeKitReset": {
+    "request": {
+      "chapter": "ins_outs"
+    },
+    "response": {
+      "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "edition": "A3F9",
+      "syncedAt": 1795570500000,
+      "passes": [
+        {
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "personaId": "0193a1b2-7c00-7000-8000-1d9afd3b03cb",
+          "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "generation": 3,
+          "codeDigest": "3f9a0c4e1b7d2a6f8e5c0b9d4a7f1e3c6b2d8a0f5e9c1b4d7a3f6e0c2b8d5a19",
+          "mark": "Practice"
+        }
+      ],
+      "unmirroredTemplateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "droppedEvents": false,
+      "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+      "codeSalt": "q7Lm2Xc9Vt4Rp8Ks1Dw6Hy3Bn5Fj0Ga7Ze2Uo9Ci4Tx",
+      "refill": false
+    }
+  },
   "scan.putScanTagDevicesMe": {
     "request": {
       "tagWrite": {

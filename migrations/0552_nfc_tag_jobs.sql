@@ -41,6 +41,8 @@ CREATE TABLE nfc_tag_jobs (
 );
 CREATE UNIQUE INDEX nfc_tag_jobs_live ON nfc_tag_jobs (org_id, mode, scanner_id) WHERE state IN ('pending', 'active');
 CREATE INDEX nfc_tag_jobs_org ON nfc_tag_jobs (org_id, mode, created_at);
+CREATE INDEX nfc_tag_jobs_scanner ON nfc_tag_jobs (scanner_id);
+CREATE INDEX nfc_tag_jobs_pass ON nfc_tag_jobs (pass_id) WHERE pass_id IS NOT NULL;
 CREATE INDEX nfc_tag_jobs_ended ON nfc_tag_jobs (ended_at) WHERE ended_at IS NOT NULL;
 
 -- Insert: a pending job of one tenant on one of its devices, its pass and tag in the same tenant.
@@ -56,6 +58,11 @@ BEGIN
   SELECT RAISE(ABORT, 'job_tenant') WHERE NEW.tag_id IS NOT NULL AND NOT EXISTS (
     SELECT 1 FROM nfc_tags t WHERE t.id = NEW.tag_id AND t.org_id = NEW.org_id AND t.mode = NEW.mode);
 END;
+
+-- Last, so it runs first: a Live row of a developer org is refused before any other check (see 0156).
+CREATE TRIGGER nfc_tag_jobs_developer_no_live BEFORE INSERT ON nfc_tag_jobs
+WHEN NEW.mode = 'live' AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = NEW.org_id AND o.kind = 'developer')
+BEGIN SELECT RAISE(ABORT, 'a developer org holds no Live data'); END;
 
 -- Update: identity and target never change; a live job ends once; the count only grows; an ended job is frozen.
 CREATE TRIGGER nfc_tag_jobs_update BEFORE UPDATE ON nfc_tag_jobs
@@ -88,6 +95,9 @@ BEGIN
   SELECT RAISE(ABORT, 'caps_tenant') WHERE NOT EXISTS (
     SELECT 1 FROM scanners s WHERE s.id = NEW.scanner_id AND s.org_id = NEW.org_id AND s.mode = NEW.mode);
 END;
+CREATE TRIGGER nfc_tag_device_caps_developer_no_live BEFORE INSERT ON nfc_tag_device_caps
+WHEN NEW.mode = 'live' AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = NEW.org_id AND o.kind = 'developer')
+BEGIN SELECT RAISE(ABORT, 'a developer org holds no Live data'); END;
 CREATE TRIGGER nfc_tag_device_caps_update BEFORE UPDATE ON nfc_tag_device_caps
 BEGIN
   SELECT RAISE(ABORT, 'caps_fixed') WHERE NEW.scanner_id IS NOT OLD.scanner_id OR NEW.org_id IS NOT OLD.org_id
