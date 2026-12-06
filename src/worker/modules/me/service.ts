@@ -8,6 +8,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { type HolderChannels, holderChannels, holderChannelsMany } from '../channels/gate.ts';
 import { voidedAt } from '../events/repo-voided.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
+import { orgLiveCodePaint } from '../orgs/live-code-paint.ts';
 import { assetNamesOf } from '../passes/detail.ts';
 import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
 import { passLinkToken } from '../passes/pass-links.ts';
@@ -248,12 +249,15 @@ export async function getMyPass(ctx: ServiceContext, userId: string, passId: str
     ]);
     const current = await repo.getMyPassListed(ctx.env.DB, userId, passId);
     if (!current) throw new NotFoundError('Pass not found.', 'PASS_NOT_FOUND');
-    if (sameSnapshot(row, current))
+    if (sameSnapshot(row, current)) {
+      const rolling = await rollingWalletState(ctx, { id: row.id, orgId: row.org_id });
       return {
         ...pass,
         support,
-        rolling: await rollingWalletState(ctx, { id: row.id, orgId: row.org_id }),
+        rolling,
+        ...(rolling ? { livePaint: await orgLiveCodePaint(ctx, row.org_id, row.brand_id) } : {}),
       };
+    }
     if (attempt >= DETAIL_READS) {
       throw new ConflictError('This pass is changing. Reload in a moment.', 'PASS_CHANGING');
     }

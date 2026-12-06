@@ -255,3 +255,40 @@ describe('assets/livecode', () => {
     expect(read('offline-modules-mono')).toContain('stroke="currentColor"');
   });
 });
+
+// The sealed mark of mark/final: a closed ring and the still squares, no check.
+describe('sealed', () => {
+  it('has the full ring and a hidden head of the design file (modules, mono)', () => {
+    const svg = svgOf(<LiveCodeMark state="sealed" size={24} tone="mono" />);
+    const seg = svg.querySelector('.lc-seg');
+    expect(seg?.getAttribute('stroke-dasharray')).toBe('100 0');
+    expect(seg?.getAttribute('d')).toBe(GEO.ring);
+    const head = svg.querySelector('.lc-head');
+    expect(head?.getAttribute('stroke-opacity')).toBe('0');
+    expect(head?.getAttribute('stroke-dashoffset')).toBe('-83');
+    expect(svg.getAttribute('data-k')).toBe('1');
+  });
+
+  it('is a closed ring with three still squares and no check', () => {
+    const svg = svgOf(<LiveCodeMark state="sealed" size={24} />);
+    expect(svg.getAttribute('class')).toContain('lc-closed');
+    expect(svg.getAttribute('class')).toContain('lc-sealed');
+    expect(svg.querySelector('.lc-check')).toBeNull();
+    const at = [...svg.querySelectorAll('.lc-m')].map((m) => [
+      m.getAttribute('x'),
+      m.getAttribute('y'),
+    ]);
+    expect(at).toEqual([
+      ['6', '6'],
+      ['13', '6'],
+      ['6', '13'],
+    ]);
+    expect(svg.getAttribute('aria-label')).toBe(LIVE_CODE_COPY.name);
+  });
+
+  it('keeps the centre square at tick size', () => {
+    const svg = svgOf(<LiveCodeMark state="sealed" size={12} />);
+    expect(svg.querySelector('rect.lc-core')).not.toBeNull();
+    expect(svg.querySelector('.lc-check')).toBeNull();
+  });
+});

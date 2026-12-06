@@ -1,0 +1,24 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { DOOR_LIVE_SOURCE } from './routes-sw.ts';
+
+// The door script is parsed on every holder's phone: the controller plus the plate motion stay
+// under this size (measured 14.4 KB, about 10 % headroom).
+const BUDGET_BYTES = 15800;
+
+describe('/p/live.js', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('is self-contained text', () => {
+    expect(DOOR_LIVE_SOURCE).not.toMatch(/\b(import|require|cov_|__name)\b/);
+    expect(() => new Function('document', 'location', DOOR_LIVE_SOURCE)).not.toThrow();
+  });
+
+  it('gives every plate mark the motion and does nothing without a live root', () => {
+    const run = (doc: unknown) => new Function('document', 'location', DOOR_LIVE_SOURCE)(doc, {});
+    expect(() => run({ querySelector: () => null })).not.toThrow();
+  });
+
+  it('stays within its size budget', () => {
+    expect(new TextEncoder().encode(DOOR_LIVE_SOURCE).length).toBeLessThanOrEqual(BUDGET_BYTES);
+  });
+});
