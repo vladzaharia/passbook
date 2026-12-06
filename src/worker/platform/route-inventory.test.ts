@@ -156,6 +156,7 @@ const SCANNER = [
   'GET /api/v1/scan/devices',
   'GET /api/v1/scan/help',
   'GET /api/v1/scan/practice/progress',
+  'GET /api/v1/scan/practice-kit/codes',
   'GET /api/v1/scan/push',
   'GET /api/v1/scan/help/:id',
   'GET /api/v1/scan/live',

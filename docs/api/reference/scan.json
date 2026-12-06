@@ -7620,5 +7620,10 @@
       "codeSalt": "q7Lm2Xc9Vt4Rp8Ks1Dw6Hy3Bn5Fj0Ga7Ze2Uo9Ci4Tx",
       "refill": false
     }
+  },
+  "scan.getScanPracticeKitCodes": {
+    "response": {
+      "personas": []
+    }
   }
 }

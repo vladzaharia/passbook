@@ -6500,6 +6500,15 @@
       ]
     },
     {
+      "code": "PRACTICE_CODES_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "PRACTICE_KIT_NOT_FOUND",
       "statuses": [
         404

@@ -2901,6 +2901,12 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.getScanPracticeKitCodes": {
+    "resource": "terminal.practice",
+    "method": "codes",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanPracticeKitReset": {
     "resource": "terminal.practice",
     "method": "reset",

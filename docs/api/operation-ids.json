@@ -639,6 +639,7 @@
   "scan.getScanPassesByPassIdAssetsByName",
   "scan.getScanPassesByPassIdHistory",
   "scan.getScanPassesByPassIdNotes",
+  "scan.getScanPracticeKitCodes",
   "scan.getScanPracticeProgress",
   "scan.getScanPush",
   "scan.getScanRollCall",

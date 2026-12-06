@@ -245955,6 +245955,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
@@ -246417,6 +246418,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
@@ -246881,6 +246883,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
@@ -247266,6 +247269,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
@@ -248091,6 +248095,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
@@ -248483,6 +248488,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
@@ -262157,6 +262163,82 @@
         ]
       }
     },
+    "/api/v1/scan/practice-kit/codes": {
+      "get": {
+        "summary": "Practice codes of the Test kit",
+        "tags": [
+          "scan"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "personas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "personaId": {
+                            "type": "string"
+                          },
+                          "practiceCode": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "personaId",
+                          "practiceCode"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "personas"
+                  ]
+                },
+                "example": {
+                  "personas": []
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.getScanPracticeKitCodes",
+        "x-sdk": {
+          "resource": "terminal.practice",
+          "method": "codes",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "PRACTICE_CODES_NOT_FOUND",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
     "/api/v1/scan/devices/{id}/sign-out": {
       "post": {
         "summary": "Sign out the person on another device of this session",
@@ -262450,6 +262532,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
@@ -262794,6 +262877,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
@@ -274006,6 +274090,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
@@ -274332,6 +274417,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
@@ -274658,6 +274744,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
@@ -280396,6 +280483,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
@@ -280703,6 +280791,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
@@ -283791,6 +283880,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
@@ -284166,6 +284256,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
@@ -284541,6 +284632,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
@@ -285779,6 +285871,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
@@ -286086,6 +286179,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
