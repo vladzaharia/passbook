@@ -251859,6 +251859,7 @@
           "TAG_LIMIT",
           "TAG_LOCK_FORBIDDEN",
           "TAG_NO_ACCOUNT",
+          "TAG_PASSWORD_LOCKED",
           "TAG_PASS_EXPIRED",
           "TAG_READ_ONLY",
           "TAG_SECURE_NEEDS_TAP",

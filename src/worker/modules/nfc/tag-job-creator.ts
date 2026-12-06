@@ -43,7 +43,9 @@ export function creatorMayOpenForeign(epochJson: string): boolean {
       e.kind === 'session' &&
       (e.admin === true ||
         e.roles.some((r) =>
-          (ROLE_GRANTS[r] ?? []).some((g) => g === 'scanning:manage' || g === 'org:manage'),
+          ((ROLE_GRANTS as Record<string, readonly string[] | undefined>)[r] ?? []).some(
+            (g) => g === 'scanning:manage' || g === 'org:manage',
+          ),
         ))
     );
   } catch {

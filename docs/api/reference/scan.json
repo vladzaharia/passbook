@@ -7399,41 +7399,6 @@
       ]
     }
   },
-  "scan.postScanTagsWrites": {
-    "request": {
-      "tag": {
-        "uid": "04A3B2C1D5E680",
-        "uidRandom": false,
-        "tech": "a",
-        "source": "native"
-      },
-      "lock": "password",
-      "typeId": "0193a1b2-7c00-7000-8000-233092fbc45b",
-      "idem": "write-0001",
-      "bind": {
-        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
-        "scope": "pass"
-      }
-    },
-    "response": {
-      "id": "0193a1b2-7c00-7000-8000-000000000043",
-      "tier": "secure",
-      "expiresAt": 1798790399999,
-      "payload": {
-        "type": "U",
-        "value": "Day pass"
-      },
-      "record": {
-        "bytes": "northwind",
-        "id": "96e1f0fd7c03dc1e625dfedca3157ffd"
-      },
-      "lock": "password",
-      "password": {
-        "pwd": "1a2b3c4d",
-        "pack": "5e6f"
-      }
-    }
-  },
   "scan.postScanTagsWritesByIdComplete": {
     "request": {
       "readback": {

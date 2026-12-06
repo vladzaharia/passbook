@@ -196,22 +196,12 @@ describe('program job_id may move to a live job of the same scanner', () => {
     const other = await f.device();
     const keyset = (await sunKeyset(f.kit, f.kit.org.id, { perTag: true })).id;
     await f.run('UPDATE nfc_tag_keysets SET programmable = 1 WHERE id = ?', [keyset]);
-    const blob = (n: number) => new Uint8Array(n).fill(7);
     await f.run(
       `INSERT INTO nfc_tag_programs (id, org_id, mode, keyset_id, key_version, tag_ref, hint, actor_type, actor_key,
          scanner_id, purpose, state, step, attempts, sess_kek_version, sess_iv, sess_wrapped_dek, sess_ciphertext,
          created_at, updated_at, expires_at)
-       VALUES ('pj', ?, 'live', ?, 1, ?, 'BBBB', 'scanner', ?, ?, 'blank', 'started', 'auth', 1, 1, ?, ?, ?, 1, 1, 61000)`,
-      [
-        f.kit.org.id,
-        keyset,
-        'b'.repeat(64),
-        `scanner:${d.scanner.id}`,
-        d.scanner.id,
-        blob(12),
-        blob(60),
-        blob(66),
-      ],
+       VALUES ('pj', ?, 'live', ?, 1, ?, 'BBBB', 'scanner', ?, ?, 'blank', 'started', 'auth', 1, 1, zeroblob(12), zeroblob(60), zeroblob(66), 1, 1, 61000)`,
+      [f.kit.org.id, keyset, 'b'.repeat(64), `scanner:${d.scanner.id}`, d.scanner.id],
     );
     await job('tj-l4-own', d.scanner.id);
     await job('tj-l4-other', other.scanner.id);
