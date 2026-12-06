@@ -7,6 +7,7 @@ export const FIXTURE_KIT: PracticeKit = {
   codes: Object.fromEntries(PERSONA_IDS.map((id) => [id, `practice-${id}`])) as Partial<
     Record<PersonaId, string>
   >,
+  reads: new Map(PERSONA_IDS.map((id) => [`practice-${id}`, id])),
   pages: { p1: 5, p2: 6, p3: 7 },
 };
 

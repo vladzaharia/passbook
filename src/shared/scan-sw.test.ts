@@ -94,5 +94,33 @@ describe('scan shell worker and the accepted passes feed', () => {
       respondWith,
     });
     expect(respondWith).toHaveBeenCalledOnce();
+
+describe('scan shell worker and practice codes', () => {
+  it('lets the practice codes request through: it never answers or caches it', () => {
+    const handlers: Record<string, (e: unknown) => void> = {};
+    const self = {
+      addEventListener: (n: string, h: (e: unknown) => void) => {
+        handlers[n] = h;
+      },
+    };
+    const cache = { match: vi.fn(), open: vi.fn(), keys: vi.fn() };
+    new Function('self', 'caches', 'fetch', 'location', scanSwSource('build-7'))(
+      self,
+      cache,
+      vi.fn(),
+      { origin: 'https://x.test' },
+    );
+    const respondWith = vi.fn();
+    handlers.fetch?.({
+      request: {
+        method: 'GET',
+        mode: 'cors',
+        url: 'https://x.test/api/v1/scan/practice-kit/codes',
+      },
+      respondWith,
+    });
+    expect(respondWith).not.toHaveBeenCalled();
+    expect(cache.open).not.toHaveBeenCalled();
+    expect(cache.match).not.toHaveBeenCalled();
   });
 });

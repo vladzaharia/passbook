@@ -9625,6 +9625,10 @@
     "SCAN_STAFF_CHANGED",
     "UNAUTHENTICATED"
   ],
+  "scan get /practice-kit/codes": [
+    "PRACTICE_CODES_NOT_FOUND",
+    "SCANNER_UNAUTHENTICATED"
+  ],
   "scan get /practice/progress": [
     "SCANNER_UNAUTHENTICATED",
     "STAFF_NOT_BOUND"
