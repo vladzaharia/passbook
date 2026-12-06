@@ -88,7 +88,7 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
       { key: 'passes.test', label: 'Test passes', kind: 'limit' },
       { key: 'passes.locations', label: 'Location alerts', kind: 'flag' },
       { key: 'passes.beacons', label: 'Beacon alerts', kind: 'flag' },
-      { key: 'passes.rolling', label: 'Rolling codes', kind: 'flag' },
+      { key: 'passes.rolling', label: 'LiveCode', kind: 'flag' },
       { key: 'templates', label: 'Templates', kind: 'limit' },
       ...optionRows('templates.stylesBlocked'),
       { key: 'templates.uploads', label: 'Template uploads', kind: 'flag' },
@@ -169,7 +169,13 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
       { key: 'reports.full', label: 'Full reports', kind: 'flag' },
     ],
   },
-  { group: 'Branding', rows: [{ key: 'brand.mark', label: 'PassBook footer', kind: 'footer' }] },
+  {
+    group: 'Branding',
+    rows: [
+      { key: 'brand.mark', label: 'PassBook footer', kind: 'footer' },
+      { key: 'brand.liveCode', label: 'Branded LiveCode', kind: 'flag' },
+    ],
+  },
 ];
 
 /** Keys Compare leaves out, with why. Every registry key is here or in COMPARE_ROWS (a test holds it). */

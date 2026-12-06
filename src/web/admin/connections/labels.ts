@@ -60,3 +60,10 @@ export const outcomeLabel = (run: { errorCode?: string | null }, label: string):
 /** "Sync held: 312 of 1,040 passes would be voided". */
 export const heldText = (hold: { planned: number; live: number }): string =>
   `Sync held: ${formatCount(hold.planned)} of ${formatCount(Math.max(hold.live, hold.planned))} ${hold.planned === 1 ? 'pass' : 'passes'} would be voided`;
+
+/** The passes list on the passes this connection's sync voided. */
+export const voidedByLink = (connectionId: string) => ({
+  connectionId,
+  voidedBy: 'connection' as const,
+  status: 'voided' as const,
+});

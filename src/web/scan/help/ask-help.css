@@ -72,11 +72,11 @@ p.scan-ask {
 /* The dock grows upward for the ask row instead of clipping it. */
 .scan-dock:has(.scan-ask) {
   height: auto;
-  min-height: calc(var(--scan-dock-h) - 42px + max(42px, env(safe-area-inset-bottom, 0px) + 8px));
+  min-height: calc(var(--dock-h) - 42px + max(42px, env(safe-area-inset-bottom, 0px) + 8px));
 }
 @media (min-width: 1024px) {
   .scan-dock:has(.scan-ask) {
-    min-height: calc(var(--scan-dock-h) + env(safe-area-inset-bottom, 0px));
+    min-height: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px));
   }
 }
 .scan-dock-row > .scan-ask:is([data-stage="waiting"], [data-stage="claimed"]) > button {

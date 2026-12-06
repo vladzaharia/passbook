@@ -33,7 +33,7 @@ export function registerBulkRunRoutes(passesRoutes: ReturnType<typeof createRout
     {
       method: 'post',
       path: '/bulk-runs',
-      summary: 'Void, email or remove every pass a filter matches, in the background',
+      summary: 'Void, unvoid, email or remove every pass a filter matches, in the background',
       body: StartBulkRunSchema,
       status: 202,
       response: BulkRunSchema,

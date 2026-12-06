@@ -6,6 +6,7 @@ import { recordAudit } from '../audit/service.ts';
 import { recordPassEvent } from '../events/record.ts';
 import { dropPrintPdfs } from '../prints/pdf-drop.ts';
 import { pinnedStatus, type RunWrite } from './bulk-write.ts';
+import { currentSummary } from './detail.ts';
 import type { TenantPassWrite } from './http.ts';
 import { getPassForWrite } from './pass-access.ts';
 import { type PublishCommit, publishPass } from './publish.ts';
@@ -28,6 +29,8 @@ export interface StatusExtras {
   runWrite?: RunWrite;
   /** Rows that commit with the status write, in its grant (an identity move's re-pointed state). */
   commit?: PublishCommit;
+  /** Dispatch the push at commit even when checks would otherwise defer it to the caller. */
+  dispatch?: boolean;
   /** Changes the pass's `externalId` in the same write (null clears it). */
   externalId?: string | null;
 }
@@ -60,7 +63,11 @@ export async function setPassStatus(
     ...(extras.notify === undefined ? {} : { notify: extras.notify }),
     ...(extras.commit ? { commit: extras.commit } : {}),
     ...(extras.expectedVersion === undefined ? {} : { expectedVersion: extras.expectedVersion }),
-    ...(checks.length > 0 ? { dispatch: false } : {}),
+    ...(extras.dispatch !== undefined
+      ? { dispatch: extras.dispatch }
+      : checks.length > 0
+        ? { dispatch: false }
+        : {}),
     mutate: (cur) => {
       extras.guard?.(cur);
       return extras.externalId === undefined
@@ -89,3 +96,33 @@ export async function setPassStatus(
   });
   return result;
 }
+
+async function setStatus(
+  ctx: ServiceContext,
+  actor: Actor,
+  passId: string,
+  status: 'active' | 'voided',
+  scope: ScopeArg,
+  authority?: TenantPassWrite,
+  extras: StatusExtras = {},
+) {
+  const result = await setPassStatus(ctx, actor, passId, status, scope, authority, extras);
+  return currentSummary(ctx, result.pass, authority);
+}
+
+export const voidPass = (
+  ctx: ServiceContext,
+  actor: Actor,
+  id: string,
+  scope: ScopeArg,
+  authority?: TenantPassWrite,
+  runWrite?: RunWrite,
+) => setStatus(ctx, actor, id, 'voided', scope, authority, runWrite ? { runWrite } : {});
+export const unvoidPass = (
+  ctx: ServiceContext,
+  actor: Actor,
+  id: string,
+  scope: ScopeArg,
+  authority?: TenantPassWrite,
+  extras?: StatusExtras,
+) => setStatus(ctx, actor, id, 'active', scope, authority, extras);
