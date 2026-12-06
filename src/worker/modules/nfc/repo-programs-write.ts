@@ -14,6 +14,8 @@ export interface NewProgram {
   purpose?: 'blank' | 'rekey';
   actor: ProgramActor;
   idem: string;
+  /** The tag job this program belongs to. */
+  jobId?: string | null;
   session: Envelope;
   now: number;
   expiresAt: number;
@@ -48,6 +50,7 @@ export function insertProgram(g: Grant, p: NewProgram): GrantedStatement {
     attempts: 1,
     ...sessionColumns(p.session),
     idem_key: p.idem,
+    job_id: p.jobId ?? null,
     created_at: p.now,
     updated_at: p.now,
     expires_at: p.expiresAt,
@@ -79,6 +82,8 @@ export interface Move {
   tagId?: string;
   /** Keys are cleared with the row's end. */
   clearKeys?: boolean;
+  /** A resume takes the current job's id (0561 allows it for a live job of the same scanner). */
+  jobId?: string;
 }
 
 /** One compare-and-set of a row. `changed` is false when another call moved it first or the cap held. */
@@ -94,6 +99,7 @@ export function moveProgram(g: Grant, id: string, m: Move): GrantedStatement {
   if (m.tagId !== undefined) set.tag_id = m.tagId;
   if (m.releasedBy !== undefined) set.released_by = m.releasedBy;
   if (m.refusal !== undefined) set.refusal = m.refusal;
+  if (m.jobId !== undefined) set.job_id = m.jobId;
   if (m.intended) {
     set.kek_version = m.intended.kekVersion;
     set.iv = m.intended.iv;

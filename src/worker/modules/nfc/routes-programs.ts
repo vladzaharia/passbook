@@ -1,6 +1,7 @@
 import type { OpenAPIHono } from '@hono/zod-openapi';
 import { z } from 'zod';
 import { IdSchema } from '../../../shared/contracts/common.ts';
+import { TagJobProgramStartSchema } from '../../../shared/contracts/nfc-tag-jobs-device.ts';
 import {
   TagProgramAbortedSchema,
   TagProgramAbortSchema,
@@ -15,6 +16,7 @@ import {
   TagProgramStepSchema,
 } from '../../../shared/contracts/nfc-tag-programs.ts';
 import type { AppBindings } from '../../platform/context.ts';
+import { ForbiddenError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import type { C } from '../passes/http.ts';
@@ -22,10 +24,13 @@ import { requireScanActor, scanActorOf } from '../scan/guard.ts';
 import { startProgram } from './program.ts';
 import { authProgram } from './program-auth.ts';
 import { resultProgram } from './program-commit.ts';
-import { keyProgramAuthority, refuseRelay, scannerProgramAuthority } from './program-relay.ts';
+import { keyProgramAuthority, refuseRelay } from './program-relay.ts';
 import { abortProgram, probeProgram, reauthProgram } from './program-resume.ts';
-import { programPurpose } from './repo-program-device.ts';
+import { programJobOf } from './repo-program-device.ts';
 import type { ProgramAuthority } from './repo-programs.ts';
+import { jobRow } from './repo-tag-jobs.ts';
+import { startRekeyJob } from './tag-job-start.ts';
+import { jobTagAuthority } from './tag-jobs-authority.ts';
 
 /** The authority of one call. `transport` is null on a continuation: the hold carries the one it started with. */
 type AuthorityOf = (
@@ -34,15 +39,20 @@ type AuthorityOf = (
   hold: { purpose: string } | { id: string },
 ) => Promise<ProgramAuthority>;
 
-/** A staff device in the iOS or Android app: `/api/v1/scan/tag-programs`. */
-const scannerAuthority: AuthorityOf = async (c, transport, hold) => {
+/**
+ * A staff device in the iOS or Android app: `/api/v1/scan/tag-programs`. A continuation runs under the job its
+ * program started with; a program without one, and a first keying, are refused as a relay.
+ */
+const scannerAuthority: AuthorityOf = async (c, _transport, hold) => {
   const ctx = serviceContext(c);
-  const a = await scannerProgramAuthority(ctx, scanActorOf(c), transport);
-  const purpose =
-    'purpose' in hold ? hold.purpose : await programPurpose(ctx.env.DB, a.orgId, a.mode, hold.id);
+  const actor = scanActorOf(c);
+  const program =
+    'id' in hold ? await programJobOf(ctx.env.DB, actor.orgId, actor.mode, hold.id) : null;
   // First keying hands key material to the relay: a scanner credential never relays it, whatever its report or transport says.
-  if (purpose === 'blank') throw refuseRelay(ctx, a.orgId, 'blank');
-  return a;
+  if (!program?.jobId || program.purpose === 'blank') throw refuseRelay(ctx, actor.orgId, 'job');
+  const job = await jobRow(ctx.env.DB, actor.orgId, actor.mode, program.jobId);
+  if (job?.kind !== 'rekey') throw refuseRelay(ctx, actor.orgId, 'job');
+  return jobTagAuthority(ctx, actor, job, { live: false });
 };
 
 /** An `nfc:keys` or `nfc:program` key of the org: `/api/v1/nfc/tag-programs`. */
@@ -62,23 +72,6 @@ function registerProgramRoutes(
   auth?: { scope: readonly ['nfc:keys', 'nfc:program']; capability: 'org:manage' },
 ): void {
   const base = { ...(auth ? { auth } : {}) };
-  register(
-    router,
-    tag,
-    {
-      ...base,
-      method: 'post',
-      path: '/tag-programs',
-      summary: 'Start setting up a TrueTag',
-      body: TagProgramStartSchema,
-      response: TagProgramStartedSchema,
-    },
-    async (c) => {
-      const body = c.req.valid('json');
-      const a = await authorityOf(c, body.transport ?? '', { purpose: body.purpose });
-      return c.json(await startProgram(serviceContext(c), a, body));
-    },
-  );
   register(
     router,
     tag,
@@ -190,13 +183,46 @@ export function registerScanProgramRoutes(scanRoutes: OpenAPIHono<AppBindings>):
       help: true,
     }),
   );
+  register(
+    scanRoutes,
+    'scan',
+    {
+      method: 'post',
+      path: '/tag-programs',
+      summary: 'Start setting up a Secure tag',
+      body: z.union([TagJobProgramStartSchema, TagProgramStartSchema]),
+      response: TagProgramStartedSchema,
+    },
+    async (c) => {
+      const ctx = serviceContext(c);
+      const body = c.req.valid('json');
+      if ('jobId' in body) return c.json(await startRekeyJob(ctx, scanActorOf(c), body));
+      if (body.purpose === 'blank') throw refuseRelay(ctx, scanActorOf(c).orgId, 'blank');
+      throw new ForbiddenError('Start this from a tag job.', 'TAG_JOB_REQUIRED');
+    },
+  );
   registerProgramRoutes(scanRoutes, 'scan', scannerAuthority);
 }
 
 /** `/api/v1/nfc/tag-programs`: a live `nfc:keys` or `nfc:program` key of the org drives its own reader. */
 export function registerKeyProgramRoutes(nfcRoutes: OpenAPIHono<AppBindings>): void {
-  registerProgramRoutes(nfcRoutes, 'nfc-programs', keyAuthority, {
-    scope: ['nfc:keys', 'nfc:program'],
-    capability: 'org:manage',
-  });
+  const auth = { scope: ['nfc:keys', 'nfc:program'], capability: 'org:manage' } as const;
+  register(
+    nfcRoutes,
+    'nfc-programs',
+    {
+      auth,
+      method: 'post',
+      path: '/tag-programs',
+      summary: 'Start setting up a Secure tag',
+      body: TagProgramStartSchema,
+      response: TagProgramStartedSchema,
+    },
+    async (c) => {
+      const body = c.req.valid('json');
+      const a = await keyAuthority(c, body.transport ?? '', { purpose: body.purpose });
+      return c.json(await startProgram(serviceContext(c), a, body));
+    },
+  );
+  registerProgramRoutes(nfcRoutes, 'nfc-programs', keyAuthority, auth);
 }

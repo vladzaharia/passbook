@@ -223,6 +223,7 @@ async function begin(
     hint: tag.hint,
     actor: a.actor,
     idem: req.idem,
+    jobId: a.jobId ?? null,
     session: await sealSession(
       ring,
       { orgId: a.orgId, mode: a.mode, keysetId: tag.keysetId },
@@ -291,6 +292,8 @@ async function resume(
     session: await sealSession(ring, scopeOf(open), open.id, hold),
     attempt: { cap: ATTEMPT_CAP },
     fence: open.session,
+    // The row's own device only: 0561 refuses a job of another scanner.
+    ...(a.jobId && open.actorKey === by ? { jobId: a.jobId } : {}),
   });
   grantedAudit(
     g,

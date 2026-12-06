@@ -16,6 +16,7 @@ import {
   programGrant,
 } from './repo-programs.ts';
 import { moveProgram } from './repo-programs-write.ts';
+import { auditWho } from './tag-write-authority.ts';
 
 export const actorKeyOf = (a: ProgramAuthority) => `${a.actor.type}:${a.actor.id}`;
 
@@ -41,13 +42,17 @@ export const programAudit = (
   detail: Record<string, unknown> = {},
 ) => ({
   orgId: a.orgId,
-  actorType: a.actor.type === 'scanner' ? ('scanner' as const) : ('api_key' as const),
-  actorId: a.actor.id,
+  actorType: (a.creator?.type ?? (a.actor.type === 'scanner' ? 'scanner' : 'api_key')) as
+    | 'scanner'
+    | 'api_key'
+    | 'user',
+  actorId: a.creator?.id ?? a.actor.id,
   action,
   targetType: 'tag_program',
   targetId: row.id,
   detail: {
     hint: row.hint,
+    ...auditWho(a).detail,
     ...(a.actor.staffId ? { staffId: a.actor.staffId } : {}),
     ...(a.actor.userId ? { userId: a.actor.userId } : {}),
     ...(a.relay ? { relay: a.relay } : {}),

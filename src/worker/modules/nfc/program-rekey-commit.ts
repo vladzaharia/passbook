@@ -10,7 +10,7 @@ import { sealAdmin } from './program-seal.ts';
 import { type ProgramAuthority, type ProgramRow, programGrant } from './repo-programs.ts';
 import { moveProgram } from './repo-programs-write.ts';
 
-const TABLES = ['nfc_tag_programs', 'nfc_tag_sun', 'nfc_tag_admin_keys'];
+const TABLES = ['nfc_tag_programs', 'nfc_tag_sun', 'nfc_tag_admin_keys', 'nfc_tag_jobs'];
 
 /**
  * The end of a rekey, after every response and the read-back verified under the new keys: the tag's K2 and its
@@ -96,6 +96,12 @@ export async function commitRekey(
     errorCode: null,
     refusal: null,
   });
+  // A rekey job has the one item: the program's end settles it in the same batch.
+  if (a.jobId)
+    g.update('nfc_tag_jobs', {
+      set: { state: 'done', ended_at: now, ended_by: 'device', done_count: 1, error_code: null },
+      where: { id: a.jobId, kind: 'rekey', ended_at: null },
+    });
   grantedAudit(g, ctx, programAudit(a, row, 'nfc_tag.rekeyed', { tagId, gen: m.gen + 1 }), [
     exists('nfc_tag_programs', { id: row.id, state: 'programmed' }),
   ]);
