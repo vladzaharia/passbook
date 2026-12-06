@@ -26314,6 +26314,14 @@
                                   ]
                                 }
                               ]
+                            },
+                            "level": {
+                              "deprecated": true,
+                              "description": "Tag tiers are set in acceptedCodes."
+                            },
+                            "min": {
+                              "deprecated": true,
+                              "description": "Tag tiers are set in acceptedCodes."
                             }
                           }
                         },
@@ -124478,6 +124486,14 @@
                         ]
                       }
                     ]
+                  },
+                  "level": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
+                  },
+                  "min": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
                   }
                 }
               },
@@ -124876,6 +124892,14 @@
                         ]
                       }
                     ]
+                  },
+                  "level": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
+                  },
+                  "min": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
                   }
                 }
               },
@@ -125767,6 +125791,14 @@
                         ]
                       }
                     ]
+                  },
+                  "level": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
+                  },
+                  "min": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
                   }
                 }
               },
@@ -126829,6 +126861,14 @@
                         ]
                       }
                     ]
+                  },
+                  "level": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
+                  },
+                  "min": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
                   }
                 }
               },
@@ -127976,6 +128016,14 @@
                               ]
                             }
                           ]
+                        },
+                        "level": {
+                          "deprecated": true,
+                          "description": "Tag tiers are set in acceptedCodes."
+                        },
+                        "min": {
+                          "deprecated": true,
+                          "description": "Tag tiers are set in acceptedCodes."
                         }
                       }
                     },
@@ -128436,6 +128484,14 @@
                         ]
                       }
                     ]
+                  },
+                  "level": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
+                  },
+                  "min": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
                   }
                 }
               },
@@ -128952,6 +129008,14 @@
                         ]
                       }
                     ]
+                  },
+                  "level": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
+                  },
+                  "min": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
                   }
                 }
               },
@@ -135095,22 +135159,8 @@
             "maxLength": 140
           },
           "acceptedCodes": {
-            "type": [
-              "array",
-              "null"
-            ],
-            "items": {
-              "type": "string",
-              "enum": [
-                "live",
-                "secure-nfc",
-                "basic-nfc",
-                "typed",
-                "print"
-              ]
-            },
-            "minItems": 1,
-            "maxItems": 5
+            "deprecated": true,
+            "description": "Event accepted codes are not stored yet. Leave acceptedCodes out."
           }
         },
         "required": [
@@ -135202,22 +135252,8 @@
             "maxLength": 140
           },
           "acceptedCodes": {
-            "type": [
-              "array",
-              "null"
-            ],
-            "items": {
-              "type": "string",
-              "enum": [
-                "live",
-                "secure-nfc",
-                "basic-nfc",
-                "typed",
-                "print"
-              ]
-            },
-            "minItems": 1,
-            "maxItems": 5
+            "deprecated": true,
+            "description": "Event accepted codes are not stored yet. Leave acceptedCodes out."
           },
           "archived": {
             "type": "boolean"
@@ -144953,6 +144989,7 @@
             "enum": [
               "TAG_LOST",
               "TAG_SECURE_REQUIRED",
+              "TAG_NOT_ACCEPTED",
               "TAG_CHECK_FAILED",
               "TAG_ALREADY_ASSIGNED",
               "TAG_REQUEST_BUSY",
@@ -145208,6 +145245,7 @@
             "enum": [
               "TAG_LOST",
               "TAG_SECURE_REQUIRED",
+              "TAG_NOT_ACCEPTED",
               "TAG_CHECK_FAILED",
               "TAG_ALREADY_ASSIGNED",
               "TAG_REQUEST_BUSY",
@@ -145463,6 +145501,7 @@
             "enum": [
               "TAG_LOST",
               "TAG_SECURE_REQUIRED",
+              "TAG_NOT_ACCEPTED",
               "TAG_CHECK_FAILED",
               "TAG_ALREADY_ASSIGNED",
               "TAG_REQUEST_BUSY",
@@ -145766,6 +145805,7 @@
               "TAG_LOCK_FORBIDDEN",
               "TAG_LOST",
               "TAG_SECURE_REQUIRED",
+              "TAG_NOT_ACCEPTED",
               "TAG_CHECK_FAILED",
               "TAG_ALREADY_ASSIGNED",
               "TAG_REQUEST_BUSY",
@@ -145876,6 +145916,7 @@
                   "TAG_LOCK_FORBIDDEN",
                   "TAG_LOST",
                   "TAG_SECURE_REQUIRED",
+                  "TAG_NOT_ACCEPTED",
                   "TAG_CHECK_FAILED",
                   "TAG_ALREADY_ASSIGNED",
                   "TAG_REQUEST_BUSY",
@@ -146154,6 +146195,7 @@
               "TAG_LOCK_FORBIDDEN",
               "TAG_LOST",
               "TAG_SECURE_REQUIRED",
+              "TAG_NOT_ACCEPTED",
               "TAG_CHECK_FAILED",
               "TAG_ALREADY_ASSIGNED",
               "TAG_REQUEST_BUSY",
@@ -146264,6 +146306,7 @@
                   "TAG_LOCK_FORBIDDEN",
                   "TAG_LOST",
                   "TAG_SECURE_REQUIRED",
+                  "TAG_NOT_ACCEPTED",
                   "TAG_CHECK_FAILED",
                   "TAG_ALREADY_ASSIGNED",
                   "TAG_REQUEST_BUSY",
@@ -146542,6 +146585,7 @@
               "TAG_LOCK_FORBIDDEN",
               "TAG_LOST",
               "TAG_SECURE_REQUIRED",
+              "TAG_NOT_ACCEPTED",
               "TAG_CHECK_FAILED",
               "TAG_ALREADY_ASSIGNED",
               "TAG_REQUEST_BUSY",
@@ -146652,6 +146696,7 @@
                   "TAG_LOCK_FORBIDDEN",
                   "TAG_LOST",
                   "TAG_SECURE_REQUIRED",
+                  "TAG_NOT_ACCEPTED",
                   "TAG_CHECK_FAILED",
                   "TAG_ALREADY_ASSIGNED",
                   "TAG_REQUEST_BUSY",
@@ -146930,6 +146975,7 @@
               "TAG_LOCK_FORBIDDEN",
               "TAG_LOST",
               "TAG_SECURE_REQUIRED",
+              "TAG_NOT_ACCEPTED",
               "TAG_CHECK_FAILED",
               "TAG_ALREADY_ASSIGNED",
               "TAG_REQUEST_BUSY",
@@ -147040,6 +147086,7 @@
                   "TAG_LOCK_FORBIDDEN",
                   "TAG_LOST",
                   "TAG_SECURE_REQUIRED",
+                  "TAG_NOT_ACCEPTED",
                   "TAG_CHECK_FAILED",
                   "TAG_ALREADY_ASSIGNED",
                   "TAG_REQUEST_BUSY",

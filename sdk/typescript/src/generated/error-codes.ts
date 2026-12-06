@@ -997,6 +997,7 @@ export type ErrorCode =
   | 'TAG_LIMIT'
   | 'TAG_LOCK_FORBIDDEN'
   | 'TAG_MISMATCH'
+  | 'TAG_NOT_ACCEPTED'
   | 'TAG_NOT_ASSIGNED'
   | 'TAG_NOT_FOUND'
   | 'TAG_NOT_LENT'
