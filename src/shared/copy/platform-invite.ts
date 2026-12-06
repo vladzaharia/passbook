@@ -48,7 +48,6 @@ export const PROVISION_COPY = {
   orgNotFound: 'Organization not found. Choose another.',
   orgPersonal: 'That is a personal organization. Choose another.',
   staffNotAvailable: 'Staff is not available in that organization. Turn Staff off.',
-  staffAlone: 'Staff alone needs a Console level or another access. Pick one.',
   staffFull: 'That organization has no staff seat free. Turn Staff off or upgrade its plan.',
   roleNotEntitled: "A role is not in that organization's plan. Change the roles.",
   needsOrgsScope: 'Creating organizations needs the organizations permission.',
