@@ -16,7 +16,10 @@ const FULL: BarFacts = {
   type: true,
 };
 
-const CASES: Record<string, { facts: BarFacts; nfcOn?: boolean; desk?: boolean }> = {
+const CASES: Record<
+  string,
+  { facts: BarFacts; nfcOn?: boolean; desk?: boolean; reading?: boolean }
+> = {
   all: { facts: FULL },
   'nfc-android-off': { facts: FULL, nfcOn: false },
   'nfc-ios': { facts: { ...FULL, nfc: { ...FULL.nfc, device: 'sheet' } } },
@@ -36,6 +39,17 @@ const CASES: Record<string, { facts: BarFacts; nfcOn?: boolean; desk?: boolean }
       reader: { paired: false },
     },
     desk: true,
+  },
+  // A Console-started tag write: the device is on its write screen, the camera is off and NFC is engaged.
+  'tag-write-android': { facts: { ...FULL, camera: 'disabled' }, nfcOn: true },
+  'tag-write-ios': {
+    facts: { ...FULL, camera: 'disabled', nfc: { ...FULL.nfc, device: 'sheet' } },
+    reading: true,
+  },
+  'tag-write-desk': {
+    facts: { ...FULL, hasCamera: false, camera: 'off', reader: { paired: false } },
+    desk: true,
+    reading: true,
   },
   'off-none': {
     facts: { ...FULL, hasCamera: false, camera: 'off', nfc: { ...FULL.nfc, enabled: false } },
@@ -61,6 +75,7 @@ export function BarVisual({ scenario }: { scenario: string }) {
         <BarControls
           controls={controls}
           nfcOn={c?.nfcOn ?? true}
+          reading={c?.reading ?? false}
           onCamera={noop}
           onNfc={noop}
           onType={noop}
