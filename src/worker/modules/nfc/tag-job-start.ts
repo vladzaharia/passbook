@@ -11,7 +11,9 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { genuineUid, startProgram } from './program.ts';
 import { tagRefOfTag } from './repo-tag-jobs.ts';
+import { recogniseTag } from './systems/registry.ts';
 import { isLive, jobGuarded, ownJob, settle } from './tag-job-device.ts';
+import { linkJobTag } from './tag-job-link.ts';
 import { jobTagAuthority } from './tag-jobs-authority.ts';
 import { tagRef } from './tag-ref.ts';
 import { startWrite } from './tag-writes.ts';
@@ -56,6 +58,15 @@ export function startJobTag(
     if (job.kind !== 'write') throw wrongKind('This job does not take tags here yet.');
     if (!job.passId || !job.binding) throw wrongKind('This job has no pass to write.');
     const a = await jobTagAuthority(ctx, actor, job, { live: true });
+    // A Secure tag read in a write job is a prepared spare (D10): bind it, no keying.
+    if (recogniseTag(req.read, ctx.env)?.system === 'sun')
+      return linkJobTag(
+        ctx,
+        actor,
+        a,
+        { ...job, passId: job.passId, binding: job.binding },
+        req.read,
+      );
     return startWrite(ctx, a, {
       tag: req.read,
       idem: req.idem,
