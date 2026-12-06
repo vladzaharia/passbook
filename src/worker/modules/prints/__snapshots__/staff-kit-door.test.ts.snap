@@ -42,7 +42,7 @@ exports[`door guide layout > matches the layout snapshot 1`] = `
     "Still grey? Tell a manager.",
     "This door",
     "Let in again",
-    "Manager PIN",
+    "Needs a Greenlight",
     "Offline",
     "Decide by eye",
     "Photo on screen",

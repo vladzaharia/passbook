@@ -1,6 +1,6 @@
 import { PAPER_SPECS, type PaperSize } from '../../../passkit/template/paper-sizes.ts';
+import { PERSONAS } from '../../../shared/staff-training/personas.ts';
 import { COLORS } from './pdf-kit.ts';
-import { KIT_PRINT_COPY } from './staff-kit-copy.ts';
 import { contentBottom } from './staff-kit-furniture.ts';
 import { paperSheet, passFace, phoneScreen } from './staff-kit-practice-art.ts';
 import { fillExample, PACK_COPY } from './staff-kit-practice-copy.ts';
@@ -12,140 +12,55 @@ import {
   type Flow,
   putCode,
 } from './staff-kit-practice-flow.ts';
+import {
+  CARD,
+  cardAt,
+  formLabel,
+  labels,
+  PHONE,
+  personaChip,
+  phoneRow,
+  phonesOf,
+} from './staff-kit-practice-forms-parts.ts';
 import type { PracticeInput, PracticeTemplate } from './staff-kit-practice-input.ts';
 import { disc } from './staff-kit-shapes.ts';
 import { pt, typeStyle } from './staff-kit-tokens.ts';
 
-const PHONE = { w: 71.5, h: 147 };
-const CARD = { w: 85.6, h: 54 };
-const LABEL: Record<string, { label: string; icon: string }> = Object.fromEntries([
-  ...KIT_PRINT_COPY.forms.map((x) => [x.id, x]),
-  ['email', KIT_PRINT_COPY.emailForm],
-]);
-
-/** The form's pictogram and name; returns its height. */
-function head(f: Flow, id: string, x: number, y: number, w: number, draw = true): number {
-  const st = typeStyle('heading', f.meta.size);
-  const l = LABEL[id];
-  if (!l) return 0;
-  const name = MEET_COPY.accepted.forms[id as keyof typeof MEET_COPY.accepted.forms] ?? l.label;
-  if (draw) {
-    f.page.icon(l.icon, x, y + 0.3, 5.5, COLORS.ink);
-    f.page.text(name, x + 8, y, st, 'left', w - 8);
-  }
-  return f.page.pen.lineHeight(st) + 1.5;
-}
-
-/** The scale under the name, as an eyebrow ("SHOWN AT 80%"); returns its height. */
-function scale(f: Flow, text: string, x: number, y: number, draw = true): number {
-  const st = { ...typeStyle('eyebrow', f.meta.size), color: COLORS.muted };
-  if (draw) f.page.text(text, x, y, st);
-  return f.page.pen.lineHeight(st) + 2.5;
-}
-
-/** "ASK THEM TO" and what to ask, on one line; returns its height (0 when there is none). */
-function ask(f: Flow, text: string, x: number, y: number, w: number, draw = true): number {
-  if (!text) return 0;
-  const lab = { ...typeStyle('eyebrow', f.meta.size), color: COLORS.muted };
-  const st = typeStyle('action', f.meta.size);
-  const lw = f.page.pen.measure(PACK_COPY.askThemLabel.toUpperCase(), lab) + 4;
-  const dy = (f.page.pen.lineHeight(st) - f.page.pen.lineHeight(lab)) / 2 + 0.3;
-  if (draw) f.page.text(PACK_COPY.askThemLabel, x, y + dy, lab);
-  const h = draw
-    ? f.page.para(text, x + lw, y, w - lw, st)
-    : f.page.pen.paraHeight(text, w - lw, st);
-  return h + 1;
-}
-
-/** One template's forms page: phones cropped at the fold, then Card at actual size and Paper under a loupe. */
+/**
+ * One template's forms page; returns where its content starts. With Paper, the phones fold just under
+ * their codes and Card and Paper share the lower half; without, the phones stand whole and the card sits
+ * beside its labels.
+ */
 export function formsPage(
   f: Flow,
   t: PracticeTemplate,
   input: PracticeInput,
   first: boolean,
-): void {
+): number {
   f.start(t.name, true, MEET_COPY.part.meet);
+  personaChip(f);
+  const start = f.y;
   const tabloid = f.g.page.w > 250;
   const k = tabloid ? 1 : 0.8;
   const code = input.codes.byTemplate[t.id];
   if (first)
     f.y +=
       f.page.para(PACK_COPY.alreadyIn, f.g.x, f.y, f.g.w, typeStyle('action', f.meta.size)) + 4;
-  const phones: ('wallet' | 'email' | 'page')[] = [
-    ...(t.forms.includes('wallet') ? (['wallet'] as const) : []),
-    ...(t.forms.includes('wallet') || t.forms.includes('page') ? (['email'] as const) : []),
-    ...(t.forms.includes('page') ? (['page'] as const) : []),
-  ];
+  const phones = phonesOf(t);
   const wantsCard = t.forms.includes('card');
   const wantsPaper = t.forms.includes('paper');
-  const lower = wantsCard || wantsPaper;
   const pw = PHONE.w * k;
-  const ph = PHONE.h * k;
-  const crop = lower ? Math.min(ph, pw * 1.55) : ph;
-  const gap = phones.length > 1 ? (f.g.w - phones.length * pw) / (phones.length - 1) : 0;
-  const shown = fillExample(PACK_COPY.shownAt, { n: String(Math.round(k * 100)) });
-  const top = f.y;
-  phones.forEach((id, i) => {
-    const x = f.g.x + i * (pw + gap);
-    phoneScreen(
-      f,
-      id,
-      t.art,
-      { x, y: top, w: pw, h: ph },
-      id === 'email' ? undefined : code,
-      PACK_COPY.phoneTime,
-    );
-  });
-  if (crop < ph)
-    f.page.rect(
-      { x: f.g.x - 1, y: top + crop, w: f.g.w + 2, h: ph - crop + 1 },
-      { fill: COLORS.white },
-    );
-  let bottom = top;
-  phones.forEach((id, i) => {
-    const x = f.g.x + i * (pw + gap);
-    let y = top + crop + 3;
-    y += head(f, id, x, y, pw + gap);
-    y += scale(f, shown, x, y);
-    y += ask(f, id === 'email' ? PACK_COPY.askThem.email : '', x, y, f.g.x + f.g.w - x);
-    bottom = Math.max(bottom, y);
-  });
-  if (!lower) return;
+  const gap = (f.g.w - 3 * pw) / 2;
+  const xs = phones.map((_, i) => f.g.x + i * (pw + gap));
+  const bottom = phones.length ? phoneRow(f, t, phones, xs, f.y, k, wantsPaper, code) : f.y;
+  if (!wantsCard && !wantsPaper) return start;
   if (phones.length > 0) {
-    f.page.line(f.g.x, bottom + 2, f.g.x + f.g.w, bottom + 2, COLORS.hair, pt(0.75));
-    f.y = bottom + 7;
+    f.page.line(f.g.x, bottom + 1.5, f.g.x + f.g.w, bottom + 1.5, COLORS.hair, pt(0.75));
+    f.y = bottom + 5;
   }
-  if (wantsCard) card(f, t, code);
+  if (wantsCard) cardAt(f, t, code, f.g.x, f.y, wantsPaper ? f.g.w * 0.5 : f.g.w, !wantsPaper);
   if (wantsPaper) paper(f, t, code, wantsCard ? f.g.w * 0.55 : 0, tabloid ? 0.5 : 0.3);
-}
-
-/** The labels under a lower form: name, scale and ask; returns their height. */
-function labels(
-  f: Flow,
-  id: string,
-  x: number,
-  y: number,
-  w: number,
-  sc: string,
-  text: string,
-  draw = true,
-): number {
-  let h = 3 + head(f, id, x, y + 3, w, draw);
-  h += scale(f, sc, x, y + h, draw);
-  return h + ask(f, text, x, y + h, w, draw);
-}
-
-function card(f: Flow, t: PracticeTemplate, code: string | undefined): void {
-  passFace(f, t.art, { x: f.g.x, y: f.y, w: CARD.w, h: CARD.h }, code, true);
-  labels(
-    f,
-    'card',
-    f.g.x,
-    f.y + CARD.h,
-    f.g.w * 0.5,
-    PACK_COPY.actualSize,
-    code ? PACK_COPY.askThem.card : '',
-  );
+  return start;
 }
 
 function paper(
@@ -166,24 +81,29 @@ function paper(
   const s = Math.max(0.15, Math.min(want, room.w / spec.widthMm, room.h / spec.heightMm));
   const w = spec.widthMm * s;
   const h = spec.heightMm * s;
-  const mark = paperSheet(f.page, f, t.art, { x, y: f.y, w, h });
-  if (d) loupe(f, d, area, mark, { x, y: f.y, w, h });
+  const sheet = { x, y: f.y, w, h };
+  const { mark, header } = paperSheet(f.page, f, t.art, sheet, PERSONAS.p1.name ?? '');
+  const below = d ? loupe(f, d, area, mark, sheet, header) : 0;
   const sc = fillExample(PACK_COPY.paperAt, { paper: spec.label, n: String(Math.round(s * 100)) });
-  labels(f, 'paper', x, f.y + h, w0, sc, code ? PACK_COPY.askThem.paper : '');
+  labels(f, 'paper', x, Math.max(f.y + h, below), w0, sc, code ? PACK_COPY.askThem.paper : '');
 }
 
-/** The magnifier over the sheet's code: the code at actual size in a white lens, a handle and ACTUAL SIZE. */
+/**
+ * The magnifier over the sheet's code: the code at actual size in a white lens, a handle and ACTUAL SIZE.
+ * It sits below the sheet's header, so the holder's name stays in view. Returns its bottom.
+ */
 function loupe(
   f: Flow,
   d: NonNullable<ReturnType<typeof codeDrawing>>,
   area: number,
   mark: { x: number; y: number; w: number; h: number },
   sheet: { x: number; y: number; w: number; h: number },
-): void {
+  header: number,
+): number {
   const { outer } = codeOuter(d, area);
   const r = outer * 0.72 + 3;
   const cx = Math.min(Math.max(mark.x + mark.w / 2, sheet.x + r - 6), sheet.x + sheet.w - r + 6);
-  const cy = Math.max(sheet.y + r * 0.8, Math.min(mark.y + mark.h / 2, sheet.y + sheet.h - r - 4));
+  const cy = Math.max(header + r + 1.5, Math.min(mark.y + mark.h / 2, sheet.y + sheet.h - r - 4));
   const p = f.page;
   const hx = cx + r * Math.SQRT1_2;
   const hy = cy + r * Math.SQRT1_2;
@@ -197,6 +117,7 @@ function loupe(
   const pill = { x: cx - pw / 2, y: cy + r - phh / 2, w: pw, h: phh };
   p.rect(pill, { fill: COLORS.white, stroke: COLORS.ink, w: pt(1), r: phh / 2 });
   p.text(PACK_COPY.actualSize, pill.x, pill.y + 1.2, st, 'center', pw);
+  return Math.max(pill.y + pill.h, hy + 9);
 }
 
 /** Compact forms for a long pack: two templates a page, Wallet and Card only. */
@@ -205,7 +126,7 @@ export function compactForms(f: Flow, input: PracticeInput): void {
   const half = (contentBottom(f.g) - 40) / 2;
   input.templates.forEach((t, i) => {
     if (i % 2 === 0) {
-      f.start(PACK_COPY.forms);
+      f.start(PACK_COPY.forms, true, MEET_COPY.part.meet);
       if (i === 0)
         f.y +=
           f.page.para(PACK_COPY.alreadyIn, f.g.x, f.y, f.g.w, typeStyle('body', f.meta.size), 2) +
@@ -219,7 +140,7 @@ export function compactForms(f: Flow, input: PracticeInput): void {
     const ph = Math.min(half - 18, PHONE.h * 0.5);
     if (t.forms.includes('wallet')) {
       phoneScreen(f, 'wallet', t.art, { x: f.g.x, y, w: pw, h: ph }, code);
-      f.page.text(LABEL.wallet?.label ?? '', f.g.x, y + ph + 1, cap);
+      f.page.text(formLabel('wallet'), f.g.x, y + ph + 1, cap);
     }
     if (t.forms.includes('card')) {
       const cx = f.g.x + pw + 12;

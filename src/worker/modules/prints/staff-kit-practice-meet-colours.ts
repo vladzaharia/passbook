@@ -175,10 +175,10 @@ export function coloursPage(f: Flow, input: PracticeInput): void {
     [SCAN_COPY.actions.undo, ex(BUTTON_COPY.undo, { n: '3' }), { icon: 'undo-2' }],
     ...(facts.approval
       ? ([
-          [SCAN_COPY.actions.askManager, BUTTON_COPY.ask_manager, {}],
+          [MEET_COPY.greenlight.remote, BUTTON_COPY.ask_manager, {}],
           [
-            SCAN_COPY.actions.managerPin,
-            ex(BUTTON_COPY.manager_pin, { name: PERSONAS.sam.name ?? '' }),
+            MEET_COPY.greenlight.pin,
+            ex(MEET_COPY.greenlight.from, { name: PERSONAS.sam.name ?? '' }),
             { icon: 'shield-check' },
           ],
         ] as [string, string, Partial<ChipStyle>][])

@@ -25,6 +25,14 @@ export const MEET_COPY = {
   forLabel: 'For',
   inGuide: 'In this guide',
   lobby: 'Lobby',
+  /** Greenlight: the approval feature's own words (branding 08-approval). */
+  greenlight: {
+    needs: 'Needs a Greenlight',
+    remote: 'Ask remotely',
+    pin: 'Enter PIN',
+    pinSheet: 'PIN',
+    from: 'Greenlight from {name}.',
+  },
   coachCover: 'Twenty minutes here saves a rough first shift.',
   coachRun: 'Let them press the wrong button.',
   coachColours: 'Green needs nothing. Every other colour does.',
@@ -37,7 +45,7 @@ export const MEET_COPY = {
     needScanner: 'A test scanner',
     needGuide: 'This guide, printed',
     needPocket: 'A pocket card each',
-    needManager: 'A manager for the approval step, or Sam Practice',
+    needManager: 'A manager for Greenlight, or Sam Practice',
     timeline: 'Timeline',
     meet: 'Meet the door',
     round: 'Practice round, everyone',

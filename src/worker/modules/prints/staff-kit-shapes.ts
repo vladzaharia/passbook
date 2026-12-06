@@ -241,3 +241,19 @@ export function runIn(
   if (draw) page.para(left, x, y + lh, w, st);
   return lh + page.pen.paraHeight(left, w, st);
 }
+
+/** Guilloche waves across a box: soft lines `gap` apart, each a gentle sine end to end, kept inside the box. */
+export function waves(page: KitPage, b: Box, color: string, gap: number, w = pt(0.75)): void {
+  const amp = gap * 0.3;
+  const segs = Math.max(2, Math.round(b.w / 22));
+  const half = b.w / segs;
+  for (let i = 0, y = b.y + gap * 0.8; y < b.y + b.h - amp - 0.5; i++, y += gap) {
+    const lift = 0.6 + 0.4 * Math.sin(i * 0.9);
+    let d = `M${n(b.x)} ${n(y)}`;
+    for (let s = 0; s < segs; s++) {
+      const x = b.x + s * half;
+      d += `Q${n(x + half / 2)} ${n(y + (s % 2 ? 2 : -2) * amp * lift)} ${n(x + half)} ${n(y)}`;
+    }
+    page.path(d, { stroke: color, w });
+  }
+}

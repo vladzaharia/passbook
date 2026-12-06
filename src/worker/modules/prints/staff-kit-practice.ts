@@ -10,7 +10,8 @@ import { MEET_COPY } from './staff-kit-practice-copy-meet.ts';
 import { doorsPage } from './staff-kit-practice-doors.ts';
 import { factsOf } from './staff-kit-practice-facts.ts';
 import { Flow } from './staff-kit-practice-flow.ts';
-import { compactForms, formsPage } from './staff-kit-practice-forms.ts';
+import { compactForms } from './staff-kit-practice-forms.ts';
+import { formsPages } from './staff-kit-practice-forms-pair.ts';
 import { guestsPage } from './staff-kit-practice-guests.ts';
 import type { PracticeInput } from './staff-kit-practice-input.ts';
 import { acceptedPage } from './staff-kit-practice-meet-accepted.ts';
@@ -47,7 +48,7 @@ function build(pen: Pen, paper: KitPaperId, input: PracticeInput, compact: boole
   codesPage(f, input);
   acceptedPage(f, input);
   if (compact) compactForms(f, input);
-  else for (const [i, t] of input.templates.entries()) formsPage(f, t, input, i === 0);
+  else formsPages(f, input);
   const meet: [number, number] = [meetFrom, f.pages.length];
   const rehearseFrom = f.pages.length + 1;
   for (const r of roundsOn(input)) roundPage(f, input, r);
