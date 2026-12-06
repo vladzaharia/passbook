@@ -1,8 +1,8 @@
 import { CUSTOMER_COPY } from '../../shared/copy/scan-customer.ts';
 import { MarqueeScreen, type MarqueeScreenProps } from './marquee/marquee-screen.tsx';
 import { StaffMenu } from './marquee/staff-menu.tsx';
-import { StaffPin } from './staff-sheet/staff-pin.tsx';
 import { scanBrandStyle } from './platform/scan-branding.tsx';
+import { StaffPin } from './staff-sheet/staff-pin.tsx';
 
 /** One gallery frame per Marquee slot: `?visual=1&surface=marquee&case=<name>`. */
 export const MARQUEE_CASES = [

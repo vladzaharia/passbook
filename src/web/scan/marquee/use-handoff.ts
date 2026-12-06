@@ -26,7 +26,11 @@ export function useHandoff(next: LayerContent): Handoff {
   useLayoutEffect(() => {
     const prev = last.current;
     last.current = next;
-    if (!prev || (prev.tone === next.tone && prev.replay === next.replay && !!prev.paused === !!next.paused)) return;
+    if (
+      !prev ||
+      (prev.tone === next.tone && prev.replay === next.replay && !!prev.paused === !!next.paused)
+    )
+      return;
     const kind = reduced()
       ? 'cut'
       : !!prev.paused !== !!next.paused
