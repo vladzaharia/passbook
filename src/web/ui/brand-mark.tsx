@@ -14,21 +14,18 @@ export interface BrandProps {
   mono?: boolean;
   /** Decorative unless labelled. */
   label?: string;
-  /** Reserved for the motion chunk: marks the host so it can play a signature. Does nothing yet. */
-  motion?: boolean;
   className?: string;
 }
 
 type Shape = 'mark' | 'lockup' | 'pill' | 'ticket';
 
 const hostProps = (
-  { brand, size, label, motion, className }: BrandProps,
+  { brand, size, label, className }: BrandProps,
   shape: Shape,
   fallback: number,
 ) => ({
   'data-brand': brand.id,
   'data-brand-shape': shape,
-  ...(motion ? { 'data-brand-motion': '' } : {}),
   // A lockup or pill shows its name, so unlabelled it stays readable; only the glyph is hidden.
   ...(label
     ? { role: 'img', 'aria-label': label }
@@ -47,7 +44,7 @@ function Glyph({ data, mono, small }: { data: BrandMarkData; mono?: boolean; sma
   return svg;
 }
 
-/** The 24 unit mark in the brand's foil. Below 16 px it switches to the small form. */
+/** The 24 unit mark in the brand's foil, still (moving variants: brand-mark-motion.tsx). Below 16 px it switches to the small form. */
 export function BrandMark(props: BrandProps) {
   return (
     <span {...hostProps(props, 'mark', 24)}>
