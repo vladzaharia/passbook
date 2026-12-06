@@ -1,6 +1,29 @@
-/** Words Rehearsal, the Console lesson layer, shows. Lessons import their labels from here and from the other copy files. */
+/** Words of the Rehearsal lesson panel (ui/lesson/*). Labels only; a lesson's own words live in its folder. */
 export const REHEARSAL_COPY = {
   name: 'Rehearsal',
+  panel: 'Lesson',
+  chapters: 'Chapters',
+  showMe: 'Show me',
+  hint: 'Hint',
+  hideHint: 'Hide hint',
+  skipStep: 'Skip step',
+  next: 'Next',
+  pause: 'Pause',
+  resume: 'Resume',
+  collapse: 'Collapse',
+  expand: 'Expand',
+  paused: 'Paused',
+  seeking: 'Looking for it',
+  stepDone: 'Done',
+  wrongTurn: 'You left the lesson screen',
+  backToLesson: 'Back to the lesson',
+  blocked: 'Not available here',
+  nextChapter: 'Next chapter',
+  finished: 'Lesson done',
+  made: 'Made',
+  keep: 'Keep',
+  discard: 'Discard',
+  done: 'Done',
   sample: {
     title: 'Rehearsal sample',
     area: 'Rehearsal',
@@ -12,3 +35,7 @@ export const REHEARSAL_COPY = {
     openBody: 'Press the button in the account menu.',
   },
 } as const;
+
+export const stepOf = (n: number, m: number) => `Step ${n} of ${m}`;
+export const chapterOf = (n: number, m: number) => `Chapter ${n} of ${m}`;
+export const nextLesson = (title: string) => `Next: ${title}`;
