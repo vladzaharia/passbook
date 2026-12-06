@@ -77,7 +77,7 @@ const REVOKES_PER_HOUR = 3;
 const HOUR = 3_600_000;
 
 /** At most 3 removals an hour per caller, so one hijacked session cannot strip every admin. */
-async function limitRevokes(ctx: ServiceContext, actor: Actor): Promise<void> {
+export async function limitRevokes(ctx: ServiceContext, actor: Actor): Promise<void> {
   const now = ctx.clock.now();
   const window = Math.floor(now / HOUR) * HOUR;
   const used = await bump(ctx.env.DB, `idp.admin_revoke:${actor.actorId}`, window);
@@ -88,7 +88,7 @@ async function limitRevokes(ctx: ServiceContext, actor: Actor): Promise<void> {
 }
 
 /** Whether Polaris ID already lists the subject in the admin group. Null when it cannot be read. */
-async function inGroup(
+export async function inGroup(
   ctx: ServiceContext,
   actor: Actor,
   subject: string,
@@ -119,7 +119,7 @@ export async function grantPlatformAdmin(
   needBinding(ctx);
   const rpc = idpClient(ctx.env, ctx.log);
   if (!(await rpc.health()).features.protectedMembers)
-    throw new UnavailableError('Polaris ID cannot change admins yet.', 'IDP_UNAVAILABLE');
+    throw new UnavailableError(COPY.unavailable, 'IDP_UNAVAILABLE');
   const db = ctx.env.DB;
   const { user, subject } = await targetSubject(ctx, userId);
   const live = await liveAdminGrant(db, userId);

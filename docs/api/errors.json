@@ -3746,6 +3746,15 @@
       ]
     },
     {
+      "code": "IDP_ADMIN_PINNED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
       "code": "IDP_ADMIN_REVOKE_LIMIT",
       "statuses": [
         429
@@ -3758,6 +3767,15 @@
       "code": "IDP_APPLY_FAILED",
       "statuses": [
         502
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "IDP_AUDIT_FAILED",
+      "statuses": [
+        500
       ],
       "modules": [
         "idp"

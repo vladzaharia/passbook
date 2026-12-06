@@ -147,6 +147,8 @@ export function errorMessage(error: unknown): string {
     if (error.code === 'invalid_response') return STATE_COPY.badResponse;
     if (error.status === 0) return STATE_COPY.network;
     if (error.status === 403) return FORBIDDEN_MESSAGE;
+    // The server wrote these 503s for people (the Polaris ID binding is down).
+    if (error.status === 503 && error.code === 'IDP_UNAVAILABLE') return error.message;
     if (error.status >= 500) return STATE_COPY.error;
     return error.message;
   }

@@ -70230,6 +70230,12 @@
           },
           "breakerOpen": {
             "type": "boolean"
+          },
+          "protectedMembers": {
+            "type": [
+              "boolean",
+              "null"
+            ]
           }
         },
         "required": [
@@ -70249,7 +70255,8 @@
           "budget",
           "lastScimAt",
           "drift",
-          "breakerOpen"
+          "breakerOpen",
+          "protectedMembers"
         ]
       },
       "PlatformIdpDriftListResponse": {
@@ -70420,6 +70427,21 @@
                   "minLength": 1,
                   "maxLength": 64
                 },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "email": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "pinned": {
+                  "type": "boolean"
+                },
                 "source": {
                   "type": "string",
                   "enum": [
@@ -70441,6 +70463,9 @@
               "required": [
                 "subject",
                 "userId",
+                "name",
+                "email",
+                "pinned",
                 "source",
                 "createdAt",
                 "pending"
@@ -70875,6 +70900,18 @@
                   "minLength": 1,
                   "maxLength": 64
                 },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "email": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "source": {
                   "type": "string",
                   "enum": [
@@ -70892,6 +70929,8 @@
                 "id",
                 "subject",
                 "userId",
+                "name",
+                "email",
                 "source",
                 "createdAt"
               ]
@@ -70960,6 +70999,18 @@
             "minLength": 1,
             "maxLength": 64
           },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "source": {
             "type": "string",
             "enum": [
@@ -70977,6 +71028,8 @@
           "id",
           "subject",
           "userId",
+          "name",
+          "email",
           "source",
           "createdAt"
         ]
@@ -116801,6 +116854,15 @@
           "platformAdmin": {
             "type": "boolean"
           },
+          "adminGrant": {
+            "type": "boolean"
+          },
+          "adminPending": {
+            "type": "boolean"
+          },
+          "inUsersGroup": {
+            "type": "boolean"
+          },
           "disabled": {
             "type": "boolean"
           },
@@ -116958,6 +117020,9 @@
           "userId",
           "connected",
           "platformAdmin",
+          "adminGrant",
+          "adminPending",
+          "inUsersGroup",
           "disabled",
           "linked",
           "account",
@@ -116999,6 +117064,15 @@
           "platformAdmin": {
             "type": "boolean"
           },
+          "adminGrant": {
+            "type": "boolean"
+          },
+          "adminPending": {
+            "type": "boolean"
+          },
+          "inUsersGroup": {
+            "type": "boolean"
+          },
           "disabled": {
             "type": "boolean"
           },
@@ -117156,6 +117230,9 @@
           "userId",
           "connected",
           "platformAdmin",
+          "adminGrant",
+          "adminPending",
+          "inUsersGroup",
           "disabled",
           "linked",
           "account",
@@ -117176,6 +117253,15 @@
           "platformAdmin": {
             "type": "boolean"
           },
+          "adminGrant": {
+            "type": "boolean"
+          },
+          "adminPending": {
+            "type": "boolean"
+          },
+          "inUsersGroup": {
+            "type": "boolean"
+          },
           "disabled": {
             "type": "boolean"
           },
@@ -117333,6 +117419,9 @@
           "userId",
           "connected",
           "platformAdmin",
+          "adminGrant",
+          "adminPending",
+          "inUsersGroup",
           "disabled",
           "linked",
           "account",
@@ -185822,7 +185911,8 @@
                   "drift": {
                     "tier": 8
                   },
-                  "breakerOpen": false
+                  "breakerOpen": false,
+                  "protectedMembers": false
                 }
               }
             }
@@ -186144,7 +186234,7 @@
           }
         ],
         "x-platform-scope": "platform:groups",
-        "summary": "Platform admins: PassBook grants, and accounts Polaris ID lists in the group that have none yet (`polaris_id`).",
+        "summary": "Platform admins: PassBook grants, and accounts Polaris ID lists in the group that have none yet (`polaris_id`). Names and emails are omitted for API-key callers.",
         "operationId": "polaris-groups.getPlatformIdpGroupsPlatformAdminMembers",
         "tags": [
           "polaris-access"
@@ -186171,14 +186261,17 @@
                 "example": {
                   "items": [
                     {
-                      "subject": "Your Northwind Climbing pass",
-                      "userId": "0193a1b2-7c00-7000-8000-000000000011",
+                      "subject": "b8e3f1c2-5d4a-4e7b-9c1d-2a3b4c5d6e7f",
+                      "userId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                      "name": "Ada Okafor",
+                      "email": "ada@example.com",
+                      "pinned": false,
                       "source": "passbook",
-                      "createdAt": 1794362400000,
+                      "createdAt": 1764000000000,
                       "pending": false
                     }
                   ],
-                  "nextCursor": "c1.4812"
+                  "nextCursor": null
                 }
               }
             }
@@ -186351,7 +186444,7 @@
         ],
         "x-human-only": true,
         "x-platform-scope": "platform:groups",
-        "summary": "Remove a platform admin by user id. Same rules, and `group=remove_external`, as `DELETE /users/{id}/platform-admin`.",
+        "summary": "Remove a platform admin by user id. Same rules, and `group=remove_external`, as `DELETE /users/{id}/platform-admin`. With `group=remove_external`, `id` may also be the Polaris ID subject of an account that has no PassBook user: it leaves the group (409 `IDP_ADMIN_PINNED` for a pinned subject; 503 `IDP_UNAVAILABLE` if Polaris ID cannot be reached).",
         "operationId": "polaris-groups.deletePlatformIdpGroupsPlatformAdminMembersById",
         "tags": [
           "polaris-access"
@@ -186447,6 +186540,7 @@
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDP_ADMIN_PINNED",
           "IDP_ADMIN_REVOKE_LIMIT",
           "IDP_BUDGET",
           "IDP_CLIENT",
@@ -186457,6 +186551,7 @@
           "IDP_SCIM_FOREIGN",
           "IDP_SCIM_MISSING",
           "IDP_SIGN_IN_REQUIRED",
+          "MEMBER_NOT_FOUND",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "RATE_LIMITED",
@@ -187258,7 +187353,7 @@
           }
         ],
         "x-platform-scope": "platform:groups",
-        "summary": "List a group's members",
+        "summary": "List a group's members. Names and emails are omitted for API-key callers.",
         "tags": [
           "polaris-groups"
         ],
@@ -187296,6 +187391,8 @@
                       "id": "0193a1b2-7c00-7000-8000-4e9c1a7b5d32",
                       "subject": "b8e3f1c2-5d4a-4e7b-9c1d-2a3b4c5d6e7f",
                       "userId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                      "name": "Ada Okafor",
+                      "email": "ada@example.com",
                       "source": "manual",
                       "createdAt": 1764000000000
                     }
@@ -187383,6 +187480,8 @@
                   "id": "0193a1b2-7c00-7000-8000-4e9c1a7b5d32",
                   "subject": "b8e3f1c2-5d4a-4e7b-9c1d-2a3b4c5d6e7f",
                   "userId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                  "name": "Ada Okafor",
+                  "email": "ada@example.com",
                   "source": "manual",
                   "createdAt": 1764000000000
                 }
@@ -232357,6 +232456,9 @@
                   "userId": "0193a1b2-7c00-7000-8000-000000000011",
                   "connected": false,
                   "platformAdmin": false,
+                  "adminGrant": false,
+                  "adminPending": false,
+                  "inUsersGroup": false,
                   "disabled": false,
                   "linked": false,
                   "account": {
@@ -232489,6 +232591,9 @@
                   "userId": "0193a1b2-7c00-7000-8000-000000000011",
                   "connected": false,
                   "platformAdmin": false,
+                  "adminGrant": false,
+                  "adminPending": false,
+                  "inUsersGroup": false,
                   "disabled": false,
                   "linked": false,
                   "account": {
@@ -232627,6 +232732,9 @@
                   "userId": "0193a1b2-7c00-7000-8000-000000000011",
                   "connected": false,
                   "platformAdmin": false,
+                  "adminGrant": false,
+                  "adminPending": false,
+                  "inUsersGroup": false,
                   "disabled": false,
                   "linked": false,
                   "account": {

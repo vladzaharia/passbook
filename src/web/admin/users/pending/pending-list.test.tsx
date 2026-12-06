@@ -38,6 +38,7 @@ const idp = {
   lastScimAt: null,
   drift: {},
   breakerOpen: false,
+  protectedMembers: true,
 };
 
 function setup(calls: string[]) {
