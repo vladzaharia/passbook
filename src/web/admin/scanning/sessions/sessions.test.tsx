@@ -343,9 +343,7 @@ describe('session administration', () => {
     expect(within(dialog).getByText('Wallet pass reader unavailable')).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: /^Console/ })).toBeEnabled();
     expect(within(dialog).getByRole('button', { name: /^Handheld/ })).toBeEnabled();
-    expect(
-      within(dialog).queryByRole('button', { name: /Marquee/ }),
-    ).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: /Marquee/ })).not.toBeInTheDocument();
     expect(within(dialog).queryByRole('button', { name: /Desk display/ })).not.toBeInTheDocument();
     expect(within(dialog).queryByRole('button', { name: /^Pair/ })).not.toBeInTheDocument();
     const user = userEvent.setup();
