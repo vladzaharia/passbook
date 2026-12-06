@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AcceptedCodesSchema } from './accepted-codes.ts';
+import { AcceptedCodesSchema, refusedField } from './accepted-codes.ts';
 import {
   IdSchema,
   ModeSchema,
@@ -188,7 +188,8 @@ const eventFields = {
   reentry: z.boolean().optional(),
   hardLimit: z.boolean().optional(),
   note: PlainLineSchema(140).nullable().optional(),
-  acceptedCodes: AcceptedCodesSchema.nullable().optional(),
+  /** Refused until the column lands; the read DTO carries the field. */
+  acceptedCodes: refusedField('Event accepted codes are not stored yet. Leave acceptedCodes out.'),
 };
 const closesAfterOpens = (v: { opensAt?: number; closesAt?: number }) =>
   v.opensAt === undefined || v.closesAt === undefined || v.closesAt > v.opensAt;
