@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import {
   ScanLiveEnrollSchema,
+  ScanLiveTagJobSchema,
   ScanLiveResolvedSchema,
   type ScanLiveSnapshotSchema,
 } from '../../../shared/contracts/scan-setups.ts';
@@ -204,6 +205,20 @@ export class ScanHub extends DurableObject<AppEnv> {
     now?: number;
   }): Promise<number> {
     return this.toDevice(input, { enroll: ScanLiveEnrollSchema.parse(input.enrollment) }, false);
+  }
+
+  /**
+   * Ring a device: a Console tag job, its take-over, or its cancellation. A doorbell only: the job row is the
+   * truth, and the message carries an id and an expiry. Returns how many sockets were told.
+   */
+  async tagJob(input: {
+    orgId: string;
+    mode: Mode;
+    scannerId: string;
+    job: z.input<typeof ScanLiveTagJobSchema>;
+    now?: number;
+  }): Promise<number> {
+    return this.toDevice(input, { tagJob: ScanLiveTagJobSchema.parse(input.job) }, false);
   }
 
   /**
