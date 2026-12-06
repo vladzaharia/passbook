@@ -205,10 +205,10 @@ describe('the workspace', () => {
     const line = screen.getByText('Click to scan').closest('.op-ready');
     expect(line?.getAttribute('data-state')).toBe('blurred');
     expect(line?.textContent).toBe('Click to scan');
-    expect(screen.queryByText('Ready to scan')).toBeNull();
+    expect(screen.queryByText('Ready · scan a code')).toBeNull();
     act(() => store.dispatch({ type: 'focus', focused: true }));
-    expect(screen.getByText('Ready to scan').closest('.op-ready')?.textContent).toBe(
-      'Ready to scan',
+    expect(screen.getByText('Ready · scan a code').closest('.op-ready')?.textContent).toBe(
+      'Ready · scan a code',
     );
   });
 

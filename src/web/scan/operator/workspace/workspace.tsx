@@ -226,6 +226,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
               readiness={readiness}
               reader={reader}
               camera={compact ? camera : null}
+              wide={compact ? null : camera}
             />
             {call ? null : (
               <ViewTabs
