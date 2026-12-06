@@ -110,6 +110,7 @@ export const KioskScreenSchema = z.enum([
   'choose',
   'partial',
   'see_desk',
+  'staff_approve',
   'locked',
   'paused',
   'closed',
@@ -122,7 +123,40 @@ const MaskedEmailSchema = z
     /^[^\s@\u2022]\u2022{3}@[^\s@\u2022]\u2022{3}(?:\.[A-Za-z0-9.-]{1,40})?$/,
     'Send the masked form.',
   );
-/** What a kiosk is ever sent: no reason, sub, id (but the kiosk's own handoff), count (but `room`), full email or last name. */
+/** The fixed staff-copy lines a soft refusal can show on the approval sheet; never a raw reason code. */
+export const KioskApprovalReasonSchema = z.enum([
+  'already_done',
+  'still_inside',
+  'full',
+  'outside_hours',
+]);
+/**
+ * The review sheet for one refused read, sent only in answer to a verified staff badge read.
+ * `grant` is single use and bound to that read. With `needsPin` nothing else is sent until the
+ * personal PIN verifies. `at` is the earlier check-in time and only for `already_done` and `still_inside`.
+ */
+export const KioskApprovalSchema = z.strictObject({
+  grant: IdSchema,
+  expiresAt: TimestampSchema,
+  needsPin: z.literal(true).optional(),
+  /** First name and last initial. */
+  staff: z.strictObject({ name: PlainLineSchema(32) }).optional(),
+  guest: z
+    .strictObject({
+      /** First name and last initial. */
+      name: PlainLineSchema(32),
+      passType: PlainLineSchema(40),
+      reason: KioskApprovalReasonSchema,
+      at: TimestampSchema.optional(),
+    })
+    .optional(),
+});
+export type KioskApproval = z.infer<typeof KioskApprovalSchema>;
+/** `POST /scan/kiosk/approve/pin`: the personal PIN for a read that asked for it; answers with a new grant. */
+export const KioskApprovePinSchema = z.strictObject({ grant: IdSchema, pin: ScanPinSchema });
+/** `POST /scan/kiosk/approve`: redeems the grant for the one admit. */
+export const KioskApproveSchema = z.strictObject({ grant: IdSchema });
+/** What a kiosk is ever sent: no reason, sub, id (but the kiosk's own handoff), count (but `room`), full email or last name. `approval` is the one exception and holds the minimum above. */
 export const KioskViewSchema = z.strictObject({
   screen: KioskScreenSchema,
   /** First name only. */
@@ -149,6 +183,9 @@ export const KioskViewSchema = z.strictObject({
   /** Partial groups only. */
   room: z.number().int().min(1).max(999).optional(),
   hostNotified: z.boolean().optional(),
+  approval: KioskApprovalSchema.optional(),
+  /** On `see_desk` after a badge read that was not accepted. */
+  staffNote: z.enum(['not_accepted', 'locked']).optional(),
   handoff: z
     .strictObject({
       id: IdSchema,
