@@ -1,4 +1,5 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
+import type { RequirePractice } from '../../../shared/contracts/scan-practice.ts';
 import type { ScanningSession } from '../../../shared/contracts/scanning-sessions.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { maxNow, type SetValue } from '../../platform/authority-expr.ts';
@@ -26,6 +27,7 @@ export interface ScanningSessionRow {
   /** Manual hold JSON. */
   hold: string | null;
   remote_approvals: number;
+  require_practice: RequirePractice;
   /** The cron's bookmark: the next instant the open state may change. Moves no epoch. */
   hours_next_at: number | null;
   created_at: number;
@@ -99,6 +101,7 @@ export const addScanningSessionInsert = (
     | 'config_epoch'
     | 'hold'
     | 'remote_approvals'
+    | 'require_practice'
     | 'archived_at'
     | 'deleted_at'
   >,
@@ -151,6 +154,8 @@ export function addScanningSessionUpdate(
       | 'hours'
       | 'hold'
       | 'remote_approvals'
+      | 'require_practice'
+      | 'require_practice'
       | 'hours_next_at'
       | 'setup_template_id'
       | 'archived_at'

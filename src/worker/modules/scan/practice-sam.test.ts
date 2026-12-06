@@ -4,13 +4,13 @@ import { all, first, run } from '../../platform/db.ts';
 import { findPracticeManager, practicePinApprover } from './practice-manager.ts';
 import { PRACTICE_RESPONDER_DELAY_MS, respondIfDue } from './practice-responder.ts';
 import { headers, liveSession, sync } from './practice-test-fixtures.ts';
+import { managersStmt } from './repo-counts.ts';
 import { helpById, insertHelp } from './repo-help.ts';
 import {
   kit,
   setupPairingAuthorityFixture,
   templateId,
 } from './repo-pairing-authority-split-test-fixtures.ts';
-import { managersStmt } from './repo-counts.ts';
 import { staffListStmt } from './repo-session.ts';
 import { pinOnlyCandidatesStatement } from './repo-staff.ts';
 import { staffTarget } from './staff-admin.ts';

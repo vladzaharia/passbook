@@ -201,16 +201,14 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
     ctes: staged.ctes,
     cteParams: staged.params,
   });
-  const practiceSam = approval
-    ? await practicePinFor(ctx, authorityActor, approval.pin, found.pass.id)
-    : null;
+  const sam = approval && (await practicePinFor(ctx, authorityActor, approval.pin, found.pass.id));
   const reservation = approvalReservation(
     ctx,
     authorityActor,
     approval,
     approver.length,
     guard,
-    practiceSam,
+    sam || null,
   );
   let failureCommitted = false;
   const recordFailure = () => {
@@ -231,7 +229,7 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
     const pool = alone && mine ? [mine] : others;
     const results = reservation ? await ctx.env.DB.batch(reservation.stmts) : [];
     const verified =
-      practiceSam ??
+      sam ??
       (reservation && approval
         ? await (approval.staffId && !alone
             ? reservation.verify(results, pool[0] ?? null, approval.pin, true, failure, deskOk)
