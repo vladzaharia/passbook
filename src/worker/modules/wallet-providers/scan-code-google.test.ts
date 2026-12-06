@@ -14,7 +14,7 @@ import {
 import { issueWalletOffer } from './offers.ts';
 import { setupWalletOfferKit } from './offers-test-fixtures.ts';
 import { setWalletProvidersEnabledForTest } from './provider-policy.ts';
-import { codeSource } from './scan-code-wallet-fixtures.ts';
+import { codeSource } from './scan-code-wallet-test-fixtures.ts';
 
 afterEach(() => {
   setAtRest();
@@ -23,7 +23,10 @@ afterEach(() => {
 
 async function googleFixture(state: (typeof AT_REST_STATES)[number]) {
   routeFetchToMock();
-  const source = await codeSource(state, (await testEnv()).DB);
+  const source = await codeSource(
+    () => setAtRest({ column: state.column, redact: state.redact }),
+    (await testEnv()).DB,
+  );
   const f = await setupWalletOfferKit({
     google: 'configured',
     samsung: 'absent',

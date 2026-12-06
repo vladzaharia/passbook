@@ -6,7 +6,7 @@ import { setupSamsungCallbacks } from './callbacks-test-fixtures.ts';
 import { testEnv } from './google-runtime-test-fixtures.ts';
 import { setWalletProvidersEnabledForTest } from './provider-policy.ts';
 import { decryptCard } from './samsung-card-test-fixtures.ts';
-import { codeSource } from './scan-code-wallet-fixtures.ts';
+import { codeSource } from './scan-code-wallet-test-fixtures.ts';
 
 beforeAll(() => {
   setWalletProvidersEnabledForTest(true);
@@ -14,7 +14,10 @@ beforeAll(() => {
 afterEach(() => setAtRest());
 
 async function samsung(state: (typeof AT_REST_STATES)[number]) {
-  const source = await codeSource(state, (await testEnv()).DB);
+  const source = await codeSource(
+    () => setAtRest({ column: state.column, redact: state.redact }),
+    (await testEnv()).DB,
+  );
   return setupSamsungCallbacks({ source: { ...source, barcode: 'none' } as never });
 }
 
