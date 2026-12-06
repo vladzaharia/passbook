@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { TEST_NOW } from '../../../../test/helpers/index.ts';
+import { makeOrg, TEST_NOW } from '../../../../test/helpers/index.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { IDEMPOTENCY_TTL_MS } from '../../platform/idempotency.ts';
 import { act, kit, setupActionFixture, tpl } from './act-test-fixtures.ts';
 import { readMark } from './repo-rolling-marks.ts';
 import { seedRolling } from './rolling-test-fixtures.ts';
@@ -200,5 +201,80 @@ describe('POST /scan/identify', () => {
     const unknown = live.replace(rolling.handle, 'A'.repeat(rolling.handle.length));
     const out = await body(await identify(s.headers, { code: unknown, method: 'camera' }));
     expect(out.outcome).toBe('not_found');
+  });
+
+  it('scopes a key by org and mode: the same actor and key elsewhere is neither read nor a conflict', async () => {
+    const pass = await kit.scanPass(tpl);
+    const s = await staff();
+    const other = await makeOrg(kit.fx);
+    const k = key();
+    await run(
+      kit.env.DB,
+      `INSERT INTO scan_identifies (id, org_id, mode, actor_key, outcome, reason, via, idempotency_key, at, input_hash)
+       VALUES ('foreign-row', ?, 'live', ?, 'not_found', 'not_found', 'scan', ?, ?, 'another-input')`,
+      [other.id, `s:${s.id}`, k, kit.clock.now()],
+    );
+    const res = await identify(
+      s.headers,
+      { code: pass.scanCode ?? '', method: 'camera' },
+      { idempotencyKey: k },
+    );
+    expect(res.status).toBe(200);
+    const out = await body(res);
+    expect(out.id).not.toBe('foreign-row');
+    expect(out.outcome).toBe('identified');
+    expect(
+      await count(`SELECT COUNT(*) n FROM scan_identifies WHERE idempotency_key = '${k}'`),
+    ).toBe(2);
+  });
+
+  it('replays a key only inside the idempotency window; past it the input is fresh', async () => {
+    const a = await kit.scanPass(tpl);
+    const b = await kit.scanPass(tpl);
+    const s = await staff();
+    const k = key();
+    const input = (p: { scanCode?: string | null }) => ({
+      code: p.scanCode ?? '',
+      method: 'camera',
+    });
+    const one = await body(await identify(s.headers, input(a), { idempotencyKey: k }));
+    kit.clock.set(TEST_NOW + IDEMPOTENCY_TTL_MS - 1);
+    const inside = await body(await identify(s.headers, input(a), { idempotencyKey: k }));
+    expect(inside.id).toBe(one.id);
+    kit.clock.set(TEST_NOW + IDEMPOTENCY_TTL_MS + 1);
+    const past = await identify(s.headers, input(b), { idempotencyKey: k });
+    expect(past.status).toBe(200);
+    const fresh = await body(past);
+    expect(fresh.id).not.toBe(one.id);
+    expect(fresh.record.passes[0].passId).toBe(b.id);
+    expect(
+      await count(`SELECT COUNT(*) n FROM scan_identifies WHERE idempotency_key = '${k}'`),
+    ).toBe(1);
+    const again = await body(await identify(s.headers, input(b), { idempotencyKey: k }));
+    expect(again.id).toBe(fresh.id);
+  });
+
+  it('counts a stale code of a known handle as one miss, as an unknown one is', async () => {
+    const pass = await kit.scanPass(tpl);
+    const rolling = await seedRolling(kit, pass, 600);
+    const s = await staff();
+    const misses = async () =>
+      (
+        await first<{ n: number }>(
+          kit.env.DB,
+          'SELECT COALESCE(SUM(count), 0) n FROM counters WHERE key LIKE ?',
+          [`%s:${s.id}%`],
+        )
+      )?.n ?? 0;
+    const before = await misses();
+    const stale = await rolling.code('G', kit.clock.now() - 40 * 600_000);
+    const expired = await body(await identify(s.headers, { code: stale, method: 'camera' }));
+    expect(expired.reason).toBe('code_expired');
+    expect(await misses()).toBe(before + 1);
+    const live = await rolling.code('G', kit.clock.now());
+    const unknown = live.replace(rolling.handle, 'A'.repeat(rolling.handle.length));
+    const out = await body(await identify(s.headers, { code: unknown, method: 'camera' }));
+    expect(out.outcome).toBe('not_found');
+    expect(await misses()).toBe(before + 2);
   });
 });

@@ -13,15 +13,18 @@ import { classifyRollingRead } from '../../../shared/rolling-code.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { keyedDigest } from '../../platform/crypto.ts';
 import { BadRequestError, ConflictError, ForbiddenError } from '../../platform/errors.ts';
+import { IDEMPOTENCY_TTL_MS } from '../../platform/idempotency.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './actor.ts';
 import { mayReadNotes } from './history-scope.ts';
 import { classify, holderOf, passOf } from './identify-project.ts';
 import { mayIdentify } from './identify-scope.ts';
+import { grantReadMiss } from './misses.ts';
 import { noteOf } from './notes.ts';
 import { assertPickAllowed } from './pick-lookup.ts';
 import { identifyByKey, recordIdentify } from './repo-identify.ts';
+import { missWindow } from './repo-miss-authority.ts';
 import { readNotes } from './repo-notes.ts';
 import { scanReadAuthority } from './repo-read-authority.ts';
 import { HISTORY_READ } from './repo-scan-history.ts';
@@ -59,9 +62,22 @@ async function liveRolling(
   return { kind: 'failed', known: verdict.ok || verdict.reason !== 'not_found' };
 }
 
+/** The miss counter a `not_found` read counts in; no credential ref or pass is observed here. */
+const countRollingMiss = (ctx: ServiceContext, actor: ScanActor) =>
+  grantReadMiss(ctx, actor, { refs: [], unchanged: missWindow('{org} IS NOT NULL', []) });
+
 /** What a retry of a key must repeat: the same code, pass or tag, and the same start. A hash, never the code. */
-const inputHash = (ctx: ServiceContext, input: ScanIdentifyRequest['input'], via: string) =>
-  keyedDigest(ctx.env, 'scan-identify-input.v1', JSON.stringify({ input, via }));
+const inputHash = (
+  ctx: ServiceContext,
+  actor: ScanActor,
+  input: ScanIdentifyRequest['input'],
+  via: string,
+) =>
+  keyedDigest(
+    ctx.env,
+    'scan-identify-input.v2',
+    JSON.stringify({ input, via, org: actor.orgId, mode: actor.mode }),
+  );
 
 /** A tag linked to a person: the passes the resolve tried after the one it chose, up to the cap. */
 async function otherPasses(
@@ -149,8 +165,10 @@ export async function identify(
   const input = base.input;
   assertPickAllowed(actor, input);
   await enforceRateLimit(ctx.env, 'RL_SCAN_LOOKUP', `identify:${actor.actorKey}`);
-  const hash = await inputHash(ctx, input, via);
-  const prior = await identifyByKey(ctx.env.DB, actor.actorKey, base.idempotencyKey);
+  const hash = await inputHash(ctx, actor, input, via);
+  const found = await identifyByKey(ctx.env.DB, actor, base.idempotencyKey);
+  // Past the idempotency window a key is fresh input: it replays nothing and conflicts with nothing.
+  const prior = found && found.at > ctx.clock.now() - IDEMPOTENCY_TTL_MS ? found : null;
   if (prior && prior.input_hash !== hash)
     throw new ConflictError(SCAN_IDENTIFY_COPY.errors.IDENTIFY_KEY_REUSED, 'IDENTIFY_KEY_REUSED');
   const stored = prior?.outcome === 'identified' ? prior.pass_id : null;
@@ -179,10 +197,14 @@ export async function identify(
       kind.outcome === 'identified' ? (first.evaluatedSnapshot?.pass.id ?? null) : null,
     );
     if (live.kind === 'live') step = live.step;
-    else if (live.kind === 'failed' && kind.outcome !== 'refused')
+    else if (live.kind === 'failed' && kind.outcome !== 'refused') {
+      const counted = kind.outcome === 'not_found';
       kind = live.known
         ? { outcome: 'refused', reason: 'code_expired' }
         : { outcome: 'not_found', reason: 'not_found' };
+      // A code that is a known handle's but not live is a miss like a not_found one; the first read counted that one.
+      if (live.known && !counted) await countRollingMiss(ctx, actor);
+    }
   }
   const shown =
     kind.outcome === 'identified' ? await project(ctx, actor, base, input, first, step) : null;
