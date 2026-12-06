@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
@@ -46,9 +46,11 @@ function Host(p: {
   at?: number;
   current?: { id?: string; name: string } | null;
 }) {
+  // A source is installed once and stays: a new one on every render would reload the list each time.
+  const [fallback] = useState(() => source());
   const acc = useAccepted({
     session: session(p.n ?? 2),
-    source: p.source === undefined ? source() : p.source,
+    source: p.source === undefined ? fallback : p.source,
     handheld: p.handheld ?? true,
     phone: p.phone ?? true,
     started: p.started ?? true,

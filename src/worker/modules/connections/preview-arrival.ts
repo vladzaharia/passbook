@@ -25,7 +25,7 @@ export async function previewArrival(
   const arrival = await retentionIdOfArrival(sctx.env.DB, conn.orgId, conn.id, arrivalId);
   if (!arrival.found) throw new NotFoundError('Arrival not found.', 'WEBHOOK_NOT_FOUND');
   const row = arrival.retentionId
-    ? await retainedById(sctx.env.DB, conn.id, arrival.retentionId)
+    ? await retainedById(sctx.env.DB, conn.orgId, conn.id, arrival.retentionId)
     : null;
   if (!row || row.orgId !== conn.orgId)
     throw new UnavailableError('The event is no longer kept.', 'WEBHOOK_PAYLOAD_MISSING');

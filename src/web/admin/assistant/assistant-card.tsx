@@ -21,7 +21,7 @@ export function AssistantCard({ orgId }: { orgId: string }) {
   const on = entry === undefined ? true : entry.value !== false;
   return (
     <Card>
-      <CardHeader title="Pass assistant" />
+      <CardHeader title="Ask Buddy" />
       <CardBody>
         {query.isPending ? (
           <SkeletonRows rows={1} label="Loading settings" />
@@ -39,7 +39,7 @@ export function AssistantCard({ orgId }: { orgId: string }) {
               Describe and change passes in words
             </span>
             <Switch
-              aria-label="Pass assistant"
+              aria-label="Ask Buddy"
               checked={on}
               disabled={save.isPending}
               onCheckedChange={(checked) =>

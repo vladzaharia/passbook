@@ -32,8 +32,8 @@ describe('PlanCompareSheet', () => {
       const th = screen.getByRole('rowheader', { name });
       return within(th.closest('tr') as HTMLElement).getAllByRole('cell');
     };
-    expect(cells('TrueTags').map((c) => c.textContent)).toEqual(['—Not included', 'Included']);
-    expect(cells('Basic NFC tags').map((c) => c.textContent)).toEqual(['Included', 'Included']);
+    expect(cells('TrueTag').map((c) => c.textContent)).toEqual(['—Not included', 'Included']);
+    expect(cells('Basic tags').map((c) => c.textContent)).toEqual(['Included', 'Included']);
     expect(cells('Check-in')[0]?.textContent).toBe('Included');
     expect(cells('Demo')[0]?.textContent).toBe('x');
     expect(screen.queryByRole('rowheader', { name: 'NFC tags' })).toBeNull();

@@ -115,7 +115,7 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
       { key: 'scanning.devices', label: 'Scanners', kind: 'limit' },
       { key: 'scanning.staff', label: 'Staff accounts', kind: 'limit' },
       { key: 'scanning.zones', label: 'Zones', kind: 'limit' },
-      { key: 'scanning.desk', label: 'Desk console', kind: 'flag' },
+      { key: 'scanning.desk', label: 'Operator', kind: 'flag' },
       { key: 'scanning.approvals', label: 'Approvals', kind: 'flag' },
       { key: 'scanning.display', label: 'Marquee', kind: 'flag' },
       { key: 'scanning.displayCustom', label: 'Custom scan screens', kind: 'flag' },

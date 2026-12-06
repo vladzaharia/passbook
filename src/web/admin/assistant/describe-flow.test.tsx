@@ -106,13 +106,13 @@ describe('Describe step', () => {
   it('b7: a paused platform explains and blocks Create', async () => {
     const user = userEvent.setup();
     await open(statusFixture({ available: false, reason: 'budget_paused', paused: true }));
-    expect(screen.getByText(/Assistant is paused until/)).toBeInTheDocument();
+    expect(screen.getByText(/Ask Buddy is paused until/)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Upgrade' })).toBeNull();
     await user.type(screen.getByRole('textbox', { name: 'Describe the pass' }), 'x');
     expect(create()).toHaveAttribute('aria-disabled', 'true');
   });
 
-  it('b5/b8: an assistant that is off shows the off state, not the form', async () => {
+  it('b5/b8: Ask Buddy off shows the off state, not the form', async () => {
     posts.length = 0;
     await renderApp(`/admin/o/${ORG_ID}/templates/describe`, {
       session: 'admin',
@@ -123,7 +123,7 @@ describe('Describe step', () => {
         ),
       },
     });
-    expect(await screen.findByText('The assistant is off')).toBeInTheDocument();
+    expect(await screen.findByText('Ask Buddy is off')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Create pass' })).toBeNull();
   });
 });

@@ -49,7 +49,7 @@ export const DEV_GUIDES = [
   { id: 'pass-lifecycle', title: 'Pass lifecycle', line: 'Void, remove, delete', step: 'change' },
   {
     id: 'use-the-assistant',
-    title: 'Use the assistant',
+    title: 'Use Ask Buddy',
     line: 'Describe, change, apply',
     step: 'change',
   },

@@ -13,7 +13,8 @@ export async function admit(
   c: Context<AppBindings>,
   orgId: string,
   actorKey: string,
-  draftKey?: string,
+  /** A route with its own budget (drafts, images): only that limiter counts, never `RL_SCAN`. */
+  own?: { limiter: 'RL_SCAN_DRAFT' | 'RL_SCAN_IMAGE'; key: string },
   /** A function defers the org read until the limits pass, so a refused call costs no read. */
   orgActive?: boolean | (() => Promise<boolean | undefined>),
 ): Promise<void> {
@@ -24,8 +25,8 @@ export async function admit(
       throw new ForbiddenError('This organization is suspended.', 'ORG_INACTIVE');
   };
   if (!deferred) await checkOrg();
-  if (draftKey) {
-    await enforceRateLimit(c.env, 'RL_SCAN_DRAFT', draftKey);
+  if (own) {
+    await enforceRateLimit(c.env, own.limiter, own.key);
     if (deferred) await checkOrg();
     return;
   }

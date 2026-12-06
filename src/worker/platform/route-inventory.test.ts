@@ -149,6 +149,8 @@ const SCANNER = [
   'DELETE /api/v1/scan/passes/:passId/notes/:noteId',
   'DELETE /api/v1/scan/push',
   'DELETE /api/v1/scan/staff',
+  'GET /api/v1/scan/accepted-passes',
+  'GET /api/v1/scan/accepted-passes/:templateId/assets/:name',
   'GET /api/v1/scan/activity',
   'GET /api/v1/scan/approvers',
   'GET /api/v1/scan/branding/logo',
@@ -573,7 +575,6 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'POST /api/v1/status/incidents/:id/resolve',
   'POST /api/v1/users/:id/sessions/revoke',
   'PUT /api/v1/identities/:id/push-key',
-  'PUT /api/v1/platform/entitlement-presets',
   'PUT /api/v1/platform/orgs/:id/entitlements',
   'PUT /api/v1/platform/wallet-credentials',
   'PUT /api/v1/platform/wallet-credentials/:id/cards',
@@ -591,6 +592,8 @@ const PLATFORM_KEY_CONDITIONAL: string[] = [
   'POST /api/v1/users/:id/offboard',
   // Refused to a key unless it grants developer or support (the personal role entitles a non-admin to an org; a person grants it).
   'POST /api/v1/users/:id/roles',
+  // Refused to a key when it names the personal preset (every personal org is on it; a person changes it).
+  'PUT /api/v1/platform/entitlement-presets',
   // Refused to a key when it names an auth.* or oidc.* setting (P4: it decides who gets in).
   'PUT /api/v1/platform/settings',
 ];

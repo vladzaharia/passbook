@@ -1,8 +1,8 @@
 import { env } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import type { Scene } from '../../../passkit/print/scene.ts';
+import { drawPaperCode, symbolOnly } from '../../../shared/paper-drawing.ts';
 import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';
-import { drawPaperCode, symbolOnly } from '../../../web/paper/drawing.ts';
 import { codeShapes, readPdf } from './pdf-read.ts';
 import { renderScene } from './pdf-scene.ts';
 import { GRID_MM, type SceneDrawing } from './pdf-scene-code.ts';

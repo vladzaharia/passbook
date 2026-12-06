@@ -66,7 +66,7 @@ describe('option rows in buildMatrix', () => {
         plan: 'standard',
         key: 'nfc',
         label: 'NFC tags',
-        from: 'Basic NFC tags, TrueTags',
+        from: 'Basic tags, TrueTag',
         to: 'None',
       }),
     ]);
@@ -105,7 +105,7 @@ describe('filterMatrix with option rows', () => {
   });
 
   it('searches the option label, the feature label and the key', () => {
-    expect(ids(filterMatrix(m, { query: 'secure nfc' }))).toEqual(['nfc#secure']);
+    expect(ids(filterMatrix(m, { query: 'truetag' }))).toEqual(['nfc#secure']);
     expect(ids(filterMatrix(m, { query: 'nfc' }))).toEqual(
       expect.arrayContaining(['nfc#basic', 'nfc#secure']),
     );

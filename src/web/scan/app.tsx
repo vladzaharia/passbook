@@ -47,6 +47,8 @@ export interface ScanAppViewProps {
   strip?: StripEntry | null;
   /** The dock's thumb row (the door's, the desk's). */
   dockRow?: ReactNode;
+  /** The input bar's left side: camera, NFC, type, reader. */
+  controls?: ReactNode;
   camera?: ReactNode;
   surface?: 'phone' | 'operator' | 'duo';
   branding?: ScanBranding | null;
@@ -85,6 +87,7 @@ export function ScanAppView({
   capsule,
   strip = null,
   dockRow,
+  controls,
   camera,
   surface,
   layout,
@@ -152,6 +155,7 @@ export function ScanAppView({
           <InputBar
             legacy={
               <Dock
+                controls={controls}
                 strip={
                   <LastScanStrip
                     entry={strip}

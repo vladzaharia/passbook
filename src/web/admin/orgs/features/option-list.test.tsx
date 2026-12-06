@@ -20,13 +20,13 @@ function Harness({ k, initial }: { k: EntitlementKey; initial: EntitlementValue 
 const box = (name: string) => screen.getByRole('checkbox', { name });
 
 describe('option lines in the value field', () => {
-  it('toggles TrueTags to secure and Basic back to off', async () => {
+  it('toggles TrueTag to secure and Basic back to off', async () => {
     render(<Harness k="nfc" initial="basic" />);
-    expect(box('Basic NFC tags')).toBeChecked();
-    await userEvent.click(box('TrueTags'));
+    expect(box('Basic tags')).toBeChecked();
+    await userEvent.click(box('TrueTag'));
     expect(saved).toBe('secure');
-    await userEvent.click(box('TrueTags'));
-    await userEvent.click(box('Basic NFC tags'));
+    await userEvent.click(box('TrueTag'));
+    await userEvent.click(box('Basic tags'));
     expect(saved).toBe('off');
   });
 

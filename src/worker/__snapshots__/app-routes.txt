@@ -2354,6 +2354,8 @@ ALL /api/v1/scan/branding/logo
 ALL /api/v1/scan/device
 ALL /api/v1/scan/device/type
 ALL /api/v1/scan/session/open-now
+ALL /api/v1/scan/accepted-passes
+ALL /api/v1/scan/accepted-passes/:templateId/assets/:name
 ALL /api/v1/scan/staff
 ALL /api/v1/scan/staff/pin
 ALL /api/v1/scan/staff/badge
@@ -2669,6 +2671,9 @@ GET /api/v1/scan/devices
 POST /api/v1/scan/device
 POST /api/v1/scan/device
 POST /api/v1/scan/device
+GET /api/v1/scan/accepted-passes
+GET /api/v1/scan/accepted-passes/:templateId/assets/:name
+GET /api/v1/scan/accepted-passes/:templateId/assets/:name
 POST /api/v1/scan/resolve
 POST /api/v1/scan/resolve
 POST /api/v1/scan/resolve
@@ -2870,6 +2875,14 @@ POST /api/v1/scanning-sessions/:id/staff-kit/door-guide
 POST /api/v1/scanning-sessions/:id/staff-kit/door-guide
 POST /api/v1/scanning-sessions/:id/staff-kit/door-guide
 POST /api/v1/scanning-sessions/:id/staff-kit/door-guide
+POST /api/v1/scanning-sessions/:id/staff-kit/pocket-cards
+POST /api/v1/scanning-sessions/:id/staff-kit/pocket-cards
+POST /api/v1/scanning-sessions/:id/staff-kit/pocket-cards
+POST /api/v1/scanning-sessions/:id/staff-kit/pocket-cards
+POST /api/v1/scanning-sessions/:id/staff-kit/lobby-card
+POST /api/v1/scanning-sessions/:id/staff-kit/lobby-card
+POST /api/v1/scanning-sessions/:id/staff-kit/lobby-card
+POST /api/v1/scanning-sessions/:id/staff-kit/lobby-card
 ALL /api/v1/scan-help/*
 GET /api/v1/scan-help
 GET /api/v1/scan-help
@@ -3044,6 +3057,8 @@ POST /api/v1/scan-staff/:id/training/reset-practice
 POST /api/v1/scan-staff/:id/unlock-pin
 POST /api/v1/scan-staff/:id/unlock-pin
 POST /api/v1/scan-staff/:id/unlock-pin
+POST /api/v1/scan-staff/:id/unlock-pin
+POST /api/v1/scan-staff/reset-untagged
 POST /api/v1/scan-staff/reset-untagged
 POST /api/v1/scan-staff/reset-untagged
 ALL /api/v1/scan-zones/*

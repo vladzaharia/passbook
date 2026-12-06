@@ -5,9 +5,10 @@ import {
   OrgIdParamsSchema,
 } from '../../../shared/contracts/billing-purchases.ts';
 import { platformActorOf } from '../../platform/actor.ts';
-import { BadRequestError } from '../../platform/errors.ts';
+import { BadRequestError, NotFoundError } from '../../platform/errors.ts';
 import { idempotencyKeyHeader, idempotentJson, principalOf } from '../../platform/idempotency.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
+import { assertKeyMayReadOrg } from '../../platform/repo-own-personal.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requestActor } from '../audit/http.ts';
 import { authOf, tenantAuthorityOf } from '../passes/http.ts';
@@ -93,6 +94,12 @@ register(
   },
   async (c) => {
     const { id, pid } = c.req.valid('param');
+    await assertKeyMayReadOrg(
+      serviceContext(c),
+      c.var.auth,
+      id,
+      () => new NotFoundError('Event pass not found.', 'EVENT_PASS_NOT_FOUND'),
+    );
     return c.json(
       await startPass(
         serviceContext(c),
