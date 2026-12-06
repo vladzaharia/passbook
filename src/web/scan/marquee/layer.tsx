@@ -103,6 +103,7 @@ export function Body({ c }: { c: LayerContent }) {
         <div className="bdy">
           {c.draft ? (
             <div className="rv">
+              {greet ? <p className="gw">{greet}</p> : null}
               <Draft draft={c.draft} leaving={c.leaving} />
               {line ? <p className="sb">{line}</p> : null}
             </div>
@@ -183,11 +184,14 @@ export function Layer({
   c,
   cls,
   live,
+  over,
   Preset,
 }: {
   c: LayerContent;
   cls: string;
   live: boolean;
+  /** A leaving layer that sits on top of the new one while it fades. */
+  over?: boolean;
   Preset?: PresetComponent | undefined;
 }) {
   const slot = SLOT[c.tone];
@@ -198,6 +202,7 @@ export function Layer({
       data-bg={slot.bg}
       data-slot={slot.kind}
       data-preset={Preset ? c.preset : undefined}
+      {...(over ? { 'data-under': '' } : {})}
       {...(live ? {} : { 'aria-hidden': true })}
     >
       {Preset ? (

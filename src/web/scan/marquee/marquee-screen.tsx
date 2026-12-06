@@ -59,6 +59,7 @@ export function MarqueeScreen({ style, ...content }: MarqueeScreenProps) {
           c={handoff.old}
           cls={`to-${handoff.kind}`}
           live={false}
+          over={handoff.under}
           Preset={presetOf(handoff.old)}
         />
       ) : null}

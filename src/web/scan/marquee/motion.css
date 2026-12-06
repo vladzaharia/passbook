@@ -18,8 +18,8 @@
   .cstage .tn-enter .bloom {
     animation: mq-bloom 560ms var(--e-out) both;
   }
-  .cstage .tn-enter .stg,
-  .cstage .tn-tone .stg {
+  .cstage .tn-enter .stg:not(.hl),
+  .cstage .tn-tone .stg:not(.hl) {
     animation: mq-stg 200ms var(--e-out) both;
     animation-delay: calc(60ms + var(--i, 0) * 30ms);
   }
@@ -27,7 +27,7 @@
   .cstage .tn-tone .gl svg {
     animation: mq-gl-in 220ms var(--e-out) both;
   }
-  .cstage .tn-swap .stg {
+  .cstage .tn-swap .stg:not(.hl) {
     animation: mq-stg 160ms var(--e-out) both;
     animation-delay: calc(var(--i, 0) * 24ms);
   }

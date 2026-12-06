@@ -1,7 +1,18 @@
 import type { ScreenTone } from '../result/screen-look.ts';
 
-/** What a door shows. in/out/desk/undone are verdicts; idle, reading and review are not. */
-export type SlotKind = 'idle' | 'reading' | 'review' | 'in' | 'out' | 'desk' | 'undone' | 'offline';
+/** What a door shows. in/out/desk/undone are verdicts; idle, reading and review are not. value, partial and hold are reserved for MQ10 and render as a verdict body. */
+export type SlotKind =
+  | 'idle'
+  | 'reading'
+  | 'review'
+  | 'value'
+  | 'partial'
+  | 'hold'
+  | 'in'
+  | 'out'
+  | 'desk'
+  | 'undone'
+  | 'offline';
 export type WashTone = 'ok' | 'neu' | 'off' | '';
 export type SlotBg = 'brand' | 'wash' | 'sheet' | 'offline';
 export type GlyphName = 'check' | 'door' | 'bell' | 'undo' | 'dots';

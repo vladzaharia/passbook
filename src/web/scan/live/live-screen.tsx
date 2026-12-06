@@ -119,13 +119,7 @@ export function LiveScreen({
   if (customer)
     return (
       <MarqueeScreen
-        tone={
-          !connected && wasUp.current
-            ? 'offline'
-            : shown && !held.leaving
-              ? 'review'
-              : stageTone(latest)
-        }
+        tone={!connected && wasUp.current ? 'offline' : shown ? 'review' : stageTone(latest)}
         replay={replay}
         brandName={orgName || 'PassBook'}
         logoUrl={logoUrl}
