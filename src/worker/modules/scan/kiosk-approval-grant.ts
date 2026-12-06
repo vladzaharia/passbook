@@ -12,7 +12,9 @@ import {
   type BadgeChallengeRow,
   consumeBadgeChallenge,
   peekBadgeChallenge,
+  takeBadgeChallengeTry,
 } from './repo-badge-challenges.ts';
+import { type VerifiedBadgePin, verifyBadgePin } from './staff-badge-pin.ts';
 import { challengeInvalid, issueBadgeChallenge } from './staff-badge-sign-in.ts';
 
 /**
@@ -61,6 +63,10 @@ export async function issueApprovalGrant(
     refusal.at + LAST_REFUSAL_FRESH_MS - ctx.clock.now(),
   );
   if (!scannerId || ttlMs <= 0) throw challengeInvalid();
+  const { policy } = await readBadgePolicy(ctx, actor.orgId);
+  // Nothing a person can show reaches the level, or a pinned grant for a person with no personal PIN.
+  if (approvalPinNeeded(resolved, policy, actor.scanner ?? {}) === null) throw challengeInvalid();
+  if (kind === 'kiosk_admit_pinned' && !resolved.hasPersonalPin) throw challengeInvalid();
   const requestHash = await kioskApprovalRequestHash(kind, refusal, scannerId);
   const { challenge, expiresAt } = await issueBadgeChallenge(ctx, actor, resolved, 'override', {
     requestHash,
@@ -69,19 +75,14 @@ export async function issueApprovalGrant(
   return { grant: challenge, expiresAt };
 }
 
-/**
- * Takes a grant exactly once. `refusal` is the kiosk's newest refusal now: a grant made for any other
- * scan, pass, reason or kiosk no longer matches its hash and is refused, as is one that is used or
- * expired or whose person changed. `step` 'pin' takes the challenge that asks for the personal PIN
- * (the caller verifies the PIN); 'redeem' takes the grant that admits. Every miss is one error.
- */
-export async function takeApprovalGrant(
+/** What a live grant row is, once it is known to be this kiosk's and bound to the newest refusal. */
+async function openGrant(
   ctx: ServiceContext,
   actor: ScanActor,
   grant: string,
   refusal: LastRefusal,
   step: 'pin' | 'redeem',
-): Promise<BadgeChallengeRow> {
+): Promise<{ row: BadgeChallengeRow; scannerId: string; now: number }> {
   const scannerId = actor.scanner?.id;
   if (!scannerId) throw challengeInvalid();
   const now = ctx.clock.now();
@@ -110,14 +111,64 @@ export async function takeApprovalGrant(
         ? alone
         : withPin;
   if (!allowed) throw challengeInvalid();
-  const taken = await consumeBadgeChallenge(ctx.env.DB, actor.orgId, {
-    id: grant,
+  return { row, scannerId, now };
+}
+
+const consume = (
+  ctx: ServiceContext,
+  actor: ScanActor,
+  scannerId: string,
+  row: BadgeChallengeRow,
+) =>
+  consumeBadgeChallenge(ctx.env.DB, actor.orgId, {
+    id: row.id,
     scannerId,
     purpose: 'override',
-    now,
+    now: ctx.clock.now(),
     staffId: row.staffId,
     requestHash: row.requestHash,
   });
+
+/**
+ * Takes the grant that admits, exactly once. `refusal` is the kiosk's newest refusal now: a grant made
+ * for any other scan, pass, reason or kiosk no longer matches its hash and is refused, as is one that is
+ * used or expired or whose person changed since it was issued. Every miss is one error.
+ */
+export async function takeApprovalGrant(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  grant: string,
+  refusal: LastRefusal,
+): Promise<BadgeChallengeRow> {
+  const { row, scannerId } = await openGrant(ctx, actor, grant, refusal, 'redeem');
+  const taken = await consume(ctx, actor, scannerId, row);
   if (!taken) throw challengeInvalid();
   return taken;
+}
+
+/**
+ * Takes the challenge that asks for the personal PIN: one try is counted on the challenge before the PIN
+ * is looked at (the same tries as a badge sign-in), then the PIN is checked on the D16 counters. Wrong
+ * tries lock the challenge; a right PIN consumes it. `rehash` is the PIN's hash on the current MAC root
+ * when it verified against an older one; the caller writes it with `addPinRehash` in the grant that acts.
+ */
+export async function takeApprovalPin(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  grant: string,
+  refusal: LastRefusal,
+  pin: string,
+): Promise<{ row: BadgeChallengeRow; rehash: VerifiedBadgePin['rehash'] }> {
+  const { row, scannerId, now } = await openGrant(ctx, actor, grant, refusal, 'pin');
+  if (!row.staffId) throw challengeInvalid();
+  if (!(await takeBadgeChallengeTry(ctx.env.DB, actor.orgId, scannerId, row.id, now)))
+    throw challengeInvalid();
+  const verified = await verifyBadgePin(
+    ctx,
+    { orgId: actor.orgId, scannerId, staffId: row.staffId },
+    pin,
+  );
+  const taken = await consume(ctx, actor, scannerId, row);
+  if (!taken) throw challengeInvalid();
+  return { row: taken, rehash: verified.rehash };
 }

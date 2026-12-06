@@ -5646,7 +5646,7 @@
       "room": 35,
       "hostNotified": false,
       "approval": {
-        "grant": "grant",
+        "grant": "0193a1b2-7c00-7000-8000-54b039140dfc",
         "expiresAt": 1798790399999,
         "needsPin": true,
         "staff": {
@@ -5654,7 +5654,7 @@
         },
         "guest": {
           "name": "Sam Rivera",
-          "passType": "passType",
+          "passType": "Day pass",
           "reason": "already_done",
           "at": 1795570500000
         }
@@ -5695,7 +5695,7 @@
       "room": 35,
       "hostNotified": false,
       "approval": {
-        "grant": "grant",
+        "grant": "0193a1b2-7c00-7000-8000-855148be1445",
         "expiresAt": 1798790399999,
         "needsPin": true,
         "staff": {
@@ -5703,7 +5703,7 @@
         },
         "guest": {
           "name": "Sam Rivera",
-          "passType": "passType",
+          "passType": "Day pass",
           "reason": "already_done",
           "at": 1795570500000
         }
@@ -6004,7 +6004,7 @@
       "room": 35,
       "hostNotified": false,
       "approval": {
-        "grant": "grant",
+        "grant": "0193a1b2-7c00-7000-8000-0144459a84dc",
         "expiresAt": 1798790399999,
         "needsPin": true,
         "staff": {
@@ -6012,7 +6012,7 @@
         },
         "guest": {
           "name": "Sam Rivera",
-          "passType": "passType",
+          "passType": "Day pass",
           "reason": "already_done",
           "at": 1795570500000
         }
@@ -6030,7 +6030,7 @@
       "code": "NW7K2Q",
       "method": "camera",
       "scanId": "0193a1b2-7c00-7000-8000-000000000043",
-      "approves": "approves"
+      "approves": "0193a1b2-7c00-7000-8000-c2a651308d3c"
     },
     "response": {
       "screen": "choose",
@@ -6053,7 +6053,7 @@
       "room": 35,
       "hostNotified": false,
       "approval": {
-        "grant": "grant",
+        "grant": "0193a1b2-7c00-7000-8000-874b69f9d387",
         "expiresAt": 1798790399999,
         "needsPin": true,
         "staff": {
@@ -6061,7 +6061,7 @@
         },
         "guest": {
           "name": "Sam Rivera",
-          "passType": "passType",
+          "passType": "Day pass",
           "reason": "already_done",
           "at": 1795570500000
         }
@@ -6114,7 +6114,7 @@
       "room": 35,
       "hostNotified": false,
       "approval": {
-        "grant": "grant",
+        "grant": "0193a1b2-7c00-7000-8000-43301ac3ee11",
         "expiresAt": 1798790399999,
         "needsPin": true,
         "staff": {
@@ -6122,7 +6122,7 @@
         },
         "guest": {
           "name": "Sam Rivera",
-          "passType": "passType",
+          "passType": "Day pass",
           "reason": "already_done",
           "at": 1795570500000
         }
@@ -6160,7 +6160,7 @@
       "room": 35,
       "hostNotified": false,
       "approval": {
-        "grant": "grant",
+        "grant": "0193a1b2-7c00-7000-8000-e3e1afd2a767",
         "expiresAt": 1798790399999,
         "needsPin": true,
         "staff": {
@@ -6168,7 +6168,7 @@
         },
         "guest": {
           "name": "Sam Rivera",
-          "passType": "passType",
+          "passType": "Day pass",
           "reason": "already_done",
           "at": 1795570500000
         }
@@ -7817,99 +7817,6 @@
           ]
         }
       ]
-    }
-  },
-  "scan.postScanKioskApprovePin": {
-    "request": {
-      "grant": "grant",
-      "pin": "234766"
-    },
-    "response": {
-      "screen": "choose",
-      "greet": "Hi Ada",
-      "hostName": "Sam Rivera",
-      "maskedEmail": "s•••@e•••.com",
-      "card": {
-        "band": "in"
-      },
-      "reward": {
-        "ready": true
-      },
-      "rows": [
-        {
-          "handle": "northwind",
-          "firstName": "Sam",
-          "serialTail": "42"
-        }
-      ],
-      "room": 35,
-      "hostNotified": false,
-      "approval": {
-        "grant": "grant",
-        "expiresAt": 1798790399999,
-        "needsPin": true,
-        "staff": {
-          "name": "Sam Rivera"
-        },
-        "guest": {
-          "name": "Sam Rivera",
-          "passType": "passType",
-          "reason": "already_done",
-          "at": 1795570500000
-        }
-      },
-      "staffNote": "not_accepted",
-      "handoff": {
-        "id": "0193a1b2-7c00-7000-8000-c7e1b69380e9",
-        "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
-        "expiresAt": 1798790399999
-      }
-    }
-  },
-  "scan.postScanKioskApprove": {
-    "request": {
-      "grant": "grant"
-    },
-    "response": {
-      "screen": "choose",
-      "greet": "Hi Ada",
-      "hostName": "Sam Rivera",
-      "maskedEmail": "s•••@e•••.com",
-      "card": {
-        "band": "in"
-      },
-      "reward": {
-        "ready": true
-      },
-      "rows": [
-        {
-          "handle": "northwind",
-          "firstName": "Sam",
-          "serialTail": "42"
-        }
-      ],
-      "room": 35,
-      "hostNotified": false,
-      "approval": {
-        "grant": "grant",
-        "expiresAt": 1798790399999,
-        "needsPin": true,
-        "staff": {
-          "name": "Sam Rivera"
-        },
-        "guest": {
-          "name": "Sam Rivera",
-          "passType": "passType",
-          "reason": "already_done",
-          "at": 1795570500000
-        }
-      },
-      "staffNote": "not_accepted",
-      "handoff": {
-        "id": "0193a1b2-7c00-7000-8000-a44c7c69f886",
-        "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
-        "expiresAt": 1798790399999
-      }
     }
   }
 }

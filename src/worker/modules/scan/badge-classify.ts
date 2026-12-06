@@ -13,13 +13,14 @@ export async function classifyBadgeCode(
   ctx: ServiceContext,
   actor: ScanActor,
   code: string,
+  method: 'camera' | 'wedge' | 'nfc',
 ): Promise<boolean> {
   const policy = await readBadgePolicy(ctx, actor.orgId);
   // No `burnAs`: a read through this scope never consumes anything.
   const resolved = await resolveBadgeRead(
     ctx,
     { orgId: actor.orgId, mode: actor.mode, actorKey: `scanner:${actor.scanner?.id ?? ''}` },
-    { code },
+    { code, method },
     policy,
   );
   if (resolved.ok) return true;
