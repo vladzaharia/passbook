@@ -28,6 +28,7 @@ const mocks = vi.hoisted(() => ({
   approved: vi.fn(),
   snapshot: vi.fn(),
   passJson: vi.fn(),
+  pass: vi.fn(),
   render: vi.fn(),
   callback: vi.fn(),
   googleClass: vi.fn(),
@@ -81,7 +82,10 @@ vi.mock('./repo-projection.ts', async (original) => ({
   getProjectionRetirementMetadata: mocks.metadata,
 }));
 vi.mock('./repo-instance.ts', () => ({ readPassSnapshot: mocks.snapshot }));
-vi.mock('../passes/repo-read-pass.ts', () => ({ currentPassJson: mocks.passJson }));
+vi.mock('../passes/repo-read-pass.ts', () => ({
+  currentPassJson: mocks.passJson,
+  getPass: mocks.pass,
+}));
 vi.mock('./render-projection.ts', () => ({ renderGoogleProjection: mocks.render }));
 vi.mock('./repo-sync-targets.ts', () => ({
   ensureSamsungSyncTargets: mocks.ensureTargets,
@@ -249,6 +253,7 @@ beforeEach(async () => {
     projection,
   });
   mocks.passJson.mockResolvedValue('{}');
+  mocks.pass.mockResolvedValue({ id: 'pass-1', orgId: 'org-1', mode: 'live' });
   mocks.render.mockReturnValue({ classProjection: {}, objectProjection: { state: 'ACTIVE' } });
   mocks.callback.mockResolvedValue({
     callbackOptions: { url: 'https://example.test/wallet/v1/google/account-1' },
