@@ -17756,11 +17756,9 @@
                             "minLength": 1,
                             "maxLength": 20
                           }
-                        },
-                        "additionalProperties": false
+                        }
                       }
-                    },
-                    "additionalProperties": false
+                    }
                   },
                   "greet": {
                     "type": "boolean"
@@ -17771,8 +17769,7 @@
                   "showDraft": {
                     "type": "boolean"
                   }
-                },
-                "additionalProperties": false
+                }
               }
             },
             "required": [
@@ -20350,10 +20347,7 @@
                 "type": "object",
                 "properties": {
                   "icon": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
+                    "type": "string",
                     "enum": [
                       "user",
                       "users",
@@ -20397,8 +20391,7 @@
                       "calendar",
                       "infinity",
                       "clock",
-                      "plane",
-                      null
+                      "plane"
                     ]
                   },
                   "title": {
@@ -20454,10 +20447,7 @@
                           ]
                         },
                         "icon": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": "string",
                           "enum": [
                             "user",
                             "users",
@@ -20501,8 +20491,7 @@
                             "calendar",
                             "infinity",
                             "clock",
-                            "plane",
-                            null
+                            "plane"
                           ]
                         }
                       },
@@ -20552,10 +20541,7 @@
                       "maxLength": 24
                     },
                     "icon": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
+                      "type": "string",
                       "enum": [
                         "user",
                         "users",
@@ -20599,8 +20585,7 @@
                         "calendar",
                         "infinity",
                         "clock",
-                        "plane",
-                        null
+                        "plane"
                       ]
                     },
                     "tone": {
@@ -20672,10 +20657,7 @@
                                 "maxLength": 48
                               },
                               "icon": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
+                                "type": "string",
                                 "enum": [
                                   "user",
                                   "users",
@@ -20719,8 +20701,7 @@
                                   "calendar",
                                   "infinity",
                                   "clock",
-                                  "plane",
-                                  null
+                                  "plane"
                                 ]
                               },
                               "strong": {
@@ -20875,10 +20856,7 @@
                                 ]
                               },
                               "icon": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
+                                "type": "string",
                                 "enum": [
                                   "user",
                                   "users",
@@ -20922,8 +20900,7 @@
                                   "calendar",
                                   "infinity",
                                   "clock",
-                                  "plane",
-                                  null
+                                  "plane"
                                 ]
                               },
                               "rewards": {
@@ -21186,10 +21163,7 @@
                                       ]
                                     },
                                     "icon": {
-                                      "type": [
-                                        "string",
-                                        "null"
-                                      ],
+                                      "type": "string",
                                       "enum": [
                                         "user",
                                         "users",
@@ -21233,8 +21207,7 @@
                                         "calendar",
                                         "infinity",
                                         "clock",
-                                        "plane",
-                                        null
+                                        "plane"
                                       ]
                                     }
                                   },
@@ -21281,10 +21254,7 @@
                                       "type": "string"
                                     },
                                     "icon": {
-                                      "type": [
-                                        "string",
-                                        "null"
-                                      ],
+                                      "type": "string",
                                       "enum": [
                                         "user",
                                         "users",
@@ -21328,8 +21298,7 @@
                                         "calendar",
                                         "infinity",
                                         "clock",
-                                        "plane",
-                                        null
+                                        "plane"
                                       ]
                                     },
                                     "text": {
@@ -21387,10 +21356,7 @@
                                 ]
                               },
                               "icon": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
+                                "type": "string",
                                 "enum": [
                                   "user",
                                   "users",
@@ -21434,8 +21400,7 @@
                                   "calendar",
                                   "infinity",
                                   "clock",
-                                  "plane",
-                                  null
+                                  "plane"
                                 ]
                               }
                             },
@@ -21517,7 +21482,7 @@
           },
           "customer": {
             "type": "object",
-            "description": "Same fields as the customer view. Unknown keys are dropped and an unreadable level-2 field is absent."
+            "description": "Same fields as the customer view. Unreadable is absent."
           }
         },
         "required": [
@@ -21830,10 +21795,7 @@
                 "type": "object",
                 "properties": {
                   "icon": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
+                    "type": "string",
                     "enum": [
                       "user",
                       "users",
@@ -21877,8 +21839,7 @@
                       "calendar",
                       "infinity",
                       "clock",
-                      "plane",
-                      null
+                      "plane"
                     ]
                   },
                   "title": {
@@ -21934,10 +21895,7 @@
                           ]
                         },
                         "icon": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": "string",
                           "enum": [
                             "user",
                             "users",
@@ -21981,8 +21939,7 @@
                             "calendar",
                             "infinity",
                             "clock",
-                            "plane",
-                            null
+                            "plane"
                           ]
                         }
                       },
@@ -22032,10 +21989,7 @@
                       "maxLength": 24
                     },
                     "icon": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
+                      "type": "string",
                       "enum": [
                         "user",
                         "users",
@@ -22079,8 +22033,7 @@
                         "calendar",
                         "infinity",
                         "clock",
-                        "plane",
-                        null
+                        "plane"
                       ]
                     },
                     "tone": {
@@ -22152,10 +22105,7 @@
                                 "maxLength": 48
                               },
                               "icon": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
+                                "type": "string",
                                 "enum": [
                                   "user",
                                   "users",
@@ -22199,8 +22149,7 @@
                                   "calendar",
                                   "infinity",
                                   "clock",
-                                  "plane",
-                                  null
+                                  "plane"
                                 ]
                               },
                               "strong": {
@@ -22355,10 +22304,7 @@
                                 ]
                               },
                               "icon": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
+                                "type": "string",
                                 "enum": [
                                   "user",
                                   "users",
@@ -22402,8 +22348,7 @@
                                   "calendar",
                                   "infinity",
                                   "clock",
-                                  "plane",
-                                  null
+                                  "plane"
                                 ]
                               },
                               "rewards": {
@@ -22666,10 +22611,7 @@
                                       ]
                                     },
                                     "icon": {
-                                      "type": [
-                                        "string",
-                                        "null"
-                                      ],
+                                      "type": "string",
                                       "enum": [
                                         "user",
                                         "users",
@@ -22713,8 +22655,7 @@
                                         "calendar",
                                         "infinity",
                                         "clock",
-                                        "plane",
-                                        null
+                                        "plane"
                                       ]
                                     }
                                   },
@@ -22761,10 +22702,7 @@
                                       "type": "string"
                                     },
                                     "icon": {
-                                      "type": [
-                                        "string",
-                                        "null"
-                                      ],
+                                      "type": "string",
                                       "enum": [
                                         "user",
                                         "users",
@@ -22808,8 +22746,7 @@
                                         "calendar",
                                         "infinity",
                                         "clock",
-                                        "plane",
-                                        null
+                                        "plane"
                                       ]
                                     },
                                     "text": {
@@ -22867,10 +22804,7 @@
                                 ]
                               },
                               "icon": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
+                                "type": "string",
                                 "enum": [
                                   "user",
                                   "users",
@@ -22914,8 +22848,7 @@
                                   "calendar",
                                   "infinity",
                                   "clock",
-                                  "plane",
-                                  null
+                                  "plane"
                                 ]
                               }
                             },
@@ -27246,11 +27179,9 @@
                             "minLength": 1,
                             "maxLength": 20
                           }
-                        },
-                        "additionalProperties": false
+                        }
                       }
-                    },
-                    "additionalProperties": false
+                    }
                   },
                   "greet": {
                     "type": "boolean"
@@ -27261,8 +27192,7 @@
                   "showDraft": {
                     "type": "boolean"
                   }
-                },
-                "additionalProperties": false
+                }
               }
             },
             "required": [
@@ -252901,7 +252831,7 @@
                         "photo": null
                       },
                       "header": {
-                        "icon": null,
+                        "icon": "user",
                         "title": "Welcome back",
                         "titleLines": 1,
                         "meta": "Valid until 31 Dec 2026",
@@ -252910,7 +252840,7 @@
                             "id": "tier",
                             "text": "Day pass",
                             "tone": "teal",
-                            "icon": null
+                            "icon": "user"
                           }
                         ]
                       },
@@ -252919,7 +252849,7 @@
                           "id": "details",
                           "kind": "details",
                           "title": "Details",
-                          "icon": null,
+                          "icon": "user",
                           "tone": null,
                           "rows": [
                             {
@@ -253052,7 +252982,7 @@
                       "photo": null
                     },
                     "header": {
-                      "icon": null,
+                      "icon": "user",
                       "title": "Welcome back",
                       "titleLines": 1,
                       "meta": "Valid until 31 Dec 2026",
@@ -253061,7 +252991,7 @@
                           "id": "tier",
                           "text": "Day pass",
                           "tone": "teal",
-                          "icon": null
+                          "icon": "user"
                         }
                       ]
                     },
@@ -253070,7 +253000,7 @@
                         "id": "details",
                         "kind": "details",
                         "title": "Details",
-                        "icon": null,
+                        "icon": "user",
                         "tone": null,
                         "rows": [
                           {
@@ -253322,7 +253252,7 @@
                         "photo": null
                       },
                       "header": {
-                        "icon": null,
+                        "icon": "user",
                         "title": "Welcome back",
                         "titleLines": 1,
                         "meta": "Valid until 31 Dec 2026",
@@ -253331,7 +253261,7 @@
                             "id": "tier",
                             "text": "Day pass",
                             "tone": "teal",
-                            "icon": null
+                            "icon": "user"
                           }
                         ]
                       },
@@ -253340,7 +253270,7 @@
                           "id": "details",
                           "kind": "details",
                           "title": "Details",
-                          "icon": null,
+                          "icon": "user",
                           "tone": null,
                           "rows": [
                             {
@@ -253473,7 +253403,7 @@
                       "photo": null
                     },
                     "header": {
-                      "icon": null,
+                      "icon": "user",
                       "title": "Welcome back",
                       "titleLines": 1,
                       "meta": "Valid until 31 Dec 2026",
@@ -253482,7 +253412,7 @@
                           "id": "tier",
                           "text": "Day pass",
                           "tone": "teal",
-                          "icon": null
+                          "icon": "user"
                         }
                       ]
                     },
@@ -253491,7 +253421,7 @@
                         "id": "details",
                         "kind": "details",
                         "title": "Details",
-                        "icon": null,
+                        "icon": "user",
                         "tone": null,
                         "rows": [
                           {
@@ -260790,7 +260720,7 @@
                               "photo": null
                             },
                             "header": {
-                              "icon": null,
+                              "icon": "user",
                               "title": "Welcome back",
                               "titleLines": 1,
                               "meta": "Valid until 31 Dec 2026",
@@ -260799,7 +260729,7 @@
                                   "id": "tier",
                                   "text": "Day pass",
                                   "tone": "teal",
-                                  "icon": null
+                                  "icon": "user"
                                 }
                               ]
                             },
@@ -260808,7 +260738,7 @@
                                 "id": "details",
                                 "kind": "details",
                                 "title": "Details",
-                                "icon": null,
+                                "icon": "user",
                                 "tone": null,
                                 "rows": [
                                   {
@@ -260941,7 +260871,7 @@
                             "photo": null
                           },
                           "header": {
-                            "icon": null,
+                            "icon": "user",
                             "title": "Welcome back",
                             "titleLines": 1,
                             "meta": "Valid until 31 Dec 2026",
@@ -260950,7 +260880,7 @@
                                 "id": "tier",
                                 "text": "Day pass",
                                 "tone": "teal",
-                                "icon": null
+                                "icon": "user"
                               }
                             ]
                           },
@@ -260959,7 +260889,7 @@
                               "id": "details",
                               "kind": "details",
                               "title": "Details",
-                              "icon": null,
+                              "icon": "user",
                               "tone": null,
                               "rows": [
                                 {
@@ -277432,7 +277362,7 @@
                         "photo": null
                       },
                       "header": {
-                        "icon": null,
+                        "icon": "user",
                         "title": "Welcome back",
                         "titleLines": 1,
                         "meta": "Valid until 31 Dec 2026",
@@ -277441,7 +277371,7 @@
                             "id": "tier",
                             "text": "Day pass",
                             "tone": "teal",
-                            "icon": null
+                            "icon": "user"
                           }
                         ]
                       },
@@ -277450,7 +277380,7 @@
                           "id": "details",
                           "kind": "details",
                           "title": "Details",
-                          "icon": null,
+                          "icon": "user",
                           "tone": null,
                           "rows": [
                             {
@@ -277583,7 +277513,7 @@
                       "photo": null
                     },
                     "header": {
-                      "icon": null,
+                      "icon": "user",
                       "title": "Welcome back",
                       "titleLines": 1,
                       "meta": "Valid until 31 Dec 2026",
@@ -277592,7 +277522,7 @@
                           "id": "tier",
                           "text": "Day pass",
                           "tone": "teal",
-                          "icon": null
+                          "icon": "user"
                         }
                       ]
                     },
@@ -277601,7 +277531,7 @@
                         "id": "details",
                         "kind": "details",
                         "title": "Details",
-                        "icon": null,
+                        "icon": "user",
                         "tone": null,
                         "rows": [
                           {
@@ -277792,7 +277722,7 @@
                         "photo": null
                       },
                       "header": {
-                        "icon": null,
+                        "icon": "user",
                         "title": "Welcome back",
                         "titleLines": 1,
                         "meta": "Valid until 31 Dec 2026",
@@ -277801,7 +277731,7 @@
                             "id": "tier",
                             "text": "Day pass",
                             "tone": "teal",
-                            "icon": null
+                            "icon": "user"
                           }
                         ]
                       },
@@ -277810,7 +277740,7 @@
                           "id": "details",
                           "kind": "details",
                           "title": "Details",
-                          "icon": null,
+                          "icon": "user",
                           "tone": null,
                           "rows": [
                             {
@@ -277943,7 +277873,7 @@
                       "photo": null
                     },
                     "header": {
-                      "icon": null,
+                      "icon": "user",
                       "title": "Welcome back",
                       "titleLines": 1,
                       "meta": "Valid until 31 Dec 2026",
@@ -277952,7 +277882,7 @@
                           "id": "tier",
                           "text": "Day pass",
                           "tone": "teal",
-                          "icon": null
+                          "icon": "user"
                         }
                       ]
                     },
@@ -277961,7 +277891,7 @@
                         "id": "details",
                         "kind": "details",
                         "title": "Details",
-                        "icon": null,
+                        "icon": "user",
                         "tone": null,
                         "rows": [
                           {
@@ -278835,7 +278765,7 @@
                         "photo": null
                       },
                       "header": {
-                        "icon": null,
+                        "icon": "user",
                         "title": "Welcome back",
                         "titleLines": 1,
                         "meta": "Valid until 31 Dec 2026",
@@ -278844,7 +278774,7 @@
                             "id": "tier",
                             "text": "Day pass",
                             "tone": "teal",
-                            "icon": null
+                            "icon": "user"
                           }
                         ]
                       },
@@ -278853,7 +278783,7 @@
                           "id": "details",
                           "kind": "details",
                           "title": "Details",
-                          "icon": null,
+                          "icon": "user",
                           "tone": null,
                           "rows": [
                             {
@@ -278986,7 +278916,7 @@
                       "photo": null
                     },
                     "header": {
-                      "icon": null,
+                      "icon": "user",
                       "title": "Welcome back",
                       "titleLines": 1,
                       "meta": "Valid until 31 Dec 2026",
@@ -278995,7 +278925,7 @@
                           "id": "tier",
                           "text": "Day pass",
                           "tone": "teal",
-                          "icon": null
+                          "icon": "user"
                         }
                       ]
                     },
@@ -279004,7 +278934,7 @@
                         "id": "details",
                         "kind": "details",
                         "title": "Details",
-                        "icon": null,
+                        "icon": "user",
                         "tone": null,
                         "rows": [
                           {
@@ -302669,7 +302599,7 @@
                         "photo": null
                       },
                       "header": {
-                        "icon": null,
+                        "icon": "user",
                         "title": "Welcome back",
                         "titleLines": 1,
                         "meta": "Valid until 31 Dec 2026",
@@ -302678,7 +302608,7 @@
                             "id": "tier",
                             "text": "Day pass",
                             "tone": "teal",
-                            "icon": null
+                            "icon": "user"
                           }
                         ]
                       },
@@ -302687,7 +302617,7 @@
                           "id": "details",
                           "kind": "details",
                           "title": "Details",
-                          "icon": null,
+                          "icon": "user",
                           "tone": null,
                           "rows": [
                             {
@@ -302820,7 +302750,7 @@
                       "photo": null
                     },
                     "header": {
-                      "icon": null,
+                      "icon": "user",
                       "title": "Welcome back",
                       "titleLines": 1,
                       "meta": "Valid until 31 Dec 2026",
@@ -302829,7 +302759,7 @@
                           "id": "tier",
                           "text": "Day pass",
                           "tone": "teal",
-                          "icon": null
+                          "icon": "user"
                         }
                       ]
                     },
@@ -302838,7 +302768,7 @@
                         "id": "details",
                         "kind": "details",
                         "title": "Details",
-                        "icon": null,
+                        "icon": "user",
                         "tone": null,
                         "rows": [
                           {

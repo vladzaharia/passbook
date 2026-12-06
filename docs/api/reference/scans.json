@@ -163,7 +163,7 @@
             "photo": null
           },
           "header": {
-            "icon": null,
+            "icon": "user",
             "title": "Welcome back",
             "titleLines": 1,
             "meta": "Valid until 31 Dec 2026",
@@ -172,7 +172,7 @@
                 "id": "tier",
                 "text": "Day pass",
                 "tone": "teal",
-                "icon": null
+                "icon": "user"
               }
             ]
           },
@@ -181,7 +181,7 @@
               "id": "details",
               "kind": "details",
               "title": "Details",
-              "icon": null,
+              "icon": "user",
               "tone": null,
               "rows": [
                 {
@@ -310,7 +310,7 @@
           "photo": null
         },
         "header": {
-          "icon": null,
+          "icon": "user",
           "title": "Welcome back",
           "titleLines": 1,
           "meta": "Valid until 31 Dec 2026",
@@ -319,7 +319,7 @@
               "id": "tier",
               "text": "Day pass",
               "tone": "teal",
-              "icon": null
+              "icon": "user"
             }
           ]
         },
@@ -328,7 +328,7 @@
             "id": "details",
             "kind": "details",
             "title": "Details",
-            "icon": null,
+            "icon": "user",
             "tone": null,
             "rows": [
               {
