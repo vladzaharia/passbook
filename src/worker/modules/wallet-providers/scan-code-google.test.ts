@@ -67,4 +67,16 @@ describe('Google wallet object without the sealed code', () => {
     expect(mock.requests.filter((r) => /object/i.test(r.path))).toHaveLength(0);
     expect(JSON.stringify(mock.requests)).not.toContain(SCAN_CODE_SENTINEL);
   });
+
+  it('sends no object request when the seal row is gone and the column holds the digest', async () => {
+    const f = await googleFixture({ name: 'both on', column: true, redact: true });
+    const token = await tokenOf(f);
+    await codeToolsOf(f.kit).dropSeal(f.pass.id);
+    mock.reset();
+    await expect(issueWalletOffer(f.kit.ctx, token, 'google')).rejects.toMatchObject({
+      code: 'SCAN_CODE_SEAL_MISSING',
+    });
+    expect(mock.requests.filter((r) => /object/i.test(r.path))).toHaveLength(0);
+    expect(JSON.stringify(mock.requests)).not.toContain(SCAN_CODE_SENTINEL);
+  });
 });

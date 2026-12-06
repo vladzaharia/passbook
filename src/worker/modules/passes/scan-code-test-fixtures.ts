@@ -89,6 +89,10 @@ export function codeToolsOf(kit: Kit) {
       await run(kit.env.DB, 'DROP TRIGGER IF EXISTS pass_credential_transfer_required');
       await run(kit.env.DB, 'UPDATE passes SET scan_code = ? WHERE id = ?', [value, id]);
     },
+    /** Deletes the seal row and leaves the column (the digest) in place. */
+    dropSeal: async (id: string) => {
+      await run(kit.env.DB, 'DELETE FROM pass_scan_code_seals WHERE pass_id = ?', [id]);
+    },
     storedJson: async (id: string) =>
       (
         await first<{ pass_json: string }>(

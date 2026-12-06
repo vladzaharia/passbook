@@ -46,4 +46,14 @@ describe('Samsung card data without the sealed code', () => {
     expect(body).not.toContain('cdata');
     expect(body).not.toContain(SCAN_CODE_SENTINEL);
   });
+
+  it('answers unavailable when the seal row is gone and the column holds the digest', async () => {
+    const t = await samsung({ name: 'both on', column: true, redact: true });
+    await codeToolsOf(t.kit).dropSeal(t.pass.id);
+    const response = await t.call({ token: await t.token() });
+    const body = await response.text();
+    expect(response.status).toBe(503);
+    expect(body).not.toContain('cdata');
+    expect(body).not.toContain(SCAN_CODE_SENTINEL);
+  });
 });

@@ -64,4 +64,19 @@ describe.each(AT_REST_STATES)('the device pass file, $name', ({ column, redact }
     expect(got.status).toBe(503);
     expect(await got.text()).not.toContain(SCAN_CODE_SENTINEL);
   });
+
+  it('is not built when the seal row is gone and the column holds the digest', async () => {
+    if (!(column && redact)) return;
+    setAtRest({ column, redact });
+    const d = await t.developer();
+    const created = await t.api('POST', '/developer/device-passes', d.browser, {
+      passId: d.passId,
+    });
+    expect(created.status).toBe(201);
+    const dp = DevicePassResponseSchema.parse(await created.json()).devicePass;
+    await run(t.kit.env.DB, 'DELETE FROM pass_scan_code_seals WHERE pass_id = ?', [d.passId]);
+    const got = await t.raw(new URL(dp.code?.url ?? '').pathname);
+    expect(got.status).toBe(503);
+    expect(await got.text()).not.toContain(SCAN_CODE_SENTINEL);
+  });
 });
