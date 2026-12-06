@@ -120,10 +120,15 @@ export function stripScanCode(stored: PassJson): PassJson {
 
 /** The SHA-256 hex of the code behind a `passes.scan_code` column value. */
 export async function codeHashOfColumn(column: string): Promise<string> {
-  return atRest.column ? column : sha256Hex(column);
+  return isDigestColumn(column) ? column : sha256Hex(column);
 }
 
 /** The 32-character roster hash of a `passes.scan_code` column value. */
 export async function rosterHashOfColumn(column: string): Promise<string> {
-  return atRest.column ? column.slice(0, 32) : (await sha256Hex(column)).slice(0, 32);
+  return (await codeHashOfColumn(column)).slice(0, 32);
+}
+
+/** A converted row: the switch is on and the value is a digest. An unconverted row still holds the code. */
+function isDigestColumn(column: string): boolean {
+  return atRest.column && /^[0-9a-f]{64}$/.test(column);
 }

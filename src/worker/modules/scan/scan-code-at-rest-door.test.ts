@@ -44,15 +44,16 @@ describe.each(STATES)('the door with %s', (_name, state) => {
     const digest = await sha256Hex(code);
     for (const stored of [digest, roster, await scanCodeDigest(code)]) {
       if (stored === code) continue;
-      expect(
-        (await out(await act(door.headers, { code: stored, method: 'manual' }))).kind,
-      ).not.toBe('ok');
+      expect(await out(await act(door.headers, { code: stored, method: 'manual' }))).toMatchObject({
+        kind: 'refused',
+        reason: 'not_found',
+      });
       const res = await kit.post(door.headers, '/resolve', {
         idempotencyKey: key(),
         input: { code: stored, method: 'manual' },
         clientTs: kit.clock.now(),
       });
-      expect(((await res.json()) as { kind: string }).kind).not.toBe('ready');
+      expect(await res.json()).toMatchObject({ kind: 'refused', reason: 'not_found' });
       expect(await lookup(door.headers, stored)).not.toContain(pass.id);
     }
   });
@@ -80,9 +81,9 @@ describe.each(STATES)('the door with %s', (_name, state) => {
       item('t:-', { tag: { sealed: 'AAAA', entryHash: roster } }),
     ];
     const body = await batchOf(await batch(door.headers, items));
-    const kinds = body.items.map((i) => i.outcome.kind);
-    expect(kinds[0]).toBe('ok');
-    for (const kind of kinds.slice(1)) expect(kind).not.toBe('ok');
+    expect(body.items[0]?.outcome).toMatchObject({ kind: 'ok' });
+    for (const entry of body.items.slice(1))
+      expect(entry.outcome).toMatchObject({ kind: 'refused', reason: 'not_found' });
   });
 
   it('shows neither the code nor the sentinel in the display, history or projections', async () => {
@@ -96,5 +97,6 @@ describe.each(STATES)('the door with %s', (_name, state) => {
     const text = JSON.stringify([first, second, await lookup(door.headers, code)]);
     expect(text).not.toContain(SCAN_CODE_SENTINEL);
     expect(text).not.toContain(await sha256Hex(code));
+    if (!state.column) expect(text).not.toContain(code);
   });
 });

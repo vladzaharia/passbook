@@ -94,13 +94,8 @@ export async function runGoogleWalletProviderOperation(
       const own = found?.orgId === op.orgId && found.mode === op.mode ? found : null;
       // The object's barcode carries the code: opened from the seal while the stored JSON holds the placeholder.
       if (passJson !== null && typeof passJson === 'object') {
-        // Without the owning pass the stored form cannot be opened, and it is never rendered.
-        if (!own)
-          return complete(ctx, claim, op, {
-            kind: 'failure',
-            reason: 'rejected',
-            retryable: false,
-          });
+        // Without the owning pass the stored form cannot be opened, and it is never rendered: the run is rejected.
+        if (!own) throw new Error('wallet sync pass is not owned by the operation');
         passJson = await openStored(ctx, own, passJson as StoredPassJson);
       }
       if (

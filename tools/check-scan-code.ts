@@ -46,13 +46,21 @@ const SCANNER_ALLOWED = new Set([
   'src/worker/modules/scan/test-kit.ts',
   'src/worker/modules/scan/scan-code-test-fixtures.ts',
   'src/worker/modules/scan/jobs.ts',
+  // Mints the practice kit's not-found code: a code that belongs to no pass, with no seal.
+  'src/worker/modules/scan/practice-mirror.ts',
 ]);
 
 /** The request contracts a scanner or tag reader posts to. A digest or roster hash is never a code input. */
 const CODE_CONTRACT =
   /^src\/shared\/contracts\/(?:scan[a-z-]*|scanners[a-z-]*|scanning[a-z-]*|tag-records|nfc[a-z-]*|guest-codes)\.ts$/;
 /** The reviewed hash fields: an approval request's `requestHash`, and a tag choice's `entryHash` (no server code reads it). */
-const REVIEWED_HASH_FIELDS = new Set(['requestHash', 'entryHash']);
+const REVIEWED_HASH_FIELDS = new Set([
+  'requestHash',
+  'entryHash',
+  // The practice kit's salted digest of a practice code, computed server-side from the revealed code.
+  'codeDigest',
+  'hash',
+]);
 
 /** Every non-test file that names `pass_json`, each classified in the design's table of stores and readers. */
 const PASS_JSON_READERS = new Set([
@@ -102,6 +110,19 @@ const PASS_JSON_READERS = new Set([
   'tools/lib/bootstrap-tenancy.ts',
 ]);
 
+/** SQL that compares `scan_code` with a parameter: the parameter must be the stored spelling (digest when the column is on). */
+const SCAN_CODE_COMPARE = /scan_code\s*(?:=|IS|IN)\s*\(?\s*\?/i;
+/** Files that do, each reviewed to pass the stored spelling and nothing else. A new one fails until reviewed. */
+const SCAN_CODE_COMPARERS = new Set([
+  'src/worker/modules/scan/repo-resolve-candidates.ts',
+  'src/worker/modules/scan/repo-spec-pass.ts',
+  'src/worker/modules/scan/repo-badge-reads.ts',
+  'src/worker/modules/scan/repo-search.ts',
+  // These two match a pass by its own stored columns, not by a presented code.
+  'src/worker/modules/public/repo.ts',
+  'src/worker/modules/wallet-providers/repo-offers.ts',
+]);
+
 /** Violations in one file: `file: reason`. Comments are not code, so they are not searched. */
 export function scanCodeViolations(rel: string, text: string): string[] {
   if (TEST_FILE.test(rel) || SEAM.has(rel)) return [];
@@ -149,6 +170,15 @@ export function unclassifiedPassJson(rel: string, text: string): string[] {
     : [];
 }
 
+/** A non-test file whose SQL compares `scan_code` with a parameter and is not on the reviewed list. */
+export function unreviewedScanCodeCompare(rel: string, text: string): string[] {
+  if (PASS_JSON_TEST_FILE.test(rel) || !/^(?:src\/worker|tools)\//.test(rel)) return [];
+  if (SCAN_CODE_COMPARERS.has(rel) || rel === 'tools/check-scan-code.ts') return [];
+  return SCAN_CODE_COMPARE.test(stripComments(text).text)
+    ? [`${rel}: compares scan_code with a parameter; review it and add it to SCAN_CODE_COMPARERS`]
+    : [];
+}
+
 function* sources(dir: string): Generator<string> {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
@@ -167,6 +197,7 @@ if (import.meta.main) {
       problems.push(
         ...scanCodeViolations(rel, text),
         ...unclassifiedPassJson(rel, text),
+        ...unreviewedScanCodeCompare(rel, text),
         ...contractCodeFields(rel, text),
       );
     }
