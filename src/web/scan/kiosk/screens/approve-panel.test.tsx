@@ -76,6 +76,29 @@ describe('the details', () => {
     expect(dispatch).toHaveBeenCalledWith({ type: 'done' });
     vi.useRealTimers();
   });
+
+  it('does not close while a call is in flight, and starts the 20 s again when it settles', () => {
+    vi.useFakeTimers();
+    const dispatch = vi.fn();
+    const at = (busy: boolean) => (
+      <ApprovePanel
+        state={{ ...fresh(), now: T0 }}
+        screen={
+          { s: 'approve', approval, busy, error: null, refusals: 0, touchedAt: T0 } as Approve
+        }
+        dispatch={dispatch}
+      />
+    );
+    const view = render(at(true));
+    act(() => void vi.advanceTimersByTime(60_000));
+    expect(dispatch).not.toHaveBeenCalled();
+    view.rerender(at(false));
+    act(() => void vi.advanceTimersByTime(19_000));
+    expect(dispatch).not.toHaveBeenCalled();
+    act(() => void vi.advanceTimersByTime(1_500));
+    expect(dispatch).toHaveBeenCalledWith({ type: 'done' });
+    vi.useRealTimers();
+  });
 });
 
 describe('a badge that asks for its PIN', () => {

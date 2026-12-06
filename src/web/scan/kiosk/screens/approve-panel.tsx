@@ -33,7 +33,7 @@ export function ApprovePanel({
   dispatch: Dispatch;
 }) {
   const done = () => dispatch({ type: 'done' });
-  useIdleClose(done);
+  useIdleClose(done, undefined, screen.busy);
   const { approval } = screen;
   const stale = screen.error === STALE_CODE;
   const line = screen.error ? (stale ? A.stale : staffErrorText(screen.error)) : null;
