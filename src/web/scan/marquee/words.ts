@@ -25,7 +25,10 @@ export function slotWords(c: LayerContent): SlotWords {
     return { slot: SLOT.offline, words: CUSTOMER_COPY.reconnecting, greet: '', line: '' };
   return {
     slot: SLOT[c.tone],
-    words: (anonymous ? undefined : c.title) || look.title,
+    words:
+      c.tone === 'failed'
+        ? CUSTOMER_COPY.refusedLine
+        : (anonymous ? undefined : c.title) || look.title,
     greet: anonymous ? '' : (c.eyebrow ?? ''),
     line: anonymous ? allowed || look.hint : c.note || look.hint,
   };

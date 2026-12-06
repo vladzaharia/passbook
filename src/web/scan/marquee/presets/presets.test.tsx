@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CUSTOMER_COPY } from '../../../../shared/copy/scan-customer.ts';
 import { SCREEN, type ScreenTone } from '../../result/screen-look.ts';
 import type { PresetId } from '../content.ts';
@@ -89,13 +89,13 @@ describe('preset parts', () => {
   it('draws the cue and modules slots on idle, empty until passed in', () => {
     for (const preset of ['greeting', 'line', 'strip'] as const) {
       const { container, unmount } = draw(preset, 'ready', { cue: <i data-testid="cue" /> });
-      expect(container.querySelector('.mq-cue-slot [data-testid="cue"]')).not.toBeNull();
+      expect(container.querySelector('.mq-slot-cue [data-testid="cue"]')).not.toBeNull();
       unmount();
       const bare = draw(preset, 'ready');
-      expect(bare.container.querySelector('.mq-cue-slot[data-empty]')).not.toBeNull();
+      expect(bare.container.querySelector('.mq-slot-cue[data-empty]')).not.toBeNull();
       bare.unmount();
     }
-    expect(draw('greeting', 'ready').container.querySelector('.mq-modules-slot')).not.toBeNull();
+    expect(draw('greeting', 'ready').container.querySelector('.mq-slot-modules')).not.toBeNull();
   });
   it('greeting shows the Buddy drooping offline, with no glyph disc', () => {
     const { container } = draw('greeting', 'offline');
@@ -114,6 +114,11 @@ describe('preset parts', () => {
 });
 
 describe('defaults', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    window.history.pushState({}, '', '/');
+  });
   it('picks by size class', () => {
     expect(sizeClassOf(744, 1133)).toBe('L');
     expect(sizeClassOf(1024, 600)).toBe('S');
@@ -125,5 +130,21 @@ describe('defaults', () => {
     expect(presetOverride('?preset=line')).toBe('line');
     expect(presetOverride('?preset=nope')).toBeNull();
     expect(presetOverride('')).toBeNull();
+  });
+  it('ignores ?preset= in production and picks by size class', () => {
+    vi.stubEnv('DEV', false);
+    vi.stubEnv('VITE_E2E', '');
+    window.history.pushState({}, '', '/?preset=line');
+    expect(presetOverride(window.location.search)).toBeNull();
+    const classes = (w: number, h: number) => {
+      vi.stubGlobal('innerWidth', w);
+      vi.stubGlobal('innerHeight', h);
+      const { container, unmount } = render(<MarqueeScreen {...base} tone="ready" />);
+      const cls = container.querySelector('.layer')?.className ?? '';
+      unmount();
+      return cls;
+    };
+    expect(classes(1024, 600)).not.toMatch(/\bp[367]\b/);
+    expect(classes(1080, 1920)).toMatch(/\bp3\b/);
   });
 });

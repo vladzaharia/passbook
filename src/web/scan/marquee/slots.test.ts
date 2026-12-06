@@ -8,7 +8,7 @@ describe('marquee slots', () => {
   it('maps every tone, and only door verdicts count as verdicts', () => {
     expect(TONES).toHaveLength(10);
     expect(TONES.filter(isVerdict).sort()).toEqual(
-      ['accepted', 'attention', 'checkedOut', 'rejected', 'undone'].sort(),
+      ['accepted', 'attention', 'checkedOut', 'failed', 'rejected', 'undone'].sort(),
     );
   });
 

@@ -47,7 +47,7 @@ export interface MarqueeScreenProps {
  * public wall.
  */
 export function MarqueeScreen({ style, preset: chosen, ...rest }: MarqueeScreenProps) {
-  const preset = usePreset(chosen);
+  const preset = usePreset(chosen, true);
   const content = { ...rest, preset };
   const handoff = useHandoff(content);
   const look = SCREEN[content.tone];
