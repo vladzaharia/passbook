@@ -2,7 +2,7 @@ import type { LiveCodeCueStatus } from '../../../shared/copy/scan-livecode-cue.t
 import { LIVE_CODE_CUE_COPY } from '../../../shared/copy/scan-livecode-cue.ts';
 import type { ScanOutcome } from '../machine/types.ts';
 
-export type CueOutcome = Pick<ScanOutcome, 'liveCode' | 'reason'>;
+export type CueOutcome = { liveCode?: ScanOutcome['liveCode']; reason?: ScanOutcome['reason'] | string };
 
 /**
  * What the cue shows, from `outcome.liveCode` and the reason code only (never `credential`).
