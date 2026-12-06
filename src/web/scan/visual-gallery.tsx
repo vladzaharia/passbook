@@ -275,7 +275,7 @@ export function ScanVisualGallery() {
       />
     );
   if (surface === 'duo') return <DuoVisual status={status} />;
-  if (surface === 'marquee') return <MarqueeVisual name={params.get('case')} />;
+  if (surface === 'marquee') return <MarqueeVisual params={params} />;
   if (surface === 'override')
     return <OverrideVisual name={OVERRIDE_CASES.find((c) => c === params.get('case')) ?? 'dock'} />;
   if (surface === 'tray')

@@ -1,6 +1,7 @@
 import type { CustomerSub } from '../../../shared/copy/scan-customer.ts';
 import { SCREEN, type ScreenTone } from '../result/screen-look.ts';
 import { Layer, type LayerContent } from './layer.tsx';
+import { PRESETS } from './presets/registry.ts';
 import './shared.css';
 import './type.css';
 import './stage.css';
@@ -28,8 +29,13 @@ export interface MarqueeScreenProps {
   note?: string | undefined;
   /** A public card's only reason line: one of the allowed customer subs, never free text. */
   sub?: CustomerSub | undefined;
+  preset?: string | undefined;
+  rows?: LayerContent['rows'];
+  poster?: LayerContent['poster'];
   style?: React.CSSProperties | undefined;
 }
+
+const presetOf = (c: LayerContent) => (c.preset ? PRESETS[c.preset] : undefined);
 
 /**
  * The Customer screen: P1 Validator. The verdict word and glyph paint on the first frame; the frame and
@@ -48,13 +54,20 @@ export function MarqueeScreen({ style, ...content }: MarqueeScreenProps) {
       style={style}
     >
       {handoff.old ? (
-        <Layer key="old" c={handoff.old} cls={`to-${handoff.kind}`} live={false} />
+        <Layer
+          key="old"
+          c={handoff.old}
+          cls={`to-${handoff.kind}`}
+          live={false}
+          Preset={presetOf(handoff.old)}
+        />
       ) : null}
       <Layer
         key={`${content.tone}-${content.replay}`}
         c={content}
         cls={`tn-${handoff.kind}`}
         live
+        Preset={presetOf(content)}
       />
     </main>
   );

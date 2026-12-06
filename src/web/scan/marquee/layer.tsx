@@ -1,3 +1,4 @@
+import type { ComponentType, ReactNode } from 'react';
 import { CUSTOMER_REASON_SUB, type CustomerSub } from '../../../shared/copy/scan-customer.ts';
 import { CustomerBuddy } from '../live/customer-buddy.tsx';
 import { figureSlots } from '../live/customer-draft.ts';
@@ -18,7 +19,16 @@ export interface LayerContent {
   eyebrow?: string | undefined;
   note?: string | undefined;
   sub?: CustomerSub | undefined;
+  /** Which preset lays the layer out; unknown or unset is the Validator. */
+  preset?: string | undefined;
+  /** The details beside the verdict (Split, Desk): label and value pairs. */
+  rows?: readonly { label: string; value: string }[] | undefined;
+  /** Art for the poster pane (Split, Desk); the fixture art stands in until posters ship. */
+  poster?: ReactNode | undefined;
 }
+
+/** A preset lays out the whole layer: it gets the content and whether this is the live layer. */
+export type PresetComponent = ComponentType<{ c: LayerContent; live: boolean }>;
 
 const stg = (i: number) => ({ '--i': i }) as React.CSSProperties;
 
@@ -53,15 +63,22 @@ function Draft({
   );
 }
 
-function Body({ c }: { c: LayerContent }) {
+/** The words a layer shows. A held or refused card never names the person or the reason. */
+export function wordsOf(c: LayerContent) {
   const look = SCREEN[c.tone];
-  const slot = SLOT[c.tone];
   const anonymous = SCREEN_ANONYMOUS.includes(c.tone);
   const allowed =
     c.sub && (Object.values(CUSTOMER_REASON_SUB) as unknown[]).includes(c.sub) ? c.sub : '';
-  const words = (anonymous ? undefined : c.title) || look.title;
-  const greet = anonymous ? '' : c.eyebrow;
-  const line = anonymous ? allowed || look.hint : c.note || look.hint;
+  return {
+    words: (anonymous ? undefined : c.title) || look.title,
+    greet: anonymous ? '' : c.eyebrow,
+    line: anonymous ? allowed || look.hint : c.note || look.hint,
+  };
+}
+
+export function Body({ c }: { c: LayerContent }) {
+  const slot = SLOT[c.tone];
+  const { words, greet, line } = wordsOf(c);
   switch (slot.kind) {
     case 'idle':
       return (
@@ -122,11 +139,57 @@ function Body({ c }: { c: LayerContent }) {
   }
 }
 
+export function Brand({ c }: { c: LayerContent }) {
+  return (
+    <header className="cstage-brand">
+      <span className="cstage-brand-mark">
+        <ScanOrgLogo
+          className="cstage-brand-logo"
+          src={c.logoUrl}
+          name=""
+          fallback={<span aria-hidden>{c.brandName.charAt(0) || 'P'}</span>}
+        />
+      </span>
+      <p>{c.brandName}</p>
+    </header>
+  );
+}
+
+/** The announced copy: the live layer carries the polite live region, a leaving one has none. */
+export function Copy({
+  live,
+  className,
+  children,
+}: {
+  live: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      {...(live ? { 'aria-live': 'polite' as const } : {})}
+      className={`${live ? 'cstage-copy' : 'mq-leaving'}${className ? ` ${className}` : ''}`}
+    >
+      {children}
+    </section>
+  );
+}
+
 /**
  * One full-display layer: brand header, the verdict body, and the frame. The live one carries the
  * announced `.cstage-copy`; a leaving one is hidden from assistive tech and has no live region.
  */
-export function Layer({ c, cls, live }: { c: LayerContent; cls: string; live: boolean }) {
+export function Layer({
+  c,
+  cls,
+  live,
+  Preset,
+}: {
+  c: LayerContent;
+  cls: string;
+  live: boolean;
+  Preset?: PresetComponent | undefined;
+}) {
   const slot = SLOT[c.tone];
   return (
     <div
@@ -134,25 +197,19 @@ export function Layer({ c, cls, live }: { c: LayerContent; cls: string; live: bo
       data-tone={slot.tone || undefined}
       data-bg={slot.bg}
       data-slot={slot.kind}
+      data-preset={Preset ? c.preset : undefined}
       {...(live ? {} : { 'aria-hidden': true })}
     >
-      <header className="cstage-brand">
-        <span className="cstage-brand-mark">
-          <ScanOrgLogo
-            className="cstage-brand-logo"
-            src={c.logoUrl}
-            name=""
-            fallback={<span aria-hidden>{c.brandName.charAt(0) || 'P'}</span>}
-          />
-        </span>
-        <p>{c.brandName}</p>
-      </header>
-      <section
-        {...(live ? { 'aria-live': 'polite' as const } : {})}
-        className={live ? 'cstage-copy' : 'mq-leaving'}
-      >
-        <Body c={c} />
-      </section>
+      {Preset ? (
+        <Preset c={c} live={live} />
+      ) : (
+        <>
+          <Brand c={c} />
+          <Copy live={live}>
+            <Body c={c} />
+          </Copy>
+        </>
+      )}
       {slot.frame ? (
         <>
           <i className="bloom" />

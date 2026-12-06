@@ -35,11 +35,21 @@ const FIXTURE: Record<
   failed: { tone: 'failed' },
 };
 
-export function MarqueeVisual({ name }: { name: string | null }) {
-  const scenario = MARQUEE_CASES.find((c) => c === name) ?? 'in';
+const ROWS = [
+  { label: 'Ticket', value: 'General' },
+  { label: 'Section', value: 'B' },
+  { label: 'Row', value: '12' },
+  { label: 'Seat', value: '7' },
+];
+
+export function MarqueeVisual({ params }: { params: URLSearchParams }) {
+  const scenario = MARQUEE_CASES.find((c) => c === params.get('case')) ?? 'in';
+  const preset = params.get('preset');
   return (
     <MarqueeScreen
       {...FIXTURE[scenario]}
+      preset={preset ?? undefined}
+      rows={ROWS}
       replay={1}
       brandName="Rain City Fit"
       logoUrl={null}
