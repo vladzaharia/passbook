@@ -441,3 +441,29 @@ describe('what stays a person', () => {
     );
   });
 });
+
+describe('PUT /entitlement-presets and the personal preset', () => {
+  const personalBody = async () => {
+    const { presets } = (await (
+      await send('GET', `${P}/entitlement-presets`, await person())
+    ).json()) as {
+      presets: { preset: string; revision: number; values: Record<string, number> }[];
+    };
+    const p = presets.find((x) => x.preset === 'personal');
+    return { preset: 'personal', expectedRevision: p?.revision, values: p?.values };
+  };
+
+  it('refuses a key', async () => {
+    const key = await platformKey(['platform:orgs']);
+    await expectProblem(
+      await send('PUT', `${P}/entitlement-presets`, key.headers, await personalBody()),
+      403,
+      'PERSON_REQUIRED',
+    );
+  });
+
+  it('lets a person write it', async () => {
+    const res = await send('PUT', `${P}/entitlement-presets`, await person(), await personalBody());
+    expect(res.status).toBe(200);
+  });
+});

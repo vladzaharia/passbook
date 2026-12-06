@@ -153857,7 +153857,7 @@
     },
     "/api/v1/me/passes/{id}/barcode": {
       "get": {
-        "summary": "Present one of my passes",
+        "summary": "Present one of my passes, barcode or LiveCode",
         "tags": [
           "me"
         ],
@@ -164711,6 +164711,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "UNAUTHENTICATED",
@@ -191171,6 +191172,7 @@
             "session": []
           }
         ],
+        "x-human-only": "apply",
         "x-platform-scope": "platform:orgs",
         "summary": "Change a preset, then move the organizations on it (a bounded number per call; repeat with no values to continue). A change that raises a feature for an organization needs a signed-in platform admin",
         "tags": [
@@ -204436,7 +204438,7 @@
     },
     "/api/v1/passes/{id}/rolling": {
       "post": {
-        "summary": "Start rolling wallet codes on a pass whose template rolls",
+        "summary": "Start LiveCode on a pass whose template rolls",
         "tags": [
           "passes"
         ],
@@ -288536,6 +288538,12 @@
     },
     "/api/v1/scan-staff/{id}/unlock-pin": {
       "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
         "summary": "Lift a staff member’s daily PIN lock",
         "tags": [
           "scan-staff"
@@ -288606,11 +288614,6 @@
           "resource": "scanStaff",
           "method": "unlockPin"
         },
-        "security": [
-          {
-            "session": []
-          }
-        ],
         "x-sign-in": "idp",
         "x-codes": [
           "CONSOLE_ACCESS_REQUIRED",
@@ -288632,6 +288635,12 @@
     },
     "/api/v1/scan-staff/reset-untagged": {
       "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
         "summary": "Ask everyone whose PIN predates PIN tags for a new PIN at their next sign-in",
         "tags": [
           "scan-staff"
@@ -288679,11 +288688,6 @@
           "resource": "scanStaff",
           "method": "resetUntagged"
         },
-        "security": [
-          {
-            "session": []
-          }
-        ],
         "x-sign-in": "idp",
         "x-codes": [
           "CONSOLE_ACCESS_REQUIRED",
@@ -300369,7 +300373,7 @@
     },
     "/p/{token}/barcode": {
       "get": {
-        "summary": "Present this pass barcode",
+        "summary": "Present this pass barcode or LiveCode",
         "tags": [
           "public"
         ],
