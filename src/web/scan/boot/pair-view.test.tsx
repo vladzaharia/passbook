@@ -68,4 +68,16 @@ describe('PairView', () => {
     expect(onStaff).toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Scan as Admin' })).toBeInTheDocument();
   });
+
+  it('lists Terms and Privacy as whole unbroken items with no separator to strand', () => {
+    render(<PairView onPair={vi.fn()} />);
+    const legal = screen.getByTestId('pair-legal');
+    expect(legal.textContent).not.toContain('|');
+    const items = Array.from(legal.children);
+    expect(items.map((el) => el.textContent)).toEqual([
+      'Terms: passbook.mobile/terms',
+      'Privacy: passbook.mobile/privacy',
+    ]);
+    for (const el of items) expect(el).toHaveClass('whitespace-nowrap');
+  });
 });

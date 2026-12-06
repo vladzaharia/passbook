@@ -7,12 +7,13 @@ import { BRAND as b2 } from './brand-marks/tag.ts';
 import { BRAND as b3 } from './brand-marks/quadcode.ts';
 import { BRAND as b4 } from './brand-marks/passprint.ts';
 import { BRAND as b5 } from './brand-marks/badgein.ts';
-import { BRAND as b6 } from './brand-marks/autoup.ts';
-import { BRAND as b7 } from './brand-marks/montage.ts';
-import { BRAND as b8 } from './brand-marks/marquee.ts';
-import { BRAND as b9 } from './brand-marks/lobby.ts';
-import { BRAND as b10 } from './brand-marks/askbuddy.ts';
+import { BRAND as b6 } from './brand-marks/greenlight.ts';
+import { BRAND as b7 } from './brand-marks/autoup.ts';
+import { BRAND as b8 } from './brand-marks/montage.ts';
+import { BRAND as b9 } from './brand-marks/marquee.ts';
+import { BRAND as b10 } from './brand-marks/lobby.ts';
 import { BRAND as b11 } from './brand-marks/rehearsal.ts';
+import { BRAND as b12 } from './brand-marks/askbuddy.ts';
 import type { BrandId, BrandMarkData } from './brand-marks/types.ts';
 
 export { BRAND_IDS, type BrandId, type BrandMarkData } from './brand-marks/types.ts';
@@ -24,10 +25,11 @@ export const BRAND_MARKS: Record<BrandId, BrandMarkData> = {
   "quadcode": b3,
   "passprint": b4,
   "badgein": b5,
-  "autoup": b6,
-  "montage": b7,
-  "marquee": b8,
-  "lobby": b9,
-  "askbuddy": b10,
+  "greenlight": b6,
+  "autoup": b7,
+  "montage": b8,
+  "marquee": b9,
+  "lobby": b10,
   "rehearsal": b11,
+  "askbuddy": b12,
 };

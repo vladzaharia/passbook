@@ -7,7 +7,13 @@ import sharp from 'sharp';
 import { BRAND_IDS, BRAND_MARKS } from '../src/generated/brand-marks.ts';
 import { PLAN_ICONS, ROW_ICONS } from '../src/generated/plan-icons.ts';
 import { EMAIL_TOKENS } from '../src/generated/resolved-tokens.ts';
-import { EMAIL_BRAND_ICON, EMAIL_MARK, EMAIL_SCHEMES, markPath } from '../src/shared/email-art.ts';
+import {
+  EMAIL_BRAND_EXCLUDED,
+  EMAIL_BRAND_ICON,
+  EMAIL_MARK,
+  EMAIL_SCHEMES,
+  markPath,
+} from '../src/shared/email-art.ts';
 
 const SHOWN = 32;
 const root = resolve(import.meta.dirname, '..');
@@ -35,6 +41,7 @@ for (const [kind, icons] of [
 const brandsDir = resolve(root, 'public/email/brands');
 mkdirSync(brandsDir, { recursive: true });
 for (const id of BRAND_IDS) {
+  if (EMAIL_BRAND_EXCLUDED.includes(id)) continue;
   const { ticket } = BRAND_MARKS[id];
   if (ticket) await write(brandsDir, id, ticket, EMAIL_BRAND_ICON.size);
 }

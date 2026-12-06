@@ -1,4 +1,5 @@
 /** Accepted passes in the visual gallery (`?visual=1&surface=accepted&case=`); width picks phone or tablet. */
+
 import { useState } from 'react';
 import type { ScanSession } from '../../shared/contracts/scan-session.ts';
 import { PHONE, useMediaQuery } from '../lib/media.ts';
@@ -8,20 +9,21 @@ import { useAccepted } from './accepted/use-accepted.tsx';
 import { ScanAppView } from './app.tsx';
 import { ScanStoreContext } from './machine/use-scan-machine.ts';
 import type { ScanRuntime } from './platform/runtime.ts';
+import { BarExtras } from './ui/bar-extras.tsx';
 import { CameraLayer } from './ui/camera-layer.tsx';
-import { DoorDock } from './ui/door-dock.tsx';
+
 import { useStaticStore } from './visual-tags.tsx';
 
 export const ACCEPTED_CASES = ['start', 'closed', 'open', 'one', 'error'] as const;
 export type AcceptedCase = (typeof ACCEPTED_CASES)[number];
 
 const NAMES = ['Day pass', 'Season pass', 'Guest pass'];
-const noop = () => undefined;
+const _noop = () => undefined;
 
 export function AcceptedVisual({ scenario }: { scenario: AcceptedCase }) {
   const store = useStaticStore();
   const phone = useMediaQuery(PHONE);
-  const [runtime] = useState(
+  const [_runtime] = useState(
     () =>
       ({
         store,
@@ -67,16 +69,7 @@ export function AcceptedVisual({ scenario }: { scenario: AcceptedCase }) {
         }
         buddy={<Buddy scene="scan" size="xl-scan" mood="flat" immediate />}
         strip={null}
-        dockRow={
-          <DoorDock
-            outcome={null}
-            runtime={runtime}
-            open={noop}
-            onError={noop}
-            handheld
-            accepted={acc.button}
-          />
-        }
+        extras={<BarExtras accepted={acc.button} />}
       />
       {acc.layer}
     </ScanStoreContext.Provider>

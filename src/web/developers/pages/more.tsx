@@ -2,7 +2,7 @@ import { DEV_COPY } from '../../../shared/copy/developers.ts';
 import { opUrl, PATHS } from '../../../shared/developers.ts';
 import { wbHref } from '../../../shared/workbench.ts';
 import { operations } from '../model/dates.ts';
-import { errorExample, errorFix, errorWhat } from '../model/error-example.ts';
+import { errorExample } from '../model/error-example.ts';
 import { pagePath } from '../model/markdown.ts';
 import type { ErrorEntry, Site } from '../model/types.ts';
 import { JsonBlock } from '../ui/code.tsx';
@@ -96,7 +96,7 @@ export function ErrorsIndex({ site }: { site: Site }) {
                           <a href={`${PATHS.errors}/${e.code}`}>{e.code}</a>
                         </td>
                         <td className="mono">{e.statusText ?? e.status ?? ''}</td>
-                        <td>{errorFix(e) || e.title}</td>
+                        <td>{e.fix}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -130,10 +130,11 @@ export function ErrorEntryView({ entry }: { entry: ErrorEntry }) {
         </a>
       </div>
       <h2 className="h2 mt8">What happened</h2>
-      <p className="mt2 prose">{errorWhat(entry)}</p>
+      <p className="mt2 prose">{entry.when}</p>
       <h2 className="h2 mt8">What to do</h2>
-      <p className="mt2 prose">{errorFix(entry)}</p>
+      <p className="mt2 prose">{entry.fix}</p>
       <h2 className="h2 mt8">Example</h2>
+      <p className="muted sm mt2">Base members. The detail varies, and some codes add members.</p>
       <div className="mt4">
         <JsonBlock json={errorExample(entry)} label={`${entry.code} problem+json`} />
       </div>

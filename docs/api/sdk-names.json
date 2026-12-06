@@ -1075,6 +1075,12 @@
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
+  "me.getMeAccess": {
+    "resource": "me.access",
+    "method": "retrieve",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
   "me.getMeApprovals": {
     "resource": "me.approvals",
     "method": "list",
@@ -2712,6 +2718,12 @@
   "scan.postScanHelpByIdClaim": {
     "resource": "terminal.help",
     "method": "acceptHelp",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanHelpByIdNotes": {
+    "resource": "terminal.help",
+    "method": "addHelpNote",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },

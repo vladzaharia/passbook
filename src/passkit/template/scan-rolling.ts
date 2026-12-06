@@ -1,6 +1,7 @@
 import { periodFor } from '../../shared/rolling-code.ts';
 import type { TemplateManifest } from '../types.ts';
-import { isRecord, type Report } from './scan-actions.ts';
+import { isRecord } from './manifest-schema.ts';
+import type { Report } from './scan-actions.ts';
 import { barcodeIsScanCode } from './scan-code-barcode.ts';
 
 /** `scan.rolling`: seconds between code changes. Apple (and Samsung until Dynamic QR) refresh no faster than 30 min; `periodFor` applies that floor. */

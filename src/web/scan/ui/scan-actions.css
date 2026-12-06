@@ -1,0 +1,196 @@
+/* Actions: the buttons that finish a scan live in the result sheet, under the verdict, not in the bar.
+   The bar keeps the input controls and a few round extras. */
+.scan-strip-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  position: relative;
+}
+/* The strip is 40 px; the tap area is 44. */
+.scan-strip-main::after {
+  content: "";
+  position: absolute;
+  inset-block: -2px;
+  inset-inline: 0;
+}
+.scan-strip-disc {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--sd-muted);
+}
+.scan-strip-text {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.scan-strip-title {
+  overflow: hidden;
+  color: var(--sd-strong);
+  font: 600 15px / 20px var(--pk-font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scan-strip-meta {
+  flex: none;
+  color: var(--sd-muted);
+  font: 500 13px / 16px var(--pk-font-sans);
+  white-space: nowrap;
+}
+.scan-strip-undo {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sd-accent);
+  font: 600 15px / 20px var(--pk-font-sans);
+  cursor: pointer;
+}
+.scan-dock-row {
+  display: flex;
+  gap: 8px;
+  height: 50px;
+}
+.scan-dock-btn {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 50px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--sd-fill-gray);
+  color: var(--sd-strong);
+  font: 600 17px / 22px var(--pk-font-sans);
+  cursor: pointer;
+}
+.scan-dock-btn {
+  white-space: nowrap;
+}
+/* Narrow phones: the label and its count fit on one line; the icon is the first thing to go. */
+@media (max-width: 420px) {
+  .scan-dock-icon-extra {
+    display: none;
+  }
+}
+.scan-dock-btn[data-variant="filled"] {
+  background: var(--sd-accent);
+  color: var(--scan-accent-on);
+}
+.scan-dock-btn[data-shape="square"] {
+  flex: none;
+  width: 50px;
+  padding: 0;
+}
+.scan-dock-btn[data-size="fixed"] {
+  flex: none;
+  width: 116px;
+}
+.scan-dock-btn[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--sd-accent);
+}
+.scan-dock-btn:disabled {
+  opacity: 1;
+  color: var(--sd-muted);
+  cursor: default;
+}
+/* A disabled primary keeps its words readable: muted on the gray fill, not a faded accent. */
+.scan-dock-btn[data-variant="filled"]:disabled {
+  background: var(--sd-fill-gray);
+  color: var(--sd-muted);
+  opacity: 1;
+}
+
+.scan-sheet-actions {
+  display: flex;
+  box-sizing: border-box;
+  height: auto;
+  gap: 8px;
+  flex: none;
+  padding: 12px max(16px, env(safe-area-inset-right, 0px)) 14px
+    max(16px, env(safe-area-inset-left, 0px));
+}
+.scan-sheet-actions:empty,
+.scan-actions-tray:empty {
+  display: none;
+}
+.scan-sheet-actions .scan-dock-btn {
+  height: 52px;
+  flex: 1;
+  border-radius: 16px;
+}
+.scan-sheet-actions .scan-dock-btn[data-shape="square"] {
+  width: 52px;
+}
+/* Without a card the actions rise as a tray above the bar. */
+.scan-actions-tray {
+  position: absolute;
+  z-index: var(--scan-z-dock);
+  inset-inline: 0;
+  inset-block-end: var(--bar-h);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px max(16px, env(safe-area-inset-right, 0px));
+  pointer-events: none;
+}
+.scan-actions-tray > * {
+  pointer-events: auto;
+}
+.scan-actions-tray .scan-dock-btn:not([data-variant="filled"]):not(:disabled) {
+  background: var(--scan-glass-solid);
+}
+.scan-actions-tray .scan-dock-row {
+  height: auto;
+}
+.scan-actions-tray .scan-dock-row:empty {
+  display: none;
+}
+.scan-bar-extras {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+  height: 48px;
+}
+.scan-bar-extras .scan-dock-btn {
+  flex: none;
+  height: 48px;
+  min-width: 48px;
+  padding-inline: 14px;
+  border-radius: 24px;
+  font: 600 15px / 20px var(--pk-font-sans);
+}
+.scan-bar-extras .scan-dock-btn[data-shape="square"] {
+  width: 48px;
+  padding: 0;
+}
+.scan-bar-extras:empty {
+  display: none;
+}
+.scan-actions-tray .scan-dock-strip {
+  padding: 4px 4px 4px 14px;
+  border-radius: 16px;
+  background: var(--scan-glass-solid);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.2);
+}

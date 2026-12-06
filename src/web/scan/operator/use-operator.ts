@@ -190,6 +190,8 @@ export function useOperator({
     lookup,
     results,
     activity,
+    linked: session.linked ?? [],
+    timeZone: session.scanner?.timeZone,
     problems,
     actions,
     open,

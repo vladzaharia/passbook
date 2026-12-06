@@ -84,6 +84,7 @@ POST /api/v1/me/passes/:id/lost-phone
 POST /api/v1/me/passes/:id/lost-phone
 POST /api/v1/me/passes/:id/lost-phone/confirmation
 POST /api/v1/me/passes/:id/lost-phone/confirmation
+GET /api/v1/me/access
 GET /api/v1/me/approvals
 GET /api/v1/me/approvals/:id
 GET /api/v1/me/approvals/:id
@@ -2556,6 +2557,10 @@ POST /api/v1/scan/help/:id/cancel
 POST /api/v1/scan/help/:id/cancel
 POST /api/v1/scan/help/:id/cancel
 POST /api/v1/scan/help/:id/cancel
+POST /api/v1/scan/help/:id/notes
+POST /api/v1/scan/help/:id/notes
+POST /api/v1/scan/help/:id/notes
+POST /api/v1/scan/help/:id/notes
 ALL /api/v1/scan/approvals/override
 ALL /api/v1/scan/approvals/override/*
 POST /api/v1/scan/approvals/override

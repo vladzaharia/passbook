@@ -1,0 +1,79 @@
+/* P3 Greeting: the Buddy beside the words on a wide screen, above them on a tall one. */
+.cstage .p3 .bdy {
+  flex-direction: row;
+  gap: var(--s8);
+  text-align: left;
+}
+.cstage .p3 .bdy .tx {
+  align-items: flex-start;
+  flex: 0 1 auto;
+}
+.cstage .p3 .gt-seat {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(var(--u) * 40);
+  max-height: 100%;
+}
+.cstage .p3 .bdy[data-kind="idle"] .gt-seat {
+  width: calc(var(--u) * 50);
+}
+.cstage .p3 .gt-seat .wl-buddy {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  translate: 0;
+  pointer-events: none;
+}
+.cstage .p3 .gt-mark .gl {
+  width: var(--gl);
+  height: var(--gl);
+}
+.cstage .p3 .gt-vrow {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+}
+.cstage .p3 .gt-vrow .gl {
+  width: calc(var(--mq-verdict) * 1.15);
+  height: calc(var(--mq-verdict) * 1.15);
+}
+.cstage .p3 .ln,
+.cstage .p3 .rv {
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+@media (max-aspect-ratio: 5 / 4) {
+  .cstage .p3 .bdy {
+    flex-direction: column;
+    gap: var(--s6);
+    text-align: center;
+  }
+  .cstage .p3 .bdy .tx {
+    align-items: center;
+  }
+  .cstage .p3 .gt-seat {
+    width: calc(var(--u) * 46);
+  }
+  .cstage .p3 .bdy[data-kind="idle"] .gt-seat {
+    width: calc(var(--u) * 30);
+  }
+  .cstage .p3 .ln,
+  .cstage .p3 .rv {
+    justify-content: center;
+    align-items: center;
+  }
+  .cstage .p3 .gt-vrow {
+    flex-direction: column;
+    gap: var(--s3);
+    justify-content: center;
+  }
+  .cstage .p3 .gt-vrow .gl {
+    width: var(--mq-verdict);
+    height: var(--mq-verdict);
+  }
+  .cstage .p3 .gt-vrow .hl {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+}

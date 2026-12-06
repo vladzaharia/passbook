@@ -9,6 +9,7 @@ import {
   RemovePassStartedSchema,
   ResendResponseSchema,
 } from '@/shared/contracts/me.ts';
+import { MyAccessSchema } from '@/shared/contracts/me-access.ts';
 import { MyApprovalSchema, MyApprovalsSchema } from '@/shared/contracts/my-approvals.ts';
 import { api, PAGE_FETCH_TIMEOUT_MS } from '../lib/api.ts';
 
@@ -16,6 +17,7 @@ export const myPassesKey = ['me', 'passes'] as const;
 export const myApprovalsKey = ['me', 'approvals'] as const;
 export const myEmailsKey = ['me', 'emails'] as const;
 export const mySessionsKey = ['me', 'sessions'] as const;
+export const myAccessKey = ['me', 'access'] as const;
 
 export const myPassesQuery = infiniteQueryOptions({
   queryKey: myPassesKey,
@@ -50,6 +52,11 @@ export const myEmailsQuery = queryOptions({
 export const mySessionsQuery = queryOptions({
   queryKey: mySessionsKey,
   queryFn: ({ signal }) => api.get('/api/v1/me/sessions', MySessionListSchema, { signal }),
+});
+
+export const myAccessQuery = queryOptions({
+  queryKey: myAccessKey,
+  queryFn: ({ signal }) => api.get('/api/v1/me/access', MyAccessSchema, { signal }),
 });
 
 export const requestRefresh = (id: string) =>

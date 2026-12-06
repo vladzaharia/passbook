@@ -36,7 +36,7 @@ export const ROWS: Record<string, Row> = {
       null,
     ),
     holder: o('Sign in to see this', 'Use the email your pass was sent to.', SIGN_IN),
-    staff: o('Scanner signed out', 'Sign in again, or ask a manager to let them in.', SIGN_IN),
+    staff: o('Scanner signed out', 'Sign in again, or get a Greenlight to let them in.', SIGN_IN),
     developer: o(
       'Unauthenticated',
       'Send a valid API key in the Authorization header.',
@@ -54,9 +54,9 @@ export const ROWS: Record<string, Row> = {
     holder: o(null, 'This page belongs to another account.', MY_PASSES, SWITCH),
     staff: o(
       'Not allowed',
-      'This device can’t do that. Ask a manager.',
+      'This device can’t do that. Get a Greenlight.',
       SCANNING,
-      act('manager-code', 'Use manager code'),
+      act('manager-code', 'Enter PIN'),
     ),
     developer: o('Forbidden', 'The key’s role or scope does not cover this call.'),
   },
@@ -169,7 +169,7 @@ export const ROWS: Record<string, Row> = {
       act('support', 'Contact support'),
       MY_PASSES,
     ),
-    staff: o('Not available here', 'Ask a manager.', SCANNING, null),
+    staff: o('Not available here', 'Get a Greenlight.', SCANNING, null),
     developer: o(
       'Unavailable for legal reasons',
       'This resource is blocked for legal reasons in the caller’s region.',
@@ -185,7 +185,7 @@ export const ROWS: Record<string, Row> = {
     holder: o(null, 'Try again in a moment.', RETRY, MY_PASSES),
     staff: o(
       'PassBook hit an error',
-      'Scan again. If it repeats, type the code or ask a manager.',
+      'Scan again. If it repeats, type the code or get a Greenlight.',
       SCAN,
       ENTER,
     ),
@@ -202,7 +202,12 @@ export const ROWS: Record<string, Row> = {
       OVERVIEW,
     ),
     holder: o('Not available yet', 'Your passes are not affected.', BACK, MY_PASSES),
-    staff: o('Not available on this scanner', 'Type the code or ask a manager.', SCANNING, ENTER),
+    staff: o(
+      'Not available on this scanner',
+      'Type the code or get a Greenlight.',
+      SCANNING,
+      ENTER,
+    ),
     developer: o(
       'Not implemented',
       'The API does not support this operation yet. The changelog lists what ships.',
@@ -216,7 +221,12 @@ export const ROWS: Record<string, Row> = {
       NOW,
       MY_PASSES,
     ),
-    staff: o('PassBook is not answering', 'Hold them and scan again, or ask a manager.', NOW, null),
+    staff: o(
+      'PassBook is not answering',
+      'Hold them and scan again, or get a Greenlight.',
+      NOW,
+      null,
+    ),
     developer: o(
       'Bad gateway',
       'An upstream service failed. Retry with backoff; check the status page.',
@@ -227,7 +237,12 @@ export const ROWS: Record<string, Row> = {
   'back-soon': {
     base: base('PassBook is unavailable right now', 'This page retries by itself.', NOW, STATUS),
     holder: o('Back shortly', 'Passes already in your wallet still work.', NOW, null),
-    staff: o('PassBook is not answering', 'Hold them and scan again, or ask a manager.', NOW, null),
+    staff: o(
+      'PassBook is not answering',
+      'Hold them and scan again, or get a Greenlight.',
+      NOW,
+      null,
+    ),
     developer: o(
       'Service unavailable',
       'Retry after the Retry-After interval; the status page has details.',
@@ -238,7 +253,12 @@ export const ROWS: Record<string, Row> = {
   'gateway-timeout': {
     base: base('PassBook took too long to answer', 'This page retries by itself.', NOW, STATUS),
     holder: o('This is taking too long', 'It tries again by itself.', NOW, null),
-    staff: o('PassBook is not answering', 'Hold them and scan again, or ask a manager.', NOW, null),
+    staff: o(
+      'PassBook is not answering',
+      'Hold them and scan again, or get a Greenlight.',
+      NOW,
+      null,
+    ),
     developer: o(
       'Gateway timeout',
       'An upstream service did not answer in time. Retry; writes with the same Idempotency-Key are safe.',
@@ -255,7 +275,7 @@ export const ROWS: Record<string, Row> = {
   maintenance: {
     base: base('Planned maintenance', 'This page reloads when PassBook is back.', NOW, STATUS),
     holder: o('Down for maintenance', 'Passes in your wallet still work.', NOW, null),
-    staff: o('Down for maintenance', 'Hold them, or ask a manager to let them in.', NOW, null),
+    staff: o('Down for maintenance', 'Hold them, or get a Greenlight to let them in.', NOW, null),
     developer: o('Maintenance', 'The API returns 503 with Retry-After.', NOW, STATUS),
   },
   'session-expired': {
@@ -265,7 +285,7 @@ export const ROWS: Record<string, Row> = {
       act('sign-in', 'Sign in again'),
       null,
     ),
-    staff: o('Signed out', 'Sign in with your badge or PIN.', SIGN_IN),
+    staff: o('Signed out', 'BadgeIn or enter your PIN.', SIGN_IN),
     developer: o('Session ended', 'Sign in again; API keys are not affected.'),
   },
   'old-browser': {

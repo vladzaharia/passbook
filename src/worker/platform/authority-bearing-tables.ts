@@ -91,6 +91,7 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_group_members',
   'scan_offline_reads',
   'scan_help_requests',
+  'scan_help_notes',
   'scan_badge_challenges',
   'scan_overrides',
   'scan_push_subscriptions',
@@ -100,6 +101,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'pass_bulk_runs',
   'pass_bulk_locks',
   'pass_views',
+  // Rehearsal practice (0561): per org, no mode (Test only), written by modules/rehearsal only.
+  'rehearsal_practice',
   'operations',
   // Usage metering (0250, 0251): written by the periods job, never by a grant.
   'pass_live_spans',
