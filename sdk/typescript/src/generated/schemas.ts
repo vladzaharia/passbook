@@ -21874,7 +21874,7 @@ export type ScanningSessionsDevicesCreateParams = {
 };
 
 export type ScanningSessionsDevicesKioskStatusResponse = {
-  screen: "welcome" | "goodbye" | "choose" | "partial" | "see_desk" | "locked" | "paused" | "closed" | "home" | null;
+  screen: "welcome" | "goodbye" | "choose" | "partial" | "see_desk" | "staff_approve" | "locked" | "paused" | "closed" | "home" | null;
   at: number | null;
   battery: {
     pct: number;
