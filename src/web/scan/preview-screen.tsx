@@ -86,6 +86,8 @@ export interface ScanPreviewScreenProps {
   onLookup?: () => void;
   /** A Manager's PIN let this through: the sub names them. */
   approvedBy?: string;
+  /** The input bar's left controls. */
+  controls?: ReactNode;
   /** Rendered inside the scan store: sheets that read it. */
   children?: ReactNode;
 }
@@ -167,6 +169,7 @@ export function ScanPreviewScreen({
   onLookup,
   approvedBy,
   look,
+  controls,
   children,
 }: ScanPreviewScreenProps) {
   const store = useStaticStore(recent, clock ?? Date.now());
@@ -189,6 +192,7 @@ export function ScanPreviewScreen({
         branding={branding}
         tint={tint}
         look={look}
+        controls={controls}
         {...(onRetract ? { onRetract } : {})}
         capsule={{
           name: scannerName,

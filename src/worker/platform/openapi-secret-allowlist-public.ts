@@ -147,6 +147,9 @@ export const PUBLIC: readonly Allowed[] = [
     },
   ),
   once('code', RESULT_CODE_OPS, 'result, status or error code', { at: [''] }),
+  once('code', ['scan.getScanAcceptedPasses'], 'fixed demo print code, never a pass code', {
+    at: ['card', 'paper'],
+  }),
   once('key', CONFIG_KEY_OPS, 'group, zone or linkage key', { at: [''] }),
   once('key', CONFIG_KEY_LIST_OPS, 'catalog, setting, group or zone key', { at: ['items'] }),
 

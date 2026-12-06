@@ -107,6 +107,38 @@ describe('api client', () => {
     expect((init.headers as Record<string, string>)['if-match']).toBe('"3"');
   });
 
+  it('takes the request id from the response header when the body has none', async () => {
+    const res = new Response(
+      JSON.stringify({ type: 't', title: 'Boom', status: 500, code: 'internal' }),
+      {
+        status: 500,
+        headers: { 'content-type': 'application/problem+json', 'x-request-id': 'hdr-1' },
+      },
+    );
+    const { api } = client(res);
+    const e = (await api.post('/x', Item, {}).catch((err: unknown) => err)) as ApiError;
+    expect(e.requestId).toBe('hdr-1');
+  });
+
+  it('drops a request id that is too long or has odd characters', async () => {
+    for (const id of ['x'.repeat(65), 'a b<script>']) {
+      const res = new Response(
+        JSON.stringify({ type: 't', title: 'Boom', status: 500, code: 'internal' }),
+        {
+          status: 500,
+          headers: { 'content-type': 'application/problem+json', 'x-request-id': id },
+        },
+      );
+      const { api } = client(res);
+      const e = (await api.post('/x', Item, {}).catch((err: unknown) => err)) as ApiError;
+      expect(e.requestId).toBeUndefined();
+    }
+    const ok = new Response('boom', { status: 502, headers: { 'cf-ray': '8a1b2c3d4e5f-SEA' } });
+    const { api } = client(ok);
+    const e = (await api.post('/x', Item, {}).catch((err: unknown) => err)) as ApiError;
+    expect(e.requestId).toBe('8a1b2c3d4e5f-SEA');
+  });
+
   it('maps problem+json to ApiError with code and field errors', async () => {
     const { api } = client(
       problemResponse(422, {

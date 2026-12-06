@@ -4179,6 +4179,14 @@
     "resource": "scanningSessions",
     "method": "downloadDoorGuide"
   },
+  "scanners.postScanningSessionsByIdStaffKitPocketCards": {
+    "resource": "scanningSessions",
+    "method": "downloadPocketCards"
+  },
+  "scanners.postScanningSessionsByIdStaffKitLobbyCard": {
+    "resource": "scanningSessions",
+    "method": "downloadLobbyCard"
+  },
   "scanners.postScanningSessionsByIdDevicesByDeviceIdType": {
     "resource": "scanningSessions.devices",
     "method": "setType"
@@ -4324,5 +4332,17 @@
     "method": "remove",
     "sdk": false,
     "reason": "Platform administration by a signed-in person with a step-up, not an integration."
+  },
+  "scan.getScanAcceptedPasses": {
+    "resource": "terminal.acceptedPasses",
+    "method": "list",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.getScanAcceptedPassesByTemplateIdAssetsByName": {
+    "resource": "terminal.acceptedPasses",
+    "method": "download",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
   }
 }

@@ -131,6 +131,10 @@ Work on your own branch from the foundation commit, in your own directories, wit
 | n8-sc (badges) | badge links, admin | `modules/scan/staff-admin-badges.ts` |
 | d (rolling) | rolling codes in passes | `modules/passes/rolling-*.ts`, `src/shared/contracts/holder-code.ts` |
 | e (badges) | personal badge PIN, portal | `modules/me/*badges*.ts` |
+| n8-sv (accepted) | accepted passes feed | `modules/scan/{accepted-passes,accepted-prints,routes-accepted}.ts` |
+| n8-p0 (accepted) | accepted passes contract, frozen like the rest of n8-p0 | `src/shared/contracts/scan-accepted.ts` |
+| n8-cc (accepted) | accepted passes feed, client | `src/web/scan/accepted/{feed-source,use-feed-source}*`, `src/web/scan/api/scan-api-accepted.ts` |
+| d (prints) | print spec samples | `modules/prints/pdf-spec-sample.ts`, `src/shared/{paper-drawing,barcode-drawing}.ts` |
 
 `modules/events` was built by the foundation (`migrations/0010_events.sql`, `recordPassEvent`, mode plumbing, scan codes) and passes to n1 after it. The streams' specs are in `docs/design/next-wave.md`; the scanner's are in `docs/design/scanner/` (start with `scanner-plan.md`).
 

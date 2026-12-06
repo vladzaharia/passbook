@@ -5,4 +5,7 @@ export const LIVE_CODE_COPY = {
   altText: (humanNumber: string): string => humanNumber,
   docs: 'LiveCode (`rolling`)',
   equation: 'LiveCode + PIN = High',
+  /** The scanner's result card. */
+  verified: 'LiveCode verified',
+  notVerified: 'LiveCode not verified',
 } as const;

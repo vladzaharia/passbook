@@ -1,4 +1,10 @@
 {
+  "ACCEPTED_SCOPE_INVALID": {
+    "title": "No usable passes",
+    "when": "The device's accepted templates are missing a release or hold an invalid pin.",
+    "fix": "Ask a manager to review the device's accepted passes.",
+    "retryable": false
+  },
   "ACTOR_CHANGED": {
     "title": "Access changed",
     "when": "The caller's access to the organization changed between the request starting and its write.",
@@ -3016,6 +3022,12 @@
     "when": "Another request changed the settings while yours ran.",
     "fix": "Fetch them with GET /api/v1/settings and send your change again.",
     "retryable": true
+  },
+  "STAFF_DEVICE_REQUIRED": {
+    "title": "Paired scanner required",
+    "when": "Only a paired scan device can read the accepted passes.",
+    "fix": "Open it from a paired scanner, not a key or a console session.",
+    "retryable": false
   },
   "STAFF_NAME_REQUIRED": {
     "title": "Name required",

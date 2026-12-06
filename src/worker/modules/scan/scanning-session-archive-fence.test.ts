@@ -44,7 +44,7 @@ describe('every write on an archived session is fenced', () => {
     await archive(s.id);
     const base = `/scanning-sessions/${s.id}`;
     const kitRequest = {
-      pieces: ['door_guide'],
+      pieces: ['door_guide', 'pocket_cards', 'kiosk_card'],
       stations: { door: 1 },
       cards: {},
       setup: {
@@ -103,6 +103,14 @@ describe('every write on an archived session is fenced', () => {
       ],
       'POST /api/v1/scanning-sessions/:id/staff-kit/door-guide': [
         `${base}/staff-kit/door-guide`,
+        kitRequest,
+      ],
+      'POST /api/v1/scanning-sessions/:id/staff-kit/pocket-cards': [
+        `${base}/staff-kit/pocket-cards`,
+        kitRequest,
+      ],
+      'POST /api/v1/scanning-sessions/:id/staff-kit/lobby-card': [
+        `${base}/staff-kit/lobby-card`,
         kitRequest,
       ],
     };

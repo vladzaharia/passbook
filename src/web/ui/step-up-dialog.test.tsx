@@ -113,7 +113,8 @@ describe('step-up states', () => {
   it('asks with Cancel and Continue, the primary focused, and names the action when given', async () => {
     await open({ signInUrl: '/auth/oidc/start', label: 'Rotating the token' });
     expect(screen.getByRole('alertdialog', { name: "Confirm it's you" })).toBeInTheDocument();
-    expect(screen.getByText('Rotating the token needs a recent sign-in.')).toBeInTheDocument();
+    expect(screen.getByText('This needs a recent sign-in.')).toBeInTheDocument();
+    expect(screen.getByText('Rotating the token')).toBeInTheDocument();
     expect(buttons()).toEqual(['Cancel', 'Continue with Polaris ID']);
     expect(screen.getByRole('button', { name: 'Continue with Polaris ID' })).toHaveFocus();
     expect(
@@ -158,7 +159,7 @@ describe('step-up states', () => {
     const store = await open();
     const rows = [
       ['waiting', "Confirm it's you", 'Finish in the Polaris ID window.', 'Open again', 'Cancel'],
-      ['confirmed', 'Confirmed', 'Good for 10 minutes.', 'Done', 'Close'],
+      ['confirmed', 'Confirmed', 'You can continue.', 'Done', 'Close'],
       [
         'not_confirmed',
         'Not confirmed',

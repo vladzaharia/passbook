@@ -19,8 +19,8 @@ export const KIOSK_COPY = {
   pass: {
     checking: 'Checking pass',
     greet: CUSTOMER_COPY.greet,
-    in: "You're checked in",
-    out: "You're checked out",
+    in: CUSTOMER_COPY.checkedIn,
+    out: CUSTOMER_COPY.checkedOut,
     bye: CUSTOMER_COPY.bye,
     stayed: CUSTOMER_COPY.stayed,
   },
@@ -102,7 +102,7 @@ export const KIOSK_COPY = {
     nCheckedIn: '{n} checked in',
     roomFor: 'Room for {n}',
     whoGoesIn: 'Who goes in?',
-    alreadyIn: 'Already in',
+    alreadyIn: CUSTOMER_COPY.holdHeadline,
   },
   failure: {
     seeDesk: CUSTOMER_COPY.refusedLine,

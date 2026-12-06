@@ -1,9 +1,9 @@
 import type { PassJson } from '../../../passkit/types.ts';
+import { drawPaperCode } from '../../../shared/paper-drawing.ts';
 import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';
 import { normalize } from '../../../shared/pass-view/index.ts';
 import { stateWordOption } from '../../../shared/state-word.ts';
 import { compileWallets } from '../../../web/channel-previews/wallet-kit.ts';
-import { drawPaperCode } from '../../../web/paper/drawing.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';

@@ -177,6 +177,13 @@ describe('the prerendered portal', () => {
     expect(bar).toContain(`href="${PATHS.reference}"`);
     expect(bar).not.toMatch(/href="\/(admin|account)?"/);
   });
+
+  it('carries the surface lockup: mark, name, bar and the Developers word', () => {
+    const bar = /<header data-menubar[\s\S]*?<\/header>/.exec(page(PATHS.home))?.[0] ?? '';
+    expect(bar).toMatch(/class="wl-lk"/);
+    expect(bar).toMatch(/wl-lk-bar/);
+    expect(bar).toMatch(/wl-lk-word[^>]*><span>Developers</);
+  });
 });
 
 describe('"On this page"', () => {

@@ -22581,6 +22581,7 @@ type ScanRecord struct {
 	StaffName        *string         `json:"staffName"`
 	APIKeyID         *string         `json:"apiKeyId,omitempty"`
 	ApprovedBy       *string         `json:"approvedBy"`
+	ApprovedFor      *string         `json:"approvedFor,omitempty"`
 	Method           string          `json:"method"`
 	Amount           *float64        `json:"amount"`
 	Before           any             `json:"before,omitempty"`
@@ -23813,11 +23814,12 @@ type ScanSummaryOverrides struct {
 }
 
 type ScanSummaryOverridesLatestItem struct {
-	ScanID     string  `json:"scanId"`
-	At         int64   `json:"at"`
-	StaffName  *string `json:"staffName"`
-	ApprovedBy *string `json:"approvedBy"`
-	Reason     *string `json:"reason"`
+	ScanID      string  `json:"scanId"`
+	At          int64   `json:"at"`
+	StaffName   *string `json:"staffName"`
+	ApprovedBy  *string `json:"approvedBy"`
+	ApprovedFor *string `json:"approvedFor,omitempty"`
+	Reason      *string `json:"reason"`
 }
 
 type ScanTemplateRef = map[string]any
@@ -25569,6 +25571,94 @@ type ScanningSessionsDownloadDoorGuideParamsSetupReplacedRows struct {
 }
 
 type ScanningSessionsDownloadDoorGuideParamsStations struct {
+	Door  *int64 `json:"door,omitempty"`
+	Desk  *int64 `json:"desk,omitempty"`
+	Kiosk *int64 `json:"kiosk,omitempty"`
+}
+
+type ScanningSessionsDownloadLobbyCardParams struct {
+	Pieces    []string                                        `json:"pieces"`
+	Stations  ScanningSessionsDownloadLobbyCardParamsStations `json:"stations"`
+	Cards     ScanningSessionsDownloadLobbyCardParamsCards    `json:"cards"`
+	Setup     ScanningSessionsDownloadLobbyCardParamsSetup    `json:"setup"`
+	Paper     string                                          `json:"paper"`
+	CardStock string                                          `json:"cardStock"`
+	Cover     string                                          `json:"cover"`
+	Size      string                                          `json:"size"`
+	Motif     string                                          `json:"motif"`
+	Greyscale *bool                                           `json:"greyscale,omitempty"`
+}
+
+type ScanningSessionsDownloadLobbyCardParamsCards struct {
+	Scanner *int64 `json:"scanner,omitempty"`
+	Desk    *int64 `json:"desk,omitempty"`
+	Kiosk   *int64 `json:"kiosk,omitempty"`
+	Manager *int64 `json:"manager,omitempty"`
+}
+
+type ScanningSessionsDownloadLobbyCardParamsSetup struct {
+	Roles           []string                                                 `json:"roles"`
+	Preset          string                                                   `json:"preset"`
+	ModulesOn       []string                                                 `json:"modulesOn"`
+	ModulesOff      []string                                                 `json:"modulesOff"`
+	HouseRules      []string                                                 `json:"houseRules"`
+	Contacts        []string                                                 `json:"contacts"`
+	ReplacedRows    ScanningSessionsDownloadLobbyCardParamsSetupReplacedRows `json:"replacedRows"`
+	RequirePractice string                                                   `json:"requirePractice"`
+}
+
+type ScanningSessionsDownloadLobbyCardParamsSetupReplacedRows struct {
+	Scanner []string `json:"scanner,omitempty"`
+	Desk    []string `json:"desk,omitempty"`
+	Kiosk   []string `json:"kiosk,omitempty"`
+	Manager []string `json:"manager,omitempty"`
+}
+
+type ScanningSessionsDownloadLobbyCardParamsStations struct {
+	Door  *int64 `json:"door,omitempty"`
+	Desk  *int64 `json:"desk,omitempty"`
+	Kiosk *int64 `json:"kiosk,omitempty"`
+}
+
+type ScanningSessionsDownloadPocketCardsParams struct {
+	Pieces    []string                                          `json:"pieces"`
+	Stations  ScanningSessionsDownloadPocketCardsParamsStations `json:"stations"`
+	Cards     ScanningSessionsDownloadPocketCardsParamsCards    `json:"cards"`
+	Setup     ScanningSessionsDownloadPocketCardsParamsSetup    `json:"setup"`
+	Paper     string                                            `json:"paper"`
+	CardStock string                                            `json:"cardStock"`
+	Cover     string                                            `json:"cover"`
+	Size      string                                            `json:"size"`
+	Motif     string                                            `json:"motif"`
+	Greyscale *bool                                             `json:"greyscale,omitempty"`
+}
+
+type ScanningSessionsDownloadPocketCardsParamsCards struct {
+	Scanner *int64 `json:"scanner,omitempty"`
+	Desk    *int64 `json:"desk,omitempty"`
+	Kiosk   *int64 `json:"kiosk,omitempty"`
+	Manager *int64 `json:"manager,omitempty"`
+}
+
+type ScanningSessionsDownloadPocketCardsParamsSetup struct {
+	Roles           []string                                                   `json:"roles"`
+	Preset          string                                                     `json:"preset"`
+	ModulesOn       []string                                                   `json:"modulesOn"`
+	ModulesOff      []string                                                   `json:"modulesOff"`
+	HouseRules      []string                                                   `json:"houseRules"`
+	Contacts        []string                                                   `json:"contacts"`
+	ReplacedRows    ScanningSessionsDownloadPocketCardsParamsSetupReplacedRows `json:"replacedRows"`
+	RequirePractice string                                                     `json:"requirePractice"`
+}
+
+type ScanningSessionsDownloadPocketCardsParamsSetupReplacedRows struct {
+	Scanner []string `json:"scanner,omitempty"`
+	Desk    []string `json:"desk,omitempty"`
+	Kiosk   []string `json:"kiosk,omitempty"`
+	Manager []string `json:"manager,omitempty"`
+}
+
+type ScanningSessionsDownloadPocketCardsParamsStations struct {
 	Door  *int64 `json:"door,omitempty"`
 	Desk  *int64 `json:"desk,omitempty"`
 	Kiosk *int64 `json:"kiosk,omitempty"`

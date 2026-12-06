@@ -27,8 +27,8 @@ final class TagSessionHandlerTests: XCTestCase {
 
     private let read: [String: Any] = ["id": "r1", "prompt": "Hold", "timeoutMs": 20_000]
 
-    func testClaimsTheThreeOpsAndAdvertisesTagProgramOnlyWhenNFCReads() {
-        XCTAssertEqual(handler.ops, ["tagSession", "apdu", "tagSessionEnd"])
+    func testClaimsTheOpsAndAdvertisesTagProgramOnlyWhenNFCReads() {
+        XCTAssertEqual(handler.ops, ["tagSession", "apdu", "tagSessionEnd", "tagSessionHold"])
         XCTAssertEqual(handler.features, ["tagProgram"])
         available = false
         XCTAssertEqual(handler.features, [])

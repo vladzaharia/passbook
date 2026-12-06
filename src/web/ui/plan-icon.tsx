@@ -12,6 +12,19 @@ export interface PlanIconProps {
   className?: string;
 }
 
+const SVG_TAGS = new Set([
+  'svg',
+  'g',
+  'path',
+  'circle',
+  'ellipse',
+  'line',
+  'polyline',
+  'rect',
+  'defs',
+  'mask',
+]);
+
 const parsed = new Map<string, ReactElement>();
 
 /**
@@ -23,7 +36,7 @@ function svgElement(markup: string, instance?: string): ReactElement {
   const hit = own ? undefined : parsed.get(markup);
   if (hit) return hit;
   if (own) markup = withUniqueIds(markup, instance);
-  const stack: { tag: string; props: Record<string, string>; kids: ReactNode[] }[] = [];
+  const stack: { tag: string; props: Record<string, unknown>; kids: ReactNode[] }[] = [];
   let root: ReactElement | undefined;
   for (const [, close, tag = '', attrs = '', self] of markup.matchAll(
     /<(\/?)([a-zA-Z]+)([^>]*?)(\/?)>/g,
@@ -37,9 +50,14 @@ function svgElement(markup: string, instance?: string): ReactElement {
       else root = el;
       continue;
     }
-    const props: Record<string, string> = {};
-    for (const [, name = '', value = ''] of attrs.matchAll(/([a-zA-Z:-]+)="([^"]*)"/g))
-      props[name.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())] = value;
+    const props: Record<string, unknown> = {};
+    if (!SVG_TAGS.has(tag)) throw new Error(`svg tag <${tag}> is not allowed`);
+    for (const [, name = '', value = ''] of attrs.matchAll(/([a-zA-Z][a-zA-Z0-9:-]*)="([^"]*)"/g)) {
+      if (name === 'style') props.style = styleObject(value);
+      else if (name === 'class') props.className = value;
+      else if (/^(data|aria)-/.test(name)) props[name] = value;
+      else props[name.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())] = value;
+    }
     if (!self) {
       stack.push({ tag, props, kids: [] });
       continue;
@@ -53,6 +71,31 @@ function svgElement(markup: string, instance?: string): ReactElement {
   if (!own) parsed.set(markup, root);
   return root;
 }
+
+const camel = (name: string) =>
+  name.startsWith('--') ? name : name.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
+
+/** Whether this browser parses the value; true where CSS.supports is missing (jsdom, SSR keep the last). */
+const supported = (property: string, value: string) => {
+  const css = (globalThis as { CSS?: { supports?: (p: string, v: string) => boolean } }).CSS;
+  return typeof css?.supports !== 'function' || css.supports(property, value);
+};
+
+/**
+ * `a:b;c:d` as a style object. A property written twice is a fallback then an upgrade (a hex, then
+ * color-mix()): the last value wins where the browser parses it, else the first.
+ */
+const styleObject = (css: string): Record<string, string> => {
+  const out: Record<string, string> = {};
+  for (const d of css.split(';')) {
+    const at = d.indexOf(':');
+    if (at < 0) continue;
+    const name = d.slice(0, at).trim();
+    const value = d.slice(at + 1).trim();
+    if (!(name in out) || supported(name, value)) out[name] = value;
+  }
+  return Object.fromEntries(Object.entries(out).map(([k, v]) => [camel(k), v]));
+};
 
 /** Two copies of an icon on one page must not share mask ids: `~<instance>` goes on every id and reference. */
 const withUniqueIds = (markup: string, instance: string): string =>
