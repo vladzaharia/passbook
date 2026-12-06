@@ -74,6 +74,7 @@ export interface ScanKit extends Kit {
   post(headers: Hdrs, path: string, body: unknown, ec?: ExecutionContext): Promise<Response>;
   get(headers: Record<string, string>, path: string): Promise<Response>;
   admin(userId?: string): Record<string, string>;
+  fake: ReturnType<typeof fakeAuth>;
 }
 let sequence = 0;
 /** Capture scanner and credential-keyset authority without retaining the raw CSRF secret. */
@@ -312,6 +313,7 @@ export async function setupScanKit(options: Parameters<typeof setupKit>[0] = {})
     get: (headers, path) =>
       Promise.resolve(app.request(`${ORIGIN}/api/v1/scan${path}`, { headers }, kit.env)),
     admin: (userId) => (userId ? fake.session({ userId, roles: ['user'] }) : fake.admin()),
+    fake,
   };
 }
 

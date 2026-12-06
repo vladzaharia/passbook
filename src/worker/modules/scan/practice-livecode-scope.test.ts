@@ -102,4 +102,30 @@ describe('LiveCode practice forcing stays on the Test mirror device', () => {
     expect((await counts()).scans).toBeGreaterThan(before.scans ?? 0);
     expect(await first(kit.env.DB, 'SELECT 1 x FROM scans LIMIT 1')).not.toBeNull();
   });
+
+  it('a pass with a rolling row is not forced', async () => {
+    const { device, codes } = await setup();
+    await run(
+      kit.env.DB,
+      `INSERT INTO pass_rolling (pass_id, org_id, mode, kek_version, iv, wrapped_dek, ciphertext, key_version, handle_ref, interval_s, created_at)
+       SELECT id, org_id, mode, 1, 'iv', 'dek', 'ct', 1, 'h1:lc-old', 600, 1 FROM passes WHERE id = ?`,
+      [codes.get('lc_old')?.id ?? ''],
+    );
+    const res = await kit.post(
+      device.headers,
+      '/resolve',
+      body(camera(codes.get('lc_old')?.code ?? '')),
+    );
+    expect(await reasonOf(res)).not.toBe('code_expired');
+  });
+
+  it('an API-key caller is not forced', async () => {
+    const { codes } = await setup();
+    const res = await kit.post(
+      kit.fake.apiKey({ orgId: kit.org.id, scopes: ['scans:write'], mode: 'test' }),
+      '/resolve',
+      body(camera(codes.get('lc_old')?.code ?? '')),
+    );
+    expect(await reasonOf(res)).not.toBe('code_expired');
+  });
 });
