@@ -7,6 +7,7 @@ import { accountPath, isActivePath } from '../../lib/nav.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
 import { personLabel } from '../../lib/person-label.ts';
 import { type AuthedSession, signOut } from '../../lib/session.ts';
+import { sayGoodbye } from '../brand-exit.ts';
 import { DropdownMenuItem } from '../dropdown-menu.tsx';
 import { AccountMenu, type LinkProps, type SpaceEntry } from './account-menu.tsx';
 
@@ -65,7 +66,7 @@ export function SignedInUserMenu({
       spaces={spaces}
       link={SpaLink}
       defaultOpen={defaultOpen}
-      onSignOut={() => void signOut(authed.csrfToken)}
+      onSignOut={() => void sayGoodbye('sign-out').then(() => signOut(authed.csrfToken))}
       extra={
         <>
           {scope.isError ? (

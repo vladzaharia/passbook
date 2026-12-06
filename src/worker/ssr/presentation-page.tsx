@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { OrgBrand } from '../../shared/contracts/brand.ts';
 import type { Mode } from '../../shared/contracts/common.ts';
+import type { LivePaint } from '../../shared/contracts/rolling-wallets.ts';
 import { HOLDER_COPY } from '../../shared/copy/holder.ts';
 import { escapeHtml } from '../../shared/html.ts';
 import {
@@ -59,6 +60,13 @@ body{margin:0;min-height:100dvh}
 [data-live][data-state=waiting] .live-cue{display:none}
 .live-cue [data-plate]{display:none;line-height:0}
 .live-cue .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.live-cue [data-lc-run]{--lp-t:.788;animation:lc-lap 4s linear infinite}
+.live-cue .lc-m,.live-cue .lc-core{transform-box:fill-box;transform-origin:center}
+.live-cue .lc:not(.lc-closed):not(.lc-rc) .lc-seg{stroke-dashoffset:calc((var(--o) - var(--lp-t))*100px)}
+.live-cue .lc:not(.lc-closed):not(.lc-rc) .lc-head{stroke-dashoffset:calc((-.042 - var(--lp-t))*100px)}
+@property --lp-t{syntax:'<number>';inherits:true;initial-value:0}
+@keyframes lc-lap{to{--lp-t:1}}
+@media (prefers-reduced-motion:reduce){.live-cue [data-lc-run]{animation:none}}
 .live-cue .lc-off :is(.lc-seg,.lc-head,.lc-glyph){stroke:var(--lc-offline,#6b7280)}
 .live-cue .lc-exp :is(.lc-seg,.lc-head,.lc-glyph){stroke:var(--lc-caution,#b45309)}
 [data-live][data-state=stale] .presentation-live img{opacity:.12}
@@ -77,6 +85,8 @@ export interface PresentationPageProps {
   barcode: PresentationBarcode | null;
   /** A rolling pass: no static code, a placeholder instead. */
   rolling?: boolean;
+  /** The org's LiveCode colours, resolved by the server; absent is Foil Run. */
+  livePaint?: LivePaint | null | undefined;
   orgName: string;
   /** The org's brand kit (`orgBrandOf`). */
   brand?: OrgBrand;
@@ -102,6 +112,7 @@ export function renderPresentationPage(props: PresentationPageProps): string {
       barcode={props.barcode}
       orgName={props.orgName}
       rolling={props.rolling ?? false}
+      livePaint={props.livePaint}
     />,
   );
   const saveable = Boolean(props.offline && props.barcode && !props.rolling);
