@@ -59,13 +59,6 @@
   border-top-right-radius: 0;
   border-bottom-left-radius: 0;
 }
-.scan-aim[data-checking] .scan-reticle {
-  border: 3px solid var(--sd-accent);
-  border-radius: 18px;
-}
-.scan-aim[data-checking] i {
-  visibility: hidden;
-}
 .scan-live-pill {
   position: absolute;
   top: clamp(384px, 54.5vh, 460px);

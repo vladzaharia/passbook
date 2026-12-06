@@ -13551,6 +13551,9 @@ class PassesVersionsDiffResponseChangesItem(_Model):
 class PlatformAdminsListItem(_Model):
     subject: str
     userId: str | None
+    name: str | None
+    email: str | None
+    pinned: bool
     source: _Literal["passbook", "polaris_id"] | str
     createdAt: int | None
     pending: bool
@@ -13562,6 +13565,9 @@ class PlatformAdminsListResponse(_Model):
 class PlatformAdminsListResponseItemsItem(_Model):
     subject: str
     userId: str | None
+    name: str | None
+    email: str | None
+    pinned: bool
     source: _Literal["passbook", "polaris_id"] | str
     createdAt: int | None
     pending: bool
@@ -16872,6 +16878,8 @@ class PlatformGroupsMembersCreateResponse(_Model):
     id: str
     subject: str
     userId: str | None
+    name: str | None
+    email: str | None
     source: _Literal["manual", "invitation", "derived"] | str
     createdAt: int
 
@@ -16882,6 +16890,8 @@ class PlatformGroupsMembersListItem(_Model):
     id: str
     subject: str
     userId: str | None
+    name: str | None
+    email: str | None
     source: _Literal["manual", "invitation", "derived"] | str
     createdAt: int
 
@@ -16893,6 +16903,8 @@ class PlatformGroupsMembersListResponseItemsItem(_Model):
     id: str
     subject: str
     userId: str | None
+    name: str | None
+    email: str | None
     source: _Literal["manual", "invitation", "derived"] | str
     createdAt: int
 
@@ -17038,6 +17050,7 @@ class PlatformIdpRetrieveResponse(_Model):
     lastScimAt: int | None
     drift: _Dict[str, int]
     breakerOpen: bool
+    protectedMembers: bool | None
 
 class PlatformIdpRetrieveResponseBudgetValue(_Model):
     day: float
@@ -18654,6 +18667,9 @@ class PlatformUsersAccessRetrieveResponse(_Model):
     userId: str
     connected: bool
     platformAdmin: bool
+    adminGrant: bool
+    adminPending: bool
+    inUsersGroup: bool
     disabled: bool
     linked: bool
     account: PlatformUsersAccessRetrieveResponseAccount
@@ -19083,6 +19099,9 @@ class PlatformUsersRolesRemoveExternalResponse(_Model):
     userId: str
     connected: bool
     platformAdmin: bool
+    adminGrant: bool
+    adminPending: bool
+    inUsersGroup: bool
     disabled: bool
     linked: bool
     account: PlatformUsersRolesRemoveExternalResponseAccount
@@ -19125,6 +19144,9 @@ class PlatformUsersRolesSetResponse(_Model):
     userId: str
     connected: bool
     platformAdmin: bool
+    adminGrant: bool
+    adminPending: bool
+    inUsersGroup: bool
     disabled: bool
     linked: bool
     account: PlatformUsersRolesSetResponseAccount
@@ -24200,6 +24222,7 @@ class ScanningSession(_Model):
     hold: _Dict[str, _Any] | None = None
     window: ScanningSessionWindow | None = None
     remoteApprovals: bool
+    requirePractice: _Literal["off", "offer", "required"] | str
     createdAt: int
     updatedAt: int
     deviceCount: int
@@ -24234,6 +24257,7 @@ class ScanningSessionDetail(_Model):
     hold: _Dict[str, _Any] | None = None
     window: ScanningSessionDetailWindow | None = None
     remoteApprovals: bool
+    requirePractice: _Literal["off", "offer", "required"] | str
     createdAt: int
     updatedAt: int
     deviceCount: int

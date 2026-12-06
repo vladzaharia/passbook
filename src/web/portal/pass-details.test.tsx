@@ -53,14 +53,15 @@ describe('PassDetails: the card’s back on the page', () => {
     },
   );
 
-  it('keeps the face’s overflow, additional info, links and any status-like label', () => {
+  it('keeps the face’s overflow, links and any status-like label, and drops additional info off a poster', () => {
     const v = view(crowded);
     const { container } = render(
       <PassDetails passJson={crowded} view={v} locale="en-US" now={NOW} />,
     );
     const text = container.textContent ?? '';
     expect(text).toContain('S e');
-    expect(text).toContain('Locker');
+    // Additional info is a poster-only section (layout.ts); a generic pass drops it.
+    expect(text).not.toContain('Locker');
     expect(text).toContain('Order status updates');
     expect(container.querySelector('a[href="https://example.com/help"]')).not.toBeNull();
     // Not the face's own fields.

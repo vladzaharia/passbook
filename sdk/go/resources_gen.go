@@ -1124,7 +1124,7 @@ func newPlatformGroupsMembersResource(c *core) *PlatformGroupsMembersResource {
 	}
 }
 
-// List List a group's members `GET /api/v1/platform/idp/groups/{key}/members`
+// List List a group's members. Names and emails are omitted for API-key callers. `GET /api/v1/platform/idp/groups/{key}/members`
 func (r *PlatformGroupsMembersResource) List(ctx context.Context, key string, query *PlatformGroupsMembersListQuery, opts ...RequestOption) *Pager[PlatformGroupsMembersListItem] {
 	return newPager[PlatformGroupsMembersListItem](r.c, call{method: "GET", path: "/api/v1/platform/idp/groups/" + pathEscape(key) + "/members", query: queryValues(query)}, "cursor", opts)
 }
@@ -1211,7 +1211,7 @@ func newPlatformAdminsResource(c *core) *PlatformAdminsResource {
 	}
 }
 
-// List Platform admins: PassBook grants, and accounts Polaris ID lists in the group that have none yet (`polaris_id`). `GET /api/v1/platform/idp/groups/platform_admin/members`
+// List Platform admins: PassBook grants, and accounts Polaris ID lists in the group that have none yet (`polaris_id`). Names and emails are omitted for API-key callers. `GET /api/v1/platform/idp/groups/platform_admin/members`
 func (r *PlatformAdminsResource) List(ctx context.Context, query *PlatformAdminsListQuery, opts ...RequestOption) *Pager[PlatformAdminsListItem] {
 	return newPager[PlatformAdminsListItem](r.c, call{method: "GET", path: "/api/v1/platform/idp/groups/platform_admin/members", query: queryValues(query)}, "cursor", opts)
 }

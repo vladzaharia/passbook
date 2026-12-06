@@ -27,14 +27,14 @@ const needs = () =>
 const type = (digits: string) =>
   fireEvent.change(screen.getByLabelText('6-digit code'), { target: { value: digits } });
 
-describe('Use manager code', () => {
+describe('Enter PIN', () => {
   it('offers the code with no name picked when staff sign-in is off', () => {
     const d = desk({ code: true });
     render(<VerdictCard outcome={needs()} desk={d} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Use manager code' }));
-    expect(screen.getByText('Manager code')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Enter PIN' }));
+    expect(screen.getByText('PIN')).toBeVisible();
     expect(
-      screen.getByText('Add stamp needs a manager.', { selector: '.scan-approval-verb' }),
+      screen.getByText('Add stamp needs a Greenlight.', { selector: '.scan-approval-verb' }),
     ).toBeVisible();
     expect(screen.queryByText('Manager')).toBeNull();
     const go = screen.getByRole('button', { name: 'Continue' });
@@ -46,12 +46,12 @@ describe('Use manager code', () => {
 
   it('keeps the named manager when staff sign-in is on', () => {
     render(<VerdictCard outcome={needs()} desk={desk({ code: false })} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Manager PIN' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Enter PIN' }));
     expect(screen.getByText('Manager')).toBeVisible();
     expect(
-      screen.getByText('Add stamp needs a manager.', { selector: '.scan-approval-verb' }),
+      screen.getByText('Add stamp needs a Greenlight.', { selector: '.scan-approval-verb' }),
     ).toBeVisible();
-    expect(screen.queryByText('Manager code')).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'PIN' })).toBeNull();
   });
 
   it('says how many tries are left, and reopens after a refused code', () => {

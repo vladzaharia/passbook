@@ -16,11 +16,14 @@ const COLUMNS = 'subject, user_id, added_at, state, refused_at';
 export const usersMemberOf = (db: D1Database, subject: string) =>
   first<UsersMemberRow>(db, `SELECT ${COLUMNS} FROM idp_users_member WHERE subject = ?`, [subject]);
 
-/** The members PassBook added and confirmed, for the members list. */
-export const usersMembers = (db: D1Database) =>
-  all<UsersMemberRow>(
+/** A page of the confirmed members with the person's name and email, one query. */
+export const usersMembersPage = (db: D1Database, limit: number, offset: number) =>
+  all<UsersMemberRow & { name: string | null; email: string | null }>(
     db,
-    `SELECT ${COLUMNS} FROM idp_users_member WHERE state = 'confirmed' ORDER BY added_at, subject`,
+    `SELECT m.subject, m.user_id, m.added_at, m.state, m.refused_at, u.name AS name, u.primary_email AS email
+     FROM idp_users_member m LEFT JOIN users u ON u.id = m.user_id
+     WHERE m.state = 'confirmed' ORDER BY m.added_at, m.subject LIMIT ? OFFSET ?`,
+    [limit, offset],
   );
 
 export const usersMemberOfUser = (db: D1Database, userId: string) =>

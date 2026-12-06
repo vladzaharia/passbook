@@ -27,6 +27,7 @@ const CASES: Record<
   badge: () => ({}),
   'badge-high': () => ({}),
   'badge-listen': () => ({ view: 'listen' }),
+  'badge-checking': () => ({ view: 'listen', step: 'checking' }),
   'badge-pin': () => ({ view: 'pin', step: 'pin', until: Date.now() + 42_000 }),
   'badge-wrong': () => ({
     view: 'listen',
