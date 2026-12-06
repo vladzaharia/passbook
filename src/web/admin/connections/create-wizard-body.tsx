@@ -161,6 +161,7 @@ export function CreateStepBody({
       <LifecycleFields
         value={life}
         onChange={setLife}
+        keepOnly={d.keepOnly}
         capabilities={info?.capabilities}
         defaultMinutes={d.defaultMinutes}
         error={shown ? d.lifeError : undefined}

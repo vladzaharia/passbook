@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { TimestampSchema } from './common.ts';
 
 /** Assurance ladder (badge sign-in D6). Low to top; the server derives it, no client states one. */
 export const ASSURANCE_LEVELS = ['low', 'medium', 'high', 'top'] as const;
@@ -162,4 +163,6 @@ export const StaffAssuranceSchema = z.object({
   via: ScanCredentialSchema.pick({ factor: true, pin: true }),
   /** Raised by a step-up; absent when none is live. */
   stepLevel: AssuranceLevelSchema.optional(),
+  /** When the live step-up lapses unless a gesture touches it; absent when none is live. */
+  stepUntil: TimestampSchema.optional(),
 });

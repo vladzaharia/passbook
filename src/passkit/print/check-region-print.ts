@@ -57,6 +57,9 @@ const sameKinds = (a: readonly string[], b: readonly string[]): boolean =>
     );
   });
 
+const holdsList = (k: string | undefined): boolean =>
+  k?.endsWith('=box') === true || k?.endsWith('=omit') === true;
+
 /**
  * Across the sizes of one format and face, each region keeps its declaration kind (and alias target)
  * and its baseline, deep-equal: an org stores one block list per region, so `from` ids must not
@@ -67,12 +70,12 @@ export function checkSizes(
   decls: ReadonlyMap<PlacedFace, Declared>,
   issues: PrintIssue[],
 ): void {
-  const first = new Map<string, { face: PlacedFace; kinds: string[]; lists: string }>();
+  const first = new Map<string, { face: PlacedFace; kinds: string[]; lists: string[] }>();
   for (const face of faces) {
     const d = decls.get(face);
     if (!d) continue;
     const kinds = BLOCK_REGIONS.map((r) => `${r}=${fingerprint(d.byRegion.get(r))}`);
-    const lists = BLOCK_REGIONS.map((r) => canon(face.ref.frame.baseline?.[r] ?? [])).join('|');
+    const lists = BLOCK_REGIONS.map((r) => canon(face.ref.frame.baseline?.[r] ?? []));
     const group = `${face.ref.format}/${face.ref.face}`;
     const base = first.get(group);
     if (!base) first.set(group, { face, kinds, lists });
@@ -82,7 +85,17 @@ export function checkSizes(
         at: at(face),
         detail: `regions differ from ${base.face.ref.size}: ${kinds.join(',')} against ${base.kinds.join(',')}`,
       });
-    else if (base.lists !== lists)
+    // An omitted region keeps its list, so it is compared; skipped only when the other size aliases the region or has no list.
+    else if (
+      lists.some((l, i) => {
+        if (l === base.lists[i]) return false;
+        const omits = kinds[i]?.endsWith('=omit') || base.kinds[i]?.endsWith('=omit');
+        if (!omits) return true;
+        return (
+          holdsList(kinds[i]) && holdsList(base.kinds[i]) && l !== '[]' && base.lists[i] !== '[]'
+        );
+      })
+    )
       issues.push({
         code: 'PRINT_REGION_SIZES',
         at: at(face),

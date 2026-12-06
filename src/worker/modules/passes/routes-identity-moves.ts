@@ -13,6 +13,7 @@ import type { AppBindings } from '../../platform/context.ts';
 import { BadRequestError, ForbiddenError } from '../../platform/errors.ts';
 import { idempotentJson, principalOf } from '../../platform/idempotency.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
+import { assertKeyMayReadOrg, keyOrgNotFound } from '../../platform/repo-own-personal.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { operationIdFor } from '../operations/start.ts';
@@ -62,6 +63,7 @@ register(
   async (c) => {
     const q = c.req.valid('query');
     const { toBrandId, brandId, ...rest } = q;
+    await assertKeyMayReadOrg(serviceContext(c), c.var.auth, q.orgId, keyOrgNotFound);
     return c.json(
       await previewIdentityMove(serviceContext(c), {
         ...rest,
@@ -83,7 +85,14 @@ register(
     response: IdentityMoveListSchema,
     auth: { ...READ, key: true },
   },
-  async (c) => c.json(await listIdentityMoves(serviceContext(c), c.req.valid('query'))),
+  async (c) =>
+    c.json(
+      await listIdentityMoves(
+        serviceContext(c),
+        c.req.valid('query'),
+        c.var.auth?.kind === 'api_key',
+      ),
+    ),
 );
 
 register(

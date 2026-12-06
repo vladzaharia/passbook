@@ -35,7 +35,7 @@ export interface SummaryLine {
 }
 
 const ROLE = { door: 'Door', desk: 'Desk', manager: 'Manager' } as const;
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 function eventLine(e: EventDraft): string {
   const when = e.date ? `${formatCalendarDate(e.date)} ${e.opens}–${e.closes}` : '';
@@ -144,4 +144,15 @@ export function settingsLine(
     session.devices.some((d) => d.role === 'customer') ? 'Customer screen' : null,
   ].filter((p): p is string => p !== null);
   return parts.length > 0 ? parts.join(' · ') : null;
+}
+
+/** The org's device allowance with this setup's devices counted in; undefined when not metered. */
+export function deviceMeter(
+  plan: { limits: readonly { key: string; limit: unknown; used?: unknown }[] } | undefined,
+  devices: number,
+): { used: number; limit: number } | undefined {
+  const m = plan?.limits.find((l) => l.key === 'scanning.devices');
+  return m && typeof m.limit === 'number' && typeof m.used === 'number'
+    ? { used: m.used + devices, limit: m.limit }
+    : undefined;
 }

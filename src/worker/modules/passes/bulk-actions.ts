@@ -1,16 +1,25 @@
-import { AppError, ForbiddenError, NotFoundError, ValidationError } from '../../platform/errors.ts';
+import {
+  AppError,
+  ForbiddenError,
+  NotFoundError,
+  UnauthenticatedError,
+  ValidationError,
+} from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from './http.ts';
 import { resendEmail } from './pass-service-delivery.ts';
 import { removePass } from './remove.ts';
 import type { Pass } from './repo.ts';
 import { getPass } from './repo-read-pass.ts';
+import { isConnectionVoid, voidedByConnectionCheck } from './repo-void-source.ts';
 import { type ScopeArg, scopeOrg } from './scope.ts';
-import { type Actor, voidPass } from './service.ts';
+import { type Actor, unvoidPass, voidPass } from './service.ts';
 
 export interface BulkPassAction {
-  action: 'void' | 'send_email' | 'remove';
+  action: 'void' | 'unvoid' | 'send_email' | 'remove';
   message?: string | undefined;
+  /** Set when the selection used `voidedBy`: each write re-checks that the connection wrote the void. */
+  voidedBy?: { connectionId: string; since?: number | undefined } | undefined;
   ids: string[];
   orgId?: string;
 }
@@ -39,6 +48,47 @@ export async function selectBulkPasses(
   if (passes.some((pass) => pass.orgId !== orgId))
     throw new ValidationError('Choose passes of one organization.', [], 'ORG_MIXED');
   return { orgId, passes };
+}
+
+/** Restores one voided pass at the version the selection read; null when done, else the skip code. */
+async function unvoidOne(
+  ctx: ServiceContext,
+  actor: Actor,
+  pass: Pass,
+  voidedBy: BulkPassAction['voidedBy'],
+  scope: ScopeArg,
+  authority: TenantPassWrite | undefined,
+): Promise<string | null> {
+  if (pass.removedAt !== null) return 'PASS_REMOVED';
+  // Already active: nothing to restore, counted as done.
+  if (pass.status === 'active') return null;
+  const extraChecks = voidedBy
+    ? [voidedByConnectionCheck(pass.id, voidedBy.connectionId, voidedBy.since)]
+    : undefined;
+  try {
+    // The push goes out at commit, as a single unvoid's does, even with the void-reason check.
+    await unvoidPass(ctx, actor, pass.id, scope, authority, {
+      expectedVersion: pass.version,
+      dispatch: true,
+      ...(extraChecks ? { extraChecks } : {}),
+    });
+  } catch (error) {
+    if (!(error instanceof AppError)) throw error;
+    // A revoked caller or org ends the call, as it does for void.
+    if (error instanceof ForbiddenError || error instanceof UnauthenticatedError) throw error;
+    if (error.code !== 'VERSION_CONFLICT' && error.code !== 'SCAN_CONFIG_CHANGED')
+      return error.code;
+    // Name what moved: the pass (a newer version), else the void no longer being the connection's.
+    const now = await getPass(ctx.env.DB, pass.id);
+    if (now && now.version !== pass.version) return 'PASS_CHANGED';
+    if (
+      voidedBy &&
+      !(await isConnectionVoid(ctx.env.DB, pass.id, voidedBy.connectionId, voidedBy.since))
+    )
+      return 'VOID_REASON_CHANGED';
+    return error.code;
+  }
+  return null;
 }
 
 /**
@@ -82,6 +132,10 @@ export async function bulkPassAction(
       }
       if (pass.status === 'active') await voidPass(ctx, actor, pass.id, pinnedScope, authority);
       done++;
+    } else if (input.action === 'unvoid') {
+      const code = await unvoidOne(ctx, actor, pass, input.voidedBy, pinnedScope, authority);
+      if (code) skipped.push({ id: pass.id, code });
+      else done++;
     } else if (input.action === 'remove') {
       await removePass(ctx, actor, pass.id, { message: input.message }, pinnedScope, authority);
       done++;

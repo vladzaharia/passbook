@@ -1,9 +1,9 @@
-import { ArrowLeft } from 'lucide-react';
-import { type ReactNode, useEffect, useId, useRef } from 'react';
+import type { ReactNode } from 'react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
+import { SheetFrame } from '../../staff-sheet/sheet-frame.tsx';
 import './kiosk-panel.css';
 
-/** The guest panel's frame: a raised sheet over the attract screen, a back button, a title and an aside. */
+/** The guest panel's frame: the shared sheet frame over the attract screen, with Lobby's classes for its own rules. */
 export function PanelShell({
   title,
   onBack,
@@ -26,41 +26,22 @@ export function PanelShell({
   focusKey?: string | number;
   children: ReactNode;
 }) {
-  const id = useId();
-  const title$ = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (focusKey !== undefined) title$.current?.focus({ preventScroll: true });
-  }, [focusKey]);
   return (
-    <section
-      className="kpanel"
-      role="dialog"
-      aria-labelledby={id}
-      data-testid={testId}
-      data-fixed={fixed ? '' : undefined}
+    <SheetFrame
+      hostClass="kpanel"
+      testId={testId}
+      backTestId="kiosk-panel-back"
+      backLabel={KIOSK_COPY.walkIn.back}
+      title={title}
+      onBack={onBack}
+      aside={aside}
+      fixed={fixed}
+      foot={foot}
+      footClass="kpanel-foot kpanel-foot-row"
+      focusKey={focusKey}
     >
-      <header className="kpanel-head">
-        <button
-          type="button"
-          className="kpanel-back"
-          aria-label={KIOSK_COPY.walkIn.back}
-          data-testid="kiosk-panel-back"
-          onClick={onBack}
-        >
-          <ArrowLeft aria-hidden />
-        </button>
-        <h2 id={id} ref={title$} tabIndex={-1}>
-          {title}
-        </h2>
-        {aside}
-      </header>
-      <div className="kpanel-body">{children}</div>
-      {foot ? (
-        <div className="kpanel-foot kpanel-foot-row" data-solo="">
-          {foot}
-        </div>
-      ) : null}
-    </section>
+      {children}
+    </SheetFrame>
   );
 }
 

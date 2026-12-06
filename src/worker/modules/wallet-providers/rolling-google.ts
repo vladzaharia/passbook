@@ -4,14 +4,19 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { hasRolling, readRollingSealed } from '../passes/repo-rolling.ts';
 import { rollingKeyMaterial } from '../passes/rolling-keys.ts';
 import type { GoogleGenericProjection } from './google-projection.ts';
+import { googleInstanceHeld } from './repo-google-badge-saves.ts';
 import { getRollingEmitted, rollingFingerprint, setRollingEmitted } from './repo-rolling-google.ts';
+import { heldGoogleOverlay, runHoldSteps } from './rolling-google-hold.ts';
+import {
+  googleAlternateText,
+  withLiveCodeHero,
+  withLiveCodeModule,
+  withoutLiveCodeModule,
+} from './rolling-google-live-code.ts';
 
 export const ROLLING_WALLET_UNAVAILABLE = 'ROLLING_WALLET_UNAVAILABLE' as const;
 
-// Moves to passes/rolling-emit.ts when BL14 lands: `googleRollingKey` keeps this name and signature.
 // Only the per-pass Google (`G`) key may leave the server (bl11 F4). Nothing here logs key material.
-
-const hex = (b: Uint8Array) => [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
 
 interface RollingPassRef {
   id: string;
@@ -26,15 +31,6 @@ async function googleMaterial(ctx: ServiceContext, pass: RollingPassRef) {
   return { handle, key, intervalS: periodFor('G', row.intervalS) };
 }
 
-/** The handle and G key for the phone's own TOTP, or null when the pass does not roll. Not a mint. */
-export async function googleRollingKey(
-  ctx: ServiceContext,
-  pass: RollingPassRef,
-): Promise<{ handle: string; keyHex: string; intervalS: number } | null> {
-  const m = await googleMaterial(ctx, pass);
-  return m ? { handle: m.handle, keyHex: hex(m.key), intervalS: m.intervalS } : null;
-}
-
 /** Rolling replaces the static barcode: no `barcode`, a `rotatingBarcode` whose code the phone computes. */
 export function applyGoogleRolling(
   projection: GoogleGenericProjection,
@@ -43,7 +39,11 @@ export function applyGoogleRolling(
   const { barcode: _static, ...rest } = projection;
   return {
     ...rest,
-    rotatingBarcode: { ...rotating, renderEncoding: 'UTF_8', alternateText: '' },
+    rotatingBarcode: {
+      ...rotating,
+      renderEncoding: 'UTF_8',
+      alternateText: googleAlternateText(projection),
+    },
   } as GoogleGenericProjection;
 }
 
@@ -58,11 +58,21 @@ export async function googleRollingWrite(
   ctx: ServiceContext,
   op: { orgId: string; mode: string; passId: string; instanceId: string },
   projection: GoogleGenericProjection,
+  art: { candidateId?: string; classHero?: unknown } = {},
 ): Promise<GoogleRollingWrite> {
+  // A held badge (second Google save) stays INACTIVE with no code, whatever the seed is now.
+  if (await googleInstanceHeld(ctx.env.DB, op.instanceId)) {
+    await runHoldSteps(ctx, op.instanceId);
+    return {
+      projection: withoutLiveCodeModule(heldGoogleOverlay(projection)),
+      replaceCodes: true,
+      rolling: false,
+    };
+  }
   const m = await googleMaterial(ctx, { id: op.passId, orgId: op.orgId, mode: op.mode });
   if (!m) {
     const was = await getRollingEmitted(ctx.env.DB, op);
-    return { projection, replaceCodes: was, rolling: false };
+    return { projection: withoutLiveCodeModule(projection), replaceCodes: was, rolling: false };
   }
   ctx.log.info('wallet.google_rolling_emit', {
     orgId: op.orgId,
@@ -71,8 +81,20 @@ export async function googleRollingWrite(
     intervalS: m.intervalS,
   });
   const rotating = googleRotatingBarcode(m.handle, m.key, m.intervalS);
+  const withModule = withLiveCodeModule(applyGoogleRolling(projection, rotating));
+  // The compiler leads with LiveCode already; only a projection written without it can still lose a module here.
+  if (withModule.dropped)
+    ctx.log.info('wallet.google_rolling_module_dropped', {
+      orgId: op.orgId,
+      code: 'WALLET_GOOGLE_ROLLING_MODULE_DROPPED',
+    });
   return {
-    projection: applyGoogleRolling(projection, rotating),
+    projection: await withLiveCodeHero(
+      ctx,
+      { orgId: op.orgId, ...(art.candidateId ? { candidateId: art.candidateId } : {}) },
+      withModule.projection,
+      art.classHero,
+    ),
     replaceCodes: true,
     rolling: true,
   };
@@ -95,9 +117,10 @@ export async function googleRollingFingerprint(
   db: D1Database,
   p: { orgId: string; passId: string; instanceId: string },
 ): Promise<string | null> {
-  const f = await rollingFingerprint(db, p);
-  if (f) return f;
-  return (await getRollingEmitted(db, p)) ? 'r:off' : null;
+  const base =
+    (await rollingFingerprint(db, p)) ?? ((await getRollingEmitted(db, p)) ? 'r:off' : null);
+  // A held instance moves the request key, so the INACTIVE overlay is queued whether or not the seed moved.
+  return (await googleInstanceHeld(db, p.instanceId)) ? `${base ?? 'r'}:held` : base;
 }
 
 /** True, with a logged refusal, when the pass rolls: Samsung has no code for it. */

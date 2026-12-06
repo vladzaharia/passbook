@@ -47,7 +47,8 @@ export async function test(
   let httpStatus: number | null = null;
   try {
     await assertConnectionAuthority(sctx, authority);
-    const prep = await prepare(sctx, conn);
+    // A test removes nothing, so it lists without the linked refs.
+    const prep = await prepare(sctx, conn, { withLinked: false });
     await assertConnectionAuthority(sctx, authority);
     if (conn.connectorType === 'zapier') await assertLiveKey(sctx, conn);
     const outcome = (await prep.def.test?.(prep.cc)) ?? {

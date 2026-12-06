@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import type { ScanLiveRow } from '../../../../shared/contracts/scan-setups.ts';
 import type { ScanApi } from '../../api/scan-api.ts';
 import { useLetIn } from '../../live/monitor-desk.tsx';
+import { useDeskSignal } from '../../practice-ui/desk-signal.tsx';
 import type { ActivityItem } from './activity-model.ts';
 import type { Settled } from './problems-model.ts';
 
@@ -28,6 +29,7 @@ function liveRowOf(item: ActivityItem): ScanLiveRow {
  * (`useLetIn`), plus what this device has settled so far. `refresh` reloads the list after.
  */
 export function useProblemActions(api: ScanApi, who: string | null, refresh: () => void) {
+  const signal = useDeskSignal();
   const [settled, setSettled] = useState<ReadonlyMap<string, Settled>>(new Map());
   const settle = useCallback(
     (id: string, how: Settled['how']) =>
@@ -38,6 +40,7 @@ export function useProblemActions(api: ScanApi, who: string | null, refresh: () 
     api,
     (row) => {
       settle(row.id, 'let_in');
+      signal.answer('let_in', row.passId);
       refresh();
     },
     (row) =>
