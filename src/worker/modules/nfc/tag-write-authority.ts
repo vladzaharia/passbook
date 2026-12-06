@@ -59,12 +59,13 @@ export function writeGrant(
   a: WriteAuthority,
   checks: Check[] = [],
   tables: readonly string[] = ['nfc_tag_writes'],
+  codes: Record<string, string> = CODES,
 ): Grant {
   return grant(ctx, {
     purpose: 'org_mode.nfc.tag.write',
     principal: a.principal,
     checks: [...a.checks, ...checks],
-    codes: CODES,
+    codes,
     tables: [...tables],
   });
 }

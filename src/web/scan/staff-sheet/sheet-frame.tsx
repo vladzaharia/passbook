@@ -35,8 +35,9 @@ export function SheetFrame({
   children,
 }: {
   title: string;
-  onBack: () => void;
-  backLabel: string;
+  /** No back arrow when absent: the sheet's own Cancel is the way out. */
+  onBack?: () => void;
+  backLabel?: string;
   testId: string;
   backTestId?: string;
   hostClass?: string;
@@ -64,15 +65,17 @@ export function SheetFrame({
       data-fixed={fixed ? '' : undefined}
     >
       <header className="ssheet-head">
-        <button
-          type="button"
-          className="ssheet-back"
-          aria-label={backLabel}
-          data-testid={backTestId}
-          onClick={onBack}
-        >
-          <ArrowLeft aria-hidden />
-        </button>
+        {onBack ? (
+          <button
+            type="button"
+            className="ssheet-back"
+            aria-label={backLabel}
+            data-testid={backTestId}
+            onClick={onBack}
+          >
+            <ArrowLeft aria-hidden />
+          </button>
+        ) : null}
         <h2 id={id} ref={title$} tabIndex={-1}>
           {title}
         </h2>

@@ -24,7 +24,7 @@ export function CameraLayer({
   stage,
   out = false,
 }: {
-  /** The door is checking people out: dashed marks, and the pill says so. */
+  /** The door is checking people out: the pill says so. */
   out?: boolean;
   videoRef: { current: HTMLVideoElement | null };
   status: CameraStatus;
@@ -68,7 +68,6 @@ export function CameraLayer({
           className="scan-aim"
           aria-hidden={result || undefined}
           data-hidden={result || undefined}
-          data-checking={checking || undefined}
           data-direction={out ? 'out' : undefined}
         >
           <div className="scan-reticle" aria-hidden>
@@ -77,9 +76,7 @@ export function CameraLayer({
             <i />
             <i />
           </div>
-          {checking || out ? (
-            <p className="scan-live-pill">{checking ? 'Checking…' : SCAN_HANDHELD_COPY.aimOut}</p>
-          ) : null}
+          {out ? <p className="scan-live-pill">{SCAN_HANDHELD_COPY.aimOut}</p> : null}
         </div>
       ) : stage?.desk && stage.controls.camera === null ? null : (
         <CameraOffStage

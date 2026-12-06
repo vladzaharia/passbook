@@ -122,6 +122,77 @@ export async function writeKit() {
     f.kit.post(s.headers, `/tags/writes/${id}/complete`, { readback, lockApplied });
   const abort = (s: Scanner, id: string) =>
     f.kit.post(s.headers, `/tags/writes/${id}/abort`, { reason: 'cancelled' });
+  /** A write job on `s` for `passId` made by a person holding `role` (the creator's rights, not the device staff's). */
+  const personJob = async (s: Scanner, passId: string, role: 'manager' | 'pass_operator') => {
+    const live = await first<{ id: string }>(
+      db(),
+      "SELECT id FROM nfc_tag_jobs WHERE scanner_id = ? AND state IN ('pending', 'active')",
+      [s.id],
+    );
+    const now = f.kit.clock.now();
+    if (live)
+      await run(
+        db(),
+        "UPDATE nfc_tag_jobs SET state = 'cancelled', ended_at = ?, ended_by = 'system' WHERE id = ?",
+        [now, live.id],
+      );
+    const { fx, org } = f.kit;
+    const userId = fx.ids.id();
+    await run(db(), 'INSERT INTO users (id, primary_email, created_at) VALUES (?, ?, ?)', [
+      userId,
+      `${userId}@example.com`,
+      now,
+    ]);
+    const inv = fx.ids.id();
+    const roles = JSON.stringify([role]);
+    await run(
+      db(),
+      `INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at, accepted_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [inv, org.id, `${userId}@example.com`, roles, fx.ids.token(), now, now + 3_600_000, now],
+    );
+    const membershipId = fx.ids.id();
+    await run(
+      db(),
+      `INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
+      [membershipId, org.id, userId, inv, roles, now],
+    );
+    const o = await first<{ access_revision: number }>(
+      db(),
+      'SELECT access_revision FROM orgs WHERE id = ?',
+      [org.id],
+    );
+    const u = await first<{ access_revision: number }>(
+      db(),
+      'SELECT access_revision FROM users WHERE id = ?',
+      [userId],
+    );
+    const id = fx.ids.id();
+    await run(
+      db(),
+      `INSERT INTO nfc_tag_jobs (id, org_id, mode, kind, state, scanner_id, created_by_type, created_by_id,
+       created_by_name, creator_epoch, pass_id, binding, lock, target_count, created_at)
+     VALUES (?, ?, 'live', 'write', 'pending', ?, 'user', ?, 'Sam', ?, ?, 'pass', 'password', 1, ?)`,
+      [
+        id,
+        org.id,
+        s.id,
+        userId,
+        JSON.stringify({
+          kind: 'session',
+          membershipId,
+          userId,
+          roles: [role],
+          admin: false,
+          orgAccessRevision: o?.access_revision ?? 1,
+          userAccessRevision: u?.access_revision ?? 0,
+        }),
+        passId,
+        now,
+      ],
+    );
+    return id;
+  };
   const j = async <T = Body>(r: Response) => (await r.json()) as T;
-  return { f, db, uidOf, ntag, idem, staffed, jobFor, start, complete, abort, j };
+  return { f, db, uidOf, ntag, idem, staffed, jobFor, personJob, start, complete, abort, j };
 }

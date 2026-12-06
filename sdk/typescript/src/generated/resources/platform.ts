@@ -561,7 +561,7 @@ export class PlatformGroupsMembersResource {
     this.core = core;
   }
 
-  /** List a group's members `GET /api/v1/platform/idp/groups/{key}/members` */
+  /** List a group's members. Names and emails are omitted for API-key callers. `GET /api/v1/platform/idp/groups/{key}/members` */
   list(key: string, query?: PlatformGroupsMembersListQuery, options?: RequestOptions): PagePromise<PlatformGroupsMembersListResult> {
     return this.core.paginate({ method: 'GET', path: `/api/v1/platform/idp/groups/${encodeURIComponent(key)}/members`, query }, 'cursor', options);
   }
@@ -623,7 +623,7 @@ export class PlatformAdminsResource {
     this.core = core;
   }
 
-  /** Platform admins: PassBook grants, and accounts Polaris ID lists in the group that have none yet (`polaris_id`). `GET /api/v1/platform/idp/groups/platform_admin/members` */
+  /** Platform admins: PassBook grants, and accounts Polaris ID lists in the group that have none yet (`polaris_id`). Names and emails are omitted for API-key callers. `GET /api/v1/platform/idp/groups/platform_admin/members` */
   list(query?: PlatformAdminsListQuery, options?: RequestOptions): PagePromise<PlatformAdminsListResult> {
     return this.core.paginate({ method: 'GET', path: '/api/v1/platform/idp/groups/platform_admin/members', query }, 'cursor', options);
   }
