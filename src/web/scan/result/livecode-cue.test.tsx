@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../lib/test-utils.tsx';
 import { LIVE_CODE_CUE_COPY } from '../../../shared/copy/scan-livecode-cue.ts';
@@ -27,6 +27,13 @@ function motion(reduce: boolean) {
 }
 afterEach(() => vi.unstubAllGlobals());
 
+/** jsdom has no AnimationEvent, so the name is set on a plain event. */
+function animationEnd(el: Element, animationName: string) {
+  const e = createEvent.animationEnd(el);
+  Object.defineProperty(e, 'animationName', { value: animationName });
+  fireEvent(el, e);
+}
+
 const cue = () => screen.getByTestId('scan-livecode-cue');
 const okOutcome = (extra: Record<string, unknown>) =>
   fixtureOutcome('ok', null, { card: fixtureCard(), display: fixtureDisplay('ok'), ...extra });
@@ -47,9 +54,9 @@ describe('LiveCodeCue', () => {
   it('unfolds when its animation ends, and stays open', () => {
     motion(false);
     render(<LiveCodeCue outcome={{ liveCode: 'verified' }} admit />);
-    fireEvent.animationEnd(cue(), { animationName: 'lc-seal' });
+    animationEnd(cue(), 'lc-seal');
     expect(cue()).toHaveAttribute('aria-expanded', 'false');
-    fireEvent.animationEnd(cue(), { animationName: 'lcr-unfold' });
+    animationEnd(cue(), 'lcr-unfold');
     expect(cue()).toHaveAttribute('aria-expanded', 'true');
     expect(cue()).toHaveTextContent('LiveCode verified');
   });
@@ -66,7 +73,7 @@ describe('LiveCodeCue', () => {
     render(<LiveCodeCue outcome={{ liveCode: 'verified' }} admit />);
     fireEvent.click(cue());
     expect(cue()).toHaveAttribute('aria-expanded', 'true');
-    fireEvent.animationEnd(cue(), { animationName: 'lcr-unfold' });
+    animationEnd(cue(), 'lcr-unfold');
     fireEvent.click(cue());
     expect(cue()).toHaveAttribute('aria-expanded', 'false');
   });

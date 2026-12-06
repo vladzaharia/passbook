@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cueStatus, cueWords, type CueOutcome } from './livecode-cue-status.ts';
 import { CueMark } from './livecode-cue-mark.tsx';
@@ -22,11 +22,22 @@ export function LiveCodeCue({ outcome, admit }: { outcome: CueOutcome; admit: bo
   // Reduced motion shows the open end state at once; otherwise the unfold's animationend opens it.
   const [auto, setAuto] = useState(reduced);
   const [manual, setManual] = useState<boolean | null>(null);
+  const [btn, setBtn] = useState<HTMLButtonElement | null>(null);
+  // A native listener: React's onAnimationEnd is not wired where AnimationEvent is missing (jsdom).
+  useEffect(() => {
+    if (!btn) return;
+    const done = (e: Event) => {
+      if ((e as AnimationEvent).animationName === 'lcr-unfold') setAuto(true);
+    };
+    btn.addEventListener('animationend', done);
+    return () => btn.removeEventListener('animationend', done);
+  }, [btn]);
   if (!status) return null;
   const open = manual ?? auto;
   const { word, text } = cueWords(status);
-  const pill = (
+  const node = (
     <button
+      ref={setBtn}
       type="button"
       className="lcr"
       data-testid="scan-livecode-cue"
@@ -34,9 +45,6 @@ export function LiveCodeCue({ outcome, admit }: { outcome: CueOutcome; admit: bo
       data-expanded={manual === null && !auto ? undefined : String(open)}
       aria-expanded={open}
       onClick={() => setManual(!open)}
-      onAnimationEnd={(e) => {
-        if (e.animationName === 'lcr-unfold') setAuto(true);
-      }}
     >
       <span className="lcr-mark">
         <CueMark status={status} admit={admit && status === 'verified'} />
@@ -48,6 +56,6 @@ export function LiveCodeCue({ outcome, admit }: { outcome: CueOutcome; admit: bo
       </span>
     </button>
   );
-  if (!slot) return pill;
-  return slot.el ? createPortal(pill, slot.el) : null;
+  if (!slot) return node;
+  return slot.el ? createPortal(node, slot.el) : null;
 }
