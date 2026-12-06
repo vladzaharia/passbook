@@ -7,6 +7,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { credentialRefKeysetInitializeStmt } from '../passes/repo-credential-keyset.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { printCodeRefs } from '../prints/codes.ts';
+import { refuseOverQuadCap, typedQuadRefs } from '../quad-codes/caps.ts';
 import {
   type CredentialTombstoneSnapshot,
   captureCredentialTombstoneSnapshot,
@@ -30,6 +31,7 @@ import {
   type Candidate,
   candidatesOf,
 } from './repo-lookup.ts';
+import { byQuadRefStmt } from './repo-lookup-quad.ts';
 import { scanReadAuthority, scanReadFence } from './repo-read-authority.ts';
 import { type CandidateMatchInput, candidateCapacityStmt } from './repo-resolve-candidates.ts';
 import { rollingRowStmt } from './repo-rolling-marks.ts';
@@ -114,12 +116,14 @@ export async function planCandidateReads(
     );
     if (clean) {
       const printRefs = await printCodeRefs(ctx.env, actor.orgId, actor.mode, clean);
+      const quadRefs = await typedQuadRefs(ctx.env, actor.orgId, actor.mode, input);
       capacityInput = {
         scanCodeDigest,
         barcodeHash,
         lookupHash,
         serial: input.method === 'manual' ? clean : null,
         printRefs,
+        quadRefs,
       };
       if (scanCode && scanCodeDigest) {
         stmts.push(byScanCodeStmt(db, actor.orgId, scanCodeDigest, actor.mode));
@@ -131,6 +135,11 @@ export async function planCandidateReads(
       if (input.method === 'manual') {
         stmts.push(bySerialStmt(db, actor.orgId, clean, actor.mode));
         matchKinds.push('serial');
+      }
+      if (quadRefs.length > 0) {
+        await refuseOverQuadCap(ctx, actor.orgId, actor.mode);
+        stmts.push(byQuadRefStmt(db, actor.orgId, actor.mode, quadRefs));
+        matchKinds.push('quad');
       }
       if (printRefs.length > 0) {
         stmts.push(byPrintHashStmt(db, actor.orgId, printRefs, actor.mode));

@@ -8445,6 +8445,7 @@
         429
       ],
       "modules": [
+        "quad-codes",
         "scan"
       ]
     },

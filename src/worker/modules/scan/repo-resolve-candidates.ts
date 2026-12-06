@@ -11,6 +11,8 @@ export type CandidateMatchInput =
       serial: string | null;
       /** Keyed refs of a print code, one per live key version, when the input is shaped like one. */
       printRefs?: readonly string[];
+      /** Keyed refs of a typed QuadCode, one per live key version. */
+      quadRefs?: readonly string[];
     };
 
 /** Match the same credential alternatives used by candidate reads, over a `passes` row aliased `p`. */
@@ -39,6 +41,12 @@ export function candidateMatchPredicate(input: CandidateMatchInput): {
         `p.id IN (SELECT pass_id FROM pass_prints WHERE print_code_hash IN (${input.printRefs.map(() => '?').join(',')}))`,
       );
       params.push(...input.printRefs);
+    }
+    if (input.quadRefs?.length) {
+      matches.push(
+        `p.id IN (SELECT pass_id FROM pass_quad_codes WHERE org_id=p.org_id AND mode=p.mode AND retired_at IS NULL AND quad_ref IN (${input.quadRefs.map(() => '?').join(',')}))`,
+      );
+      params.push(...input.quadRefs);
     }
   }
   return { sql: matches.join(' OR '), params };

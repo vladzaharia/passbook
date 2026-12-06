@@ -33,7 +33,7 @@ import {
 } from './resolve-candidates.ts';
 import { channelVerdict } from './resolve-channels.ts';
 import { exitGate, mayExit, suspendedOf, unavailable } from './resolve-exit.ts';
-import { stop, type Waive, windowStop } from './resolve-policy.ts';
+import { liveQuadCandidates, stop, type Waive, windowStop } from './resolve-policy.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
 import { candidateTakesTag, levelAllows } from './tag-assurance.ts';
 import { tagCheck, tagTypeHolds } from './tag-confirm.ts';
@@ -121,15 +121,17 @@ async function evaluateObserved(
     )
   )
     return stop('refused', 'not_found', { stale: true });
-  const first = all[0];
+  const live = liveQuadCandidates(ctx, actor.orgId, all);
+  if (!live) return stop('refused', 'code_replaced');
+  const first = live[0];
   if (!first)
     return 'passId' in input ||
       !(await codeRotatedOut(ctx.env.DB, actor.orgId, actor.mode, refs.credentialTombstoneRefs))
       ? stop('refused', 'not_found')
       : stop('refused', 'code_replaced');
-  if (all.some((candidate) => !candidateCredentialSnapshotValid(candidate)))
+  if (live.some((candidate) => !candidateCredentialSnapshotValid(candidate)))
     return stop('refused', 'not_found', { stale: true });
-  const inMode = all.filter((candidate) => candidate.pass.mode === actor.mode);
+  const inMode = live.filter((candidate) => candidate.pass.mode === actor.mode);
   if (inMode.length === 0) {
     const otherMode = actor.mode === 'live' ? 'test' : 'live';
     if (

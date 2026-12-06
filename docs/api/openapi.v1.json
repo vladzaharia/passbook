@@ -247891,6 +247891,7 @@
           "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
+          "SCAN_TOO_MANY_MISSES",
           "STALE",
           "TAGS_OFF",
           "TAG_APPROVAL_REQUIRED",
