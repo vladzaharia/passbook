@@ -50,6 +50,8 @@ export interface Resolved {
   glyph: VGlyph | null;
   route?: Route | undefined;
   sub?: string | undefined;
+  /** The line above a hold word that is not already "One moment". */
+  kicker?: string | undefined;
   /** V4: which half is lit. */
   half?: 'l' | 'r' | undefined;
 }

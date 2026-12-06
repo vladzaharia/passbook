@@ -1,4 +1,8 @@
-import { CUSTOMER_COPY, CUSTOMER_VERDICT_COPY } from '../../../../shared/copy/scan-customer.ts';
+import {
+  CUSTOMER_COPY,
+  CUSTOMER_HOLD_KICKER,
+  CUSTOMER_VERDICT_COPY,
+} from '../../../../shared/copy/scan-customer.ts';
 import { SCREEN, type ScreenTone } from '../../result/screen-look.ts';
 import type { MarqueeExtras, Resolved, Route, VGlyph, VSlot, VStyle } from '../presets/types.ts';
 
@@ -39,13 +43,13 @@ const fill = (t: string, k: string, v: string) => t.replace(`{${k}}`, v);
 const firstName = (n?: string) => (n ?? '').trim().split(/\s+/)[0] ?? '';
 
 const GLYPHS: Record<VStyle, Record<'in' | 'out' | 'desk' | 'hold', VGlyph | null>> = {
-  v1: { in: 'check', out: 'door', desk: 'bell', hold: 'bell' },
+  v1: { in: 'check', out: 'door', desk: 'bell', hold: 'hand' },
   v2: { in: 'cc', out: 'door', desk: 'staff', hold: 'hand' },
   v3: { in: 'go', out: 'door', desk: 'bell', hold: 'hand' },
   v4: { in: 'go', out: 'door', desk: 'bell', hold: 'hand' },
-  v5: { in: 'wave', out: 'door', desk: 'bell', hold: 'bell' },
+  v5: { in: 'wave', out: 'door', desk: 'bell', hold: 'hand' },
   v6: { in: 'ticket', out: 'door', desk: 'staff', hold: 'hand' },
-  v7: { in: 'dopen', out: 'door', desk: 'hand', hold: 'hand' },
+  v7: { in: 'dopen', out: 'door', desk: 'staff', hold: 'hand' },
   v8: { in: 'go', out: 'door', desk: 'staff', hold: 'hand' },
   v9: { in: null, out: null, desk: null, hold: null },
 };
@@ -61,7 +65,10 @@ export function resolveVerdict(style: VStyle, tone: ScreenTone, x: MarqueeExtras
   const staffed = x.staffed !== false;
   const kind = slot === 'value' || slot === 'partial' ? 'in' : slot;
   const glyph = GLYPHS[style][kind];
-  if (kind === 'hold') return { slot, word: w.hold, glyph };
+  if (kind === 'hold') {
+    const kicker = w.hold.startsWith(CUSTOMER_HOLD_KICKER) ? undefined : CUSTOMER_HOLD_KICKER;
+    return { slot, word: w.hold, glyph, kicker, half: style === 'v4' ? 'r' : undefined };
+  }
   if (kind === 'desk') {
     const side = x.deskRoute === 'l' ? 'left' : x.deskRoute === 'r' ? 'right' : '';
     let word: string = w.desk;
@@ -74,8 +81,8 @@ export function resolveVerdict(style: VStyle, tone: ScreenTone, x: MarqueeExtras
   let route: Route | undefined;
   if (style === 'v3' || style === 'v4') {
     route = x.route ?? (style === 'v4' ? 'l' : 'a');
-    if (style === 'v3' && route !== 'a')
-      word = CUSTOMER_VERDICT_COPY.v3[route === 'l' ? 'left' : 'right'];
+    if (style === 'v4') route = route === 'r' ? 'r' : 'l';
+    if (route !== 'a') word = CUSTOMER_VERDICT_COPY[style][route === 'l' ? 'left' : 'right'];
   }
   if (style === 'v5') {
     const n = firstName(x.person);

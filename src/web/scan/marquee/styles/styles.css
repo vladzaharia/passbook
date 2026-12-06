@@ -125,8 +125,16 @@ html:not(.rm) .cstage .gl[class*="rt-"] svg {
 .cstage .hf[data-on] {
   background: var(--wv-wash);
 }
-.cstage .hf:not([data-on]) > * {
-  opacity: 0.4;
+.cstage .hf:not([data-on]) .hl,
+.cstage .hf:not([data-on]) .lab {
+  opacity: 0.85;
+}
+.cstage .kk {
+  margin: 0;
+  color: var(--ink2);
+  font-size: var(--mq-greet);
+  font-weight: 700;
+  line-height: 1.1;
 }
 .cstage .hf:not([data-on]) .gl {
   width: calc(var(--gl) * 0.8);

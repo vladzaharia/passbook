@@ -1,5 +1,6 @@
 import { CUSTOMER_REASON_SUB } from '../../../../shared/copy/scan-customer.ts';
 import { SCREEN_ANONYMOUS } from '../../result/screen-look.ts';
+import { ClockIcon } from '../glyphs.tsx';
 import type { LayerContent, LayerHooks } from '../presets/types.ts';
 import { VerdictGlyph } from './verdict-glyphs.tsx';
 
@@ -17,7 +18,7 @@ export function verdictLine(c: LayerContent, h: LayerHooks): string {
   if (v.slot === 'desk') return allowedSub(c);
   if (v.sub) return v.sub;
   if (SCREEN_ANONYMOUS.includes(c.tone)) return '';
-  return h.style === 'v1' ? c.note || '' : '';
+  return h.style === 'v1' || h.style === 'v8' ? c.note || '' : '';
 }
 
 /** V1 keeps the greeting under the word; every other style carries its own. */
@@ -39,6 +40,11 @@ export function VerdictBody({ c, h }: { c: LayerContent; h: LayerHooks }) {
         <VerdictGlyph name={v.glyph} route={v.route} partial={v.slot === 'partial'} />
       ) : null}
       <div className="tx">
+        {v.kicker ? (
+          <p className="kk stg" style={stg(0)}>
+            {v.kicker}
+          </p>
+        ) : null}
         <h1 className="hl stg word" style={stg(0)}>
           {v.word}
         </h1>
@@ -48,7 +54,8 @@ export function VerdictBody({ c, h }: { c: LayerContent; h: LayerHooks }) {
           </p>
         ) : null}
         {line ? (
-          <p className="sb stg" style={stg(2)}>
+          <p className={`${h.style === 'v8' && !v.sub ? 'ln' : 'sb'} stg`} style={stg(2)}>
+            {h.style === 'v8' && !v.sub ? <ClockIcon /> : null}
             {line}
           </p>
         ) : null}

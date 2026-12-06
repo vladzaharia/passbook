@@ -1,6 +1,7 @@
+import { CUSTOMER_COPY } from '../../../../shared/copy/scan-customer.ts';
 import { ResultSheet } from '../../result/result-sheet.tsx';
 import { SCREEN } from '../../result/screen-look.ts';
-import { Glyph } from '../glyphs.tsx';
+import { ClockIcon, Glyph } from '../glyphs.tsx';
 import { SLOT } from '../slots.ts';
 import { verdictGreet, verdictLine } from '../styles/verdict-body.tsx';
 import { VerdictGlyph } from '../styles/verdict-glyphs.tsx';
@@ -28,36 +29,63 @@ function SheetMark({ c, h }: { c: LayerContent; h: LayerHooks }) {
   return <div className="ld sm" aria-hidden="true" />;
 }
 
+/** The pass-fan mark: three tilted cards, the board's stand-in for the holder's passes. */
+function PassFan() {
+  return (
+    <span className="fan" aria-hidden="true">
+      <i />
+      <i />
+      <i />
+    </span>
+  );
+}
+
 /**
  * P5 Frame. The poster fills the display; every state is the scanner's ResultSheet at its compact
- * detent, docked at the bottom. The grabber is hidden here: a Screen never takes input.
+ * detent, floating centred above a bottom inset. The grabber is hidden here: a Screen never takes input.
  */
 export function FrameBody({ c, h }: { c: LayerContent; h: LayerHooks }) {
   const v = h.v;
   const r = c.receipt;
+  const kind = SLOT[c.tone].kind;
+  const idle = kind === 'idle';
   const word =
-    v?.slot === 'value' && r ? r.label : (v?.word ?? c.draft?.label ?? SCREEN[c.tone].title);
-  const sub =
     v?.slot === 'value' && r
-      ? r.value
-      : c.draft
-        ? c.draft.value
-        : v
-          ? verdictGreet(c, h) || verdictLine(c, h)
-          : '';
-  const kind = SLOT[c.tone].tone;
+      ? r.label
+      : idle
+        ? CUSTOMER_COPY.welcomeTo.replace('{name}', c.brandName)
+        : kind === 'offline'
+          ? SCREEN[c.tone].hint || CUSTOMER_COPY.reconnecting
+          : (v?.word ?? c.draft?.label ?? SCREEN[c.tone].title);
+  const greet = v && v.slot !== 'value' ? verdictGreet(c, h) : '';
+  const line =
+    v?.slot === 'value' && r ? r.value : c.draft ? c.draft.value : v ? verdictLine(c, h) : '';
+  const tone = SLOT[c.tone].tone;
   return (
     <>
       <Poster name={c.brandName} />
-      <div className="fsh">
+      <div className="fsh" data-idle={idle ? '' : undefined}>
         <ResultSheet resetKey={c.replay}>
-          <div className="scan-result fp-card" data-kind={kind || 'idle'}>
+          <div className="scan-result fp-card" data-kind={tone || 'idle'}>
             <div className="fp-row">
-              <SheetMark c={c} h={h} />
+              {idle || kind === 'reading' ? <PassFan /> : <SheetMark c={c} h={h} />}
               <div className="tx">
+                {v?.kicker ? <p className="kk">{v.kicker}</p> : null}
                 <h1 className="vw word">{word}</h1>
-                {sub ? <p className="gw">{sub}</p> : null}
+                {greet ? <p className="gw">{greet}</p> : null}
+                {line ? (
+                  <p className="gw ln">
+                    {v?.slot === 'in' ? <ClockIcon /> : null}
+                    {line}
+                  </p>
+                ) : null}
               </div>
+              {idle ? (
+                <p className="fp-hint">
+                  <i className="fp-scan" aria-hidden="true" />
+                  {CUSTOMER_COPY.holdCode}
+                </p>
+              ) : null}
             </div>
           </div>
         </ResultSheet>

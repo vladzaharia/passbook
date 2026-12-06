@@ -47,6 +47,37 @@ describe('verdict style map', () => {
     expect(resolveVerdict('v6', 'attention', { hold: true, lane: 'Lane 2' })?.sub).toBeUndefined();
     expect(resolveVerdict('v7', 'failed', {})?.glyph).toBe('dots');
   });
+  it('V4 word and arrow both come from the route', () => {
+    expect(resolveVerdict('v4', 'accepted', { route: 'l' })).toMatchObject({
+      word: 'Go left',
+      route: 'l',
+    });
+    expect(resolveVerdict('v4', 'accepted', { route: 'r' })).toMatchObject({
+      word: 'Go right',
+      route: 'r',
+    });
+    expect(resolveVerdict('v4', 'accepted', {})).toMatchObject({ word: 'Go left', route: 'l' });
+  });
+  it('hold is a hand with a One moment kicker unless the word already says it', () => {
+    for (const style of VSTYLES) {
+      const r = resolveVerdict(style, 'attention', { hold: true });
+      if (style !== 'v9') expect(r?.glyph).toBe('hand');
+      expect(r?.kicker !== undefined).toBe(!r?.word.startsWith('One moment'));
+    }
+    expect(resolveVerdict('v1', 'attention', { hold: true })).toMatchObject({
+      word: 'Already in',
+      kicker: 'One moment',
+    });
+  });
+  it('a desk call never resolves to the hold words or glyph', () => {
+    for (const style of VSTYLES) {
+      const desk = resolveVerdict(style, 'rejected', {});
+      const hold = resolveVerdict(style, 'attention', { hold: true });
+      expect(desk?.slot).toBe('desk');
+      expect(desk?.word).not.toBe(hold?.word);
+      if (style !== 'v9') expect(desk?.glyph).not.toBe(hold?.glyph);
+    }
+  });
   it('idle tones resolve to no verdict slot', () => {
     expect(resolveVerdict('v2', 'ready', {})).toBeNull();
   });

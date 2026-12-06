@@ -24,6 +24,7 @@ export function SplitBody({ c, h }: { c: LayerContent; h: LayerHooks }) {
             {v.glyph ? (
               <VerdictGlyph name={v.glyph} route={v.route} partial={v.slot === 'partial'} />
             ) : null}
+            {v.kicker ? <p className="kk">{v.kicker}</p> : null}
             <h1 className="hl stg word">{v.word}</h1>
           </>
         ) : (

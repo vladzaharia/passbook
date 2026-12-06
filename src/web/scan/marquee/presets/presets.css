@@ -117,23 +117,94 @@
 }
 .cstage .fsh {
   position: absolute;
-  left: var(--fw);
-  right: var(--fw);
-  bottom: var(--fw);
+  left: 0;
+  right: 0;
+  bottom: calc(var(--fw) * 2.5);
   z-index: 4;
   display: flex;
   justify-content: center;
+  padding-inline: var(--fw);
 }
+.cstage .fp .scan-sheet {
+  width: min(100%, 66.5%);
+}
+.cstage .fp .scan-grab,
 .cstage .fp .scan-result-grab {
   display: none;
 }
-.cstage .fp .scan-result.fp-card {
+.cstage .fp .scan-sheet .scan-result.fp-card,
+.cstage .fp .scan-sheet[data-detent] .scan-result.fp-card {
   --v-sheet: var(--wv-sheet, var(--stage));
-  padding: var(--s6) var(--s6) max(var(--s6), 24px);
+  max-height: none;
+  overflow: visible;
+  padding: var(--s6);
   background: var(--v-sheet);
   color: var(--ink);
   border: 1px solid var(--wv-frame, var(--pk-border, transparent));
-  border-bottom: 0;
+  border-radius: calc(var(--sheet-radius) * 1.25);
+}
+.cstage .fsh[data-idle] .scan-sheet {
+  width: min(100%, 94%);
+}
+.cstage .fsh[data-idle] .vw {
+  white-space: nowrap;
+  font-size: calc(var(--mq-verdict) * 0.55);
+}
+.cstage .fsh[data-idle] .tx {
+  flex: none;
+}
+.cstage .fsh[data-idle] .fp-row {
+  flex-wrap: wrap;
+}
+.cstage .fsh[data-idle] .fp-hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+.cstage .fp-hint {
+  white-space: nowrap;
+  font-size: calc(var(--mq-greet) * 0.8);
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin: 0 0 0 auto;
+  color: var(--ink2);
+  font-weight: 700;
+}
+.cstage .fp-scan {
+  flex: none;
+  width: calc(var(--mq-greet) * 1.6);
+  aspect-ratio: 1;
+  border: 3px solid var(--wv-frame, var(--ink));
+  border-radius: 6px;
+  opacity: 0.8;
+}
+.cstage .fan {
+  position: relative;
+  flex: none;
+  width: calc(var(--mq-verdict) * 1.5);
+  height: calc(var(--mq-verdict) * 1.2);
+}
+.cstage .fan i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 62%;
+  border-radius: 10px;
+  background: var(--wv-frame, var(--ink));
+  border: 2px solid var(--v-sheet, var(--stage));
+  transform-origin: 20% 90%;
+}
+.cstage .fan i:nth-child(1) {
+  opacity: 0.4;
+  transform: rotate(-12deg);
+}
+.cstage .fan i:nth-child(2) {
+  opacity: 0.7;
+  left: 16%;
+  transform: rotate(-2deg);
+}
+.cstage .fan i:nth-child(3) {
+  left: 32%;
+  transform: rotate(9deg);
 }
 .cstage .fp-row {
   display: flex;
@@ -167,14 +238,16 @@
   line-height: 1.1;
 }
 @media (max-aspect-ratio: 1 / 1) {
-  .cstage .fp .scan-result.fp-card {
-    min-height: 24vh;
-    display: flex;
-    align-items: center;
+  .cstage .fp .scan-sheet {
+    width: 100%;
   }
   .cstage .fp-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--s4);
+    flex-wrap: wrap;
+  }
+  .cstage .fp-hint {
+    white-space: normal;
+    font-size: var(--mq-greet);
+    margin: 0;
+    flex-basis: 100%;
   }
 }

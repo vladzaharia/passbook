@@ -21,6 +21,8 @@ export function layerHooks(c: LayerContent): LayerHooks | null {
   const v = resolveVerdict(style, c.tone as ScreenTone, c);
   const h: LayerHooks = { cls: `pr-${preset} vs-${style}`, style, v };
   if (v?.slot === 'partial') h.tone = 'warn';
+  const bare = v?.slot === 'hold' || v?.slot === 'offline';
+  if (bare) h.frame = false;
   if (preset === 'frame') {
     h.cls += ' fp';
     h.Body = FrameBody;
@@ -29,7 +31,7 @@ export function layerHooks(c: LayerContent): LayerHooks | null {
   if (style === 'v4' && SPLIT_KINDS.has(slot.kind)) {
     h.cls += ' split';
     h.bg = 'brand';
-    h.frame = Boolean(v) && slot.frame;
+    h.frame = Boolean(v) && slot.frame && !bare;
     h.Body = SplitBody;
     return h;
   }
