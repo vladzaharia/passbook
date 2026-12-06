@@ -59,3 +59,6 @@
 .badge-in-sub {
   color: var(--pk-text-muted);
 }
+.ssheet-head > h2:first-child {
+  grid-column: 1 / -1;
+}

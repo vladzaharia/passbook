@@ -1,6 +1,9 @@
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
+import { KIOSK_CASES } from '../../visual-kiosk.tsx';
+import type { KioskState } from '../types.ts';
+import { KioskStage } from './kiosk-stage.tsx';
 import { KIOSK_PANELS } from './panels.ts';
 import { SlateCard } from './slate.tsx';
 
@@ -28,6 +31,22 @@ describe('see-desk', () => {
       KIOSK_COPY.staff.badgePinTitle,
     ])
       expect(text).not.toContain(w);
+  });
+
+  it('a refused badge read shows a neutral word, never a reason or a lockout', () => {
+    for (const note of ['not_accepted', 'locked'] as const) {
+      const state = { ...KIOSK_CASES['see-desk']?.() } as KioskState;
+      const view = { screen: 'see_desk', staffNote: note } as const;
+      const { container, unmount } = render(
+        <KioskStage
+          state={{ ...state, screen: { ...(state.screen as object), view } as never }}
+          controller={{ dispatch: vi.fn(), read: vi.fn() }}
+          brand={{ name: 'Henry', logoUrl: null }}
+        />,
+      );
+      expect(container.textContent ?? '').not.toMatch(/pin|wrong|many|lock|attempt/i);
+      unmount();
+    }
   });
 
   it('closed and paused slates have no glyph', () => {

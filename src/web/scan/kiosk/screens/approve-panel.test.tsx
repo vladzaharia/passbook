@@ -32,18 +32,28 @@ describe('the details', () => {
   const approval = { grant: 'g', expiresAt: T0 + 9e4, staff: { name: 'Jamie K.' }, guest: GUEST };
 
   it('names the manager and the guest with the fixed reason line, and admits once', () => {
-    const dispatch = show({ ...approval, guest: { ...GUEST, at: T0 } });
+    const dispatch = show(approval);
     expect(screen.getByText('Jamie K.')).toBeTruthy();
     expect(screen.getByText('Sam P.')).toBeTruthy();
     expect(screen.getByText('Day pass')).toBeTruthy();
-    expect(screen.getByText(/Full right now · at /)).toBeTruthy();
+    expect(screen.getByText(A.reason.full)).toBeTruthy();
     fireEvent.click(screen.getByText(A.admit));
     expect(dispatch).toHaveBeenCalledWith({ type: 'approveAdmit' });
   });
 
-  it('shows no time when none is given', () => {
-    show(approval);
-    expect(screen.getByText(A.reason.full)).toBeTruthy();
+  it('shows the earlier time only for already_done and still_inside', () => {
+    show({ ...approval, guest: { ...GUEST, reason: 'already_done', at: T0 } });
+    expect(screen.getByText(/ · at /)).toBeTruthy();
+    cleanup();
+    show({ ...approval, guest: { ...GUEST, reason: 'full', at: T0 } });
+    expect(screen.queryByText(/ · at /)).toBeNull();
+  });
+
+  it('has no back arrow and no initials, and Cancel is off while an admit is in flight', () => {
+    show(approval, { busy: true });
+    expect(screen.queryByTestId('kiosk-approve-back')).toBeNull();
+    expect((screen.getByTestId('kiosk-approve-cancel') as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByText('JK')).toBeNull();
   });
 
   it('Cancel dispatches done', () => {

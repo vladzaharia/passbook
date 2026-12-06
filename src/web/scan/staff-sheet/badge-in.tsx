@@ -1,9 +1,9 @@
 import { IdCard } from 'lucide-react';
 import { KIOSK_COPY } from '../../../shared/copy/scan-kiosk.ts';
+import { BADGE_IN_COPY } from '../../../shared/copy/staff-sheet.ts';
 import { PinDots } from '../result/approval-parts.tsx';
 import { usePinDraft } from '../result/use-pin-draft.ts';
 import { Keypad } from '../ui/keypad.tsx';
-import { BADGE_IN_COPY } from './badge-in-copy.ts';
 import { STAFF_SHEET_IDLE_MS } from './idle.ts';
 import { SHEET_IDS, SheetButton, SheetFrame, type SheetIds, SheetNote } from './sheet-frame.tsx';
 import '../result/approval-tray.css';
@@ -85,7 +85,7 @@ export function BadgeIn({
       testId={testId}
       backTestId={ids.back}
       title={title}
-      onBack={onCancel}
+      onBack={purpose === 'approve' ? undefined : onCancel}
       backLabel={backLabel}
     >
       <div className="ssheet-pad badge-in">
@@ -119,7 +119,12 @@ export function BadgeIn({
             <SheetNote>{line}</SheetNote>
           </div>
         ) : null}
-        <SheetButton tone="quiet" onClick={onCancel} testId={ids.cancel}>
+        <SheetButton
+          tone="quiet"
+          onClick={onCancel}
+          disabled={purpose === 'approve' && busy}
+          testId={ids.cancel}
+        >
           {cancelLabel}
         </SheetButton>
       </div>

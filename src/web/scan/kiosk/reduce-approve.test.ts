@@ -146,3 +146,37 @@ describe('a guest pass on see-desk', () => {
       expect(dump).not.toContain(word);
   });
 });
+
+describe('a guest pass read with approves set', () => {
+  it('a plain answer gives no approve screen and no staff copy', () => {
+    const s = badgeRead(refused()).state;
+    const r = run(s, [
+      [
+        T0 + 12,
+        {
+          type: 'view',
+          epoch: s.epoch,
+          source: 'pass',
+          scanId: 'sc2',
+          view: { screen: 'welcome', greet: 'Sam' },
+        },
+      ],
+    ]);
+    expect(r.state.screen.s).toBe('view');
+    expect(JSON.stringify(r.state.screen)).not.toMatch(/approval|staff/);
+  });
+});
+
+describe('a failed grant call', () => {
+  it('a stale-coded failure keeps Admit off and does not resend', () => {
+    const s = sheet();
+    const r = run(s, [
+      [T0 + 12, { type: 'approveAdmit' }],
+      [T0 + 13, { type: 'approveFail', epoch: s.epoch, error: 'BADGE_CHALLENGE_INVALID' }],
+    ]);
+    const sc = r.state.screen;
+    expect(sc.s === 'approve' && sc.error).toBe('BADGE_CHALLENGE_INVALID');
+    const again = run(r.state, [[T0 + 14, { type: 'approveAdmit' }]]);
+    expect(again.effects).toEqual([]);
+  });
+});

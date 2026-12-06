@@ -1,8 +1,7 @@
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
+import { BADGE_IN_COPY } from '../../../../shared/copy/staff-sheet.ts';
 import { formatTime } from '../../../lib/format.ts';
-import { Avatar } from '../../result/approval-parts.tsx';
 import { BadgeIn } from '../../staff-sheet/badge-in.tsx';
-import { BADGE_IN_COPY } from '../../staff-sheet/badge-in-copy.ts';
 import { SheetButton, SheetFrame, SheetNote } from '../../staff-sheet/sheet-frame.tsx';
 import { useIdleClose } from '../../staff-sheet/use-idle-close.ts';
 import { STALE_CODE } from '../reduce-approve.ts';
@@ -61,14 +60,7 @@ export function ApprovePanel({
   const guest = approval.guest;
   const tz = state.config?.timeZone ?? 'America/Los_Angeles';
   return (
-    <SheetFrame
-      testId="kiosk-approve"
-      backTestId={IDS.back}
-      title={approval.staff?.name ?? ''}
-      aside={approval.staff ? <Avatar name={approval.staff.name} /> : null}
-      onBack={done}
-      backLabel={KIOSK_COPY.walkIn.back}
-    >
+    <SheetFrame testId="kiosk-approve" title={approval.staff?.name ?? ''}>
       <div className="ssheet-pad badge-in">
         {guest ? (
           <div className="badge-in-guest" data-testid="kiosk-approve-guest">
@@ -77,7 +69,9 @@ export function ApprovePanel({
             <p className="badge-in-sub">{guest.passType}</p>
             <p className="badge-in-sub">
               {A.reason[guest.reason]}
-              {guest.at ? ` · ${A.at.replace('{time}', formatTime(guest.at, tz))}` : ''}
+              {guest.at && (guest.reason === 'already_done' || guest.reason === 'still_inside')
+                ? ` · ${A.at.replace('{time}', formatTime(guest.at, tz))}`
+                : ''}
             </p>
           </div>
         ) : null}
@@ -89,7 +83,7 @@ export function ApprovePanel({
         >
           {A.admit}
         </SheetButton>
-        <SheetButton tone="quiet" onClick={done} testId={IDS.cancel}>
+        <SheetButton tone="quiet" onClick={done} disabled={screen.busy} testId={IDS.cancel}>
           {A.cancel}
         </SheetButton>
       </div>

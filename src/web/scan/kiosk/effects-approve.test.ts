@@ -19,7 +19,7 @@ function env(api: object) {
   return { e, events, scanSent };
 }
 const read = { t: 'scan', epoch: 1, code: 'B1', method: 'hid', approves: 'sc1' } as KioskEffect;
-const bad = () => new ScanApiError({ status: 400, code: 'VALIDATION', detail: 'x' });
+const bad = () => new ScanApiError({ status: 422, code: 'VALIDATION', detail: 'x' });
 
 describe('a badge read that approves', () => {
   it('goes out with the refused scanId and never becomes the scan staff are asked to admit', async () => {
@@ -37,6 +37,38 @@ describe('a badge read that approves', () => {
     expect(scan).toHaveBeenCalledTimes(2);
     expect(scan.mock.calls[1]?.[0]).not.toHaveProperty('approves');
     expect(events.at(-1)?.type).toBe('view');
+  });
+
+  it('keeps no refusal id after the fallback and takes the plain read as the newest scan', async () => {
+    const scan = vi.fn().mockRejectedValueOnce(bad()).mockResolvedValue({ screen: 'see_desk' });
+    const { e, events, scanSent } = env({ scan });
+    await runEffect(read, e);
+    expect(scanSent).toHaveBeenCalledWith('id-1');
+    expect(events.at(-1)).not.toHaveProperty('scanId');
+  });
+
+  it('is not resent on a 400, which is not the field being unknown', async () => {
+    const scan = vi
+      .fn()
+      .mockRejectedValue(new ScanApiError({ status: 400, code: 'VALIDATION', detail: 'x' }));
+    const { e } = env({ scan });
+    await runEffect(read, e);
+    expect(scan).toHaveBeenCalledTimes(1);
+  });
+
+  it('a guest pass read with approves set is the scan admit-last takes', async () => {
+    const scan = vi.fn().mockResolvedValue({ screen: 'welcome' });
+    const { e, scanSent, events } = env({ scan });
+    await runEffect(read, e);
+    expect(scanSent).toHaveBeenCalledWith('id-1');
+    expect(events.at(-1)).toMatchObject({ type: 'view', scanId: 'id-1' });
+  });
+
+  it('a refused badge read is not that scan', async () => {
+    const scan = vi.fn().mockResolvedValue({ screen: 'see_desk', staffNote: 'not_accepted' });
+    const { e, scanSent } = env({ scan });
+    await runEffect(read, e);
+    expect(scanSent).not.toHaveBeenCalled();
   });
 
   it('is not resent on another failure, and never read from the roster', async () => {
@@ -62,5 +94,18 @@ describe('the grant calls', () => {
       type: 'approveFail',
       error: 'BADGE_CHALLENGE_INVALID',
     });
+  });
+
+  it('a network or 5xx failure is never resent and reads as a stale grant', async () => {
+    for (const err of [
+      new TypeError('Failed to fetch'),
+      new ScanApiError({ status: 502, code: 'x', detail: 'x' }),
+    ]) {
+      const approve = vi.fn().mockRejectedValue(err);
+      const { e, events } = env({ approve });
+      await runEffect({ t: 'approve', epoch: 1, grant: 'g1' } as KioskEffect, e);
+      expect(approve).toHaveBeenCalledTimes(1);
+      expect(events.at(-1)).toMatchObject({ error: 'BADGE_CHALLENGE_INVALID' });
+    }
   });
 });

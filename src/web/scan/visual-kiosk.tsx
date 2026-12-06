@@ -196,7 +196,7 @@ export const APPROVE_CASES: Record<string, () => KioskState> = {
     approve({
       ...GRANT,
       staff: { name: 'Jamie K.' },
-      guest: { name: 'Sam P.', passType: 'Day pass', reason: 'full', at: T0 - 60_000 },
+      guest: { name: 'Sam P.', passType: 'Day pass', reason: 'full' },
     }),
   'approve-pin': () => approve({ ...GRANT, needsPin: true }),
 };
