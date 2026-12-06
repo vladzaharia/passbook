@@ -3,15 +3,10 @@ import type {
   KioskAcceptedPass,
   KioskScreenInfo,
 } from '../../../../shared/contracts/scan-kiosk-screen.ts';
-import {
-  AcceptedHere,
-  type AcceptedHereProps,
-  type AcceptedPass,
-  HowToScan,
-  type HowToScanProps,
-  mediaForWays,
-  type ScreenWay,
-} from '../../screen-modules/index.ts';
+import { AcceptedHere, type AcceptedHereProps } from '../../screen-modules/accepted.tsx';
+import { HowToScan, type HowToScanProps } from '../../screen-modules/howto.tsx';
+import { mediaForWays } from '../../screen-modules/media.ts';
+import type { AcceptedPass, ScreenWay } from '../../screen-modules/types.ts';
 
 const pass = (p: KioskAcceptedPass): AcceptedPass => ({
   key: p.key,
