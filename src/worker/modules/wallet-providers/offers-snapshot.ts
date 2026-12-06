@@ -6,7 +6,7 @@ import type { Pass } from '../passes/repo.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { getPassLifecycle } from '../passes/repo-remove.ts';
 import type { StoredPassJson } from '../passes/scan-code-at-rest.ts';
-import { openStored } from '../passes/stored-pass-json.ts';
+import { guestInputOf, openStored } from '../passes/stored-pass-json.ts';
 import { timedOrBuilt } from '../passes/timed-source.ts';
 import { canPresent } from '../public/presentation.ts';
 import { passJsonAtVersion } from '../public/repo.ts';

@@ -33,20 +33,6 @@ vi.mock('../nfc/lent-window.ts', async (importOriginal) => {
   };
 });
 
-const hook = vi.hoisted(() => ({ beforeDelete: undefined as (() => Promise<void>) | undefined }));
-vi.mock('./repo-guest-codes.ts', async (importOriginal) => {
-  const real = await importOriginal<typeof import('./repo-guest-codes.ts')>();
-  return {
-    ...real,
-    deleteOtherGuestCodes: async (...args: Parameters<typeof real.deleteOtherGuestCodes>) => {
-      const once = hook.beforeDelete;
-      hook.beforeDelete = undefined;
-      await once?.();
-      return real.deleteOtherGuestCodes(...args);
-    },
-  };
-});
-
 let kit: ScanKit;
 let fake: ReturnType<typeof fakeAuth>;
 let tpl: string;
