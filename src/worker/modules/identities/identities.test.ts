@@ -662,13 +662,13 @@ describe('db identity resolver', () => {
     const row = await getIdentityRow(env.DB, dto.id);
     if (!row) throw new Error('no identity row');
     clearIdentityKeyCache();
-    const pem = await loadIdentityKey(appEnv, row, () => 1_000);
+    const key = await loadIdentityKey(appEnv, row, () => 1_000);
     await run(
       env.DB,
       'UPDATE credentials SET ciphertext = zeroblob(64) WHERE id = (SELECT credential_id FROM signing_identities WHERE id = ?)',
       [dto.id],
     );
-    expect(await loadIdentityKey(appEnv, row, () => 2_000)).toBe(pem);
+    expect(await loadIdentityKey(appEnv, row, () => 2_000)).toBe(key);
     await expect(
       loadIdentityKey(appEnv, { ...row, revision: row.revision + 1 }, () => 2_000),
     ).rejects.toMatchObject({ code: 'IDENTITY_KEY_UNREADABLE' });
