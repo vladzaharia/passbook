@@ -8,10 +8,16 @@ import { sound } from '../sound/player.ts';
 import type { RedeemResult } from './auto-redeem.ts';
 import { useHelpDeepLink } from './deep-link.ts';
 import { type RequesterHelp, stageOf } from './requester.ts';
+import { isExpectedHelpError, logHelpError } from './help-log.ts';
 import { useHelp } from './use-help.ts';
 
 /** The approved line stays this long before the held verdict goes. */
 export const APPROVED_SHOWN_MS = 1500;
+
+/** A 404 or a dropped connection is expected (the next read decides); anything else is logged. */
+const failed = (code: string) => (error: unknown) => {
+  if (!isExpectedHelpError(error)) logHelpError(code, error);
+};
 
 export interface UseRequesterOptions {
   api: ScanApi;
@@ -80,7 +86,7 @@ export function useRequesterHelp(o: UseRequesterOptions): RequesterHelp {
   useEffect(() => {
     return () => {
       const { id, open } = live.current;
-      if (id && open) void store.cancel(id).catch(() => undefined);
+      if (id && open) void store.cancel(id).catch(failed('scan.help.cancel_failed'));
       setAskId(null);
       viewed.current = false;
       setRedeem(null);
@@ -109,11 +115,11 @@ export function useRequesterHelp(o: UseRequesterOptions): RequesterHelp {
         setAskId(r.id);
         setRang(store.getSnapshot().lastResponders);
       })
-      .catch(() => undefined)
+      .catch(failed('scan.help.raise_failed'))
       .finally(() => setBusy(false));
   }, [raise, store]);
   const cancel = useCallback(() => {
-    if (askId) void store.cancel(askId).catch(() => undefined);
+    if (askId) void store.cancel(askId).catch(failed('scan.help.cancel_failed'));
   }, [askId, store]);
 
   return { stage, busy, ask, cancel };

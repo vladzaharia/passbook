@@ -20,6 +20,7 @@ export function createCallManager(c: CallManagerDeps) {
   let lapsed = false;
   let calling: Promise<ScanHelpRequest> | null = null;
   const key = createRaiseKey(c.d.newKey);
+  const noteKey = createRaiseKey(c.d.newKey);
 
   /** The request, after a raise in flight settles; null when none is live. */
   async function liveId(): Promise<string | null> {
@@ -81,11 +82,18 @@ export function createCallManager(c: CallManagerDeps) {
       const live = await liveId();
       if (live) await c.change(() => c.d.api.cancelHelp(live));
     },
-    /** Adds a line to the request while it is live. */
+    /** Adds a line to the request while it is live. A retry of the same line keeps its key. */
     async addNote(note: string): Promise<void> {
       const live = await liveId();
       if (!live) return;
-      await c.d.api.addHelpNote(live, { body: note, idempotencyKey: c.d.newKey() });
+      const idempotencyKey = noteKey.forNote(`${live}:${note}`);
+      try {
+        await c.d.api.addHelpNote(live, { body: note, idempotencyKey });
+      } catch (error) {
+        noteKey.failed(error);
+        throw error;
+      }
+      noteKey.done();
       await c.refresh(live);
     },
   };

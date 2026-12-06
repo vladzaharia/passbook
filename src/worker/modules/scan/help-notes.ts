@@ -23,10 +23,11 @@ const noteOf = (n: HelpNoteRow, by: string): ScanHelpNote => ({
 /** The notes a request holds, oldest first; `by` is the requester device's name. */
 export async function helpNotesFor(
   ctx: ServiceContext,
+  orgId: string,
   requestId: string,
   by: string,
 ): Promise<ScanHelpNote[]> {
-  return (await helpNotesOf(ctx.env.DB, requestId)).map((n) => noteOf(n, by));
+  return (await helpNotesOf(ctx.env.DB, orgId, requestId)).map((n) => noteOf(n, by));
 }
 
 /**
@@ -46,7 +47,7 @@ export async function addHelpNote(
   if (actor.scanner.id !== row.requester_scanner_id)
     throw helpError('HELP_NOT_YOURS', 'This is not your request.');
   const by = actor.name;
-  const again = await helpNoteByKey(ctx.env.DB, id, req.idempotencyKey);
+  const again = await helpNoteByKey(ctx.env.DB, row.org_id, id, req.idempotencyKey);
   if (again) return noteOf(again, by);
   if (row.state === 'expired') assertLive(row);
   if (row.state !== 'open' && row.state !== 'claimed')
@@ -54,11 +55,11 @@ export async function addHelpNote(
   const note = { id: ctx.ids.id(), at: ctx.clock.now(), body: req.body };
   const written = await insertHelpNote(
     ctx.env.DB,
-    { ...note, requestId: id, idempotencyKey: req.idempotencyKey },
+    { ...note, orgId: row.org_id, requestId: id, idempotencyKey: req.idempotencyKey },
     HELP_NOTE_CAP,
   );
   if (!written) {
-    const raced = await helpNoteByKey(ctx.env.DB, id, req.idempotencyKey);
+    const raced = await helpNoteByKey(ctx.env.DB, row.org_id, id, req.idempotencyKey);
     if (raced) return noteOf(raced, by);
     throw helpError('HELP_LIMIT', 'This request holds as many notes as it can.');
   }

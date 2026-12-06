@@ -147,6 +147,23 @@ describe('Call manager: retries, cancel, expiry, notes', () => {
     });
     expect(api.helpDetail).toHaveBeenCalledWith('c1', expect.anything());
   });
+
+  it('keeps one key per note until it lands or is refused for good', async () => {
+    const { api, store } = setup();
+    api.raiseHelp.mockResolvedValue({ request: call(), responders: 1 } as never);
+    await store.raiseScannerHelp();
+    const keyOf = (n: number) => (api.addHelpNote.mock.calls[n]?.[1] as { idempotencyKey: string }).idempotencyKey;
+    api.addHelpNote.mockRejectedValueOnce(new ScanApiError({ status: 0, code: 'network' }));
+    await expect(store.addScannerHelpNote('jam')).rejects.toBeInstanceOf(ScanApiError);
+    await store.addScannerHelpNote('jam');
+    expect(keyOf(1)).toBe(keyOf(0));
+    await store.addScannerHelpNote('jam');
+    expect(keyOf(2)).not.toBe(keyOf(1));
+    api.addHelpNote.mockRejectedValueOnce(new ScanApiError({ status: 403, code: 'HELP_CLOSED' }));
+    await expect(store.addScannerHelpNote('again')).rejects.toBeInstanceOf(ScanApiError);
+    await store.addScannerHelpNote('again');
+    expect(keyOf(4)).not.toBe(keyOf(3));
+  });
 });
 
 describe('help store: inbox, receipts, step-up', () => {

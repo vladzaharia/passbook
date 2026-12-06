@@ -57,7 +57,7 @@ export async function helpDetail(
     deviceName,
     needsLevel: await needsLevelOf(ctx, actor, row),
     summary,
-    notes: await helpNotesFor(ctx, row.id, deviceName ?? 'Requester'),
+    notes: await helpNotesFor(ctx, row.org_id, row.id, deviceName ?? 'Requester'),
   };
 }
 
