@@ -3,7 +3,9 @@ import { all, first } from '../../platform/db.ts';
 // Linked refs of a snapshot connection (passes_connection_ref). The SQL text is built from the constants
 // below only; a parameter never switches a filter on or off.
 
-// The last six lines are the checks listPassesByRefs drops a pass on: one that fails them is never listed.
+// The last lines are the checks listPassesByRefs drops a pass on: one that fails them is never listed. The
+// keyset commitment is one row for the whole database: when it is malformed nothing is listed, so nothing
+// is missing either. A pass's transfer_pending is an EXISTS, always 0 or 1, so it needs no filter.
 const LIVE = `org_id = ? AND mode = 'live' AND connection_id = ? AND external_ref IS NOT NULL AND status = 'active'
   AND deleted_at IS NULL AND removed_at IS NULL AND test_data_quarantined = 0
   AND typeof(identity_id) = 'text' AND identity_id != ''
@@ -11,7 +13,9 @@ const LIVE = `org_id = ? AND mode = 'live' AND connection_id = ? AND external_re
   AND typeof(lifecycle_generation) = 'integer' AND lifecycle_generation >= 0
   AND typeof(template_id) = 'text' AND template_id != ''
   AND typeof(template_version) = 'text' AND template_version != ''
-  AND (release_id IS NULL OR release_id != '')`;
+  AND (release_id IS NULL OR release_id != '')
+  AND EXISTS (SELECT 1 FROM credential_ref_keyset k WHERE k.id = 1 AND typeof(k.commitment) = 'text'
+    AND length(k.commitment) = 64 AND k.commitment NOT GLOB '*[^0-9a-f]*')`;
 const NOT_FLAGGED = "AND sync_error_code IS NOT 'RECORD_MISSING'";
 // A pass in error was not listed cleanly; a flagged one stays eligible only when the policy voids it.
 const NO_ERROR = 'AND sync_error_code IS NULL';

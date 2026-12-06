@@ -90,6 +90,17 @@ describe('listUnseenRefsAfter', () => {
 });
 
 describe('countLinkedSeen', () => {
+  it('counts nothing while the credential keyset commitment is malformed, as listPassesByRefs lists nothing', async () => {
+    await pass('a', null);
+    expect(await counts()).toEqual({ linked: 1, seen: 0, unseen: 1 });
+    await run(kit.env.DB, 'DROP TRIGGER credential_ref_keyset_no_update', []);
+    for (const bad of ['xyz', 'A'.repeat(64), 'a'.repeat(63)]) {
+      await run(kit.env.DB, 'UPDATE credential_ref_keyset SET commitment = ?', [bad]);
+      expect(await counts()).toEqual({ linked: 0, seen: 0, unseen: 0 });
+      expect(await unseen()).toEqual([]);
+    }
+  });
+
   it('counts linked, seen at exactly since, and unseen', async () => {
     await pass('a', SINCE - 1);
     await pass('b', SINCE);
