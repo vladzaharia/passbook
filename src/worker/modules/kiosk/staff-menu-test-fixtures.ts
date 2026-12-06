@@ -1,8 +1,10 @@
 import { beforeEach } from 'vitest';
 import { fakeAuth } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
+import { macKeyVersion } from '../../platform/crypto.ts';
 import { all, run } from '../../platform/db.ts';
 import { createScannerStore } from '../scan/auth-store.ts';
+import { hashBadgePin } from '../scan/staff-pin-hash.ts';
 import { codeOf, key, ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 
@@ -62,6 +64,16 @@ export async function boundKiosk(
   settings: Record<string, unknown> = {},
 ) {
   const staff = await m.kit.staff(role);
+  if (role === 'manager')
+    await run(
+      m.kit.env.DB,
+      'UPDATE scan_staff SET badge_pin_hash = ?, badge_pin_set_at = 1, badge_pin_mac_version = ? WHERE id = ?',
+      [
+        await hashBadgePin(m.kit.env, staff.id, staff.pin, macKeyVersion(m.kit.env)),
+        macKeyVersion(m.kit.env),
+        staff.id,
+      ],
+    );
   const k = await pairKiosk(m.kit, m.templateId, kiosk, {
     staffId: staff.id,
     staffSeenAt: m.kit.clock.now() - 1_000,

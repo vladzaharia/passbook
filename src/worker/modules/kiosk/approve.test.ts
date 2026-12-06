@@ -1,14 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { setLimit } from '../../../../test/helpers/index.ts';
-import { KioskViewSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import { first } from '../../platform/db.ts';
 import { AppError } from '../../platform/errors.ts';
 import { scannerActor } from '../scan/actor.ts';
 import { type FlowKit, flowKit } from '../scan/badge-flow-test-fixtures.ts';
 import { seedRolling } from '../scan/rolling-test-fixtures.ts';
-import { codeOf, key } from '../scan/test-kit.ts';
+import { codeOf, key, proofedScanActor } from '../scan/test-kit.ts';
 import { redeemApproval } from './approve.ts';
-import { kioskSettings } from './lookup-test-fixtures.ts';
+import { approveHelpers } from './approve-test-fixtures.ts';
 
 let f: FlowKit;
 beforeEach(async () => {
@@ -16,42 +15,7 @@ beforeEach(async () => {
   await setLimit(f.db, f.kit.org.id, 'scanning.selfCheckIn', 1);
 });
 
-const kiosk = async (staffSignIn = true) => {
-  const s = await f.kit.scanner({
-    mode: 'live',
-    eventId: f.event.id,
-    deviceRole: 'kiosk',
-    templateIds: [f.templateId],
-    settings: { staffSignIn, kiosk: kioskSettings() },
-  });
-  return { id: s.id, headers: s.headers };
-};
-const view = async (res: Response) => KioskViewSchema.parse(await res.json());
-const scan = (k: Awaited<ReturnType<typeof kiosk>>, code: string, approves?: string) =>
-  f.post(k, '', {
-    code,
-    method: 'camera',
-    scanId: key(),
-    ...(approves ? { approves } : {}),
-  });
-
-/** A guest scans twice: the second is refused as already done. `scanId` names that refusal. */
-async function refused(k: Awaited<ReturnType<typeof kiosk>>) {
-  const pass = await f.kit.scanPass(f.templateId);
-  const code = codeOf(pass).code;
-  await scan(k, code);
-  f.kit.clock.advance(1000);
-  const scanId = key();
-  const res = await f.post(k, '', { code, method: 'camera', scanId });
-  return { res, scanId };
-}
-
-const approvedAdmits = () =>
-  f.countOf(
-    'audit_log',
-    "action = 'scan.kiosk.admit' AND detail LIKE '%badge_approval%' AND org_id = ?",
-    [f.kit.org.id],
-  );
+const { kiosk, view, scan, refused, approvedAdmits } = approveHelpers(() => f);
 
 describe('badge approval on a kiosk', () => {
   it('Low: a read asks for the PIN, the PIN gives the sheet, the tap spends the grant once', async () => {
@@ -134,21 +98,27 @@ describe('badge approval on a kiosk', () => {
     expect(await approvedAdmits()).toBe(1);
   });
 
-  it('a bearer terminal is refused at the tap and admits nothing', async () => {
+  it('a bearer terminal is refused at the tap before the grant is spent', async () => {
     await f.policy('medium');
     const { pass } = await f.linked();
     const code = await (await seedRolling(f.kit, pass)).code('G');
     const k = await kiosk();
     const r = await refused(k);
     const sheet = await view(await scan(k, code, r.scanId));
+    const grant = sheet.approval?.grant ?? '';
     const row = await f.scannerRow(k);
-    const actor = scannerActor(f.kit.ctx, row, 'live', 'bearer', { event: null, templateIds: [] });
-    const error = await redeemApproval(f.kit.ctx, actor, {
-      grant: sheet.approval?.grant ?? '',
-    }).catch((e: unknown) => e);
+    const bearer = await proofedScanActor(
+      f.kit.ctx,
+      scannerActor(f.kit.ctx, row, 'live', 'bearer', { event: null, templateIds: [] }),
+      { epochs: true },
+    );
+    expect(bearer.terminal).toBe(true);
+    const error = await redeemApproval(f.kit.ctx, bearer, { grant }).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(AppError);
     expect((error as AppError).code).toBe('BADGE_CHALLENGE_INVALID');
     expect(await approvedAdmits()).toBe(0);
+    // the refused tap left the grant alone: the cookie session still takes it
+    expect((await view(await f.post(k, '/kiosk/approve', { grant }))).screen).toBe('welcome');
   });
 
   it('a PIN made under an older MAC root is rewritten on the PIN step', async () => {

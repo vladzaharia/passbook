@@ -1,0 +1,170 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { setLimit } from '../../../../test/helpers/index.ts';
+import { BADGE_LIMITS } from '../../../shared/contracts/scan-badges.ts';
+import { LAST_REFUSAL_FRESH_MS } from '../../../shared/kiosk-refusal.ts';
+import { run } from '../../platform/db.ts';
+import { type FlowKit, flowKit } from '../scan/badge-flow-test-fixtures.ts';
+import { seedRolling } from '../scan/rolling-test-fixtures.ts';
+import { key } from '../scan/test-kit.ts';
+import { approveHelpers } from './approve-test-fixtures.ts';
+
+let f: FlowKit;
+beforeEach(async () => {
+  f = await flowKit();
+  await setLimit(f.db, f.kit.org.id, 'scanning.selfCheckIn', 1);
+});
+const { kiosk, view, scan, refused, approvedAdmits } = approveHelpers(() => f);
+
+/** A Low person's read, the PIN and the sheet: the grant a tap redeems. */
+async function sheetFor(k: Awaited<ReturnType<typeof kiosk>>, pin = '482913') {
+  const { read } = await f.person(pin);
+  const r = await refused(k);
+  const asked = await view(await scan(k, read.code, r.scanId));
+  const sheet = await view(
+    await f.post(k, '/kiosk/approve/pin', { grant: asked.approval?.grant, pin }),
+  );
+  return { asked, sheet, scanId: r.scanId, read };
+}
+
+describe('badge approval rules', () => {
+  it('a refusal older than 120 s is gone', async () => {
+    await f.policy('low');
+    const { read } = await f.person('482913');
+    const k = await kiosk();
+    const r = await refused(k);
+    f.kit.clock.advance(LAST_REFUSAL_FRESH_MS + 1000);
+    expect(await view(await scan(k, read.code, r.scanId))).toEqual({
+      screen: 'see_desk',
+      staffNote: 'not_accepted',
+    });
+  });
+
+  it('a newer scan kills the grant', async () => {
+    await f.policy('low');
+    const k = await kiosk();
+    const { sheet } = await sheetFor(k);
+    f.kit.clock.advance(1000);
+    await refused(k);
+    const tap = await f.post(k, '/kiosk/approve', { grant: sheet.approval?.grant });
+    expect(tap.status).toBe(400);
+    expect(await approvedAdmits()).toBe(0);
+  });
+
+  it('caps the reads and the redeems', async () => {
+    await f.policy('medium');
+    const { pass } = await f.linked();
+    const rolling = await seedRolling(f.kit, pass);
+    const k = await kiosk();
+    const r = await refused(k);
+    for (let i = 0; i < BADGE_LIMITS.readsPerDevice; i++) await scan(k, key(), r.scanId);
+    expect(await view(await scan(k, key(), r.scanId))).toEqual({
+      screen: 'see_desk',
+      staffNote: 'locked',
+    });
+    const k2 = await kiosk();
+    let capped = 0;
+    for (let i = 0; i < BADGE_LIMITS.kioskApprovalsPerDeviceHour + 1; i++) {
+      f.kit.clock.advance(1000);
+      const again = await refused(k2);
+      const code = await rolling.code('G');
+      const out = await view(await scan(k2, code, again.scanId));
+      if (out.staffNote === 'locked') capped++;
+      else await f.post(k2, '/kiosk/approve', { grant: out.approval?.grant });
+    }
+    expect(capped + (await approvedAdmits())).toBeGreaterThan(0);
+    expect(await approvedAdmits()).toBeLessThanOrEqual(BADGE_LIMITS.kioskApprovalsPerDeviceHour);
+  });
+
+  it('two taps on one grant admit once and the budget is not spent twice', async () => {
+    await f.policy('low');
+    const k = await kiosk();
+    const { sheet } = await sheetFor(k);
+    const body = { grant: sheet.approval?.grant };
+    const [a, b] = await Promise.all([
+      f.post(k, '/kiosk/approve', body),
+      f.post(k, '/kiosk/approve', body),
+    ]);
+    expect([a.status, b.status].sort()).toEqual([200, 400]);
+    expect(await approvedAdmits()).toBe(1);
+  });
+
+  it('a paused kiosk gives no sheet and no admit', async () => {
+    await f.policy('low');
+    const k = await kiosk();
+    const { sheet, read, scanId } = await sheetFor(k);
+    await f.setting('scan.pinOnly', false);
+    expect((await view(await scan(k, read.code, scanId))).staffNote).toBe('locked');
+    const tap = await f.post(k, '/kiosk/approve', { grant: sheet.approval?.grant });
+    expect(tap.status).toBe(409);
+    expect(await approvedAdmits()).toBe(0);
+  });
+
+  it('a hard reason is never approvable', async () => {
+    await f.policy('low');
+    const { read } = await f.person('482913');
+    const k = await kiosk();
+    const r = await refused(k);
+    await run(
+      f.db,
+      "UPDATE scans SET reason = 'revoked' WHERE org_id = ? AND idempotency_key = ?",
+      [f.kit.org.id, r.scanId],
+    );
+    expect((await view(await scan(k, read.code, r.scanId))).staffNote).toBe('not_accepted');
+  });
+
+  it('the sheet carries only the minimum fields', async () => {
+    await f.policy('low');
+    const k = await kiosk();
+    const { asked, sheet } = await sheetFor(k);
+    expect(Object.keys(asked.approval ?? {}).sort()).toEqual(['expiresAt', 'grant', 'needsPin']);
+    expect(Object.keys(sheet.approval ?? {}).sort()).toEqual([
+      'expiresAt',
+      'grant',
+      'guest',
+      'staff',
+    ]);
+    expect(Object.keys(sheet.approval?.staff ?? {})).toEqual(['name']);
+    const keys = Object.keys(sheet.approval?.guest ?? {});
+    for (const name of keys) expect(['name', 'passType', 'reason', 'at']).toContain(name);
+    expect(sheet.approval?.guest?.passType).not.toBe('');
+  });
+
+  it('wrong PINs through the route lock the grant', async () => {
+    await f.policy('low');
+    const { read } = await f.person('482913');
+    const k = await kiosk();
+    const r = await refused(k);
+    const asked = await view(await scan(k, read.code, r.scanId));
+    const body = { grant: asked.approval?.grant, pin: '000000' };
+    for (let i = 0; i < 3; i++) {
+      const wrong = await f.post(k, '/kiosk/approve/pin', body);
+      expect((await f.body<{ code: string }>(wrong)).code).toBe('PIN_INVALID');
+    }
+    const right = await f.post(k, '/kiosk/approve/pin', { ...body, pin: '482913' });
+    expect([right.status, (await f.body<{ code: string }>(right)).code]).toEqual([
+      400,
+      'BADGE_CHALLENGE_INVALID',
+    ]);
+  });
+
+  it('a plain Low grant cannot redeem, only the one the PIN gives', async () => {
+    await f.policy('low');
+    const k = await kiosk();
+    const { asked, sheet } = await sheetFor(k);
+    expect((await f.post(k, '/kiosk/approve', { grant: asked.approval?.grant })).status).toBe(400);
+    expect(await approvedAdmits()).toBe(0);
+    expect((await f.post(k, '/kiosk/approve', { grant: sheet.approval?.grant })).status).toBe(200);
+    expect(await approvedAdmits()).toBe(1);
+  });
+
+  it('staff sign-in off gives no sheet and no admit', async () => {
+    await f.policy('low');
+    const { read } = await f.person('482913');
+    const k = await kiosk(false);
+    const r = await refused(k);
+    expect((await view(await scan(k, read.code, r.scanId))).staffNote).toBe('locked');
+    const tap = await f.post(k, '/kiosk/approve', { grant: 'x'.repeat(40) });
+    expect((await f.body<{ code: string }>(tap)).code).toBe('STAFF_SIGN_IN_DISABLED');
+    expect(await approvedAdmits()).toBe(0);
+  });
+});

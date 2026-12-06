@@ -18,7 +18,7 @@ const initialOf = (value: string) => [...value.trim()][0]?.toUpperCase() ?? '';
 export function shortName(first: string, last: string): string {
   const initial = initialOf(last);
   const given = first.replace(/\s+/g, ' ').trim().slice(0, 24);
-  return (initial && initial !== initialOf(given) ? `${given} ${initial}.` : given) || 'Guest';
+  return (initial ? `${given} ${initial}.` : given) || 'Guest';
 }
 
 /** "Jamie Kowalski" is "Jamie K."; a one-word name stays as it is. */

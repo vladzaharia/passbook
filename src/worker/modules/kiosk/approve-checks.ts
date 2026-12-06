@@ -45,9 +45,18 @@ type Note = NonNullable<z.infer<typeof KioskViewSchema>['staffNote']>;
 export function noteOf(error: unknown): Note | null {
   if (error instanceof RateLimitedError) return 'locked';
   if (!(error instanceof AppError)) return null;
-  if (['KIOSK_APPROVAL_CAPPED', 'KIOSK_PIN_LOCKED', 'KIOSK_STAFF_SIGN_IN_OFF'].includes(error.code))
+  if (
+    [
+      'KIOSK_APPROVAL_CAPPED',
+      'KIOSK_PIN_LOCKED',
+      'KIOSK_STAFF_SIGN_IN_OFF',
+      'STAFF_SIGN_IN_DISABLED',
+    ].includes(error.code)
+  )
     return 'locked';
-  return error.code === 'BADGE_NOT_ACCEPTED' ? 'not_accepted' : null;
+  return ['BADGE_NOT_ACCEPTED', 'STAFF_SIGN_IN_UNAVAILABLE'].includes(error.code)
+    ? 'not_accepted'
+    : null;
 }
 
 export interface KioskBadgeRead {

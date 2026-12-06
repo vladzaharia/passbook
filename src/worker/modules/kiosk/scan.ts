@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import { type KioskView, KioskViewSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import type { KioskScanSchema } from '../../../shared/contracts/scan-kiosk-api.ts';
+import { RateLimitedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { act } from '../scan/act.ts';
 import { classifyBadgeCode } from '../scan/badge-classify.ts';
@@ -9,6 +10,7 @@ import type { ScanActor } from '../scan/guard.ts';
 import { publishScan } from '../scan/live.ts';
 import { capturingContext } from '../scan/scan-capture.ts';
 import { cloneObservedScanActor } from '../scan/scanning-workspace-observation.ts';
+import { limitBadgeReads } from '../scan/staff-badge-refusals.ts';
 import { issueApproval } from './approve.ts';
 import { badgeReadOf } from './approve-checks.ts';
 import { cancelAdmitOnAct } from './handles.ts';
@@ -33,8 +35,17 @@ export async function kioskScan(
   if (!settings?.entries.pass) return { screen: 'see_desk' };
   // On see-desk a badge is never a guest's act: it approves the refused read. A guest pass scans as usual.
   const read = badgeReadOf(body);
-  if (body.approves && (await classifyBadgeCode(ctx, actor, read.code, read.method)))
-    return KioskViewSchema.parse(await issueApproval(ctx, actor, read, body.approves));
+  if (body.approves && actor.scanner) {
+    // Every read that names a refusal counts, badge or not, so the answer is no cheap test of a code.
+    try {
+      await limitBadgeReads(ctx, actor.scanner.id);
+    } catch (error) {
+      if (error instanceof RateLimitedError) return { screen: 'see_desk', staffNote: 'locked' };
+      throw error;
+    }
+    if (await classifyBadgeCode(ctx, actor, read.code, read.method))
+      return KioskViewSchema.parse(await issueApproval(ctx, actor, read, body.approves));
+  }
   // The kiosk contract calls a keyboard-wedge reader `hid`; the scan pipeline calls it `wedge`.
   const method = body.method === 'hid' ? 'wedge' : body.method;
   const out = settings.direction === 'out';

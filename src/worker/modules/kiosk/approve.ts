@@ -5,6 +5,8 @@ import type {
   KioskViewSchema,
 } from '../../../shared/contracts/scan-kiosk.ts';
 import { LAST_REFUSAL_FRESH_MS } from '../../../shared/kiosk-refusal.ts';
+import { notExists } from '../../platform/authority-cond.ts';
+import { gt } from '../../platform/authority-expr.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
@@ -19,6 +21,7 @@ import {
   type ApprovalKind,
   approvalPinNeeded,
   issueApprovalGrant,
+  kioskApprovalRequestHash,
   takeApprovalGrant,
   takeApprovalPin,
 } from '../scan/kiosk-approval-grant.ts';
@@ -28,8 +31,9 @@ import {
   reserveKioskBadgeReadBudget,
   reserveKioskPinStepBudget,
 } from '../scan/kiosk-badge-budget.ts';
-import { auditApprovalRefused, limitBadgeReads } from '../scan/staff-badge-refusals.ts';
+import { auditApprovalRefused } from '../scan/staff-badge-refusals.ts';
 import { challengeInvalid, commitOfChallenge } from '../scan/staff-badge-sign-in.ts';
+import { requireSignIn } from '../scan/staff-session.ts';
 import { readBadgePolicy } from '../settings/badge-settings.ts';
 import { approverOf, type KioskBadgeRead, noteOf, scannerOf } from './approve-checks.ts';
 import { guestOf, staffShortName } from './approve-view.ts';
@@ -57,10 +61,29 @@ const currentRefusal = (ctx: ServiceContext, actor: ScanActor, scannerId: string
     ctx.clock.now() - LAST_REFUSAL_FRESH_MS,
   );
 
-/** A grant for a refusal that is gone: logged once, answered as any other dead grant. */
-function stale(ctx: ServiceContext, actor: ScanActor): AppError {
+/** A refusal that is gone: logged once. */
+const logStale = (ctx: ServiceContext, actor: ScanActor): void =>
   ctx.log.info('kiosk.approval_stale', { orgId: actor.orgId, code: 'KIOSK_APPROVAL_STALE' });
+
+/** A grant for a refusal that is gone is answered as any other dead grant. */
+function stale(ctx: ServiceContext, actor: ScanActor): AppError {
+  logStale(ctx, actor);
   return challengeInvalid();
+}
+
+/** A refusal of the PIN or tap step is audited like one of the read; it still reaches the caller as it was. */
+async function audited<T>(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  run: () => Promise<T>,
+): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    if (error instanceof AppError)
+      await auditApprovalRefused(ctx, actor, { code: error.code, cause: 'refused' });
+    throw error;
+  }
 }
 
 async function sheet(
@@ -100,7 +123,7 @@ export async function issueApproval(
     ? await scanIdOfKey(ctx.env.DB, actor.orgId, actor.mode, scanner.id, approves)
     : null;
   if (!refusal || bound !== refusal.id) {
-    stale(ctx, actor);
+    logStale(ctx, actor);
     return note('not_accepted');
   }
   if (!SOFT_REASONS.has(refusal.reason)) {
@@ -108,8 +131,8 @@ export async function issueApproval(
     return note('not_accepted');
   }
   try {
+    requireSignIn(actor);
     await requireKioskStaffOn(ctx, scanner);
-    await limitBadgeReads(ctx, scanner.id);
     const refundRead = await reserveKioskBadgeReadBudget(ctx, scanner);
     const policy = await readBadgePolicy(ctx, actor.orgId);
     const resolved = await resolveBadgeRead(
@@ -162,12 +185,19 @@ async function pinSheet(
 }
 
 /** Step 1b: the personal PIN of a Low read. A right PIN trades the grant for a new one with the sheet filled in. */
-export async function pinApproval(
+export const pinApproval = (
+  ctx: ServiceContext,
+  actor: ScanActor,
+  body: z.infer<typeof KioskApprovePinSchema>,
+): Promise<View> => audited(ctx, actor, () => pinStep(ctx, actor, body));
+
+async function pinStep(
   ctx: ServiceContext,
   actor: ScanActor,
   body: z.infer<typeof KioskApprovePinSchema>,
 ): Promise<View> {
   const scanner = scannerOf(actor);
+  requireSignIn(actor);
   const refusal = await currentRefusal(ctx, actor, scanner.id);
   if (!refusal || !SOFT_REASONS.has(refusal.reason)) throw stale(ctx, actor);
   await requireKioskStaffOn(ctx, scanner);
@@ -192,19 +222,26 @@ export async function pinApproval(
 }
 
 /** Step 2: the tap. Everything is checked again; the one admit is the scan's own act with the approver as its person. */
-export async function redeemApproval(
+export const redeemApproval = (
+  ctx: ServiceContext,
+  actor: ScanActor,
+  body: z.infer<typeof KioskApproveSchema>,
+): Promise<View> => audited(ctx, actor, () => redeemStep(ctx, actor, body));
+
+async function redeemStep(
   ctx: ServiceContext,
   actor: ScanActor,
   body: z.infer<typeof KioskApproveSchema>,
 ): Promise<View> {
   const scanner = scannerOf(actor);
+  // A bearer terminal skips the staff checks, so only a cookie session takes an approver; no grant is spent before this.
+  if (actor.terminal) throw challengeInvalid();
+  requireSignIn(actor);
   const refusal = await currentRefusal(ctx, actor, scanner.id);
   if (!refusal || !SOFT_REASONS.has(refusal.reason)) throw stale(ctx, actor);
   await requireKioskStaffOn(ctx, scanner);
   const row = await takeApprovalGrant(ctx, actor, body.grant, refusal);
   if (!row.staffId) throw challengeInvalid();
-  // A bearer terminal skips the staff checks, so only a cookie session takes an approver.
-  if (actor.terminal) throw challengeInvalid();
   const staff = await approverOf(ctx, actor, scanner, row.staffId);
   const approver = await oneActApprover(
     ctx,
@@ -214,6 +251,8 @@ export async function redeemApproval(
   );
   if (!approver) throw challengeInvalid();
   const refund = await reserveKioskApprovalBudget(ctx, scanner, staff.id);
+  const pinned =
+    row.requestHash === (await kioskApprovalRequestHash('kiosk_admit_pinned', refusal, scanner.id));
   const audit = {
     orgId: actor.orgId,
     actorType: 'scanner' as const,
@@ -227,13 +266,24 @@ export async function redeemApproval(
       via: 'badge_approval',
       passes: 1,
       admitted: 1,
+      factor: row.factor,
+      level: pinned ? 'personal_pin' : 'badge',
+      refusalScanId: refusal.id,
     },
   };
-  const done = await admitPass(ctx, approver, refusal.passId, refusal.id, (g, _scanId, won) => {
-    grantedAudit(g, ctx, audit, won);
-  });
-  if (!done) {
-    await refund();
+  let admitted = false;
+  try {
+    admitted = await admitPass(ctx, approver, refusal.passId, refusal.id, (g, _scanId, won) => {
+      // The refusal must still be the kiosk's newest scan when the admit commits.
+      won.push(
+        notExists('scans', { actor_key: `s:${scanner.id}`, state: 'done', at: gt(refusal.at) }),
+      );
+      grantedAudit(g, ctx, audit, won);
+    });
+  } finally {
+    if (!admitted) await refundKioskBudget(ctx, actor, scanner, refund);
+  }
+  if (!admitted) {
     await auditApprovalRefused(ctx, actor, { code: 'KIOSK_NO_REFUSAL', cause: 'admit_refused' });
     return SEE_DESK;
   }

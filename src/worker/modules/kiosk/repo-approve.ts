@@ -22,15 +22,17 @@ export async function scanIdOfKey(
   return row?.id ?? null;
 }
 
-/** The name of the template a pass was issued from: the only pass fact besides the guest's name an approval shows. */
+/** The public name of the pass type (the manifest's name, as holders see it): the only pass fact besides the guest's name an approval shows. */
 export async function passTypeName(
   db: D1Database,
   orgId: string,
   passId: string,
 ): Promise<string | null> {
-  const row = await first<{ name: string }>(
+  const row = await first<{ name: string | null }>(
     db,
-    `SELECT t.name AS name FROM passes p JOIN templates t ON t.id = p.template_id
+    `SELECT json_extract(v.manifest, '$.name') AS name FROM passes p
+       JOIN templates t ON t.id = p.template_id
+       JOIN template_versions v ON v.template_id = t.id AND v.version = p.template_version
      WHERE p.id = ? AND p.org_id = ?`,
     [passId, orgId],
   );
@@ -73,5 +75,13 @@ export async function writePinRehash(
     codes: {},
   });
   addPinRehash(g, staffId, rehash, ctx.clock.now());
-  await grantedBatchWith(ctx.env.DB, [g], []);
+  // The challenge is already consumed: a lost write leaves the old hash, which still verifies.
+  await grantedBatchWith(ctx.env.DB, [g], []).catch((error: unknown) => {
+    ctx.log.warn('kiosk.pin_rehash_skipped', {
+      orgId: scanner.orgId,
+      scannerId: scanner.id,
+      code: 'KIOSK_PIN_REHASH_SKIPPED',
+      error,
+    });
+  });
 }
