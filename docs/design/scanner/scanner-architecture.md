@@ -1703,7 +1703,7 @@ loop states `ready → checking → (member → reviewing →) applying → verd
 | Constant | Value | Meaning |
 | --- | --- | --- |
 | `NEXT_SCAN_AFTER_VERDICT` | 350 | a different code is accepted |
-| `CARD_RISE` | 380 | `rising` → `up` (rise 210, overshoot and settle to 380) |
+| `CARD_RISE` | 120 | `rising` → `up` (the result sheet slides in; camera-first CF1) |
 | `CARD_TUCK` | 180 | `tucking` → removed |
 | `CARD_SWAP_TUCK` | 150 | the old card's tuck during an interrupt |
 | `DESK_DIM` | 200 | camera dim in and out |

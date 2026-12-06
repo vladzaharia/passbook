@@ -24,13 +24,18 @@ export function narrowBind(
 ): void {
   requesterBind(input, table, named, now, extra, lineage);
   // A rebind reaches only a live device this person joined in this scanning session.
-  if (staffLinkBind(input, table, named, extra) && input.principal.kind === 'staff_link')
+  if (staffLinkBind(input, table, named, extra, now) && input.principal.kind === 'staff_link')
     lineage.assert('lineage', [
       exists('scanning_devices', {
         scanner_id: input.target ?? '',
         staff_user_id: input.principal.userId,
         session_id: input.principal.scanningSessionId,
       }),
-      exists('scanners', { id: input.target ?? '', revoked_at: null }),
+      exists('scanners', {
+        id: input.target ?? '',
+        revoked_at: null,
+        device_role: 'scan',
+        kind: 'device',
+      }),
     ]);
 }

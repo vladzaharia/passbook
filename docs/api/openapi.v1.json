@@ -70401,6 +70401,64 @@
           "nextCursor"
         ]
       },
+      "PlatformAdminsListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "subject": {
+                  "type": "string"
+                },
+                "userId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "passbook",
+                    "polaris_id"
+                  ]
+                },
+                "createdAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "pending": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "subject",
+                "userId",
+                "source",
+                "createdAt",
+                "pending"
+              ]
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
       "PlatformGroupsListResponse": {
         "type": "object",
         "properties": {
@@ -144508,6 +144566,1618 @@
           "hint"
         ]
       },
+      "NfcTagJobsCreateParams": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "write",
+              "spares",
+              "rekey",
+              "key"
+            ]
+          },
+          "passId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "binding": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "user"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "tagId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "keysetId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "lock": {
+            "type": "string",
+            "enum": [
+              "none",
+              "password",
+              "permanent"
+            ],
+            "default": "none"
+          }
+        },
+        "required": [
+          "deviceId",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "NfcTagJobsCreateResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "write",
+              "spares",
+              "rekey",
+              "key"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "done",
+              "cancelled",
+              "expired",
+              "failed"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "deviceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "deviceName": {
+            "type": "string"
+          },
+          "passId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "passTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tagId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "keysetId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "default": null
+          },
+          "binding": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "pass",
+              "user",
+              null
+            ]
+          },
+          "lock": {
+            "type": "string",
+            "enum": [
+              "none",
+              "password",
+              "permanent"
+            ]
+          },
+          "targetCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "doneCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "hints": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9A-F]{4}$"
+            },
+            "maxItems": 50,
+            "default": []
+          },
+          "tagHint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9A-F]{4}$"
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expiresAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "shownAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "lastDeviceAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "endedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "endedBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "creator",
+              "device",
+              "system",
+              null
+            ]
+          },
+          "errorCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "TAG_JOB_REQUIRED",
+              "TAG_JOB_ENDED",
+              "TAG_JOB_REVOKED",
+              "TAG_JOB_MISMATCH",
+              "TAG_DEVICE_BUSY",
+              "TAG_DEVICE_UNREACHABLE",
+              "TAG_NOT_KEYED",
+              "TAG_PASSWORD_LOCKED",
+              "TAG_JOB_TAG_RETRIES",
+              "TAG_REKEY_LIVE_ONLY",
+              "TAG_KEY_LIVE_ONLY",
+              "TAG_KEYSET_REQUIRED",
+              "TAG_DEVICE_CANNOT_KEY",
+              "TAG_KEY_CAP_REACHED",
+              "TAG_READ_ONLY",
+              "TAG_TOO_SMALL",
+              "TAG_UNSUPPORTED",
+              "TAG_READBACK_MISMATCH",
+              "TAG_WRITE_BUSY",
+              "TAG_WRITE_EXPIRED",
+              "TAG_LOCK_FORBIDDEN",
+              "TAG_LOST",
+              "TAG_SECURE_REQUIRED",
+              "TAG_CHECK_FAILED",
+              "TAG_ALREADY_ASSIGNED",
+              "TAG_REQUEST_BUSY",
+              "TAG_REQUEST_EXPIRED",
+              "TAG_HELD_BY_OTHER",
+              "TAG_NO_ACCOUNT",
+              "TAG_RETIRED",
+              "TAG_UID_RANDOM",
+              "TAG_BINDING_LIMIT",
+              "TAG_LIMIT",
+              "TAG_ASSURANCE_LOW",
+              "TAG_HOLDER_CHANGED",
+              "SCANNER_OFFLINE",
+              "TAG_UNDO_EXPIRED",
+              "TAG_PASS_VOIDED",
+              "TAG_PASS_REMOVED",
+              "TAG_PASS_EXPIRED",
+              "TAG_TYPE_MISMATCH",
+              "TAG_TYPE_LIMIT",
+              "TAG_USE_MISMATCH",
+              "TAG_SECURE_NEEDS_TAP",
+              "TAG_TYPE_SET",
+              "TAG_TYPE_SYSTEM",
+              "TAG_TYPE_SCOPE",
+              "TAG_TYPED_OFF",
+              "TAG_TYPE_CHOOSE",
+              "TAG_MISMATCH",
+              "TAG_MOVED",
+              "TAG_NOT_BLANK",
+              "TAG_NOT_REKEYABLE",
+              "TAG_NOT_424",
+              "TAG_KNOWN",
+              "TAG_NOT_GENUINE",
+              "TAG_PROGRAM_BUSY",
+              "TAG_PROGRAM_EXPIRED",
+              "TAG_PROGRAM_FAILED",
+              "TAG_PROGRAM_RATE_LIMITED",
+              "TAG_PROGRAM_RELAY",
+              "KEYSET_NOT_PROGRAMMABLE",
+              "HOLD_UNVERIFIED",
+              "HOLD_UID_MISMATCH",
+              "HOLD_INTENT_MISMATCH",
+              "HOLD_EXPIRED",
+              null
+            ]
+          },
+          "lastItem": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "write",
+                  "program",
+                  "link"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "started",
+                  "completed",
+                  "aborted",
+                  "expired"
+                ]
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "moved",
+                  "cancelled",
+                  "failed",
+                  null
+                ]
+              },
+              "errorCode": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "TAG_JOB_REQUIRED",
+                  "TAG_JOB_ENDED",
+                  "TAG_JOB_REVOKED",
+                  "TAG_JOB_MISMATCH",
+                  "TAG_DEVICE_BUSY",
+                  "TAG_DEVICE_UNREACHABLE",
+                  "TAG_NOT_KEYED",
+                  "TAG_PASSWORD_LOCKED",
+                  "TAG_JOB_TAG_RETRIES",
+                  "TAG_REKEY_LIVE_ONLY",
+                  "TAG_KEY_LIVE_ONLY",
+                  "TAG_KEYSET_REQUIRED",
+                  "TAG_DEVICE_CANNOT_KEY",
+                  "TAG_KEY_CAP_REACHED",
+                  "TAG_READ_ONLY",
+                  "TAG_TOO_SMALL",
+                  "TAG_UNSUPPORTED",
+                  "TAG_READBACK_MISMATCH",
+                  "TAG_WRITE_BUSY",
+                  "TAG_WRITE_EXPIRED",
+                  "TAG_LOCK_FORBIDDEN",
+                  "TAG_LOST",
+                  "TAG_SECURE_REQUIRED",
+                  "TAG_CHECK_FAILED",
+                  "TAG_ALREADY_ASSIGNED",
+                  "TAG_REQUEST_BUSY",
+                  "TAG_REQUEST_EXPIRED",
+                  "TAG_HELD_BY_OTHER",
+                  "TAG_NO_ACCOUNT",
+                  "TAG_RETIRED",
+                  "TAG_UID_RANDOM",
+                  "TAG_BINDING_LIMIT",
+                  "TAG_LIMIT",
+                  "TAG_ASSURANCE_LOW",
+                  "TAG_HOLDER_CHANGED",
+                  "SCANNER_OFFLINE",
+                  "TAG_UNDO_EXPIRED",
+                  "TAG_PASS_VOIDED",
+                  "TAG_PASS_REMOVED",
+                  "TAG_PASS_EXPIRED",
+                  "TAG_TYPE_MISMATCH",
+                  "TAG_TYPE_LIMIT",
+                  "TAG_USE_MISMATCH",
+                  "TAG_SECURE_NEEDS_TAP",
+                  "TAG_TYPE_SET",
+                  "TAG_TYPE_SYSTEM",
+                  "TAG_TYPE_SCOPE",
+                  "TAG_TYPED_OFF",
+                  "TAG_TYPE_CHOOSE",
+                  "TAG_MISMATCH",
+                  "TAG_MOVED",
+                  "TAG_NOT_BLANK",
+                  "TAG_NOT_REKEYABLE",
+                  "TAG_NOT_424",
+                  "TAG_KNOWN",
+                  "TAG_NOT_GENUINE",
+                  "TAG_PROGRAM_BUSY",
+                  "TAG_PROGRAM_EXPIRED",
+                  "TAG_PROGRAM_FAILED",
+                  "TAG_PROGRAM_RATE_LIMITED",
+                  "TAG_PROGRAM_RELAY",
+                  "KEYSET_NOT_PROGRAMMABLE",
+                  "HOLD_UNVERIFIED",
+                  "HOLD_UID_MISMATCH",
+                  "HOLD_INTENT_MISMATCH",
+                  "HOLD_EXPIRED",
+                  null
+                ]
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "state",
+              "reason",
+              "errorCode",
+              "at"
+            ]
+          },
+          "takeOver": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "state",
+          "mode",
+          "deviceId",
+          "deviceName",
+          "passId",
+          "passTitle",
+          "tagId",
+          "binding",
+          "lock",
+          "targetCount",
+          "doneCount",
+          "tagHint",
+          "createdAt",
+          "expiresAt",
+          "shownAt",
+          "lastDeviceAt",
+          "endedAt",
+          "endedBy",
+          "errorCode",
+          "lastItem",
+          "takeOver"
+        ]
+      },
+      "NfcTagJobsRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "write",
+              "spares",
+              "rekey",
+              "key"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "done",
+              "cancelled",
+              "expired",
+              "failed"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "deviceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "deviceName": {
+            "type": "string"
+          },
+          "passId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "passTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tagId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "keysetId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "default": null
+          },
+          "binding": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "pass",
+              "user",
+              null
+            ]
+          },
+          "lock": {
+            "type": "string",
+            "enum": [
+              "none",
+              "password",
+              "permanent"
+            ]
+          },
+          "targetCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "doneCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "hints": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9A-F]{4}$"
+            },
+            "maxItems": 50,
+            "default": []
+          },
+          "tagHint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9A-F]{4}$"
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expiresAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "shownAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "lastDeviceAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "endedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "endedBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "creator",
+              "device",
+              "system",
+              null
+            ]
+          },
+          "errorCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "TAG_JOB_REQUIRED",
+              "TAG_JOB_ENDED",
+              "TAG_JOB_REVOKED",
+              "TAG_JOB_MISMATCH",
+              "TAG_DEVICE_BUSY",
+              "TAG_DEVICE_UNREACHABLE",
+              "TAG_NOT_KEYED",
+              "TAG_PASSWORD_LOCKED",
+              "TAG_JOB_TAG_RETRIES",
+              "TAG_REKEY_LIVE_ONLY",
+              "TAG_KEY_LIVE_ONLY",
+              "TAG_KEYSET_REQUIRED",
+              "TAG_DEVICE_CANNOT_KEY",
+              "TAG_KEY_CAP_REACHED",
+              "TAG_READ_ONLY",
+              "TAG_TOO_SMALL",
+              "TAG_UNSUPPORTED",
+              "TAG_READBACK_MISMATCH",
+              "TAG_WRITE_BUSY",
+              "TAG_WRITE_EXPIRED",
+              "TAG_LOCK_FORBIDDEN",
+              "TAG_LOST",
+              "TAG_SECURE_REQUIRED",
+              "TAG_CHECK_FAILED",
+              "TAG_ALREADY_ASSIGNED",
+              "TAG_REQUEST_BUSY",
+              "TAG_REQUEST_EXPIRED",
+              "TAG_HELD_BY_OTHER",
+              "TAG_NO_ACCOUNT",
+              "TAG_RETIRED",
+              "TAG_UID_RANDOM",
+              "TAG_BINDING_LIMIT",
+              "TAG_LIMIT",
+              "TAG_ASSURANCE_LOW",
+              "TAG_HOLDER_CHANGED",
+              "SCANNER_OFFLINE",
+              "TAG_UNDO_EXPIRED",
+              "TAG_PASS_VOIDED",
+              "TAG_PASS_REMOVED",
+              "TAG_PASS_EXPIRED",
+              "TAG_TYPE_MISMATCH",
+              "TAG_TYPE_LIMIT",
+              "TAG_USE_MISMATCH",
+              "TAG_SECURE_NEEDS_TAP",
+              "TAG_TYPE_SET",
+              "TAG_TYPE_SYSTEM",
+              "TAG_TYPE_SCOPE",
+              "TAG_TYPED_OFF",
+              "TAG_TYPE_CHOOSE",
+              "TAG_MISMATCH",
+              "TAG_MOVED",
+              "TAG_NOT_BLANK",
+              "TAG_NOT_REKEYABLE",
+              "TAG_NOT_424",
+              "TAG_KNOWN",
+              "TAG_NOT_GENUINE",
+              "TAG_PROGRAM_BUSY",
+              "TAG_PROGRAM_EXPIRED",
+              "TAG_PROGRAM_FAILED",
+              "TAG_PROGRAM_RATE_LIMITED",
+              "TAG_PROGRAM_RELAY",
+              "KEYSET_NOT_PROGRAMMABLE",
+              "HOLD_UNVERIFIED",
+              "HOLD_UID_MISMATCH",
+              "HOLD_INTENT_MISMATCH",
+              "HOLD_EXPIRED",
+              null
+            ]
+          },
+          "lastItem": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "write",
+                  "program",
+                  "link"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "started",
+                  "completed",
+                  "aborted",
+                  "expired"
+                ]
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "moved",
+                  "cancelled",
+                  "failed",
+                  null
+                ]
+              },
+              "errorCode": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "TAG_JOB_REQUIRED",
+                  "TAG_JOB_ENDED",
+                  "TAG_JOB_REVOKED",
+                  "TAG_JOB_MISMATCH",
+                  "TAG_DEVICE_BUSY",
+                  "TAG_DEVICE_UNREACHABLE",
+                  "TAG_NOT_KEYED",
+                  "TAG_PASSWORD_LOCKED",
+                  "TAG_JOB_TAG_RETRIES",
+                  "TAG_REKEY_LIVE_ONLY",
+                  "TAG_KEY_LIVE_ONLY",
+                  "TAG_KEYSET_REQUIRED",
+                  "TAG_DEVICE_CANNOT_KEY",
+                  "TAG_KEY_CAP_REACHED",
+                  "TAG_READ_ONLY",
+                  "TAG_TOO_SMALL",
+                  "TAG_UNSUPPORTED",
+                  "TAG_READBACK_MISMATCH",
+                  "TAG_WRITE_BUSY",
+                  "TAG_WRITE_EXPIRED",
+                  "TAG_LOCK_FORBIDDEN",
+                  "TAG_LOST",
+                  "TAG_SECURE_REQUIRED",
+                  "TAG_CHECK_FAILED",
+                  "TAG_ALREADY_ASSIGNED",
+                  "TAG_REQUEST_BUSY",
+                  "TAG_REQUEST_EXPIRED",
+                  "TAG_HELD_BY_OTHER",
+                  "TAG_NO_ACCOUNT",
+                  "TAG_RETIRED",
+                  "TAG_UID_RANDOM",
+                  "TAG_BINDING_LIMIT",
+                  "TAG_LIMIT",
+                  "TAG_ASSURANCE_LOW",
+                  "TAG_HOLDER_CHANGED",
+                  "SCANNER_OFFLINE",
+                  "TAG_UNDO_EXPIRED",
+                  "TAG_PASS_VOIDED",
+                  "TAG_PASS_REMOVED",
+                  "TAG_PASS_EXPIRED",
+                  "TAG_TYPE_MISMATCH",
+                  "TAG_TYPE_LIMIT",
+                  "TAG_USE_MISMATCH",
+                  "TAG_SECURE_NEEDS_TAP",
+                  "TAG_TYPE_SET",
+                  "TAG_TYPE_SYSTEM",
+                  "TAG_TYPE_SCOPE",
+                  "TAG_TYPED_OFF",
+                  "TAG_TYPE_CHOOSE",
+                  "TAG_MISMATCH",
+                  "TAG_MOVED",
+                  "TAG_NOT_BLANK",
+                  "TAG_NOT_REKEYABLE",
+                  "TAG_NOT_424",
+                  "TAG_KNOWN",
+                  "TAG_NOT_GENUINE",
+                  "TAG_PROGRAM_BUSY",
+                  "TAG_PROGRAM_EXPIRED",
+                  "TAG_PROGRAM_FAILED",
+                  "TAG_PROGRAM_RATE_LIMITED",
+                  "TAG_PROGRAM_RELAY",
+                  "KEYSET_NOT_PROGRAMMABLE",
+                  "HOLD_UNVERIFIED",
+                  "HOLD_UID_MISMATCH",
+                  "HOLD_INTENT_MISMATCH",
+                  "HOLD_EXPIRED",
+                  null
+                ]
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "state",
+              "reason",
+              "errorCode",
+              "at"
+            ]
+          },
+          "takeOver": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "state",
+          "mode",
+          "deviceId",
+          "deviceName",
+          "passId",
+          "passTitle",
+          "tagId",
+          "binding",
+          "lock",
+          "targetCount",
+          "doneCount",
+          "tagHint",
+          "createdAt",
+          "expiresAt",
+          "shownAt",
+          "lastDeviceAt",
+          "endedAt",
+          "endedBy",
+          "errorCode",
+          "lastItem",
+          "takeOver"
+        ]
+      },
+      "NfcTagJobsCancelResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "write",
+              "spares",
+              "rekey",
+              "key"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "done",
+              "cancelled",
+              "expired",
+              "failed"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "deviceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "deviceName": {
+            "type": "string"
+          },
+          "passId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "passTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tagId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "keysetId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "default": null
+          },
+          "binding": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "pass",
+              "user",
+              null
+            ]
+          },
+          "lock": {
+            "type": "string",
+            "enum": [
+              "none",
+              "password",
+              "permanent"
+            ]
+          },
+          "targetCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "doneCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "hints": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9A-F]{4}$"
+            },
+            "maxItems": 50,
+            "default": []
+          },
+          "tagHint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9A-F]{4}$"
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expiresAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "shownAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "lastDeviceAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "endedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "endedBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "creator",
+              "device",
+              "system",
+              null
+            ]
+          },
+          "errorCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "TAG_JOB_REQUIRED",
+              "TAG_JOB_ENDED",
+              "TAG_JOB_REVOKED",
+              "TAG_JOB_MISMATCH",
+              "TAG_DEVICE_BUSY",
+              "TAG_DEVICE_UNREACHABLE",
+              "TAG_NOT_KEYED",
+              "TAG_PASSWORD_LOCKED",
+              "TAG_JOB_TAG_RETRIES",
+              "TAG_REKEY_LIVE_ONLY",
+              "TAG_KEY_LIVE_ONLY",
+              "TAG_KEYSET_REQUIRED",
+              "TAG_DEVICE_CANNOT_KEY",
+              "TAG_KEY_CAP_REACHED",
+              "TAG_READ_ONLY",
+              "TAG_TOO_SMALL",
+              "TAG_UNSUPPORTED",
+              "TAG_READBACK_MISMATCH",
+              "TAG_WRITE_BUSY",
+              "TAG_WRITE_EXPIRED",
+              "TAG_LOCK_FORBIDDEN",
+              "TAG_LOST",
+              "TAG_SECURE_REQUIRED",
+              "TAG_CHECK_FAILED",
+              "TAG_ALREADY_ASSIGNED",
+              "TAG_REQUEST_BUSY",
+              "TAG_REQUEST_EXPIRED",
+              "TAG_HELD_BY_OTHER",
+              "TAG_NO_ACCOUNT",
+              "TAG_RETIRED",
+              "TAG_UID_RANDOM",
+              "TAG_BINDING_LIMIT",
+              "TAG_LIMIT",
+              "TAG_ASSURANCE_LOW",
+              "TAG_HOLDER_CHANGED",
+              "SCANNER_OFFLINE",
+              "TAG_UNDO_EXPIRED",
+              "TAG_PASS_VOIDED",
+              "TAG_PASS_REMOVED",
+              "TAG_PASS_EXPIRED",
+              "TAG_TYPE_MISMATCH",
+              "TAG_TYPE_LIMIT",
+              "TAG_USE_MISMATCH",
+              "TAG_SECURE_NEEDS_TAP",
+              "TAG_TYPE_SET",
+              "TAG_TYPE_SYSTEM",
+              "TAG_TYPE_SCOPE",
+              "TAG_TYPED_OFF",
+              "TAG_TYPE_CHOOSE",
+              "TAG_MISMATCH",
+              "TAG_MOVED",
+              "TAG_NOT_BLANK",
+              "TAG_NOT_REKEYABLE",
+              "TAG_NOT_424",
+              "TAG_KNOWN",
+              "TAG_NOT_GENUINE",
+              "TAG_PROGRAM_BUSY",
+              "TAG_PROGRAM_EXPIRED",
+              "TAG_PROGRAM_FAILED",
+              "TAG_PROGRAM_RATE_LIMITED",
+              "TAG_PROGRAM_RELAY",
+              "KEYSET_NOT_PROGRAMMABLE",
+              "HOLD_UNVERIFIED",
+              "HOLD_UID_MISMATCH",
+              "HOLD_INTENT_MISMATCH",
+              "HOLD_EXPIRED",
+              null
+            ]
+          },
+          "lastItem": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "write",
+                  "program",
+                  "link"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "started",
+                  "completed",
+                  "aborted",
+                  "expired"
+                ]
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "moved",
+                  "cancelled",
+                  "failed",
+                  null
+                ]
+              },
+              "errorCode": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "TAG_JOB_REQUIRED",
+                  "TAG_JOB_ENDED",
+                  "TAG_JOB_REVOKED",
+                  "TAG_JOB_MISMATCH",
+                  "TAG_DEVICE_BUSY",
+                  "TAG_DEVICE_UNREACHABLE",
+                  "TAG_NOT_KEYED",
+                  "TAG_PASSWORD_LOCKED",
+                  "TAG_JOB_TAG_RETRIES",
+                  "TAG_REKEY_LIVE_ONLY",
+                  "TAG_KEY_LIVE_ONLY",
+                  "TAG_KEYSET_REQUIRED",
+                  "TAG_DEVICE_CANNOT_KEY",
+                  "TAG_KEY_CAP_REACHED",
+                  "TAG_READ_ONLY",
+                  "TAG_TOO_SMALL",
+                  "TAG_UNSUPPORTED",
+                  "TAG_READBACK_MISMATCH",
+                  "TAG_WRITE_BUSY",
+                  "TAG_WRITE_EXPIRED",
+                  "TAG_LOCK_FORBIDDEN",
+                  "TAG_LOST",
+                  "TAG_SECURE_REQUIRED",
+                  "TAG_CHECK_FAILED",
+                  "TAG_ALREADY_ASSIGNED",
+                  "TAG_REQUEST_BUSY",
+                  "TAG_REQUEST_EXPIRED",
+                  "TAG_HELD_BY_OTHER",
+                  "TAG_NO_ACCOUNT",
+                  "TAG_RETIRED",
+                  "TAG_UID_RANDOM",
+                  "TAG_BINDING_LIMIT",
+                  "TAG_LIMIT",
+                  "TAG_ASSURANCE_LOW",
+                  "TAG_HOLDER_CHANGED",
+                  "SCANNER_OFFLINE",
+                  "TAG_UNDO_EXPIRED",
+                  "TAG_PASS_VOIDED",
+                  "TAG_PASS_REMOVED",
+                  "TAG_PASS_EXPIRED",
+                  "TAG_TYPE_MISMATCH",
+                  "TAG_TYPE_LIMIT",
+                  "TAG_USE_MISMATCH",
+                  "TAG_SECURE_NEEDS_TAP",
+                  "TAG_TYPE_SET",
+                  "TAG_TYPE_SYSTEM",
+                  "TAG_TYPE_SCOPE",
+                  "TAG_TYPED_OFF",
+                  "TAG_TYPE_CHOOSE",
+                  "TAG_MISMATCH",
+                  "TAG_MOVED",
+                  "TAG_NOT_BLANK",
+                  "TAG_NOT_REKEYABLE",
+                  "TAG_NOT_424",
+                  "TAG_KNOWN",
+                  "TAG_NOT_GENUINE",
+                  "TAG_PROGRAM_BUSY",
+                  "TAG_PROGRAM_EXPIRED",
+                  "TAG_PROGRAM_FAILED",
+                  "TAG_PROGRAM_RATE_LIMITED",
+                  "TAG_PROGRAM_RELAY",
+                  "KEYSET_NOT_PROGRAMMABLE",
+                  "HOLD_UNVERIFIED",
+                  "HOLD_UID_MISMATCH",
+                  "HOLD_INTENT_MISMATCH",
+                  "HOLD_EXPIRED",
+                  null
+                ]
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "state",
+              "reason",
+              "errorCode",
+              "at"
+            ]
+          },
+          "takeOver": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "state",
+          "mode",
+          "deviceId",
+          "deviceName",
+          "passId",
+          "passTitle",
+          "tagId",
+          "binding",
+          "lock",
+          "targetCount",
+          "doneCount",
+          "tagHint",
+          "createdAt",
+          "expiresAt",
+          "shownAt",
+          "lastDeviceAt",
+          "endedAt",
+          "endedBy",
+          "errorCode",
+          "lastItem",
+          "takeOver"
+        ]
+      },
+      "NfcTagJobsTakeOverResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "write",
+              "spares",
+              "rekey",
+              "key"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "done",
+              "cancelled",
+              "expired",
+              "failed"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "deviceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "deviceName": {
+            "type": "string"
+          },
+          "passId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "passTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tagId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "keysetId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "default": null
+          },
+          "binding": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "pass",
+              "user",
+              null
+            ]
+          },
+          "lock": {
+            "type": "string",
+            "enum": [
+              "none",
+              "password",
+              "permanent"
+            ]
+          },
+          "targetCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "doneCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "hints": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9A-F]{4}$"
+            },
+            "maxItems": 50,
+            "default": []
+          },
+          "tagHint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9A-F]{4}$"
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expiresAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "shownAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "lastDeviceAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "endedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "endedBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "creator",
+              "device",
+              "system",
+              null
+            ]
+          },
+          "errorCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "TAG_JOB_REQUIRED",
+              "TAG_JOB_ENDED",
+              "TAG_JOB_REVOKED",
+              "TAG_JOB_MISMATCH",
+              "TAG_DEVICE_BUSY",
+              "TAG_DEVICE_UNREACHABLE",
+              "TAG_NOT_KEYED",
+              "TAG_PASSWORD_LOCKED",
+              "TAG_JOB_TAG_RETRIES",
+              "TAG_REKEY_LIVE_ONLY",
+              "TAG_KEY_LIVE_ONLY",
+              "TAG_KEYSET_REQUIRED",
+              "TAG_DEVICE_CANNOT_KEY",
+              "TAG_KEY_CAP_REACHED",
+              "TAG_READ_ONLY",
+              "TAG_TOO_SMALL",
+              "TAG_UNSUPPORTED",
+              "TAG_READBACK_MISMATCH",
+              "TAG_WRITE_BUSY",
+              "TAG_WRITE_EXPIRED",
+              "TAG_LOCK_FORBIDDEN",
+              "TAG_LOST",
+              "TAG_SECURE_REQUIRED",
+              "TAG_CHECK_FAILED",
+              "TAG_ALREADY_ASSIGNED",
+              "TAG_REQUEST_BUSY",
+              "TAG_REQUEST_EXPIRED",
+              "TAG_HELD_BY_OTHER",
+              "TAG_NO_ACCOUNT",
+              "TAG_RETIRED",
+              "TAG_UID_RANDOM",
+              "TAG_BINDING_LIMIT",
+              "TAG_LIMIT",
+              "TAG_ASSURANCE_LOW",
+              "TAG_HOLDER_CHANGED",
+              "SCANNER_OFFLINE",
+              "TAG_UNDO_EXPIRED",
+              "TAG_PASS_VOIDED",
+              "TAG_PASS_REMOVED",
+              "TAG_PASS_EXPIRED",
+              "TAG_TYPE_MISMATCH",
+              "TAG_TYPE_LIMIT",
+              "TAG_USE_MISMATCH",
+              "TAG_SECURE_NEEDS_TAP",
+              "TAG_TYPE_SET",
+              "TAG_TYPE_SYSTEM",
+              "TAG_TYPE_SCOPE",
+              "TAG_TYPED_OFF",
+              "TAG_TYPE_CHOOSE",
+              "TAG_MISMATCH",
+              "TAG_MOVED",
+              "TAG_NOT_BLANK",
+              "TAG_NOT_REKEYABLE",
+              "TAG_NOT_424",
+              "TAG_KNOWN",
+              "TAG_NOT_GENUINE",
+              "TAG_PROGRAM_BUSY",
+              "TAG_PROGRAM_EXPIRED",
+              "TAG_PROGRAM_FAILED",
+              "TAG_PROGRAM_RATE_LIMITED",
+              "TAG_PROGRAM_RELAY",
+              "KEYSET_NOT_PROGRAMMABLE",
+              "HOLD_UNVERIFIED",
+              "HOLD_UID_MISMATCH",
+              "HOLD_INTENT_MISMATCH",
+              "HOLD_EXPIRED",
+              null
+            ]
+          },
+          "lastItem": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "write",
+                  "program",
+                  "link"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "started",
+                  "completed",
+                  "aborted",
+                  "expired"
+                ]
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "moved",
+                  "cancelled",
+                  "failed",
+                  null
+                ]
+              },
+              "errorCode": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "TAG_JOB_REQUIRED",
+                  "TAG_JOB_ENDED",
+                  "TAG_JOB_REVOKED",
+                  "TAG_JOB_MISMATCH",
+                  "TAG_DEVICE_BUSY",
+                  "TAG_DEVICE_UNREACHABLE",
+                  "TAG_NOT_KEYED",
+                  "TAG_PASSWORD_LOCKED",
+                  "TAG_JOB_TAG_RETRIES",
+                  "TAG_REKEY_LIVE_ONLY",
+                  "TAG_KEY_LIVE_ONLY",
+                  "TAG_KEYSET_REQUIRED",
+                  "TAG_DEVICE_CANNOT_KEY",
+                  "TAG_KEY_CAP_REACHED",
+                  "TAG_READ_ONLY",
+                  "TAG_TOO_SMALL",
+                  "TAG_UNSUPPORTED",
+                  "TAG_READBACK_MISMATCH",
+                  "TAG_WRITE_BUSY",
+                  "TAG_WRITE_EXPIRED",
+                  "TAG_LOCK_FORBIDDEN",
+                  "TAG_LOST",
+                  "TAG_SECURE_REQUIRED",
+                  "TAG_CHECK_FAILED",
+                  "TAG_ALREADY_ASSIGNED",
+                  "TAG_REQUEST_BUSY",
+                  "TAG_REQUEST_EXPIRED",
+                  "TAG_HELD_BY_OTHER",
+                  "TAG_NO_ACCOUNT",
+                  "TAG_RETIRED",
+                  "TAG_UID_RANDOM",
+                  "TAG_BINDING_LIMIT",
+                  "TAG_LIMIT",
+                  "TAG_ASSURANCE_LOW",
+                  "TAG_HOLDER_CHANGED",
+                  "SCANNER_OFFLINE",
+                  "TAG_UNDO_EXPIRED",
+                  "TAG_PASS_VOIDED",
+                  "TAG_PASS_REMOVED",
+                  "TAG_PASS_EXPIRED",
+                  "TAG_TYPE_MISMATCH",
+                  "TAG_TYPE_LIMIT",
+                  "TAG_USE_MISMATCH",
+                  "TAG_SECURE_NEEDS_TAP",
+                  "TAG_TYPE_SET",
+                  "TAG_TYPE_SYSTEM",
+                  "TAG_TYPE_SCOPE",
+                  "TAG_TYPED_OFF",
+                  "TAG_TYPE_CHOOSE",
+                  "TAG_MISMATCH",
+                  "TAG_MOVED",
+                  "TAG_NOT_BLANK",
+                  "TAG_NOT_REKEYABLE",
+                  "TAG_NOT_424",
+                  "TAG_KNOWN",
+                  "TAG_NOT_GENUINE",
+                  "TAG_PROGRAM_BUSY",
+                  "TAG_PROGRAM_EXPIRED",
+                  "TAG_PROGRAM_FAILED",
+                  "TAG_PROGRAM_RATE_LIMITED",
+                  "TAG_PROGRAM_RELAY",
+                  "KEYSET_NOT_PROGRAMMABLE",
+                  "HOLD_UNVERIFIED",
+                  "HOLD_UID_MISMATCH",
+                  "HOLD_INTENT_MISMATCH",
+                  "HOLD_EXPIRED",
+                  null
+                ]
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "state",
+              "reason",
+              "errorCode",
+              "at"
+            ]
+          },
+          "takeOver": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "state",
+          "mode",
+          "deviceId",
+          "deviceName",
+          "passId",
+          "passTitle",
+          "tagId",
+          "binding",
+          "lock",
+          "targetCount",
+          "doneCount",
+          "tagHint",
+          "createdAt",
+          "expiresAt",
+          "shownAt",
+          "lastDeviceAt",
+          "endedAt",
+          "endedBy",
+          "errorCode",
+          "lastItem",
+          "takeOver"
+        ]
+      },
       "NfcTagsAssignParams": {
         "anyOf": [
           {
@@ -184456,6 +186126,347 @@
         ]
       }
     },
+    "/api/v1/platform/idp/groups/platform_admin/members": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:groups"
+            ]
+          },
+          {
+            "apiKey": [
+              "platform:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:groups",
+        "summary": "Platform admins: PassBook grants, and accounts Polaris ID lists in the group that have none yet (`polaris_id`).",
+        "operationId": "polaris-groups.getPlatformIdpGroupsPlatformAdminMembers",
+        "tags": [
+          "polaris-access"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformAdminsListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "subject": "Your Northwind Climbing pass",
+                      "userId": "0193a1b2-7c00-7000-8000-000000000011",
+                      "source": "passbook",
+                      "createdAt": 1794362400000,
+                      "pending": false
+                    }
+                  ],
+                  "nextCursor": "c1.4812"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "platform.admins",
+          "method": "list"
+        },
+        "description": "Lists every platform admin, including accounts added in Polaris ID that no admin has confirmed in PassBook yet.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_BUDGET",
+          "IDP_CLIENT",
+          "IDP_CONFLICT",
+          "IDP_IN_USE",
+          "IDP_NOT_MANAGED",
+          "IDP_REFUSED",
+          "IDP_SCIM_FOREIGN",
+          "IDP_SCIM_MISSING",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      },
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-platform-scope": "platform:groups",
+        "summary": "Add a platform admin, or confirm one an owner added in Polaris ID (writes PassBook only). Same rules as `POST /users/{id}/platform-admin`. 409 `IDP_ADMIN_PENDING_REMOVAL` while a removal is still owed; 503 when the group cannot be read.",
+        "operationId": "polaris-groups.postPlatformIdpGroupsPlatformAdminMembers",
+        "tags": [
+          "polaris-access"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "userId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "userId": "0193a1b2-7c00-7000-8000-000000000011"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "userId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "platformAdmin": {
+                      "type": "boolean"
+                    },
+                    "group": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "queued",
+                        "external",
+                        "none"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "userId",
+                    "platformAdmin",
+                    "group"
+                  ]
+                },
+                "example": {
+                  "userId": "0193a1b2-7c00-7000-8000-000000000011",
+                  "platformAdmin": false,
+                  "group": "in"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "platform.admins",
+          "method": "add",
+          "sdk": false,
+          "reason": "Platform administration by a signed-in person with a step-up, not an integration."
+        },
+        "x-sign-in": "oidc",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "CONFLICT",
+          "FORBIDDEN",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_INVALID",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDP_BUDGET",
+          "IDP_CLIENT",
+          "IDP_CONFLICT",
+          "IDP_IN_USE",
+          "IDP_NOT_MANAGED",
+          "IDP_REFUSED",
+          "IDP_SCIM_FOREIGN",
+          "IDP_SCIM_MISSING",
+          "IDP_SIGN_IN_REQUIRED",
+          "MISSING_SCOPE",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "USER_NOT_FOUND",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/idp/groups/platform_admin/members/{id}": {
+      "delete": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-platform-scope": "platform:groups",
+        "summary": "Remove a platform admin by user id. Same rules, and `group=remove_external`, as `DELETE /users/{id}/platform-admin`.",
+        "operationId": "polaris-groups.deletePlatformIdpGroupsPlatformAdminMembersById",
+        "tags": [
+          "polaris-access"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "remove_external"
+              ]
+            },
+            "required": false,
+            "name": "group",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "userId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "platformAdmin": {
+                      "type": "boolean"
+                    },
+                    "group": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "queued",
+                        "external",
+                        "none"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "userId",
+                    "platformAdmin",
+                    "group"
+                  ]
+                },
+                "example": {
+                  "userId": "0193a1b2-7c00-7000-8000-000000000011",
+                  "platformAdmin": false,
+                  "group": "in"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "platform.admins",
+          "method": "remove",
+          "sdk": false,
+          "reason": "Platform administration by a signed-in person with a step-up, not an integration."
+        },
+        "x-sign-in": "oidc",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "CONFLICT",
+          "FORBIDDEN",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_INVALID",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDP_ADMIN_REVOKE_LIMIT",
+          "IDP_BUDGET",
+          "IDP_CLIENT",
+          "IDP_CONFLICT",
+          "IDP_IN_USE",
+          "IDP_NOT_MANAGED",
+          "IDP_REFUSED",
+          "IDP_SCIM_FOREIGN",
+          "IDP_SCIM_MISSING",
+          "IDP_SIGN_IN_REQUIRED",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "USER_NOT_FOUND",
+          "VALIDATION"
+        ]
+      }
+    },
     "/api/v1/platform/idp/groups": {
       "get": {
         "security": [
@@ -218451,6 +220462,7 @@
           "MISSING_SCOPE",
           "MODE_UNSUPPORTED",
           "NOT_FOUND",
+          "ON_MISSING_UNSUPPORTED",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
@@ -221410,18 +223422,30 @@
           "conditional": true
         },
         "x-codes": [
+          "ACTOR_CHANGED",
           "API_KEY_MISSING",
+          "AUTHORITY_DENIED",
           "CONNECTION_NOT_FOUND",
           "CONSOLE_ACCESS_REQUIRED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "LINEAGE_CHANGED",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "RATE_LIMITED",
+          "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
           "STEP_UP_REQUIRED",
+          "TEMPLATE_RELEASE_CHANGED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "VOID_HOLD_NOT_FOUND",
@@ -222466,6 +224490,7 @@
           "MODE_UNSUPPORTED",
           "NOT_FOUND",
           "OAUTH_SECRETS_REFUSED",
+          "ON_MISSING_UNSUPPORTED",
           "OPERATION_RUNNING",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
@@ -230869,6 +232894,7 @@
           "API_KEY_MISSING",
           "API_KEY_NOT_FOUND",
           "BREAK_GLASS_USER",
+          "CONFLICT",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_REUSED",
@@ -230895,6 +232921,242 @@
           "SELF_DISABLE",
           "STEP_UP_REQUIRED",
           "STUB_ONE_PER_ADMIN",
+          "UNAUTHENTICATED",
+          "USER_NOT_FOUND",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/users/{id}/platform-admin": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-platform-scope": "platform:users",
+        "summary": "Make an active user who has signed in with Polaris ID a platform admin. Emails every platform admin. 409 `IDP_ADMIN_TARGET` for any other user. A repeat changes nothing.",
+        "operationId": "polaris-access.postUsersByIdPlatformAdmin",
+        "tags": [
+          "polaris-access"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "userId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "platformAdmin": {
+                      "type": "boolean"
+                    },
+                    "group": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "queued",
+                        "external",
+                        "none"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "userId",
+                    "platformAdmin",
+                    "group"
+                  ]
+                },
+                "example": {
+                  "userId": "0193a1b2-7c00-7000-8000-000000000011",
+                  "platformAdmin": false,
+                  "group": "in"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "platform.users.admin",
+          "method": "assign",
+          "sdk": false,
+          "reason": "Platform administration by a signed-in person with a step-up, not an integration."
+        },
+        "x-sign-in": "oidc",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "CONFLICT",
+          "FORBIDDEN",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_INVALID",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDP_BUDGET",
+          "IDP_CLIENT",
+          "IDP_CONFLICT",
+          "IDP_IN_USE",
+          "IDP_NOT_MANAGED",
+          "IDP_REFUSED",
+          "IDP_SCIM_FOREIGN",
+          "IDP_SCIM_MISSING",
+          "IDP_SIGN_IN_REQUIRED",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "USER_NOT_FOUND",
+          "VALIDATION"
+        ]
+      },
+      "delete": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-platform-scope": "platform:users",
+        "summary": "End a platform admin's access and sign them out at once; the Polaris ID group removal follows (`group` is `queued` while it waits). 409 `IDP_ADMIN_SELF`, `IDP_ADMIN_LAST`, `IDP_ADMIN_PINNED`; 429 `IDP_ADMIN_REVOKE_LIMIT` past 3 removals an hour. `group=remove_external` also takes an account that PassBook did not add out of the Polaris ID group. Emails every platform admin.",
+        "operationId": "polaris-access.deleteUsersByIdPlatformAdmin",
+        "tags": [
+          "polaris-access"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "remove_external"
+              ]
+            },
+            "required": false,
+            "name": "group",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "userId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "platformAdmin": {
+                      "type": "boolean"
+                    },
+                    "group": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "queued",
+                        "external",
+                        "none"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "userId",
+                    "platformAdmin",
+                    "group"
+                  ]
+                },
+                "example": {
+                  "userId": "0193a1b2-7c00-7000-8000-000000000011",
+                  "platformAdmin": false,
+                  "group": "in"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "platform.users.admin",
+          "method": "revoke",
+          "sdk": false,
+          "reason": "Platform administration by a signed-in person with a step-up, not an integration."
+        },
+        "x-sign-in": "oidc",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "CONFLICT",
+          "FORBIDDEN",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_INVALID",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDP_ADMIN_REVOKE_LIMIT",
+          "IDP_BUDGET",
+          "IDP_CLIENT",
+          "IDP_CONFLICT",
+          "IDP_IN_USE",
+          "IDP_NOT_MANAGED",
+          "IDP_REFUSED",
+          "IDP_SCIM_FOREIGN",
+          "IDP_SCIM_MISSING",
+          "IDP_SIGN_IN_REQUIRED",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "USER_NOT_FOUND",
           "VALIDATION"
@@ -231250,6 +233512,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "BREAK_GLASS_USER",
+          "CONFLICT",
           "FORBIDDEN",
           "IDP_BUDGET",
           "IDP_CLIENT",
@@ -246049,7 +248312,10 @@
           "SCAN_SETUP_NAME_TAKEN",
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_CURSOR",
+          "SCAN_STAFF_DEVICE_EXISTS",
+          "SCAN_STAFF_LINK_NONE",
           "SCAN_STAFF_NOT_FOUND",
+          "SCAN_STAFF_SIGN_IN_OFF",
           "SCAN_SUMMARY_SESSION_FORBIDDEN",
           "SCAN_SURFACE_UNSUPPORTED",
           "SCAN_TOO_MANY_MISSES",
@@ -246076,6 +248342,7 @@
           "STAFF_PIN_TAKEN",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_OIDC",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
           "TAG_APPROVAL_REQUIRED",
@@ -246512,7 +248779,10 @@
           "SCAN_SETUP_NAME_TAKEN",
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_CURSOR",
+          "SCAN_STAFF_DEVICE_EXISTS",
+          "SCAN_STAFF_LINK_NONE",
           "SCAN_STAFF_NOT_FOUND",
+          "SCAN_STAFF_SIGN_IN_OFF",
           "SCAN_SUMMARY_SESSION_FORBIDDEN",
           "SCAN_SURFACE_UNSUPPORTED",
           "SCAN_TOO_MANY_MISSES",
@@ -246539,6 +248809,7 @@
           "STAFF_PIN_TAKEN",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_OIDC",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
           "TAG_APPROVAL_REQUIRED",
@@ -246977,7 +249248,10 @@
           "SCAN_SETUP_NAME_TAKEN",
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_CURSOR",
+          "SCAN_STAFF_DEVICE_EXISTS",
+          "SCAN_STAFF_LINK_NONE",
           "SCAN_STAFF_NOT_FOUND",
+          "SCAN_STAFF_SIGN_IN_OFF",
           "SCAN_SUMMARY_SESSION_FORBIDDEN",
           "SCAN_SURFACE_UNSUPPORTED",
           "SCAN_TOO_MANY_MISSES",
@@ -247004,6 +249278,7 @@
           "STAFF_PIN_TAKEN",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_OIDC",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
           "TAG_APPROVAL_REQUIRED",
@@ -247363,7 +249638,10 @@
           "SCAN_SETUP_NAME_TAKEN",
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_CURSOR",
+          "SCAN_STAFF_DEVICE_EXISTS",
+          "SCAN_STAFF_LINK_NONE",
           "SCAN_STAFF_NOT_FOUND",
+          "SCAN_STAFF_SIGN_IN_OFF",
           "SCAN_SUMMARY_SESSION_FORBIDDEN",
           "SCAN_SURFACE_UNSUPPORTED",
           "SCAN_TOO_MANY_MISSES",
@@ -247390,6 +249668,7 @@
           "STAFF_PIN_TAKEN",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_OIDC",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
           "TAG_APPROVAL_REQUIRED",
@@ -248189,7 +250468,10 @@
           "SCAN_SETUP_NAME_TAKEN",
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_CURSOR",
+          "SCAN_STAFF_DEVICE_EXISTS",
+          "SCAN_STAFF_LINK_NONE",
           "SCAN_STAFF_NOT_FOUND",
+          "SCAN_STAFF_SIGN_IN_OFF",
           "SCAN_SUMMARY_SESSION_FORBIDDEN",
           "SCAN_SURFACE_UNSUPPORTED",
           "SCAN_TOO_MANY_MISSES",
@@ -248216,6 +250498,7 @@
           "STAFF_PIN_TAKEN",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_OIDC",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
           "TAG_APPROVAL_REQUIRED",
@@ -248582,7 +250865,10 @@
           "SCAN_SETUP_NAME_TAKEN",
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_CURSOR",
+          "SCAN_STAFF_DEVICE_EXISTS",
+          "SCAN_STAFF_LINK_NONE",
           "SCAN_STAFF_NOT_FOUND",
+          "SCAN_STAFF_SIGN_IN_OFF",
           "SCAN_SUMMARY_SESSION_FORBIDDEN",
           "SCAN_SURFACE_UNSUPPORTED",
           "SCAN_TOO_MANY_MISSES",
@@ -248609,6 +250895,7 @@
           "STAFF_PIN_TAKEN",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_OIDC",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
           "TAG_APPROVAL_REQUIRED",
@@ -248649,6 +250936,729 @@
           "ZONE_KEY_TAKEN",
           "ZONE_NAME_TAKEN",
           "ZONE_NOT_FOUND"
+        ]
+      }
+    },
+    "/api/v1/scan/tag-devices/me": {
+      "put": {
+        "summary": "Report what this device can write",
+        "tags": [
+          "scan"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tagWrite": {
+                    "type": "object",
+                    "properties": {
+                      "sources": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "source": {
+                              "type": "string",
+                              "enum": [
+                                "builtin",
+                                "reader"
+                              ]
+                            },
+                            "transport": {
+                              "type": "string",
+                              "enum": [
+                                "nfc",
+                                "web-nfc",
+                                "usb",
+                                "bluetooth"
+                              ]
+                            },
+                            "model": {
+                              "type": "string",
+                              "enum": [
+                                "acr1555u",
+                                "acr1552u",
+                                "ccid"
+                              ]
+                            },
+                            "tiers": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "basic",
+                                  "link",
+                                  "secure"
+                                ]
+                              },
+                              "maxItems": 3
+                            },
+                            "lockable": {
+                              "type": "boolean"
+                            },
+                            "program": {
+                              "type": "boolean"
+                            },
+                            "holdVerified": {
+                              "type": "boolean"
+                            },
+                            "keying": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "source",
+                            "transport",
+                            "tiers",
+                            "lockable",
+                            "program",
+                            "holdVerified"
+                          ]
+                        },
+                        "maxItems": 8
+                      }
+                    },
+                    "required": [
+                      "sources"
+                    ]
+                  }
+                },
+                "required": [
+                  "tagWrite"
+                ]
+              },
+              "example": {
+                "tagWrite": {
+                  "sources": [
+                    {
+                      "source": "builtin",
+                      "transport": "nfc",
+                      "model": "acr1555u",
+                      "tiers": [
+                        "basic"
+                      ],
+                      "lockable": false,
+                      "program": false,
+                      "holdVerified": false,
+                      "keying": false
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                },
+                "example": {
+                  "status": "ok"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.putScanTagDevicesMe",
+        "x-sdk": {
+          "resource": "terminal.tagDevices",
+          "method": "report",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "INVALID_API_KEY",
+          "RATE_LIMITED",
+          "SCANNER_NOT_FOUND",
+          "SCANNER_UNAUTHENTICATED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/scan/tag-jobs/current": {
+      "get": {
+        "summary": "The tag job waiting for this device",
+        "tags": [
+          "scan"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "job": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "write",
+                            "spares",
+                            "rekey",
+                            "key"
+                          ]
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "pending",
+                            "active",
+                            "done",
+                            "cancelled",
+                            "expired",
+                            "failed"
+                          ]
+                        },
+                        "passTitle": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "tagHint": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "pattern": "^[0-9A-F]{4}$"
+                        },
+                        "holderInitials": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "maxLength": 4
+                        },
+                        "binding": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "pass",
+                            "user",
+                            null
+                          ]
+                        },
+                        "lock": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "password",
+                            "permanent"
+                          ]
+                        },
+                        "targetCount": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 50
+                        },
+                        "doneCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 50
+                        },
+                        "requestedByName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "expiresAt": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "takeOver": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "state",
+                        "passTitle",
+                        "tagHint",
+                        "holderInitials",
+                        "binding",
+                        "lock",
+                        "targetCount",
+                        "doneCount",
+                        "requestedByName",
+                        "expiresAt",
+                        "takeOver"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "job"
+                  ]
+                },
+                "example": {
+                  "job": {
+                    "id": "0193a1b2-7c00-7000-8000-000000000063",
+                    "kind": "write",
+                    "state": "active",
+                    "passTitle": "Day pass",
+                    "tagHint": "F33E",
+                    "holderInitials": "hold",
+                    "binding": "pass",
+                    "lock": "password",
+                    "targetCount": 19,
+                    "doneCount": 16,
+                    "requestedByName": "Sam Rivera",
+                    "expiresAt": 1798790399999,
+                    "takeOver": false
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.getScanTagJobsCurrent",
+        "x-sdk": {
+          "resource": "terminal.tagJobs",
+          "method": "current",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "INVALID_API_KEY",
+          "RATE_LIMITED",
+          "SCANNER_NOT_FOUND",
+          "SCANNER_UNAUTHENTICATED",
+          "TAGS_OFF",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
+    "/api/v1/scan/tag-jobs/{id}/shown": {
+      "post": {
+        "summary": "The device shows the tag job",
+        "tags": [
+          "scan"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "write",
+                        "spares",
+                        "rekey",
+                        "key"
+                      ]
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "active",
+                        "done",
+                        "cancelled",
+                        "expired",
+                        "failed"
+                      ]
+                    },
+                    "passTitle": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "tagHint": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[0-9A-F]{4}$"
+                    },
+                    "holderInitials": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 4
+                    },
+                    "binding": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "pass",
+                        "user",
+                        null
+                      ]
+                    },
+                    "lock": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "password",
+                        "permanent"
+                      ]
+                    },
+                    "targetCount": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 50
+                    },
+                    "doneCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 50
+                    },
+                    "requestedByName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "expiresAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "takeOver": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "state",
+                    "passTitle",
+                    "tagHint",
+                    "holderInitials",
+                    "binding",
+                    "lock",
+                    "targetCount",
+                    "doneCount",
+                    "requestedByName",
+                    "expiresAt",
+                    "takeOver"
+                  ]
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-000000000043",
+                  "kind": "write",
+                  "state": "active",
+                  "passTitle": "Day pass",
+                  "tagHint": "3013",
+                  "holderInitials": "hold",
+                  "binding": "pass",
+                  "lock": "password",
+                  "targetCount": 19,
+                  "doneCount": 16,
+                  "requestedByName": "Sam Rivera",
+                  "expiresAt": 1798790399999,
+                  "takeOver": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanTagJobsByIdShown",
+        "x-sdk": {
+          "resource": "terminal.tagJobs",
+          "method": "markShown",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "INVALID_API_KEY",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "SCANNER_NOT_FOUND",
+          "SCANNER_UNAUTHENTICATED",
+          "TAG_JOB_ENDED",
+          "TAG_JOB_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/scan/tag-jobs/{id}/cancel": {
+      "post": {
+        "summary": "The device stops the tag job",
+        "tags": [
+          "scan"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "write",
+                        "spares",
+                        "rekey",
+                        "key"
+                      ]
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "active",
+                        "done",
+                        "cancelled",
+                        "expired",
+                        "failed"
+                      ]
+                    },
+                    "passTitle": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "tagHint": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[0-9A-F]{4}$"
+                    },
+                    "holderInitials": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 4
+                    },
+                    "binding": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "pass",
+                        "user",
+                        null
+                      ]
+                    },
+                    "lock": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "password",
+                        "permanent"
+                      ]
+                    },
+                    "targetCount": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 50
+                    },
+                    "doneCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 50
+                    },
+                    "requestedByName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "expiresAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "takeOver": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "state",
+                    "passTitle",
+                    "tagHint",
+                    "holderInitials",
+                    "binding",
+                    "lock",
+                    "targetCount",
+                    "doneCount",
+                    "requestedByName",
+                    "expiresAt",
+                    "takeOver"
+                  ]
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-000000000043",
+                  "kind": "write",
+                  "state": "active",
+                  "passTitle": "Day pass",
+                  "tagHint": "93BC",
+                  "holderInitials": "hold",
+                  "binding": "pass",
+                  "lock": "password",
+                  "targetCount": 19,
+                  "doneCount": 16,
+                  "requestedByName": "Sam Rivera",
+                  "expiresAt": 1798790399999,
+                  "takeOver": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanTagJobsByIdCancel",
+        "x-sdk": {
+          "resource": "terminal.tagJobs",
+          "method": "cancel",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "INVALID_API_KEY",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "SCANNER_NOT_FOUND",
+          "SCANNER_UNAUTHENTICATED",
+          "TAG_JOB_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION"
         ]
       }
     },
@@ -249817,6 +252827,145 @@
           "TAG_ASSIGN_FORBIDDEN",
           "TAG_NOT_FOUND",
           "TAG_SCANNER_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/scan/tags/writes/{id}/hold": {
+      "get": {
+        "summary": "Check a tag hold",
+        "tags": [
+          "scan"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "intent": {
+                      "type": "string",
+                      "enum": [
+                        "write",
+                        "program"
+                      ]
+                    },
+                    "uid": {
+                      "type": "string",
+                      "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{16}|[0-9a-fA-F]{20})$"
+                    },
+                    "chip": {
+                      "type": "string",
+                      "maxLength": 40,
+                      "pattern": "^[\\x20-\\x7E]*$"
+                    },
+                    "lock": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "password",
+                        "permanent"
+                      ]
+                    },
+                    "expiresAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "started"
+                      ]
+                    },
+                    "purpose": {
+                      "type": "string",
+                      "enum": [
+                        "rekey",
+                        "blank"
+                      ]
+                    },
+                    "challenge": {
+                      "type": "string",
+                      "pattern": "^[0-9a-fA-F]{32}$"
+                    },
+                    "part2Sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-fA-F]{64}$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "intent",
+                    "uid",
+                    "lock",
+                    "expiresAt",
+                    "state"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-000000000043",
+                  "intent": "write",
+                  "uid": "04A3B2C1D5E680",
+                  "chip": "northwind",
+                  "lock": "password",
+                  "expiresAt": 1798790399999,
+                  "state": "started",
+                  "purpose": "rekey",
+                  "challenge": "c04aa53a15455baf1defe570b257b38d",
+                  "part2Sha256": "fdf399e774bfa76b731aeb56a88457f50eba7ebca8635e6b5df8c7d68c16633a"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.getScanTagsWritesByIdHold",
+        "x-sdk": {
+          "resource": "terminal.tags",
+          "method": "retrieveHold",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "TAG_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -262626,7 +265775,10 @@
           "SCAN_SETUP_NAME_TAKEN",
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_CURSOR",
+          "SCAN_STAFF_DEVICE_EXISTS",
+          "SCAN_STAFF_LINK_NONE",
           "SCAN_STAFF_NOT_FOUND",
+          "SCAN_STAFF_SIGN_IN_OFF",
           "SCAN_SUMMARY_SESSION_FORBIDDEN",
           "SCAN_SURFACE_UNSUPPORTED",
           "SCAN_TOO_MANY_MISSES",
@@ -262653,6 +265805,7 @@
           "STAFF_PIN_TAKEN",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_OIDC",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
           "TAG_APPROVAL_REQUIRED",
@@ -262971,7 +266124,10 @@
           "SCAN_SETUP_NAME_TAKEN",
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_CURSOR",
+          "SCAN_STAFF_DEVICE_EXISTS",
+          "SCAN_STAFF_LINK_NONE",
           "SCAN_STAFF_NOT_FOUND",
+          "SCAN_STAFF_SIGN_IN_OFF",
           "SCAN_SUMMARY_SESSION_FORBIDDEN",
           "SCAN_SURFACE_UNSUPPORTED",
           "SCAN_TOO_MANY_MISSES",
@@ -262998,6 +266154,7 @@
           "STAFF_PIN_TAKEN",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_OIDC",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
           "TAG_APPROVAL_REQUIRED",
@@ -267407,6 +270564,137 @@
         ]
       }
     },
+    "/api/v1/scan/me/access": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "The organizations and open scanning sessions you are linked to as staff",
+        "tags": [
+          "scan"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "orgs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "orgId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "orgName": {
+                            "type": "string"
+                          },
+                          "staffId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "sessions": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "mode": {
+                                  "type": "string",
+                                  "enum": [
+                                    "live",
+                                    "test"
+                                  ]
+                                },
+                                "timeZone": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "name",
+                                "mode",
+                                "timeZone"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "orgId",
+                          "orgName",
+                          "staffId",
+                          "sessions"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "orgs"
+                  ]
+                },
+                "example": {
+                  "orgs": [
+                    {
+                      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                      "orgName": "Northwind Climbing",
+                      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+                      "sessions": [
+                        {
+                          "id": "0193a1b2-7c00-7000-8000-000000000091",
+                          "name": "Evening shift",
+                          "mode": "live",
+                          "timeZone": "America/Los_Angeles"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.getScanMeAccess",
+        "x-sdk": {
+          "resource": "terminal.staff",
+          "method": "retrieveAccess",
+          "sdk": false,
+          "reason": "Signed-in staff person; browser session, not an API key."
+        },
+        "x-sign-in": "oidc",
+        "x-codes": [
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
     "/api/v1/scan/kiosk/hosts": {
       "get": {
         "summary": "Find a host by name",
@@ -270615,6 +273903,515 @@
           "ZONE_DEPTH",
           "ZONE_EVENT_SESSION",
           "ZONE_NOT_FOUND"
+        ]
+      }
+    },
+    "/api/v1/scanning-sessions/join-staff": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Join a scanning session as linked staff",
+        "tags": [
+          "scanners"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sessionId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "deviceKey": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "sessionId",
+                  "deviceKey"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                "deviceKey": "0193a1b2-7c00-7000-8000-000000000021"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanSession"
+                },
+                "example": {
+                  "workspace": {
+                    "session": {
+                      "id": "0193a1b2-7c00-7000-8000-000000000091",
+                      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                      "orgName": "Northwind Climbing",
+                      "mode": "live",
+                      "name": "Evening shift",
+                      "status": "active",
+                      "accepts": {
+                        "templateIds": [
+                          "0193a1b2-7c00-7000-8000-0000000000b1"
+                        ],
+                        "eventIds": [
+                          "0193a1b2-7c00-7000-8000-0000000000e1"
+                        ]
+                      },
+                      "settings": {
+                        "checkIn": {
+                          "mode": "daily"
+                        },
+                        "direction": "in",
+                        "showPhoto": false,
+                        "acceptAllTemplates": false,
+                        "flow": "auto",
+                        "defaultActionId": "admit",
+                        "roleWithoutSignIn": "door",
+                        "staffSignIn": false,
+                        "letInAgain": "anyone",
+                        "reader": "barcode",
+                        "lookup": false,
+                        "offline": false,
+                        "whenOffline": "stop",
+                        "dailyAmount": 30,
+                        "hardLimit": false,
+                        "approvals": "managers",
+                        "tags": {
+                          "assign": "desk",
+                          "assignAll": "desk",
+                          "level": "off",
+                          "types": [
+                            "generic"
+                          ],
+                          "confirmBasic": "staff",
+                          "chooseSeconds": 0,
+                          "offlineRecordMaxAge": 30
+                        },
+                        "appearance": "system",
+                        "monitorAudience": "public",
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
+                      },
+                      "zoneIds": [
+                        "0193a1b2-7c00-7000-8000-000000000081"
+                      ],
+                      "timeZone": "America/Los_Angeles",
+                      "hold": null,
+                      "remoteApprovals": false,
+                      "createdAt": 1794362400000,
+                      "updatedAt": 1795399200000,
+                      "deviceCount": 1,
+                      "onlineCount": 1,
+                      "today": 142,
+                      "archivedAt": null
+                    },
+                    "device": {
+                      "id": "0193a1b2-7c00-7000-8000-000000000012",
+                      "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                      "name": "Front desk tablet",
+                      "deviceRole": "scan",
+                      "surface": "auto",
+                      "effectiveSurface": "phone",
+                      "type": "scanner",
+                      "view": {
+                        "type": "scanner",
+                        "suspended": {
+                          "key": "scanning.desk",
+                          "includedFrom": "standard"
+                        }
+                      },
+                      "overrides": {},
+                      "settings": {
+                        "checkIn": {
+                          "mode": "daily"
+                        },
+                        "direction": "in",
+                        "showPhoto": false,
+                        "acceptAllTemplates": false,
+                        "flow": "auto",
+                        "defaultActionId": "admit",
+                        "roleWithoutSignIn": "door",
+                        "staffSignIn": false,
+                        "letInAgain": "anyone",
+                        "reader": "barcode",
+                        "lookup": false,
+                        "offline": false,
+                        "whenOffline": "stop",
+                        "dailyAmount": 30,
+                        "hardLimit": false,
+                        "approvals": "managers",
+                        "tags": {
+                          "assign": "desk",
+                          "assignAll": "desk",
+                          "level": "off",
+                          "types": [
+                            "generic"
+                          ],
+                          "confirmBasic": "staff",
+                          "chooseSeconds": 0,
+                          "offlineRecordMaxAge": 30
+                        },
+                        "appearance": "system",
+                        "monitorAudience": "public",
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
+                      },
+                      "capabilities": {
+                        "width": 320,
+                        "height": 100,
+                        "touch": false,
+                        "camera": "available",
+                        "keyboard": false,
+                        "nativeBarcode": false,
+                        "native": {
+                          "platform": "ios",
+                          "appVersion": "1.4.2",
+                          "camera": {
+                            "available": false,
+                            "permission": "prompt"
+                          },
+                          "keyboard": {
+                            "supported": false,
+                            "connected": false,
+                            "connectionObservable": false
+                          },
+                          "nfc": {
+                            "available": false,
+                            "reading": false,
+                            "continuous": false,
+                            "formats": [
+                              "ndef"
+                            ]
+                          },
+                          "haptics": false,
+                          "lock": "manual",
+                          "vas": {
+                            "deviceSupported": false,
+                            "available": false,
+                            "reader": "proximityReader",
+                            "reason": ""
+                          },
+                          "externalReader": {
+                            "mode": "keyboard",
+                            "connected": false
+                          },
+                          "customerDisplay": {
+                            "supported": false,
+                            "available": false,
+                            "active": true
+                          },
+                          "layout": {
+                            "posture": "folded",
+                            "division": {
+                              "x": 38,
+                              "y": 19,
+                              "width": 320,
+                              "height": 100
+                            }
+                          }
+                        },
+                        "hardware": [
+                          {
+                            "kind": "camera",
+                            "count": 12,
+                            "builtIn": false,
+                            "connected": false,
+                            "state": "active"
+                          }
+                        ],
+                        "nfcReader": {
+                          "state": "ready",
+                          "model": "acr1555u",
+                          "transport": "usb",
+                          "pinned": false,
+                          "pinnedBy": "device",
+                          "label": "Front desk",
+                          "firmware": "1.3.1",
+                          "battery": {
+                            "percent": 4,
+                            "low": false,
+                            "charging": false
+                          },
+                          "code": "READER_NOT_FOUND"
+                        },
+                        "displays": [
+                          {
+                            "id": "main",
+                            "kind": "inner",
+                            "width": 320,
+                            "height": 100
+                          }
+                        ],
+                        "arrangement": {
+                          "key": "tier",
+                          "source": "device"
+                        },
+                        "draftFailures": 1,
+                        "surfaces": [
+                          "phone"
+                        ],
+                        "preferred": "phone"
+                      },
+                      "reportedAt": 1795570500000,
+                      "paired": true,
+                      "online": true,
+                      "revoked": false,
+                      "lastSeenAt": 1795570500000,
+                      "updatedAt": 1795399200000,
+                      "configRevision": 3,
+                      "signIn": "paired",
+                      "adminName": "Sam Rivera"
+                    }
+                  },
+                  "offlineSeal": {
+                    "kid": "k7Qm2xVd9LpA",
+                    "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+                  },
+                  "principal": "scanner",
+                  "state": "ready",
+                  "branding": {
+                    "accent": "#ffc400",
+                    "logo": {
+                      "sha": "8d495149c0b5b976696a7b1a85004daf05f763e38018d8d1592f69d25fa6bb45",
+                      "w": 480,
+                      "h": 150
+                    }
+                  },
+                  "pausedBy": "door",
+                  "scanner": {
+                    "id": "0193a1b2-7c00-7000-8000-000000000031",
+                    "name": "Front desk",
+                    "kind": "device",
+                    "deviceRole": "scan",
+                    "mode": "live",
+                    "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                    "orgName": "Northwind Climbing",
+                    "timeZone": "America/Los_Angeles",
+                    "settings": {
+                      "checkIn": {
+                        "mode": "daily"
+                      },
+                      "direction": "in",
+                      "showPhoto": false,
+                      "acceptAllTemplates": false,
+                      "flow": "auto",
+                      "defaultActionId": "admit",
+                      "roleWithoutSignIn": "door",
+                      "staffSignIn": false,
+                      "letInAgain": "anyone",
+                      "reader": "barcode",
+                      "lookup": false,
+                      "offline": false,
+                      "whenOffline": "stop",
+                      "dailyAmount": 30,
+                      "hardLimit": false,
+                      "approvals": "managers",
+                      "tags": {
+                        "assign": "desk",
+                        "assignAll": "desk",
+                        "level": "off",
+                        "types": [
+                          "scan"
+                        ],
+                        "confirmBasic": "staff",
+                        "chooseSeconds": 0,
+                        "offlineRecordMaxAge": 30
+                      },
+                      "appearance": "system",
+                      "monitorAudience": "public",
+                      "sound": false,
+                      "display": {
+                        "arrangement": "operator-customer"
+                      },
+                      "identify": "off",
+                      "camera": "on"
+                    },
+                    "type": "scanner",
+                    "view": {
+                      "type": "scanner",
+                      "suspended": {
+                        "key": "scanning.desk",
+                        "includedFrom": "standard"
+                      }
+                    }
+                  },
+                  "admin": {
+                    "name": "Sam Rivera",
+                    "orgs": [
+                      {
+                        "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+                        "name": "Sam Rivera"
+                      }
+                    ]
+                  },
+                  "event": {
+                    "id": "0193a1b2-7c00-7000-8000-0000000000e1",
+                    "name": "Open climbing",
+                    "opensAt": 1795570500000,
+                    "closesAt": 1798162500000,
+                    "timeZone": "America/Los_Angeles",
+                    "reentry": false,
+                    "note": "Doors open 30 minutes early for members."
+                  },
+                  "templates": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-0000000000b1",
+                      "name": "Day pass",
+                      "style": "generic",
+                      "formats": [
+                        "qr"
+                      ],
+                      "actions": [
+                        {
+                          "id": "0193a1b2-7c00-7000-8000-000000000073",
+                          "label": "Admit",
+                          "kind": "check_in"
+                        }
+                      ]
+                    }
+                  ],
+                  "formats": [
+                    "qr"
+                  ],
+                  "staff": {
+                    "id": "0193a1b2-7c00-7000-8000-000000000022",
+                    "name": "Sam Rivera",
+                    "role": "door",
+                    "pinResetRequired": true,
+                    "assurance": {
+                      "level": "low",
+                      "via": {
+                        "factor": "static",
+                        "pin": "personal"
+                      },
+                      "stepLevel": "low",
+                      "stepUntil": 1798790399999
+                    },
+                    "cameraDefault": "on"
+                  },
+                  "levels": {
+                    "signIn": "low",
+                    "approve": "low",
+                    "access": "low"
+                  },
+                  "badges": false,
+                  "staffEnded": {
+                    "by": "Sam Rivera",
+                    "at": 1795570500000
+                  },
+                  "staffList": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-06a2c6647892",
+                      "name": "Sam Rivera",
+                      "role": "door"
+                    }
+                  ],
+                  "staffTruncated": false,
+                  "approvals": false,
+                  "csrfToken": "csrf_demo_northwind",
+                  "undoWindowMinutes": 2,
+                  "counts": {
+                    "today": 142,
+                    "event": {
+                      "arrived": 46,
+                      "inside": 38,
+                      "expected": 128,
+                      "capacity": 120
+                    },
+                    "place": null,
+                    "byType": [
+                      {
+                        "templateId": "0193a1b2-7c00-7000-8000-408acad72872",
+                        "name": "Monthly membership",
+                        "count": 96
+                      },
+                      {
+                        "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                        "name": "Quickstart ticket",
+                        "count": 35
+                      }
+                    ],
+                    "asOf": 1795570500000,
+                    "configRev": 7
+                  },
+                  "identify": {
+                    "allowed": true,
+                    "start": "check_in"
+                  },
+                  "noteSuggestions": [
+                    "noteSuggestion"
+                  ],
+                  "resultFrame": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scanners.postScanningSessionsJoinStaff",
+        "x-sdk": {
+          "resource": "scanningSessions",
+          "method": "joinStaff",
+          "sdk": false,
+          "reason": "Binds the signed-in staff person as a scanner device."
+        },
+        "x-sign-in": "oidc",
+        "x-codes": [
+          "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "IDP_SIGN_IN_REQUIRED",
+          "PAIRING_INVALID",
+          "RATE_LIMITED",
+          "SCANNER_REPAIR",
+          "SCANNER_UNAUTHENTICATED",
+          "SCANNING_SESSION_MODE",
+          "SCANNING_SESSION_NOT_FOUND",
+          "SCANNING_SESSION_PAUSED",
+          "SCANNING_SESSION_SCOPE_INVALID",
+          "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCAN_ACCESS_CHANGED",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "SCAN_STAFF_DEVICE_EXISTS",
+          "SCAN_STAFF_LINK_NONE",
+          "SCAN_STAFF_SIGN_IN_OFF",
+          "STAFF_SIGN_IN_OIDC",
+          "TEMPLATE_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION"
         ]
       }
     },
@@ -274184,7 +277981,10 @@
           "SCAN_SETUP_NAME_TAKEN",
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_CURSOR",
+          "SCAN_STAFF_DEVICE_EXISTS",
+          "SCAN_STAFF_LINK_NONE",
           "SCAN_STAFF_NOT_FOUND",
+          "SCAN_STAFF_SIGN_IN_OFF",
           "SCAN_SUMMARY_SESSION_FORBIDDEN",
           "SCAN_SURFACE_UNSUPPORTED",
           "SCAN_TOO_MANY_MISSES",
@@ -274211,6 +278011,7 @@
           "STAFF_PIN_TAKEN",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_OIDC",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
           "TAG_APPROVAL_REQUIRED",
@@ -274511,7 +278312,10 @@
           "SCAN_SETUP_NAME_TAKEN",
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_CURSOR",
+          "SCAN_STAFF_DEVICE_EXISTS",
+          "SCAN_STAFF_LINK_NONE",
           "SCAN_STAFF_NOT_FOUND",
+          "SCAN_STAFF_SIGN_IN_OFF",
           "SCAN_SUMMARY_SESSION_FORBIDDEN",
           "SCAN_SURFACE_UNSUPPORTED",
           "SCAN_TOO_MANY_MISSES",
@@ -274538,6 +278342,7 @@
           "STAFF_PIN_TAKEN",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_OIDC",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
           "TAG_APPROVAL_REQUIRED",
@@ -274838,7 +278643,10 @@
           "SCAN_SETUP_NAME_TAKEN",
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_CURSOR",
+          "SCAN_STAFF_DEVICE_EXISTS",
+          "SCAN_STAFF_LINK_NONE",
           "SCAN_STAFF_NOT_FOUND",
+          "SCAN_STAFF_SIGN_IN_OFF",
           "SCAN_SUMMARY_SESSION_FORBIDDEN",
           "SCAN_SURFACE_UNSUPPORTED",
           "SCAN_TOO_MANY_MISSES",
@@ -274865,6 +278673,7 @@
           "STAFF_PIN_TAKEN",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_OIDC",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
           "TAG_APPROVAL_REQUIRED",
@@ -280577,7 +284386,10 @@
           "SCAN_SETUP_NAME_TAKEN",
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_CURSOR",
+          "SCAN_STAFF_DEVICE_EXISTS",
+          "SCAN_STAFF_LINK_NONE",
           "SCAN_STAFF_NOT_FOUND",
+          "SCAN_STAFF_SIGN_IN_OFF",
           "SCAN_SUMMARY_SESSION_FORBIDDEN",
           "SCAN_SURFACE_UNSUPPORTED",
           "SCAN_TOO_MANY_MISSES",
@@ -280604,6 +284416,7 @@
           "STAFF_PIN_TAKEN",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_OIDC",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
           "TAG_APPROVAL_REQUIRED",
@@ -280885,7 +284698,10 @@
           "SCAN_SETUP_NAME_TAKEN",
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_CURSOR",
+          "SCAN_STAFF_DEVICE_EXISTS",
+          "SCAN_STAFF_LINK_NONE",
           "SCAN_STAFF_NOT_FOUND",
+          "SCAN_STAFF_SIGN_IN_OFF",
           "SCAN_SUMMARY_SESSION_FORBIDDEN",
           "SCAN_SURFACE_UNSUPPORTED",
           "SCAN_TOO_MANY_MISSES",
@@ -280912,6 +284728,7 @@
           "STAFF_PIN_TAKEN",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_OIDC",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
           "TAG_APPROVAL_REQUIRED",
@@ -283974,7 +287791,10 @@
           "SCAN_SETUP_NAME_TAKEN",
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_CURSOR",
+          "SCAN_STAFF_DEVICE_EXISTS",
+          "SCAN_STAFF_LINK_NONE",
           "SCAN_STAFF_NOT_FOUND",
+          "SCAN_STAFF_SIGN_IN_OFF",
           "SCAN_SUMMARY_SESSION_FORBIDDEN",
           "SCAN_SURFACE_UNSUPPORTED",
           "SCAN_TOO_MANY_MISSES",
@@ -284001,6 +287821,7 @@
           "STAFF_PIN_TAKEN",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_OIDC",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
           "STEP_UP_REQUIRED",
@@ -284350,7 +288171,10 @@
           "SCAN_SETUP_NAME_TAKEN",
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_CURSOR",
+          "SCAN_STAFF_DEVICE_EXISTS",
+          "SCAN_STAFF_LINK_NONE",
           "SCAN_STAFF_NOT_FOUND",
+          "SCAN_STAFF_SIGN_IN_OFF",
           "SCAN_SUMMARY_SESSION_FORBIDDEN",
           "SCAN_SURFACE_UNSUPPORTED",
           "SCAN_TOO_MANY_MISSES",
@@ -284377,6 +288201,7 @@
           "STAFF_PIN_TAKEN",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_OIDC",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
           "STEP_UP_REQUIRED",
@@ -284726,7 +288551,10 @@
           "SCAN_SETUP_NAME_TAKEN",
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_CURSOR",
+          "SCAN_STAFF_DEVICE_EXISTS",
+          "SCAN_STAFF_LINK_NONE",
           "SCAN_STAFF_NOT_FOUND",
+          "SCAN_STAFF_SIGN_IN_OFF",
           "SCAN_SUMMARY_SESSION_FORBIDDEN",
           "SCAN_SURFACE_UNSUPPORTED",
           "SCAN_TOO_MANY_MISSES",
@@ -284753,6 +288581,7 @@
           "STAFF_PIN_TAKEN",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_OIDC",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
           "STEP_UP_REQUIRED",
@@ -285965,7 +289794,10 @@
           "SCAN_SETUP_NAME_TAKEN",
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_CURSOR",
+          "SCAN_STAFF_DEVICE_EXISTS",
+          "SCAN_STAFF_LINK_NONE",
           "SCAN_STAFF_NOT_FOUND",
+          "SCAN_STAFF_SIGN_IN_OFF",
           "SCAN_SUMMARY_SESSION_FORBIDDEN",
           "SCAN_SURFACE_UNSUPPORTED",
           "SCAN_TOO_MANY_MISSES",
@@ -285992,6 +289824,7 @@
           "STAFF_PIN_TAKEN",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_OIDC",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
           "TAG_APPROVAL_REQUIRED",
@@ -286273,7 +290106,10 @@
           "SCAN_SETUP_NAME_TAKEN",
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_CURSOR",
+          "SCAN_STAFF_DEVICE_EXISTS",
+          "SCAN_STAFF_LINK_NONE",
           "SCAN_STAFF_NOT_FOUND",
+          "SCAN_STAFF_SIGN_IN_OFF",
           "SCAN_SUMMARY_SESSION_FORBIDDEN",
           "SCAN_SURFACE_UNSUPPORTED",
           "SCAN_TOO_MANY_MISSES",
@@ -286300,6 +290136,7 @@
           "STAFF_PIN_TAKEN",
           "STAFF_REQUIRED",
           "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_OIDC",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
           "TAG_APPROVAL_REQUIRED",
@@ -292157,6 +295994,824 @@
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "TAG_TYPE_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/nfc/tag-devices": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-feature": {
+          "key": "nfc",
+          "atLeast": "basic"
+        },
+        "summary": "Devices that can take a tag job",
+        "tags": [
+          "nfc-tags"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "write",
+                "spares",
+                "rekey",
+                "key"
+              ]
+            },
+            "required": false,
+            "name": "kind",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "none",
+                "password",
+                "permanent"
+              ]
+            },
+            "required": false,
+            "name": "lock",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "sessionName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "live",
+                              "test"
+                            ]
+                          },
+                          "role": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "door",
+                              "desk",
+                              "manager",
+                              null
+                            ]
+                          },
+                          "atDoor": {
+                            "type": "boolean"
+                          },
+                          "online": {
+                            "type": "boolean"
+                          },
+                          "unavailable": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "type",
+                              "mode",
+                              "offline",
+                              "stale",
+                              "no_write",
+                              "requests_off",
+                              "busy",
+                              null
+                            ]
+                          },
+                          "sources": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "source": {
+                                  "type": "string",
+                                  "enum": [
+                                    "builtin",
+                                    "reader"
+                                  ]
+                                },
+                                "transport": {
+                                  "type": "string",
+                                  "enum": [
+                                    "nfc",
+                                    "web-nfc",
+                                    "usb",
+                                    "bluetooth"
+                                  ]
+                                },
+                                "model": {
+                                  "type": "string",
+                                  "enum": [
+                                    "acr1555u",
+                                    "acr1552u",
+                                    "ccid"
+                                  ]
+                                },
+                                "tiers": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "enum": [
+                                      "basic",
+                                      "link",
+                                      "secure"
+                                    ]
+                                  },
+                                  "maxItems": 3
+                                },
+                                "lockable": {
+                                  "type": "boolean"
+                                },
+                                "program": {
+                                  "type": "boolean"
+                                },
+                                "holdVerified": {
+                                  "type": "boolean"
+                                },
+                                "keying": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "source",
+                                "transport",
+                                "tiers",
+                                "lockable",
+                                "program",
+                                "holdVerified"
+                              ]
+                            },
+                            "maxItems": 8
+                          },
+                          "reportedAt": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 0
+                          },
+                          "lastUsedAt": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "sessionName",
+                          "mode",
+                          "role",
+                          "atDoor",
+                          "online",
+                          "unavailable",
+                          "sources",
+                          "reportedAt",
+                          "lastUsedAt"
+                        ]
+                      }
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "nextCursor"
+                  ]
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-e02ee1b15c10",
+                      "name": "Guest wristband",
+                      "sessionName": "Weekend cover",
+                      "mode": "live",
+                      "role": "door",
+                      "atDoor": false,
+                      "online": false,
+                      "unavailable": "type",
+                      "sources": [
+                        {
+                          "source": "builtin",
+                          "transport": "nfc",
+                          "model": "acr1555u",
+                          "tiers": [
+                            "basic"
+                          ],
+                          "lockable": false,
+                          "program": false,
+                          "holdVerified": false,
+                          "keying": false
+                        }
+                      ],
+                      "reportedAt": 1795570500000,
+                      "lastUsedAt": 1795570500000
+                    }
+                  ],
+                  "nextCursor": "c1.4812"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "nfc-tags.getNfcTagDevices",
+        "x-sdk": {
+          "resource": "nfc.tagDevices",
+          "method": "list",
+          "sdk": false,
+          "reason": "The device list is a Console picker for people; a key names its device by id."
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/nfc/tag-jobs": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "nfc:write"
+            ]
+          },
+          {
+            "apiKey": [
+              "nfc:keys"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-feature": {
+          "key": "nfc",
+          "atLeast": "basic"
+        },
+        "summary": "Ask a device to write tags",
+        "tags": [
+          "nfc-tags"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NfcTagJobsCreateParams"
+              },
+              "example": {
+                "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+                "kind": "write",
+                "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                "binding": "pass"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NfcTagJobsCreateResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-844c60fbcc54",
+                  "kind": "write",
+                  "state": "active",
+                  "mode": "live",
+                  "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+                  "deviceName": "Front desk tablet",
+                  "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "passTitle": "Day pass",
+                  "tagId": "0193a1b2-7c00-7000-8000-000000000082",
+                  "keysetId": "0193a1b2-7c00-7000-8000-000000000041",
+                  "binding": "pass",
+                  "lock": "password",
+                  "targetCount": 19,
+                  "doneCount": 16,
+                  "hints": [
+                    "C3AA"
+                  ],
+                  "tagHint": "8F2F",
+                  "createdAt": 1794362400000,
+                  "expiresAt": 1798790399999,
+                  "shownAt": 1795570500000,
+                  "lastDeviceAt": 1795570500000,
+                  "endedAt": null,
+                  "endedBy": "creator",
+                  "errorCode": null,
+                  "lastItem": {
+                    "via": "write",
+                    "state": "completed",
+                    "reason": null,
+                    "errorCode": null,
+                    "at": 1795570500000
+                  },
+                  "takeOver": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "nfc-tags.postNfcTagJobs",
+        "x-sdk": {
+          "resource": "nfc.tagJobs",
+          "method": "create"
+        },
+        "description": "Asks one device to write tags, change tag keys or lock tags. The job shows on the device and ends when it finishes, is canceled or expires.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "PASS_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
+          "SCANNER_NO_TAGS",
+          "SCANNER_REQUESTS_OFF",
+          "TAGS_OFF",
+          "TAG_ASSURANCE_LOW",
+          "TAG_DEVICE_BUSY",
+          "TAG_DEVICE_UNREACHABLE",
+          "TAG_JOB_NOT_FOUND",
+          "TAG_KEY_LIMITED",
+          "TAG_LOCK_FORBIDDEN",
+          "TAG_NOT_FOUND",
+          "TAG_NO_ACCOUNT",
+          "TAG_REKEY_LIVE_ONLY",
+          "TAG_TYPE_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/nfc/tag-jobs/{id}": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "nfc:write"
+            ]
+          },
+          {
+            "apiKey": [
+              "nfc:keys"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-feature": {
+          "key": "nfc",
+          "atLeast": "basic"
+        },
+        "summary": "A tag job",
+        "tags": [
+          "nfc-tags"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NfcTagJobsRetrieveResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-d0f115c56e23",
+                  "kind": "write",
+                  "state": "active",
+                  "mode": "live",
+                  "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+                  "deviceName": "Front desk tablet",
+                  "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "passTitle": "Day pass",
+                  "tagId": "0193a1b2-7c00-7000-8000-000000000082",
+                  "keysetId": "0193a1b2-7c00-7000-8000-000000000041",
+                  "binding": "pass",
+                  "lock": "password",
+                  "targetCount": 19,
+                  "doneCount": 16,
+                  "hints": [
+                    "F4CF"
+                  ],
+                  "tagHint": "45C2",
+                  "createdAt": 1794362400000,
+                  "expiresAt": 1798790399999,
+                  "shownAt": 1795570500000,
+                  "lastDeviceAt": 1795570500000,
+                  "endedAt": null,
+                  "endedBy": "creator",
+                  "errorCode": null,
+                  "lastItem": {
+                    "via": "write",
+                    "state": "completed",
+                    "reason": null,
+                    "errorCode": null,
+                    "at": 1795570500000
+                  },
+                  "takeOver": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "nfc-tags.getNfcTagJobsById",
+        "x-sdk": {
+          "resource": "nfc.tagJobs",
+          "method": "retrieve"
+        },
+        "description": "A tag job and its state.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "TAG_JOB_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/nfc/tag-jobs/{id}/cancel": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "nfc:write"
+            ]
+          },
+          {
+            "apiKey": [
+              "nfc:keys"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-feature": {
+          "key": "nfc",
+          "atLeast": "basic"
+        },
+        "summary": "Cancel a tag job",
+        "tags": [
+          "nfc-tags"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NfcTagJobsCancelResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-b1b1760d251a",
+                  "kind": "write",
+                  "state": "active",
+                  "mode": "live",
+                  "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+                  "deviceName": "Front desk tablet",
+                  "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "passTitle": "Day pass",
+                  "tagId": "0193a1b2-7c00-7000-8000-000000000082",
+                  "keysetId": "0193a1b2-7c00-7000-8000-000000000041",
+                  "binding": "pass",
+                  "lock": "password",
+                  "targetCount": 19,
+                  "doneCount": 16,
+                  "hints": [
+                    "7454"
+                  ],
+                  "tagHint": "DAE2",
+                  "createdAt": 1794362400000,
+                  "expiresAt": 1798790399999,
+                  "shownAt": 1795570500000,
+                  "lastDeviceAt": 1795570500000,
+                  "endedAt": null,
+                  "endedBy": "creator",
+                  "errorCode": null,
+                  "lastItem": {
+                    "via": "write",
+                    "state": "completed",
+                    "reason": null,
+                    "errorCode": null,
+                    "at": 1795570500000
+                  },
+                  "takeOver": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "nfc-tags.postNfcTagJobsByIdCancel",
+        "x-sdk": {
+          "resource": "nfc.tagJobs",
+          "method": "cancel"
+        },
+        "description": "Cancels a live tag job.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PASS_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "TAG_JOB_NOT_FOUND",
+          "TAG_KEY_LIMITED",
+          "TAG_TYPE_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/nfc/tag-jobs/{id}/take-over": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "nfc:write"
+            ]
+          },
+          {
+            "apiKey": [
+              "nfc:keys"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-feature": {
+          "key": "nfc",
+          "atLeast": "basic"
+        },
+        "summary": "Ask the device to leave its scan for this job",
+        "tags": [
+          "nfc-tags"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NfcTagJobsTakeOverResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-d49cab2237b9",
+                  "kind": "write",
+                  "state": "active",
+                  "mode": "live",
+                  "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+                  "deviceName": "Front desk tablet",
+                  "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "passTitle": "Day pass",
+                  "tagId": "0193a1b2-7c00-7000-8000-000000000082",
+                  "keysetId": "0193a1b2-7c00-7000-8000-000000000041",
+                  "binding": "pass",
+                  "lock": "password",
+                  "targetCount": 19,
+                  "doneCount": 16,
+                  "hints": [
+                    "073E"
+                  ],
+                  "tagHint": "840A",
+                  "createdAt": 1794362400000,
+                  "expiresAt": 1798790399999,
+                  "shownAt": 1795570500000,
+                  "lastDeviceAt": 1795570500000,
+                  "endedAt": null,
+                  "endedBy": "creator",
+                  "errorCode": null,
+                  "lastItem": {
+                    "via": "write",
+                    "state": "completed",
+                    "reason": null,
+                    "errorCode": null,
+                    "at": 1795570500000
+                  },
+                  "takeOver": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "nfc-tags.postNfcTagJobsByIdTakeOver",
+        "x-sdk": {
+          "resource": "nfc.tagJobs",
+          "method": "takeOver"
+        },
+        "description": "Asks the device to show the job again, ending its current scan.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PASS_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "TAG_JOB_ENDED",
+          "TAG_JOB_NOT_FOUND",
+          "TAG_KEY_LIMITED",
           "TAG_TYPE_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION",
