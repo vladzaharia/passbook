@@ -5609,6 +5609,12 @@
     "fix": "Create the kit with POST /api/v1/scan-practice/kits, then send the request again.",
     "retryable": false
   },
+  "PRACTICE_CODES_NOT_FOUND": {
+    "title": "No practice codes",
+    "when": "This device has no practice kit to read: it is not a Test device with a signed-in staff member, or its kit is not set up.",
+    "fix": "Set up the practice kit in the Console, then open the practice view on a Test device again.",
+    "retryable": false
+  },
   "PRACTICE_SETTINGS": {
     "title": "Practice settings not mirrorable",
     "when": "The Live session's settings cannot be copied to a Test session.",
