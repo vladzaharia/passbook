@@ -1,4 +1,4 @@
-/* The two Customer-screen rules Lobby also uses; loaded by both. */
+/* The Customer-screen rules Lobby also uses; loaded by both. */
 .cstage-buddy-art .wl-art {
   width: 100%;
   height: auto;
@@ -14,5 +14,10 @@
   .cstage-buddy-art .wl-art {
     width: 100%;
     height: 100%;
+  }
+}
+@media (min-width: 700px) and (max-aspect-ratio: 1 / 1) {
+  .cstage-eyebrow {
+    font-size: clamp(20px, 2.8vw, 34px);
   }
 }
