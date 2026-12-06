@@ -1,0 +1,26 @@
+/* Two groups of four. Row by default; `auto` stacks below 360 px of container width. */
+.wl-quad {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 0.6em;
+  container-type: inline-size;
+  font-family: var(--pk-font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: var(--pk-text-strong);
+}
+.wl-quad[data-layout="stack"] {
+  flex-direction: column;
+  gap: 0.2em;
+}
+.wl-quad-group {
+  display: inline-flex;
+}
+.wl-quad[data-tone="two-tone"] .wl-quad-ch[data-kind="digit"] {
+  color: var(--quad-digit, var(--pk-brand-violet));
+}
+@container (max-width: 359px) {
+  .wl-quad[data-layout="auto"] {
+    flex-direction: column;
+  }
+}
