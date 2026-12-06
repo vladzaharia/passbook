@@ -127,7 +127,7 @@ function itemRows(retentionId: string) {
 }
 
 async function payload(connectionId: string, retentionId: string) {
-  const row = await retainedById(kit.env.DB, connectionId, retentionId);
+  const row = await retainedById(kit.env.DB, kit.org.id, connectionId, retentionId);
   if (!row) throw new Error('Missing retained quarantine marker');
   return decryptRetainedPayload(kit.sctx, row);
 }

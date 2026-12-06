@@ -4,6 +4,7 @@ import {
   NativeDeviceModeEventSchema,
   nextLockedIdentity,
   readModeResponse,
+  reboundIdentity,
   releasesLock,
   reportedLock,
 } from './native-device-mode.ts';
@@ -191,5 +192,56 @@ describe('device mode contract', () => {
         nextLockedIdentity(locked, other, true),
       ),
     ).toBe(false);
+  });
+
+  describe('reboundIdentity', () => {
+    const locked = { deviceId: 'x', orgId: 'o' };
+    const read = (over: Record<string, unknown> = {}) =>
+      ({ kind: 'type', deviceId: 'd', orgId: 'o', type: 'kiosk', replaces: 'x', ...over }) as never;
+
+    it('rebinds to the replacing device in the locked org', () => {
+      const next = reboundIdentity(locked, read());
+      expect(next).toEqual({ deviceId: 'd', orgId: 'o' });
+      expect(releasesLock(read({ type: 'scanner' }), next)).toBe(true);
+    });
+    it('a kiosk read after the rebind keeps the lock', () => {
+      expect(releasesLock(read(), reboundIdentity(locked, read()))).toBe(false);
+    });
+    it('never rebinds when replaces equals deviceId', () => {
+      expect(reboundIdentity(locked, read({ deviceId: 'x', replaces: 'x' }))).toEqual(locked);
+      expect(reboundIdentity(locked, read({ deviceId: 'd', replaces: 'd' }))).toEqual(locked);
+    });
+    it('keeps the lock for another org', () => {
+      expect(reboundIdentity(locked, read({ orgId: 'o2' }))).toEqual(locked);
+    });
+    it('keeps the lock when replaces names another device or is absent', () => {
+      expect(reboundIdentity(locked, read({ replaces: 'y' }))).toEqual(locked);
+      expect(reboundIdentity(locked, read({ replaces: undefined }))).toEqual(locked);
+    });
+    it('never rebinds on an unauthorized read', () => {
+      const bad = { kind: 'unauthorized', reason: 'unpaired', deviceId: 'd', orgId: 'o' } as const;
+      expect(reboundIdentity(locked, bad)).toEqual(locked);
+      expect(reboundIdentity(locked, { kind: 'failed' })).toEqual(locked);
+    });
+    it('ignores replaces with no locked identity', () => {
+      expect(reboundIdentity(null, read())).toBeNull();
+    });
+    it('is a no-op for the repeat read after the rebind', () => {
+      const next = reboundIdentity(locked, read());
+      expect(reboundIdentity(next, read())).toEqual(next);
+    });
+    it('passes replaces through readModeResponse', () => {
+      const body = {
+        deviceId: 'd',
+        orgId: 'o',
+        type: 'kiosk',
+        configEpoch: 1,
+        suspended: false,
+        replaces: 'x',
+      };
+      expect(readModeResponse({ status: 200, redirected: false, body })).toMatchObject({
+        replaces: 'x',
+      });
+    });
   });
 });

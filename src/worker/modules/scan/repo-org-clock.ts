@@ -11,8 +11,12 @@ export const orgTimeZoneStmt = (db: D1Database, orgId: string): D1PreparedStatem
 /** The zone a stored `org.timeZone` setting value holds; the default when unset or no longer valid. */
 export function parseOrgTimeZone(value: string | null | undefined): string {
   if (value == null) return resolveOrgTimeZone(null);
-  const zone = TimeZoneSchema.safeParse(JSON.parse(value));
-  return resolveOrgTimeZone(zone.success ? zone.data : null);
+  try {
+    const zone = TimeZoneSchema.safeParse(JSON.parse(value));
+    return resolveOrgTimeZone(zone.success ? zone.data : null);
+  } catch {
+    return resolveOrgTimeZone(null);
+  }
 }
 
 /** The zone a `orgTimeZoneStmt` result holds; the default when unset or no longer valid. */
