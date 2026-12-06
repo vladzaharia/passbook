@@ -95,4 +95,10 @@ describe('SSR error card: back and support actions', () => {
     const without = renderErrorPage({ status: 451, nonce: 'n', requestId, now });
     expect(without).not.toContain('data-action="support"');
   });
+  it('gives no support link for an address that carries a query', () => {
+    const odd = { ...brand, supportEmail: 'help@northwind.test?cc=x@evil.test' } as OrgBrand;
+    const html = renderErrorPage({ status: 451, nonce: 'n', brand: odd, requestId, now });
+    expect(html).not.toContain('data-action="support"');
+    expect(html).not.toContain('mailto:');
+  });
 });

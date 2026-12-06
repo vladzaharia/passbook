@@ -1,6 +1,7 @@
 /** The error card's model: what every page, web or server-rendered, says and shows. No DOM here. */
 
 import { type ErrorAudience, type ErrorCardCopy, errorCardCopy } from './copy/error-card.ts';
+import { strictEmail } from './email.ts';
 import { type ErrorRow, resolve } from './errors/slugs.ts';
 import { formatDateTimeIn, formatTimeIn, formatZoneAbbr } from './format-zoned.ts';
 import { supportCode } from './support-code.ts';
@@ -212,7 +213,8 @@ export function supportHref(m: ErrorCardModel): string | null {
   if (m.audience === 'holder') {
     const url = safeSupportUrl(m.org.supportUrl);
     if (url) return url;
-    return m.org.supportEmail ? `mailto:${m.org.supportEmail}` : null;
+    const email = strictEmail(m.org.supportEmail);
+    return email ? `mailto:${email}` : null;
   }
   if (m.audience === 'staff') return null;
   const subject = `PassBook error ${m.statusLine}${m.supportCode ? ` (${m.supportCode})` : ''}`;
