@@ -64,7 +64,31 @@ export function staffLinkGuard(p: Principal, verb: string | null, table: string)
     throw override(`A staff link grant only joins its own scanner, not ${verb}.`);
 }
 
-/** The only columns a staff link writes: nothing about level, ownership, expiry, revocation or the admin. */
+/** A device lives at most this long on one credential (DEVICE_MAX_MS, with a day's room). */
+const CREDENTIAL_MAX_MS = 181 * 86_400_000;
+/** The new credential and the fresh binding: what a join sets on its own device. */
+const CREDENTIAL = [
+  'token_prefix',
+  'token_hash',
+  'csrf_secret',
+  'paired_at',
+  'paired_label',
+  'expires_at',
+  'last_seen_at',
+  'contact_at',
+];
+const BINDING = [
+  'staff_id',
+  'staff_via',
+  'staff_auth_epoch',
+  'staff_since',
+  'staff_seen_at',
+  'staff_confirmed_at',
+  'staff_until',
+  'staff_ended_by',
+  'staff_ended_at',
+];
+/** The only columns a staff link writes: nothing about level, ownership, revocation or the admin. */
 const SCANNER_INSERT = [
   'id',
   'kind',
@@ -72,16 +96,23 @@ const SCANNER_INSERT = [
   'name',
   'settings',
   'time_zone',
-  'staff_id',
-  'staff_via',
-  'staff_auth_epoch',
-  'staff_confirmed_at',
   'created_at',
   'updated_at',
+  ...CREDENTIAL,
+  ...BINDING,
 ];
-const SCANNER_REBIND = SCANNER_INSERT.filter(
-  (c) => !['id', 'kind', 'device_role', 'created_at'].includes(c),
-);
+/** A rebind also clears what a badge or step-up left, and the previous contact marks. */
+const SCANNER_REBIND = [
+  ...SCANNER_INSERT.filter((c) => !['id', 'kind', 'device_role', 'created_at'].includes(c)),
+  'contact_prev_at',
+  'online_since',
+  'staff_badge_id',
+  'staff_badge_credential_generation',
+  'staff_badge_lifecycle_generation',
+  'staff_level',
+  'staff_step_level',
+  'staff_step_seen_at',
+];
 const DEVICE_INSERT = [
   'scanner_id',
   'session_id',
@@ -92,6 +123,41 @@ const DEVICE_INSERT = [
   'capabilities',
   'reported_at',
 ];
+
+/** A join starts at the lowest assurance: no level, step-up, badge, end or until, and its marks are this moment. */
+const nulled = (c: string) =>
+  c === 'staff_level' ||
+  c === 'staff_until' ||
+  c.startsWith('staff_step_') ||
+  c.startsWith('staff_badge_') ||
+  c.startsWith('staff_ended_');
+const MARKS = ['staff_since', 'staff_seen_at', 'staff_confirmed_at'];
+/** The grant's clock is read just after the credential's, so a mark may trail it by this much. */
+const MARK_SLACK_MS = 60_000;
+
+const REBIND_NULLED = [
+  'staff_level',
+  'staff_step_level',
+  'staff_step_seen_at',
+  'staff_badge_id',
+  'staff_badge_credential_generation',
+  'staff_badge_lifecycle_generation',
+];
+
+function pinBinding(values: Record<string, unknown>, now: number, rebind = false): void {
+  if (rebind) {
+    const missing = [...REBIND_NULLED, ...MARKS].find((c) => !(c in values));
+    if (missing !== undefined) throw override(`A staff link rebind sets ${missing}.`);
+  }
+  for (const [column, value] of Object.entries(values)) {
+    if (nulled(column) && value !== null) throw override(`A staff link joins with ${column} null.`);
+    if (
+      MARKS.includes(column) &&
+      (typeof value !== 'number' || value > now || value < now - MARK_SLACK_MS)
+    )
+      throw override(`A staff link joins with ${column} at the time of the join.`);
+  }
+}
 
 function only(cols: string[], allowed: string[], what: string): void {
   const bad = cols.find((c) => !allowed.includes(c));
@@ -111,6 +177,7 @@ export function staffLinkBind(
     set,
     inc = [],
   }: { from?: unknown; set?: Record<string, unknown> | undefined; inc?: string[] | undefined },
+  now = 0,
 ): boolean {
   if (p.kind !== 'staff_link') return false;
   if (from !== undefined) throw override('A staff link writes its own values; it copies no row.');
@@ -129,6 +196,12 @@ export function staffLinkBind(
     return false;
   }
   if (t !== 'scanners') throw override(`A staff link does not write ${table}.`);
+  const expires = (set ?? named).expires_at;
+  if (
+    expires !== undefined &&
+    (typeof expires !== 'number' || expires <= now || expires > now + CREDENTIAL_MAX_MS)
+  )
+    throw override('A staff link sets a credential expiry within the device limit.');
   if (set === undefined) {
     only(Object.keys(named), SCANNER_INSERT, 'scanners');
     if (named.staff_via !== undefined && named.staff_via !== 'link')
@@ -141,11 +214,14 @@ export function staffLinkBind(
       throw override('A staff link joins a scan device only.');
     if (named.kind !== undefined && named.kind !== 'device')
       throw override('A staff link joins a device only.');
+    pinBinding(named, now);
     return false;
   }
-  only([...Object.keys(set), ...inc], SCANNER_REBIND, 'scanners');
+  if (inc.length > 0) throw override('A staff link increments no scanner column.');
+  only(Object.keys(set), SCANNER_REBIND, 'scanners');
   if (set.staff_via !== undefined && set.staff_via !== 'link')
     throw override("A staff link joins with staff_via 'link'.");
+  pinBinding(set, now, true);
   if (named.id !== target || (set.staff_id !== undefined && set.staff_id !== p.staffId))
     throw override(
       'A staff link rebinds its own scanner: id is the target, staff_id its staff row.',

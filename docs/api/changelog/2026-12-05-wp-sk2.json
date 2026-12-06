@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-05",
+  "changes": [
+    {
+      "key": "GET /api/v1/scan-practice/kits/{sessionId} new operation",
+      "class": "additive",
+      "operationId": "scanners.getScanPracticeKitsBySessionId",
+      "op": "GET /api/v1/scan-practice/kits/{sessionId}",
+      "change": "new operation",
+      "note": "Practice kit for a scan session: Test mirror, persona passes, per-staff reset and history."
+    },
+    {
+      "key": "GET /api/v1/scan-practice/kits/{sessionId}/staff/{staffId}/history new operation",
+      "class": "additive",
+      "operationId": "scanners.getScanPracticeKitsBySessionIdStaffByStaffIdHistory",
+      "op": "GET /api/v1/scan-practice/kits/{sessionId}/staff/{staffId}/history",
+      "change": "new operation",
+      "note": "Practice kit for a scan session: Test mirror, persona passes, per-staff reset and history."
+    },
+    {
+      "key": "POST /api/v1/scan-practice/kits new operation",
+      "class": "additive",
+      "operationId": "scanners.postScanPracticeKits",
+      "op": "POST /api/v1/scan-practice/kits",
+      "change": "new operation",
+      "note": "Practice kit for a scan session: Test mirror, persona passes, per-staff reset and history."
+    },
+    {
+      "key": "POST /api/v1/scan-practice/kits/{sessionId}/staff/{staffId}/reset new operation",
+      "class": "additive",
+      "operationId": "scanners.postScanPracticeKitsBySessionIdStaffByStaffIdReset",
+      "op": "POST /api/v1/scan-practice/kits/{sessionId}/staff/{staffId}/reset",
+      "change": "new operation",
+      "note": "Practice kit for a scan session: Test mirror, persona passes, per-staff reset and history."
+    },
+    {
+      "key": "POST /api/v1/scan/practice-kit/reset new operation",
+      "class": "additive",
+      "operationId": "scan.postScanPracticeKitReset",
+      "op": "POST /api/v1/scan/practice-kit/reset",
+      "change": "new operation",
+      "note": "Scanner: start a practice chapter with fresh passes for the signed-in person."
+    },
+    {
+      "key": "POST /api/v1/scan/practice-kit/sync new operation",
+      "class": "additive",
+      "operationId": "scan.postScanPracticeKitSync",
+      "op": "POST /api/v1/scan/practice-kit/sync",
+      "change": "new operation",
+      "note": "Scanner: load the practice kit and claim the signed-in person's own passes."
+    }
+  ]
+}

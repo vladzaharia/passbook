@@ -210,7 +210,10 @@ export async function runGoogleWalletProviderOperation(
                 (passJson as PassJson | null)?.voided === true,
                 ctx.clock.now(),
               ) as unknown as GoogleGenericProjection);
-        const rolled = await googleRollingWrite(ctx, op, body);
+        const rolled = await googleRollingWrite(ctx, op, body, {
+          ...(candidateId ? { candidateId } : {}),
+          classHero: (compiled.classBody as { heroImage?: unknown }).heroImage,
+        });
         // Flag before the call: a failure leaves a stale 1 (one extra PUT), never a stale 0 that would skip the clearing PUT.
         if (rolled.rolling) await markGoogleRollingEmitted(ctx, op, true);
         await upsertGoogleRuntimeObject(ctx, binding.scope, {
@@ -264,7 +267,9 @@ export async function runGoogleWalletProviderOperation(
         onProviderResponse,
       });
       await assertCurrent();
-      const rolled = await googleRollingWrite(ctx, op, rendered.objectProjection);
+      const rolled = await googleRollingWrite(ctx, op, rendered.objectProjection, {
+        classHero: (rendered.classProjection as { heroImage?: unknown }).heroImage,
+      });
       if (rolled.rolling) await markGoogleRollingEmitted(ctx, op, true);
       await upsertGoogleRuntimeObject(ctx, binding.scope, {
         ...identity,
