@@ -12,8 +12,16 @@ const ORIGIN = 'https://wallet.test';
 const app = createApp({ stores: fakeAuth(ORIGIN).stores });
 const PAGE = '<!doctype html><html><head><title>PassBook</title></head><body></body></html>';
 
+/** Like the asset layer: a strong ETag, and a 304 when the request's If-None-Match matches it. */
 function appEnv(build: string | undefined, type = 'text/html'): AppEnv {
-  const ASSETS = { fetch: async () => new Response(PAGE, { headers: { 'content-type': type } }) };
+  const ASSETS = {
+    fetch: async (req: Request) => {
+      if (req.headers.get('if-none-match') === '"abc"') return new Response(null, { status: 304 });
+      return new Response(req.method === 'HEAD' ? null : PAGE, {
+        headers: { 'content-type': type, etag: '"abc"' },
+      });
+    },
+  };
   const CF_VERSION = build ? { id: build, tag: '', timestamp: '' } : undefined;
   return { ...(env as AppEnv), CF_VERSION, ASSETS } as unknown as AppEnv;
 }
@@ -35,6 +43,35 @@ describe('build id', () => {
     expect(await none.text()).not.toContain('passbook-build');
     const js = await app.request(`${ORIGIN}/login`, {}, appEnv('v-1', 'text/javascript'));
     expect(await js.text()).not.toContain('passbook-build');
+  });
+
+  it('answers a conditional request after a build change with 200 and the new meta', async () => {
+    const res = await app.request(
+      `${ORIGIN}/login`,
+      { headers: { 'if-none-match': '"abc"' } },
+      appEnv('v-new'),
+    );
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain('content="v-new"');
+    expect(res.headers.get('etag')).toBe('W/"abc-v-new"');
+  });
+
+  it('keeps the header on HEAD and drops an unsafe version id', async () => {
+    const head = await app.request(`${ORIGIN}/login`, { method: 'HEAD' }, appEnv('v-1'));
+    expect(head.status).toBe(200);
+    expect(head.headers.get('x-passbook-build')).toBe('v-1');
+    const bad = await app.request(`${ORIGIN}/login`, {}, appEnv('"><script>'));
+    expect(bad.headers.has('x-passbook-build')).toBe(false);
+    expect(await bad.text()).not.toContain('passbook-build');
+  });
+
+  it('sets the header on a response with immutable headers', async () => {
+    const hono = new Hono<AppBindings>();
+    hono.use('*', requestContext({ stores: fakeAuth(ORIGIN).stores }));
+    hono.get('/r', () => Response.redirect(`${ORIGIN}/y`, 302));
+    const res = await hono.request(`${ORIGIN}/r`, {}, appEnv('v-1'));
+    expect(res.status).toBe(302);
+    expect(res.headers.get('x-passbook-build')).toBe('v-1');
   });
 
   it('puts the support code in the base log fields', async () => {
