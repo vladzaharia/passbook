@@ -61,3 +61,22 @@ export function staffOrgs(access: StaffAccess) {
 export function needsPolarisSignIn(error: unknown): boolean {
   return isApiError(error) && ['STAFF_SIGN_IN_OIDC', 'IDP_SIGN_IN_REQUIRED'].includes(error.code);
 }
+
+const NO_AUTO_START = 'scan.staff.noAutoStart';
+
+/** After an unpair the page reloads unpaired: it must not rejoin by itself for the rest of the browser session. */
+export function suppressStaffAutoStart() {
+  try {
+    sessionStorage.setItem(NO_AUTO_START, '1');
+  } catch {
+    // storage unavailable: the in-page guard still holds
+  }
+}
+
+export function staffAutoStartSuppressed() {
+  try {
+    return sessionStorage.getItem(NO_AUTO_START) === '1';
+  } catch {
+    return false;
+  }
+}

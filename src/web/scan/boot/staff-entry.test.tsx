@@ -8,6 +8,7 @@ import type { StaffAccess } from '../../../shared/contracts/scan-staff-access.ts
 import { CoreProviders } from '../../lib/core-providers.tsx';
 import { json, problem, sessionFixture, stubFetch } from '../../lib/test-utils.tsx';
 import { ScanApp } from '../scan-app.tsx';
+import { suppressStaffAutoStart } from './staff-join.ts';
 
 const O1 = '01900000-0000-7000-8000-0000000000a1';
 const S1 = '01900000-0000-7000-8000-0000000000b1';
@@ -34,6 +35,7 @@ const manager: OrgMembership = {
 afterEach(() => {
   vi.unstubAllGlobals();
   history.replaceState(null, '', '/');
+  sessionStorage.clear();
 });
 
 function setup({
@@ -69,7 +71,7 @@ function setup({
       <ScanApp />
     </CoreProviders>,
   );
-  return { fetch, joins, view };
+  return { fetch, joins, view, client };
 }
 
 describe('staff entry on /scan', () => {
@@ -100,17 +102,35 @@ describe('staff entry on /scan', () => {
     expect(screen.queryByText(/No scanning access/)).toBeNull();
   });
 
-  it('keeps the sheet and the chosen event across a window focus refetch', async () => {
+  it('keeps the sheet and the chosen event while memberships refetch', async () => {
     const user = userEvent.setup();
-    setup({ access: linked(ev(S1, 'Front door'), ev(S2, 'Rear door')) });
+    let calls = 0;
+    const s = setup({
+      access: linked(ev(S1, 'Front door'), ev(S2, 'Rear door')),
+      memberships: () => (++calls > 1 ? new Promise<Response>(() => {}) : json({ items: [] })),
+    });
     await user.click(await screen.findByRole('combobox', { name: /Event/ }));
     await user.click(screen.getByRole('option', { name: /Rear door/ }));
     await act(async () => {
-      window.dispatchEvent(new Event('focus'));
-      document.dispatchEvent(new Event('visibilitychange'));
+      void s.client.invalidateQueries({ queryKey: ['scan', 'admin-orgs'] });
+      void s.client.refetchQueries({ type: 'active' });
+    });
+    await waitFor(() => expect(calls).toBeGreaterThan(1));
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 50));
     });
     expect(screen.queryByTestId('scan-checking')).toBeNull();
     expect(screen.getByRole('combobox', { name: /Event/ })).toHaveTextContent('Rear door');
+  });
+
+  it('does not rejoin by itself after an unpair, but Start still works', async () => {
+    const user = userEvent.setup();
+    suppressStaffAutoStart();
+    const s = setup({ access: linked(ev(S1, 'Front door')) });
+    await user.click(await screen.findByRole('button', { name: 'Start' }));
+    await waitFor(() =>
+      expect(s.joins).toEqual([{ sessionId: S1, deviceKey: expect.any(String) }]),
+    );
   });
 
   it('starts a staff-only person at once with one event', async () => {

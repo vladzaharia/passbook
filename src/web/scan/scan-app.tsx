@@ -11,7 +11,7 @@ import { createLazyScanApi } from './api/lazy-api.ts';
 import { blockedCopy } from './boot/blocked-copy.ts';
 import { KioskBootLazy } from './boot/kiosk-boot-lazy.tsx';
 import { ReadyScreen } from './boot/ready-screen.tsx';
-import { staffAccessQuery } from './boot/staff-join.ts';
+import { staffAccessQuery, staffAutoStartSuppressed } from './boot/staff-join.ts';
 import { useDeviceReport } from './boot/use-device-report.ts';
 import { usePlatformSession } from './boot/use-platform-session.ts';
 import { useScanManageState } from './boot/use-scan-manage-access.ts';
@@ -198,7 +198,7 @@ function ScanBoot() {
     <StaffStart
       userId={platform.user.id}
       join={session.joinStaff}
-      autoStart={!canManage && session.phase === 'unpaired'}
+      autoStart={!canManage && session.phase === 'unpaired' && !staffAutoStartSuppressed()}
       autoStarted={staffAutoStarted}
       onCancel={leavePairing}
       onUnavailable={leavePairing}
