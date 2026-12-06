@@ -10,13 +10,13 @@ import type { Settle } from '../../platform/repo-idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
-import { deviceLabel } from './dto-console.ts';
 import {
   type CancelledJob,
-  cancelJobsOnDeviceChange,
+  cancelOnRedeem,
   ringCancelledJobs,
   TAG_JOB_TABLE,
 } from './device-job-cancel.ts';
+import { deviceLabel } from './dto-console.ts';
 import { kickScreen } from './live.ts';
 import { addReplacement, replaceable, replacementChecks } from './pairing-replace.ts';
 import {
@@ -252,21 +252,8 @@ export async function completePairing(
     });
     addCodeCredential(g, hit.id, hash, c);
     g.include(clearDeviceDayPart(hit.id));
-    // D15: a new credential for this scanner id, and a replaced device, both end their live tag job in this grant.
     cancelled.length = 0;
-    cancelled.push(
-      ...(await cancelJobsOnDeviceChange(ctx, g, hit.orgId, hit.mode, [hit.id], 'DEVICE_REPAIRED')),
-      ...(hit.replacesId
-        ? await cancelJobsOnDeviceChange(
-            ctx,
-            g,
-            hit.orgId,
-            hit.mode,
-            [hit.replacesId],
-            'DEVICE_REPLACED',
-          )
-        : []),
-    );
+    cancelled.push(...(await cancelOnRedeem(ctx, g, hit)));
     addReplacement(g, ctx, hit, ip);
     g.add(
       audited(g, ctx, {

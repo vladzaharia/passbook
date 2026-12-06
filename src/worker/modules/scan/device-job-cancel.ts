@@ -44,6 +44,27 @@ export async function cancelJobsOnDeviceChange(
   return cancelled;
 }
 
+/** D15 on a redeem: the re-paired id and any replaced device end their live tag job in the redeem grant. */
+export async function cancelOnRedeem(
+  ctx: ServiceContext,
+  g: Grant,
+  hit: { id: string; orgId: string; mode: Mode; replacesId?: string | null },
+): Promise<CancelledJob[]> {
+  return [
+    ...(await cancelJobsOnDeviceChange(ctx, g, hit.orgId, hit.mode, [hit.id], 'DEVICE_REPAIRED')),
+    ...(hit.replacesId
+      ? await cancelJobsOnDeviceChange(
+          ctx,
+          g,
+          hit.orgId,
+          hit.mode,
+          [hit.replacesId],
+          'DEVICE_REPLACED',
+        )
+      : []),
+  ];
+}
+
 /** After the commit: tells each device its job is gone. A ring that fails is logged by the ring; the row is the truth. */
 export async function ringCancelledJobs(
   ctx: ServiceContext,
