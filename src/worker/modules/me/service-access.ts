@@ -56,7 +56,9 @@ const STATION_RANK: Record<Station, number> = { door: 1, desk: 2, manager: 3 };
 
 function areasOf(roles: OrgRole[], station: Station | null): Org['areas'] {
   const caps = new Set<OrgCapability>(roles.flatMap((role) => ROLE_GRANTS[role]));
+  const admin = roles.includes('org_admin');
   return (Object.keys(AREA_CAPS) as Area[]).map((area) => {
+    if (admin) return { area, level: 'manage' as Level };
     let level: Level = AREA_CAPS[area].find(([cap]) => caps.has(cap))?.[1] ?? 'none';
     if (area === 'scanning' && station && RANK[STATION_LEVEL[station]] > RANK[level])
       level = STATION_LEVEL[station];
@@ -85,7 +87,7 @@ export async function readMyAccess(
   const admin = sessionRoles.includes('admin');
   const grantAt = new Map(grants.map((g) => [g.role, g.created_at]));
 
-  const staffByOrg = new Map<string, { station: Station; via: 'link' | 'badge'; at: number }>();
+  const staffByOrg = new Map<string, { station: Station; via: 'link' | 'badge' }>();
   for (const s of staffRows) {
     const station = s.station as Station;
     const held = staffByOrg.get(s.org_id);
@@ -94,7 +96,7 @@ export async function readMyAccess(
       STATION_RANK[station] > STATION_RANK[held.station] ||
       (station === held.station && s.via === 'link')
     )
-      staffByOrg.set(s.org_id, { station, via: s.via as 'link' | 'badge', at: s.created_at });
+      staffByOrg.set(s.org_id, { station, via: s.via as 'link' | 'badge' });
   }
 
   const orgs: Org[] = rows.map((row) => {
@@ -126,11 +128,14 @@ export async function readMyAccess(
     };
   });
 
-  const hasMemberships = rows.some((row) => row.roles !== null);
-  const earliestMembership = rows.reduce<number | null>(
-    (min, row) => (row.roles === null || (min !== null && min <= row.at) ? min : row.at),
+  // The IdP console group counts memberships outside personal orgs only.
+  const consoleRows = rows.filter((row) => row.roles !== null && row.personal_user_id === null);
+  const earliestMembership = consoleRows.reduce<number | null>(
+    (min, row) => (row.at === null || (min !== null && min <= row.at) ? min : row.at),
     null,
   );
+  // Polaris ID grants Staff for a live link in a standard org; a badge alone does not.
+  const staffLinked = staffRows.some((s) => s.via === 'link' && s.standard === 1);
   const platform: Platform[] = [];
   const add = (
     role: Platform['role'],
@@ -151,13 +156,10 @@ export async function readMyAccess(
   };
   add('platform_admin', ['console', 'developers', 'workbench', 'all_orgs'], admin, {});
   add('developer', ['developers', 'workbench', 'sandbox'], sessionRoles.includes('developer'), {});
-  add('console', ['console'], sessionRoles.includes('console') || hasMemberships, {
+  add('console', ['console'], sessionRoles.includes('console') || consoleRows.length > 0, {
     since: earliestMembership,
   });
-  add('staff', ['scanner'], staffByOrg.size > 0, {
-    via: 'staff_link',
-    since: staffByOrg.size ? Math.min(...[...staffByOrg.values()].map((s) => s.at)) : null,
-  });
+  add('staff', ['scanner'], staffLinked, { via: 'staff_link', since: null });
   add('personal', ['personal_org'], sessionRoles.includes('personal'), {});
   add('beta', ['early_features'], sessionRoles.includes('beta'), {});
   return { platform, allOrgs: admin, orgs };

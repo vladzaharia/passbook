@@ -59,7 +59,8 @@ export const MyAccessOrgSchema = z.object({
     .nullable(),
   via: z.object({
     kind: z.enum(['invitation', 'personal', 'sponsor', 'staff']),
-    at: TimestampSchema,
+    /** When the membership began; null for a staff-only org, whose link time is not recorded. */
+    at: TimestampSchema.nullable(),
   }),
 });
 

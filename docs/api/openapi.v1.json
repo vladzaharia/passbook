@@ -154548,7 +154548,10 @@
                                 ]
                               },
                               "at": {
-                                "type": "integer",
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ],
                                 "minimum": 0
                               }
                             },
