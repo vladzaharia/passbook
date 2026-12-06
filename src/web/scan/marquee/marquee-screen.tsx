@@ -72,7 +72,13 @@ export function MarqueeScreen({ style, staff, clock = realClock, ...content }: M
       style={vars}
     >
       {handoff.old ? (
-        <Layer key="old" c={handoff.old} cls={`to-${handoff.kind}`} live={false} />
+        <Layer
+          key="old"
+          c={handoff.old}
+          cls={`to-${handoff.kind}`}
+          live={false}
+          over={handoff.under}
+        />
       ) : null}
       <Layer
         key={`${content.tone}-${content.replay}-${content.paused ? 'p' : ''}`}

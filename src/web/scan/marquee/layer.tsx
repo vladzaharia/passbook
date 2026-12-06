@@ -93,6 +93,7 @@ function Body({ c }: { c: LayerContent }) {
         <div className="bdy">
           {c.draft ? (
             <div className="rv">
+              {greet ? <p className="gw">{greet}</p> : null}
               <Draft draft={c.draft} leaving={c.leaving} />
               {line ? <p className="sb">{line}</p> : null}
             </div>
@@ -133,7 +134,18 @@ function Body({ c }: { c: LayerContent }) {
  * One full-display layer: brand header, the verdict body, and the frame. The live one carries the
  * announced `.cstage-copy`; a leaving one is hidden from assistive tech and has no live region.
  */
-export function Layer({ c, cls, live }: { c: LayerContent; cls: string; live: boolean }) {
+export function Layer({
+  c,
+  cls,
+  live,
+  over,
+}: {
+  c: LayerContent;
+  cls: string;
+  live: boolean;
+  /** A leaving layer that sits on top of the new one while it fades. */
+  over?: boolean;
+}) {
   const slot = SLOT[c.tone];
   return (
     <div
@@ -142,6 +154,7 @@ export function Layer({ c, cls, live }: { c: LayerContent; cls: string; live: bo
       data-bg={slot.bg}
       data-slot={slot.kind}
       data-edge={slot.kind === 'idle' && !c.paused ? (c.edge ?? DEFAULT_READER_EDGE) : undefined}
+      {...(over ? { 'data-under': '' } : {})}
       {...(live ? {} : { 'aria-hidden': true })}
     >
       <header className="cstage-brand">
