@@ -1,6 +1,6 @@
 import { act, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SurfaceLockup } from './surface-lockup.tsx';
+import { IN_MS, LOGO_MS, OUT_MS, SurfaceLockup } from './surface-lockup.tsx';
 
 function reducedMotion(reduce: boolean) {
   vi.stubGlobal(
@@ -36,7 +36,7 @@ describe('SurfaceLockup', () => {
   it('says hello after the mark: the word waits for the mark entrance', () => {
     const { container } = render(<SurfaceLockup surface="Console" hello />);
     expect(lockup(container)).toHaveAttribute('data-motion', 'hello');
-    expect(lockup(container).style.getPropertyValue('--wl-lk-wait')).toBe('840ms');
+    expect(lockup(container).style.getPropertyValue('--wl-lk-wait')).toBe(`${LOGO_MS}ms`);
     expect(container.querySelector('svg.wl-mark')).toHaveAttribute('data-hello', 'true');
   });
 
@@ -45,10 +45,10 @@ describe('SurfaceLockup', () => {
     rerender(<SurfaceLockup surface="Workbench" hello={false} />);
     expect(lockup(container)).toHaveAttribute('data-motion', 'out');
     expect(word(container)).toHaveTextContent('Console');
-    act(() => vi.advanceTimersByTime(240));
+    act(() => vi.advanceTimersByTime(OUT_MS));
     expect(lockup(container)).toHaveAttribute('data-motion', 'in');
     expect(word(container)).toHaveTextContent('Workbench');
-    act(() => vi.advanceTimersByTime(431));
+    act(() => vi.advanceTimersByTime(IN_MS));
     expect(lockup(container)).not.toHaveAttribute('data-motion');
   });
 
@@ -61,5 +61,51 @@ describe('SurfaceLockup', () => {
     expect(word(container)).toHaveTextContent('Developers');
     act(() => vi.advanceTimersByTime(75));
     expect(lockup(container)).not.toHaveAttribute('data-motion');
+  });
+
+  it('back to the first word mid-way out brings it back in and releases the width', () => {
+    const { container, rerender } = render(<SurfaceLockup surface="Console" hello={false} />);
+    rerender(<SurfaceLockup surface="Workbench" hello={false} />);
+    act(() => vi.advanceTimersByTime(OUT_MS / 2));
+    rerender(<SurfaceLockup surface="Console" hello={false} />);
+    expect(lockup(container)).toHaveAttribute('data-motion', 'in');
+    expect(word(container)).toHaveTextContent('Console');
+    act(() => vi.advanceTimersByTime(OUT_MS + IN_MS));
+    expect(lockup(container)).not.toHaveAttribute('data-motion');
+    expect(lockup(container).style.minWidth).toBe('');
+  });
+
+  it('a third surface mid-way out restarts the out phase and lands on the last one', () => {
+    const { container, rerender } = render(<SurfaceLockup surface="Console" hello={false} />);
+    rerender(<SurfaceLockup surface="Workbench" hello={false} />);
+    act(() => vi.advanceTimersByTime(OUT_MS / 2));
+    rerender(<SurfaceLockup surface="Developers" hello={false} />);
+    act(() => vi.advanceTimersByTime(OUT_MS / 2));
+    expect(word(container)).toHaveTextContent('Console');
+    act(() => vi.advanceTimersByTime(OUT_MS / 2));
+    expect(word(container)).toHaveTextContent('Developers');
+    act(() => vi.advanceTimersByTime(IN_MS));
+    expect(lockup(container)).not.toHaveAttribute('data-motion');
+  });
+
+  it('unmounting mid-switch leaves no timer to update state', () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { rerender, unmount } = render(<SurfaceLockup surface="Console" hello={false} />);
+    rerender(<SurfaceLockup surface="Workbench" hello={false} />);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+    act(() => vi.advanceTimersByTime(OUT_MS + IN_MS));
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+
+  it('the first paint arrives once per document: the first lockup, not the next', async () => {
+    vi.resetModules();
+    const fresh = await import('./surface-lockup.tsx');
+    const first = render(<fresh.SurfaceLockup surface="Console" hello={false} />);
+    expect(lockup(first.container)).toHaveAttribute('data-motion', 'arrive');
+    first.unmount();
+    const next = render(<fresh.SurfaceLockup surface="Console" hello={false} />);
+    expect(lockup(next.container)).not.toHaveAttribute('data-motion');
   });
 });

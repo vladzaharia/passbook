@@ -47,19 +47,19 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .wl-lk[data-motion="hello"] .wl-lk-bar {
-    animation: wl-lk-grow 240ms var(--wl-lk-emph) var(--wl-lk-wait, 0ms) backwards;
+    animation: wl-lk-grow var(--wl-lk-grow-ms, 240ms) var(--wl-lk-emph) var(--wl-lk-wait, 0ms) backwards;
   }
   .wl-lk[data-motion="hello"] .wl-lk-word > span {
-    animation: wl-lk-flow 462ms var(--wl-lk-emph) calc(var(--wl-lk-wait, 0ms) + 160ms) backwards;
+    animation: wl-lk-flow var(--wl-lk-arrive, 462ms) var(--wl-lk-emph) calc(var(--wl-lk-wait, 0ms) + 160ms) backwards;
   }
   .wl-lk[data-motion="arrive"] .wl-lk-word > span {
-    animation: wl-lk-flow 462ms var(--wl-lk-emph) backwards;
+    animation: wl-lk-flow var(--wl-lk-arrive, 462ms) var(--wl-lk-emph) backwards;
   }
   .wl-lk[data-motion="out"] .wl-lk-word > span {
     animation: wl-lk-back var(--wl-lk-out, 240ms) var(--wl-lk-exit) forwards;
   }
   .wl-lk[data-motion="in"] .wl-lk-word > span {
-    animation: wl-lk-flow 431ms var(--wl-lk-emph) backwards;
+    animation: wl-lk-flow var(--wl-lk-in, 431ms) var(--wl-lk-emph) backwards;
   }
   .wl-lk[data-motion="out"] .wl-lk-bar,
   .wl-lk[data-motion="in"] .wl-lk-bar {
