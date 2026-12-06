@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import type { z } from 'zod';
 import type { OrgRole } from '@/shared/contracts/org-membership.ts';
 import { InvitationEmailSchema } from '@/shared/contracts/org-membership.ts';
 import { CreateOrgSchema } from '@/shared/contracts/orgs.ts';
-import type { CreatePlatformInvitation } from '@/shared/contracts/platform-invitations.ts';
+import type { CreatePlatformInvitationSchema } from '@/shared/contracts/platform-invitations.ts';
 import { PROVISION_COPY as COPY } from '@/shared/copy/platform-invite.ts';
 import { slugify } from '../../orgs/create-org-dialog.tsx';
 import type { RowSeats } from './org-seats.ts';
@@ -167,10 +168,12 @@ export function provisionErrors(
   };
 }
 
+type InvitationOrgs = NonNullable<z.input<typeof CreatePlatformInvitationSchema>['orgs']>;
+
 /** The request body; `personal`, `developer` and `platformAdmin` are sent explicitly. */
 export function provisionBody(d: ProvisionDraft): Record<string, unknown> {
-  const orgs: CreatePlatformInvitation['orgs'] = needsOrg(d)
-    ? d.orgs.flatMap((row, i): CreatePlatformInvitation['orgs'] => {
+  const orgs: InvitationOrgs = needsOrg(d)
+    ? d.orgs.flatMap((row, i): InvitationOrgs => {
         const staff = rowStaff(d, i);
         // Staff without Console Access is a scan-only link: no roles, no membership.
         if (row.mode === 'existing')
@@ -181,7 +184,7 @@ export function provisionBody(d: ProvisionDraft): Record<string, unknown> {
                   orgId: row.orgId,
                   ...(d.roles.console ? { roles: row.roles } : {}),
                   staff,
-                } as CreatePlatformInvitation['orgs'][number],
+                },
               ]
             : [];
         const preset = PRESET.safeParse(row.preset);
