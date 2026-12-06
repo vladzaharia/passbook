@@ -163,12 +163,17 @@ export function StaffFormDialog({
             />
           ))}
         </fieldset>
-        <SegmentedControl
-          label="Camera starts"
-          value={camera}
-          onValueChange={(v) => setCamera(v as CameraChoice)}
-          options={cameraOptions(role)}
-        />
+        <FormField label="Camera starts">
+          {() => (
+            <SegmentedControl
+              label="Camera starts"
+              value={camera}
+              onValueChange={(v) => setCamera(v as CameraChoice)}
+              options={cameraOptions(role)}
+              block
+            />
+          )}
+        </FormField>
       </FormDialog>
       {staff ? (
         <ConfirmDialog
