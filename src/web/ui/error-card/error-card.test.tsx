@@ -41,6 +41,9 @@ describe('ErrorCard', () => {
     const console_ = render(<ErrorCard status={404} audience="console" />);
     expect(word(console_.container)).toBe('Console');
     expect(console_.container.querySelector('.wl-lk-bar')).not.toBeNull();
+    expect(console_.container.querySelector('.ec-lockup')?.getAttribute('aria-label')).toBe(
+      'PassBook Console',
+    );
     console_.unmount();
     const holder = render(<ErrorCard status={404} audience="holder" />);
     expect(holder.container.querySelector('.wl-lk-name')?.textContent).toBe('PassBook');
