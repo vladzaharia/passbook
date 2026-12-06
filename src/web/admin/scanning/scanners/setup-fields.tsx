@@ -39,7 +39,7 @@ export function SetupFields({ draft, onChange, errors }: SetupFieldsProps) {
                   ? 'Scanner'
                   : draft.deviceRole === 'monitor'
                     ? 'Desk monitor'
-                    : 'Customer display'}
+                    : 'Marquee'}
               </Badge>
             </div>
           )}

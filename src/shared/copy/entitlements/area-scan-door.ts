@@ -1,7 +1,7 @@
 export const LABEL_SCAN_DOOR = {
   'scanning.rules': 'Scanner rules',
   'scanning.approvals': 'Approvals',
-  'scanning.display': 'Customer screen',
+  'scanning.display': 'Marquee',
   'scanning.displayCustom': 'Custom scan screens',
   'scans.retentionDays': 'Scan history',
 } as const;

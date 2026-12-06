@@ -21,7 +21,7 @@ import { depsOf } from '../passes/deps.ts';
 import { currentPassBytes } from '../passes/timed-variant.ts';
 import { getPlatformSettings } from '../settings/service.ts';
 import { resolveCaptureSnapshot } from './binding.ts';
-import { openBody } from './captured-body.ts';
+import { CaptureBodyUnsealedError, openBody } from './captured-body.ts';
 import { verifiedEmailOf } from './repo.ts';
 import {
   type CapturedRow,
@@ -184,13 +184,33 @@ export async function sendCapturedToMe(
     );
   }
 
+  let html: string;
+  let text: string;
+  try {
+    [html, text] = await Promise.all([
+      openBody(ctx.env, email.id, email.org_id, email.html),
+      openBody(ctx.env, email.id, email.org_id, email.text),
+    ]);
+  } catch (error) {
+    if (!(error instanceof CaptureBodyUnsealedError)) throw error;
+    ctx.log.warn('sandbox.forward_preparation_failed', {
+      code: 'TEST_FORWARD_PREPARATION',
+      reason: error.name,
+    });
+    await finishForward(ctx, attemptId, authority, 'failed', userRevision);
+    throw new UnavailableError(
+      'The test email could not be prepared. Nothing was sent.',
+      'TEST_FORWARD_PREPARATION_FAILED',
+    );
+  }
+
   let skipped = false;
   try {
     const result = await mailer.send({
       to,
       subject: `[Test] ${email.subject}`,
-      html: await openBody(ctx.env, email.id, email.org_id, email.html),
-      text: await openBody(ctx.env, email.id, email.org_id, email.text),
+      html,
+      text,
       fromName,
       ...(attachments ? { attachments } : {}),
     });

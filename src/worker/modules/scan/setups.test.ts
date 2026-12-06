@@ -7,6 +7,7 @@ import {
   ScannerSetupSchema,
 } from '../../../shared/contracts/scan-setups.ts';
 import { createApp } from '../../app.ts';
+import { run } from '../../platform/db.ts';
 import { createScannerStore } from './auth-store.ts';
 import { getScanner } from './repo-device.ts';
 import { grantScanMembership, type ScanKit, setupScanKit } from './test-kit.ts';
@@ -184,6 +185,19 @@ describe('managed scanner setups', () => {
       'SCAN_ADMIN_SETUP_REQUIRED',
     );
     expect((await start()).setupId).not.toBe(setup.setupId);
+  });
+
+  it('refuses an expired admin setup', async () => {
+    const setup = await start();
+    await run(kit.env.DB, 'UPDATE scanners SET expires_at = ? WHERE id = ?', [
+      kit.clock.now() - 1,
+      setup.setupId,
+    ]);
+    await expectProblem(
+      await send(`/scan/session?${new URLSearchParams(setup)}`),
+      403,
+      'SCAN_ADMIN_SETUP_REQUIRED',
+    );
   });
 
   it('requires an admin session for setup creation', async () => {

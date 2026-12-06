@@ -62,3 +62,12 @@ export function decode(cursor: string | null, hash: string): Cursor {
     ? { phase: 'rows', n, after: '', check }
     : START;
 }
+
+/** A snapshot listing stopped at its removals: `c1:gone:<after>:<hash>[:<check>]`. */
+const GONE_CURSOR = /^c1:gone:[^:]*:([^:]+)(:[gse])?$/;
+
+/** The cursor that skips the removals of a held run, or null when the cursor is not in the gone phase. */
+export function skipRemovals(cursor: string | null): string | null {
+  const gone = cursor === null ? null : GONE_CURSOR.exec(cursor);
+  return gone ? `c1:done::${gone[1]}${gone[2] ?? ''}` : null;
+}

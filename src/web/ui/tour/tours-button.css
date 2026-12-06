@@ -15,6 +15,16 @@
   pointer-events: none;
   animation: wl-fade-in var(--wl-dur-enter) var(--wl-ease-out) backwards;
 }
+/* On phones it hangs from the avatar at the screen's edge: align to its right side. */
+@media (max-width: 639px) {
+  .wl-tours-pointer {
+    right: 0;
+    translate: none;
+  }
+}
+.wl-tours-pointer[data-leaving] {
+  animation: wl-fade-out var(--wl-dur-exit) var(--wl-ease-in) forwards;
+}
 .wl-tours-btn[data-pointer] {
   outline: 2px solid var(--pk-focus);
   outline-offset: 2px;
@@ -33,6 +43,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .wl-tours-pointer,
+  .wl-tours-pointer[data-leaving],
   .wl-tour-chip[data-pulse] {
     animation: none;
   }

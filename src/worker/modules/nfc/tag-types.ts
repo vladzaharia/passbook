@@ -191,8 +191,8 @@ export async function updateType(
   if (!current) throw tagTypeNotFound();
   if (current.archivedAt !== null) throw archived();
   if (input.typed === true && current.system !== 'uid')
-    throw new ValidationError('Secure tags cannot be typed.', [
-      { path: 'typed', message: 'Secure tags cannot be typed.', code: 'custom' },
+    throw new ValidationError('TrueTags cannot be typed.', [
+      { path: 'typed', message: 'TrueTags cannot be typed.', code: 'custom' },
     ]);
   if (input.use !== undefined || input.scopes !== undefined)
     assertLoanerScope(

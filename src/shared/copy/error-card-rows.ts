@@ -56,7 +56,7 @@ export const ROWS: Record<string, Row> = {
       'Not allowed',
       'This device can’t do that. Ask a manager.',
       SCANNING,
-      act('manager-code', 'Use manager code'),
+      act('manager-code', 'Enter PIN'),
     ),
     developer: o('Forbidden', 'The key’s role or scope does not cover this call.'),
   },

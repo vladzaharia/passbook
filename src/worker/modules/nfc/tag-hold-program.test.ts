@@ -7,13 +7,10 @@ import {
 } from '../../../shared/contracts/nfc-tag-writes.ts';
 import { run } from '../../platform/db.ts';
 import { type RelayHarness, relayHarness } from './program-relay-test-fixtures.ts';
+import { bytesToHex } from './sun.ts';
 import { tagRef } from './tag-ref.ts';
 
 vi.mock('./ntag424/originality.ts', () => import('./program-originality-test-fixtures.ts'));
-vi.mock('./program-relay.ts', async (orig) => {
-  const m = await orig<typeof import('./program-relay.ts')>();
-  return { ...m, scannerProgramAuthority: vi.fn(m.scannerProgramAuthority) };
-});
 
 const plain404 = async (r: Response) => {
   expect(r.status).toBe(404);
@@ -114,5 +111,48 @@ describe('a program hold', () => {
     expect((await get(p.d.scanner.headers, p.id, p.body.uid)).status).toBe(200);
     h.f.kit.clock.advance(1_001);
     await plain404(await get(p.d.scanner.headers, p.id, p.body.uid));
+  });
+
+  describe('a rekey job before its program starts (NX9h)', () => {
+    /** A keyed tag, a device and a live rekey job of that device for the tag. */
+    async function pending() {
+      const sim = h.sim();
+      await h.f.finish(sim, h.f.port(await h.f.authority()));
+      const d = await h.device();
+      const jobId = await h.rekeyJob(d.scanner.id, sim);
+      return { d, jobId, uid: bytesToHex(sim.tag.uid as Uint8Array), sim };
+    }
+
+    it('is served from the job row as a rekey program hold, with no lock', async () => {
+      const p = await pending();
+      const r = await get(p.d.scanner.headers, p.jobId, p.uid);
+      expect(r.status, await r.clone().text()).toBe(200);
+      const hold = parseTagHold(await r.json());
+      expect(hold).toMatchObject({
+        id: p.jobId,
+        intent: 'program',
+        purpose: 'rekey',
+        lock: 'none',
+      });
+      expect(
+        hold &&
+          verifyTagHold(hold, { id: p.jobId, intent: 'program', uid: p.uid }, h.f.kit.clock.now())
+            .ok,
+      ).toBe(true);
+    });
+
+    it('is the same 404 for another tag, another device, an ended job and an unknown id', async () => {
+      const p = await pending();
+      await plain404(await get(p.d.scanner.headers, p.jobId, '04ffffffffffff'));
+      const other = await h.device();
+      await plain404(await get(other.scanner.headers, p.jobId, p.uid));
+      await plain404(await get(p.d.scanner.headers, h.f.kit.fx.ids.id(), p.uid));
+      await run(
+        h.db(),
+        "UPDATE nfc_tag_jobs SET state = 'cancelled', ended_at = ?, ended_by = 'system' WHERE id = ?",
+        [h.f.kit.clock.now(), p.jobId],
+      );
+      await plain404(await get(p.d.scanner.headers, p.jobId, p.uid));
+    });
   });
 });

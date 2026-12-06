@@ -13,6 +13,7 @@
       "!docs/api/operation-codes.json",
       "!docs/api/webhook-events.json",
       "!docs/api/webhook-vectors.json",
+      "!assets/brands/svg",
       "!**/playwright-report",
       "!**/test-results",
       "!src/generated",

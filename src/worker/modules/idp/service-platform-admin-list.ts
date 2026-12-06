@@ -2,13 +2,14 @@ import type { PlatformAdminMember } from '../../../shared/contracts/idp-access.t
 import type { Actor } from '../../platform/actor.ts';
 import { ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { configuredNames } from '../auth/service.ts';
 import { idpClient, idpConfigured } from './client.ts';
 import { idpCodeOf } from './errors.ts';
 import {
   adminMembers,
   adminSubjects,
   owedRemovals,
-  userIdsOfSubjects,
+  peopleOfSubjects,
 } from './repo-platform-admin.ts';
 import { writeCtx } from './service-platform-admin.ts';
 
@@ -28,10 +29,14 @@ export async function listPlatformAdmins(
   const offset = cursor === undefined ? 0 : Number(cursor);
   if (!Number.isSafeInteger(offset) || offset < 0)
     throw new ValidationError('Invalid cursor.', [], 'VALIDATION');
+  const pins = configuredNames(ctx.env, 'OIDC_PLATFORM_ADMIN_SUBJECTS');
   const rows = await adminMembers(db, PAGE + 1, offset);
   const items: PlatformAdminMember[] = rows.slice(0, PAGE).map((m) => ({
     subject: m.subject,
     userId: m.user_id,
+    name: m.name,
+    email: m.email,
+    pinned: pins.includes(m.subject),
     source: 'passbook',
     createdAt: m.created_at,
     pending: false,
@@ -49,14 +54,17 @@ export async function listPlatformAdmins(
     const extra = (snap.roles[ROLE]?.members ?? [])
       .filter((m) => !known.has(m.subject))
       .slice(0, PAGE);
-    const users = await userIdsOfSubjects(
+    const people = await peopleOfSubjects(
       db,
       extra.map((m) => m.subject),
     );
     for (const m of extra)
       items.push({
         subject: m.subject,
-        userId: users.get(m.subject) ?? null,
+        userId: people.get(m.subject)?.userId ?? null,
+        name: people.get(m.subject)?.name ?? null,
+        email: people.get(m.subject)?.email ?? null,
+        pinned: pins.includes(m.subject),
         source: 'polaris_id',
         createdAt: null,
         pending: owed.has(m.subject),
