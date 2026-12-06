@@ -1,5 +1,5 @@
 import { act, render } from '@testing-library/react';
-import { StrictMode } from 'react';
+import { StrictMode, Suspense } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ErrorStage } from './error-stage.tsx';
 
@@ -132,5 +132,39 @@ describe('ErrorStage', () => {
     unmount();
     expect(leaves[1]).toHaveBeenCalledTimes(1);
     expect(leaves[0]).not.toHaveBeenCalled();
+  });
+
+  it('rebuilds the scene when a Suspense boundary hides and re-shows the stage', async () => {
+    let release = () => {};
+    let blocked = false;
+    const gate = new Promise<void>((r) => {
+      release = r;
+    });
+    function Gate() {
+      if (blocked) throw gate;
+      return null;
+    }
+    const tree = () => (
+      <Suspense fallback={null}>
+        <ErrorStage slug="not-found" />
+        <Gate />
+      </Suspense>
+    );
+    const { rerender, unmount } = render(tree());
+    expect(mountErrorStage).toHaveBeenCalledTimes(1);
+    blocked = true;
+    await act(async () => {
+      rerender(tree());
+    });
+    expect(leaves[0]).toHaveBeenCalledTimes(1);
+    blocked = false;
+    await act(async () => {
+      release();
+      await gate;
+    });
+    expect(mountErrorStage).toHaveBeenCalledTimes(2);
+    expect(destroys[1]).not.toHaveBeenCalled();
+    unmount();
+    expect(leaves[1]).toHaveBeenCalledTimes(1);
   });
 });

@@ -103,4 +103,43 @@ describe('ErrorStage with the real loader under StrictMode', () => {
       vi.useRealTimers();
     }
   });
+
+  it('two quick navigations leave two independent tucks that each clear', async () => {
+    for (let n = 0; n < 2; n++) {
+      const { container, unmount } = render(<ErrorStage slug="not-found" />);
+      await act(async () => {
+        advance(2);
+      });
+      await waitFor(() => expect(container.querySelectorAll('.es')).toHaveLength(1));
+      act(() => advance(5));
+      unmount();
+      act(() => advance(2));
+    }
+    expect(document.body.querySelectorAll('.ec-stage-leaving')).toHaveLength(2);
+    act(() => advance(24));
+    expect(document.body.querySelector('.ec-stage-leaving')).toBeNull();
+    expect(document.querySelectorAll('.es')).toHaveLength(0);
+    expect(pending.size).toBe(0);
+  });
+
+  it('the Tuck squashes the body and folds the passes while it fades', async () => {
+    const { container, unmount } = render(<ErrorStage slug="offline" />);
+    await act(async () => {
+      advance(2);
+    });
+    await waitFor(() => expect(container.querySelectorAll('.es')).toHaveLength(1));
+    act(() => advance(180));
+    const root = container.querySelector<HTMLElement>('.es');
+    const scaleY = () =>
+      Number(
+        /scale\(([\d.]+) ([\d.]+)\)/.exec(
+          document.querySelector('.es-b [data-bd]')?.getAttribute('transform') ?? '',
+        )?.[2],
+      );
+    const rest = scaleY();
+    unmount();
+    act(() => advance(15));
+    expect(scaleY()).toBeLessThan(rest * 0.7);
+    expect(Number(root?.style.opacity)).toBeLessThan(0.5);
+  });
 });

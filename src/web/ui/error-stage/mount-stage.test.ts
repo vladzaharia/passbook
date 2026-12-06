@@ -203,6 +203,34 @@ describe('mountErrorStage', () => {
       expect(document.body.querySelector('.ec-stage-leaving')).toBeNull();
     });
 
+    it('two leaves keep separate overlays and each ends only its own', async () => {
+      const dones: (() => void)[] = [];
+      const first = await live({ leave: (fn: () => void) => dones.push(fn) });
+      const second = await live({ leave: (fn: () => void) => dones.push(fn) });
+      first.stage.leave();
+      second.stage.leave();
+      expect(document.body.querySelectorAll('.ec-stage-leaving')).toHaveLength(2);
+      dones[0]?.();
+      expect(document.body.querySelectorAll('.ec-stage-leaving')).toHaveLength(1);
+      expect(first.s.destroy).toHaveBeenCalledTimes(1);
+      expect(second.s.destroy).not.toHaveBeenCalled();
+      dones[1]?.();
+      expect(document.body.querySelector('.ec-stage-leaving')).toBeNull();
+      expect(second.s.destroy).toHaveBeenCalledTimes(1);
+    });
+
+    it('a second leave or a destroy after leaving neither stacks nor cancels the tuck', async () => {
+      let done = () => {};
+      const { s, stage } = await live({ leave: (fn: () => void) => (done = fn) });
+      stage.leave();
+      stage.leave();
+      stage.destroy();
+      expect(document.body.querySelectorAll('.ec-stage-leaving')).toHaveLength(1);
+      done();
+      expect(s.destroy).toHaveBeenCalledTimes(1);
+      expect(document.body.querySelector('.ec-stage-leaving')).toBeNull();
+    });
+
     it('is a plain destroy when no scene is live', () => {
       const s = setup();
       const stage = mountErrorStage(s.stage, 'not-found', {

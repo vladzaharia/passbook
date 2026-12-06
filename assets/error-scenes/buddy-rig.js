@@ -625,7 +625,12 @@
       if (lv >= 0) { // Tuck: the Buddy shrinks to its foot and the stage fades with it
         lv += dt;
         const e = EASE.in(seg(lv, 0, TUCK_MS));
-        for (const th of s.things) if (th.ig != null) { th.p.sx *= lerp(1, 0.6, e); th.p.sy *= lerp(1, 0.6, e); th.p.o *= 1 - e; }
+        for (const th of s.things) if (th.ig != null) { // the reverse of Inflate, compressed: the passes fold in, the body squashes to its foot
+          const q = th.p;
+          q.sx *= lerp(1, 0.7, e); q.sy *= lerp(1, 0.4, e);
+          for (const n of [1, 3]) { q['a' + n] *= 1 - e; q['r' + n] -= 16 * e; }
+          q.eo *= 1 - e;
+        }
         root.style.opacity = 1 - e;
       }
       if (!quiet) for (const th of s.things) th.render();
