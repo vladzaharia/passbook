@@ -249203,6 +249203,7 @@
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
+          "KIOSK_APPROVAL_CAPPED",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -249676,6 +249677,7 @@
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
+          "KIOSK_APPROVAL_CAPPED",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -250070,6 +250072,7 @@
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
+          "KIOSK_APPROVAL_CAPPED",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -250904,6 +250907,7 @@
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
+          "KIOSK_APPROVAL_CAPPED",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -251305,6 +251309,7 @@
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
+          "KIOSK_APPROVAL_CAPPED",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -262913,6 +262918,8 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "BADGE_CHALLENGE_INVALID",
+          "BADGE_NOT_ACCEPTED",
           "CONFLICT",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
@@ -262930,7 +262937,11 @@
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
           "INVALID_INPUT",
+          "KIOSK_APPROVAL_CAPPED",
+          "KIOSK_NOT_ALLOWED",
           "KIOSK_ONLY",
+          "KIOSK_PIN_LOCKED",
+          "KIOSK_STAFF_SIGN_IN_OFF",
           "LINEAGE_CHANGED",
           "MODE_MISMATCH",
           "NEW_CODE_UNSUPPORTED",
@@ -262956,6 +262967,736 @@
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
           "SCAN_TOO_MANY_MISSES",
+          "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_UNAVAILABLE",
+          "STALE",
+          "TAG_CHECK_FAILED",
+          "TAG_SUN_RATE_LIMITED",
+          "TAG_SUN_REPLAY",
+          "TAG_UID_RANDOM",
+          "TAG_UNREADABLE",
+          "TEMPLATE_CONTENT_CHANGED",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_PROVIDER_UNSUPPORTED",
+          "TEMPLATE_RELEASE_CHANGED",
+          "TEMPLATE_RELEASE_CONFLICT",
+          "TEMPLATE_RELEASE_REQUIRED",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TOKEN_SEAL_MISMATCH",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "VERSION_CONFLICT",
+          "WALLET_PROJECTION_UNSUPPORTED"
+        ]
+      }
+    },
+    "/api/v1/scan/kiosk/approve/pin": {
+      "post": {
+        "summary": "Lobby: the personal PIN of a badge read that asked for it",
+        "tags": [
+          "scan"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "grant": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "pin": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
+                  }
+                },
+                "required": [
+                  "grant",
+                  "pin"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "grant": "0193a1b2-7c00-7000-8000-803b6cd233df",
+                "pin": "234766"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "screen": {
+                      "type": "string",
+                      "enum": [
+                        "welcome",
+                        "goodbye",
+                        "choose",
+                        "partial",
+                        "see_desk",
+                        "staff_approve",
+                        "locked",
+                        "paused",
+                        "closed"
+                      ]
+                    },
+                    "greet": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 24
+                    },
+                    "hostName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 24
+                    },
+                    "maskedEmail": {
+                      "type": "string",
+                      "maxLength": 80,
+                      "pattern": "^[^\\s@\\u2022]\\u2022{3}@[^\\s@\\u2022]\\u2022{3}(?:\\.[A-Za-z0-9.-]{1,40})?$"
+                    },
+                    "card": {
+                      "type": "object",
+                      "properties": {
+                        "band": {
+                          "type": "string",
+                          "enum": [
+                            "in",
+                            "out"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "band"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "reward": {
+                      "type": "object",
+                      "properties": {
+                        "ready": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        }
+                      },
+                      "required": [
+                        "ready"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "handle": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "firstName": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 24
+                          },
+                          "serialTail": {
+                            "type": "string",
+                            "pattern": "^[0-9]{2}$"
+                          }
+                        },
+                        "required": [
+                          "handle",
+                          "firstName",
+                          "serialTail"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 4
+                    },
+                    "room": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 999
+                    },
+                    "hostNotified": {
+                      "type": "boolean"
+                    },
+                    "approval": {
+                      "type": "object",
+                      "properties": {
+                        "grant": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "expiresAt": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "needsPin": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "staff": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            }
+                          },
+                          "required": [
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "guest": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            },
+                            "passType": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40
+                            },
+                            "reason": {
+                              "type": "string",
+                              "enum": [
+                                "already_done",
+                                "still_inside",
+                                "full",
+                                "outside_hours"
+                              ]
+                            },
+                            "at": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "passType",
+                            "reason"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "grant",
+                        "expiresAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "staffNote": {
+                      "type": "string",
+                      "enum": [
+                        "not_accepted",
+                        "locked"
+                      ]
+                    },
+                    "handoff": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "url": {
+                          "type": "string",
+                          "maxLength": 512,
+                          "format": "uri"
+                        },
+                        "expiresAt": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "url",
+                        "expiresAt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "screen"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "screen": "choose",
+                  "greet": "Hi Ada",
+                  "hostName": "Sam Rivera",
+                  "maskedEmail": "s•••@e•••.com",
+                  "card": {
+                    "band": "in"
+                  },
+                  "reward": {
+                    "ready": true
+                  },
+                  "rows": [
+                    {
+                      "handle": "northwind",
+                      "firstName": "Sam",
+                      "serialTail": "42"
+                    }
+                  ],
+                  "room": 35,
+                  "hostNotified": false,
+                  "approval": {
+                    "grant": "0193a1b2-7c00-7000-8000-803b6cd233df",
+                    "expiresAt": 1798790399999,
+                    "needsPin": true,
+                    "staff": {
+                      "name": "Sam Rivera"
+                    },
+                    "guest": {
+                      "name": "Sam Rivera",
+                      "passType": "Day pass",
+                      "reason": "already_done",
+                      "at": 1795570500000
+                    }
+                  },
+                  "staffNote": "not_accepted",
+                  "handoff": {
+                    "id": "0193a1b2-7c00-7000-8000-c7e1b69380e9",
+                    "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+                    "expiresAt": 1798790399999
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanKioskApprovePin",
+        "x-sdk": {
+          "resource": "terminal.kiosk",
+          "method": "approvePin",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "BADGE_CHALLENGE_INVALID",
+          "BADGE_NOT_ACCEPTED",
+          "FORBIDDEN",
+          "KIOSK_NOT_ALLOWED",
+          "KIOSK_ONLY",
+          "KIOSK_PIN_LOCKED",
+          "KIOSK_STAFF_SIGN_IN_OFF",
+          "ORG_NOT_FOUND",
+          "PIN_INVALID",
+          "PIN_LOCKED",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_UNAVAILABLE",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/scan/kiosk/approve": {
+      "post": {
+        "summary": "Lobby: admit the refused guest after a staff badge read",
+        "tags": [
+          "scan"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "grant": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "grant"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "grant": "0193a1b2-7c00-7000-8000-c6304b748eb0"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "screen": {
+                      "type": "string",
+                      "enum": [
+                        "welcome",
+                        "goodbye",
+                        "choose",
+                        "partial",
+                        "see_desk",
+                        "staff_approve",
+                        "locked",
+                        "paused",
+                        "closed"
+                      ]
+                    },
+                    "greet": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 24
+                    },
+                    "hostName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 24
+                    },
+                    "maskedEmail": {
+                      "type": "string",
+                      "maxLength": 80,
+                      "pattern": "^[^\\s@\\u2022]\\u2022{3}@[^\\s@\\u2022]\\u2022{3}(?:\\.[A-Za-z0-9.-]{1,40})?$"
+                    },
+                    "card": {
+                      "type": "object",
+                      "properties": {
+                        "band": {
+                          "type": "string",
+                          "enum": [
+                            "in",
+                            "out"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "band"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "reward": {
+                      "type": "object",
+                      "properties": {
+                        "ready": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        }
+                      },
+                      "required": [
+                        "ready"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "handle": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "firstName": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 24
+                          },
+                          "serialTail": {
+                            "type": "string",
+                            "pattern": "^[0-9]{2}$"
+                          }
+                        },
+                        "required": [
+                          "handle",
+                          "firstName",
+                          "serialTail"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 4
+                    },
+                    "room": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 999
+                    },
+                    "hostNotified": {
+                      "type": "boolean"
+                    },
+                    "approval": {
+                      "type": "object",
+                      "properties": {
+                        "grant": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "expiresAt": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "needsPin": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "staff": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            }
+                          },
+                          "required": [
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "guest": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            },
+                            "passType": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40
+                            },
+                            "reason": {
+                              "type": "string",
+                              "enum": [
+                                "already_done",
+                                "still_inside",
+                                "full",
+                                "outside_hours"
+                              ]
+                            },
+                            "at": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "passType",
+                            "reason"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "grant",
+                        "expiresAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "staffNote": {
+                      "type": "string",
+                      "enum": [
+                        "not_accepted",
+                        "locked"
+                      ]
+                    },
+                    "handoff": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "url": {
+                          "type": "string",
+                          "maxLength": 512,
+                          "format": "uri"
+                        },
+                        "expiresAt": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "url",
+                        "expiresAt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "screen"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "screen": "choose",
+                  "greet": "Hi Ada",
+                  "hostName": "Sam Rivera",
+                  "maskedEmail": "s•••@e•••.com",
+                  "card": {
+                    "band": "in"
+                  },
+                  "reward": {
+                    "ready": true
+                  },
+                  "rows": [
+                    {
+                      "handle": "northwind",
+                      "firstName": "Sam",
+                      "serialTail": "42"
+                    }
+                  ],
+                  "room": 35,
+                  "hostNotified": false,
+                  "approval": {
+                    "grant": "0193a1b2-7c00-7000-8000-c6304b748eb0",
+                    "expiresAt": 1798790399999,
+                    "needsPin": true,
+                    "staff": {
+                      "name": "Sam Rivera"
+                    },
+                    "guest": {
+                      "name": "Sam Rivera",
+                      "passType": "Day pass",
+                      "reason": "already_done",
+                      "at": 1795570500000
+                    }
+                  },
+                  "staffNote": "not_accepted",
+                  "handoff": {
+                    "id": "0193a1b2-7c00-7000-8000-a44c7c69f886",
+                    "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+                    "expiresAt": 1798790399999
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanKioskApprove",
+        "x-sdk": {
+          "resource": "terminal.kiosk",
+          "method": "approve",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "API_KEY_NO_APPROVAL",
+          "APPROVAL_GRANT_INVALID",
+          "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
+          "AUTHORITY_DENIED",
+          "BADGE_CHALLENGE_INVALID",
+          "BADGE_NOT_ACCEPTED",
+          "CONFLICT",
+          "DELIVERY_STALE",
+          "EMAIL_INVALID",
+          "EMAIL_OUTCOME_UNKNOWN",
+          "EMAIL_RATE_LIMITED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FORBIDDEN",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "INVALID_API_KEY",
+          "INVALID_INPUT",
+          "KIOSK_APPROVAL_CAPPED",
+          "KIOSK_NOT_ALLOWED",
+          "KIOSK_ONLY",
+          "KIOSK_STAFF_SIGN_IN_OFF",
+          "LINEAGE_CHANGED",
+          "MODE_MISMATCH",
+          "NEW_CODE_UNSUPPORTED",
+          "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
+          "ORG_NOT_FOUND",
+          "PASS_CONFLICT",
+          "PASS_INPUT_INVALID",
+          "PASS_INVALID",
+          "PASS_NOT_FOUND",
+          "PIN_ALONE_NOT_SELF",
+          "PIN_INVALID",
+          "PIN_MANAGER_REQUIRED",
+          "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCANNER_UNAUTHENTICATED",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_IN_PROGRESS",
+          "SCAN_OVERRIDE_TAKEN",
+          "SCAN_PASS_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "SCAN_TOO_MANY_MISSES",
+          "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_UNAVAILABLE",
           "STALE",
           "TAG_SUN_REPLAY",
           "TEMPLATE_CONTENT_CHANGED",
@@ -263988,15 +264729,14 @@
           }
         ],
         "x-codes": [
+          "BADGE_PIN_NOT_SET",
           "FORBIDDEN",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_ONLY",
-          "KIOSK_PIN_LOCKED",
-          "KIOSK_STAFF_SIGN_IN_OFF",
           "PIN_INVALID",
+          "PIN_LOCKED",
           "RATE_LIMITED",
           "SCANNER_UNAUTHENTICATED",
-          "STAFF_NAME_REQUIRED",
           "STAFF_NOT_BOUND",
           "STAFF_REQUIRED",
           "UNAUTHENTICATED",
@@ -266751,6 +267491,7 @@
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
+          "KIOSK_APPROVAL_CAPPED",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -267104,6 +267845,7 @@
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
+          "KIOSK_APPROVAL_CAPPED",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -279482,6 +280224,7 @@
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
+          "KIOSK_APPROVAL_CAPPED",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -279817,6 +280560,7 @@
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
+          "KIOSK_APPROVAL_CAPPED",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -280152,6 +280896,7 @@
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
+          "KIOSK_APPROVAL_CAPPED",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -286874,6 +287619,7 @@
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
+          "KIOSK_APPROVAL_CAPPED",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -287190,6 +287936,7 @@
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
+          "KIOSK_APPROVAL_CAPPED",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -290287,6 +291034,7 @@
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
+          "KIOSK_APPROVAL_CAPPED",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -290671,6 +291419,7 @@
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
+          "KIOSK_APPROVAL_CAPPED",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -291055,6 +291804,7 @@
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
+          "KIOSK_APPROVAL_CAPPED",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -292304,6 +293054,7 @@
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
+          "KIOSK_APPROVAL_CAPPED",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -292620,6 +293371,7 @@
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
+          "KIOSK_APPROVAL_CAPPED",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
