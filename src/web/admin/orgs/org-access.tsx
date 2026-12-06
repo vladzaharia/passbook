@@ -19,12 +19,19 @@ type Pending =
 
 export interface MembersPanelProps {
   org: { id: string; name: string; personal?: boolean };
+  /** The viewer holds org:manage: role pickers link to the Plan page. */
+  canManage?: boolean;
   inviteOpen: boolean;
   onInviteOpenChange: (open: boolean) => void;
 }
 
 /** The member table, pending invitations, and the dialogs that change them. */
-export function MembersPanel({ org, inviteOpen, onInviteOpenChange }: MembersPanelProps) {
+export function MembersPanel({
+  org,
+  canManage = false,
+  inviteOpen,
+  onInviteOpenChange,
+}: MembersPanelProps) {
   const { authed } = useSession();
   const access = useOrgAccess(org.id, org.personal === true);
   const { members, invitations } = access;
@@ -33,6 +40,7 @@ export function MembersPanel({ org, inviteOpen, onInviteOpenChange }: MembersPan
   const active = members.data?.items.filter((member) => member.revokedAt === null) ?? [];
   const open = pendingInvitations(invitations.data?.items ?? []);
   const personal = org.personal === true;
+  const planHref = canManage ? `/admin/o/${org.id}/plan` : undefined;
 
   const resend = async (invitation: OrgInvitation) => {
     try {
@@ -96,11 +104,15 @@ export function MembersPanel({ org, inviteOpen, onInviteOpenChange }: MembersPan
           onOpenChange={onInviteOpenChange}
           onInvite={access.sendInvite}
           developers={access.developersAvailable}
+          orgId={org.id}
+          planHref={planHref}
         />
       )}
       <ChangeRolesDialog
         member={editing}
         name={editing ? memberName(editing) : ''}
+        orgId={org.id}
+        planHref={planHref}
         onClose={() => setEditing(null)}
         onSave={async (member, roles) => {
           try {

@@ -56,9 +56,11 @@ describe('org chooser', () => {
       '/admin/o/p1/passes',
       '/admin/o/o1/passes',
     ]);
-    expect(screen.getByRole('link', { name: 'Harbor' })).toHaveAccessibleDescription(
-      'Designer, Issuer +1 Last used',
-    );
+    const harborLink = screen.getByRole('link', { name: 'Harbor' });
+    expect(harborLink).toHaveAccessibleDescription(/Issuer.*Last used/);
+    expect(
+      within(harborLink.closest('li') as HTMLElement).getByRole('img', { name: 'Designer' }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Northwind' })).toHaveAccessibleDescription('Admin');
     expect(screen.queryByRole('link', { name: 'Ada sandbox' })).toBeNull();
     expect(screen.queryByRole('searchbox')).toBeNull();

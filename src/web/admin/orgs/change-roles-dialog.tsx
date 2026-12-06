@@ -1,17 +1,22 @@
 import { useState } from 'react';
 import type { OrgMember, OrgRole } from '@/shared/contracts/org-membership.ts';
 import { Button, Dialog, DialogContent, Form, useFormErrors } from '@/web/ui/index.ts';
-import { RolePicker } from '@/web/ui/roles/index.ts';
+import { OrgRolePicker } from '@/web/ui/roles/index.ts';
 
 /** Edits one member's roles with the invite dialog's picker. */
 export function ChangeRolesDialog({
   member,
   name,
+  orgId,
+  planHref,
   onClose,
   onSave,
 }: {
   member: OrgMember | null;
   name: string;
+  orgId: string;
+  /** The Plan page; only with org:manage. */
+  planHref?: string | undefined;
   onClose: () => void;
   /** True when it saved; the caller toasts a failure and the dialog keeps the draft. */
   onSave: (member: OrgMember, roles: OrgRole[]) => Promise<boolean>;
@@ -53,7 +58,9 @@ export function ChangeRolesDialog({
         }
       >
         <Form id="change-roles" {...check.form} onValid={save}>
-          <RolePicker
+          <OrgRolePicker
+            orgId={orgId}
+            {...(planHref ? { planHref } : {})}
             roles={roles}
             onChange={(next) => member && setPicked({ id: member.id, roles: next })}
             error={check.errors.roles}

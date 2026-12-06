@@ -4,8 +4,8 @@ import { type CSSProperties, useId } from 'react';
 import { cn } from '../../lib/cn.ts';
 import { hueOf } from '../avatar.tsx';
 import { Badge } from '../badge.tsx';
+import { RoleSummary } from '../roles/index.ts';
 import type { Choice } from './org-chooser-model.ts';
-import { rolesLine } from './org-chooser-model.ts';
 import { OrgMark, PlatformMark } from './scope-switcher.tsx';
 
 /** The personal band takes the accent's hue, as its mark does; the platform's is slate blue. */
@@ -30,7 +30,6 @@ function bandStyle(choice: Choice, index: number): CSSProperties {
 export function OrgKeycard({ choice, index }: { choice: Choice; index: number }) {
   const id = useId();
   const org = choice.kind === 'org' ? choice.membership : undefined;
-  const meta = org ? rolesLine(org.roles) : 'Platform admin';
   return (
     <li style={bandStyle(choice, index)} className="wl-kc-item flex min-w-0">
       <div
@@ -62,8 +61,8 @@ export function OrgKeycard({ choice, index }: { choice: Choice; index: number })
             <ArrowRight aria-hidden className="wl-kc-go size-4 shrink-0 text-fg-muted" />
           </span>
           <span className="flex min-w-0 flex-col gap-2">
-            <span id={`${id}-r`} className="truncate text-xs text-fg-muted">
-              {meta}
+            <span id={`${id}-r`} className="min-w-0 text-xs text-fg-muted">
+              {org ? <RoleSummary roles={org.roles} /> : 'Platform admin'}
             </span>
             {choice.last ? (
               <span className="flex flex-wrap gap-1.5">

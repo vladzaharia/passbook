@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { InviteOrgMemberSchema, type OrgRole } from '@/shared/contracts/org-membership.ts';
 import { CheckboxField } from '@/web/ui/index.ts';
-import { RolePicker } from '@/web/ui/roles/index.ts';
+import { OrgRolePicker } from '@/web/ui/roles/index.ts';
 import { InviteWizard } from '../users/invite/invite-wizard.tsx';
 import { ROLE_LABELS } from './org-roles.ts';
 import type { SendInvite } from './use-org-access.ts';
@@ -12,11 +12,16 @@ export function MemberInviteWizard({
   onOpenChange,
   onInvite,
   developers = false,
+  orgId,
+  planHref,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onInvite: SendInvite;
   developers?: boolean;
+  orgId: string;
+  /** The Plan page; only with org:manage. */
+  planHref?: string | undefined;
 }) {
   const [roles, setRoles] = useState<OrgRole[]>([]);
   const [developer, setDeveloper] = useState(false);
@@ -54,7 +59,9 @@ export function MemberInviteWizard({
         ],
         node: (errors) => (
           <div className="flex flex-col gap-4">
-            <RolePicker
+            <OrgRolePicker
+              orgId={orgId}
+              {...(planHref ? { planHref } : {})}
               roles={roles}
               onChange={setRoles}
               error={errors.access}

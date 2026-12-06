@@ -51,13 +51,16 @@ describe('Members page', () => {
     expect(await screen.findByText('Pat')).toBeInTheDocument();
     expect(screen.getByText('You')).toBeInTheDocument();
     expect(screen.getByText('ada@example.test')).toBeInTheDocument();
-    expect(screen.getByLabelText('1 more: Integrations')).toHaveTextContent('+1');
+    const adaRow = screen.getByText('ada@example.test').closest('tr') as HTMLElement;
+    expect(within(adaRow).getByText('Issuer')).toBeInTheDocument();
+    expect(within(adaRow).getByRole('img', { name: 'Designer' })).toBeInTheDocument();
+    expect(within(adaRow).getByRole('img', { name: 'Integrations' })).toBeInTheDocument();
     expect(screen.queryByText('Invite your team')).toBeNull();
     const section = await screen.findByRole('list', { name: 'Invitations' });
     expect(within(section).getByText('pending@example.test')).toBeInTheDocument();
     expect(within(section).queryByText('accepted@example.test')).toBeNull();
     expect(within(section).queryByText('revoked@example.test')).toBeNull();
-    expect(section).toHaveTextContent('Viewer · Sent');
+    expect(section).toHaveTextContent('Viewer');
     expect((await axe(container)).violations).toEqual([]);
   });
 

@@ -17,6 +17,8 @@ export interface RolePickerProps {
   catalog?: OrgRoleCatalog | undefined;
   /** The Plan page, linked as Upgrade from a role the plan lacks. Pass it only with `org:manage`. */
   planHref?: string;
+  /** The group's heading; defaults to Roles. */
+  legend?: string;
 }
 
 /**
@@ -30,6 +32,7 @@ export function RolePicker({
   idPrefix = 'role',
   catalog,
   planHref,
+  legend = 'Roles',
 }: RolePickerProps) {
   const exclusive = exclusiveOf(roles);
   const errorId = `${idPrefix}-error`;
@@ -98,7 +101,7 @@ export function RolePicker({
 
   return (
     <fieldset aria-describedby={error ? errorId : undefined} className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-medium text-fg">Roles</legend>
+      <legend className="mb-2 text-sm font-medium text-fg">{legend}</legend>
       <div
         className={cn(
           'divide-y divide-border overflow-hidden rounded-md border',
