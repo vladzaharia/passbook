@@ -2991,6 +2991,7 @@ __all__ = [
     "ScanRosterSubjectsItemPItem",
     "ScanSession",
     "ScanSessionIdentify",
+    "ScanSessionInputs",
     "ScanSessionLevels",
     "ScanSessionOfflineSeal",
     "ScanSessionOrKiosk",
@@ -22483,10 +22484,15 @@ class ScanSession(_Model):
     identify: ScanSessionIdentify | None = None
     noteSuggestions: _List[str] | None = None
     resultFrame: bool | None = None
+    inputs: ScanSessionInputs | None = None
 
 class ScanSessionIdentify(_Model):
     allowed: bool
     start: _Literal["check_in", "identify"] | str
+
+class ScanSessionInputs(_Model):
+    nfc: bool | None = None
+    externalReaders: bool | None = None
 
 class ScanSessionLevels(_Model):
     signIn: _Literal["low", "medium", "high", "top"] | str

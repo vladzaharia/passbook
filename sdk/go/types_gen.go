@@ -22668,11 +22668,17 @@ type ScanSession struct {
 	Identify          *ScanSessionIdentify       `json:"identify,omitempty"`
 	NoteSuggestions   []string                   `json:"noteSuggestions,omitempty"`
 	ResultFrame       *bool                      `json:"resultFrame,omitempty"`
+	Inputs            *ScanSessionInputs         `json:"inputs,omitempty"`
 }
 
 type ScanSessionIdentify struct {
 	Allowed bool   `json:"allowed"`
 	Start   string `json:"start"`
+}
+
+type ScanSessionInputs struct {
+	NFC             *bool `json:"nfc,omitempty"`
+	ExternalReaders *bool `json:"externalReaders,omitempty"`
 }
 
 type ScanSessionLevels struct {
