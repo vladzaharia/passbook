@@ -162,3 +162,38 @@
     width: min(36vmin, 34%);
   }
 }
+
+/* The cue sits in the preset's cue slot. Free-standing presets give the slot the whole layer, so the
+   cue's edge rules place it against the layer. Split and Desk keep the slot in the flow and the cue in it. */
+.cstage.mq
+  .layer:not([data-preset="split"], [data-preset="desk"], [data-preset="strip"])
+  .mq-slot-cue:not([data-empty]) {
+  inset: 0;
+  translate: none;
+  display: block;
+}
+.cstage.mq .layer:is([data-preset="split"], [data-preset="desk"]) .mq-slot-cue .cue[data-edge] {
+  position: relative;
+  inset: auto;
+  translate: none;
+  max-width: 100%;
+}
+/* Desk and Split: the Buddy stands at the foot, so the cue takes the top of the footer column. */
+.cstage.mq
+  .layer:is([data-preset="split"], [data-preset="desk"])
+  .mq-bfoot
+  > .mq-slot-cue:not([data-empty]) {
+  align-self: flex-start;
+}
+/* Strip: the cue is the last item of the row, in the flow beside the headline. */
+.cstage.mq .layer[data-preset="strip"] .mq-slot-cue:not([data-empty]) {
+  position: relative;
+  inset: auto;
+  translate: none;
+  flex: none;
+}
+.cstage.mq .layer[data-preset="strip"] .mq-slot-cue .cue[data-edge] {
+  position: relative;
+  inset: auto;
+  translate: none;
+}
