@@ -3,6 +3,9 @@
 import type { CSSProperties } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BRAND_IDS, BRAND_MARKS } from '@/generated/brand-marks.ts';
+import { MODE as badge } from '@/generated/brand-marks/greenlight-badge.ts';
+import { MODE as pin } from '@/generated/brand-marks/greenlight-pin.ts';
+import { MODE as remote } from '@/generated/brand-marks/greenlight-remote.ts';
 import { ThemeProvider } from '../lib/theme.tsx';
 import '../styles/app.css';
 import { BrandLockup, BrandMark, BrandPill, BrandTicket } from './brand-mark.tsx';
@@ -51,6 +54,18 @@ function Story() {
           <BrandTicket brand={BRAND_MARKS[id]} mono />
         </section>
       ))}
+      <section
+        className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded border p-3"
+        data-story-brand="greenlight-modes"
+      >
+        {[badge, remote, pin].flatMap((m) => {
+          const data = { ...BRAND_MARKS.greenlight, ...m, id: 'greenlight', small: null };
+          return [
+            <BrandMark key={m.id} brand={data} label={m.id} />,
+            <BrandMark key={`${m.id}-mono`} brand={data} mono />,
+          ];
+        })}
+      </section>
     </main>
   );
 }
