@@ -4,7 +4,7 @@ import type { TagJobErrorCode } from '../contracts/nfc-tag-jobs-core.ts';
 export const TAG_KEY_COPY: Partial<Record<TagJobErrorCode, string>> = {
   TAG_NOT_KEYED: 'Key this tag first.',
   TAG_KEYSET_REQUIRED: 'Pick a keyset for keying.',
-  TAG_DEVICE_CANNOT_KEY: 'Update the app on this device to key Secure tags.',
+  TAG_DEVICE_CANNOT_KEY: 'Update the app on this device to key TrueTags.',
   TAG_KEY_LIVE_ONLY: 'Switch to live mode to key tags.',
   TAG_KEY_CAP_REACHED:
     'This device has keyed its limit for today. Try tomorrow or use another device.',

@@ -24,6 +24,7 @@ final class ApduAllowListTests: XCTestCase {
             options.chip = (c["chip"] as? String).flatMap(Type2Chip.init(rawValue:)) ?? .unknown
             options.ccSize = c["ccSize"] as? Int
             options.lock = try lockLevel(c["lock"])
+            options.versionPending = c["versionPending"] as? Bool ?? false
             let want = c["allowed"] as! Bool
             XCTAssertEqual(ApduAllowList.isAllowed(c["apdu"] as! String, intent: intent, options: options), want, "\(c)")
             if want { allowed += 1 } else { refused += 1 }
@@ -72,6 +73,31 @@ final class ApduAllowListTests: XCTestCase {
                 XCTAssertEqual(got, step["allowed"] as? Bool, "\(seq["name"] ?? "") step \(index + 1)")
                 if got { gate = Type4.observe(gate, apdu: apdu, resp: step["resp"] as! String) }
             }
+        }
+    }
+
+    /// `versionPending` follows the GetVersion answers: true after an allowed `9060` or `90AF` answered ending `91AF`, else false.
+    func testVersionSeqVectors() throws {
+        let seqs = try list("versionSeq")
+        XCTAssertFalse(seqs.isEmpty)
+        for seq in seqs {
+            var pending = false
+            for (index, step) in (seq["steps"] as! [[String: Any]]).enumerated() {
+                var options = ApduAllowList.Options()
+                options.versionPending = pending
+                let apdu = step["apdu"] as! String, resp = step["resp"] as! String
+                let got = ApduAllowList.isAllowed(apdu, intent: .read, options: options)
+                XCTAssertEqual(got, step["allowed"] as? Bool, "\(seq["name"] ?? "") step \(index + 1)")
+                pending = got && ["9060000000", "90AF000000"].contains(apdu.uppercased()) && resp.uppercased().hasSuffix("91AF")
+            }
+        }
+    }
+
+    func testNinetyOneSeventyOneIsNeverAllowedUnderRead() {
+        for pending in [false, true] {
+            var options = ApduAllowList.Options()
+            options.versionPending = pending
+            XCTAssertFalse(ApduAllowList.isAllowed("9071000002000000", intent: .read, options: options))
         }
     }
 

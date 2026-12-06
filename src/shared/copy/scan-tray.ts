@@ -19,7 +19,7 @@ export const SCAN_TRAY_COPY = {
   results: '{n} results.',
   tooMany: 'Too many lookups. Try again in {n} s.',
   pin: {
-    title: 'Manager PIN',
+    title: 'Enter PIN',
     approves: 'Approves: {action}',
     manager: 'Manager',
     desk: 'Desk',

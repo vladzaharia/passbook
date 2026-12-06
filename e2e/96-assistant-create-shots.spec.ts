@@ -104,19 +104,19 @@ test('entry points', async ({ page }) => {
   const { org } = readSeed();
   await mock(page, { status: status(), run: run() });
   await page.goto(`/admin/o/${org.id}/templates`);
-  await expect(page.getByRole('link', { name: 'Describe it' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ask Buddy' })).toBeVisible();
   await shoot(page, 'a2-templates-list');
   await page.route('**/api/v1/templates?*', (r) => reply(r, { items: [], nextCursor: null }));
   await page.goto(`/admin/o/${org.id}/templates`);
-  await expect(page.getByRole('link', { name: 'Describe it' }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ask Buddy' }).first()).toBeVisible();
   await shoot(page, 'a1-templates-empty');
   await page.goto(`/admin/o/${org.id}/passes`);
-  await expect(page.getByRole('link', { name: 'Describe it' }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ask Buddy' }).first()).toBeVisible();
   await shoot(page, 'a4-passes-empty');
   await page.goto(`/admin/o/${org.id}/blueprints`);
-  await expect(page.getByRole('link', { name: 'Describe it' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ask Buddy' })).toBeVisible();
   await shoot(page, 'a3-blueprints');
-  await page.getByRole('link', { name: 'Describe it' }).click();
+  await page.getByRole('link', { name: 'Ask Buddy' }).click();
   await expect(page.getByRole('textbox', { name: 'Describe the pass' })).toBeVisible();
 });
 
@@ -147,7 +147,7 @@ for (const [name, reason] of [
     const { org } = readSeed();
     await mock(page, { status: status({ available: false, reason }), run: run() });
     await page.goto(describePath(org.id));
-    await expect(page.getByText('The assistant is off')).toBeVisible();
+    await expect(page.getByText('Ask Buddy is off')).toBeVisible();
     await shoot(page, name);
   });
 }

@@ -22,6 +22,7 @@ import { idpReady } from '../../dev-access/availability.ts';
 import { userName } from '../../orgs/repo-members.ts';
 import { auditActorOf } from '../actor.ts';
 import { idpClient, idpConfigured } from '../client.ts';
+import { liveAdminGrant } from '../repo-platform-admin.ts';
 import { platformInvitationEmail } from './platform-email.ts';
 import { dto } from './platform-list.ts';
 import { platformInviteOf } from './platform-resolve.ts';
@@ -86,6 +87,7 @@ interface Issued {
   developer: boolean;
   support: boolean;
   personal: boolean;
+  platformAdmin: boolean;
   org: PlatformInvitationOrgInput | undefined;
   /** An existing org's name, from the checks. */
   orgName: string | null;
@@ -99,6 +101,7 @@ function detailOf(op: string, input: Issued, prepared: PreparedOrg) {
     developer: input.developer,
     ...(input.support && { support: true }),
     ...(input.personal && { personal: true }),
+    ...(input.platformAdmin && { platformAdmin: true }),
     ...(input.org && {
       org: input.org.mode,
       ...(input.org.mode === 'existing'
@@ -138,6 +141,7 @@ async function issue(
         groups: input.groups,
         developer: input.developer,
         personal: input.personal,
+        platformAdmin: input.platformAdmin,
         name: input.name,
         support: input.support,
         orgInvitationId: prepared.orgInvitationId,
@@ -173,6 +177,7 @@ async function issue(
           developer: input.developer,
           support: input.support,
           personal: input.personal,
+          platformAdmin: input.platformAdmin,
           groups: input.groups.length,
           org: prepared.orgName
             ? {
@@ -204,6 +209,17 @@ async function assertGroupsKnown(ctx: ServiceContext, groups: readonly string[])
     ]);
 }
 
+/** Only a person holding a live Platform Admin grant invites one; a key or any other caller is refused. */
+async function assertMayInviteAdmin(
+  ctx: ServiceContext,
+  actor: Actor,
+  platformAdmin: boolean,
+): Promise<void> {
+  if (!platformAdmin) return;
+  if (actor.userId === null || !(await liveAdminGrant(ctx.env.DB, actor.userId)))
+    throw new ForbiddenError('Only a platform admin can invite one.', 'PLATFORM_ADMIN_REQUIRED');
+}
+
 export async function createPlatformInvitation(
   ctx: ServiceContext,
   actor: Actor,
@@ -211,8 +227,11 @@ export async function createPlatformInvitation(
 ): Promise<PlatformInvitationCreated> {
   // Only a person with a step-up session creates; a key is refused at the route, and again here.
   if (actor.userId === null) throw new ForbiddenError('Sign in as a person.', 'PERSON_REQUIRED');
-  assertSupportSignsIn(input);
-  await assertLive(ctx, { developer: input.developer, org: input.org !== undefined });
+  await assertMayInviteAdmin(ctx, actor, input.platformAdmin);
+  // Platform Admin implies developer access, which the person signs in with to accept.
+  const developer = input.developer || input.platformAdmin;
+  assertSupportSignsIn({ ...input, developer });
+  await assertLive(ctx, { developer, org: input.org !== undefined });
   await assertGroupsKnown(ctx, input.groups);
   const orgName = await checkProvisionOrg(ctx, actor, input.org);
   if (await openPlatformFor(ctx.env.DB, input.email, ctx.clock.now())) throw pending();
@@ -221,9 +240,10 @@ export async function createPlatformInvitation(
     email: input.email,
     name: input.name ?? null,
     groups: input.groups,
-    developer: input.developer,
+    developer,
     support: input.support,
     personal: input.personal,
+    platformAdmin: input.platformAdmin,
     org: input.org,
     orgName,
   });
@@ -259,6 +279,7 @@ export async function resendPlatformInvitation(
   const invite = platformInviteOf(old, ctx.clock.now());
   if (!invite || invite.state === 'accepted' || invite.state === 'revoked')
     throw new ConflictError('This invitation has ended.', 'PLATFORM_INVITE_CONFLICT');
+  await assertMayInviteAdmin(ctx, actor, invite.platformAdmin);
   const org = orgOfRow(old);
   await assertLive(ctx, { developer: invite.developer, org: org !== undefined });
   // Every check runs before the old row ends, so a refusal leaves it as it was.
@@ -273,6 +294,7 @@ export async function resendPlatformInvitation(
     developer: invite.developer,
     support: old.support === 1,
     personal: invite.personal,
+    platformAdmin: invite.platformAdmin,
     org,
     orgName,
   });

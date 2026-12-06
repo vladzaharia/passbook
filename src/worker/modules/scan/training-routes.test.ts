@@ -4,7 +4,7 @@ import {
   TrainingDetailSchema,
   TrainingListSchema,
 } from '../../../shared/contracts/scan-training-progress.ts';
-import { first } from '../../platform/db.ts';
+import { first, run } from '../../platform/db.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './guard.ts';
 import { getProgress, saveProgress } from './repo-training.ts';
@@ -102,6 +102,25 @@ describe('training API', () => {
       rounds: ['nope'],
     });
     expect(bad.status).toBe(422);
+  });
+
+  it('refuses Sam Practice by id with the same not-found code', async () => {
+    const sam = await makeScanStaff(kit.f, {
+      orgId: kit.orgId,
+      name: 'Sam Practice',
+      role: 'manager',
+    });
+    await run(kit.env.DB, 'DELETE FROM scan_staff WHERE id = ?', [sam.id]);
+    await run(
+      kit.env.DB,
+      `INSERT INTO scan_staff (id,org_id,name,role,pin_hash,pin_set_at,created_at,updated_at,practice) VALUES (?,?,?,'manager','x',1,1,1,1)`,
+      [sam.id, kit.orgId, 'Sam Practice'],
+    );
+    const res = await kit.send('POST', `/${sam.id}/training/sign-off?${q()}`, {
+      rounds: ['scanner'],
+    });
+    expect(res.status).toBe(404);
+    expect(((await res.json()) as { code: string }).code).toBe('SCAN_STAFF_NOT_FOUND');
   });
 
   it('refuses progress from a device with nobody signed in', async () => {

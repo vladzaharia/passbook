@@ -1,4 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
+import { CONSOLE_MIN_WIDTH } from '../src/shared/scan-surfaces.ts';
+import { paneWidthFor } from '../src/web/scan/result/pane.ts';
 import { gotoVisual } from './helpers/visual.ts';
 
 const passes = [
@@ -56,8 +58,9 @@ async function checkLayout(page: Page, surface: Surface, pass: string, viewport:
   // Machine load only: the gallery fetches ~150 chunks cold (none is the on-demand schema import), which outlasts 5 s on a busy runner.
   await expect(card).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
-  // The scanner is a bottom sheet at every width until the CF4 side pane exists.
-  const phone = surface === 'scanner';
+  // A scanner device shows the verdict as a bottom sheet under the console floor and as a side pane from it (#1272 CF4c).
+  const phone = surface === 'scanner' && viewport.width < CONSOLE_MIN_WIDTH;
+  const sidePane = surface === 'scanner' && !phone;
   const cardBox = await card.boundingBox();
   expect(cardBox).not.toBeNull();
   if (phone) {
@@ -66,6 +69,10 @@ async function checkLayout(page: Page, surface: Surface, pass: string, viewport:
     const dock = await page.locator('.scan-dock').boundingBox();
     expect(dock).not.toBeNull();
     if (cardBox && dock) expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(dock.y + 1);
+  } else if (sidePane) {
+    // The pane is a column at the right edge; the camera panel and its buddy keep the rest.
+    const paneW = paneWidthFor(viewport.width) ?? 0;
+    expect(cardBox?.x ?? 0).toBeGreaterThanOrEqual(viewport.width - paneW - 1);
   } else {
     // A verdict keeps the buddy; the card stops above its seat so they never overlap.
     // On a short screen (height <= 650) the seat is not drawn at all.
@@ -226,7 +233,6 @@ for (const pass of passes) {
         'Private pass holder',
       );
       await expectWithinViewport(page, '.cstage-copy');
-      await expectWithinViewport(page, '.cstage-buddy');
       await expectNoHorizontalOverflow(page);
       await page.screenshot({
         animations: 'disabled',

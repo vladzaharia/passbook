@@ -255,7 +255,7 @@ register(
   {
     method: 'get',
     path: '/badge-policy',
-    summary: "The org's badge sign-in policy",
+    summary: "The org's BadgeIn policy",
     query: ReplyToOrgSchema,
     response: BadgePolicySchema,
   },

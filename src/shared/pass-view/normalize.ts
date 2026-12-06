@@ -1,15 +1,34 @@
+import { parseColor, type Rgb } from '../../passkit/art/color.ts';
+import {
+  liveCodeCarrier,
+  liveCodeGround,
+  liveCodeInk,
+} from '../../passkit/art/live-code-geometry.ts';
+import {
+  DEFAULT_LIVE_CODE_PLACEMENT,
+  type LiveCodePlacementInput,
+  liveCodePlacementSchema,
+} from '../../passkit/art/placement.ts';
 import type { PassJson } from '../../passkit/types.ts';
+import { withLiveCodeFields } from '../live-code-fields.ts';
 import { resolveColors } from './color.ts';
 import { safeLocale } from './format.ts';
 import { resolveImages } from './images.ts';
 import { buildLayout, chooseStyle } from './layout.ts';
 import { withStatusWord } from './status-field.ts';
 import { localize } from './strings.ts';
-import type { LayoutView, PassTarget, PassView } from './types.ts';
+import type { LayoutView, LiveCodeView, PassTarget, PassView } from './types.ts';
 import { upcomingEvents } from './upcoming.ts';
 import { validityOf } from './validity.ts';
 
 export interface NormalizeOptions {
+  /** The pass rolls its code: draw the LiveCode mark where the compositor puts it. */
+  liveCode?: {
+    /** The template's `liveCode` block; absent is the default placement. */
+    placement?: LiveCodePlacementInput | undefined;
+    /** The art is a per-pass photo, not the template's own ground. */
+    photo?: boolean;
+  };
   /** Asset file name (e.g. `logo@2x.png`, `en.lproj/strip.png`) → URL the browser can load. */
   assets: Record<string, string>;
   locale?: string;
@@ -28,13 +47,40 @@ export interface NormalizeOptions {
 
 const text = (v: unknown) => (typeof v === 'string' ? v : v == null ? '' : String(v));
 
+/** The mark's placement and ink as the build would give them (`liveCodeArtOf`). */
+function liveCodeOf(
+  colors: ReturnType<typeof resolveColors>,
+  option: NonNullable<NormalizeOptions['liveCode']>,
+  assetNames: Iterable<string>,
+): LiveCodeView {
+  const parsed = liveCodePlacementSchema.safeParse(option.placement ?? {});
+  const fg = parseColor(colors.foreground) ?? ([0, 0, 0] as Rgb);
+  const bg = parseColor(colors.background) ?? ([255, 255, 255] as Rgb);
+  const ground = liveCodeGround(bg, option.photo);
+  const css = (c: Rgb) => `rgb(${c.map(Math.round).join(', ')})`;
+  return {
+    placement: parsed.success ? parsed.data : DEFAULT_LIVE_CODE_PLACEMENT,
+    ink: css(liveCodeInk(fg, ground)),
+    badgeInk: css(liveCodeInk(fg, 'dark')),
+    carrier: liveCodeCarrier(Boolean(option.photo), assetNames),
+  };
+}
+
+function withLiveCode(source: PassJson): PassJson {
+  const copy = structuredClone(source);
+  withLiveCodeFields(copy as unknown as Record<string, unknown>);
+  return copy;
+}
+
 export function normalize(source: PassJson, options: NormalizeOptions): PassView {
   const now = options.now ?? new Date();
   const ended = validityOf(source, now).status;
-  const pass = withStatusWord(
+  const stated = withStatusWord(
     source,
     options.stateWord ?? (ended === 'voided' ? 'Voided' : ended === 'expired' ? 'Expired' : null),
   );
+  // The wallet's explainer fields are part of a LiveCode pass, so the back shows them too.
+  const pass = options.liveCode ? withLiveCode(stated) : stated;
   const { locale, bad } = safeLocale(options.locale);
   const warnings = new Set<string>(bad ? ['locale.invalid'] : []);
   const ctx = {
@@ -60,6 +106,7 @@ export function normalize(source: PassJson, options: NormalizeOptions): PassView
   const { status, validUntil } = validityOf(pass, now);
   const voided = pass.voided === true;
   const expired = validUntil !== null && validUntil < now.getTime();
+  const colors = resolveColors(pass);
   const loc = (k: string) =>
     typeof pass[k] === 'string' ? localize(options.strings, pass[k]) : undefined;
   const logoText = loc('logoText');
@@ -74,7 +121,10 @@ export function normalize(source: PassJson, options: NormalizeOptions): PassView
     description: localize(options.strings, text(pass.description)),
     ...(logoText ? { logoText } : {}),
     ...(eventLogoText ? { eventLogoText } : {}),
-    colors: resolveColors(pass),
+    colors,
+    ...(options.liveCode
+      ? { liveCode: liveCodeOf(colors, options.liveCode, Object.keys(options.assets)) }
+      : {}),
     images: resolveImages(options.assets, locale),
     upcoming: upcomingEvents(pass, ctx),
     voided,

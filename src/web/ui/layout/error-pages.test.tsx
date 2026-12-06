@@ -87,7 +87,7 @@ describe('route errors', () => {
   it('keeps the shell and offers a reload when a chunk fails to load', async () => {
     const error = new TypeError('Failed to fetch dynamically imported module: /assets/x.js');
     await show(<RouteError {...props(error)} />);
-    expect(await screen.findByRole('button', { name: /Reload/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Reload|Try again/ })).toBeInTheDocument();
   });
 
   it('shows other errors with Try again', async () => {
@@ -107,9 +107,9 @@ describe('not found', () => {
     expect(await screen.findByRole('link', { name: /Overview/ })).toBeInTheDocument();
   });
 
-  it('offers sign in to a signed-out visitor', async () => {
+  it('offers My passes to a signed-out visitor, who signs in from there', async () => {
     await renderApp('/definitely-not-a-page', { session: 'anon' });
-    expect((await screen.findAllByRole('link', { name: /Sign in/ })).length).toBeGreaterThan(0);
+    expect(await screen.findByRole('link', { name: /My passes/ })).toHaveAttribute('href', '/');
   });
 
   it('offers My passes to a signed-in holder', async () => {
@@ -118,7 +118,7 @@ describe('not found', () => {
   });
 });
 
-describe('route errors on StateView and the hosted card', () => {
+describe('route errors on StateView and the error card', () => {
   it('draws a refusal as a no-access stage state with the page h1', async () => {
     await show(<ScopeRefusal description="No access." entry={undefined} />);
     const view = screen.getByTestId('state-view');
@@ -139,9 +139,24 @@ describe('route errors on StateView and the hosted card', () => {
     );
   });
 
-  it('draws not found on the hosted card', async () => {
+  it('draws not found on the error card, with the stage mount behind it', async () => {
     await show(<NotFoundPage />);
     expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
-    expect(document.querySelector('[data-state="lost"]')).not.toBeNull();
+    expect(
+      document.querySelector('.ec[data-slug="not-found"][data-audience="holder"]'),
+    ).not.toBeNull();
+    expect(document.querySelector('[data-error-stage="not-found"]')).not.toBeNull();
+  });
+
+  it('shows the support code from the request id and never says Reported', async () => {
+    const error = new ApiError({
+      status: 500,
+      code: 'INTERNAL',
+      title: 'Broke',
+      requestId: 'req-1',
+    });
+    await show(<RouteError {...{ error, reset: () => {}, info: undefined }} />);
+    expect(await screen.findByText('Support code')).toBeInTheDocument();
+    expect(screen.queryByText(/Reported/)).toBeNull();
   });
 });

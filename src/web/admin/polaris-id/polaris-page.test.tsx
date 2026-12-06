@@ -25,6 +25,7 @@ const status = (over: Record<string, unknown> = {}) => ({
   lastScimAt: NOW - 3 * 60_000,
   drift: {},
   breakerOpen: false,
+  protectedMembers: true,
   ...over,
 });
 const items = (over: Partial<Record<SetupItem['key'], Partial<SetupItem>>> = {}): SetupItem[] =>
