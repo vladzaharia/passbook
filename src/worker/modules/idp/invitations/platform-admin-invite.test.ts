@@ -174,6 +174,15 @@ describe('accepting an admin invitation', () => {
     return { made, secret, p };
   }
 
+  it('keeps the grant but adds no group while the binding cannot change admins', async () => {
+    const health = r.idp.health.bind(r.idp);
+    r.idp.health = async () => ({ ...(await health()), features: { protectedMembers: false } });
+    const { secret, p } = await invited(await adminWithGrant(), 'pending@agency.test');
+    expect((await post(r, '/accept', { token: secret }, p.session.headers)).status).toBe(200);
+    expect(await live(p.user.id)).toEqual([{ role: 'platform_admin', idp_group: null }]);
+    expect(r.idp.accounts.get(p.subject)?.roles.has('platform_admin')).toBeFalsy();
+  });
+
   it('is refused once the inviter has lost the admin grant, though last_roles still names admin', async () => {
     const inviter = await adminWithGrant();
     const { secret, p } = await invited(inviter, 'late@agency.test');

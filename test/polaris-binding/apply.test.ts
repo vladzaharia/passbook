@@ -1,5 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { captureLogs, ctx, ledger, resetLedger, rows, seedGrant, setup } from './harness.ts';
+import {
+  captureLogs,
+  ctx,
+  groupsJson,
+  ledger,
+  resetLedger,
+  rows,
+  seedGrant,
+  setup,
+} from './harness.ts';
 
 beforeEach(resetLedger);
 
@@ -266,5 +275,36 @@ describe.each(['v2', 'admin'] as const)('apply (%s layout)', (layout) => {
       target: 'u1',
     });
     expect(end).toMatchObject({ phase: 'end', status: '200' });
+  });
+});
+
+describe('apply with two admin groups', () => {
+  const two = () => ({
+    GROUPS: JSON.stringify({
+      ...JSON.parse(groupsJson()),
+      platform_admin: [
+        { id: 'g-extra', name: 'wallet_admins', protected: true },
+        { id: 'g-admins', name: 'passbook_platform_admins', protected: true },
+      ],
+    }),
+  });
+
+  it('edits roles of a member of the canonical group, not of a legacy one', async () => {
+    const { api, pocket } = setup('v2', two());
+    pocket.s.groupNames['g-extra'] = 'wallet_admins';
+    pocket.s.groupNames['g-admins'] = 'passbook_platform_admins';
+    pocket.addUser('home', { groups: ['g-admins'] });
+    pocket.addUser('legacy', { groups: ['g-extra'] });
+    await expect(api.apply('home', { add: ['developer'] }, ctx())).resolves.toMatchObject({
+      added: ['developer'],
+    });
+    expect(pocket.s.users.get('home')?.groups).toEqual(['g-admins', 'g-dev']);
+    await expect(api.apply('home', { remove: ['developer'] }, ctx())).resolves.toMatchObject({
+      removed: ['developer'],
+    });
+    expect(pocket.s.users.get('home')?.groups).toEqual(['g-admins']);
+    await expect(api.apply('legacy', { add: ['developer'] }, ctx())).rejects.toThrow(
+      /^IDP_REFUSED/,
+    );
   });
 });

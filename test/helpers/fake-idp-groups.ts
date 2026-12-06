@@ -20,6 +20,8 @@ export interface FakeAccount {
   confirmedAt: Map<string, number>;
   disabled: boolean;
   isAdmin: boolean;
+  /** A member of a legacy admin group, which the binding never edits. */
+  legacyAdmin?: boolean;
   email?: string;
   emailVerified: boolean;
   /** Claims other apps set: kept byte for byte, counted, never shown. */
@@ -66,7 +68,7 @@ export interface GroupEnv {
   write(): void;
   refuse(code: string): never;
   account(subject: string): FakeAccount;
-  protect(subject: string, a: FakeAccount): void;
+  protect(subject: string, a: FakeAccount, roleEdit?: boolean): void;
   lease(key: string): void;
   /** Counts a live removal toward the breaker; over its limit answers `IDP_BREAKER`. */
   removal(): void;
