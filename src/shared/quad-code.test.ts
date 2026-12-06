@@ -30,6 +30,9 @@ describe('encodeQuad', () => {
     expect(q).toHaveLength(8);
     for (const c of q) expect(QUAD_ALPHABET).toContain(c);
   });
+  it('refuses fewer than 8 bytes', () => {
+    expect(() => encodeQuad(new Uint8Array([1, 2, 3, 4]))).toThrow(RangeError);
+  });
 });
 
 describe('normaliseQuadCode', () => {
@@ -54,6 +57,16 @@ describe('normaliseQuadCode', () => {
     expect(normaliseQuadCode('H6K3 4V5JJ')).toBeNull();
     expect(normaliseQuadCode('H6K3 4V5!')).toBeNull();
     expect(normaliseQuadCode('')).toBeNull();
+  });
+  it('refuses characters that NFKC expands or that stay outside ASCII', () => {
+    expect(normaliseQuadCode('ßK34V5JW')).toBeNull();
+    expect(normaliseQuadCode('™K34V5JW')).toBeNull();
+    expect(normaliseQuadCode('ﬅK34V5JW')).toBeNull();
+    expect(normaliseQuadCode('Н6K34V5J')).toBeNull();
+  });
+
+  it('folds fullwidth input and drops a middle dot', () => {
+    expect(normaliseQuadCode('Ｈ６Ｋ３·４Ｖ５Ｊ')).toBe('H6K34V5J');
   });
 });
 

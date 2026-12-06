@@ -1,4 +1,4 @@
-import { PRINT_CODE_ALIASES, PRINT_CODE_ALPHABET } from './print-code.ts';
+import { foldTypedCode, PRINT_CODE_ALIASES, PRINT_CODE_ALPHABET } from './print-code.ts';
 
 /**
  * The QuadCode: 8 typed characters from the print alphabet, always shown as two groups of four
@@ -16,6 +16,7 @@ const BASE = BigInt(QUAD_ALPHABET.length);
 
 /** The first 8 bytes as a big-endian integer, in base 20 over `chars` characters (leading zeros kept). */
 export function encodeQuad(bytes: Uint8Array, chars: number = QUAD_LENGTH): string {
+  if (bytes.length < 8) throw new RangeError('encodeQuad needs at least 8 bytes.');
   let n = 0n;
   for (const b of bytes.subarray(0, 8)) n = (n << 8n) | BigInt(b);
   n %= BASE ** BigInt(chars);
@@ -29,10 +30,8 @@ export function encodeQuad(bytes: Uint8Array, chars: number = QUAD_LENGTH): stri
 
 /** Typed text (any case, spaces, hyphens, dots, look-alikes) to the canonical 8 characters, or null. */
 export function normaliseQuadCode(raw: string): string | null {
-  const cleaned = raw
-    .normalize('NFKC')
-    .toUpperCase()
-    .replace(/[\s\-.·]/g, '');
+  const cleaned = foldTypedCode(raw);
+  if (cleaned === null) return null;
   let code = '';
   for (const ch of cleaned) {
     const mapped = PRINT_CODE_ALIASES[ch] ?? ch;
