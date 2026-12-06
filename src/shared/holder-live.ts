@@ -194,6 +194,7 @@ export const HOLDER_LIVE_SOURCE = `(() => {
   const url = location.pathname.replace(/\\/barcode$/, '/code');
   const state = (s) => {
     root.setAttribute('data-state', s);
+    root.removeAttribute('data-net');
     if (label) label.textContent = root.getAttribute('data-text-' + s) || '';
     if (note) note.textContent = root.getAttribute('data-note-' + s) || '';
   };
@@ -223,7 +224,9 @@ export const HOLDER_LIVE_SOURCE = `(() => {
       state('live');
     },
     onReconnecting: () => {
-      if (label) label.textContent = root.getAttribute('data-text-stale') || '';
+      const net = navigator.onLine === false ? 'offline' : 'reconnecting';
+      root.setAttribute('data-net', net);
+      if (label) label.textContent = root.getAttribute('data-text-' + net) || '';
     },
     wasGone: () => {
       if (gone) return true;

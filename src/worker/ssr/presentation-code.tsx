@@ -3,6 +3,7 @@ import { HOLDER_COPY } from '../../shared/copy/holder.ts';
 import { toSvg } from '../../shared/pass-view/barcode-svg.ts';
 import { type BarcodeDrawing, parseBarcodeSvg } from '../../web/pass-card/barcode.tsx';
 import type { PresentationBarcode } from '../modules/public/presentation.ts';
+import { LIVE_PLATE_WORDS, LivePlate } from './live-plate.tsx';
 import { encodePresentationText } from './presentation-encoding.ts';
 
 const LINEAR: Record<string, true> = {
@@ -61,11 +62,13 @@ export function PresentationCode({
         data-live=""
         data-state="waiting"
         data-text-waiting=""
-        data-text-live={HOLDER_COPY.liveCue}
-        data-text-stale={HOLDER_COPY.liveStaleCue}
+        data-text-live={LIVE_PLATE_WORDS.live}
+        data-text-stale={LIVE_PLATE_WORDS.stale}
+        data-text-reconnecting={LIVE_PLATE_WORDS.reconnecting}
+        data-text-offline={LIVE_PLATE_WORDS.offline}
         data-note-waiting={HOLDER_COPY.needsConnection}
         data-note-live=""
-        data-note-stale={HOLDER_COPY.liveStale}
+        data-note-stale={HOLDER_COPY.needsConnection}
       >
         <div className="presentation-code presentation-live" data-square="true">
           <img data-live-img="" alt={HOLDER_COPY.passCode} hidden />
@@ -73,10 +76,7 @@ export function PresentationCode({
             {HOLDER_COPY.needsConnection}
           </p>
         </div>
-        <p className="live-cue" data-live-cue="">
-          <span className="live-dot" aria-hidden />
-          <span data-live-label="" />
-        </p>
+        <LivePlate />
       </figure>
     );
   }

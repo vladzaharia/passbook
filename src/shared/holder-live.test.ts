@@ -293,7 +293,9 @@ describe('the /p/live.js script', () => {
     const label = { textContent: '' };
     const root = {
       setAttribute: (k: string, v: string) => attrs.set(k, v),
-      getAttribute: (k: string) => ({ 'data-text-live': 'Live', 'data-note-live': '' })[k] ?? null,
+      removeAttribute: (k: string) => attrs.delete(k),
+      getAttribute: (k: string) =>
+        ({ 'data-text-live': 'LiveCode', 'data-note-live': '' })[k] ?? null,
       querySelector: (s: string) =>
         ({
           '[data-live-img]': img,
@@ -339,7 +341,8 @@ describe('the /p/live.js script', () => {
     expect(img.hidden).toBe(false);
     expect(img.src).toBe(`data:image/svg+xml;base64,${btoa('<svg/>')}`);
     expect(attrs.get('data-state')).toBe('live');
-    expect(label.textContent).toBe('Live');
+    expect(label.textContent).toBe('LiveCode');
+    expect(attrs.has('data-net')).toBe(false);
   });
 });
 
@@ -347,6 +350,7 @@ describe('the /p/live.js script in a page', () => {
   function runScript(pathname: string, status: number, storage?: unknown) {
     const root = {
       setAttribute: () => {},
+      removeAttribute: () => {},
       getAttribute: () => null,
       querySelector: () => ({ hidden: true, removeAttribute: () => {} }),
     };
@@ -397,6 +401,13 @@ describe('the /p/live.js script in a page', () => {
     await settle();
     expect(api.calls).toEqual([{ url: '/api/v1/me/passes/p1/code', credentials: 'same-origin' }]);
     expect(pub.calls).toEqual([{ url: '/p/tok/code', credentials: 'omit' }]);
+  });
+
+  it('marks a failed fetch as reconnecting on the page', async () => {
+    const page = runScript('/p/tok/barcode', 500);
+    await settle();
+    expect(page.calls).toHaveLength(1);
+    expect(page.reload).not.toHaveBeenCalled();
   });
 
   it('reloads once on a 404 even when sessionStorage is unavailable', async () => {

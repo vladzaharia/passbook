@@ -1,8 +1,7 @@
-import { WifiOff } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { HOLDER_LIVE_COPY as COPY } from '@/shared/copy/holder-live.ts';
 import { cn } from '../lib/cn.ts';
-import { Badge, Button, Skeleton } from '../ui/index.ts';
+import { Button, LivePlate, Skeleton } from '../ui/index.ts';
 import { realClock, type TileClock, useHolderLive } from './use-holder-live.ts';
 
 /** The warning colour takes over this long before the code ends. */
@@ -52,7 +51,7 @@ function useAwake(on: boolean) {
 }
 
 /**
- * The live code of one rolling pass, drawn from `/me/passes/{id}/code` as an image. Only mount it for a rolling pass (a 404 reloads the page once). Stale blurs the code with an Offline chip and Retry; the box keeps its
+ * The live code of one rolling pass, drawn from `/me/passes/{id}/code` as an image. Only mount it for a rolling pass (a 404 reloads the page once). Stale blurs the code with Retry; the plate says Offline; the box keeps its
  * height in every state.
  */
 export function LiveCode({
@@ -106,15 +105,20 @@ export function LiveCode({
         )}
         {state.kind === 'stale' ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-surface/40">
-            <Badge tone="warning">
-              <WifiOff aria-hidden />
-              {COPY.offline}
-            </Badge>
             <Button size="sm" variant="outline" onClick={retry}>
               {COPY.retry}
             </Button>
           </div>
         ) : null}
+      </div>
+      <div className="flex h-5 items-center">
+        {state.kind === 'loading' ? null : (
+          <LivePlate
+            state={
+              state.kind === 'stale' ? 'offline' : state.reconnecting ? 'reconnecting' : 'live'
+            }
+          />
+        )}
       </div>
       <div className="flex h-5 items-center gap-2">
         <div className="h-1 flex-1 overflow-hidden rounded-full bg-state-hover-tint">
@@ -129,7 +133,7 @@ export function LiveCode({
             warn ? 'text-warning' : 'text-fg-muted',
           )}
         >
-          {live && state.reconnecting ? COPY.reconnecting : live ? clockText(left) : ''}
+          {live && !state.reconnecting ? clockText(left) : ''}
         </span>
       </div>
     </section>

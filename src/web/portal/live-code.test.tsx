@@ -67,7 +67,7 @@ function setup(responses: Array<() => Response>, intervalS?: number) {
 describe('LiveCode', () => {
   it('draws the code as an image with an SVG data URI', async () => {
     const { calls } = setup([() => ok()]);
-    const img = await screen.findByRole('img', { name: 'Live code' });
+    const img = await screen.findByRole('img', { name: 'LiveCode' });
     expect(img.getAttribute('src')).toMatch(/^data:image\/svg\+xml/);
     expect(calls).toEqual(['/api/v1/me/passes/p1/code']);
     expect(screen.getByText('1:00')).toBeVisible();
@@ -80,14 +80,14 @@ describe('LiveCode', () => {
         headers: { 'content-type': 'application/json' },
       });
     setup([reply], 60);
-    await screen.findByRole('img', { name: 'Live code' });
+    await screen.findByRole('img', { name: 'LiveCode' });
     expect(screen.getByText('1:00')).toBeVisible();
     expect(screen.queryByText('2:45')).toBeNull();
   });
 
   it('blurs a stale code with Offline and Retry, then recovers on Retry', async () => {
     const t = setup([() => ok(20_000), () => ok()]);
-    const img = await screen.findByRole('img', { name: 'Live code' });
+    const img = await screen.findByRole('img', { name: 'LiveCode' });
     await t.advance(20_000);
     expect(screen.getByText('Offline')).toBeVisible();
     expect(img.className).toContain('blur');
@@ -98,7 +98,7 @@ describe('LiveCode', () => {
 
   it('keeps the code on a refusal and waits out Retry-After', async () => {
     const t = setup([() => ok(150_000), () => status(429, { 'retry-after': '30' }), () => ok()]);
-    await screen.findByRole('img', { name: 'Live code' });
+    await screen.findByRole('img', { name: 'LiveCode' });
     await t.advance(60_000);
     expect(t.calls).toHaveLength(2);
     expect(screen.queryByText('Offline')).toBeNull();
@@ -123,10 +123,10 @@ describe('LiveCode', () => {
 
   it('says Reconnecting while a refresh fails and keeps the code', async () => {
     const t = setup([() => ok(150_000), () => status(500)]);
-    await screen.findByRole('img', { name: 'Live code' });
+    await screen.findByRole('img', { name: 'LiveCode' });
     await t.advance(60_000);
     expect(await screen.findByText('Reconnecting')).toBeVisible();
-    expect(screen.getByRole('img', { name: 'Live code' })).toBeVisible();
+    expect(screen.getByRole('img', { name: 'LiveCode' })).toBeVisible();
   });
 
   it('caps the countdown at the interval when the server says refresh now', async () => {
@@ -136,7 +136,7 @@ describe('LiveCode', () => {
         headers: { 'content-type': 'application/json' },
       });
     setup([reply], 60);
-    await screen.findByRole('img', { name: 'Live code' });
+    await screen.findByRole('img', { name: 'LiveCode' });
     expect(screen.queryByText('2:45')).toBeNull();
     expect(screen.getByText('0:00')).toBeVisible();
   });
@@ -148,7 +148,7 @@ describe('LiveCode', () => {
         headers: { 'content-type': 'application/json' },
       });
     const { advance } = setup([reply], 60);
-    await screen.findByRole('img', { name: 'Live code' });
+    await screen.findByRole('img', { name: 'LiveCode' });
     await advance(5000);
     const bar = document.querySelector<HTMLElement>('.origin-left');
     expect(bar?.style.transform).toBe('scaleX(0.166667)');
@@ -156,7 +156,7 @@ describe('LiveCode', () => {
 
   it('sends same-origin credentials', async () => {
     setup([() => ok()]);
-    await screen.findByRole('img', { name: 'Live code' });
+    await screen.findByRole('img', { name: 'LiveCode' });
     const init = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0]?.[1];
     expect(init).toMatchObject({ credentials: 'same-origin' });
   });

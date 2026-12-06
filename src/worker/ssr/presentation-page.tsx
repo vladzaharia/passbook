@@ -56,11 +56,10 @@ body{margin:0;min-height:100dvh}
 [data-live][data-state=stale] .presentation-live{padding:3rem 0}
 .live-cue{display:flex;align-items:center;gap:.5rem;margin:0;font-size:.875rem;line-height:1.25rem;color:#4b5563}
 [data-live][data-state=waiting] .live-cue{display:none}
-.live-dot{width:.5rem;height:.5rem;border-radius:50%;background:#16a34a}
-[data-live][data-state=live] .live-dot{animation:live-pulse 2s ease-in-out infinite}
-[data-live][data-state=stale] .live-dot{background:#b45309}
-@keyframes live-pulse{50%{opacity:.35}}
-@media (prefers-reduced-motion:reduce){[data-live][data-state=live] .live-dot{animation:none}}
+.live-cue [data-plate]{display:none;line-height:0}
+.live-cue .lc-off :is(.lc-seg,.lc-head,.lc-glyph){stroke:var(--lc-offline,#6b7280)}
+[data-live][data-state=live]:not([data-net]) [data-plate=live],[data-live][data-net=reconnecting] [data-plate=reconnecting],[data-live][data-net=offline] [data-plate=offline],[data-live][data-state=stale]:not([data-net]) [data-plate=expired]{display:inline-flex}
+[data-live][data-net=offline] .live-cue{color:var(--lc-offline,#6b7280)}
 `;
 
 /** The door view's headers; the pass's own expiry rides in one so a saved copy can honour it. */
