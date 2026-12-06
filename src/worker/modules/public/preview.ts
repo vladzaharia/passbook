@@ -115,6 +115,7 @@ export async function previewFor(
         code: PREVIEW_SAMPLE_CODE,
         mode: 'test',
         mark,
+        preview: true,
         files: { ...ticket.files, photo: false },
       })
     : undefined;

@@ -6,12 +6,17 @@ import {
   ScanTagJobSchema,
   TagDeviceReportSchema,
 } from '../../../shared/contracts/nfc-tag-jobs.ts';
+import {
+  ScanTagJobStartResponseSchema,
+  ScanTagJobStartSchema,
+} from '../../../shared/contracts/nfc-tag-jobs-device.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requireScanActor, scanActorOf } from '../scan/guard.ts';
 import { reportTagDevice } from './tag-device-caps.ts';
 import { cancelTagJobOnDevice, currentTagJob, jobGuarded, shownTagJob } from './tag-job-device.ts';
+import { startJobTag } from './tag-job-start.ts';
 
 const IdParam = z.object({ id: IdSchema });
 const Done = z.object({ status: z.literal('ok') });
@@ -30,6 +35,7 @@ export function registerScanTagJobRoutes(scanRoutes: OpenAPIHono<AppBindings>): 
   scanRoutes.use('/tag-devices/me', polling);
   scanRoutes.use('/tag-jobs/current', polling);
   scanRoutes.use('/tag-jobs/:id/shown', acting);
+  scanRoutes.use('/tag-jobs/:id/tags', acting);
   scanRoutes.use('/tag-jobs/:id/cancel', acting);
 
   register(
@@ -92,6 +98,28 @@ export function registerScanTagJobRoutes(scanRoutes: OpenAPIHono<AppBindings>): 
     async (c) =>
       c.json(
         await cancelTagJobOnDevice(serviceContext(c), scanActorOf(c), c.req.valid('param').id),
+      ),
+  );
+
+  register(
+    scanRoutes,
+    'scan',
+    {
+      method: 'post',
+      path: '/tag-jobs/{id}/tags',
+      summary: 'Present a tag for the tag job',
+      params: IdParam,
+      body: ScanTagJobStartSchema,
+      response: ScanTagJobStartResponseSchema,
+    },
+    async (c) =>
+      c.json(
+        await startJobTag(
+          serviceContext(c),
+          scanActorOf(c),
+          c.req.valid('param').id,
+          c.req.valid('json'),
+        ),
       ),
   );
 }

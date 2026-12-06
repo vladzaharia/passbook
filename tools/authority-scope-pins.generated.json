@@ -283,7 +283,7 @@
   },
   "opaque": {
     "src/worker/modules/events/repo.ts": "720b72bb98bf",
-    "src/worker/modules/idp/invitations/repo-provision-accept.ts": "f01d0622b924",
+    "src/worker/modules/idp/invitations/repo-provision-accept.ts": "19785ba1a31c",
     "src/worker/modules/passes/repo-connection-state.ts": "b1d5f4260a65",
     "src/worker/modules/passes/repo-history-assets.ts": "19037573e956",
     "src/worker/modules/passes/repo-member-photo.ts": "926ac2322c1b",

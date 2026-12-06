@@ -27,6 +27,10 @@ import {
   KioskStaffLookupResultSchema,
   type KioskStaffLookupSchema,
 } from '../../../shared/contracts/scan-kiosk-api.ts';
+import type {
+  KioskApprovePinSchema,
+  KioskApproveSchema,
+} from '../../../shared/contracts/scan-kiosk-approval.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import { badgeSend } from '../api/scan-api-badge.ts';
 import { type Call, rosterQuery } from '../api/scan-api-support.ts';
@@ -54,6 +58,10 @@ export function createKioskApi(api: Pick<ScanApi, 'request'>) {
       request('POST', '/kiosk/code', KioskViewSchema, body, { ...call, retry: false }),
     confirm: (body: Body<typeof KioskConfirmSchema>, call?: Call) =>
       request('POST', '/kiosk/confirm', KioskViewSchema, body, { ...call, retry: false }),
+    approvePin: (body: Body<typeof KioskApprovePinSchema>, call?: Call) =>
+      request('POST', '/kiosk/approve/pin', KioskViewSchema, body, { ...call, retry: false }),
+    approve: (body: Body<typeof KioskApproveSchema>, call?: Call) =>
+      request('POST', '/kiosk/approve', KioskViewSchema, body, { ...call, retry: false }),
     hosts: (q: string, call?: Call) =>
       request('GET', `/kiosk/hosts?q=${seg(q)}`, KioskHostResultSchema, undefined, {
         ...call,

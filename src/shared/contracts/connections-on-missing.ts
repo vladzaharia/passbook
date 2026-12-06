@@ -10,5 +10,6 @@ export function onMissingWorks(
   if (connectorType !== 'http-json' || mode === 'webhook' || mode === 'hybrid') return true;
   const list = config.list;
   if (!list || typeof list !== 'object') return true;
-  return Boolean((list as { deletedPointer?: unknown }).deletedPointer);
+  const { deletedPointer, listing, incremental } = list as Record<string, unknown>;
+  return Boolean(deletedPointer) || (listing !== 'feed' && !incremental);
 }

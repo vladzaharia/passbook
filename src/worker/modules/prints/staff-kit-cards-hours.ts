@@ -1,4 +1,5 @@
 import { SessionHoursSchema } from '../../../shared/contracts/scanning-sessions.ts';
+import { CALENDAR_ZONE } from '../../../shared/time-zone.ts';
 import { localDate } from '../../../shared/zoned.ts';
 import { parseJsonValue } from '../../platform/json-column.ts';
 import { CARD_COPY } from './staff-kit-cards-copy.ts';
@@ -57,7 +58,7 @@ export function weekLines(raw: string | null, zone: string, now: number): string
     const day = new Intl.DateTimeFormat('en-US', {
       month: 'short',
       day: 'numeric',
-      timeZone: 'UTC',
+      timeZone: CALENDAR_ZONE,
     }).format(Date.parse(`${date}T12:00:00Z`));
     lines.push(`${day}: ${spans.length > 0 ? spans.map(spanText).join(', ') : CARD_COPY.closed}`);
   }

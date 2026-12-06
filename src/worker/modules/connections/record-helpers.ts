@@ -8,7 +8,8 @@ import type { ConnectionRow } from './repo.ts';
 export type Incoming =
   | { kind: 'record'; record: UpstreamRecord; holderEmail?: string | undefined }
   | { kind: 'missing' }
-  | { kind: 'unchanged' };
+  | { kind: 'unchanged' }
+  | { kind: 'invalid' };
 
 export function fromResult(result: RecordResult): Incoming {
   if (result.status === 'ok') {
