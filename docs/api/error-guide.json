@@ -2549,6 +2549,24 @@
     "fix": "Pause the session instead, or add scanning hours.",
     "retryable": false
   },
+  "PRACTICE_MANAGER_UNAVAILABLE": {
+    "title": "Practice not ready",
+    "when": "The practice manager could not be made for this org.",
+    "fix": "Send the request again.",
+    "retryable": true
+  },
+  "PRACTICE_REQUIRED": {
+    "title": "Practice first",
+    "when": "The session requires practice and this person has not finished the practice round.",
+    "fix": "Have the person finish the practice round in Test, then sign in again.",
+    "retryable": false
+  },
+  "SCANNING_SESSION_TEST": {
+    "title": "Live sessions only",
+    "when": "The setting applies to live sessions and this session is a Test session.",
+    "fix": "Change the setting on the live session.",
+    "retryable": false
+  },
   "SCANNING_SESSION_ARCHIVED": {
     "title": "Scanning session archived",
     "when": "The session is archived and read-only.",
@@ -5224,6 +5242,12 @@
     "when": "No host with this id exists in this org and mode.",
     "fix": "List the hosts and use one of their ids.",
     "retryable": false
+  },
+  "KIOSK_APPROVAL_CAPPED": {
+    "title": "Too many kiosk approvals",
+    "when": "The kiosk asked for more staff approvals in a short window than allowed.",
+    "fix": "Wait a minute, then approve again.",
+    "retryable": true
   },
   "KIOSK_NOT_FOUND": {
     "title": "Kiosk not found",

@@ -17915,6 +17915,14 @@
           "remoteApprovals": {
             "type": "boolean"
           },
+          "requirePractice": {
+            "type": "string",
+            "enum": [
+              "off",
+              "offer",
+              "required"
+            ]
+          },
           "createdAt": {
             "type": "integer",
             "minimum": 0
@@ -17955,6 +17963,7 @@
           "settings",
           "timeZone",
           "remoteApprovals",
+          "requirePractice",
           "createdAt",
           "updatedAt",
           "deviceCount",
@@ -27310,6 +27319,14 @@
           "remoteApprovals": {
             "type": "boolean"
           },
+          "requirePractice": {
+            "type": "string",
+            "enum": [
+              "off",
+              "offer",
+              "required"
+            ]
+          },
           "createdAt": {
             "type": "integer",
             "minimum": 0
@@ -27523,6 +27540,7 @@
           "settings",
           "timeZone",
           "remoteApprovals",
+          "requirePractice",
           "createdAt",
           "updatedAt",
           "deviceCount",
@@ -239647,6 +239665,7 @@
                       "timeZone": "America/Los_Angeles",
                       "hold": null,
                       "remoteApprovals": false,
+                      "requirePractice": "off",
                       "createdAt": 1794362400000,
                       "updatedAt": 1795399200000,
                       "deviceCount": 1,
@@ -240187,6 +240206,7 @@
                       "timeZone": "America/Los_Angeles",
                       "hold": null,
                       "remoteApprovals": false,
+                      "requirePractice": "off",
                       "createdAt": 1794362400000,
                       "updatedAt": 1795399200000,
                       "deviceCount": 1,
@@ -240816,6 +240836,7 @@
                       "timeZone": "America/Los_Angeles",
                       "hold": null,
                       "remoteApprovals": false,
+                      "requirePractice": "off",
                       "createdAt": 1794362400000,
                       "updatedAt": 1795399200000,
                       "deviceCount": 1,
@@ -241206,6 +241227,7 @@
           "KIOSK_PIN_LOCKED",
           "KIOSK_STAFF_SIGN_IN_OFF",
           "ORG_NOT_FOUND",
+          "PRACTICE_REQUIRED",
           "RATE_LIMITED",
           "SCANNER_REPAIR",
           "SCANNER_UNAUTHENTICATED",
@@ -241334,6 +241356,7 @@
                       "timeZone": "America/Los_Angeles",
                       "hold": null,
                       "remoteApprovals": false,
+                      "requirePractice": "off",
                       "createdAt": 1794362400000,
                       "updatedAt": 1795399200000,
                       "deviceCount": 1,
@@ -241726,6 +241749,7 @@
           "ORG_NOT_FOUND",
           "PIN_INVALID",
           "PIN_LOCKED",
+          "PRACTICE_REQUIRED",
           "RATE_LIMITED",
           "SCANNER_REPAIR",
           "SCANNER_UNAUTHENTICATED",
@@ -242014,6 +242038,7 @@
                       "timeZone": "America/Los_Angeles",
                       "hold": null,
                       "remoteApprovals": false,
+                      "requirePractice": "off",
                       "createdAt": 1794362400000,
                       "updatedAt": 1795399200000,
                       "deviceCount": 1,
@@ -242407,6 +242432,7 @@
           "ORG_NOT_FOUND",
           "PIN_INVALID",
           "PIN_LOCKED",
+          "PRACTICE_REQUIRED",
           "RATE_LIMITED",
           "SCANNER_REPAIR",
           "SCANNER_UNAUTHENTICATED",
@@ -242658,6 +242684,7 @@
                       "timeZone": "America/Los_Angeles",
                       "hold": null,
                       "remoteApprovals": false,
+                      "requirePractice": "off",
                       "createdAt": 1794362400000,
                       "updatedAt": 1795399200000,
                       "deviceCount": 1,
@@ -243048,6 +243075,7 @@
           "KIOSK_PIN_RESET",
           "KIOSK_STAFF_SIGN_IN_OFF",
           "PIN_INVALID",
+          "PRACTICE_REQUIRED",
           "RATE_LIMITED",
           "SCANNER_REPAIR",
           "SCANNER_UNAUTHENTICATED",
@@ -243139,6 +243167,7 @@
                       "timeZone": "America/Los_Angeles",
                       "hold": null,
                       "remoteApprovals": false,
+                      "requirePractice": "off",
                       "createdAt": 1794362400000,
                       "updatedAt": 1795399200000,
                       "deviceCount": 1,
@@ -243524,6 +243553,7 @@
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
           "INVALID_API_KEY",
+          "PRACTICE_REQUIRED",
           "RATE_LIMITED",
           "SCANNER_REPAIR",
           "SCANNER_UNAUTHENTICATED",
@@ -243629,6 +243659,7 @@
                         "timeZone": "America/Los_Angeles",
                         "hold": null,
                         "remoteApprovals": false,
+                        "requirePractice": "off",
                         "createdAt": 1794362400000,
                         "updatedAt": 1795399200000,
                         "deviceCount": 1,
@@ -244015,6 +244046,7 @@
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
           "INVALID_API_KEY",
+          "PRACTICE_REQUIRED",
           "RATE_LIMITED",
           "SCANNER_REPAIR",
           "SCANNER_UNAUTHENTICATED",
@@ -244132,6 +244164,7 @@
                       "timeZone": "America/Los_Angeles",
                       "hold": null,
                       "remoteApprovals": false,
+                      "requirePractice": "off",
                       "createdAt": 1794362400000,
                       "updatedAt": 1795399200000,
                       "deviceCount": 1,
@@ -244518,6 +244551,7 @@
           "IDENTITY_RETIRED",
           "INVALID_API_KEY",
           "PIN_INVALID",
+          "PRACTICE_REQUIRED",
           "RATE_LIMITED",
           "SCANNER_REPAIR",
           "SCANNER_UNAUTHENTICATED",
@@ -247327,6 +247361,7 @@
           "PIN_ALONE_NOT_SELF",
           "PIN_INVALID",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_MANAGER_UNAVAILABLE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -249204,6 +249239,8 @@
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_MANAGER_UNAVAILABLE",
+          "PRACTICE_REQUIRED",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
           "PRACTICE_TEST_MODE",
@@ -249254,6 +249291,7 @@
           "SCANNING_SESSION_REMOVE_DEVICES",
           "SCANNING_SESSION_SCOPE_INVALID",
           "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCANNING_SESSION_TEST",
           "SCAN_ACCESS_CHANGED",
           "SCAN_ADMIN_SETUP_REQUIRED",
           "SCAN_BODY_INVALID",
@@ -249674,6 +249712,8 @@
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_MANAGER_UNAVAILABLE",
+          "PRACTICE_REQUIRED",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
           "PRACTICE_TEST_MODE",
@@ -249724,6 +249764,7 @@
           "SCANNING_SESSION_REMOVE_DEVICES",
           "SCANNING_SESSION_SCOPE_INVALID",
           "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCANNING_SESSION_TEST",
           "SCAN_ACCESS_CHANGED",
           "SCAN_ADMIN_SETUP_REQUIRED",
           "SCAN_BODY_INVALID",
@@ -250065,6 +250106,8 @@
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_MANAGER_UNAVAILABLE",
+          "PRACTICE_REQUIRED",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
           "PRACTICE_TEST_MODE",
@@ -250115,6 +250158,7 @@
           "SCANNING_SESSION_REMOVE_DEVICES",
           "SCANNING_SESSION_SCOPE_INVALID",
           "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCANNING_SESSION_TEST",
           "SCAN_ACCESS_CHANGED",
           "SCAN_ADMIN_SETUP_REQUIRED",
           "SCAN_BODY_INVALID",
@@ -250896,6 +250940,8 @@
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_MANAGER_UNAVAILABLE",
+          "PRACTICE_REQUIRED",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
           "PRACTICE_TEST_MODE",
@@ -250946,6 +250992,7 @@
           "SCANNING_SESSION_REMOVE_DEVICES",
           "SCANNING_SESSION_SCOPE_INVALID",
           "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCANNING_SESSION_TEST",
           "SCAN_ACCESS_CHANGED",
           "SCAN_ADMIN_SETUP_REQUIRED",
           "SCAN_BODY_INVALID",
@@ -251294,6 +251341,8 @@
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_MANAGER_UNAVAILABLE",
+          "PRACTICE_REQUIRED",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
           "PRACTICE_TEST_MODE",
@@ -251344,6 +251393,7 @@
           "SCANNING_SESSION_REMOVE_DEVICES",
           "SCANNING_SESSION_SCOPE_INVALID",
           "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCANNING_SESSION_TEST",
           "SCAN_ACCESS_CHANGED",
           "SCAN_ADMIN_SETUP_REQUIRED",
           "SCAN_BODY_INVALID",
@@ -254774,6 +254824,7 @@
           "PIN_ALONE_NOT_SELF",
           "PIN_INVALID",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_MANAGER_UNAVAILABLE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -256845,6 +256896,7 @@
           "LINEAGE_CHANGED",
           "ORG_ACCESS_CHANGED",
           "ORG_NOT_FOUND",
+          "PRACTICE_MANAGER_UNAVAILABLE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -257340,6 +257392,7 @@
         ],
         "x-codes": [
           "FORBIDDEN",
+          "PRACTICE_MANAGER_UNAVAILABLE",
           "RATE_LIMITED",
           "SCANNER_UNAUTHENTICATED",
           "UNAUTHENTICATED",
@@ -258052,6 +258105,7 @@
           "IDENTITY_RETIRED",
           "NOT_FOUND",
           "ORG_NOT_FOUND",
+          "PRACTICE_MANAGER_UNAVAILABLE",
           "RATE_LIMITED",
           "SCANNER_UNAUTHENTICATED",
           "TEMPLATE_NOT_FOUND",
@@ -259668,6 +259722,7 @@
           "ORG_NOT_FOUND",
           "PIN_INVALID",
           "PIN_LOCKED",
+          "PRACTICE_REQUIRED",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -262889,6 +262944,7 @@
           "PIN_ALONE_NOT_SELF",
           "PIN_INVALID",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_MANAGER_UNAVAILABLE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -263286,6 +263342,7 @@
           "PIN_ALONE_NOT_SELF",
           "PIN_INVALID",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_MANAGER_UNAVAILABLE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -263692,6 +263749,7 @@
           "PIN_ALONE_NOT_SELF",
           "PIN_INVALID",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_MANAGER_UNAVAILABLE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -265031,6 +265089,7 @@
           "PIN_ALONE_NOT_SELF",
           "PIN_INVALID",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_MANAGER_UNAVAILABLE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -265678,6 +265737,7 @@
           "PIN_ALONE_NOT_SELF",
           "PIN_INVALID",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_MANAGER_UNAVAILABLE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -266727,6 +266787,8 @@
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_MANAGER_UNAVAILABLE",
+          "PRACTICE_REQUIRED",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
           "PRACTICE_TEST_MODE",
@@ -266777,6 +266839,7 @@
           "SCANNING_SESSION_REMOVE_DEVICES",
           "SCANNING_SESSION_SCOPE_INVALID",
           "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCANNING_SESSION_TEST",
           "SCAN_ACCESS_CHANGED",
           "SCAN_ADMIN_SETUP_REQUIRED",
           "SCAN_BODY_INVALID",
@@ -267077,6 +267140,8 @@
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_MANAGER_UNAVAILABLE",
+          "PRACTICE_REQUIRED",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
           "PRACTICE_TEST_MODE",
@@ -267127,6 +267192,7 @@
           "SCANNING_SESSION_REMOVE_DEVICES",
           "SCANNING_SESSION_SCOPE_INVALID",
           "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCANNING_SESSION_TEST",
           "SCAN_ACCESS_CHANGED",
           "SCAN_ADMIN_SETUP_REQUIRED",
           "SCAN_BODY_INVALID",
@@ -269602,6 +269668,7 @@
                     "timeZone": "America/Los_Angeles",
                     "hold": null,
                     "remoteApprovals": false,
+                    "requirePractice": "off",
                     "createdAt": 1794362400000,
                     "updatedAt": 1795399200000,
                     "deviceCount": 1,
@@ -270927,6 +270994,7 @@
           "PIN_ALONE_NOT_SELF",
           "PIN_INVALID",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_MANAGER_UNAVAILABLE",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -275448,6 +275516,7 @@
                       "timeZone": "America/Los_Angeles",
                       "hold": null,
                       "remoteApprovals": false,
+                      "requirePractice": "off",
                       "createdAt": 1794362400000,
                       "updatedAt": 1795399200000,
                       "deviceCount": 1,
@@ -275994,6 +276063,7 @@
                       "timeZone": "America/Los_Angeles",
                       "hold": null,
                       "remoteApprovals": false,
+                      "requirePractice": "off",
                       "createdAt": 1794362400000,
                       "updatedAt": 1795399200000,
                       "deviceCount": 1,
@@ -276152,6 +276222,7 @@
                   "timeZone": "America/Los_Angeles",
                   "hold": null,
                   "remoteApprovals": false,
+                  "requirePractice": "off",
                   "createdAt": 1794362400000,
                   "updatedAt": 1795399200000,
                   "deviceCount": 1,
@@ -276481,6 +276552,7 @@
                   "timeZone": "America/Los_Angeles",
                   "hold": null,
                   "remoteApprovals": false,
+                  "requirePractice": "off",
                   "createdAt": 1794362400000,
                   "updatedAt": 1795399200000,
                   "deviceCount": 1,
@@ -276798,6 +276870,7 @@
                   "timeZone": "America/Los_Angeles",
                   "hold": null,
                   "remoteApprovals": false,
+                  "requirePractice": "off",
                   "createdAt": 1794362400000,
                   "updatedAt": 1795399200000,
                   "deviceCount": 1,
@@ -277141,6 +277214,7 @@
                     "until": 1795615200000
                   },
                   "remoteApprovals": false,
+                  "requirePractice": "off",
                   "createdAt": 1794362400000,
                   "updatedAt": 1795572000000,
                   "deviceCount": 1,
@@ -278152,6 +278226,7 @@
                   "timeZone": "America/Los_Angeles",
                   "hold": null,
                   "remoteApprovals": false,
+                  "requirePractice": "off",
                   "createdAt": 1794362400000,
                   "updatedAt": 1795399200000,
                   "deviceCount": 1,
@@ -278459,6 +278534,7 @@
                   "timeZone": "America/Los_Angeles",
                   "hold": null,
                   "remoteApprovals": false,
+                  "requirePractice": "off",
                   "createdAt": 1794362400000,
                   "updatedAt": 1795399200000,
                   "deviceCount": 1,
@@ -278663,6 +278739,123 @@
           "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_IN_USE",
           "SCANNING_SESSION_NOT_FOUND",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_MODE_LIVE_ONLY",
+          "SCAN_STAFF_CHANGED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scanning-sessions/{id}/require-practice": {
+      "put": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Set whether staff must practise before signing in on a live session",
+        "tags": [
+          "scanners"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "requirePractice": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "offer",
+                      "required"
+                    ]
+                  }
+                },
+                "required": [
+                  "requirePractice"
+                ]
+              },
+              "example": {
+                "requirePractice": "off"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "requirePractice": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "offer",
+                        "required"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "requirePractice"
+                  ]
+                },
+                "example": {
+                  "requirePractice": "off"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scanners.putScanningSessionsByIdRequirePractice",
+        "x-sdk": {
+          "resource": "scanningSessions",
+          "method": "setRequirePractice",
+          "sdk": false,
+          "reason": "Console only: a person sets whether staff must practise; a key cannot."
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
+          "SCANNING_SESSION_ARCHIVED",
+          "SCANNING_SESSION_NOT_FOUND",
+          "SCANNING_SESSION_TEST",
           "SCAN_CONFIG_CHANGED",
           "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_CHANGED",
@@ -279325,6 +279518,8 @@
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_MANAGER_UNAVAILABLE",
+          "PRACTICE_REQUIRED",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
           "PRACTICE_TEST_MODE",
@@ -279375,6 +279570,7 @@
           "SCANNING_SESSION_REMOVE_DEVICES",
           "SCANNING_SESSION_SCOPE_INVALID",
           "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCANNING_SESSION_TEST",
           "SCAN_ACCESS_CHANGED",
           "SCAN_ADMIN_SETUP_REQUIRED",
           "SCAN_BODY_INVALID",
@@ -279657,6 +279853,8 @@
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_MANAGER_UNAVAILABLE",
+          "PRACTICE_REQUIRED",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
           "PRACTICE_TEST_MODE",
@@ -279707,6 +279905,7 @@
           "SCANNING_SESSION_REMOVE_DEVICES",
           "SCANNING_SESSION_SCOPE_INVALID",
           "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCANNING_SESSION_TEST",
           "SCAN_ACCESS_CHANGED",
           "SCAN_ADMIN_SETUP_REQUIRED",
           "SCAN_BODY_INVALID",
@@ -279989,6 +280188,8 @@
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_MANAGER_UNAVAILABLE",
+          "PRACTICE_REQUIRED",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
           "PRACTICE_TEST_MODE",
@@ -280039,6 +280240,7 @@
           "SCANNING_SESSION_REMOVE_DEVICES",
           "SCANNING_SESSION_SCOPE_INVALID",
           "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCANNING_SESSION_TEST",
           "SCAN_ACCESS_CHANGED",
           "SCAN_ADMIN_SETUP_REQUIRED",
           "SCAN_BODY_INVALID",
@@ -280892,6 +281094,7 @@
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
+          "KIOSK_APPROVAL_CAPPED",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -280928,6 +281131,8 @@
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_MANAGER_UNAVAILABLE",
+          "PRACTICE_REQUIRED",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
           "PRACTICE_TEST_MODE",
@@ -280978,6 +281183,7 @@
           "SCANNING_SESSION_REMOVE_DEVICES",
           "SCANNING_SESSION_SCOPE_INVALID",
           "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCANNING_SESSION_TEST",
           "SCAN_ACCESS_CHANGED",
           "SCAN_ADMIN_SETUP_REQUIRED",
           "SCAN_BODY_INVALID",
@@ -281255,6 +281461,7 @@
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
+          "KIOSK_APPROVAL_CAPPED",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -281291,6 +281498,8 @@
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_MANAGER_UNAVAILABLE",
+          "PRACTICE_REQUIRED",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
           "PRACTICE_TEST_MODE",
@@ -281341,6 +281550,7 @@
           "SCANNING_SESSION_REMOVE_DEVICES",
           "SCANNING_SESSION_SCOPE_INVALID",
           "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCANNING_SESSION_TEST",
           "SCAN_ACCESS_CHANGED",
           "SCAN_ADMIN_SETUP_REQUIRED",
           "SCAN_BODY_INVALID",
@@ -281618,6 +281828,7 @@
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
+          "KIOSK_APPROVAL_CAPPED",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -281654,6 +281865,8 @@
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_MANAGER_UNAVAILABLE",
+          "PRACTICE_REQUIRED",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
           "PRACTICE_TEST_MODE",
@@ -281704,6 +281917,7 @@
           "SCANNING_SESSION_REMOVE_DEVICES",
           "SCANNING_SESSION_SCOPE_INVALID",
           "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCANNING_SESSION_TEST",
           "SCAN_ACCESS_CHANGED",
           "SCAN_ADMIN_SETUP_REQUIRED",
           "SCAN_BODY_INVALID",
@@ -286696,6 +286910,8 @@
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_MANAGER_UNAVAILABLE",
+          "PRACTICE_REQUIRED",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
           "PRACTICE_TEST_MODE",
@@ -286746,6 +286962,7 @@
           "SCANNING_SESSION_REMOVE_DEVICES",
           "SCANNING_SESSION_SCOPE_INVALID",
           "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCANNING_SESSION_TEST",
           "SCAN_ACCESS_CHANGED",
           "SCAN_ADMIN_SETUP_REQUIRED",
           "SCAN_BODY_INVALID",
@@ -287009,6 +287226,8 @@
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_MANAGER_UNAVAILABLE",
+          "PRACTICE_REQUIRED",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
           "PRACTICE_TEST_MODE",
@@ -287059,6 +287278,7 @@
           "SCANNING_SESSION_REMOVE_DEVICES",
           "SCANNING_SESSION_SCOPE_INVALID",
           "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCANNING_SESSION_TEST",
           "SCAN_ACCESS_CHANGED",
           "SCAN_ADMIN_SETUP_REQUIRED",
           "SCAN_BODY_INVALID",
@@ -290103,6 +290323,8 @@
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_MANAGER_UNAVAILABLE",
+          "PRACTICE_REQUIRED",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
           "PRACTICE_TEST_MODE",
@@ -290153,6 +290375,7 @@
           "SCANNING_SESSION_REMOVE_DEVICES",
           "SCANNING_SESSION_SCOPE_INVALID",
           "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCANNING_SESSION_TEST",
           "SCAN_ACCESS_CHANGED",
           "SCAN_ADMIN_SETUP_REQUIRED",
           "SCAN_BODY_INVALID",
@@ -290484,6 +290707,8 @@
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_MANAGER_UNAVAILABLE",
+          "PRACTICE_REQUIRED",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
           "PRACTICE_TEST_MODE",
@@ -290534,6 +290759,7 @@
           "SCANNING_SESSION_REMOVE_DEVICES",
           "SCANNING_SESSION_SCOPE_INVALID",
           "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCANNING_SESSION_TEST",
           "SCAN_ACCESS_CHANGED",
           "SCAN_ADMIN_SETUP_REQUIRED",
           "SCAN_BODY_INVALID",
@@ -290865,6 +291091,8 @@
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_MANAGER_UNAVAILABLE",
+          "PRACTICE_REQUIRED",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
           "PRACTICE_TEST_MODE",
@@ -290915,6 +291143,7 @@
           "SCANNING_SESSION_REMOVE_DEVICES",
           "SCANNING_SESSION_SCOPE_INVALID",
           "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCANNING_SESSION_TEST",
           "SCAN_ACCESS_CHANGED",
           "SCAN_ADMIN_SETUP_REQUIRED",
           "SCAN_BODY_INVALID",
@@ -292111,6 +292340,8 @@
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_MANAGER_UNAVAILABLE",
+          "PRACTICE_REQUIRED",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
           "PRACTICE_TEST_MODE",
@@ -292161,6 +292392,7 @@
           "SCANNING_SESSION_REMOVE_DEVICES",
           "SCANNING_SESSION_SCOPE_INVALID",
           "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCANNING_SESSION_TEST",
           "SCAN_ACCESS_CHANGED",
           "SCAN_ADMIN_SETUP_REQUIRED",
           "SCAN_BODY_INVALID",
@@ -292424,6 +292656,8 @@
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_MANAGER_UNAVAILABLE",
+          "PRACTICE_REQUIRED",
           "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
           "PRACTICE_TEST_MODE",
@@ -292474,6 +292708,7 @@
           "SCANNING_SESSION_REMOVE_DEVICES",
           "SCANNING_SESSION_SCOPE_INVALID",
           "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCANNING_SESSION_TEST",
           "SCAN_ACCESS_CHANGED",
           "SCAN_ADMIN_SETUP_REQUIRED",
           "SCAN_BODY_INVALID",
