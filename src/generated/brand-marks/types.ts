@@ -23,12 +23,6 @@ export interface ModeMarkData {
   mono: string;
 }
 
-export const MODE_IDS = [
-  "greenlight-badge",
-  "greenlight-remote",
-  "greenlight-pin"
-] as const;
-
 export const BRAND_IDS = [
   "livecode",
   "truetag",
