@@ -485,5 +485,46 @@
       "refreshInMs": 800,
       "validForMs": 1400
     }
+  },
+  "me.getMeAccess": {
+    "response": {
+      "platform": [
+        {
+          "role": "platform_admin",
+          "opens": ["console"],
+          "via": "admin",
+          "since": 1794362400000
+        }
+      ],
+      "allOrgs": false,
+      "orgs": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "name": "Northwind Climbing",
+          "kind": "org",
+          "testOnly": false,
+          "plan": {
+            "id": "0193a1b2-7c00-7000-8000-d82565c8d8d9",
+            "name": "Always open"
+          },
+          "level": "org_admin",
+          "addOns": ["org_admin"],
+          "areas": [
+            {
+              "area": "passes",
+              "level": "view"
+            }
+          ],
+          "staff": {
+            "station": "door",
+            "via": "link"
+          },
+          "via": {
+            "kind": "invitation",
+            "at": 1795570500000
+          }
+        }
+      ]
+    }
   }
 }

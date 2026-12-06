@@ -277,6 +277,7 @@
   "me.deleteMeEmailsByEmail",
   "me.deleteMePassesById",
   "me.deleteMeSessionsById",
+  "me.getMeAccess",
   "me.getMeApprovals",
   "me.getMeApprovalsById",
   "me.getMeBadges",
