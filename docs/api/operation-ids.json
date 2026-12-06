@@ -682,6 +682,8 @@
   "scan.postScanHelpByIdClaim",
   "scan.postScanHelpByIdRelease",
   "scan.postScanHelpByIdResolve",
+  "scan.postScanKioskApprove",
+  "scan.postScanKioskApprovePin",
   "scan.postScanKioskBatch",
   "scan.postScanKioskCode",
   "scan.postScanKioskConfirm",
