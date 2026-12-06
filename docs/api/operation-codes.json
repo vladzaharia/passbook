@@ -10212,6 +10212,10 @@
     "STALE",
     "TEMPLATE_RELEASE_CHANGED"
   ],
+  "scan post /help/{id}/notes": [
+    "NOT_FOUND",
+    "SCANNER_UNAUTHENTICATED"
+  ],
   "scan post /help/{id}/release": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
