@@ -12,6 +12,7 @@ const PATHS: Record<GlyphName, string> = {
 export function Glyph({ name }: { name: GlyphName }) {
   return (
     <div className="gl" aria-hidden="true">
+      {/* biome-ignore lint/a11y/noSvgWithoutTitle: decorative, the parent is aria-hidden */}
       <svg viewBox="0 0 24 24" focusable="false">
         {name === 'dots' ? (
           [5.5, 12, 18.5].map((x) => (

@@ -23,9 +23,15 @@ export function useHandoff(next: LayerContent): Handoff {
   const last = useRef<LayerContent | null>(null);
   const [state, setState] = useState<Handoff>({ kind: 'none', old: null, under: false });
   const prev = last.current;
-  const changed = prev !== null && (prev.tone !== next.tone || prev.replay !== next.replay);
+  const changed =
+    prev !== null &&
+    (prev.tone !== next.tone || prev.replay !== next.replay || !!prev.paused !== !!next.paused);
   if (changed && prev) {
-    const kind = reduced() ? 'cut' : transitionKind(prev.tone, next.tone);
+    const kind = reduced()
+      ? 'cut'
+      : !!prev.paused !== !!next.paused
+        ? 'calm'
+        : transitionKind(prev.tone, next.tone);
     const old = DROP_MS[kind] > 0 ? prev : null;
     setState({ kind, old, under: UNDER.has(kind) });
   }

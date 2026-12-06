@@ -9,9 +9,12 @@ import { Button } from '../../ui/button.tsx';
 import { ScanOrgLogo, scanBrandLogoUrl, scanBrandStyle } from '../platform/scan-branding.tsx';
 import type { ScreenTone } from '../result/screen-look.ts';
 import './live-screen.css';
+import type { ScanApi } from '../api/scan-api.ts';
+import { MonitorHardware } from '../hardware/hardware-control.tsx';
 import { CUSTOMER_HOLD_MS } from '../marquee/holds.ts';
 import { MarqueeScreen } from '../marquee/marquee-screen.tsx';
-import { MonitorHardware } from '../hardware/hardware-control.tsx';
+import { StaffEntry } from '../marquee/staff-entry.tsx';
+import { getNativeCapabilities } from '../platform/native-capabilities.ts';
 import {
   DRAFT_HOLD_MS,
   reviewAmount,
@@ -48,12 +51,16 @@ export function LiveScreen({
   session,
   refetch,
   heartbeat,
+  api,
 }: {
   session: ScanSession;
   refetch: () => Promise<void>;
   /** The screen's 30 s heartbeat; absent in a gallery or a test. */
   heartbeat?: () => Promise<unknown>;
+  /** Staff sign-in on a Marquee screen; without it there is no staff entry. */
+  api?: ScanApi;
 }) {
+  const [paused, setPaused] = useState(false);
   const { rows, places, drafts, welcome, connected, now, setNow } = useLiveFeed(
     session,
     refetch,
@@ -134,6 +141,19 @@ export function LiveScreen({
         leaving={held.leaving}
         eyebrow={view?.greet ?? undefined}
         note={view?.band.sub ?? (connected ? undefined : CUSTOMER_COPY.reconnecting)}
+        paused={paused}
+        nfc={getNativeCapabilities()?.nfc?.available === true}
+        staff={
+          api ? (
+            <StaffEntry
+              session={session}
+              api={api}
+              paused={paused}
+              online={connected}
+              onPauseToggle={() => setPaused((p) => !p)}
+            />
+          ) : undefined
+        }
         style={scanBrandStyle(branding)}
       />
     );

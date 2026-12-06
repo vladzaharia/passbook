@@ -1,11 +1,15 @@
 import type { CustomerSub } from '../../../shared/copy/scan-customer.ts';
 import { SCREEN, type ScreenTone } from '../result/screen-look.ts';
-import { Layer, type LayerContent } from './layer.tsx';
+import { Layer } from './layer.tsx';
 import './shared.css';
 import './type.css';
 import './stage.css';
 import './verdict.css';
 import './motion.css';
+import './idle.css';
+import { useBurnIn } from './burn-in.ts';
+import { type IdleClock, realClock } from './clock.ts';
+import { type ReaderEdge, useIdlePhase } from './idle.ts';
 import { useHandoff } from './use-handoff.ts';
 
 /**
@@ -28,6 +32,16 @@ export interface MarqueeScreenProps {
   note?: string | undefined;
   /** A public card's only reason line: one of the allowed customer subs, never free text. */
   sub?: CustomerSub | undefined;
+  /** Staff paused the screen: "Back soon" with no data. */
+  paused?: boolean | undefined;
+  /** The edge that faces the reader (top by default). */
+  edge?: ReaderEdge | undefined;
+  /** The device reports NFC. */
+  nfc?: boolean | undefined;
+  /** The staff sheet, hotspot and the rest of the chrome staff use. Never part of a verdict. */
+  staff?: React.ReactNode;
+  /** Time seam for the attract dwell and the pixel shift. */
+  clock?: IdleClock | undefined;
   style?: React.CSSProperties | undefined;
 }
 
@@ -36,26 +50,37 @@ export interface MarqueeScreenProps {
  * wash move around them. Held and refused cards are anonymous: the person and the reason never reach a
  * public wall.
  */
-export function MarqueeScreen({ style, ...content }: MarqueeScreenProps) {
+export function MarqueeScreen({ style, staff, clock = realClock, ...content }: MarqueeScreenProps) {
   const handoff = useHandoff(content);
   const look = SCREEN[content.tone];
+  const resting = content.paused || content.tone === 'ready';
+  const phase = useIdlePhase(resting && !content.paused, clock);
+  const shift = useBurnIn(resting, clock);
+  const vars = {
+    ...style,
+    '--mq-dx': `${shift.x}px`,
+    '--mq-dy': `${shift.y}px`,
+  } as React.CSSProperties;
   return (
     <main
       className="cstage mq"
       data-testid="duo-customer-display"
       data-status={content.tone}
       data-signal={look.signal}
-      style={style}
+      data-phase={phase}
+      {...(resting ? { 'data-resting': '' } : {})}
+      style={vars}
     >
       {handoff.old ? (
         <Layer key="old" c={handoff.old} cls={`to-${handoff.kind}`} live={false} />
       ) : null}
       <Layer
-        key={`${content.tone}-${content.replay}`}
+        key={`${content.tone}-${content.replay}-${content.paused ? 'p' : ''}`}
         c={content}
         cls={`tn-${handoff.kind}`}
         live
       />
+      {staff}
     </main>
   );
 }

@@ -168,7 +168,12 @@ function ScanBoot() {
       );
     if (!isStaffDeviceRole(session.session.scanner?.deviceRole) && session.session.scanner !== null)
       return (
-        <LiveScreen session={session.session} refetch={session.refetch} heartbeat={screenBeat} />
+        <LiveScreen
+          session={session.session}
+          refetch={session.refetch}
+          heartbeat={screenBeat}
+          api={api}
+        />
       );
     if (session.session.state === 'staff_required')
       return (

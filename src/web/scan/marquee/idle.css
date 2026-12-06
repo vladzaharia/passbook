@@ -1,0 +1,136 @@
+/* Idle: the reader cue, the attract dim and the pixel shift. Transform and opacity only. */
+.cstage.mq .cue {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--ink);
+  pointer-events: none;
+}
+.cstage.mq .cue[data-edge="top"],
+.cstage.mq .cue[data-edge="bottom"] {
+  left: 50%;
+  flex-direction: column-reverse;
+  translate: -50% 0;
+}
+.cstage.mq .cue[data-edge="top"] {
+  top: var(--pad);
+}
+.cstage.mq .cue[data-edge="bottom"] {
+  bottom: var(--pad);
+  flex-direction: column;
+}
+.cstage.mq .cue[data-edge="left"],
+.cstage.mq .cue[data-edge="right"] {
+  top: 50%;
+  translate: 0 -50%;
+}
+.cstage.mq .cue[data-edge="left"] {
+  left: var(--pad);
+  flex-direction: row-reverse;
+}
+.cstage.mq .cue[data-edge="right"] {
+  right: var(--pad);
+  flex-direction: row;
+}
+.cue-ways {
+  display: flex;
+  gap: var(--s5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cue[data-edge="left"] .cue-ways,
+.cue[data-edge="right"] .cue-ways {
+  flex-direction: column;
+}
+.cue-way {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--mq-meta);
+  font-weight: 600;
+  line-height: 1.1;
+  opacity: 0.78;
+}
+.cue-way svg,
+.cue-ar svg {
+  flex: none;
+  width: calc(var(--mq-meta) * 1.8);
+  height: calc(var(--mq-meta) * 1.8);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cue-way circle {
+  fill: currentColor;
+  stroke: none;
+}
+.cue-ar {
+  display: grid;
+  place-items: center;
+  color: var(--org);
+}
+.cue[data-edge="top"] .cue-ar svg {
+  rotate: 180deg;
+}
+.cue[data-edge="left"] .cue-ar svg {
+  rotate: 90deg;
+}
+.cue[data-edge="right"] .cue-ar svg {
+  rotate: -90deg;
+}
+/* Room for the cue so it never sits on the headline or Buddy. */
+.cstage .layer[data-edge="top"] > .cstage-copy {
+  padding-top: calc(var(--mq-meta) * 4.5);
+}
+.cstage .layer[data-edge="bottom"] > .cstage-copy {
+  padding-bottom: calc(var(--mq-meta) * 4.5);
+}
+.cstage .layer[data-edge="left"] > .cstage-copy {
+  padding-left: calc(var(--mq-meta) * 9);
+}
+.cstage .layer[data-edge="right"] > .cstage-copy {
+  padding-right: calc(var(--mq-meta) * 9);
+}
+
+/* Burn-in: the resting screen steps around a small ring; a verdict is never shifted. */
+.cstage.mq[data-resting] .cstage-brand,
+.cstage.mq[data-resting] .cstage-copy,
+.cstage.mq[data-resting] .cue {
+  transform: translate(var(--mq-dx, 0), var(--mq-dy, 0));
+}
+/* Attract: after a long wait the idle layer settles by opacity. Not on the paused screen. */
+.cstage.mq[data-phase="attract"] .layer[data-slot="idle"] > * {
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cstage.mq[data-resting] .cstage-brand,
+  .cstage.mq[data-resting] .cstage-copy,
+  .cstage.mq[data-resting] .cue {
+    transition: transform 2s var(--e-in, ease);
+  }
+  .cstage.mq[data-phase="attract"] .layer[data-slot="idle"] > * {
+    transition: opacity 1.2s var(--e-in, ease);
+  }
+  .cue-ar svg {
+    animation: mq-cue-bob 1.6s var(--e-in, ease-in-out) infinite;
+  }
+  .cue[data-edge="top"] .cue-ar svg {
+    animation-name: mq-cue-bob-up;
+  }
+}
+@keyframes mq-cue-bob {
+  50% {
+    transform: translateY(4px);
+  }
+}
+@keyframes mq-cue-bob-up {
+  50% {
+    transform: translateY(-4px);
+  }
+}

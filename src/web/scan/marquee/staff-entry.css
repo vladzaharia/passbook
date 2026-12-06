@@ -1,0 +1,14 @@
+/* The staff sheet sits over the stage, below any verdict motion; it never moves the layers. */
+.cstage.mq > .mq-staff {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 20;
+  display: grid;
+  font-size: clamp(14px, 2.2vmin, 22px);
+}
+@media (min-aspect-ratio: 1 / 1) {
+  .cstage.mq > .mq-staff {
+    inset: 0 0 0 auto;
+    width: min(46%, 520px);
+  }
+}

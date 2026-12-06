@@ -1,9 +1,10 @@
 import { CUSTOMER_REASON_SUB, type CustomerSub } from '../../../shared/copy/scan-customer.ts';
-import { CustomerBuddy } from '../live/customer-buddy.tsx';
 import { figureSlots } from '../live/customer-draft.ts';
 import { ScanOrgLogo } from '../platform/scan-branding.tsx';
 import { SCREEN, SCREEN_ANONYMOUS, type ScreenTone } from '../result/screen-look.ts';
 import { ClockIcon, Glyph } from './glyphs.tsx';
+import { DEFAULT_READER_EDGE, type ReaderEdge } from './idle.ts';
+import { IdleBody, PausedBody } from './idle.tsx';
 import { SLOT } from './slots.ts';
 
 /** What one layer says. The old layer keeps its own copy of these while it leaves. */
@@ -18,6 +19,12 @@ export interface LayerContent {
   eyebrow?: string | undefined;
   note?: string | undefined;
   sub?: CustomerSub | undefined;
+  /** Staff paused the screen: "Back soon", no data, no cue. */
+  paused?: boolean | undefined;
+  /** The edge that faces the reader. Top until the contract carries it. */
+  edge?: ReaderEdge | undefined;
+  /** The device reports NFC: the cue adds Tap. */
+  nfc?: boolean | undefined;
 }
 
 const stg = (i: number) => ({ '--i': i }) as React.CSSProperties;
@@ -64,15 +71,15 @@ function Body({ c }: { c: LayerContent }) {
   const line = anonymous ? allowed || look.hint : c.note || look.hint;
   switch (slot.kind) {
     case 'idle':
-      return (
-        <div className="bdy">
-          <div className="tx">
-            <h1 className="hl">{words}</h1>
-          </div>
-          <div aria-hidden="true" className="cstage-buddy">
-            <CustomerBuddy className="cstage-buddy-art" status="ready" replay={c.replay} />
-          </div>
-        </div>
+      return c.paused ? (
+        <PausedBody replay={c.replay} />
+      ) : (
+        <IdleBody
+          words={anonymous ? undefined : c.title}
+          replay={c.replay}
+          edge={c.edge ?? DEFAULT_READER_EDGE}
+          nfc={c.nfc ?? false}
+        />
       );
     case 'reading':
       return (
@@ -134,6 +141,7 @@ export function Layer({ c, cls, live }: { c: LayerContent; cls: string; live: bo
       data-tone={slot.tone || undefined}
       data-bg={slot.bg}
       data-slot={slot.kind}
+      data-edge={slot.kind === 'idle' && !c.paused ? (c.edge ?? DEFAULT_READER_EDGE) : undefined}
       {...(live ? {} : { 'aria-hidden': true })}
     >
       <header className="cstage-brand">
