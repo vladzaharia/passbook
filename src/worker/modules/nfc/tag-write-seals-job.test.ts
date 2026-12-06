@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { all, first, run } from '../../platform/db.ts';
+import { all, first } from '../../platform/db.ts';
 import { writeKit } from './tag-write-test-fixtures.ts';
 
 /** §4.1 row by row: what a start serves as `previousPasswords` follows the job and its creator. */
@@ -16,78 +16,6 @@ type Started = { id: string; password: { pwd: string; pack: string } | null; pay
   previousPasswords?: { pwd: string; pack: string }[];
 };
 type Scanner = Awaited<ReturnType<typeof k.staffed>>;
-
-/** A write job on `s` for `passId` made by a person holding `role` (the creator's rights, not the device staff's). */
-async function personJob(s: Scanner, passId: string, role: 'manager' | 'pass_operator') {
-  const live = await first<{ id: string }>(
-    k.db(),
-    "SELECT id FROM nfc_tag_jobs WHERE scanner_id = ? AND state IN ('pending', 'active')",
-    [s.id],
-  );
-  const now = k.f.kit.clock.now();
-  if (live)
-    await run(
-      k.db(),
-      "UPDATE nfc_tag_jobs SET state = 'cancelled', ended_at = ?, ended_by = 'system' WHERE id = ?",
-      [now, live.id],
-    );
-  const { fx, org } = k.f.kit;
-  const userId = fx.ids.id();
-  await run(k.db(), 'INSERT INTO users (id, primary_email, created_at) VALUES (?, ?, ?)', [
-    userId,
-    `${userId}@example.com`,
-    now,
-  ]);
-  const inv = fx.ids.id();
-  const roles = JSON.stringify([role]);
-  await run(
-    k.db(),
-    `INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at, accepted_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [inv, org.id, `${userId}@example.com`, roles, fx.ids.token(), now, now + 3_600_000, now],
-  );
-  const membershipId = fx.ids.id();
-  await run(
-    k.db(),
-    `INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
-    [membershipId, org.id, userId, inv, roles, now],
-  );
-  const o = await first<{ access_revision: number }>(
-    k.db(),
-    'SELECT access_revision FROM orgs WHERE id = ?',
-    [org.id],
-  );
-  const u = await first<{ access_revision: number }>(
-    k.db(),
-    'SELECT access_revision FROM users WHERE id = ?',
-    [userId],
-  );
-  const id = fx.ids.id();
-  await run(
-    k.db(),
-    `INSERT INTO nfc_tag_jobs (id, org_id, mode, kind, state, scanner_id, created_by_type, created_by_id,
-       created_by_name, creator_epoch, pass_id, binding, lock, target_count, created_at)
-     VALUES (?, ?, 'live', 'write', 'pending', ?, 'user', ?, 'Sam', ?, ?, 'pass', 'password', 1, ?)`,
-    [
-      id,
-      org.id,
-      s.id,
-      userId,
-      JSON.stringify({
-        kind: 'session',
-        membershipId,
-        userId,
-        roles: [role],
-        admin: false,
-        orgAccessRevision: o?.access_revision ?? 1,
-        userAccessRevision: u?.access_revision ?? 0,
-      }),
-      passId,
-      now,
-    ],
-  );
-  return id;
-}
 
 const go = (s: Scanner, jobId: string, uid: string, idem = k.idem()) =>
   k.f.kit.post(s.headers, `/tag-jobs/${jobId}/tags`, { idem, read: k.ntag(uid) });
@@ -123,7 +51,7 @@ describe('own seals', () => {
   it('serves its own earlier attempt to a passes:operate creator, always', async () => {
     const p = await k.f.pass();
     const uid = k.uidOf();
-    const job = await personJob(mgr, p.pass.id, 'pass_operator');
+    const job = await k.personJob(mgr, p.pass.id, 'pass_operator');
     const a1 = await begin(mgr, job, uid);
     expect(a1.res.status).toBe(200);
     expect(a1.body.previousPasswords).toBeUndefined();
@@ -149,7 +77,7 @@ describe('foreign seals', () => {
     const p = await k.f.pass();
     const uid = k.uidOf();
     await keySeal(p.pass.id, uid);
-    const { res, body } = await begin(mgr, await personJob(mgr, p.pass.id, 'pass_operator'), uid);
+    const { res, body } = await begin(mgr, await k.personJob(mgr, p.pass.id, 'pass_operator'), uid);
     expect(res.status).toBe(409);
     expect(body.code).toBe('TAG_PASSWORD_LOCKED');
   });
@@ -158,7 +86,7 @@ describe('foreign seals', () => {
     const p = await k.f.pass();
     const uid = k.uidOf();
     const seal = await keySeal(p.pass.id, uid);
-    const viaDesk = await begin(desk, await personJob(desk, p.pass.id, 'manager'), uid);
+    const viaDesk = await begin(desk, await k.personJob(desk, p.pass.id, 'manager'), uid);
     expect(viaDesk.body.previousPasswords).toEqual([seal.password]);
     expect(await sourceOf(viaDesk.body.id)).toMatchObject({ source: 'retained' });
   });
@@ -168,11 +96,11 @@ describe('foreign seals', () => {
     const other = await k.f.pass();
     const uid = k.uidOf();
     const seal = await keySeal(p.pass.id, uid, true);
-    const same = await begin(mgr, await personJob(mgr, p.pass.id, 'manager'), uid);
+    const same = await begin(mgr, await k.personJob(mgr, p.pass.id, 'manager'), uid);
     expect(same.res.status, JSON.stringify(same.body)).toBe(200);
     expect(same.body.previousPasswords).toEqual([seal.password]);
     expect((await k.abort(mgr, same.body.id)).status).toBe(200);
-    const foreign = await begin(mgr, await personJob(mgr, other.pass.id, 'manager'), uid);
+    const foreign = await begin(mgr, await k.personJob(mgr, other.pass.id, 'manager'), uid);
     expect(foreign.body.previousPasswords).toBeUndefined();
   });
 
@@ -181,7 +109,7 @@ describe('foreign seals', () => {
     const [u1, u2] = [k.uidOf(), k.uidOf()];
     await keySeal(p.pass.id, u1);
     await keySeal(p.pass.id, u2);
-    const job = await personJob(mgr, p.pass.id, 'manager');
+    const job = await k.personJob(mgr, p.pass.id, 'manager');
     const both = await Promise.all([begin(mgr, job, u1), begin(mgr, job, u2)]);
     expect(both.map((r) => r.res.status).sort()).toEqual([200, 409]);
     const opened = await all<{ n: number }>(
@@ -197,7 +125,7 @@ describe('foreign seals', () => {
     const [u1, u2] = [k.uidOf(), k.uidOf()];
     await keySeal(p.pass.id, u1);
     await keySeal(p.pass.id, u2);
-    const job = await personJob(mgr, p.pass.id, 'manager');
+    const job = await k.personJob(mgr, p.pass.id, 'manager');
     const first1 = await begin(mgr, job, u1);
     expect(first1.body.previousPasswords).toHaveLength(1);
     expect((await k.abort(mgr, first1.body.id)).status).toBe(200);
@@ -221,7 +149,7 @@ describe('a replay', () => {
     const p = await k.f.pass();
     const uid = k.uidOf();
     const seal = await keySeal(p.pass.id, uid);
-    const job = await personJob(mgr, p.pass.id, 'manager');
+    const job = await k.personJob(mgr, p.pass.id, 'manager');
     const idem = k.idem();
     const start = await begin(mgr, job, uid, idem);
     expect(start.body.previousPasswords).toEqual([seal.password]);
