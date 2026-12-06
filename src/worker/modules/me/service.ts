@@ -195,7 +195,14 @@ export async function listMyPasses(
   const paints = new Map<string, Promise<LivePaint | null>>();
   const paintOf = (row: repo.MyPassRow) => {
     const key = `${row.org_id}:${row.brand_id ?? ''}`;
-    const hit = paints.get(key) ?? orgLiveCodePaint(ctx, row.org_id, row.brand_id);
+    // The brand read is shared with the pass build above: pass its accent, no second read.
+    const hit =
+      paints.get(key) ??
+      (row.brand_id
+        ? brandOf(row.org_id, row.brand_id).then((b) =>
+            orgLiveCodePaint(ctx, row.org_id, row.brand_id, b.accent),
+          )
+        : orgLiveCodePaint(ctx, row.org_id, null));
     paints.set(key, hit);
     return hit;
   };

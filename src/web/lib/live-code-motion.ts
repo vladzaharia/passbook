@@ -294,7 +294,7 @@ export function createLiveCodeMotion(env: LiveCodeMotionEnv = {}) {
 
     return {
       fresh: () => {
-        if (dead || reduced() || mode() !== 'open') return;
+        if (dead || !visible || reduced() || mode() !== 'open') return;
         for (const el of mods()) at(el, between(r, SPEC.soon));
         const a = lapAnim();
         if (!a) return;

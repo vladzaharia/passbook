@@ -218,6 +218,22 @@ describe('shimmer', () => {
     expect(c.pending()).toBeGreaterThan(0);
   });
 
+  it('a new code off screen arms no clock and entering re-arms them', () => {
+    let seen: (v: boolean) => void = () => {};
+    const { c, svg, motion } = setup({
+      observe: (_s, cb) => {
+        seen = cb;
+        return () => {};
+      },
+    });
+    const h = motion.attach(svg);
+    seen(false);
+    h.fresh();
+    expect(c.pending()).toBe(0);
+    seen(true);
+    expect(c.pending()).toBeGreaterThan(0);
+  });
+
   it('disposing clears the out-half timers and cancels running pops', () => {
     const { c, pops, svg, motion } = setup();
     const cancels: ReturnType<typeof vi.fn>[] = [];
