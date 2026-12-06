@@ -46,9 +46,13 @@ export function reviewSections({
           ...(plan ? [{ label: 'Plan', value: fresh ? `${plan} (new)` : plan }] : []),
           {
             label: 'Role',
-            value: fresh ? COPY.newAdmin : row.roles.map((x) => ROLE_LABELS[x]).join(', '),
+            value: !d.roles.console
+              ? 'Staff'
+              : fresh
+                ? COPY.newAdmin
+                : row.roles.map((x) => ROLE_LABELS[x]).join(', '),
           },
-          ...(rowStaff(d, i) ? [{ label: 'Staff', value: 'Linked' }] : []),
+          ...(d.roles.console && rowStaff(d, i) ? [{ label: 'Staff', value: 'Linked' }] : []),
         ],
       });
     });

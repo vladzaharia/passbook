@@ -123,12 +123,11 @@ describe('New user wizard organizations', () => {
     await toAccess(ui, dialog);
     await pickRoles(ui, dialog, 'Staff');
     await chooseOrg(ui, dialog, 'Acme');
-    expect(await within(dialog).findByText(/3 of 3 staff/)).toHaveTextContent('Standard');
+    expect(await within(dialog).findByText(/3 of 3 staff/)).toHaveTextContent('Season Pass');
     expect(within(dialog).getByRole('link', { name: /Upgrade/ })).toHaveAttribute(
       'href',
       '/admin/o/acme/plan',
     );
-    await ui.click(within(dialog).getByRole('checkbox', { name: 'Issuer' }));
     await next(ui, dialog);
     expect(await within(dialog).findAllByText('No staff seats left.')).not.toHaveLength(0);
   });

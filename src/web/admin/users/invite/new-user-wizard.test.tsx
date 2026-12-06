@@ -128,7 +128,7 @@ describe('New user wizard', () => {
     expect(await within(dialog).findByText(/1 of 5 console users/)).toBeInTheDocument();
     await ui.click(within(dialog).getByRole('checkbox', { name: 'Issuer' }));
     await next(ui, dialog);
-    expect(within(dialog).getByText('Standard')).toBeInTheDocument();
+    expect(within(dialog).getByText('Season Pass')).toBeInTheDocument();
     await ui.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
     await screen.findByText('Invitation sent', {}, { timeout: 4000 });
     expect(bodies).toEqual([
@@ -153,7 +153,9 @@ describe('New user wizard', () => {
     await toAccess(ui, dialog);
     await pickRoles(ui, dialog, 'Console Access');
     await chooseOrg(ui, dialog, 'Acme');
-    expect(await within(dialog).findByText(/5 of 5 console users/)).toHaveTextContent('Standard');
+    expect(await within(dialog).findByText(/5 of 5 console users/)).toHaveTextContent(
+      'Season Pass',
+    );
     const upgrade = within(dialog).getByRole('link', { name: /Upgrade/ });
     expect(upgrade).toHaveAttribute('href', '/admin/o/acme/plan');
     await ui.click(within(dialog).getByRole('checkbox', { name: 'Issuer' }));
@@ -222,12 +224,12 @@ describe('New user wizard', () => {
     expect(within(dialog).getByLabelText(/Slug/)).toHaveValue('rain-city-fit');
     const tiles = within(dialog).getByRole('radiogroup', { name: 'Plan' });
     expect(within(tiles).queryByRole('radio', { name: /Developer|Legacy/ })).toBeNull();
-    expect(within(tiles).getAllByRole('radio')).toHaveLength(2);
+    expect(within(tiles).getAllByRole('radio')).toHaveLength(5);
     expect(within(dialog).getByRole('button', { name: 'Compare plans' })).toBeInTheDocument();
-    await ui.click(within(tiles).getByRole('radio', { name: /Starter/ }));
+    await ui.click(within(tiles).getByRole('radio', { name: /Admit One/ }));
     await next(ui, dialog);
     expect(within(dialog).getAllByText('Rain City Fit').length).toBeGreaterThan(0);
-    expect(within(dialog).getByText('Starter (new)')).toBeInTheDocument();
+    expect(within(dialog).getByText('Admit One (new)')).toBeInTheDocument();
     await ui.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
     await screen.findByText('Invitation sent', {}, { timeout: 4000 });
     expect(bodies[0]).toMatchObject({

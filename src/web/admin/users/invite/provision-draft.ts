@@ -140,10 +140,11 @@ export function provisionErrors(
         if (!row.orgId) org[at('orgId')] = COPY.chooseOrg;
         else if (d.roles.console && seat?.members.full) org[at('orgId')] = COPY.seatsFull;
         else if (rowStaff(d, i) && seat?.staff.full) org[at('orgId')] = COPY.staffSeatsFull;
-        if (row.orgId && (seat?.members.loading || seat?.staff.loading)) org[at('wait')] = 'wait';
-        if (row.roles.length === 0) org[at('roles')] = COPY.noRole;
+        if (row.orgId && (seat?.members.loading || seat?.staff.loading))
+          org[at('wait')] = COPY.wait;
+        if (d.roles.console && row.roles.length === 0) org[at('roles')] = COPY.noRole;
       } else {
-        if (plansLoading) org[at('wait')] = 'wait';
+        if (plansLoading) org[at('wait')] = COPY.wait;
         if (!row.newName.trim()) org[at('name')] = COPY.required;
         if (!SLUG.test(row.newSlug)) org[at('slug')] = COPY.slugFormat;
       }
@@ -165,8 +166,18 @@ export function provisionBody(d: ProvisionDraft): Record<string, unknown> {
   const orgs: CreatePlatformInvitation['orgs'] = needsOrg(d)
     ? d.orgs.flatMap((row, i): CreatePlatformInvitation['orgs'] => {
         const staff = rowStaff(d, i);
+        // Staff without Console Access is a scan-only link: no roles, no membership.
         if (row.mode === 'existing')
-          return row.orgId ? [{ mode: 'existing', orgId: row.orgId, roles: row.roles, staff }] : [];
+          return row.orgId
+            ? [
+                {
+                  mode: 'existing',
+                  orgId: row.orgId,
+                  ...(d.roles.console ? { roles: row.roles } : {}),
+                  staff,
+                } as CreatePlatformInvitation['orgs'][number],
+              ]
+            : [];
         const preset = PRESET.safeParse(row.preset);
         return [
           {
