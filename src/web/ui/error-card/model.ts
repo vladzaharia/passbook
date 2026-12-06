@@ -201,14 +201,9 @@ export function detailsText(m: ErrorCardModel): string {
 
 /** An org's support link, only when it opens a web page or a mail: never javascript: or data:. */
 function safeSupportUrl(raw: string | undefined): string | null {
-  if (!raw) return null;
-  try {
-    const u = new URL(raw);
-    return u.protocol === 'https:' || u.protocol === 'mailto:' ? u.href : null;
-  } catch {
-    // Not a URL: no link rather than a broken one.
-    return null;
-  }
+  if (!raw || !URL.canParse(raw)) return null;
+  const u = new URL(raw);
+  return u.protocol === 'https:' || u.protocol === 'mailto:' ? u.href : null;
 }
 
 export function supportHref(m: ErrorCardModel): string | null {

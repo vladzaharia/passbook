@@ -22,7 +22,7 @@ export function readTries(path: string, now = Date.now()): number {
       ? raw.n
       : 0;
   } catch {
-    // Storage blocked or garbled: count from zero; the per-mount count still bounds the page.
+    // Storage blocked or garbled (same as lib/session.ts): count from zero; the per-mount count still bounds the page.
     return 0;
   }
 }

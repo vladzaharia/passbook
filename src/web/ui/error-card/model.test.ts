@@ -86,5 +86,11 @@ describe('support details', () => {
     expect(href('data:text/html,x')).toBeNull();
     expect(href('http://example.com')).toBeNull();
     expect(href('not a url')).toBeNull();
+    expect(href(' JavaScript:alert(1)')).toBeNull();
+    expect(href('JAVASCRIPT:alert(1)')).toBeNull();
+    expect(href('\tdata:text/html,x')).toBeNull();
+    expect(href('HTTPS://example.com')).toBe('https://example.com/');
+    expect(href('  https://example.com/a  ')).toBe('https://example.com/a');
+    expect(href('MAILTO:a@b.co')).toBe('mailto:a@b.co');
   });
 });
