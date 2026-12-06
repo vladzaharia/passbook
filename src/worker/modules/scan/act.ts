@@ -24,6 +24,7 @@ import {
   settingsMissing,
   staleScanAuthority,
 } from './act-claim-lifecycle.ts';
+import { settleActFailure } from './act-failure.ts';
 import { FastClaimDenied, GRANT_DENIED } from './act-fast-denial.ts';
 import { readInitial } from './act-initial-reads.ts';
 import { overrideEvidenceStmt } from './act-override.ts';
