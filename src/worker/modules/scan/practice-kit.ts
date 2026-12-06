@@ -92,8 +92,7 @@ export async function kitView(
         templateId: r.template_id,
         staffId: r.staff_id,
         generation: r.generation,
-        codeDigest:
-          r.code === null ? null : await practiceCodeDigest(kit.code_salt, r.code),
+        codeDigest: r.code === null ? null : await practiceCodeDigest(kit.code_salt, r.code),
         mark: 'Practice' as const,
       })),
     ),
