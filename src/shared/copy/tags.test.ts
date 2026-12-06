@@ -38,7 +38,7 @@ describe('tag copy', () => {
     expect(TAG_COPY.types.title).toBe('Tag types');
     expect(TAG_COPY.types.empty).toBe('Every tag is Standard.');
     expect(TAG_COPY.types.system).toEqual({ uid: 'Basic', sun: 'TrueTag' });
-    expect(TAG_COPY.types.confirm.manager).toBe('Manager PIN');
+    expect(TAG_COPY.types.confirm.manager).toBe('Greenlight PIN');
     expect(TAG_COPY.channels.nfcOff).toBe('Ends {n} tag assignments. The tags become spares.');
     expect(SCAN_REASON_COPY.tag_expired.headline).toBe('Tag assignment ended');
     expect(SCAN_COPY.tags.door.basicTag).toBe('Basic tag. Check the photo.');

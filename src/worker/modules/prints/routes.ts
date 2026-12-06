@@ -10,6 +10,7 @@ import {
 import { AppError, NotFoundError } from '../../platform/errors.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { renderErrorPage } from '../../ssr/error-page.tsx';
+import { errorSeen } from '../../ssr/error-response.ts';
 import { requestTheme } from '../../ssr/head.ts';
 import { PRINT_HEADERS, renderPrintPage } from '../../ssr/print-page.tsx';
 import { orgBrandOf } from '../orgs/brand.ts';
@@ -140,6 +141,7 @@ export function registerPassPrintRoutes(passesRoutes: Router): void {
           nonce: c.var.nonce,
           ...(theme ? { theme } : {}),
           ...(error.status === 404 ? {} : { line: error.message }),
+          ...errorSeen(c),
         });
         return new Response(html, { status: error.status, headers: PRINT_HEADERS });
       }

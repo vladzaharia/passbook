@@ -153448,6 +153448,81 @@
                             ],
                             "additionalProperties": false
                           },
+                          "livePaint": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "light": {
+                                "type": "object",
+                                "properties": {
+                                  "ring": {
+                                    "type": "array",
+                                    "prefixItems": [
+                                      {
+                                        "type": "string",
+                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                      },
+                                      {
+                                        "type": "string",
+                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                      },
+                                      {
+                                        "type": "string",
+                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                      }
+                                    ]
+                                  },
+                                  "head": {
+                                    "type": "string",
+                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                  }
+                                },
+                                "required": [
+                                  "ring",
+                                  "head"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "dark": {
+                                "type": "object",
+                                "properties": {
+                                  "ring": {
+                                    "type": "array",
+                                    "prefixItems": [
+                                      {
+                                        "type": "string",
+                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                      },
+                                      {
+                                        "type": "string",
+                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                      },
+                                      {
+                                        "type": "string",
+                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                      }
+                                    ]
+                                  },
+                                  "head": {
+                                    "type": "string",
+                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                  }
+                                },
+                                "required": [
+                                  "ring",
+                                  "head"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "light",
+                              "dark"
+                            ],
+                            "additionalProperties": false
+                          },
                           "inWallet": {
                             "type": "boolean"
                           },
@@ -154557,6 +154632,81 @@
                       ],
                       "additionalProperties": false
                     },
+                    "livePaint": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "light": {
+                          "type": "object",
+                          "properties": {
+                            "ring": {
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^#[0-9a-fA-F]{6}$"
+                                },
+                                {
+                                  "type": "string",
+                                  "pattern": "^#[0-9a-fA-F]{6}$"
+                                },
+                                {
+                                  "type": "string",
+                                  "pattern": "^#[0-9a-fA-F]{6}$"
+                                }
+                              ]
+                            },
+                            "head": {
+                              "type": "string",
+                              "pattern": "^#[0-9a-fA-F]{6}$"
+                            }
+                          },
+                          "required": [
+                            "ring",
+                            "head"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "dark": {
+                          "type": "object",
+                          "properties": {
+                            "ring": {
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^#[0-9a-fA-F]{6}$"
+                                },
+                                {
+                                  "type": "string",
+                                  "pattern": "^#[0-9a-fA-F]{6}$"
+                                },
+                                {
+                                  "type": "string",
+                                  "pattern": "^#[0-9a-fA-F]{6}$"
+                                }
+                              ]
+                            },
+                            "head": {
+                              "type": "string",
+                              "pattern": "^#[0-9a-fA-F]{6}$"
+                            }
+                          },
+                          "required": [
+                            "ring",
+                            "head"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "light",
+                        "dark"
+                      ],
+                      "additionalProperties": false
+                    },
                     "inWallet": {
                       "type": "boolean"
                     },
@@ -155352,6 +155502,340 @@
           "RATE_LIMITED",
           "UNAUTHENTICATED",
           "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/me/access": {
+      "get": {
+        "summary": "What I have access to",
+        "tags": [
+          "me"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "platform": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "role": {
+                            "type": "string",
+                            "enum": [
+                              "platform_admin",
+                              "developer",
+                              "console",
+                              "staff",
+                              "personal",
+                              "beta"
+                            ]
+                          },
+                          "opens": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "console",
+                                "developers",
+                                "workbench",
+                                "sandbox",
+                                "scanner",
+                                "personal_org",
+                                "early_features",
+                                "all_orgs"
+                              ]
+                            }
+                          },
+                          "via": {
+                            "type": "string",
+                            "enum": [
+                              "admin",
+                              "grant",
+                              "group",
+                              "staff_link"
+                            ]
+                          },
+                          "since": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "role",
+                          "opens",
+                          "via",
+                          "since"
+                        ]
+                      }
+                    },
+                    "allOrgs": {
+                      "type": "boolean"
+                    },
+                    "orgs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "org",
+                              "personal",
+                              "sandbox"
+                            ]
+                          },
+                          "testOnly": {
+                            "type": "boolean"
+                          },
+                          "plan": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name"
+                            ]
+                          },
+                          "level": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "org_admin",
+                              "manager",
+                              "pass_operator",
+                              "read_only",
+                              "integration_admin",
+                              "template_author",
+                              "template_reviewer",
+                              "billing",
+                              null
+                            ]
+                          },
+                          "addOns": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "org_admin",
+                                "manager",
+                                "pass_operator",
+                                "read_only",
+                                "integration_admin",
+                                "template_author",
+                                "template_reviewer",
+                                "billing"
+                              ]
+                            }
+                          },
+                          "areas": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "area": {
+                                  "type": "string",
+                                  "enum": [
+                                    "passes",
+                                    "templates",
+                                    "messages",
+                                    "scanning",
+                                    "team",
+                                    "billing",
+                                    "integrations"
+                                  ]
+                                },
+                                "level": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "view",
+                                    "act",
+                                    "manage"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "area",
+                                "level"
+                              ]
+                            }
+                          },
+                          "staff": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "station": {
+                                "type": "string",
+                                "enum": [
+                                  "door",
+                                  "desk",
+                                  "manager"
+                                ]
+                              },
+                              "via": {
+                                "type": "string",
+                                "enum": [
+                                  "link",
+                                  "badge"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "station",
+                              "via"
+                            ]
+                          },
+                          "via": {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "invitation",
+                                  "personal",
+                                  "sponsor",
+                                  "staff"
+                                ]
+                              },
+                              "at": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ],
+                                "minimum": 0
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "at"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "kind",
+                          "testOnly",
+                          "plan",
+                          "level",
+                          "addOns",
+                          "areas",
+                          "staff",
+                          "via"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "platform",
+                    "allOrgs",
+                    "orgs"
+                  ]
+                },
+                "example": {
+                  "platform": [
+                    {
+                      "role": "platform_admin",
+                      "opens": [
+                        "console"
+                      ],
+                      "via": "admin",
+                      "since": 1794362400000
+                    }
+                  ],
+                  "allOrgs": false,
+                  "orgs": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+                      "name": "Northwind Climbing",
+                      "kind": "org",
+                      "testOnly": false,
+                      "plan": {
+                        "id": "0193a1b2-7c00-7000-8000-d82565c8d8d9",
+                        "name": "Always open"
+                      },
+                      "level": "org_admin",
+                      "addOns": [
+                        "org_admin"
+                      ],
+                      "areas": [
+                        {
+                          "area": "passes",
+                          "level": "view"
+                        }
+                      ],
+                      "staff": {
+                        "station": "door",
+                        "via": "link"
+                      },
+                      "via": {
+                        "kind": "invitation",
+                        "at": 1795570500000
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.getMeAccess",
+        "x-sdk": {
+          "resource": "me.access",
+          "method": "retrieve",
+          "sdk": false,
+          "reason": "Acts on the signed-in person's own account; needs a person's session."
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED"
         ]
       }
     },

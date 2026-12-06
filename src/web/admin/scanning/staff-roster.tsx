@@ -2,6 +2,8 @@
 import { Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { BadgePolicy } from '@/shared/contracts/scan-badges.ts';
+import type { TrainingStaffRow } from '@/shared/contracts/scan-training-progress.ts';
+import { STAFF_TRAINING_COPY as TC } from '@/shared/copy/scan-practice-staff.ts';
 import { Button, InfoTip, Skeleton } from '@/web/ui/index.ts';
 import { StateView } from '@/web/ui/state-view.tsx';
 import { BADGE_ADMIN_COPY as C } from './badges/badge-copy.ts';
@@ -33,6 +35,7 @@ export function StaffRoster({
   searching,
   setDialog,
   onBadge,
+  training,
 }: {
   rows: ScanStaff[];
   now: number;
@@ -47,6 +50,7 @@ export function StaffRoster({
   searching: boolean;
   setDialog: (dialog: StaffDialog) => void;
   onBadge: ((person: ScanStaff) => void) | undefined;
+  training?: ReadonlyMap<string, TrainingStaffRow> | undefined;
 }) {
   const [filter, setFilter] = useState<StaffFilter>('all');
   const counts = useMemo(
@@ -92,8 +96,11 @@ export function StaffRoster({
           <div className="wl-rgrid wl-rhead" role="row">
             <span role="columnheader">{C.headStaff}</span>
             <span role="columnheader">{C.headSignIn}</span>
-            <span role="columnheader" className={policy ? undefined : 'sr-only'}>
-              {C.headOverrides}
+            <span role="columnheader">
+              <span className={policy ? undefined : 'sr-only'}>{C.headOverrides}</span>
+            </span>
+            <span role="columnheader" className="wl-htrn">
+              {TC.head}
             </span>
             <span role="columnheader" className="wl-r wl-ctd">
               <span className="inline-flex items-center justify-end gap-1">
@@ -118,6 +125,7 @@ export function StaffRoster({
                   canManage={canManage}
                   setDialog={setDialog}
                   onBadge={onBadge}
+                  training={training?.get(person.id)}
                 />
               ))}
             </div>

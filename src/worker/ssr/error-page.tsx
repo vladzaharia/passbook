@@ -1,16 +1,16 @@
 /**
- * HTML error pages for worker routes a browser opens (never problem+json there). Built on the
- * hosted shell with the app's state art; one h1, one line, one action. The words and the action's
- * weight are the SPA's (shared/copy/states.ts, ui/layout/error-pages.tsx, ui/error-state.tsx).
+ * HTML error pages for worker routes a browser opens (never problem+json there): the SPA's error
+ * card with the slug's still behind it (error-card-page.tsx). The words are the card's
+ * (shared/copy/error-card.ts), so the page and the app say the same thing.
  */
-import { ArrowLeft, RefreshCw, WalletCards } from 'lucide-react';
+import { ArrowLeft, WalletCards } from 'lucide-react';
 import type { OrgBrand } from '../../shared/contracts/brand.ts';
 import { AUTH_PAGE_COPY } from '../../shared/copy/sign-in.ts';
 import { STATE_COPY, waitLine } from '../../shared/copy/states.ts';
 import { PASS_SAVE_PATH } from '../../shared/pass-offline.ts';
+import { renderErrorCardPage } from './error-card-page.tsx';
 import type { PageTheme } from './head.ts';
-import { actionHtml, type PageAction, postButton } from './hosted.ts';
-import { type PageState, renderStatePage } from './state-view.tsx';
+import type { PageAction } from './hosted.ts';
 
 export interface ErrorPageInput {
   status: number;
@@ -20,8 +20,12 @@ export interface ErrorPageInput {
   /** Overrides the status default. */
   title?: string;
   line?: string;
-  /** The one action. Retry defaults to the current URL (`href` "" reloads the page). */
+  /** Replaces the card's actions with this one link (`href` "" reloads the page). */
   action?: PageAction;
+  /** The platform context's request id: the card shows its support code and the id. */
+  requestId?: string | undefined;
+  /** Epoch ms from the request's clock, for the card's Time row. */
+  now?: number | undefined;
   /** Seconds from a 429's Retry-After header. */
   retryAfter?: number | null;
   /** The org the failed page belonged to, when the caller knows it: its shell leads. */
@@ -41,57 +45,28 @@ export const backToSignIn = (href = '/login'): PageAction => ({
   icon: ArrowLeft,
 });
 
-/** Forbidden: another account may have the access (sign out, then sign in). */
-const SWITCH_ACCOUNT = postButton('/auth/logout?next=%2Flogin', STATE_COPY.switchAccount).replace(
-  'class="btn"',
-  'class="btn outline"',
-);
-
-const RETRY: PageAction = { label: STATE_COPY.retry, href: '', icon: RefreshCw };
-
-/** Each status's meaning: its words, its art (a sad buddy with the prop) and its way on. */
-function defaults(input: ErrorPageInput): {
-  title: string;
-  line?: string;
-  state: PageState;
-  action: PageAction;
-} {
-  if (input.status === 404) {
-    return {
-      title: STATE_COPY.pageNotFound,
-      state: 'not-found',
-      action: GO_TO_MY_PASSES,
-    };
-  }
-  if (input.status === 403) {
-    return {
-      title: STATE_COPY.forbidden,
-      state: 'no-access',
-      action: GO_TO_MY_PASSES,
-    };
-  }
-  if (input.status === 429) {
-    const line = waitLine(input.retryAfter);
-    return { title: STATE_COPY.rateLimited, line, state: 'throttled', action: RETRY };
-  }
-  return { title: STATE_COPY.errorTitle, state: 'failed', action: RETRY };
-}
+// The card's 502 and 504 words say the page retries by itself; this page runs no script.
+const NO_SCRIPT_LINE: Record<number, string> = {
+  502: 'Try again in a minute.',
+  504: 'Try again in a minute.',
+};
 
 export function renderErrorPage(input: ErrorPageInput): string {
-  const d = defaults(input);
-  const line = input.line ?? d.line;
   // Switch account is a plain form: save.js clears this phone's saved passes before it posts.
   const forbidden = input.status === 403 && !input.action;
-  return renderStatePage({
+  const sentence =
+    input.line ??
+    (input.status === 429 ? waitLine(input.retryAfter) : NO_SCRIPT_LINE[input.status]);
+  return renderErrorCardPage({
+    status: input.status,
     nonce: input.nonce,
     theme: input.theme,
     brand: input.brand,
-    state: d.state,
-    title: input.title ?? d.title,
-    ...(line ? { line } : {}),
+    requestId: input.requestId,
+    now: input.now,
+    title: input.title,
+    sentence,
+    ...(input.action ? { action: { label: input.action.label, href: input.action.href } } : {}),
     ...(forbidden ? { after: `<script src="${PASS_SAVE_PATH}" defer></script>` } : {}),
-    action: forbidden
-      ? `<div class="stack">${actionHtml(d.action)}${SWITCH_ACCOUNT}</div>`
-      : actionHtml(input.action ?? d.action),
   });
 }
