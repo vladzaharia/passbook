@@ -1,6 +1,7 @@
 import { RefreshCw } from 'lucide-react';
 import { type ReactNode, useEffect } from 'react';
 import { LOGIN_REASONS, type LoginReason, SIGN_IN_CARD_COPY } from '@/shared/copy/login-reasons.ts';
+import { SURFACE_WORD_OF_SPACE } from '@/shared/copy/surfaces.ts';
 import { homeFor, safeNextPath } from '@/shared/next.ts';
 import { needsPocketId, operatorSpaceOf } from '@/shared/spaces.ts';
 import { errorMessage } from '../lib/errors.ts';
@@ -115,7 +116,11 @@ export function LoginPage({
     <div className="mx-auto flex w-full max-w-sm flex-col pt-8 pb-10 sm:pt-14">
       <div className="wl-login-band">
         <div className="wl-login-brand">
-          <Wordmark hello={false} size="lg" />
+          <Wordmark
+            hello={false}
+            size="lg"
+            surface={operator ? SURFACE_WORD_OF_SPACE[operator] : undefined}
+          />
         </div>
         <LoginScene state={scene} sad={failed} bye={bye} />
       </div>
