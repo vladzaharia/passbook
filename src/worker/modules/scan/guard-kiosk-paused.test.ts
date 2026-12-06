@@ -35,6 +35,8 @@ describe('the kiosk allow-list, classified by hand', () => {
       'GET /scan/kiosk/roster',
       'POST /scan',
       'POST /scan/help',
+      'POST /scan/kiosk/approve',
+      'POST /scan/kiosk/approve/pin',
       'POST /scan/kiosk/batch',
       'POST /scan/kiosk/code',
       'POST /scan/kiosk/confirm',

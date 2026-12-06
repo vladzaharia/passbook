@@ -1,3 +1,6 @@
+import { HOLDER_LIVE_COPY } from './holder-live.ts';
+import { LIVE_CODE_COPY } from './live-code.ts';
+
 /** Lines a pass holder reads on the sign-in page, the pass pages and the pass email. */
 export const HOLDER_COPY = {
   /** Under the sign-in card. */
@@ -67,9 +70,10 @@ export const HOLDER_COPY = {
   /** A rolling pass's door view while no live code is shown. */
   needsConnection: 'Needs a connection',
   /** The live cue under a rolling pass's code, and the line that replaces a code that ran out. */
-  liveCue: 'Live',
+  liveCue: LIVE_CODE_COPY.name,
   liveStale: 'Code expired',
-  liveStaleCue: 'Reconnecting',
+  liveStaleCue: HOLDER_LIVE_COPY.reconnecting,
+  liveOffline: HOLDER_LIVE_COPY.offline,
   backToPass: 'Back to pass',
   /** Save to this phone: the lead, its states, the home-screen sheet and the door view. */
   saveToPhone: 'Save to this phone',

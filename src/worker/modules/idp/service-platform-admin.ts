@@ -11,19 +11,19 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmt } from '../audit/repo.ts';
 import { recordAudit } from '../audit/service.ts';
 import { configuredNames } from '../auth/service.ts';
-import { createEmailBindingMailer } from '../delivery/mailer.ts';
 import { requireUser } from '../users/service.ts';
 import { auditActorOf, bindingActorOf, byUserOf } from './actor.ts';
+import { mailAdmins } from './admin-mail.ts';
 import { idpClient } from './client.ts';
 import { endSessions } from './effects.ts';
 import { idpCodeOf } from './errors.ts';
 import { needBinding } from './ops-start.ts';
 import { revokeAdmin } from './repo-admin-revoke.ts';
 import {
-  adminEmails,
   insertAdminGrantStmt,
   liveAdminGrant,
   markGroup,
+  markUserDirty,
   namesAdmin,
   owedGroupRemoval,
   signedInSubjects,
@@ -48,26 +48,6 @@ async function targetSubject(ctx: ServiceContext, userId: string) {
   return { user, subject: only.subject };
 }
 
-/** Everyone who must hear of a change: every live admin, and `also` (the one just removed). */
-async function mailAdmins(
-  ctx: ServiceContext,
-  mail: ReturnType<typeof platformAdminGrantedEmail>,
-  also: string[] = [],
-): Promise<void> {
-  const mailer = createEmailBindingMailer(ctx.env);
-  let failed = 0;
-  for (const to of new Set([...(await adminEmails(ctx.env.DB)), ...also])) {
-    try {
-      await mailer.send({ to, ...mail });
-    } catch {
-      // Provider errors can carry message content, so none is logged.
-      failed++;
-    }
-  }
-  if (failed)
-    ctx.log.error('idp.platform_admin_mail', { code: 'PLATFORM_ADMIN_MAIL_FAILED', failed });
-}
-
 /** The email of the person acting, for the notices. */
 async function emailOfActor(ctx: ServiceContext, actor: Actor): Promise<string> {
   return (await requireUser(ctx, await byUserOf(ctx.env.DB, actor))).primary_email;
@@ -77,7 +57,7 @@ const REVOKES_PER_HOUR = 3;
 const HOUR = 3_600_000;
 
 /** At most 3 removals an hour per caller, so one hijacked session cannot strip every admin. */
-async function limitRevokes(ctx: ServiceContext, actor: Actor): Promise<void> {
+export async function limitRevokes(ctx: ServiceContext, actor: Actor): Promise<void> {
   const now = ctx.clock.now();
   const window = Math.floor(now / HOUR) * HOUR;
   const used = await bump(ctx.env.DB, `idp.admin_revoke:${actor.actorId}`, window);
@@ -88,7 +68,7 @@ async function limitRevokes(ctx: ServiceContext, actor: Actor): Promise<void> {
 }
 
 /** Whether Polaris ID already lists the subject in the admin group. Null when it cannot be read. */
-async function inGroup(
+export async function inGroup(
   ctx: ServiceContext,
   actor: Actor,
   subject: string,
@@ -119,7 +99,7 @@ export async function grantPlatformAdmin(
   needBinding(ctx);
   const rpc = idpClient(ctx.env, ctx.log);
   if (!(await rpc.health()).features.protectedMembers)
-    throw new UnavailableError('Polaris ID cannot change admins yet.', 'IDP_UNAVAILABLE');
+    throw new UnavailableError(COPY.unavailable, 'IDP_UNAVAILABLE');
   const db = ctx.env.DB;
   const { user, subject } = await targetSubject(ctx, userId);
   const live = await liveAdminGrant(db, userId);
@@ -152,6 +132,7 @@ export async function grantPlatformAdmin(
         detail: {},
       }),
     ]);
+    await markUserDirty(db, userId);
     await mailAdmins(
       ctx,
       platformAdminGrantedEmail(
@@ -235,6 +216,8 @@ export async function removePlatformAdmin(
       : { ended: false };
   if (live && !ended && (await liveAdminGrant(db, userId)))
     throw refused(COPY.last, 'IDP_ADMIN_LAST');
+  // The role groups an admin held are no longer wanted: queue their removal before anything that can throw.
+  if (ended || external || residue) await markUserDirty(db, userId);
   // Before anything that can throw: the sessions and keys the admin role gave end whatever follows.
   await endSessions(ctx, { subject: subjects[0] ?? '', userId: user.id }, 'admin', 'admin_removed');
   if (ended)

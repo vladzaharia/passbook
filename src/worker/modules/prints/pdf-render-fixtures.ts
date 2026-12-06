@@ -1,9 +1,10 @@
 import { type PaperKind, type PaperSize, resolvePaper } from '../../../passkit/template/paper.ts';
 import type { PaperContent } from '../../../passkit/template/paper-content.ts';
-import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';
 import type { PrintSheet } from './pdf-render.ts';
 
-export const SAMPLE_CODE = DEMO_PRINT_CODE;
+/** A code unlike the sample codes: a real sheet never carries those. */
+export const REAL_PRINT_CODE = 'K7M2Q9WX4C8T3R6VH5N2P7DF9G4B8J3L';
+export const SAMPLE_CODE = REAL_PRINT_CODE;
 
 /** An event ticket with every part a printed ticket draws. */
 export const ADMISSION: PaperContent = {

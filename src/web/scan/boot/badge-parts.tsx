@@ -3,6 +3,7 @@ import { type ReactNode, useState } from 'react';
 import { BADGE_LIMITS } from '../../../shared/contracts/scan-badges.ts';
 import { Button } from '../../ui/button.tsx';
 import { Callout } from '../../ui/callout.tsx';
+import { CheckingTicket, useCheckingSince } from '../ui/checking/checking-ticket.tsx';
 import { badgeClock } from './use-badge-input.ts';
 import type { BadgeLine } from './use-badge-sign-in.ts';
 import './badge-sign-in.css';
@@ -38,9 +39,16 @@ export function ListenPulse({
   checking?: boolean;
   nfc?: boolean;
 }) {
+  const since = useCheckingSince(checking);
+  if (since !== null)
+    return (
+      <div className="scan-listen" data-testid="scan-checking">
+        <CheckingTicket since={since} glyph={nfc ? 'tag' : 'reader'} stack />
+      </div>
+    );
   return (
-    <div className="scan-listen" data-checking={checking ? '' : undefined} aria-hidden>
-      <div className="scan-listen-rings">
+    <div className="scan-listen">
+      <div className="scan-listen-rings" aria-hidden>
         <i />
         <i />
         <i />
@@ -48,7 +56,7 @@ export function ListenPulse({
           <ScanLine size={30} />
         </span>
       </div>
-      <span className="scan-listen-src">
+      <span className="scan-listen-src" aria-hidden>
         <ScanLine size={18} />
         {nfc ? <Nfc size={18} data-testid="scan-badge-nfc" /> : null}
       </span>

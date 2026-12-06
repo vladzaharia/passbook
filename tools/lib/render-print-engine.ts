@@ -17,8 +17,8 @@ import {
 import type { Scene, SceneItem } from '../../src/passkit/print/scene.ts';
 import type { PrintDesign, PrintMotif } from '../../src/passkit/print/schema.ts';
 import { formatOf, isCard } from '../../src/passkit/print/schema-base.ts';
+import { drawPaperCode, symbolOnly } from '../../src/shared/paper-drawing.ts';
 import { toSvg } from '../../src/shared/pass-view/barcode-svg.ts';
-import { drawPaperCode, symbolOnly } from '../../src/web/paper/drawing.ts';
 import { PRINT_FONT_CSS } from '../../src/web/paper/scene-fonts.ts';
 import { SceneSvg } from '../../src/web/paper/scene-svg.tsx';
 import { type Combo, type PageFace, type PageReport, pastEdge } from './render-print-design.ts';

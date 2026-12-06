@@ -47,7 +47,8 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
                                    cookies: { await dataStore.httpCookieStore.allCookies() })
         let deviceMode = DeviceModeHandler(store: DeviceModeStore(), reader: reader, lock: GuidedAccessLock(),
                                            effects: DeviceModeEffects(), emitter: emitter)
-        kit = BridgeFactory.make(hardware: hardware, state: state, context: BridgeContext(emitter: emitter), deviceMode: deviceMode)
+        let holds = HoldFetcher(origin: { SignInEndpoints.active().origin }, cookies: { await dataStore.httpCookieStore.allCookies() })
+        kit = BridgeFactory.make(hardware: hardware, state: state, context: BridgeContext(emitter: emitter), deviceMode: deviceMode, holds: holds)
         super.init(nibName: nil, bundle: nil)
         deviceMode.effects = makeEffects()
         navigation.navigationMode = { [weak self] in self?.deviceMode.profile.navigation ?? .scanOnly }

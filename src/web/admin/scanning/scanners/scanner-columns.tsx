@@ -12,7 +12,7 @@ export const deviceLine = (s: ScannerDto): string =>
   s.adminSession
     ? `Admin · ${s.adminUser?.name ?? 'No owner'}`
     : s.deviceRole === 'customer'
-      ? 'Customer display'
+      ? 'Marquee'
       : s.deviceRole === 'monitor'
         ? 'Desk monitor'
         : s.kind === 'terminal'
