@@ -64,8 +64,10 @@ export function grow(svg: SVGSVGElement, dur = 600): Promise<void> {
       }).then(() => unsetStyle(p.el, POSE)),
     );
   }
+  // the stagger shrinks with the count so the last accent still ends by T
+  const step = Math.min(0.04, 0.02 / Math.max(1, acc.length - 1)) * T;
   acc.forEach((p, i) => {
-    const delay = 0.72 * T + i * 0.04 * T;
+    const delay = 0.72 * T + i * step;
     jobs.push(
       p.kind === 'line'
         ? tween(svg, { delay, dur: 0.26 * T, update: (e) => lineTo(p, 'in', e) }).then(() =>

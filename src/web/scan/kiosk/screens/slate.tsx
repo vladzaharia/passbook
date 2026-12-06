@@ -1,4 +1,4 @@
-import { BellRing, LifeBuoy, Moon, Pause } from 'lucide-react';
+import { BellRing, IdCard, LifeBuoy, Moon, Pause } from 'lucide-react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import {
   type Brand,
@@ -111,6 +111,7 @@ export function SlateCard({
         )}
         {refused ? null : <div className="kview-head">{heading}</div>}
       </section>
+      {kind === 'refused' ? <IdCard className="kview-corner" aria-hidden /> : null}
       {refused && (help || ask || kind !== 'offline') ? (
         <div className="kview-actions" data-pair>
           {ask}

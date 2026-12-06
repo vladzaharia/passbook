@@ -13,6 +13,16 @@ export interface BrandMarkData {
   ticketMono: string | null;
 }
 
+/** A brand's mode icon: its own module, `<brand>-<mode>`. */
+export interface ModeMarkData {
+  id: string;
+  brand: string;
+  mode: string;
+  name: string;
+  mark: string;
+  mono: string;
+}
+
 export const BRAND_IDS = [
   "livecode",
   "truetag",
@@ -20,11 +30,12 @@ export const BRAND_IDS = [
   "quadcode",
   "passprint",
   "badgein",
+  "greenlight",
   "autoup",
   "montage",
   "marquee",
   "lobby",
-  "askbuddy",
-  "rehearsal"
+  "rehearsal",
+  "askbuddy"
 ] as const;
 export type BrandId = (typeof BRAND_IDS)[number];
