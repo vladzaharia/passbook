@@ -24,7 +24,7 @@ export const STATE_FRAMES: Record<'dark' | 'light', Record<StateName, string>> =
 };
 
 /** Hue distance (degrees) under which two chromatic colours clash whatever their lightness. */
-export const HUE_SAME = 10;
+export const HUE_SAME = 12;
 /** Hue distance (degrees) that, with equal lightness, still clashes; scales the ellipse. */
 export const HUE_NEAR = 26;
 /** Lightness difference (OKLab L, 0..1) that, with equal hue, still clashes; scales the ellipse. */
@@ -45,10 +45,14 @@ const linear = (v: number): number => {
   return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
 };
 
-export function hexToOklch(hex: string): Oklch {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
-  if (!m) throw new Error(`state-brand: not a 6-digit hex colour: ${hex}`);
-  const n = Number.parseInt(m[1] as string, 16);
+export function hexToOklch(hex: string): Oklch | null {
+  const t = hex.trim();
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(t);
+  if (!m) return null;
+  let digits = m[1] as string;
+  if (digits.length === 3) digits = [...digits].map((d) => d + d).join('');
+  digits = digits.slice(0, 6);
+  const n = Number.parseInt(digits, 16);
   const r = linear((n >> 16) & 255);
   const g = linear((n >> 8) & 255);
   const b = linear(n & 255);
@@ -76,10 +80,13 @@ function close(brand: Oklch, state: Oklch): boolean {
   return (dh / HUE_NEAR) ** 2 + (dl / LIGHT_NEAR) ** 2 <= 1;
 }
 
-/** True when `brandHex` is close enough to the state's colour, in either theme, to be mistaken for it. */
+/** Accepts #rgb, #rrggbb and #rrggbbaa (alpha ignored). Invalid input counts as a clash, so the surface drops the accent.
+ * True when `brandHex` is close enough to the state's colour, in either theme, to be mistaken for it. */
 export function stateClashesWithBrand(brandHex: string, state: StateName): boolean {
   const brand = hexToOklch(brandHex);
-  return (['dark', 'light'] as const).some((theme) =>
-    close(brand, hexToOklch(STATE_FRAMES[theme][state])),
-  );
+  if (!brand) return true;
+  return (['dark', 'light'] as const).some((theme) => {
+    const frame = hexToOklch(STATE_FRAMES[theme][state]);
+    return frame ? close(brand, frame) : true;
+  });
 }
