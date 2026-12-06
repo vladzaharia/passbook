@@ -51,7 +51,7 @@ export function LiveCodeCue({ outcome, admit }: { outcome: CueOutcome; admit: bo
       </span>
       <span className="lcr-text">
         <span className="lcr-words">
-          {word ? <b>{word}</b> : null} {text}
+          {word ? <b>{word}</b> : null} <span className="lcr-status">{text}</span>
         </span>
       </span>
     </button>

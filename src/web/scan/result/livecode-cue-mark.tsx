@@ -20,7 +20,7 @@ export function CueMark({ status, admit }: { status: LiveCodeCueStatus; admit: b
   if (status === 'verified')
     return (
       <LiveCodeMark
-        size={24}
+        size={22}
         tone="foil"
         scheme={scheme}
         state={admit ? 'sealed' : 'verified'}
@@ -29,12 +29,12 @@ export function CueMark({ status, admit }: { status: LiveCodeCueStatus; admit: b
       />
     );
   if (status === 'expired' || status === 'offline')
-    return <LiveCodeMark size={24} tone="mono" state={status} className="lcr-svg" decorative />;
+    return <LiveCodeMark size={22} tone="mono" state={status} className="lcr-svg" decorative />;
   return (
     <svg
       className="lcr-svg lc lcr-glyph"
-      width={24}
-      height={24}
+      width={22}
+      height={22}
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden

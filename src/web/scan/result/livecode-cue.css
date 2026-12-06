@@ -12,8 +12,11 @@
 }
 .lcr {
   --lcr-h: 36px;
+  --lcr-fs: 15px;
+  --lcr-mark: 22px;
   display: inline-flex;
-  flex-direction: row-reverse;
+  flex-direction: row;
+  max-width: calc(100vw - 2 * var(--scan-gutter, 16px) - var(--lcr-clear, 96px));
   align-items: center;
   align-self: flex-end;
   height: var(--lcr-h);
@@ -24,7 +27,7 @@
   background: var(--w-neu-sheet);
   color: var(--w-neu-on);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--lcr-fs);
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
@@ -45,9 +48,12 @@
 }
 .lcr-svg {
   display: block;
+  width: var(--lcr-mark);
+  height: var(--lcr-mark);
 }
 .lcr-text {
   display: grid;
+  min-width: 0;
   grid-template-columns: 0fr;
   opacity: 0;
   overflow: hidden;
@@ -55,8 +61,19 @@
 }
 .lcr-words {
   min-width: 0;
-  padding-inline: 12px 2px;
-  font-weight: 500;
+  display: flex;
+  gap: 0.3em;
+  overflow: hidden;
+  padding-inline: 2px 12px;
+  font-weight: 400;
+}
+.lcr-words b {
+  flex: none;
+}
+.lcr-status {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .lcr-words b {
   font-weight: 700;
@@ -118,4 +135,7 @@
     grid-template-columns: 0fr;
     opacity: 0;
   }
+}
+.lcr[data-lc="offline"] .lcr-words b {
+  font-weight: 400;
 }
