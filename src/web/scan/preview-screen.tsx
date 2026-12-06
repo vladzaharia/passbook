@@ -5,6 +5,7 @@ import { SCAN_COPY } from '../../shared/copy/scan.ts';
 import { Buddy } from '../ui/art/buddy.tsx';
 import type { ScanApi } from './api/scan-api.ts';
 import { ScanAppView, type ScanAppViewProps } from './app.tsx';
+import { RecentList } from './ui/recent-scans.tsx';
 import type { ShownDirection } from './machine/direction-view.ts';
 import { initialState } from './machine/initial-state.ts';
 import { moodOf } from './machine/present.ts';
@@ -76,6 +77,8 @@ export interface ScanPreviewScreenProps {
   clock?: number;
   /** The device's recent scans, for the pass sheet's Recent tab. */
   recent?: Recent[];
+  /** The phone-heat state, shown in the wide pane. */
+  thermal?: ScanAppViewProps['thermal'];
   /** Sunlight mode and the mirrored thumb row, as a handheld's device settings set them. */
   look?: ScanAppViewProps['look'];
   /** A handheld's Manager PIN: the dock offers the tray for a `needs_approval` hold. */
@@ -167,6 +170,7 @@ export function ScanPreviewScreen({
   onLookup,
   approvedBy,
   look,
+  thermal,
   children,
 }: ScanPreviewScreenProps) {
   const store = useStaticStore(recent, clock ?? Date.now());
@@ -189,6 +193,8 @@ export function ScanPreviewScreen({
         branding={branding}
         tint={tint}
         look={look}
+        thermal={thermal}
+        paneRecent={<RecentList onPick={() => undefined} />}
         {...(onRetract ? { onRetract } : {})}
         capsule={{
           name: scannerName,

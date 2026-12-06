@@ -46,7 +46,7 @@
   background: var(--pk-surface-page);
   pointer-events: auto;
 }
-.scan-shell[data-wide] > .scan-dock {
+.scan-shell[data-wide] .scan-dock {
   inset-inline-end: var(--pane-w);
   border-radius: 0;
 }

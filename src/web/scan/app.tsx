@@ -57,6 +57,9 @@ export interface ScanAppViewProps {
   tint?: Tint;
   /** A handheld's own look: sunlight mode, and the thumb row mirrored. */
   look?: ScanShellProps['look'];
+  /** Pane extras on wide screens: recent scans, and the phone-heat card. */
+  paneRecent?: ScanShellProps['recent'];
+  thermal?: ScanShellProps['thermal'];
   /** A swipe down on the result sheet retracts the verdict. */
   onRetract?: () => void;
   tintKey?: string | number | undefined;
@@ -93,6 +96,8 @@ export function ScanAppView({
   buddy,
   tint = 'none',
   look,
+  paneRecent,
+  thermal,
   onRetract,
   tintKey,
   announcement = null,
@@ -142,6 +147,8 @@ export function ScanAppView({
       camera={screen.s === 'loop' ? camera : null}
       tint={tint}
       look={look}
+      {...(paneRecent ? { recent: paneRecent } : {})}
+      thermal={thermal}
       tintKey={tintKey}
       {...(onRetract ? { onRetract } : {})}
       cardMode={screen.s === 'loop' ? 'result' : 'boot'}

@@ -18,6 +18,7 @@ import { ClosedVisual } from './visual-closed.tsx';
 import { DESK_PRACTICE_CASES, DeskPracticeVisual } from './visual-desk-practice.tsx';
 import { DOOR_CASES, DoorVisual } from './visual-door.tsx';
 import { lookFromUrl, recentRows, TINT, withCard, withGroup, withKind } from './visual-handheld.ts';
+import { thermalFromUrl } from './visual-thermal.ts';
 import { KioskVisual } from './visual-kiosk.tsx';
 import { VisualLookup } from './visual-lookup.tsx';
 import { OFFLINE_SCENARIOS, OfflineVisual } from './visual-offline.tsx';
@@ -196,8 +197,6 @@ function ScanResultVisual({
 }) {
   const params = new URLSearchParams(location.search);
   const sheet = params.get('sheet');
-  // Everything but the operator pane is the handheld at any width, as in the live loop.
-  const handheld = surface !== 'operator';
   const [inspection, setInspection] = useState<PassInspection | null>(
     sheet === 'pass' || sheet === 'recent'
       ? { ...withCard(withKind(selected, params)), live: true, tab: sheet }
@@ -212,11 +211,12 @@ function ScanResultVisual({
       checking={params.get('kind') === 'checking'}
       surface={surface === 'operator' ? 'operator' : 'phone'}
       phase={phase}
-      density={handheld ? 'glance' : 'full'}
+      density={surface !== 'operator' ? 'glance' : 'full'}
       recent={recentRows(!params.has('kind') || params.has('more'))}
       clock={FIXTURE_NOW}
       tint={params.has('tint') ? TINT[outcome.kind] : 'none'}
       look={lookFromUrl(params)}
+      thermal={thermalFromUrl(params)}
       chips={<CountChip count={312} capacity={500} />}
       menu={<MenuTrigger />}
       onLookup={() => setLooking(true)}
