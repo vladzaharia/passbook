@@ -5,7 +5,7 @@ import { BADGE_IN_COPY, STAFF_SHEET_COPY } from '../../../../shared/copy/staff-s
 import { LAST_REFUSAL_FRESH_MS } from '../../../../shared/kiosk-refusal.ts';
 import { ScanApiError } from '../../api/scan-api.ts';
 import { sound } from '../../sound/player.ts';
-import { fresh } from '../fixtures.test-support.ts';
+import { fresh, T0 } from '../fixtures.test-support.ts';
 import { KIOSK_TIMING as T } from '../timing.ts';
 import type { KioskState } from '../types.ts';
 import { StaffHotspot } from './staff-hotspot.tsx';
@@ -244,7 +244,7 @@ describe('badge sign-in on the pad', () => {
     show({}, { phase: 'pin', who: null });
     expect(screen.getByText(BADGE_IN_COPY.tapOrShow)).toBeTruthy();
     cleanup();
-    show({}, { phase: 'pin', who: null, challenge: 'ch1' });
+    show({}, { phase: 'pin', who: null, challenge: { id: 'ch1', expiresAt: T0 + 60_000 } });
     expect(screen.queryByText(BADGE_IN_COPY.tapOrShow)).toBeNull();
     expect(screen.getAllByText(S.badgePinTitle).length).toBeGreaterThan(0);
   });

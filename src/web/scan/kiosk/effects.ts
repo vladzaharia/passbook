@@ -223,7 +223,12 @@ export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> 
         });
       } catch (error) {
         if (error instanceof BadgePinRequired)
-          return dispatch({ type: 'staffChallenge', epoch: fx.epoch, challenge: error.challenge });
+          return dispatch({
+            type: 'staffChallenge',
+            epoch: fx.epoch,
+            challenge: error.challenge,
+            expiresAt: error.expiresAt,
+          });
         const code = error instanceof ScanApiError ? error.code : 'server_error';
         // A refusal (4xx) bound nothing. Any other failure may have: the server's binding must not outlive it.
         const refused = error instanceof ScanApiError && error.status >= 400 && error.status < 500;

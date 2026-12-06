@@ -208,9 +208,7 @@ export function StaffPanel({
       ids={IDS}
       purpose="sheet"
       phase={screen.challenge ? 'pin' : 'read'}
-      challenge={
-        screen.challenge ? { id: screen.challenge, expiresAt: Number.MAX_SAFE_INTEGER } : null
-      }
+      challenge={screen.challenge}
       allowStaffPin
       ways={ways}
       busy={screen.busy}

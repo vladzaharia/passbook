@@ -183,9 +183,7 @@ export function KioskStage({
                 ? opens
                 : v.screen === 'locked'
                   ? KIOSK_COPY.findMe.lockedNote
-                  : v.screen === 'see_desk' && v.staffNote
-                    ? KIOSK_COPY.approve[v.staffNote === 'locked' ? 'locked' : 'notAccepted']
-                    : null
+                  : null
             }
             brand={brand}
             dispatch={dispatch}

@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
+import { BADGE_IN_COPY } from '../../../../shared/copy/staff-sheet.ts';
 import { KIOSK_CASES } from '../../visual-kiosk.tsx';
 import type { KioskState } from '../types.ts';
 import { KioskStage } from './kiosk-stage.tsx';
@@ -25,9 +26,8 @@ describe('see-desk', () => {
     expect(glyph?.getAttribute('aria-hidden')).toBe('true');
     const text = screen.getByTestId('kiosk-slate').textContent ?? '';
     for (const w of [
-      ...Object.values(KIOSK_COPY.approve.reason),
-      KIOSK_COPY.approve.admit,
-      KIOSK_COPY.approve.notAccepted,
+      ...Object.values(BADGE_IN_COPY.approve.reason),
+      BADGE_IN_COPY.approve.admit,
       KIOSK_COPY.staff.badgePinTitle,
     ])
       expect(text).not.toContain(w);
@@ -45,8 +45,9 @@ describe('see-desk', () => {
         />,
       );
       const text = container.textContent ?? '';
-      expect(text).toContain(KIOSK_COPY.approve[note === 'locked' ? 'locked' : 'notAccepted']);
-      for (const w of [...Object.values(KIOSK_COPY.approve.reason), KIOSK_COPY.approve.admit])
+      expect(text).toContain(KIOSK_COPY.failure.seeDesk);
+      expect(text).not.toMatch(/pin|wrong|many|locked|not accepted|badge|attempt/i);
+      for (const w of [...Object.values(BADGE_IN_COPY.approve.reason), BADGE_IN_COPY.approve.admit])
         expect(text).not.toContain(w);
       unmount();
     }

@@ -1,11 +1,12 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
+import { BADGE_IN_COPY } from '../../../../shared/copy/staff-sheet.ts';
 import { fresh, T0 } from '../fixtures.test-support.ts';
 import type { KioskScreen } from '../types.ts';
 import { ApprovePanel } from './approve-panel.tsx';
 
-const A = KIOSK_COPY.approve;
+const A = BADGE_IN_COPY.approve;
 afterEach(cleanup);
 type Approve = Extract<KioskScreen, { s: 'approve' }>;
 const GUEST = { name: 'Sam P.', passType: 'Day pass', reason: 'full' as const };

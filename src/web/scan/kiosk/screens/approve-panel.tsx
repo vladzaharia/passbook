@@ -1,4 +1,3 @@
-import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { BADGE_IN_COPY } from '../../../../shared/copy/staff-sheet.ts';
 import { formatTime } from '../../../lib/format.ts';
 import { BadgeIn } from '../../staff-sheet/badge-in.tsx';
@@ -10,7 +9,7 @@ import type { KioskScreen, KioskState } from '../types.ts';
 import type { Dispatch } from './kiosk-chrome.tsx';
 import '../../staff-sheet/badge-in.css';
 
-const A = KIOSK_COPY.approve;
+const A = BADGE_IN_COPY.approve;
 type Approve = Extract<KioskScreen, { s: 'approve' }>;
 const IDS = {
   back: 'kiosk-approve-back',

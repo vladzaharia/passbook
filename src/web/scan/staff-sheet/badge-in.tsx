@@ -79,7 +79,7 @@ export function BadgeIn({
     onFull: onPin,
   });
   const title = asking ? KIOSK_COPY.staff.badgePinTitle : TITLES[purpose];
-  const line = stale ? KIOSK_COPY.approve.stale : error;
+  const line = stale ? BADGE_IN_COPY.approve.stale : error;
   return (
     <SheetFrame
       testId={testId}

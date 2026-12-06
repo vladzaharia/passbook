@@ -117,7 +117,7 @@ export type KioskScreen =
       /** "{name} · {role}", the one place a staff name shows. */
       who: { name: string; role: string } | null;
       /** A badge read that needs the personal PIN: the pad answers it. */
-      challenge: string | null;
+      challenge: { id: string; expiresAt: number } | null;
       touchedAt: number;
     };
 
@@ -197,7 +197,7 @@ export type KioskEvent = { now: number } & (
   | { type: 'staffPin'; pin: string }
   | { type: 'staffIn'; epoch: number; who: { name: string; role: string } }
   | { type: 'staffFail'; epoch: number; error: string }
-  | { type: 'staffChallenge'; epoch: number; challenge: string }
+  | { type: 'staffChallenge'; epoch: number; challenge: string; expiresAt: number }
   | { type: 'approvePin'; pin: string }
   | { type: 'approveAdmit' }
   | { type: 'approveFail'; epoch: number; error: string }

@@ -9,4 +9,16 @@ export const BADGE_IN_COPY = {
   tapOrShow: 'Tap or show your badge',
   orPin: 'or enter your PIN',
   thisGuest: 'This guest',
+  approve: {
+    admit: 'Admit anyway',
+    cancel: 'Cancel',
+    stale: 'Scan the badge again',
+    at: 'at {time}',
+    reason: {
+      already_done: 'Already checked in',
+      still_inside: 'Still inside',
+      full: 'Full right now',
+      outside_hours: 'Outside hours',
+    },
+  },
 } as const;
