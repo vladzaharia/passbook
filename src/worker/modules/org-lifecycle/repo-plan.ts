@@ -102,6 +102,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('pass_bulk_runs'),
   inOrg('pass_bulk_locks'),
   inOrg('pass_views'),
+  inOrg('rehearsal_practice'),
   inOrg('template_imports'),
   inOrg('workflow_runs'),
   inOrg('identity_runs'),
