@@ -61,10 +61,17 @@ export const ROWS_V1_B: readonly PricingRow[] = [
     T,
     T,
   ]),
-  door('Operator', [F, ad('desk-approvals'), T, T, T, T]),
-  door('Marquee', [F, ad('customer-screen'), T, T, T, T]),
-  door('Lobby', [F, ad('self-check-in'), T, T, T, T], F),
-  door('Lobby walk-ins and waivers', [F, ad('kiosk-walk-ins'), ad('kiosk-walk-ins'), T, T, T], F),
+  { ...door('Operator', [F, ad('desk-approvals'), T, T, T, T]), iconKey: 'desk-console' },
+  { ...door('Marquee', [F, ad('customer-screen'), T, T, T, T]), iconKey: 'customer-facing-screen' },
+  { ...door('Lobby', [F, ad('self-check-in'), T, T, T, T], F), iconKey: 'self-check-in-kiosk' },
+  {
+    ...door(
+      'Lobby walk-ins and waivers',
+      [F, ad('kiosk-walk-ins'), ad('kiosk-walk-ins'), T, T, T],
+      F,
+    ),
+    iconKey: 'kiosk-walk-ins-and-waivers',
+  },
   door('Zones and gates', [1, 3, 5, 25, 100, null]),
   door('Design what staff see for each pass', [
     preset,
