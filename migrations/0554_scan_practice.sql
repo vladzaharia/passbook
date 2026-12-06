@@ -15,6 +15,8 @@ CREATE TABLE scan_practice_kits (
   FOREIGN KEY (test_session_id, org_id) REFERENCES scanning_sessions (id, org_id) ON DELETE CASCADE
 );
 CREATE INDEX scan_practice_kits_org ON scan_practice_kits (org_id);
+CREATE INDEX scan_practice_kits_live_session ON scan_practice_kits (live_session_id, org_id);
+CREATE INDEX scan_practice_kits_test_session ON scan_practice_kits (test_session_id, org_id);
 
 -- A persona pass. `staff_id` NULL with `slot` 0 is a shared printed pass. A person's own pass (Taylor, Avery)
 -- starts as a spare (`staff_id` NULL, `slot` 1..n) that a console sync makes; the scanner claims one for the

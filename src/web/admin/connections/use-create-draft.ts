@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { RecipeId } from '@/shared/contracts/connections.ts';
+import { onMissingWorks } from '@/shared/contracts/connections-on-missing.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
 import { useOrgOptions } from '../../lib/search.ts';
 import { fromRows, type MappingRow } from '../mapping/mapping.ts';
 import { targetsOf } from '../mapping/mapping-editor.tsx';
 import { describeSchema, flatFields } from '../passes/schema-form/index.ts';
+import { cleanValues } from '../passes/schema-form/schema-values.ts';
 import { useConnector, useConnectors } from './api.ts';
+import { nestValues } from './config-schema.ts';
 import { buildTiles, type ConnectorTile, OUTBOUND, tileKey } from './connector-tiles.ts';
 import type { SecretOrigin } from './create-wizard-steps.ts';
 import { useUploadDraft } from './files/use-upload-draft.ts';
 import { takeConnectionPrefill, wizardStart } from './import-handoff.ts';
-import { type Lifecycle, lifecycleError } from './lifecycle-fields.tsx';
+import { type Lifecycle, lifecycleError, withOnMissing } from './lifecycle-fields.tsx';
 import { useWizardObjects } from './objects-step.tsx';
 import { useRestSample } from './rest/use-mapping-seed.ts';
 import { useRecipeSetup } from './setup-api.ts';
@@ -50,7 +53,13 @@ export function useCreateDraft(source: string | undefined, onPicked: () => void)
   const [draft, setDraft] = useState<ConfigDraft>(start.draft);
   const [test, onTested] = useTestOutcome({ orgId, scope, current: currentScope, type, draft });
   const [rows, setRows] = useState<MappingRow[]>(start.rows);
-  const [life, setLife] = useState<Lifecycle>(start.life);
+  const [lifeState, setLife] = useState<Lifecycle>(start.life);
+  const keepOnly = !onMissingWorks(
+    type ?? '',
+    nestValues(cleanValues(draft.config)),
+    lifeState.mode,
+  );
+  const life = useMemo(() => withOnMissing(lifeState, !keepOnly), [lifeState, keepOnly]);
   const [outbound, setOutbound] = useState(false);
   const [deleteOnVoid, setDeleteOnVoid] = useState(false);
   const connector = useConnector(type === OUTBOUND ? undefined : type, orgId);
@@ -167,6 +176,7 @@ export function useCreateDraft(source: string | undefined, onPicked: () => void)
     lockedTile,
     lastPick,
     pickTile,
+    keepOnly,
     lifeError: lifecycleError(life),
     defaultMinutes: info ? Math.round(info.defaults.intervalSeconds / 60) : undefined,
   };
