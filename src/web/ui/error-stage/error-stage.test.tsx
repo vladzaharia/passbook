@@ -24,6 +24,7 @@ function mediaList(query: string) {
 }
 
 let destroys: ReturnType<typeof vi.fn>[];
+let leaves: ReturnType<typeof vi.fn>[];
 
 beforeEach(() => {
   schemes = new Set();
@@ -31,14 +32,17 @@ beforeEach(() => {
   dark = false;
   reduce = false;
   destroys = [];
+  leaves = [];
   document.documentElement.removeAttribute('data-theme');
   vi.stubGlobal('matchMedia', mediaList);
   window.matchMedia = mediaList as never;
   mountErrorStage.mockReset();
   mountErrorStage.mockImplementation(() => {
     const destroy = vi.fn();
+    const leave = vi.fn();
     destroys.push(destroy);
-    return { destroy };
+    leaves.push(leave);
+    return { destroy, leave };
   });
 });
 afterEach(() => {
@@ -115,5 +119,18 @@ describe('ErrorStage', () => {
     unmount();
     expect(destroys[1]).toHaveBeenCalledTimes(1);
     expect(schemes.size).toBe(0);
+  });
+
+  it('tucks the scene out on unmount, and only then', async () => {
+    document.documentElement.dataset.theme = 'light';
+    const { unmount } = render(<ErrorStage slug="not-found" />);
+    await act(async () => {
+      document.documentElement.dataset.theme = 'dark';
+    });
+    expect(leaves[0]).not.toHaveBeenCalled();
+    expect(leaves[1]).not.toHaveBeenCalled();
+    unmount();
+    expect(leaves[1]).toHaveBeenCalledTimes(1);
+    expect(leaves[0]).not.toHaveBeenCalled();
   });
 });

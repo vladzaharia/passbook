@@ -160,4 +160,79 @@ describe('mountErrorStage', () => {
     await vi.waitFor(() => expect(s.stage.querySelector('.es')).toBeNull());
     expect(s.stage.hasAttribute('data-live')).toBe(false);
   });
+
+  describe('leave', () => {
+    async function live(handle: object) {
+      const s = setup();
+      s.mount.mockImplementation((el: Element) => {
+        const root = document.createElement('div');
+        root.className = 'es';
+        el.append(root);
+        return { destroy: s.destroy, ...handle };
+      });
+      const parent = document.createElement('div');
+      parent.append(s.stage);
+      const stage = mountErrorStage(s.stage, 'not-found', {
+        theme: 'light',
+        reduced: false,
+        afterPaint: s.afterPaint,
+        importers: s.importers,
+      });
+      s.paint();
+      await vi.waitFor(() => expect(s.mount).toHaveBeenCalled());
+      return { s, stage };
+    }
+
+    it('lifts the scene into an overlay, tucks, then removes the overlay and destroys the scene', async () => {
+      let done = () => {};
+      const tuck = vi.fn((fn: () => void) => {
+        done = fn;
+      });
+      const { s, stage } = await live({ leave: tuck });
+      stage.leave();
+      const ghost = document.body.querySelector('.ec-stage-leaving');
+      expect(ghost?.querySelector('.es')).not.toBeNull();
+      expect(s.stage.querySelector('.es')).toBeNull();
+      expect(s.stage.hasAttribute('data-live')).toBe(false);
+      expect(tuck).toHaveBeenCalledTimes(1);
+      expect(s.destroy).not.toHaveBeenCalled();
+      stage.destroy();
+      expect(s.destroy).not.toHaveBeenCalled();
+      done();
+      expect(s.destroy).toHaveBeenCalledTimes(1);
+      expect(document.body.querySelector('.ec-stage-leaving')).toBeNull();
+    });
+
+    it('is a plain destroy when no scene is live', () => {
+      const s = setup();
+      const stage = mountErrorStage(s.stage, 'not-found', {
+        theme: 'light',
+        reduced: false,
+        afterPaint: s.afterPaint,
+        importers: s.importers,
+      });
+      stage.leave();
+      expect(s.cancel).toHaveBeenCalled();
+      expect(document.body.querySelector('.ec-stage-leaving')).toBeNull();
+    });
+
+    it('is a plain destroy when the scene cannot tuck', async () => {
+      const { s, stage } = await live({});
+      stage.leave();
+      expect(s.destroy).toHaveBeenCalledTimes(1);
+      expect(document.body.querySelector('.ec-stage-leaving')).toBeNull();
+    });
+
+    it('does nothing under reduced motion', () => {
+      const s = setup();
+      const stage = mountErrorStage(s.stage, 'not-found', {
+        theme: 'light',
+        reduced: true,
+        afterPaint: s.afterPaint,
+        importers: s.importers,
+      });
+      expect(() => stage.leave()).not.toThrow();
+      expect(document.body.querySelector('.ec-stage-leaving')).toBeNull();
+    });
+  });
 });

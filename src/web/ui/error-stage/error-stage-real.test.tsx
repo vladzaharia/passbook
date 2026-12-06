@@ -43,7 +43,7 @@ afterEach(() => {
 });
 
 describe('ErrorStage with the real loader under StrictMode', () => {
-  it('leaves one root and one loop after the double mount, and nothing after unmount', async () => {
+  it('leaves one root and one loop after the double mount, and nothing once the tuck is over', async () => {
     const { container, unmount } = render(
       <StrictMode>
         <ErrorStage slug="not-found" />
@@ -58,7 +58,49 @@ describe('ErrorStage with the real loader under StrictMode', () => {
     expect(container.querySelectorAll('.es')).toHaveLength(1);
     expect(pending.size).toBe(1);
     unmount();
+    act(() => advance(24));
     expect(document.querySelectorAll('.es')).toHaveLength(0);
     expect(pending.size).toBe(0);
+  });
+
+  it('inflates the Buddy in and tucks the stage out on unmount, with nothing left behind', async () => {
+    const { container, unmount } = render(<ErrorStage slug="not-found" />);
+    await act(async () => {
+      advance(2);
+    });
+    await waitFor(() => expect(container.querySelectorAll('.es')).toHaveLength(1));
+    // The Buddy's first pop-up starts flat and fills out; once Inflate is over it is at rest height.
+    const heights: number[] = [];
+    for (let i = 0; i < 120; i++) {
+      act(() => advance(1));
+      const body = container.querySelector<SVGElement>('.es-b [data-bd]');
+      const m = /scale\(([\d.]+) ([\d.]+)\)/.exec(body?.getAttribute('transform') ?? '');
+      if (m) heights.push(Number(m[2]));
+    }
+    expect(Math.min(...heights)).toBeLessThan(0.5);
+    unmount();
+    const ghost = document.body.querySelector('.ec-stage-leaving');
+    expect(ghost?.querySelectorAll('.es')).toHaveLength(1);
+    act(() => advance(24));
+    expect(document.body.querySelector('.ec-stage-leaving')).toBeNull();
+    expect(document.querySelectorAll('.es')).toHaveLength(0);
+    expect(pending.size).toBe(0);
+  });
+
+  it('removes the overlay by timer when frames stop, as in a hidden tab', async () => {
+    const { container, unmount } = render(<ErrorStage slug="not-found" />);
+    await act(async () => {
+      advance(2);
+    });
+    await waitFor(() => expect(container.querySelectorAll('.es')).toHaveLength(1));
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      unmount();
+      expect(document.body.querySelector('.ec-stage-leaving')).not.toBeNull();
+      act(() => vi.advanceTimersByTime(400));
+      expect(document.body.querySelector('.ec-stage-leaving')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

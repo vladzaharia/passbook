@@ -58,6 +58,11 @@
     heavy: bez(0.7, 0, 0.84, 0), // reluctant start: a sag, a sink
     settle: (t) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.exp(-6 * t) * cos(3 * PI * t)), // arrives fast and rings down
   };
+  // The Buddy's entrance, Inflate, and its goodbye, Tuck: the same beats as src/web/lib/brand-timing.ts (BUDDY_PACE 0.75, TUCK_MS 280) and brand-motion/buddy.ts.
+  const POP = (t) => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2;
+  const EMPH = bez(0.05, 0.7, 0.1, 1);
+  const IS = 1 / 0.75, IN_OPEN = 140 + 620 * IS, IN_END = IN_OPEN + 140, TUCK_MS = 280;
+  const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
   const rel = (d) => (v) => v + d;
   const mix = (a, b, t) => {
     if (typeof a === 'number') return a + (b - a) * t;
@@ -255,6 +260,7 @@
     this.rng = o.rng || Math.random;
     this.own = prng(0x9e3779b1); // the rig's own dice, so new life never shifts a scene's seeded sequence
     this.calm = !!o.calm; // a still: no blink and no dart may be caught mid-way
+    this.ig = this.calm || o.noIn ? IN_END : 0; // ms of Inflate played since it first showed; a still, or a rebuild after a resize, has none
     const z3 = () => [0, 0, 0, 0];
     this.st = { px: 0, py: 0, pr: 0, has: false, vx: 0, vy: 0, vr: 0, sw: z3(), sv: z3(), rw: z3(), rv: z3(), ph: 0, gx: 0, gy: 0, bt: 1400, bl: 0, bd: 150, bz: 0.92, b2: 0, since: 9999,
       fa: z3(), fav: z3(), ta: z3(), fr: z3(), frv: z3(), tr: z3(), da: z3(), dr: z3(), jq: 0, jv: 0, lkx: 0, lky: 0, lk: 0, dx: 0, dy: 0, dt: 900, dh: 0 };
@@ -361,6 +367,19 @@
       } else if (st.b2 > 0) { st.b2 -= dt; if (st.b2 <= 0) { st.bd = st.bl = 130; st.bz = 0.92; st.since = 0; } }
       else if (st.lk > 1.5 && st.since > 520 && st.bl <= 0) { st.bd = st.bl = 120; st.bz = 0.9; st.since = 0; st.lk = 0; }
       if (st.bl > 0 && !this.calm) { st.bl -= dt; this._blink = 1 - sin(PI * clamp(1 - st.bl / st.bd, 0, 1)) * st.bz * p.blink; } else { this._blink = 1; if (this.calm) st.bl = 0; }
+      // Inflate, once, when the Buddy first shows: it springs up from flat, the passes unfold, the eyes open. Laid over the scene's own pose.
+      if (this.ig < IN_END && p.o >= 0.02) {
+        const u = (this.ig += dt);
+        p.o *= EASE.out(seg(u, 0, 120));
+        const e = POP(seg(u, 140, 140 + 380 * IS));
+        p.sx *= lerp(1.16, 1, e); p.sy *= lerp(0.18, 1, e);
+        for (const [i, n] of [1, 3, 2].entries()) {
+          const f = POP(seg(u, 140 + (280 + i * 50) * IS, 140 + (620 + i * 50) * IS));
+          if (n !== 2) p['a' + n] *= f;
+          p['r' + n] -= 16 * (1 - f);
+        }
+        p.eo *= EMPH(seg(u, IN_OPEN, IN_END));
+      }
     },
     render() {
       const p = this.p, k = this.k, e = this.e, s = this.svg.style;
@@ -530,7 +549,7 @@
     root.className = 'es'; root.dataset.theme = theme; root.dataset.scene = slug;
     host.appendChild(root);
     const ptr = { x: 0, y: 0, on: false };
-    let S = null, t = 0, speed = opts.speed || 1, raf = 0, last = 0, dead = false, shown = true, tabOn = !doc.hidden, rsz = 0, lk = '';
+    let skipIn = false, lv = -1, lvTimer = 0, lvDone = null, S = null, t = 0, speed = opts.speed || 1, raf = 0, last = 0, dead = false, shown = true, tabOn = !doc.hidden, rsz = 0, lk = '';
     const stat = { n: 0, sum: 0, max: 0 };
     // Injected clock: tests drive time with their own now/raf/caf; the app uses the browser's.
     const clock = opts.now || (() => performance.now()), rafFn = opts.raf || ((fn) => requestAnimationFrame(fn)), cafFn = opts.caf || ((id) => cancelAnimationFrame(id));
@@ -548,7 +567,7 @@
         root, L, C, dark: theme === 'dark', reduced, rng, tl: s.tl, ptr,
         add(spec, o) { const p = new Prop(root, spec, o); s.things.push(p); return p; },
         bg(css, html) { const d = doc.createElement('div'); d.className = 'es-bg'; d.style.cssText = css || ''; if (html) d.innerHTML = html; root.appendChild(d); return d; },
-        buddy(o) { o = o || {}; const b = new Buddy(root, L.k * (o.scale || 1), Object.assign({ rng, calm: reduced }, o)); s.things.push(b); s.buddy = b; return b; },
+        buddy(o) { o = o || {}; const b = new Buddy(root, L.k * (o.scale || 1), Object.assign({ rng, calm: reduced, noIn: skipIn }, o)); s.things.push(b); s.buddy = b; return b; },
         fx(z, cap) { return (s.fx = new Fx(root, L.W, L.H, z, cap)); },
         // Start a gag from the scene's own tap targets (a name from the pool or extra, or { name, fn }); ignored until the story has played.
         play(gag) { if (S !== s || reduced || t < def.rest) return false; const q = typeof gag === 'string' ? gagBy(gag) : gag; if (q) { s.pending = q; wake(); } return !!q; },
@@ -603,6 +622,12 @@
       }
       if (s.api.frame) s.api.frame(t, dt, s.ep ? t - s.epT0 : -1, s.ep ? s.ep.name : '');
       for (const th of s.things) if (th.update) th.update(dt, t, manual ? null : ptr);
+      if (lv >= 0) { // Tuck: the Buddy shrinks to its foot and the stage fades with it
+        lv += dt;
+        const e = EASE.in(seg(lv, 0, TUCK_MS));
+        for (const th of s.things) if (th.ig != null) { th.p.sx *= lerp(1, 0.6, e); th.p.sy *= lerp(1, 0.6, e); th.p.o *= 1 - e; }
+        root.style.opacity = 1 - e;
+      }
       if (!quiet) for (const th of s.things) th.render();
       if (s.fx) s.fx.step(dt, quiet);
     }
@@ -624,6 +649,7 @@
       step(dt, false);
       const c = clock() - a;
       stat.n++; stat.sum += c; if (c > stat.max) stat.max = c;
+      if (lv >= TUCK_MS && lvDone) { lvDone(); return; }
       run();
     }
     function run() { if (!raf && !dead && !manual && !reduced && shown && tabOn) { raf = rafFn(tick); } }
@@ -652,9 +678,9 @@
     const ro = g.ResizeObserver ? new ResizeObserver(() => {
       if (sizeKey() === lk) return;
       clearTimeout(rsz);
-      rsz = setTimeout(() => { if (dead) return; if (reduced) still(); else { seek(Math.min(t, def.rest)); wake(); } }, 120);
+      rsz = setTimeout(() => { if (dead || lv >= 0) return; if (reduced) still(); else { skipIn = true; seek(Math.min(t, def.rest)); wake(); } }, 120);
     }) : null;
-    function teardown() { dead = true; cafFn(raf); raf = 0; clearTimeout(rsz); if (io) io.disconnect(); if (ro) ro.disconnect(); doc.removeEventListener('visibilitychange', onVis); g.removeEventListener('pointermove', onMove); g.removeEventListener('pointerdown', onDown); doc.documentElement.removeEventListener('pointerleave', onOut); if (root.__taps) { g.removeEventListener('pointerdown', root.__taps); root.__taps = null; } root.remove(); }
+    function teardown() { dead = true; cafFn(raf); raf = 0; clearTimeout(rsz); clearTimeout(lvTimer); if (io) io.disconnect(); if (ro) ro.disconnect(); doc.removeEventListener('visibilitychange', onVis); g.removeEventListener('pointermove', onMove); g.removeEventListener('pointerdown', onDown); doc.documentElement.removeEventListener('pointerleave', onOut); if (root.__taps) { g.removeEventListener('pointerdown', root.__taps); root.__taps = null; } root.remove(); }
     try {
       start();
       if (ro) { ro.observe(root); if (opts.cardEl) ro.observe(opts.cardEl); }
@@ -662,7 +688,9 @@
 
     return {
       destroy: teardown,
-      replay() { if (reduced) still(); else { seek(0); wake(); } },
+      replay() { if (reduced) still(); else { skipIn = false; seek(0); wake(); } },
+      // Tuck out, then done(): TUCK_MS of the loop, or a timer when the tab is hidden. The caller destroys after.
+      leave(done) { if (dead || lv >= 0) return; lv = 0; lvDone = () => { lvDone = null; done(); }; clearTimeout(rsz); lvTimer = setTimeout(lvDone, TUCK_MS + 40); wake(); },
       setSpeed(v) { speed = v; },
       seek, advance(ms) { const st = 1000 / 60; let n = Math.round(ms / st); while (n-- > 0) step(st, n > 0); },
       play(name) { const q = gagBy(name); if (q) { if (t < def.rest) seek(def.rest + 20); S.pending = q; wake(); } },

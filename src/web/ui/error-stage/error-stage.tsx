@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ErrorSlug } from '@/shared/errors/slugs.ts';
 import { mountErrorStage } from './mount-stage.ts';
 import { sceneFor } from './scene-map.ts';
@@ -72,11 +72,19 @@ export function ErrorStage({ slug }: { slug: ErrorSlug }) {
   const ref = useRef<HTMLDivElement>(null);
   const scene = sceneFor(slug);
   const { theme, reduced } = useStageEnv();
+  const stageRef = useRef<ReturnType<typeof mountErrorStage> | null>(null);
+  // A real unmount (the user left the page) tucks the live scene out in an overlay; a theme, motion or slug change
+  // only rebuilds it. Layout cleanups run before React removes the stage node, so the scene can still be lifted out.
+  useLayoutEffect(() => () => stageRef.current?.leave(), []);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const stage = mountErrorStage(el, slug, { theme, reduced });
-    return () => stage.destroy();
+    stageRef.current = stage;
+    return () => {
+      stage.destroy();
+      if (stageRef.current === stage) stageRef.current = null;
+    };
   }, [slug, theme, reduced]);
   return (
     <div ref={ref} className="ec-stage" data-error-stage={slug} aria-hidden="true">
