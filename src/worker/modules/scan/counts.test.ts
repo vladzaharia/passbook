@@ -63,9 +63,10 @@ describe('event expected-count cache authority', () => {
         'event totals',
         ...(principal === 'admission' ? [] : ['cache CAS']),
         'expected fallback',
+        ...(principal === 'admin' ? ['identified'] : []),
       ];
       // An admission-selected event has no captured epoch: it is counted, never cached.
-      const stmtCount = principal === 'admission' ? 4 : 5;
+      const stmtCount = principal === 'admission' ? 4 : principal === 'admin' ? 6 : 5;
       for (const guarded of [false, true]) {
         const guard = guarded ? await csrfFence(actor) : undefined;
         const captured: { sql: string; params: unknown[] }[] = [];

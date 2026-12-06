@@ -9,6 +9,13 @@ import {
   ScanRecordSchema,
   ScanUndoRequestSchema,
 } from '../../../shared/contracts/index.ts';
+import {
+  ScanActivityFeedSchema,
+  ScanActivityListSchema,
+  ScanIdentifyFeedSchema,
+  ScanIdentifyListSchema,
+  ScanIdentifyRowSchema,
+} from '../../../shared/contracts/scan-identify.ts';
 import { assertOrgAccess, modeOf, type SessionAuth } from '../../platform/auth.ts';
 import { limitBody } from '../../platform/body-limit.ts';
 import type { AppBindings } from '../../platform/context.ts';
@@ -38,6 +45,12 @@ import {
   scanRecord,
   UNDO_MAX_MS,
 } from './feed.ts';
+import {
+  identifyRecord,
+  listConsoleActivity,
+  listKeyActivity,
+  loadIdentifyOrg,
+} from './feed-identifies.ts';
 
 import { consoleUndo } from './undo.ts';
 
@@ -91,14 +104,22 @@ export function createScansRoutes(deps: { undo: ConsoleUndo }) {
     {
       method: 'get',
       path: '/',
-      summary: 'List scans (admins) or the scan feed (API keys with scans:read)',
+      summary:
+        'List scans (admins) or the scan feed (API keys with scans:read); `kind` adds identifies',
       query: ScanListQuerySchema,
-      response: z.union([ScanRecordListSchema, ScanFeedSchema]),
+      response: z.union([
+        ScanRecordListSchema,
+        ScanFeedSchema,
+        ScanIdentifyListSchema,
+        ScanIdentifyFeedSchema,
+        ScanActivityListSchema,
+        ScanActivityFeedSchema,
+      ]),
     },
     async (c) => {
       const ctx = serviceContext(c);
       const auth = c.var.auth;
-      const query = c.req.valid('query');
+      const { kind, ...query } = c.req.valid('query');
       const filter = {
         ...query,
         from: query.createdAfter ?? query.from,
@@ -114,6 +135,8 @@ export function createScansRoutes(deps: { undo: ConsoleUndo }) {
         // An org-scoped key sees its org; a platform key may name one.
         const orgId = auth.orgId ?? query.orgId;
         if (query.orgId) assertOrgAccess(auth, query.orgId);
+        if (kind !== 'scan')
+          return c.json(await listKeyActivity(ctx, auth, { ...filter, orgId }, kind));
         return c.json(await listScanFeed(ctx, auth, { ...filter, orgId }));
       }
       if (auth?.kind !== 'session') throw new UnauthenticatedError();
@@ -121,6 +144,8 @@ export function createScansRoutes(deps: { undo: ConsoleUndo }) {
         throw new ValidationError('Select an organization to list scans.', [], 'ORG_REQUIRED');
       const authority = await scanAuthority(ctx, auth, query.orgId, 'scanning:read');
       if (!authority) return c.json({ items: [], nextCursor: null });
+      if (kind !== 'scan')
+        return c.json(await listConsoleActivity(ctx, auth, authority, filter, kind));
       return c.json(await listScanRecords(ctx, auth, authority, filter));
     },
   );
@@ -148,6 +173,27 @@ export function createScansRoutes(deps: { undo: ConsoleUndo }) {
           'cache-control': 'no-store',
         },
       });
+    },
+  );
+  register(
+    routes,
+    TAG,
+    {
+      method: 'get',
+      path: '/identifies/{id}',
+      summary: 'Get an identify',
+      params: IdParamSchema,
+      response: ScanIdentifyRowSchema,
+    },
+    async (c) => {
+      const session = c.var.auth;
+      if (session?.kind !== 'session') throw new UnauthenticatedError();
+      const ctx = serviceContext(c);
+      const id = c.req.valid('param').id;
+      const orgId = await loadIdentifyOrg(ctx, id);
+      const authority = orgId ? await scanAuthority(ctx, session, orgId, 'scanning:read') : null;
+      if (!authority) throw new NotFoundError('Scan not found.', 'SCAN_NOT_FOUND');
+      return c.json(await identifyRecord(ctx, session, authority, id));
     },
   );
   register(

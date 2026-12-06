@@ -2,10 +2,12 @@ import type { ScanCounts } from '../../../shared/contracts/scan.ts';
 import type { SqlValue } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './guard.ts';
+import { mayIdentify } from './identify-scope.ts';
 import {
   expectedCountAfterCacheStmt,
   expectedCountFromResults,
   expectedCountStmt,
+  identifiedTodayStmt,
   managersStmt,
   setExpectedStmt,
   todayStmt,
@@ -126,6 +128,7 @@ function buildCounts(
   const sessionId = actor.scanningSession?.id;
   // An event has its own totals, and one pass type would repeat the total.
   const byType = !event && templateIds.length !== 1;
+  const identifies = mayIdentify(actor);
   // The scanner's config epoch, not its `updated_at`: a staff sign-in, sign-out or idle unbind must not
   // make the door drop its offline list. A hash, not a sum, so a newer epoch cannot cancel an older event.
   const configRev = hash53(
@@ -137,6 +140,7 @@ function buildCounts(
   let asOf = ctx.clock.now();
   let prepared: D1PreparedStatement[] | undefined;
   let typeAt = -1;
+  let identifiedAt = -1;
   return {
     get stmts() {
       if (!prepared) {
@@ -165,6 +169,10 @@ function buildCounts(
               : todayByTypeStmt(db, actorKey, orgId, mode, since),
           );
         }
+        if (identifies) {
+          identifiedAt = prepared.length;
+          prepared.push(identifiedTodayStmt(db, actorKey, orgId, mode, since));
+        }
       }
       return prepared;
     },
@@ -192,7 +200,13 @@ function buildCounts(
             })),
           }
         : {};
-      return { counts: { today, event: eventCounts, ...types, asOf, configRev }, approvals };
+      const identified = identifies
+        ? { identified: rowOf<{ n: number }>(results[identifiedAt])?.n ?? 0 }
+        : {};
+      return {
+        counts: { today, event: eventCounts, ...types, ...identified, asOf, configRev },
+        approvals,
+      };
     },
   };
 }
