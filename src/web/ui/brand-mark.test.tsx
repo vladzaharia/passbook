@@ -54,7 +54,8 @@ describe('brand marks', () => {
   });
 
   it('switches to the small form under 16 px', () => {
-    const { container } = render(<BrandMark id="tag" size={14} />);
-    expect(container.querySelector('circle, path[d*="1.15"]')).not.toBeNull();
+    const paths = (size: number) =>
+      render(<BrandMark id="quadcode" size={size} />).container.querySelectorAll('path').length;
+    expect(paths(14)).toBeLessThan(paths(24));
   });
 });
