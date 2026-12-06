@@ -18,11 +18,11 @@ describe('scene map', () => {
     );
   });
 
-  it('has a source file and four stills for each scene', () => {
+  it('has a source file and six stills for each scene', () => {
     for (const slug of SCENE_SLUGS) {
       expect(existsSync(resolve(root, `assets/error-scenes/scenes/${slug}.js`)), slug).toBe(true);
       for (const theme of ['light', 'dark'])
-        for (const size of ['wide', 'narrow'])
+        for (const size of ['wide', 'mid', 'narrow'])
           expect(
             existsSync(resolve(root, `public/error-stills/${slug}-${theme}-${size}.png`)),
             `${slug} ${theme} ${size}`,

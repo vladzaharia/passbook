@@ -1249,7 +1249,20 @@
       "inputs": {
         "nfc": false,
         "externalReaders": false
-      }
+      },
+      "linked": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-a7bf8d702faa",
+          "name": "Front door",
+          "role": "scanner",
+          "online": false,
+          "lastScan": {
+            "verdict": "ok",
+            "reason": null,
+            "at": 1795570500000
+          }
+        }
+      ]
     }
   },
   "scan.getScanSession": {
@@ -1637,7 +1650,20 @@
       "inputs": {
         "nfc": false,
         "externalReaders": false
-      }
+      },
+      "linked": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-8a8e8dff591f",
+          "name": "Front door",
+          "role": "scanner",
+          "online": false,
+          "lastScan": {
+            "verdict": "ok",
+            "reason": null,
+            "at": 1795570500000
+          }
+        }
+      ]
     }
   },
   "scan.getScanStaff": {
@@ -2046,7 +2072,20 @@
       "inputs": {
         "nfc": false,
         "externalReaders": false
-      }
+      },
+      "linked": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-108d25dad527",
+          "name": "Front door",
+          "role": "scanner",
+          "online": false,
+          "lastScan": {
+            "verdict": "ok",
+            "reason": null,
+            "at": 1795570500000
+          }
+        }
+      ]
     }
   },
   "scan.deleteScanStaff": {
@@ -2434,7 +2473,20 @@
       "inputs": {
         "nfc": false,
         "externalReaders": false
-      }
+      },
+      "linked": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-98524b531238",
+          "name": "Front door",
+          "role": "scanner",
+          "online": false,
+          "lastScan": {
+            "verdict": "ok",
+            "reason": null,
+            "at": 1795570500000
+          }
+        }
+      ]
     }
   },
   "scan.postScanStaffPin": {
@@ -2824,7 +2876,20 @@
         "inputs": {
           "nfc": false,
           "externalReaders": false
-        }
+        },
+        "linked": [
+          {
+            "id": "0193a1b2-7c00-7000-8000-d0c946320afb",
+            "name": "Front door",
+            "role": "scanner",
+            "online": false,
+            "lastScan": {
+              "verdict": "ok",
+              "reason": null,
+              "at": 1795570500000
+            }
+          }
+        ]
       }
     }
   },
@@ -5556,7 +5621,20 @@
       "inputs": {
         "nfc": false,
         "externalReaders": false
-      }
+      },
+      "linked": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-23173dd17fd8",
+          "name": "Front door",
+          "role": "scanner",
+          "online": false,
+          "lastScan": {
+            "verdict": "ok",
+            "reason": null,
+            "at": 1795570500000
+          }
+        }
+      ]
     }
   },
   "scan.postScanDevicesByIdSignOut": {
@@ -6596,7 +6674,20 @@
       "inputs": {
         "nfc": false,
         "externalReaders": false
-      }
+      },
+      "linked": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-9ce8964dc90e",
+          "name": "Front door",
+          "role": "scanner",
+          "online": false,
+          "lastScan": {
+            "verdict": "ok",
+            "reason": null,
+            "at": 1795570500000
+          }
+        }
+      ]
     }
   },
   "scan.postScanStaffBadgePin": {
@@ -6988,7 +7079,20 @@
       "inputs": {
         "nfc": false,
         "externalReaders": false
-      }
+      },
+      "linked": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-7b43793b08e2",
+          "name": "Front door",
+          "role": "scanner",
+          "online": false,
+          "lastScan": {
+            "verdict": "ok",
+            "reason": null,
+            "at": 1795570500000
+          }
+        }
+      ]
     }
   },
   "scan.postScanStaffStepUp": {
@@ -7379,7 +7483,20 @@
       "inputs": {
         "nfc": false,
         "externalReaders": false
-      }
+      },
+      "linked": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-3e16346e4b25",
+          "name": "Front door",
+          "role": "scanner",
+          "online": false,
+          "lastScan": {
+            "verdict": "ok",
+            "reason": null,
+            "at": 1795570500000
+          }
+        }
+      ]
     }
   },
   "scan.postScanApprovalsOverride": {

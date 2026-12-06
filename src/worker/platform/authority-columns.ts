@@ -211,6 +211,8 @@ export const EPOCH_TABLES: EpochTable[] = [
       'badge_pin_changed_at',
       'pin_tag',
       'pin_reset_required',
+      // A preference for the camera at sign-in: no authority.
+      'camera_default',
       'pin_issued_at',
       'pin_issued_binding',
       'pin_issue_repeats',

@@ -2993,6 +2993,8 @@ __all__ = [
     "ScanSessionIdentify",
     "ScanSessionInputs",
     "ScanSessionLevels",
+    "ScanSessionLinkedItem",
+    "ScanSessionLinkedItemLastScan",
     "ScanSessionOfflineSeal",
     "ScanSessionOrKiosk",
     "ScanSessionOrKiosk2",
@@ -22536,6 +22538,7 @@ class ScanSession(_Model):
     noteSuggestions: _List[str] | None = None
     resultFrame: bool | None = None
     inputs: ScanSessionInputs | None = None
+    linked: _List[ScanSessionLinkedItem] | None = None
 
 class ScanSessionIdentify(_Model):
     allowed: bool
@@ -22548,6 +22551,18 @@ class ScanSessionInputs(_Model):
 class ScanSessionLevels(_Model):
     signIn: _Literal["low", "medium", "high", "top"] | str
     approve: _Literal["low", "medium", "high", "top"] | str
+
+class ScanSessionLinkedItem(_Model):
+    id: str
+    name: str
+    role: _Literal["scanner"] | str
+    online: bool
+    lastScan: ScanSessionLinkedItemLastScan | None = None
+
+class ScanSessionLinkedItemLastScan(_Model):
+    verdict: _Literal["ok", "out", "heads_up", "refused", "undone"] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    at: int
 
 class ScanSessionOfflineSeal(_Model):
     kid: str

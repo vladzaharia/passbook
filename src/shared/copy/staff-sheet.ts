@@ -6,8 +6,8 @@ export const STAFF_SHEET_COPY = {
 
 /** Words of the badge-first staff sheet, shared by every device that hosts it. */
 export const BADGE_IN_COPY = {
-  tapOrShow: 'Tap or show your badge',
-  orPin: 'or enter your PIN',
+  tapOrShow: 'BadgeIn',
+  orPin: 'Enter PIN',
   thisGuest: 'This guest',
   approve: {
     admit: 'Admit anyway',

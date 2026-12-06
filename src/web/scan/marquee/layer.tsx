@@ -1,134 +1,13 @@
-import {
-  CUSTOMER_COPY,
-  CUSTOMER_REASON_SUB,
-  type CustomerSub,
-} from '../../../shared/copy/scan-customer.ts';
-import { CustomerBuddy } from '../live/customer-buddy.tsx';
-import { figureSlots } from '../live/customer-draft.ts';
-import { ScanOrgLogo } from '../platform/scan-branding.tsx';
-import { SCREEN, SCREEN_ANONYMOUS, type ScreenTone } from '../result/screen-look.ts';
-import { ClockIcon, Glyph } from './glyphs.tsx';
-import { SLOT } from './slots.ts';
+import { Brand, Copy } from './chrome.tsx';
+import type { LayerContent } from './content.ts';
+import { Cue } from './cue.tsx';
+import { DEFAULT_READER_EDGE, welcomeOf } from './idle.ts';
+import { PausedBody } from './idle.tsx';
+import { layerHooks, PRESETS } from './presets/index.ts';
+import { ValidatorBody } from './validator.tsx';
+import { slotOf } from './words.ts';
 
-/** What one layer says. The old layer keeps its own copy of these while it leaves. */
-export interface LayerContent {
-  tone: ScreenTone;
-  replay: number;
-  brandName: string;
-  logoUrl: string | null;
-  title?: string | undefined;
-  draft?: { label: string; value: string } | undefined;
-  leaving?: boolean | undefined;
-  eyebrow?: string | undefined;
-  note?: string | undefined;
-  sub?: CustomerSub | undefined;
-}
-
-const stg = (i: number) => ({ '--i': i }) as React.CSSProperties;
-
-function Draft({
-  draft,
-  leaving,
-}: {
-  draft: { label: string; value: string };
-  leaving?: boolean | undefined;
-}) {
-  return (
-    <h1
-      className="cstage-draft"
-      data-testid="customer-draft"
-      aria-atomic="true"
-      {...(leaving ? { 'data-leaving': '' } : {})}
-    >
-      {draft.label ? (
-        <span className="cstage-draft-label" aria-hidden="true">
-          {draft.label}{' '}
-        </span>
-      ) : null}
-      <span className="sr-only">{`${draft.label} ${draft.value}`.trim()}</span>
-      <span className="cstage-draft-figure" aria-hidden="true">
-        {figureSlots(draft.value).map(({ char, slot }) => (
-          <span key={`${slot}-${char}`} className="cstage-digit">
-            {char}
-          </span>
-        ))}
-      </span>
-    </h1>
-  );
-}
-
-function Body({ c }: { c: LayerContent }) {
-  const look = SCREEN[c.tone];
-  const slot = SLOT[c.tone];
-  const anonymous = SCREEN_ANONYMOUS.includes(c.tone);
-  const allowed =
-    c.sub && (Object.values(CUSTOMER_REASON_SUB) as unknown[]).includes(c.sub) ? c.sub : '';
-  const words =
-    c.tone === 'failed'
-      ? CUSTOMER_COPY.refusedLine
-      : (anonymous ? undefined : c.title) || look.title;
-  const greet = anonymous ? '' : c.eyebrow;
-  const line = anonymous ? allowed || look.hint : c.note || look.hint;
-  switch (slot.kind) {
-    case 'idle':
-      return (
-        <div className="bdy">
-          <div className="tx">
-            <h1 className="hl">{words}</h1>
-          </div>
-          <div aria-hidden="true" className="cstage-buddy">
-            <CustomerBuddy className="cstage-buddy-art" status="ready" replay={c.replay} />
-          </div>
-        </div>
-      );
-    case 'reading':
-      return (
-        <div className="bdy">
-          <div className="ld" aria-hidden="true" />
-          <p className="eb late">{words}</p>
-        </div>
-      );
-    case 'review':
-      return (
-        <div className="bdy">
-          {c.draft ? (
-            <div className="rv">
-              {greet ? <p className="gw">{greet}</p> : null}
-              <Draft draft={c.draft} leaving={c.leaving} />
-              {line ? <p className="sb">{line}</p> : null}
-            </div>
-          ) : (
-            <>
-              <div className="ld" aria-hidden="true" />
-              <p className="eb late">{words}</p>
-            </>
-          )}
-        </div>
-      );
-    default:
-      return (
-        <div className="bdy">
-          {slot.glyph ? <Glyph name={slot.glyph} /> : null}
-          <div className="tx">
-            <h1 className="hl stg" style={stg(0)}>
-              {words}
-            </h1>
-            {greet ? (
-              <p className="gw stg" style={stg(1)}>
-                {greet}
-              </p>
-            ) : null}
-            {line ? (
-              <p className="ln stg" style={stg(2)}>
-                {slot.kind === 'in' ? <ClockIcon /> : null}
-                {line}
-              </p>
-            ) : null}
-          </div>
-        </div>
-      );
-  }
-}
+export type { LayerContent } from './content.ts';
 
 /**
  * One full-display layer: brand header, the verdict body, and the frame. The live one carries the
@@ -146,34 +25,50 @@ export function Layer({
   /** A leaving layer that sits on top of the new one while it fades. */
   over?: boolean;
 }) {
-  const slot = SLOT[c.tone];
+  const slot = slotOf(c);
+  const idle = slot.kind === 'idle';
+  const paused = idle && c.paused === true;
+  const edge = c.edge ?? DEFAULT_READER_EDGE;
+  const nfc = c.nfc ?? false;
+  // The cue is the content the preset's cue slot waits for; every preset draws it there.
+  const content: LayerContent =
+    idle && !paused
+      ? { ...c, title: welcomeOf(nfc, c.title), cue: c.cue ?? <Cue edge={edge} nfc={nfc} /> }
+      : c;
+  const preset = c.preset ? PRESETS[c.preset] : undefined;
+  // Receipt, Frame and the verdict styles (MQ4) hang on the layer as hooks, not as a PRESETS entry.
+  const h = paused ? null : layerHooks(c);
+  const frame = h?.frame ?? slot.frame;
   return (
     <div
-      className={`layer ${cls}`}
-      data-tone={slot.tone || undefined}
-      data-bg={slot.bg}
+      className={`layer ${cls}${preset ? ` ${preset.cls}` : ''}${h ? ` ${h.cls}` : ''}`}
+      data-tone={h?.tone ?? (slot.tone || undefined)}
+      data-bg={h?.bg ?? slot.bg}
       data-slot={slot.kind}
+      data-preset={preset ? c.preset : undefined}
+      data-edge={idle && !paused && !(h?.Body && c.preset === 'frame') ? edge : undefined}
       {...(over ? { 'data-under': '' } : {})}
       {...(live ? {} : { 'aria-hidden': true })}
     >
-      <header className="cstage-brand">
-        <span className="cstage-brand-mark">
-          <ScanOrgLogo
-            className="cstage-brand-logo"
-            src={c.logoUrl}
-            name=""
-            fallback={<span aria-hidden>{c.brandName.charAt(0) || 'P'}</span>}
-          />
-        </span>
-        <p>{c.brandName}</p>
-      </header>
-      <section
-        {...(live ? { 'aria-live': 'polite' as const } : {})}
-        className={live ? 'cstage-copy' : 'mq-leaving'}
-      >
-        <Body c={c} />
-      </section>
-      {slot.frame ? (
+      {preset?.Layout && !paused ? (
+        <preset.Layout c={content} live={live} />
+      ) : (
+        <>
+          {preset && !preset.header ? null : <Brand c={c} />}
+          <Copy live={live}>
+            {paused ? (
+              <PausedBody replay={c.replay} />
+            ) : h?.Body ? (
+              <h.Body c={content} h={h} />
+            ) : preset ? (
+              <preset.Body c={content} />
+            ) : (
+              <ValidatorBody c={content} />
+            )}
+          </Copy>
+        </>
+      )}
+      {frame ? (
         <>
           <i className="bloom" />
           <div className="fr" />

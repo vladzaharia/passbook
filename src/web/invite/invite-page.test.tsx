@@ -120,7 +120,11 @@ describe('the invitation page', () => {
       token: SECRET,
       turnstileToken: 'ok',
     });
-    expect(screen.getByRole('link', { name: copy.signIn })).toBeInTheDocument();
+    // /login discovery cannot find an account made a moment ago, so this link signs in at Polaris ID.
+    expect(screen.getByRole('link', { name: copy.signIn })).toHaveAttribute(
+      'href',
+      '/auth/oidc/start?next=%2Finvite',
+    );
   });
 
   it('confirms a platform invitation before signing in, then goes to sign-in when the server asks', async () => {
@@ -156,7 +160,7 @@ describe('the invitation page', () => {
     expect(await screen.findByText(copy.noAccount)).toBeInTheDocument();
     expect(goTo).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: copy.have }));
-    await waitFor(() => expect(goTo).toHaveBeenCalledWith('/login?next=%2Finvite'));
+    await waitFor(() => expect(goTo).toHaveBeenCalledWith('/auth/oidc/start?next=%2Finvite'));
   });
 
   it('waits for a click before accepting, then forgets the secret and opens the console', async () => {

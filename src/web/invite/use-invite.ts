@@ -21,8 +21,11 @@ const KEY = 'passbook.invite';
 const BASE = '/api/v1/invitations';
 /** Back to this page after sign-in, where discovery picks the way: the secret waits in this tab's session storage. */
 export const SIGN_IN_HREF = `/login?next=${encodeURIComponent(INVITE_PATH)}`;
-/** A platform invitation's account was just set up in Polaris ID, so it signs in there. */
-const POLARIS_HREF = `/auth/oidc/start?next=${encodeURIComponent(INVITE_PATH)}`;
+/**
+ * An account just made (or claimed) in Polaris ID has no row here yet, so /login discovery cannot find it and would
+ * fall back to email: those paths, and platform invitations, sign in at Polaris ID directly.
+ */
+export const POLARIS_HREF = `/auth/oidc/start?next=${encodeURIComponent(INVITE_PATH)}`;
 const DEVELOPERS_HREF = `/auth/oidc/start?next=${encodeURIComponent('/developers')}`;
 const ADMIN_HREF = `/auth/oidc/start?next=${encodeURIComponent('/admin')}`;
 
@@ -198,23 +201,18 @@ export function useInvite() {
         token: secret,
         turnstileToken,
       });
-      if (data?.kind === 'platform') goTo(POLARIS_HREF);
-      else {
-        stash();
-        goTo(SIGN_IN_HREF);
-      }
+      goTo(POLARIS_HREF);
     } catch (cause) {
       fail(cause);
     } finally {
       setWorking(null);
     }
-  }, [secret, token, fail, data, stash]);
+  }, [secret, token, fail]);
 
   /** After the Polaris ID is made: a platform link enrols nobody at signup, so the server confirms the address and grants the roles first. */
   const afterSetup = useCallback(async () => {
     if (data?.kind !== 'platform') {
-      stash();
-      goTo(SIGN_IN_HREF);
+      goTo(POLARIS_HREF);
       return;
     }
     setError('');
@@ -232,7 +230,7 @@ export function useInvite() {
     } finally {
       setWorking(null);
     }
-  }, [data, secret, fail, stash]);
+  }, [data, secret, fail]);
 
   let view: InviteView;
   if (secret === '') view = { kind: 'invalid', noSecret: !malformed };

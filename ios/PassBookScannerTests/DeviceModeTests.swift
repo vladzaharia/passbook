@@ -652,6 +652,24 @@ final class DeviceModeControllerTests: XCTestCase {
         XCTAssertFalse(throttle.allow(at: t.addingTimeInterval(61)))
     }
 
+    func testThermalStatesMapOntoThePagesThree() {
+        XCTAssertEqual(thermalStateName(.nominal), "nominal")
+        XCTAssertEqual(thermalStateName(.fair), "nominal")
+        XCTAssertEqual(thermalStateName(.serious), "slow")
+        XCTAssertEqual(thermalStateName(.critical), "off")
+    }
+
+    func testPowerWithoutABatteryLevelStillCarriesTheHeat() {
+        let none = DeviceModeHandler.powerFields(level: -1, state: .unknown, thermal: .critical)
+        XCTAssertEqual(none["event"] as? String, "power")
+        XCTAssertEqual(none["thermalState"] as? String, "off")
+        XCTAssertNil(none["pct"])
+        XCTAssertNil(none["charging"])
+        let some = DeviceModeHandler.powerFields(level: 0.5, state: .charging, thermal: .nominal)
+        XCTAssertEqual(some["pct"] as? Int, 50)
+        XCTAssertEqual(some["charging"] as? Bool, true)
+    }
+
     func testEventsAreOnlyDeliveredToTheScanPageOfTheAppOrigin() {
         for name in ["deviceMode", "lockChanged", "power"] {
             XCTAssertTrue(NavigationPolicy.trustsPage(URL(string: "https://passbook.mobile/scan"), name: name, debugOrigin: nil), name)
