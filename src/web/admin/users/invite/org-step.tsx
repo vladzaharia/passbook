@@ -1,22 +1,12 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, Plus, X } from 'lucide-react';
-import { useState } from 'react';
 import type { PresetOptionDto } from '@/shared/contracts/entitlement-admin.ts';
-import { PLAN_COPY } from '@/shared/copy/plans.ts';
 import { PROVISION_COPY as COPY } from '@/shared/copy/platform-invite.ts';
 import { Button } from '@/web/ui/button.tsx';
 import { EntityPicker } from '@/web/ui/entity-picker.tsx';
-import {
-  FormField,
-  IconButton,
-  Input,
-  SegmentedControl,
-  SkeletonRows,
-  SwitchRow,
-} from '@/web/ui/index.ts';
+import { FormField, IconButton, SegmentedControl } from '@/web/ui/index.ts';
 import { OrgRolePicker } from '@/web/ui/roles/index.ts';
-import { PlanCompareSheet } from '../../orgs/features/plan-compare-sheet.tsx';
-import { PlanPicker } from '../../orgs/features/plan-picker.tsx';
+import { NewOrg, StaffSwitch } from './new-org-fields.tsx';
 import type { OrgSeats, RowSeats } from './org-seats.ts';
 import type { OrgRow, ProvisionDraft } from './provision-draft.ts';
 
@@ -132,107 +122,6 @@ function ExistingOrg({
         idPrefix={`provision-role-${row.orgId ?? 'new'}`}
       />
       {staff ? <StaffSwitch row={row} patch={patch} canSkip={canSkipStaff} /> : null}
-    </>
-  );
-}
-
-function StaffSwitch({
-  row,
-  patch,
-  canSkip,
-}: {
-  row: OrgRow;
-  patch: (next: Partial<OrgRow>) => void;
-  canSkip: boolean;
-}) {
-  return (
-    <SwitchRow
-      label={COPY.staffLink}
-      checked={canSkip ? row.staff : true}
-      disabled={!canSkip}
-      onCheckedChange={(staff) => patch({ staff })}
-    />
-  );
-}
-
-function NewOrg({
-  row,
-  errors,
-  clear,
-  patch,
-  setNewName,
-  plans,
-  plansPending,
-  staff,
-  canSkipStaff,
-}: OrgRowProps) {
-  const [comparing, setComparing] = useState(false);
-  return (
-    <>
-      <FormField label="Name" required error={errors.name}>
-        {(p) => (
-          <Input
-            {...p}
-            autoComplete="off"
-            value={row.newName}
-            onChange={(e) => {
-              setNewName(e.target.value);
-              clear('name');
-            }}
-          />
-        )}
-      </FormField>
-      <FormField label="Slug" required error={errors.slug}>
-        {(p) => (
-          <Input
-            {...p}
-            className="font-mono"
-            autoComplete="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            value={row.newSlug}
-            onChange={(e) => {
-              patch({ newSlug: e.target.value, slugEdited: true });
-              clear('slug');
-            }}
-          />
-        )}
-      </FormField>
-      <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
-        <div className="flex items-center justify-between gap-3">
-          <legend className="float-left p-0 text-sm font-medium text-fg">{PLAN_COPY.title}</legend>
-          {plans.length > 0 ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              iconEnd={<ArrowRight aria-hidden />}
-              onClick={() => setComparing(true)}
-            >
-              {COPY.compare}
-            </Button>
-          ) : null}
-        </div>
-        {plansPending ? (
-          <SkeletonRows rows={3} label="Loading plans" />
-        ) : (
-          <PlanPicker
-            plans={plans}
-            current={null}
-            picked={row.preset}
-            onPick={(preset) => patch({ preset })}
-          />
-        )}
-      </fieldset>
-      {staff ? <StaffSwitch row={row} patch={patch} canSkip={canSkipStaff} /> : null}
-      {comparing ? (
-        <PlanCompareSheet
-          plans={plans}
-          current={row.preset}
-          picked={row.preset}
-          updatedAt={null}
-          onClose={() => setComparing(false)}
-        />
-      ) : null}
     </>
   );
 }
