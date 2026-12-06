@@ -50,6 +50,8 @@ export const ACCEPTED_CODES_REFUSAL = {
     headline: 'Code not accepted',
     sub: '{kind} not accepted here. Ask for another code.',
   },
+  /** A door that takes some tags but not this one (a Basic-only door shown a TrueTag). */
+  tagNotTaken: "This door doesn't take this tag.",
   tagNotAccepted: { basic: 'Basic tags not accepted here.', any: 'Tags not accepted here.' },
   codeExpired: 'Ask them to reopen the pass.',
   rollingStatic: 'Ask for the LiveCode.',
