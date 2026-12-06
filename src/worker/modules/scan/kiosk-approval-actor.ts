@@ -1,6 +1,6 @@
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import type { ScanActor } from './actor.ts';
+import { type ScanActor, withRole } from './actor.ts';
 import type { BadgeChallengeRow } from './repo-badge-challenges.ts';
 import { getStaff } from './repo-staff.ts';
 import { ROLE_RANK } from './rules.ts';
@@ -22,14 +22,13 @@ export async function oneActApprover(
   const epochs = scanEpochsOf(actor);
   if (!actor.scanner || !epochs?.scanner || !row.staffId) throw challengeInvalid();
   const staff = await getStaff(ctx.env.DB, actor.orgId, row.staffId);
-  if (!staff || staff.disabledAt !== null || ROLE_RANK[staff.role] < ROLE_RANK[minRole])
-    return null;
+  if (!staff || staff.disabledAt !== null) return null;
   const commit = await commitOfChallenge(ctx, actor, row);
   if (!commit || row.staffAuthEpoch !== staff.authEpoch) return null;
-  const approver: ScanActor = {
-    ...actor,
-    role: staff.role,
-    staff: {
+  // The role comes from the same rule as a signed-in session on this device (withRole), not the raw row.
+  const approver = withRole(
+    { ...actor },
+    {
       id: staff.id,
       name: staff.name,
       role: staff.role,
@@ -37,7 +36,8 @@ export async function oneActApprover(
       pinResetRequired: false,
       level: null,
     },
-  };
+  );
+  if (approver.role === null || ROLE_RANK[approver.role] < ROLE_RANK[minRole]) return null;
   setScanEpochs(approver, {
     ...structuredClone(epochs),
     staff: { id: staff.id, auth: staff.authEpoch, oneAct: true },
