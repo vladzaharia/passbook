@@ -1,0 +1,124 @@
+/* M2 How to scan. Base pose is the action pose, so reduced motion shows the finished picture. */
+.sm-how {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+  color: var(--sm-ink, var(--ink, currentColor));
+  --sm-org: var(--org, var(--accent, currentColor));
+}
+.sm-way {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sm-way b {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.sm-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.sm-edge-top .sm-cue {
+  flex-direction: column-reverse;
+}
+.sm-edge-bottom .sm-cue {
+  flex-direction: column;
+}
+.sm-edge-left .sm-cue {
+  flex-direction: row-reverse;
+}
+.sm-arrow {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: var(--sm-org);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.sm-edge-left .sm-arrow {
+  rotate: 180deg;
+}
+.sm-edge-top .sm-arrow {
+  rotate: -90deg;
+}
+.sm-edge-bottom .sm-arrow {
+  rotate: 90deg;
+}
+svg.sm-hw,
+svg.sm-hws {
+  fill: none;
+  stroke: var(--sm-org);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+  overflow: visible;
+}
+svg.sm-hw {
+  width: 96px;
+  height: 64px;
+  stroke-width: 2.2;
+}
+svg.sm-hws {
+  width: 48px;
+  height: 48px;
+  stroke-width: 3.2;
+}
+.sm-how {
+  --hwfill: color-mix(in srgb, var(--sm-ink) 6%, var(--stage, transparent));
+}
+.sm-hw .pf {
+  fill: var(--hwfill);
+}
+.sm-hw .ph,
+.sm-hw .cd,
+.sm-hw .sf,
+.sm-hws .cm,
+.sm-hws .sl,
+.sm-hws .gw {
+  transform-box: view-box;
+}
+.sm-hw-camera .ph,
+.sm-hw-typed .ph {
+  transform-origin: 32px 46px;
+}
+.sm-hw-nfc .ph {
+  transform-origin: 42px 46px;
+}
+.sm-hws .cm,
+.sm-hws .sl,
+.sm-hws .gw {
+  transform-origin: 24px 24px;
+}
+.sm-hw .br {
+  stroke-width: 2.6;
+}
+.sm-hw .lp,
+.sm-hw .rp {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+.sm-hw .beam,
+.sm-hws .gw {
+  fill: color-mix(in srgb, var(--sm-org) 18%, transparent);
+}
+.sm-hw .beam {
+  stroke-dasharray: 3 3;
+}
+.sm-hws .gw {
+  stroke: none;
+}
+.sm-hw .sl {
+  stroke-width: 2.6;
+  opacity: 0.9;
+}
+.sm-hws .sl {
+  stroke-width: 3.6;
+}
