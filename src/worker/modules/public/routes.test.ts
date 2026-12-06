@@ -357,10 +357,10 @@ describe('GET /p/:token', () => {
     const body = await res.text();
     const plain = body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
     expect(plain).toContain('This pass link does not work It may have been replaced.');
-    expect(body).toContain('data-testid="state-view" data-state="not-found"');
+    expect(body).toContain('data-slug="gone"');
     // The one way on opens the login with the reason; it names no pass, org or address.
     expect(body).toMatch(
-      /<a [^>]*href="\/login\?next=\/&amp;reason=link"[^>]*>(?:<svg[\s\S]*?<\/svg>)?Email me my passes<\/a>/,
+      /<a [^>]*href="\/login\?next=\/&amp;reason=link"[^>]*>Email me my passes<\/a>/,
     );
     const oldToken = await linkToken(kit.env, pass);
     await rotateLink(kit.ctx, actor, pass.id, null);
