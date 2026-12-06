@@ -5,7 +5,7 @@
 // A redrawn mark is a data-only change: copy the new brands.json (and svg/), run `npm run gen`.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { assertSafeSvg } from './svg-guard.ts';
+import { assertColour, assertSafeSvg } from './svg-guard.ts';
 
 interface Foil {
   light: string[];
@@ -136,9 +136,22 @@ export function composeBrandMarks(root: string): BrandMarks {
     }
   }
   for (const [id, m] of Object.entries(marks))
-    for (const [form, svg] of Object.entries(m))
-      if (typeof svg === 'string' && svg.startsWith('<svg')) assertSafeSvg(svg, `${id} ${form}`);
+    for (const form of ['mark', 'mono', 'small', 'smallMono', 'ticket', 'ticketMono'] as const) {
+      const svg = m[form];
+      if (svg !== null) assertSafeSvg(svg, `${id} ${form}`);
+    }
+  for (const [id, f] of Object.entries(foils)) assertFoilColours(id, f);
   return { marks, foils };
+}
+
+/** Every value written into the css must be a plain hex colour. */
+export function assertFoilColours(id: string, f: BrandMarks['foils'][string]): void {
+  for (const theme of [f.light, f.dark]) {
+    for (const c of [...theme.stops, theme.accent, theme.pillBg]) assertColour(c, `${id} foil`);
+  }
+  if (f.tagFace) assertColour(f.tagFace, `${id} ticketFace`);
+  for (const p of f.paint ? [f.paint.light, f.paint.dark] : [])
+    for (const c of [...p.f, p.l, p.o, p.a, p.ink]) assertColour(c, `${id} paint`);
 }
 
 const HEADER =

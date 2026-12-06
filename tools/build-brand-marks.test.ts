@@ -1,7 +1,12 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { brandMarksCss, brandMarksFiles, composeBrandMarks } from './build-brand-marks.ts';
+import {
+  assertFoilColours,
+  brandMarksCss,
+  brandMarksFiles,
+  composeBrandMarks,
+} from './build-brand-marks.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const brands = composeBrandMarks(root);
@@ -191,5 +196,16 @@ describe('brand marks against the designer files', () => {
       expect(refs.length, id).toBeGreaterThanOrEqual(5);
       for (const ref of refs) expect(defined.has(ref ?? ''), `${id} ${ref}`).toBe(true);
     }
+  });
+});
+
+describe('foil colours', () => {
+  it('refuses a value that is not a hex colour', () => {
+    const good = brands.foils.livecode;
+    if (!good) throw new Error('no livecode foil');
+    expect(() => assertFoilColours('livecode', good)).not.toThrow();
+    const bad = { ...good, light: { ...good.light, pillBg: 'red;}a{' } };
+    expect(() => assertFoilColours('livecode', bad)).toThrow(/hex colour/);
+    expect(() => assertFoilColours('livecode', { ...good, tagFace: 'url(x)' })).toThrow(/hex/);
   });
 });

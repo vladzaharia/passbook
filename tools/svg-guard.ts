@@ -66,11 +66,38 @@ const LOCAL_URL = /^url\(\s*#[\w-]+\s*\)$/;
 const urlsAreLocal = (value: string): boolean =>
   (value.match(/url\([^)]*\)?/gi) ?? []).every((u) => LOCAL_URL.test(u));
 
+/** A plain hex colour: the only value the generator writes into css. */
+export function assertColour(value: unknown, where: string): void {
+  if (
+    typeof value !== 'string' ||
+    !/^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(value)
+  )
+    throw new Error(`${where}: "${String(value)}" is not a hex colour`);
+}
+
+const STYLE_FUNCTIONS = new Set([
+  'url',
+  'var',
+  'calc',
+  'rgb',
+  'rgba',
+  'hsl',
+  'hsla',
+  'hwb',
+  'lab',
+  'lch',
+  'oklab',
+  'oklch',
+  'color',
+  'color-mix',
+]);
+
 /** Throws on the first thing the rules refuse; `where` names the source in the message. */
 export function assertSafeSvg(svg: string, where: string): void {
   const fail = (why: string): never => {
     throw new Error(`svg ${where}: ${why}`);
   };
+  if (!/^<svg[\s>]/.test(svg)) fail('must start with <svg');
   if (/<!|<\?|&\w+;|&#/.test(svg)) fail('declarations, comments and entities are not allowed');
   for (const [, close, tag = '', attrs = ''] of svg.matchAll(/<(\/?)([a-zA-Z][\w:-]*)([^>]*)>/g)) {
     if (close) continue;
@@ -82,6 +109,11 @@ export function assertSafeSvg(svg: string, where: string): void {
       if (!known) fail(`attribute ${name} is not allowed on <${tag}>`);
       if (/javascript:|data:|expression\(|@import|\\/i.test(value) && name !== 'd')
         fail(`${name} holds a script or import`);
+      if (name === 'style') {
+        if (/["'`]/.test(value)) fail('style may not hold quotes');
+        for (const [, fn = ''] of value.matchAll(/([a-zA-Z-]+)\(/g))
+          if (!STYLE_FUNCTIONS.has(fn.toLowerCase())) fail(`style function ${fn}( is not allowed`);
+      }
       if (REFERENCING.has(name) || /url\(/i.test(value)) {
         if (!urlsAreLocal(value)) fail(`${name} may reference only url(#id)`);
       }
