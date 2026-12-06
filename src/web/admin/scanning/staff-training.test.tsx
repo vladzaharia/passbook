@@ -157,4 +157,49 @@ describe('Staff Trained column', () => {
     render(<StaffTrainingCell rounds={rounds} zone="Pacific/Kiritimati" />);
     expect(screen.getByText(/Practised · .*4/)).toBeInTheDocument();
   });
+
+  it('shows None for a disabled person with no rounds', async () => {
+    await renderApp('/admin/scanning?tab=staff&orgId=o1', {
+      session: 'admin',
+      memberships: [northwind],
+      selectedOrg: 'o1',
+      handlers: {
+        ...otherHandlers,
+        '/api/v1/scan-staff': () =>
+          json({ items: [person({ disabledAt: AT }), person({ id: 'staff-2', name: 'Ana B.' })] }),
+        '/api/v1/scan-staff/training': () =>
+          json({
+            items: [
+              { ...row('staff-1', 'Sam K.', []), disabledAt: AT },
+              row('staff-2', 'Ana B.', [scanner('not_started')]),
+            ],
+          }),
+      },
+    });
+    expect(await screen.findByText('Not started')).toBeInTheDocument();
+    expect(screen.getByText('None')).toBeInTheDocument();
+  });
+
+  it('lists nobody when no one matches the Trained filter', async () => {
+    await renderApp('/admin/scanning?tab=staff&orgId=o1', {
+      session: 'admin',
+      memberships: [northwind],
+      selectedOrg: 'o1',
+      handlers: {
+        ...otherHandlers,
+        '/api/v1/scan-staff': () => json({ items: [person()] }),
+        '/api/v1/scan-staff/training': (u) =>
+          json({
+            items: new URL(String(u), 'http://x').searchParams.get('filter')
+              ? []
+              : [row('staff-1', 'Sam K.', [scanner('practised', true)])],
+          }),
+      },
+    });
+    expect(await screen.findByText('Sam K.')).toBeInTheDocument();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('combobox', { name: /Trained/ }));
+    await user.click(await screen.findByRole('option', { name: 'Not practised' }));
+    await vi.waitFor(() => expect(screen.queryByText('Sam K.')).not.toBeInTheDocument());
+  });
 });
