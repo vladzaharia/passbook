@@ -17,6 +17,10 @@
     "test",
     "worker-configuration.d.ts"
   ],
-  "exclude": ["test/mock-oidc/server.ts", "src/web/pass-card/**/*.test.tsx"],
+  "exclude": [
+    "test/mock-oidc/server.ts",
+    "src/web/pass-card/**/*.test.tsx",
+    "src/generated/lesson-adapters.ts"
+  ],
   "references": [{ "path": "./tsconfig.dom-shared.json" }]
 }
