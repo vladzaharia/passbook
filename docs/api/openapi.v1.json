@@ -16345,19 +16345,11 @@
                   "high",
                   "top"
                 ]
-              },
-              "access": {
-                "type": "string",
-                "enum": [
-                  "low",
-                  "medium"
-                ]
               }
             },
             "required": [
               "signIn",
-              "approve",
-              "access"
+              "approve"
             ]
           },
           "badges": {
@@ -17045,6 +17037,21 @@
                         ],
                         "minimum": 1,
                         "maximum": 366
+                      },
+                      "acceptedCodes": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "live",
+                            "secure-nfc",
+                            "basic-nfc",
+                            "typed",
+                            "print"
+                          ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 5
                       }
                     },
                     "additionalProperties": false
@@ -17156,14 +17163,6 @@
                           "never"
                         ],
                         "default": "manager"
-                      },
-                      "level": {
-                        "type": "string",
-                        "enum": [
-                          "off",
-                          "basic",
-                          "secure"
-                        ]
                       },
                       "types": {
                         "type": "array",
@@ -17566,6 +17565,21 @@
                     ],
                     "minimum": 1,
                     "maximum": 366
+                  },
+                  "acceptedCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "secure-nfc",
+                        "basic-nfc",
+                        "typed",
+                        "print"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
                   }
                 },
                 "additionalProperties": false
@@ -17677,14 +17691,6 @@
                       "never"
                     ],
                     "default": "manager"
-                  },
-                  "level": {
-                    "type": "string",
-                    "enum": [
-                      "off",
-                      "basic",
-                      "secure"
-                    ]
                   },
                   "types": {
                     "type": "array",
@@ -18925,6 +18931,21 @@
                 ],
                 "minimum": 1,
                 "maximum": 366
+              },
+              "acceptedCodes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "secure-nfc",
+                    "basic-nfc",
+                    "typed",
+                    "print"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 5
               }
             },
             "additionalProperties": false
@@ -19036,14 +19057,6 @@
                   "never"
                 ],
                 "default": "manager"
-              },
-              "level": {
-                "type": "string",
-                "enum": [
-                  "off",
-                  "basic",
-                  "secure"
-                ]
               },
               "types": {
                 "type": "array",
@@ -19466,6 +19479,7 @@
               "level_too_low",
               "rolling_failed",
               "rolling_static",
+              "code_not_accepted",
               "already_done",
               "cooldown",
               "not_yet_valid",
@@ -19583,6 +19597,25 @@
               "level"
             ],
             "additionalProperties": false
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "live",
+              "secure-nfc",
+              "basic-nfc",
+              "typed",
+              "print",
+              "static"
+            ]
+          },
+          "liveCode": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "unverified",
+              "other"
+            ]
           },
           "template": {
             "$ref": "#/components/schemas/ScanTemplateRef"
@@ -23608,6 +23641,7 @@
               "level_too_low",
               "rolling_failed",
               "rolling_static",
+              "code_not_accepted",
               "already_done",
               "cooldown",
               "not_yet_valid",
@@ -23855,6 +23889,20 @@
                 },
                 "gone": {
                   "type": "boolean"
+                },
+                "refuse": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "live",
+                      "secure-nfc",
+                      "basic-nfc",
+                      "typed",
+                      "print"
+                    ]
+                  },
+                  "maxItems": 5
                 },
                 "g": {
                   "type": "string",
@@ -24128,6 +24176,7 @@
                     "level_too_low",
                     "rolling_failed",
                     "rolling_static",
+                    "code_not_accepted",
                     "already_done",
                     "cooldown",
                     "not_yet_valid",
@@ -24311,6 +24360,7 @@
                     "level_too_low",
                     "rolling_failed",
                     "rolling_static",
+                    "code_not_accepted",
                     "already_done",
                     "cooldown",
                     "not_yet_valid",
@@ -26170,6 +26220,21 @@
                               ],
                               "minimum": 1,
                               "maximum": 366
+                            },
+                            "acceptedCodes": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "live",
+                                  "secure-nfc",
+                                  "basic-nfc",
+                                  "typed",
+                                  "print"
+                                ]
+                              },
+                              "minItems": 1,
+                              "maxItems": 5
                             }
                           },
                           "additionalProperties": false
@@ -26282,14 +26347,6 @@
                               ],
                               "default": "manager"
                             },
-                            "level": {
-                              "type": "string",
-                              "enum": [
-                                "off",
-                                "basic",
-                                "secure"
-                              ]
-                            },
                             "types": {
                               "type": "array",
                               "items": {
@@ -26373,6 +26430,14 @@
                                   ]
                                 }
                               ]
+                            },
+                            "level": {
+                              "deprecated": true,
+                              "description": "Tag tiers are set in acceptedCodes."
+                            },
+                            "min": {
+                              "deprecated": true,
+                              "description": "Tag tiers are set in acceptedCodes."
                             }
                           }
                         },
@@ -26970,6 +27035,21 @@
                     ],
                     "minimum": 1,
                     "maximum": 366
+                  },
+                  "acceptedCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "secure-nfc",
+                        "basic-nfc",
+                        "typed",
+                        "print"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
                   }
                 },
                 "additionalProperties": false
@@ -27081,14 +27161,6 @@
                       "never"
                     ],
                     "default": "manager"
-                  },
-                  "level": {
-                    "type": "string",
-                    "enum": [
-                      "off",
-                      "basic",
-                      "secure"
-                    ]
                   },
                   "types": {
                     "type": "array",
@@ -27570,6 +27642,7 @@
                     "level_too_low",
                     "rolling_failed",
                     "rolling_static",
+                    "code_not_accepted",
                     "already_done",
                     "cooldown",
                     "not_yet_valid",
@@ -28105,6 +28178,21 @@
                     ],
                     "minimum": 1,
                     "maximum": 366
+                  },
+                  "acceptedCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "secure-nfc",
+                        "basic-nfc",
+                        "typed",
+                        "print"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
                   }
                 },
                 "additionalProperties": false
@@ -28216,14 +28304,6 @@
                       "never"
                     ],
                     "default": "manager"
-                  },
-                  "level": {
-                    "type": "string",
-                    "enum": [
-                      "off",
-                      "basic",
-                      "secure"
-                    ]
                   },
                   "types": {
                     "type": "array",
@@ -28909,6 +28989,21 @@
                     ],
                     "minimum": 1,
                     "maximum": 366
+                  },
+                  "acceptedCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "secure-nfc",
+                        "basic-nfc",
+                        "typed",
+                        "print"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
                   }
                 },
                 "additionalProperties": false
@@ -29020,14 +29115,6 @@
                       "never"
                     ],
                     "default": "manager"
-                  },
-                  "level": {
-                    "type": "string",
-                    "enum": [
-                      "off",
-                      "basic",
-                      "secure"
-                    ]
                   },
                   "types": {
                     "type": "array",
@@ -29377,6 +29464,24 @@
             "minLength": 1,
             "maxLength": 140
           },
+          "acceptedCodes": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "live",
+                "secure-nfc",
+                "basic-nfc",
+                "typed",
+                "print"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 5
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -29636,6 +29741,7 @@
               "level_too_low",
               "rolling_failed",
               "rolling_static",
+              "code_not_accepted",
               "already_done",
               "cooldown",
               "not_yet_valid",
@@ -30026,6 +30132,7 @@
               "level_too_low",
               "rolling_failed",
               "rolling_static",
+              "code_not_accepted",
               "already_done",
               "cooldown",
               "not_yet_valid",
@@ -85366,6 +85473,21 @@
                 ],
                 "minimum": 1,
                 "maximum": 366
+              },
+              "acceptedCodes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "secure-nfc",
+                    "basic-nfc",
+                    "typed",
+                    "print"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 5
               }
             },
             "additionalProperties": false
@@ -85426,6 +85548,21 @@
                 ],
                 "minimum": 1,
                 "maximum": 366
+              },
+              "acceptedCodes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "secure-nfc",
+                    "basic-nfc",
+                    "typed",
+                    "print"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 5
               }
             },
             "additionalProperties": false
@@ -85486,6 +85623,21 @@
                 ],
                 "minimum": 1,
                 "maximum": 366
+              },
+              "acceptedCodes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "secure-nfc",
+                    "basic-nfc",
+                    "typed",
+                    "print"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 5
               }
             },
             "additionalProperties": false
@@ -85566,6 +85718,21 @@
                 ],
                 "minimum": 1,
                 "maximum": 366
+              },
+              "acceptedCodes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "secure-nfc",
+                    "basic-nfc",
+                    "typed",
+                    "print"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 5
               }
             },
             "additionalProperties": false
@@ -85644,6 +85811,21 @@
                 ],
                 "minimum": 1,
                 "maximum": 366
+              },
+              "acceptedCodes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "secure-nfc",
+                    "basic-nfc",
+                    "typed",
+                    "print"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 5
               }
             },
             "additionalProperties": false
@@ -85704,6 +85886,21 @@
                 ],
                 "minimum": 1,
                 "maximum": 366
+              },
+              "acceptedCodes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "secure-nfc",
+                    "basic-nfc",
+                    "typed",
+                    "print"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 5
               }
             },
             "additionalProperties": false
@@ -85764,6 +85961,21 @@
                 ],
                 "minimum": 1,
                 "maximum": 366
+              },
+              "acceptedCodes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "secure-nfc",
+                    "basic-nfc",
+                    "typed",
+                    "print"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 5
               }
             },
             "additionalProperties": false
@@ -120632,15 +120844,13 @@
               "access": {
                 "type": "string",
                 "enum": [
-                  "low",
-                  "medium"
+                  "low"
                 ]
               }
             },
             "required": [
               "signIn",
-              "approve",
-              "access"
+              "approve"
             ],
             "additionalProperties": false
           },
@@ -124280,6 +124490,21 @@
                     ],
                     "minimum": 1,
                     "maximum": 366
+                  },
+                  "acceptedCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "secure-nfc",
+                        "basic-nfc",
+                        "typed",
+                        "print"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
                   }
                 },
                 "additionalProperties": false
@@ -124392,14 +124617,6 @@
                     ],
                     "default": "manager"
                   },
-                  "level": {
-                    "type": "string",
-                    "enum": [
-                      "off",
-                      "basic",
-                      "secure"
-                    ]
-                  },
                   "types": {
                     "type": "array",
                     "items": {
@@ -124483,6 +124700,14 @@
                         ]
                       }
                     ]
+                  },
+                  "level": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
+                  },
+                  "min": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
                   }
                 }
               },
@@ -124671,6 +124896,21 @@
                     ],
                     "minimum": 1,
                     "maximum": 366
+                  },
+                  "acceptedCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "secure-nfc",
+                        "basic-nfc",
+                        "typed",
+                        "print"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
                   }
                 },
                 "additionalProperties": false
@@ -124783,14 +125023,6 @@
                     ],
                     "default": "manager"
                   },
-                  "level": {
-                    "type": "string",
-                    "enum": [
-                      "off",
-                      "basic",
-                      "secure"
-                    ]
-                  },
                   "types": {
                     "type": "array",
                     "items": {
@@ -124874,6 +125106,14 @@
                         ]
                       }
                     ]
+                  },
+                  "level": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
+                  },
+                  "min": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
                   }
                 }
               },
@@ -125555,6 +125795,21 @@
                     ],
                     "minimum": 1,
                     "maximum": 366
+                  },
+                  "acceptedCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "secure-nfc",
+                        "basic-nfc",
+                        "typed",
+                        "print"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
                   }
                 },
                 "additionalProperties": false
@@ -125667,14 +125922,6 @@
                     ],
                     "default": "manager"
                   },
-                  "level": {
-                    "type": "string",
-                    "enum": [
-                      "off",
-                      "basic",
-                      "secure"
-                    ]
-                  },
                   "types": {
                     "type": "array",
                     "items": {
@@ -125758,6 +126005,14 @@
                         ]
                       }
                     ]
+                  },
+                  "level": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
+                  },
+                  "min": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
                   }
                 }
               },
@@ -126610,6 +126865,21 @@
                     ],
                     "minimum": 1,
                     "maximum": 366
+                  },
+                  "acceptedCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "secure-nfc",
+                        "basic-nfc",
+                        "typed",
+                        "print"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
                   }
                 },
                 "additionalProperties": false
@@ -126722,14 +126992,6 @@
                     ],
                     "default": "manager"
                   },
-                  "level": {
-                    "type": "string",
-                    "enum": [
-                      "off",
-                      "basic",
-                      "secure"
-                    ]
-                  },
                   "types": {
                     "type": "array",
                     "items": {
@@ -126813,6 +127075,14 @@
                         ]
                       }
                     ]
+                  },
+                  "level": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
+                  },
+                  "min": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
                   }
                 }
               },
@@ -127750,6 +128020,21 @@
                           ],
                           "minimum": 1,
                           "maximum": 366
+                        },
+                        "acceptedCodes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "live",
+                              "secure-nfc",
+                              "basic-nfc",
+                              "typed",
+                              "print"
+                            ]
+                          },
+                          "minItems": 1,
+                          "maxItems": 5
                         }
                       },
                       "additionalProperties": false
@@ -127862,14 +128147,6 @@
                           ],
                           "default": "manager"
                         },
-                        "level": {
-                          "type": "string",
-                          "enum": [
-                            "off",
-                            "basic",
-                            "secure"
-                          ]
-                        },
                         "types": {
                           "type": "array",
                           "items": {
@@ -127953,6 +128230,14 @@
                               ]
                             }
                           ]
+                        },
+                        "level": {
+                          "deprecated": true,
+                          "description": "Tag tiers are set in acceptedCodes."
+                        },
+                        "min": {
+                          "deprecated": true,
+                          "description": "Tag tiers are set in acceptedCodes."
                         }
                       }
                     },
@@ -128203,6 +128488,21 @@
                     ],
                     "minimum": 1,
                     "maximum": 366
+                  },
+                  "acceptedCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "secure-nfc",
+                        "basic-nfc",
+                        "typed",
+                        "print"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
                   }
                 },
                 "additionalProperties": false
@@ -128315,14 +128615,6 @@
                     ],
                     "default": "manager"
                   },
-                  "level": {
-                    "type": "string",
-                    "enum": [
-                      "off",
-                      "basic",
-                      "secure"
-                    ]
-                  },
                   "types": {
                     "type": "array",
                     "items": {
@@ -128406,6 +128698,14 @@
                         ]
                       }
                     ]
+                  },
+                  "level": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
+                  },
+                  "min": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
                   }
                 }
               },
@@ -128712,6 +129012,21 @@
                     ],
                     "minimum": 1,
                     "maximum": 366
+                  },
+                  "acceptedCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "secure-nfc",
+                        "basic-nfc",
+                        "typed",
+                        "print"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
                   }
                 },
                 "additionalProperties": false
@@ -128824,14 +129139,6 @@
                     ],
                     "default": "manager"
                   },
-                  "level": {
-                    "type": "string",
-                    "enum": [
-                      "off",
-                      "basic",
-                      "secure"
-                    ]
-                  },
                   "types": {
                     "type": "array",
                     "items": {
@@ -128915,6 +129222,14 @@
                         ]
                       }
                     ]
+                  },
+                  "level": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
+                  },
+                  "min": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
                   }
                 }
               },
@@ -130595,6 +130910,21 @@
                     ],
                     "minimum": 1,
                     "maximum": 366
+                  },
+                  "acceptedCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "secure-nfc",
+                        "basic-nfc",
+                        "typed",
+                        "print"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
                   }
                 },
                 "additionalProperties": false
@@ -130706,14 +131036,6 @@
                       "never"
                     ],
                     "default": "manager"
-                  },
-                  "level": {
-                    "type": "string",
-                    "enum": [
-                      "off",
-                      "basic",
-                      "secure"
-                    ]
                   },
                   "types": {
                     "type": "array",
@@ -132017,6 +132339,21 @@
                           ],
                           "minimum": 1,
                           "maximum": 366
+                        },
+                        "acceptedCodes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "live",
+                              "secure-nfc",
+                              "basic-nfc",
+                              "typed",
+                              "print"
+                            ]
+                          },
+                          "minItems": 1,
+                          "maxItems": 5
                         }
                       },
                       "additionalProperties": false
@@ -132128,14 +132465,6 @@
                             "never"
                           ],
                           "default": "manager"
-                        },
-                        "level": {
-                          "type": "string",
-                          "enum": [
-                            "off",
-                            "basic",
-                            "secure"
-                          ]
                         },
                         "types": {
                           "type": "array",
@@ -135042,6 +135371,10 @@
             ],
             "minLength": 1,
             "maxLength": 140
+          },
+          "acceptedCodes": {
+            "deprecated": true,
+            "description": "Event accepted codes are not stored yet. Leave acceptedCodes out."
           }
         },
         "required": [
@@ -135131,6 +135464,10 @@
             ],
             "minLength": 1,
             "maxLength": 140
+          },
+          "acceptedCodes": {
+            "deprecated": true,
+            "description": "Event accepted codes are not stored yet. Leave acceptedCodes out."
           },
           "archived": {
             "type": "boolean"
@@ -144866,6 +145203,7 @@
             "enum": [
               "TAG_LOST",
               "TAG_SECURE_REQUIRED",
+              "TAG_NOT_ACCEPTED",
               "TAG_CHECK_FAILED",
               "TAG_ALREADY_ASSIGNED",
               "TAG_REQUEST_BUSY",
@@ -145121,6 +145459,7 @@
             "enum": [
               "TAG_LOST",
               "TAG_SECURE_REQUIRED",
+              "TAG_NOT_ACCEPTED",
               "TAG_CHECK_FAILED",
               "TAG_ALREADY_ASSIGNED",
               "TAG_REQUEST_BUSY",
@@ -145376,6 +145715,7 @@
             "enum": [
               "TAG_LOST",
               "TAG_SECURE_REQUIRED",
+              "TAG_NOT_ACCEPTED",
               "TAG_CHECK_FAILED",
               "TAG_ALREADY_ASSIGNED",
               "TAG_REQUEST_BUSY",
@@ -145679,6 +146019,7 @@
               "TAG_LOCK_FORBIDDEN",
               "TAG_LOST",
               "TAG_SECURE_REQUIRED",
+              "TAG_NOT_ACCEPTED",
               "TAG_CHECK_FAILED",
               "TAG_ALREADY_ASSIGNED",
               "TAG_REQUEST_BUSY",
@@ -145789,6 +146130,7 @@
                   "TAG_LOCK_FORBIDDEN",
                   "TAG_LOST",
                   "TAG_SECURE_REQUIRED",
+                  "TAG_NOT_ACCEPTED",
                   "TAG_CHECK_FAILED",
                   "TAG_ALREADY_ASSIGNED",
                   "TAG_REQUEST_BUSY",
@@ -146067,6 +146409,7 @@
               "TAG_LOCK_FORBIDDEN",
               "TAG_LOST",
               "TAG_SECURE_REQUIRED",
+              "TAG_NOT_ACCEPTED",
               "TAG_CHECK_FAILED",
               "TAG_ALREADY_ASSIGNED",
               "TAG_REQUEST_BUSY",
@@ -146177,6 +146520,7 @@
                   "TAG_LOCK_FORBIDDEN",
                   "TAG_LOST",
                   "TAG_SECURE_REQUIRED",
+                  "TAG_NOT_ACCEPTED",
                   "TAG_CHECK_FAILED",
                   "TAG_ALREADY_ASSIGNED",
                   "TAG_REQUEST_BUSY",
@@ -146455,6 +146799,7 @@
               "TAG_LOCK_FORBIDDEN",
               "TAG_LOST",
               "TAG_SECURE_REQUIRED",
+              "TAG_NOT_ACCEPTED",
               "TAG_CHECK_FAILED",
               "TAG_ALREADY_ASSIGNED",
               "TAG_REQUEST_BUSY",
@@ -146565,6 +146910,7 @@
                   "TAG_LOCK_FORBIDDEN",
                   "TAG_LOST",
                   "TAG_SECURE_REQUIRED",
+                  "TAG_NOT_ACCEPTED",
                   "TAG_CHECK_FAILED",
                   "TAG_ALREADY_ASSIGNED",
                   "TAG_REQUEST_BUSY",
@@ -146843,6 +147189,7 @@
               "TAG_LOCK_FORBIDDEN",
               "TAG_LOST",
               "TAG_SECURE_REQUIRED",
+              "TAG_NOT_ACCEPTED",
               "TAG_CHECK_FAILED",
               "TAG_ALREADY_ASSIGNED",
               "TAG_REQUEST_BUSY",
@@ -146953,6 +147300,7 @@
                   "TAG_LOCK_FORBIDDEN",
                   "TAG_LOST",
                   "TAG_SECURE_REQUIRED",
+                  "TAG_NOT_ACCEPTED",
                   "TAG_CHECK_FAILED",
                   "TAG_ALREADY_ASSIGNED",
                   "TAG_REQUEST_BUSY",
@@ -241216,7 +241564,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -241283,7 +241630,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -241451,7 +241797,6 @@
                       "tags": {
                         "assign": "desk",
                         "assignAll": "desk",
-                        "level": "off",
                         "types": [
                           "scan"
                         ],
@@ -241533,8 +241878,7 @@
                   },
                   "levels": {
                     "signIn": "low",
-                    "approve": "low",
-                    "access": "low"
+                    "approve": "low"
                   },
                   "badges": false,
                   "staffEnded": {
@@ -241770,7 +242114,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -241837,7 +242180,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -242005,7 +242347,6 @@
                       "tags": {
                         "assign": "desk",
                         "assignAll": "desk",
-                        "level": "off",
                         "types": [
                           "scan"
                         ],
@@ -242087,8 +242428,7 @@
                   },
                   "levels": {
                     "signIn": "low",
-                    "approve": "low",
-                    "access": "low"
+                    "approve": "low"
                   },
                   "badges": false,
                   "staffEnded": {
@@ -242413,7 +242753,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -242480,7 +242819,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -242648,7 +242986,6 @@
                       "tags": {
                         "assign": "desk",
                         "assignAll": "desk",
-                        "level": "off",
                         "types": [
                           "scan"
                         ],
@@ -242730,8 +243067,7 @@
                   },
                   "levels": {
                     "signIn": "low",
-                    "approve": "low",
-                    "access": "low"
+                    "approve": "low"
                   },
                   "badges": false,
                   "staffEnded": {
@@ -242946,7 +243282,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -243013,7 +243348,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -243181,7 +243515,6 @@
                       "tags": {
                         "assign": "desk",
                         "assignAll": "desk",
-                        "level": "off",
                         "types": [
                           "scan"
                         ],
@@ -243263,8 +243596,7 @@
                   },
                   "levels": {
                     "signIn": "low",
-                    "approve": "low",
-                    "access": "low"
+                    "approve": "low"
                   },
                   "badges": false,
                   "staffEnded": {
@@ -243641,7 +243973,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -243708,7 +244039,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -243876,7 +244206,6 @@
                       "tags": {
                         "assign": "desk",
                         "assignAll": "desk",
-                        "level": "off",
                         "types": [
                           "scan"
                         ],
@@ -243958,8 +244287,7 @@
                   },
                   "levels": {
                     "signIn": "low",
-                    "approve": "low",
-                    "access": "low"
+                    "approve": "low"
                   },
                   "badges": false,
                   "staffEnded": {
@@ -244300,7 +244628,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -244367,7 +244694,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -244535,7 +244861,6 @@
                       "tags": {
                         "assign": "desk",
                         "assignAll": "desk",
-                        "level": "off",
                         "types": [
                           "scan"
                         ],
@@ -244617,8 +244942,7 @@
                   },
                   "levels": {
                     "signIn": "low",
-                    "approve": "low",
-                    "access": "low"
+                    "approve": "low"
                   },
                   "badges": false,
                   "staffEnded": {
@@ -244796,7 +245120,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -244863,7 +245186,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -245031,7 +245353,6 @@
                       "tags": {
                         "assign": "desk",
                         "assignAll": "desk",
-                        "level": "off",
                         "types": [
                           "scan"
                         ],
@@ -245113,8 +245434,7 @@
                   },
                   "levels": {
                     "signIn": "low",
-                    "approve": "low",
-                    "access": "low"
+                    "approve": "low"
                   },
                   "badges": false,
                   "staffEnded": {
@@ -245301,7 +245621,6 @@
                           "tags": {
                             "assign": "desk",
                             "assignAll": "desk",
-                            "level": "off",
                             "types": [
                               "generic"
                             ],
@@ -245368,7 +245687,6 @@
                           "tags": {
                             "assign": "desk",
                             "assignAll": "desk",
-                            "level": "off",
                             "types": [
                               "generic"
                             ],
@@ -245536,7 +245854,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "scan"
                           ],
@@ -245618,8 +245935,7 @@
                     },
                     "levels": {
                       "signIn": "low",
-                      "approve": "low",
-                      "access": "low"
+                      "approve": "low"
                     },
                     "badges": false,
                     "staffEnded": {
@@ -245819,7 +246135,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -245886,7 +246201,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -246054,7 +246368,6 @@
                       "tags": {
                         "assign": "desk",
                         "assignAll": "desk",
-                        "level": "off",
                         "types": [
                           "scan"
                         ],
@@ -246136,8 +246449,7 @@
                   },
                   "levels": {
                     "signIn": "low",
-                    "approve": "low",
-                    "access": "low"
+                    "approve": "low"
                   },
                   "badges": false,
                   "staffEnded": {
@@ -250238,6 +250550,7 @@
           "TAG_CHECK_FAILED",
           "TAG_HOLDER_CHANGED",
           "TAG_LIMIT",
+          "TAG_NOT_ACCEPTED",
           "TAG_NOT_FOUND",
           "TAG_NO_ACCOUNT",
           "TAG_PASS_EXPIRED",
@@ -255767,6 +256080,7 @@
           "TAG_CHECK_FAILED",
           "TAG_HOLDER_CHANGED",
           "TAG_LIMIT",
+          "TAG_NOT_ACCEPTED",
           "TAG_PASS_EXPIRED",
           "TAG_REQUEST_EXPIRED",
           "TAG_SCANNER_ONLY",
@@ -255932,6 +256246,9 @@
                       "state": "in",
                       "day": false,
                       "gone": false,
+                      "refuse": [
+                        "live"
+                      ],
                       "g": "1"
                     }
                   ],
@@ -256928,6 +257245,7 @@
                               "level_too_low",
                               "rolling_failed",
                               "rolling_static",
+                              "code_not_accepted",
                               "already_done",
                               "cooldown",
                               "not_yet_valid",
@@ -266285,6 +266603,20 @@
                           },
                           "day": {
                             "type": "boolean"
+                          },
+                          "refuse": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "live",
+                                "secure-nfc",
+                                "basic-nfc",
+                                "typed",
+                                "print"
+                              ]
+                            },
+                            "maxItems": 5
                           }
                         },
                         "required": [
@@ -266330,7 +266662,10 @@
                       "h": "60b3de0c71978be13cc004e3fc023546",
                       "status": "active",
                       "state": "in",
-                      "day": false
+                      "day": false,
+                      "refuse": [
+                        "live"
+                      ]
                     }
                   ],
                   "cursor": "c1.4812",
@@ -272973,7 +273308,6 @@
                       "tags": {
                         "assign": "desk",
                         "assignAll": "desk",
-                        "level": "off",
                         "types": [
                           "generic"
                         ],
@@ -273040,7 +273374,6 @@
                       "tags": {
                         "assign": "desk",
                         "assignAll": "desk",
-                        "level": "off",
                         "types": [
                           "generic"
                         ],
@@ -276038,7 +276371,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -276190,7 +276522,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -276336,7 +276667,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -276493,7 +276823,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -276653,7 +276982,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -276869,7 +277197,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -277332,7 +277659,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -277736,7 +278062,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -277914,7 +278239,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -278231,7 +278555,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -278413,7 +278736,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -278821,7 +279143,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -278888,7 +279209,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -279056,7 +279376,6 @@
                       "tags": {
                         "assign": "desk",
                         "assignAll": "desk",
-                        "level": "off",
                         "types": [
                           "scan"
                         ],
@@ -279138,8 +279457,7 @@
                   },
                   "levels": {
                     "signIn": "low",
-                    "approve": "low",
-                    "access": "low"
+                    "approve": "low"
                   },
                   "badges": false,
                   "staffEnded": {
@@ -279381,7 +279699,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -279540,7 +279857,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -279607,7 +279923,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -279870,7 +280185,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -279937,7 +280251,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -280188,7 +280501,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -280255,7 +280567,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -280529,7 +280840,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -280599,7 +280909,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -280871,7 +281180,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -281169,7 +281477,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -281544,7 +281851,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -281611,7 +281917,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -281852,7 +282157,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -281919,7 +282223,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -282414,7 +282717,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -287290,6 +287592,7 @@
                               "level_too_low",
                               "rolling_failed",
                               "rolling_static",
+                              "code_not_accepted",
                               "already_done",
                               "cooldown",
                               "not_yet_valid",
@@ -298192,6 +298495,7 @@
                 "level_too_low",
                 "rolling_failed",
                 "rolling_static",
+                "code_not_accepted",
                 "already_done",
                 "cooldown",
                 "not_yet_valid",
@@ -298511,6 +298815,7 @@
                 "level_too_low",
                 "rolling_failed",
                 "rolling_static",
+                "code_not_accepted",
                 "already_done",
                 "cooldown",
                 "not_yet_valid",

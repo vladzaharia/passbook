@@ -9,9 +9,9 @@ type Detail = { id: string; settings: { tags?: Tags }; devices: { settings: { ta
 const body = async (res: Response) => (await res.json()) as Detail;
 
 describe("a session's tag rules over the API", () => {
-  it('keeps types, confirmBasic and level on the session and on every device', async () => {
+  it('keeps types and confirmBasic on the session and on every device', async () => {
     const { kit, call } = fixture;
-    const rules = { level: 'basic', types: ['standard', kit.fx.ids.id()], confirmBasic: 'staff' };
+    const rules = { types: ['standard', kit.fx.ids.id()], confirmBasic: 'staff' };
     const made = await call('POST', '/scanning-sessions', {
       orgId: kit.org.id,
       name: 'Tag rules',
@@ -47,7 +47,6 @@ describe("a session's tag rules over the API", () => {
       { confirmBasic: 'owner' },
       { types: [] },
       { types: Array.from({ length: 13 }, () => kit.fx.ids.id()) },
-      { level: 'strict' },
     ]) {
       const res = await call('POST', '/scanning-sessions', {
         orgId: kit.org.id,
@@ -68,6 +67,8 @@ describe("a session's tag rules over the API", () => {
       settings: { tags: { types: [] } },
     });
     expect(res.status).toBe(422);
-    expect(await res.text()).toContain('Name at least one tag type, or set the level to off.');
+    expect(await res.text()).toContain(
+      'Name at least one tag type, or leave tags out of the accepted codes.',
+    );
   });
 });

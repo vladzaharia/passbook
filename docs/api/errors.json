@@ -9377,6 +9377,15 @@
       ]
     },
     {
+      "code": "TAG_NOT_ACCEPTED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
       "code": "TAG_NOT_ASSIGNED",
       "statuses": [
         409

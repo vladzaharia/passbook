@@ -230,11 +230,13 @@ describe('scan.levels', () => {
     const a = await orgAdmin(false);
     expect((await put(a.stale, a.org.id, { 'scan.overrideFactor': 'dynamic' })).status).toBe(200);
     expect((await put(a.stale, a.org.id, { 'scan.overrideBudgetPerHour': 5 })).status).toBe(200);
-    expect((await put(a.stale, a.org.id, { 'scan.levels.access': 'medium' })).status).toBe(200);
+    expect((await put(a.stale, a.org.id, { 'scan.acceptedCodes': ['live', 'secure-nfc'] })).status).toBe(
+      200,
+    );
     for (const values of [
       { 'scan.overrideFactor': 'any' },
       { 'scan.overrideBudgetPerHour': 30 },
-      { 'scan.levels.access': 'low' },
+      { 'scan.acceptedCodes': ['live', 'secure-nfc', 'print'] },
     ]) {
       const res = await put(a.stale, a.org.id, values);
       expect(res.status).toBe(403);
@@ -244,7 +246,10 @@ describe('scan.levels', () => {
     const changes = await auditChanges(a.org.id);
     expect(changes.at(-3)?.['scan.overrideFactor']).toEqual({ from: 'dynamic', to: 'any' });
     expect(changes.at(-2)?.['scan.overrideBudgetPerHour']).toEqual({ from: 5, to: 30 });
-    expect(changes.at(-1)?.['scan.levels.access']).toEqual({ from: 'medium', to: 'low' });
+    expect(changes.at(-1)?.['scan.acceptedCodes']).toEqual({
+      from: ['live', 'secure-nfc'],
+      to: ['live', 'secure-nfc', 'print'],
+    });
   });
 
   it('resetting to the default counts as the change it is', async () => {
