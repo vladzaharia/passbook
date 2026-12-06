@@ -1,5 +1,4 @@
 import { Duplex, PDFDocument, PrintScaling } from 'pdf-lib';
-import { ROUND_COPY } from '../../../shared/copy/scan-practice.ts';
 import { type AssetSource, embedFonts } from './pdf-fonts.ts';
 import { Pen, PT } from './pdf-kit.ts';
 import { drawItems } from './staff-kit-draw.ts';
@@ -7,15 +6,23 @@ import { pictures } from './staff-kit-image.ts';
 import { KitPage } from './staff-kit-model.ts';
 import { MEET_COPY } from './staff-kit-practice-copy-meet.ts';
 import { factsOf } from './staff-kit-practice-facts.ts';
+import { askPage, asksForHelp } from './staff-kit-practice-ask.ts';
+import { closePage } from './staff-kit-practice-close.ts';
+import { doorsPage } from './staff-kit-practice-doors.ts';
 import { Flow } from './staff-kit-practice-flow.ts';
+import { guestsPage } from './staff-kit-practice-guests.ts';
 import { compactForms, formsPage } from './staff-kit-practice-forms.ts';
-import { drillPage } from './staff-kit-practice-front.ts';
 import type { PracticeInput } from './staff-kit-practice-input.ts';
 import { acceptedPage, codesPage } from './staff-kit-practice-meet-codes.ts';
 import { coverPage, type PackParts, runSheet } from './staff-kit-practice-meet-cover.ts';
 import { coloursPage, screensPage, signInPage } from './staff-kit-practice-meet-rule.ts';
-import { round, roundsOn } from './staff-kit-practice-rounds.ts';
-import { redPage, sayPages } from './staff-kit-practice-say.ts';
+import { morePage } from './staff-kit-practice-more.ts';
+import { offlinePage } from './staff-kit-practice-offline.ts';
+import { pocketPage } from './staff-kit-practice-pocket.ts';
+import { roundsOn, roundName } from './staff-kit-practice-rounds.ts';
+import { redPage, sayPage } from './staff-kit-practice-says.ts';
+import { drillPage } from './staff-kit-practice-situations.ts';
+import { roundPage } from './staff-kit-practice-steps.ts';
 import { gridOf, KIT_PAPER_MM, type KitPaperId } from './staff-kit-tokens.ts';
 
 /** Above this many templates the forms pages go compact (02-content §2.3 H). */
@@ -39,20 +46,31 @@ function build(pen: Pen, paper: KitPaperId, input: PracticeInput, compact: boole
   else for (const [i, t] of input.templates.entries()) formsPage(f, t, input, i === 0);
   const meet: [number, number] = [meetFrom, f.pages.length];
   const rehearseFrom = f.pages.length + 1;
-  for (const r of roundsOn(input)) round(f, input, r);
+  for (const r of roundsOn(input)) roundPage(f, input, r);
+  if (scanner) morePage(f, input);
   const rehearse: [number, number] = [rehearseFrom, f.pages.length];
   let real: [number, number] | null = null;
   let wrong: [number, number] | null = null;
   let drill: number | null = null;
   if (scanner) {
     const from = f.pages.length + 1;
-    sayPages(f, input);
+    sayPage(f, input);
     redPage(f, input);
+    if (asksForHelp(input)) askPage(f, input);
+    if (input.lobby) guestsPage(f, input);
     real = [from, f.pages.length];
-    drill = f.pages.length + 1;
-    drillPage(f);
-    wrong = [drill, f.pages.length];
   }
+  const wrongFrom = f.pages.length + 1;
+  offlinePage(f, input);
+  if (scanner) {
+    drill = f.pages.length + 1;
+    drillPage(f, input);
+  }
+  wrong = [wrongFrom, f.pages.length];
+  const curtain = f.pages.length + 1;
+  closePage(f);
+  doorsPage(f, input);
+  pocketPage(f, input);
   const startOf = (name: string): number | undefined => {
     const s = f.sections.find((x) => x.name.startsWith(name));
     const first = s?.pages[0];
@@ -63,11 +81,11 @@ function build(pen: Pen, paper: KitPaperId, input: PracticeInput, compact: boole
     rehearse,
     real,
     wrong,
-    curtain: null,
+    curtain,
     role: {
-      desk: startOf(ROUND_COPY.desk.name),
-      manager: startOf(ROUND_COPY.approval.name),
-      lobby: startOf(ROUND_COPY.kiosk.name),
+      desk: startOf(roundName('desk')),
+      manager: startOf(roundName('approval')),
+      lobby: startOf(roundName('kiosk')),
     },
     drill,
   };
