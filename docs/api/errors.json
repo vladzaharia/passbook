@@ -6601,7 +6601,15 @@
       ]
     },
     {
-<<<<<<< HEAD
+      "code": "PRACTICE_MANAGER_UNAVAILABLE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "PRACTICE_NOT_FOUND",
       "statuses": [
         404
@@ -6617,14 +6625,6 @@
       ],
       "modules": [
         "rehearsal"
-||||||| a0f9def23c
-=======
-      "code": "PRACTICE_MANAGER_UNAVAILABLE",
-      "statuses": [
-        409
-      ],
-      "modules": [
-        "scan"
       ]
     },
     {
@@ -6634,7 +6634,6 @@
       ],
       "modules": [
         "scan"
->>>>>>> origin/main
       ]
     },
     {

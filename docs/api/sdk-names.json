@@ -1247,6 +1247,36 @@
     "resource": "messageRules",
     "method": "sendTest"
   },
+  "rehearsal.getPractice": {
+    "resource": "rehearsal.practice",
+    "method": "list",
+    "sdk": false,
+    "reason": "Signed-in people only; API keys are refused."
+  },
+  "rehearsal.postPracticeDiscard": {
+    "resource": "rehearsal.practice",
+    "method": "discard",
+    "sdk": false,
+    "reason": "Signed-in people only; API keys are refused."
+  },
+  "rehearsal.postPracticeItems": {
+    "resource": "rehearsal.practice",
+    "method": "mark",
+    "sdk": false,
+    "reason": "Signed-in people only; API keys are refused."
+  },
+  "rehearsal.postPracticeKeep": {
+    "resource": "rehearsal.practice",
+    "method": "keep",
+    "sdk": false,
+    "reason": "Signed-in people only; API keys are refused."
+  },
+  "rehearsal.postPracticeKit": {
+    "resource": "rehearsal.practice",
+    "method": "makeKit",
+    "sdk": false,
+    "reason": "Signed-in people only; API keys are refused."
+  },
   "webhooks.postWebhookEndpointsByIdVerify": {
     "resource": "webhookEndpoints",
     "method": "verify"

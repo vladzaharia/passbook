@@ -1,0 +1,117 @@
+{
+  "date": "2026-12-06",
+  "changes": [
+    {
+      "key": "GET /api/v1/me/tours 200.items[].chapter: field added",
+      "class": "additive",
+      "operationId": "me.getMeTours",
+      "op": "GET /api/v1/me/tours",
+      "change": "200.items[].chapter: field added",
+      "note": "Lessons record the chapter they are on; tours stay at 0."
+    },
+    {
+      "key": "GET /api/v1/me/tours 200.items[].context: field added",
+      "class": "additive",
+      "operationId": "me.getMeTours",
+      "op": "GET /api/v1/me/tours",
+      "change": "200.items[].context: field added",
+      "note": "A lesson launched on something carries its ids (at most three); each must belong to the org."
+    },
+    {
+      "key": "GET /api/v1/me/tours 200.items[].kind: field added",
+      "class": "additive",
+      "operationId": "me.getMeTours",
+      "op": "GET /api/v1/me/tours",
+      "change": "200.items[].kind: field added",
+      "note": "Progress says whether it is a tour or a lesson."
+    },
+    {
+      "key": "GET /api/v1/practice new operation",
+      "class": "additive",
+      "operationId": "rehearsal.getPractice",
+      "op": "GET /api/v1/practice",
+      "change": "new operation",
+      "note": "Lists the practice items the signed-in person made, by org and optionally by lesson. Test mode only."
+    },
+    {
+      "key": "POST /api/v1/practice/discard new operation",
+      "class": "additive",
+      "operationId": "rehearsal.postPracticeDiscard",
+      "op": "POST /api/v1/practice/discard",
+      "change": "new operation",
+      "note": "Discards the practice items; one that fails keeps its row and is reported."
+    },
+    {
+      "key": "POST /api/v1/practice/items new operation",
+      "class": "additive",
+      "operationId": "rehearsal.postPracticeItems",
+      "op": "POST /api/v1/practice/items",
+      "change": "new operation",
+      "note": "Marks something made during a lesson as practice, so it can be discarded."
+    },
+    {
+      "key": "POST /api/v1/practice/keep new operation",
+      "class": "additive",
+      "operationId": "rehearsal.postPracticeKeep",
+      "op": "POST /api/v1/practice/keep",
+      "change": "new operation",
+      "note": "Keeps what a lesson made and forgets the practice rows."
+    },
+    {
+      "key": "POST /api/v1/practice/kit new operation",
+      "class": "additive",
+      "operationId": "rehearsal.postPracticeKit",
+      "op": "POST /api/v1/practice/kit",
+      "change": "new operation",
+      "note": "Makes the practice pieces a lesson needs, once per person and org."
+    },
+    {
+      "key": "PUT /api/v1/me/tours/{tourId} 200.chapter: field added",
+      "class": "additive",
+      "operationId": "me.putMeToursByTourId",
+      "op": "PUT /api/v1/me/tours/{tourId}",
+      "change": "200.chapter: field added",
+      "note": "Lessons record the chapter they are on; tours stay at 0."
+    },
+    {
+      "key": "PUT /api/v1/me/tours/{tourId} 200.context: field added",
+      "class": "additive",
+      "operationId": "me.putMeToursByTourId",
+      "op": "PUT /api/v1/me/tours/{tourId}",
+      "change": "200.context: field added",
+      "note": "A lesson launched on something carries its ids (at most three); each must belong to the org."
+    },
+    {
+      "key": "PUT /api/v1/me/tours/{tourId} 200.kind: field added",
+      "class": "additive",
+      "operationId": "me.putMeToursByTourId",
+      "op": "PUT /api/v1/me/tours/{tourId}",
+      "change": "200.kind: field added",
+      "note": "Progress says whether it is a tour or a lesson."
+    },
+    {
+      "key": "PUT /api/v1/me/tours/{tourId} body.chapter: optional input field added",
+      "class": "additive",
+      "operationId": "me.putMeToursByTourId",
+      "op": "PUT /api/v1/me/tours/{tourId}",
+      "change": "body.chapter: optional input field added",
+      "note": "Lessons record the chapter they are on; tours stay at 0."
+    },
+    {
+      "key": "PUT /api/v1/me/tours/{tourId} body.context: optional input field added",
+      "class": "additive",
+      "operationId": "me.putMeToursByTourId",
+      "op": "PUT /api/v1/me/tours/{tourId}",
+      "change": "body.context: optional input field added",
+      "note": "A lesson launched on something carries its ids (at most three); each must belong to the org."
+    },
+    {
+      "key": "PUT /api/v1/me/tours/{tourId} optional parameter query:orgId added",
+      "class": "additive",
+      "operationId": "me.putMeToursByTourId",
+      "op": "PUT /api/v1/me/tours/{tourId}",
+      "change": "optional parameter query:orgId added",
+      "note": "A lesson takes the org it runs in, to check its context ids."
+    }
+  ]
+}
