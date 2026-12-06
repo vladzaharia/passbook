@@ -7,7 +7,7 @@
   grid-template-columns: minmax(0, 1fr);
   /* The actions row keeps room for every action, so the finder is one size whatever is shown. */
   --kstage-reserve: calc(max(56px, 4.6em) + 2 * max(56px, 3.4em) + 3.4em);
-  grid-template-rows: auto auto minmax(0, 1fr) minmax(var(--kstage-reserve), auto);
+  grid-template-rows: auto auto minmax(0, 1fr) auto minmax(var(--kstage-reserve), auto);
   row-gap: 1em;
   height: 100dvh;
   padding: clamp(16px, calc(1.6vw + 1.6vh), 64px);
@@ -65,7 +65,6 @@
   font-size: 0.9em;
   font-weight: 650;
 }
-
 /* The finder: a dark glass square with a brand glow; the buddy stands outside its corner. */
 .kstage-finder {
   align-self: stretch;
@@ -258,7 +257,7 @@
 @media (min-aspect-ratio: 1 / 1) {
   .kstage {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
     column-gap: 3em;
   }
   .kstage-copy {
@@ -275,7 +274,7 @@
   }
   .kstage-actions {
     grid-column: 2;
-    grid-row: 3;
+    grid-row: 3 / 5;
     align-self: center;
     flex-direction: column;
     width: 100%;
@@ -284,7 +283,8 @@
     flex: 0 0 auto;
     flex-direction: row;
     justify-content: flex-start;
-    min-height: max(56px, 3em);
+    min-height: max(48px, 2.8em);
+    padding-block: 0.4em;
     text-align: left;
   }
 }

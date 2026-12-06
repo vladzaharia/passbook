@@ -7,11 +7,10 @@ import {
   PrintDesignSchema,
 } from '../../../passkit/print/schema.ts';
 import { PAPER_COPY } from '../../../shared/copy/print.ts';
-import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';
 import { pdfText, readPdf } from './pdf-read.ts';
 import { renderSpecPdf } from './pdf-spec.ts';
 import { specInput } from './pdf-spec-input.ts';
-import { opts, paper, pass, sheet, stub } from './prints-scene-fixtures.ts';
+import { opts, paper, pass, REAL_PRINT_CODE, sheet, stub } from './prints-scene-fixtures.ts';
 
 const all = { l: 0, t: 0, r: 0, b: 0 };
 const base = {
@@ -217,7 +216,7 @@ describe('the credential guard on custom slots', () => {
 
   it('still falls back when the door code is blanked', async () => {
     const { ctx, warn } = stub();
-    const clash = { ...pass, scanCode: DEMO_PRINT_CODE } as typeof pass;
+    const clash = { ...pass, scanCode: REAL_PRINT_CODE } as typeof pass;
     const out = await renderSpecPdf(ctx, clash, spec, sheet('x'), opts);
     expect(out).toEqual({ refused: 'blanked:code', engineFailure: false });
     expect(warn.mock.calls[0]?.[1].reason).toBe('blanked:code');

@@ -43,7 +43,7 @@ export function useBadgeInput(
 ): BadgeNative {
   const noCamera = cameraDisabledFor(session, session.scanner);
   const formats = session.formats;
-  const native = useBadgeNative(claims, active);
+  const native = useBadgeNative(claims, active, session.scanner?.deviceRole);
   const [webNfc, setWebNfc] = useState(false);
   useEffect(() => {
     if (!active) return;
@@ -83,5 +83,5 @@ export function useBadgeInput(
       camera?.stop();
     };
   }, [claims, video, active, noCamera, formats, onCamera]);
-  return { nfc: webNfc || native.nfc, tapToRead: native.tapToRead };
+  return { nfc: webNfc || native.nfc };
 }

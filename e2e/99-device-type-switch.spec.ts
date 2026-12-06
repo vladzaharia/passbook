@@ -28,7 +28,8 @@ const MARKER: Record<DeviceType, string> = {
   kiosk: 'kiosk-attract',
 };
 
-test('one paired device moves through every type from the Console without re-pairing', async ({
+// Quarantined (#1215): fails in CI on sweeps 40-42, passes locally.
+test.fixme('one paired device moves through every type from the Console without re-pairing', async ({
   browser,
   page,
 }) => {
@@ -95,7 +96,8 @@ test('a customer screen switched to Kiosk becomes the Kiosk', async ({ browser }
   }
 });
 
-test('a bulk switch to Kiosk lets one device through and says why the other stays', async ({
+// Quarantined (#1215): fails in CI on sweeps 40-42, passes locally.
+test.fixme('a bulk switch to Kiosk lets one device through and says why the other stays', async ({
   page,
 }) => {
   const api = await recentAdminApi();

@@ -4,14 +4,15 @@ import {
   ArrowLeftRight,
   BellRing,
   BookOpen,
-  CameraOff,
   Check,
+  ChevronRight,
   GraduationCap,
   Hand,
   LayoutDashboard,
   LogOut,
   Nfc,
   QrCode,
+  ScanBarcode,
   ShieldUser,
   Sun,
   Timer,
@@ -19,6 +20,7 @@ import {
   UserRoundCog,
   UserRoundX,
   Volume2,
+  Wallet,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
@@ -103,11 +105,11 @@ export interface ScanMenuProps {
   cameraAvailable?: boolean;
   hasWide?: boolean;
   onCamera: (v: CameraChoice) => void;
-  /** The scanner has a reader: Camera off and Reader tips show. */
+  /** The scanner has a reader: Reader tips shows. */
   hasReader?: boolean;
-  cameraOff?: boolean;
-  onCameraOff?: (v: boolean) => void;
   onReaderTips?: () => void;
+  /** The hardware sheet, from the menu where there is no input bar (the operator desk). */
+  onReader?: () => void;
   /** Staff sign-in is on. */
   canSwitchStaff?: boolean;
   onSwitchStaff?: () => void;
@@ -121,6 +123,8 @@ export interface ScanMenuProps {
   onAddScanner?: () => void;
   /** An admin session exists: ends it. */
   onPolarisSignOut?: () => void;
+  /** Accepted passes: absent where the sheet is hidden. */
+  onAccepted?: (() => void) | undefined;
   /** Practice: replay a round, disabled with its reason while it cannot run; `approval` for managers. */
   practice?: { label: string; note?: string; onSelect: () => void; approval?: () => void } | null;
   onShift: () => void;
@@ -147,6 +151,13 @@ export function ScanMenu(p: ScanMenuProps) {
           <Activity aria-hidden />
           This shift
         </DropdownMenuItem>
+        {p.onAccepted ? (
+          <DropdownMenuItem onSelect={p.onAccepted} data-testid="scan-menu-accepted">
+            <Wallet aria-hidden />
+            Accepted passes
+            <ChevronRight aria-hidden className="ms-auto" />
+          </DropdownMenuItem>
+        ) : null}
         {p.tags ? (
           <DropdownMenuItem
             disabled={p.tags.offline}
@@ -222,20 +233,17 @@ export function ScanMenu(p: ScanMenuProps) {
             </DropdownMenuRadioGroup>
           </>
         ) : null}
+        {p.onReader ? (
+          <DropdownMenuItem onSelect={p.onReader} data-testid="scan-menu-reader">
+            <ScanBarcode aria-hidden />
+            Reader
+          </DropdownMenuItem>
+        ) : null}
         {p.hasReader && p.cameraAvailable !== false ? (
-          <>
-            <CheckItem
-              icon={<CameraOff aria-hidden />}
-              checked={p.cameraOff ?? false}
-              onCheckedChange={(v) => p.onCameraOff?.(v)}
-            >
-              Camera off
-            </CheckItem>
-            <DropdownMenuItem onSelect={p.onReaderTips}>
-              <BookOpen aria-hidden />
-              Reader tips
-            </DropdownMenuItem>
-          </>
+          <DropdownMenuItem onSelect={p.onReaderTips}>
+            <BookOpen aria-hidden />
+            Reader tips
+          </DropdownMenuItem>
         ) : null}
         {p.practice ? (
           <>

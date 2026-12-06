@@ -79,6 +79,8 @@ const NOT_COLLECTIONS = new Set([
   '/api/v1/me/approvals',
   // The approver's own receipts: the newest 100 of the last 24 hours, not a page.
   '/api/v1/scan/approvals/receipts',
+  // The devices a tag job can target: one org's scanners and tablets, bounded by the device cap, not a page.
+  '/api/v1/nfc/tag-devices',
   // The holder's own badges: one per staff link, a handful at most, not a page.
   '/api/v1/me/badges',
 ]);

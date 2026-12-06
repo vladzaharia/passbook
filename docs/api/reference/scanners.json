@@ -3755,6 +3755,102 @@
       "devices": []
     }
   },
+  "scanners.postScanPracticeKits": {
+    "request": {
+      "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "staffId": "0193a1b2-7c00-7000-8000-000000000022"
+    },
+    "response": {
+      "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "edition": "A3F9",
+      "syncedAt": 1795570500000,
+      "passes": [
+        {
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "personaId": "0193a1b2-7c00-7000-8000-dc2772fa112c",
+          "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "generation": 3,
+          "codeDigest": "3f9a0c4e1b7d2a6f8e5c0b9d4a7f1e3c6b2d8a0f5e9c1b4d7a3f6e0c2b8d5a19",
+          "mark": "Practice"
+        }
+      ],
+      "unmirroredTemplateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "droppedEvents": false,
+      "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+      "codeSalt": "q7Lm2Xc9Vt4Rp8Ks1Dw6Hy3Bn5Fj0Ga7Ze2Uo9Ci4Tx",
+      "refill": false
+    }
+  },
+  "scanners.getScanPracticeKitsBySessionId": {
+    "description": "Returns the Test mirror of a Live scan session with its persona passes. Pass staffId to include that person's own passes. Needs scanning:read.",
+    "response": {
+      "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "edition": "A3F9",
+      "syncedAt": 1795570500000,
+      "passes": [
+        {
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "personaId": "0193a1b2-7c00-7000-8000-e11ea1fe8518",
+          "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "generation": 3,
+          "codeDigest": "3f9a0c4e1b7d2a6f8e5c0b9d4a7f1e3c6b2d8a0f5e9c1b4d7a3f6e0c2b8d5a19",
+          "mark": "Practice"
+        }
+      ],
+      "unmirroredTemplateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "droppedEvents": false,
+      "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+      "codeSalt": "q7Lm2Xc9Vt4Rp8Ks1Dw6Hy3Bn5Fj0Ga7Ze2Uo9Ci4Tx",
+      "refill": false
+    }
+  },
+  "scanners.postScanPracticeKitsBySessionIdStaffByStaffIdReset": {
+    "request": {
+      "chapter": "ins_outs"
+    },
+    "response": {
+      "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "edition": "A3F9",
+      "syncedAt": 1795570500000,
+      "passes": [
+        {
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "personaId": "0193a1b2-7c00-7000-8000-09c9de33dc27",
+          "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "generation": 3,
+          "codeDigest": "3f9a0c4e1b7d2a6f8e5c0b9d4a7f1e3c6b2d8a0f5e9c1b4d7a3f6e0c2b8d5a19",
+          "mark": "Practice"
+        }
+      ],
+      "unmirroredTemplateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "droppedEvents": false,
+      "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+      "codeSalt": "q7Lm2Xc9Vt4Rp8Ks1Dw6Hy3Bn5Fj0Ga7Ze2Uo9Ci4Tx",
+      "refill": false
+    }
+  },
+  "scanners.getScanPracticeKitsBySessionIdStaffByStaffIdHistory": {
+    "description": "Lists one staff member's practice scans on the Test mirror, newest first, with the number of chapter resets. Needs scanning:read.",
+    "response": {
+      "scans": [
+        {
+          "scanId": "0193a1b2-7c00-7000-8000-000000000043",
+          "at": 1795570500000,
+          "personaId": "0193a1b2-7c00-7000-8000-607d093a9e49",
+          "outcome": "ok",
+          "reason": "Pass was voided at the desk.",
+          "mark": "Practice"
+        }
+      ],
+      "resets": 16
+    }
+  },
   "scanners.putScanningSessionsByIdDevicesByDeviceIdNetwork": {
     "description": "Replaces the networks a customer or monitor screen may attach from. Send the CIDR ranges and, as previous, the list you last read; an empty list allows any network.",
     "request": {
@@ -4154,6 +4250,102 @@
       },
       "noteSuggestions": ["noteSuggestion"],
       "resultFrame": false
+    }
+  },
+  "scanners.postScanningSessionsByIdStaffKitDoorGuide": {
+    "request": {
+      "pieces": ["door_guide"],
+      "stations": {
+        "door": 5,
+        "desk": 5
+      },
+      "cards": {
+        "scanner": 5,
+        "desk": 5
+      },
+      "setup": {
+        "roles": ["scanner"],
+        "preset": "gym",
+        "modulesOn": ["ins_outs"],
+        "modulesOff": ["ins_outs"],
+        "houseRules": ["houseRule"],
+        "contacts": ["contact"],
+        "replacedRows": {
+          "scanner": ["no_phone"],
+          "desk": ["no_phone"]
+        },
+        "requirePractice": "off"
+      },
+      "paper": "letter",
+      "cardStock": "badge_insert",
+      "cover": "panel",
+      "size": "standard",
+      "motif": "template_art",
+      "greyscale": false
+    }
+  },
+  "scanners.postScanningSessionsByIdStaffKitPocketCards": {
+    "request": {
+      "pieces": ["door_guide"],
+      "stations": {
+        "door": 5,
+        "desk": 5
+      },
+      "cards": {
+        "scanner": 5,
+        "desk": 5
+      },
+      "setup": {
+        "roles": ["scanner"],
+        "preset": "gym",
+        "modulesOn": ["ins_outs"],
+        "modulesOff": ["ins_outs"],
+        "houseRules": ["houseRule"],
+        "contacts": ["contact"],
+        "replacedRows": {
+          "scanner": ["no_phone"],
+          "desk": ["no_phone"]
+        },
+        "requirePractice": "off"
+      },
+      "paper": "letter",
+      "cardStock": "badge_insert",
+      "cover": "panel",
+      "size": "standard",
+      "motif": "template_art",
+      "greyscale": false
+    }
+  },
+  "scanners.postScanningSessionsByIdStaffKitLobbyCard": {
+    "request": {
+      "pieces": ["door_guide"],
+      "stations": {
+        "door": 5,
+        "desk": 5
+      },
+      "cards": {
+        "scanner": 5,
+        "desk": 5
+      },
+      "setup": {
+        "roles": ["scanner"],
+        "preset": "gym",
+        "modulesOn": ["ins_outs"],
+        "modulesOff": ["ins_outs"],
+        "houseRules": ["houseRule"],
+        "contacts": ["contact"],
+        "replacedRows": {
+          "scanner": ["no_phone"],
+          "desk": ["no_phone"]
+        },
+        "requirePractice": "off"
+      },
+      "paper": "letter",
+      "cardStock": "badge_insert",
+      "cover": "panel",
+      "size": "standard",
+      "motif": "template_art",
+      "greyscale": false
     }
   }
 }

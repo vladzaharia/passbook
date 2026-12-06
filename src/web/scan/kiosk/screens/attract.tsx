@@ -2,12 +2,13 @@ import { ArrowUp, DoorOpen, Hash, HelpCircle, Search, UserPlus, WifiOff } from '
 import type { ReactNode, RefObject } from 'react';
 import { SCAN_HANDHELD_COPY } from '../../../../shared/copy/scan-handheld.ts';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
-import { CustomerBuddy } from '../../live/customer-buddy.tsx';
 import type { CameraStatus } from '../../machine/types.ts';
 import { entriesOf, offlineDesk } from '../reduce.ts';
 import type { KioskState } from '../types.ts';
+import { Checkpoint } from './checkpoint.tsx';
 import { Finder } from './finder.tsx';
 import { type Brand, type Dispatch, KioskBrand } from './kiosk-chrome.tsx';
+import { KioskPictogram } from './kiosk-pictogram.tsx';
 import { actionsOf, type KioskPanels } from './panels.ts';
 
 function Action({
@@ -115,16 +116,15 @@ export function Attract({
               </span>
             )}
             <Finder video={video} park={park} status={camera} nfc={nfc} />
-            <div aria-hidden className="kstage-buddy">
-              <CustomerBuddy
-                className="cstage-buddy-art"
-                status={checking ? 'checking' : 'ready'}
-                replay={0}
-              />
-            </div>
+            {camera === 'live' ? null : (
+              <div className="kiosk-hero" data-testid="kiosk-hero">
+                <KioskPictogram name="hold-up" />
+              </div>
+            )}
           </div>
         </div>
       ) : null}
+      {entries.pass ? <Checkpoint status={checking ? 'checking' : 'ready'} /> : null}
       {anyAction ? (
         <nav className="kstage-actions" aria-label={KIOSK_COPY.home.eyebrow}>
           {act.findMe && kind ? (

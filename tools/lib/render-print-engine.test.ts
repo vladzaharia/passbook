@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { DOT_MM } from '../../src/passkit/print/check-types.ts';
 import { SAMPLE_CODE } from '../../src/passkit/print/sample-content.ts';
+import { drawPaperCode } from '../../src/shared/paper-drawing.ts';
 import { toSvg } from '../../src/shared/pass-view/barcode-svg.ts';
-import { drawPaperCode } from '../../src/web/paper/drawing.ts';
 import type { Combo } from './render-print-design.ts';
 import { designFaces, findDesign, measure, pageSvg, sceneFor } from './render-print-engine.ts';
 

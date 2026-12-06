@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { z } from 'zod';
 import type { ConnectionDetailSchema } from '@/shared/contracts/connections.ts';
+import { onMissingWorks } from '@/shared/contracts/connections-on-missing.ts';
 import {
   Card,
   CardBody,
@@ -18,6 +19,7 @@ import {
   LifecycleFields,
   lifecycleError,
   lifecycleToPatch,
+  withOnMissing,
 } from './lifecycle-fields.tsx';
 
 type Detail = z.infer<typeof ConnectionDetailSchema>;
@@ -46,9 +48,14 @@ export function SettingsTab({
 }) {
   const actions = useConnectionActions(c.id);
   const connector = useConnector(c.connectorType, c.orgId);
-  const initial = useMemo(() => lifecycleOf(c), [c]);
+  const works = (mode: Lifecycle['mode']) => onMissingWorks(c.connectorType, c.config, mode);
+  const initial = useMemo(
+    () => withOnMissing(lifecycleOf(c), onMissingWorks(c.connectorType, c.config, c.mode)),
+    [c],
+  );
   const [name, setName] = useState(c.name);
-  const [life, setLife] = useState<Lifecycle>(initial);
+  const [lifeState, setLife] = useState<Lifecycle>(initial);
+  const life = withOnMissing(lifeState, works(lifeState.mode));
   const [showError, setShowError] = useState(false);
   const dirty = name !== c.name || JSON.stringify(life) !== JSON.stringify(initial);
   const guard = useUnsavedChangesGuard(canManage && dirty);
@@ -90,6 +97,7 @@ export function SettingsTab({
         </FormField>
         <LifecycleFields
           variant="settings"
+          keepOnly={!works(life.mode)}
           capabilities={connector.data?.capabilities}
           defaultMinutes={defaults ? Math.round(defaults.intervalSeconds / 60) : undefined}
           value={life}

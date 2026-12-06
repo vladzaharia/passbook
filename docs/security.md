@@ -42,6 +42,8 @@ Completion requires retirement of older provider incarnations and rotates the Ap
 credentials. Keyed, organization- and mode-scoped tombstones prevent retired scanner identifiers
 from being accepted again. Rotating only the public link does not create a credential generation.
 
+Bulk rebuilds and actions allow one active run per organization, mode and target, when started by a key or a session (scheduled upgrades are not limited); a stuck run frees the target after an hour.
+
 ## Scanner security
 
 - Keep the oldest KEK when rotating keys: it derives the PIN equality tag and credential
@@ -178,7 +180,7 @@ Org names and the sender name reject controls, line separators and bidi marks at
 - Platform API keys made before 0142 have no expiry or IP list. They keep working and log `API_KEY_PLATFORM_UNBOUNDED` on each use; the console shows "No expiry". Revoke and reissue them. New platform keys need an IP list and an expiry of 30 days or less (90 with `platform:read` alone).
 - A platform key cannot act in or read a personal organization, and only its owner exports it. A platform admin may still close or reopen one.
 - An org export link lasts 1 hour and works once. Pass and bundle links go to another address only when an org admin sends them.
-- Deploy and apply new D1 migrations yourself. Agents never deploy or use `--remote`.
+- A merge to `main` deploys: CI deploys every green `main` commit and applies its D1 migrations, whoever merged it. Agents never deploy by hand or use `--remote`.
 
 ## Platform keys
 

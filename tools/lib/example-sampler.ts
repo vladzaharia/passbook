@@ -345,6 +345,8 @@ function contextString(key: string, kind: string, path: string, ctx: Ctx): strin
     case 'staff':
     case 'undoneBy':
       return 'Sam Rivera';
+    case 'approvedFor':
+      return 'Priya Nair';
     case 'code':
       return 'NW7K2Q';
     case 'enum':
@@ -382,6 +384,11 @@ function contextString(key: string, kind: string, path: string, ctx: Ctx): strin
       return 'A1B2C3D4E5';
     case 'uid':
       return '04A3B2C1D5E680';
+    case 'approves':
+    case 'grant':
+      return `0193a1b2-7c00-7000-8000-${hex(`${ctx.op}${key}`, 12)}`;
+    case 'passType':
+      return 'Day pass';
     case 'undoes':
       return `0193a1b2-7c00-7000-8000-${hex(`${ctx.op}undoes`, 12)}`;
     case 'urlMasked':
@@ -516,6 +523,7 @@ const FIELD: Record<string, Maker> = {
   prevMac: h(64),
   refsDigest: h(64),
   certSha256: h(64),
+  part2Sha256: h(64),
   sig: h(64),
   presetLabel: t('Standard'),
   parentVersion: t('2'),

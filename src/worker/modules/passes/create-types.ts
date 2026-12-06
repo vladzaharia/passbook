@@ -61,6 +61,8 @@ export interface CreateParams {
   joinKeys?: JoinKeys;
   /** An identity move's replacement: not a new issue, so the monthly cap and the issue pause do not gate it. */
   replacement?: boolean;
+  /** The pass will roll but its `pass_rolling` row does not exist yet: the build carries the LiveCode mark. */
+  rolling?: boolean;
   /** Internal caller provenance, never supplied by a request body. */
   execution: PassIssuanceExecution;
   actor: Actor;

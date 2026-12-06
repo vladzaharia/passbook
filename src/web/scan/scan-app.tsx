@@ -6,6 +6,7 @@ import type { ScanAdminScopeSchema } from '../../shared/contracts/scan.ts';
 import { SESSION_ENDED_COPY, TRY_AGAIN_COPY } from '../../shared/copy/scan-ended.ts';
 import { errorMessage } from '../lib/errors.ts';
 import { buttonVariants } from '../ui/button-variants.ts';
+import { useAcceptedFeed } from './accepted/use-feed-source.ts';
 import { createLazyScanApi } from './api/lazy-api.ts';
 import { blockedCopy } from './boot/blocked-copy.ts';
 import { KioskBootLazy } from './boot/kiosk-boot-lazy.tsx';
@@ -84,6 +85,7 @@ function ScanBoot() {
   const { refetch } = session;
   const exitKiosk = useCallback(() => void refetch(), [refetch]);
   useDeviceReport(api, session.session, session.refetch);
+  useAcceptedFeed(api, session.session);
   const unknownType = useTypeWatch(
     api,
     session.session,

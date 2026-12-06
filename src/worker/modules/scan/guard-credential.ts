@@ -72,8 +72,8 @@ export interface GuardOptions {
   keepIdle?: boolean;
   /** Tenant capability required of user sessions; configuration management is the safe default. */
   capability?: 'scanning:read' | 'scanning:manage' | 'passes:operate';
-  /** `draft`: count against `RL_SCAN_DRAFT` (key `d:<scanner>`) only, so drafts never use the commit's budget. */
-  rateNamespace?: 'draft';
+  /** `draft`: count against `RL_SCAN_DRAFT` (key `d:<scanner>`) only, so drafts never use the commit's budget. `image`: `RL_SCAN_IMAGE` (key `i:<scanner>`), so browsing sample images never costs door scans. */
+  rateNamespace?: 'draft' | 'image';
   /** The route's claim grant re-checks the scanner's epochs and the org in SQL: a cached entry needs no read first. */
   grant?: boolean;
 }

@@ -173,7 +173,8 @@ async function join(
           // A rebind adds no device: the plan limit holds without the device itself, the session cap does not move.
           ...(existing ? [rebindSlot(target)] : [scannerSlot(1), sessionRoomCheck(session.id, 1)]),
         ],
-        codes: { actor: 'SCAN_STAFF_LINK_NONE', staff: 'SCAN_STAFF_LINK_NONE' },
+        // An internal code: the catch below answers the uniform 404, so the catalog lists one status.
+        codes: { actor: 'GRANT_STAFF_LINK_NONE', staff: 'GRANT_STAFF_LINK_NONE' },
       });
       const binding = bindingOf(c.now, staff.id, staff.auth_epoch);
       if (existing)
@@ -251,7 +252,7 @@ async function join(
       return { scannerId: target, token: c.token, csrfSecret: c.csrfSecret ?? '' };
     });
   } catch (error) {
-    if (error instanceof AppError && error.code === 'SCAN_STAFF_LINK_NONE') throw none();
+    if (error instanceof AppError && error.code === 'GRANT_STAFF_LINK_NONE') throw none();
     // The cap trigger refuses a second live link device (a concurrent first join, or a device switched off scan).
     const info = classifyD1Error(error);
     if (

@@ -11,6 +11,7 @@ import { feelOf } from './help/requester.ts';
 import { useHoldHelp } from './help/use-hold-help.ts';
 import { loopCard } from './loop-card.tsx';
 import { useEscapeKey, useLoopFlags, useOverlayReset, useSessionRefetch } from './loop-flags.ts';
+import { useLoopLayers } from './loop-layers.ts';
 import { LoopMenu } from './loop-menu.tsx';
 import { capsuleStateOf, loopScreen, tagExtraActions, tintDismisses } from './loop-screen.tsx';
 import { nextChecking } from './machine/derive.ts';
@@ -22,7 +23,6 @@ import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
 import { useVerdictHaptic } from './platform/use-verdict-haptic.ts';
 import { canPractise } from './practice/live-guard.ts';
 import { DeskPracticeProvider } from './practice-ui/desk-signal.tsx';
-import { usePracticeLayer } from './practice-ui/practice-layer.tsx';
 import { deskOf, resultOf, useApprovedBy } from './result/desk.ts';
 import type { PassInspection } from './result/pass-inspector.tsx';
 import { useHoldBadge } from './result/use-hold-badge.ts';
@@ -35,8 +35,9 @@ import type { CameraChoice } from './ui/scan-menu.tsx';
 import { ScanOverlays, type ScanPanel } from './ui/scan-overlays.tsx';
 import { setSessionZone } from './ui/session-time.ts';
 import { StepUpPill } from './ui/step-up-pill.tsx';
-import { dockStrip } from './ui/strip-of.ts';
+import { dockStrip, stripOf } from './ui/strip-of.ts';
 import { useAccessUi } from './ui/use-access-ui.tsx';
+import { BarControlsHost, useBarState } from './ui/use-bar-controls.tsx';
 import { useOfflineSince } from './ui/use-offline-since.ts';
 import './buddy/beats.css';
 
@@ -125,13 +126,10 @@ export function ScanLoop({
     hosts: !workspace,
   });
   const tags = useTagUi({ runtime, session, api, state: s, result, open, dispatch });
-  const practice = usePracticeLayer({
-    api,
-    session,
-    s,
-    now: Date.now,
-    store: runtime.rollCallQueue,
-    round: workspace ? 'desk' : 'scanner',
+  const bar = useBarState({ runtime, session, badge, camera: s.camera, reader: tags.reader });
+  const { practice, acc } = useLoopLayers({
+    ...{ api, session, s, runtime, workspace },
+    ...{ handheld, phone, result, verdictKey: l.s === 'verdict' ? l.since : l.s },
   });
   const lastUndo = last?.scanId && last.undoable && (last.outcome.undoUntil ?? 0) > now;
   const menu = (
@@ -149,6 +147,7 @@ export function ScanLoop({
         duoLayout,
       }}
       {...{ readerUsable, cameraChoice, setCameraChoice, setCameraError, showPanel }}
+      onAccepted={acc.entry?.open}
       practice={practice.menuItem}
     />
   );
@@ -170,7 +169,8 @@ export function ScanLoop({
     </>
   );
   const screen = loopScreen(session, s.started || auto);
-  const screenOf = screen.s === 'start' ? { ...screen, extra: practice.startExtra } : screen;
+  const screenOf =
+    screen.s === 'start' ? { ...screen, extra: practice.startExtra, ...acc.start } : screen;
   const appView = (
     <ScanAppView
       branding={branding}
@@ -206,17 +206,23 @@ export function ScanLoop({
             status={s.camera}
             checking={l.s === 'checking' || l.s === 'applying'}
             result={Boolean(result) || l.s === 'paused' || Boolean(s.block) || tags.dim}
-            onRetry={runtime.camera.start}
-            reader={readerUsable}
+            stage={{
+              controls: bar.controls,
+              nfcOn: bar.nfcOn,
+              recent: stripOf(last, false, now),
+              onAction: bar.onCamera,
+              desk: operator,
+            }}
             out={handheld && access.direction?.value === 'out'}
           />
         )
       }
       card={cardNode}
       tint={tags.tint ?? view.tint}
+      tintKey={result?.requestId}
       look={{ sun: s.prefs.sunlight, leftHand: s.prefs.leftHand }}
       {...(tintDismisses(handheld, result, Boolean(s.overlay || tags.card))
-        ? { onTint: () => dispatch({ type: 'dismiss' }) }
+        ? { onRetract: () => dispatch({ type: 'dismiss' }) }
         : {})}
       buddy={
         <Buddy
@@ -249,10 +255,12 @@ export function ScanLoop({
               approving={approving !== null}
               handheld={handheld}
               direction={access.direction}
+              accepted={acc.button}
             />
           )}
         </>
       }
+      controls={<BarControlsHost bar={bar} onType={() => open(true)} />}
       strip={
         tags.strip ??
         dockStrip(s, last, Boolean(lastUndo), now, handheld ? { since: offlineSince } : undefined)
@@ -296,6 +304,7 @@ export function ScanLoop({
       )}
       {access.layer}
       {practice.layer}
+      {acc.layer}
       {tags.layer}
       <ScanOverlays
         allowPeople={scanner?.settings.lookup ?? true}

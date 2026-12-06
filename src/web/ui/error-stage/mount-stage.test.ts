@@ -1,0 +1,163 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { SceneImporters } from './load.ts';
+import { classifyLoadFailure, mountErrorStage } from './mount-stage.ts';
+import type { SceneApi, SceneMountOptions } from './types.ts';
+
+function setup(register = true) {
+  const destroy = vi.fn();
+  const mount = vi.fn((_el: Element, _o: SceneMountOptions) => ({ destroy }));
+  const importers: SceneImporters = {
+    rig: vi.fn(async () => {
+      if (register) globalThis.ErrorScenes = { 'not-found': { mount } satisfies SceneApi };
+    }),
+    scene: vi.fn(async () => {}),
+  };
+  let paint: (() => void) | null = null;
+  const cancel = vi.fn();
+  const afterPaint = (fn: () => void) => {
+    paint = fn;
+    return cancel;
+  };
+  const stage = document.createElement('div');
+  return { destroy, mount, importers, afterPaint, cancel, stage, paint: () => paint?.() };
+}
+
+afterEach(() => {
+  globalThis.ErrorScenes = undefined;
+  vi.restoreAllMocks();
+});
+
+describe('mountErrorStage', () => {
+  it('loads and mounts only after the card has painted', async () => {
+    const s = setup();
+    mountErrorStage(s.stage, 'not-found', {
+      theme: 'dark',
+      reduced: false,
+      afterPaint: s.afterPaint,
+      importers: s.importers,
+    });
+    expect(s.importers.rig).not.toHaveBeenCalled();
+    s.paint();
+    await vi.waitFor(() => expect(s.mount).toHaveBeenCalledTimes(1));
+    expect(s.mount.mock.calls[0]?.[1]).toMatchObject({ theme: 'dark', reduced: false });
+    expect(s.stage.hasAttribute('data-live')).toBe(true);
+  });
+
+  it('shows the still under reduced motion and loads no chunk', () => {
+    const s = setup();
+    const stage = mountErrorStage(s.stage, 'not-found', {
+      theme: 'light',
+      reduced: true,
+      afterPaint: s.afterPaint,
+      importers: s.importers,
+    });
+    s.paint();
+    expect(s.importers.rig).not.toHaveBeenCalled();
+    expect(s.importers.scene).not.toHaveBeenCalled();
+    stage.destroy();
+    expect(s.stage.hasAttribute('data-live')).toBe(false);
+  });
+
+  it('loads the borrowed scene for a slug without its own', async () => {
+    const s = setup();
+    mountErrorStage(s.stage, 'bad-request', {
+      theme: 'light',
+      reduced: false,
+      afterPaint: s.afterPaint,
+      importers: s.importers,
+    });
+    s.paint();
+    await vi.waitFor(() => expect(s.importers.scene).toHaveBeenCalledWith('not-found'));
+  });
+
+  it('destroys the scene and cancels the pending paint', async () => {
+    const s = setup();
+    const stage = mountErrorStage(s.stage, 'not-found', {
+      theme: 'light',
+      reduced: false,
+      afterPaint: s.afterPaint,
+      importers: s.importers,
+    });
+    s.paint();
+    await vi.waitFor(() => expect(s.mount).toHaveBeenCalled());
+    stage.destroy();
+    expect(s.destroy).toHaveBeenCalledTimes(1);
+    expect(s.cancel).toHaveBeenCalled();
+    expect(s.stage.hasAttribute('data-live')).toBe(false);
+  });
+
+  it('mounts nothing when destroyed while the chunk was loading', async () => {
+    const s = setup();
+    const stage = mountErrorStage(s.stage, 'not-found', {
+      theme: 'light',
+      reduced: false,
+      afterPaint: s.afterPaint,
+      importers: s.importers,
+    });
+    s.paint();
+    stage.destroy();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(s.mount).not.toHaveBeenCalled();
+  });
+
+  it('keeps the still and logs a code when the chunk fails', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const s = setup();
+    s.importers.scene = vi.fn(async () => {
+      throw new TypeError('Failed to fetch dynamically imported module');
+    });
+    mountErrorStage(s.stage, 'not-found', {
+      theme: 'light',
+      reduced: false,
+      afterPaint: s.afterPaint,
+      importers: s.importers,
+    });
+    s.paint();
+    await vi.waitFor(() =>
+      expect(error).toHaveBeenCalledWith('error_stage.chunk_failed', expect.anything()),
+    );
+    expect(s.stage.hasAttribute('data-live')).toBe(false);
+  });
+
+  it('classifies a scene that did not register and one that throws while building', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(classifyLoadFailure(new Error('error scene x did not register'))).toBe('not_registered');
+    const s = setup();
+    s.mount.mockImplementation(() => {
+      throw new Error('boom');
+    });
+    mountErrorStage(s.stage, 'not-found', {
+      theme: 'light',
+      reduced: false,
+      afterPaint: s.afterPaint,
+      importers: s.importers,
+    });
+    s.paint();
+    await vi.waitFor(() =>
+      expect(error).toHaveBeenCalledWith('error_stage.mount_failed', expect.anything()),
+    );
+    expect(s.stage.hasAttribute('data-live')).toBe(false);
+  });
+
+  it('removes a root the rig left behind when a scene throws, so the still shows', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const s = setup();
+    s.mount.mockImplementation((el: Element) => {
+      const root = document.createElement('div');
+      root.className = 'es';
+      el.append(root);
+      throw new Error('boom');
+    });
+    mountErrorStage(s.stage, 'not-found', {
+      theme: 'light',
+      reduced: false,
+      afterPaint: s.afterPaint,
+      importers: s.importers,
+    });
+    s.paint();
+    await vi.waitFor(() => expect(s.mount).toHaveBeenCalled());
+    await vi.waitFor(() => expect(s.stage.querySelector('.es')).toBeNull());
+    expect(s.stage.hasAttribute('data-live')).toBe(false);
+  });
+});

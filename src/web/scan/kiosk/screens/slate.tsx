@@ -1,4 +1,4 @@
-import { Hand, LifeBuoy, Moon, Pause } from 'lucide-react';
+import { BellRing, LifeBuoy, Moon, Pause } from 'lucide-react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import {
   type Brand,
@@ -8,16 +8,25 @@ import {
   KioskButton,
   REFUSED_HOLD,
 } from './kiosk-chrome.tsx';
+import { KioskPictogram } from './kiosk-pictogram.tsx';
 import type { KioskPanels } from './panels.ts';
+
+/** The desk drawing, only on slates whose words send the guest to the desk. */
+function Desk() {
+  return <KioskPictogram name="desk" />;
+}
 
 export type SlateKind = 'refused' | 'locked' | 'closed' | 'paused' | 'offline';
 
+/** See the desk, locked and Back soon stand neutral; slate is for closed and offline only. */
+const NEUTRAL: ReadonlySet<SlateKind> = new Set(['refused', 'locked', 'paused']);
+
 const LOOK = {
-  refused: { Icon: Hand, buddy: 'needsStaff' },
-  locked: { Icon: Hand, buddy: 'needsStaff' },
+  refused: { Icon: BellRing, buddy: 'needsStaff' },
+  locked: { Icon: BellRing, buddy: 'needsStaff' },
   closed: { Icon: Moon, buddy: 'undone' },
   paused: { Icon: Pause, buddy: 'undone' },
-  offline: { Icon: Hand, buddy: 'needsStaff' },
+  offline: { Icon: Desk, buddy: 'needsStaff' },
 } as const;
 
 /**
@@ -79,7 +88,7 @@ export function SlateCard({
       className="kview kiosk-slate"
       data-testid="kiosk-slate"
       data-kiosk-screen={kind}
-      data-signal="slate"
+      data-signal={NEUTRAL.has(kind) ? 'neutral' : 'slate'}
       data-calm={refused ? undefined : ''}
     >
       <KioskBrand brand={brand} />

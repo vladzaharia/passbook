@@ -1,4 +1,5 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { CUSTOMER_COPY } from '../src/shared/copy/scan-customer.ts';
 import { type Api, recentAdminApi, uid } from './helpers/api.ts';
 import {
   action,
@@ -94,11 +95,11 @@ test('a paused kiosk shows Back soon and refuses a pass until it is resumed', as
   await expect(page.getByTestId('kiosk-slate')).toContainText('Back soon');
 
   await openStaff(page, pin);
-  await expect(page.getByTestId('kiosk-staff-pause')).toContainText('Resume kiosk');
+  await expect(page.getByTestId('kiosk-staff-pause')).toContainText('Resume');
   await page.getByTestId('kiosk-staff-pause').click();
   await expect(page.getByTestId('kiosk-attract')).toBeVisible();
   await hardwareCode(page, memberId);
-  await expect(page.getByTestId('kiosk-result')).toContainText("You're checked in");
+  await expect(page.getByTestId('kiosk-result')).toContainText(CUSTOMER_COPY.checkedIn);
 });
 
 test('the staff menu unpairs the kiosk after the PIN is entered again', async () => {

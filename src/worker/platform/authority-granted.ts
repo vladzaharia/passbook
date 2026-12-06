@@ -16,8 +16,7 @@ import {
 import { assertRequesterGrant } from './authority-requester.ts';
 import { assertStaffLinkGrant } from './authority-staff-link.ts';
 import { assertBudget, type BuiltStatement, PARAM_BUDGET } from './authority-statements.ts';
-import type { DenialOptions, DenyReason } from './errors.ts';
-import { DENY_REASONS } from './errors.ts';
+import { DENY_REASONS, type DenialOptions, type DenyReason } from './errors.ts';
 import { RACE_GRANT_INSERT } from './race-tag.ts';
 import type { ServiceContext } from './service-context.ts';
 

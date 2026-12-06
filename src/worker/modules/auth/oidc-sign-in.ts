@@ -19,6 +19,7 @@ import * as repo from './repo.ts';
 import {
   auditIdentityLinked,
   configuredNames,
+  isPinnedSubject,
   OIDC_PROVIDER,
   type OidcClaims,
   rolesFromGroups,
@@ -178,7 +179,15 @@ export async function signInOidc(
   if (!held) held = (await liveGrantOf(db, user.id, 'platform_admin')) !== null;
   const roles = rolesFromGroups(ctx.env, claims.groups, undefined, claims.sub, held);
   if (roles.length === 0) throw new ForbiddenError('No access.', 'NO_ACCESS');
-  const result = await startSession(ctx, user.id, roles, 'oidc', claims.name ?? null, sign);
+  const result = await startSession(
+    ctx,
+    user.id,
+    roles,
+    'oidc',
+    claims.name ?? null,
+    sign,
+    isPinnedSubject(ctx.env, claims.sub),
+  );
   // Every platform admin and personal-group holder has one personal org; a failure to make it never fails the sign-in.
   if (roles.includes('admin') || roles.includes('personal'))
     await ensurePersonalOrg(ctx, { userId: user.id, sessionId: result.session.idHash });

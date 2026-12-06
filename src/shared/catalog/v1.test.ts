@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PLAN_ICONS, ROW_ICONS } from '../../generated/plan-icons.ts';
+import { presetValues } from '../contracts/entitlements.ts';
+import { planFacts } from '../plan-facts.ts';
 import { formatCell } from './format.ts';
 import { LADDER, PLAN_IDS, type PlanId } from './types.ts';
 import { CATALOG_V1 } from './v1.ts';
@@ -176,12 +178,12 @@ describe('catalog v1', () => {
     expect(c.addons.find((a) => a.id === 'desk-approvals')?.iconKey).toBe('desk-console');
   });
 
-  it('has 104 rows in 10 groups, each row in a known group', () => {
-    expect(c.rows).toHaveLength(104);
+  it('has 106 rows in 10 groups, each row in a known group', () => {
+    expect(c.rows).toHaveLength(106);
     const groups = new Set(c.groups.map((g) => g.id));
     expect(groups.size).toBe(10);
     expect(c.rows.filter((r) => !groups.has(r.group))).toEqual([]);
-    expect(new Set(c.rows.map((r) => r.label)).size).toBe(104);
+    expect(new Set(c.rows.map((r) => r.label)).size).toBe(106);
   });
 
   it('points add-on cells at add-ons offered on that plan', () => {
@@ -206,5 +208,17 @@ describe('catalog v1', () => {
     const audit = row('Audit log')?.cells.trial;
     expect(history && formatCell(c, 'trial', history)).toBe('30 days');
     expect(audit && formatCell(c, 'trial', audit)).toBe('1 year');
+  });
+
+  it("shows LiveCode and Branded LiveCode as each plan's entitlements say", () => {
+    const lc = row('LiveCode');
+    const branded = row('Branded LiveCode');
+    expect(lc?.group).toBe('door');
+    expect(branded?.group).toBe('brand');
+    for (const id of LADDER) {
+      const level = planFacts(presetValues(id)).liveCode;
+      expect(lc?.cells[id].kind).toBe(level === 'none' ? 'no' : 'yes');
+      expect(branded?.cells[id].kind).toBe(level === 'brand' ? 'yes' : 'no');
+    }
   });
 });
