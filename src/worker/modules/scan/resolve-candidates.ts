@@ -36,6 +36,7 @@ import { byQuadRefStmt } from './repo-lookup-quad.ts';
 import { scanReadAuthority, scanReadFence } from './repo-read-authority.ts';
 import { type CandidateMatchInput, candidateCapacityStmt } from './repo-resolve-candidates.ts';
 import { rollingRowStmt } from './repo-rolling-marks.ts';
+import { peekRollingQuad, type RollingQuadRead, rollingQuadStmt } from './rolling-quad-verify.ts';
 import { type RollingParsed, rollingRefs } from './rolling-verify.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
 import { walletIdentityMatches } from './wallet-snapshot.ts';
@@ -61,6 +62,8 @@ export interface CandidateReadPlan {
   /** Where the tombstone clear sits among `stmts`: a keyset write or its placeholder may precede it. */
   clearIndex: number;
   rolling?: RollingDoorRead;
+  /** A typed rolling QuadCode: its sealed rows are the last statement, verified after the batch. */
+  rollingQuad?: RollingQuadRead;
   finish(results: readonly D1Result[]): Candidate[] | null;
 }
 
@@ -102,6 +105,8 @@ export async function planCandidateReads(
   ];
   const matchKinds: NonNullable<Candidate['matchedBy']>[] = [];
   let rollingRead: RollingParsed | null = null;
+  let quadStmt: D1PreparedStatement | null = null;
+  let quadLoc: Pick<RollingQuadRead, 'locator' | 'live' | 'refs'> | null = null;
   let capError: AppError | null = null;
   let capacityInput: CandidateMatchInput | null = null;
   if ('passId' in input) {
@@ -145,6 +150,12 @@ export async function planCandidateReads(
           stmts.push(byQuadRefStmt(db, actor.orgId, actor.mode, quadRefs, ctx.clock.now()));
           matchKinds.push('quad');
         }
+        const rollingQuad = capError ? null : await rollingQuadStmt(ctx, actor, input.code);
+        if (rollingQuad) {
+          // The sealed rows are read in the same batch and are no candidate: always the last statement.
+          quadLoc = { locator: rollingQuad.locator, live: rollingQuad.live, refs };
+          quadStmt = rollingQuad.stmt;
+        }
       }
       if (printRefs.length > 0) {
         stmts.push(byPrintHashStmt(db, actor.orgId, printRefs, actor.mode));
@@ -168,6 +179,7 @@ export async function planCandidateReads(
       }
     }
   }
+  if (quadStmt) stmts.push(quadStmt);
   const now = ctx.clock.now();
   const guard =
     initGuard === undefined
@@ -195,10 +207,14 @@ export async function planCandidateReads(
     matchInput: capacityInput,
     clearIndex,
     ...(rollingRead ? { rolling: { read: rollingRead, rowIndex: stmts.length - 1 } } : {}),
+    ...(quadLoc ? { rollingQuad: { ...quadLoc, rowIndex: stmts.length - 1 } } : {}),
     finish(results) {
       if (!results[clearIndex]?.results?.length) return null;
       let otherMode: Candidate[] = [];
-      const reads = results.slice(clearIndex + 1, rollingRead ? stmts.length - 1 : undefined);
+      const reads = results.slice(
+        clearIndex + 1,
+        rollingRead || quadLoc ? stmts.length - 1 : undefined,
+      );
       for (const [i, result] of reads.entries()) {
         const matchedBy = matchKinds[i];
         const hit = candidatesOf(result);
@@ -229,7 +245,12 @@ export async function findCandidates(
   keepReplaced = false,
 ): Promise<Candidate[] | null> {
   const plan = await planCandidateReads(ctx, actor, input, refs);
-  const found = plan.stmts.length ? plan.finish(await ctx.env.DB.batch(plan.stmts)) : null;
+  const results = plan.stmts.length ? await ctx.env.DB.batch(plan.stmts) : null;
+  const read = results ? plan.finish(results) : null;
+  const found =
+    read && plan.rollingQuad && results
+      ? [...read, ...(await peekRollingQuad(ctx, actor, plan.rollingQuad, results))]
+      : read;
   return keepReplaced || !found ? found : found.filter((candidate) => !candidate.quadRetired);
 }
 

@@ -41,7 +41,13 @@ export async function enableRolling(
   const interval = rollingOf(manifest)?.interval;
   if (interval === undefined)
     throw new BadRequestError('The template rolling setting is not valid.', 'ROLLING_INVALID');
-  const plan = await prepareRollingSeed(ctx, await loadKekRing(ctx.env), pass.orgId, pass.id);
+  const plan = await prepareRollingSeed(
+    ctx,
+    await loadKekRing(ctx.env),
+    pass.orgId,
+    pass.id,
+    pass.mode,
+  );
   const now = ctx.clock.now();
   await publishPass(ctx, {
     passId: pass.id,

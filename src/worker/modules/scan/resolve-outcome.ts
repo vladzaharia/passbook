@@ -18,6 +18,7 @@ import type { ScanActor } from './guard.ts';
 import { missCounterRead, refuseOverCap } from './misses.ts';
 import { planCandidateReads } from './resolve-candidates.ts';
 import { resolveObserved, unknown } from './resolve-outcome-observed.ts';
+import { peekRollingQuad } from './rolling-quad-verify.ts';
 import type { ScanEvaluation } from './scan-evaluation.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
 
@@ -77,7 +78,13 @@ export async function resolveOutcome(
     platformSettingsStmt(ctx.env.DB),
     missCounterRead(ctx.env.DB, actor, plan.now),
   ]);
-  const candidateRead = { candidates: plan.finish(results.slice(0, plan.stmts.length)) };
+  const read = plan.finish(results.slice(0, plan.stmts.length));
+  const candidateRead = {
+    candidates:
+      read && plan.rollingQuad
+        ? [...read, ...(await peekRollingQuad(ctx, actor, plan.rollingQuad, results))]
+        : read,
+  };
   const countResults = results.slice(plan.stmts.length, plan.stmts.length + countPlan.stmts.length);
   const settingsResult = results[plan.stmts.length + countPlan.stmts.length];
   // Past its miss cap an actor reads nothing, a hit included: guessing is throttled, not just its misses.

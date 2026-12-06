@@ -1,7 +1,12 @@
 import type { PassJson } from '../../../passkit/types.ts';
+import { periodFor, stepFor } from '../../../shared/rolling-code.ts';
+import { loadKekRing } from '../../platform/crypto.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { readRollingSealed } from './repo-rolling.ts';
 import { rollingPassIds } from './repo-rolling-reads.ts';
 import { scanCodeBarcodeIndexes } from './rolling-emit.ts';
+import { rollingQuadKeys } from './rolling-keys.ts';
+import { liveQuad, quadLocator } from './rolling-quad.ts';
 import { SCAN_CODE_SENTINEL, type StoredPassJson } from './scan-code-at-rest.ts';
 import { assertCodeForSentinel, openStored, scanCodeOf } from './stored-pass-json.ts';
 
@@ -96,4 +101,19 @@ export async function holderViewJson(
   if (!rolling) return openStored(ctx, pass, stored, code);
   const revealed = code === undefined ? await scanCodeOf(ctx, pass) : code;
   return holderProjection<PassJson>(stored, revealed, true, { log: ctx.log, orgId: pass.orgId });
+}
+
+/**
+ * The typed QuadCode of a rolling pass right now (its locator, then this step's live part), as 8 characters for
+ * the holder projection data only; null when the pass does not roll. Computed on the server, never stored.
+ */
+export async function holderQuadCode(
+  ctx: Pick<ServiceContext, 'env' | 'clock'>,
+  pass: { id: string; orgId: string; mode: string },
+): Promise<string | null> {
+  const row = await readRollingSealed(ctx.env.DB, pass.orgId, pass.mode, pass.id);
+  if (!row) return null;
+  const { master, seed, handle } = await rollingQuadKeys(ctx.env, await loadKekRing(ctx.env), row);
+  const step = stepFor(ctx.clock.now(), periodFor('A', row.intervalS));
+  return (await quadLocator(master, handle)) + (await liveQuad(master, seed, step));
 }

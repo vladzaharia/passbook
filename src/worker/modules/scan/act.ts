@@ -49,6 +49,7 @@ import { replayScanByKeyStmt, replayScanFromResult } from './repo-act-authority.
 import { approverForRequest } from './repo-staff.ts';
 import { findCandidates, planCandidateReads } from './resolve-candidates.ts';
 import { verifyDoorRolling } from './rolling-door.ts';
+import { spendRollingQuad } from './rolling-quad-verify.ts';
 import { afterReads, capturingContext } from './scan-capture.ts';
 import type { ScanEvaluation } from './scan-evaluation.ts';
 import { scannerRefusal } from './scanner-credential-lost.ts';
@@ -241,7 +242,9 @@ async function actOnce(
     const found = plan.finish(results.slice(0, plan.stmts.length));
     const candidates = plan.rolling
       ? await verifyDoorRolling(ctx, actor, plan.rolling, results, found)
-      : found;
+      : found && plan.rollingQuad
+        ? [...found, ...(await spendRollingQuad(ctx, actor, plan.rollingQuad, results))]
+        : found;
     if (plan.capacityStmt) rememberHistoryCapacities(candidates, results[plan.stmts.length]);
     const overrideIndex = plan.stmts.length + (plan.capacityStmt ? 1 : 0);
     const collisionIndex = overrideIndex + (overrideQuery ? 1 : 0) + (req.approval ? 1 : 0);

@@ -41,6 +41,12 @@ export async function rollingSeedForMove(
   );
   const rolling = rollingOf(manifest);
   if (!rolling) return undefined;
-  const plan = await prepareRollingSeed(ctx, await loadKekRing(ctx.env), made.orgId, made.id);
+  const plan = await prepareRollingSeed(
+    ctx,
+    await loadKekRing(ctx.env),
+    made.orgId,
+    made.id,
+    made.mode,
+  );
   return { plan, intervalS: rolling.interval };
 }

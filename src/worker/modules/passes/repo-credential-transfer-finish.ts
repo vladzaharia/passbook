@@ -155,7 +155,7 @@ export async function finishTransferBatch(
   if (!g) return false;
   const auth = await issueToken(ctx.env, 'apple-auth', p.id, p.orgId, i.authToken);
   // The new credential gets a new seed with its new scan code, if the pass rolls.
-  const rolling = await rollingRotationPlan(ctx, p.orgId, p.id);
+  const rolling = await rollingRotationPlan(ctx, p.orgId, p.id, p.mode);
   if (rolling) rotateRollingSeed(g, rolling, { expectedVersion: p.version, now });
   g.update('passes', {
     set: {

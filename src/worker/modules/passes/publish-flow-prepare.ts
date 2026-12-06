@@ -135,7 +135,7 @@ export async function preparePublishAttempt(
           // What an offline door's list holds for the code: its delta takes this off.
           oldRosterHash: await rosterHashOfColumn(current.scanCodeDigest),
           // A rolling pass gets a new seed with its new scan code, in the same batch.
-          rolling: await rollingRotationPlan(ctx, current.orgId, current.id),
+          rolling: await rollingRotationPlan(ctx, current.orgId, current.id, current.mode),
         }
       : undefined;
   const removalAt = removalSnapshot.at;
