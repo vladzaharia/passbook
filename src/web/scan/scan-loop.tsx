@@ -156,7 +156,12 @@ export function ScanLoop({
   });
   const testChip = <TestChip mode={scanner?.mode ?? getMode()} />;
   const chipsNode = (
-    <LoopChips {...{ s, now }} checking={l.s === 'checking'} staff={session.staff} after={practice.chip}>
+    <LoopChips
+      {...{ s, now }}
+      checking={l.s === 'checking'}
+      staff={session.staff}
+      after={practice.chip}
+    >
       {access.chips}
       {tags.chip}
     </LoopChips>
