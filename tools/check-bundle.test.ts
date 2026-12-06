@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  BRAND_MOTION_MARKER,
   checkBundle,
   DEV_BUDGET_BYTES,
   DEV_FORBIDDEN,
@@ -271,5 +273,15 @@ describe('check-bundle', () => {
     files['/assets/route-D.js'] = 'cn("wb-shell")';
     expect(markedAssets(read, all, [], WB_SHELL_MARKER).errors[0]).toMatch(/2 chunks carry it/);
     expect(WB_SHELL_BUDGET_BYTES).toBe(50_000);
+  });
+
+  it('keeps the brand motion engine out of every entry', () => {
+    const engine = readFileSync('src/web/lib/brand-motion/brand-motion.ts', 'utf8');
+    expect(engine).toContain(BRAND_MOTION_MARKER);
+    for (const list of [FORBIDDEN, SCAN_FORBIDDEN, DEV_FORBIDDEN, MARKETING_FORBIDDEN])
+      expect(list).toContain(BRAND_MOTION_MARKER);
+    const files: Record<string, string> = { '/assets/index.js': `"${BRAND_MOTION_MARKER} has"` };
+    const { errors } = checkBundle((url) => files[url] ?? '', html, 0);
+    expect(errors).toEqual([`/assets/index.js contains ${BRAND_MOTION_MARKER}`]);
   });
 });

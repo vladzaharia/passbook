@@ -1,9 +1,12 @@
 import type { CSSProperties } from 'react';
 import type { BrandMarkData } from '@/generated/brand-marks/types.ts';
 import { cn } from '@/web/lib/cn.ts';
+import { type BrandMotionProps, useBrandMotion } from './brand-mark-motion.ts';
 import { useSvg } from './plan-icon.tsx';
 import '@/generated/brand-marks.css';
 import './brand-mark.css';
+
+export type { BrandMotion, BrandMotionTrigger } from './brand-mark-motion.ts';
 
 export interface BrandProps {
   /** One brand's data: `import { BRAND } from '@/generated/brand-marks/<id>.ts'`, or lazily. Never the all-brands index. */
@@ -14,21 +17,21 @@ export interface BrandProps {
   mono?: boolean;
   /** Decorative unless labelled. */
   label?: string;
-  /** Reserved for the motion chunk: marks the host so it can play a signature. Does nothing yet. */
-  motion?: boolean;
   className?: string;
 }
+
+/** Mark, lockup and pill can move: `motion` with a `trigger`. The ticket stays still. */
+export type MovingBrandProps = BrandProps & BrandMotionProps;
 
 type Shape = 'mark' | 'lockup' | 'pill' | 'ticket';
 
 const hostProps = (
-  { brand, size, label, motion, className }: BrandProps,
+  { brand, size, label, className }: BrandProps,
   shape: Shape,
   fallback: number,
 ) => ({
   'data-brand': brand.id,
   'data-brand-shape': shape,
-  ...(motion ? { 'data-brand-motion': '' } : {}),
   // A lockup or pill shows its name, so unlabelled it stays readable; only the glyph is hidden.
   ...(label
     ? { role: 'img', 'aria-label': label }
@@ -48,18 +51,20 @@ function Glyph({ data, mono, small }: { data: BrandMarkData; mono?: boolean; sma
 }
 
 /** The 24 unit mark in the brand's foil. Below 16 px it switches to the small form. */
-export function BrandMark(props: BrandProps) {
+export function BrandMark(props: MovingBrandProps) {
+  const moving = useBrandMotion(props.brand.id, props);
   return (
-    <span {...hostProps(props, 'mark', 24)}>
+    <span {...hostProps(props, 'mark', 24)} {...moving}>
       <Glyph data={props.brand} mono={props.mono} small={(props.size ?? 24) < 16} />
     </span>
   );
 }
 
 /** Mark and name in Rubik 600. */
-export function BrandLockup(props: BrandProps) {
+export function BrandLockup(props: MovingBrandProps) {
+  const moving = useBrandMotion(props.brand.id, props);
   return (
-    <span {...hostProps(props, 'lockup', 24)}>
+    <span {...hostProps(props, 'lockup', 24)} {...moving}>
       <span className="pb-brand-mark" aria-hidden="true">
         <Glyph data={props.brand} mono={props.mono} />
       </span>
@@ -69,9 +74,10 @@ export function BrandLockup(props: BrandProps) {
 }
 
 /** Small mark and name on the brand's tint. */
-export function BrandPill(props: BrandProps) {
+export function BrandPill(props: MovingBrandProps) {
+  const moving = useBrandMotion(props.brand.id, props);
   return (
-    <span {...hostProps(props, 'pill', 24)}>
+    <span {...hostProps(props, 'pill', 24)} {...moving}>
       <span className="pb-brand-mark" aria-hidden="true">
         <Glyph data={props.brand} mono={props.mono} small />
       </span>

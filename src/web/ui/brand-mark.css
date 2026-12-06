@@ -52,3 +52,7 @@
 .pb-brand-pill .pb-brand-name {
   font-size: calc(var(--pb-size) * 0.5);
 }
+/* Held hidden from the first paint until a mount-triggered in starts (brand-mark-motion.ts). */
+.pb-brand[data-brand-motion="pending"] svg {
+  opacity: 0;
+}
