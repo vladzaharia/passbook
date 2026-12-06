@@ -1,6 +1,6 @@
 import type { CustomerSub } from '../../../shared/copy/scan-customer.ts';
 import { SCREEN, type ScreenTone } from '../result/screen-look.ts';
-import { Layer, type LayerContent } from './layer.tsx';
+import { Layer } from './layer.tsx';
 import './shared.css';
 import './type.css';
 import './stage.css';
@@ -48,7 +48,13 @@ export function MarqueeScreen({ style, ...content }: MarqueeScreenProps) {
       style={style}
     >
       {handoff.old ? (
-        <Layer key="old" c={handoff.old} cls={`to-${handoff.kind}`} live={false} />
+        <Layer
+          key="old"
+          c={handoff.old}
+          cls={`to-${handoff.kind}`}
+          live={false}
+          over={handoff.under}
+        />
       ) : null}
       <Layer
         key={`${content.tone}-${content.replay}`}

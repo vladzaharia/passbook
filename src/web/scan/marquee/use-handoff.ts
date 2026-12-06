@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { LayerContent } from './layer.tsx';
 import { DROP_MS, type TransitionKind, transitionKind, UNDER } from './slots.ts';
 
@@ -22,14 +22,14 @@ const reduced = () =>
 export function useHandoff(next: LayerContent): Handoff {
   const last = useRef<LayerContent | null>(null);
   const [state, setState] = useState<Handoff>({ kind: 'none', old: null, under: false });
-  const prev = last.current;
-  const changed = prev !== null && (prev.tone !== next.tone || prev.replay !== next.replay);
-  if (changed && prev) {
+  // Before paint: the new layer is already in the tree, so the old one joins it in the same frame.
+  useLayoutEffect(() => {
+    const prev = last.current;
+    last.current = next;
+    if (!prev || (prev.tone === next.tone && prev.replay === next.replay)) return;
     const kind = reduced() ? 'cut' : transitionKind(prev.tone, next.tone);
-    const old = DROP_MS[kind] > 0 ? prev : null;
-    setState({ kind, old, under: UNDER.has(kind) });
-  }
-  last.current = next;
+    setState({ kind, old: DROP_MS[kind] > 0 ? prev : null, under: UNDER.has(kind) });
+  }, [next]);
   const { old } = state;
   useEffect(() => {
     if (!old) return;
