@@ -177,6 +177,11 @@ export function credentialInputValid(
     : own.length === 0 && other.length === 0;
 }
 
+/** The scan code a request presented, for scrubbing it from what the same read returns. */
+export function presentedCodeOf(input: AnyScanInput): string | undefined {
+  return 'code' in input ? (codeKeyOf(cleanCode(input.code)) ?? undefined) : undefined;
+}
+
 /** Whether the pass's `scan_code` column holds this typed code: the code or its digest; no code matches only an empty column. */
 export async function passHoldsCode(column: string | null, code: string): Promise<boolean> {
   const key = codeKeyOf(cleanCode(code));

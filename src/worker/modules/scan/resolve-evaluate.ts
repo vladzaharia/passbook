@@ -13,6 +13,7 @@ import {
   credentialInputValid,
   credentialTombstoneRefsForInput,
   passHoldsCode,
+  presentedCodeOf,
   snapshotCredentialEnv,
 } from './credential-input.ts';
 import type { ScanActor } from './guard.ts';
@@ -203,6 +204,7 @@ async function evaluateObserved(
       : stop('refused', 'not_found', { stale: true });
   const found = await foundOf(ctx, one, actor, { exit: mayExit(actor, one) });
   if (!found) return unavailable(ctx, one);
+  found.presentedCode = presentedCodeOf(input);
   const known = {
     pass: found.pass,
     ref: found.ref,
