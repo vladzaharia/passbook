@@ -18,6 +18,13 @@ const gradient = (w: number, h: number, red: number): Rgba => {
     }
   return { width: w, height: h, data } as unknown as Rgba;
 };
+const bright = (w: number, h: number): Rgba => {
+  const data = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++)
+      data.set([200 + (x * 55) / w, 205 + (y * 50) / h, 220, 255], (y * w + x) * 4);
+  return { width: w, height: h, data } as unknown as Rgba;
+};
 const sha = (img: Rgba) =>
   createHash('sha1')
     .update(img.data as unknown as Uint8Array)
@@ -51,6 +58,12 @@ describe('LiveCode art is byte-stable', () => {
     const img = gradient(716, 400, red);
     drawGoogleHeroLockup(img);
     expect(sha(img)).toBe(hash);
+  });
+
+  it('Google hero on a bright backdrop takes the dark ink', () => {
+    const img = bright(716, 400);
+    drawGoogleHeroLockup(img);
+    expect(sha(img)).toBe('6baaac5a43b29e96d84a4a1089743a2ed5108956');
   });
 
   it('the badge boxes and hero box are the geometry the drawing uses', () => {

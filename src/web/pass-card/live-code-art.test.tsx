@@ -137,10 +137,17 @@ describe('back fields', () => {
     const built = structuredClone(posterGeneric) as unknown as Record<string, unknown>;
     withLiveCodeFields(built);
     const dict = built.posterGeneric as Record<string, { key: string }[]>;
-    expect(view.layout.back[0]?.key).toBe(LIVE_CODE_FIELD_KEY);
-    expect(view.layout.back[0]?.label).toBe(LIVE_CODE_COPY.name);
+    expect(view.layout.back.some((f) => f.key === LIVE_CODE_FIELD_KEY)).toBe(false);
     expect(view.layout.back.map((f) => f.key)).toEqual((dict.backFields ?? []).map((f) => f.key));
     expect(view.layout.additionalInfo[0]?.key).toBe(LIVE_CODE_INFO_KEY);
+    expect(view.layout.additionalInfo[0]?.label).toBe(LIVE_CODE_COPY.name);
+  });
+
+  it('puts it on the back of a non-poster style', () => {
+    const view = normalize(generic, { assets, liveCode: {} });
+    expect(view.layout.back[0]?.key).toBe(LIVE_CODE_FIELD_KEY);
+    expect(view.layout.back[0]?.label).toBe(LIVE_CODE_COPY.name);
+    expect(view.layout.additionalInfo.some((f) => f.key === LIVE_CODE_INFO_KEY)).toBe(false);
   });
 
   it('is absent from a pass that does not roll', () => {

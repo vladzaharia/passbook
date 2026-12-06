@@ -5,28 +5,33 @@ import { LIVE_CODE_COPY } from './copy/live-code.ts';
 export const LIVE_CODE_FIELD_KEY = 'live-code';
 export const LIVE_CODE_INFO_KEY = 'live-code-info';
 
+/** Styles whose details sheet shows `additionalInfoFields`: posterGeneric, and an eventTicket that opts into the poster scheme. */
+function showsAdditionalInfo(json: Record<string, unknown>, style: string): boolean {
+  if (style === 'posterGeneric') return true;
+  const schemes = json.preferredStyleSchemes;
+  return style === 'eventTicket' && Array.isArray(schemes) && schemes.includes('posterEventTicket');
+}
+
 /**
- * The LiveCode field, first in `backFields` and (where the style has the group) `additionalInfoFields`,
- * in place. The pass build and the simulator both call this, so the preview shows what the wallet shows.
+ * The LiveCode explainer, once, first in its group and in place: `additionalInfoFields` on poster layouts,
+ * `backFields` on every other style. The pass build and the simulator both call this, so the preview shows
+ * what the wallet shows. A template field of either reserved key is replaced.
  */
 export function withLiveCodeFields(json: Record<string, unknown>): void {
-  const field = (key: string) => ({
-    key,
-    label: LIVE_CODE_COPY.name,
-    value: LIVE_CODE_COPY.detail,
-  });
   for (const style of PASS_STYLES) {
     const dict = json[style];
     if (!dict || typeof dict !== 'object') continue;
     const d = dict as Record<string, unknown>;
-    const groups: [string, string][] = [['backFields', LIVE_CODE_FIELD_KEY]];
-    if (style === 'eventTicket' || style === 'posterGeneric')
-      groups.push(['additionalInfoFields', LIVE_CODE_INFO_KEY]);
-    for (const [group, key] of groups) {
-      const rest = (Array.isArray(d[group]) ? (d[group] as { key?: unknown }[]) : []).filter(
+    const [group, key] = showsAdditionalInfo(json, style)
+      ? (['additionalInfoFields', LIVE_CODE_INFO_KEY] as const)
+      : (['backFields', LIVE_CODE_FIELD_KEY] as const);
+    for (const g of ['backFields', 'additionalInfoFields']) {
+      if (!Array.isArray(d[g])) continue;
+      d[g] = (d[g] as { key?: unknown }[]).filter(
         (f) => f?.key !== LIVE_CODE_FIELD_KEY && f?.key !== LIVE_CODE_INFO_KEY,
       );
-      d[group] = [field(key), ...rest];
     }
+    const rest = Array.isArray(d[group]) ? (d[group] as unknown[]) : [];
+    d[group] = [{ key, label: LIVE_CODE_COPY.name, value: LIVE_CODE_COPY.detail }, ...rest];
   }
 }

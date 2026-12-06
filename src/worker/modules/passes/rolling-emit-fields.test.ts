@@ -31,6 +31,20 @@ describe('LiveCode fields and altText on a rolling pass', () => {
     expect(JSON.stringify(json)).not.toContain(SCAN);
     const fields = live(json) as { label?: string }[];
     expect(fields.length).toBeGreaterThan(0);
+    // once per style: poster layouts carry the info key, every other style the back key
+    for (const s of PASS_STYLES) {
+      const d = json[s] as Record<string, { key: string }[]> | undefined;
+      if (!d) continue;
+      const keys = [d.backFields, d.additionalInfoFields]
+        .flat()
+        .map((f) => f?.key)
+        .filter((k) => k === LIVE_CODE_FIELD_KEY || k === LIVE_CODE_INFO_KEY);
+      const poster =
+        s === 'posterGeneric' ||
+        (s === 'eventTicket' &&
+          (json.preferredStyleSchemes as string[] | undefined)?.includes('posterEventTicket'));
+      expect(keys).toEqual([poster ? LIVE_CODE_INFO_KEY : LIVE_CODE_FIELD_KEY]);
+    }
     const issues = validatePass(json as unknown as PassJson, [], {
       passTypeIdentifier: 'pass.a',
       teamIdentifier: 'TEAM',
@@ -67,7 +81,17 @@ describe('LiveCode fields and altText on a rolling pass', () => {
     };
     withRollingCode(json, emit);
     const keys = live(json).map((f) => f?.key);
-    expect(keys.sort()).toEqual(['live-code', 'live-code-info']);
+    expect(keys).toEqual(['live-code']);
+  });
+
+  it('puts the explainer in additionalInfoFields once on a poster layout', () => {
+    const json: Record<string, unknown> = {
+      barcodes: [{ message: SCAN, altText: 'E-1' }],
+      preferredStyleSchemes: ['posterEventTicket'],
+      eventTicket: { backFields: [{ key: 'live-code', value: 'x' }] },
+    };
+    withRollingCode(json, emit);
+    expect(live(json).map((f) => f?.key)).toEqual(['live-code-info']);
   });
 
   it('adds neither field to a removed pass, and does not touch a pass that never rolled', () => {
