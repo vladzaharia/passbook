@@ -12,6 +12,7 @@ import {
   gateMisses,
   rateLimit,
 } from '../../platform/rate-limit.ts';
+import { errorSeen } from '../../ssr/error-response.ts';
 import { requestTheme } from '../../ssr/head.ts';
 import { renderNotFoundPage, renderPassPage } from '../../ssr/pass-page.tsx';
 import {
@@ -159,10 +160,13 @@ register(
       return new Response(html, { headers: PAGE_HEADERS });
     } catch (error) {
       if (error instanceof AppError && error.status === 404)
-        return new Response(renderNotFoundPage(c.var.nonce, theme, { drop: true }), {
-          status: 404,
-          headers: PAGE_HEADERS,
-        });
+        return new Response(
+          renderNotFoundPage(c.var.nonce, theme, { drop: true, ...errorSeen(c) }),
+          {
+            status: 404,
+            headers: PAGE_HEADERS,
+          },
+        );
       throw error;
     }
   },
@@ -203,10 +207,13 @@ register(
       return new Response(html, { headers: presentationHeaders(model.expiresAt, rolling) });
     } catch (error) {
       if (error instanceof AppError && error.status === 404) {
-        return new Response(renderNotFoundPage(c.var.nonce, theme, { replay: false, drop: true }), {
-          status: 404,
-          headers: PRESENTATION_HEADERS,
-        });
+        return new Response(
+          renderNotFoundPage(c.var.nonce, theme, { replay: false, drop: true, ...errorSeen(c) }),
+          {
+            status: 404,
+            headers: PRESENTATION_HEADERS,
+          },
+        );
       }
       throw error;
     }

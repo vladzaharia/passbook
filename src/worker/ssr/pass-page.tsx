@@ -42,12 +42,12 @@ import tear from '../../web/ui/art/scenes/tear.css?raw';
 import tuck from '../../web/ui/art/scenes/tuck.css?raw';
 import walletStates from '../../web/ui/art/wallet-states.css?raw';
 import stateViewCss from '../../web/ui/state-view.css?raw';
+import { renderErrorCardPage } from './error-card-page.tsx';
 import { documentStart, type PageTheme } from './head.ts';
-import { actionHtml, type PageAction, REPLAY_SCRIPT } from './hosted.ts';
+import { type PageAction, REPLAY_SCRIPT } from './hosted.ts';
 import { OrgBar, OrgMark } from './org-bar.tsx';
 import { brandCss, ORG_SHELL_CSS } from './org-brand-css.ts';
 import passPageCss from './pass-page.css?raw';
-import { renderStatePage } from './state-view.tsx';
 import { RIBBON_CSS, TestRibbon } from './test-ribbon.tsx';
 import { THEME_CSS } from './theme.ts';
 
@@ -256,18 +256,28 @@ export function renderNotFoundPage(
   theme?: PageTheme,
   {
     what = 'pass',
-    replay = true,
     drop = false,
-  }: { what?: 'pass' | 'bundle'; replay?: boolean; drop?: boolean } = {},
+    requestId,
+    now,
+  }: {
+    what?: 'pass' | 'bundle';
+    /** Kept for callers; the card page carries no replay script. */
+    replay?: boolean;
+    drop?: boolean;
+    requestId?: string | undefined;
+    now?: number | undefined;
+  } = {},
 ): string {
-  return renderStatePage({
+  return renderErrorCardPage({
+    status: 404,
+    slug: 'gone',
     nonce,
     theme,
-    state: 'not-found',
+    requestId,
+    now,
     title: HOLDER_COPY.deadLinkTitle(what),
-    line: HOLDER_COPY.deadLinkLine,
-    action: actionHtml(DEAD_LINK_ACTION),
-    replay,
+    sentence: HOLDER_COPY.deadLinkLine,
+    action: { label: DEAD_LINK_ACTION.label, href: DEAD_LINK_ACTION.href },
     // A retired /p link also retires this phone's saved copy of it (DROP_SCRIPT).
     ...(drop ? { after: `<script nonce="${nonce}">${DROP_SCRIPT}</script>` } : {}),
   });
