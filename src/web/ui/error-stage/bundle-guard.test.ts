@@ -1,4 +1,12 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { importGraph } from '../../../../test/helpers/import-graph.ts';
@@ -20,6 +28,8 @@ function sources(dir: string): string[] {
 const reachesScenes = (file: string) =>
   [...importGraph(file)].some((f) => f.startsWith(stageDir) || f.startsWith(assetsDir));
 
+// Operator, kiosk and customer-display code live under src/web/scan, so that tree covers them.
+// The paths are asserted so the guard cannot go blind if they move.
 // The scenes are for the error pages only. The door's surfaces and the marketing site never reach
 // them, directly or through any import path, lazy or not.
 describe('bundle guard', () => {
@@ -32,6 +42,16 @@ describe('bundle guard', () => {
       expect(hits).toEqual([]);
     },
   );
+
+  it.each(['scan/operator', 'scan/kiosk', 'scan/customer-display.tsx'])('guards %s', (dir) => {
+    expect(existsSync(join(web, dir))).toBe(true);
+  });
+
+  it('the walker fails on an import() it cannot follow', () => {
+    const file = join(mkdtempSync(join(tmpdir(), 'graph-')), 'dyn.ts');
+    writeFileSync(file, 'const a = 1;\nexport const load = (n: string) => import(`./${n}.ts`);\n');
+    expect(() => importGraph(file)).toThrow(/dyn\.ts:2: import\(\) with a non-literal/);
+  });
 
   it('the walker follows a transitive path', () => {
     const graph = importGraph(join(web, 'ui/error-card/error-card.tsx'));
