@@ -248,8 +248,16 @@ describe('POST /scan/identify', () => {
     expect(fresh.id).not.toBe(one.id);
     expect(fresh.record.passes[0].passId).toBe(b.id);
     expect(
-      await count(`SELECT COUNT(*) n FROM scan_identifies WHERE idempotency_key = '${k}'`),
-    ).toBe(1);
+      await count(
+        `SELECT COUNT(*) n FROM scan_identifies WHERE id IN ('${one.id}', '${fresh.id}')`,
+      ),
+    ).toBe(2);
+    const holders = await all<{ id: string }>(
+      kit.env.DB,
+      'SELECT id FROM scan_identifies WHERE idempotency_key = ?',
+      [k],
+    );
+    expect(holders.map((r) => r.id)).toEqual([fresh.id]);
     const again = await body(await identify(s.headers, input(b), { idempotencyKey: k }));
     expect(again.id).toBe(fresh.id);
   });

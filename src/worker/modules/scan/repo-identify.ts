@@ -45,8 +45,6 @@ export const identifyByKey = (
     [actor.orgId, actor.mode, actor.actorKey, key],
   );
 
-const KEY_COLUMNS = new Set(['actor_key', 'idempotency_key']);
-
 /** The loser of a race on one key re-reads the winner's row and applies the same-input rule. */
 async function twinOf(
   ctx: ServiceContext,
@@ -116,19 +114,21 @@ export async function recordIdentify(
     row.inputHash,
     row.at,
   ];
-  // A key past the idempotency window is fresh input: its stale row is replaced, a live one is a twin.
-  const stmt = g.upsert('scan_identifies', columns, values, {
-    update: columns.filter((c) => !KEY_COLUMNS.has(c)),
-    where: { at: lt(row.at - IDEMPOTENCY_TTL_MS) },
-    returning: ['id'],
+  // A key past the idempotency window is fresh input: the old row keeps its history and releases the key.
+  g.update('scan_identifies', {
+    set: { idempotency_key: null },
+    where: {
+      actor_key: actor.actorKey,
+      idempotency_key: row.idempotencyKey,
+      at: lt(row.at - IDEMPOTENCY_TTL_MS),
+    },
   });
-  let written: D1Result[];
+  g.insertSelect('scan_identifies', columns, values);
   try {
-    written = await g.commit();
+    await g.commit();
   } catch (error) {
     if (classifyD1Error(error)?.kind !== 'unique') throw error;
     return twinOf(ctx, actor, row, error);
   }
-  if (!written[g.indexOf(stmt)]?.results?.[0]) return twinOf(ctx, actor, row, null);
   return { id: row.id, at: row.at };
 }

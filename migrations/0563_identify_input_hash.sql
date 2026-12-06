@@ -1,5 +1,6 @@
 -- Look up: a keyed hash of the input a key was first used with, so a retry repeats it and another input is refused.
 -- A key is scoped by org and mode as well as actor: the unique constraint moves to (org_id, mode, actor_key, idempotency_key).
+-- The key is nullable: a row past the idempotency window releases its key (NULLs are distinct) and stays as history.
 CREATE TABLE scan_identifies_new (
   id TEXT PRIMARY KEY,
   org_id TEXT NOT NULL REFERENCES orgs (id) ON DELETE CASCADE,
@@ -19,7 +20,7 @@ CREATE TABLE scan_identifies_new (
   notes_shown INTEGER NOT NULL DEFAULT 0,
   recent_shown INTEGER NOT NULL DEFAULT 0,
   used_scan_id TEXT,
-  idempotency_key TEXT NOT NULL,
+  idempotency_key TEXT,
   at INTEGER NOT NULL,
   input_hash TEXT,
   UNIQUE (org_id, mode, actor_key, idempotency_key)
