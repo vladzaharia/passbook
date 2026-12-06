@@ -34,6 +34,11 @@ export function freshScanCode(ctx: Pick<ServiceContext, 'ids'>): string {
   return toBase32(fromBase64Url(ctx.ids.token(16)));
 }
 
+/** A code that belongs to no pass and has no seal: a code to present that nothing resolves. */
+export function absentScanCode(ctx: Pick<ServiceContext, 'ids'>): string {
+  return freshScanCode(ctx);
+}
+
 /** A new scan code with its column digest and seal. The mint. */
 export async function mintScanCode(
   ctx: Pick<ServiceContext, 'env' | 'ids'>,
