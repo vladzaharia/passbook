@@ -1,8 +1,4 @@
-import {
-  CUSTOMER_COPY,
-  CUSTOMER_REASON_SUB,
-  type CustomerSub,
-} from '../../../shared/copy/scan-customer.ts';
+import { CUSTOMER_COPY, CUSTOMER_REASON_SUB } from '../../../shared/copy/scan-customer.ts';
 import { CustomerBuddy } from '../live/customer-buddy.tsx';
 import { figureSlots } from '../live/customer-draft.ts';
 import { ScanOrgLogo } from '../platform/scan-branding.tsx';
