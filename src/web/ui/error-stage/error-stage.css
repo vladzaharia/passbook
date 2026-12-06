@@ -1,0 +1,20 @@
+/* The still for the page's theme shows until the live scene is up (or for good, under reduced motion). */
+.ec-stage .es-still {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.ec-stage .es-still img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+}
+.ec-stage[data-live] .es-still {
+  display: none !important;
+}
+@media (max-width: 899.98px) {
+  .ec-stage .es-still img {
+    object-position: center top;
+  }
+}
