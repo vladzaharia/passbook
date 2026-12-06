@@ -248219,7 +248219,10 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
+          "PRACTICE_TEST_MODE",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
           "REACH_FORBIDDEN",
@@ -248682,7 +248685,10 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
+          "PRACTICE_TEST_MODE",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
           "REACH_FORBIDDEN",
@@ -249147,7 +249153,10 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
+          "PRACTICE_TEST_MODE",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
           "REACH_FORBIDDEN",
@@ -249533,7 +249542,10 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
+          "PRACTICE_TEST_MODE",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
           "REACH_FORBIDDEN",
@@ -250359,7 +250371,10 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
+          "PRACTICE_TEST_MODE",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
           "REACH_FORBIDDEN",
@@ -250752,7 +250767,10 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
+          "PRACTICE_TEST_MODE",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
           "REACH_FORBIDDEN",
@@ -265367,6 +265385,420 @@
         ]
       }
     },
+    "/api/v1/scan/practice-kit/sync": {
+      "post": {
+        "summary": "Practice kit for the signed-in person",
+        "tags": [
+          "scan"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "liveSessionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "testSessionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "edition": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    },
+                    "syncedAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "passes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "passId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "personaId": {
+                            "type": "string"
+                          },
+                          "templateId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "staffId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "generation": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "codeDigest": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "mark": {
+                            "type": "string",
+                            "enum": [
+                              "Practice"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "passId",
+                          "personaId",
+                          "templateId",
+                          "staffId",
+                          "generation",
+                          "codeDigest",
+                          "mark"
+                        ]
+                      }
+                    },
+                    "unmirroredTemplateIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      }
+                    },
+                    "droppedEvents": {
+                      "type": "boolean"
+                    },
+                    "notFoundCode": {
+                      "type": "string"
+                    },
+                    "codeSalt": {
+                      "type": "string"
+                    },
+                    "refill": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "liveSessionId",
+                    "testSessionId",
+                    "edition",
+                    "syncedAt",
+                    "passes",
+                    "unmirroredTemplateIds",
+                    "droppedEvents",
+                    "notFoundCode",
+                    "codeSalt",
+                    "refill"
+                  ]
+                },
+                "example": {
+                  "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                  "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                  "edition": "A3F9",
+                  "syncedAt": 1795570500000,
+                  "passes": [
+                    {
+                      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                      "personaId": "0193a1b2-7c00-7000-8000-2d49d62dc506",
+                      "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+                      "generation": 3,
+                      "codeDigest": "3f9a0c4e1b7d2a6f8e5c0b9d4a7f1e3c6b2d8a0f5e9c1b4d7a3f6e0c2b8d5a19",
+                      "mark": "Practice"
+                    }
+                  ],
+                  "unmirroredTemplateIds": [
+                    "0193a1b2-7c00-7000-8000-0000000000b1"
+                  ],
+                  "droppedEvents": false,
+                  "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+                  "codeSalt": "q7Lm2Xc9Vt4Rp8Ks1Dw6Hy3Bn5Fj0Ga7Ze2Uo9Ci4Tx",
+                  "refill": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanPracticeKitSync",
+        "x-sdk": {
+          "resource": "terminal.practice",
+          "method": "sync",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_SETTINGS",
+          "PRACTICE_TEST_MODE",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "STAFF_NOT_BOUND",
+          "TEMPLATE_CONTENT_CHANGED",
+          "TEMPLATE_PROVIDER_UNSUPPORTED",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WALLET_PROJECTION_UNSUPPORTED"
+        ]
+      }
+    },
+    "/api/v1/scan/practice-kit/reset": {
+      "post": {
+        "summary": "Start a practice chapter afresh",
+        "tags": [
+          "scan"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "chapter": {
+                    "type": "string",
+                    "enum": [
+                      "ins_outs",
+                      "wrong_door",
+                      "groups",
+                      "photo_name",
+                      "screenshots",
+                      "offline",
+                      "printed",
+                      "capacity",
+                      "approval",
+                      "visitors",
+                      "tags",
+                      "badges",
+                      "counter",
+                      "pickup",
+                      "house_rules"
+                    ]
+                  }
+                },
+                "required": [
+                  "chapter"
+                ]
+              },
+              "example": {
+                "chapter": "ins_outs"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "liveSessionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "testSessionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "edition": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    },
+                    "syncedAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "passes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "passId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "personaId": {
+                            "type": "string"
+                          },
+                          "templateId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "staffId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "generation": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "codeDigest": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "mark": {
+                            "type": "string",
+                            "enum": [
+                              "Practice"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "passId",
+                          "personaId",
+                          "templateId",
+                          "staffId",
+                          "generation",
+                          "codeDigest",
+                          "mark"
+                        ]
+                      }
+                    },
+                    "unmirroredTemplateIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      }
+                    },
+                    "droppedEvents": {
+                      "type": "boolean"
+                    },
+                    "notFoundCode": {
+                      "type": "string"
+                    },
+                    "codeSalt": {
+                      "type": "string"
+                    },
+                    "refill": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "liveSessionId",
+                    "testSessionId",
+                    "edition",
+                    "syncedAt",
+                    "passes",
+                    "unmirroredTemplateIds",
+                    "droppedEvents",
+                    "notFoundCode",
+                    "codeSalt",
+                    "refill"
+                  ]
+                },
+                "example": {
+                  "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                  "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                  "edition": "A3F9",
+                  "syncedAt": 1795570500000,
+                  "passes": [
+                    {
+                      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                      "personaId": "0193a1b2-7c00-7000-8000-1d9afd3b03cb",
+                      "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+                      "generation": 3,
+                      "codeDigest": "3f9a0c4e1b7d2a6f8e5c0b9d4a7f1e3c6b2d8a0f5e9c1b4d7a3f6e0c2b8d5a19",
+                      "mark": "Practice"
+                    }
+                  ],
+                  "unmirroredTemplateIds": [
+                    "0193a1b2-7c00-7000-8000-0000000000b1"
+                  ],
+                  "droppedEvents": false,
+                  "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+                  "codeSalt": "q7Lm2Xc9Vt4Rp8Ks1Dw6Hy3Bn5Fj0Ga7Ze2Uo9Ci4Tx",
+                  "refill": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanPracticeKitReset",
+        "x-sdk": {
+          "resource": "terminal.practice",
+          "method": "reset",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_SETTINGS",
+          "PRACTICE_TEST_MODE",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "STAFF_NOT_BOUND",
+          "TEMPLATE_CONTENT_CHANGED",
+          "TEMPLATE_PROVIDER_UNSUPPORTED",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WALLET_PROJECTION_UNSUPPORTED"
+        ]
+      }
+    },
     "/api/v1/scan/devices/{id}/sign-out": {
       "post": {
         "summary": "Sign out the person on another device of this session",
@@ -265660,7 +266092,10 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
+          "PRACTICE_TEST_MODE",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
           "REACH_FORBIDDEN",
@@ -266005,7 +266440,10 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
+          "PRACTICE_TEST_MODE",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
           "REACH_FORBIDDEN",
@@ -277858,7 +278296,10 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
+          "PRACTICE_TEST_MODE",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
           "REACH_FORBIDDEN",
@@ -278185,7 +278626,10 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
+          "PRACTICE_TEST_MODE",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
           "REACH_FORBIDDEN",
@@ -278512,7 +278956,10 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
+          "PRACTICE_TEST_MODE",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
           "REACH_FORBIDDEN",
@@ -280144,6 +280591,989 @@
           "SCAN_STAFF_CHANGED",
           "STALE",
           "TEMPLATE_RELEASE_CHANGED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scan-practice/kits": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Create or sync a practice kit",
+        "tags": [
+          "scanners"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sessionId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "staffId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "sessionId"
+                ]
+              },
+              "example": {
+                "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                "staffId": "0193a1b2-7c00-7000-8000-000000000022"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "liveSessionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "testSessionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "edition": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    },
+                    "syncedAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "passes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "passId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "personaId": {
+                            "type": "string"
+                          },
+                          "templateId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "staffId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "generation": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "codeDigest": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "mark": {
+                            "type": "string",
+                            "enum": [
+                              "Practice"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "passId",
+                          "personaId",
+                          "templateId",
+                          "staffId",
+                          "generation",
+                          "codeDigest",
+                          "mark"
+                        ]
+                      }
+                    },
+                    "unmirroredTemplateIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      }
+                    },
+                    "droppedEvents": {
+                      "type": "boolean"
+                    },
+                    "notFoundCode": {
+                      "type": "string"
+                    },
+                    "codeSalt": {
+                      "type": "string"
+                    },
+                    "refill": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "liveSessionId",
+                    "testSessionId",
+                    "edition",
+                    "syncedAt",
+                    "passes",
+                    "unmirroredTemplateIds",
+                    "droppedEvents",
+                    "notFoundCode",
+                    "codeSalt",
+                    "refill"
+                  ]
+                },
+                "example": {
+                  "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                  "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                  "edition": "A3F9",
+                  "syncedAt": 1795570500000,
+                  "passes": [
+                    {
+                      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                      "personaId": "0193a1b2-7c00-7000-8000-dc2772fa112c",
+                      "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+                      "generation": 3,
+                      "codeDigest": "3f9a0c4e1b7d2a6f8e5c0b9d4a7f1e3c6b2d8a0f5e9c1b4d7a3f6e0c2b8d5a19",
+                      "mark": "Practice"
+                    }
+                  ],
+                  "unmirroredTemplateIds": [
+                    "0193a1b2-7c00-7000-8000-0000000000b1"
+                  ],
+                  "droppedEvents": false,
+                  "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+                  "codeSalt": "q7Lm2Xc9Vt4Rp8Ks1Dw6Hy3Bn5Fj0Ga7Ze2Uo9Ci4Tx",
+                  "refill": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scanners.postScanPracticeKits",
+        "x-sdk": {
+          "resource": "scanners.practice",
+          "method": "syncKit",
+          "sdk": false,
+          "reason": "Console only: practice runs as a person in Test; a key never runs it."
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "ADMITS_TOO_MANY",
+          "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
+          "AUTHORITY_DENIED",
+          "CONNECTION_ORG",
+          "CONSOLE_ACCESS_REQUIRED",
+          "CREATE_STALE",
+          "DELIVERY_STALE",
+          "EMAIL_INVALID",
+          "EMAIL_OUTCOME_UNKNOWN",
+          "EMAIL_RATE_LIMITED",
+          "EVENT_NOT_FOUND",
+          "EXTERNAL_ID_TAKEN",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FORBIDDEN",
+          "GUEST_CODE_EXHAUSTED",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_INPUT",
+          "JOIN_NOT_READY",
+          "LINEAGE_CHANGED",
+          "MODE_MISMATCH",
+          "NEW_CODE_UNSUPPORTED",
+          "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "OVERAGE_CAP_REACHED",
+          "PASS_CHANGED",
+          "PASS_CONFLICT",
+          "PASS_INPUT_INVALID",
+          "PASS_INVALID",
+          "PASS_NOT_FOUND",
+          "PASS_REF_TAKEN",
+          "PASS_REISSUE_REQUIRED",
+          "PASS_REMOVED",
+          "PASS_TRANSFER_PENDING",
+          "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_SETTINGS",
+          "PRACTICE_TEST_MODE",
+          "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
+          "SCANNER_REPAIR",
+          "SCANNING_SESSION_CHANGED",
+          "SCANNING_SESSION_NOT_FOUND",
+          "SCANNING_SESSION_REMOVE_DEVICES",
+          "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_EVENT_NOT_FOUND",
+          "SCAN_MODE_LIVE_ONLY",
+          "SCAN_STAFF_CHANGED",
+          "SCAN_STAFF_NOT_FOUND",
+          "SCAN_WINDOW_INVALID",
+          "SERIAL_TAKEN",
+          "STALE",
+          "TEMPLATE_ARCHIVED",
+          "TEMPLATE_CONTENT_CHANGED",
+          "TEMPLATE_IS_BLUEPRINT",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_PROVIDER_UNSUPPORTED",
+          "TEMPLATE_RELEASE_CHANGED",
+          "TEMPLATE_RELEASE_CONFLICT",
+          "TEMPLATE_RELEASE_REQUIRED",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TOKEN_SEAL_MISMATCH",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "VERSION_CONFLICT",
+          "WALLET_PROJECTION_UNSUPPORTED",
+          "WORKBENCH_TEST_ONLY",
+          "ZONE_ARCHIVED",
+          "ZONE_EVENT_SESSION",
+          "ZONE_NOT_FOUND"
+        ]
+      }
+    },
+    "/api/v1/scan-practice/kits/{sessionId}": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Practice kit",
+        "tags": [
+          "scanners"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "sessionId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "staffId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "liveSessionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "testSessionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "edition": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    },
+                    "syncedAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "passes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "passId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "personaId": {
+                            "type": "string"
+                          },
+                          "templateId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "staffId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "generation": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "codeDigest": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "mark": {
+                            "type": "string",
+                            "enum": [
+                              "Practice"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "passId",
+                          "personaId",
+                          "templateId",
+                          "staffId",
+                          "generation",
+                          "codeDigest",
+                          "mark"
+                        ]
+                      }
+                    },
+                    "unmirroredTemplateIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      }
+                    },
+                    "droppedEvents": {
+                      "type": "boolean"
+                    },
+                    "notFoundCode": {
+                      "type": "string"
+                    },
+                    "codeSalt": {
+                      "type": "string"
+                    },
+                    "refill": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "liveSessionId",
+                    "testSessionId",
+                    "edition",
+                    "syncedAt",
+                    "passes",
+                    "unmirroredTemplateIds",
+                    "droppedEvents",
+                    "notFoundCode",
+                    "codeSalt",
+                    "refill"
+                  ]
+                },
+                "example": {
+                  "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                  "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                  "edition": "A3F9",
+                  "syncedAt": 1795570500000,
+                  "passes": [
+                    {
+                      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                      "personaId": "0193a1b2-7c00-7000-8000-e11ea1fe8518",
+                      "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+                      "generation": 3,
+                      "codeDigest": "3f9a0c4e1b7d2a6f8e5c0b9d4a7f1e3c6b2d8a0f5e9c1b4d7a3f6e0c2b8d5a19",
+                      "mark": "Practice"
+                    }
+                  ],
+                  "unmirroredTemplateIds": [
+                    "0193a1b2-7c00-7000-8000-0000000000b1"
+                  ],
+                  "droppedEvents": false,
+                  "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+                  "codeSalt": "q7Lm2Xc9Vt4Rp8Ks1Dw6Hy3Bn5Fj0Ga7Ze2Uo9Ci4Tx",
+                  "refill": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scanners.getScanPracticeKitsBySessionId",
+        "x-sdk": {
+          "resource": "scanners.practice",
+          "method": "retrieveKit",
+          "sdk": false,
+          "reason": "Console only: practice runs as a person in Test; a key never runs it."
+        },
+        "description": "Returns the Test mirror of a Live scan session with its persona passes. Pass staffId to include that person's own passes. Needs scanning:read.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_SETTINGS",
+          "PRACTICE_TEST_MODE",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
+          "SCANNING_SESSION_NOT_FOUND",
+          "TEMPLATE_CONTENT_CHANGED",
+          "TEMPLATE_PROVIDER_UNSUPPORTED",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WALLET_PROJECTION_UNSUPPORTED",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scan-practice/kits/{sessionId}/staff/{staffId}/reset": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Reset practice for a staff member",
+        "tags": [
+          "scanners"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "sessionId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "staffId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "chapter": {
+                    "type": "string",
+                    "enum": [
+                      "ins_outs",
+                      "wrong_door",
+                      "groups",
+                      "photo_name",
+                      "screenshots",
+                      "offline",
+                      "printed",
+                      "capacity",
+                      "approval",
+                      "visitors",
+                      "tags",
+                      "badges",
+                      "counter",
+                      "pickup",
+                      "house_rules"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "chapter": "ins_outs"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "liveSessionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "testSessionId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "edition": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    },
+                    "syncedAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "passes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "passId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "personaId": {
+                            "type": "string"
+                          },
+                          "templateId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "staffId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "generation": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "codeDigest": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "mark": {
+                            "type": "string",
+                            "enum": [
+                              "Practice"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "passId",
+                          "personaId",
+                          "templateId",
+                          "staffId",
+                          "generation",
+                          "codeDigest",
+                          "mark"
+                        ]
+                      }
+                    },
+                    "unmirroredTemplateIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      }
+                    },
+                    "droppedEvents": {
+                      "type": "boolean"
+                    },
+                    "notFoundCode": {
+                      "type": "string"
+                    },
+                    "codeSalt": {
+                      "type": "string"
+                    },
+                    "refill": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "liveSessionId",
+                    "testSessionId",
+                    "edition",
+                    "syncedAt",
+                    "passes",
+                    "unmirroredTemplateIds",
+                    "droppedEvents",
+                    "notFoundCode",
+                    "codeSalt",
+                    "refill"
+                  ]
+                },
+                "example": {
+                  "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                  "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                  "edition": "A3F9",
+                  "syncedAt": 1795570500000,
+                  "passes": [
+                    {
+                      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                      "personaId": "0193a1b2-7c00-7000-8000-09c9de33dc27",
+                      "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+                      "generation": 3,
+                      "codeDigest": "3f9a0c4e1b7d2a6f8e5c0b9d4a7f1e3c6b2d8a0f5e9c1b4d7a3f6e0c2b8d5a19",
+                      "mark": "Practice"
+                    }
+                  ],
+                  "unmirroredTemplateIds": [
+                    "0193a1b2-7c00-7000-8000-0000000000b1"
+                  ],
+                  "droppedEvents": false,
+                  "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+                  "codeSalt": "q7Lm2Xc9Vt4Rp8Ks1Dw6Hy3Bn5Fj0Ga7Ze2Uo9Ci4Tx",
+                  "refill": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scanners.postScanPracticeKitsBySessionIdStaffByStaffIdReset",
+        "x-sdk": {
+          "resource": "scanners.practice",
+          "method": "reset",
+          "sdk": false,
+          "reason": "Console only: practice runs as a person in Test; a key never runs it."
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "ADMITS_TOO_MANY",
+          "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
+          "AUTHORITY_DENIED",
+          "CONNECTION_ORG",
+          "CONSOLE_ACCESS_REQUIRED",
+          "CREATE_STALE",
+          "DELIVERY_STALE",
+          "EMAIL_INVALID",
+          "EMAIL_OUTCOME_UNKNOWN",
+          "EMAIL_RATE_LIMITED",
+          "EVENT_NOT_FOUND",
+          "EXTERNAL_ID_TAKEN",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FORBIDDEN",
+          "GUEST_CODE_EXHAUSTED",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_INPUT",
+          "JOIN_NOT_READY",
+          "LINEAGE_CHANGED",
+          "MODE_MISMATCH",
+          "NEW_CODE_UNSUPPORTED",
+          "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "OVERAGE_CAP_REACHED",
+          "PASS_CHANGED",
+          "PASS_CONFLICT",
+          "PASS_INPUT_INVALID",
+          "PASS_INVALID",
+          "PASS_NOT_FOUND",
+          "PASS_REF_TAKEN",
+          "PASS_REISSUE_REQUIRED",
+          "PASS_REMOVED",
+          "PASS_TRANSFER_PENDING",
+          "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_SETTINGS",
+          "PRACTICE_TEST_MODE",
+          "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
+          "SCANNER_REPAIR",
+          "SCANNING_SESSION_CHANGED",
+          "SCANNING_SESSION_NOT_FOUND",
+          "SCANNING_SESSION_REMOVE_DEVICES",
+          "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_EVENT_NOT_FOUND",
+          "SCAN_MODE_LIVE_ONLY",
+          "SCAN_STAFF_CHANGED",
+          "SCAN_STAFF_NOT_FOUND",
+          "SCAN_WINDOW_INVALID",
+          "SERIAL_TAKEN",
+          "STALE",
+          "TEMPLATE_ARCHIVED",
+          "TEMPLATE_CONTENT_CHANGED",
+          "TEMPLATE_IS_BLUEPRINT",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_PROVIDER_UNSUPPORTED",
+          "TEMPLATE_RELEASE_CHANGED",
+          "TEMPLATE_RELEASE_CONFLICT",
+          "TEMPLATE_RELEASE_REQUIRED",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TOKEN_SEAL_MISMATCH",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "VERSION_CONFLICT",
+          "WALLET_PROJECTION_UNSUPPORTED",
+          "WORKBENCH_TEST_ONLY",
+          "ZONE_ARCHIVED",
+          "ZONE_EVENT_SESSION",
+          "ZONE_NOT_FOUND"
+        ]
+      }
+    },
+    "/api/v1/scan-practice/kits/{sessionId}/staff/{staffId}/history": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Practice history",
+        "tags": [
+          "scanners"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "sessionId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "staffId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "scans": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "scanId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "at": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "personaId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "outcome": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "ok",
+                              "heads_up",
+                              "refused",
+                              null
+                            ]
+                          },
+                          "reason": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "mark": {
+                            "type": "string",
+                            "enum": [
+                              "Practice"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "scanId",
+                          "at",
+                          "personaId",
+                          "outcome",
+                          "reason",
+                          "mark"
+                        ]
+                      }
+                    },
+                    "resets": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "scans",
+                    "resets"
+                  ]
+                },
+                "example": {
+                  "scans": [
+                    {
+                      "scanId": "0193a1b2-7c00-7000-8000-000000000043",
+                      "at": 1795570500000,
+                      "personaId": "0193a1b2-7c00-7000-8000-607d093a9e49",
+                      "outcome": "ok",
+                      "reason": "Pass was voided at the desk.",
+                      "mark": "Practice"
+                    }
+                  ],
+                  "resets": 16
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scanners.getScanPracticeKitsBySessionIdStaffByStaffIdHistory",
+        "x-sdk": {
+          "resource": "scanners.practice",
+          "method": "listHistory",
+          "sdk": false,
+          "reason": "Console only: practice runs as a person in Test; a key never runs it."
+        },
+        "description": "Lists one staff member's practice scans on the Test mirror, newest first, with the number of chapter resets. Needs scanning:read.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_TEST_MODE",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
+          "SCANNING_SESSION_NOT_FOUND",
+          "SCAN_STAFF_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -283268,7 +284698,10 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
+          "PRACTICE_TEST_MODE",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
           "REACH_FORBIDDEN",
@@ -283576,7 +285009,10 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
+          "PRACTICE_TEST_MODE",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
           "REACH_FORBIDDEN",
@@ -286665,7 +288101,10 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
+          "PRACTICE_TEST_MODE",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
           "REACH_FORBIDDEN",
@@ -287041,7 +288480,10 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
+          "PRACTICE_TEST_MODE",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
           "REACH_FORBIDDEN",
@@ -287417,7 +288859,10 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
+          "PRACTICE_TEST_MODE",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
           "REACH_FORBIDDEN",
@@ -288656,7 +290101,10 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
+          "PRACTICE_TEST_MODE",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
           "REACH_FORBIDDEN",
@@ -288964,7 +290412,10 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_KIT_NOT_FOUND",
+          "PRACTICE_SETTINGS",
           "PRACTICE_STEP_NOT_IN_ROUND",
+          "PRACTICE_TEST_MODE",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
           "REACH_FORBIDDEN",
