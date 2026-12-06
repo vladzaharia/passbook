@@ -274478,6 +274478,7 @@
           "resource": "terminal",
           "method": "identify"
         },
+        "description": "Reads a code or tag and returns who it is for the staff role, without checking anyone in.",
         "security": [
           {
             "apiKey": [

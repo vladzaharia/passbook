@@ -27937,55 +27937,57 @@ type TerminalActParamsScope struct {
 
 type TerminalActResult = ScanOutcome
 
-type TerminalIdentifyBody struct {
-	IdempotencyKey string                     `json:"idempotencyKey"`
-	Input          any                        `json:"input"`
-	ClientTs       int64                      `json:"clientTs"`
-	DayStart       *int64                     `json:"dayStart,omitempty"`
-	Scope          *TerminalIdentifyBodyScope `json:"scope,omitempty"`
-	Via            string                     `json:"via"`
-	HelpRequestID  *string                    `json:"helpRequestId,omitempty"`
+type TerminalIdentifyBody = TerminalIdentifyParams
+
+type TerminalIdentifyParams struct {
+	IdempotencyKey string                       `json:"idempotencyKey"`
+	Input          any                          `json:"input"`
+	ClientTs       int64                        `json:"clientTs"`
+	DayStart       *int64                       `json:"dayStart,omitempty"`
+	Scope          *TerminalIdentifyParamsScope `json:"scope,omitempty"`
+	Via            string                       `json:"via"`
+	HelpRequestID  *string                      `json:"helpRequestId,omitempty"`
 }
 
-type TerminalIdentifyBodyInput1 struct {
+type TerminalIdentifyParamsInput1 struct {
 	Code   string `json:"code"`
 	Method string `json:"method"`
 }
 
-type TerminalIdentifyBodyInput2 struct {
+type TerminalIdentifyParamsInput2 struct {
 	PassID string `json:"passId"`
 	Method string `json:"method"`
 }
 
-type TerminalIdentifyBodyInput3 struct {
-	Tag      TerminalIdentifyBodyInput3Tag `json:"tag"`
-	Method   string                        `json:"method"`
-	PassID   *string                       `json:"passId,omitempty"`
-	ChooseOf *string                       `json:"chooseOf,omitempty"`
-	Choice   *int64                        `json:"choice,omitempty"`
+type TerminalIdentifyParamsInput3 struct {
+	Tag      TerminalIdentifyParamsInput3Tag `json:"tag"`
+	Method   string                          `json:"method"`
+	PassID   *string                         `json:"passId,omitempty"`
+	ChooseOf *string                         `json:"chooseOf,omitempty"`
+	Choice   *int64                          `json:"choice,omitempty"`
 }
 
-type TerminalIdentifyBodyInput3Tag struct {
-	Uid          *string                            `json:"uid,omitempty"`
-	UidRandom    *bool                              `json:"uidRandom,omitempty"`
-	Tech         string                             `json:"tech"`
-	Type         *string                            `json:"type,omitempty"`
-	Chip         *string                            `json:"chip,omitempty"`
-	NdefWritable *bool                              `json:"ndefWritable,omitempty"`
-	Capacity     *int64                             `json:"capacity,omitempty"`
-	Locked       *bool                              `json:"locked,omitempty"`
-	Ndef         *TerminalIdentifyBodyInput3TagNdef `json:"ndef,omitempty"`
-	Incomplete   *bool                              `json:"incomplete,omitempty"`
-	Record       *string                            `json:"record,omitempty"`
-	Source       string                             `json:"source"`
+type TerminalIdentifyParamsInput3Tag struct {
+	Uid          *string                              `json:"uid,omitempty"`
+	UidRandom    *bool                                `json:"uidRandom,omitempty"`
+	Tech         string                               `json:"tech"`
+	Type         *string                              `json:"type,omitempty"`
+	Chip         *string                              `json:"chip,omitempty"`
+	NdefWritable *bool                                `json:"ndefWritable,omitempty"`
+	Capacity     *int64                               `json:"capacity,omitempty"`
+	Locked       *bool                                `json:"locked,omitempty"`
+	Ndef         *TerminalIdentifyParamsInput3TagNdef `json:"ndef,omitempty"`
+	Incomplete   *bool                                `json:"incomplete,omitempty"`
+	Record       *string                              `json:"record,omitempty"`
+	Source       string                               `json:"source"`
 }
 
-type TerminalIdentifyBodyInput3TagNdef struct {
+type TerminalIdentifyParamsInput3TagNdef struct {
 	Type  string `json:"type"`
 	Value string `json:"value"`
 }
 
-type TerminalIdentifyBodyScope struct {
+type TerminalIdentifyParamsScope struct {
 	SetupID     *string  `json:"setupId,omitempty"`
 	OrgID       string   `json:"orgId"`
 	EventID     *string  `json:"eventId,omitempty"`
@@ -27993,34 +27995,34 @@ type TerminalIdentifyBodyScope struct {
 	TimeZone    string   `json:"timeZone"`
 }
 
-type TerminalIdentifyResult struct {
-	ID      string                        `json:"id"`
-	At      int64                         `json:"at"`
-	Outcome string                        `json:"outcome"`
-	Reason  *string                       `json:"reason,omitempty"`
-	Record  *TerminalIdentifyResultRecord `json:"record,omitempty"`
+type TerminalIdentifyResponse struct {
+	ID      string                          `json:"id"`
+	At      int64                           `json:"at"`
+	Outcome string                          `json:"outcome"`
+	Reason  *string                         `json:"reason,omitempty"`
+	Record  *TerminalIdentifyResponseRecord `json:"record,omitempty"`
 }
 
-type TerminalIdentifyResultRecord struct {
-	Holder TerminalIdentifyResultRecordHolder       `json:"holder"`
-	Passes []TerminalIdentifyResultRecordPassesItem `json:"passes"`
-	Recent []TerminalIdentifyResultRecordRecentItem `json:"recent"`
-	Notes  *TerminalIdentifyResultRecordNotes       `json:"notes,omitempty"`
+type TerminalIdentifyResponseRecord struct {
+	Holder TerminalIdentifyResponseRecordHolder       `json:"holder"`
+	Passes []TerminalIdentifyResponseRecordPassesItem `json:"passes"`
+	Recent []TerminalIdentifyResponseRecordRecentItem `json:"recent"`
+	Notes  *TerminalIdentifyResponseRecordNotes       `json:"notes,omitempty"`
 }
 
-type TerminalIdentifyResultRecordHolder struct {
+type TerminalIdentifyResponseRecordHolder struct {
 	Title    string         `json:"title"`
 	Subtitle *string        `json:"subtitle"`
 	PhotoURL *string        `json:"photoUrl"`
 	Display  map[string]any `json:"display"`
 }
 
-type TerminalIdentifyResultRecordNotes struct {
-	Items []TerminalIdentifyResultRecordNotesItemsItem `json:"items"`
-	Total int64                                        `json:"total"`
+type TerminalIdentifyResponseRecordNotes struct {
+	Items []TerminalIdentifyResponseRecordNotesItemsItem `json:"items"`
+	Total int64                                          `json:"total"`
 }
 
-type TerminalIdentifyResultRecordNotesItemsItem struct {
+type TerminalIdentifyResponseRecordNotesItemsItem struct {
 	ID     string `json:"id"`
 	At     int64  `json:"at"`
 	Body   string `json:"body"`
@@ -28029,39 +28031,41 @@ type TerminalIdentifyResultRecordNotesItemsItem struct {
 	Edited bool   `json:"edited"`
 }
 
-type TerminalIdentifyResultRecordPassesItem struct {
-	PassID   string                                              `json:"passId"`
-	Title    string                                              `json:"title"`
-	Status   string                                              `json:"status"`
-	Validity TerminalIdentifyResultRecordPassesItemValidity      `json:"validity"`
-	InNow    map[string]any                                      `json:"inNow"`
-	Rolling  *TerminalIdentifyResultRecordPassesItemRolling      `json:"rolling,omitempty"`
-	Actions  []TerminalIdentifyResultRecordPassesItemActionsItem `json:"actions"`
+type TerminalIdentifyResponseRecordPassesItem struct {
+	PassID   string                                                `json:"passId"`
+	Title    string                                                `json:"title"`
+	Status   string                                                `json:"status"`
+	Validity TerminalIdentifyResponseRecordPassesItemValidity      `json:"validity"`
+	InNow    map[string]any                                        `json:"inNow"`
+	Rolling  *TerminalIdentifyResponseRecordPassesItemRolling      `json:"rolling,omitempty"`
+	Actions  []TerminalIdentifyResponseRecordPassesItemActionsItem `json:"actions"`
 }
 
-type TerminalIdentifyResultRecordPassesItemActionsItem struct {
+type TerminalIdentifyResponseRecordPassesItemActionsItem struct {
 	ID      string  `json:"id"`
 	Label   string  `json:"label"`
 	Allowed bool    `json:"allowed"`
 	Reason  *string `json:"reason,omitempty"`
 }
 
-type TerminalIdentifyResultRecordPassesItemRolling struct {
+type TerminalIdentifyResponseRecordPassesItemRolling struct {
 	Fresh bool `json:"fresh"`
 }
 
-type TerminalIdentifyResultRecordPassesItemValidity struct {
+type TerminalIdentifyResponseRecordPassesItemValidity struct {
 	From  *int64 `json:"from"`
 	Until *int64 `json:"until"`
 }
 
-type TerminalIdentifyResultRecordRecentItem struct {
+type TerminalIdentifyResponseRecordRecentItem struct {
 	ScanID      string `json:"scanId"`
 	At          int64  `json:"at"`
 	ActionLabel string `json:"actionLabel"`
 	Outcome     string `json:"outcome"`
 	ScannerName string `json:"scannerName"`
 }
+
+type TerminalIdentifyResult = TerminalIdentifyResponse
 
 type TerminalResolveBody = TerminalResolveParams
 

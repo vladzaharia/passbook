@@ -8040,6 +8040,7 @@
     }
   },
   "scan.postScanIdentify": {
+    "description": "Reads a code or tag and returns who it is for the staff role, without checking anyone in.",
     "request": {
       "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
       "input": {

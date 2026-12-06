@@ -923,6 +923,18 @@
     "fix": "Use a signed-in Scanner or Operator device, then send the request again.",
     "retryable": false
   },
+  "IDENTIFY_DEVICE": {
+    "title": "Identify not available here",
+    "when": "The device is a kiosk, customer screen or monitor, which cannot look people up.",
+    "fix": "Use a staff scanner or the Console.",
+    "retryable": false
+  },
+  "IDENTIFY_NOT_ALLOWED": {
+    "title": "Look up not allowed",
+    "when": "Neither this staff member nor this device may look people up.",
+    "fix": "Ask a manager to turn on Look up for the staff member or the device.",
+    "retryable": false
+  },
   "LINKAGE_ALREADY_DECIDED": {
     "title": "Finding already decided",
     "when": "The linkage finding was already combined or dismissed.",
