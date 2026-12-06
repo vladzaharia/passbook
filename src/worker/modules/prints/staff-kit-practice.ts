@@ -4,12 +4,18 @@ import { Pen, PT } from './pdf-kit.ts';
 import { drawItems } from './staff-kit-draw.ts';
 import { pictures } from './staff-kit-image.ts';
 import { KitPage } from './staff-kit-model.ts';
+import { askPage, asksForHelp } from './staff-kit-practice-ask.ts';
+import { closePage } from './staff-kit-practice-close.ts';
+import { doorsPage } from './staff-kit-practice-doors.ts';
 import { Flow } from './staff-kit-practice-flow.ts';
 import { compactForms, formsPage } from './staff-kit-practice-forms.ts';
-import { briefingPage, coverPage, drillPage } from './staff-kit-practice-front.ts';
+import { coverPage, drillPage } from './staff-kit-practice-front.ts';
+import { guestsPage } from './staff-kit-practice-guests.ts';
 import type { PracticeInput } from './staff-kit-practice-input.ts';
+import { offlinePage } from './staff-kit-practice-offline.ts';
+import { pocketPage } from './staff-kit-practice-pocket.ts';
 import { round, roundsOn } from './staff-kit-practice-rounds.ts';
-import { redPage, sayPages } from './staff-kit-practice-say.ts';
+import { redPage, sayPage } from './staff-kit-practice-says.ts';
 import { gridOf, KIT_PAPER_MM, type KitPaperId } from './staff-kit-tokens.ts';
 
 /** Above this many pages the forms pages go compact. */
@@ -20,15 +26,20 @@ function build(pen: Pen, paper: KitPaperId, input: PracticeInput, compact: boole
   const f = new Flow(g, input.door.meta, () => new KitPage(pen, KIT_PAPER_MM[paper]), input.title);
   const cover = f.reserveCover();
   const scanner = input.door.setup.roles.includes('scanner');
-  briefingPage(f, input);
   for (const r of roundsOn(input)) round(f, input, r);
   if (compact) compactForms(f, input);
   else for (const [i, t] of input.templates.entries()) formsPage(f, t, input, i === 0);
   if (scanner) {
-    sayPages(f, input);
+    sayPage(f, input);
     redPage(f, input);
-    drillPage(f);
   }
+  if (asksForHelp(input)) askPage(f, input);
+  if (input.lobby) guestsPage(f, input);
+  offlinePage(f, input);
+  if (scanner) drillPage(f);
+  closePage(f);
+  doorsPage(f, input);
+  pocketPage(f, input);
   coverPage(cover, f, input, f.sections);
   f.finish();
   return f;

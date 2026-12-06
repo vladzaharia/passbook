@@ -25,12 +25,12 @@ describe('the Practice pack', () => {
     expect((await PDFDocument.load(bytes)).getTitle()).toBe('Northwind Staff Rehearsal Guide');
   });
 
-  it('keeps a Scanner-only pack with two templates to 10 Letter pages', async () => {
-    expect((await PDFDocument.load(await render('min'))).getPageCount()).toBeLessThanOrEqual(10);
+  it('keeps a Scanner-only pack with two templates to 14 Letter pages', async () => {
+    expect((await PDFDocument.load(await render('min'))).getPageCount()).toBeLessThanOrEqual(14);
   });
 
   it('goes compact so a maximal pack stays short', async () => {
-    expect((await PDFDocument.load(await render('max'))).getPageCount()).toBeLessThanOrEqual(18);
+    expect((await PDFDocument.load(await render('max'))).getPageCount()).toBeLessThanOrEqual(26);
   });
 
   it('prints no placeholder braces', async () => {
