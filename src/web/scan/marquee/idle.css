@@ -4,8 +4,9 @@
   z-index: 3;
   display: flex;
   align-items: center;
-  gap: var(--s2);
+  gap: var(--s3);
   color: var(--ink);
+  max-width: calc(100% - 2 * var(--pad));
   pointer-events: none;
 }
 .cstage.mq .cue[data-edge="top"],
@@ -36,7 +37,9 @@
 }
 .cue-ways {
   display: flex;
-  gap: var(--s5);
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s2) var(--s6);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -49,16 +52,24 @@
   display: flex;
   align-items: center;
   gap: var(--s2);
-  font-size: var(--mq-meta);
-  font-weight: 600;
+  font-size: var(--mq-line);
+  font-weight: 650;
   line-height: 1.1;
-  opacity: 0.78;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+.cue-way svg {
+  flex: none;
+  width: calc(var(--mq-line) * 1.5);
+  height: calc(var(--mq-line) * 1.5);
+}
+.cue-ar svg {
+  flex: none;
+  width: calc(var(--mq-verdict) * 1.2);
+  height: calc(var(--mq-verdict) * 1.2);
 }
 .cue-way svg,
 .cue-ar svg {
-  flex: none;
-  width: calc(var(--mq-meta) * 1.8);
-  height: calc(var(--mq-meta) * 1.8);
   fill: none;
   stroke: currentColor;
   stroke-width: 2.4;
@@ -85,16 +96,16 @@
 }
 /* Room for the cue so it never sits on the headline or Buddy. */
 .cstage .layer[data-edge="top"] > .cstage-copy {
-  padding-top: calc(var(--mq-meta) * 4.5);
+  padding-top: calc(var(--mq-verdict) * 1.2 + var(--mq-line) * 2 + var(--s6));
 }
 .cstage .layer[data-edge="bottom"] > .cstage-copy {
-  padding-bottom: calc(var(--mq-meta) * 4.5);
+  padding-bottom: calc(var(--mq-verdict) * 1.2 + var(--mq-line) * 2 + var(--s6));
 }
 .cstage .layer[data-edge="left"] > .cstage-copy {
-  padding-left: calc(var(--mq-meta) * 9);
+  padding-left: calc(var(--mq-verdict) * 1.2 + var(--mq-line) * 9);
 }
 .cstage .layer[data-edge="right"] > .cstage-copy {
-  padding-right: calc(var(--mq-meta) * 9);
+  padding-right: calc(var(--mq-verdict) * 1.2 + var(--mq-line) * 9);
 }
 
 /* Burn-in: the resting screen steps around a small ring; a verdict is never shifted. */
@@ -132,5 +143,22 @@
 @keyframes mq-cue-bob-up {
   50% {
     transform: translateY(-4px);
+  }
+}
+
+/* Landscape: Buddy beside the words, as the board's wide idle. Paused reads the same way. */
+@media (min-aspect-ratio: 5 / 4) {
+  .cstage .layer[data-slot="idle"] .bdy {
+    flex-direction: row-reverse;
+    justify-content: center;
+    gap: var(--s8);
+    text-align: left;
+  }
+  .cstage .layer[data-slot="idle"] .bdy .tx {
+    align-items: flex-start;
+    flex: 1 1 0;
+  }
+  .cstage .layer[data-slot="idle"] .cstage-buddy {
+    width: min(36vmin, 34%);
   }
 }

@@ -1,14 +1,27 @@
-/* The staff sheet sits over the stage, below any verdict motion; it never moves the layers. */
-.cstage.mq > .mq-staff {
+/* The sheet takes its own space, as Lobby's does: the stage shrinks beside or above it, so nothing is covered. */
+.cstage.mq > .mq-layers {
   position: absolute;
-  inset: auto 0 0 0;
+  inset: 0;
+}
+.cstage.mq:has(> .mq-staff) {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.cstage.mq:has(> .mq-staff) > .mq-layers {
+  position: relative;
+  inset: auto;
+  min-height: 0;
+}
+.cstage.mq > .mq-staff {
+  position: relative;
   z-index: 20;
   display: grid;
-  font-size: clamp(14px, 2.2vmin, 22px);
+  min-height: 0;
+  font-size: clamp(16px, 2.4vmin, 28px);
 }
 @media (min-aspect-ratio: 1 / 1) {
-  .cstage.mq > .mq-staff {
-    inset: 0 0 0 auto;
-    width: min(46%, 520px);
+  .cstage.mq:has(> .mq-staff) {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr) min(46%, 560px);
   }
 }
