@@ -9,9 +9,9 @@ import { Button } from '../../ui/button.tsx';
 import { ScanOrgLogo, scanBrandLogoUrl, scanBrandStyle } from '../platform/scan-branding.tsx';
 import type { ScreenTone } from '../result/screen-look.ts';
 import './live-screen.css';
+import { MonitorHardware } from '../hardware/hardware-control.tsx';
 import { CUSTOMER_HOLD_MS } from '../marquee/holds.ts';
 import { MarqueeScreen } from '../marquee/marquee-screen.tsx';
-import { MonitorHardware } from '../hardware/hardware-control.tsx';
 import {
   DRAFT_HOLD_MS,
   reviewAmount,
@@ -119,13 +119,7 @@ export function LiveScreen({
   if (customer)
     return (
       <MarqueeScreen
-        tone={
-          !connected && wasUp.current
-            ? 'offline'
-            : shown && !held.leaving
-              ? 'review'
-              : stageTone(latest)
-        }
+        tone={!connected && wasUp.current ? 'offline' : shown ? 'review' : stageTone(latest)}
         replay={replay}
         brandName={orgName || 'PassBook'}
         logoUrl={logoUrl}

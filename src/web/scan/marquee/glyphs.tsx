@@ -12,7 +12,7 @@ const PATHS: Record<GlyphName, string> = {
 export function Glyph({ name }: { name: GlyphName }) {
   return (
     <div className="gl" aria-hidden="true">
-      <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         {name === 'dots' ? (
           [5.5, 12, 18.5].map((x) => (
             <circle key={x} cx={x} cy="12" r="1.8" fill="currentColor" stroke="none" />

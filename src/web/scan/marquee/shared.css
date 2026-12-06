@@ -11,6 +11,9 @@
   text-transform: uppercase;
 }
 @media (orientation: landscape) and (max-height: 640px) {
+  .cstage-eyebrow {
+    font-size: clamp(14px, 3.8dvh, 22px);
+  }
   .cstage-buddy-art .wl-art {
     width: 100%;
     height: 100%;
