@@ -1,5 +1,16 @@
-/** Words of the Rehearsal lesson panel (ui/lesson/*). Labels only; a lesson's own words live in its folder. */
+/** Words Rehearsal, the Console lesson layer, shows: its name, the sample lesson and the lesson panel (ui/lesson/*). A lesson's own words live in its folder. */
 export const REHEARSAL_COPY = {
+  name: 'Rehearsal',
+  sample: {
+    title: 'Rehearsal sample',
+    area: 'Rehearsal',
+    chapter: 'Find the button',
+    result: 'The Rehearsal menu is open.',
+    point: 'The button',
+    pointBody: 'Rehearsal lessons start from this button.',
+    open: 'Open it',
+    openBody: 'Press the button in the account menu.',
+  },
   panel: 'Lesson',
   chapters: 'Chapters',
   showMe: 'Show me',
@@ -22,16 +33,6 @@ export const REHEARSAL_COPY = {
   made: 'Made',
   keep: 'Keep',
   discard: 'Discard',
-  sample: {
-    title: 'Rehearsal sample',
-    area: 'Rehearsal',
-    chapter: 'Find the button',
-    result: 'The Rehearsal menu is open.',
-    point: 'The button',
-    pointBody: 'Rehearsal lessons start from this button.',
-    open: 'Open it',
-    openBody: 'Press the button in the account menu.',
-  },
 } as const;
 
 /** Screen-reader words for a chapter marker's state. */
