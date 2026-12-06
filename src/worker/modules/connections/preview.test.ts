@@ -8,11 +8,13 @@ import {
 } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { denyAllStores } from '../../platform/auth.ts';
-import { first } from '../../platform/db.ts';
+import { first, run } from '../../platform/db.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import { createApiKeyStore } from '../api-keys/service.ts';
 import { createSessionStore } from '../auth/sessions.ts';
-import { getDeps, setDeps } from './deps.ts';
+import { encodeCursor } from '../../connectors/http-json/cursor.ts';
+import { getDeps, resetDeps, setDeps } from './deps.ts';
+import * as service from './service.ts';
 import { addMembership, createDemo, type Kit, linkedPass, makeKit } from './test-kit.ts';
 
 let kit: Kit;
@@ -157,6 +159,42 @@ describe('POST /connections/{id}/preview', () => {
     const { window } = (await preview(conn.id)).json;
     expect(window).toMatchObject({ days: 30, limit: 200, excluded: 0 });
     expect(window.since).toBe(kit.clock.now() - 30 * 86_400_000);
+  });
+});
+
+describe('POST /connections/{id}/preview, snapshot listing', () => {
+  it('previews each record of a full-list http-json connection once, past a reference pass', async () => {
+    const dto = await service.create(kit.sctx, kit.actor, {
+      orgId: kit.org.id,
+      connectorType: 'http-json',
+      name: 'Members',
+      config: {
+        baseUrl: 'https://api.example.com/v1',
+        list: { path: '/members', pagination: { style: 'page' } },
+      },
+      mode: 'poll',
+      onMissing: 'void',
+      mapping: { memberName: { from: '/name' } },
+    } as never);
+    await linkedPass(kit, dto.id, 'm-0');
+    await run(kit.env.DB, 'UPDATE connections SET cursor = ? WHERE id = ?', [
+      encodeCursor({ p: null, g: kit.clock.now() - 600_000 }),
+      dto.id,
+    ]);
+    setDeps({
+      fetchImpl: async (input) => {
+        const page = Number(new URL(String(input)).searchParams.get('page') ?? '1');
+        const items = page === 1 ? ['m-0', 'm-1'].map((id) => ({ id, name: id })) : [];
+        return Response.json({ items }, { headers: { 'content-type': 'application/json' } });
+      },
+    });
+    try {
+      const res = await preview(dto.id);
+      expect(res.json.ok).toBe(true);
+      expect(res.json.records).toBe(2);
+    } finally {
+      resetDeps();
+    }
   });
 });
 
