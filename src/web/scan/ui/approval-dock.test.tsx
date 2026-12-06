@@ -35,9 +35,9 @@ function dock(outcome: ReturnType<typeof needs>, props: DockApproval, busy = fal
 }
 
 describe('the dock under needs_approval on a handheld', () => {
-  it('makes Manager PIN the primary, with Done beside it', () => {
+  it('makes Enter PIN the primary, with Done beside it', () => {
     const { dispatch } = dock(needs(true), approval());
-    const primary = screen.getByRole('button', { name: 'Manager PIN' });
+    const primary = screen.getByRole('button', { name: 'Enter PIN' });
     expect(primary).toHaveAttribute('data-testid', 'dock-primary');
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
     expect(dispatch).toHaveBeenCalledWith({ type: 'dismiss' });
@@ -46,8 +46,8 @@ describe('the dock under needs_approval on a handheld', () => {
   it('opens the tray, and Cancel closes it', () => {
     dock(needs(true), approval());
     expect(screen.queryByRole('dialog')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Manager PIN' }));
-    expect(screen.getByRole('dialog', { name: 'Manager PIN' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Enter PIN' }));
+    expect(screen.getByRole('dialog', { name: 'Enter PIN' })).toBeVisible();
     expect(screen.getByText('Approves: Redeem 1 Free coffee')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -56,7 +56,7 @@ describe('the dock under needs_approval on a handheld', () => {
   it('six digits go to onApprove with the manager', () => {
     const onApprove = vi.fn();
     dock(needs(true), approval({ onApprove }));
-    fireEvent.click(screen.getByRole('button', { name: 'Manager PIN' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Enter PIN' }));
     for (const d of '123456') fireEvent.click(screen.getByRole('button', { name: d }));
     expect(onApprove).toHaveBeenCalledExactlyOnceWith('m1', '123456');
   });
@@ -75,17 +75,17 @@ describe('the dock under needs_approval on a handheld', () => {
 
   it('another scan replacing the hold closes the tray and drops what was keyed', () => {
     const { view } = dock(needs(true), approval());
-    fireEvent.click(screen.getByRole('button', { name: 'Manager PIN' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Enter PIN' }));
     for (const d of '123') fireEvent.click(screen.getByRole('button', { name: d }));
     view.rerender(<ApprovalDock outcome={needs(true)} approval={approval()} busy={false} />);
     expect(screen.queryByRole('dialog')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Manager PIN' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Enter PIN' }));
     expect(screen.getByRole('img', { name: 'PIN, 0 of 6 digits' })).toBeVisible();
   });
 
   it('the camera waits while the tray is up, and wakes when it goes', () => {
     const { dispatch } = dock(needs(true), approval());
-    fireEvent.click(screen.getByRole('button', { name: 'Manager PIN' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Enter PIN' }));
     expect(dispatch).toHaveBeenCalledWith({ type: 'overlay', open: 'settings' });
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(dispatch).toHaveBeenLastCalledWith({ type: 'overlay', open: null });
@@ -93,23 +93,23 @@ describe('the dock under needs_approval on a handheld', () => {
 
   it('names whose pass is being approved', () => {
     dock(needs(true), approval());
-    fireEvent.click(screen.getByRole('button', { name: 'Manager PIN' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Enter PIN' }));
     expect(screen.getByText(/Coffee card/)).toBeVisible();
   });
 
   it('says to ask an admin when nobody may approve', () => {
     dock(needs(false), approval());
     expect(screen.getByText('Ask an admin to allow it.')).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Manager PIN' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Enter PIN' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Done' })).toHaveAttribute(
       'data-testid',
       'dock-primary',
     );
   });
 
-  it('with staff sign-in off the button says manager code', () => {
+  it('with staff sign-in off the button says Enter PIN', () => {
     dock(needs(true), approval({ code: true, managers: [] }));
-    expect(screen.getByRole('button', { name: 'Use manager code' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Enter PIN' })).toBeVisible();
   });
 });
 
@@ -131,17 +131,17 @@ const badge = (over: Partial<BadgeOverride> = {}): BadgeOverride => ({
 });
 
 describe('the dock with badges on', () => {
-  it('leads with Use badge, then Enter PIN', () => {
+  it('leads with BadgeIn, then Enter PIN', () => {
     const b = badge();
     dock(needs(true), approval({ badge: b }));
     const primary = screen.getByTestId('scan-override-badge');
-    expect(primary).toHaveTextContent('Use badge');
+    expect(primary).toHaveTextContent('BadgeIn');
     fireEvent.click(primary);
     expect(b.open).toHaveBeenCalledOnce();
     expect(screen.getByRole('button', { name: 'Enter PIN' })).toBeVisible();
   });
 
-  it('a refused badge leaves its line, Use badge and the PIN', () => {
+  it('a refused badge leaves its line, BadgeIn and the PIN', () => {
     dock(
       needs(true),
       approval({ badge: badge({ view: 'refused', line: { tone: 'bad', text: 'Needs more.' } }) }),
@@ -151,7 +151,7 @@ describe('the dock with badges on', () => {
     expect(screen.getByRole('button', { name: 'Enter PIN' })).toBeVisible();
   });
 
-  it('shows Use badge when no online manager can approve', () => {
+  it('shows BadgeIn when no online manager can approve', () => {
     dock(needs(false), approval({ badge: badge() }));
     expect(screen.getByTestId('scan-override-badge')).toBeVisible();
   });

@@ -45,7 +45,8 @@
       "drift": {
         "tier": 8
       },
-      "breakerOpen": false
+      "breakerOpen": false,
+      "protectedMembers": false
     }
   },
   "polaris-platform.getPlatformIdpDrift": {

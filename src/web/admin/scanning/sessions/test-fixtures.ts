@@ -9,6 +9,7 @@ export const managedSession = ScanningSessionDetailSchema.parse({
   name: 'Membership desk',
   status: 'active',
   remoteApprovals: false,
+  requirePractice: 'offer',
   accepts: null,
   settings: {
     ...scannerFixture().settings,

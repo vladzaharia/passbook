@@ -1,6 +1,9 @@
 import { render } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { describe, expect, it } from 'vitest';
+import { MODE as badge } from '@/generated/brand-marks/greenlight-badge.ts';
+import { MODE as pin } from '@/generated/brand-marks/greenlight-pin.ts';
+import { MODE as remote } from '@/generated/brand-marks/greenlight-remote.ts';
 import { BRAND_IDS, BRAND_MARKS } from '@/generated/brand-marks.ts';
 import { BrandLockup, BrandMark, BrandPill, BrandTicket } from './brand-mark.tsx';
 
@@ -117,6 +120,26 @@ describe('brand marks', () => {
         expect(style, id).not.toMatch(/var\(--f|#[0-9a-f]{3}/i);
       }
       expect(container.innerHTML, id).toContain('currentColor');
+    }
+  });
+
+  it('paints the mode icons mono with currentColor only', () => {
+    for (const m of [badge, remote, pin]) {
+      const data = { ...BRAND_MARKS.greenlight, ...m, id: 'greenlight', small: null };
+      const { container } = render(
+        <div style={{ color: 'rgb(1, 2, 3)' }}>
+          <BrandMark brand={data} mono />
+        </div>,
+      );
+      for (const el of container.querySelectorAll('svg *')) {
+        for (const attr of ['fill', 'stroke']) {
+          const v = el.getAttribute(attr);
+          if (v && v !== 'none') expect(v, `${m.id} ${attr}`).toBe('currentColor');
+        }
+        const style = el.getAttribute('style') ?? '';
+        expect(style, m.id).not.toMatch(/var\(--f|#[0-9a-f]{3}/i);
+      }
+      expect(container.innerHTML.toLowerCase(), m.id).toContain('currentcolor');
     }
   });
 });

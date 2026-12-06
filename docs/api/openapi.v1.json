@@ -70298,6 +70298,12 @@
           },
           "breakerOpen": {
             "type": "boolean"
+          },
+          "protectedMembers": {
+            "type": [
+              "boolean",
+              "null"
+            ]
           }
         },
         "required": [
@@ -70317,7 +70323,8 @@
           "budget",
           "lastScimAt",
           "drift",
-          "breakerOpen"
+          "breakerOpen",
+          "protectedMembers"
         ]
       },
       "PlatformIdpDriftListResponse": {
@@ -70488,6 +70495,21 @@
                   "minLength": 1,
                   "maxLength": 64
                 },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "email": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "pinned": {
+                  "type": "boolean"
+                },
                 "source": {
                   "type": "string",
                   "enum": [
@@ -70509,6 +70531,9 @@
               "required": [
                 "subject",
                 "userId",
+                "name",
+                "email",
+                "pinned",
                 "source",
                 "createdAt",
                 "pending"
@@ -70943,6 +70968,18 @@
                   "minLength": 1,
                   "maxLength": 64
                 },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "email": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "source": {
                   "type": "string",
                   "enum": [
@@ -70960,6 +70997,8 @@
                 "id",
                 "subject",
                 "userId",
+                "name",
+                "email",
                 "source",
                 "createdAt"
               ]
@@ -71028,6 +71067,18 @@
             "minLength": 1,
             "maxLength": 64
           },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "source": {
             "type": "string",
             "enum": [
@@ -71045,6 +71096,8 @@
           "id",
           "subject",
           "userId",
+          "name",
+          "email",
           "source",
           "createdAt"
         ]
@@ -116885,6 +116938,15 @@
           "platformAdmin": {
             "type": "boolean"
           },
+          "adminGrant": {
+            "type": "boolean"
+          },
+          "adminPending": {
+            "type": "boolean"
+          },
+          "inUsersGroup": {
+            "type": "boolean"
+          },
           "disabled": {
             "type": "boolean"
           },
@@ -117042,6 +117104,9 @@
           "userId",
           "connected",
           "platformAdmin",
+          "adminGrant",
+          "adminPending",
+          "inUsersGroup",
           "disabled",
           "linked",
           "account",
@@ -117083,6 +117148,15 @@
           "platformAdmin": {
             "type": "boolean"
           },
+          "adminGrant": {
+            "type": "boolean"
+          },
+          "adminPending": {
+            "type": "boolean"
+          },
+          "inUsersGroup": {
+            "type": "boolean"
+          },
           "disabled": {
             "type": "boolean"
           },
@@ -117240,6 +117314,9 @@
           "userId",
           "connected",
           "platformAdmin",
+          "adminGrant",
+          "adminPending",
+          "inUsersGroup",
           "disabled",
           "linked",
           "account",
@@ -117260,6 +117337,15 @@
           "platformAdmin": {
             "type": "boolean"
           },
+          "adminGrant": {
+            "type": "boolean"
+          },
+          "adminPending": {
+            "type": "boolean"
+          },
+          "inUsersGroup": {
+            "type": "boolean"
+          },
           "disabled": {
             "type": "boolean"
           },
@@ -117417,6 +117503,9 @@
           "userId",
           "connected",
           "platformAdmin",
+          "adminGrant",
+          "adminPending",
+          "inUsersGroup",
           "disabled",
           "linked",
           "account",
@@ -186518,7 +186607,8 @@
                   "drift": {
                     "tier": 8
                   },
-                  "breakerOpen": false
+                  "breakerOpen": false,
+                  "protectedMembers": false
                 }
               }
             }
@@ -186840,7 +186930,7 @@
           }
         ],
         "x-platform-scope": "platform:groups",
-        "summary": "Platform admins: PassBook grants, and accounts Polaris ID lists in the group that have none yet (`polaris_id`).",
+        "summary": "Platform admins: PassBook grants, and accounts Polaris ID lists in the group that have none yet (`polaris_id`). Names and emails are omitted for API-key callers.",
         "operationId": "polaris-groups.getPlatformIdpGroupsPlatformAdminMembers",
         "tags": [
           "polaris-access"
@@ -186867,14 +186957,17 @@
                 "example": {
                   "items": [
                     {
-                      "subject": "Your Northwind Climbing pass",
-                      "userId": "0193a1b2-7c00-7000-8000-000000000011",
+                      "subject": "b8e3f1c2-5d4a-4e7b-9c1d-2a3b4c5d6e7f",
+                      "userId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                      "name": "Ada Okafor",
+                      "email": "ada@example.com",
+                      "pinned": false,
                       "source": "passbook",
-                      "createdAt": 1794362400000,
+                      "createdAt": 1764000000000,
                       "pending": false
                     }
                   ],
-                  "nextCursor": "c1.4812"
+                  "nextCursor": null
                 }
               }
             }
@@ -187047,7 +187140,7 @@
         ],
         "x-human-only": true,
         "x-platform-scope": "platform:groups",
-        "summary": "Remove a platform admin by user id. Same rules, and `group=remove_external`, as `DELETE /users/{id}/platform-admin`.",
+        "summary": "Remove a platform admin by user id. Same rules, and `group=remove_external`, as `DELETE /users/{id}/platform-admin`. With `group=remove_external`, `id` may also be the Polaris ID subject of an account that has no PassBook user: it leaves the group (409 `IDP_ADMIN_PINNED` for a pinned subject; 503 `IDP_UNAVAILABLE` if Polaris ID cannot be reached).",
         "operationId": "polaris-groups.deletePlatformIdpGroupsPlatformAdminMembersById",
         "tags": [
           "polaris-access"
@@ -187143,6 +187236,7 @@
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDP_ADMIN_PINNED",
           "IDP_ADMIN_REVOKE_LIMIT",
           "IDP_BUDGET",
           "IDP_CLIENT",
@@ -187153,6 +187247,7 @@
           "IDP_SCIM_FOREIGN",
           "IDP_SCIM_MISSING",
           "IDP_SIGN_IN_REQUIRED",
+          "MEMBER_NOT_FOUND",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "RATE_LIMITED",
@@ -187954,7 +188049,7 @@
           }
         ],
         "x-platform-scope": "platform:groups",
-        "summary": "List a group's members",
+        "summary": "List a group's members. Names and emails are omitted for API-key callers.",
         "tags": [
           "polaris-groups"
         ],
@@ -187992,6 +188087,8 @@
                       "id": "0193a1b2-7c00-7000-8000-4e9c1a7b5d32",
                       "subject": "b8e3f1c2-5d4a-4e7b-9c1d-2a3b4c5d6e7f",
                       "userId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                      "name": "Ada Okafor",
+                      "email": "ada@example.com",
                       "source": "manual",
                       "createdAt": 1764000000000
                     }
@@ -188079,6 +188176,8 @@
                   "id": "0193a1b2-7c00-7000-8000-4e9c1a7b5d32",
                   "subject": "b8e3f1c2-5d4a-4e7b-9c1d-2a3b4c5d6e7f",
                   "userId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                  "name": "Ada Okafor",
+                  "email": "ada@example.com",
                   "source": "manual",
                   "createdAt": 1764000000000
                 }
@@ -233059,6 +233158,9 @@
                   "userId": "0193a1b2-7c00-7000-8000-000000000011",
                   "connected": false,
                   "platformAdmin": false,
+                  "adminGrant": false,
+                  "adminPending": false,
+                  "inUsersGroup": false,
                   "disabled": false,
                   "linked": false,
                   "account": {
@@ -233191,6 +233293,9 @@
                   "userId": "0193a1b2-7c00-7000-8000-000000000011",
                   "connected": false,
                   "platformAdmin": false,
+                  "adminGrant": false,
+                  "adminPending": false,
+                  "inUsersGroup": false,
                   "disabled": false,
                   "linked": false,
                   "account": {
@@ -233329,6 +233434,9 @@
                   "userId": "0193a1b2-7c00-7000-8000-000000000011",
                   "connected": false,
                   "platformAdmin": false,
+                  "adminGrant": false,
+                  "adminPending": false,
+                  "inUsersGroup": false,
                   "disabled": false,
                   "linked": false,
                   "account": {
@@ -249329,6 +249437,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_MANAGER_UNAVAILABLE",
           "PRACTICE_REQUIRED",
@@ -249803,6 +249912,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_MANAGER_UNAVAILABLE",
           "PRACTICE_REQUIRED",
@@ -250198,6 +250308,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_MANAGER_UNAVAILABLE",
           "PRACTICE_REQUIRED",
@@ -251033,6 +251144,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_MANAGER_UNAVAILABLE",
           "PRACTICE_REQUIRED",
@@ -251435,6 +251547,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_MANAGER_UNAVAILABLE",
           "PRACTICE_REQUIRED",
@@ -252698,6 +252811,7 @@
           "SCANNER_NOT_FOUND",
           "SCANNER_UNAUTHENTICATED",
           "TAGS_OFF",
+          "TAG_ALREADY_ASSIGNED",
           "TAG_ASSIGN_FORBIDDEN",
           "TAG_ASSURANCE_LOW",
           "TAG_JOB_ENDED",
@@ -263008,6 +263122,8 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "BADGE_CHALLENGE_INVALID",
+          "BADGE_NOT_ACCEPTED",
           "CONFLICT",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
@@ -263025,7 +263141,11 @@
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
           "INVALID_INPUT",
+          "KIOSK_APPROVAL_CAPPED",
+          "KIOSK_NOT_ALLOWED",
           "KIOSK_ONLY",
+          "KIOSK_PIN_LOCKED",
+          "KIOSK_STAFF_SIGN_IN_OFF",
           "LINEAGE_CHANGED",
           "MODE_MISMATCH",
           "NEW_CODE_UNSUPPORTED",
@@ -263040,6 +263160,7 @@
           "PIN_INVALID",
           "PIN_MANAGER_REQUIRED",
           "PRACTICE_MANAGER_UNAVAILABLE",
+          "PRACTICE_REQUIRED",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -263051,6 +263172,739 @@
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
           "SCAN_TOO_MANY_MISSES",
+          "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_UNAVAILABLE",
+          "STALE",
+          "TAG_CHECK_FAILED",
+          "TAG_SUN_RATE_LIMITED",
+          "TAG_SUN_REPLAY",
+          "TAG_UID_RANDOM",
+          "TAG_UNREADABLE",
+          "TEMPLATE_CONTENT_CHANGED",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_PROVIDER_UNSUPPORTED",
+          "TEMPLATE_RELEASE_CHANGED",
+          "TEMPLATE_RELEASE_CONFLICT",
+          "TEMPLATE_RELEASE_REQUIRED",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TOKEN_SEAL_MISMATCH",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "VERSION_CONFLICT",
+          "WALLET_PROJECTION_UNSUPPORTED"
+        ]
+      }
+    },
+    "/api/v1/scan/kiosk/approve/pin": {
+      "post": {
+        "summary": "Lobby: the personal PIN of a badge read that asked for it",
+        "tags": [
+          "scan"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "grant": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "pin": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
+                  }
+                },
+                "required": [
+                  "grant",
+                  "pin"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "grant": "0193a1b2-7c00-7000-8000-803b6cd233df",
+                "pin": "234766"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "screen": {
+                      "type": "string",
+                      "enum": [
+                        "welcome",
+                        "goodbye",
+                        "choose",
+                        "partial",
+                        "see_desk",
+                        "staff_approve",
+                        "locked",
+                        "paused",
+                        "closed"
+                      ]
+                    },
+                    "greet": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 24
+                    },
+                    "hostName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 24
+                    },
+                    "maskedEmail": {
+                      "type": "string",
+                      "maxLength": 80,
+                      "pattern": "^[^\\s@\\u2022]\\u2022{3}@[^\\s@\\u2022]\\u2022{3}(?:\\.[A-Za-z0-9.-]{1,40})?$"
+                    },
+                    "card": {
+                      "type": "object",
+                      "properties": {
+                        "band": {
+                          "type": "string",
+                          "enum": [
+                            "in",
+                            "out"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "band"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "reward": {
+                      "type": "object",
+                      "properties": {
+                        "ready": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        }
+                      },
+                      "required": [
+                        "ready"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "handle": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "firstName": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 24
+                          },
+                          "serialTail": {
+                            "type": "string",
+                            "pattern": "^[0-9]{2}$"
+                          }
+                        },
+                        "required": [
+                          "handle",
+                          "firstName",
+                          "serialTail"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 4
+                    },
+                    "room": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 999
+                    },
+                    "hostNotified": {
+                      "type": "boolean"
+                    },
+                    "approval": {
+                      "type": "object",
+                      "properties": {
+                        "grant": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "expiresAt": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "needsPin": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "staff": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            }
+                          },
+                          "required": [
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "guest": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            },
+                            "passType": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40
+                            },
+                            "reason": {
+                              "type": "string",
+                              "enum": [
+                                "already_done",
+                                "still_inside",
+                                "full",
+                                "outside_hours"
+                              ]
+                            },
+                            "at": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "passType",
+                            "reason"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "grant",
+                        "expiresAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "staffNote": {
+                      "type": "string",
+                      "enum": [
+                        "not_accepted",
+                        "locked"
+                      ]
+                    },
+                    "handoff": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "url": {
+                          "type": "string",
+                          "maxLength": 512,
+                          "format": "uri"
+                        },
+                        "expiresAt": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "url",
+                        "expiresAt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "screen"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "screen": "choose",
+                  "greet": "Hi Ada",
+                  "hostName": "Sam Rivera",
+                  "maskedEmail": "s•••@e•••.com",
+                  "card": {
+                    "band": "in"
+                  },
+                  "reward": {
+                    "ready": true
+                  },
+                  "rows": [
+                    {
+                      "handle": "northwind",
+                      "firstName": "Sam",
+                      "serialTail": "42"
+                    }
+                  ],
+                  "room": 35,
+                  "hostNotified": false,
+                  "approval": {
+                    "grant": "0193a1b2-7c00-7000-8000-803b6cd233df",
+                    "expiresAt": 1798790399999,
+                    "needsPin": true,
+                    "staff": {
+                      "name": "Sam Rivera"
+                    },
+                    "guest": {
+                      "name": "Sam Rivera",
+                      "passType": "Day pass",
+                      "reason": "already_done",
+                      "at": 1795570500000
+                    }
+                  },
+                  "staffNote": "not_accepted",
+                  "handoff": {
+                    "id": "0193a1b2-7c00-7000-8000-c7e1b69380e9",
+                    "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+                    "expiresAt": 1798790399999
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanKioskApprovePin",
+        "x-sdk": {
+          "resource": "terminal.kiosk",
+          "method": "approvePin",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "BADGE_CHALLENGE_INVALID",
+          "BADGE_NOT_ACCEPTED",
+          "FORBIDDEN",
+          "KIOSK_NOT_ALLOWED",
+          "KIOSK_ONLY",
+          "KIOSK_PIN_LOCKED",
+          "KIOSK_STAFF_SIGN_IN_OFF",
+          "ORG_NOT_FOUND",
+          "PIN_INVALID",
+          "PIN_LOCKED",
+          "PRACTICE_REQUIRED",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_UNAVAILABLE",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/scan/kiosk/approve": {
+      "post": {
+        "summary": "Lobby: admit the refused guest after a staff badge read",
+        "tags": [
+          "scan"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "grant": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "grant"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "grant": "0193a1b2-7c00-7000-8000-c6304b748eb0"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "screen": {
+                      "type": "string",
+                      "enum": [
+                        "welcome",
+                        "goodbye",
+                        "choose",
+                        "partial",
+                        "see_desk",
+                        "staff_approve",
+                        "locked",
+                        "paused",
+                        "closed"
+                      ]
+                    },
+                    "greet": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 24
+                    },
+                    "hostName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 24
+                    },
+                    "maskedEmail": {
+                      "type": "string",
+                      "maxLength": 80,
+                      "pattern": "^[^\\s@\\u2022]\\u2022{3}@[^\\s@\\u2022]\\u2022{3}(?:\\.[A-Za-z0-9.-]{1,40})?$"
+                    },
+                    "card": {
+                      "type": "object",
+                      "properties": {
+                        "band": {
+                          "type": "string",
+                          "enum": [
+                            "in",
+                            "out"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "band"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "reward": {
+                      "type": "object",
+                      "properties": {
+                        "ready": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        }
+                      },
+                      "required": [
+                        "ready"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "handle": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "firstName": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 24
+                          },
+                          "serialTail": {
+                            "type": "string",
+                            "pattern": "^[0-9]{2}$"
+                          }
+                        },
+                        "required": [
+                          "handle",
+                          "firstName",
+                          "serialTail"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 4
+                    },
+                    "room": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 999
+                    },
+                    "hostNotified": {
+                      "type": "boolean"
+                    },
+                    "approval": {
+                      "type": "object",
+                      "properties": {
+                        "grant": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "expiresAt": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "needsPin": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "staff": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            }
+                          },
+                          "required": [
+                            "name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "guest": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32
+                            },
+                            "passType": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40
+                            },
+                            "reason": {
+                              "type": "string",
+                              "enum": [
+                                "already_done",
+                                "still_inside",
+                                "full",
+                                "outside_hours"
+                              ]
+                            },
+                            "at": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "passType",
+                            "reason"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "grant",
+                        "expiresAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "staffNote": {
+                      "type": "string",
+                      "enum": [
+                        "not_accepted",
+                        "locked"
+                      ]
+                    },
+                    "handoff": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "url": {
+                          "type": "string",
+                          "maxLength": 512,
+                          "format": "uri"
+                        },
+                        "expiresAt": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "url",
+                        "expiresAt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "screen"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "screen": "choose",
+                  "greet": "Hi Ada",
+                  "hostName": "Sam Rivera",
+                  "maskedEmail": "s•••@e•••.com",
+                  "card": {
+                    "band": "in"
+                  },
+                  "reward": {
+                    "ready": true
+                  },
+                  "rows": [
+                    {
+                      "handle": "northwind",
+                      "firstName": "Sam",
+                      "serialTail": "42"
+                    }
+                  ],
+                  "room": 35,
+                  "hostNotified": false,
+                  "approval": {
+                    "grant": "0193a1b2-7c00-7000-8000-c6304b748eb0",
+                    "expiresAt": 1798790399999,
+                    "needsPin": true,
+                    "staff": {
+                      "name": "Sam Rivera"
+                    },
+                    "guest": {
+                      "name": "Sam Rivera",
+                      "passType": "Day pass",
+                      "reason": "already_done",
+                      "at": 1795570500000
+                    }
+                  },
+                  "staffNote": "not_accepted",
+                  "handoff": {
+                    "id": "0193a1b2-7c00-7000-8000-a44c7c69f886",
+                    "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+                    "expiresAt": 1798790399999
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanKioskApprove",
+        "x-sdk": {
+          "resource": "terminal.kiosk",
+          "method": "approve",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "API_KEY_NO_APPROVAL",
+          "APPROVAL_GRANT_INVALID",
+          "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
+          "AUTHORITY_DENIED",
+          "BADGE_CHALLENGE_INVALID",
+          "BADGE_NOT_ACCEPTED",
+          "CONFLICT",
+          "DELIVERY_STALE",
+          "EMAIL_INVALID",
+          "EMAIL_OUTCOME_UNKNOWN",
+          "EMAIL_RATE_LIMITED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FORBIDDEN",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "INVALID_API_KEY",
+          "INVALID_INPUT",
+          "KIOSK_APPROVAL_CAPPED",
+          "KIOSK_NOT_ALLOWED",
+          "KIOSK_ONLY",
+          "KIOSK_STAFF_SIGN_IN_OFF",
+          "LINEAGE_CHANGED",
+          "MODE_MISMATCH",
+          "NEW_CODE_UNSUPPORTED",
+          "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
+          "ORG_NOT_FOUND",
+          "PASS_CONFLICT",
+          "PASS_INPUT_INVALID",
+          "PASS_INVALID",
+          "PASS_NOT_FOUND",
+          "PIN_ALONE_NOT_SELF",
+          "PIN_INVALID",
+          "PIN_MANAGER_REQUIRED",
+          "PRACTICE_MANAGER_UNAVAILABLE",
+          "PRACTICE_REQUIRED",
+          "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCANNER_UNAUTHENTICATED",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_IN_PROGRESS",
+          "SCAN_OVERRIDE_TAKEN",
+          "SCAN_PASS_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "SCAN_TOO_MANY_MISSES",
+          "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_UNAVAILABLE",
           "STALE",
           "TAG_SUN_REPLAY",
           "TEMPLATE_CONTENT_CHANGED",
@@ -264083,15 +264937,14 @@
           }
         ],
         "x-codes": [
+          "BADGE_PIN_NOT_SET",
           "FORBIDDEN",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_ONLY",
-          "KIOSK_PIN_LOCKED",
-          "KIOSK_STAFF_SIGN_IN_OFF",
           "PIN_INVALID",
+          "PIN_LOCKED",
           "RATE_LIMITED",
           "SCANNER_UNAUTHENTICATED",
-          "STAFF_NAME_REQUIRED",
           "STAFF_NOT_BOUND",
           "STAFF_REQUIRED",
           "UNAUTHENTICATED",
@@ -266587,6 +267440,82 @@
         ]
       }
     },
+    "/api/v1/scan/practice-kit/codes": {
+      "get": {
+        "summary": "Practice codes of the Test kit",
+        "tags": [
+          "scan"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "personas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "personaId": {
+                            "type": "string"
+                          },
+                          "practiceCode": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "personaId",
+                          "practiceCode"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "personas"
+                  ]
+                },
+                "example": {
+                  "personas": []
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.getScanPracticeKitCodes",
+        "x-sdk": {
+          "resource": "terminal.practice",
+          "method": "list",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "PRACTICE_CODES_NOT_FOUND",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
     "/api/v1/scan/devices/{id}/sign-out": {
       "post": {
         "summary": "Sign out the person on another device of this session",
@@ -266882,6 +267811,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_MANAGER_UNAVAILABLE",
           "PRACTICE_REQUIRED",
@@ -267236,6 +268166,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_MANAGER_UNAVAILABLE",
           "PRACTICE_REQUIRED",
@@ -279622,6 +280553,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_MANAGER_UNAVAILABLE",
           "PRACTICE_REQUIRED",
@@ -279958,6 +280890,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_MANAGER_UNAVAILABLE",
           "PRACTICE_REQUIRED",
@@ -280294,6 +281227,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_MANAGER_UNAVAILABLE",
           "PRACTICE_REQUIRED",
@@ -281237,6 +282171,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_MANAGER_UNAVAILABLE",
           "PRACTICE_REQUIRED",
@@ -281604,6 +282539,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_MANAGER_UNAVAILABLE",
           "PRACTICE_REQUIRED",
@@ -281971,6 +282907,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_MANAGER_UNAVAILABLE",
           "PRACTICE_REQUIRED",
@@ -287017,6 +287954,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_MANAGER_UNAVAILABLE",
           "PRACTICE_REQUIRED",
@@ -287334,6 +288272,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_MANAGER_UNAVAILABLE",
           "PRACTICE_REQUIRED",
@@ -290432,6 +291371,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_MANAGER_UNAVAILABLE",
           "PRACTICE_REQUIRED",
@@ -290817,6 +291757,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_MANAGER_UNAVAILABLE",
           "PRACTICE_REQUIRED",
@@ -291202,6 +292143,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_MANAGER_UNAVAILABLE",
           "PRACTICE_REQUIRED",
@@ -292452,6 +293394,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_MANAGER_UNAVAILABLE",
           "PRACTICE_REQUIRED",
@@ -292769,6 +293712,7 @@
           "PIN_INVALID",
           "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
+          "PRACTICE_CODES_NOT_FOUND",
           "PRACTICE_KIT_NOT_FOUND",
           "PRACTICE_MANAGER_UNAVAILABLE",
           "PRACTICE_REQUIRED",
