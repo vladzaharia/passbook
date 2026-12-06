@@ -18,12 +18,12 @@ export function ReceiptBody({ c, h }: { c: LayerContent; h: LayerHooks }) {
   return (
     <div className="bdy rc">
       <div className="tx">
-        <p className="lr stg" style={{ '--i': 0 } as React.CSSProperties}>
+        <div className="lr stg" style={{ '--i': 0 } as React.CSSProperties}>
           <span className="sm">
             <VerdictGlyph name="check" />
           </span>
           {r.label}
-        </p>
+        </div>
         <p className="fg stg" style={{ '--i': 1 } as React.CSSProperties}>
           {r.value}
         </p>

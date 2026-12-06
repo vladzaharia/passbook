@@ -77,6 +77,14 @@ describe('verdict styles on the stage', () => {
 });
 
 describe('P4 Receipt', () => {
+  it('nests no block inside a paragraph', () => {
+    const c = show({
+      tone: 'accepted',
+      preset: 'receipt',
+      receipt: { label: 'Paid', value: '$12.00' },
+    });
+    expect(c.querySelector('p div')).toBeNull();
+  });
   it('shows the label, the figure and the balance', () => {
     const c = show({
       tone: 'accepted',
