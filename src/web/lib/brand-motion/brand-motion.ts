@@ -4,7 +4,6 @@
 import { askBuddyIn, askBuddyOut, wink } from './ask-buddy.ts';
 import { buddyIn, buddyTuck } from './buddy.ts';
 import { reset } from './core.ts';
-import { buddySnap } from './dust.ts';
 import { grow, type LeaveStyle, leave } from './engine.ts';
 import { logoIn, logoOut } from './logo.ts';
 import {
@@ -81,10 +80,20 @@ export function stopBrandMotion(svg: SVGSVGElement): void {
 }
 
 /** The logo: in ends on the rest pose, out ends with the mark still (the page leaves). */
-export async function playLogo(svg: SVGSVGElement, kind: 'in' | 'out'): Promise<void> {
+export async function playLogo(
+  svg: SVGSVGElement,
+  kind: 'in' | 'out',
+  opts: { word?: Element | null; onStart?: () => void } = {},
+): Promise<void> {
   reset(svg);
-  if (kind === 'out') return void (await logoOut(svg));
-  await logoIn(svg);
+  if (kind === 'out') {
+    const p = logoOut(svg, opts.word);
+    opts.onStart?.();
+    return void (await p);
+  }
+  const p = logoIn(svg, opts.word);
+  opts.onStart?.();
+  await p;
   reset(svg);
 }
 
@@ -104,6 +113,8 @@ export async function playBuddy(
     return void (await p);
   }
   if (kind === 'snap') {
+    // Its own chunk, fetched on the first Snap: most sessions never pay for it.
+    const { buddySnap } = await import('./dust.ts');
     const p = buddySnap(svg);
     onStart?.();
     return void (await p);

@@ -1,3 +1,4 @@
+import { LOGO_OUT_MS, SNAP_MS, TUCK_MS } from '@/web/lib/brand-timing.ts';
 import { prefersReducedMotion } from '@/web/lib/motion.ts';
 import { loadBrandMotion } from './use-brand-motion.ts';
 
@@ -5,8 +6,6 @@ import { loadBrandMotion } from './use-brand-motion.ts';
 export type GoodbyeReason = 'sign-out' | 'ask-buddy' | 'other';
 
 const SNAP_KEY = 'wallet-buddy-snap';
-/** Never wait on a goodbye longer than Snap plus a margin: a slow chunk must not hold a sign-out. */
-const GIVE_UP_MS = 4000;
 let snapped = false;
 
 function snapSpent(): boolean {
@@ -45,15 +44,21 @@ export async function sayGoodbye(reason: GoodbyeReason): Promise<void> {
   const target = buddy ?? (reason === 'sign-out' ? logo : undefined);
   if (!target) return;
   const kind = buddy ? (reason !== 'other' && !snapSpent() ? 'snap' : 'tuck') : 'out';
-  if (kind === 'snap') spendSnap();
-  const m = await Promise.race([
-    loadBrandMotion(),
-    new Promise<null>((r) => setTimeout(() => r(null), GIVE_UP_MS)),
-  ]);
-  if (!m) return;
-  const end = new Promise<void>((r) => setTimeout(r, GIVE_UP_MS));
-  await Promise.race([
-    buddy ? m.playBuddy(target, kind === 'snap' ? 'snap' : 'tuck') : m.playLogo(target, 'out'),
-    end,
-  ]);
+  // One cap for the chunk and the motion together: the goodbye's own length, never longer.
+  const cap = { snap: SNAP_MS, tuck: TUCK_MS, out: LOGO_OUT_MS }[kind];
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const capped = new Promise<void>((r) => {
+    timer = setTimeout(r, cap);
+  });
+  const play = loadBrandMotion().then((m) => {
+    if (!m) return;
+    // The Snap is spent when it starts, after its chunks load: a failed load leaves it for later.
+    if (kind === 'snap') return m.playBuddy(target, 'snap', spendSnap);
+    return buddy ? m.playBuddy(target, 'tuck') : m.playLogo(target, 'out');
+  });
+  try {
+    await Promise.race([play.catch(() => {}), capped]);
+  } finally {
+    clearTimeout(timer);
+  }
 }

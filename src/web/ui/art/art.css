@@ -293,22 +293,22 @@
    and the mood's beat stay off, and the art is hidden until the chunk poses its first frame. The
    attribute stays after the run, so the CSS entrance never replays. Scenes (0,5,0) still win. */
 @media (prefers-reduced-motion: no-preference) {
-  .wl-buddy[data-inflate] .wl-art [data-part]:not([data-b]),
-  .wl-buddy[data-inflate] [data-art="wallet"] [data-mood] > [data-body],
-  .wl-buddy[data-inflate] [data-art="wallet"] [data-mood="curious"] [data-fan] {
+  .wl-art[data-inflate] [data-part]:not([data-b]),
+  .wl-art[data-inflate][data-art="wallet"] [data-mood] > [data-body],
+  .wl-art[data-inflate][data-art="wallet"] [data-mood="curious"] [data-fan] {
     animation: none;
   }
   /* The idle beat stays; only the entrance (the first of the two) goes. */
-  .wl-buddy[data-inflate] .wl-art [data-b] {
+  .wl-art[data-inflate] [data-b] {
     animation-name: none, var(--bk, wl-a-beat);
   }
-  .wl-buddy[data-inflate] .wl-art[data-beat="a"] [data-b] {
+  .wl-art[data-inflate][data-beat="a"] [data-b] {
     animation-name: none, var(--bk2, wl-a-beat2);
   }
-  .wl-buddy[data-inflate] .wl-art[data-beat="off"] [data-b] {
+  .wl-art[data-inflate][data-beat="off"] [data-b] {
     animation-name: none, none;
   }
-  .wl-buddy[data-inflate="pending"] svg {
+  .wl-art[data-inflate="pending"] {
     opacity: 0;
   }
 }

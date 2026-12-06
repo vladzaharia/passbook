@@ -62,6 +62,8 @@ export function buddySnap(svg: SVGSVGElement) {
     const c = src?.c ?? [48, 40];
     el.setAttribute('data-temp', '');
     el.setAttribute('data-ash', '');
+    el.setAttribute('aria-hidden', 'true');
+    el.setAttribute('pointer-events', 'none');
     el.setAttribute('cx', (c[0] + (rand() - 0.5) * 12).toFixed(2));
     el.setAttribute('cy', (c[1] + (rand() - 0.5) * 10).toFixed(2));
     el.setAttribute('r', (0.5 + rand() * 0.7).toFixed(2));
@@ -73,7 +75,7 @@ export function buddySnap(svg: SVGSVGElement) {
     const at = ERODE_FROM + (src ? k(src) : i / n) * (ERODE_MS - PART_MS) + rand() * 160;
     return { el, at, life: 800 + rand() * 300, dx: 6 + rand() * 12, dy: -(4 + rand() * 12) };
   });
-  return run(svg, SNAP_MS, (t) => {
+  const done = run(svg, SNAP_MS, (t) => {
     // notices: the face widens, glances
     const widen = seg(t, 0, 180, 'pop');
     for (const el of b.face) scaleBox(el, 1 + 0.1 * widen, 1 + 0.28 * widen);
@@ -106,5 +108,9 @@ export function buddySnap(svg: SVGSVGElement) {
         scaleBox(el, 1 + 0.1 * widen, mix(1.28, 0.1, out));
         op(el, 1 - out);
       }
+  });
+  // The ash is gone with the run, not left in the svg.
+  return done.then(() => {
+    for (const a of ash) a.el.remove();
   });
 }

@@ -62,7 +62,7 @@ export function buddyIn(svg: SVGSVGElement) {
     const r = seg(t, T.face, T.face + 200, 'linear');
     const hop = bell(seg(t, T.face, T.face + 260, 'linear'));
     scaleBox(b.body, mix(1.16, 1, e) + 0.025 * hop, mix(0.18, 1, e) - 0.04 * hop, FOOT);
-    if (b.sd) scaleBox(b.sd, mix(1.25, 1, e), 1);
+    if (b.sd) scaleBox(b.sd, mix(1.25, 1, seg(t, 140, 140 + 380 * s, 'standard')), 1);
     for (const [i, el] of b.cards.entries())
       fold(el, seg(t, 140 + (280 + i * 50) * s, 140 + (620 + i * 50) * s, 'pop'), 16);
     const open = seg(t, T.open, T.open + 140, 'emphasized');

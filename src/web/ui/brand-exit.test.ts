@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LOGO_OUT_MS, SNAP_MS, TUCK_MS } from '../lib/brand-timing.ts';
 
-const playBuddy = vi.fn((_svg: unknown, _kind: string) => Promise.resolve());
+const playBuddy = vi.fn((_svg: unknown, _kind: string, onStart?: () => void) => {
+  onStart?.();
+  return Promise.resolve();
+});
 const playLogo = vi.fn((_svg: unknown, _kind: string) => Promise.resolve());
-vi.mock('./use-brand-motion.ts', () => ({
-  loadBrandMotion: () => Promise.resolve({ playBuddy, playLogo }),
-}));
+let load: () => Promise<unknown> = () => Promise.resolve({ playBuddy, playLogo });
+vi.mock('./use-brand-motion.ts', () => ({ loadBrandMotion: () => load() }));
 
 function media(reduce: boolean) {
   vi.stubGlobal(
@@ -24,9 +27,11 @@ beforeEach(() => {
   playBuddy.mockClear();
   playLogo.mockClear();
   sessionStorage.clear();
+  load = () => Promise.resolve({ playBuddy, playLogo });
   media(false);
 });
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   document.body.innerHTML = '';
 });
@@ -72,5 +77,48 @@ describe('sayGoodbye', () => {
     await sayGoodbye('sign-out');
     expect(playBuddy).not.toHaveBeenCalled();
     expect(playLogo).not.toHaveBeenCalled();
+  });
+
+  it('does not spend the Snap when its chunk never loads', async () => {
+    vi.useFakeTimers();
+    load = () => new Promise(() => {});
+    const { sayGoodbye } = await import('./brand-exit.ts');
+    withBuddy();
+    const done = sayGoodbye('sign-out');
+    await vi.advanceTimersByTimeAsync(SNAP_MS);
+    await done;
+    expect(sessionStorage.getItem('wallet-buddy-snap')).toBeNull();
+    load = () => Promise.resolve({ playBuddy, playLogo });
+    await sayGoodbye('sign-out');
+    expect(playBuddy.mock.calls.map((c) => c[1])).toEqual(['snap']);
+  });
+
+  it('never holds a sign-out longer than the motion own length', async () => {
+    vi.useFakeTimers();
+    playBuddy.mockImplementationOnce(() => new Promise(() => {}));
+    const { sayGoodbye } = await import('./brand-exit.ts');
+    withBuddy();
+    let resolved = false;
+    void sayGoodbye('other').then(() => {
+      resolved = true;
+    });
+    await vi.advanceTimersByTimeAsync(TUCK_MS - 1);
+    expect(resolved).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(resolved).toBe(true);
+  });
+
+  it('the logo out is capped at its own length too', async () => {
+    vi.useFakeTimers();
+    playLogo.mockImplementationOnce(() => new Promise(() => {}));
+    const { sayGoodbye } = await import('./brand-exit.ts');
+    withBuddy();
+    document.querySelector('[data-buddy]')?.remove();
+    let resolved = false;
+    void sayGoodbye('sign-out').then(() => {
+      resolved = true;
+    });
+    await vi.advanceTimersByTimeAsync(LOGO_OUT_MS);
+    expect(resolved).toBe(true);
   });
 });

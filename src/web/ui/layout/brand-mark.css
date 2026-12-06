@@ -51,4 +51,9 @@
   .wl-mark[data-logo-motion] :is([data-p], path) {
     transition: none;
   }
+  /* The hello waits hidden, space kept, until the chunk is ready (use-logo-motion.ts). */
+  .wl-mark[data-logo-motion="wait"],
+  .wl-mark[data-logo-motion="wait"] + * {
+    opacity: 0;
+  }
 }

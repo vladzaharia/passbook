@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { BuddyArt } from '@/web/ui/art/buddy-art.tsx';
 import { BrandMark } from '@/web/ui/layout/brand-mark.tsx';
 import { BUDDY_IN_MS, LOGO_IN_MS, LOGO_OUT_MS, SNAP_MS, TUCK_MS } from '../brand-timing.ts';
-import { playBuddy, playLogo } from './brand-motion.ts';
+import { playBuddy, playLogo, stopBrandMotion } from './brand-motion.ts';
 import { setMotionClock } from './core.ts';
 import { ASH_DESKTOP, ASH_SMALL } from './dust.ts';
 
@@ -41,11 +41,25 @@ const logo = () => {
   if (!svg) throw new Error('no logo');
   return svg;
 };
+const withWord = () => {
+  const { container } = render(
+    <>
+      <BrandMark hello />
+      <span>PassBook</span>
+    </>,
+  );
+  const svg = container.querySelector<SVGSVGElement>('svg.wl-mark');
+  const word = container.querySelector<HTMLElement>('span');
+  if (!svg || !word) throw new Error('no lockup');
+  return { svg, word };
+};
 const buddy = (mood?: 'happy' | 'flat' | 'sad' | 'curious') => {
   const svg = render(<BuddyArt mood={mood} />).container.querySelector<SVGSVGElement>('svg');
   if (!svg) throw new Error('no buddy');
   return svg;
 };
+/** Snap loads its own chunk on first use: give the import a real tick before the clock moves. */
+const loaded = () => new Promise<void>((r) => setTimeout(r, 0));
 const settled = (p: Promise<void>) => {
   let done = false;
   void p.then(() => {
@@ -103,6 +117,21 @@ describe('logo motion', () => {
     await p;
   });
 
+  it('the word is clipped in after the mark and out before it, then at rest', async () => {
+    const { svg, word } = withWord();
+    const p = playLogo(svg, 'in', { word });
+    await advance(10);
+    expect(word.style.clipPath).toContain('inset(');
+    await advance(LOGO_IN_MS);
+    await p;
+    expect(word.style.clipPath).toBe('');
+    const q = playLogo(svg, 'out', { word });
+    await advance(LOGO_OUT_MS - 10);
+    expect(word.style.clipPath).toContain('inset(');
+    await advance(20);
+    await q;
+  });
+
   it('moves transform, opacity and dashes only', async () => {
     const svg = logo();
     const p = playLogo(svg, 'in');
@@ -122,6 +151,8 @@ describe('logo motion', () => {
       'stroke-dasharray',
       'stroke-dashoffset',
       'stroke-opacity',
+      // The word comes out from behind the bar by a clip (the design's own), with no layout cost.
+      'clip-path',
     ];
     expect([...seen].filter((k) => !allowed.includes(k))).toEqual([]);
   });
@@ -184,6 +215,7 @@ describe('Buddy motion', () => {
     const svg = buddy('happy');
     const n = count(svg);
     const done = settled(playBuddy(svg, 'snap'));
+    await loaded();
     await advance(100);
     const ash = svg.querySelectorAll('[data-ash]').length;
     expect(ash).toBeGreaterThan(0);
@@ -192,14 +224,31 @@ describe('Buddy motion', () => {
     expect(done()).toBe(false);
     await advance(200);
     expect(done()).toBe(true);
-    expect(svg.querySelectorAll('[data-ash]').length).toBe(ash);
-    expect(svg.querySelectorAll('[data-ash]').length + n).toBe(count(svg));
+    expect(svg.querySelectorAll('[data-ash]').length).toBe(0);
+    expect(count(svg)).toBe(n);
+  });
+
+  it('Snap ash cannot take a pointer or be read, and is removed on stop', async () => {
+    const svg = buddy('happy');
+    const n = count(svg);
+    void playBuddy(svg, 'snap');
+    await loaded();
+    await advance(100);
+    const ash = [...svg.querySelectorAll('[data-ash]')];
+    expect(ash.length).toBeGreaterThan(0);
+    for (const a of ash) {
+      expect(a.getAttribute('aria-hidden')).toBe('true');
+      expect(a.getAttribute('pointer-events')).toBe('none');
+    }
+    stopBrandMotion(svg);
+    expect(count(svg)).toBe(n);
   });
 
   it('Snap ash is the same every time', async () => {
     const run = async () => {
       const svg = buddy('flat');
       const p = playBuddy(svg, 'snap');
+      await loaded();
       await advance(10);
       const out = [...svg.querySelectorAll('[data-ash]')].map((a) => a.getAttribute('cx'));
       await advance(SNAP_MS + 50);

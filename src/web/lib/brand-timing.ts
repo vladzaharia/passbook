@@ -13,6 +13,11 @@ export const FAN_MS = 170;
 export const NEUTRAL_MS = 380;
 export const EXPR_MS = 200;
 export const TUCK_MS = 280;
+/** How long a hello waits for the motion chunk before the mark shows at rest and skips the animation. */
+export const HELLO_DEADLINE_MS = 400;
+/** The word follows the mark: a clip from the left (before the pace is applied). */
+export const WORD_AT_MS = 280;
+export const WORD_MS = 320;
 /** Snap, the Buddy's dust-away goodbye. */
 export const SNAP_MS = 2900;
 

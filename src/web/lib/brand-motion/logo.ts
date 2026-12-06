@@ -1,7 +1,7 @@
 // The PassBook logo (ui/layout/brand-mark.tsx): Clasp in, then a hold and the wink; Clasp reversed
 // out. No particles, no extra nodes: the pocket and the smile are drawn by their dashes, the
 // passes, eyes and wink move by transform and opacity. The word is the lockup's own (wordmark.css).
-import { EYES_MS, FAN_MS, logoT, WINK_MS } from '../brand-timing.ts';
+import { EYES_MS, FAN_MS, logoT, WINK_MS, WORD_AT_MS, WORD_MS } from '../brand-timing.ts';
 import { onStop, setStyle } from './core.ts';
 import { bell, mix, op, run, scaleBox, seg } from './kit.ts';
 import { lineTo, type Part, parts } from './parts.ts';
@@ -52,13 +52,29 @@ function mark(svg: SVGSVGElement) {
   };
 }
 
+/** The word beside the mark follows it: a clip from the left, then the reverse on the way out. */
+function word(w: Element | null | undefined, e: number) {
+  if (!w) return;
+  setStyle(w, 'clip-path', `inset(-20% ${(100 - 100 * e).toFixed(2)}% -20% 0)`);
+  setStyle(w, 'translate', `${(-6 * (1 - e)).toFixed(2)}px 0`);
+  if (e === 1) unsetWord(w);
+}
+const unsetWord = (w: Element) => {
+  (w as HTMLElement).style.removeProperty('clip-path');
+  (w as HTMLElement).style.removeProperty('translate');
+};
+const keepWord = (svg: SVGSVGElement, w: Element | null | undefined) => {
+  if (w) onStop(svg, () => unsetWord(w));
+};
+
 const shutEye = (el: Element, y: number) => scaleBox(el, 1, Math.max(0, y));
 
 /** Logo in: Clasp at 0.65x, a hold, then the wink. LOGO_IN_MS. */
-export function logoIn(svg: SVGSVGElement) {
+export function logoIn(svg: SVGSVGElement, w?: Element | null) {
   const T = logoT();
   const { s } = T;
   const m = mark(svg);
+  keepWord(svg, w);
   const fan = (t: number) =>
     m.ps.forEach((el, i) => {
       const start = (230 + i * 30) * s;
@@ -70,6 +86,7 @@ export function logoIn(svg: SVGSVGElement) {
     if (m.pk) lineTo(m.pk, 'in', seg(t, 0, 620 * s, 'standard'));
     if (m.sm) lineTo(m.sm, 'in', seg(t, 200 * s, 500 * s, 'standard'));
     fan(t);
+    word(w, seg(t, WORD_AT_MS * s, (WORD_AT_MS + WORD_MS) * s, 'standard'));
     const open = seg(t, 490 * s, 490 * s + EYES_MS, 'pop');
     const raw = seg(t, 490 * s, 490 * s + EYES_MS, 'linear');
     for (const el of m.eyes) {
@@ -85,11 +102,13 @@ export function logoIn(svg: SVGSVGElement) {
 
 /** Logo out: Clasp reversed about its settle. The eyes shut, the passes un-fan and sink, the smile
  * and the pocket retract. LOGO_OUT_MS. */
-export function logoOut(svg: SVGSVGElement) {
+export function logoOut(svg: SVGSVGElement, w?: Element | null) {
   const T = logoT();
   const { s, settle: L } = T;
   const m = mark(svg);
+  keepWord(svg, w);
   return run(svg, L, (t) => {
+    word(w, 1 - seg(t, L - 600 * s, L - 280 * s, 'exit'));
     const from = Math.max(0, L - 490 * s - EYES_MS);
     const raw = seg(t, from, from + EYES_MS, 'linear');
     const shut = seg(t, from, from + EYES_MS, 'exit');
