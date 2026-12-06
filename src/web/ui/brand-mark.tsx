@@ -6,8 +6,6 @@ import { useSvg } from './plan-icon.tsx';
 import '@/generated/brand-marks.css';
 import './brand-mark.css';
 
-export type { BrandMotion, BrandMotionTrigger } from './brand-mark-motion.ts';
-
 export interface BrandProps {
   /** One brand's data: `import { BRAND } from '@/generated/brand-marks/<id>.ts'`, or lazily. Never the all-brands index. */
   brand: BrandMarkData;
