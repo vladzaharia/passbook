@@ -222,12 +222,17 @@ export function ScannerFields({ draft, onChange, errors, mode }: ScannerFieldsPr
                   />
                 )}
               </FormField>
-              <SegmentedControl
-                label="Camera starts"
-                value={draft.camera}
-                onValueChange={(camera) => onChange({ camera })}
-                options={CAMERA}
-              />
+              <FormField label="Camera starts">
+                {() => (
+                  <SegmentedControl
+                    label="Camera starts"
+                    value={draft.camera}
+                    onValueChange={(camera) => onChange({ camera })}
+                    options={CAMERA}
+                    block
+                  />
+                )}
+              </FormField>
               <SwitchRow
                 label="Look up people by name or email"
                 checked={draft.lookup}
