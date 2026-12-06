@@ -75,7 +75,10 @@ describe('check-scan-code', () => {
 
   it('names the backfill, not a parameter, as the caller', () => {
     expect(
-      scanCodeViolations('src/worker/modules/passes/repo-write-backfill.ts', 'mintScanCode(c, o);'),
+      scanCodeViolations(
+        'src/worker/modules/passes/scan-code-at-rest-job.ts',
+        'sealScanCode(c, o);',
+      ),
     ).toHaveLength(0);
     expect(
       scanCodeViolations('src/worker/modules/passes/repo-other.ts', 'mintScanCode(c, o);'),

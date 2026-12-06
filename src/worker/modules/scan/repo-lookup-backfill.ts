@@ -5,6 +5,9 @@ import { coalesceTo } from '../../platform/authority-expr.ts';
 import { all, first } from '../../platform/db.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { insertScanCodeSeal } from '../passes/repo-scan-code-seal.ts';
+import { atRest } from '../passes/scan-code-at-rest.ts';
+import type { ScanCodeSeal } from '../passes/scan-code-seal.ts';
 import {
   RACE_BACKFILL_CANDIDATES,
   RACE_BACKFILL_DONE_WRITE,
@@ -73,6 +76,9 @@ const TYPED_VALUE = `EXISTS (SELECT 1 FROM json_each(
 const NEEDS_KEYS = `(q.scan_code IS NULL
   OR (q.barcode_hash IS NULL AND q.removed_at IS NULL AND COALESCE(${BARCODE_MESSAGE}, '')!='')
   OR (q.lookup_hash IS NULL AND (${LOOKUP_INPUT}) IS NOT NULL AND ${TYPED_VALUE}))`;
+// With the column on, a plaintext code still waiting for its conversion is not this job's to key.
+const needsKeys = () =>
+  atRest.column ? `${NEEDS_KEYS} AND COALESCE(length(q.scan_code), 0) != 26` : NEEDS_KEYS;
 const PENDING = `EXISTS (SELECT 1 FROM pass_credential_transfers transfer
   WHERE transfer.pass_id=q.id AND transfer.state='pending')`;
 
@@ -91,7 +97,7 @@ export async function backfillCandidates(
     `${RACE_BACKFILL_CANDIDATES} SELECT q.id, q.org_id, q.mode, q.serial, q.row_version, q.credential_generation,
     q.lifecycle_generation, q.scan_code, q.barcode_hash, q.lookup_hash,
     q.removed_at, q.personalization, q.pass_json, (${LOOKUP_INPUT}) AS lookup_input
-    ${SOURCE} WHERE ${after === null ? '' : 'q.id>? AND'} ${NEEDS_KEYS} AND NOT ${PENDING}
+    ${SOURCE} WHERE ${after === null ? '' : 'q.id>? AND'} ${needsKeys()} AND NOT ${PENDING}
     ORDER BY q.id LIMIT ?`,
     [...(after === null ? [] : [after]), limit],
   );
@@ -118,7 +124,7 @@ export async function backfillBlockedByTransfer(db: Db): Promise<boolean> {
   return (
     (await first(
       db,
-      `SELECT 1 AS blocked ${SOURCE} WHERE ${NEEDS_KEYS} AND ${PENDING} LIMIT 1`,
+      `SELECT 1 AS blocked ${SOURCE} WHERE ${needsKeys()} AND ${PENDING} LIMIT 1`,
     )) !== null
   );
 }
@@ -182,7 +188,7 @@ const noUnkeyedPass: Check = {
   reason: 'lineage',
   ok: () => `NOT EXISTS (SELECT 1 FROM passes q
     JOIN orgs qo ON qo.id = q.org_id AND qo.status = 'active'
-    WHERE q.scan_code IS NULL AND q.deleted_at IS NULL AND q.test_data_quarantined = 0)`,
+    WHERE (q.scan_code IS NULL${atRest.column ? ' OR length(q.scan_code) = 26' : ''}) AND q.deleted_at IS NULL AND q.test_data_quarantined = 0)`,
 };
 
 /** Mark the backfill finished and reset the sweep in one batch. False when a pass still needs a code. */
@@ -214,6 +220,8 @@ export interface BackfillKeys {
   scanCode: string | null;
   barcodeHash: string | null;
   lookupHash: string | null;
+  /** The seal of a newly minted code, written with it. */
+  seal: ScanCodeSeal | null;
 }
 
 // Both derive from the row the job read, so a changed row (`row_version`) or a moved credential
@@ -284,6 +292,7 @@ export function backfillGrant(
     require: 'one',
     tag: RACE_BACKFILL_WRITE,
   });
+  if (keys.scanCode !== null && keys.seal) insertScanCodeSeal(g, row.id, keys.scanCode, keys.seal);
   return g;
 }
 

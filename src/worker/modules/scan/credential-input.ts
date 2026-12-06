@@ -10,7 +10,7 @@ import {
   requireCredentialRefKeyset,
 } from '../passes/credential-keyset.ts';
 import { credentialTombstoneRef } from '../passes/credential-tombstones.ts';
-import { atRest } from '../passes/scan-code-at-rest.ts';
+import { atRest, SCAN_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
 import { barcodeHashOfCode, cleanCode, codeKeyOf, lookupHashOf } from './codes.ts';
 import {
   validCredentialKeysetCommitment,
@@ -55,6 +55,8 @@ export function snapshotCredentialEnv<T extends object>(
   return Object.freeze(snapshot) as unknown as T;
 }
 
+const NO_KEY = 'no-key:placeholder';
+
 export async function scanCredentialKeys(
   env: AppEnv,
   orgId: string,
@@ -78,9 +80,11 @@ export async function scanCredentialKeys(
   const credentialEnv = snapshotCredentialEnv(env, capturedKeyEnv);
   const clean = cleanCode(raw);
   const scanCode = codeKeyOf(clean);
+  // The stored placeholder is not a credential: presented, it matches no key.
+  const hashed = atRest.redact && clean === SCAN_CODE_SENTINEL ? NO_KEY : clean;
   const [barcodeHash, lookupHash] = await Promise.all([
-    barcodeHashOfCode(clean),
-    lookupHashOf(clean),
+    barcodeHashOfCode(hashed),
+    lookupHashOf(hashed),
   ]);
   if (observed)
     return {

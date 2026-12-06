@@ -26,8 +26,8 @@ const SEAM_CALLERS = new Set([
   'src/worker/modules/passes/create-row.ts',
   'src/worker/modules/passes/publish-flow-prepare.ts',
   'src/worker/modules/passes/credential-transfer-build.ts',
-  // The backfill takes the mint as a parameter from the publish flow.
-  'src/worker/modules/passes/repo-write-backfill.ts',
+  // Seals the converted codes.
+  'src/worker/modules/passes/scan-code-at-rest-job.ts',
   // Opens the stored pass JSON and reveals the code for the detail, public and holder views.
   'src/worker/modules/passes/stored-pass-json.ts',
   // Reveals the code the rolling mint hands to the Apple package splice.
@@ -43,7 +43,7 @@ const TEST_SWITCH = /\bsetAtRestForTests\b|test\/helpers\/at-rest(?:\.ts)?['"]/;
 const SENTINEL = /\[\[pb-scan-code\]\]/;
 const CODE_BYTES = /toBase32\(\s*fromBase64Url\(/;
 const SCANNER = 'src/worker/modules/scan/';
-/** The only scanner files that name the seam: the test kit, and the legacy mint in `jobs.ts` (removed in W5). */
+/** The only scanner files that name the seam: the test kit, and the backfill mint in `jobs.ts`. */
 const SCANNER_ALLOWED = new Set([
   'src/worker/modules/scan/test-kit.ts',
   'src/worker/modules/scan/scan-code-test-fixtures.ts',
@@ -78,7 +78,7 @@ const PASS_JSON_READERS = new Set([
   'src/worker/modules/passes/repo-history.ts',
   'src/worker/modules/passes/repo-read-pass.ts',
   'src/worker/modules/passes/repo-read-publish-bundle.ts',
-  'src/worker/modules/passes/repo-write-backfill.ts',
+  'src/worker/modules/passes/repo-scan-code-at-rest.ts',
   'src/worker/modules/passes/repo-write-insert-statement.ts',
   'src/worker/modules/passes/repo-write-publish.ts',
   // These two read template_versions.pass_json (colours, data signals): no code.
@@ -123,7 +123,7 @@ const SCAN_CODE_COMPARERS = new Set([
   // These match or set the column through a builder object, each with the stored spelling.
   'src/worker/modules/passes/repo-scan-code-seal.ts',
   'src/worker/modules/passes/repo-credential-transfer-finish.ts',
-  'src/worker/modules/passes/repo-write-backfill.ts',
+  'src/worker/modules/passes/repo-scan-code-at-rest.ts',
   'src/worker/modules/passes/repo-write-publish.ts',
   'src/worker/modules/scan/act-check-in-facts.ts',
   'src/worker/modules/scan/repo-lookup-backfill.ts',
