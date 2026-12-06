@@ -129,7 +129,7 @@ function VerdictCardBase({
           pill={pill}
           sub={
             approvedBy && ok
-              ? scanLine(SCAN_TRAY_COPY.pin.approvedBy, { staff: approvedBy })
+              ? scanLine(SCAN_TRAY_COPY.pin.greenlightFrom, { staff: approvedBy })
               : held
                 ? held.sub
                 : line?.sub

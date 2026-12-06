@@ -57,6 +57,7 @@ function Still({ scene, theme }: { scene: string; theme: StageTheme }) {
   return (
     <picture className="es-still">
       <source media="(min-width: 900px)" srcSet={`${base}-wide.png`} />
+      <source media="(min-width: 520px)" srcSet={`${base}-mid.png`} />
       <img src={`${base}-narrow.png`} alt="" decoding="async" />
     </picture>
   );

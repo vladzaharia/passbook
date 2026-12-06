@@ -46,13 +46,15 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* The bar and word start when the logo's hello ends (surface-lockup.tsx), not on a timer. */
+  .wl-lk[data-motion="hold"] :is(.wl-lk-bar, .wl-lk-word) {
+    visibility: hidden;
+  }
   .wl-lk[data-motion="hello"] .wl-lk-bar {
-    animation: wl-lk-grow var(--wl-lk-grow-ms, 240ms) var(--wl-lk-emph) var(--wl-lk-wait, 0ms)
-      backwards;
+    animation: wl-lk-grow var(--wl-lk-grow-ms, 240ms) var(--wl-lk-emph) backwards;
   }
   .wl-lk[data-motion="hello"] .wl-lk-word > span {
-    animation: wl-lk-flow var(--wl-lk-arrive, 462ms) var(--wl-lk-emph)
-      calc(var(--wl-lk-wait, 0ms) + 160ms) backwards;
+    animation: wl-lk-flow var(--wl-lk-arrive, 462ms) var(--wl-lk-emph) 160ms backwards;
   }
   .wl-lk[data-motion="arrive"] .wl-lk-word > span {
     animation: wl-lk-flow var(--wl-lk-arrive, 462ms) var(--wl-lk-emph) backwards;

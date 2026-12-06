@@ -81,4 +81,20 @@ describe('the camera-off stage', () => {
     expect(screen.getByTestId('stage-recent').textContent).toContain('Maya Okafor');
     expect(screen.getByTestId('camera-off-stage')).toHaveAttribute('aria-hidden', 'true');
   });
+
+  it('write: no camera offer, a write title and a write-aware NFC label', () => {
+    render(
+      <CameraOffStage
+        status="disabled"
+        controls={controls({ camera: null, nfc: 'write', type: false, reader: false })}
+        nfcOn
+        onAction={vi.fn()}
+        recent={{ title: 'Anna Park', meta: '7:44 PM' }}
+      />,
+    );
+    expect(screen.getByText('Writing a tag')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Camera on' })).toBeNull();
+    expect(screen.getByTestId('stage-inputs').textContent).toBe('NFC (hold the tag to write)');
+    expect(screen.queryByTestId('stage-recent')).toBeNull();
+  });
 });

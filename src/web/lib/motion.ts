@@ -6,6 +6,15 @@ export function prefersReducedMotion(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+/** Calls `onReduce` when the user turns reduced motion on while the page is open. Returns the unsubscribe. */
+export function watchReducedMotion(onReduce: () => void): () => void {
+  if (typeof matchMedia !== 'function') return () => {};
+  const mq = matchMedia('(prefers-reduced-motion: reduce)');
+  const change = () => mq.matches && onReduce();
+  mq.addEventListener?.('change', change);
+  return () => mq.removeEventListener?.('change', change);
+}
+
 type ViewTransitionDoc = Document & {
   activeViewTransition?: unknown;
   startViewTransition?: (arg: (() => void) | { update: () => void; types: string[] }) => {
