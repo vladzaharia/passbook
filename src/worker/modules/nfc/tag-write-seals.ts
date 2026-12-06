@@ -1,11 +1,12 @@
 import type { TagWriteStarted } from '../../../shared/contracts/nfc-tag-writes.ts';
 import type { Grant } from '../../platform/authority.ts';
-import { exists, tenantCheck } from '../../platform/authority-cond.ts';
+import { exists } from '../../platform/authority-cond.ts';
 import { inList, isNotNull, ne } from '../../platform/authority-expr.ts';
 import { loadKekRing } from '../../platform/crypto.ts';
 import { AppError, ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
+import { capCheck } from './repo-tag-write-cap.ts';
 import {
   boundPassOf,
   endWrite,
@@ -167,17 +168,6 @@ const LOCKED_CODES = {
   stale: 'TAG_HOLDER_CHANGED',
   retention: 'TAG_PASSWORD_LOCKED',
 } as const;
-
-/** The §4.1 cap, inside the grant that writes the audit row, so parallel starts cannot both pass it. */
-const capCheck = (jobId: string, ref: string, cap: number) =>
-  tenantCheck(
-    'retention',
-    `(SELECT COUNT(DISTINCT w.tag_ref) FROM nfc_tag_writes w
-      WHERE w.org_id = {org} AND w.mode = {mode} AND w.job_id = ? AND w.tag_ref <> ?
-        AND EXISTS (SELECT 1 FROM audit_log al WHERE al.org_id = {org} AND al.target_id = w.id
-          AND al.action = 'tag.password.opened' AND json_extract(al.detail, '$.source') = 'retained')) < ?`,
-    [jobId, ref, cap],
-  );
 
 /** Lets go of the hold and refuses the start. */
 async function locked(ctx: ServiceContext, a: WriteAuthority, hold: WriteRow): Promise<never> {
