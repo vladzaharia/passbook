@@ -8,6 +8,7 @@ export type SweepTable =
   | 'scan_offline'
   | 'pass_notes'
   | 'scan_help'
+  | 'scan_identifies'
   | 'scan_gates'
   | 'scan_presence';
 
@@ -64,6 +65,12 @@ const COND: Record<SweepTable, SweepCond> = {
     sql: "scan_help_requests.mode = 'live' AND scan_help_requests.state NOT IN ('open', 'claimed') AND scan_help_requests.raised_at < ?",
     params: (c) => [c.cutoff],
   },
+  // Identify rows age with the scans window; they also go with their pass (the cascade).
+  scan_identifies: {
+    table: 'scan_identifies',
+    sql: "scan_identifies.mode = 'live' AND scan_identifies.at < ?",
+    params: (c) => [c.cutoff],
+  },
   ...ATTENDANCE_COND,
   events: {
     table: 'pass_events',
@@ -108,6 +115,7 @@ const CREATED_COL: Partial<Record<string, string>> = {
   scans: 'at',
   scan_offline_reads: 'synced_at',
   pass_notes: 'created_at',
+  scan_identifies: 'at',
   scan_gates: 'last_at',
   scan_presence: 'last_entry_at',
   roll_calls: 'ended_at',
@@ -206,6 +214,8 @@ export function deleteChunkStmt(
       return stmt(db, `DELETE FROM pass_notes WHERE ${where}`, params);
     case 'scan_help':
       return stmt(db, `DELETE FROM scan_help_requests WHERE ${where}`, params);
+    case 'scan_identifies':
+      return stmt(db, `DELETE FROM scan_identifies WHERE ${where}`, params);
     case 'scan_gates':
       return stmt(db, `DELETE FROM scan_gates WHERE ${where}`, params);
     case 'scan_presence':

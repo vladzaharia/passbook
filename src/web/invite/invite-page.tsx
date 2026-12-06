@@ -37,7 +37,7 @@ export function InvitePage() {
             </div>
           ) : view.kind === 'invalid' ? (
             <h1 className="text-2xl font-semibold tracking-[-0.015em] text-fg-strong">
-              {copy.invalid}
+              {view.noSecret ? copy.otherDevice : copy.invalid}
             </h1>
           ) : (
             <Body invite={invite} />
@@ -105,7 +105,9 @@ function Body({ invite }: { invite: ReturnType<typeof useInvite> }) {
             </Button>
           ) : (
             <Button asChild>
-              <a href={SIGN_IN_HREF}>{copy.signIn}</a>
+              <a href={SIGN_IN_HREF} onClick={invite.stash}>
+                {copy.signIn}
+              </a>
             </Button>
           )}
         </>
@@ -138,7 +140,9 @@ function Choices({
   // Already signed in (by email link, or as someone else): signing in again leads. A stranger starts with an account.
   const signIn = (
     <Button asChild variant={weak || !polaris ? 'primary' : 'outline'}>
-      <a href={SIGN_IN_HREF}>{copy.signIn}</a>
+      <a href={SIGN_IN_HREF} onClick={invite.stash}>
+        {copy.signIn}
+      </a>
     </Button>
   );
   if (canAccept)
@@ -146,7 +150,9 @@ function Choices({
       <div className="flex flex-col gap-3">
         <Button onClick={() => void invite.accept()}>{copy.accept}</Button>
         <Button asChild variant="outline">
-          <a href={SIGN_IN_HREF}>{copy.otherAccount}</a>
+          <a href={SIGN_IN_HREF} onClick={invite.stash}>
+            {copy.otherAccount}
+          </a>
         </Button>
       </div>
     );

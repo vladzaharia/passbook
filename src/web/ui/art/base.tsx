@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useId, useRef } from 'react';
+import { useBuddyInflate } from '../use-buddy-inflate.ts';
 import './art.css';
 import './art-records.css';
 import './art-details.css';
@@ -65,6 +66,7 @@ export function Art({
 }) {
   const ref = useRef<SVGSVGElement>(null);
   useBeatReplay(ref, beat);
+  useBuddyInflate(ref, name === 'wallet', still);
   const [w, h] = DIM[size];
   return (
     <svg

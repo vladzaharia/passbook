@@ -5,6 +5,7 @@ import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { channelGate } from '../channels/gate.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
+import { orgLiveCodePaint } from '../orgs/live-code-paint.ts';
 import { holderOrgName } from '../passes/brand-layer.ts';
 import { parseStoredPassJson } from '../passes/detail.ts';
 import type { Pass } from '../passes/repo.ts';
@@ -115,6 +116,7 @@ export async function presentationForPass(ctx: ServiceContext, pass: Pass) {
     // A rolling pass never falls back to the static scan code (D11).
     barcode: shown ? barcodeOf(shown, rolling ? null : pass.scanCode) : null,
     rolling,
+    livePaint: rolling ? await orgLiveCodePaint(ctx, pass.orgId, pass.brandId, brand.accent) : null,
     orgName,
     brand,
     passTitle: pass.displayTitle ?? shown?.description ?? orgName,

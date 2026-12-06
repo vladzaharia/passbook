@@ -194,3 +194,38 @@
     animation: lc-fade-in var(--lc-t-fade) var(--lc-ease-out) both;
   }
 }
+
+/* Holder lap: the open ring runs one lap in 4 s on `--lp-t`; a host marked data-lc-run owns the clock.
+   The motion module speeds it for a new code through the animation's playback rate. Reduced motion
+   rests on the static end frame (head at 0.83). */
+@property --lp-t {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@keyframes lc-lap {
+  to {
+    --lp-t: 1;
+  }
+}
+[data-lc-run] {
+  --lp-t: 0.788;
+  animation: lc-lap 4s linear infinite;
+}
+[data-lc-run] .lc-m,
+[data-lc-run] .lc-core {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+[data-lc-run] .lc:not(.lc-closed):not(.lc-rc) .lc-seg {
+  stroke-dashoffset: calc((var(--o) - var(--lp-t)) * 100px);
+}
+[data-lc-run] .lc:not(.lc-closed):not(.lc-rc) .lc-head {
+  stroke-dashoffset: calc((-0.042 - var(--lp-t)) * 100px);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-lc-run] {
+    animation: none;
+    --lp-t: 0.788;
+  }
+}
