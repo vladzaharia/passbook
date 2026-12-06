@@ -1,5 +1,4 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { z } from 'zod';
 import type { PracticeRound } from '@/shared/contracts/scan-practice.ts';
 import {
   TrainingListSchema,
@@ -57,5 +56,3 @@ export function matchesTrained(row: TrainingStaffRow | undefined, filter: Traine
     (r) => r.needed && (filter === 'not_practised' ? r.state !== 'practised' : !r.signedOff),
   );
 }
-
-export const TrainedSchema = z.enum(['any', 'not_practised', 'not_signed_off']);
