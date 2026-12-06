@@ -12,7 +12,10 @@ import {
 } from './scan.ts';
 import { HoursSpanSchema, SESSION_DEVICE_CAP, ZoneIdsSchema } from './scan-access.ts';
 import { ScanCameraSettingSchema, ScanIdentifySettingSchema } from './scan-base.ts';
-import { DeskLineSchema, SessionVerdictSchema } from './scan-customer-display.ts';
+import {
+  SessionCustomerSettingsReadSchema,
+  SessionCustomerSettingsSchema,
+} from './scan-customer-display.ts';
 import {
   CreatableDeviceRoleSchema,
   ReportedScanDeviceCapabilitiesSchema,
@@ -63,21 +66,19 @@ export const ScanDeviceOverridesSchema = ScannerSettingsSchema.pick({
   .partial()
   .strict();
 export type ScanDeviceOverrides = z.infer<typeof ScanDeviceOverridesSchema>;
-/** What a customer screen says. Each field is optional; the defaults are in `copy/scan-customer.ts`. */
-export const SessionCustomerSettingsSchema = z.strictObject({
-  welcome: PlainLineSchema(40).optional(),
-  refusedLine: DeskLineSchema.optional(),
-  verdict: SessionVerdictSchema.optional(),
-  greet: z.boolean().optional(),
-  showReady: z.boolean().optional(),
-  showDraft: z.boolean().optional(),
-});
-export type SessionCustomerSettings = z.infer<typeof SessionCustomerSettingsSchema>;
+export {
+  type SessionCustomerSettings,
+  SessionCustomerSettingsSchema,
+} from './scan-customer-display.ts';
 /** `display` is not a precedence level for a session (§9.3): a device field and the setup default only. */
 export const ScanningSessionSettingsSchema = ScannerSettingsSchema.omit({ display: true }).extend({
   customer: SessionCustomerSettingsSchema.optional(),
   /** The assign rights of every device, plus the session's tag level (absent: the org's). */
   tags: SessionTagRulesSchema.optional(),
+});
+/** What a stored row or a response reads: the write schema with the unlinted customer block. */
+export const ScanningSessionSettingsReadSchema = ScanningSessionSettingsSchema.extend({
+  customer: SessionCustomerSettingsReadSchema.optional(),
 });
 export const ScanningSessionStatusSchema = z.enum(['active', 'paused', 'ended']);
 const DateKeySchema = z.string().refine((v) => {
@@ -147,7 +148,7 @@ export const ScanningSessionSchema = z.object({
   name: PlainLineSchema(80),
   status: ScanningSessionStatusSchema,
   accepts: AdmitsSchema.nullable(),
-  settings: ScanningSessionSettingsSchema,
+  settings: ScanningSessionSettingsReadSchema,
   /** Access zones this session checks. Absent from servers that predate zones. */
   zoneIds: ZoneIdsSchema.optional(),
   timeZone: TimeZoneSchema,

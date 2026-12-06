@@ -248,18 +248,32 @@ export const TemplateVerdictSchema = z
     lintSubLines(verdict, ctx, []);
   });
 
+const sessionWords = (word: z.ZodType<string>) =>
+  z.strictObject({ in: word, out: word, value: word, hold: word, desk: word }).partial();
 /** The session's own voice across its screens: one word per slot. `refusedLine` aliases `desk`. */
-export const SessionVerdictWordsSchema = z
-  .strictObject({
-    in: VerdictWordSchema,
-    out: VerdictWordSchema,
-    value: VerdictWordSchema,
-    hold: VerdictWordSchema,
-    desk: VerdictWordSchema,
-  })
-  .partial()
-  .superRefine((words, ctx) => lintVerdictWords(words, ctx));
+export const SessionVerdictWordsSchema = sessionWords(VerdictWordSchema).superRefine((words, ctx) =>
+  lintVerdictWords(words, ctx),
+);
 export const SessionVerdictSchema = z.strictObject({ words: SessionVerdictWordsSchema.optional() });
+/** A stored session word is kept on read; a screen falls back through `usableVerdictWord`. */
+export const SessionVerdictReadSchema = z.strictObject({
+  words: sessionWords(StoredWordSchema).optional(),
+});
+
+/** What a customer screen says. Each field is optional; the defaults are in `copy/scan-customer.ts`. */
+export const SessionCustomerSettingsSchema = z.strictObject({
+  welcome: PlainLineSchema(40).optional(),
+  refusedLine: DeskLineSchema.optional(),
+  verdict: SessionVerdictSchema.optional(),
+  greet: z.boolean().optional(),
+  showReady: z.boolean().optional(),
+  showDraft: z.boolean().optional(),
+});
+export type SessionCustomerSettings = z.infer<typeof SessionCustomerSettingsSchema>;
+/** A stored session read: a verdict word that a later lint bans still parses. */
+export const SessionCustomerSettingsReadSchema = SessionCustomerSettingsSchema.extend({
+  verdict: SessionVerdictReadSchema.optional(),
+});
 
 const PostersSchema = z.array(ScreenShaSchema).max(5).nullable();
 

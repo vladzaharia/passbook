@@ -2,7 +2,7 @@ import type { z } from 'zod';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import {
   type CreateScanningSessionSchema,
-  ScanningSessionSettingsSchema,
+  ScanningSessionSettingsReadSchema,
 } from '../../../shared/contracts/scanning-sessions.ts';
 import type { UpdateScanningSessionSchema } from '../../../shared/contracts/scanning-sessions-lifecycle.ts';
 import { rowIs } from '../../platform/authority-checks.ts';
@@ -185,7 +185,7 @@ export async function applyScanningSessionUpdate(
     : (await sessionZoneIds(ctx.env.DB, row.org_id, id)).length;
   const settings = settingsChanged
     ? savedOfflineSettings(
-        ScanningSessionSettingsSchema.parse({
+        ScanningSessionSettingsReadSchema.parse({
           ...storedCustomer(row.settings),
           ...previousSettings,
           ...input.settings,

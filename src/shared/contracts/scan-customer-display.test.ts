@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ScanDisplayDocSchema } from '../../passkit/template/scan-display/schema.ts';
+import { usableVerdictWord } from '../verdict-words.ts';
 import { ScannerSettingsSchema, ScannerSettingsWriteSchema } from './scan.ts';
 import {
   CustomerDisplaySettingsReadSchema,
@@ -7,6 +8,7 @@ import {
   MARQUEE_PRESETS,
   omitRoutingSettings,
   ScreenModuleSchema,
+  SessionVerdictReadSchema,
   SessionVerdictSchema,
   TemplateVerdictSchema,
   VerdictSettingsReadSchema,
@@ -196,6 +198,13 @@ describe('verdict settings', () => {
       false,
     );
     expect(ok(SessionVerdictSchema, { words: { badge: 'x' } })).toBe(false);
+  });
+  it('keeps a stored session word on a read; the screen falls back to the default', () => {
+    const stored = { words: { desk: 'Denied' } };
+    expect(ok(SessionVerdictSchema, stored)).toBe(false);
+    const read = SessionVerdictReadSchema.parse(stored);
+    expect(read.words?.desk).toBe('Denied');
+    expect(usableVerdictWord(read.words?.desk, 'desk', 'See the desk')).toBe('See the desk');
   });
   it('lints refusedLine as a desk line', () => {
     expect(ok(SessionCustomerSettingsSchema, { refusedLine: 'Entry denied' })).toBe(false);
