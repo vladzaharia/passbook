@@ -155,7 +155,13 @@ describe('islands', () => {
   };
 
   it('registers the portal islands by name, none of the Workbench tools', () => {
-    expect(Object.keys(ISLANDS).sort()).toEqual(['account', 'moved', 'operations', 'snippets']);
+    expect(Object.keys(ISLANDS).sort()).toEqual([
+      'account',
+      'error-card',
+      'moved',
+      'operations',
+      'snippets',
+    ]);
   });
 
   it('mounts an island once when its element comes into view', async () => {
