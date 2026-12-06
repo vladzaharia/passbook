@@ -22,6 +22,11 @@ CREATE TABLE pass_quad_codes (
 CREATE UNIQUE INDEX pass_quad_codes_live ON pass_quad_codes (pass_id, source, COALESCE(print_id, ''))
   WHERE retired_at IS NULL;
 CREATE INDEX pass_quad_codes_pass ON pass_quad_codes (pass_id);
+CREATE INDEX pass_quad_codes_print ON pass_quad_codes (print_id) WHERE print_id IS NOT NULL;
+
+CREATE TRIGGER pass_quad_codes_developer_no_live BEFORE INSERT ON pass_quad_codes
+WHEN NEW.mode = 'live' AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = NEW.org_id AND o.kind = 'developer')
+BEGIN SELECT RAISE(ABORT, 'a developer org holds no Live data'); END;
 
 CREATE TRIGGER pass_quad_codes_owner BEFORE INSERT ON pass_quad_codes
 WHEN NOT EXISTS (SELECT 1 FROM passes p WHERE p.id = NEW.pass_id AND p.org_id = NEW.org_id AND p.mode = NEW.mode)
