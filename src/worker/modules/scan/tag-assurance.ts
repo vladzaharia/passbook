@@ -1,5 +1,6 @@
 import type { AcceptedCodes } from '../../../shared/contracts/accepted-codes.ts';
 import type { ScanTag } from '../../../shared/contracts/nfc-tags.ts';
+import { withLegacyTagTier } from '../../../shared/legacy-tag-tier.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { UID_SYSTEM } from '../nfc/systems/uid.ts';
 import type { ScanActor } from './actor.ts';
@@ -13,8 +14,8 @@ type Assurance = ScanTag['assurance'];
 const MAX_SKIPPED = 8;
 
 /** Whether a set of accepted codes (a door's `checkIn.acceptedCodes`, a template's) takes a tag of this tier. Absent: any. */
-export const levelAllows = (kinds: AcceptedCodes | undefined, tag: Assurance): boolean =>
-  kinds === undefined || kinds.includes(tag === 'secure' ? 'secure-nfc' : 'basic-nfc');
+export const levelAllows = (kinds: AcceptedCodes | null | undefined, tag: Assurance): boolean =>
+  kinds == null || kinds.includes(tag === 'secure' ? 'secure-nfc' : 'basic-nfc');
 
 /** Whether a tag may admit on, or bind to, the candidate by its active release. An unreadable snapshot fails closed. */
 export function tagFit(
@@ -27,7 +28,10 @@ export function tagFit(
     ctx.log.warn('scan.tag_refused', { orgId: c.pass.orgId, code: 'TAG_TEMPLATE_UNREADABLE' });
     return 'unreadable';
   }
-  return levelAllows(templates.active.manifest.scan?.acceptedCodes, tag) ? 'ok' : 'low';
+  const { scan } = templates.active.manifest;
+  // Remove in LC1: a stored `scan.tags.min` keeps its effect as a tier in the accepted codes.
+  const min = (scan?.tags as { min?: unknown } | undefined)?.min;
+  return levelAllows(withLegacyTagTier(scan?.acceptedCodes, min), tag) ? 'ok' : 'low';
 }
 
 export const candidateTakesTag = (

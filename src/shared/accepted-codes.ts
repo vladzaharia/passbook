@@ -1,6 +1,7 @@
 import {
   ACCEPTED_CODE_KINDS,
   type AcceptedCodeKind,
+  AcceptedCodesSchema,
   type AcceptedResult,
   type PresentedCode,
 } from './contracts/accepted-codes.ts';
@@ -10,6 +11,13 @@ export { DYNAMIC_KINDS } from './contracts/accepted-codes.ts';
 
 /** A layer's stored set; null or absent inherits. */
 export type AcceptedLayer = readonly AcceptedCodeKind[] | null | undefined;
+
+/** One stored layer: unset inherits (null), an invalid value accepts nothing from that layer. */
+function layerOf(raw: unknown): readonly AcceptedCodeKind[] | null {
+  if (raw === null || raw === undefined) return null;
+  const parsed = AcceptedCodesSchema.safeParse(raw);
+  return parsed.success ? parsed.data : [];
+}
 
 export interface AcceptedLayers {
   /** The org default (`scan.acceptedCodes`); unset is all five. */
@@ -32,17 +40,21 @@ const inOrder = (keep: (k: AcceptedCodeKind) => boolean): AcceptedCodeKind[] =>
  * An empty result refuses every kind: `code_not_accepted`, or `tag_not_allowed` for a tag.
  */
 export function acceptedCodesFor(layers: AcceptedLayers): AcceptedResult {
-  const passSide = layers.pass ?? layers.template ?? null;
-  const doorSide = layers.scanner ?? layers.event ?? null;
+  const pass = layerOf(layers.pass);
+  const template = layerOf(layers.template);
+  const scanner = layerOf(layers.scanner);
+  const event = layerOf(layers.event);
+  const passSide = pass ?? template;
+  const doorSide = scanner ?? event;
   const from: AcceptedResult['from'] = {
-    pass: layers.pass ? 'pass' : layers.template ? 'template' : null,
-    door: layers.scanner ? 'scanner' : layers.event ? 'event' : null,
+    pass: pass ? 'pass' : template ? 'template' : null,
+    door: scanner ? 'scanner' : event ? 'event' : null,
   };
   if (passSide && doorSide)
     return { kinds: inOrder((k) => passSide.includes(k) && doorSide.includes(k)), from };
   const side = passSide ?? doorSide;
   if (side) return { kinds: inOrder((k) => side.includes(k)), from };
-  const org = layers.org;
+  const org = layerOf(layers.org);
   return { kinds: org ? inOrder((k) => org.includes(k)) : [...ACCEPTED_CODE_KINDS], from };
 }
 

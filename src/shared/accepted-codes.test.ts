@@ -2,6 +2,28 @@ import { describe, expect, it } from 'vitest';
 import { acceptedCodesFor, codeAccepted, codeKindOf, refusedKinds } from './accepted-codes.ts';
 import { ACCEPTED_CODE_KINDS } from './contracts/accepted-codes.ts';
 
+describe('acceptedCodesFor stored layers', () => {
+  const bad = (v: unknown) => v as never;
+  it('treats null and undefined as inherit', () => {
+    expect(acceptedCodesFor({ pass: null, scanner: undefined, org: ['live'] })).toEqual({
+      kinds: ['live'],
+      from: { pass: null, door: null },
+    });
+  });
+  it('accepts nothing from an invalid layer: a bad string, a non-array, a duplicate, an empty set', () => {
+    for (const v of ['nope', { 0: 'live' }, ['live', 'live'], [], ['bogus']])
+      expect(acceptedCodesFor({ pass: bad(v), org: ['live'] }).kinds).toEqual([]);
+    expect(acceptedCodesFor({ scanner: bad('live'), template: ['live'] }).kinds).toEqual([]);
+    expect(acceptedCodesFor({ org: bad('live') }).kinds).toEqual([]);
+  });
+  it('a null layer does not hide the next one', () => {
+    expect(acceptedCodesFor({ pass: null, template: ['live', 'print'] }).kinds).toEqual([
+      'live',
+      'print',
+    ]);
+  });
+});
+
 describe('acceptedCodesFor', () => {
   it('falls back to the org default, all five when unset', () => {
     expect(acceptedCodesFor({})).toEqual({
