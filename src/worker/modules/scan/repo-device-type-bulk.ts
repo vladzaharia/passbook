@@ -82,6 +82,7 @@ export async function commitTypeSwitchBatch(ctx: ServiceContext, p: TypeBulkPlan
     p.authority.mode,
     p.devices.map((d) => d.write.scannerId),
     'DEVICE_TYPE_CHANGED',
+    'lineage',
   );
   for (const d of p.devices) {
     for (const statement of addFencedTypeSwitch(g, d.write)) g.add(statement);

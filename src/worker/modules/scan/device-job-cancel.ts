@@ -1,8 +1,10 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { Grant } from '../../platform/authority.ts';
+import { notExists } from '../../platform/authority-cond.ts';
+import { inList } from '../../platform/authority-expr.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { liveJobOf } from '../nfc/repo-tag-jobs.ts';
-import { cancelDeviceTagJobs } from '../nfc/repo-tag-jobs-write.ts';
+import { liveJobsOf } from '../nfc/repo-tag-jobs.ts';
+import { cancelLiveTagJob } from '../nfc/repo-tag-jobs-write.ts';
 import { ringTagJob } from '../nfc/tag-job-ring.ts';
 
 /** The grant must name this table when it calls `cancelJobsOnDeviceChange`. */
@@ -21,9 +23,16 @@ export interface CancelledJob {
   jobId: string;
 }
 
+/** The refusal a grant already maps for a device that moved under it. */
+export type ConflictReason = 'lineage' | 'stale';
+
 /**
- * D15: ends each device's live tag job in the caller's own grant, with its audit row. Returns the jobs it ended,
- * for `ringCancelledJobs` after the commit.
+ * D15: ends each device's live tag job in the caller's own grant, with its audit row. The jobs are read once for
+ * the whole batch. Returns the jobs it ended, for `ringCancelledJobs` after the commit.
+ *
+ * With `conflict`, the batch also asserts that no pending or active job is left for any of the devices, so a job
+ * that `shown` moved, or a create that landed, between the read and the commit refuses the change under the
+ * caller's own conflict code. A revoke passes none: it is absolute, and `scanDeviceLive` refuses the job anyway.
  */
 export async function cancelJobsOnDeviceChange(
   ctx: ServiceContext,
@@ -32,16 +41,20 @@ export async function cancelJobsOnDeviceChange(
   mode: Mode,
   scannerIds: readonly string[],
   reason: DeviceChange,
+  conflict?: ConflictReason,
 ): Promise<CancelledJob[]> {
-  const cancelled: CancelledJob[] = [];
   const now = ctx.clock.now();
-  for (const scannerId of scannerIds) {
-    const job = await liveJobOf(ctx.env.DB, orgId, mode, scannerId);
-    if (!job) continue;
-    await cancelDeviceTagJobs(ctx, g, { orgId, mode, scannerId, reason, now });
-    cancelled.push({ orgId, mode, scannerId, jobId: job.id });
-  }
-  return cancelled;
+  const jobs = scannerIds.length ? await liveJobsOf(ctx.env.DB, orgId, mode, scannerIds) : [];
+  for (const job of jobs) cancelLiveTagJob(ctx, g, job, reason, now);
+  if (conflict)
+    for (let i = 0; i < scannerIds.length; i += 30)
+      g.assert(conflict, [
+        notExists('nfc_tag_jobs', {
+          scanner_id: inList(scannerIds.slice(i, i + 30) as string[]),
+          state: inList(['pending', 'active']),
+        }),
+      ]);
+  return jobs.map((j) => ({ orgId, mode, scannerId: j.scannerId, jobId: j.id }));
 }
 
 /** D15 on a redeem: the re-paired id and any replaced device end their live tag job in the redeem grant. */
@@ -51,7 +64,15 @@ export async function cancelOnRedeem(
   hit: { id: string; orgId: string; mode: Mode; replacesId?: string | null },
 ): Promise<CancelledJob[]> {
   return [
-    ...(await cancelJobsOnDeviceChange(ctx, g, hit.orgId, hit.mode, [hit.id], 'DEVICE_REPAIRED')),
+    ...(await cancelJobsOnDeviceChange(
+      ctx,
+      g,
+      hit.orgId,
+      hit.mode,
+      [hit.id],
+      'DEVICE_REPAIRED',
+      'lineage',
+    )),
     ...(hit.replacesId
       ? await cancelJobsOnDeviceChange(
           ctx,
@@ -60,6 +81,7 @@ export async function cancelOnRedeem(
           hit.mode,
           [hit.replacesId],
           'DEVICE_REPLACED',
+          'lineage',
         )
       : []),
   ];

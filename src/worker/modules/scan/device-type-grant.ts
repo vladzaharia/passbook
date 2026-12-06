@@ -79,6 +79,7 @@ export async function commitTypeSwitch(ctx: ServiceContext, p: TypeSwitchPlan): 
     p.authority.mode,
     [id],
     'DEVICE_TYPE_CHANGED',
+    'stale',
   );
   for (const statement of addTypeSwitch(g, p.write)) g.add(statement);
   g.add(

@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { all, first, run } from '../../platform/db.ts';
-import { typeSwitchFixture } from './device-type-switch-test-fixtures.ts';
+import { kioskBody, typeSwitchFixture } from './device-type-switch-test-fixtures.ts';
 
 const t = typeSwitchFixture();
 const { fx, switchTo, deviceAs } = t;
@@ -49,6 +49,19 @@ describe('D15: a type switch cancels the live tag job in the same grant', () => 
     const res = await switchTo(id, to);
     expect(res.status, await res.clone().text()).toBe(200);
     await expectCancelled(job);
+  });
+
+  it('a bulk switch cancels the live job of each device', async () => {
+    const a = await deviceAs('scanner', 'd15-bulk-a');
+    const b = await deviceAs('scanner', 'd15-bulk-b');
+    const jobs = [await liveJob(a), await liveJob(b)];
+    const res = await fx.call('POST', `/scanning-sessions/${t.sessionId}/devices/type`, {
+      deviceIds: [a, b],
+      type: 'kiosk',
+      kiosk: kioskBody,
+    });
+    expect(res.status, await res.clone().text()).toBe(200);
+    for (const job of jobs) await expectCancelled(job);
   });
 
   it('a refused switch leaves the job live', async () => {
