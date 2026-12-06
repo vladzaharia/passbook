@@ -53,9 +53,10 @@ export const stopped = (
 export async function tryPrepare(
   sctx: ServiceContext,
   conn: ConnectionRow,
+  runId?: string,
 ): Promise<Prepared | Failure> {
   try {
-    return await prepare(sctx, conn);
+    return await prepare(sctx, conn, runId ? { runId } : {});
   } catch (error) {
     return classify(error);
   }

@@ -33,7 +33,7 @@ export const SCAN_BADGE_COPY = {
   goToNamed: 'Go to {device}',
   needsScanCode: 'Needs a scan-code barcode.',
   thisHour: 'This hour',
-  badgesOff: 'Badge sign-in is off',
+  badgesOff: 'BadgeIn is off',
   needsConnection: 'Needs a connection',
   signedIn: 'Signed in',
   wrongPin: 'Wrong PIN.',
@@ -66,8 +66,8 @@ export const ASSURANCE_LEVEL_LABEL = {
 
 /** Badge onboarding: wizard, admin dialog, chips and the invite notice. `{host}` is the canonical host. */
 export const BADGE_SETUP_COPY = {
-  finishSetup: 'Finish badge setup',
-  setUpRow: 'Staff badge: Set up',
+  finishSetup: 'Finish BadgeIn setup',
+  setUpRow: 'BadgeIn: Set up',
   setUp: 'Set up',
   steps: ['Badge', 'Code', 'PIN', 'Wallet', 'Scanner app', 'Done'],
   claimPending: 'Claim pending. Check your email.',
@@ -141,7 +141,7 @@ export const CREDENTIAL_CHIP_LABEL = {
   printed: 'Printed',
   rolling: 'LiveCode',
   'basic-nfc': 'Basic tag',
-  'secure-nfc': 'Secure tag',
+  'secure-nfc': 'TrueTag',
   'staff-pin': 'Staff PIN',
   polaris: 'Polaris ID',
   pin: '+ PIN',

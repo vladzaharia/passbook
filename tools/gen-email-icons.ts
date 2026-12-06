@@ -1,20 +1,21 @@
-// Writes public/email/{plans,rows}/<id>-{2x,3x}.png from the generated icon set, for emails that cannot
+// Writes public/email/{plans,rows,brands}/<id>-{2x,3x}.png from the generated icon set, for emails that cannot
 // carry inline svg. Run via `npm run gen:email-icons` on purpose, after src/generated/plan-icons.ts changes;
 // the PNGs are committed. Icons show at 32 px, so the files are 64 and 96 px.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
+import { BRAND_IDS, BRAND_MARKS } from '../src/generated/brand-marks.ts';
 import { PLAN_ICONS, ROW_ICONS } from '../src/generated/plan-icons.ts';
 import { EMAIL_TOKENS } from '../src/generated/resolved-tokens.ts';
-import { EMAIL_MARK, EMAIL_SCHEMES, markPath } from '../src/shared/email-art.ts';
+import { EMAIL_BRAND_ICON, EMAIL_MARK, EMAIL_SCHEMES, markPath } from '../src/shared/email-art.ts';
 
 const SHOWN = 32;
 const root = resolve(import.meta.dirname, '..');
 
-async function write(dir: string, id: string, svg: string) {
+async function write(dir: string, id: string, svg: string, shown = SHOWN) {
   for (const density of [2, 3] as const) {
     const png = await sharp(Buffer.from(svg), { density: 72 * density })
-      .resize(SHOWN * density, SHOWN * density)
+      .resize(shown * density, shown * density)
       .png({ compressionLevel: 9 })
       .toBuffer();
     writeFileSync(resolve(dir, `${id}-${density}x.png`), png);
@@ -28,6 +29,14 @@ for (const [kind, icons] of [
   const dir = resolve(root, 'public/email', kind);
   mkdirSync(dir, { recursive: true });
   for (const [id, icon] of Object.entries(icons)) await write(dir, id, icon.svg);
+}
+
+// Feature brands' ticket icons (assets/brands via src/generated/brand-marks), in their own foil.
+const brandsDir = resolve(root, 'public/email/brands');
+mkdirSync(brandsDir, { recursive: true });
+for (const id of BRAND_IDS) {
+  const { ticket } = BRAND_MARKS[id];
+  if (ticket) await write(brandsDir, id, ticket, EMAIL_BRAND_ICON.size);
 }
 
 // The PassBook mark (src/web/ui/layout/brand-mark.tsx) in a scheme's muted ink and foil, for the mark-only footer.

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { useState } from 'react';
 import type { ScanSession } from '../../shared/contracts/scan-session.ts';
 import { SCAN_COPY } from '../../shared/copy/scan.ts';
 import { PHONE, useMediaQuery } from '../lib/media.ts';
@@ -17,7 +17,7 @@ import { capsuleStateOf, loopScreen, tagExtraActions, tintDismisses } from './lo
 import { nextChecking } from './machine/derive.ts';
 import type { ScanOutcome } from './machine/types.ts';
 import { useScanMachine } from './machine/use-scan-machine.ts';
-import { LazyOperatorPanel } from './operator/lazy-operator-panel.tsx';
+import { LazyOperatorPanel, LazyOperatorWorkspace } from './operator/lazy-operator-panel.tsx';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
 import { useVerdictHaptic } from './platform/use-verdict-haptic.ts';
@@ -27,6 +27,7 @@ import { deskOf, resultOf, useApprovedBy } from './result/desk.ts';
 import type { PassInspection } from './result/pass-inspector.tsx';
 import { useHoldBadge } from './result/use-hold-badge.ts';
 import { CameraLayer } from './ui/camera-layer.tsx';
+import { CheckingHandoff } from './ui/checking/checking-handoff.tsx';
 import { NextChip, SyncChip, syncChipOf, TestChip } from './ui/chips.tsx';
 import { DoorDock } from './ui/door-dock.tsx';
 import type { Announcement } from './ui/live-announcer.tsx';
@@ -35,14 +36,11 @@ import type { CameraChoice } from './ui/scan-menu.tsx';
 import { ScanOverlays, type ScanPanel } from './ui/scan-overlays.tsx';
 import { setSessionZone } from './ui/session-time.ts';
 import { StepUpPill } from './ui/step-up-pill.tsx';
-import { dockStrip } from './ui/strip-of.ts';
+import { dockStrip, stripOf } from './ui/strip-of.ts';
 import { useAccessUi } from './ui/use-access-ui.tsx';
+import { BarControlsHost, useBarState } from './ui/use-bar-controls.tsx';
 import { useOfflineSince } from './ui/use-offline-since.ts';
 import './buddy/beats.css';
-
-const OperatorWorkspace = lazy(() =>
-  import('./operator/workspace/workspace.tsx').then((m) => ({ default: m.OperatorWorkspace })),
-);
 
 export function ScanLoop({
   runtime,
@@ -125,6 +123,7 @@ export function ScanLoop({
     hosts: !workspace,
   });
   const tags = useTagUi({ runtime, session, api, state: s, result, open, dispatch });
+  const bar = useBarState({ runtime, session, badge, camera: s.camera, reader: tags.reader });
   const { practice, acc } = useLoopLayers({
     ...{ api, session, s, runtime, workspace },
     ...{ handheld, phone, result, verdictKey: l.s === 'verdict' ? l.since : l.s },
@@ -158,6 +157,7 @@ export function ScanLoop({
   const testChip = <TestChip mode={scanner?.mode ?? getMode()} />;
   const chipsNode = (
     <>
+      <CheckingHandoff active={l.s === 'checking'} />
       {nextChecking(s) ? <NextChip /> : null}
       {sync ? <SyncChip state={sync} /> : null}
       {access.chips}
@@ -204,8 +204,13 @@ export function ScanLoop({
             status={s.camera}
             checking={l.s === 'checking' || l.s === 'applying'}
             result={Boolean(result) || l.s === 'paused' || Boolean(s.block) || tags.dim}
-            onRetry={runtime.camera.start}
-            reader={readerUsable}
+            stage={{
+              controls: bar.controls,
+              nfcOn: bar.nfcOn,
+              recent: stripOf(last, false, now),
+              onAction: bar.onCamera,
+              desk: operator,
+            }}
             out={handheld && access.direction?.value === 'out'}
           />
         )
@@ -253,6 +258,7 @@ export function ScanLoop({
           )}
         </>
       }
+      controls={<BarControlsHost bar={bar} onType={() => open(true)} />}
       strip={
         tags.strip ??
         dockStrip(s, last, Boolean(lastUndo), now, handheld ? { since: offlineSince } : undefined)
@@ -279,18 +285,16 @@ export function ScanLoop({
   return (
     <DeskPracticeProvider practice={practice}>
       {workspace ? (
-        <Suspense fallback={null}>
-          <OperatorWorkspace
-            {...{ api, runtime, session, branding, logoUrl, menu, counts, announcement }}
-            modeLabel={modeLabel(session)}
-            chips={chipsNode}
-            testing={testChip}
-            scanCard={result && s.card && !s.block && !tags.card ? null : cardNode}
-            dock={tags.dock}
-            videoRef={videoRef}
-            onTitle={() => showPanel('shift')}
-          />
-        </Suspense>
+        <LazyOperatorWorkspace
+          {...{ api, runtime, session, branding, logoUrl, menu, counts, announcement }}
+          modeLabel={modeLabel(session)}
+          chips={chipsNode}
+          testing={testChip}
+          scanCard={result && s.card && !s.block && !tags.card ? null : cardNode}
+          dock={tags.dock}
+          videoRef={videoRef}
+          onTitle={() => showPanel('shift')}
+        />
       ) : (
         appView
       )}

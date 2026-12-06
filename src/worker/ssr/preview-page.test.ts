@@ -47,6 +47,7 @@ async function page(title: string, design = paper(), mode: 'live' | 'test' = 'te
     code: PREVIEW_SAMPLE_CODE,
     mode,
     mark: 'none',
+    preview: true,
     files: { logo: 'logo@3x.png' },
   });
   const legacy = paperContent({

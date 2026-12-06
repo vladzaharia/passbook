@@ -28,6 +28,23 @@ describe('presentation page', () => {
     expect(html).toContain('href="/p/t"');
   });
 
+  it('a rolling door view has the LiveCode plate: one mark per state and the word', () => {
+    const html = renderPresentationPage({ ...props, barcode: null, rolling: true });
+    for (const plate of ['live', 'reconnecting', 'offline', 'expired']) {
+      expect(html).toContain(`data-plate="${plate}"`);
+    }
+    expect(html).toContain('data-text-live="LiveCode"');
+    expect(html).toContain('data-text-reconnecting="Reconnecting"');
+    expect(html).toContain('data-text-offline="Offline"');
+    expect(html).toContain('data-text-stale="Code expired"');
+    expect(html).toContain('var(--lc-offline)');
+    expect(html).toContain('/p/live.js');
+    // One status region carries the word; the visible word and the note stay silent.
+    expect(html.match(/role="status"/g)).toHaveLength(1);
+    expect(html).toMatch(/data-live-status="" class="sr-only" role="status"/);
+    expect(html).toMatch(/data-live-label="" aria-hidden="true"/);
+  });
+
   it('forces the light theme, whatever the visitor chose', () => {
     expect(renderPresentationPage({ ...props, theme: 'dark' })).toContain('data-theme="light"');
   });

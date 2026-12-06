@@ -11,9 +11,12 @@ import { groupLabel } from '../../platform/groups/group-ui.tsx';
 import { useGroups } from '../../platform/groups/queries.ts';
 import { useSettings } from '../../settings/queries.ts';
 import type { Status } from '../states.tsx';
+import { AdminMembersCard } from './admin-members-card.tsx';
+import { usePlatformAdmins, useUsersMembers } from './admin-queries.ts';
 import { GroupsFooter } from './groups-footer.tsx';
 import { protectedRows, type Row } from './protected-rows.ts';
 import { SignInGroupsCard } from './sign-in-groups.tsx';
+import { UsersMembersCard } from './users-members-card.tsx';
 
 type Link = 'linked' | 'notLinked' | 'renamed';
 const linkOf = (g: Group): Link =>
@@ -24,7 +27,9 @@ const linkOf = (g: Group): Link =>
       : 'linked';
 const TONE = { linked: 'success', notLinked: 'neutral', renamed: 'warning' } as const;
 
-function columns(status: Status, onSetup: () => void): DataColumnDef<Row, never>[] {
+type Counts = { admins: string; users: string };
+
+function columns(status: Status, onSetup: () => void, counts: Counts): DataColumnDef<Row, never>[] {
   const onApp = new Set(status.client?.allowedRoles ?? []);
   return [
     {
@@ -34,7 +39,16 @@ function columns(status: Status, onSetup: () => void): DataColumnDef<Row, never>
         const r = row.original;
         return (
           <div className="min-w-0">
-            <span className="text-fg-strong">{r.protected ? r.label : groupLabel(r.group)}</span>
+            {r.protected ? (
+              <a
+                href={`#${r.anchor}`}
+                className="text-fg-strong underline-offset-2 hover:underline"
+              >
+                {r.label}
+              </a>
+            ) : (
+              <span className="text-fg-strong">{groupLabel(r.group)}</span>
+            )}
             <code className="block truncate font-mono text-xs text-fg-muted">
               {r.protected ? r.name : r.group.name}
             </code>
@@ -47,7 +61,12 @@ function columns(status: Status, onSetup: () => void): DataColumnDef<Row, never>
       id: 'linked',
       cell: ({ row }) => {
         const r = row.original;
-        if (r.protected) return <span className="text-fg-muted">{T.notManaged}</span>;
+        if (r.protected)
+          return (
+            <StatusPill status="group_managed" tone="success">
+              {T.managed}
+            </StatusPill>
+          );
         const link = linkOf(r.group);
         return (
           <StatusPill status={`group_link_${link}`} tone={TONE[link]}>
@@ -70,9 +89,12 @@ function columns(status: Status, onSetup: () => void): DataColumnDef<Row, never>
       id: 'members',
       meta: { numeric: true },
       cell: ({ row }) => {
-        const members = row.original.protected ? null : row.original.group.members;
+        const r = row.original;
+        const members = r.protected ? counts[r.kind] : formatCount(r.group.members ?? 0);
         return (
-          <span className="tabular-nums">{members === null ? '—' : formatCount(members)}</span>
+          <span className="tabular-nums">
+            {r.protected || r.group.members !== null ? members : '—'}
+          </span>
         );
       },
     },
@@ -111,6 +133,9 @@ function columns(status: Status, onSetup: () => void): DataColumnDef<Row, never>
 
 /** Role groups with their Polaris ID name, link state, app access and members; custom groups count below. */
 export function GroupsTab({ status, onSetup }: { status: Status; onSetup: () => void }) {
+  const admins = usePlatformAdmins();
+  const users = useUsersMembers();
+  const canWrite = status.protectedMembers === true;
   const groups = useGroups();
   const items = groups.data?.items ?? [];
   const roles = useMemo(() => items.filter((g) => g.kind === 'role'), [items]);
@@ -122,7 +147,18 @@ export function GroupsTab({ status, onSetup }: { status: Status; onSetup: () => 
     ],
     [roles, settings.data],
   );
-  const cols = useMemo(() => columns(status, onSetup), [status, onSetup]);
+  const counts = useMemo<Counts>(() => {
+    const count = (q: {
+      data?: { pages: { items: unknown[] }[] };
+      hasNextPage?: boolean;
+      isError: boolean;
+    }) =>
+      q.isError || !q.data
+        ? '—'
+        : `${formatCount(q.data.pages.reduce((n, p) => n + p.items.length, 0))}${q.hasNextPage ? '+' : ''}`;
+    return { admins: count(admins), users: count(users) };
+  }, [admins, users]);
+  const cols = useMemo(() => columns(status, onSetup, counts), [status, onSetup, counts]);
   return (
     <div className="flex flex-col gap-6">
       <Card>
@@ -149,6 +185,8 @@ export function GroupsTab({ status, onSetup }: { status: Status; onSetup: () => 
           />
         )}
       </Card>
+      <AdminMembersCard canWrite={canWrite} />
+      <UsersMembersCard />
       <SignInGroupsCard />
     </div>
   );

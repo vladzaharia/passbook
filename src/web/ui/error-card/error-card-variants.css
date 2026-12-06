@@ -1,0 +1,159 @@
+/* Error card: audiences, embedded and inline variants, the stage mount. */
+/* ---------- Audiences ---------- */
+
+/* Door staff: bigger type, no lockup, no numeral. What to do comes first. */
+.ec[data-audience="staff"] {
+  --ec-ctl: 52px;
+  --ec-ctl-sm: 44px;
+}
+.ec[data-audience="staff"] .ec-top {
+  display: none;
+}
+.ec[data-audience="staff"] .ec-title {
+  font-size: 22px;
+  line-height: 28px;
+}
+.ec[data-audience="staff"] .ec-sentence {
+  font-size: 17px;
+  line-height: 24px;
+  color: var(--ec-strong);
+}
+.ec[data-audience="staff"] .ec-btn {
+  font-size: 16px;
+}
+.ec[data-audience="staff"] .ec-code {
+  padding-block-end: 4px;
+  border-block-end: 1px solid var(--ec-rule);
+  margin-block-end: 6px;
+}
+.ec[data-audience="staff"] .ec-face {
+  padding-block: 18px;
+}
+.ec[data-size="scanner"] .ec-grab {
+  display: none;
+}
+.ec[data-size="scanner"] {
+  --ec-shadow: drop-shadow(0 8px 20px rgb(0 0 0 / 0.5));
+}
+
+/* ---------- Embedded: an error inside a Console section ---------- */
+
+.ec[data-size="embedded"] {
+  position: static;
+  inline-size: 100%;
+  filter: none;
+  container-type: inline-size;
+  --ec-pad: 20px;
+}
+.ec[data-size="embedded"] .ec-card {
+  border: 1px solid var(--ec-rule);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--ec-face);
+}
+.ec[data-size="embedded"] .ec-face,
+.ec[data-size="embedded"] .ec-stub {
+  border: 0;
+  border-radius: 0;
+  -webkit-mask: none;
+  mask: none;
+}
+.ec[data-size="embedded"] .ec-face {
+  padding-block: 16px 18px;
+}
+.ec[data-size="embedded"] .ec-perf::before,
+.ec[data-size="embedded"] .ec-perf::after {
+  display: none;
+}
+.ec[data-size="embedded"] .ec-perf > i {
+  inset-inline: var(--ec-pad);
+}
+.ec[data-size="embedded"] .ec-top {
+  margin-block-end: 8px;
+}
+.ec[data-size="embedded"] .ec-lockup {
+  display: none;
+}
+.ec[data-size="embedded"] .ec-top {
+  justify-content: flex-start;
+}
+.ec[data-size="embedded"] .ec-title {
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0;
+}
+.ec[data-size="embedded"] .ec-sentence {
+  margin-block-start: 4px;
+}
+.ec[data-size="embedded"] .ec-actions {
+  margin-block-start: 14px;
+}
+.ec[data-size="embedded"] .ec-btn {
+  flex: 0 1 auto;
+}
+
+@container (min-width: 640px) {
+  .ec[data-size="embedded"] .ec-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 0 minmax(0, 340px);
+  }
+  .ec[data-size="embedded"] .ec-perf {
+    block-size: auto;
+  }
+  .ec[data-size="embedded"] .ec-perf > i {
+    inset: var(--ec-pad) auto var(--ec-pad) -0.5px;
+    inline-size: 1px;
+    block-size: auto;
+    background: repeating-linear-gradient(180deg, var(--ec-edge) 0 5px, #0000 5px 10px);
+  }
+}
+
+/* ---------- Inline: the card alone, in flow (review boards, tests) ---------- */
+.ec[data-size="inline"] {
+  position: relative;
+}
+.ec[data-size="inline"] .ec-grab {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ec-retry > i::after {
+    animation: none;
+    transform: scaleX(1);
+  }
+  .ec-btn,
+  .ec-details > summary::before {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .ec {
+    filter: none;
+  }
+  .ec-face,
+  .ec-stub {
+    -webkit-mask: none;
+    mask: none;
+  }
+  .ec-perf::before,
+  .ec-perf::after {
+    display: none;
+  }
+  .ec-btn[data-kind="primary"] {
+    border-width: 2px;
+  }
+}
+
+/* Rows are wrapped for React keys; the grid sees dt and dd. */
+.ec-row {
+  display: contents;
+}
+
+/* The mount point for the slug's scene (package 8): empty, behind the card, never takes input. */
+.ec-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}

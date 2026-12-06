@@ -32,6 +32,8 @@ export interface HistoryRaw {
   staff_id: string | null;
   staff_name: string | null;
   approver_name: string | null;
+  /** The person an approval was made on behalf of; the approver of record is `approver_name`. */
+  approved_for_name?: string | null;
   method: 'camera' | 'wedge' | 'nfc' | 'manual' | 'auto';
   amount: number | null;
   before_value: string | null;
@@ -127,6 +129,8 @@ export interface HistoryRow {
   staffName: string | null;
   apiKeyId: string | null;
   approvedBy: string | null;
+  /** The named person an approval was made for; the approver of record is `approvedBy`. */
+  approvedFor: string | null;
   method: HistoryRaw['method'];
   amount: number | null;
   before: string | null;
@@ -224,6 +228,7 @@ export const toHistoryRow = (r: HistoryRaw): HistoryRow => ({
   staffName: r.staff_name,
   apiKeyId: r.api_key_id,
   approvedBy: r.approver_name,
+  approvedFor: r.approved_for_name ?? null,
   method: r.method,
   amount: r.amount,
   before: r.before_value,

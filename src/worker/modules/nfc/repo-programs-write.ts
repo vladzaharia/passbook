@@ -82,7 +82,7 @@ export interface Move {
   tagId?: string;
   /** Keys are cleared with the row's end. */
   clearKeys?: boolean;
-  /** A resume takes the current job's id (0561 allows it for a live job of the same scanner). */
+  /** A resume takes the current job's id (0556 allows it for a live job of the same scanner). */
   jobId?: string;
 }
 

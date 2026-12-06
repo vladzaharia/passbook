@@ -18,7 +18,7 @@ import {
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { tagsRefusal } from './policy.ts';
 import { activeBinding } from './repo-tag-bindings.ts';
-import { tagByRef } from './repo-tags.ts';
+import { oneHoldCheck } from './repo-tag-write-cap.ts';
 import {
   endWrite,
   insertWrite,
@@ -30,6 +30,7 @@ import {
   writeById,
   writeByIdem,
 } from './repo-tag-writes.ts';
+import { tagByRef } from './repo-tags.ts';
 import { limitedKeyRefusal } from './route-access.ts';
 import { recogniseTag } from './systems/registry.ts';
 import { readableUid, tagRef } from './tag-ref.ts';
@@ -166,6 +167,8 @@ type PlannedBind = Parameters<typeof planWriteBind>[2];
 /** A spare is for a tag nobody holds: a bound tag is refused (§1.3). */
 async function assertUnbound(ctx: ServiceContext, a: WriteAuthority, ref: string): Promise<void> {
   const tag = await tagByRef(ctx.env.DB, a.orgId, a.mode, ref);
+  if (tag && tag.system !== 'uid')
+    throw new ConflictError('This is a Secure tag. Tap it on a scanner.', 'TAG_SECURE_NEEDS_TAP');
   const again = a.jobId && (await jobWroteRef(ctx.env.DB, a.orgId, a.mode, a.jobId, ref));
   if (again || (tag && (await activeBinding(ctx.env.DB, tag.id))))
     throw new ConflictError('This tag is already assigned.', 'TAG_ALREADY_ASSIGNED');
@@ -256,7 +259,13 @@ export async function startWrite(
     now,
     expiresAt: now + WRITE_HOLD_MS,
   };
-  const g = writeGrant(ctx, a, [], ['nfc_tag_writes']);
+  const g = writeGrant(
+    ctx,
+    a,
+    !spare && a.jobId ? [oneHoldCheck(a.jobId, now)] : [],
+    ['nfc_tag_writes'],
+    { lineage: 'TAG_HOLDER_CHANGED', stale: 'TAG_WRITE_BUSY' },
+  );
   insertWrite(g, w);
   if (password)
     clearSeals(g, sealsToClear(await sealedWrites(ctx.env.DB, a.orgId, a.mode, ref)), now);

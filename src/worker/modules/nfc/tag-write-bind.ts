@@ -74,7 +74,7 @@ export async function planWriteBind(
   const tag = await tagByRef(ctx.env.DB, a.orgId, a.mode, t.tagRef);
   if (t.sun && tag?.system !== 'sun') throw new NotFoundError('Tag not found.', 'TAG_NOT_FOUND');
   if (!t.sun && tag && tag.system !== 'uid')
-    throw new ConflictError('This is a Secure tag. Tap it on a scanner.', 'TAG_SECURE_NEEDS_TAP');
+    throw new ConflictError('This is a TrueTag. Tap it on a scanner.', 'TAG_SECURE_NEEDS_TAP');
   const active = tag ? await activeBinding(ctx.env.DB, tag.id) : null;
   if (t.sun && active)
     throw new ConflictError('This tag is already assigned.', 'TAG_ALREADY_ASSIGNED');

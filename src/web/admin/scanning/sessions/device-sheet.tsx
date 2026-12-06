@@ -205,7 +205,7 @@ export function DeviceSheet({
                         <Badge>Unfolded</Badge>
                       ) : null}
                       {device.capabilities.native.customerDisplay.active ? (
-                        <Badge>Customer display active</Badge>
+                        <Badge>Marquee active</Badge>
                       ) : null}
                     </>
                   ) : null}

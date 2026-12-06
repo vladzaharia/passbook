@@ -23,7 +23,7 @@ export function TagChip({
       <span className="sr-only">{`Tag ends ${spoken}`}</span>
       <span className="scan-tag-pill" data-assurance={assurance}>
         {assurance === 'secure' ? <ShieldCheck aria-hidden size={12} /> : null}
-        {assurance === 'secure' ? 'Secure' : 'Basic'}
+        {assurance === 'secure' ? 'TrueTag' : 'Basic'}
       </span>
     </span>
   );

@@ -1,0 +1,81 @@
+/* Thermal card. State hues only from the CF0 tokens: warn for slow, off for the stopped camera. */
+.scan-thermal {
+  --th-bd: var(--w-warn-bd);
+  --th-on: var(--w-warn-on);
+  --th-icon: var(--w-warn-frame);
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  column-gap: 12px;
+  row-gap: 2px;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1px solid var(--th-bd);
+  border-radius: 16px;
+  background: var(--scan-card);
+  color: var(--sd-body);
+  pointer-events: auto;
+}
+.scan-thermal[data-level="off"] {
+  --th-bd: var(--w-off-bd);
+  --th-on: var(--w-off-on);
+  --th-icon: var(--w-off-frame);
+}
+.scan-thermal-icon {
+  grid-row: span 2;
+  color: var(--th-icon);
+}
+.scan-thermal h2 {
+  margin: 0;
+  color: var(--sd-strong);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 650;
+}
+.scan-thermal p {
+  margin: 0;
+  color: var(--sd-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+.scan-thermal-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.scan-thermal-actions button {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--sd-line);
+  border-radius: 12px;
+  background: none;
+  color: var(--sd-strong);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+/* A stopped camera dims the panel; the reader and the keypad stay live. */
+.scan-shell[data-thermal="off"] > .scan-cam > * {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+.scan-shell[data-thermal="off"] > .scan-cam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--w-off-wash);
+  box-shadow: inset 0 0 0 2px var(--w-off-bd);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scan-shell > .scan-cam > * {
+    transition: opacity var(--frame-in) ease-out;
+  }
+}

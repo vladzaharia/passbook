@@ -79,11 +79,13 @@ const EXEMPT: Record<string, Exempt> = {
   },
   'src/worker/modules/scan/pin-digest.ts': {
     reason:
-      'mails an org its own admins about scanner PIN events: a developer org holds no scanner, terminal or staff PIN, so no event exists to report',
+      'mails an org its own admins about scanner PIN events: the org is read through mailableOrgName, which refuses a developer org',
+    via: 'src/worker/modules/scan/repo-pin-only.ts',
   },
   'src/worker/modules/scan/pin-only-notice.ts': {
     reason:
-      'mails an org its own admins after wrong PINs on a paired scanner: a developer org has no paired scanner to enter one',
+      'mails an org its own admins after wrong PINs on a paired scanner: the org is read through mailableOrgName, which refuses a developer org',
+    via: 'src/worker/modules/scan/repo-pin-only.ts',
   },
   'src/worker/modules/orgs/security-notice.ts': {
     reason:
@@ -93,7 +95,7 @@ const EXEMPT: Record<string, Exempt> = {
     reason:
       'mails a platform invitation to a Polaris ID group, no org: only a platform admin issues one, and a developer org has no platform role to send it',
   },
-  'src/worker/modules/idp/service-platform-admin.ts': {
+  'src/worker/modules/idp/admin-mail.ts': {
     reason:
       'mails platform admins about a platform admin grant, confirm or revoke, no org: only a platform admin with a step-up acts, and a developer org has no platform role to send it',
   },
