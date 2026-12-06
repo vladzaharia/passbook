@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import {
-  AccessMinimumSchema,
   AssuranceLevelSchema,
   OverrideBudgetSchema,
   OverrideFactorSchema,
@@ -275,7 +274,8 @@ export const BadgePolicySchema = z.strictObject({
   levels: z.strictObject({
     signIn: AssuranceLevelSchema,
     approve: AssuranceLevelSchema,
-    access: AccessMinimumSchema,
+    /** Retired with `scan.levels.access`: still sent as `low` for one deploy so an older Console parses. */
+    access: z.literal('low').optional(),
   }),
   overrideFactor: OverrideFactorSchema,
   overrideBudgetPerHour: OverrideBudgetSchema,

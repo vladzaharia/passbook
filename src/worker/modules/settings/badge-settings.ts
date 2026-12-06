@@ -31,7 +31,7 @@ const POLICY_KEYS: readonly string[] = [
   'scan.badges.enabled',
   'scan.levels.signIn',
   'scan.levels.approve',
-  'scan.levels.access',
+  'scan.acceptedCodes',
   'scan.overrideFactor',
   'scan.overrideBudgetPerHour',
 ];
@@ -128,7 +128,7 @@ export async function readBadgePolicy(
       levels: {
         signIn: v['scan.levels.signIn'] as AssuranceLevel,
         approve: v['scan.levels.approve'] as AssuranceLevel,
-        access: v['scan.levels.access'] as 'low' | 'medium',
+        access: 'low',
       },
       overrideFactor: v['scan.overrideFactor'] as BadgePolicy['overrideFactor'],
       overrideBudgetPerHour: v['scan.overrideBudgetPerHour'] as number,
