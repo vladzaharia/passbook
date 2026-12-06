@@ -70,3 +70,5 @@ export const RACE_TEMPLATE_RELEASE_INSERT = '/* race:template-release-insert */'
 export const RACE_TEMPLATE_ASSIGN = '/* race:template-assign */';
 export const RACE_TEMPLATE_STATUS = '/* race:template-status */';
 export { RACE_PASS_PUBLISH } from '../../platform/race-tag.ts';
+export const RACE_PRACTICE_KIT_INSERT = '/* race:practice-kit-insert */';
+export const RACE_PRACTICE_PASS_INSERT = '/* race:practice-pass-insert */';

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { makePass } from '../../../../test/helpers/index.ts';
 import type { ShippedAsset } from '../../../passkit/build-assets.ts';
+import { encodePng } from '../../../passkit/stamps/png.ts';
 import type { ResolvedTemplate } from '../../../passkit/template/registry.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { removeTemplate } from '../templates/mutations.ts';
@@ -27,6 +28,7 @@ import {
   updateCompiler,
 } from './projection-v2-test-fixtures.ts';
 import { orgHasLivePasses } from './repo-projection-art.ts';
+import { withLiveCodeHero } from './rolling-google-live-code.ts';
 
 installV2Env();
 
@@ -299,6 +301,34 @@ describe('art: derived at publication, recorded, purged with the template', () =
     expect(await purgeWalletArt(other.ctx, { orgId: other.orgId })).toBe(1);
     expect((await rows(sha))?.n).toBe(0);
     expect(await S.env.BUCKET.head(`wallet-art/${sha}`)).toBeNull();
+  });
+
+  it('removes the LiveCode hero copy a write recorded with the template', async () => {
+    await run(S.env.DB, 'DELETE FROM wallet_projection_art');
+    const kit = await setup();
+    const { candidate } = await published(kit);
+    const source = 'b'.repeat(64);
+    await S.env.BUCKET.put(
+      `wallet-art/${source}`,
+      encodePng({
+        width: 358,
+        height: 120,
+        data: new Uint8ClampedArray(358 * 120 * 4).fill(40),
+      } as never),
+      { customMetadata: { kind: 'template-art' } },
+    );
+    const out = await withLiveCodeHero(kit.ctx, { orgId: kit.orgId, candidateId: candidate.id }, {
+      heroImage: { sourceUri: { uri: `https://pb.test/w/i/${source}.png` } },
+    } as never);
+    const copy = /([0-9a-f]{64})\.png$/u.exec(
+      (out.heroImage as { sourceUri: { uri: string } }).sourceUri.uri,
+    )?.[1] as string;
+    expect(copy).not.toBe(source);
+    expect(await S.env.BUCKET.head(`wallet-art/${copy}`)).not.toBeNull();
+    expect((await rows(copy))?.n).toBe(1);
+    await purgeWalletArt(kit.ctx, { templateId: kit.templateId });
+    expect(await S.env.BUCKET.head(`wallet-art/${copy}`)).toBeNull();
+    expect((await rows(copy))?.n).toBe(0);
   });
 
   it('keeps the tracking row when the object cannot be deleted, so the next purge retries', async () => {
