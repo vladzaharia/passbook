@@ -1,5 +1,15 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { CUSTOMER_COPY } from '../src/shared/copy/scan-customer.ts';
 import { type Api, recentAdminApi, uid } from './helpers/api.ts';
+import {
+  linkBadge,
+  myBadge,
+  setBadgesEnabled,
+  setPin,
+  setupPath,
+  typeCode,
+} from './helpers/badge-setup.ts';
+import { signInHolder } from './helpers/holder.ts';
 import {
   action,
   holdHotspot,
@@ -12,6 +22,7 @@ import {
   openStaff,
   pairedKiosk,
 } from './helpers/kiosk.ts';
+import { d1 } from './helpers/platform-root.ts';
 import { hardwareCode } from './helpers/scan-input.ts';
 import { createOrgWithRoles, readSeed } from './helpers/seed.ts';
 
@@ -25,6 +36,7 @@ let orgId: string;
 let sessionId: string;
 let kioskArgs: [Api, string, string[], KioskOptions?];
 let pin: string;
+const BADGE_PIN = '482916';
 
 test.beforeAll(async () => {
   api = await recentAdminApi();
@@ -35,6 +47,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
+  await setBadgesEnabled(api, orgId, false).catch(() => undefined);
   await api?.dispose();
 });
 
@@ -94,19 +107,51 @@ test('a paused kiosk shows Back soon and refuses a pass until it is resumed', as
   await expect(page.getByTestId('kiosk-slate')).toContainText('Back soon');
 
   await openStaff(page, pin);
-  await expect(page.getByTestId('kiosk-staff-pause')).toContainText('Resume kiosk');
+  await expect(page.getByTestId('kiosk-staff-pause')).toContainText('Resume');
   await page.getByTestId('kiosk-staff-pause').click();
   await expect(page.getByTestId('kiosk-attract')).toBeVisible();
   await hardwareCode(page, memberId);
-  await expect(page.getByTestId('kiosk-result')).toContainText("You're checked in");
+  await expect(page.getByTestId('kiosk-result')).toContainText(CUSTOMER_COPY.checkedIn);
 });
 
-test('the staff menu unpairs the kiosk after the PIN is entered again', async () => {
+test('a Manager signs in with the badge and its PIN, and the staff menu unpairs the kiosk after the PIN is entered again', async ({
+  browser,
+}) => {
+  await setBadgesEnabled(api, orgId, true);
+  const memberId = uid('BADGE').toUpperCase();
+  const badge = await linkBadge(api, orgId, 'live', 'manager', memberId);
+  const holder = await browser.newContext();
+  try {
+    const portal = await holder.newPage();
+    await signInHolder(portal, badge.email);
+    await portal.goto(setupPath(badge.badgeId));
+    await typeCode(portal, badge.setupCode);
+    await portal.getByRole('button', { name: 'Next' }).click();
+    await setPin(portal, BADGE_PIN);
+    await expect.poll(async () => (await myBadge(portal, badge.badgeId))?.pinSet).toBe(true);
+  } finally {
+    await holder.close();
+  }
+  await holdHotspot(page);
+  const scanCode = d1<{ scan_code: string }>(
+    `SELECT scan_code FROM passes WHERE id = '${badge.passId}'`,
+  )[0]?.scan_code;
+  if (!scanCode) throw new Error('the badge pass has no scan code');
+  await hardwareCode(page, scanCode);
+  await keys(page, BADGE_PIN);
+  await expect(page.getByTestId('kiosk-staff-menu')).toBeVisible();
+  await page.getByTestId('kiosk-staff-exit').click();
+  await expect(page.getByTestId('kiosk-staff-unpair')).toBeVisible();
+  await keys(page, BADGE_PIN);
+  await expect(page.getByTestId('scan-pair')).toBeVisible();
+});
+
+test('a desk-level person cannot unpair the kiosk', async () => {
   await openStaff(page, pin);
   await page.getByTestId('kiosk-staff-exit').click();
   await expect(page.getByTestId('kiosk-staff-unpair')).toBeVisible();
   await keys(page, pin);
-  await expect(page.getByTestId('scan-pair')).toBeVisible();
+  await expect(page.getByTestId('kiosk-staff-unpair')).toContainText('more senior');
 });
 
 test('a plan without self check-in cannot add a kiosk', async () => {

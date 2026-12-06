@@ -7,6 +7,7 @@ import { schedules } from './health.ts';
 import { assertMayIssue, updateIssues } from './issuing.ts';
 import { validateMapping } from './mapping.ts';
 import { resolveObjects } from './objects.ts';
+import { assertOnMissing } from './on-missing-policy.ts';
 import { type ConnectionPatch, type ConnectionRow, patchConnection } from './repo.ts';
 import {
   assertSecretFree,
@@ -183,6 +184,13 @@ export async function update(
     patch.mode = mode;
     changed.add('mode');
   }
+  if (input.onMissing !== undefined || input.config !== undefined || input.mode !== undefined)
+    assertOnMissing(
+      def,
+      (patch.config ?? conn.config) as Record<string, unknown>,
+      mode,
+      input.onMissing ?? conn.onMissing,
+    );
   if (input.webhookSecret !== undefined && !def.capabilities.webhook) {
     throw new ValidationError('This connector takes no webhooks.', [
       { path: 'webhookSecret', message: 'Not supported.' },

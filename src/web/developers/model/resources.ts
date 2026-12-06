@@ -96,3 +96,10 @@ export function groupOf(key: string): string {
     throw new Error(`Reference resource "${key}" has no group: add it to GROUPS in resources.ts.`);
   return group;
 }
+
+export const orderGroups = (labels: string[]) =>
+  [...labels].sort(
+    (a, b) =>
+      GROUP_ORDER.indexOf(a as (typeof GROUP_ORDER)[number]) -
+      GROUP_ORDER.indexOf(b as (typeof GROUP_ORDER)[number]),
+  );

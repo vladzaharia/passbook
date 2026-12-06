@@ -2,11 +2,17 @@ import { describe, expect, it, vi } from 'vitest';
 import { paperContent } from '../../../passkit/template/paper-content-static.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from '../../../passkit/template/paper-fixtures.ts';
 import { PAPER_COPY } from '../../../shared/copy/print.ts';
-import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';
 import { renderPrintPage } from '../../ssr/print-page.tsx';
 import type { PrintPageModel } from './page.ts';
 import { pageScene, printPageScene } from './page-scene.ts';
-import { content, stub as logOnly, NAME, paper, pass } from './prints-scene-fixtures.ts';
+import {
+  content,
+  stub as logOnly,
+  NAME,
+  paper,
+  pass,
+  REAL_PRINT_CODE,
+} from './prints-scene-fixtures.ts';
 
 vi.mock('../../../generated/print-designs.ts', async (original) => {
   const real = await original<typeof import('../../../generated/print-designs.ts')>();
@@ -28,7 +34,7 @@ const stub = () => {
   return { ctx: { ...ctx, env: { DB: {} } } as typeof ctx, warn };
 };
 
-const CODE = DEMO_PRINT_CODE;
+const CODE = REAL_PRINT_CODE;
 const ready = (title: string, over: Partial<PrintPageModel> = {}) =>
   ({
     state: 'ready',
@@ -76,7 +82,7 @@ describe('print page through the engine', () => {
     expect(out).toContain('<svg');
     expect(out).toContain('Night');
     expect(out).toContain('data-reading');
-    expect(out).toContain('H 6 K 3, 4 V 5 J, W 3 T 8, 3 4 M M, 4 9 4 V, M 3 W 5, 9 W 3 W, W K 9 J');
+    expect(out).toContain('K 7 M 2, Q 9 W X, 4 C 8 T, 3 R 6 V, H 5 N 2, P 7 D F, 9 G 4 B, 8 J 3 L');
   });
 
   it('keeps a guarded value off the page', async () => {

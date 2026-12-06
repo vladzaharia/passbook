@@ -20,13 +20,17 @@ async function setup(live: number) {
   return dto;
 }
 
-async function apply(connectionId: string, deleted: number) {
+async function apply(
+  connectionId: string,
+  deleted: number,
+  flag: 'deleted' | 'missing' = 'deleted',
+) {
   const conn = await getConnection(kit.env.DB, connectionId);
   if (!conn) throw new Error('Missing connection');
   const prep = await prepare(kit.sctx, conn);
   const changes: Change[] = Array.from({ length: deleted }, (_, i) => ({
     ref: `r-${i}`,
-    deleted: true,
+    [flag]: true,
   }));
   return applyChanges(
     kit.sctx,
@@ -60,6 +64,14 @@ describe('void blast radius', () => {
       [dto.id],
     );
     expect(audit).toHaveLength(1);
+  });
+
+  it('counts missing changes as pending voids', async () => {
+    const dto = await setup(60);
+    const result = await apply(dto.id, 60, 'missing');
+    expect(result.failure?.code).toBe('CONNECTION_VOID_HOLD');
+    expect(kit.seams.missing).toEqual([]);
+    expect(await holdRow(dto.id)).toMatchObject({ planned: 60, live: 60 });
   });
 
   it('applies a run below the thresholds as before', async () => {
@@ -96,6 +108,17 @@ describe('void blast radius', () => {
     await resolveHeldVoids(kit.sctx, kit.actor, dto.id, 'discard');
     expect(await holdRow(dto.id)).toBeNull();
     expect((await apply(dto.id, 60)).failure?.code).toBe('CONNECTION_VOID_HOLD');
+  });
+
+  it('discard leaves the cursor of a connector without a skipRemovals hook', async () => {
+    const dto = await setup(60);
+    await apply(dto.id, 60);
+    await run(kit.env.DB, 'UPDATE connections SET cursor = ? WHERE id = ?', [
+      'c1:gone::abc',
+      dto.id,
+    ]);
+    await resolveHeldVoids(kit.sctx, kit.actor, dto.id, 'discard');
+    expect((await getConnection(kit.env.DB, dto.id))?.cursor).toBe('c1:gone::abc');
   });
 
   it('does not count deleted refs that have no live pass', async () => {
@@ -137,6 +160,23 @@ describe('void blast radius', () => {
     expect(await applyVoidHold(kit.sctx, conn, refs(45, 49))).toBeNull();
     const held = await applyVoidHold(kit.sctx, conn, refs(45, 60));
     expect(held?.code).toBe('CONNECTION_VOID_HOLD');
+  });
+
+  it('reads the policy the connection acts on: a void policy that cannot fire holds nothing', async () => {
+    const dto = await setup(60);
+    const conn = await getConnection(kit.env.DB, dto.id);
+    if (!conn) throw new Error('Missing connection');
+    const feed = {
+      ...conn,
+      connectorType: 'http-json',
+      mode: 'poll' as const,
+      config: { list: { listing: 'feed', path: '/m' } },
+      voidWhen: [{ from: '/x', op: 'present' as const }],
+    };
+    expect(await applyVoidHold(kit.sctx, feed, [], 60)).toBeNull();
+    expect(await applyVoidHold(kit.sctx, conn, [], 60)).toMatchObject({
+      code: 'CONNECTION_VOID_HOLD',
+    });
   });
 });
 

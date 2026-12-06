@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import type { ScanSession } from '../../shared/contracts/scan-session.ts';
 import { sessionCsrfToken } from '../lib/api.ts';
 import { errorMessage } from '../lib/errors.ts';
@@ -6,7 +7,7 @@ import type { ScanApi } from './api/scan-api.ts';
 import type { useTagUi } from './assign/use-tag-ui.tsx';
 import { useManageGrant } from './boot/use-manage-grant.ts';
 import { usePlatformSession } from './boot/use-platform-session.ts';
-import { ScanHardware } from './hardware/hardware-control.tsx';
+import { setReaderSheet } from './hardware/reader-store.ts';
 import type { MachineEvent } from './machine/access-events.ts';
 import type { ScanState } from './machine/types.ts';
 import { saveDevicePref } from './platform/device-prefs.ts';
@@ -15,10 +16,14 @@ import type { ScanRuntime } from './platform/runtime.ts';
 import { usePush } from './push/use-push.ts';
 import { dropPush } from './push/web-push.ts';
 import { menuAccess } from './ui/menu-access.ts';
-import { type CameraChoice, ScanMenu } from './ui/scan-menu.tsx';
+import { type CameraChoice, ScanMenu, type ScanMenuProps } from './ui/scan-menu.tsx';
 import type { ScanPanel } from './ui/scan-overlays.tsx';
 
-/** The scanner menu wired to the loop (prefs, camera, staff, mode, shift, leave), with the hardware pill before it. */
+const ScanHardware = lazy(() =>
+  import('./hardware/hardware-control.tsx').then((m) => ({ default: m.ScanHardware })),
+);
+
+/** The scanner menu wired to the loop (prefs, camera, staff, mode, shift, leave), with the hardware sheet (opened from the bar) beside it. */
 export function LoopMenu(p: {
   s: ScanState;
   session: ScanSession;
@@ -35,6 +40,8 @@ export function LoopMenu(p: {
   setCameraChoice: (choice: CameraChoice) => void;
   setCameraError: (message: string) => void;
   showPanel: (panel: ScanPanel) => void;
+  onAccepted?: (() => void) | undefined;
+  practice?: ScanMenuProps['practice'];
 }) {
   const { s, session, api, runtime, dispatch, refetch } = p;
   const setPref = (key: 'sunlight' | 'leftHand', value: boolean) => {
@@ -82,14 +89,11 @@ export function LoopMenu(p: {
       }}
       push={push}
       tags={p.tags.menu}
+      practice={p.practice}
       hasReader={p.readerUsable}
-      cameraOff={s.camera === 'disabled'}
-      onCameraOff={(off) => {
-        if (off) runtime.camera.stop();
-        dispatch({ type: 'camera', status: off ? 'disabled' : 'off' });
-        if (!off && s.started) runtime.camera.start();
-      }}
       onReaderTips={() => p.showPanel('tips')}
+      onReader={p.operator && !p.duoLayout ? () => setReaderSheet(true) : undefined}
+      onAccepted={p.onAccepted}
       onShift={() => p.showPanel('shift')}
       onEndShift={() => p.showPanel('end')}
       onManage={access.manage ? () => window.location.assign(access.manageHref) : undefined}
@@ -117,12 +121,14 @@ export function LoopMenu(p: {
   );
   return (
     <>
-      <ScanHardware
-        {...{ runtime, s }}
-        lens={[p.cameraChoice, p.setCameraChoice]}
-        camera={!p.operator || p.duoLayout}
-        readerUsable={p.readerUsable}
-      />
+      <Suspense fallback={null}>
+        <ScanHardware
+          {...{ runtime, s }}
+          lens={[p.cameraChoice, p.setCameraChoice]}
+          camera={!p.operator || p.duoLayout}
+          readerUsable={p.readerUsable}
+        />
+      </Suspense>
       {menu}
     </>
   );

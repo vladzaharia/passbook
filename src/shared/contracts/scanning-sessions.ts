@@ -11,6 +11,7 @@ import {
   TimeZoneSchema,
 } from './scan.ts';
 import { HoursSpanSchema, SESSION_DEVICE_CAP, ZoneIdsSchema } from './scan-access.ts';
+import { ScanCameraSettingSchema, ScanIdentifySettingSchema } from './scan-base.ts';
 import {
   CreatableDeviceRoleSchema,
   ReportedScanDeviceCapabilitiesSchema,
@@ -22,6 +23,7 @@ import {
   staffDeviceFieldsValid,
 } from './scan-device.ts';
 import { AppliedTypeSchema, DeviceTypeEmittedSchema } from './scan-device-type.ts';
+import { RequirePracticeSchema } from './scan-practice.ts';
 import { AdmitsSchema, DeviceRoleSchema } from './scanners.ts';
 import { ScanDeviceOverridesWriteSchema } from './scanning-device-overrides-write.ts';
 
@@ -52,7 +54,11 @@ export const ScanDeviceOverridesSchema = ScannerSettingsSchema.pick({
   appearance: true,
   display: true,
 })
-  .extend({ follows: z.array(IdSchema).min(1).max(SESSION_DEVICE_CAP).optional() }) // absent: all
+  .extend({
+    follows: z.array(IdSchema).min(1).max(SESSION_DEVICE_CAP).optional(), // absent: all
+    identify: ScanIdentifySettingSchema.optional(), // absent: the session's
+    camera: ScanCameraSettingSchema.optional(), // absent: the session's
+  })
   .partial()
   .strict();
 export type ScanDeviceOverrides = z.infer<typeof ScanDeviceOverridesSchema>;
@@ -152,6 +158,8 @@ export const ScanningSessionSchema = z.object({
   window: SessionWindowSchema.optional(),
   /** Devices may ask another device's staff to approve (`scanning.approvals`). Default on. */
   remoteApprovals: z.boolean(),
+  /** Whether staff must practise before signing in. Default offer. */
+  requirePractice: RequirePracticeSchema,
   createdAt: TimestampSchema,
   updatedAt: TimestampSchema,
   deviceCount: z.number().int(),

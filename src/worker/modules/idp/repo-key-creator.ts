@@ -24,6 +24,8 @@ const madeByAdminSql = (alias: string) =>
   `(${alias}.created_by_user IS NULL OR EXISTS (SELECT 1 FROM users cu WHERE cu.id = ${alias}.created_by_user
     AND cu.status = 'active' AND json_valid(cu.last_roles)
     AND EXISTS (SELECT 1 FROM json_each(cu.last_roles) r WHERE r.value = 'admin')
+    AND (${alias}.platform_admin = 0 OR EXISTS (SELECT 1 FROM platform_role_grants cg
+      WHERE cg.user_id = cu.id AND cg.role = 'platform_admin' AND cg.revoked_at IS NULL))
     AND NOT EXISTS (SELECT 1 FROM idp_drift d WHERE d.kind IN ('admin_changed', 'disabled_in_idp')
       AND d.resolved_at IS NULL AND (d.user_id = cu.id
         OR d.subject IN (SELECT subject FROM auth_identities WHERE user_id = cu.id)))))`;

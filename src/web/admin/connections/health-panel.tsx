@@ -13,12 +13,13 @@ import {
   CardHeader,
   DataTable,
   KeyValue,
+  MetaLink,
   Sparks,
   StateView,
   Tooltip,
 } from '../../ui/index.ts';
 import { healthSentence, overdue } from './health-text.ts';
-import { errorMessage } from './labels.ts';
+import { errorMessage, voidedByLink } from './labels.ts';
 import { ms, OUTCOME, type Run, runColumns, TRIGGER } from './run-columns.tsx';
 import { VoidHoldAlert } from './void-hold-alert.tsx';
 import './connections.css';
@@ -196,6 +197,14 @@ export function HealthPanel({
                   c.metrics.p50Ms === null
                     ? null
                     : `${ms(c.metrics.p50Ms)} / ${ms(c.metrics.p95Ms) ?? '—'}`,
+              },
+              {
+                label: 'Voided by sync',
+                value: (
+                  <MetaLink to="/admin/passes" search={voidedByLink(c.id)}>
+                    View passes
+                  </MetaLink>
+                ),
               },
               {
                 label: 'Error rate',

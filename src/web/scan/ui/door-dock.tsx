@@ -1,5 +1,5 @@
 import { Nfc } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { SCAN_TAG_COPY } from '../../../shared/copy/scan-tags.ts';
 import { TAG_EXTRA_COPY } from '../assign/copy.ts';
 import { holdVerbs } from '../machine/access-view.ts';
@@ -25,10 +25,13 @@ export function DoorDock({
   approving = false,
   handheld = false,
   direction,
+  accepted,
 }: {
   outcome: ScanOutcome | null;
   /** The phone's dock: a bundle's Check in more lives here, not in the card. */
   handheld?: boolean;
+  /** The Accepted passes button on a phone's thumb row. */
+  accepted?: ReactNode;
   /** The way this scanner reads; `onCycle` only on a Both scanner. */
   direction?: { value: ShownDirection; onCycle?: () => void } | undefined;
   runtime: ScanRuntime;
@@ -39,9 +42,8 @@ export function DoorDock({
   approval?: DockApproval | undefined;
   /** The PIN is with the server. */
   approving?: boolean;
-  /** Tags: Tap to read (iPhone), Add tag on a result, Assign tag on an unknown tag. */
+  /** Tags: Add tag on a result, Assign tag on an unknown tag. */
   tags?: {
-    tapToRead: (() => void) | null;
     addTag: (() => void) | null;
     assignUnknown: (() => void) | null;
   };
@@ -58,10 +60,10 @@ export function DoorDock({
     return (
       <DoorThumbRow
         {...(inside ? { inside } : {})}
-        {...(tags?.tapToRead ? { tapToRead: tags.tapToRead } : {})}
         {...(handheld && direction?.onCycle
           ? { direction: <DirectionButton value={direction.value} onCycle={direction.onCycle} /> }
           : {})}
+        {...(accepted ? { accepted } : {})}
         canTorch={runtime.camera.hasTorch()}
         torchOn={torch}
         onTorch={() => {

@@ -16,7 +16,7 @@ const org = {
   countsCapped: false,
 };
 
-describe('org Pass assistant setting', () => {
+describe('org Ask Buddy setting', () => {
   it('is on by default and saves assistant.enabled when switched off', async () => {
     let body: unknown;
     await renderApp('/admin/o/o1/settings', {
@@ -34,7 +34,7 @@ describe('org Pass assistant setting', () => {
         },
       },
     });
-    const sw = await screen.findByRole('switch', { name: 'Pass assistant' });
+    const sw = await screen.findByRole('switch', { name: 'Ask Buddy' });
     expect(sw).toBeChecked();
     await userEvent.setup().click(sw);
     await waitFor(() =>

@@ -10,9 +10,6 @@
 .kiosk[data-dim="closed"] {
   filter: brightness(0.66);
 }
-.kiosk[data-dim="paused"] {
-  filter: brightness(0.96);
-}
 :root[data-theme="dark"] .kiosk[data-dim="closed"] {
   filter: brightness(0.45);
 }
@@ -72,23 +69,13 @@
   line-height: 1.2;
 }
 
-/* Buttons: 56 px at least, one focus ring. */
+/* Lobby's additions to the shared sheet button (staff-sheet.css): the hold ring and an icon. */
 .kbtn {
+  --ssheet-accent: var(--signal);
+  --ssheet-on: var(--signal-on);
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: max(56px, 3.2em);
   min-width: 56px;
-  padding: 0 1.6em;
   overflow: hidden;
-  border: 2px solid var(--signal);
-  border-radius: 1em;
-  background: var(--signal);
-  color: var(--signal-on);
-  font: inherit;
-  font-size: 1.15em;
-  font-weight: 700;
   isolation: isolate;
   transition: scale var(--wl-dur-press, 120ms) var(--wl-ease-move, ease);
 }
@@ -97,18 +84,6 @@
   height: 1.2em;
   flex: none;
 }
-.kbtn[data-full] {
-  width: 100%;
-}
-.kbtn[data-tone="quiet"] {
-  background: var(--pk-surface-raised);
-  color: var(--pk-text-strong);
-  border-color: color-mix(in oklab, var(--signal) 45%, var(--pk-border-strong));
-}
-.kbtn:active {
-  scale: 0.97;
-}
-.kbtn:focus-visible,
 .kiosk-action:focus-visible {
   outline: 3px solid var(--pk-focus);
   outline-offset: 3px;
@@ -130,7 +105,8 @@
   animation: kiosk-drain var(--kiosk-hold, 4000ms) linear forwards;
 }
 .kbtn[data-tone="quiet"] .kbtn-ring {
-  background: color-mix(in oklab, var(--signal) 18%, transparent);
+  background: color-mix(in oklab, var(--signal) 34%, transparent);
+  border-right: 3px solid color-mix(in oklab, var(--signal) 70%, transparent);
 }
 @keyframes kiosk-drain {
   to {
@@ -141,9 +117,25 @@
 .kiosk-slate {
   background: color-mix(in oklab, var(--pk-slate-bg) 92%, var(--pk-surface-page));
 }
+.kview.kiosk-slate[data-signal="neutral"] {
+  background:
+    radial-gradient(ellipse at 70% 40%, var(--w-neu-wash), transparent 60%), var(--w-neu-sheet);
+}
 @keyframes kiosk-rise {
   from {
     opacity: 0;
     transform: translateY(18px) scale(0.98);
   }
+}
+
+/* The badge glyph: a manager may read a badge here. Decoration only, not a tap target. */
+.kview-corner {
+  position: absolute;
+  top: 1.3em;
+  right: 1.3em;
+  width: 1.8em;
+  height: 1.8em;
+  opacity: 0.55;
+  color: var(--w-neu-on);
+  pointer-events: none;
 }

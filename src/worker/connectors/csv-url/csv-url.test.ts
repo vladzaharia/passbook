@@ -10,7 +10,10 @@ type Cfg = ReturnType<typeof connector.configSchema.parse>;
 
 const URL_ = 'https://docs.google.com/spreadsheets/d/e/2PACX-abc/pub?gid=0&single=true&output=csv';
 
-function harness(csv: string | (() => string), over: { status?: number; throws?: Error } = {}) {
+function harness(
+  csv: string | (() => string),
+  over: { status?: number; throws?: Error; linked?: string[] } = {},
+) {
   const logs: { event: string; data?: unknown }[] = [];
   const calls: string[] = [];
   const fetch: SafeFetch = async (url) => {
@@ -35,6 +38,19 @@ function harness(csv: string | (() => string), over: { status?: number; throws?:
     secrets: undefined,
     now: () => 0,
     fetch,
+    ...(over.linked
+      ? {
+          linked: {
+            refs: async (after: string, limit: number) =>
+              [...(over.linked ?? [])]
+                .sort()
+                .filter((r) => r > after)
+                .slice(0, limit),
+            unseen: async () => [],
+            counts: async () => ({ linked: 0, seen: 0, unseen: 0 }),
+          },
+        }
+      : {}),
     signal: new AbortController().signal,
     log: (event, data) => logs.push({ event, data }),
   };
@@ -80,7 +96,7 @@ describe('listChanges', () => {
       { ref: 'A2', record: { Id: 'A2', Name: 'Jo', Email: 'jo@x.co' } },
     ]);
     expect(r?.hasMore).toBe(false);
-    expect(r?.cursor).toMatch(/^2:[0-9a-f]{16}$/);
+    expect(r?.cursor).toMatch(/^c1:done::[0-9a-f]{16}$/);
   });
 
   it('pages 200 rows at a time on an offset and hash cursor', async () => {
@@ -165,6 +181,174 @@ describe('listChanges', () => {
   });
 });
 
+async function drain(
+  ctx: ConnectorContext<Cfg, unknown>,
+  cursor: string | null,
+): Promise<{ changes: { ref: string; missing?: boolean }[]; cursor: string }> {
+  const changes: { ref: string; missing?: boolean }[] = [];
+  let at = cursor;
+  for (;;) {
+    const r = await connector.listChanges?.(ctx, at);
+    if (!r) throw new Error('no listing');
+    changes.push(...r.changes);
+    at = r.cursor;
+    if (!r.hasMore) return { changes, cursor: at };
+  }
+}
+/** The first rows page of a new sheet version: the verdict page comes before it. */
+async function afterVerdict(ctx: ConnectorContext<Cfg, unknown>, cursor: string | null = null) {
+  const verdict = await connector.listChanges?.(ctx, cursor);
+  return connector.listChanges?.(ctx, verdict?.cursor ?? null);
+}
+const gone = (r: { changes: { ref: string; missing?: boolean }[] }) =>
+  r.changes.filter((c) => c.missing).map((c) => c.ref);
+
+describe('linked refs the sheet lost', () => {
+  const linked = ['A0', 'A1', 'A2', 'A3', 'Z9'];
+
+  it('lists them as missing after the rows, and nothing on the same file again (rule 3)', async () => {
+    const { ctx } = harness(sheet(3), { linked });
+    const run = await drain(ctx, null);
+    expect(gone(run)).toEqual(['A3', 'Z9']);
+    expect(run.cursor).toMatch(/^c1:done::/);
+    expect((await drain(ctx, run.cursor)).changes).toEqual([]);
+  });
+
+  it('removes nothing from an empty sheet, and logs it (rule 5)', async () => {
+    const { ctx, logs } = harness('Id,Name', { linked });
+    expect(gone(await drain(ctx, null))).toEqual([]);
+    expect(logs).toContainEqual({
+      event: 'csv_empty_sheet',
+      data: { code: 'CSV_EMPTY_SHEET', linked: 5 },
+    });
+  });
+
+  it('removes nothing when no linked ref is in the sheet, and logs it (rule 6)', async () => {
+    const { ctx, logs } = harness('Id,Name\nQ1,x', { linked });
+    expect(gone(await drain(ctx, null))).toEqual([]);
+    expect(logs).toContainEqual({
+      event: 'csv_no_linked_match',
+      data: { code: 'CSV_NO_LINKED_MATCH', linked: 5 },
+    });
+  });
+
+  it('pages 200 at a time, and restarts at the rows when the file changes in the gone phase (rule 8)', async () => {
+    const many = Array.from({ length: 450 }, (_, i) => `G${String(i).padStart(3, '0')}`);
+    let body = sheet(2);
+    const { ctx } = harness(() => body, { linked: ['A0', ...many] });
+    const rows = await afterVerdict(ctx);
+    expect(rows?.cursor).toMatch(/^c1:gone::/);
+    const first = await connector.listChanges?.(ctx, rows?.cursor ?? null);
+    expect(first?.changes).toHaveLength(200);
+    expect(first?.cursor).toMatch(/^c1:gone:[\w-]+:/);
+    body = sheet(2, '\nA9,New,n@x.co');
+    const after = await afterVerdict(ctx, first?.cursor ?? null);
+    expect(after?.changes.map((c) => c.ref)).toEqual(['A0', 'A1', 'A9']);
+    expect(gone(after ?? { changes: [] })).toEqual([]);
+  });
+
+  it('reads a legacy cursor as rows, and a finished one reaches the gone phase once (rule 11)', async () => {
+    const { ctx } = harness(sheet(3), { linked });
+    const hash = (await connector.listChanges?.(ctx, null))?.cursor.split(':')[3];
+    const mid = await connector.listChanges?.(ctx, `1:${hash}`);
+    expect(await drain(ctx, `c1:done::${hash}`)).toMatchObject({ changes: [] });
+    expect(mid?.changes.map((c) => c.ref)).toEqual(['A1', 'A2']);
+    const finished = await drain(ctx, `3:${hash}`);
+    expect(gone(finished)).toEqual(['A3', 'Z9']);
+    expect(gone(await drain(ctx, finished.cursor))).toEqual([]);
+  });
+
+  it('decides the overlap before the rows create passes, and keeps the verdict in the cursor (M2)', async () => {
+    const live = ['A0', 'A1'];
+    const { ctx, logs } = harness('Id,Name\nQ1,x\nQ2,y', { linked: live });
+    const rows = await afterVerdict(ctx);
+    expect(rows?.cursor).toMatch(/^c1:done::[0-9a-f]+:s$/);
+    expect(rows?.note).toMatch(/^CSV_NO_LINKED_MATCH/);
+    live.push('Q1', 'Q2'); // what auto-create adds while the rows are applied
+    expect(gone(await drain(ctx, rows?.cursor ?? null))).toEqual([]);
+    expect(logs.filter((l) => l.event === 'csv_no_linked_match')).toHaveLength(1);
+  });
+
+  it('keeps the no-match verdict across sheet versions, and an empty sheet only for its version (M2)', async () => {
+    const live = ['A0', 'A1'];
+    let body = 'Id,Name\nQ1,x';
+    const { ctx } = harness(() => body, { linked: live });
+    const first = await afterVerdict(ctx);
+    expect(first?.note).toBe(
+      "CSV_NO_LINKED_MATCH: Removals stay paused until the connection's source settings or mapping change.",
+    );
+    live.push('Q1'); // created by the wrong sheet
+    body = 'Id,Name\nQ1,x\nQ2,y';
+    const next = await connector.listChanges?.(ctx, first?.cursor ?? null);
+    expect(next?.changes.map((c) => c.ref)).toEqual(['Q1', 'Q2']);
+    expect(next?.cursor).toMatch(/^c1:done::[0-9a-f]+:s$/);
+    expect(next?.note).toMatch(/^CSV_NO_LINKED_MATCH/);
+    expect(gone(await drain(ctx, next?.cursor ?? null))).toEqual([]);
+    const empty = harness('Id,Name', { linked: ['A0', 'A1'] });
+    const e = await afterVerdict(empty.ctx);
+    expect(e?.note).toMatch(/^CSV_EMPTY_SHEET/);
+    const fixed = harness(sheet(1), { linked: ['A0', 'A1'] });
+    expect(gone(await drain(fixed.ctx, e?.cursor ?? null))).toEqual(['A1']);
+  });
+
+  it('stores the verdict on a page of its own before any row is listed (R1)', async () => {
+    const wrong = harness('Id,Name\nQ1,x\nQ2,y', { linked: ['A0', 'A1'] });
+    const verdict = await connector.listChanges?.(wrong.ctx, null);
+    expect(verdict).toMatchObject({ changes: [], hasMore: true });
+    expect(verdict?.cursor).toMatch(/^c1:rows:0:[0-9a-f]+:s$/);
+    const ok = harness(sheet(2), { linked: ['A0', 'A1'] });
+    const go = await connector.listChanges?.(ok.ctx, null);
+    expect(go).toMatchObject({ changes: [], hasMore: true });
+    expect(go?.cursor).toMatch(/^c1:rows:0:[0-9a-f]+:g$/);
+    const empty = harness('Id,Name', { linked: ['A0'] });
+    expect((await connector.listChanges?.(empty.ctx, null))?.cursor).toMatch(/:e$/);
+    // the rows then start from the stored verdict, and a rerun from it decides nothing again
+    const rows = await connector.listChanges?.(wrong.ctx, verdict?.cursor ?? null);
+    expect(rows?.changes.map((c) => c.ref)).toEqual(['Q1', 'Q2']);
+    expect(wrong.logs.filter((l) => l.event === 'csv_no_linked_match')).toHaveLength(1);
+  });
+
+  it('reads a cursor of three fields as undecided and checks at the end (M2)', async () => {
+    const live = ['A0', 'A1'];
+    const { ctx } = harness('Id,Name\nQ1,x', { linked: live });
+    const hash = (await connector.listChanges?.(ctx, null))?.cursor.split(':')[3];
+    live.push('Q1');
+    expect(gone(await drain(ctx, `c1:gone::${hash}`))).toEqual(['A0', 'A1']);
+    expect((await drain(ctx, `c1:gone::${hash}:x`)).cursor).toMatch(/^c1:(done|gone)/);
+  });
+
+  it('removes nothing when a row is shorter than the ID column (L5)', async () => {
+    const { ctx, logs } = harness('Name,Id\nx,A0\ny', { linked });
+    const run = await drain(ctx, null);
+    expect(gone(run)).toEqual([]);
+    expect(run.cursor).toMatch(/^c1:done::/);
+    expect(logs).toContainEqual({
+      event: 'csv_row_short',
+      data: { code: 'CSV_ROW_SHORT', rows: 1 },
+    });
+  });
+
+  it('compares linked refs and sheet ids trimmed (L6)', async () => {
+    const { ctx } = harness(sheet(3), { linked: [' A0', 'A1 ', 'A9'] });
+    expect(gone(await drain(ctx, null))).toEqual(['A9']);
+  });
+
+  it('reports how many removals remain with each page (L3)', async () => {
+    const many = Array.from({ length: 450 }, (_, i) => `G${String(i).padStart(3, '0')}`);
+    const { ctx } = harness(sheet(2), { linked: ['A0', ...many] });
+    const rows = await afterVerdict(ctx);
+    const first = await connector.listChanges?.(ctx, rows?.cursor ?? null);
+    expect(first?.missingTotal).toBe(450);
+    const second = await connector.listChanges?.(ctx, first?.cursor ?? null);
+    expect(second?.missingTotal).toBe(250);
+  });
+
+  it('never removes an id whose first, duplicated row is present (rule 12)', async () => {
+    const { ctx } = harness('Id,Name\nA0,One\nA0,Dup\nA1,Two', { linked: ['A0', 'A1', 'B7'] });
+    expect(gone(await drain(ctx, null))).toEqual(['B7']);
+  });
+});
+
 describe('fetchRecord and test', () => {
   it('finds a row by ID, or reports it gone', async () => {
     const { ctx } = harness(sheet(3));
@@ -202,5 +386,17 @@ describe('mapping through the shared core', () => {
     const record = r?.changes[0]?.record ?? {};
     const out = applyMapping({ name: { from: '/Member Name' }, odd: { from: '/a~1b' } }, record);
     expect(out).toEqual({ name: 'Maya', odd: 'x' });
+  });
+});
+
+describe('skipRemovals', () => {
+  it('moves a cursor at its removals to done, keeping hash and check', () => {
+    expect(connector.skipRemovals?.('c1:gone:YQ:abc:g')).toBe('c1:done::abc:g');
+    expect(connector.skipRemovals?.('c1:gone::abc')).toBe('c1:done::abc');
+  });
+
+  it('returns null for any other cursor', () => {
+    expect(connector.skipRemovals?.(null)).toBeNull();
+    expect(connector.skipRemovals?.('c1:rows:3:abc')).toBeNull();
   });
 });

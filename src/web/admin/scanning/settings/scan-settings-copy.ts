@@ -2,7 +2,7 @@
 export const SCAN_SETTINGS_COPY = {
   tab: 'Settings',
   badges: 'Badges',
-  badgeSignIn: 'Badge sign-in',
+  badgeSignIn: 'BadgeIn',
   levels: 'Levels',
   signIn: 'Sign in',
   approve: 'Approve',
@@ -10,7 +10,7 @@ export const SCAN_SETTINGS_COPY = {
   overrides: 'Overrides',
   managerBadge: 'Manager badge',
   anyBadge: 'Any badge',
-  rollingOrTag: 'Rolling or tag',
+  rollingOrTag: 'LiveCode or tag',
   limit: 'Limit',
   perManagerHour: 'per manager per hour',
   or: 'or',

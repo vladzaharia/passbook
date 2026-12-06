@@ -117,7 +117,7 @@ export function assertSessionLevel(
   if (levelAllows(level, assuranceOfSystem(system))) return;
   throw level === 'off'
     ? new ConflictError('Tags are off at this site.', 'TAGS_OFF')
-    : new ConflictError('This site takes secure tags only.', 'TAG_SECURE_REQUIRED');
+    : new ConflictError('This site takes TrueTags only.', 'TAG_SECURE_REQUIRED');
 }
 
 export interface BindPolicyInput {

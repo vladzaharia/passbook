@@ -84,7 +84,7 @@ export const whereOf = (p: ScanSetupPreset) => PRESET_SPECS[p].where;
 export const LAYOUT_LABEL: Record<Layout, string> = {
   phone: 'Phone',
   operator: 'Tablet at the desk',
-  customer: 'Customer screen',
+  customer: 'Marquee',
   barcode: 'Barcode reader',
 };
 export const DIRECTION_LABEL: Record<Direction, string> = {

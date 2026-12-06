@@ -6,12 +6,8 @@ import {
   OverrideFactorSchema,
 } from './assurance.ts';
 import { IdSchema, ModeSchema, TimestampSchema } from './common.ts';
-import {
-  ScanActRequestSchema,
-  ScanPinSchema,
-  ScanRoleSchema,
-  ScanUndoRequestSchema,
-} from './scan.ts';
+import { ScanPinSchema, ScanRoleSchema, ScanUndoRequestSchema } from './scan.ts';
+import { ScanActRequestBaseSchema } from './scan-act.ts';
 import {
   BADGE_ONBOARDING_ERROR_CODES,
   BadgeOnboardingSchema,
@@ -20,7 +16,7 @@ import {
   SetupCodeIssueSchema,
 } from './scan-badge-onboarding.ts';
 import { BadgePinSchema, BadgeReadSchema } from './scan-badge-step-up.ts';
-import { ScanOverrideApprovalSchema, TimeZoneSchema } from './scan-base.ts';
+import { actOriginNamesPass, ScanOverrideApprovalSchema, TimeZoneSchema } from './scan-base.ts';
 
 export {
   type AssuranceLevel,
@@ -48,6 +44,9 @@ export const BADGE_LIMITS = {
   pinMissesPerHour: 20,
   /** Approvals per approver per hour (D16 cap). */
   approvalsPerHour: 60,
+  /** Kiosk approvals per staff member and per device per hour. */
+  kioskApprovalsPerStaffHour: 10,
+  kioskApprovalsPerDeviceHour: 20,
   /** Active links per staff member. */
   linksPerStaff: 3,
 } as const;
@@ -70,7 +69,7 @@ export const OverrideSummarySchema = z.strictObject({
 export const OverrideStartSchema = z.discriminatedUnion('kind', [
   z.strictObject({
     kind: z.literal('act'),
-    request: ScanActRequestSchema.omit({ approval: true }),
+    request: ScanActRequestBaseSchema.omit({ approval: true }).refine(actOriginNamesPass),
   }),
   z.strictObject({
     kind: z.literal('undo'),
@@ -96,6 +95,10 @@ export const OverrideGrantSchema = z.strictObject({
 });
 /** The `approval` arm of an act or undo that redeems a grant (joins the approval unions after #562). */
 export const OverrideApprovalSchema = ScanOverrideApprovalSchema;
+
+/** Audit actions and log codes of the kiosk approval grant. */
+export const KIOSK_APPROVAL_AUDIT_ACTIONS = ['scan.kiosk.approval_refused'] as const;
+export const KIOSK_APPROVAL_LOG_CODES = ['KIOSK_APPROVAL_CAPPED', 'KIOSK_APPROVAL_STALE'] as const;
 
 export const BADGE_ERROR_CODES = [
   'BADGE_PIN_REQUIRED',

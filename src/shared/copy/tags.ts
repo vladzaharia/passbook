@@ -11,7 +11,7 @@ export const TAG_COPY = {
   },
   assignShort: { scanner: 'Scanner', type: 'Type ID', spare: 'Spare' },
   empty: 'No tags',
-  kind: { secure: 'Secure', basic: 'Basic', lost: 'Lost', lent: 'Lent', spare: 'Spare' },
+  kind: { secure: 'TrueTag', basic: 'Basic', lost: 'Lost', lent: 'Lent', spare: 'Spare' },
   basicTip: 'Can be copied. Fine for low-risk doors.',
   meta: '•• {hint} · Assigned {date} by {staff} with {scanner}',
   used: 'Last used {when} · {place}',
@@ -59,9 +59,9 @@ export const TAG_COPY = {
       busy: 'Busy with another tag request',
       testScanner: 'Test scanner',
       liveScanner: 'Live scanner',
-      screen: 'Customer screen',
+      screen: 'Marquee',
     },
-    secureOnly: 'Secure tags only',
+    secureOnly: 'TrueTags only',
     lastUsed: 'Last used',
     noScanner: 'No scanner can take this',
     pairScanner: 'Pair a scanner',
@@ -93,7 +93,7 @@ export const TAG_COPY = {
     added: '{n} spare tags added',
     empty: 'No spare tags',
   },
-  typed: { secure: 'This is a Secure tag. Tap it on a scanner.' },
+  typed: { secure: 'This is a TrueTag. Tap it on a scanner.' },
   types: {
     title: 'Tag types',
     add: 'New type',
@@ -109,10 +109,10 @@ export const TAG_COPY = {
       atDoor: 'At the door',
       templates: 'Templates',
     },
-    system: { uid: 'Basic', sun: 'Secure' },
+    system: { uid: 'Basic', sun: 'TrueTag' },
     use: { member: 'Member', staff: 'Staff', visitor: 'Visitor' },
     scopes: { pass: 'This pass', user: 'The person', both: 'Either' },
-    confirm: { none: 'Opens alone', staff: 'Staff confirm', manager: 'Manager PIN' },
+    confirm: { none: 'Opens alone', staff: 'Staff confirm', manager: 'Greenlight PIN' },
     archive: {
       title: 'Archive {name}?',
       body: 'Its tags keep working. No new tags get this type.',
@@ -129,7 +129,7 @@ export const TAG_COPY = {
     search: 'Name, code or holder',
     empty: { headline: 'No tags yet' },
     import: 'Import tags',
-    check: '{n} secure tags · {dupes} already here · {bad} unreadable row',
+    check: '{n} TrueTags · {dupes} already here · {bad} unreadable row',
   },
   offboard: {
     title: 'Offboard {name}?',
@@ -171,8 +171,8 @@ export const TAG_COPY = {
     },
     readerTags: { label: 'Tags', help: 'A USB reader that types tag IDs.' },
     reads: {
-      all: 'Reads secure and basic tags.',
-      secure: 'Reads secure tags only (Chrome).',
+      all: 'Reads TrueTags and Basic tags.',
+      secure: 'Reads TrueTags only (Chrome).',
       none: "Can't read tags in this browser.",
     },
   },
@@ -184,7 +184,7 @@ export const TAG_COPY = {
   designer: {
     basic: {
       label: 'Accept basic tags',
-      help: 'Basic tags can be copied. Use secure tags for doors that matter.',
+      help: 'Basic tags can be copied. Use TrueTags for doors that matter.',
     },
   },
   portal: {
@@ -207,7 +207,7 @@ export const TAG_COPY = {
 /** One sentence per error code: what happened, and what to do. */
 export const TAG_ERROR_COPY: Record<(typeof TAG_ERROR_CODES)[number], string> = {
   TAG_LOST: 'This tag was reported lost.',
-  TAG_SECURE_REQUIRED: 'This site takes secure tags only.',
+  TAG_SECURE_REQUIRED: 'This site takes TrueTags only.',
   TAG_CHECK_FAILED: 'The tag failed its check. Use another tag.',
   TAG_ALREADY_ASSIGNED: 'The tag is already on this pass.',
   TAG_REQUEST_BUSY: 'That scanner is busy with another tag request.',
@@ -219,7 +219,7 @@ export const TAG_ERROR_COPY: Record<(typeof TAG_ERROR_CODES)[number], string> = 
   TAG_UID_RANDOM: "This tag changes its ID and can't be assigned. Try another tag.",
   TAG_BINDING_LIMIT: 'This pass or person has the most tags allowed. Remove one first.',
   TAG_LIMIT: 'This organization has the most tags allowed.',
-  TAG_ASSURANCE_LOW: "Basic tags can't work with this pass. Use a secure tag.",
+  TAG_ASSURANCE_LOW: "Basic tags can't work with this pass. Use a TrueTag.",
   TAG_HOLDER_CHANGED: 'This pass was reassigned. Look the pass up again.',
   TAG_UNDO_EXPIRED: 'Too late to undo. Add the tag again.',
   TAG_PASS_VOIDED: 'This pass is void. Use an active pass.',
@@ -228,7 +228,7 @@ export const TAG_ERROR_COPY: Record<(typeof TAG_ERROR_CODES)[number], string> = 
   TAG_TYPE_MISMATCH: "This tag type can't go on this pass.",
   TAG_TYPE_LIMIT: 'This pass has its {type} already.',
   TAG_USE_MISMATCH: "This pass doesn't take {use} tags.",
-  TAG_SECURE_NEEDS_TAP: 'This is a Secure tag. Tap it on a scanner.',
+  TAG_SECURE_NEEDS_TAP: 'This is a TrueTag. Tap it on a scanner.',
   TAG_TYPE_SET: 'This tag already has a type. An admin can change it.',
   TAG_TYPE_SYSTEM: 'This tag type is for another kind of tag. Choose another type.',
   TAG_TYPE_SCOPE: "This tag type can't be assigned that way. Choose another type.",

@@ -41,7 +41,7 @@ class SigningError extends Error {
   }
 }
 
-function derFromPem(pem: string): ArrayBuffer {
+export function derFromPem(pem: string): ArrayBuffer {
   const body = pem.replace(/-----[^-]+-----|\s/g, '');
   const bytes = Uint8Array.from(atob(body), (c) => c.charCodeAt(0));
   return bytes.buffer;
@@ -102,18 +102,18 @@ function chainIsValid(
 const SIGNING_KEY_TTL_MS = 10 * 60_000;
 const signingKeys = new Map<string, { key: Promise<CryptoKey>; until: number }>();
 
-/** Non-extractable key import, cached per isolate by certificate fingerprint. */
+/** Non-extractable key import, cached per isolate by key fingerprint. A CryptoKey is used as is. */
 async function importSigningKey(material: SigningMaterial): Promise<CryptoKey> {
-  const fingerprint = hex(
-    await crypto.subtle.digest('SHA-256', encoder.encode(material.privateKey)),
-  );
+  const { privateKey } = material;
+  if (typeof privateKey !== 'string') return privateKey;
+  const fingerprint = hex(await crypto.subtle.digest('SHA-256', encoder.encode(privateKey)));
   const now = Date.now();
   for (const [id, entry] of signingKeys) if (entry.until <= now) signingKeys.delete(id);
   let key = signingKeys.get(fingerprint)?.key;
   if (!key) {
     key = crypto.subtle.importKey(
       'pkcs8',
-      derFromPem(material.privateKey),
+      derFromPem(privateKey),
       { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
       false,
       ['sign'],

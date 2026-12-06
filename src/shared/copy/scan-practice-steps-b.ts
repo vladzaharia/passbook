@@ -1,7 +1,8 @@
 import type { PracticeStepId } from '../contracts/scan-practice.ts';
+import { SCAN_COPY } from './scan.ts';
 import type { StepCopy } from './scan-practice-steps.ts';
 
-/** Desk practice (8 chapters), Approval practice (A to E) and Opening the kiosk (7 steps). `{key}` is the keys instruction, `{touch}` the touch one. */
+/** Desk practice (8 chapters), Greenlight practice (A to E) and Opening the Lobby screen (7 steps). `{key}` is the keys instruction, `{touch}` the touch one. */
 export const OTHER_STEP_COPY = {
   'desk.find': {
     title: 'Find and check in',
@@ -47,13 +48,12 @@ export const OTHER_STEP_COPY = {
   },
   'approval.ask': {
     title: 'Ask',
-    instruction: 'Scan Casey. Tap Ask a manager.',
-    happened: 'A manager approved. It carries their name.',
+    instruction: `Scan Casey. Tap ${SCAN_COPY.actions.askManager}.`,
+    happened: 'A manager gave a Greenlight. It carries their name.',
   },
   'approval.pin': {
     title: 'Approve with your PIN',
-    instruction:
-      'Scan Casey. This time you approve. Tap Manager PIN. Read what you approve. Pick yourself and type your own PIN.',
+    instruction: `Scan Casey. This time you approve. Tap ${SCAN_COPY.actions.managerPin}. Read what you approve. Pick yourself and type your own PIN.`,
     happened: 'Approved by you. It is in Activity under your name. Never tell anyone your PIN.',
   },
   'approval.your_call': {
@@ -65,7 +65,7 @@ export const OTHER_STEP_COPY = {
     title: 'Who decides',
     instruction: 'Read the page. Then tap Next.',
     happened:
-      "Door decides yellow within the door's rules. Desk adds Let in with a reason. Manager approves. Red is final for everyone. Grey lets nobody in.",
+      "Door decides yellow within the door's rules. Desk adds Let in with a reason. A manager gives the Greenlight. Red is final for everyone. Grey lets nobody in.",
   },
   'approval.your_turn': {
     title: 'Your turn',
@@ -81,13 +81,13 @@ export const OTHER_STEP_COPY = {
   'kiosk.guest_view': {
     title: 'What guests see',
     instruction:
-      'Walk through as a guest. On the kiosk, tap Find me with the practice email. Tap Yes, check in.',
+      'Walk through as a guest. On the Lobby screen, tap Find me with the practice email. Tap Yes, check in.',
     happened: 'Guests check themselves in.',
   },
   'kiosk.refusal': {
     title: 'A refusal',
-    instruction: 'Scan Jordan on the kiosk. Then scan Jordan on your device.',
-    happened: 'The kiosk never says why. Your device does.',
+    instruction: 'Scan Jordan on the Lobby screen. Then scan Jordan on your device.',
+    happened: 'The Lobby screen never says why. Your device does.',
   },
   'kiosk.hours': {
     title: 'When it calls you',

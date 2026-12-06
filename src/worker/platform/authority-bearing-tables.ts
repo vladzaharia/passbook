@@ -100,6 +100,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'pass_bulk_runs',
   'pass_bulk_locks',
   'pass_views',
+  // Rehearsal practice (0561): per org, no mode (Test only), written by modules/rehearsal only.
+  'rehearsal_practice',
   'operations',
   // Usage metering (0250, 0251): written by the periods job, never by a grant.
   'pass_live_spans',
@@ -123,6 +125,9 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_hosts',
   // Kiosk walk-in checks (0506): per org and mode, written by the kiosk module only.
   'kiosk_walk_in_checks',
+  // Practice kit (0540): per org, written by the practice kit service only.
+  'scan_practice_kits',
+  'scan_practice_passes',
   // Pass assistant (0310): written by the run reservation and the workflow, never by a grant.
   'ai_threads',
   'ai_runs',
@@ -230,4 +235,6 @@ export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
   'pass_guest_codes',
   // A walk-in check names the pass it issued; the pass going clears the link.
   'kiosk_walk_in_checks',
+  // A practice pass is registered by its pass id; archived, not deleted, on a reset.
+  'scan_practice_passes',
 ]);

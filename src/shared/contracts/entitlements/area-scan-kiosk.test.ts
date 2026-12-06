@@ -34,13 +34,13 @@ describe('kiosk scan keys (E15)', () => {
 
   it('has two unlisted pricing rows whose icons exist', () => {
     const rows = CATALOG_V1.rows.filter((r) =>
-      ['Self check-in kiosk', 'Kiosk walk-ins and waivers'].includes(r.label),
+      ['Lobby', 'Lobby walk-ins and waivers'].includes(r.label),
     );
     expect(rows.map((r) => [r.group, r.listed, r.iconKey])).toEqual([
       ['door', false, 'self-check-in-kiosk'],
       ['door', false, 'kiosk-walk-ins-and-waivers'],
     ]);
     expect(rows.map((r) => ROW_ICONS[r.iconKey])).not.toContain(undefined);
-    expect(Object.keys(ROW_ICONS)).toHaveLength(114);
+    expect(Object.keys(ROW_ICONS)).toHaveLength(116);
   });
 });

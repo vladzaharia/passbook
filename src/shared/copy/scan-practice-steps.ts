@@ -1,4 +1,5 @@
 import type { PracticeStepId } from '../contracts/scan-practice.ts';
+import { SCAN_COPY } from './scan.ts';
 
 export interface StepCopy {
   title: string;
@@ -54,7 +55,7 @@ export const SCANNER_STEP_COPY = {
   },
   'scanner.manager': {
     title: 'A manager',
-    instruction: 'Scan Casey. Tap Ask a manager.',
+    instruction: `Scan Casey. Tap ${SCAN_COPY.actions.askManager}.`,
     happened: "Ask, and keep scanning. A manager's name goes on it.",
   },
   'scanner.grey': {

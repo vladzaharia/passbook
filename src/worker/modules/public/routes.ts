@@ -1,10 +1,8 @@
-import type { Context } from 'hono';
+import type { OrgBrand } from '../../../shared/contracts/brand.ts';
 import { PublicAssetParamSchema, PublicTokenParamSchema } from '../../../shared/contracts/index.ts';
 import { passDevice } from '../../../shared/device.ts';
 import { normalize } from '../../../shared/pass-view/index.ts';
 import { stateWordOption } from '../../../shared/state-word.ts';
-import { writeEvent } from '../../platform/analytics.ts';
-import type { AppBindings } from '../../platform/context.ts';
 import { sameOriginOnly } from '../../platform/csrf.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { AppError } from '../../platform/errors.ts';
@@ -15,6 +13,7 @@ import {
   gateMisses,
   rateLimit,
 } from '../../platform/rate-limit.ts';
+import { errorSeen } from '../../ssr/error-response.ts';
 import { requestTheme } from '../../ssr/head.ts';
 import { renderNotFoundPage, renderPassPage } from '../../ssr/pass-page.tsx';
 import {
@@ -22,19 +21,17 @@ import {
   presentationHeaders,
   renderPresentationPage,
 } from '../../ssr/presentation-page.tsx';
-import { openPersonalizationWindow } from '../apple/repo-personalize-window.ts';
 import { appleFileGate, recordCopy } from '../channels/gate.ts';
 import { codesReplacedNotice } from '../channels/service.ts';
 import { recordPassEvent } from '../events/record.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
+import { gateLiveView } from '../passes/holder-code.ts';
 import { svc } from '../passes/http.ts';
 import { linkedConfirmPage } from '../passes/linked-confirm.ts';
-import { spendLinkUse } from '../passes/linked-delivery.ts';
-import type { Pass } from '../passes/repo-map.ts';
-import { serveCurrentPassFile } from '../passes/timed-variant.ts';
 import { holderPrintRoutes } from '../prints/routes-holder.ts';
 import { listWalletOffers } from '../wallet-providers/offers.ts';
 import { walletIssuanceByProvider } from '../wallet-providers/provider-policy.ts';
+import { downloadPass } from './download-pass.ts';
 import { holderZone } from './holder-zone.ts';
 import { canPresent, presentationForPass } from './presentation.ts';
 import { registerPublicCode } from './routes-code.ts';
@@ -97,6 +94,7 @@ register(
   async (c) => {
     const svcCtx = svc(c);
     const theme = requestTheme(c);
+    let brand: OrgBrand | undefined;
     try {
       const { token } = c.req.valid('param');
       const pass = await passForToken(svcCtx, token);
@@ -120,6 +118,7 @@ register(
         showZone: true,
         ...stateWordOption(pass),
       });
+      brand = await orgBrandOf(svcCtx, pass.orgId, pass.brandId);
       const html = renderPassPage({
         view,
         passJson: model.passJson,
@@ -128,7 +127,7 @@ register(
         nonce: c.var.nonce,
         theme,
         orgName: view.organizationName || model.orgName,
-        brand: await orgBrandOf(svcCtx, pass.orgId, pass.brandId),
+        brand,
         orgLabel: model.orgName,
         passTitle: pass.displayTitle ?? view.description ?? model.orgName,
         downloadHref: model.channels.effective.apple.on ? `${page}/pass.pkpass` : null,
@@ -139,6 +138,7 @@ register(
         issuance: walletIssuanceByProvider(pass.mode),
         // The add QR opens this page on the phone, where the badge adds the pass.
         publicUrl: `${baseUrl(c.env)}${page}`,
+        ...(model.rolling ? { rolling: true } : {}),
         portalHref: `/passes/${pass.id}`,
         voided: pass.status === 'voided',
         removal: model.removal,
@@ -163,10 +163,13 @@ register(
       return new Response(html, { headers: PAGE_HEADERS });
     } catch (error) {
       if (error instanceof AppError && error.status === 404)
-        return new Response(renderNotFoundPage(c.var.nonce, theme, { drop: true }), {
-          status: 404,
-          headers: PAGE_HEADERS,
-        });
+        return new Response(
+          renderNotFoundPage(c.var.nonce, theme, { drop: true, brand, ...errorSeen(c) }),
+          {
+            status: 404,
+            headers: PAGE_HEADERS,
+          },
+        );
       throw error;
     }
   },
@@ -178,7 +181,7 @@ register(
   {
     method: 'get',
     path: '/{token}/barcode',
-    summary: 'Present this pass barcode',
+    summary: 'Present this pass barcode or LiveCode',
     params: PublicTokenParamSchema,
   },
   async (c) => {
@@ -188,7 +191,13 @@ register(
       const { token } = c.req.valid('param');
       const pass = await passForToken(ctx, token);
       const snapshot = await capturePassSnapshot(ctx, pass);
-      const model = await presentationForPass(ctx, pass);
+      // The live view only where the code route would answer; otherwise the plain, non-live view.
+      const { view: model, rolling } = await gateLiveView(
+        ctx,
+        pass,
+        await presentationForPass(ctx, pass),
+        { withholdLinked: true },
+      );
       const html = renderPresentationPage({
         ...model,
         backHref: `/p/${token}`,
@@ -198,13 +207,16 @@ register(
       });
       await assertPassSnapshot(ctx, snapshot);
       ctx.waitUntil(recordCopy(ctx, pass, 'mobile'));
-      return new Response(html, { headers: presentationHeaders(model.expiresAt) });
+      return new Response(html, { headers: presentationHeaders(model.expiresAt, rolling) });
     } catch (error) {
       if (error instanceof AppError && error.status === 404) {
-        return new Response(renderNotFoundPage(c.var.nonce, theme, { replay: false, drop: true }), {
-          status: 404,
-          headers: PRESENTATION_HEADERS,
-        });
+        return new Response(
+          renderNotFoundPage(c.var.nonce, theme, { drop: true, ...errorSeen(c) }),
+          {
+            status: 404,
+            headers: PRESENTATION_HEADERS,
+          },
+        );
       }
       throw error;
     }
@@ -229,55 +241,6 @@ register(
     return (await linkedConfirmPage(ctx, c, pass, 'Add to Wallet')) ?? downloadPass(c, pass);
   },
 );
-
-/** The pass file, with the link's use spent for a staff badge pass. */
-async function downloadPass(c: Context<AppBindings>, pass: Pass): Promise<Response> {
-  const ctx = svc(c);
-  // A staff badge pass downloads once per link; a download that delivers nothing gives the use back.
-  const giveBack = await spendLinkUse(ctx, pass, 'download');
-  const snapshot = await capturePassSnapshot(ctx, pass).catch(async (error) => {
-    await giveBack();
-    throw error;
-  });
-  const response = await serveCurrentPassFile(ctx, pass, c.req.raw).catch(async (error) => {
-    await giveBack();
-    throw error;
-  });
-  try {
-    await assertPassSnapshot(ctx, snapshot);
-  } catch (error) {
-    await response.body?.cancel();
-    await giveBack();
-    throw error;
-  }
-  if (response.status !== 200) await giveBack();
-  if (response.status === 200) {
-    await recordCopy(ctx, pass, 'apple');
-    await openPersonalizationWindow(ctx, pass);
-    writeEvent(c.env, {
-      event: 'pass.downloaded',
-      orgId: pass.orgId,
-      templateId: pass.templateId,
-      identityId: pass.identityId,
-      mode: pass.mode,
-    });
-    await recordPassEvent(svc(c), {
-      orgId: pass.orgId,
-      passId: pass.id,
-      mode: pass.mode,
-      kind: 'pass.downloaded',
-      actor: { type: 'holder', id: null },
-    });
-  }
-  try {
-    await assertPassSnapshot(ctx, snapshot);
-  } catch (error) {
-    await response.body?.cancel();
-    await giveBack();
-    throw error;
-  }
-  return response;
-}
 
 publicRoutes.post('/:token/pass.pkpass', sameOriginOnly, async (c) => {
   const ctx = svc(c);

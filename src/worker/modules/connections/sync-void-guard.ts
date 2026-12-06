@@ -1,6 +1,7 @@
 import type { UpstreamRecord } from '../../connectors/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
+import { effectiveOnMissing } from './on-missing-policy.ts';
 import type { ConnectionRow } from './repo.ts';
 import { listPassesByRefs } from './repo-passes.ts';
 import {
@@ -72,16 +73,28 @@ export async function voidHoldFailure(
 export async function applyVoidHold(
   sctx: ServiceContext,
   conn: ConnectionRow,
-  changes: readonly { ref: string; deleted?: boolean; record?: UpstreamRecord | undefined }[],
+  changes: readonly {
+    ref: string;
+    deleted?: boolean;
+    missing?: boolean;
+    record?: UpstreamRecord | undefined;
+  }[],
+  /** Refs still to be reported missing, when the connector counts them past this page. */
+  missingTotal?: number,
 ): Promise<Failure | null> {
-  if (conn.onMissing !== 'void' && conn.voidWhen.length === 0) return null;
+  const onMissing = effectiveOnMissing(conn);
+  if (onMissing !== 'void' && conn.voidWhen.length === 0) return null;
   const refs = changes
     .filter(
       (c) =>
-        (conn.onMissing === 'void' && c.deleted) ||
-        (!c.deleted && c.record && matchesVoidWhen(conn.voidWhen, c.record)),
+        (onMissing === 'void' && (c.deleted || c.missing)) ||
+        (!c.deleted && !c.missing && c.record && matchesVoidWhen(conn.voidWhen, c.record)),
     )
     .map((c) => c.ref);
   const live = refs.length ? await listPassesByRefs(sctx.env.DB, conn.orgId, conn.id, refs) : null;
-  return voidHoldFailure(sctx, conn, live ? live.size : 0);
+  return voidHoldFailure(
+    sctx,
+    conn,
+    Math.max(live ? live.size : 0, onMissing === 'void' ? (missingTotal ?? 0) : 0),
+  );
 }

@@ -92,7 +92,7 @@ async function readRecords(
     const listed = await def.listChanges(cc, cursor);
     for (const change of listed.changes) {
       if (out.length >= MAX_RECORDS) break;
-      if (change.deleted) continue;
+      if (change.deleted || change.missing) continue;
       let record = change.record;
       if (!record && fetches < MAX_FETCHES) {
         fetches += 1;
@@ -134,7 +134,7 @@ export async function previewSync(
   const startedAt = sctx.clock.now();
   let loaded: Awaited<ReturnType<typeof prepare>>;
   try {
-    loaded = await prepare(sctx, conn);
+    loaded = await prepare(sctx, conn, { withLinked: false });
   } catch (error) {
     return failed(sctx, startedAt, error, id);
   }

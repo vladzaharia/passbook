@@ -95,6 +95,8 @@
           "id": "0193a1b2-7c00-7000-8000-4e9c1a7b5d32",
           "subject": "b8e3f1c2-5d4a-4e7b-9c1d-2a3b4c5d6e7f",
           "userId": "0193a1b2-7c00-7000-8000-0000000000b1",
+          "name": "Ada Okafor",
+          "email": "ada@example.com",
           "source": "manual",
           "createdAt": 1764000000000
         }
@@ -110,6 +112,8 @@
       "id": "0193a1b2-7c00-7000-8000-4e9c1a7b5d32",
       "subject": "b8e3f1c2-5d4a-4e7b-9c1d-2a3b4c5d6e7f",
       "userId": "0193a1b2-7c00-7000-8000-0000000000b1",
+      "name": "Ada Okafor",
+      "email": "ada@example.com",
       "source": "manual",
       "createdAt": 1764000000000
     }
@@ -117,6 +121,41 @@
   "polaris-groups.deletePlatformIdpGroupsByKeyMembersById": {
     "response": {
       "ok": true
+    }
+  },
+  "polaris-groups.getPlatformIdpGroupsPlatformAdminMembers": {
+    "description": "Lists every platform admin, including accounts added in Polaris ID that no admin has confirmed in PassBook yet.",
+    "response": {
+      "items": [
+        {
+          "subject": "b8e3f1c2-5d4a-4e7b-9c1d-2a3b4c5d6e7f",
+          "userId": "0193a1b2-7c00-7000-8000-0000000000b1",
+          "name": "Ada Okafor",
+          "email": "ada@example.com",
+          "pinned": false,
+          "source": "passbook",
+          "createdAt": 1764000000000,
+          "pending": false
+        }
+      ],
+      "nextCursor": null
+    }
+  },
+  "polaris-groups.postPlatformIdpGroupsPlatformAdminMembers": {
+    "request": {
+      "userId": "0193a1b2-7c00-7000-8000-000000000011"
+    },
+    "response": {
+      "userId": "0193a1b2-7c00-7000-8000-000000000011",
+      "platformAdmin": false,
+      "group": "in"
+    }
+  },
+  "polaris-groups.deletePlatformIdpGroupsPlatformAdminMembersById": {
+    "response": {
+      "userId": "0193a1b2-7c00-7000-8000-000000000011",
+      "platformAdmin": false,
+      "group": "in"
     }
   }
 }

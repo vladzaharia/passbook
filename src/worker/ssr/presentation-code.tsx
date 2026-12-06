@@ -1,8 +1,10 @@
 import { renderToStaticMarkup } from 'react-dom/server';
+import type { LivePaint } from '../../shared/contracts/rolling-wallets.ts';
 import { HOLDER_COPY } from '../../shared/copy/holder.ts';
 import { toSvg } from '../../shared/pass-view/barcode-svg.ts';
 import { type BarcodeDrawing, parseBarcodeSvg } from '../../web/pass-card/barcode.tsx';
 import type { PresentationBarcode } from '../modules/public/presentation.ts';
+import { LIVE_PLATE_WORDS, LivePlate } from './live-plate.tsx';
 import { encodePresentationText } from './presentation-encoding.ts';
 
 const LINEAR: Record<string, true> = {
@@ -29,11 +31,13 @@ export function PresentationCode({
   orgName,
   rolling = false,
   label,
+  livePaint,
 }: {
   barcode: PresentationBarcode | null;
   orgName: string;
   rolling?: boolean;
   label?: string;
+  livePaint?: LivePaint | null | undefined;
 }) {
   const text = barcode ? encodePresentationText(barcode.message, barcode.encoding) : null;
   let drawing: BarcodeDrawing | undefined;
@@ -54,12 +58,29 @@ export function PresentationCode({
     }
   }
   if (!barcode && rolling) {
+    // `/p/live.js` fills the slot with the live drawing and keeps the cue; without it the placeholder stays.
     return (
-      <div className="presentation-unavailable" role="status">
-        <p>
-          <b>{HOLDER_COPY.needsConnection}</b>
-        </p>
-      </div>
+      <figure
+        className="live-figure"
+        data-live=""
+        data-state="waiting"
+        data-text-waiting=""
+        data-text-live={LIVE_PLATE_WORDS.live}
+        data-text-stale={LIVE_PLATE_WORDS.stale}
+        data-text-reconnecting={LIVE_PLATE_WORDS.reconnecting}
+        data-text-offline={LIVE_PLATE_WORDS.offline}
+        data-note-waiting={HOLDER_COPY.needsConnection}
+        data-note-live=""
+        data-note-stale={HOLDER_COPY.needsConnection}
+      >
+        <div className="presentation-code presentation-live" data-square="true">
+          <img data-live-img="" alt={HOLDER_COPY.passCode} hidden />
+          <p className="presentation-unavailable" data-live-note="">
+            {HOLDER_COPY.needsConnection}
+          </p>
+        </div>
+        <LivePlate paint={livePaint} />
+      </figure>
     );
   }
   if (!barcode || !drawing) {
@@ -105,5 +126,7 @@ export function presentationCodeSvg(barcode: PresentationBarcode): string | null
   const html = renderToStaticMarkup(
     <PresentationCode barcode={barcode} orgName="" label={HOLDER_COPY.passCode} />,
   );
-  return /<svg[\s\S]*<\/svg>/.exec(html)?.[0] ?? null;
+  const svg = /<svg[\s\S]*<\/svg>/.exec(html)?.[0];
+  // Standalone SVG (image or data URL) renders blank without the namespace.
+  return svg ? svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ') : null;
 }

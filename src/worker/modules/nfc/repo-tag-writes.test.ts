@@ -84,13 +84,15 @@ describe('a write with no pass', () => {
 
 describe('job_id', () => {
   it('is stored on insert and never changes', async () => {
-    const id = await insert({ job_id: 'job-1' });
+    const mgr = await k.staffed('manager');
+    const jobId = await k.jobFor(mgr, (await k.f.pass()).pass.id);
+    const id = await insert({ job_id: jobId });
     const stored = await first<{ job_id: string | null }>(
       k.db(),
       'SELECT job_id FROM nfc_tag_writes WHERE id = ?',
       [id],
     );
-    expect(stored?.job_id).toBe('job-1');
+    expect(stored?.job_id).toBe(jobId);
     await expect(
       run(k.db(), "UPDATE nfc_tag_writes SET job_id = 'job-2' WHERE id = ?", [id]),
     ).rejects.toThrow('write_fixed');
@@ -160,7 +162,12 @@ async function openOnWrittenTag(s: Staff, lock?: string) {
   );
   k.f.kit.clock.advance(1000);
   const open = await k.j<{ id: string }>(
-    await k.start(s, p.pass.id, k.ntag(uid), lock ? { lock } : {}),
+    await k.start(
+      s,
+      p.pass.id,
+      k.ntag(uid),
+      lock ? { lock: lock as 'password' | 'permanent' } : {},
+    ),
   );
   return { first: first1.id, open: open.id, tagId: tag?.tag_id ?? '' };
 }

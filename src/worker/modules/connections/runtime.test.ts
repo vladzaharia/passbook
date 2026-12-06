@@ -125,3 +125,45 @@ describe('unsavedContext', () => {
     expect(await bare.current()).toBeNull();
   });
 });
+
+describe('prepare linked port', () => {
+  async function csvRow(onMissing: 'keep' | 'flag' | 'void') {
+    const created = await service.create(kit.sctx, kit.actor, {
+      orgId: kit.org.id,
+      connectorType: 'csv-url',
+      name: 'Sheet',
+      config: {
+        url: 'https://docs.google.com/spreadsheets/d/e/2PACX-abc/pub?gid=0&single=true&output=csv',
+        idColumn: 'Id',
+      },
+      mode: 'poll',
+      onMissing,
+      mapping: { memberName: { from: '/Name' } },
+    } as never);
+    return rowOf(created.id);
+  }
+  const csv = connectors.get('csv-url') as AnyConnector;
+
+  it('builds the port for a snapshot connector that removes', async () => {
+    const { cc } = await prepare(kit.sctx, await csvRow('flag'));
+    expect(cc.linked).toBeDefined();
+  });
+
+  it('builds no port when onMissing is keep', async () => {
+    const { cc } = await prepare(kit.sctx, await csvRow('keep'));
+    expect(cc.linked).toBeUndefined();
+  });
+
+  it('builds no port when snapshotList is false, and builds it when true or absent', async () => {
+    const row = await csvRow('flag');
+    for (const [snapshotList, built] of [
+      [() => false, false],
+      [() => true, true],
+    ] as const) {
+      vi.spyOn(connectors, 'get').mockImplementation(
+        () => ({ ...csv, snapshotList }) as AnyConnector,
+      );
+      expect(!!(await prepare(kit.sctx, row)).cc.linked).toBe(built);
+    }
+  });
+});

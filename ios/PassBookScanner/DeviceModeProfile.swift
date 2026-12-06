@@ -95,7 +95,7 @@ struct LockedIdentity: Codable, Equatable {
 /// What the shell's own read returned.
 enum ModeRead: Equatable {
     enum Reason: String, Equatable { case unpaired, removed }
-    case type(deviceId: String, orgId: String, type: DeviceType, configEpoch: Int, suspended: Bool)
+    case type(deviceId: String, orgId: String, type: DeviceType, configEpoch: Int, suspended: Bool, replaces: String? = nil)
     case unauthorized(reason: Reason, deviceId: String, orgId: String?)
     case failed(DeviceModeCode)
 }
@@ -106,7 +106,7 @@ enum DeviceModeRules {
     static func releasesLock(_ read: ModeRead, locked: LockedIdentity?, dedicated: Bool = false) -> Bool {
         guard let locked else { return false }
         switch read {
-        case .type(let deviceId, let orgId, let type, _, _):
+        case .type(let deviceId, let orgId, let type, _, _, _):
             return deviceId == locked.deviceId && orgId == locked.orgId
                 && DeviceModeProfile.profile(for: type).lock == .leave && !DedicatedLock.holds(type, dedicated: dedicated)
         case .unauthorized(let reason, let deviceId, let orgId):
@@ -116,10 +116,18 @@ enum DeviceModeRules {
         }
     }
 
+    /// Replacement rebind: a `type` read for another device in the locked org that names the locked device in
+    /// `replaces` moves the lock to that device. Nothing else does; after it the read matches and this is nil.
+    static func rebound(locked: LockedIdentity?, read: ModeRead) -> LockedIdentity? {
+        guard let locked, case .type(let deviceId, let orgId, let type, let epoch, _, let replaces) = read,
+              deviceId != locked.deviceId, replaces == locked.deviceId, orgId == locked.orgId else { return nil }
+        return LockedIdentity(deviceId: deviceId, orgId: locked.orgId, type: type.rawValue, configEpoch: epoch)
+    }
+
     /// An identity once stored is never replaced while locked; only an unlocked shell adopts one.
     static func nextIdentity(locked: LockedIdentity?, read: ModeRead, dedicated: Bool = false) -> LockedIdentity? {
         if let locked { return locked }
-        guard case .type(let deviceId, let orgId, let type, let epoch, _) = read,
+        guard case .type(let deviceId, let orgId, let type, let epoch, _, _) = read,
               DeviceModeProfile.profile(for: type).locks || DedicatedLock.holds(type, dedicated: dedicated) else { return nil }
         return LockedIdentity(deviceId: deviceId, orgId: orgId, type: type.rawValue, configEpoch: epoch)
     }
@@ -128,6 +136,7 @@ enum DeviceModeRules {
 /// Strict parse of the read: anything that is not exactly the 200 or the 401 problem is `failed`.
 enum ModeResponseParser {
     private static let okKeys: Set<String> = ["deviceId", "orgId", "type", "configEpoch", "suspended"]
+    private static let okKeysReplacing = okKeys.union(["replaces"])
 
     static func parse(status: Int, redirected: Bool, contentType: String?, body: Data) -> ModeRead {
         if redirected { return .failed(.readFailed) }
@@ -135,13 +144,18 @@ enum ModeResponseParser {
         let mime = contentType?.split(separator: ";").first?.trimmingCharacters(in: .whitespaces).lowercased()
         switch status {
         case 200:
-            guard mime == "application/json", Set(object.keys) == okKeys,
+            guard mime == "application/json", Set(object.keys) == (object["replaces"] == nil ? okKeys : okKeysReplacing),
                   let deviceId = id(object["deviceId"]), let orgId = id(object["orgId"]),
                   let raw = object["type"] as? String,
                   let epoch = int(object["configEpoch"]), epoch >= 0,
                   let suspended = bool(object["suspended"]) else { return .failed(.readFailed) }
             guard let type = DeviceType(rawValue: raw) else { return .failed(.unknownType) }
-            return .type(deviceId: deviceId, orgId: orgId, type: type, configEpoch: epoch, suspended: suspended)
+            var replaces: String?
+            if let value = object["replaces"] {
+                guard let parsed = id(value) else { return .failed(.readFailed) }
+                replaces = parsed
+            }
+            return .type(deviceId: deviceId, orgId: orgId, type: type, configEpoch: epoch, suspended: suspended, replaces: replaces)
         case 401:
             guard mime == "application/problem+json",
                   object["type"] is String, object["title"] is String, object["detail"] is String,

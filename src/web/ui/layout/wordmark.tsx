@@ -1,7 +1,9 @@
 import { Link } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { cn } from '../../lib/cn.ts';
+import { useLogoHello } from '../use-logo-motion.ts';
 import { BrandMark } from './brand-mark.tsx';
+import { SurfaceLockup } from './surface-lockup.tsx';
 
 const KEY = 'wallet-wordmark-hello';
 
@@ -51,19 +53,16 @@ export function Wordmark({
   reload = false,
   surface,
   tight = false,
-  crowdedClassName,
 }: {
   to?: string;
   hello?: boolean;
   size?: keyof typeof SIZES;
   /** A plain link: the space is another document (the developer site, rendered at build time). */
   reload?: boolean;
-  /** The surface this lockup sits on (CONSOLE, WORKBENCH, DEVELOPERS): a rule, then the name. */
+  /** The surface this lockup sits on (Console, Workbench, Developers): a foil bar, then the word. */
   surface?: string;
-  /** In the phone top bar: the rule and the surface name drop below 26 rem, where the bar has no room. */
+  /** In the phone top bar: below 26 rem "PassBook" drops; the mark, bar and word stay (compact). */
   tight?: boolean;
-  /** On the name: the bar drops it to the mark on a crowded phone (it stays the link's name for screen readers). */
-  crowdedClassName?: string;
 }) {
   // Latched per instance, so a re-render mid-hello does not cut it short.
   const [play] = useState(() => hello && helloThisLoad && !shown);
@@ -72,33 +71,18 @@ export function Wordmark({
     shown = true;
     markSeen();
   }, [play]);
+  const markRef = useLogoHello(play && !surface);
   const className = cn(
     'inline-flex min-h-8 min-w-8 shrink-0 items-center justify-center rounded-md font-semibold text-fg-strong pointer-coarse:min-h-11 pointer-coarse:min-w-11',
     SIZES[size].link,
-    tight && 'max-[26rem]:gap-1.5',
   );
-  const body = (
+  const nameClass = tight ? 'max-[26rem]:sr-only' : undefined;
+  const body = surface ? (
+    <SurfaceLockup surface={surface} hello={play} nameClassName={nameClass} />
+  ) : (
     <>
-      <BrandMark hello={play} className={cn('text-accent-fg', SIZES[size].icon)} />
-      <span className={crowdedClassName}>PassBook</span>
-      {surface ? (
-        <>
-          {/* The space keeps the visible text inside the link's accessible name ("PassBook Console"). */}{' '}
-          <span
-            aria-hidden
-            className={cn('h-4 w-px shrink-0 bg-border', tight && 'max-[26rem]:hidden')}
-          />
-          <span
-            aria-hidden
-            className={cn(
-              '-ml-0.5 text-xs font-medium uppercase leading-none tracking-[0.04em] text-fg-muted',
-              tight && 'max-[26rem]:hidden',
-            )}
-          >
-            {surface}
-          </span>
-        </>
-      ) : null}
+      <BrandMark ref={markRef} hello={play} className={cn('text-accent-fg', SIZES[size].icon)} />
+      <span>PassBook</span>
     </>
   );
   return reload ? (

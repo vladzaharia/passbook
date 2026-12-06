@@ -126,7 +126,6 @@ export function TagVisual({
               open={noop}
               onError={noop}
               tags={{
-                tapToRead: scenario === 'door-tap-to-read' ? noop : null,
                 addTag: door?.add ? noop : null,
                 assignUnknown: door?.unknown ? noop : null,
               }}

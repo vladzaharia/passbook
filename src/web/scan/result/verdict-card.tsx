@@ -18,10 +18,10 @@ import { GroupChip } from './group-chip.tsx';
 import { IdentityRow } from './identity-row.tsx';
 import { useScrollCue } from './use-scroll-cue.ts';
 import { ValuePicker } from './value-picker.tsx';
-import { VerdictScreen } from './verdict-card-screen.tsx';
 import { VerdictHead } from './verdict-head.tsx';
 import { verdictView } from './verdict-view.ts';
 import './result.css';
+import './result-fit.css';
 import './identity.css';
 import './motion.css';
 import './result-glance.css';
@@ -128,7 +128,7 @@ function VerdictCardBase({
           pill={pill}
           sub={
             approvedBy && ok
-              ? scanLine(SCAN_TRAY_COPY.pin.approvedBy, { staff: approvedBy })
+              ? scanLine(SCAN_TRAY_COPY.pin.greenlightFrom, { staff: approvedBy })
               : held
                 ? held.sub
                 : line?.sub
@@ -248,5 +248,4 @@ function VerdictCardBase({
   );
 }
 
-/** `VerdictCard.Screen` is the Screen render: no actions, no subject on a public held or refused card. */
-export const VerdictCard = Object.assign(VerdictCardBase, { Screen: VerdictScreen });
+export const VerdictCard = VerdictCardBase;
