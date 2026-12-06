@@ -18,9 +18,9 @@ export const SCAN_HELP_COPY = {
     expired: 'This request expired.',
   },
   requester: {
-    ask: 'Ask a manager',
+    ask: 'Ask remotely',
     askHelp: 'Get help',
-    waiting: 'Waiting for a manager',
+    waiting: 'Waiting for a Greenlight',
     claimed: 'A manager is coming',
     redeeming: 'Approved. Finishing.',
     cancelled: 'Request cancelled',
@@ -43,7 +43,7 @@ export const SCAN_HELP_COPY = {
     confirmItsYou: "Confirm it's you",
     approveLine: 'Approve: {act} · {device}',
     approveAs: 'Approve as',
-    couldNotApprove: 'Could not approve. Ask a manager.',
+    couldNotApprove: 'Could not approve. Try again or ask remotely.',
   },
   kioskRequester: {
     ask: 'Get help',

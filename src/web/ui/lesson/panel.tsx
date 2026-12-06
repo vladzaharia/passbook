@@ -135,9 +135,13 @@ function PanelShell(props: {
     let watch: ResizeObserver | undefined;
     if (reserve && el) {
       const measure = () => {
+        const box = el.getBoundingClientRect();
+        // The Buddy peeks over the card's top edge: the page's bars sit above it.
+        const peek = el.querySelector('.wl-buddy')?.getBoundingClientRect();
+        const over = peek ? Math.max(0, box.top - peek.top) : 0;
         root.style.setProperty(
           '--lesson-bar',
-          `${Math.ceil(el.getBoundingClientRect().height) + (mode === 'sheet' ? 0 : 20)}px`,
+          `${Math.ceil(box.height + over) + (mode === 'sheet' ? 0 : 20)}px`,
         );
       };
       root.setAttribute('data-lesson-bar', '');

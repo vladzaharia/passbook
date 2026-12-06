@@ -112,6 +112,11 @@
   animation: wl-fade-in var(--wl-dur-enter) var(--wl-ease-out) backwards;
 }
 
+/* The Buddy overhangs the card: it never catches a click meant for the page under it. */
+[data-lesson-panel] .wl-buddy {
+  pointer-events: none;
+}
+
 /* The lesson's Buddy takes over from any other on the view. */
 body:has([data-lesson-panel] .wl-buddy) .wl-buddy:not([data-lesson-panel] *) {
   visibility: hidden;

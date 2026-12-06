@@ -8,12 +8,13 @@ describe('marquee slots', () => {
   it('maps every tone, and only door verdicts count as verdicts', () => {
     expect(TONES).toHaveLength(10);
     expect(TONES.filter(isVerdict).sort()).toEqual(
-      ['accepted', 'attention', 'checkedOut', 'rejected', 'undone'].sort(),
+      ['accepted', 'attention', 'checkedOut', 'failed', 'rejected', 'undone'].sort(),
     );
   });
 
   it('draws a frame on every verdict except undo, and on nothing else', () => {
-    for (const tone of TONES) expect(SLOT[tone].frame).toBe(isVerdict(tone) && tone !== 'undone');
+    for (const tone of TONES)
+      expect(SLOT[tone].frame).toBe((isVerdict(tone) || tone === 'failed') && tone !== 'undone');
   });
 
   it('paints the verdict as the first frame of an entry', () => {

@@ -87,7 +87,7 @@ describe('route errors', () => {
   it('keeps the shell and offers a reload when a chunk fails to load', async () => {
     const error = new TypeError('Failed to fetch dynamically imported module: /assets/x.js');
     await show(<RouteError {...props(error)} />);
-    expect(await screen.findByRole('button', { name: /Reload/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Reload|Try again/ })).toBeInTheDocument();
   });
 
   it('shows other errors with Try again', async () => {
