@@ -222,11 +222,12 @@ describe('one batch creates a setup', () => {
   });
 
   it('does not create a device under a session of another org', async () => {
+    const event = await createEvent(kit.ctx, userId, 'live', eventInput('org event'), authority);
     const sid = await insertScanningSession(
       kit.ctx,
       userId,
       'live',
-      sessionInput('org session', []),
+      sessionInput('org session', [], event.id),
       authority,
     );
     const other = await makeOrg(kit.fx);
