@@ -136,7 +136,7 @@ function outcomeOf(c: DoorCase): ScanOutcome | null {
     case 'lc-expired':
       return fixtureOutcome('refused', 'code_expired', { ...family(), liveCode: 'verified' });
     case 'lc-offline':
-      return fixtureOutcome('ok', null, { ...family(), liveCode: 'unverified' });
+      return fixtureOutcome('ok', 'saved_offline', { ...family(), liveCode: 'unverified' });
     case 'lc-refused':
       return fixtureOutcome('refused', 'rolling_failed', { ...family(), liveCode: 'other' });
     case 'lc-other':
