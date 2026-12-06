@@ -74,6 +74,43 @@ describe('build id', () => {
     expect(res.headers.get('x-passbook-build')).toBe('v-1');
   });
 
+  it('leaves a WebSocket upgrade untouched', async () => {
+    const hono = new Hono<AppBindings>();
+    hono.use('*', requestContext({ stores: fakeAuth(ORIGIN).stores }));
+    hono.get('/ws', () => {
+      const pair = new WebSocketPair();
+      pair[1].accept();
+      return new Response(null, { status: 101, webSocket: pair[0] });
+    });
+    const res = await hono.request(
+      `${ORIGIN}/ws`,
+      { headers: { upgrade: 'websocket' } },
+      appEnv('v-1'),
+    );
+    expect(res.status).toBe(101);
+    expect(res.webSocket).not.toBeNull();
+    expect(res.headers.has('x-passbook-build')).toBe(false);
+  });
+
+  it('strips Range and If-Range before fetching the shell', async () => {
+    const seen: Headers[] = [];
+    const e = appEnv('v-1');
+    (e as { ASSETS: unknown }).ASSETS = {
+      fetch: async (req: Request) => {
+        seen.push(req.headers);
+        return new Response(PAGE, { headers: { 'content-type': 'text/html' } });
+      },
+    };
+    const res = await app.request(
+      `${ORIGIN}/login`,
+      { headers: { range: 'bytes=0-9', 'if-range': '"abc"' } },
+      e,
+    );
+    expect(res.status).toBe(200);
+    expect(seen[0]?.has('range')).toBe(false);
+    expect(seen[0]?.has('if-range')).toBe(false);
+  });
+
   it('puts the support code in the base log fields', async () => {
     const bases: Record<string, unknown>[] = [];
     const logged = new Hono<AppBindings>();
