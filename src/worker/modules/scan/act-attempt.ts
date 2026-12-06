@@ -196,7 +196,7 @@ export async function attempt(
           ...stopFor(action),
           countMiss: evaluated.reason === 'not_found' || evaluated.reason === 'code_replaced',
           quadMiss:
-            evaluated.reason === 'not_found' &&
+            (evaluated.reason === 'not_found' || evaluated.reason === 'code_replaced') &&
             (await typedQuadRefs(ctx.env, actor.orgId, actor.mode, req.input)).length > 0,
         },
         evaluated,

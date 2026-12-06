@@ -29,6 +29,7 @@ import {
   findCandidates,
   matchesEvent,
 } from './resolve-candidates.ts';
+import { countNotFound, inputMatch } from './resolve-passless-read.ts';
 import { ROLE_RANK } from './rules.ts';
 import { assertReadMatches, identifyRead, type ReadIdentity, refusedRead } from './tags-sun.ts';
 
@@ -150,7 +151,13 @@ export async function cardPass(
       c.pass.deletedAt === null &&
       candidateCredentialSnapshotValid(c),
   );
-  if (inMode.length === 0) throw notFound();
+  if (inMode.length === 0) {
+    // A typed QuadCode that names nothing counts against the device and the org, as at the door.
+    const match = await inputMatch(ctx, actor, input, refs);
+    if (match && 'quadRefs' in match && match.quadRefs?.length)
+      await countNotFound(ctx, actor, match, refs.credentialTombstoneRefs);
+    throw notFound();
+  }
   const taken = inMode.filter((c) => accepts(actor, c.pass) && matchesEvent(actor, c.pass));
   const [one, ...rest] = taken;
   if (!one)
