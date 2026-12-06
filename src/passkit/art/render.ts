@@ -174,7 +174,7 @@ export function renderLiveCodeArtwork(req: LiveCodeArtwork, scale: 2 | 3): Uint8
 /** A legacy front's thumbnail is at most 90x90 pt: 270 px at @3x. */
 export const THUMBNAIL_MAX_PIXELS = 270 * 270;
 
-const opaque = (img: Rgba): boolean => {
+export const opaque = (img: Rgba): boolean => {
   for (let i = 3; i < img.data.length; i += 4) if (img.data[i] !== 255) return false;
   return true;
 };

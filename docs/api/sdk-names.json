@@ -2907,6 +2907,18 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanPracticeKitReset": {
+    "resource": "terminal.practice",
+    "method": "reset",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanPracticeKitSync": {
+    "resource": "terminal.practice",
+    "method": "sync",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.putScanDraft": {
     "resource": "terminal.draft",
     "method": "set",
@@ -2918,6 +2930,18 @@
     "method": "savePush",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scanners.getScanPracticeKitsBySessionId": {
+    "resource": "scanners.practice",
+    "method": "retrieveKit",
+    "sdk": false,
+    "reason": "Console only: practice runs as a person in Test; a key never runs it."
+  },
+  "scanners.getScanPracticeKitsBySessionIdStaffByStaffIdHistory": {
+    "resource": "scanners.practice",
+    "method": "listHistory",
+    "sdk": false,
+    "reason": "Console only: practice runs as a person in Test; a key never runs it."
   },
   "scanners.getScanSetups": {
     "resource": "scanSetups",
@@ -2980,6 +3004,18 @@
   "scanners.patchScanningSessionsByIdDevicesByDeviceId": {
     "resource": "scanningSessions.devices",
     "method": "update"
+  },
+  "scanners.postScanPracticeKits": {
+    "resource": "scanners.practice",
+    "method": "syncKit",
+    "sdk": false,
+    "reason": "Console only: practice runs as a person in Test; a key never runs it."
+  },
+  "scanners.postScanPracticeKitsBySessionIdStaffByStaffIdReset": {
+    "resource": "scanners.practice",
+    "method": "reset",
+    "sdk": false,
+    "reason": "Console only: practice runs as a person in Test; a key never runs it."
   },
   "scanners.putScanningSessionsByIdDevicesByDeviceIdNetwork": {
     "resource": "scanningSessions.devices",
