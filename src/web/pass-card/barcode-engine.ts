@@ -1,5 +1,6 @@
-/** The encoders are large: the browser loads them on demand, the Worker registers them up front. */
-export type ToSvg = (options: Record<string, unknown>) => string;
+import type { ToSvg } from '../../shared/barcode-drawing.ts';
+
+export type { ToSvg };
 
 let engine: ToSvg | undefined;
 let loading: Promise<ToSvg> | undefined;

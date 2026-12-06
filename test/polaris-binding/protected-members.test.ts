@@ -142,11 +142,12 @@ describe('setProtectedMember: admin', () => {
     ).resolves.toMatchObject({ result: 'added' });
   });
 
-  it('does not let a member of the admin group be edited through apply', async () => {
+  it('lets a member of the admin group have roles edited through apply, never an org group', async () => {
     const s = await world({}, { groups: ['g-dev', 'g-admins'] });
-    await expect(s.api.apply('u1', { remove: ['developer'] }, ctx())).rejects.toThrow(
-      /^IDP_REFUSED/,
-    );
+    await expect(s.api.apply('u1', { remove: ['developer'] }, ctx())).resolves.toMatchObject({
+      removed: ['developer'],
+    });
+    expect(s.pocket.s.users.get('u1')?.groups).toEqual(['g-admins']);
   });
 });
 

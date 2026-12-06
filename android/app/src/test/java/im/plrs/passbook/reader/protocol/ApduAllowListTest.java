@@ -52,7 +52,7 @@ public class ApduAllowListTest {
         for (int i = 0; i < list.length(); i++) {
             JSONObject v = list.getJSONObject(i);
             Options options = new Options(v.optBoolean("passThrough", true), v.optString("chip", "unknown"),
-                v.has("ccSize") ? v.getInt("ccSize") : null, lock(v), null);
+                v.has("ccSize") ? v.getInt("ccSize") : null, lock(v), null, v.optBoolean("versionPending", false));
             assertEquals("apdu " + v, v.getBoolean("allowed"),
                 ApduAllowList.isApduAllowed(v.getString("apdu"), Intent.of(v.getString("intent")), options));
         }
@@ -94,6 +94,23 @@ public class ApduAllowListTest {
                 boolean got = ApduAllowList.isApduAllowed(step.getString("apdu"), Intent.WRITE, new Options(true, "unknown", null, TagLock.NONE, gate));
                 assertEquals(seq.getString("name") + " step " + (s + 1), step.getBoolean("allowed"), got);
                 if (step.getBoolean("allowed")) gate = ApduAllowList.observe(gate, step.getString("apdu"), step.getString("resp"));
+            }
+        }
+    }
+
+    @Test public void everyVersionSequence() throws Exception {
+        JSONArray list = vectors.getJSONArray("versionSeq");
+        assertTrue(list.length() > 0);
+        for (int i = 0; i < list.length(); i++) {
+            JSONObject seq = list.getJSONObject(i);
+            KeyGate keys = new KeyGate();
+            JSONArray steps = seq.getJSONArray("steps");
+            for (int s = 0; s < steps.length(); s++) {
+                JSONObject step = steps.getJSONObject(s);
+                String apdu = step.getString("apdu");
+                boolean got = ApduAllowList.isApduAllowed(apdu, Intent.READ, new Options(true, "unknown", null, TagLock.NONE, null, keys.versionPending()));
+                assertEquals(seq.getString("name") + " step " + (s + 1), step.getBoolean("allowed"), got);
+                if (got) keys.observeRead(apdu, step.getString("resp")); else keys.clearPending();
             }
         }
     }

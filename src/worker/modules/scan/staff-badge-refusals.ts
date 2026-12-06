@@ -57,3 +57,10 @@ export async function auditBadgeRefusal(
     });
   });
 }
+
+/** A refused see-desk approval: the cause goes to the audit row, never to the screen. */
+export const auditApprovalRefused = (
+  ctx: ServiceContext,
+  actor: ScanActor,
+  refusal: { code: string; cause: string },
+) => auditBadgeRefusal(ctx, actor, 'scan.kiosk.approval_refused', refusal);

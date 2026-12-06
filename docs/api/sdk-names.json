@@ -2901,6 +2901,12 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.getScanPracticeKitCodes": {
+    "resource": "terminal.practice",
+    "method": "list",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanPracticeKitReset": {
     "resource": "terminal.practice",
     "method": "reset",
@@ -3010,6 +3016,12 @@
     "method": "reset",
     "sdk": false,
     "reason": "Console only: practice runs as a person in Test; a key never runs it."
+  },
+  "scanners.putScanningSessionsByIdRequirePractice": {
+    "resource": "scanningSessions",
+    "method": "setRequirePractice",
+    "sdk": false,
+    "reason": "Console only: a person sets whether staff must practise; a key cannot."
   },
   "scanners.putScanningSessionsByIdDevicesByDeviceIdNetwork": {
     "resource": "scanningSessions.devices",
@@ -3881,6 +3893,18 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanKioskApprove": {
+    "resource": "terminal.kiosk",
+    "method": "approve",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanKioskApprovePin": {
+    "resource": "terminal.kiosk",
+    "method": "approvePin",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanKioskLookup": {
     "resource": "terminal.kiosk",
     "method": "lookup",
@@ -4161,6 +4185,14 @@
     "resource": "scanningSessions",
     "method": "downloadDoorGuide"
   },
+  "scanners.postScanningSessionsByIdStaffKitPocketCards": {
+    "resource": "scanningSessions",
+    "method": "downloadPocketCards"
+  },
+  "scanners.postScanningSessionsByIdStaffKitLobbyCard": {
+    "resource": "scanningSessions",
+    "method": "downloadLobbyCard"
+  },
   "scanners.postScanningSessionsByIdDevicesByDeviceIdType": {
     "resource": "scanningSessions.devices",
     "method": "setType"
@@ -4312,5 +4344,17 @@
     "method": "remove",
     "sdk": false,
     "reason": "Platform administration by a signed-in person with a step-up, not an integration."
+  },
+  "scan.getScanAcceptedPasses": {
+    "resource": "terminal.acceptedPasses",
+    "method": "list",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.getScanAcceptedPassesByTemplateIdAssetsByName": {
+    "resource": "terminal.acceptedPasses",
+    "method": "download",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
   }
 }

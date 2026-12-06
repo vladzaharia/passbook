@@ -86,6 +86,7 @@ public final class Ev2ZeroKeyTest {
         Rig rig = new Rig(true);
         rig.arm(Intent.PROGRAM);
         rig.card.poll(true);
+        rig.slot.sent.clear();
         rig.slot.answers.put("9071000002000000", hex(encrypt(key, rndB)) + "91AF");
         return rig;
     }
@@ -119,6 +120,7 @@ public final class Ev2ZeroKeyTest {
         Rig rig = new Rig(true);
         rig.arm(Intent.PROGRAM);
         rig.card.poll(true);
+        rig.slot.sent.clear();
         rig.send("a1", "90AF000020" + hex(encrypt(ZERO, concat(rndA, rotl(rndB)))) + "00");
         assertTrue(rig.out.lastRefused);
         assertEquals(0, rig.slot.sent.size());
@@ -168,6 +170,7 @@ public final class Ev2ZeroKeyTest {
                 sent.add(ApduAllowList.hex(apdu));
                 return unhex(answers.remove(0));
             }, "ntag213", 18));
+            session.holdResult("m1", 2, new TagHold.Verdict(null, TagLock.NONE, 61_000L, null, null), 1_000L);
             for (List<JSONObject> op : ops(c.getJSONArray("steps"))) {
                 int before = sent.size(), expected = 0;
                 List<String> apdus = new ArrayList<>();

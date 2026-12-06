@@ -36,7 +36,7 @@ export const staffListStmt = (db: Db, orgId: string) =>
   stmt(
     db,
     `SELECT id, name, CASE WHEN role IN ('manager', 'desk') THEN role END AS role FROM scan_staff
-     WHERE org_id = ? AND disabled_at IS NULL ORDER BY name COLLATE NOCASE, id LIMIT ?`,
+     WHERE org_id = ? AND disabled_at IS NULL AND practice = 0 ORDER BY name COLLATE NOCASE, id LIMIT ?`,
     [orgId, STAFF_ROSTER_LIMIT + 1],
   );
 
@@ -46,7 +46,7 @@ export const staffSearchStmt = (db: Db, orgId: string, q: string) => {
   return stmt(
     db,
     `SELECT id, name FROM scan_staff
-     WHERE org_id = ? AND disabled_at IS NULL AND ${match.sql}
+     WHERE org_id = ? AND disabled_at IS NULL AND practice = 0 AND ${match.sql}
      ORDER BY name COLLATE NOCASE, id LIMIT ?`,
     [orgId, ...match.params, STAFF_SEARCH_LIMIT],
   );

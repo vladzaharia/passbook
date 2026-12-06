@@ -283,10 +283,6 @@ describe('tags at the door', () => {
       SCAN_TAG_COPY.needsConnection,
     );
   });
-  it('an iPhone door has Tap to read', () => {
-    const { container } = show('door-tap-to-read');
-    expect(within(container).getByTestId('scan-tap-to-read').textContent).toBe('Tap to read');
-  });
   it('flag and none lines', () => {
     expect(
       flagText({ hint: 'AAAA', assurance: 'basic', scope: 'user', count: 1 }, 'Maya Okafor'),

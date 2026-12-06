@@ -10,6 +10,7 @@ const invitation = (over: Record<string, unknown>) => ({
   groups: ['g1'],
   developer: true,
   support: false,
+  platformAdmin: false,
   personal: true,
   org: { mode: 'new', id: null, name: 'Penguin Works', roles: ['org_admin'] },
   state: 'pending',
@@ -38,6 +39,7 @@ const idp = {
   lastScimAt: null,
   drift: {},
   breakerOpen: false,
+  protectedMembers: true,
 };
 
 function setup(calls: string[]) {

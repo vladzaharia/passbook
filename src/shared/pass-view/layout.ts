@@ -23,6 +23,17 @@ export interface StyleChoice {
   fields: PassFields;
 }
 
+/** An event ticket Wallet draws as a poster on every target: scheme, NFC and the poster semantics. */
+export function isPosterEventOnEveryTarget(pass: PassJson): boolean {
+  const schemes = Array.isArray(pass.preferredStyleSchemes) ? pass.preferredStyleSchemes : [];
+  return (
+    schemes.includes('posterEventTicket') &&
+    pass.nfc !== undefined &&
+    pass.nfc !== null &&
+    hasPosterEventSemantics(pass)
+  );
+}
+
 /** Pick the style Wallet would draw on this target. Undefined when the pass declares none. */
 export function chooseStyle(pass: PassJson, target: PassTarget): StyleChoice | undefined {
   const poster = pass.posterGeneric;
@@ -232,7 +243,7 @@ export function buildLayout(
     auxiliary,
     footer,
     back,
-    additionalInfo,
+    additionalInfo: choice.style === 'posterGeneric' || choice.poster ? additionalInfo : [],
     overflow,
     ...(barcode ? { barcode } : {}),
     actions: target === 'ios27' && !choice.poster ? actions(pass) : [],

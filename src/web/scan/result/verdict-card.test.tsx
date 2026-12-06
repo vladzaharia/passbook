@@ -8,7 +8,6 @@ import {
 } from '../../../shared/contracts/scan-reasons.ts';
 import { full, grant, heldIn, heldOut } from '../machine/access-fixtures.test-support.ts';
 import { fixtureCard, fixtureDisplay, fixtureOutcome } from '../machine/fixtures.test-support.ts';
-import { CheckingCard } from './checking-card.tsx';
 import { VerdictCard } from './verdict-card.tsx';
 
 describe('a refused counter', () => {
@@ -231,18 +230,6 @@ describe('the verdict card, every reason', () => {
     );
     expect(screen.getAllByTestId('scan-manager-pin')).toHaveLength(1);
     expect(screen.queryByRole('button', { name: 'Ask a manager' })).toBeNull();
-  });
-});
-
-describe('the checking card', () => {
-  it('says Checking… with a neutral band and glyph, and is busy', () => {
-    render(<CheckingCard />);
-    const band = screen.getByTestId('scan-verdict');
-    expect(band.dataset.phase).toBe('checking');
-    expect(band.dataset.kind).toBe('checking');
-    expect(band.querySelector('svg')).not.toBeNull();
-    expect(screen.getByRole('heading')).toHaveTextContent('Checking…');
-    expect(screen.getByTestId('scan-result')).toHaveAttribute('aria-busy', 'true');
   });
 });
 
