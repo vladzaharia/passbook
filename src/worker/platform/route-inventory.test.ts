@@ -345,6 +345,7 @@ const HOLDER_ROUTES = [
   'DELETE /api/v1/me/passes/:id',
   'DELETE /api/v1/me/sessions/:id',
   'GET /api/v1/developer/access',
+  'GET /api/v1/me/access',
   'GET /api/v1/me/approvals',
   'GET /api/v1/me/approvals/:id',
   'GET /api/v1/me/badges',
