@@ -7,7 +7,7 @@ import { formatDay } from '@/web/lib/format.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import { MetaLink, RowActions, StatusPill } from '@/web/ui/index.ts';
 import { ModePill } from '@/web/ui/layout/mode-pill.tsx';
-import { ROLE_LABELS } from '../orgs/org-roles.ts';
+import { RoleSummary } from '@/web/ui/roles/index.ts';
 import { keyReach } from './key-kind-fields.ts';
 import { KeyNameLink } from './key-name-link.tsx';
 import { type ApiKey, keyState, SCOPE_LABEL } from './queries.ts';
@@ -118,12 +118,21 @@ export function keyColumns({
       id: 'scopes',
       cell: ({ row }) => {
         const { roles, scopes: held } = row.original;
-        const scopes = [
-          ...roles.map((r) => ROLE_LABELS[r]),
-          ...held.map((s) => SCOPE_LABEL[s] ?? s),
-        ].join(', ');
+        if (roles.length)
+          return (
+            <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+              <RoleSummary roles={roles} />
+              {held.length ? (
+                <span className="whitespace-nowrap text-xs text-fg-muted">
+                  {held.length} {held.length === 1 ? 'scope' : 'scopes'}
+                </span>
+              ) : null}
+            </span>
+          );
         return (
-          <span className="block max-w-72 whitespace-normal break-words text-fg">{scopes}</span>
+          <span className="block max-w-72 whitespace-normal break-words text-fg">
+            {held.map((s) => SCOPE_LABEL[s] ?? s).join(', ')}
+          </span>
         );
       },
     },

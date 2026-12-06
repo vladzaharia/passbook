@@ -234,6 +234,7 @@ describe('presentation barcode', () => {
       mode: 'live',
       expiresAt: null,
       rolling: false,
+      livePaint: null,
       barcode: {
         format: 'PKBarcodeFormatCode128',
         bcid: 'code128',
