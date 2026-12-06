@@ -139,19 +139,23 @@ export function scanActorChecks(actor: ScanActor, input: ScanChecksInput): Check
             { auth_epoch: epochs.staff.auth, disabled_at: null },
             'staff',
           ),
-          exactlyOne(
-            'scanners',
-            {
-              id: scanner.id,
-              staff_id: actor.staff.id,
-              staff_auth_epoch: epochs.staff.auth,
-              staff_seen_at: gt(input.now - staffLimitsOf(scanner.deviceRole).idleMs - 1),
-            },
-            undefined,
-            'staff',
-          ),
-          bindingNotEnded(scanner.id, input.now, scanner.deviceRole),
         );
+        // A one-act approver holds no binding on the device: its staff row is the whole check.
+        if (!epochs.staff.oneAct)
+          checks.push(
+            exactlyOne(
+              'scanners',
+              {
+                id: scanner.id,
+                staff_id: actor.staff.id,
+                staff_auth_epoch: epochs.staff.auth,
+                staff_seen_at: gt(input.now - staffLimitsOf(scanner.deviceRole).idleMs - 1),
+              },
+              undefined,
+              'staff',
+            ),
+            bindingNotEnded(scanner.id, input.now, scanner.deviceRole),
+          );
       }
       // No staff was derived: the device must still have no valid binding (none, expired or disabled).
       // A kiosk is exempt (K-D4): its own acts run as the device (`kioskPrincipal`), whoever is signed

@@ -3,7 +3,8 @@ import type { ScanActor } from './actor.ts';
 /** Epochs read in the same row reads that verified the credential and the derived configuration. */
 export interface ScanAuthorityEpochs {
   scanner?: { id: string; credential: number; config: number };
-  staff?: { id: string; auth: number };
+  /** `oneAct`: a person approving one act at a kiosk, bound to no sign-in; the staff row is still checked. */
+  staff?: { id: string; auth: number; oneAct?: true };
   session?: { id: string; config: number };
   events: Record<string, number>;
 }
