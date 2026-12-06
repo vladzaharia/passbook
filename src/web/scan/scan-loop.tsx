@@ -211,6 +211,7 @@ export function ScanLoop({
               nfcOn: bar.nfcOn,
               recent: stripOf(last, false, now),
               onAction: bar.onCamera,
+              desk: operator,
             }}
             out={handheld && access.direction?.value === 'out'}
           />

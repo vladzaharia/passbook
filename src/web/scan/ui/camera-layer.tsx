@@ -11,6 +11,8 @@ export interface StageProps {
   nfcOn: boolean;
   recent?: StageRecent | null;
   onAction?: () => void;
+  /** An Operator desk: with no camera it has none to turn on, so no stage stands in for it. */
+  desk?: boolean;
 }
 const NO_INPUTS: BarControls = { camera: 'off', nfc: null, type: false, reader: false };
 
@@ -79,7 +81,7 @@ export function CameraLayer({
             <p className="scan-live-pill">{checking ? 'Checking…' : SCAN_HANDHELD_COPY.aimOut}</p>
           ) : null}
         </div>
-      ) : (
+      ) : stage?.desk && stage.controls.camera === null ? null : (
         <CameraOffStage
           status={status}
           controls={stage?.controls ?? NO_INPUTS}

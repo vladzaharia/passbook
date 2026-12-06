@@ -16,7 +16,7 @@ const FULL: BarFacts = {
   type: true,
 };
 
-const CASES: Record<string, { facts: BarFacts; nfcOn?: boolean }> = {
+const CASES: Record<string, { facts: BarFacts; nfcOn?: boolean; desk?: boolean }> = {
   all: { facts: FULL },
   'nfc-android-off': { facts: FULL, nfcOn: false },
   'nfc-ios': { facts: { ...FULL, nfc: { ...FULL.nfc, device: 'sheet' } } },
@@ -27,12 +27,22 @@ const CASES: Record<string, { facts: BarFacts; nfcOn?: boolean }> = {
   'off-denied': { facts: { ...FULL, camera: 'blocked' } },
   'off-busy': { facts: { ...FULL, camera: 'unavailable' } },
   'off-ios': { facts: { ...FULL, camera: 'disabled', nfc: { ...FULL.nfc, device: 'sheet' } } },
+  'operator-none': {
+    facts: {
+      ...FULL,
+      hasCamera: false,
+      camera: 'off',
+      nfc: { ...FULL.nfc, device: null },
+      reader: { paired: false, plan: true },
+    },
+    desk: true,
+  },
   'off-none': {
     facts: { ...FULL, hasCamera: false, camera: 'off', nfc: { ...FULL.nfc, enabled: false } },
   },
 };
 
-export const BAR_CASES = Object.keys(CASES);
+export const barCase = (c: string | null) => (c && c in CASES ? c : 'all');
 
 export function BarVisual({ scenario }: { scenario: string }) {
   const c = CASES[scenario] ?? CASES.all;
@@ -68,9 +78,14 @@ export function BarVisual({ scenario }: { scenario: string }) {
             nfcOn: c?.nfcOn ?? true,
             recent: { title: 'Anna Park', meta: 'Checked in · 7:44 PM' },
             onAction: noop,
+            ...(c?.desk ? { desk: true } : {}),
           }}
         />
       }
     />
   );
 }
+
+/** The case a gallery URL names, or the default. */
+export const pick = <T extends string>(l: readonly T[], v: string | null, d: T) =>
+  l.find((c) => c === v) ?? d;

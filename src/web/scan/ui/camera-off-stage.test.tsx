@@ -55,11 +55,9 @@ describe('the camera-off stage', () => {
 
   it('lists the inputs that still read, and NFC tap to read on an iPhone', () => {
     const { rerender } = render(<CameraOffStage status="disabled" controls={controls()} nfcOn />);
-    expect(screen.getByTestId('stage-inputs').textContent).toBe('Reader · NFC · Type');
+    expect(screen.getByTestId('stage-inputs').textContent).toBe('ReaderNFCType');
     rerender(<CameraOffStage status="disabled" controls={controls({ nfc: 'read' })} nfcOn />);
-    expect(screen.getByTestId('stage-inputs').textContent).toBe(
-      'Reader · NFC (tap to read) · Type',
-    );
+    expect(screen.getByTestId('stage-inputs').textContent).toBe('ReaderNFC (tap to read)Type');
     rerender(
       <CameraOffStage
         status="disabled"

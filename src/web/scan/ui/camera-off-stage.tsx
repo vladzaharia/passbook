@@ -63,7 +63,9 @@ export function CameraOffStage({
       aria-hidden={hidden || undefined}
       data-hidden={hidden || undefined}
     >
-      <Glyph size={48} aria-hidden />
+      <span className="scan-off-ring">
+        <Glyph size={36} aria-hidden />
+      </span>
       <p className="scan-off-title">
         {state === 'none'
           ? C.stage.none.title
@@ -71,15 +73,17 @@ export function CameraOffStage({
             ? C.stage.starting
             : words?.title}
       </p>
-      {words && onAction ? (
-        <Button variant="secondary" onClick={onAction}>
-          {words.action}
-        </Button>
-      ) : null}
       {inputs.length > 0 ? (
         <p className="scan-off-inputs" data-testid="stage-inputs">
-          {inputs.join(' · ')}
+          {inputs.map((i) => (
+            <span key={i}>{i}</span>
+          ))}
         </p>
+      ) : null}
+      {words && onAction ? (
+        <Button variant="primary" onClick={onAction}>
+          {words.action}
+        </Button>
       ) : null}
       {recent ? (
         <div className="scan-off-recent" data-testid="stage-recent">

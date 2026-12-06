@@ -17,6 +17,28 @@ export interface BarFacts {
   reader: { paired: boolean; plan: boolean };
   /** Manual entry is allowed. */
   type: boolean;
+  /** Another scanner feeds this device's scans (an Operator linked to a Scanner). */
+  linked?: boolean;
+}
+
+/** The ways a device takes input, as the bar shows them. Pure: the contract derives `ways` from this. */
+export interface Ways {
+  camera: boolean;
+  nfc: boolean;
+  reader: boolean;
+  typed: boolean;
+  linked: boolean;
+}
+
+export function waysOf(f: BarFacts): Ways {
+  const c = barControlsOf(f);
+  return {
+    camera: c.camera !== null,
+    nfc: c.nfc !== null,
+    reader: c.reader,
+    typed: c.type,
+    linked: f.linked === true,
+  };
 }
 
 export type CameraControl = 'on' | 'off' | 'unavailable';

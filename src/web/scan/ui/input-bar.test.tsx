@@ -2,7 +2,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { BarControls } from './bar-controls.tsx';
-import { type BarFacts, barControlsOf, nfcEnabled } from './input-controls.ts';
+import { CameraLayer } from './camera-layer.tsx';
+import { type BarFacts, barControlsOf, nfcEnabled, waysOf } from './input-controls.ts';
 
 const facts = (over: Partial<BarFacts> = {}): BarFacts => ({
   hasCamera: true,
@@ -72,6 +73,61 @@ describe('the input bar controls show only when they work', () => {
     bar({ hasCamera: false, nfc: { plan: false, enabled: false, device: null } });
     expect(screen.queryByTestId('bar-camera')).toBeNull();
     expect(screen.getByTestId('bar-controls').children).toHaveLength(2);
+  });
+
+  it('an Operator desk with no camera, reader or NFC shows only the typed field: no stage, no reticle, no chip', () => {
+    const controls = barControlsOf(
+      facts({
+        hasCamera: false,
+        camera: 'off',
+        nfc: { plan: true, enabled: true, device: null },
+        reader: { paired: false, plan: true },
+      }),
+    );
+    render(
+      <>
+        <BarControls
+          controls={controls}
+          nfcOn
+          onCamera={vi.fn()}
+          onNfc={vi.fn()}
+          onType={vi.fn()}
+          onReader={vi.fn()}
+        />
+        <CameraLayer
+          videoRef={{ current: null }}
+          status="off"
+          checking={false}
+          result={false}
+          stage={{ controls, nfcOn: true, desk: true }}
+        />
+      </>,
+    );
+    expect(screen.getByTestId('bar-controls').children).toHaveLength(1);
+    expect(screen.getByTestId('bar-type')).toBeTruthy();
+    expect(screen.queryByTestId('camera-off-stage')).toBeNull();
+    expect(document.querySelector('.scan-reticle')).toBeNull();
+    expect(screen.queryByTestId('reader-chip')).toBeNull();
+  });
+
+  it('waysOf reports the visible inputs, with no React involved', () => {
+    expect(waysOf(facts())).toEqual({
+      camera: true,
+      nfc: true,
+      reader: true,
+      typed: true,
+      linked: false,
+    });
+    expect(
+      waysOf(
+        facts({
+          hasCamera: false,
+          nfc: { plan: false, enabled: true, device: 'continuous' },
+          reader: { paired: true, plan: false },
+          linked: true,
+        }),
+      ),
+    ).toEqual({ camera: false, nfc: false, reader: false, typed: true, linked: true });
   });
 
   it('renders nothing when no control works', () => {
