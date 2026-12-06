@@ -321,7 +321,7 @@ describe('nextChapter', () => {
 
   it('leaving the last reachable chapter finishes', () => {
     const s = lessonReducer(start(PLAN, { chapter: 2 }), { type: 'nextChapter' });
-    expect(s).toMatchObject({ phase: 'finished', outcome: 'done', left: [2] });
+    expect(s).toMatchObject({ phase: 'finished', outcome: 'quiet', left: [2] });
   });
 });
 
@@ -362,5 +362,19 @@ describe('derived values', () => {
     expect(locate(PLAN, 99)).toEqual({ chapter: 2, step: 1 });
     expect(locate(PLAN, -1)).toEqual({ chapter: 0, step: 0 });
     expect(locate([], 3)).toEqual({ chapter: 0, step: 0 });
+  });
+});
+
+describe('a lesson skipped end to end', () => {
+  it('finishes quiet, not done', () => {
+    const plan = [
+      { steps: 1, blocked: false },
+      { steps: 1, blocked: false },
+    ];
+    const s = run(
+      [{ type: 'found', route }, { type: 'skip' }, { type: 'found', route }, { type: 'skip' }],
+      start(plan),
+    );
+    expect(s).toMatchObject({ phase: 'finished', outcome: 'quiet', left: [0, 1], done: [] });
   });
 });

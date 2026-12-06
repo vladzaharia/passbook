@@ -2,13 +2,13 @@ import type { LessonContext } from '../../../shared/contracts/tours.ts';
 import type { LessonDefinition, LessonStep } from '../../../shared/tours/lesson-types.ts';
 import { entityKinds, evaluate, type Mark, type Snapshot } from './evaluate.ts';
 import { toView } from './lesson-view.ts';
-import { IDLE, type LessonAction, lessonReducer } from './machine.ts';
+import { IDLE, type LessonAction, lessonReducer, type RouteRef } from './machine.ts';
 import { createObserver, type Observer } from './observe.ts';
 import { findTarget, labelOf, watchDom } from './probes.ts';
 import { progressFor, rowAt } from './progress-writes.ts';
 import {
+  afterClick,
   firstRoute,
-  onAnchor,
   onLessonRoute,
   routeKey,
   seekGaveUp,
@@ -51,6 +51,8 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
   let collapsed = false;
   let made: Made[] = [];
   let clicked = new Set<string>();
+  /** The page a click on the step's own control led to: seen as part of the step. */
+  let reanchor: RouteRef | null = null;
   let pressedNext = false;
   let view: LessonView | null = null;
   let seekTimer: ReturnType<typeof setTimeout> | null = null;
@@ -97,6 +99,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
     clearTimers();
     if (prev.phase === 'idle' || prev.chapter !== state.chapter || prev.step !== state.step) {
       clicked = new Set();
+      reanchor = null;
       pressedNext = false;
       hintOpen = false;
     }
@@ -122,22 +125,20 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
       if (findTarget(current.target, root).length) dispatch({ type: 'found', route: here });
     } else if (state.phase === 'step') {
       const check = checkOf(current);
-      const snap = buildSnapshot(deps, root, {
-        check,
-        context,
-        made,
-        clicked,
-        next: pressedNext,
-      });
+      const snap = buildSnapshot(deps, root, { check, context, made, clicked, next: pressedNext });
       const verdict = evaluate(check, snap);
       if (verdict.ok) {
         remember(verdict.marks, snap);
         dispatch({ type: 'passed' });
-      } else if (wandered(current, state.anchor, here, clicked)) {
-        dispatch({ type: 'route', ok: false });
+      } else {
+        reanchor = afterClick(state.anchor, reanchor, here, clicked.has(current.target));
+        if (wandered(current, [state.anchor, reanchor], here))
+          dispatch({ type: 'route', ok: false });
       }
     } else if (state.phase === 'wrongTurn') {
-      const back = state.anchor ? onAnchor(state.anchor, here) : onLessonRoute(def.routes, here);
+      const back = state.anchor
+        ? !wandered(current, [state.anchor, reanchor], here)
+        : onLessonRoute(def.routes, here);
       if (back) dispatch({ type: 'route', ok: true });
     } else if (state.phase === 'passed' && current.kind === 'point') {
       dispatch({ type: 'advance' });
@@ -265,7 +266,9 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
       },
       back() {
         if (state.phase === 'wrongTurn') {
-          const to = state.anchor ?? (def ? firstRoute(def.routes) : null);
+          const to =
+            state.anchor ??
+            (def ? firstRoute(def.routes, deps.route.current(), deps.scope()?.orgId) : null);
           if (to) deps.navigate?.(to);
         }
         dispatch({ type: 'back' });

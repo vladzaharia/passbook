@@ -182,6 +182,19 @@ describe('off the lesson pages', () => {
     store.stop();
   });
 
+  it('Back with no anchor fills the org into an org route', async () => {
+    go(elsewhere);
+    const navigate = vi.fn();
+    const orgRoute = '/admin/o/$orgId/templates';
+    const store = createLessonStore({ ...deps, navigate });
+    store.start({ ...def, routes: [orgRoute] });
+    await tick(1000);
+    expect(store.getSnapshot()?.phase).toBe('wrongTurn');
+    store.actions.back();
+    expect(navigate).toHaveBeenCalledWith({ id: orgRoute, params: { orgId: 'o1' } });
+    store.stop();
+  });
+
   it('Back with no anchor goes to the first page the lesson teaches', async () => {
     go(elsewhere);
     const navigate = vi.fn();
@@ -241,6 +254,25 @@ describe('wandering from a step', () => {
     go({ id: '/admin/templates/new', params: {} });
     await tick(130);
     expect(store.getSnapshot()?.phase).toBe('step');
+    store.stop();
+  });
+
+  it('a click excuses only the page it led to; wandering on from there is a wrong turn', async () => {
+    html(visible('make'));
+    const store = createLessonStore(deps);
+    const first = def.chapters[0]!;
+    store.start({
+      ...def,
+      chapters: [{ ...first, steps: [first.steps[2]!, first.steps[0]!] }, ...def.chapters.slice(1)],
+    });
+    expect(store.getSnapshot()?.phase).toBe('step');
+    click('make');
+    go({ id: '/admin/templates/new', params: {} });
+    await tick(130);
+    expect(store.getSnapshot()?.phase).toBe('step');
+    go(elsewhere);
+    await tick(130);
+    expect(store.getSnapshot()?.phase).toBe('wrongTurn');
     store.stop();
   });
 

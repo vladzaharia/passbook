@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  afterClick,
   firstRoute,
   onAnchor,
   onLessonRoute,
@@ -41,31 +42,48 @@ describe('onLessonRoute', () => {
 });
 
 describe('wandered', () => {
-  const step = { target: 'go' };
-  const none = new Set<string>();
+  const step = {};
   it('is false with no anchor', () => {
-    expect(wandered(step, null, at('/b'), none)).toBe(false);
+    expect(wandered(step, [null, null], at('/b'))).toBe(false);
   });
-  it('is true off the anchor, false on it', () => {
-    expect(wandered(step, at('/a'), at('/b'), none)).toBe(true);
-    expect(wandered(step, at('/a'), at('/a'), none)).toBe(false);
-  });
-  it('forgives the step own click', () => {
-    expect(wandered(step, at('/a'), at('/b'), new Set(['go']))).toBe(false);
-    expect(wandered(step, at('/a'), at('/b'), new Set(['other']))).toBe(true);
+  it('is true off every anchor, false on any', () => {
+    expect(wandered(step, [at('/a')], at('/b'))).toBe(true);
+    expect(wandered(step, [at('/a')], at('/a'))).toBe(false);
+    expect(wandered(step, [at('/a'), at('/b')], at('/b'))).toBe(false);
+    expect(wandered(step, [at('/a'), at('/b')], at('/c'))).toBe(true);
   });
   it('forgives steps placed where no route owns them', () => {
-    expect(wandered({ ...step, in: 'outside' }, at('/a'), at('/b'), none)).toBe(false);
-    expect(wandered({ ...step, in: 'overlay' }, at('/a'), at('/b'), none)).toBe(false);
-    expect(wandered({ ...step, in: 'dialog' }, at('/a'), at('/b'), none)).toBe(true);
+    expect(wandered({ in: 'outside' }, [at('/a')], at('/b'))).toBe(false);
+    expect(wandered({ in: 'overlay' }, [at('/a')], at('/b'))).toBe(false);
+    expect(wandered({ in: 'dialog' }, [at('/a')], at('/b'))).toBe(true);
+  });
+});
+
+describe('afterClick', () => {
+  it('keeps the page the click led to, once', () => {
+    expect(afterClick(at('/a'), null, at('/b'), true)).toEqual(at('/b'));
+    expect(afterClick(at('/a'), at('/b'), at('/c'), true)).toEqual(at('/b'));
+  });
+  it('does nothing without a click or a move', () => {
+    expect(afterClick(at('/a'), null, at('/b'), false)).toBeNull();
+    expect(afterClick(at('/a'), null, at('/a'), true)).toBeNull();
+    expect(afterClick(null, null, at('/b'), true)).toBeNull();
   });
 });
 
 describe('firstRoute', () => {
-  it('skips routes that need params, and is null when none is left', () => {
-    expect(firstRoute(['/p/$id', '/p'])).toEqual({ id: '/p', params: {} });
-    expect(firstRoute(['/p/$id'])).toBeNull();
-    expect(firstRoute([])).toBeNull();
+  const org = '/admin/o/$orgId/templates';
+  it('fills $orgId from the current page, else from the org', () => {
+    expect(firstRoute([org], at('/x', { orgId: 'o1' }))).toEqual({
+      id: org,
+      params: { orgId: 'o1' },
+    });
+    expect(firstRoute([org], at('/x'), 'o2')).toEqual({ id: org, params: { orgId: 'o2' } });
+  });
+  it('skips a route that still lacks a param, and is null when none is left', () => {
+    expect(firstRoute(['/p/$id', '/p'], at('/x'), 'o1')).toEqual({ id: '/p', params: {} });
+    expect(firstRoute(['/p/$id'], at('/x'), 'o1')).toBeNull();
+    expect(firstRoute([], at('/x'))).toBeNull();
   });
 });
 

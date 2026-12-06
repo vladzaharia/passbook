@@ -113,7 +113,9 @@ export function reachableSteps(s: LessonState): number {
 }
 
 function finish(s: LessonState): LessonState {
-  const outcome = reachableSteps(s) < MIN_REACHABLE ? 'quiet' : 'done';
+  // Skipped end to end (chapters left, none passed) is not done.
+  const skippedAll = s.left.length > 0 && s.done.length === 0;
+  const outcome = reachableSteps(s) < MIN_REACHABLE || skippedAll ? 'quiet' : 'done';
   return { ...s, phase: 'finished', anchor: null, lack: null, outcome };
 }
 
