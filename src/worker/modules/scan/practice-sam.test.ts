@@ -346,7 +346,7 @@ describe('Sam Practice stays out of Live', () => {
     const sam = await findPracticeManager(kit.ctx, kit.org.id);
     await expect(
       run(kit.env.DB, 'UPDATE scan_staff SET practice = 0 WHERE id = ?', [sam.id]),
-    ).rejects.toThrow(/practice is fixed/);
+    ).rejects.toThrow(/scan_staff identity is immutable/);
   });
 
   it('is made again after it is disabled', async () => {

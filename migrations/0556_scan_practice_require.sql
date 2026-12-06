@@ -9,4 +9,4 @@ CREATE UNIQUE INDEX scan_staff_practice_one ON scan_staff (org_id) WHERE practic
 -- `practice` is fixed at insert: flipping it would hide a real manager or make Sam a counted one.
 CREATE TRIGGER scan_staff_practice_fixed BEFORE UPDATE OF practice ON scan_staff
 WHEN NEW.practice IS NOT OLD.practice
-BEGIN SELECT RAISE(ABORT, 'scan_staff.practice is fixed'); END;
+BEGIN SELECT RAISE(ABORT, 'scan_staff identity is immutable'); END;
