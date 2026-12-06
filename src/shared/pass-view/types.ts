@@ -132,6 +132,8 @@ export interface LiveCodeView {
   ink: string;
   /** The Tick's ink on the thumbnail badge's dark plate. */
   badgeInk: string;
+  /** What bakes the mark in: the lockup on poster art, or the badge on the legacy thumbnail. */
+  carrier: 'lockup' | 'badge';
 }
 
 export interface PassView {

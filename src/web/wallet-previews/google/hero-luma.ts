@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
-import { GOOGLE_HERO_LOCKUP, googleHeroLockupBox } from '@/passkit/art/live-code-geometry.ts';
+import {
+  GOOGLE_HERO_LOCKUP,
+  googleHeroLockupBox,
+  meanLumaIn,
+} from '@/passkit/art/live-code-geometry.ts';
 
 /** The browser pieces this needs, typed here because the project that checks this folder has no DOM lib. */
 interface Ctx {
@@ -42,10 +46,7 @@ export function useHeroLuma(src: string, on: boolean): number | null {
         if (!g) return;
         g.drawImage(img, x, y, w, h, 0, 0, c.width, c.height);
         const px = g.getImageData(0, 0, c.width, c.height).data;
-        let sum = 0;
-        for (let i = 0; i < px.length; i += 4)
-          sum += (0.299 * (px[i] ?? 0) + 0.587 * (px[i + 1] ?? 0) + 0.114 * (px[i + 2] ?? 0)) / 255;
-        setValue(sum / (px.length / 4));
+        setValue(meanLumaIn(px, c.width, c.height, { x: 0, y: 0, w: c.width, h: c.height }));
       } catch {
         setValue(null);
       }

@@ -30,7 +30,7 @@
 .wp-g-card > :last-child {
   margin-bottom: 1rem;
 }
-.wp-g-card > .wp-g-hero:last-child {
+.wp-g-card > .wp-g-herobox:last-child {
   margin-bottom: 0;
 }
 .wp-g-top {

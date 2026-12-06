@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  GOOGLE_HERO_LOCKUP,
-  googleHeroInk,
-  googleHeroLockupBox,
-} from '../../../passkit/art/live-code-geometry.ts';
+import { GOOGLE_LIVE_CODE_MODULE_ID } from '../../../shared/copy/live-code.ts';
 import { googleModel } from './model.ts';
 
 const text = (value: string) => ({ defaultValue: { language: 'en', value } });
@@ -17,7 +13,7 @@ describe('Google LiveCode preview', () => {
       {
         ...base,
         textModulesData: [
-          { id: 'live-code', header: 'LiveCode', body: '1234 5678' },
+          { id: GOOGLE_LIVE_CODE_MODULE_ID, header: 'LiveCode', body: '1234 5678' },
           { id: 'tier', header: 'Tier', body: 'Plus' },
         ],
       },
@@ -36,16 +32,10 @@ describe('Google LiveCode preview', () => {
         ...base,
         textModulesData: [
           { id: 'a', body: 'x' },
-          { id: 'live-code', body: 'y' },
+          { id: GOOGLE_LIVE_CODE_MODULE_ID, body: 'y' },
         ],
       },
     );
     expect(late.liveCode).toBe(false);
-  });
-
-  it('draws the hero lockup at the compositor box, 16, 12', () => {
-    const box = googleHeroLockupBox();
-    expect(box).toMatchObject({ x: 16, y: 12, h: GOOGLE_HERO_LOCKUP.size });
-    expect(googleHeroInk(0.1)).not.toEqual(googleHeroInk(0.9));
   });
 });

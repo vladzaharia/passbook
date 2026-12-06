@@ -4,7 +4,16 @@
 import { type LiveCodeNode, liveCodeSvg } from '../../shared/live-code-mark.ts';
 import type { Rgba } from '../stamps/png.ts';
 import { blend, parseColor, type Rgb } from './color.ts';
-import { LIVE_CODE_BADGE, type LiveCodeGround, liveCodeInk } from './live-code-geometry.ts';
+import {
+  GOOGLE_HERO_LOCKUP,
+  googleHeroInk,
+  googleHeroLockupBox,
+  LIVE_CODE_BADGE,
+  type LiveCodeGround,
+  liveCodeBadgeBoxes,
+  liveCodeInk,
+  meanLumaIn,
+} from './live-code-geometry.ts';
 import {
   dashes,
   flattenPath,
@@ -170,24 +179,31 @@ export function drawLiveCodeLockup(img: Rgba, mark: LiveCodeArt): void {
  */
 export function drawLiveCodeBadge(img: Rgba, scale: number, ink: Rgb): void {
   const b = LIVE_CODE_BADGE;
-  const x = img.width / scale - b.inset - b.plate;
-  const y = img.height / scale - b.inset - b.plate;
+  const { plate: p, mark: m } = liveCodeBadgeBoxes({ w: img.width / scale, h: img.height / scale });
   const grid = {
-    gx: Math.floor(x * scale),
-    gy: Math.floor(y * scale),
+    gx: Math.floor(p.x * scale),
+    gy: Math.floor(p.y * scale),
     gw: Math.ceil(b.plate * scale) + 2,
     gh: Math.ceil(b.plate * scale) + 2,
   };
-  const plate = roundRect(x * scale, y * scale, b.plate * scale, b.plate * scale, b.radius * scale);
+  const plate = roundRect(p.x * scale, p.y * scale, p.w * scale, p.h * scale, b.radius * scale);
   const fill = parseColor(b.fill) as Rgb;
   paintCover(img, grid, fillCoverage([plate], grid.gx, grid.gy, grid.gw, grid.gh), fill);
-  const inset = (b.plate - b.mark) / 2;
   drawLiveCode(
     img,
     'mark',
-    { x: (x + inset) * scale, y: (y + inset) * scale, height: b.mark * scale, size: b.mark },
+    { x: m.x * scale, y: m.y * scale, height: m.h * scale, size: b.mark },
     liveCodeInk(ink, 'dark'),
   );
+}
+
+/** The lockup on a Google hero, in place: at the card's 16, 12 in the ink its own backdrop asks for. */
+export function drawGoogleHeroLockup(img: Rgba): void {
+  const s = img.width / GOOGLE_HERO_LOCKUP.cardW;
+  const box = googleHeroLockupBox();
+  const px = { x: box.x * s, y: box.y * s, w: box.w * s, h: box.h * s };
+  const ink = googleHeroInk(meanLumaIn(img.data, img.width, img.height, px));
+  drawLiveCode(img, 'lockup', { x: px.x, y: px.y, height: px.h, size: box.h }, ink);
 }
 
 export { LIVE_CODE_BADGE, type LiveCodeGround, liveCodeInk };

@@ -19,3 +19,6 @@ export const LIVE_CODE_PLACEMENT_COPY = {
   title: 'LiveCode position',
   anchors: { 'top-left': 'Left', 'top-centre': 'Centre', 'top-right': 'Right' },
 } as const;
+
+/** The id of the LiveCode text module: first in a Google pass, and in the preview that mirrors it. */
+export const GOOGLE_LIVE_CODE_MODULE_ID = 'live-code';

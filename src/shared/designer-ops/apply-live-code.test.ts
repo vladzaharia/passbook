@@ -33,9 +33,11 @@ it('refuses an anchor the compositor refuses, with one sentence, and changes not
   const placement = liveCodePlacementOfDoc(low);
   expect(liveCodeClashes({ ...placement, anchor: 'top-left' }).length).toBeGreaterThan(0);
   const why = liveCodeAnchorRefusal(low, 'top-left');
+  expect(liveCodeClashes({ ...placement, anchor: 'top-left' })[0]).toBe('plate');
   expect(why).toBe(
-    LIVE_CODE_CLASH_COPY[liveCodeClashes({ ...placement, anchor: 'top-left' })[0] as 'plate'],
+    'The LiveCode lockup overlaps the title or barcode, so keep its bottom above 106 pt.',
   );
+  expect(why).toBe(LIVE_CODE_CLASH_COPY.plate);
   expect(why?.split(/[.!?]\s/).length).toBe(1);
   expect(applyOp(low, { op: 'live-code', anchor: 'top-left' })).toBe(low);
   expect(liveCodeBox(placement).h).toBeGreaterThan(0);

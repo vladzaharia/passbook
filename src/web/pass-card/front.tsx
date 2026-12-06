@@ -39,7 +39,8 @@ function Code({ layout }: { layout: LayoutView }) {
 /** The thumbnail; a rolling pass's carries the LiveCode badge, as its baked art does. */
 function Thumb({ view }: { view: PassView }) {
   if (!view.images.thumbnail) return null;
-  if (!view.liveCode) return <Img image={view.images.thumbnail} className="pc-thumb" />;
+  if (view.liveCode?.carrier !== 'badge')
+    return <Img image={view.images.thumbnail} className="pc-thumb" />;
   return (
     <span className="pc-thumb-box">
       <Img image={view.images.thumbnail} className="pc-thumb" />
@@ -180,7 +181,9 @@ function Poster({ view, layout }: Props) {
     <>
       <Img image={art} className="pc-poster-blur" />
       <Img image={view.images.artwork} fallback={view.images.background} className="pc-art-img" />
-      {view.liveCode && view.images.artwork ? <PosterLiveCode mark={view.liveCode} /> : null}
+      {view.liveCode?.carrier === 'lockup' && view.images.artwork ? (
+        <PosterLiveCode mark={view.liveCode} />
+      ) : null}
       <div className="pc-poster-shade" data-darken={!view.suppressHeaderDarkening || undefined} />
       <div className="pc-poster-body">
         <div className="pc-art-top">

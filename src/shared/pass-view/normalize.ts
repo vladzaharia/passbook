@@ -1,11 +1,16 @@
-import { luma, parseColor, type Rgb } from '../../passkit/art/color.ts';
-import { liveCodeInk } from '../../passkit/art/live-code-geometry.ts';
+import { parseColor, type Rgb } from '../../passkit/art/color.ts';
+import {
+  liveCodeCarrier,
+  liveCodeGround,
+  liveCodeInk,
+} from '../../passkit/art/live-code-geometry.ts';
 import {
   DEFAULT_LIVE_CODE_PLACEMENT,
   type LiveCodePlacementInput,
   liveCodePlacementSchema,
 } from '../../passkit/art/placement.ts';
 import type { PassJson } from '../../passkit/types.ts';
+import { withLiveCodeFields } from '../live-code-fields.ts';
 import { resolveColors } from './color.ts';
 import { safeLocale } from './format.ts';
 import { resolveImages } from './images.ts';
@@ -46,26 +51,36 @@ const text = (v: unknown) => (typeof v === 'string' ? v : v == null ? '' : Strin
 function liveCodeOf(
   colors: ReturnType<typeof resolveColors>,
   option: NonNullable<NormalizeOptions['liveCode']>,
+  assetNames: Iterable<string>,
 ): LiveCodeView {
   const parsed = liveCodePlacementSchema.safeParse(option.placement ?? {});
   const fg = parseColor(colors.foreground) ?? ([0, 0, 0] as Rgb);
   const bg = parseColor(colors.background) ?? ([255, 255, 255] as Rgb);
-  const ground = option.photo ? 'photo' : luma(bg) < 0.5 ? 'dark' : 'light';
+  const ground = liveCodeGround(bg, option.photo);
   const css = (c: Rgb) => `rgb(${c.map(Math.round).join(', ')})`;
   return {
     placement: parsed.success ? parsed.data : DEFAULT_LIVE_CODE_PLACEMENT,
     ink: css(liveCodeInk(fg, ground)),
     badgeInk: css(liveCodeInk(fg, 'dark')),
+    carrier: liveCodeCarrier(Boolean(option.photo), assetNames),
   };
+}
+
+function withLiveCode(source: PassJson): PassJson {
+  const copy = structuredClone(source);
+  withLiveCodeFields(copy as unknown as Record<string, unknown>);
+  return copy;
 }
 
 export function normalize(source: PassJson, options: NormalizeOptions): PassView {
   const now = options.now ?? new Date();
   const ended = validityOf(source, now).status;
-  const pass = withStatusWord(
+  const stated = withStatusWord(
     source,
     options.stateWord ?? (ended === 'voided' ? 'Voided' : ended === 'expired' ? 'Expired' : null),
   );
+  // The wallet's explainer fields are part of a LiveCode pass, so the back shows them too.
+  const pass = options.liveCode ? withLiveCode(stated) : stated;
   const { locale, bad } = safeLocale(options.locale);
   const warnings = new Set<string>(bad ? ['locale.invalid'] : []);
   const ctx = {
@@ -107,7 +122,9 @@ export function normalize(source: PassJson, options: NormalizeOptions): PassView
     ...(logoText ? { logoText } : {}),
     ...(eventLogoText ? { eventLogoText } : {}),
     colors,
-    ...(options.liveCode ? { liveCode: liveCodeOf(colors, options.liveCode) } : {}),
+    ...(options.liveCode
+      ? { liveCode: liveCodeOf(colors, options.liveCode, Object.keys(options.assets)) }
+      : {}),
     images: resolveImages(options.assets, locale),
     upcoming: upcomingEvents(pass, ctx),
     voided,

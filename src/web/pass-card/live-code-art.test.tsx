@@ -10,13 +10,20 @@ import {
 } from '../../passkit/art/placement.ts';
 import { POSTER } from '../../passkit/art/schema.ts';
 import type { Rgba } from '../../passkit/stamps/png.ts';
-import { assets, posterGeneric } from '../../shared/pass-view/fixtures/index.ts';
+import { LIVE_CODE_COPY } from '../../shared/copy/live-code.ts';
+import {
+  LIVE_CODE_FIELD_KEY,
+  LIVE_CODE_INFO_KEY,
+  withLiveCodeFields,
+} from '../../shared/live-code-fields.ts';
+import { assets, generic, posterGeneric } from '../../shared/pass-view/fixtures/index.ts';
 import { normalize } from '../../shared/pass-view/index.ts';
 import './sync-barcode.ts';
 import { PassCard } from './index.tsx';
 import { posterLockupStyle, thumbBadgeStyle } from './live-code-art.tsx';
 
 const SCALE = 4;
+const posterAssets = { ...assets, 'artwork@3x.png': '/a/artwork@3x.png' };
 const blank = (w: number, h: number): Rgba => ({
   width: w,
   height: h,
@@ -45,6 +52,7 @@ const mark = (anchor: (typeof LIVE_CODE_ANCHORS)[number]) => ({
   placement: placement(anchor),
   ink: 'rgb(255, 255, 255)',
   badgeInk: 'rgb(255, 255, 255)',
+  carrier: 'lockup' as const,
 });
 
 describe('poster lockup', () => {
@@ -73,7 +81,7 @@ describe('poster lockup', () => {
   );
 
   it('draws only on poster art and only for a rolling pass', () => {
-    const on = normalize(posterGeneric, { assets, liveCode: {} });
+    const on = normalize(posterGeneric, { assets: posterAssets, liveCode: {} });
     const off = normalize(posterGeneric, { assets });
     expect(on.liveCode?.placement).toEqual(DEFAULT_LIVE_CODE_PLACEMENT);
     expect(off.liveCode).toBeUndefined();
@@ -95,5 +103,48 @@ describe('thumbnail badge', () => {
     expect(h - pts(style.bottom) - pts(style.height)).toBeCloseTo(plate.y, 0);
     expect(pts(style.width)).toBeCloseTo(plate.w, 0);
     expect(pts(style.height)).toBeCloseTo(plate.h, 0);
+  });
+});
+
+describe('what carries the mark', () => {
+  it('poster artwork carries the lockup and the thumbnail goes without the badge', () => {
+    const view = normalize(generic, { assets: posterAssets, liveCode: {} });
+    expect(view.liveCode?.carrier).toBe('lockup');
+    const html = render(<PassCard view={view} />).container;
+    expect(html.querySelector('.pc-lc-badge')).toBeNull();
+  });
+
+  it('a legacy front without poster artwork badges the thumbnail and draws no lockup', () => {
+    const files = { ...assets, 'thumbnail@2x.png': '/a/thumb.png' };
+    delete (files as Record<string, string>)['artwork@2x.png'];
+    const view = normalize(generic, { assets: files, liveCode: {} });
+    expect(view.liveCode?.carrier).toBe('badge');
+    const html = render(<PassCard view={view} />).container;
+    expect(html.querySelector('.pc-lc-lockup')).toBeNull();
+  });
+
+  it('an artwork pair of one scale is not poster artwork, an art block always is', () => {
+    expect(normalize(generic, { assets, liveCode: {} }).liveCode?.carrier).toBe('badge');
+    expect(normalize(generic, { assets, liveCode: { photo: true } }).liveCode?.carrier).toBe(
+      'lockup',
+    );
+  });
+});
+
+describe('back fields', () => {
+  it('shows the explainer as the build writes it, from the same function', () => {
+    const view = normalize(posterGeneric, { assets: posterAssets, liveCode: {} });
+    const built = structuredClone(posterGeneric) as unknown as Record<string, unknown>;
+    withLiveCodeFields(built);
+    const dict = built.posterGeneric as Record<string, { key: string }[]>;
+    expect(view.layout.back[0]?.key).toBe(LIVE_CODE_FIELD_KEY);
+    expect(view.layout.back[0]?.label).toBe(LIVE_CODE_COPY.name);
+    expect(view.layout.back.map((f) => f.key)).toEqual((dict.backFields ?? []).map((f) => f.key));
+    expect(view.layout.additionalInfo[0]?.key).toBe(LIVE_CODE_INFO_KEY);
+  });
+
+  it('is absent from a pass that does not roll', () => {
+    const view = normalize(posterGeneric, { assets: posterAssets });
+    expect(view.layout.back.some((f) => f.key === LIVE_CODE_FIELD_KEY)).toBe(false);
   });
 });

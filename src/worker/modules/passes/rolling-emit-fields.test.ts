@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { PASS_STYLES, type PassJson } from '../../../passkit/types.ts';
 import { validatePass } from '../../../passkit/validate.ts';
-import { LIVE_CODE_FIELD_KEY, LIVE_CODE_INFO_KEY, withRollingCode } from './rolling-emit.ts';
+import { LIVE_CODE_FIELD_KEY, LIVE_CODE_INFO_KEY } from '../../../shared/live-code-fields.ts';
+import { withRollingCode } from './rolling-emit.ts';
 
 const GOLDENS = import.meta.glob('../../../passkit/template/__snapshots__/*.golden', {
   query: '?raw',
