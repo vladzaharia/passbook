@@ -1,4 +1,5 @@
 import type { PDFDocument, PDFFont } from 'pdf-lib';
+import { UnavailableError } from '../../platform/errors.ts';
 
 /** Static subsets of the brand fonts, served from `public/fonts/pdf` (tools/build-pdf-fonts.sh). */
 const FILES = {
@@ -65,6 +66,19 @@ function metrics(bytes: Uint8Array): { ascent: number; descent: number } {
   return { ascent: view.getInt16(hhea + 4) / upem, descent: -view.getInt16(hhea + 6) / upem };
 }
 
+/** A failed import is not kept: the next render imports again. */
+const importFontkit = () => import('@pdf-lib/fontkit');
+let fontkit: ReturnType<typeof importFontkit> | undefined;
+async function loadFontkit() {
+  fontkit ??= importFontkit();
+  try {
+    return (await fontkit).default;
+  } catch {
+    fontkit = undefined;
+    throw new UnavailableError('PDF fonts did not load. Try again.');
+  }
+}
+
 /** Embeds the five faces as subsets: only the glyphs a document draws are kept. Noto Sans joins them when `withAlt`. */
 export async function embedFonts(
   doc: PDFDocument,
@@ -72,7 +86,7 @@ export async function embedFonts(
   withAlt = false,
 ): Promise<PdfFonts> {
   // Loaded on first use: fontkit decompresses its Unicode tables when evaluated, about 150 ms of Worker startup.
-  doc.registerFontkit((await import('@pdf-lib/fontkit')).default);
+  doc.registerFontkit(await loadFontkit());
   const out = {} as PdfFonts;
   const alts = new Map<string, { font: PDFFont; has: Set<number> }>();
   for (const [key, name] of Object.entries(FILES) as [FontKey, string][]) {

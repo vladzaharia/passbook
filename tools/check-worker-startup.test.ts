@@ -5,7 +5,9 @@ const files: Record<string, string> = {
   'd/index.js':
     'import{a}from"./assets/a.js";import"./assets/b.js";const x=()=>import("./assets/lazy.js");',
   'd/assets/a.js': 'export const a=1;import{c}from"./c.js";',
-  'd/assets/b.js': 'export const b=1;',
+  'd/assets/b.js': 'export const b=1;export*from"./d.js";export{e}from"./e.js";',
+  'd/assets/d.js': 'export const d=1;',
+  'd/assets/e.js': 'export const e=1;',
   'd/assets/c.js': 'export const c=1;',
   'd/assets/lazy.js': 'export const l=1;',
 };
@@ -17,6 +19,8 @@ describe('worker startup budget', () => {
       'd/assets/a.js',
       'd/assets/b.js',
       'd/assets/c.js',
+      'd/assets/d.js',
+      'd/assets/e.js',
       'd/index.js',
     ]);
   });

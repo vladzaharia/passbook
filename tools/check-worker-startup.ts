@@ -22,7 +22,7 @@ const dist = join(root, 'dist/wallet');
  */
 export const STARTUP_BUDGET_BYTES = 12_000_000;
 
-/** Static `from"./x.js"` and `import"./x.js"` specifiers, not `import("./x.js")`. */
+/** Static `from"./x.js"`, `import"./x.js"` and `export*from"./x.js"` specifiers, not `import("./x.js")`. */
 const STATIC_IMPORT = /(?:\bfrom\s*|\bimport\s*)["'](\.[^"']+\.js)["']/g;
 
 /** The entry and the files it imports statically, with their byte sizes. */

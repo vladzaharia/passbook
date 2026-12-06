@@ -31,8 +31,13 @@ export interface ModelClientOptions {
 const defaultSleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 /** The SDK is about 1 MB, so it loads on the first model call, not at Worker startup. */
 export const loadSdk = () => import('@anthropic-ai/sdk');
-const retryable = (error: unknown, sdk: Awaited<ReturnType<typeof loadSdk>>): error is APIError =>
-  error instanceof sdk.APIError && (error.status === 429 || error.status === 529);
+type Sdk = Awaited<ReturnType<typeof loadSdk>>;
+let loadedSdk: Sdk | undefined;
+/** True for an SDK API error. Synchronous: an APIError can only come from a call, so the SDK is loaded by then. */
+export const isApiError = (error: unknown): error is APIError =>
+  loadedSdk !== undefined && error instanceof loadedSdk.APIError;
+const retryable = (error: unknown): error is APIError =>
+  isApiError(error) && (error.status === 429 || error.status === 529);
 
 /**
  * The SDK retries nothing (`maxRetries: 0`): this client retries 429 and 529 twice, at 2 s and 8 s,
@@ -45,16 +50,16 @@ export function createModelClient(
 ): ModelClient {
   const apiKey = env.ANTHROPIC_API_KEY;
   if (!apiKey) throw new AiUnavailableError();
-  let loaded: Promise<{ module: Awaited<ReturnType<typeof loadSdk>>; sdk: Anthropic }> | undefined;
+  let loaded: Promise<Anthropic> | undefined;
   const load = () => {
-    loaded ??= loadSdk().then((module) => ({
-      module,
-      sdk: new module.default({
+    loaded ??= loadSdk().then((module) => {
+      loadedSdk = module;
+      return new module.default({
         apiKey,
         maxRetries: 0,
         fetch: (input, init) => globalThis.fetch(input, init),
-      }),
-    }));
+      });
+    });
     return loaded;
   };
   const sleep = options.sleep ?? defaultSleep;
@@ -63,17 +68,25 @@ export function createModelClient(
       for (let attempt = 0; ; attempt++) {
         await options.beforeAttempt?.(attempt + 1);
         let message: Message;
-        const { module, sdk } = await load();
+        let sdk: Anthropic;
+        try {
+          sdk = await load();
+        } catch {
+          // A failed import is not cached: the next call imports again.
+          loaded = undefined;
+          await options.onAttempt?.({ n: attempt + 1, status: null, message: null });
+          throw new AiUnavailableError();
+        }
         try {
           message = await sdk.beta.messages.create(params);
         } catch (error) {
           await options.onAttempt?.({
             n: attempt + 1,
-            status: error instanceof module.APIError ? (error.status ?? null) : null,
+            status: isApiError(error) ? (error.status ?? null) : null,
             message: null,
           });
           const delay = RETRY_DELAYS_MS[attempt];
-          if (delay === undefined || !retryable(error, module)) throw error;
+          if (delay === undefined || !retryable(error)) throw error;
           options.log?.warn('ai.model.retry', {
             code: 'AI_MODEL_RETRY',
             status: error.status,
