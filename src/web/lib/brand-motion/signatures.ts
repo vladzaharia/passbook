@@ -208,8 +208,20 @@ const GL_OFF = {
 } as const;
 type GlPart = keyof typeof GL_OFF;
 const GL_ON: Record<'in' | 'out', readonly (readonly [GlPart, number, number])[]> = {
-  in: [['lamp', 0, 200], ['core', 0, 200], ['ray1', 160, 300], ['ray2', 240, 380], ['ray3', 320, 460]],
-  out: [['ray3', 0, 120], ['ray2', 80, 200], ['ray1', 160, 280], ['core', 240, 420], ['lamp', 240, 420]],
+  in: [
+    ['lamp', 0, 200],
+    ['core', 0, 200],
+    ['ray1', 160, 300],
+    ['ray2', 240, 380],
+    ['ray3', 320, 460],
+  ],
+  out: [
+    ['ray3', 0, 120],
+    ['ray2', 80, 200],
+    ['ray1', 160, 280],
+    ['core', 240, 420],
+    ['lamp', 240, 420],
+  ],
 };
 /** k: 0 off, 1 lit (the core may overshoot above 1). */
 function glPose(el: Element, part: GlPart, k: number) {
@@ -234,7 +246,8 @@ const greenlight =
         else if (p !== 'core') glPose(el, p, seg(t, a, b, 'enter'));
         else {
           const r = clamp((t - a) / (b - a)); // 0.4 -> 1.15 at 70% -> 1
-          const s = r < 0.7 ? mix(0.4, 1.15, E.enter(r / 0.7)) : mix(1.15, 1, E.standard((r - 0.7) / 0.3));
+          const s =
+            r < 0.7 ? mix(0.4, 1.15, E.enter(r / 0.7)) : mix(1.15, 1, E.standard((r - 0.7) / 0.3));
           op(el, clamp(r * 3));
           xf(el, { s, o: pivot(el, [9, 12]) });
         }

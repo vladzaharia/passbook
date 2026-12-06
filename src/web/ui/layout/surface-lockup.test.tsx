@@ -140,8 +140,8 @@ describe('SurfaceLockup', () => {
   });
 });
 
-describe('the Rule\'s timing', () => {
-  const css = readFileSync(new URL('./wordmark.css', import.meta.url), 'utf8');
+describe("the Rule's timing", () => {
+  const css = readFileSync('src/web/ui/layout/wordmark.css', 'utf8');
   const px = (re: RegExp) => Number(css.match(re)?.[1]);
   it('logo in 1374, switch 671, reduced cross-fade 150', () => {
     expect(LOGO_IN_MS).toBe(1374);
@@ -151,7 +151,9 @@ describe('the Rule\'s timing', () => {
   it('bar 240 at logo end, word +160 over 462, total 1996, reduced fade 120', () => {
     const bar = px(/--wl-lk-grow-ms, (\d+)ms/);
     const arrive = px(/--wl-lk-arrive, (\d+)ms/);
-    const wordAt = px(/wl-lk-flow var\(--wl-lk-arrive, \d+ms\) var\(--wl-lk-emph\) (\d+)ms backwards/);
+    const wordAt = px(
+      /wl-lk-flow var\(--wl-lk-arrive, \d+ms\) var\(--wl-lk-emph\) (\d+)ms backwards/,
+    );
     expect(bar).toBe(240);
     expect(arrive).toBe(462);
     expect(wordAt).toBe(160);
