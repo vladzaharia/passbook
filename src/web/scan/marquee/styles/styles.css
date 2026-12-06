@@ -1,0 +1,155 @@
+/* Verdict styles V1-V9: words and marks change, the stage, tones and motion do not. V1 is the MQ1 default. */
+/* Partial: amber with a dot, from the CF0 warn tokens. Marquee never uses bad or dec. */
+.cstage .layer[data-tone="warn"],
+.cstage .hf[data-tone="warn"] {
+  --wv-wash: var(--w-warn-wash);
+  --wv-frame: var(--w-warn-frame);
+  --wv-on: var(--w-warn-on);
+  --wv-sheet: var(--w-warn-sheet);
+}
+.cstage .hf[data-tone="ok"] {
+  --wv-wash: var(--w-ok-wash);
+  --wv-frame: var(--w-ok-frame);
+  --wv-on: var(--w-ok-on);
+  --wv-sheet: var(--w-ok-sheet);
+}
+.cstage .hf[data-tone="neu"] {
+  --wv-wash: var(--w-neu-wash);
+  --wv-frame: var(--w-neu-frame);
+  --wv-on: var(--w-neu-on);
+  --wv-sheet: var(--w-neu-sheet);
+}
+.cstage .gwrap {
+  position: relative;
+  display: grid;
+  flex: none;
+}
+.cstage [data-partial]::after {
+  content: "";
+  position: absolute;
+  top: 2%;
+  right: 2%;
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+  background: var(--w-warn-frame);
+  border: calc(var(--fw) * 0.4) solid var(--stage);
+}
+/* Routes turn the one arrow; a single nudge on arrival, no loop. */
+.cstage .gl.rt-l svg {
+  rotate: -90deg;
+  --nx: -1;
+  --ny: 0;
+}
+.cstage .gl.rt-r svg {
+  rotate: 90deg;
+  --nx: 1;
+  --ny: 0;
+}
+.cstage .gl.rt-a svg {
+  --nx: 0;
+  --ny: -1;
+}
+html:not(.rm) .cstage .gl[class*="rt-"] svg {
+  animation: mq-nudge 420ms var(--e-out) 240ms both;
+}
+@keyframes mq-nudge {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  45% {
+    translate: calc(var(--nx) * 8px) calc(var(--ny) * 8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not(.rm) .cstage .gl[class*="rt-"] svg {
+    animation: none;
+  }
+}
+.cstage.mq .vs-v2 .hl,
+.cstage .vs-v2 .word {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+/* V8: the icon is the message. */
+.cstage .vs-v8 .gl {
+  width: calc(var(--gl) * 2);
+  height: calc(var(--gl) * 2);
+}
+.cstage .vs-v8 .hl {
+  font-size: var(--mq-greet);
+}
+.cstage .vs-v8 .bdy {
+  flex-direction: column;
+  text-align: center;
+}
+/* V9: the word alone, set very large. */
+.cstage .vs-v9 .hl {
+  font-size: calc(var(--mq-figure) * 1.6);
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+}
+/* V4 split lanes: panes edge to edge inside the one outer frame, one divider. */
+.cstage .layer.split .sp {
+  position: absolute;
+  inset: var(--fw);
+  z-index: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3px minmax(0, 1fr);
+  min-height: 0;
+}
+.cstage .layer.split .cstage-copy,
+.cstage .layer.split .mq-leaving {
+  position: static;
+}
+.cstage .layer.split .cstage-brand {
+  z-index: 2;
+}
+.cstage .dv {
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.cstage .hf {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s4);
+  min-width: 0;
+  padding: var(--s6);
+  overflow: hidden;
+  text-align: center;
+}
+.cstage .hf[data-on] {
+  background: var(--wv-wash);
+}
+.cstage .hf:not([data-on]) > * {
+  opacity: 0.4;
+}
+.cstage .hf:not([data-on]) .gl {
+  width: calc(var(--gl) * 0.8);
+  height: calc(var(--gl) * 0.8);
+}
+.cstage .hf .lab {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--mq-verdict);
+  font-weight: 700;
+  line-height: 1.05;
+}
+.cstage .hf .hl {
+  font-size: var(--mq-verdict);
+}
+html:not(.rm) .cstage .layer.split.tn-enter .hf[data-on],
+html:not(.rm) .cstage .layer.split.tn-tone .hf[data-on] {
+  animation: swp 200ms var(--e-out) both;
+}
+@media (max-aspect-ratio: 1 / 1) {
+  .cstage .layer.split .sp {
+    grid-template-columns: none;
+    grid-template-rows: minmax(0, 1fr) 3px minmax(0, 1fr);
+  }
+}
+.cstage .gl[data-partial]{position:relative}

@@ -1,24 +1,14 @@
-import { CUSTOMER_REASON_SUB, type CustomerSub } from '../../../shared/copy/scan-customer.ts';
+import { CUSTOMER_REASON_SUB } from '../../../shared/copy/scan-customer.ts';
 import { CustomerBuddy } from '../live/customer-buddy.tsx';
 import { figureSlots } from '../live/customer-draft.ts';
 import { ScanOrgLogo } from '../platform/scan-branding.tsx';
-import { SCREEN, SCREEN_ANONYMOUS, type ScreenTone } from '../result/screen-look.ts';
+import { SCREEN, SCREEN_ANONYMOUS } from '../result/screen-look.ts';
 import { ClockIcon, Glyph } from './glyphs.tsx';
+import { layerHooks } from './presets/index.ts';
+import type { LayerContent, LayerHooks } from './presets/types.ts';
 import { SLOT } from './slots.ts';
 
-/** What one layer says. The old layer keeps its own copy of these while it leaves. */
-export interface LayerContent {
-  tone: ScreenTone;
-  replay: number;
-  brandName: string;
-  logoUrl: string | null;
-  title?: string | undefined;
-  draft?: { label: string; value: string } | undefined;
-  leaving?: boolean | undefined;
-  eyebrow?: string | undefined;
-  note?: string | undefined;
-  sub?: CustomerSub | undefined;
-}
+export type { LayerContent };
 
 const stg = (i: number) => ({ '--i': i }) as React.CSSProperties;
 
@@ -53,7 +43,8 @@ function Draft({
   );
 }
 
-function Body({ c }: { c: LayerContent }) {
+function Body({ c, h }: { c: LayerContent; h: LayerHooks | null }) {
+  if (h?.Body) return <h.Body c={c} h={h} />;
   const look = SCREEN[c.tone];
   const slot = SLOT[c.tone];
   const anonymous = SCREEN_ANONYMOUS.includes(c.tone);
@@ -128,11 +119,13 @@ function Body({ c }: { c: LayerContent }) {
  */
 export function Layer({ c, cls, live }: { c: LayerContent; cls: string; live: boolean }) {
   const slot = SLOT[c.tone];
+  const h = layerHooks(c);
+  const frame = h?.frame ?? slot.frame;
   return (
     <div
-      className={`layer ${cls}`}
-      data-tone={slot.tone || undefined}
-      data-bg={slot.bg}
+      className={`layer ${cls}${h ? ` ${h.cls}` : ''}`}
+      data-tone={h?.tone ?? (slot.tone || undefined)}
+      data-bg={h?.bg ?? slot.bg}
       data-slot={slot.kind}
       {...(live ? {} : { 'aria-hidden': true })}
     >
@@ -151,9 +144,9 @@ export function Layer({ c, cls, live }: { c: LayerContent; cls: string; live: bo
         {...(live ? { 'aria-live': 'polite' as const } : {})}
         className={live ? 'cstage-copy' : 'mq-leaving'}
       >
-        <Body c={c} />
+        <Body c={c} h={h} />
       </section>
-      {slot.frame ? (
+      {frame ? (
         <>
           <i className="bloom" />
           <div className="fr" />

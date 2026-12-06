@@ -36,6 +36,44 @@ export const CUSTOMER_COPY = {
   ofGoal: '{n} of {goal}',
 } as const;
 
+/** Verdict style words, per style and slot. `{name}` is a first name, `{side}` left or right. Offline never uses these. */
+export const CUSTOMER_VERDICT_COPY = {
+  v1: { in: 'Checked in', out: 'Checked out', desk: 'Please see the desk', hold: 'Already in' },
+  v2: { in: 'Go', out: 'Exit', desk: 'See staff', hold: 'One moment' },
+  v3: {
+    in: 'Go ahead',
+    out: 'Exit',
+    desk: 'Desk on your {side}',
+    hold: 'One moment',
+    left: 'Go left',
+    right: 'Go right',
+  },
+  v4: {
+    in: 'Go left',
+    out: 'Exit',
+    desk: 'Go right',
+    hold: 'One moment',
+    entry: 'Entry',
+    deskLane: 'Desk',
+  },
+  v5: {
+    in: 'Welcome, {name}',
+    inAnon: 'Welcome',
+    out: 'See you soon',
+    desk: 'Please see the desk',
+    hold: 'Already in',
+  },
+  v6: { in: 'Enjoy the show', out: 'Thanks for coming', desk: 'Ask staff', hold: 'One moment' },
+  v7: {
+    in: 'Come on in',
+    out: 'Have a good night',
+    desk: 'One moment please',
+    hold: 'One moment please',
+  },
+  v8: { in: 'Go', out: 'Exit', desk: 'Staff', hold: 'One moment' },
+  v9: { in: 'Enter', out: 'Exit', desk: 'See staff', hold: 'One moment' },
+} as const;
+
 /**
  * The sub under the refusal line, per wire reason. `null`: the line stands alone.
  * Never the zone, the plan's other hours or a suspension.
