@@ -2807,6 +2807,24 @@
     "resource": "terminal.scans",
     "method": "undo"
   },
+  "scan.postScanScreenAct": {
+    "resource": "terminal",
+    "method": "actScreen",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired screen session."
+  },
+  "scan.postScanScreenActPin": {
+    "resource": "terminal",
+    "method": "actScreenPin",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired screen session."
+  },
+  "scan.postScanScreenActRead": {
+    "resource": "terminal",
+    "method": "actScreenRead",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired screen session."
+  },
   "scan.postScanSessionOpenNow": {
     "resource": "terminal",
     "method": "openSessionNow",

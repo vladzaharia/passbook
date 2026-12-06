@@ -1034,6 +1034,10 @@
         403,
         409
       ],
+      "primary": [
+        403,
+        409
+      ],
       "modules": [
         "scan"
       ]
@@ -8573,6 +8577,15 @@
       ],
       "modules": [
         "idp"
+      ]
+    },
+    {
+      "code": "SCREEN_ACT_NOT_ALLOWED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {
