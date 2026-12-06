@@ -12,9 +12,10 @@ import './scan-dock-tail.css';
 import './scan-duo.css';
 import './scan-phone.css';
 import './scan-landscape.css';
-import './scan-short.css';
 import './scan-sun.css';
 import './scan-tokens.css';
+// After scan-tokens.css: its :root reticle values must lose to the short overrides.
+import './scan-short.css';
 import { duoDivision, panesOf } from '../platform/duo-division.ts';
 import { useWideLayout } from '../result/pane.ts';
 import { ResultFrame, type Tint, useResultFrameSetting } from '../result/result-frame.tsx';
@@ -73,7 +74,7 @@ export interface ScanShellProps {
   announcement?: Announcement | null;
   /** Wide screens: Recent, under the verdict in the result pane. */
   recent?: ReactNode;
-  /** The phone is hot: a card in the pane, and the camera dims at `off`. */
+  /** The phone is hot: a card in the pane, and the camera dims at `off`. Preview and gallery wiring only: no real heat signal exists yet, so the shipped scan path never sets it. */
   thermal?: { level: ThermalLevel; onCameraOff?: () => void; onType?: () => void } | undefined;
 }
 

@@ -62,11 +62,20 @@
   cursor: pointer;
 }
 /* A stopped camera dims the panel; the reader and the keypad stay live. */
-.scan-shell[data-thermal="off"] > .scan-cam {
+.scan-shell[data-thermal="off"] > .scan-cam > * {
   opacity: 0.35;
+  filter: grayscale(1);
+}
+.scan-shell[data-thermal="off"] > .scan-cam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--w-off-wash);
+  box-shadow: inset 0 0 0 2px var(--w-off-bd);
+  pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .scan-shell > .scan-cam {
+  .scan-shell > .scan-cam > * {
     transition: opacity var(--frame-in) ease-out;
   }
 }

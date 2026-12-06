@@ -1,9 +1,9 @@
 /* Short screens: landscape phones and wide windows at 500 px tall or less. The reticle and the type scale
    shrink so the camera panel, bar and pane fit; the pane shows one Recent row. Loaded after scan-landscape.css. */
 @media (min-width: 640px) and (max-height: 500px) {
-  :root {
+  .scan-shell {
     --reticle-size: 176px;
-    --reticle-top: calc(50% - 88px - var(--bar-h) / 2);
+    --reticle-top: max(68px, calc(50% - 88px - var(--bar-h) / 2));
     --scan-card-top: calc(env(safe-area-inset-top, 0px) + 56px);
   }
   .scan-shell[data-wide] > .scan-card-layer[data-mode="result"] {
@@ -26,7 +26,7 @@
 }
 /* Between short and tall: a smaller reticle under 700 px so the clear zone stays above the bar. */
 @media (min-width: 640px) and (min-height: 501px) and (max-height: 699px) {
-  :root {
+  .scan-shell {
     --reticle-size: 200px;
   }
 }

@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CONSOLE_MIN_WIDTH } from '../../../shared/scan-surfaces.ts';
 import { ScanShell } from '../ui/scan-shell.tsx';
 import {
-  isShort,
   PANE_WIDE_FROM,
   PANE_WIDTH,
   PANE_WIDTH_WIDE,
@@ -36,11 +35,6 @@ describe('pane widths', () => {
     expect(paneWidthFor(PANE_WIDE_FROM)).toBe(PANE_WIDTH_WIDE);
     expect(PANE_WIDTH_WIDE).toBe(440);
   });
-  it('detects short screens only from the console floor', () => {
-    expect(isShort(844, 390)).toBe(true);
-    expect(isShort(820, SHORT_MAX_HEIGHT + 1)).toBe(false);
-    expect(isShort(390, 390)).toBe(false);
-  });
   it('carries the same widths and breakpoints in CSS', () => {
     const css = read('result/result-pane.css');
     expect(css).toContain(`--pane-w: ${PANE_WIDTH}px`);
@@ -54,6 +48,25 @@ describe('pane widths', () => {
 });
 
 describe('ScanShell by width', () => {
+  it('keeps the camera panel the same size before and after a verdict', () => {
+    wideWindow(true);
+    const { container, rerender } = render(<ScanShell surface="phone" />);
+    const main = () => container.querySelector('main') as HTMLElement;
+    expect(screen.getByTestId('scan-pane')).toBeInTheDocument();
+    const before = [main().hasAttribute('data-wide'), screen.getByTestId('scan-camera').className];
+    rerender(<ScanShell surface="phone" tint="green" card={<div className="scan-result" />} />);
+    const after = [main().hasAttribute('data-wide'), screen.getByTestId('scan-camera').className];
+    expect(after).toEqual(before);
+    expect(screen.getByTestId('scan-pane')).toBeInTheDocument();
+    // The camera panel's width is the pane's reserve alone, set by data-wide and never by the card.
+    expect(read('result/result-pane.css')).toMatch(
+      /\[data-wide\] > \.scan-cam \{\s*inset-inline-end: var\(--pane-w\)/,
+    );
+  });
+  it('orders the short stylesheet after the tokens it overrides', () => {
+    const src = read('ui/scan-shell.tsx');
+    expect(src.indexOf('./scan-short.css')).toBeGreaterThan(src.indexOf('./scan-tokens.css'));
+  });
   it('shows a side pane from the console floor and no sheet', () => {
     wideWindow(true);
     const { container } = render(
