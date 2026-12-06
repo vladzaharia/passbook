@@ -43,6 +43,8 @@ export const MEET_COPY = {
     title: 'Run sheet',
     need: 'You need',
     needScanner: 'A test scanner',
+    liveSays: 'A Live one says Test pass',
+    noPrinter: 'No printer: tap',
     needGuide: 'This guide, printed',
     needPocket: 'A pocket card each',
     needManager: 'A manager for Greenlight, or Sam Practice',

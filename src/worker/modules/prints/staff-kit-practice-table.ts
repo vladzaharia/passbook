@@ -22,13 +22,17 @@ const PAD = 3.5;
 export function chip(f: Flow, text: string): void {
   const st = typeStyle('title', f.meta.size);
   const ct = { ...typeStyle('eyebrow'), color: ruleColor(f.meta) };
-  const w = f.page.pen.measure(text, ct) + 2 * pt(7);
-  const h = pt(16);
+  const dot = pt(5);
+  const lead = pt(9) + dot + pt(5);
+  const w = f.page.pen.measure(text, ct) + lead + pt(9);
+  const h = pt(18);
   const top = f.y - pt(12) - f.page.pen.lineHeight(st);
   const y = top + (f.page.pen.lineHeight(st) - h) / 2;
   const x = f.g.x + f.g.w - w;
   f.page.rect({ x, y, w, h }, { stroke: ruleColor(f.meta), w: pt(1), r: h / 2 });
-  f.page.text(text, x, y + (h - f.page.pen.lineHeight(ct)) / 2, ct, 'center', w);
+  const d = { x: x + pt(9), y: y + (h - dot) / 2, w: dot, h: dot };
+  f.page.rect(d, { fill: ruleColor(f.meta), r: dot / 2 });
+  f.page.text(text, x + lead, y + (h - f.page.pen.lineHeight(ct)) / 2, ct);
 }
 
 /** A dashed note box with the flask: what the page's codes are for. */

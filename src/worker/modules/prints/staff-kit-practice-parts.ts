@@ -10,7 +10,8 @@ export const fillWith = (s: string, vars: Record<string, string> = {}): string =
   s
     .replace(/\{(\w+)\}/g, (_m, k: string) => vars[k] ?? '')
     .replace(/\s+/g, ' ')
-    .replace(/\s+([.,:·])/g, '$1')
+    .replace(/\s+([.,:])/g, '$1')
+    .replace(/(\s·)+\s*([.,:]|$)/g, '$2')
     .trim();
 
 /** A text line list item: a bullet, or a trainer tick box. */

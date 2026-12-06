@@ -104,8 +104,8 @@ export function runSheet(f: Flow, input: PracticeInput, parts: PackParts): void 
   heading(f, r.need);
   const body = typeStyle('body', f.meta.size);
   for (const n of [
-    `${r.needScanner}. ${COACH_COPY.needsTestScanner}`,
-    `${r.needGuide}. ${COACH_COPY.noPrintout}.`,
+    `${r.needScanner}. ${r.liveSays}.`,
+    `${r.needGuide}. ${r.noPrinter} ${COACH_COPY.noPrintout}.`,
     r.needPocket,
     ...(facts.approval ? [r.needManager] : []),
   ]) {

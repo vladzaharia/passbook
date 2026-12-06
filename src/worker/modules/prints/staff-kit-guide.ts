@@ -124,14 +124,24 @@ export function guideFoot(
   const credit = passbookCredit(m.mark);
   const mid = credit ? creditWidth(page.pen, credit, st.size, PASSBOOK) : 0;
   const ed = `${KIT_PRINT_COPY.edition} ${m.edition}`;
-  const room = (g.w - mid) / 2 - pt(12);
-  const full = `${title} · ${m.sessionName} · ${KIT_PRINT_COPY.printed} ${m.printed} · ${ed}`;
-  const short = `${m.sessionName} · ${KIT_PRINT_COPY.printed} ${m.printed} · ${ed}`;
-  const min = `${KIT_PRINT_COPY.printed} ${m.printed} · ${ed}`;
-  const left = [full, short, min].find((t) => page.pen.measure(t, st) <= room) ?? ed;
+  const gap = pt(12);
+  const countW = page.pen.measure(count, st);
+  // The left text may run past the centre; the credit then sits centred in what is left.
+  const room = g.w - countW - mid - gap * 2;
+  const printed = `${KIT_PRINT_COPY.printed} ${m.printed} · ${ed}`;
+  const left =
+    [
+      `${title} · ${m.sessionName} · ${printed}`,
+      `${title} · ${m.sessionName} · ${ed}`,
+      `${m.sessionName} · ${printed}`,
+      printed,
+    ].find((t) => page.pen.measure(t, st) <= room) ?? ed;
   page.text(left, g.x, top, st);
   page.text(count, g.x, top, st, 'right', g.w);
-  page.credit(m.mark, g.x + (g.w + mid) / 2, top + lh - pt(1.5), st.size, COLORS.ink);
+  const leftEnd = g.x + page.pen.measure(left, st) + gap;
+  const centred = g.x + (g.w - mid) / 2;
+  const start = Math.max(centred, leftEnd + (g.x + g.w - countW - gap - leftEnd - mid) / 2);
+  page.credit(m.mark, start + mid, top + lh - pt(1.5), st.size, COLORS.ink);
 }
 
 /** The Buddy speaks eight words at most. */
