@@ -1,4 +1,5 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
+import { tenantSql } from '../../platform/authority-cond.ts';
 import { grant } from '../../platform/authority.ts';
 import { grantedBatchWith } from '../../platform/authority-batch.ts';
 import { first } from '../../platform/db.ts';
@@ -84,4 +85,14 @@ export async function writePinRehash(
       error,
     });
   });
+}
+
+/** True while no newer done scan exists on the kiosk; newer is (at, id). */
+export function newerScanSql(scannerId: string, refusal: { at: number; id: string }) {
+  return tenantSql(
+    `NOT EXISTS (SELECT 1 FROM scans x WHERE x.org_id = {org} AND x.mode = {mode}
+       AND x.actor_key = ? AND x.state = 'done'
+       AND (x.at > ? OR (x.at = ? AND x.id > ?)))`,
+    [`s:${scannerId}`, refusal.at, refusal.at, refusal.id],
+  );
 }
