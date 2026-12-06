@@ -1,3 +1,4 @@
+import { HOLDER_LIVE_SOURCE } from '../../../shared/holder-live.ts';
 import { PASS_SAVE_SOURCE, PASS_SW_SOURCE } from '../../../shared/pass-offline.ts';
 import { createRouter } from '../../platform/openapi.ts';
 import { isTokenShape } from './service.ts';
@@ -14,6 +15,7 @@ const SCRIPT_HEADERS = {
  */
 export const swRoutes = createRouter();
 swRoutes.get('/sw.js', () => new Response(PASS_SW_SOURCE, { headers: SCRIPT_HEADERS }));
+swRoutes.get('/live.js', () => new Response(HOLDER_LIVE_SOURCE, { headers: SCRIPT_HEADERS }));
 swRoutes.get('/save.js', () => new Response(PASS_SAVE_SOURCE, { headers: SCRIPT_HEADERS }));
 
 // The saved door view's relative "back" link (./, so its HTML holds no token) lands here.

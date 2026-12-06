@@ -630,7 +630,7 @@ captions ("1 reward ready", "2 more for Free coffee", "Changed elsewhere", "No p
 | `CameraLayer` | `ui/camera-layer.tsx` | feed, reticle, live pill, lock outline, dim |
 | `CameraPanel` | `ui/camera-panel.tsx` | 5.2 panels |
 | `ReaderStage` | `ui/reader-stage.tsx` | reader prompt, rings in the reticle's place, no-read hint |
-| `VerdictRing` | `result/verdict-ring.tsx` | scrim, per-kind pre-painted wash, the 10 px ring with its inner glow |
+| `ResultFrame` | `result/result-frame.tsx` | scrim, per-kind pre-painted wash with a clear reticle window, the frame band (replaces `VerdictRing`) |
 | `Dock` | `ui/dock.tsx` | strip and thumb row; amber pair; desk commit pair; phone keypad tray |
 | `LastScanStrip` | `ui/last-scan-strip.tsx` | 5.7 |
 | `RecentScans` | `ui/recent-scans.tsx` | the Recent sheet; Undo |

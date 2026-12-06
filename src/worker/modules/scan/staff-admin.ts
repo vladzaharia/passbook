@@ -158,7 +158,7 @@ export async function listStaff(
     const [states, overrides, links] = await Promise.all([
       pageStaffBadgeStates(ctx.env.DB, orgId, mode, page, ctx.clock.now()),
       overridesThisHour(ctx, orgId),
-      staffLinks(ctx.env.DB, orgId),
+      staffLinks(ctx.env.DB, orgId, page),
     ]);
     return { states, overrides, links };
   });

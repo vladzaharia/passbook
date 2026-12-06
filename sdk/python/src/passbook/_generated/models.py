@@ -970,6 +970,16 @@ __all__ = [
     "NfcKeysetsRotateResult",
     "NfcReaderSettings",
     "NfcReaderStatus",
+    "NfcTagJobsCancelResponse",
+    "NfcTagJobsCancelResult",
+    "NfcTagJobsCreateBody",
+    "NfcTagJobsCreateParams",
+    "NfcTagJobsCreateResponse",
+    "NfcTagJobsCreateResult",
+    "NfcTagJobsRetrieveResponse",
+    "NfcTagJobsRetrieveResult",
+    "NfcTagJobsTakeOverResponse",
+    "NfcTagJobsTakeOverResult",
     "NfcTagProgramsCancelBody",
     "NfcTagProgramsCancelParams",
     "NfcTagProgramsCancelParamsScope",
@@ -1263,9 +1273,7 @@ __all__ = [
     "PassImportsSendEmailsParams",
     "PassImportsSendEmailsResponse",
     "PassImportsSendEmailsResult",
-    "PassImportsUndoBody",
     "PassImportsUndoParams",
-    "PassImportsUndoResult",
     "PassInstalledEvent",
     "PassInstalledEventConnection",
     "PassInstalledEventData",
@@ -1600,6 +1608,10 @@ __all__ = [
     "PassesVersionsDiffResult",
     "PassesVersionsRetrieveResult",
     "PassesVoidResult",
+    "PlatformAdminsListItem",
+    "PlatformAdminsListResponse",
+    "PlatformAdminsListResponseItemsItem",
+    "PlatformAdminsListResult",
     "PlatformAlertsSendTestResponse",
     "PlatformAppleCallsListResponse",
     "PlatformAppleCallsListResponseItemsItem",
@@ -2978,6 +2990,7 @@ __all__ = [
     "ScanRosterSubjectsItem",
     "ScanRosterSubjectsItemPItem",
     "ScanSession",
+    "ScanSessionIdentify",
     "ScanSessionLevels",
     "ScanSessionOfflineSeal",
     "ScanSessionOrKiosk",
@@ -3326,6 +3339,11 @@ __all__ = [
     "ScanningSessionsDevicesUpdateParamsOverrides",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplay",
     "ScanningSessionsDevicesUpdateResult",
+    "ScanningSessionsDownloadDoorGuideParams",
+    "ScanningSessionsDownloadDoorGuideParamsCards",
+    "ScanningSessionsDownloadDoorGuideParamsSetup",
+    "ScanningSessionsDownloadDoorGuideParamsSetupReplacedRows",
+    "ScanningSessionsDownloadDoorGuideParamsStations",
     "ScanningSessionsKioskPresetsResponse",
     "ScanningSessionsKioskPresetsResponseItemsItem",
     "ScanningSessionsKioskPresetsResponseItemsItemSettings",
@@ -3621,6 +3639,7 @@ __all__ = [
     "TerminalActParamsInput3",
     "TerminalActParamsInput3Tag",
     "TerminalActParamsInput3TagNdef",
+    "TerminalActParamsOrigin",
     "TerminalActParamsScope",
     "TerminalActResult",
     "TerminalResolveBody",
@@ -5147,7 +5166,7 @@ class BroadcastsUpdateParamsTargetScan2(_Model):
 class BulkRun(_Model):
     id: str
     orgId: str
-    action: _Literal["void", "send_email", "remove"] | str
+    action: _Literal["void", "unvoid", "send_email", "remove"] | str
     state: _Literal["queued", "running", "done", "stopped", "failed"] | str
     total: int
     done: int
@@ -5159,7 +5178,7 @@ class BulkRun(_Model):
     code: str | None
 
 class BulkRunsStartParams(_Model):
-    action: _Literal["void", "send_email", "remove"] | str
+    action: _Literal["void", "unvoid", "send_email", "remove"] | str
     message: str | None = None
     orgId: str | None = None
     selection: BulkRunsStartParamsSelection
@@ -7330,6 +7349,8 @@ class CreatedScanningDeviceOverrides(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     display: CreatedScanningDeviceOverridesDisplay | None = None
     follows: _List[str] | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
 
 class CreatedScanningDeviceOverridesDisplay(_Model):
     arrangement: str | None = None
@@ -7355,6 +7376,9 @@ class CreatedScanningDeviceSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
 
 class CreatedScanningDeviceSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -8683,6 +8707,7 @@ class MembershipsListItem(_Model):
 class MembershipsListResponse(_Model):
     items: _List[MembershipsListResponseItemsItem]
     nextCursor: str | None
+    idpRoles: _List[_Literal["org_admin", "manager", "pass_operator", "read_only", "integration_admin", "template_author", "template_reviewer", "billing"] | str] | None = None
 
 class MembershipsListResponseItemsItem(_Model):
     id: str
@@ -9665,6 +9690,124 @@ class NfcReaderSettings(_Model):
     model: _Literal["any", "acr1555u", "acr1552u"] | str
     connection: _Literal["auto", "usb", "bluetooth", "keyboard"] | str
 
+class NfcTagJobsCancelResponse(_Model):
+    id: str
+    kind: _Literal["write", "spares", "rekey", "key"] | str
+    state: _Literal["pending", "active", "done", "cancelled", "expired", "failed"] | str
+    mode: _Literal["live", "test"] | str
+    deviceId: str
+    deviceName: str
+    passId: str | None
+    passTitle: str | None
+    tagId: str | None
+    keysetId: str | None = None
+    binding: _Literal["pass", "user", None] | str
+    lock: _Literal["none", "password", "permanent"] | str
+    targetCount: int
+    doneCount: int
+    hints: _List[str] | None = None
+    tagHint: str | None
+    createdAt: int
+    expiresAt: int
+    shownAt: int | None
+    lastDeviceAt: int | None
+    endedAt: int | None
+    endedBy: _Literal["creator", "device", "system", None] | str
+    errorCode: _Literal["TAG_JOB_REQUIRED", "TAG_JOB_ENDED", "TAG_JOB_REVOKED", "TAG_JOB_MISMATCH", "TAG_DEVICE_BUSY", "TAG_DEVICE_UNREACHABLE", "TAG_NOT_KEYED", "TAG_PASSWORD_LOCKED", "TAG_JOB_TAG_RETRIES", "TAG_REKEY_LIVE_ONLY", "TAG_KEY_LIVE_ONLY", "TAG_KEYSET_REQUIRED", "TAG_DEVICE_CANNOT_KEY", "TAG_KEY_CAP_REACHED", "TAG_READ_ONLY", "TAG_TOO_SMALL", "TAG_UNSUPPORTED", "TAG_READBACK_MISMATCH", "TAG_WRITE_BUSY", "TAG_WRITE_EXPIRED", "TAG_LOCK_FORBIDDEN", "TAG_LOST", "TAG_SECURE_REQUIRED", "TAG_CHECK_FAILED", "TAG_ALREADY_ASSIGNED", "TAG_REQUEST_BUSY", "TAG_REQUEST_EXPIRED", "TAG_HELD_BY_OTHER", "TAG_NO_ACCOUNT", "TAG_RETIRED", "TAG_UID_RANDOM", "TAG_BINDING_LIMIT", "TAG_LIMIT", "TAG_ASSURANCE_LOW", "TAG_HOLDER_CHANGED", "SCANNER_OFFLINE", "TAG_UNDO_EXPIRED", "TAG_PASS_VOIDED", "TAG_PASS_REMOVED", "TAG_PASS_EXPIRED", "TAG_TYPE_MISMATCH", "TAG_TYPE_LIMIT", "TAG_USE_MISMATCH", "TAG_SECURE_NEEDS_TAP", "TAG_TYPE_SET", "TAG_TYPE_SYSTEM", "TAG_TYPE_SCOPE", "TAG_TYPED_OFF", "TAG_TYPE_CHOOSE", "TAG_MISMATCH", "TAG_MOVED", "TAG_NOT_BLANK", "TAG_NOT_REKEYABLE", "TAG_NOT_424", "TAG_KNOWN", "TAG_NOT_GENUINE", "TAG_PROGRAM_BUSY", "TAG_PROGRAM_EXPIRED", "TAG_PROGRAM_FAILED", "TAG_PROGRAM_RATE_LIMITED", "TAG_PROGRAM_RELAY", "KEYSET_NOT_PROGRAMMABLE", "HOLD_UNVERIFIED", "HOLD_UID_MISMATCH", "HOLD_INTENT_MISMATCH", "HOLD_EXPIRED", None] | str
+    lastItem: _Dict[str, _Any] | None
+    takeOver: bool
+
+class NfcTagJobsCreateParams(_Model):
+    deviceId: str
+    kind: _Literal["write", "spares", "rekey", "key"] | str
+    passId: str | None = None
+    binding: _Literal["pass", "user"] | str | None = None
+    count: int | None = None
+    tagId: str | None = None
+    keysetId: str | None = None
+    lock: _Literal["none", "password", "permanent"] | str | None = None
+
+class NfcTagJobsCreateResponse(_Model):
+    id: str
+    kind: _Literal["write", "spares", "rekey", "key"] | str
+    state: _Literal["pending", "active", "done", "cancelled", "expired", "failed"] | str
+    mode: _Literal["live", "test"] | str
+    deviceId: str
+    deviceName: str
+    passId: str | None
+    passTitle: str | None
+    tagId: str | None
+    keysetId: str | None = None
+    binding: _Literal["pass", "user", None] | str
+    lock: _Literal["none", "password", "permanent"] | str
+    targetCount: int
+    doneCount: int
+    hints: _List[str] | None = None
+    tagHint: str | None
+    createdAt: int
+    expiresAt: int
+    shownAt: int | None
+    lastDeviceAt: int | None
+    endedAt: int | None
+    endedBy: _Literal["creator", "device", "system", None] | str
+    errorCode: _Literal["TAG_JOB_REQUIRED", "TAG_JOB_ENDED", "TAG_JOB_REVOKED", "TAG_JOB_MISMATCH", "TAG_DEVICE_BUSY", "TAG_DEVICE_UNREACHABLE", "TAG_NOT_KEYED", "TAG_PASSWORD_LOCKED", "TAG_JOB_TAG_RETRIES", "TAG_REKEY_LIVE_ONLY", "TAG_KEY_LIVE_ONLY", "TAG_KEYSET_REQUIRED", "TAG_DEVICE_CANNOT_KEY", "TAG_KEY_CAP_REACHED", "TAG_READ_ONLY", "TAG_TOO_SMALL", "TAG_UNSUPPORTED", "TAG_READBACK_MISMATCH", "TAG_WRITE_BUSY", "TAG_WRITE_EXPIRED", "TAG_LOCK_FORBIDDEN", "TAG_LOST", "TAG_SECURE_REQUIRED", "TAG_CHECK_FAILED", "TAG_ALREADY_ASSIGNED", "TAG_REQUEST_BUSY", "TAG_REQUEST_EXPIRED", "TAG_HELD_BY_OTHER", "TAG_NO_ACCOUNT", "TAG_RETIRED", "TAG_UID_RANDOM", "TAG_BINDING_LIMIT", "TAG_LIMIT", "TAG_ASSURANCE_LOW", "TAG_HOLDER_CHANGED", "SCANNER_OFFLINE", "TAG_UNDO_EXPIRED", "TAG_PASS_VOIDED", "TAG_PASS_REMOVED", "TAG_PASS_EXPIRED", "TAG_TYPE_MISMATCH", "TAG_TYPE_LIMIT", "TAG_USE_MISMATCH", "TAG_SECURE_NEEDS_TAP", "TAG_TYPE_SET", "TAG_TYPE_SYSTEM", "TAG_TYPE_SCOPE", "TAG_TYPED_OFF", "TAG_TYPE_CHOOSE", "TAG_MISMATCH", "TAG_MOVED", "TAG_NOT_BLANK", "TAG_NOT_REKEYABLE", "TAG_NOT_424", "TAG_KNOWN", "TAG_NOT_GENUINE", "TAG_PROGRAM_BUSY", "TAG_PROGRAM_EXPIRED", "TAG_PROGRAM_FAILED", "TAG_PROGRAM_RATE_LIMITED", "TAG_PROGRAM_RELAY", "KEYSET_NOT_PROGRAMMABLE", "HOLD_UNVERIFIED", "HOLD_UID_MISMATCH", "HOLD_INTENT_MISMATCH", "HOLD_EXPIRED", None] | str
+    lastItem: _Dict[str, _Any] | None
+    takeOver: bool
+
+class NfcTagJobsRetrieveResponse(_Model):
+    id: str
+    kind: _Literal["write", "spares", "rekey", "key"] | str
+    state: _Literal["pending", "active", "done", "cancelled", "expired", "failed"] | str
+    mode: _Literal["live", "test"] | str
+    deviceId: str
+    deviceName: str
+    passId: str | None
+    passTitle: str | None
+    tagId: str | None
+    keysetId: str | None = None
+    binding: _Literal["pass", "user", None] | str
+    lock: _Literal["none", "password", "permanent"] | str
+    targetCount: int
+    doneCount: int
+    hints: _List[str] | None = None
+    tagHint: str | None
+    createdAt: int
+    expiresAt: int
+    shownAt: int | None
+    lastDeviceAt: int | None
+    endedAt: int | None
+    endedBy: _Literal["creator", "device", "system", None] | str
+    errorCode: _Literal["TAG_JOB_REQUIRED", "TAG_JOB_ENDED", "TAG_JOB_REVOKED", "TAG_JOB_MISMATCH", "TAG_DEVICE_BUSY", "TAG_DEVICE_UNREACHABLE", "TAG_NOT_KEYED", "TAG_PASSWORD_LOCKED", "TAG_JOB_TAG_RETRIES", "TAG_REKEY_LIVE_ONLY", "TAG_KEY_LIVE_ONLY", "TAG_KEYSET_REQUIRED", "TAG_DEVICE_CANNOT_KEY", "TAG_KEY_CAP_REACHED", "TAG_READ_ONLY", "TAG_TOO_SMALL", "TAG_UNSUPPORTED", "TAG_READBACK_MISMATCH", "TAG_WRITE_BUSY", "TAG_WRITE_EXPIRED", "TAG_LOCK_FORBIDDEN", "TAG_LOST", "TAG_SECURE_REQUIRED", "TAG_CHECK_FAILED", "TAG_ALREADY_ASSIGNED", "TAG_REQUEST_BUSY", "TAG_REQUEST_EXPIRED", "TAG_HELD_BY_OTHER", "TAG_NO_ACCOUNT", "TAG_RETIRED", "TAG_UID_RANDOM", "TAG_BINDING_LIMIT", "TAG_LIMIT", "TAG_ASSURANCE_LOW", "TAG_HOLDER_CHANGED", "SCANNER_OFFLINE", "TAG_UNDO_EXPIRED", "TAG_PASS_VOIDED", "TAG_PASS_REMOVED", "TAG_PASS_EXPIRED", "TAG_TYPE_MISMATCH", "TAG_TYPE_LIMIT", "TAG_USE_MISMATCH", "TAG_SECURE_NEEDS_TAP", "TAG_TYPE_SET", "TAG_TYPE_SYSTEM", "TAG_TYPE_SCOPE", "TAG_TYPED_OFF", "TAG_TYPE_CHOOSE", "TAG_MISMATCH", "TAG_MOVED", "TAG_NOT_BLANK", "TAG_NOT_REKEYABLE", "TAG_NOT_424", "TAG_KNOWN", "TAG_NOT_GENUINE", "TAG_PROGRAM_BUSY", "TAG_PROGRAM_EXPIRED", "TAG_PROGRAM_FAILED", "TAG_PROGRAM_RATE_LIMITED", "TAG_PROGRAM_RELAY", "KEYSET_NOT_PROGRAMMABLE", "HOLD_UNVERIFIED", "HOLD_UID_MISMATCH", "HOLD_INTENT_MISMATCH", "HOLD_EXPIRED", None] | str
+    lastItem: _Dict[str, _Any] | None
+    takeOver: bool
+
+class NfcTagJobsTakeOverResponse(_Model):
+    id: str
+    kind: _Literal["write", "spares", "rekey", "key"] | str
+    state: _Literal["pending", "active", "done", "cancelled", "expired", "failed"] | str
+    mode: _Literal["live", "test"] | str
+    deviceId: str
+    deviceName: str
+    passId: str | None
+    passTitle: str | None
+    tagId: str | None
+    keysetId: str | None = None
+    binding: _Literal["pass", "user", None] | str
+    lock: _Literal["none", "password", "permanent"] | str
+    targetCount: int
+    doneCount: int
+    hints: _List[str] | None = None
+    tagHint: str | None
+    createdAt: int
+    expiresAt: int
+    shownAt: int | None
+    lastDeviceAt: int | None
+    endedAt: int | None
+    endedBy: _Literal["creator", "device", "system", None] | str
+    errorCode: _Literal["TAG_JOB_REQUIRED", "TAG_JOB_ENDED", "TAG_JOB_REVOKED", "TAG_JOB_MISMATCH", "TAG_DEVICE_BUSY", "TAG_DEVICE_UNREACHABLE", "TAG_NOT_KEYED", "TAG_PASSWORD_LOCKED", "TAG_JOB_TAG_RETRIES", "TAG_REKEY_LIVE_ONLY", "TAG_KEY_LIVE_ONLY", "TAG_KEYSET_REQUIRED", "TAG_DEVICE_CANNOT_KEY", "TAG_KEY_CAP_REACHED", "TAG_READ_ONLY", "TAG_TOO_SMALL", "TAG_UNSUPPORTED", "TAG_READBACK_MISMATCH", "TAG_WRITE_BUSY", "TAG_WRITE_EXPIRED", "TAG_LOCK_FORBIDDEN", "TAG_LOST", "TAG_SECURE_REQUIRED", "TAG_CHECK_FAILED", "TAG_ALREADY_ASSIGNED", "TAG_REQUEST_BUSY", "TAG_REQUEST_EXPIRED", "TAG_HELD_BY_OTHER", "TAG_NO_ACCOUNT", "TAG_RETIRED", "TAG_UID_RANDOM", "TAG_BINDING_LIMIT", "TAG_LIMIT", "TAG_ASSURANCE_LOW", "TAG_HOLDER_CHANGED", "SCANNER_OFFLINE", "TAG_UNDO_EXPIRED", "TAG_PASS_VOIDED", "TAG_PASS_REMOVED", "TAG_PASS_EXPIRED", "TAG_TYPE_MISMATCH", "TAG_TYPE_LIMIT", "TAG_USE_MISMATCH", "TAG_SECURE_NEEDS_TAP", "TAG_TYPE_SET", "TAG_TYPE_SYSTEM", "TAG_TYPE_SCOPE", "TAG_TYPED_OFF", "TAG_TYPE_CHOOSE", "TAG_MISMATCH", "TAG_MOVED", "TAG_NOT_BLANK", "TAG_NOT_REKEYABLE", "TAG_NOT_424", "TAG_KNOWN", "TAG_NOT_GENUINE", "TAG_PROGRAM_BUSY", "TAG_PROGRAM_EXPIRED", "TAG_PROGRAM_FAILED", "TAG_PROGRAM_RATE_LIMITED", "TAG_PROGRAM_RELAY", "KEYSET_NOT_PROGRAMMABLE", "HOLD_UNVERIFIED", "HOLD_UID_MISMATCH", "HOLD_INTENT_MISMATCH", "HOLD_EXPIRED", None] | str
+    lastItem: _Dict[str, _Any] | None
+    takeOver: bool
+
 class NfcTagProgramsCancelParams(_Model):
     scope: NfcTagProgramsCancelParamsScope | None = None
     responses: _List[str]
@@ -10559,7 +10702,7 @@ class OrgsEntitlementsRetrieveResponse(_Model):
     usage: _Dict[str, int]
 
 class OrgsEntitlementsRetrieveResponseItemsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "passes.rolling", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "brand.liveCode", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "passes.rolling", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     value: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
 
@@ -10579,12 +10722,12 @@ class OrgsPlanRetrieveResponseFeaturesItem(_Model):
     level: str | None
 
 class OrgsPlanRetrieveResponseLimitsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "passes.rolling", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "brand.liveCode", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "passes.rolling", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     limit: int | None
     used: int | None
 
 class OrgsPlanRetrieveResponseMetersItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "passes.rolling", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "brand.liveCode", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "passes.rolling", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     meter: _Literal["passes_issued", "emails", "ai_credits"] | str
     limit: int | None
     used: int
@@ -10881,6 +11024,8 @@ class PassFilter(_Model):
     templateId: str | None = None
     connectionId: str | None = None
     importId: str | None = None
+    voidedBy: _Literal["connection"] | str | None = None
+    voidedSince: int | None = None
     status: _Literal["active", "voided", "removed"] | str | None = None
     holderEmail: str | None = None
     holderState: _Literal["unassigned", "waiting", "owned"] | str | None = None
@@ -12703,7 +12848,7 @@ class PassesAssetsUploadResponse(_Model):
     createdAt: int
 
 class PassesBulkApplyParams(_Model):
-    action: _Literal["void", "send_email", "remove"] | str
+    action: _Literal["void", "unvoid", "send_email", "remove"] | str
     message: str | None = None
     orgId: str | None = None
     ids: _List[str] | None = None
@@ -13384,6 +13529,24 @@ class PassesVersionsDiffResponseChangesItem(_Model):
     path: str
     from_: _Any | None = _Field(default=None, alias="from")
     to: _Any | None = None
+
+class PlatformAdminsListItem(_Model):
+    subject: str
+    userId: str | None
+    source: _Literal["passbook", "polaris_id"] | str
+    createdAt: int | None
+    pending: bool
+
+class PlatformAdminsListResponse(_Model):
+    items: _List[PlatformAdminsListResponseItemsItem]
+    nextCursor: str | None
+
+class PlatformAdminsListResponseItemsItem(_Model):
+    subject: str
+    userId: str | None
+    source: _Literal["passbook", "polaris_id"] | str
+    createdAt: int | None
+    pending: bool
 
 class PlatformAlertsSendTestResponse(_Model):
     ok: _Literal[True]
@@ -17908,7 +18071,7 @@ class PlatformOrgsEntitlementsRetrieveResponse(_Model):
     presets: _List[PlatformOrgsEntitlementsRetrieveResponsePresetsItem]
 
 class PlatformOrgsEntitlementsRetrieveResponseItemsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "passes.rolling", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "brand.liveCode", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "passes.rolling", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     value: float | str | _List[str] | None
     presetValue: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
@@ -17941,7 +18104,7 @@ class PlatformOrgsEntitlementsUpdateResponse(_Model):
     presets: _List[PlatformOrgsEntitlementsUpdateResponsePresetsItem]
 
 class PlatformOrgsEntitlementsUpdateResponseItemsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "passes.rolling", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "brand.liveCode", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "passes.rolling", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     value: float | str | _List[str] | None
     presetValue: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
@@ -18080,12 +18243,12 @@ class PlatformOrgsPlanRetrieveResponseFeaturesItem(_Model):
     level: str | None
 
 class PlatformOrgsPlanRetrieveResponseLimitsItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "passes.rolling", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "brand.liveCode", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "passes.rolling", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     limit: int | None
     used: int | None
 
 class PlatformOrgsPlanRetrieveResponseMetersItem(_Model):
-    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "passes.rolling", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "brand.liveCode", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "passes.rolling", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     meter: _Literal["passes_issued", "emails", "ai_credits"] | str
     limit: int | None
     used: int
@@ -21177,6 +21340,9 @@ class Problem(_Model):
     signInUrl: str | None = None
     operationId: str | None = None
     headVersion: str | None = None
+    required: _Literal["low", "medium", "high", "top"] | str | None = None
+    have: _Literal["low", "medium", "high", "top"] | str | None = None
+    stepUp: bool | None = None
 
 class ProblemIssuesItem(_Model):
     path: str
@@ -22011,6 +22177,7 @@ class ScanHelpListItem(_Model):
     grantExpiresAt: int | None
     usedScanId: str | None
     version: int
+    noteCount: int | None = None
 
 class ScanHelpListResponse(_Model):
     items: _List[ScanHelpListResponseItemsItem]
@@ -22053,6 +22220,7 @@ class ScanHelpListResponseItemsItem(_Model):
     grantExpiresAt: int | None
     usedScanId: str | None
     version: int
+    noteCount: int | None = None
 
 class ScanHelpRetrieveResponse(_Model):
     id: str
@@ -22091,6 +22259,7 @@ class ScanHelpRetrieveResponse(_Model):
     grantExpiresAt: int | None
     usedScanId: str | None
     version: int
+    noteCount: int | None = None
 
 class ScanHostsCreateParams(_Model):
     displayName: str
@@ -22249,6 +22418,7 @@ class ScanRecord(_Model):
     undoneAt: int | None
     undoneBy: str | None
     undoes: str | None
+    identifyId: str | None = None
 
 class ScanRecordActor(_Model):
     type: _Literal["scanner", "user"] | str
@@ -22310,6 +22480,13 @@ class ScanSession(_Model):
     csrfToken: str | None
     undoWindowMinutes: int
     counts: ScanCounts
+    identify: ScanSessionIdentify | None = None
+    noteSuggestions: _List[str] | None = None
+    resultFrame: bool | None = None
+
+class ScanSessionIdentify(_Model):
+    allowed: bool
+    start: _Literal["check_in", "identify"] | str
 
 class ScanSessionLevels(_Model):
     signIn: _Literal["low", "medium", "high", "top"] | str
@@ -22506,6 +22683,8 @@ class ScanSetupAnswer2SessionsItemDevicesItemOverrides(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     display: ScanSetupAnswer2SessionsItemDevicesItemOverridesDisplay | None = None
     follows: _List[str] | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
 
 class ScanSetupAnswer2SessionsItemDevicesItemOverridesDisplay(_Model):
     arrangement: str | None = None
@@ -22531,6 +22710,9 @@ class ScanSetupAnswer2SessionsItemSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
     customer: ScanSetupAnswer2SessionsItemSettingsCustomer | None = None
 
 class ScanSetupAnswer2SessionsItemSettingsCheckIn(_Model):
@@ -22626,6 +22808,9 @@ class ScanSetupsCreateParamsSettings(_Model):
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
     display: ScanSetupsCreateParamsSettingsDisplay | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
 
 class ScanSetupsCreateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -22836,6 +23021,9 @@ class ScanSetupsUpdateParamsSettings(_Model):
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
     display: ScanSetupsUpdateParamsSettingsDisplay | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
 
 class ScanSetupsUpdateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -22912,6 +23100,8 @@ class ScanStaff(_Model):
     badgeState: _Literal["none", "invited", "claimed", "pin_set", "ready", "code_expired", "review"] | str | None = None
     link: _Dict[str, _Any] | None = None
     overridesThisHour: int | None = None
+    identify: bool | None = None
+    cameraDefault: _Literal["on", "off", None] | str = None
 
 class ScanStaffBadgesListResponse(_Model):
     items: _List[ScanStaffBadgesListResponseItemsItem]
@@ -23019,6 +23209,8 @@ class ScanStaffCreateParams(_Model):
     orgId: str
     name: str
     role: _Literal["door", "desk", "manager"] | str
+    identify: bool | None = None
+    cameraDefault: _Literal["on", "off", None] | str = None
 
 class ScanStaffCreateResponse(_Model):
     staff: ScanStaff
@@ -23207,6 +23399,8 @@ class ScanStaffUpdateParams(_Model):
     name: str | None = None
     role: _Literal["door", "desk", "manager"] | str | None = None
     disabled: bool | None = None
+    identify: bool | None = None
+    cameraDefault: _Literal["on", "off", None] | str = None
 
 class ScanSummary(_Model):
     from_: int = _Field(alias="from")
@@ -23583,6 +23777,9 @@ class ScannerSettings(_Model):
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
     display: ScannerSettingsDisplay | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
 
 class ScannerSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -23711,6 +23908,9 @@ class ScannersCreateParamsSettings(_Model):
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
     display: ScannersCreateParamsSettingsDisplay | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
 
 class ScannersCreateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -23802,6 +24002,9 @@ class ScannersUpdateParamsSettings(_Model):
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
     display: ScannersUpdateParamsSettingsDisplay | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
 
 class ScannersUpdateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -23879,6 +24082,8 @@ class ScanningDeviceOverrides(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     display: ScanningDeviceOverridesDisplay | None = None
     follows: _List[str] | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
 
 class ScanningDeviceOverridesDisplay(_Model):
     arrangement: str | None = None
@@ -23904,6 +24109,9 @@ class ScanningDeviceSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
 
 class ScanningDeviceSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -24038,6 +24246,9 @@ class ScanningSessionDetailSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
     customer: ScanningSessionDetailSettingsCustomer | None = None
 
 class ScanningSessionDetailSettingsCheckIn(_Model):
@@ -24092,6 +24303,9 @@ class ScanningSessionSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
     customer: ScanningSessionSettingsCustomer | None = None
 
 class ScanningSessionSettingsCheckIn(_Model):
@@ -24165,6 +24379,9 @@ class ScanningSessionsCreateParamsSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
     customer: ScanningSessionsCreateParamsSettingsCustomer | None = None
 
 class ScanningSessionsCreateParamsSettingsCheckIn(_Model):
@@ -24294,6 +24511,8 @@ class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverrides(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     display: ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverridesDisplay | None = None
     follows: _List[str] | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
 
 class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverridesDisplay(_Model):
     arrangement: str | None = None
@@ -24324,6 +24543,9 @@ class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
 
 class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -24417,6 +24639,8 @@ class ScanningSessionsDevicesCreateParamsOverrides(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     display: ScanningSessionsDevicesCreateParamsOverridesDisplay | None = None
     follows: _List[str] | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
 
 class ScanningSessionsDevicesCreateParamsOverridesDisplay(_Model):
     arrangement: str | None = None
@@ -24570,6 +24794,8 @@ class ScanningSessionsDevicesSetTypeResponseOverrides(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     display: ScanningSessionsDevicesSetTypeResponseOverridesDisplay | None = None
     follows: _List[str] | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
 
 class ScanningSessionsDevicesSetTypeResponseOverridesDisplay(_Model):
     arrangement: str | None = None
@@ -24600,6 +24826,9 @@ class ScanningSessionsDevicesSetTypeResponseSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
 
 class ScanningSessionsDevicesSetTypeResponseSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -24688,9 +24917,50 @@ class ScanningSessionsDevicesUpdateParamsOverrides(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     display: ScanningSessionsDevicesUpdateParamsOverridesDisplay | None = None
     follows: _List[str] | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
 
 class ScanningSessionsDevicesUpdateParamsOverridesDisplay(_Model):
     arrangement: str | None = None
+
+class ScanningSessionsDownloadDoorGuideParams(_Model):
+    pieces: _List[_Literal["door_guide", "practice_pack", "pocket_cards", "kiosk_card"] | str]
+    stations: ScanningSessionsDownloadDoorGuideParamsStations
+    cards: ScanningSessionsDownloadDoorGuideParamsCards
+    setup: ScanningSessionsDownloadDoorGuideParamsSetup
+    paper: _Literal["letter", "legal", "ledger", "tabloid"] | str
+    cardStock: _Literal["badge_insert", "cr80"] | str
+    cover: _Literal["panel", "band", "rule"] | str
+    size: _Literal["standard", "large"] | str
+    motif: _Literal["template_art", "none"] | str
+    greyscale: bool | None = None
+
+class ScanningSessionsDownloadDoorGuideParamsCards(_Model):
+    scanner: int | None = None
+    desk: int | None = None
+    kiosk: int | None = None
+    manager: int | None = None
+
+class ScanningSessionsDownloadDoorGuideParamsSetup(_Model):
+    roles: _List[_Literal["scanner", "desk", "kiosk", "manager"] | str]
+    preset: _Literal["gym", "events", "festivals", "clubs", "conferences", "attractions", "building", "campus", "coworking", "counter", "custom"] | str
+    modulesOn: _List[_Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str]
+    modulesOff: _List[_Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str]
+    houseRules: _List[str]
+    contacts: _List[str]
+    replacedRows: ScanningSessionsDownloadDoorGuideParamsSetupReplacedRows
+    requirePractice: _Literal["off", "offer", "required"] | str
+
+class ScanningSessionsDownloadDoorGuideParamsSetupReplacedRows(_Model):
+    scanner: _List[_Literal["no_phone", "email_no_code", "wont_scan", "back_again", "too_early", "wrong_day", "group", "photo_not_them", "screenshot", "offline", "printed_ticket", "full", "needs_manager", "guest", "tag", "balance", "pickup", "id_first"] | str] | None = None
+    desk: _List[_Literal["no_phone", "family", "wrong_person", "undo", "whos_in", "mark_out", "kiosk_sent", "needs_manager"] | str] | None = None
+    kiosk: _List[_Literal["open", "close", "lost_tablet"] | str] | None = None
+    manager: _List[_Literal["far_away", "asked_pin", "voided_paid", "full", "too_late", "before_doors"] | str] | None = None
+
+class ScanningSessionsDownloadDoorGuideParamsStations(_Model):
+    door: int | None = None
+    desk: int | None = None
+    kiosk: int | None = None
 
 class ScanningSessionsKioskPresetsResponse(_Model):
     items: _List[ScanningSessionsKioskPresetsResponseItemsItem]
@@ -24812,6 +25082,9 @@ class ScanningSessionsSetupParamsDoorsItemMore(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
     customer: ScanningSessionsSetupParamsDoorsItemMoreCustomer | None = None
 
 class ScanningSessionsSetupParamsDoorsItemMoreCheckIn(_Model):
@@ -24923,6 +25196,9 @@ class ScanningSessionsUpdateParamsSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
     customer: ScanningSessionsUpdateParamsSettingsCustomer | None = None
 
 class ScanningSessionsUpdateParamsSettingsCheckIn(_Model):
@@ -26420,6 +26696,7 @@ class TerminalActParams(_Model):
     expectedVersion: int | None = None
     group: _Literal["bundle"] | str | None = None
     approval: TerminalActParamsApproval1 | TerminalActParamsApproval2 | TerminalActParamsApproval3 | TerminalActParamsApproval4 | None = None
+    origin: TerminalActParamsOrigin | None = None
 
 class TerminalActParamsApproval1(_Model):
     staffId: str | None = None
@@ -26467,6 +26744,9 @@ class TerminalActParamsInput3Tag(_Model):
 class TerminalActParamsInput3TagNdef(_Model):
     type: _Literal["U", "T"] | str
     value: str
+
+class TerminalActParamsOrigin(_Model):
+    identifyId: str
 
 class TerminalActParamsScope(_Model):
     setupId: str | None = None
@@ -27867,6 +28147,16 @@ NfcKeysetsRotateResult = NfcKeysetsRotateResponse
 
 NfcReaderStatus = _Dict[str, _Any] | None
 
+NfcTagJobsCancelResult = NfcTagJobsCancelResponse
+
+NfcTagJobsCreateBody = NfcTagJobsCreateParams
+
+NfcTagJobsCreateResult = NfcTagJobsCreateResponse
+
+NfcTagJobsRetrieveResult = NfcTagJobsRetrieveResponse
+
+NfcTagJobsTakeOverResult = NfcTagJobsTakeOverResponse
+
 NfcTagProgramsCancelBody = NfcTagProgramsCancelParams
 
 NfcTagProgramsCancelResult = NfcTagProgramsCancelResponse
@@ -27984,10 +28274,6 @@ PassImportsRowsListResult = PassImportsRowsListResponse
 PassImportsSendEmailsBody = PassImportsSendEmailsParams
 
 PassImportsSendEmailsResult = PassImportsSendEmailsResponse
-
-PassImportsUndoBody = PassImportsUndoParams
-
-PassImportsUndoResult = PassImportUndo
 
 PassViewsListResult = PassViews
 
@@ -28120,6 +28406,8 @@ PassesVersionsDiffResult = PassesVersionsDiffResponse
 PassesVersionsRetrieveResult = PassDetail
 
 PassesVoidResult = PassSummary
+
+PlatformAdminsListResult = PlatformAdminsListResponse
 
 PlatformAppleCallsListResult = PlatformAppleCallsListResponse
 

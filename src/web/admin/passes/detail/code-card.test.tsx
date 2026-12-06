@@ -65,7 +65,7 @@ describe('Code card', () => {
     expect(screen.getByText('every 5 min · works up to 10 min')).toBeInTheDocument();
     expect(screen.getByText('every 30 min · works up to 90 min')).toBeInTheDocument();
     expect(screen.queryByText('Samsung')).toBeNull();
-    expect(screen.getAllByTestId('cred-rolling')).toHaveLength(2);
+    expect(screen.getAllByRole('img', { name: 'LiveCode' })).toHaveLength(2);
     await waitFor(() => expect(screen.getByText('Card')).toBeInTheDocument());
     const print = screen.getByText('Card').parentElement;
     if (!print) throw new Error('no print row');
@@ -82,7 +82,7 @@ describe('Code card', () => {
       prints,
     );
     await screen.findByRole('heading', { name: 'Code' });
-    expect(screen.queryByTestId('cred-rolling')).toBeNull();
+    expect(screen.queryByRole('img', { name: 'LiveCode' })).toBeNull();
   });
 
   it('lists Samsung when it is on and leaves the print out without an active print', async () => {
@@ -91,7 +91,7 @@ describe('Code card', () => {
     });
     expect(await screen.findByText('Samsung')).toBeInTheDocument();
     expect(screen.getByText('every 1 min · works up to 3 min')).toBeInTheDocument();
-    expect(screen.getAllByTestId('cred-rolling')).toHaveLength(3);
+    expect(screen.getAllByRole('img', { name: 'LiveCode' })).toHaveLength(3);
     expect(screen.queryByTestId('cred-printed')).toBeNull();
   });
 });

@@ -34,6 +34,12 @@ export interface ModeCapabilities {
   upload?: boolean;
 }
 
+const ON_MISSING_OPTIONS = [
+  { value: 'keep', label: 'Keep the pass' },
+  { value: 'flag', label: 'Flag the pass' },
+  { value: 'void', label: 'Void the pass' },
+];
+
 const MODE: Record<Lifecycle['mode'], { icon: LucideIcon }> = {
   poll: { icon: CalendarClock },
   webhook: { icon: Radio },
@@ -56,6 +62,10 @@ export function modeOptions(
   };
   return (Object.keys(ok) as Lifecycle['mode'][]).filter((m) => ok[m] || m === current);
 }
+
+/** Where a removal can never be seen, only Keep is saved. */
+export const withOnMissing = (l: Lifecycle, works: boolean): Lifecycle =>
+  works || l.onMissing === 'keep' ? l : { ...l, onMissing: 'keep' };
 
 export const scheduled = (mode: Lifecycle['mode']) => mode === 'poll' || mode === 'hybrid';
 
@@ -92,6 +102,7 @@ export function LifecycleFields({
   capabilities,
   defaultMinutes,
   variant = 'wizard',
+  keepOnly,
 }: {
   capabilities?: ModeCapabilities | undefined;
   value: Lifecycle;
@@ -102,6 +113,8 @@ export function LifecycleFields({
   defaultMinutes?: number | undefined;
   /** Checkboxes in the wizard, switches for the saved settings. */
   variant?: 'wizard' | 'settings';
+  /** The source cannot report a removal, so flag and void would never fire. */
+  keepOnly?: boolean | undefined;
 }) {
   const set = <K extends keyof Lifecycle>(key: K, v: Lifecycle[K]) =>
     onChange({ ...value, [key]: v });
@@ -187,7 +200,11 @@ export function LifecycleFields({
         </FormField>
         <FormField
           label="When a record is missing"
-          help="Flag marks it for review. Void stops it working in Wallet."
+          help={
+            keepOnly
+              ? 'Needs a Deleted flag on this list.'
+              : 'Flag marks it for review. Void stops it working in Wallet.'
+          }
         >
           {(c) => (
             <Select
@@ -195,11 +212,7 @@ export function LifecycleFields({
               disabled={disabled}
               value={value.onMissing}
               onValueChange={(v) => set('onMissing', v as Lifecycle['onMissing'])}
-              options={[
-                { value: 'keep', label: 'Keep the pass' },
-                { value: 'flag', label: 'Flag the pass' },
-                { value: 'void', label: 'Void the pass' },
-              ]}
+              options={ON_MISSING_OPTIONS.filter((o) => !keepOnly || o.value === 'keep')}
             />
           )}
         </FormField>

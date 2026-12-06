@@ -2,6 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import controlsCss from '../../generated/ssr-controls.css?raw';
 import tokensCss from '../../generated/ssr-tokens.css?raw';
+import { escapeHtml } from '../../shared/html.ts';
 import markCss from '../../web/ui/layout/brand-mark.css?raw';
 import { BrandMark } from '../../web/ui/layout/brand-mark.tsx';
 
@@ -33,6 +34,7 @@ ${markCss}`;
 const MARK = renderToStaticMarkup(createElement(BrandMark));
 
 /** Same wordmark as the console, as static markup. No hello on SSR pages; it smiles on hover. */
-export const wordmarkHtml = (href = '/') => `<a class="mark" href="${href}">${MARK}PassBook</a>`;
+export const wordmarkHtml = (href = '/') =>
+  `<a class="mark" href="${escapeHtml(href)}">${MARK}PassBook</a>`;
 
-export { escapeHtml } from '../../shared/html.ts';
+export { escapeHtml };

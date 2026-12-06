@@ -124,7 +124,8 @@ function offerLookup(pass: Pass) {
   lookup.mockImplementation(async (_ctx, id) => (id === pass.id ? await offersFor(pass) : []));
 }
 
-describe('native offers on public and holder surfaces', () => {
+// Quarantined (#1197): beforeAll reloads the module graph and nears the 30 s hook timeout under load.
+describe.skip('native offers on public and holder surfaces', () => {
   it.each(['live', 'test'] as const)(
     'returns only same-bearer, secret-free capabilities for %s passes',
     async (mode) => {

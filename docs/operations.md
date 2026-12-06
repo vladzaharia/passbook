@@ -153,6 +153,7 @@ The `alerts` Worker (`workers/alerts`) is a tail consumer of the main Worker, `p
 | `DENIED_AUDIT` | wallet | Five or more denied-action audit failures in the window. |
 | `IDP_SCIM_BREAKER` | wallet | The SCIM breaker latched. |
 | `IDP_RULES_SWEEP_FAILED` | wallet | Five or more failed Polaris ID group listings in 30 minutes: adopted rule groups are held, not added. |
+| `IDP_ADMINS_TRUNCATED` | wallet | The Polaris ID admin listing was cut short: admin reconciliation stopped before it saw every account. |
 | `CRON_HOOK_FAILED` | wallet | A cron hook threw. |
 | `KEK_REWRAP_FAILED` | wallet | A key-encryption-key rewrap failed. |
 | `KEK_REWRAP_STATE_LOST` | wallet | The rewrap state was lost. |
@@ -465,7 +466,10 @@ Spec and guide: `docs/importing-passes.md`, `docs/api.md` ("Import passes").
   sheet link is a secret; only its host is stored.
 - **Sheet connection** (`csv-url`): polls every 15 min (6 requests a minute at most), 2 MB cap, up to 3 redirect
   hops, at most 2,000 rows (more fails the run as a permanent `CONFIG`). Rows with no ID or a repeated ID are
-  skipped and logged as `CSV_ROW_NO_ID` and `CSV_ROW_DUP_ID` with a count.
+  skipped and logged as `CSV_ROW_NO_ID` and `CSV_ROW_DUP_ID` with a count. A linked pass whose ID left the
+  sheet follows the connection's missing-record setting. Removals pause for a sheet version and log
+  `CSV_EMPTY_SHEET` (no rows), `CSV_NO_LINKED_MATCH` (no linked pass is in the sheet) or `CSV_ROW_SHORT` (a row is
+  shorter than the ID column); the run detail names the code.
 - **Redirects**: `maxRedirects` on `createSafeFetch` (default 0, at most 5). A hop to another host drops every
   header except accept, accept-language and user-agent. Only GET and HEAD follow redirects; `Location` is
   never echoed.
