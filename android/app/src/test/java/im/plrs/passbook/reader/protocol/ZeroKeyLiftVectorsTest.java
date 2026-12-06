@@ -47,8 +47,6 @@ public final class ZeroKeyLiftVectorsTest {
         Seen apdu(String apdu, String response, long now);
         Seen hold(JSONObject body, long now);
         List<String> sent();
-        /** A reader pseudo-APDU (CLA FF) this transport never delivers to a tag: a frame vector expects sent is not run. */
-        default boolean pseudo(String apdu) { return false; }
     }
 
     private static boolean parsed(JSONObject body) { return body != null && TagHold.parse(body.toString()) != null; }
@@ -82,7 +80,6 @@ public final class ZeroKeyLiftVectorsTest {
         TagMachine(String uid, String transport) { this.uid = uid; this.transport = transport; }
 
         @Override public List<String> sent() { return sent; }
-        @Override public boolean pseudo(String apdu) { return apdu.startsWith("FF"); }
 
         private TagSession.Out out() {
             return new TagSession.Out() {
@@ -295,7 +292,6 @@ public final class ZeroKeyLiftVectorsTest {
                 assertTrue(where + ": the session had ended before a frame it should run", !ended[index]);
                 if (frame.has("apdu")) {
                     String apdu = frame.getString("apdu");
-                    if (!expect.equals("refused") && m.pseudo(apdu)) continue;
                     int before = m.sent().size();
                     Seen seen = m.apdu(apdu, frame.getString("response"), at);
                     if (expect.equals("refused")) {
