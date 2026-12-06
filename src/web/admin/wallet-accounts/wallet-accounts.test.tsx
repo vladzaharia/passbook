@@ -402,7 +402,7 @@ describe('platform wallet accounts', () => {
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getByRole('button', { name: 'Hold' }));
     expect(await within(dialog).findByText('Required.')).toBeInTheDocument();
-    await user.type(within(dialog).getByLabelText(/Reason/), 'abuse');
+    await user.type(within(dialog).getByLabelText(/Shown to the org/), 'abuse');
     await user.click(within(dialog).getByRole('button', { name: 'Hold' }));
     await waitFor(() => expect(calls).toContain('hold {"reason":"abuse"}'));
   });
@@ -416,14 +416,14 @@ describe('platform wallet accounts', () => {
     await user.click(await screen.findByRole('tab', { name: 'Google' }));
     await user.click(await screen.findByRole('button', { name: 'Hold North, Live' }));
     const dialog = await screen.findByRole('dialog');
-    await waitFor(() => expect(within(dialog).getByLabelText(/Reason/)).toHaveFocus());
-    await user.type(within(dialog).getByLabelText(/Reason/), 'abuse');
+    await waitFor(() => expect(within(dialog).getByLabelText(/Shown to the org/)).toHaveFocus());
+    await user.type(within(dialog).getByLabelText(/Shown to the org/), 'abuse');
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await user.click(screen.getByRole('button', { name: 'Hold North, Live' }));
-    expect(await within(await screen.findByRole('dialog')).findByLabelText(/Reason/)).toHaveValue(
-      '',
-    );
+    expect(
+      await within(await screen.findByRole('dialog')).findByLabelText(/Shown to the org/),
+    ).toHaveValue('');
   });
 
   it('loads more enrolments with the cursor', async () => {

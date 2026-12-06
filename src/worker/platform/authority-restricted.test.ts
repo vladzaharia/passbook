@@ -198,6 +198,7 @@ describe('restricted columns', () => {
       'actor_user_id',
       'epoch_before',
       'contact_before',
+      'reached_at',
     ];
     const answer = ['applied_at', 'applied_ok', 'applied_reason', 'fallback', 'refused_offline'];
     expect(RESTRICTED_COLUMNS).toEqual({
@@ -206,6 +207,9 @@ describe('restricted columns', () => {
         ...Object.fromEntries(history.map((c) => [c, []])),
         ...Object.fromEntries(answer.map((c) => [c, applied])),
       },
+      users: {
+        last_roles: ['platform.user.admin_role_drop', 'platform.job.idp.admin_role_drop'],
+      },
     });
     const refuse = (purpose: string, col: string) =>
       restrictedColumnRefusal('catalog_versions', purpose, [col]);
@@ -213,6 +217,14 @@ describe('restricted columns', () => {
     expect(refuse('platform.job.catalog_publish', 'status')).toBe(null);
     expect(refuse('platform.catalog.save', 'doc_json')).toBe(null);
     expect(refuse('platform.catalog.publish', 'status')).toBe(null);
+  });
+
+  it('lets the admin role drop set last_roles and nothing else on users', () => {
+    for (const purpose of ['platform.user.admin_role_drop', 'platform.job.idp.admin_role_drop']) {
+      expect(restrictedColumnRefusal('users', purpose, ['last_roles'])).toBe(null);
+      expect(restrictedColumnRefusal('users', purpose, ['status'])).toMatch(/last_roles/);
+      expect(restrictedColumnRefusal('users', purpose, ['last_roles', 'status'])).not.toBe(null);
+    }
   });
 });
 

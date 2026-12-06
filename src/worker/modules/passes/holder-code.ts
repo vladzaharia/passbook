@@ -87,6 +87,28 @@ export async function holderCodeAccess(
 }
 
 /**
+ * A door view's model for rendering: the live view only where the code route would answer, else the plain
+ * view. `rolling` stays as it was for the headers (a rolling pass is never saved).
+ */
+export async function gateLiveView<T extends { rolling: boolean }>(
+  ctx: ServiceContext,
+  pass: Pass,
+  model: T,
+  req: { withholdLinked: boolean },
+): Promise<{ view: T; rolling: boolean }> {
+  if (!model.rolling) return { view: model, rolling: false };
+  try {
+    await holderCodeAccess(ctx, pass, req);
+    return { view: model, rolling: true };
+  } catch (error) {
+    if (error instanceof AppError && error.status === 404) {
+      return { view: { ...model, rolling: false }, rolling: true };
+    }
+    throw error;
+  }
+}
+
+/**
  * The live web (`W`) code of a rolling pass as a drawing and two relative durations, after
  * `holderCodeAccess`. Nothing is logged per call and the value is never logged. The caller proves the bearer
  * or owner first.

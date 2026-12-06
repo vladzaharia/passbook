@@ -260,7 +260,16 @@ describe('the stores hold no plaintext code', () => {
     const { db, dump } = fakeDb();
     const clock = fakeClock();
     const { deps } = fakeDeps(clock);
-    const unsure = createIdbUnsureStore(db, await openSealer(session));
+    const sealed = createIdbUnsureStore(db, await openSealer(session));
+    const writes: Promise<unknown>[] = [];
+    const unsure = {
+      ...sealed,
+      put: (row: Parameters<typeof sealed.put>[0]) => {
+        const done = sealed.put(row);
+        writes.push(done);
+        return done;
+      },
+    };
     const state = fixtureState({ online: true });
     const host = { state: () => state, dispatch: () => undefined, beat: () => undefined };
     const runner = createRunner({ ...deps, unsure }, host);
@@ -279,6 +288,7 @@ describe('the stores hold no plaintext code', () => {
     };
     runner.run([{ c: 'unsure.keep', entry }]);
     await flush();
+    await Promise.all(writes);
     expect(dump()).toContain('ct');
     expect(dump()).not.toContain(vector.code);
   });

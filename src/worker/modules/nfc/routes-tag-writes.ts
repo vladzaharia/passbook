@@ -16,6 +16,7 @@ import type { AppBindings } from '../../platform/context.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { scanActorOf } from '../scan/guard.ts';
+import { registerScanTagJobRoutes } from './routes-tag-jobs-device.ts';
 import { tagHoldOf } from './tag-hold.ts';
 import { scannerWriteAuthority } from './tag-write-authority.ts';
 import { completeWrite } from './tag-write-commit.ts';
@@ -25,6 +26,7 @@ const IdParam = z.object({ id: IdSchema });
 
 /** `/api/v1/scan/tags/writes`: a staff device writes a Basic tag. The `/tags/*` guard already needs `passes:operate`. */
 export function registerScanWriteRoutes(scanRoutes: OpenAPIHono<AppBindings>): void {
+  registerScanTagJobRoutes(scanRoutes);
   const authority = (c: Parameters<typeof scanActorOf>[0]) =>
     scannerWriteAuthority(serviceContext(c), scanActorOf(c));
   register(

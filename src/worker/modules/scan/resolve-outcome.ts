@@ -1,5 +1,8 @@
 import type { z } from 'zod';
-import type { ScanCodeInput, ScanResolveRequestSchema } from '../../../shared/contracts/scan.ts';
+import type {
+  ScanCodeInput,
+  ScanResolveRequestSchema,
+} from '../../../shared/contracts/scan-act.ts';
 import type { ResolvedScanAction, ResolvedScanManifest } from '../../../shared/scan-defaults.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { depsOf, overrideDeps } from '../passes/deps.ts';

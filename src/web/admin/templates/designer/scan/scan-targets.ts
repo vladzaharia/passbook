@@ -30,7 +30,7 @@ export function collectTargets(doc: Document, rendered: ScanDisplay): PreviewTar
     if (els.length) out.push({ id, focusKey, label, locked, els });
   };
   const ready = rendered.screen === 'ready';
-  const band = all(doc, '.scan-result-band');
+  const band = all(doc, '.scan-verdict-head');
   add(
     'system-verdict',
     ready ? 'System. The ready heading cannot be changed.' : LOCKED_VERDICT,
