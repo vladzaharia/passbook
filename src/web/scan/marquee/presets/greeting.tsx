@@ -2,6 +2,7 @@ import { CustomerBuddy, type CustomerBuddyStatus } from '../../live/customer-bud
 import type { LayerContent } from '../content.ts';
 import { Draft } from '../draft.tsx';
 import { ClockIcon, Glyph } from '../glyphs.tsx';
+import { ReadingTicket } from '../reading-ticket.tsx';
 import type { SlotKind } from '../slots.ts';
 import { slotWords } from '../words.ts';
 import './greeting.css';
@@ -40,7 +41,13 @@ function Body({ c }: { c: LayerContent }) {
   );
   let text: React.ReactNode;
   if (kind === 'idle') text = <h1 className="hl">{w.words}</h1>;
-  else if (kind === 'reading') text = <h1 className="hl late">{w.words}</h1>;
+  else if (kind === 'reading')
+    text = (
+      <>
+        <ReadingTicket small />
+        <h1 className="hl late">{w.words}</h1>
+      </>
+    );
   else if (kind === 'review')
     text = c.draft ? (
       <div className="rv">

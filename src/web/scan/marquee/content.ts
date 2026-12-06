@@ -63,6 +63,8 @@ export interface LayerContent extends MarqueeExtras {
   /** The device reports NFC: the cue adds Tap. */
   nfc?: boolean | undefined;
   preset?: PresetId | undefined;
+  /** The org's brand colour as hex, for the state clash check; absent when the org has none. */
+  brand?: string | undefined;
   /** The details beside the verdict (Split, Desk): label and value pairs. */
   rows?: readonly { label: string; value: string }[] | undefined;
   /** Art for the poster pane (Split, Desk); the fixture art stands in until posters ship. */

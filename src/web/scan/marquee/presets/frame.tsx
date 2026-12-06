@@ -2,6 +2,7 @@ import { CUSTOMER_COPY } from '../../../../shared/copy/scan-customer.ts';
 import { ResultSheet } from '../../result/result-sheet.tsx';
 import { SCREEN } from '../../result/screen-look.ts';
 import { ClockIcon, Glyph } from '../glyphs.tsx';
+import { ReadingTicket } from '../reading-ticket.tsx';
 import { SLOT } from '../slots.ts';
 import { verdictGreet, verdictLine } from '../styles/verdict-body.tsx';
 import { VerdictGlyph } from '../styles/verdict-glyphs.tsx';
@@ -86,7 +87,7 @@ export function FrameBody({ c, h }: { c: LayerContent; h: LayerHooks }) {
         <ResultSheet resetKey={c.replay}>
           <div className="scan-result fp-card" data-kind={tone || 'idle'}>
             <div className="fp-row">
-              {kind === 'reading' ? <PassFan /> : <SheetMark c={c} h={h} />}
+              {kind === 'reading' ? <ReadingTicket small /> : <SheetMark c={c} h={h} />}
               <div className="tx">
                 {v?.kicker ? <p className="kk">{v.kicker}</p> : null}
                 <h1 className="vw word">{word}</h1>
