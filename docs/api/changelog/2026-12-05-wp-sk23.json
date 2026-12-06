@@ -1,0 +1,149 @@
+{
+  "date": "2026-12-05",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/platform/idp/groups/platform_admin/members/{id} operation removed",
+      "class": "breaking",
+      "operationId": "polaris-groups.deletePlatformIdpGroupsPlatformAdminMembersById",
+      "op": "DELETE /api/v1/platform/idp/groups/platform_admin/members/{id}",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "DELETE /api/v1/users/{id}/platform-admin operation removed",
+      "class": "breaking",
+      "operationId": "polaris-access.deleteUsersByIdPlatformAdmin",
+      "op": "DELETE /api/v1/users/{id}/platform-admin",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/nfc/tag-devices operation removed",
+      "class": "breaking",
+      "operationId": "nfc-tags.getNfcTagDevices",
+      "op": "GET /api/v1/nfc/tag-devices",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/nfc/tag-jobs/{id} operation removed",
+      "class": "breaking",
+      "operationId": "nfc-tags.getNfcTagJobsById",
+      "op": "GET /api/v1/nfc/tag-jobs/{id}",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/platform/idp/groups/platform_admin/members operation removed",
+      "class": "breaking",
+      "operationId": "polaris-groups.getPlatformIdpGroupsPlatformAdminMembers",
+      "op": "GET /api/v1/platform/idp/groups/platform_admin/members",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scan/me/access operation removed",
+      "class": "breaking",
+      "operationId": "scan.getScanMeAccess",
+      "op": "GET /api/v1/scan/me/access",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scan/practice-kit/codes new operation",
+      "class": "additive",
+      "operationId": "scan.getScanPracticeKitCodes",
+      "op": "GET /api/v1/scan/practice-kit/codes",
+      "change": "new operation",
+      "note": "Scanner: practice codes of the Test kit for the No printout view; Test devices only, otherwise 404."
+    },
+    {
+      "key": "GET /api/v1/scan/tag-jobs/current operation removed",
+      "class": "breaking",
+      "operationId": "scan.getScanTagJobsCurrent",
+      "op": "GET /api/v1/scan/tag-jobs/current",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/scan/tags/writes/{id}/hold operation removed",
+      "class": "breaking",
+      "operationId": "scan.getScanTagsWritesByIdHold",
+      "op": "GET /api/v1/scan/tags/writes/{id}/hold",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-jobs operation removed",
+      "class": "breaking",
+      "operationId": "nfc-tags.postNfcTagJobs",
+      "op": "POST /api/v1/nfc/tag-jobs",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-jobs/{id}/cancel operation removed",
+      "class": "breaking",
+      "operationId": "nfc-tags.postNfcTagJobsByIdCancel",
+      "op": "POST /api/v1/nfc/tag-jobs/{id}/cancel",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-jobs/{id}/take-over operation removed",
+      "class": "breaking",
+      "operationId": "nfc-tags.postNfcTagJobsByIdTakeOver",
+      "op": "POST /api/v1/nfc/tag-jobs/{id}/take-over",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/idp/groups/platform_admin/members operation removed",
+      "class": "breaking",
+      "operationId": "polaris-groups.postPlatformIdpGroupsPlatformAdminMembers",
+      "op": "POST /api/v1/platform/idp/groups/platform_admin/members",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/tag-jobs/{id}/cancel operation removed",
+      "class": "breaking",
+      "operationId": "scan.postScanTagJobsByIdCancel",
+      "op": "POST /api/v1/scan/tag-jobs/{id}/cancel",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scan/tag-jobs/{id}/shown operation removed",
+      "class": "breaking",
+      "operationId": "scan.postScanTagJobsByIdShown",
+      "op": "POST /api/v1/scan/tag-jobs/{id}/shown",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/join-staff operation removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsJoinStaff",
+      "op": "POST /api/v1/scanning-sessions/join-staff",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/users/{id}/platform-admin operation removed",
+      "class": "breaking",
+      "operationId": "polaris-access.postUsersByIdPlatformAdmin",
+      "op": "POST /api/v1/users/{id}/platform-admin",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/scan/tag-devices/me operation removed",
+      "class": "breaking",
+      "operationId": "scan.putScanTagDevicesMe",
+      "op": "PUT /api/v1/scan/tag-devices/me",
+      "change": "operation removed",
+      "note": ""
+    }
+  ]
+}
