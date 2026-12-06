@@ -5,6 +5,7 @@ import { getMode } from '../lib/mode.ts';
 import type { ScanApi } from './api/scan-api.ts';
 import { ScanAppView } from './app.tsx';
 import { useTagUi } from './assign/use-tag-ui.tsx';
+import { CallManagerHost } from './help/call-manager-host.tsx';
 import { useHoldHelp } from './help/use-hold-help.ts';
 import { LoopActions } from './loop-actions.tsx';
 import { LoopBuddy } from './loop-buddy.tsx';
@@ -246,6 +247,11 @@ export function ScanLoop({
           direction={access.direction}
           accepted={acc.button}
         />
+      }
+      callManager={
+        handheld && !workspace ? (
+          <CallManagerHost api={api} session={session} online={s.online && s.started} />
+        ) : null
       }
       strip={
         tags.strip ??
