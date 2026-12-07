@@ -13,7 +13,6 @@ import {
   type ArtRender,
   artByteLimit,
   artKey,
-  decodeArtPhoto,
   encodeArt,
   LIVE_CODE_DROPPED,
   posterTrueTagBox,
@@ -85,10 +84,14 @@ describe('renderArt with the TrueTag', () => {
   const photo = new Uint8Array(
     readFileSync(resolve(import.meta.dirname, '__fixtures__/photo-270.png')),
   );
-  const colors = { background: [20, 20, 22], foreground: [255, 255, 255], label: [255, 255, 255] };
+  const colors: ArtRender['colors'] = {
+    background: [20, 20, 22],
+    foreground: [255, 255, 255],
+    label: [255, 255, 255],
+  };
   const base = (bytes: Uint8Array | null): ArtRender => ({
     art: manifest,
-    colors: colors as ArtRender['colors'],
+    colors,
     name: 'Maya Chen',
     base: { 2: read('artwork@2x.png'), 3: read('artwork@3x.png') },
     photo: bytes,
@@ -147,10 +150,11 @@ describe('renderArt with the TrueTag', () => {
     expect(renderArt(req, 2, null)).not.toEqual(encodeArt(uneven, artByteLimit(req)));
   });
 
+  // The photo's bytes only set the limit. The art is drawn without it: over a photo the white mark
+  // flattens detail and encodes smaller than the plain art, so only a flat base can break the budget.
   it('drops the mark once, never the art, when only it breaks the budget', () => {
-    const pic = decodeArtPhoto(base(photo)) as Rgba;
-    const plain = composed(base(photo), false, pic);
-    const marked = composed(base(photo), false, pic);
+    const plain = composed(base(photo), false, null);
+    const marked = composed(base(photo), false, null);
     drawTrueTag(marked, 2, posterTrueTagBox(null), tag.ink);
     const limit = smallest(plain);
     expect(smallest(marked)).toBeGreaterThan(limit);
@@ -158,19 +162,19 @@ describe('renderArt with the TrueTag', () => {
     const req: ArtRender = { ...base(bytes), trueTag: tag };
     expect(artByteLimit(req)).toBe(limit);
     const drops: string[] = [];
-    const png = renderArt(req, 2, pic, (c) => drops.push(c));
+    const png = renderArt(req, 2, null, (c) => drops.push(c));
     expect(drops).toEqual([TRUE_TAG_DROPPED]);
-    expect(png).toEqual(renderArt({ ...req, trueTag: null }, 2, pic));
+    expect(png).toEqual(renderArt({ ...req, trueTag: null }, 2, null));
   });
 
   it('tells the caller once when the lockup and the mark are dropped together', () => {
-    const pic = decodeArtPhoto(base(photo)) as Rgba;
-    const limit = smallest(composed(base(photo), false, pic));
+    const plain = composed({ ...base(photo), trueTag: tag, liveCode: leftLockup }, true, null);
+    const limit = smallest(plain);
     const bytes = new Uint8Array(ART_PHOTO_ALLOWANCE + ART_MAX_BYTES - limit);
     const req: ArtRender = { ...base(bytes), liveCode: leftLockup, trueTag: tag };
     const drops: string[] = [];
-    const png = renderArt(req, 2, pic, (c) => drops.push(c));
+    const png = renderArt(req, 2, null, (c) => drops.push(c));
     expect(drops).toEqual([LIVE_CODE_DROPPED]);
-    expect(png).toEqual(renderArt({ ...req, liveCode: null, trueTag: null }, 2, pic));
+    expect(png).toEqual(encodeArt(plain, limit));
   });
 });
