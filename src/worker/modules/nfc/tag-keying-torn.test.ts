@@ -1,10 +1,9 @@
-import { createHash } from 'node:crypto';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { all, first } from '../../platform/db.ts';
 import { programTag } from './ntag424/sim/program.ts';
 import { httpPort } from './program-relay-http-test-fixtures.ts';
 import { type RelayHarness, relayHarness } from './program-relay-test-fixtures.ts';
-import { keyingDevice, keyJob, keyTag, startKeying } from './tag-keying-test-fixtures.ts';
+import { keyingDevice, keyJob, keyTag } from './tag-keying-test-fixtures.ts';
 
 vi.mock('./ntag424/originality.ts', () => import('./program-originality-test-fixtures.ts'));
 
@@ -19,16 +18,6 @@ const rows = (keyingId: string) =>
     'SELECT status, via, tag_id, part2_sha256 FROM nfc_tag_keying WHERE id = ?',
     [keyingId],
   );
-
-/** Keys a tag and loses it `after` commands in; returns the keying id. */
-async function tear(after: number) {
-  const d = await keyingDevice(h);
-  const jobId = await keyJob(h, d.scanner.id);
-  const sim = h.sim();
-  const r = await startKeying(h, d.scanner.headers, jobId, sim);
-  const holdId = ((await r.json()) as { holdId: string }).holdId;
-  return { d, jobId, sim, holdId, after };
-}
 
 describe('a torn key', () => {
   it('is finished by the same device on its next tap under the same job', async () => {
@@ -96,13 +85,12 @@ describe('a torn key', () => {
     const sim = h.sim();
     sim.tag.keys[0] = Uint8Array.from({ length: 16 }, (_, i) => i + 1);
     const jobId = await keyJob(h, d.scanner.id);
-    await expect(keyTag(h, d, jobId, sim)).rejects.toBeTruthy();
+    await expect(keyTag(h, d, jobId, sim)).rejects.toMatchObject({ code: 'TAG_NOT_BLANK' });
     const rec = await first<{ status: string }>(
       h.db(),
       'SELECT status FROM nfc_tag_keying WHERE job_id = ? ORDER BY started_at DESC',
       [jobId],
     );
-    expect(['failed', 'started']).toContain(rec?.status);
-    void createHash;
+    expect(rec?.status).toBe('failed');
   });
 });
