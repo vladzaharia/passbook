@@ -1,8 +1,9 @@
-import { CustomerBuddy, type CustomerBuddyStatus } from '../../live/customer-buddy.tsx';
+import type { CustomerBuddyStatus } from '../../live/customer-buddy.tsx';
 import type { LayerContent } from '../content.ts';
 import { Draft } from '../draft.tsx';
 import { Extras, ValueLines } from '../extras.tsx';
 import { ClockIcon, Glyph } from '../glyphs.tsx';
+import { IdleBuddy } from '../idle.tsx';
 import { ReadingTicket } from '../reading-ticket.tsx';
 import type { SlotKind } from '../slots.ts';
 import { slotWords } from '../words.ts';
@@ -35,7 +36,7 @@ function Body({ c }: { c: LayerContent }) {
   const status = BUDDY[kind];
   const seat = status ? (
     <div aria-hidden="true" className="gt-seat">
-      <CustomerBuddy className="cstage-buddy-art" status={status} replay={c.replay} />
+      <IdleBuddy c={c} className="cstage-buddy-art" />
     </div>
   ) : (
     <div aria-hidden="true" className="gt-seat gt-mark">

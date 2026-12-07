@@ -2,6 +2,7 @@ import { Undo2 } from 'lucide-react';
 import { useContext } from 'react';
 import { reasonHeadline } from '../../../../shared/copy/scan-headline.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
+import { LOOK_COPY } from '../../../../shared/copy/scan-operator-look.ts';
 import { formatAgo } from '../../../lib/format.ts';
 import { Buddy } from '../../../ui/art/buddy.tsx';
 import { Button } from '../../../ui/button.tsx';
@@ -24,6 +25,8 @@ export interface IdleFacts {
   chip: SessionChip;
   now: number;
   timeZone?: string | undefined;
+  /** Look ups this device made, shown only once there is one: the server counts none. */
+  looked?: number;
 }
 
 function Mini({ item, timeZone }: { item: ActivityItem; timeZone?: string | undefined }) {
@@ -145,6 +148,15 @@ export function IdleView({
               <CountUp value={facts.inNow.count} />
               {facts.inNow.capacity !== null ? <small> / {facts.inNow.capacity}</small> : null}
             </p>
+          </div>
+        ) : null}
+        {facts.looked ? (
+          <div className="op-tile lk-tile" data-testid="look-tile">
+            <p className="op-tile-k">{LOOK_COPY.feed.tile}</p>
+            <p className="op-tile-v">
+              <CountUp value={facts.looked} />
+            </p>
+            <p className="op-tile-s">{LOOK_COPY.feed.tileSub}</p>
           </div>
         ) : null}
         <button

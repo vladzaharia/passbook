@@ -24,6 +24,7 @@ import { KioskVisual } from './visual-kiosk.tsx';
 import { LOOK_CASES, LookVisual } from './visual-look.tsx';
 import { VisualLookup } from './visual-lookup.tsx';
 import { MarqueeVisual } from './visual-marquee.tsx';
+import { NoticesSurface, withVisualNotices } from './visual-notices.tsx';
 import { OFFLINE_SCENARIOS, OfflineVisual } from './visual-offline.tsx';
 import { OPERATOR_CASES, OperatorVisual } from './visual-operator.tsx';
 import { OVERRIDE_CASES, OverrideVisual } from './visual-override.tsx';
@@ -137,11 +138,13 @@ function LiveVisual({ session, status }: { session: ScanSession; status: string 
 }
 
 /** The wall monitor with a busy hall: `count` and `capacity` come from the URL. */
-function MonitorVisual({ count, capacity }: { count: number; capacity: number | null }) {
+function MonitorVisual({ params }: { params: URLSearchParams }) {
+  const count = Number(params.get('count') ?? 42);
+  const capacity = params.get('capacity') === 'none' ? null : Number(params.get('capacity') ?? 120);
   const [session] = useState(() => {
     VisualSocket.instances = [];
     window.WebSocket = VisualSocket as unknown as typeof WebSocket;
-    return sessionFor('monitor');
+    return withVisualNotices(sessionFor('monitor'), params);
   });
   useEffect(() => {
     const names = ['Sam Rivera', 'Member M-006', 'Ana Costa', 'Lee Park', 'Mo Haddad'];
@@ -266,13 +269,7 @@ export function ScanVisualGallery() {
   if (surface === 'closed') return <ClosedVisual who={params.get('who') ?? 'manager'} />;
   if (surface === 'stage')
     return <StageVisual kind={STAGE_KINDS.find((k) => k === params.get('kind')) ?? 'paused'} />;
-  if (surface === 'monitor')
-    return (
-      <MonitorVisual
-        count={Number(params.get('count') ?? 42)}
-        capacity={params.get('capacity') === 'none' ? null : Number(params.get('capacity') ?? 120)}
-      />
-    );
+  if (surface === 'monitor') return <MonitorVisual params={params} />;
   if (surface === 'duo') return <DuoVisual status={status} />;
   if (surface === 'marquee') return <MarqueeVisual params={params} />;
   if (surface === 'override')
@@ -297,6 +294,7 @@ export function ScanVisualGallery() {
     return <AccessVisual scenario={pick(ACCESS_SCENARIOS, params.get('case'), 'grant')} />;
   if (surface === 'door')
     return <DoorVisual scenario={pick(DOOR_CASES, params.get('case'), 'ready')} />;
+  if (surface === 'notices') return <NoticesSurface params={params} />;
   if (surface === 'sound') return <SoundVisual muted={params.get('case') === 'muted'} />;
   if (surface === 'callmanager') return <CallManagerVisual scenario={callCase(params)} />;
   if (surface === 'bar') return <BarVisual scenario={barCase(params.get('case'))} />;

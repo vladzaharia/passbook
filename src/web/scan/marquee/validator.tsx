@@ -1,8 +1,8 @@
-import { CustomerBuddy } from '../live/customer-buddy.tsx';
 import type { LayerContent } from './content.ts';
 import { Draft } from './draft.tsx';
 import { Extras, ValueLines } from './extras.tsx';
 import { ClockIcon, Glyph } from './glyphs.tsx';
+import { IdleBuddy } from './idle.tsx';
 import { PartialMark } from './presets/glyph-mark.tsx';
 import { CueSlot } from './presets/slots.tsx';
 import { ReadingTicket } from './reading-ticket.tsx';
@@ -22,7 +22,7 @@ export function ValidatorBody({ c }: { c: LayerContent }) {
               <h1 className="hl">{words}</h1>
             </div>
             <div aria-hidden="true" className="cstage-buddy">
-              <CustomerBuddy className="cstage-buddy-art" status="ready" replay={c.replay} />
+              <IdleBuddy c={c} className="cstage-buddy-art" />
             </div>
           </div>
           <CueSlot c={c} />
