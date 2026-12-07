@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { exists } from '../../platform/authority-cond.ts';
 import { all, first } from '../../platform/db.ts';
-import type { Pass } from '../passes/repo-map.ts';
+import type { IssuedPass } from '../passes/repo-map.ts';
 import { accessTemplate } from './access-test-fixtures.ts';
 import { act as actService } from './act.ts';
 import { kit, setupActionFixture } from './act-test-fixtures.ts';
@@ -17,7 +17,7 @@ beforeAll(setupActionFixture);
 const DEAD = exists('scan_gates', { pass_id: 'no-such-pass' });
 
 /** The door's own actor, as the commit sees it, and a scan that carries `gateConds`. */
-async function deadScan(scannerId: string, pass: Pass, actionId: string) {
+async function deadScan(scannerId: string, pass: IssuedPass, actionId: string) {
   const row = await getScanner(kit.env.DB, scannerId);
   if (!row) throw new Error('Missing scanner');
   const scope = await readScannerScope(kit.env.DB, row, null);
