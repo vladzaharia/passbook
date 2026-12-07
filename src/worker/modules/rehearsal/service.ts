@@ -8,6 +8,7 @@ import type {
   PracticeList,
 } from '../../../shared/contracts/rehearsal.ts';
 import { featureNotIncluded } from '../../../shared/copy/entitlements.ts';
+import type { LessonMeta } from '../../../shared/tours/lesson-types.ts';
 import { writeEvent } from '../../platform/analytics.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
 import { actorOf } from '../../platform/context.ts';
@@ -48,7 +49,7 @@ export async function gate(
   // The route has already proved a signed-in person; Practice is Test mode only.
   if (auth.mode !== 'test')
     throw new ConflictError('Practice works in Test mode. Switch to Test.', 'PRACTICE_TEST_ONLY');
-  const meta = LESSON_META.find((l) => l.id === lessonId);
+  const meta: LessonMeta | undefined = LESSON_META.find((l) => l.id === lessonId);
   if (!meta) throw notFound();
   const ent = await entitlementsIn(ctx, orgId, 'test');
   const missing = meta.needs.features?.find((k) => !isEntitled(ent, k as EntitlementKey));
