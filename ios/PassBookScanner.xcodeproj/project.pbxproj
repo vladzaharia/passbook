@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		019965858A5A9D0253204F40 /* ShellScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = A32A77A806071B7168D6EB76 /* ShellScreens.swift */; };
 		0AADF085CE9A2E0AD3EC25F1 /* SceneRoles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21DACA7F1C77FB7DF23D2367 /* SceneRoles.swift */; };
 		0DD95DC35153BE4274C27240 /* CameraCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15CD1391AACDB89D10D78BBB /* CameraCard.swift */; };
 		0F8725B07708C3DD17CF7A79 /* Ev2ZeroKeyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CF98971F23C29C3DBB5045A /* Ev2ZeroKeyTests.swift */; };
@@ -196,7 +195,6 @@
 		A0DAB6E3AC34838DB549F76D /* SecondaryPagePolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecondaryPagePolicyTests.swift; sourceTree = "<group>"; };
 		A251CB9B596737DBFF831DE4 /* DeviceModeProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceModeProfile.swift; sourceTree = "<group>"; };
 		A3063CE5142931CB60162579 /* ScannerNavigationDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScannerNavigationDelegate.swift; sourceTree = "<group>"; };
-		A32A77A806071B7168D6EB76 /* ShellScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellScreens.swift; sourceTree = "<group>"; };
 		A693F3E3C1C80DFE9E699407 /* PassBookScanner.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PassBookScanner.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A95D31294A6AB9BF2B917503 /* PassBookScanner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PassBookScanner.entitlements; sourceTree = "<group>"; };
 		AA0ADC7099A9980273C5C2A4 /* DeviceModeIO.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceModeIO.swift; sourceTree = "<group>"; };
@@ -337,7 +335,6 @@
 				E65B83A694566A7FC4A706B7 /* SecondaryDisplays.swift */,
 				3E832BECBB4E646EE23BB3A0 /* SecondaryPagePolicy.swift */,
 				CF705C5B6839484F703435F7 /* ShellHandler.swift */,
-				A32A77A806071B7168D6EB76 /* ShellScreens.swift */,
 				37030897C5EF8548ED67F202 /* SignInHandler.swift */,
 				5AB22223D0E0039C46DC8AFF /* SystemAuthSession.swift */,
 				3825908B1DA1A104F90651A5 /* TagProbe.swift */,
@@ -558,7 +555,6 @@
 				2A7AA4982AF14B3B3A438D45 /* SecondaryDisplays.swift in Sources */,
 				AA8D7B505BCA7BA0BF187C06 /* SecondaryPagePolicy.swift in Sources */,
 				D0D76AA328853E15F5CC94F6 /* ShellHandler.swift in Sources */,
-				019965858A5A9D0253204F40 /* ShellScreens.swift in Sources */,
 				D7AFCF4C9110C065A0DF5367 /* SignInHandler.swift in Sources */,
 				785BC4D4F65DAF043FC559D6 /* SystemAuthSession.swift in Sources */,
 				B99DA4888E30A4FAC763D5B3 /* TagProbe.swift in Sources */,

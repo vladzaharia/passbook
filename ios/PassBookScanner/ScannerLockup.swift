@@ -1,8 +1,8 @@
 import UIKit
 
-/// The stacked PassBook Scanner lockup (asset `ScannerLockup`, vector, light and dark), at the size the brand file draws it.
+/// The stacked PassBook Scanner lockup (asset `ScannerLockup`, vector, light and dark), at S 40 (the brand file draws S 32).
 enum ScannerLockup {
-    static let size = CGSize(width: 150, height: 170)
+    static let size = CGSize(width: 187.5, height: 205)
 
     @MainActor
     static func makeView() -> UIImageView {

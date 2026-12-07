@@ -130,7 +130,6 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
         customerDisplay.registerAccessory(on: self)
         loadScanner()
         deviceMode.start()
-        ShellScreens.presentDebugScreen(from: self)
     }
 
     deinit {
