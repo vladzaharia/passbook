@@ -129,6 +129,7 @@ export const TYPED_NUMBER_FLAG = 'Typed number';
 
 /** Refusal sub-lines for a reason whose plan has nothing to say. They never ride a grant. */
 export const SCAN_REASON_VARIANTS = {
+  code_not_accepted: { noKind: ACCEPTED_CODES_REFUSAL.codeNotAccepted.subNoKind },
   outside_hours: { noHours: '{plan} has no hours this week. Ask a manager.' },
   zone_not_included: { noZone: '{plan} opens no zone here. Ask a manager.' },
   needs_approval: {
