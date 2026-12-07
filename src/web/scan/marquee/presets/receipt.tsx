@@ -11,7 +11,8 @@ import type { LayerContent, LayerHooks } from './types.ts';
  */
 export function ReceiptBody({ c, h }: { c: LayerContent; h: LayerHooks }) {
   const r = c.receipt;
-  if (slotOf(c).kind === 'idle') return <ValidatorBody c={c} />;
+  const kind = slotOf(c).kind;
+  if (kind === 'idle' || kind === 'review') return <ValidatorBody c={c} />;
   if (h.v?.slot !== 'value' || !r) {
     return h.v ? (
       <div className="rc-wrap">

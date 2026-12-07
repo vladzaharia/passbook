@@ -30,19 +30,30 @@ describe('the LiveCode seal', () => {
     expect(seal(show({ tone: 'review', draft, seal: false }))).toBeNull();
     expect(seal(show({ tone: 'review', seal: true }))).toBeNull();
   });
-  it.each(['greeting', 'split', 'desk', 'line', 'strip', 'frame'] as const)(
-    'draws on a checkout and a review on %s only where its body carries it',
+  it.each(['greeting', 'split', 'desk', 'frame', 'receipt', 'validator'] as const)(
+    'draws on a checkout and a review on %s',
     (preset) => {
-      const out = seal(show({ tone: 'checkedOut', seal: true, preset }));
-      const rv = seal(
-        show({ tone: 'review', draft: { label: 'A', value: '1' }, seal: true, preset }),
-      );
-      if (preset === 'greeting' || preset === 'split' || preset === 'desk') {
-        expect(out).not.toBeNull();
-        expect(rv).not.toBeNull();
-      }
+      const draft = { label: 'A', value: '1' };
+      expect(seal(show({ tone: 'checkedOut', seal: true, preset }))).not.toBeNull();
+      expect(seal(show({ tone: 'review', draft, seal: true, preset }))).not.toBeNull();
+      expect(seal(show({ tone: 'checkedOut', seal: false, preset }))).toBeNull();
+      expect(seal(show({ tone: 'review', draft, seal: false, preset }))).toBeNull();
     },
   );
+  it.each(['v1', 'v2', 'v3', 'v5', 'v6', 'v7', 'v8', 'v9'] as const)(
+    'draws on an entry and a checkout in style %s',
+    (vstyle) => {
+      expect(seal(show({ tone: 'accepted', seal: true, vstyle }))).not.toBeNull();
+      expect(seal(show({ tone: 'checkedOut', seal: true, vstyle }))).not.toBeNull();
+      expect(seal(show({ tone: 'checkedOut', seal: false, vstyle }))).toBeNull();
+      expect(seal(show({ tone: 'rejected', seal: true, vstyle }))).toBeNull();
+    },
+  );
+  it('draws once on a Receipt value and a Frame entry', () => {
+    const receipt = { label: 'Paid', value: '$12', note: 'Balance' };
+    expect(seal(show({ tone: 'accepted', seal: true, preset: 'receipt', receipt }))).not.toBeNull();
+    expect(seal(show({ tone: 'accepted', seal: true, preset: 'frame' }))).not.toBeNull();
+  });
   it('keeps the bare word out of the live region and says Verified by LiveCode', () => {
     const s = seal(show({ tone: 'accepted', seal: true }));
     expect(s?.querySelector('.mq-seal-word')?.getAttribute('aria-hidden')).toBe('true');
