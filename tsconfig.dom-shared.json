@@ -37,6 +37,7 @@
     "src/shared/contracts/session.ts",
     "src/shared/sign-in.ts",
     "src/shared/copy/states.ts",
+    "src/web/ui/layout/brand-mark.tsx",
     "src/web/ui/layout/surface-lockup-static.tsx"
   ]
 }
