@@ -206,7 +206,8 @@
 }
 
 /* A scanner device (phone or tablet): the result card is a sheet joined to the bar; the camera is the stage. */
-.scan-shell[data-surface="phone"] .scan-card-layer[data-mode="result"] {
+.scan-shell[data-surface="phone"] .scan-card-layer[data-mode="result"],
+.scan-shell[data-surface="phone"] .scan-card-layer[data-mode="boot"][data-dock] {
   align-items: flex-end;
   padding-inline: 0;
   padding-block: var(--scan-card-top) var(--bar-h);

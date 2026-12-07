@@ -4,10 +4,11 @@ import { SCAN_COPY } from '../../shared/copy/scan.ts';
 import { buttonVariants } from '../ui/button-variants.ts';
 import { PairView } from './boot/pair-view.tsx';
 import { UI_COPY } from './ui/copy.ts';
+import { ScanErrorCard } from './ui/scan-error-card.tsx';
 import { ScanShell } from './ui/scan-shell.tsx';
 import { Stage } from './ui/stage.tsx';
 
-export const STAGE_KINDS = ['paused', 'ended', 'offline', 'unpaired'] as const;
+export const STAGE_KINDS = ['paused', 'ended', 'offline', 'error', 'denied', 'unpaired'] as const;
 export type StageCase = (typeof STAGE_KINDS)[number];
 
 export function StageVisual({ kind }: { kind: StageCase }) {
@@ -15,12 +16,17 @@ export function StageVisual({ kind }: { kind: StageCase }) {
     kind === 'unpaired' ? (
       <PairView onPair={() => undefined} />
     ) : kind === 'offline' ? (
-      <Stage
-        kind="offline"
-        title={UI_COPY.offline}
-        line={UI_COPY.waiting}
-        onRetry={() => undefined}
-      />
+      <div className="scan-stage">
+        <ScanErrorCard slug="offline" onRetry={() => undefined} />
+      </div>
+    ) : kind === 'error' ? (
+      <div className="scan-stage">
+        <ScanErrorCard slug="our-fault" requestId="01JH7K2M9Q4X" device="Door 2" />
+      </div>
+    ) : kind === 'denied' ? (
+      <div className="scan-stage">
+        <ScanErrorCard slug="not-allowed" />
+      </div>
     ) : kind === 'paused' ? (
       <Stage kind="paused" title={UI_COPY.paused} line={UI_COPY.pausedBy} />
     ) : (
@@ -35,5 +41,12 @@ export function StageVisual({ kind }: { kind: StageCase }) {
         }
       />
     );
-  return <ScanShell branding={{ accent: '#0f766e', logo: null }} cardMode="boot" card={card} />;
+  return (
+    <ScanShell
+      branding={{ accent: '#0f766e', logo: null }}
+      cardMode="boot"
+      cardDock={kind === 'offline' || kind === 'error' || kind === 'denied'}
+      card={card}
+    />
+  );
 }
