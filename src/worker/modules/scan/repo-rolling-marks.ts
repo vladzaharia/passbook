@@ -1,6 +1,7 @@
 import type { RollingChannel } from '../../../shared/rolling-code.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { type Check, exactlyOne } from '../../platform/authority-checks.ts';
+import type { GrantCond } from '../../platform/authority-cond.ts';
 import type { Envelope } from '../../platform/crypto.ts';
 import { first } from '../../platform/db.ts';
 
@@ -97,6 +98,21 @@ export async function rollingRowsOf(
   return (result.results as unknown as Raw[]).map((r) => rowOf(r, orgId));
 }
 
+/** Rolling is on for the pass: it has a sealed seed. Its static scan code is then refused at the door. */
+export async function passRollingOn(
+  db: D1Database,
+  orgId: string,
+  mode: string,
+  passId: string,
+): Promise<boolean> {
+  const row = await first<{ one: number }>(
+    db,
+    'SELECT 1 AS one FROM pass_rolling WHERE org_id = ? AND mode = ? AND pass_id = ? LIMIT 1',
+    [orgId, mode, passId],
+  );
+  return row !== null;
+}
+
 export async function readRollingRow(
   db: D1Database,
   orgId: string,
@@ -129,12 +145,14 @@ export function raiseMark(
   passId: string,
   channel: RollingChannel,
   step: number,
+  when?: GrantCond[],
 ): GrantedStatement {
   return g.insertJoined('pass_rolling_marks', {
     parents: { pass_id: passId },
     columns: ['channel', 'step'],
     values: [channel, step],
     raise: { key: ['channel'], update: ['step'], raise: 'step' },
+    ...(when === undefined ? {} : { when }),
   });
 }
 

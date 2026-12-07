@@ -8,6 +8,7 @@ import { commitCheckInSuccess } from './act-check-in-success.ts';
 import type { ActRequest } from './act-claim.ts';
 import { gateWasHeld, type HeldGateSnapshot } from './act-gate-preflight.ts';
 import { finishHeldGate } from './act-held.ts';
+import { identifyOriginRefused } from './act-origin.ts';
 import { assertTapOut, type Override, StaleScanAuthority } from './act-override.ts';
 import type { ActionHistoryPreflight, ActionPreflight } from './act-preflight.ts';
 import { ScanAttemptRaced } from './act-stale-refusal.ts';
@@ -20,7 +21,7 @@ import { pinKindOf, presentedOf } from './ledger-presented.ts';
 import type { PreparedPhotoGrant } from './member-photo.ts';
 import type * as gates from './repo-gates.ts';
 import * as snapshots from './repo-scan-effect.ts';
-import type { Found } from './resolve.ts';
+import { activeFlags, type Found } from './resolve.ts';
 import type { PinReservation } from './staff-pin.ts';
 
 interface CommitInput extends ApprovedInput {
@@ -215,6 +216,7 @@ export async function commitCheckIn(input: CommitInput): Promise<ScanOutcome> {
     method: req.input.method,
     override: override !== null,
     approvedBy,
+    ...(req.confirmed === true ? { confirmedFlags: stopLabels(found, actor) } : {}),
     direction: place?.direction ?? found.admission?.state.direction,
     place: presenceScope,
     ...(req.via ? { via: req.via } : {}),
@@ -257,6 +259,8 @@ export async function commitCheckIn(input: CommitInput): Promise<ScanOutcome> {
       onFailureCommitted,
     });
   if (action.kind !== 'check_in') {
+    // Only a check-in carries an origin; a value action chosen by `auto` never ignores one.
+    if (req.identified) throw identifyOriginRefused();
     const approver = approverOf(input, scanId);
     const outcome = await commitValue({
       ctx,
@@ -315,4 +319,11 @@ export async function commitCheckIn(input: CommitInput): Promise<ScanOutcome> {
     approver: approverOf(input, scanId),
     onFailureCommitted,
   });
+}
+
+/** The labels of the stop flags on the pass, as the staff member saw them when they confirmed. */
+function stopLabels(found: Found, actor: ScanActor): string[] {
+  return activeFlags(found, actor)
+    .filter((flag) => flag.stop)
+    .map((flag) => flag.label);
 }

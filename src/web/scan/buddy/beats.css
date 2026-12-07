@@ -4,12 +4,13 @@
 @import "./beats-4.css";
 @import "./beats-5.css";
 @import "./beats-6.css";
+@import "./sleep.css";
 
 .scan-buddy-seat {
   position: absolute;
   z-index: var(--scan-z-buddy);
   inset-inline: 0;
-  bottom: calc(var(--scan-dock-h) + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px));
   height: 0;
   pointer-events: none;
 }

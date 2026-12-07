@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { MOVED, PATHS } from '../../shared/developers.ts';
@@ -177,6 +178,20 @@ describe('the prerendered portal', () => {
     expect(bar).toContain(`href="${PATHS.reference}"`);
     expect(bar).not.toMatch(/href="\/(admin|account)?"/);
   });
+
+  it('carries the surface lockup: mark, name, bar and the Developers word', () => {
+    const bar = /<header data-menubar[\s\S]*?<\/header>/.exec(page(PATHS.home))?.[0] ?? '';
+    expect(bar).toMatch(/class="wl-lk"/);
+    expect(bar).toMatch(/wl-lk-bar/);
+    expect(bar).toMatch(/wl-lk-word[^>]*><span>Developers</);
+  });
+
+  it('links the lockup rules: the build strips CSS imports, so dev-base.css must import them', () => {
+    const base = readFileSync(resolve(root, 'src/web/developers/styles/dev-base.css'), 'utf8');
+    expect(base).toMatch(/@import "\.\.\/\.\.\/ui\/layout\/wordmark\.css";/);
+    const css = readFileSync(resolve(root, 'src/web/ui/layout/wordmark.css'), 'utf8');
+    expect(css).toMatch(/\.wl-lk > \.wl-mark\s*\{[^}]*width:[^}]*height:/);
+  });
 });
 
 describe('"On this page"', () => {
@@ -235,5 +250,14 @@ describe("the frame's current marks", () => {
     expect(html.slice(at)).toMatch(
       /<details class="navg" open="">(?:(?!<\/details>).)*API reference/s,
     );
+  });
+
+  it('draws the Status lockup and tab title on the status page, Developers elsewhere', () => {
+    const status = page(PATHS.status);
+    expect(status).toContain('aria-label="PassBook Status"');
+    expect(status).toMatch(/<title>[^<]*· PassBook Status<\/title>/);
+    const home = page(PATHS.reference);
+    expect(home).toContain('aria-label="PassBook Developers"');
+    expect(home).toMatch(/<title>[^<]*· PassBook Developers<\/title>/);
   });
 });

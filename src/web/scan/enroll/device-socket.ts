@@ -5,7 +5,10 @@
  * back-off, and every open is a reason to read `pending` again.
  */
 import { z } from 'zod';
-import { ScanLiveResolvedSchema } from '../../../shared/contracts/scan-setups.ts';
+import {
+  ScanLiveResolvedSchema,
+  ScanLiveTagJobSchema,
+} from '../../../shared/contracts/scan-setups.ts';
 
 const Enroll = z.object({
   enroll: z.object({
@@ -29,6 +32,14 @@ const HelpRing = z.object({
 const HelpState = z.object({
   help: z.object({ id: z.string().min(1).max(100), state: z.string() }),
 });
+/** A note on a request: the id of the request only. */
+const HelpNote = z.object({
+  help: z.object({ id: z.string().min(1).max(100), noteId: z.string().min(1).max(100) }),
+});
+/** The approver's receipt doorbell: read the receipts again. */
+const ApprovalBell = z.object({ approval: z.object({ id: z.string().min(1).max(100) }) });
+/** A Console tag job: ring, take-over or cancellation. A nudge; `GET /scan/tag-jobs/current` is the authority. */
+const TagJobMessage = z.object({ tagJob: ScanLiveTagJobSchema });
 const Control = z.object({ control: z.literal('reset') });
 /** The session was scanned in: nothing to read here, the device reads its own lists again. */
 const Pulse = z.object({ pulse: z.literal(1) });
@@ -42,11 +53,19 @@ export type DeviceNudge =
   /** A help request rang this responder device (SDA §10.5). */
   | { kind: 'helpRing'; id: string; expiresAt: number; level: 'normal' | 'escalated' }
   /** A request this device raised changed state: read it again. */
-  | { kind: 'helpState'; id: string }
+  | { kind: 'helpState'; id: string; state: string }
+  /** A note landed on a request this device is part of. */
+  | { kind: 'helpNote'; id: string }
+  /** The badge of this device's staff member approved something elsewhere: read the receipts. */
+  | { kind: 'approval'; id: string }
   /** The hub reset the device: read the request again. */
   | { kind: 'reset' }
   /** A scan was recorded in this device's session. */
-  | { kind: 'activity' };
+  | { kind: 'activity' }
+  /** The Console rang this device for a tag job; `takeOver` asks it to leave a busy scan. */
+  | { kind: 'tagJob'; id: string; expiresAt: number; takeOver: boolean }
+  /** The Console cancelled the tag job. */
+  | { kind: 'tagJobCancelled'; id: string };
 
 interface SocketLike {
   onopen: (() => void) | null;
@@ -112,6 +131,23 @@ export function connectDeviceSocket(deps: DeviceSocketDeps): { close(): void } {
       } catch {
         return;
       }
+      if (typeof json === 'object' && json !== null && 'tagJob' in json) {
+        const job = TagJobMessage.safeParse(json);
+        if (!job.success) {
+          // biome-ignore lint/suspicious/noConsole: the scanner has no client log; this is the one stable code
+          console.info('scan.tag_job.message_ignored');
+          return;
+        }
+        const m = job.data.tagJob;
+        // The first union arm is not strict and drops `cancelled`: read it from the raw message.
+        const raw = (json as { tagJob: { cancelled?: unknown } }).tagJob;
+        deps.onNudge(
+          raw.cancelled === true || !('expiresAt' in m)
+            ? { kind: 'tagJobCancelled', id: m.id }
+            : { kind: 'tagJob', id: m.id, expiresAt: m.expiresAt, takeOver: m.takeOver === true },
+        );
+        return;
+      }
       const enroll = Enroll.safeParse(json);
       if (enroll.success) {
         const { id, cancelled } = enroll.data.enroll;
@@ -126,7 +162,17 @@ export function connectDeviceSocket(deps: DeviceSocketDeps): { close(): void } {
         return;
       }
       if (state.success) {
-        deps.onNudge({ kind: 'helpState', id: state.data.help.id });
+        deps.onNudge({ kind: 'helpState', id: state.data.help.id, state: state.data.help.state });
+        return;
+      }
+      const note = HelpNote.safeParse(json);
+      if (note.success) {
+        deps.onNudge({ kind: 'helpNote', id: note.data.help.id });
+        return;
+      }
+      const bell = ApprovalBell.safeParse(json);
+      if (bell.success) {
+        deps.onNudge({ kind: 'approval', id: bell.data.approval.id });
         return;
       }
       const roll = RollCallNudge.safeParse(json);

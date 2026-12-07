@@ -1,5 +1,5 @@
-import fontkit from '@pdf-lib/fontkit';
 import type { PDFDocument, PDFFont } from 'pdf-lib';
+import { UnavailableError } from '../../platform/errors.ts';
 
 /** Static subsets of the brand fonts, served from `public/fonts/pdf` (tools/build-pdf-fonts.sh). */
 const FILES = {
@@ -41,7 +41,7 @@ const bytesCache = new Map<string, Uint8Array>();
 async function fontBytes(assets: AssetSource, name: string): Promise<Uint8Array> {
   const hit = bytesCache.get(name);
   if (hit) return hit;
-  const res = await assets.fetch(new Request(`https://assets.invalid/fonts/pdf/${name}.ttf`));
+  const res = await assets.fetch(new Request(`http://localhost/fonts/pdf/${name}.ttf`));
   if (!res.ok) throw new Error(`PDF font ${name} is missing (${res.status}).`);
   const bytes = new Uint8Array(await res.arrayBuffer());
   bytesCache.set(name, bytes);
@@ -66,13 +66,27 @@ function metrics(bytes: Uint8Array): { ascent: number; descent: number } {
   return { ascent: view.getInt16(hhea + 4) / upem, descent: -view.getInt16(hhea + 6) / upem };
 }
 
+/** A failed import is not kept: the next render imports again. */
+const importFontkit = () => import('@pdf-lib/fontkit');
+let fontkit: ReturnType<typeof importFontkit> | undefined;
+async function loadFontkit() {
+  fontkit ??= importFontkit();
+  try {
+    return (await fontkit).default;
+  } catch {
+    fontkit = undefined;
+    throw new UnavailableError('PDF fonts did not load. Try again.');
+  }
+}
+
 /** Embeds the five faces as subsets: only the glyphs a document draws are kept. Noto Sans joins them when `withAlt`. */
 export async function embedFonts(
   doc: PDFDocument,
   assets: AssetSource,
   withAlt = false,
 ): Promise<PdfFonts> {
-  doc.registerFontkit(fontkit);
+  // Loaded on first use: fontkit decompresses its Unicode tables when evaluated, about 150 ms of Worker startup.
+  doc.registerFontkit(await loadFontkit());
   const out = {} as PdfFonts;
   const alts = new Map<string, { font: PDFFont; has: Set<number> }>();
   for (const [key, name] of Object.entries(FILES) as [FontKey, string][]) {
@@ -100,7 +114,8 @@ export function drawable(face: FontFace, text: string, state: { lossy: boolean }
   const has = (cp: number) => face.has.has(cp) || (face.alt?.has.has(cp) ?? false);
   const ok = (s: string) => [...s].every((c) => has(c.codePointAt(0) ?? 0));
   let out = '';
-  for (const ch of text.normalize('NFC').replace(/\s+/g, ' ')) {
+  // A no-break space stays: it keeps a count with its word when a line wraps.
+  for (const ch of text.normalize('NFC').replace(/[^\S\u00A0]+/g, ' ')) {
     const folded = ch.normalize('NFKC');
     const base = ch.normalize('NFKD').replace(/\p{M}/gu, '');
     if (ok(ch)) out += ch;

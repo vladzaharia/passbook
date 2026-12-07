@@ -20,7 +20,6 @@ import { serviceContext } from '../../platform/service-context.ts';
 import { authOf, tenantAuthorityOf } from '../passes/http.ts';
 import { orgSiteOf } from '../prints/pdf-spec-brand.ts';
 import { getPlatformSettings } from '../settings/service.ts';
-import { calibrationPdf } from './calibration.ts';
 import { getDesign, listDesigns } from './catalogue.ts';
 import { fitPreview } from './fit.ts';
 import { previewPdf } from './preview.ts';
@@ -87,7 +86,10 @@ register(
       'passes:operate',
     );
     const { size } = c.req.valid('query');
-    const bytes = await calibrationPdf(serviceContext(c).env.ASSETS, size);
+    const bytes = await (await import('./calibration.ts')).calibrationPdf(
+      serviceContext(c).env.ASSETS,
+      size,
+    );
     return new Response(bytes, {
       headers: {
         'content-type': 'application/pdf',

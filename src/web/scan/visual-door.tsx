@@ -25,6 +25,7 @@ export const DOOR_CASES = [
   'ready-in',
   'ready-out',
   'ready-fixed-out',
+  'checking',
   'bundle',
   'bundle-heads',
   'bundle-done',
@@ -33,6 +34,12 @@ export const DOOR_CASES = [
   'queue-sheet',
   'shift',
   'shift-end',
+  'lc-verified',
+  'lc-static',
+  'lc-expired',
+  'lc-offline',
+  'lc-refused',
+  'lc-other',
 ] as const;
 export type DoorCase = (typeof DOOR_CASES)[number];
 
@@ -122,6 +129,18 @@ function outcomeOf(c: DoorCase): ScanOutcome | null {
           ],
         },
       });
+    case 'lc-verified':
+      return fixtureOutcome('ok', null, { ...family(), liveCode: 'verified' });
+    case 'lc-static':
+      return fixtureOutcome('heads_up', 'rolling_static', { ...family(), liveCode: 'verified' });
+    case 'lc-expired':
+      return fixtureOutcome('refused', 'code_expired', { ...family(), liveCode: 'verified' });
+    case 'lc-offline':
+      return fixtureOutcome('ok', 'saved_offline', { ...family(), liveCode: 'unverified' });
+    case 'lc-refused':
+      return fixtureOutcome('refused', 'rolling_failed', { ...family(), liveCode: 'other' });
+    case 'lc-other':
+      return fixtureOutcome('ok', null, { ...family(), liveCode: 'other' });
     case 'queue':
       return localOutcome('queued', 'saved_offline', null, {
         at: NOW,
@@ -235,13 +254,13 @@ export function DoorVisual({ scenario }: { scenario: DoorCase }) {
   return (
     <ScanPreviewScreen
       outcome={outcome}
+      checking={scenario === 'checking'}
       camera={
         <CameraLayer
           videoRef={{ current: null }}
           status="live"
-          checking={false}
+          checking={scenario === 'checking'}
           result={outcome !== null}
-          reader={false}
           out={direction?.value === 'out'}
         />
       }

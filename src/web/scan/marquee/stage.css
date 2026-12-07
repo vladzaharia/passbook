@@ -1,0 +1,238 @@
+/* The Marquee stage: the display's own surface. Class names stay .cstage. */
+.cstage {
+  --org: var(--scan-org-accent, var(--pk-accent));
+  --stage: var(--pk-surface-page);
+  --ink: var(--pk-text-strong);
+  --ink2: var(--pk-text-muted);
+  --gi: var(--pk-surface-page);
+  --e-out: cubic-bezier(0.2, 0, 0, 1);
+  --e-in: cubic-bezier(0.4, 0, 1, 1);
+  --brand-bg: color-mix(in srgb, var(--org) 7%, var(--stage));
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--brand-bg);
+  color: var(--ink);
+  font-family: var(--pk-font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.cstage *,
+.cstage *::before,
+.cstage *::after {
+  box-sizing: border-box;
+}
+/* State tone variables come from the CF0 tokens. */
+.cstage .layer[data-tone="ok"] {
+  --wv-wash: var(--w-ok-wash);
+  --wv-frame: var(--w-ok-frame);
+  --wv-on: var(--w-ok-on);
+  --wv-sheet: var(--w-ok-sheet);
+}
+.cstage .layer[data-tone="neu"] {
+  --wv-wash: var(--w-neu-wash);
+  --wv-frame: var(--w-neu-frame);
+  --wv-on: var(--w-neu-on);
+  --wv-sheet: var(--w-neu-sheet);
+}
+.cstage .layer[data-tone="off"] {
+  --wv-wash: var(--w-off-wash);
+  --wv-frame: var(--w-off-frame);
+  --wv-on: var(--w-off-on);
+  --wv-sheet: var(--w-off-sheet);
+}
+.cstage .layer[data-tone] {
+  --ink2: var(--wv-on);
+}
+.cstage .layer[data-brand="system"] {
+  --org: var(--wv-on);
+}
+.cstage .layer[data-bg="brand"] {
+  --surf: var(--brand-bg);
+}
+.cstage .layer[data-bg="wash"] {
+  --surf: linear-gradient(var(--wv-wash), var(--wv-wash)), var(--stage);
+}
+.cstage .layer[data-bg="sheet"] {
+  --surf: var(--wv-sheet);
+}
+.cstage .layer[data-bg="offline"] {
+  --surf: color-mix(in srgb, var(--w-off-sheet) 60%, var(--stage));
+}
+/* The safe inset is padding, so words never move when the frame comes or goes. */
+.cstage .layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  row-gap: var(--s4);
+  min-height: 0;
+  padding: var(--pad);
+  isolation: isolate;
+  color: var(--ink);
+}
+.cstage .layer[data-under] {
+  z-index: 2;
+}
+.cstage .layer[data-under] :is(.wl-buddy, .cstage-buddy) {
+  visibility: hidden;
+}
+.cstage .layer > * {
+  min-width: 0;
+  min-height: 0;
+}
+.cstage .layer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--surf, var(--brand-bg));
+  pointer-events: none;
+}
+.cstage .fr {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border: var(--fw) solid var(--wv-frame);
+  pointer-events: none;
+}
+.cstage .bloom {
+  position: absolute;
+  inset: -20%;
+  z-index: -1;
+  opacity: 0;
+  background: radial-gradient(
+    circle at 50% 100%,
+    color-mix(in srgb, var(--wv-frame, transparent) 55%, transparent),
+    transparent 60%
+  );
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+.cstage-brand {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--mq-meta);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+.cstage-brand > p {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.cstage-brand-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(var(--mq-meta) * 2.2);
+  height: calc(var(--mq-meta) * 2.2);
+  overflow: hidden;
+  border-radius: calc(var(--mq-meta) * 0.6);
+  background: var(--org);
+  color: var(--pk-accent-on);
+  font-size: calc(var(--mq-meta) * 1.2);
+  font-weight: 800;
+}
+.cstage-brand-mark:has(img) {
+  background: var(--pk-surface-raised);
+}
+.cstage-brand-logo {
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+  object-fit: contain;
+}
+.cstage .bdy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s4);
+  text-align: center;
+}
+.cstage .bdy .tx {
+  display: flex;
+  flex-direction: column;
+  align-items: inherit;
+  gap: var(--s2);
+  min-width: 0;
+}
+.cstage .bdy .tx > .hl + * {
+  margin-top: var(--s1);
+}
+/* A short wide screen (a phone on a stand) reads left to right. */
+@media (min-aspect-ratio: 5 / 4) and (max-height: 700px) {
+  .cstage .bdy {
+    flex-direction: row;
+    gap: var(--s6);
+    text-align: left;
+  }
+  .cstage .bdy .tx {
+    align-items: flex-start;
+  }
+}
+.cstage .gl {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--gl);
+  height: var(--gl);
+  border-radius: 50%;
+  background: var(--wv-frame);
+  color: var(--gi);
+}
+.cstage .gl svg {
+  width: 60%;
+  height: 60%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Reading: a dashed ring and the words, which wait 300 ms so a quick check never flashes them. */
+.cstage .ld {
+  flex: none;
+  width: var(--gl);
+  height: var(--gl);
+  border: clamp(3px, 0.4vmin, 7px) dashed color-mix(in srgb, var(--ink2) 45%, transparent);
+  border-radius: 50%;
+}
+.cstage .rv {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s2);
+}
+.cstage .rv .lb,
+.cstage .rv .fg {
+  color: var(--org);
+}
+.cstage-buddy {
+  flex: none;
+  width: min(60vmin, 100%);
+  max-height: 100%;
+  pointer-events: none;
+}
+.cstage-buddy .wl-buddy {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  translate: 0;
+}
+.cstage .cstage-copy,
+.cstage .mq-leaving {
+  display: flex;
+  flex-direction: column;
+}
+.cstage .cstage-copy > .bdy,
+.cstage .mq-leaving > .bdy {
+  flex: 1;
+}

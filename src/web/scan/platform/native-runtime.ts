@@ -18,11 +18,12 @@ import { clearHapticSender, setHapticSender } from './haptics.ts';
 import { getNativeCapabilities, setNativeCapabilities } from './native-capabilities.ts';
 import { createDiagnosticsForwarder } from './native-shell-diagnostics.ts';
 import { clearStepUpBridge, registerStepUpBridge } from './step-up-native.ts';
+import { setThermalState } from './thermal-state.ts';
 
 interface Deps {
   session: () => ScanSession;
   /** Puts a read on the bus (the machine's input), without the idle checks. */
-  dispatch(read: RawRead): ScanInput;
+  dispatch(read: RawRead): ScanInput | Promise<ScanInput>;
   now(): number;
   held(): boolean;
   /** A sheet that holds the input takes the read (true); the door never sees it. */
@@ -59,17 +60,21 @@ export function createNativeRuntime(d: Deps) {
   );
   setHapticSender(null);
   /** Every native read gets an answer: tracked by input id, or ended now with why. */
-  const emitNative = (read: RawRead): ReadResult => {
+  const emitNative = (read: RawRead): ReadResult | Promise<ReadResult> => {
     if (d.held()) return { error: true };
     if (d.claim?.(read)) return { drop: 'closed' };
     if (d.idle()) {
       d.notice('Not scanning right now. Resume, then scan again.', false);
       return { error: true };
     }
+    // The state the read arrives in: a rescan's hash delays the stamp by milliseconds, which the drop reason ignores.
     const before = d.snapshot().state;
+    const answer = (input: ScanInput): ReadResult => {
+      if (liveIds(d.snapshot().state).has(input.id)) return { track: input.id };
+      return { drop: readFate(before, input, d.now()) === 'duplicate' ? 'duplicate' : 'closed' };
+    };
     const input = d.dispatch(read);
-    if (liveIds(d.snapshot().state).has(input.id)) return { track: input.id };
-    return { drop: readFate(before, input, d.now()) === 'duplicate' ? 'duplicate' : 'closed' };
+    return input instanceof Promise ? input.then(answer) : answer(input);
   };
   let prev = d.snapshot().state;
   /** Answer the read on screen, then end tracked reads the machine let go of. */
@@ -101,7 +106,12 @@ export function createNativeRuntime(d: Deps) {
     },
     readers: d.readers,
     advertiseReaders: d.readers?.advertise,
-    shell: { crashReports: (reports) => void forward(reports) },
+    shell: {
+      crashReports: (reports) => void forward(reports),
+      deviceMode(event) {
+        if (event.event === 'power') setThermalState(event.thermalState);
+      },
+    },
     capabilities(value) {
       void setNativeCapabilities(value).then((snapshot) => {
         // A fold or a display change can add or drop cameras: look again, not on the first snapshot.

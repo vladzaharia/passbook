@@ -8,11 +8,10 @@ import type { Scene } from '../../../passkit/print/scene.ts';
 import type { PrintDesign } from '../../../passkit/print/schema.ts';
 import { formatOf, isCard } from '../../../passkit/print/schema-base.ts';
 import type { PrintDesignPreview } from '../../../shared/contracts/print-designs.ts';
+import { drawPaperCode, symbolOnly } from '../../../shared/paper-drawing.ts';
 import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';
-import { drawPaperCode, symbolOnly } from '../../../web/paper/drawing.ts';
 import { ValidationError } from '../../platform/errors.ts';
 import type { AssetSource } from '../prints/pdf-fonts.ts';
-import { renderScene } from '../prints/pdf-scene.ts';
 import type { SceneDrawing } from '../prints/pdf-scene-code.ts';
 import { findDesign } from './catalogue.ts';
 
@@ -96,5 +95,6 @@ export async function previewPdf(
   body: PrintDesignPreview,
   designs: readonly PrintDesign[] = PRINT_DESIGNS,
 ): Promise<Uint8Array> {
+  const { renderScene } = await import('../prints/pdf-scene.ts');
   return renderScene(previewScene(body, designs), { assets, face: body.face, mono: body.mono });
 }

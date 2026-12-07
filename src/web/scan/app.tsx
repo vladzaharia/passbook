@@ -4,9 +4,9 @@ import type { NativeScannerCapabilities } from '../../shared/contracts/scanning-
 import { type BlockKind, BlockPanel } from './boot/block-panel.tsx';
 import { PairConfirm } from './boot/pair-confirm.tsx';
 import { PairView } from './boot/pair-view.tsx';
-import type { Tint } from './result/verdict-ring.tsx';
+import type { Tint } from './result/result-frame.tsx';
 import { Capsule, type CapsuleState } from './ui/capsule.tsx';
-import { Dock } from './ui/dock.tsx';
+import { InputBar } from './ui/input-bar.tsx';
 import { LastScanStrip, type StripEntry } from './ui/last-scan-strip.tsx';
 import type { Announcement } from './ui/live-announcer.tsx';
 import { ScanShell, type ScanShellProps } from './ui/scan-shell.tsx';
@@ -44,8 +44,14 @@ export interface ScanAppViewProps {
     orgName?: string;
   } | null;
   strip?: StripEntry | null;
-  /** The dock's thumb row (the door's, the desk's). */
-  dockRow?: ReactNode;
+  /** The result's actions: Done, Let in, approval, group, assign, Undo, Recent. */
+  actions?: ReactNode;
+  /** The input bar's left side: camera, NFC, type, reader. */
+  controls?: ReactNode;
+  /** The input bar's right side: torch, direction, Accepted passes, Who's in. */
+  extras?: ReactNode;
+  /** Call manager button and tab, handheld only. */
+  callManager?: ReactNode;
   camera?: ReactNode;
   surface?: 'phone' | 'operator' | 'duo';
   branding?: ScanBranding | null;
@@ -56,8 +62,12 @@ export interface ScanAppViewProps {
   tint?: Tint;
   /** A handheld's own look: sunlight mode, and the thumb row mirrored. */
   look?: ScanShellProps['look'];
-  /** A tap on the tint outside the card dismisses the verdict. */
-  onTint?: () => void;
+  /** Pane extras on wide screens: recent scans, and the phone-heat card. */
+  paneRecent?: ScanShellProps['recent'];
+  thermal?: ScanShellProps['thermal'];
+  /** A swipe down on the result sheet retracts the verdict. */
+  onRetract?: () => void;
+  tintKey?: string | number | undefined;
   announcement?: Announcement | null;
   on?: {
     pair?: (code: string) => void;
@@ -82,7 +92,10 @@ export function ScanAppView({
   screen,
   capsule,
   strip = null,
-  dockRow,
+  actions,
+  controls,
+  extras,
+  callManager,
   camera,
   surface,
   layout,
@@ -91,7 +104,10 @@ export function ScanAppView({
   buddy,
   tint = 'none',
   look,
-  onTint,
+  paneRecent,
+  thermal,
+  onRetract,
+  tintKey,
   announcement = null,
   branding,
   on = {},
@@ -139,23 +155,25 @@ export function ScanAppView({
       camera={screen.s === 'loop' ? camera : null}
       tint={tint}
       look={look}
-      {...(onTint ? { onTint } : {})}
+      {...(paneRecent ? { recent: paneRecent } : {})}
+      thermal={thermal}
+      tintKey={tintKey}
+      {...(onRetract ? { onRetract } : {})}
       cardMode={screen.s === 'loop' ? 'result' : 'boot'}
       card={body}
+      sheet={Boolean(card)}
       dock={
-        showDock ? (
-          <Dock
-            strip={
-              <LastScanStrip
-                entry={strip}
-                {...(on.openRecent ? { onOpen: on.openRecent } : {})}
-                {...(on.undo ? { onUndo: on.undo } : {})}
-                {...(on.viewQueue ? { onView: on.viewQueue } : {})}
-              />
-            }
-          >
-            {dockRow}
-          </Dock>
+        showDock ? <InputBar controls={controls} extras={extras} callManager={callManager} /> : null
+      }
+      actions={showDock ? actions : null}
+      tray={
+        showDock && !card && (strip?.view || strip?.undoable) ? (
+          <LastScanStrip
+            entry={strip}
+            {...(on.openRecent ? { onOpen: on.openRecent } : {})}
+            {...(on.undo ? { onUndo: on.undo } : {})}
+            {...(on.viewQueue ? { onView: on.viewQueue } : {})}
+          />
         ) : null
       }
       buddy={buddy}

@@ -7,8 +7,10 @@ import type {
 import { LAST_REFUSAL_FRESH_MS } from '../../../shared/kiosk-refusal.ts';
 import { AppError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { grantedAudit } from '../audit/repo-granted.ts';
 import { recordAudit } from '../audit/service.ts';
 import { act } from '../scan/act.ts';
+import type { ActRequestInput } from '../scan/act-claim.ts';
 import { commitPause } from '../scan/device-pause.ts';
 import { deepFreeze } from '../scan/freeze.ts';
 import type { ScanActor } from '../scan/guard.ts';
@@ -26,7 +28,12 @@ type View = z.infer<typeof KioskViewSchema>;
 type Body = z.infer<typeof KioskStaffAdmitSchema>;
 
 /** Admit anyway is for soft refusals only; anything else stays refused. */
-const SOFT_REASONS = new Set(['capacity_full', 'already_done', 'still_inside', 'outside_hours']);
+export const SOFT_REASONS = new Set([
+  'capacity_full',
+  'already_done',
+  'still_inside',
+  'outside_hours',
+]);
 const SEE_DESK: View = { screen: 'see_desk' };
 
 /** The signed-in person, at or above the role the kiosk's own settings name; no settings fails closed. */
@@ -44,11 +51,12 @@ export function requireMenuRole(
 }
 
 /** The scan's own act as the signed-in person; true when it let the pass in. */
-async function admitPass(
+export async function admitPass(
   ctx: ServiceContext,
   actor: ScanActor,
   passId: string,
   overrideOf?: string,
+  onWin?: ActRequestInput['onWin'],
 ): Promise<boolean> {
   const scoped = capturingContext(ctx);
   const frozen = deepFreeze(cloneObservedScanActor(actor));
@@ -58,6 +66,7 @@ async function admitPass(
     clientTs: ctx.clock.now(),
     actionId: 'auto',
     ...(overrideOf ? { overrideOf } : {}),
+    ...(onWin ? { onWin } : {}),
   });
   if (!outcome.replay)
     publishScan(scoped, frozen, outcome, evaluatedSnapshot, credentialContext, 'nfc', false, false);
@@ -95,12 +104,9 @@ export async function kioskStaffAdmit(
     if (!used) throw new AppError('KIOSK_HANDLE_STALE', 409, 'That search ran out. Search again.');
     passIds = used.map((u) => u.passId);
   }
-  const done: string[] = [];
-  for (const passId of passIds)
-    if (await admitPass(ctx, actor, passId, overrideOf)) done.push(passId);
-  await recordAudit(ctx, {
+  const audit = (admitted: number) => ({
     orgId: actor.orgId,
-    actorType: 'scanner',
+    actorType: 'scanner' as const,
     actorId: scannerId,
     action: 'scan.kiosk.admit',
     targetType: 'scanner',
@@ -110,9 +116,19 @@ export async function kioskStaffAdmit(
       staffId,
       via: overrideOf ? 'last_refusal' : 'check_in',
       passes: passIds.length,
-      admitted: done.length,
+      admitted,
     },
   });
+  // Admit anyway writes its audit row in the scan's own commit, only if that scan won.
+  const inCommit: ActRequestInput['onWin'] = overrideOf
+    ? (g, _scanId, won) => {
+        grantedAudit(g, ctx, audit(1), won);
+      }
+    : undefined;
+  const done: string[] = [];
+  for (const passId of passIds)
+    if (await admitPass(ctx, actor, passId, overrideOf, inCommit)) done.push(passId);
+  if (!inCommit || done.length === 0) await recordAudit(ctx, audit(done.length));
   const first = done[0];
   if (!first) return SEE_DESK;
   const [pass] = await passRowsByIds(ctx.env.DB, actor.orgId, actor.mode, [first]);

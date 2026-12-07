@@ -158,12 +158,16 @@ export const EPOCH_TABLES: EpochTable[] = [
       'paired_label',
       'pair_expires_at',
       'pair_created_by',
+      'replaces_id',
+      'replaces_epoch',
       'staff_id',
       'staff_since',
       'staff_auth_epoch',
       'staff_seen_at',
       'staff_until',
       'staff_via',
+      'staff_factor',
+      'staff_pin_kind',
       'staff_badge_id',
       'staff_badge_credential_generation',
       'staff_badge_lifecycle_generation',
@@ -192,6 +196,10 @@ export const EPOCH_TABLES: EpochTable[] = [
         'disabled_at',
         'org_id',
         'auth_bump',
+        // The staff link (0537): a link set, moved or cleared ends every binding (0544).
+        'user_id',
+        // Identify mode (0559): the flag also grants writing person notes, so it controls writes and ends bindings.
+        'identify',
       ],
     },
     volatile: [
@@ -203,11 +211,14 @@ export const EPOCH_TABLES: EpochTable[] = [
       'badge_pin_changed_at',
       'pin_tag',
       'pin_reset_required',
+      // A preference for the camera at sign-in: no authority.
+      'camera_default',
       'pin_issued_at',
       'pin_issued_binding',
       'pin_issue_repeats',
     ],
-    fixed: ['id', 'created_at', 'created_by'],
+    // practice (0558): set once at insert for the Test kit's practice manager; a trigger refuses any change.
+    fixed: ['id', 'created_at', 'created_by', 'practice'],
   },
   {
     table: 'scan_events',
@@ -251,6 +262,8 @@ export const EPOCH_TABLES: EpochTable[] = [
       'setup_template_id',
       'archived_at',
       'deleted_at',
+      // Read fresh at each sign-in, never captured into a fence (0558).
+      'require_practice',
     ],
     fixed: ['id', 'created_at', 'created_by'],
   },

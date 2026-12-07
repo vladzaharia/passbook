@@ -80,6 +80,8 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   join_marks: BOOKKEEPING,
   magic_links: SEALED,
   nfc_tag_admin_keys: SEALED,
+  nfc_tag_device_caps: BOOKKEEPING,
+  nfc_tag_jobs: BOOKKEEPING,
   nfc_tag_keys: SEALED,
   nfc_tag_programs: SEALED,
   nfc_tag_sun: SEALED,
@@ -110,6 +112,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   pass_bulk_runs: BOOKKEEPING,
   pass_bulk_locks: BOOKKEEPING,
   pass_views: 'saved list filters: settings of the console, not records',
+  rehearsal_practice: 'lesson practice marks in Test mode: bookkeeping for Keep and Discard',
   pass_issuance_deliveries: BOOKKEEPING,
   pass_personalization_windows: BOOKKEEPING,
   pass_personalizations: SEALED,
@@ -149,6 +152,8 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   scan_overrides: 'short-lived single-use override grants: the decision is in the audit log',
   scan_help_requests:
     'short-lived approval and help requests: the decision is in the audit log, the scan in scans',
+  scan_help_notes:
+    'staff notes on short-lived help requests, removed with them: the decision is in the audit log',
   pass_guest_codes:
     'digests of short-lived guest codes: the pass and its expiry are in the archive',
   scan_kiosk_handoffs: 'single-use hashed pass hand-off links that expire within minutes',
@@ -177,6 +182,9 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   scan_staff_badges:
     'makes a pass a staff sign-in badge, like the staff PIN the archive leaves out: link the badge again',
   scan_staff_badge_tags: 'the tags a staff badge link accepted: link the badge again',
+  scan_training_progress:
+    'practice progress of scanner staff: staff practise again after a restore',
+  scan_training_signoffs: 'practice sign-offs of scanner staff: sign off again after a restore',
   scanner_setups: BOOKKEEPING,
   scanning_devices: BOOKKEEPING,
   settings: 'org settings, some of them secret: set again in the console',
@@ -225,6 +233,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   wallet_credential_versions: WALLET,
   wallet_credentials: WALLET,
   wallet_enrolment_events: WALLET,
+  wallet_google_badge_saves: WALLET,
   wallet_google_callback_bindings: WALLET,
   wallet_google_callback_receipts: WALLET,
   wallet_google_callback_replays: WALLET,

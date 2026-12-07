@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { addsAcceptedKind } from './accepted-codes.ts';
+import { TimestampSchema } from './common.ts';
 
 /** Assurance ladder (badge sign-in D6). Low to top; the server derives it, no client states one. */
 export const ASSURANCE_LEVELS = ['low', 'medium', 'high', 'top'] as const;
@@ -84,7 +86,7 @@ export function levelOf(f: LevelFacts): AssuranceLevel {
 }
 
 /** Actions that carry a minimum level. */
-export const ASSURANCE_ACTIONS = ['signIn', 'approve', 'networkedApprove', 'access'] as const;
+export const ASSURANCE_ACTIONS = ['signIn', 'approve', 'networkedApprove'] as const;
 export const AssuranceActionSchema = z.enum(ASSURANCE_ACTIONS);
 export type AssuranceAction = z.infer<typeof AssuranceActionSchema>;
 
@@ -93,17 +95,14 @@ export const DEFAULT_MINIMUMS: Record<AssuranceAction, AssuranceLevel> = {
   signIn: 'medium',
   approve: 'medium',
   networkedApprove: 'medium',
-  access: 'low',
 };
 /** Setting key per action: a networked approval is held to `approve`. */
 export const MINIMUM_SETTING = {
   signIn: 'scan.levels.signIn',
   approve: 'scan.levels.approve',
   networkedApprove: 'scan.levels.approve',
-  access: 'scan.levels.access',
 } as const satisfies Record<AssuranceAction, `scan.levels.${string}`>;
 
-export const AccessMinimumSchema = z.enum(['low', 'medium']);
 /** `scan.overrideFactor`: `dynamic` needs a rolling code or Secure NFC. */
 export const OverrideFactorSchema = z.enum(['any', 'dynamic']);
 
@@ -125,7 +124,7 @@ export const POLICY_STEP_UP: Record<string, (from: unknown, to: unknown) => bool
   'scan.badges.enabled': (from, to) => from !== to,
   'scan.levels.signIn': lowered,
   'scan.levels.approve': lowered,
-  'scan.levels.access': lowered,
+  'scan.acceptedCodes': addsAcceptedKind,
   'scan.overrideFactor': (from, to) => from === 'dynamic' && to === 'any',
   'scan.overrideBudgetPerHour': (from, to) =>
     typeof from === 'number' && typeof to === 'number' && to > from,
@@ -154,7 +153,6 @@ export type ScanCredential = z.infer<typeof ScanCredentialSchema>;
 export const SessionLevelsSchema = z.object({
   signIn: AssuranceLevelSchema,
   approve: AssuranceLevelSchema,
-  access: AccessMinimumSchema,
 });
 /** `staff` on the session: how the person signed in and what they hold now. */
 export const StaffAssuranceSchema = z.object({
@@ -162,4 +160,6 @@ export const StaffAssuranceSchema = z.object({
   via: ScanCredentialSchema.pick({ factor: true, pin: true }),
   /** Raised by a step-up; absent when none is live. */
   stepLevel: AssuranceLevelSchema.optional(),
+  /** When the live step-up lapses unless a gesture touches it; absent when none is live. */
+  stepUntil: TimestampSchema.optional(),
 });

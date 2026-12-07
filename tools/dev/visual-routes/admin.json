@@ -156,6 +156,11 @@
   },
   {
     "role": "org",
+    "path": "/admin/o/{orgId}/scanning?tab=settings",
+    "name": "admin-scanning-settings"
+  },
+  {
+    "role": "org",
     "path": "/admin/o/{orgId}/scanning/setup",
     "name": "admin-scanning-setup"
   },
@@ -568,6 +573,16 @@
     "role": "org",
     "path": "/admin/o/{orgId}/plan",
     "name": "admin-plan"
+  },
+  {
+    "role": "org",
+    "path": "/admin/o/{orgId}/rehearsal",
+    "name": "admin-rehearsal"
+  },
+  {
+    "role": "platform",
+    "path": "/admin/platform/rehearsal",
+    "name": "admin-platform-rehearsal"
   },
   {
     "role": "platform",

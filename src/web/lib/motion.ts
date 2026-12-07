@@ -6,6 +6,15 @@ export function prefersReducedMotion(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+/** Calls `onReduce` when the user turns reduced motion on while the page is open. Returns the unsubscribe. */
+export function watchReducedMotion(onReduce: () => void): () => void {
+  if (typeof matchMedia !== 'function') return () => {};
+  const mq = matchMedia('(prefers-reduced-motion: reduce)');
+  const change = () => mq.matches && onReduce();
+  mq.addEventListener?.('change', change);
+  return () => mq.removeEventListener?.('change', change);
+}
+
 type ViewTransitionDoc = Document & {
   activeViewTransition?: unknown;
   startViewTransition?: (arg: (() => void) | { update: () => void; types: string[] }) => {
@@ -99,6 +108,12 @@ export function removeWithTransition(update: () => void): void {
   });
 }
 
+let outletHeld = false;
+/** RouteOutlet reports that it is showing its skeleton: that navigation has no page to slide out. */
+export function markOutletHeld(held: boolean): void {
+  outletHeld = held;
+}
+
 const depth = (path: string) => path.split('/').filter(Boolean).length;
 
 /**
@@ -110,7 +125,7 @@ export function routeTransitionTypes(info: {
   toLocation: { pathname: string };
   pathChanged: boolean;
 }): string[] | false {
-  if (!info.pathChanged || !info.fromLocation || prefersReducedMotion()) return false;
+  if (!info.pathChanged || !info.fromLocation || outletHeld || prefersReducedMotion()) return false;
   const from = depth(info.fromLocation.pathname);
   const to = depth(info.toLocation.pathname);
   return [to > from ? 'forward' : to < from ? 'back' : 'swap'];

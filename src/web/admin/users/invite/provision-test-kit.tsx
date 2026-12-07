@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { CATALOG_V1 } from '@/shared/catalog/v1.ts';
 import { json, problem } from '@/web/lib/test-utils.tsx';
 
 export const user = {
@@ -22,6 +23,8 @@ export const created = {
   support: false,
   personal: true,
   org: null,
+  orgs: [],
+  platformAdmin: false,
   state: 'pending',
   createdAt: 1,
   expiresAt: 2,
@@ -47,8 +50,10 @@ const status = (connected: boolean, mode = 'live') => ({
   lastScimAt: null,
   drift: {},
   breakerOpen: false,
+  protectedMembers: true,
 });
-const org = (id: string, name: string, personal = false) => ({
+const org = (id: string, name: string, personal = false, kind = 'standard') => ({
+  kind,
   id,
   slug: id,
   name,
@@ -65,43 +70,12 @@ export const platformOrgs = [
   org('acme', 'Acme'),
   org('mine', 'Admin Personal', true),
   org('zeta', 'Zeta Gym'),
+  org('sandbox', 'Sandbox Gym', false, 'developer'),
 ];
-export const catalog = {
-  version: 1,
-  currency: 'USD',
-  plans: ['starter', 'standard', 'developer', 'legacy', 'personal'].map((id) => ({
-    id,
-    name: id,
-    rank: 1,
-    monthlyMinor: 0,
-    annualMinor: 0,
-    sellable: !['developer', 'legacy', 'personal'].includes(id),
-    quoted: false,
-    billable: id !== 'legacy',
-    iconKey: null,
-    meters: null,
-  })),
-  addons: [],
-  eventPass: {
-    sizes: [],
-    doorDays: 1,
-    plans: [],
-    doorFeaturesOf: 'standard',
-    discountable: false,
-    annual: false,
-    iconKey: 'event',
-  },
-  groups: [],
-  rows: [],
-  terms: {
-    overageCap: { default: 'next_plan_price', alertsPct: [] },
-    discountClass: { pct: 0, onPlan: true, onAddons: true, onExtras: false, withAnnual: false },
-    hold: { months: 1, undoDays: 1 },
-  },
-};
-export const presets = ['starter', 'standard', 'developer', 'legacy'].map((preset) => ({
-  preset,
-  label: preset[0]?.toUpperCase() + preset.slice(1),
+export const catalog = CATALOG_V1;
+export const presets = CATALOG_V1.plans.map((p) => ({
+  preset: p.id,
+  label: p.name,
   revision: 1,
   updatedAt: 1,
   orgCount: 0,
@@ -111,7 +85,7 @@ export const presets = ['starter', 'standard', 'developer', 'legacy'].map((prese
 export const planOf = (members: number, limit: number | null) => ({
   orgId: 'acme',
   preset: 'standard',
-  label: 'Standard',
+  label: 'Season Pass',
   limits: [{ key: 'members', limit, used: members }],
   meters: [],
   features: [],
@@ -134,7 +108,11 @@ export const handlers = (
     '/api/v1/orgs': (u: URL) => {
       const q = u.searchParams.get('q')?.toLowerCase();
       return json({
-        items: platformOrgs.filter((o) => !q || o.name.toLowerCase().includes(q)),
+        items: platformOrgs.filter(
+          (o) =>
+            (!q || o.name.toLowerCase().includes(q)) &&
+            (u.searchParams.get('sandboxes') === 'show' || o.kind !== 'developer'),
+        ),
         nextCursor: null,
       });
     },

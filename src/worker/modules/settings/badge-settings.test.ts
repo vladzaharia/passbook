@@ -175,6 +175,38 @@ describe('scan.levels', () => {
     ]);
   });
 
+  it('refuses top for sign-in and approve, and stores nothing', async () => {
+    const a = await orgAdmin(false);
+    for (const key of ['scan.levels.signIn', 'scan.levels.approve']) {
+      const res = await put(a.headers, a.org.id, { [key]: 'top' });
+      expect(res.status).toBe(422);
+      const body = (await res.json()) as {
+        code?: string;
+        issues?: { path: string; code?: string }[];
+      };
+      expect(body.code).toBe('SCAN_LEVEL_TOP_REFUSED');
+      expect(body.issues?.map((i) => i.path)).toEqual([key]);
+    }
+    const rows = await all<{ key: string }>(
+      env.DB,
+      "SELECT key FROM settings WHERE key LIKE 'scan.levels.%'",
+    );
+    expect(rows).toEqual([]);
+  });
+
+  it('still reads a policy saved before top was refused', async () => {
+    const a = await orgAdmin(false);
+    await run(env.DB, 'INSERT INTO settings (scope, key, value, updated_at) VALUES (?, ?, ?, ?)', [
+      `org:${a.org.id}`,
+      'scan.levels.signIn',
+      JSON.stringify('top'),
+      fx.clock.now(),
+    ]);
+    clearSettingsCache(env.DB);
+    const read = await readBadgePolicy(createServiceContext(appEnv), a.org.id);
+    expect(read.policy.levels.signIn).toBe('top');
+  });
+
   it('a key cannot lower a level', async () => {
     const org = await makeOrg(fx);
     const key = await makeApiKey(fx, { orgId: org.id });
@@ -198,11 +230,13 @@ describe('scan.levels', () => {
     const a = await orgAdmin(false);
     expect((await put(a.stale, a.org.id, { 'scan.overrideFactor': 'dynamic' })).status).toBe(200);
     expect((await put(a.stale, a.org.id, { 'scan.overrideBudgetPerHour': 5 })).status).toBe(200);
-    expect((await put(a.stale, a.org.id, { 'scan.levels.access': 'medium' })).status).toBe(200);
+    expect(
+      (await put(a.stale, a.org.id, { 'scan.acceptedCodes': ['live', 'secure-nfc'] })).status,
+    ).toBe(200);
     for (const values of [
       { 'scan.overrideFactor': 'any' },
       { 'scan.overrideBudgetPerHour': 30 },
-      { 'scan.levels.access': 'low' },
+      { 'scan.acceptedCodes': ['live', 'secure-nfc', 'print'] },
     ]) {
       const res = await put(a.stale, a.org.id, values);
       expect(res.status).toBe(403);
@@ -212,7 +246,10 @@ describe('scan.levels', () => {
     const changes = await auditChanges(a.org.id);
     expect(changes.at(-3)?.['scan.overrideFactor']).toEqual({ from: 'dynamic', to: 'any' });
     expect(changes.at(-2)?.['scan.overrideBudgetPerHour']).toEqual({ from: 5, to: 30 });
-    expect(changes.at(-1)?.['scan.levels.access']).toEqual({ from: 'medium', to: 'low' });
+    expect(changes.at(-1)?.['scan.acceptedCodes']).toEqual({
+      from: ['live', 'secure-nfc'],
+      to: ['live', 'secure-nfc', 'print'],
+    });
   });
 
   it('resetting to the default counts as the change it is', async () => {

@@ -1,0 +1,91 @@
+/* The wide result pane. Widths mirror result/pane.ts: 400, then 440 from 1180. Layout only. */
+:root {
+  --pane-w: 400px;
+}
+@media (min-width: 1180px) {
+  :root {
+    --pane-w: 440px;
+  }
+}
+.scan-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-height: 0;
+  pointer-events: auto;
+}
+.scan-pane .scan-result {
+  width: 100%;
+  border-radius: 16px;
+  box-shadow: none;
+  max-height: none;
+}
+.scan-pane-recent {
+  padding: 16px;
+  border: 1px solid var(--sd-line);
+  border-radius: 16px;
+  background: var(--scan-card);
+}
+
+/* Wide: camera panel left, the pane right. The shell sets data-wide only for scanner devices. */
+.scan-shell[data-wide] > .scan-cam {
+  inset-inline-end: var(--pane-w);
+}
+.scan-shell[data-wide] > .scan-card-layer[data-mode="result"] {
+  inset: 0 0 0 auto;
+  width: var(--pane-w);
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 12px;
+  overflow-y: auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 72px) max(16px, env(safe-area-inset-right, 0px))
+    16px 16px;
+  background: var(--pk-surface-page);
+  pointer-events: auto;
+}
+.scan-shell[data-wide] > .scan-card-layer[data-mode="result"][data-more]::after {
+  content: "";
+  position: sticky;
+  bottom: -16px;
+  z-index: 1;
+  flex: none;
+  height: 40px;
+  margin-top: -52px;
+  margin-bottom: -16px;
+  background: linear-gradient(transparent, var(--pk-surface-page));
+  pointer-events: none;
+}
+.scan-shell[data-wide] .scan-actions-tray {
+  inset-inline-end: var(--pane-w);
+}
+/* Actions sit where the buddy stands: it steps out, as for a desk card. */
+.scan-shell[data-wide]:has(.scan-actions-tray .scan-dock-btn) > .scan-buddy-seat {
+  opacity: 0;
+}
+.scan-shell[data-wide] .scan-capsule {
+  inset-inline-end: var(--pane-w);
+  width: min(560px, calc(100% - var(--pane-w) - 24px));
+}
+.scan-shell[data-wide] > .scan-buddy-seat {
+  inset-inline-end: var(--pane-w);
+}
+/* The wash's clear window follows the camera panel's centre, not the screen's. */
+.scan-shell[data-wide] .scan-tint[data-windowed] .scan-wash {
+  inset-inline-start: calc((100% - var(--pane-w)) / 2 - var(--reticle-size) / 2 - 12px);
+}
+
+/* The LiveCode cue sits in the card's top-right, in a row of its own above the verdict; it grows leftward. */
+.scan-pane .scan-result:has(> .lcr) {
+  position: relative;
+  padding-block-start: 56px;
+}
+.scan-pane .scan-result > .lcr {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 16px;
+  z-index: 3;
+  max-width: calc(100% - 32px);
+}

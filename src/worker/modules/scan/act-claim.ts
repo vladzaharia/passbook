@@ -3,11 +3,12 @@ import type {
   ScanActRequestSchema,
   ScanCodeInput,
   ScanInput,
-} from '../../../shared/contracts/scan.ts';
+} from '../../../shared/contracts/scan-act.ts';
 import type { Grant } from '../../platform/authority.ts';
 import type { GrantCond } from '../../platform/authority-cond.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import type { IdentifyOrigin } from './act-origin.ts';
 import { scopeSessionId } from './actor.ts';
 import { barcodeHashOfCode, cleanCode } from './codes.ts';
 import type { ScanActor } from './guard.ts';
@@ -29,6 +30,8 @@ export type ActRequest = Omit<ActBody, 'input' | 'approval'> & {
   via?: ScanVia | undefined;
   /** Server-side only: rows that commit with the check-in's own batch, only while the scan won. */
   onWin?: ((g: Grant, scanId: string, won: GrantCond[]) => void) | undefined;
+  /** Server-side only: the identify this act is bound to, once checked (`boundOrigin`). */
+  identified?: IdentifyOrigin | null | undefined;
   /** The chosen host of a walk-in (K6b); rides the ledger row into `pass.scanned`. */
   hostId?: string | undefined;
   /** Set by the offline batch only: nothing could check the read when it was made. Not part of the request hash. */
@@ -68,6 +71,7 @@ export async function requestHashOf(req: ActRequestInput, tagRef?: string): Prom
       req.scope ?? null,
       // Only when given, so a request without one hashes as it always did.
       ...(req.expectedVersion === undefined ? [] : [req.expectedVersion]),
+      ...(req.origin ? ['identify', req.origin.identifyId] : []),
       ...(req.approval?.alone ? ['alone'] : []),
       ...(req.approveAs ? ['as', req.approveAs] : []),
     ]),

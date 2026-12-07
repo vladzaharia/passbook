@@ -1,6 +1,7 @@
 import { Outlet } from '@tanstack/react-router';
 import { Menu } from 'lucide-react';
 import { type ReactNode, useMemo, useState } from 'react';
+import { SURFACE_WORDS } from '@/shared/copy/surfaces.ts';
 import { COARSE_ONLY, useMediaQuery } from '../../lib/media.ts';
 import { useMode } from '../../lib/mode.ts';
 import { useAdminScope, useOrgScope } from '../../lib/org-filter.tsx';
@@ -8,13 +9,16 @@ import { PaletteContext } from '../../lib/palette.ts';
 import { allPath, scopePath } from '../../lib/scope.ts';
 import { ScopeCrumbContext } from '../../lib/scope-context.ts';
 import { useSession } from '../../lib/session.ts';
+import { SurfaceContext } from '../../lib/surface-context.ts';
 import { IconButton } from '../icon-button.tsx';
+import { ChipProvider } from '../lesson/chip-provider.tsx';
 import { Sheet, SheetContent } from '../sheet.tsx';
 import { TourHost } from '../tour/tour-host.tsx';
 import { ToursButton, ToursDot, ToursMenuItem, ToursPointer } from '../tour/tours-button.tsx';
 import { ActivityTray } from './activity-tray.tsx';
 import { AppShell, type AppShellProps } from './app-shell.tsx';
 import { BridgeChip } from './bridge-chip.tsx';
+import { ElevatedChip } from './elevated-chip.tsx';
 import { GraceBanner } from './grace-banner.tsx';
 import { MenubarSearch, shortcutHint } from './menubar.tsx';
 import { ModeAnnouncer } from './mode-announcer.tsx';
@@ -27,9 +31,6 @@ import { SidebarNav } from './sidebar.tsx';
 import { SidebarFoot } from './sidebar-foot.tsx';
 import { UserMenu } from './user-menu.tsx';
 import { Wordmark } from './wordmark.tsx';
-
-/** Below 26 rem a bar that carries a back link, the Workbench chip or the activity button shows the mark only: 360 px with 44 px targets has no room for the name. */
-const CROWDED_NAME = 'group-has-[[data-bar-extra],[data-operation-tray]]/bar:max-[26rem]:sr-only';
 
 export function AdminLayout({ children }: { children?: ReactNode }) {
   const scope = useAdminScope();
@@ -68,7 +69,7 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
         data-tone={tone}
         className="flex h-14 shrink-0 items-center border-b border-border px-4"
       >
-        <Wordmark to={home} surface="Console" />
+        <Wordmark to={home} surface={SURFACE_WORDS.console} />
       </div>
       <div className="shrink-0 px-4 py-3">
         <div data-tour="scope-switcher" className="rounded-lg">
@@ -91,7 +92,7 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
           icon={<Menu aria-hidden />}
           onClick={() => setNavOpen(true)}
         />
-        <Wordmark to={home} surface="Console" tight crowdedClassName={CROWDED_NAME} />
+        <Wordmark to={home} surface={SURFACE_WORDS.console} tight />
       </div>
     ),
     nav: (
@@ -109,6 +110,7 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
     ),
     controls: (
       <>
+        <ElevatedChip />
         <ActivityTray />
         {org ? <ToursButton /> : null}
         {switchable ? (
@@ -131,28 +133,32 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
   return (
     <PaletteContext.Provider value={palette}>
       <TourHost>
-        <ScopeCrumbContext.Provider value={crumb}>
-          <AppShell bar={bar} sidebar={sidebar} width="console" holder={false}>
-            {switchable ? <ModeAnnouncer /> : null}
-            <GraceBanner />
-            <NoticeBanner />
-            {children ?? <Outlet />}
-          </AppShell>
-          <Sheet open={navOpen} onOpenChange={setNavOpen}>
-            <SheetContent
-              side="left"
-              title="Navigation"
-              header={<Wordmark to={home} hello={false} surface="Console" />}
-            >
-              <div className="px-5 pb-2">
-                <ScopeSwitcher onNavigate={() => setNavOpen(false)} />
-              </div>
-              <SidebarNav onNavigate={() => setNavOpen(false)} />
-              <SidebarFoot />
-            </SheetContent>
-          </Sheet>
-          <AdminPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
-        </ScopeCrumbContext.Provider>
+        <SurfaceContext.Provider value={SURFACE_WORDS.console}>
+          <ChipProvider>
+            <ScopeCrumbContext.Provider value={crumb}>
+              <AppShell bar={bar} sidebar={sidebar} width="console" holder={false}>
+                {switchable ? <ModeAnnouncer /> : null}
+                <GraceBanner />
+                <NoticeBanner />
+                {children ?? <Outlet />}
+              </AppShell>
+              <Sheet open={navOpen} onOpenChange={setNavOpen}>
+                <SheetContent
+                  side="left"
+                  title="Navigation"
+                  header={<Wordmark to={home} hello={false} surface={SURFACE_WORDS.console} />}
+                >
+                  <div className="px-5 pb-2">
+                    <ScopeSwitcher onNavigate={() => setNavOpen(false)} />
+                  </div>
+                  <SidebarNav onNavigate={() => setNavOpen(false)} />
+                  <SidebarFoot />
+                </SheetContent>
+              </Sheet>
+              <AdminPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+            </ScopeCrumbContext.Provider>
+          </ChipProvider>
+        </SurfaceContext.Provider>
       </TourHost>
     </PaletteContext.Provider>
   );

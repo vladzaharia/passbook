@@ -15,6 +15,7 @@ import { nfcRestricted } from './authority-restricted/nfc.ts';
 import { scanTypeChangesRestricted } from './authority-restricted/scan-type-changes.ts';
 import { statusRestricted } from './authority-restricted/status.ts';
 import type { RestrictedEntries } from './authority-restricted/types.ts';
+import { userRolesRestricted } from './authority-restricted/user-roles.ts';
 import { walletRestricted } from './authority-restricted/wallet.ts';
 
 /** One line per area file; a new package appends its own. */
@@ -35,6 +36,7 @@ const AREAS: readonly RestrictedEntries[] = [
   billingCollectionRestricted,
   scanTypeChangesRestricted,
   statusRestricted,
+  userRolesRestricted,
 ];
 
 function assemble(pick: 'restricted' | 'insertOnly'): Readonly<Record<string, readonly string[]>> {
@@ -50,6 +52,10 @@ function assemble(pick: 'restricted' | 'insertOnly'): Readonly<Record<string, re
  * credential check job is the one writer of a check: no org_mode or platform.wallet.* grant inserts one.
  */
 export const RESTRICTED_TABLES = assemble('restricted');
+
+/** purpose -> table -> the only columns that purpose may set. */
+export const ONLY_COLUMNS: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> =
+  Object.assign({}, ...AREAS.map((a) => a.onlyColumns ?? {}));
 
 /** Restricted purposes that may only insert into a table (no update, delete or upsert). */
 export const INSERT_ONLY_PURPOSES = assemble('insertOnly');
@@ -78,6 +84,11 @@ export function restrictedColumnRefusal(
   purpose: string,
   columns: readonly string[],
 ): string | null {
+  const only = ONLY_COLUMNS[purpose]?.[table.toLowerCase()];
+  if (only) {
+    const stray = columns.find((c) => !only.includes(c));
+    if (stray) return `${purpose} sets only ${only.join(', ')} of ${table}, not ${stray}.`;
+  }
   const rules = RESTRICTED_COLUMNS[table.toLowerCase()];
   if (!rules) return null;
   for (const column of columns) {

@@ -38,6 +38,12 @@ export function mountScanGuards(router: OpenAPIHono<AppBindings>): void {
     }),
   );
   router.use('/session/open-now', operateActor);
+  // Sample passes and their images: a staff device's own sheet; screens and kiosks stay refused.
+  router.use('/accepted-passes', readActor);
+  router.use(
+    '/accepted-passes/:templateId/assets/:name',
+    requireScanActor({ capability: 'scanning:read', rateNamespace: 'image' }),
+  );
   router.use('/staff', requireScanActor({ capability: 'scanning:manage', staffOptional: true }));
   router.use(
     '/staff/pin',
@@ -73,7 +79,8 @@ export function mountScanGuards(router: OpenAPIHono<AppBindings>): void {
         ? operateActor
         : manageActor)(c, next),
   );
-  for (const path of ['/resolve', '/lookup'])
+  router.use('/notes/sync', operateActor);
+  for (const path of ['/resolve', '/lookup', '/identify'])
     router.use(path, (c, next) => (c.req.method === 'POST' ? readActor : manageActor)(c, next));
   // Hono's /scans/* also matches /scans itself, so choose exactly one guard here.
   router.use('/scans/*', (c, next) => {
@@ -82,6 +89,6 @@ export function mountScanGuards(router: OpenAPIHono<AppBindings>): void {
     if (c.req.method === 'POST' && /^\/[^/]+\/undo$/.test(suffix)) return operateActor(c, next);
     return manageActor(c, next);
   });
-  for (const path of ['/resolve', '/actions', '/sign-out', '/scans/:scanId/undo'])
+  for (const path of ['/resolve', '/identify', '/actions', '/sign-out', '/scans/:scanId/undo'])
     router.use(path, tillKeyAccess);
 }

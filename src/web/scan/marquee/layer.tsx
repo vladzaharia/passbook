@@ -1,0 +1,84 @@
+import { stateClashesWithBrand } from '../../lib/state-brand.ts';
+import { Brand, Copy } from './chrome.tsx';
+import type { LayerContent } from './content.ts';
+import { Cue } from './cue.tsx';
+import { DEFAULT_READER_EDGE, welcomeOf } from './idle.ts';
+import { PausedBody } from './idle.tsx';
+import { layerHooks, PRESETS } from './presets/index.ts';
+import { ValidatorBody } from './validator.tsx';
+import { slotOf } from './words.ts';
+
+export type { LayerContent } from './content.ts';
+
+/**
+ * One full-display layer: brand header, the verdict body, and the frame. The live one carries the
+ * announced `.cstage-copy`; a leaving one is hidden from assistive tech and has no live region.
+ */
+export function Layer({
+  c,
+  cls,
+  live,
+  over,
+}: {
+  c: LayerContent;
+  cls: string;
+  live: boolean;
+  /** A leaving layer that sits on top of the new one while it fades. */
+  over?: boolean;
+}) {
+  const slot = slotOf(c);
+  const idle = slot.kind === 'idle';
+  const paused = idle && c.paused === true;
+  const edge = c.edge ?? DEFAULT_READER_EDGE;
+  const nfc = c.nfc ?? false;
+  // The cue is the content the preset's cue slot waits for; every preset draws it there.
+  const content: LayerContent =
+    idle && !paused
+      ? { ...c, title: welcomeOf(nfc, c.title), cue: c.cue ?? <Cue edge={edge} nfc={nfc} /> }
+      : c;
+  const preset = c.preset ? PRESETS[c.preset] : undefined;
+  // Receipt, Frame and the verdict styles (MQ4) hang on the layer as hooks, not as a PRESETS entry.
+  const h = paused ? null : layerHooks(c);
+  const frame = h?.frame ?? slot.frame;
+  // A brand colour that reads as the verdict's own colour must not tint it: the system frame stays.
+  const tone = h?.tone ?? (slot.tone || undefined);
+  const clash = tone !== undefined && c.brand !== undefined && stateClashesWithBrand(c.brand, tone);
+  return (
+    <div
+      className={`layer ${cls}${preset ? ` ${preset.cls}` : ''}${h ? ` ${h.cls}` : ''}`}
+      data-tone={tone}
+      {...(clash ? { 'data-brand': 'system' } : {})}
+      data-bg={h?.bg ?? slot.bg}
+      data-slot={slot.kind}
+      data-preset={preset ? c.preset : undefined}
+      data-edge={idle && !paused && !(h?.Body && c.preset === 'frame') ? edge : undefined}
+      {...(over ? { 'data-under': '' } : {})}
+      {...(live ? {} : { 'aria-hidden': true })}
+    >
+      {preset?.Layout && !paused ? (
+        <preset.Layout c={content} live={live} />
+      ) : (
+        <>
+          {preset && !preset.header ? null : <Brand c={c} />}
+          <Copy live={live}>
+            {paused ? (
+              <PausedBody replay={c.replay} />
+            ) : h?.Body ? (
+              <h.Body c={content} h={h} />
+            ) : preset ? (
+              <preset.Body c={content} />
+            ) : (
+              <ValidatorBody c={content} />
+            )}
+          </Copy>
+        </>
+      )}
+      {frame ? (
+        <>
+          <i className="bloom" />
+          <div className="fr" />
+        </>
+      ) : null}
+    </div>
+  );
+}

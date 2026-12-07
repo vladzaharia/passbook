@@ -59,6 +59,7 @@ export const TABLES: Record<string, string[]> = {
   operation: ['Delete sandbox', 'Sync connection', 'Update passes'],
   operationStep: ['Remove Test passes', 'Revoke keys', 'Send pages'],
   app: ['PassBook', 'PassBook staging'],
+  practice: ['Test pass', 'Test API key', 'Test template'],
   design: ['Day pass, bold', 'Day pass, photo', 'Season card', 'Event ticket'],
 };
 
@@ -75,6 +76,7 @@ const words = (seg: string): string[] =>
 const KEYED: [RegExp, RegExp, string][] = [
   [/^operations$/, /^title$/, 'operation'],
   [/^operations$/, /^label$/, 'operationStep'],
+  [/^rehearsal$/, /^label$/, 'practice'],
   [/^status$/, /^title$/, 'incident'],
   [/^status$/, /^label$/, 'component'],
   [/^(scan|scans)$/, /^title$/, 'pass'],
@@ -109,7 +111,7 @@ const RULES: [RegExp, string][] = [
   [/^(visitors?)$/, 'visitor'],
   [/^(personalization|sample|input|previews?|holders?|rows|members?|people)$/, 'holder'],
   [
-    /^(user|admin|owner|host|staff|stafflist|author|reviewer|createdby|startedby|endedby|requestedby|approvedby|undoneby|actor|placedby|releasedby|boundby|bound|placed|released|approvals?|coming)$/,
+    /^(user|admin|owner|host|staff|stafflist|author|reviewer|createdby|startedby|endedby|requestedby|requester|approvedby|undoneby|actor|placedby|releasedby|boundby|bound|placed|released|approvals?|coming)$/,
     'person',
   ],
   // A scanning session is named for a shift or a place, never for the person who runs it.

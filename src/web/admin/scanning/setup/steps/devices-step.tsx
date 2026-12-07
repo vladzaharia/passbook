@@ -1,6 +1,7 @@
-import { Barcode, Monitor, Plus, Smartphone, TabletSmartphone, X } from 'lucide-react';
-import type { ReactNode } from 'react';
-import { Button, IconButton, SegmentedControl, Select } from '@/web/ui/index.ts';
+import { Barcode, Monitor, Smartphone, TabletSmartphone } from 'lucide-react';
+import { useState } from 'react';
+import { useOrgScope } from '@/web/lib/org-filter.tsx';
+import { AddRow, ChoiceGroup, LimitMeter, RepeatCard, SegmentedControl } from '@/web/ui/index.ts';
 import {
   type DeviceDraft,
   DIRECTION_LABEL,
@@ -13,65 +14,71 @@ import { deviceNames } from '../summary.ts';
 import type { StepProps } from './step-props.ts';
 
 const MAX_DEVICES = 10;
-const ICON: Record<Layout, ReactNode> = {
-  phone: <Smartphone aria-hidden />,
-  operator: <TabletSmartphone aria-hidden />,
-  customer: <Monitor aria-hidden />,
-  barcode: <Barcode aria-hidden />,
-};
+const ICON = {
+  phone: Smartphone,
+  operator: TabletSmartphone,
+  customer: Monitor,
+  barcode: Barcode,
+} as const satisfies Record<Layout, unknown>;
 const LAYOUTS = (Object.keys(LAYOUT_LABEL) as Layout[]).map((value) => ({
   value,
   label: LAYOUT_LABEL[value],
+  icon: ICON[value],
 }));
 
-function Row({
+function Device({
+  n,
   name,
   device,
   derived,
+  open,
+  onToggle,
   onChange,
   onRemove,
 }: {
+  n: number;
   name: string;
   device: DeviceDraft;
   /** The direction the planner derived; the dot marks it until the admin picks one. */
   derived: Direction;
+  open: boolean;
+  onToggle: () => void;
   onChange: (d: DeviceDraft) => void;
-  onRemove: () => void;
+  onRemove: (() => void) | undefined;
 }) {
   const shown = device.direction ?? derived;
   const customer = device.layout === 'customer';
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface-raised p-3">
-      <span
-        aria-hidden
-        className="grid size-10 shrink-0 place-items-center rounded-md bg-surface-sunken text-fg-muted [&_svg]:size-5"
-      >
-        {ICON[device.layout]}
-      </span>
-      <span className="min-w-24 flex-1 text-sm font-medium text-fg-strong">{name}</span>
-      <Select
-        aria-label={`Layout of ${name}`}
-        options={LAYOUTS}
+    <RepeatCard
+      n={n}
+      title={name}
+      placeholder={`Device ${n}`}
+      summary={[LAYOUT_LABEL[device.layout], ...(customer ? [] : [DIRECTION_LABEL[shown]])]}
+      open={open}
+      onToggle={onToggle}
+      onRemove={onRemove}
+    >
+      <ChoiceGroup<Layout>
+        label={`Layout of ${name}`}
+        idPrefix={`setup-layout-${device.id}`}
+        layout="tiles"
+        columns={2}
         value={device.layout}
-        className="w-48"
-        onValueChange={(layout) => {
-          const next = layout as Layout;
+        sections={[{ options: LAYOUTS }]}
+        onChange={(layout) =>
           // A barcode reader cannot tell in from out.
           onChange({
             ...device,
-            layout: next,
-            direction: next === 'barcode' && device.direction === 'both' ? 'in' : device.direction,
-          });
-        }}
+            layout,
+            direction:
+              layout === 'barcode' && device.direction === 'both' ? 'in' : device.direction,
+          })
+        }
       />
-      {customer ? (
-        <span className="w-24 text-center text-sm text-fg-muted">
-          <span className="sr-only">No direction</span>
-          <span aria-hidden>—</span>
-        </span>
-      ) : (
+      {customer ? null : (
         <SegmentedControl
           label={`Direction of ${name}`}
+          block
           value={shown}
           options={(['in', 'out', 'both'] as const).map((value) => ({
             value,
@@ -82,8 +89,7 @@ function Row({
           onValueChange={(direction) => onChange({ ...device, direction })}
         />
       )}
-      <IconButton label={`Remove ${name}`} icon={<X aria-hidden />} onClick={onRemove} />
-    </li>
+    </RepeatCard>
   );
 }
 
@@ -92,35 +98,60 @@ export function DevicesStep({
   draft,
   set,
   directions,
-}: StepProps & { directions: readonly Direction[] }) {
+  orgId,
+  meter,
+  planName,
+}: StepProps & {
+  directions: readonly Direction[];
+  orgId: string;
+  meter: { used: number; limit: number } | undefined;
+  planName: { id: string; name: string } | undefined;
+}) {
   const names = deviceNames(draft);
+  const [open, setOpen] = useState<string | undefined>(draft.devices[0]?.id);
+  const scope = useOrgScope();
+  const room = !meter || meter.used < meter.limit;
+  const canManage = scope.membership?.capabilities.includes('billing:manage') === true;
   return (
-    <div className="grid gap-4">
-      <ul className="grid gap-3">
-        {draft.devices.map((d, i) => (
-          <Row
-            key={d.id}
-            name={names[i] ?? ''}
-            device={d}
-            derived={directions[i] ?? 'in'}
-            onChange={(next) =>
-              set({ devices: draft.devices.map((x) => (x.id === d.id ? next : x)) })
-            }
-            onRemove={() => set({ devices: draft.devices.filter((x) => x.id !== d.id) })}
-          />
-        ))}
-      </ul>
-      {draft.devices.length < MAX_DEVICES ? (
-        <div>
-          <Button
-            variant="outline"
-            size="sm"
-            iconStart={<Plus aria-hidden />}
-            onClick={() => set({ devices: [...draft.devices, newDevice('phone')] })}
-          >
-            Add device
-          </Button>
-        </div>
+    <div className="flex min-w-0 flex-col gap-3">
+      {meter ? (
+        <LimitMeter
+          used={meter.used}
+          limit={meter.limit}
+          noun={{ one: 'device', other: 'devices' }}
+          plan={planName}
+          error={meter.used > meter.limit ? 'Remove a device or upgrade.' : undefined}
+          upgradeHref={canManage ? `/admin/o/${orgId}/plan` : undefined}
+        />
+      ) : null}
+      {draft.devices.map((d, i) => (
+        <Device
+          key={d.id}
+          n={i + 1}
+          name={names[i] ?? ''}
+          device={d}
+          derived={directions[i] ?? 'in'}
+          open={open === d.id}
+          onToggle={() => setOpen(open === d.id ? undefined : d.id)}
+          onChange={(next) =>
+            set({ devices: draft.devices.map((x) => (x.id === d.id ? next : x)) })
+          }
+          onRemove={
+            draft.devices.length > 1
+              ? () => set({ devices: draft.devices.filter((x) => x.id !== d.id) })
+              : undefined
+          }
+        />
+      ))}
+      {draft.devices.length < MAX_DEVICES && room ? (
+        <AddRow
+          label="Add device"
+          onAdd={() => {
+            const next = newDevice('phone');
+            set({ devices: [...draft.devices, next] });
+            setOpen(next.id);
+          }}
+        />
       ) : null}
     </div>
   );

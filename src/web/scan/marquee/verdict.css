@@ -1,0 +1,60 @@
+/* An amount under review: the figure slides up once, and each digit rolls when it changes. */
+.cstage h1.cstage-draft {
+  animation: cstage-amount-in 180ms var(--e-out, cubic-bezier(0.2, 0, 0, 1)) both;
+}
+.cstage h1.cstage-draft[data-leaving] {
+  animation: cstage-amount-out 150ms ease-in forwards;
+}
+.cstage-draft-label {
+  display: block;
+  color: var(--org);
+  font-size: var(--mq-greet);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.cstage-draft-figure {
+  display: inline-flex;
+  color: var(--org);
+  white-space: nowrap;
+  font-size: var(--mq-figure);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.cstage-digit {
+  display: inline-block;
+  animation: cstage-roll 120ms ease-out both;
+}
+@keyframes cstage-amount-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes cstage-amount-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes cstage-roll {
+  from {
+    opacity: 0;
+    transform: translateY(0.3em);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cstage h1.cstage-draft,
+  .cstage h1.cstage-draft[data-leaving],
+  .cstage-digit {
+    animation: none;
+  }
+}
+.cstage .p3 .cstage-draft-label,
+.cstage .p3 .cstage-draft-figure,
+.cstage .p6 .cstage-draft-label,
+.cstage .p6 .cstage-draft-figure,
+.cstage .p7 .cstage-draft-label,
+.cstage .p7 .cstage-draft-figure {
+  color: var(--ink);
+}

@@ -10,7 +10,17 @@ import { ScanPinSchema, ScanRoleSchema } from './scan.ts';
 import { AgreementAcceptanceInputSchema, KioskAgreementTextSchema } from './scan-agreements.ts';
 import { AppliedTypeSchema, DeviceTypeStateSchema } from './scan-device-type.ts';
 import { KioskHostSchema } from './scan-hosts.ts';
+import { KioskApprovalSchema } from './scan-kiosk-approval.ts';
+import { KioskScreenReadSchema } from './scan-screen.ts';
 import { SessionHoursSchema } from './scanning-sessions.ts';
+
+export type { KioskApproval } from './scan-kiosk-approval.ts';
+export {
+  KioskApprovalReasonSchema,
+  KioskApprovalSchema,
+  KioskApprovePinSchema,
+  KioskApproveSchema,
+} from './scan-kiosk-approval.ts';
 
 // Entitlement gates (added by billing package E15, not here): `scanning.selfCheckIn` for a kiosk,
 // `scanning.kioskWalkIn` for `walkIn` and agreements. The server enforces them with `requireEntitled`.
@@ -110,6 +120,7 @@ export const KioskScreenSchema = z.enum([
   'choose',
   'partial',
   'see_desk',
+  'staff_approve',
   'locked',
   'paused',
   'closed',
@@ -122,7 +133,7 @@ const MaskedEmailSchema = z
     /^[^\s@\u2022]\u2022{3}@[^\s@\u2022]\u2022{3}(?:\.[A-Za-z0-9.-]{1,40})?$/,
     'Send the masked form.',
   );
-/** What a kiosk is ever sent: no reason, sub, id (but the kiosk's own handoff), count (but `room`), full email or last name. */
+/** What a kiosk is ever sent: no reason, sub, id (but the kiosk's own handoff), count (but `room`), full email or last name. `approval` is the one exception and holds the minimum above. */
 export const KioskViewSchema = z.strictObject({
   screen: KioskScreenSchema,
   /** First name only. */
@@ -149,11 +160,20 @@ export const KioskViewSchema = z.strictObject({
   /** Partial groups only. */
   room: z.number().int().min(1).max(999).optional(),
   hostNotified: z.boolean().optional(),
+  approval: KioskApprovalSchema.optional(),
+  /** On `see_desk` after a badge read that was not accepted. */
+  staffNote: z.enum(['not_accepted', 'locked']).optional(),
   handoff: z
     .strictObject({
       id: IdSchema,
-      /** A QR for `/h/{token}` on this site. */
-      url: z.url({ protocol: /^https$/ }).max(512),
+      /** A QR for `/h/{token}` on this site: https, or http on a loopback host (local dev and e2e). */
+      url: z
+        .url({ protocol: /^https?$/ })
+        .max(512)
+        .refine((u) => {
+          const { protocol, hostname } = new URL(u);
+          return protocol === 'https:' || hostname === 'localhost' || hostname === '127.0.0.1';
+        }),
       expiresAt: TimestampSchema,
     })
     .optional(),
@@ -162,7 +182,8 @@ export type KioskView = z.infer<typeof KioskViewSchema>;
 
 /**
  * `GET /scan/kiosk/config`: the privacy boundary. Settings the screen needs, the agreement words,
- * and nothing else. No staff name, role, reason, CIDR, retention, template id or member data.
+ * and nothing else. No staff name, role, reason, CIDR, retention or member data. No template id;
+ * accepted passes only as `ScreenInfo`.
  */
 export const KioskConfigSchema = z.strictObject({
   /** The device's name, such as "Kiosk 1", for the staff PIN card. */
@@ -192,9 +213,16 @@ export const KioskConfigSchema = z.strictObject({
   nfcReader: NfcReaderSettingsSchema,
   /** Higher than the device's stored one: forget the pinned reader. */
   readerEpoch: z.number().int().min(0),
+  /** Accepted here and How to scan modules (`ways` is `kioskWaysOf`). Unreadable is absent. */
+  screen: KioskScreenReadSchema,
   ...DeviceTypeStateSchema.shape,
 });
 export type KioskConfig = z.infer<typeof KioskConfigSchema>;
+/** What the kiosk client parses: unknown keys are dropped, so a newer server never blanks an older kiosk. */
+export const KioskConfigReadSchema = z.object({
+  ...KioskConfigSchema.shape,
+  walkIn: z.object(KioskConfigSchema.shape.walkIn.unwrap().shape).nullable(),
+});
 
 /** `POST /scan/kiosk/heartbeat` every 30 s. The screen is the current one or `home`; never PII. */
 export const KioskHeartbeatSchema = z.strictObject({

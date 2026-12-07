@@ -16,7 +16,7 @@ export const MODULE_COPY: Record<TrainingModuleId, ModuleCopy> = {
     name: 'Ins and outs',
     needs: 'Needs a door that tracks in and out',
     guide: { title: 'Back again', body: "This door's rule. Tap In or Tap Out." },
-    briefing: 'Already in. "I just stepped out."',
+    briefing: 'Already in. “I just stepped out.”',
   },
   wrong_door: {
     name: 'Wrong door, day or time',
@@ -64,13 +64,13 @@ export const MODULE_COPY: Record<TrainingModuleId, ModuleCopy> = {
     briefing: 'Full, and a member has a class.',
   },
   approval: {
-    name: 'Manager approval',
-    needs: 'Needs manager approval in this session',
+    name: 'Greenlight',
+    needs: 'Needs a Greenlight in this session',
     guide: {
-      title: 'Needs a manager',
+      title: 'Needs a Greenlight',
       body: 'Ask. Keep scanning. Far away: reach them. Never a PIN by phone.',
     },
-    briefing: 'Needs a manager, and the manager is on break.',
+    briefing: 'Needs a Greenlight, and the manager is on break.',
   },
   visitors: {
     name: 'Visitors and guests',
@@ -86,7 +86,7 @@ export const MODULE_COPY: Record<TrainingModuleId, ModuleCopy> = {
   },
   badges: {
     name: 'Staff badges',
-    needs: 'Needs badge sign-in or a staff badge template',
+    needs: 'Needs BadgeIn or a staff badge template',
     guide: { title: 'Staff badge', body: "Follow the badge's line." },
     briefing: "A badge with someone else's photo.",
   },

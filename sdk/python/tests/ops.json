@@ -5948,6 +5948,204 @@
   }
  },
  {
+  "id": "nfc-tags.postNfcTagJobs",
+  "call": "nfc.tag_jobs.create",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/nfc/tag-jobs",
+  "pathParams": [],
+  "query": [],
+  "body": {
+   "deviceId": "x",
+   "kind": "write"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "kind": "write",
+   "state": "pending",
+   "mode": "live",
+   "deviceId": "x",
+   "deviceName": "x",
+   "passId": "x",
+   "passTitle": "x",
+   "tagId": "x",
+   "binding": "pass",
+   "lock": "none",
+   "targetCount": 0,
+   "doneCount": 0,
+   "tagHint": "x",
+   "createdAt": 0,
+   "expiresAt": 0,
+   "shownAt": 0,
+   "lastDeviceAt": 0,
+   "endedAt": 0,
+   "endedBy": "creator",
+   "errorCode": "TAG_JOB_REQUIRED",
+   "lastItem": {
+    "via": "write",
+    "state": "started",
+    "reason": "moved",
+    "errorCode": "TAG_JOB_REQUIRED",
+    "at": 0
+   },
+   "takeOver": false
+  }
+ },
+ {
+  "id": "nfc-tags.getNfcTagJobsById",
+  "call": "nfc.tag_jobs.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/nfc/tag-jobs/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "kind": "write",
+   "state": "pending",
+   "mode": "live",
+   "deviceId": "x",
+   "deviceName": "x",
+   "passId": "x",
+   "passTitle": "x",
+   "tagId": "x",
+   "binding": "pass",
+   "lock": "none",
+   "targetCount": 0,
+   "doneCount": 0,
+   "tagHint": "x",
+   "createdAt": 0,
+   "expiresAt": 0,
+   "shownAt": 0,
+   "lastDeviceAt": 0,
+   "endedAt": 0,
+   "endedBy": "creator",
+   "errorCode": "TAG_JOB_REQUIRED",
+   "lastItem": {
+    "via": "write",
+    "state": "started",
+    "reason": "moved",
+    "errorCode": "TAG_JOB_REQUIRED",
+    "at": 0
+   },
+   "takeOver": false
+  }
+ },
+ {
+  "id": "nfc-tags.postNfcTagJobsByIdCancel",
+  "call": "nfc.tag_jobs.cancel",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/nfc/tag-jobs/{id}/cancel",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "kind": "write",
+   "state": "pending",
+   "mode": "live",
+   "deviceId": "x",
+   "deviceName": "x",
+   "passId": "x",
+   "passTitle": "x",
+   "tagId": "x",
+   "binding": "pass",
+   "lock": "none",
+   "targetCount": 0,
+   "doneCount": 0,
+   "tagHint": "x",
+   "createdAt": 0,
+   "expiresAt": 0,
+   "shownAt": 0,
+   "lastDeviceAt": 0,
+   "endedAt": 0,
+   "endedBy": "creator",
+   "errorCode": "TAG_JOB_REQUIRED",
+   "lastItem": {
+    "via": "write",
+    "state": "started",
+    "reason": "moved",
+    "errorCode": "TAG_JOB_REQUIRED",
+    "at": 0
+   },
+   "takeOver": false
+  }
+ },
+ {
+  "id": "nfc-tags.postNfcTagJobsByIdTakeOver",
+  "call": "nfc.tag_jobs.take_over",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/nfc/tag-jobs/{id}/take-over",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "kind": "write",
+   "state": "pending",
+   "mode": "live",
+   "deviceId": "x",
+   "deviceName": "x",
+   "passId": "x",
+   "passTitle": "x",
+   "tagId": "x",
+   "binding": "pass",
+   "lock": "none",
+   "targetCount": 0,
+   "doneCount": 0,
+   "tagHint": "x",
+   "createdAt": 0,
+   "expiresAt": 0,
+   "shownAt": 0,
+   "lastDeviceAt": 0,
+   "endedAt": 0,
+   "endedBy": "creator",
+   "errorCode": "TAG_JOB_REQUIRED",
+   "lastItem": {
+    "via": "write",
+    "state": "started",
+    "reason": "moved",
+    "errorCode": "TAG_JOB_REQUIRED",
+    "at": 0
+   },
+   "takeOver": false
+  }
+ },
+ {
   "id": "nfc-programs.postNfcTagPrograms",
   "call": "nfc.tag_programs.start",
   "published": true,
@@ -10214,39 +10412,6 @@
     }
    ],
    "nextCursor": null
-  }
- },
- {
-  "id": "pass-imports.postPassImportsByIdUndo",
-  "call": "pass_imports.undo",
-  "published": true,
-  "http": "POST",
-  "path": "/api/v1/pass-imports/{id}/undo",
-  "pathParams": [
-   {
-    "name": "id",
-    "py": "id",
-    "integer": false
-   }
-  ],
-  "query": [],
-  "body": {},
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "state": "running",
-   "removed": 0,
-   "restored": 0,
-   "keptTotal": 0,
-   "kept": [
-    {
-     "passId": "x",
-     "code": "x"
-    }
-   ],
-   "emailsCancelled": 0
   }
  },
  {
@@ -15985,7 +16150,8 @@
    "budget": {},
    "lastScimAt": 0,
    "drift": {},
-   "breakerOpen": false
+   "breakerOpen": false,
+   "protectedMembers": false
   }
  },
  {
@@ -16117,6 +16283,34 @@
   }
  },
  {
+  "id": "polaris-groups.getPlatformIdpGroupsPlatformAdminMembers",
+  "call": "platform.admins.list",
+  "published": false,
+  "http": "GET",
+  "path": "/api/v1/platform/idp/groups/platform_admin/members",
+  "pathParams": [],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": "cursor",
+  "result": {
+   "items": [
+    {
+     "subject": "x",
+     "userId": "x",
+     "name": "x",
+     "email": "x",
+     "pinned": false,
+     "source": "passbook",
+     "createdAt": 0,
+     "pending": false
+    }
+   ],
+   "nextCursor": null
+  }
+ },
+ {
   "id": "polaris-groups.patchPlatformIdpGroupsByKey",
   "call": "platform.groups.update",
   "published": false,
@@ -16243,6 +16437,8 @@
      "id": "x",
      "subject": "x",
      "userId": "x",
+     "name": "x",
+     "email": "x",
      "source": "manual",
      "createdAt": 0
     }
@@ -16532,14 +16728,27 @@
      "developer": false,
      "support": false,
      "personal": false,
+     "platformAdmin": false,
      "org": {
       "mode": "existing",
       "id": "x",
       "name": "x",
       "roles": [
        "org_admin"
-      ]
+      ],
+      "staff": false
      },
+     "orgs": [
+      {
+       "mode": "existing",
+       "id": "x",
+       "name": "x",
+       "roles": [
+        "org_admin"
+       ],
+       "staff": false
+      }
+     ],
      "state": "pending",
      "createdAt": 0,
      "expiresAt": 0,
@@ -17418,28 +17627,6 @@
    "errorCode": "x",
    "issuerId": "x",
    "updatedAt": 0
-  }
- },
- {
-  "id": "orgs.getPlatformPersonalOrgLabels",
-  "call": "platform.orgs.personal_labels.list",
-  "published": false,
-  "http": "GET",
-  "path": "/api/v1/platform/personal-org-labels",
-  "pathParams": [],
-  "query": [],
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": "cursor",
-  "result": {
-   "items": [
-    {
-     "orgId": "x",
-     "label": "x"
-    }
-   ],
-   "nextCursor": null
   }
  },
  {
@@ -19323,6 +19510,41 @@
   }
  },
  {
+  "id": "scan-staff.getScanStaffById",
+  "call": "scan_staff.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/scan-staff/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "name": "x",
+   "role": "door",
+   "pinSetAt": 0,
+   "pinResetRequired": false,
+   "pinLockedToday": false,
+   "locked": false,
+   "disabledAt": 0,
+   "today": 0,
+   "lastScan": {
+    "at": 0,
+    "scannerName": "x"
+   }
+  }
+ },
+ {
   "id": "scan-staff.patchScanStaffById",
   "call": "scan_staff.update",
   "published": true,
@@ -19925,6 +20147,33 @@
      "refused": "x"
     }
    }
+  }
+ },
+ {
+  "id": "scan.postScanIdentify",
+  "call": "terminal.identify",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scan/identify",
+  "pathParams": [],
+  "query": [],
+  "body": {
+   "idempotencyKey": "x",
+   "input": {
+    "code": "x",
+    "method": "camera"
+   },
+   "clientTs": 0,
+   "via": "scan"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "at": 0,
+   "outcome": "identified"
   }
  },
  {
@@ -20663,6 +20912,7 @@
    }
   ],
   "query": [],
+  "body": {},
   "binary": false,
   "idempotent": false,
   "raw": false,
@@ -20797,6 +21047,7 @@
      },
      "timeZone": "x",
      "remoteApprovals": false,
+     "requirePractice": "off",
      "createdAt": 0,
      "updatedAt": 0,
      "deviceCount": 0,
@@ -20930,6 +21181,7 @@
    },
    "timeZone": "x",
    "remoteApprovals": false,
+   "requirePractice": "off",
    "createdAt": 0,
    "updatedAt": 0,
    "deviceCount": 0,
@@ -21031,6 +21283,7 @@
    },
    "timeZone": "x",
    "remoteApprovals": false,
+   "requirePractice": "off",
    "createdAt": 0,
    "updatedAt": 0,
    "deviceCount": 0,
@@ -21131,6 +21384,7 @@
    },
    "timeZone": "x",
    "remoteApprovals": false,
+   "requirePractice": "off",
    "createdAt": 0,
    "updatedAt": 0,
    "deviceCount": 0,
@@ -21550,6 +21804,30 @@
   }
  },
  {
+  "id": "scanners.postScanningSessionsByIdDevicesByDeviceIdNfcReaderForget",
+  "call": "scanning_sessions.devices.forget_nfc_reader",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scanning-sessions/{id}/devices/{deviceId}/nfc-reader/forget",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "deviceId",
+    "py": "device_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null
+ },
+ {
   "id": "scanners.postScanningSessionsByIdDevicesByDeviceIdPause",
   "call": "scanning_sessions.devices.pause",
   "published": true,
@@ -21777,6 +22055,7 @@
    },
    "timeZone": "x",
    "remoteApprovals": false,
+   "requirePractice": "off",
    "createdAt": 0,
    "updatedAt": 0,
    "deviceCount": 0,
@@ -21877,6 +22156,7 @@
    },
    "timeZone": "x",
    "remoteApprovals": false,
+   "requirePractice": "off",
    "createdAt": 0,
    "updatedAt": 0,
    "deviceCount": 0,
@@ -21980,6 +22260,107 @@
     }
    ],
    "nextCursor": null
+  }
+ },
+ {
+  "id": "scans.getScansIdentifiesById",
+  "call": "scans.retrieve_identify",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/scans/identifies/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "at": 0,
+   "kind": "identify",
+   "outcome": "identified",
+   "reason": "not_found",
+   "via": "scan",
+   "method": "camera",
+   "passId": "x",
+   "templateId": "x",
+   "scannerId": "x",
+   "scannerName": "x",
+   "usedScanId": "x",
+   "passTitle": "x",
+   "templateName": "x",
+   "staffId": "x",
+   "staffName": "x",
+   "apiKeyId": "x",
+   "helpRequestId": "x"
+  }
+ },
+ {
+  "id": "scans.getScansPassesByPassIdNotes",
+  "call": "scans.notes.list",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/scans/passes/{passId}/notes",
+  "pathParams": [
+   {
+    "name": "passId",
+    "py": "pass_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "items": [
+    {
+     "id": "x",
+     "at": 0,
+     "body": "x",
+     "by": "x",
+     "own": false,
+     "edited": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "scans.postScansPassesByPassIdNotes",
+  "call": "scans.notes.create",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scans/passes/{passId}/notes",
+  "pathParams": [
+   {
+    "name": "passId",
+    "py": "pass_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "body": "x",
+   "idempotencyKey": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "at": 0,
+   "body": "x",
+   "by": "x",
+   "own": false,
+   "edited": false
   }
  },
  {
@@ -24156,6 +24537,9 @@
    "userId": "x",
    "connected": false,
    "platformAdmin": false,
+   "adminGrant": false,
+   "adminPending": false,
+   "inUsersGroup": false,
    "disabled": false,
    "linked": false,
    "account": {
@@ -24436,6 +24820,9 @@
    "userId": "x",
    "connected": false,
    "platformAdmin": false,
+   "adminGrant": false,
+   "adminPending": false,
+   "inUsersGroup": false,
    "disabled": false,
    "linked": false,
    "account": {

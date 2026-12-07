@@ -4,6 +4,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { brandMotionAssets, brandMotionPlacements } from './lib/brand-motion-assets.ts';
 import { e2eReleaseProblems } from './lib/e2e-release.ts';
 import { markedAssets, namedAssets } from './lib/marked-assets.ts';
 
@@ -14,10 +15,12 @@ const dist = join(root, 'dist/client');
 // there to catch a library or a contract pulled into a first load, not a sweep's few hundred bytes.
 // When one trips on ordinary growth, measure and reset it with the same headroom.
 
-/** Console entry: 184.8 kB measured (tooltip loads after first paint); the account menu and its Radix chunks load after first paint.
- * Scanning pages, pass inspection, tables and search controls remain lazy. Route search schemas import
- * only light contract files (pass-list-status.ts), never the pass, scan or template contracts. */
-export const BUDGET_BYTES = 230_000;
+/** Console entry, gzip: 230,260 B measured (229,555 B before the offline and stale-app wiring: +0.7 kB for
+ * the entry still and the reload marker; the idle prefetch is a lazy chunk). The tooltip, the account menu
+ * and its Radix chunks load after first paint. Scanning pages, pass inspection, tables and search controls
+ * remain lazy. Route search schemas import only light contract files (pass-list-status.ts), never the
+ * pass, scan or template contracts. Budget about 10 % over. */
+export const BUDGET_BYTES = 254_000;
 /** The scanner's initial load (scan.html), in gzip bytes: 134.1 kB measured (the scan copy tables load with the screens, not with the first paint). The session and native-capability
  * schemas load on demand (they pull most of the contracts): keep new static imports of contracts out of /scan.
  * 135_000 since 2026-12-03: 134,685 B measured in sweep 24 (NX7a's fold and surface rules at 134,372, then the override and guest-code copy).
@@ -76,6 +79,15 @@ export const WB_KIT_CHUNK = 'wb-kit';
  */
 export const TOUR_BUDGET_BYTES = 58_000;
 export const TOUR_CHUNK = 'engine';
+/**
+ * The brand motion engine (web/lib/brand-motion/**: feature-mark in, out and signatures), loaded by
+ * a MotionBrandMark (or lockup, pill, logo, Buddy) and never under reduced motion, in gzip bytes.
+ * 8,416 B measured (2 files); Snap's dust chunk (1.2 kB, first Snap only) is its own file and not
+ * counted (esbuild, minified). Found by file name; absent until a placement sets `motion`.
+ */
+export const BRAND_MOTION_BUDGET_BYTES = 9_700;
+/** Carried only by the brand motion chunk (BRAND_MOTION_MARKER in brand-motion.ts); no initial load may contain it. */
+export const BRAND_MOTION_MARKER = 'pb-brand-motion:engine';
 /** The shared Workbench chunks: no entry (SPA, scanner, docs, site) loads one. */
 const WB_CHUNK = new RegExp(`/(${[WB_BENCH_CHUNK, WB_HOST_CHUNK, WB_KIT_CHUNK].join('|')})-`);
 /**
@@ -124,6 +136,46 @@ export const PRINT_DESIGN_MARKER = 'print-design-module:';
 export const PRINT_ENGINE_BUDGET_BYTES = 70_000; // 62,335 B measured in sweep 29
 /** Each design's chunk, in gzip bytes. */
 export const PRINT_DESIGN_BUDGET_BYTES = 5_600; // 5,014 B measured for the poster design in sweep 34
+/** The Buddy rig carries its injected stylesheet id; every scene registers itself with `.scene("<slug>",`. */
+export const ERROR_RIG_MARKER = 'es-css';
+export const ERROR_SCENE_PATTERN = /\.scene\(["'`]([a-z-]+)["'`]/g;
+/** The shared rig chunk (rig, props, base styles), in gzip bytes. Measured 18,283 B; budget about 10 % over. */
+export const ERROR_RIG_BUDGET_BYTES = 20_100;
+/** Each scene's own chunk, in gzip bytes. Measured 7,481 B for the largest (bad-gateway); budget about 10 % over. */
+export const ERROR_SCENE_BUDGET_BYTES = 8_200;
+
+/** The rig and each error scene are lazy chunks: none may be in the entry, and each stays under its budget. */
+export function errorStageAssets(
+  read: (url: string) => string,
+  files: readonly string[],
+  entry: readonly string[],
+): { rig: number; scenes: Record<string, number>; errors: string[] } {
+  const js = files.filter((f) => f.endsWith('.js'));
+  const errors: string[] = [];
+  const rigFiles = js.filter((f) => read(f).includes(ERROR_RIG_MARKER));
+  const rig = rigFiles.reduce((sum, url) => sum + gzipSync(read(url)).length, 0);
+  if (rigFiles.length === 0) errors.push('error stage: no chunk carries the Buddy rig');
+  if (rig > ERROR_RIG_BUDGET_BYTES)
+    errors.push(`error stage rig gzip ${rig} B exceeds budget ${ERROR_RIG_BUDGET_BYTES} B`);
+  const scenes: Record<string, number> = {};
+  for (const url of js) {
+    const slugs = [
+      ...new Set([...read(url).matchAll(ERROR_SCENE_PATTERN)].map((m) => m[1] as string)),
+    ];
+    if (slugs.length === 0) continue;
+    const size = gzipSync(read(url)).length;
+    for (const slug of slugs) scenes[slug] = size;
+    if (slugs.length > 1) errors.push(`${url} carries error scenes ${slugs.join('+')}`);
+    if (size > ERROR_SCENE_BUDGET_BYTES)
+      errors.push(
+        `error scene ${slugs[0]} gzip ${size} B exceeds budget ${ERROR_SCENE_BUDGET_BYTES} B`,
+      );
+  }
+  for (const url of entry)
+    if (rigFiles.includes(url) || read(url).matchAll(ERROR_SCENE_PATTERN).next().done === false)
+      errors.push(`${url} is in the entry and carries the error stage`);
+  return { rig, scenes, errors };
+}
 /** Literal strings: this check matches text, so an identifier would not survive minification. */
 export const FORBIDDEN = [
   'cmdk-',
@@ -134,6 +186,7 @@ export const FORBIDDEN = [
   WB_SHELL_MARKER,
   PRINT_DESIGNS_MARKER,
   PRINT_DESIGN_MARKER,
+  BRAND_MOTION_MARKER,
 ] as const;
 
 /** The chunks carrying the print engine and their gzip total, and each design's chunk against its own budget. */
@@ -461,6 +514,35 @@ if (import.meta.main) {
     tour.errors.push(`tour engine gzip ${tourTotal} B exceeds budget ${TOUR_BUDGET_BYTES} B`);
   if (tour.errors.length > 0) {
     process.stderr.write(`${tour.errors.join('\n')}\n`);
+    failed = true;
+  }
+  const motion = brandMotionAssets(
+    read,
+    assets,
+    entry,
+    BRAND_MOTION_MARKER,
+    brandMotionPlacements(join(root, 'src/web')),
+  );
+  const motionTotal = gz(motion.files);
+  process.stdout.write(
+    motion.present
+      ? `brand motion gzip: ${motionTotal} B (${motion.files.length} files)\n`
+      : 'brand motion: absent\n',
+  );
+  if (motionTotal > BRAND_MOTION_BUDGET_BYTES)
+    motion.errors.push(
+      `brand motion gzip ${motionTotal} B exceeds budget ${BRAND_MOTION_BUDGET_BYTES} B`,
+    );
+  if (motion.errors.length > 0) {
+    process.stderr.write(`${motion.errors.join('\n')}\n`);
+    failed = true;
+  }
+  const stage = errorStageAssets(read, assets, entry);
+  process.stdout.write(`error stage rig gzip: ${stage.rig} B\n`);
+  for (const [slug, size] of Object.entries(stage.scenes))
+    process.stdout.write(`error scene ${slug} gzip: ${size} B\n`);
+  if (stage.errors.length > 0) {
+    process.stderr.write(`${stage.errors.join('\n')}\n`);
     failed = true;
   }
   // Google and Samsung stay dark in every deployable Worker (docs/design/wallet-providers/e2e-release.md).

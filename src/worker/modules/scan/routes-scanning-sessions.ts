@@ -12,11 +12,14 @@ import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { registerKioskAdmin } from '../kiosk/routes-admin.ts';
 import { authOf, requireTenantSession, tenantAuthorityOf } from '../passes/http.ts';
+import { registerStaffKitRoutes } from '../prints/staff-kit-routes.ts';
 import { registerDeviceTypeBulk } from './routes-device-type.ts';
 import { registerScanSetup } from './routes-scan-setup.ts';
 import { registerSessionArchive } from './routes-sessions-archive.ts';
 import { registerSessionDevices } from './routes-sessions-devices.ts';
 import { registerSessionReads, registerSessionWrites } from './routes-sessions-key.ts';
+import { registerSessionRequirePractice } from './routes-sessions-practice.ts';
+import { registerStaffJoin } from './routes-staff-join.ts';
 import { joinAdminScanningSession } from './scanning-devices.ts';
 import { captureConsoleSessionCountAuthority } from './scanning-session-dto.ts';
 import { assertWritable } from './scanning-session-fence.ts';
@@ -28,9 +31,11 @@ import { sessionAuthority } from './target-authority.ts';
 export const scanningSessionsRoutes = createRouter();
 /** The one-call setup declares its own `auth` (a console session or a `scanning:write` key): it is registered before the session guard, which applies to what follows. */
 registerScanSetup(scanningSessionsRoutes);
+registerStaffJoin(scanningSessionsRoutes);
 registerSessionReads(scanningSessionsRoutes);
 registerSessionWrites(scanningSessionsRoutes);
 registerSessionArchive(scanningSessionsRoutes);
+registerSessionRequirePractice(scanningSessionsRoutes);
 registerDeviceTypeBulk(scanningSessionsRoutes);
 registerSessionDevices(scanningSessionsRoutes);
 registerKioskAdmin(scanningSessionsRoutes);
@@ -122,3 +127,5 @@ register(
     return c.json(await consoleSessionSummary(ctx, row.id, mode, authority, countAuthority));
   },
 );
+
+registerStaffKitRoutes(scanningSessionsRoutes);

@@ -43,8 +43,32 @@ describe('every write on an archived session is fenced', () => {
     await call('PATCH', `/scanning-sessions/${s.id}`, { status: 'ended' });
     await archive(s.id);
     const base = `/scanning-sessions/${s.id}`;
+    const kitRequest = {
+      pieces: ['door_guide', 'pocket_cards', 'kiosk_card'],
+      stations: { door: 1 },
+      cards: {},
+      setup: {
+        roles: ['scanner'],
+        preset: 'gym',
+        modulesOn: [],
+        modulesOff: [],
+        houseRules: [],
+        contacts: [],
+        replacedRows: {},
+        requirePractice: 'off',
+      },
+      paper: 'letter',
+      cardStock: 'badge_insert',
+      cover: 'panel',
+      size: 'standard',
+      motif: 'none',
+    };
     const probes: Record<string, [string, unknown?]> = {
       'PATCH /api/v1/scanning-sessions/:id': [base, { name: 'x' }],
+      'PUT /api/v1/scanning-sessions/:id/require-practice': [
+        `${base}/require-practice`,
+        { requirePractice: 'required' },
+      ],
       'POST /api/v1/scanning-sessions/:id/hold': [`${base}/hold`, { action: 'clear' }],
       'POST /api/v1/scanning-sessions/:id/devices': [
         `${base}/devices`,
@@ -71,12 +95,27 @@ describe('every write on an archived session is fenced', () => {
       'POST /api/v1/scanning-sessions/:id/devices/:deviceId/reload': [
         `${base}/devices/${d.id}/reload`,
       ],
+      'POST /api/v1/scanning-sessions/:id/devices/:deviceId/nfc-reader/forget': [
+        `${base}/devices/${d.id}/nfc-reader/forget`,
+      ],
       'POST /api/v1/scanning-sessions/:id/devices/:deviceId/clear-pin-lock': [
         `${base}/devices/${d.id}/clear-pin-lock`,
       ],
       'PUT /api/v1/scanning-sessions/:id/devices/:deviceId/network': [
         `${base}/devices/${d.id}/network`,
         { cidrs: [] },
+      ],
+      'POST /api/v1/scanning-sessions/:id/staff-kit/door-guide': [
+        `${base}/staff-kit/door-guide`,
+        kitRequest,
+      ],
+      'POST /api/v1/scanning-sessions/:id/staff-kit/pocket-cards': [
+        `${base}/staff-kit/pocket-cards`,
+        kitRequest,
+      ],
+      'POST /api/v1/scanning-sessions/:id/staff-kit/lobby-card': [
+        `${base}/staff-kit/lobby-card`,
+        kitRequest,
       ],
     };
     const app = createApp({ stores: fake.stores });
@@ -199,7 +238,7 @@ describe('a revoked device on an archived session stays revoked', () => {
     await archive(s.id);
     for (const path of ['pairing', 'pair-here'])
       await expectProblem(
-        await call('POST', `/scanners/${d.id}/${path}?restore=true`),
+        await call('POST', `/scanners/${d.id}/${path}?restore=true`, {}),
         409,
         ARCHIVED,
       );

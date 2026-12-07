@@ -58,7 +58,7 @@ describe('catalog rules', () => {
       plan(c, 'standard').annualMinor = 120000;
     },
     'features-add-up': (c) => {
-      row(c, 'Desk console').cells.business = { kind: 'no' };
+      row(c, 'Operator').cells.business = { kind: 'no' };
     },
     'auto-up-plans': (c) => {
       c.switches.autoUp = { ...c.switches.autoUp, plans: ['starter', 'premium'] };

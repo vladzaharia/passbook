@@ -1,0 +1,42 @@
+/* Positioned, empty slots for the reader cue and the info modules. Wiring them in is a pass-through. */
+.cstage .mq-slot-cue,
+.cstage .mq-slot-modules {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.cstage .mq-slot-cue {
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+.cstage .mq-slot-modules {
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+}
+.cstage .p6 .mq-slot-modules,
+.cstage .p7 .mq-slot-modules {
+  display: none;
+}
+.cstage .p7 .mq-slot-cue {
+  bottom: auto;
+  left: auto;
+  top: 50%;
+  translate: 0 -50%;
+}
+@media (max-aspect-ratio: 5 / 4) {
+  .cstage .p3 .mq-slot-modules {
+    top: auto;
+    right: 0;
+    bottom: calc(var(--u) * 12);
+    left: 0;
+    translate: 0;
+  }
+}
+.cstage .p6 .lane,
+.cstage .p7 .st {
+  position: relative;
+}

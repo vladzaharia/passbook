@@ -9,13 +9,17 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import type { PrintPageModel } from './page.ts';
 import type { SceneDrawing } from './pdf-scene-code.ts';
-import { type SpecSheet, specDesignOf } from './pdf-spec.ts';
+import { specDesignOf } from './pdf-spec-design.ts';
+import type { SpecSheet } from './pdf-spec-input.ts';
+import { sampleCodeRefusal } from './pdf-spec-sample.ts';
 import { specScene } from './pdf-spec-scene.ts';
 import { logSpecFallback, specSheetFor } from './pdf-spec-sheet.ts';
 
 /** The sheet without its image bytes: the page loads images by URL, so only their presence counts. */
 export type PageSheet = Omit<SpecSheet, 'images' | 'secrets' | 'brand' | 'orgSite'> & {
   files: { logo?: string; art?: string; photo?: boolean; print?: Record<string, string> };
+  /** A template preview draws the sample code on purpose; a real print never may. */
+  preview?: boolean;
 };
 
 const present = { id: 'url', bytes: new Uint8Array() };
@@ -25,7 +29,7 @@ export async function pageScene(
   pass: Pass,
   sheet: PageSheet,
 ): Promise<Scene<SceneDrawing> | undefined> {
-  const { files, ...base } = sheet;
+  const { files, preview, ...base } = sheet;
   const spec = specDesignOf(base.design);
   if (!spec) return undefined;
   const refuse = (reason: string, error?: unknown) => {
@@ -39,6 +43,8 @@ export async function pageScene(
       ...(files.photo ? { photo: present } : {}),
       print: Object.fromEntries(Object.keys(files.print ?? {}).map((s) => [s, present])),
     });
+    const sample = preview ? undefined : sampleCodeRefusal(pass, full.code);
+    if (sample) return refuse(sample);
     const made = specScene(pass, full, spec, zone);
     return 'refused' in made ? refuse(made.refused) : made.scene;
   } catch (error) {

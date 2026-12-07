@@ -1075,6 +1075,12 @@
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
+  "me.getMeAccess": {
+    "resource": "me.access",
+    "method": "retrieve",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
   "me.getMeApprovals": {
     "resource": "me.approvals",
     "method": "list",
@@ -1114,6 +1120,12 @@
   "me.getMePassesByIdBarcode": {
     "resource": "me.passes",
     "method": "retrieveBarcode",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "me.getMePassesByIdCode": {
+    "resource": "me.passes",
+    "method": "retrieveCode",
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
@@ -1240,6 +1252,36 @@
   "message-rules.postMessageRulesByIdTest": {
     "resource": "messageRules",
     "method": "sendTest"
+  },
+  "rehearsal.getPractice": {
+    "resource": "rehearsal.practice",
+    "method": "list",
+    "sdk": false,
+    "reason": "Signed-in people only; API keys are refused."
+  },
+  "rehearsal.postPracticeDiscard": {
+    "resource": "rehearsal.practice",
+    "method": "discard",
+    "sdk": false,
+    "reason": "Signed-in people only; API keys are refused."
+  },
+  "rehearsal.postPracticeItems": {
+    "resource": "rehearsal.practice",
+    "method": "mark",
+    "sdk": false,
+    "reason": "Signed-in people only; API keys are refused."
+  },
+  "rehearsal.postPracticeKeep": {
+    "resource": "rehearsal.practice",
+    "method": "keep",
+    "sdk": false,
+    "reason": "Signed-in people only; API keys are refused."
+  },
+  "rehearsal.postPracticeKit": {
+    "resource": "rehearsal.practice",
+    "method": "makeKit",
+    "sdk": false,
+    "reason": "Signed-in people only; API keys are refused."
   },
   "webhooks.postWebhookEndpointsByIdVerify": {
     "resource": "webhookEndpoints",
@@ -2061,6 +2103,12 @@
     "sdk": false,
     "reason": "Public page or capability link; the token in the URL is the credential."
   },
+  "public.getBByTokenByPassIdCode": {
+    "resource": "public.bundles",
+    "method": "retrievePassCode",
+    "sdk": false,
+    "reason": "Public page or capability link; the token in the URL is the credential."
+  },
   "public.getBByTokenByPassIdPassPkpass": {
     "resource": "public.bundles",
     "method": "downloadPass",
@@ -2118,6 +2166,12 @@
   "public.getPByTokenBarcode": {
     "resource": "public.passes",
     "method": "retrieveBarcode",
+    "sdk": false,
+    "reason": "Public page or capability link; the token in the URL is the credential."
+  },
+  "public.getPByTokenCode": {
+    "resource": "public.passes",
+    "method": "retrieveCode",
     "sdk": false,
     "reason": "Public page or capability link; the token in the URL is the credential."
   },
@@ -2353,6 +2407,10 @@
     "resource": "scanStaff",
     "method": "list"
   },
+  "scan-staff.getScanStaffById": {
+    "resource": "scanStaff",
+    "method": "retrieve"
+  },
   "scan-staff.patchScanStaffById": {
     "resource": "scanStaff",
     "method": "update"
@@ -2360,6 +2418,14 @@
   "scan-staff.postScanStaff": {
     "resource": "scanStaff",
     "method": "create"
+  },
+  "scan-staff.putScanStaffByIdLink": {
+    "resource": "scanStaff",
+    "method": "link"
+  },
+  "scan-staff.deleteScanStaffByIdLink": {
+    "resource": "scanStaff",
+    "method": "unlink"
   },
   "scan-staff.getScanStaffByIdBadges": {
     "resource": "scanStaff.badges",
@@ -2643,6 +2709,18 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.getScanApprovalsReceipts": {
+    "resource": "terminal.overrides",
+    "method": "listReceipts",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanApprovalsByIdNotMe": {
+    "resource": "terminal.overrides",
+    "method": "undoApproval",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanApprovalsOverride": {
     "resource": "terminal.overrides",
     "method": "openOverride",
@@ -2673,6 +2751,12 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanHelpByIdNotes": {
+    "resource": "terminal.help",
+    "method": "addHelpNote",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanHelpByIdRelease": {
     "resource": "terminal.help",
     "method": "releaseHelp",
@@ -2684,6 +2768,10 @@
     "method": "resolveHelp",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanIdentify": {
+    "resource": "terminal",
+    "method": "identify"
   },
   "scan.postScanLookup": {
     "resource": "terminal",
@@ -2758,6 +2846,24 @@
   "scan.postScanScansByScanIdUndo": {
     "resource": "terminal.scans",
     "method": "undo"
+  },
+  "scan.postScanScreenAct": {
+    "resource": "terminal",
+    "method": "actScreen",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired screen session."
+  },
+  "scan.postScanScreenActPin": {
+    "resource": "terminal",
+    "method": "actScreenPin",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired screen session."
+  },
+  "scan.postScanScreenActRead": {
+    "resource": "terminal",
+    "method": "actScreenRead",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired screen session."
   },
   "scan.postScanSessionOpenNow": {
     "resource": "terminal",
@@ -2835,9 +2941,9 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
-  "scan.postScanTagsWrites": {
+  "scan.getScanTagsWritesByIdHold": {
     "resource": "terminal.tags",
-    "method": "startWrite",
+    "method": "retrieveHold",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
@@ -2859,6 +2965,24 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.getScanPracticeKitCodes": {
+    "resource": "terminal.practice",
+    "method": "list",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanPracticeKitReset": {
+    "resource": "terminal.practice",
+    "method": "reset",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanPracticeKitSync": {
+    "resource": "terminal.practice",
+    "method": "sync",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.putScanDraft": {
     "resource": "terminal.draft",
     "method": "set",
@@ -2870,6 +2994,18 @@
     "method": "savePush",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scanners.getScanPracticeKitsBySessionId": {
+    "resource": "scanners.practice",
+    "method": "retrieveKit",
+    "sdk": false,
+    "reason": "Console only: practice runs as a person in Test; a key never runs it."
+  },
+  "scanners.getScanPracticeKitsBySessionIdStaffByStaffIdHistory": {
+    "resource": "scanners.practice",
+    "method": "listHistory",
+    "sdk": false,
+    "reason": "Console only: practice runs as a person in Test; a key never runs it."
   },
   "scanners.getScanSetups": {
     "resource": "scanSetups",
@@ -2932,6 +3068,24 @@
   "scanners.patchScanningSessionsByIdDevicesByDeviceId": {
     "resource": "scanningSessions.devices",
     "method": "update"
+  },
+  "scanners.postScanPracticeKits": {
+    "resource": "scanners.practice",
+    "method": "syncKit",
+    "sdk": false,
+    "reason": "Console only: practice runs as a person in Test; a key never runs it."
+  },
+  "scanners.postScanPracticeKitsBySessionIdStaffByStaffIdReset": {
+    "resource": "scanners.practice",
+    "method": "reset",
+    "sdk": false,
+    "reason": "Console only: practice runs as a person in Test; a key never runs it."
+  },
+  "scanners.putScanningSessionsByIdRequirePractice": {
+    "resource": "scanningSessions",
+    "method": "setRequirePractice",
+    "sdk": false,
+    "reason": "Console only: a person sets whether staff must practise; a key cannot."
   },
   "scanners.putScanningSessionsByIdDevicesByDeviceIdNetwork": {
     "resource": "scanningSessions.devices",
@@ -3018,6 +3172,10 @@
   "scans.getScansById": {
     "resource": "scans",
     "method": "retrieve"
+  },
+  "scans.getScansIdentifiesById": {
+    "resource": "scans",
+    "method": "retrieveIdentify"
   },
   "scans.getScansExport": {
     "resource": "scans",
@@ -3807,6 +3965,18 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanKioskApprove": {
+    "resource": "terminal.kiosk",
+    "method": "approve",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanKioskApprovePin": {
+    "resource": "terminal.kiosk",
+    "method": "approvePin",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanKioskLookup": {
     "resource": "terminal.kiosk",
     "method": "lookup",
@@ -4083,6 +4253,18 @@
     "sdk": false,
     "reason": "Public page or capability link; the token in the URL is the credential."
   },
+  "scanners.postScanningSessionsByIdStaffKitDoorGuide": {
+    "resource": "scanningSessions",
+    "method": "downloadDoorGuide"
+  },
+  "scanners.postScanningSessionsByIdStaffKitPocketCards": {
+    "resource": "scanningSessions",
+    "method": "downloadPocketCards"
+  },
+  "scanners.postScanningSessionsByIdStaffKitLobbyCard": {
+    "resource": "scanningSessions",
+    "method": "downloadLobbyCard"
+  },
   "scanners.postScanningSessionsByIdDevicesByDeviceIdType": {
     "resource": "scanningSessions.devices",
     "method": "setType"
@@ -4130,5 +4312,159 @@
   "status.putOrgsByIdNoticesByNoticeIdDismissal": {
     "resource": "orgs.notices",
     "method": "close"
+  },
+  "scan.getScanMeAccess": {
+    "resource": "terminal.staff",
+    "method": "retrieveAccess",
+    "sdk": false,
+    "reason": "Signed-in staff person; browser session, not an API key."
+  },
+  "scanners.postScanningSessionsJoinStaff": {
+    "resource": "scanningSessions",
+    "method": "joinStaff",
+    "sdk": false,
+    "reason": "Binds the signed-in staff person as a scanner device."
+  },
+  "nfc-tags.getNfcTagDevices": {
+    "resource": "nfc.tagDevices",
+    "method": "list",
+    "sdk": false,
+    "reason": "The device list is a Console picker for people; a key names its device by id."
+  },
+  "nfc-tags.getNfcTagJobsById": {
+    "resource": "nfc.tagJobs",
+    "method": "retrieve"
+  },
+  "nfc-tags.postNfcTagJobs": {
+    "resource": "nfc.tagJobs",
+    "method": "create"
+  },
+  "nfc-tags.postNfcTagJobsByIdCancel": {
+    "resource": "nfc.tagJobs",
+    "method": "cancel"
+  },
+  "nfc-tags.postNfcTagJobsByIdTakeOver": {
+    "resource": "nfc.tagJobs",
+    "method": "takeOver"
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdNfcReaderForget": {
+    "resource": "scanningSessions.devices",
+    "method": "forgetNfcReader"
+  },
+  "scan.getScanPracticeProgress": {
+    "resource": "terminal.practice",
+    "method": "listProgress",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanPracticeProgress": {
+    "resource": "terminal.practice",
+    "method": "recordProgress",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan-staff.getScanStaffTraining": {
+    "resource": "scanStaff.training",
+    "method": "list"
+  },
+  "scan-staff.getScanStaffByIdTraining": {
+    "resource": "scanStaff.training",
+    "method": "retrieve"
+  },
+  "scan-staff.postScanStaffByIdTrainingSignOff": {
+    "resource": "scanStaff.training",
+    "method": "signOff"
+  },
+  "scan-staff.postScanStaffByIdTrainingUndoSignOff": {
+    "resource": "scanStaff.training",
+    "method": "undoSignOff"
+  },
+  "scan-staff.postScanStaffByIdTrainingResetPractice": {
+    "resource": "scanStaff.training",
+    "method": "resetPractice"
+  },
+  "scan.getScanTagJobsCurrent": {
+    "resource": "terminal.tagJobs",
+    "method": "current",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanTagJobsByIdCancel": {
+    "resource": "terminal.tagJobs",
+    "method": "cancel",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanTagJobsByIdShown": {
+    "resource": "terminal.tagJobs",
+    "method": "markShown",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanTagJobsByIdTags": {
+    "resource": "terminal.tagJobs",
+    "method": "startWrite",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.putScanTagDevicesMe": {
+    "resource": "terminal.tagDevices",
+    "method": "report",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "polaris-access.postUsersByIdPlatformAdmin": {
+    "resource": "platform.users.admin",
+    "method": "assign",
+    "sdk": false,
+    "reason": "Platform administration by a signed-in person with a step-up, not an integration."
+  },
+  "polaris-access.deleteUsersByIdPlatformAdmin": {
+    "resource": "platform.users.admin",
+    "method": "revoke",
+    "sdk": false,
+    "reason": "Platform administration by a signed-in person with a step-up, not an integration."
+  },
+  "polaris-groups.getPlatformIdpGroupsPlatformAdminMembers": {
+    "resource": "platform.admins",
+    "method": "list"
+  },
+  "polaris-groups.postPlatformIdpGroupsPlatformAdminMembers": {
+    "resource": "platform.admins",
+    "method": "add",
+    "sdk": false,
+    "reason": "Platform administration by a signed-in person with a step-up, not an integration."
+  },
+  "polaris-groups.deletePlatformIdpGroupsPlatformAdminMembersById": {
+    "resource": "platform.admins",
+    "method": "remove",
+    "sdk": false,
+    "reason": "Platform administration by a signed-in person with a step-up, not an integration."
+  },
+  "scan.getScanAcceptedPasses": {
+    "resource": "terminal.acceptedPasses",
+    "method": "list",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.getScanAcceptedPassesByTemplateIdAssetsByName": {
+    "resource": "terminal.acceptedPasses",
+    "method": "download",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanNotesSync": {
+    "resource": "terminal.notes",
+    "method": "sync",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scans.getScansPassesByPassIdNotes": {
+    "resource": "scans.notes",
+    "method": "list"
+  },
+  "scans.postScansPassesByPassIdNotes": {
+    "resource": "scans.notes",
+    "method": "create"
   }
 }

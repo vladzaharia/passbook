@@ -4,16 +4,18 @@ import { AppError, NotFoundError } from '../../platform/errors.ts';
 import { RequestInvalid } from '../../platform/errors-problem.ts';
 import { createRouter } from '../../platform/openapi.ts';
 import { ASSET_MISSES_PER_MINUTE, gateMisses, rateLimit } from '../../platform/rate-limit.ts';
+import { errorSeen } from '../../ssr/error-response.ts';
 import { requestTheme } from '../../ssr/head.ts';
 import { renderNotFoundPage } from '../../ssr/pass-page.tsx';
 import { PRINT_HEADERS, renderPrintPage } from '../../ssr/print-page.tsx';
 import { orgBrandOf } from '../orgs/brand.ts';
 import { svc } from '../passes/http.ts';
+import { assertPresentable } from '../public/presentable.ts';
 import { passForToken } from '../public/service.ts';
 import { printPageModel } from './page.ts';
 import { printPageScene } from './page-scene.ts';
 import { assertHolderMayPrint } from './paper.ts';
-import { PDF_HEADERS, ticketPdf } from './pdf-service.ts';
+import { PDF_HEADERS } from './pdf-headers.ts';
 import { openPrintArt, PRINT_ART_HEADERS } from './print-art.ts';
 import { linkWriter } from './repo-write.ts';
 import { HOLDER_PRINTS_PER_HOUR, mintPrint, refreshActivePrint, voidPrint } from './service.ts';
@@ -50,6 +52,7 @@ holderPrintRoutes.get('/:token/print', async (c) => {
   const token = c.req.param('token') ?? '';
   try {
     const pass = await passForToken(ctx, token);
+    await assertPresentable(ctx, pass);
     const brand = await orgBrandOf(ctx, pass.orgId, pass.brandId);
     const model = await printPageModel(ctx, pass, 'holder', brand, true);
     const html = renderPrintPage({
@@ -67,7 +70,7 @@ holderPrintRoutes.get('/:token/print', async (c) => {
     return new Response(html, { headers: PRINT_HEADERS });
   } catch (error) {
     if (error instanceof AppError && error.status === 404)
-      return new Response(renderNotFoundPage(c.var.nonce, theme, { replay: false }), {
+      return new Response(renderNotFoundPage(c.var.nonce, theme, { ...errorSeen(c) }), {
         status: 404,
         headers: PRINT_HEADERS,
       });
@@ -77,18 +80,21 @@ holderPrintRoutes.get('/:token/print', async (c) => {
 
 holderPrintRoutes.post('/:token/print', async (c) => {
   const call = await holderCall(c);
+  await assertPresentable(call.ctx, call.pass);
   const print = await mintPrint(call.ctx, call.caller, call.pass, false);
   return c.json(print, 200, noStore);
 });
 
 holderPrintRoutes.post('/:token/print/reprint', async (c) => {
   const call = await holderCall(c);
+  await assertPresentable(call.ctx, call.pass);
   return c.json(await mintPrint(call.ctx, call.caller, call.pass, true), 200, noStore);
 });
 
 /** The page's Print button: the active print is drawn again, so it matches the pass as it is now. */
 holderPrintRoutes.post('/:token/print/drawn', async (c) => {
   const call = await holderCall(c);
+  await assertPresentable(call.ctx, call.pass);
   const print = await refreshActivePrint(call.ctx, call.caller.writer, call.pass);
   if (!print) throw new NotFoundError('No active print.', 'PRINT_NOT_FOUND');
   return c.json(print, 200, noStore);
@@ -103,16 +109,23 @@ holderPrintRoutes.post('/:token/print/void', async (c) => {
 holderPrintRoutes.get('/:token/print/pdf', async (c) => {
   const ctx = svc(c);
   const pass = await passForToken(ctx, c.req.param('token') ?? '');
+  await assertPresentable(ctx, pass);
   await assertHolderMayPrint(ctx, pass);
   const parsed = PrintPdfQuerySchema.safeParse(c.req.query());
   if (!parsed.success) throw new RequestInvalid(parsed.error);
   const { face, turn } = parsed.data;
   // The only writes on this GET are idempotent cache fills: the print's drawn-from version and hash (the same
   // values on a repeat) and the R2 copy, which a hit serves without drawing again.
-  const pdf = await ticketPdf(ctx, pass, 'holder', linkWriter(pass), {
-    face,
-    turn: turn === '180' ? 180 : 0,
-  });
+  const pdf = await (await import('./pdf-service.ts')).ticketPdf(
+    ctx,
+    pass,
+    'holder',
+    linkWriter(pass),
+    {
+      face,
+      turn: turn === '180' ? 180 : 0,
+    },
+  );
   return new Response(pdf, { headers: PDF_HEADERS });
 });
 

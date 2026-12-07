@@ -6,6 +6,7 @@ const data = rowsOf('data');
 const dev = rowsOf('dev');
 const door = rowsOf('door');
 const team = rowsOf('team');
+const brand = rowsOf('brand');
 const service = rowsOf('service');
 const T = true;
 const F = false;
@@ -61,10 +62,17 @@ export const ROWS_V1_B: readonly PricingRow[] = [
     T,
     T,
   ]),
-  door('Desk console', [F, ad('desk-approvals'), T, T, T, T]),
-  door('Customer-facing screen', [F, ad('customer-screen'), T, T, T, T]),
-  door('Self check-in kiosk', [F, ad('self-check-in'), T, T, T, T], F),
-  door('Kiosk walk-ins and waivers', [F, ad('kiosk-walk-ins'), ad('kiosk-walk-ins'), T, T, T], F),
+  { ...door('Operator', [F, ad('desk-approvals'), T, T, T, T]), iconKey: 'desk-console' },
+  { ...door('Marquee', [F, ad('customer-screen'), T, T, T, T]), iconKey: 'customer-facing-screen' },
+  { ...door('Lobby', [F, ad('self-check-in'), T, T, T, T], F), iconKey: 'self-check-in-kiosk' },
+  {
+    ...door(
+      'Lobby walk-ins and waivers',
+      [F, ad('kiosk-walk-ins'), ad('kiosk-walk-ins'), T, T, T],
+      F,
+    ),
+    iconKey: 'kiosk-walk-ins-and-waivers',
+  },
   door('Zones and gates', [1, 3, 5, 25, 100, null]),
   door('Design what staff see for each pass', [
     preset,
@@ -125,4 +133,7 @@ export const ROWS_V1_B: readonly PricingRow[] = [
     [F, T, T, T, T, negotiated],
     F,
   ),
+  // LiveCode rows sit last so the published rows keep their order; the table groups them by group.
+  { ...door('LiveCode', [F, F, T, T, T, T]), iconKey: 'live-code-door' },
+  { ...brand('Branded LiveCode', [F, F, F, T, T, T]), iconKey: 'live-code' },
 ];

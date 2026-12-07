@@ -1,0 +1,54 @@
+/* The input bar: the camera-first scanner's bottom shell. Controls at the start, the door's extras at
+   the end. It takes the sheet's colour while a result is up, so the two read as one surface. */
+.scan-input-bar {
+  position: absolute;
+  z-index: var(--scan-z-dock);
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: var(--bar-h);
+  padding: var(--bar-pad) max(16px, env(safe-area-inset-right, 0px))
+    calc(var(--bar-pad) + env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
+  background: var(--scan-glass-solid);
+  box-shadow: inset 0 0.5px 0 var(--sd-line);
+}
+.scan-mode-toggle {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.scan-mode-toggle button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--scan-glass-solid);
+  color: var(--sd-strong);
+  cursor: pointer;
+}
+.scan-mode-toggle button[aria-pressed="true"] {
+  background: var(--sd-accent);
+  color: var(--scan-accent-on);
+}
+.scan-shell:has(.scan-sheet .scan-result) .scan-input-bar {
+  background: var(--w-neu-sheet);
+  box-shadow: none;
+}
+.scan-shell:has(.scan-sheet .scan-result[data-kind="ok"]) .scan-input-bar {
+  background: var(--w-ok-sheet);
+}
+.scan-shell:has(.scan-sheet .scan-result[data-kind="heads_up"]) .scan-input-bar {
+  background: var(--w-warn-sheet);
+}
+.scan-shell:has(.scan-sheet .scan-result[data-kind="refused"]) .scan-input-bar {
+  background: var(--w-bad-sheet);
+}

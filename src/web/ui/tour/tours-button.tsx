@@ -1,12 +1,12 @@
+import { useRouterState } from '@tanstack/react-router';
 import { Compass } from 'lucide-react';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { cn } from '../../lib/cn.ts';
 import { DropdownMenuItem } from '../dropdown-menu.tsx';
 import { IconButton } from '../icon-button.tsx';
 import { Popover, PopoverContent, PopoverTrigger } from '../popover.tsx';
 import { toursPick } from './pick-flag.ts';
 import { useTours } from './tour-host.tsx';
-import { tourRows } from './tour-rows.ts';
 import './tours-button.css';
 
 const ToursMenu = lazy(() =>
@@ -17,12 +17,17 @@ const ToursMenu = lazy(() =>
 function useInProgress(): boolean {
   const tours = useTours();
   if (!tours) return false;
-  return Object.values(tours.progress).some(
+  const tour = Object.values(tours.progress).some(
     (r) => r.status !== 'done' && r.step > 0 && r.tourId !== tours.active,
   );
+  const lesson = Object.values(tours.lessons).some(
+    (r) =>
+      r.status === 'started' && r.tourId !== tours.activeLesson && tours.canStartLesson(r.tourId),
+  );
+  return tour || lesson;
 }
 
-/** The accent dot on the Tours button (and on the avatar on phones). */
+/** The accent dot on the Rehearsal button (and on the avatar on phones). */
 export function ToursDot({ className }: { className?: string }) {
   const show = useInProgress();
   if (!show) return null;
@@ -37,19 +42,66 @@ export function ToursDot({ className }: { className?: string }) {
   );
 }
 
-/** "Tours are here", once, under the button (under the avatar on phones). */
+/** How long "Rehearsal is here" stays before it fades out by itself. */
+export const POINTER_MS = 5000;
+/** Covers the fade-out (`--wl-dur-exit`) before the pointer unmounts. */
+export const POINTER_FADE_MS = 200;
+
+/** "Rehearsal is here", once, under the button (under the avatar on phones). */
 export function ToursPointer({ className }: { className?: string }) {
   const tours = useTours();
-  if (!tours?.pointer) return null;
+  const pathname = useRouterState({ select: (r) => r.location.pathname });
+  const shown = Boolean(tours?.pointer);
+  const clear = tours?.clearPointer;
+  const [leaving, setLeaving] = useState(false);
+  const first = useRef(pathname);
+
+  useEffect(() => {
+    if (!shown || !clear) return;
+    setLeaving(false);
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    let fade: ReturnType<typeof setTimeout> | undefined;
+    const hide = setTimeout(() => {
+      if (reduced) return clear();
+      setLeaving(true);
+      fade = setTimeout(clear, POINTER_FADE_MS);
+    }, POINTER_MS);
+    // Listen from the next tick, so the click or key that ended the tour does not dismiss it.
+    let listening: ReturnType<typeof setTimeout> | undefined = setTimeout(() => {
+      listening = undefined;
+      document.addEventListener('pointerdown', clear, true);
+      document.addEventListener('keydown', clear, true);
+    }, 0);
+    return () => {
+      clearTimeout(hide);
+      clearTimeout(fade);
+      clearTimeout(listening);
+      document.removeEventListener('pointerdown', clear, true);
+      document.removeEventListener('keydown', clear, true);
+    };
+  }, [shown, clear]);
+
+  useEffect(() => {
+    if (pathname !== first.current) {
+      first.current = pathname;
+      if (shown) clear?.();
+    }
+  }, [pathname, shown, clear]);
+
+  if (!shown) return null;
   return (
-    <span role="status" className={cn('wl-tours-pointer', className)}>
-      Tours are here
+    <span
+      role="status"
+      data-leaving={leaving || undefined}
+      className={cn('wl-tours-pointer', className)}
+    >
+      Rehearsal is here
     </span>
   );
 }
 
 /**
- * The top bar's Tours button (from 640 px) and its popover; on phones the account menu's Tours
+ * The top bar's Rehearsal button (from 640 px) and its popover; on phones the account menu's Rehearsal
  * row opens the same popover as a bottom sheet. After an early end it points at itself once.
  */
 export function ToursButton() {
@@ -67,7 +119,7 @@ export function ToursButton() {
       <span className="relative max-sm:contents">
         <PopoverTrigger asChild>
           <IconButton
-            label="Tours"
+            label="Rehearsal"
             data-tour="tours-button"
             data-pointer={pointer || undefined}
             className="wl-tours-btn max-sm:hidden"
@@ -90,11 +142,10 @@ export function ToursButton() {
 export function ToursMenuItem() {
   const tours = useTours();
   if (!tours) return null;
-  const rows = tourRows(tours.progress);
-  const done = rows.filter((r) => r.done).length;
   return (
     <DropdownMenuItem
       className="sm:hidden"
+      data-tour="tours-button"
       onSelect={() => {
         tours.clearPointer();
         toursPick.current = true;
@@ -109,10 +160,7 @@ export function ToursMenuItem() {
       }}
     >
       <Compass aria-hidden />
-      <span className="flex-1">Tours</span>
-      <span className="text-xs text-fg-muted tabular-nums">
-        {done} of {rows.length}
-      </span>
+      <span className="flex-1">Rehearsal</span>
     </DropdownMenuItem>
   );
 }

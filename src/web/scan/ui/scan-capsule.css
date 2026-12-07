@@ -31,7 +31,7 @@
 }
 @media (prefers-reduced-transparency: reduce) {
   .scan-capsule,
-  .scan-dock {
+  .scan-input-bar {
     background: var(--scan-glass-solid);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;

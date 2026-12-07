@@ -148,7 +148,7 @@
     "kind": "row",
     "area": "wallets",
     "key": "copy-proof-nfc-tags",
-    "label": "Copy-proof NFC tags",
+    "label": "TrueTag",
     "was": "shield-check"
   },
   {
@@ -219,6 +219,18 @@
     "key": "send-email-from-your-own-domain",
     "label": "Send email from your own domain",
     "was": "at-sign"
+  },
+  {
+    "kind": "row",
+    "area": "brand",
+    "key": "live-code",
+    "label": "LiveCode"
+  },
+  {
+    "kind": "row",
+    "area": "door",
+    "key": "live-code-door",
+    "label": "LiveCode"
   },
   {
     "kind": "area",
@@ -604,14 +616,14 @@
     "kind": "row",
     "area": "door",
     "key": "desk-console",
-    "label": "Desk console",
+    "label": "Operator",
     "was": "monitor"
   },
   {
     "kind": "row",
     "area": "door",
     "key": "customer-facing-screen",
-    "label": "Customer-facing screen",
+    "label": "Marquee",
     "was": "monitor-smartphone"
   },
   {
@@ -639,13 +651,13 @@
     "kind": "row",
     "area": "door",
     "key": "self-check-in-kiosk",
-    "label": "Self check-in kiosk"
+    "label": "Lobby"
   },
   {
     "kind": "row",
     "area": "door",
     "key": "kiosk-walk-ins-and-waivers",
-    "label": "Kiosk walk-ins and waivers"
+    "label": "Lobby walk-ins and waivers"
   },
   {
     "kind": "row",

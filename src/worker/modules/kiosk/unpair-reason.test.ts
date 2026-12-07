@@ -36,7 +36,7 @@ const api = (method: string, path: string, headers: Record<string, string>, body
           ...headers,
           origin: ORIGIN,
           'sec-fetch-site': 'same-origin',
-          'content-type': 'application/json',
+          ...(body === undefined ? {} : { 'content-type': 'application/json' }),
         },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       },
@@ -47,7 +47,7 @@ const api = (method: string, path: string, headers: Record<string, string>, body
 describe('a removed kiosk says why', () => {
   it('unpair, re-pair, then an admin removal is not reported as unpaired', async () => {
     Object.assign(m().kit.env, { RL_SCAN_PAIR: fakeRateLimiter({ limit: 1000 }) });
-    const { staff, k } = await boundKiosk(m(), 'desk');
+    const { staff, k } = await boundKiosk(m(), 'manager');
     const out = await send(m(), 'POST', '/kiosk/staff/exit', k.headers, { pin: staff.pin });
     expect(out.status).toBe(200);
     const session = await admin();

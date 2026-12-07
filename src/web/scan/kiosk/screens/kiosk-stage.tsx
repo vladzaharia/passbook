@@ -4,7 +4,9 @@ import { opensLine } from '../../../../shared/next-open.ts';
 import type { CameraStatus } from '../../machine/types.ts';
 import type { KioskController } from '../controller.ts';
 import { entriesOf, offlineDesk } from '../reduce.ts';
+import { STALE_CODE } from '../reduce-approve.ts';
 import type { KioskState } from '../types.ts';
+import { ApprovePanel } from './approve-panel.tsx';
 import { Attract } from './attract.tsx';
 import { GuestPanel, panelOpen } from './guest-panel.tsx';
 import { HelpCard } from './help-card.tsx';
@@ -17,21 +19,18 @@ import { StaffHotspot } from './staff-hotspot.tsx';
 import { StaffPanel } from './staff-panel.tsx';
 import { useBurnIn } from './use-burn-in.ts';
 import { nfcWired, useKioskInput } from './use-kiosk-input.ts';
+import '../../marquee/shared.css';
 import './kiosk-screens.css';
 import './kiosk-home.css';
+import { useKioskCue } from './use-kiosk-cue.ts';
 import './kiosk-view.css';
 import './kiosk-idle.css';
 
-/** Closed and paused stand dim, so a screen nobody uses does not print into the panel. */
+/** Closed and lapsed stand dim, so a screen nobody uses does not print into the panel. Paused is not dimmed: dimming belongs to the burn-in rule. */
 export const dimmed = (state: KioskState): boolean =>
-  Boolean(state.halt) ||
-  (state.screen.s === 'view' && ['closed', 'paused'].includes(state.screen.view.screen));
-
-/** Closed is dimmed hard; paused only settles. */
-const dimKind = (state: KioskState): 'closed' | 'paused' =>
-  state.halt === 'paused' || (state.screen.s === 'view' && state.screen.view.screen === 'paused')
-    ? 'paused'
-    : 'closed';
+  state.halt === 'closed' ||
+  state.halt === 'suspended' ||
+  (state.screen.s === 'view' && state.screen.view.screen === 'closed');
 
 function makeVideo(): HTMLVideoElement {
   const v = document.createElement('video');
@@ -72,6 +71,7 @@ export function KioskStage({
   const park = useRef<HTMLDivElement | null>(null);
   const [camera, setCamera] = useState<CameraStatus>('off');
   const drift = useBurnIn();
+  useKioskCue(state);
   const { dispatch } = controller;
   const scr = state.screen;
   // A pass scanned while a panel is open interrupts it: the core wipes the panel and reads the pass.
@@ -85,12 +85,19 @@ export function KioskStage({
     scr.s === 'walkin';
   // Offline past the grace, with no roster to scan from, the guest is sent to the desk: input is off.
   const desk = offlineDesk(state) && !state.rosterQualifies;
-  const readable = state.halt !== 'paused' && onScreen && entriesOf(state).pass && !desk;
+  const readable =
+    state.halt !== 'paused' &&
+    state.halt !== 'suspended' &&
+    onScreen &&
+    entriesOf(state).pass &&
+    !desk;
   const nfc = readable && Boolean(state.config?.nfcReader.use) && nfcWired();
   const refused =
     scr.s === 'view' && (scr.view.screen === 'see_desk' || scr.view.screen === 'locked');
   // The staff pad reads a badge too (K2g), until a read asks for its PIN.
-  const badgeReadable = scr.s === 'staff' && scr.phase === 'pin' && scr.challenge === null;
+  const badgeReadable =
+    (scr.s === 'staff' && scr.phase === 'pin' && scr.challenge === null) ||
+    (scr.s === 'approve' && scr.error === STALE_CODE);
   useKioskInput(controller, video, readable || badgeReadable, useCallback(setCamera, []), refused);
   const cfg = state.config;
   const opens = cfg ? opensLine(cfg.hours, cfg.timeZone, state.now) : null;
@@ -106,11 +113,31 @@ export function KioskStage({
           panels={panels}
         />
       );
+    if (state.halt === 'suspended')
+      return (
+        <SlateCard
+          kind="closed"
+          title={KIOSK_COPY.failure.seeDesk}
+          brand={brand}
+          dispatch={dispatch}
+          panels={panels}
+        />
+      );
     if (state.halt === 'paused')
       return (
         <SlateCard
           kind="paused"
           title={KIOSK_COPY.state.paused}
+          brand={brand}
+          dispatch={dispatch}
+          panels={panels}
+        />
+      );
+    if (scr.s === 'approve')
+      return (
+        <SlateCard
+          kind="refused"
+          title={KIOSK_COPY.failure.seeDesk}
           brand={brand}
           dispatch={dispatch}
           panels={panels}
@@ -208,7 +235,7 @@ export function KioskStage({
       data-testid="kiosk-root"
       data-screen={scr.s}
       data-panel={(!state.halt || scr.s === 'staff') && panelOpen(state) ? '' : undefined}
-      data-dim={dimmed(state) ? dimKind(state) : undefined}
+      data-dim={dimmed(state) ? 'closed' : undefined}
       style={accent}
       onPointerDown={() => dispatch({ type: 'touch' })}
     >
@@ -221,7 +248,10 @@ export function KioskStage({
       {scr.s === 'staff' && controller.staff ? (
         <StaffPanel state={state} screen={scr} staff={controller.staff} dispatch={dispatch} />
       ) : null}
-      {controller.staff && scr.s !== 'staff' ? <StaffHotspot dispatch={dispatch} /> : null}
+      {scr.s === 'approve' ? <ApprovePanel state={state} screen={scr} dispatch={dispatch} /> : null}
+      {controller.staff && scr.s !== 'staff' && scr.s !== 'approve' ? (
+        <StaffHotspot dispatch={dispatch} />
+      ) : null}
       <div
         ref={(p) => {
           park.current = p;

@@ -139,7 +139,7 @@ export const PLATFORM_NAV: readonly (readonly NavSection[])[] = [
     ]),
     apiKeys,
     {
-      label: 'Assistant',
+      label: 'Ask Buddy',
       section: '/assistant',
       icon: Sparkles,
       keywords: ['budget', 'ai', 'claude'],

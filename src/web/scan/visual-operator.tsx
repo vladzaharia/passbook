@@ -1,6 +1,7 @@
 /** The operator workspace of the visual gallery (`?visual=1&surface=operator&case=idle|search|record|problems|empty|refusal`). */
-import { type ReactNode, useEffect, useMemo, useRef } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import type { ScanSession } from '../../shared/contracts/scan-session.ts';
+import { installAccepted } from './accepted/demo-source.ts';
 import type { ScanApi } from './api/scan-api.ts';
 import { sessionFixture } from './boot/session.test-support.ts';
 import { WedgeFieldsContext } from './input/wedge-field.tsx';
@@ -25,6 +26,7 @@ import {
 
 export const OPERATOR_CASES = [
   'idle',
+  'linked',
   'search',
   'record',
   'problems',
@@ -39,6 +41,16 @@ export type OperatorCase = (typeof OPERATOR_CASES)[number];
 
 const ID = '01900000-0000-7000-8000-000000000001';
 const NOW = GALLERY_NOW;
+const LINKED = [
+  { id: `${ID}-a`, name: 'Turnstile A', role: 'scanner' as const, online: true },
+  {
+    id: `${ID}-b`,
+    name: 'Pool gate',
+    role: 'scanner' as const,
+    online: false,
+    lastScan: { verdict: 'refused' as const, reason: null, at: NOW - 2 * 60_000 },
+  },
+];
 const MIN = 60_000;
 type Row = {
   name: string | null;
@@ -78,7 +90,7 @@ const activity = (rows: Row[]) =>
   rows.map((r, i) => ({
     id: `01900000-0000-7000-8000-0000000001${i.toString().padStart(2, '0')}`,
     at: NOW - r.min * MIN,
-    deviceId: ID,
+    deviceId: LINKED.find((d) => d.name === r.where)?.id ?? ID,
     deviceName: r.where,
     passId: r.name
       ? `01900000-0000-7000-8000-0000000002${(r.pass ?? i).toString().padStart(2, '0')}`
@@ -162,11 +174,13 @@ function apiFor(rows: Row[], scenario: string): ScanApi {
 /** `?input=touch|keys` pins the gallery's input mode; without it the browser decides. */
 const pinnedInput = () => new URLSearchParams(window.location.search).get('input') ?? 'auto';
 
-function sessionOf(): ScanSession {
+const TEMPLATES = ['Members', 'Coffee card', 'Guests', 'Staff'];
+
+function sessionOf(scenario: string): ScanSession {
   const base = sessionFixture({
     staff: { id: ID, name: 'Theo B.', role: 'desk' },
-    templates: ['Members', 'Day passes', 'Guests', 'Staff'].map((name) => ({
-      id: ID,
+    templates: TEMPLATES.map((name, i) => ({
+      id: `${ID}-t${i}`,
       name,
       style: 'storeCard',
       formats: [],
@@ -181,6 +195,7 @@ function sessionOf(): ScanSession {
   const scanner = base.scanner;
   return {
     ...base,
+    ...(scenario === 'linked' ? { linked: LINKED } : {}),
     scanner: scanner
       ? {
           ...scanner,
@@ -218,7 +233,9 @@ export function OperatorVisual({
   scenario: OperatorCase;
   menu?: ReactNode;
 }) {
-  const session = useMemo(() => recordSession(sessionOf(), scenario), [scenario]);
+  const session = useMemo(() => recordSession(sessionOf(scenario), scenario), [scenario]);
+  // Until the SK22 feed lands the app has no source: the gallery installs the fixture one.
+  useState(() => installAccepted(TEMPLATES));
   const api = useMemo(() => apiFor(scenario === 'empty' ? [] : ROWS, scenario), [scenario]);
   const store = useMemo(
     () =>

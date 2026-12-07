@@ -1,14 +1,14 @@
 import { z } from 'zod';
 import { IdSchema, TimestampSchema } from './common.ts';
 import { UuidV7Schema } from './scan-base.ts';
-import { ScanCustomerViewSchema } from './scan-customer.ts';
+import { ScanCustomerViewReadSchema, ScanCustomerViewSchema } from './scan-customer.ts';
 
 /** The money a desk is about to take or add, for the customer screens that follow this scanner. */
 export const ScanDraftRequestSchema = z.strictObject({
   /** The `idempotencyKey` of the resolve that read the pass. */
   ref: UuidV7Schema,
   actionId: z.string().min(1).max(32),
-  amount: z.number().finite(),
+  amount: z.number().min(0).max(1_000_000_000),
 });
 export type ScanDraftRequest = z.infer<typeof ScanDraftRequestSchema>;
 
@@ -44,3 +44,19 @@ export const ScanLiveDraftSchema = z.union([
   }),
 ]);
 export type ScanLiveDraft = z.infer<typeof ScanLiveDraftSchema>;
+/** What a customer screen parses: unknown keys are dropped and the body reads through `ScanCustomerViewReadSchema`. */
+export const ScanLiveDraftReadSchema = z.union([
+  z.object({
+    ref: IdSchema,
+    at: TimestampSchema,
+    scannerId: IdSchema,
+    readyAt: TimestampSchema,
+    customer: ScanCustomerViewReadSchema,
+  }),
+  z.object({
+    ref: IdSchema,
+    at: TimestampSchema,
+    cancelled: z.literal(true),
+    keep: z.literal('ready').optional(),
+  }),
+]);

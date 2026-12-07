@@ -55,7 +55,7 @@ describe('status_incident_orgs is written by the platform only', () => {
           ),
         ),
       ),
-    ).toBe('GRANT_TABLE_NOT_ALLOWED');
+    ).toBe('GRANT_UNGUARDED_TABLE');
   });
 
   it('is written only by the status targets repo, the test fixture and the registration files', () => {

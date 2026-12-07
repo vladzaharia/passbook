@@ -8,9 +8,13 @@ import { isCustomerRole } from '../../../shared/scan-roles.ts';
 import { Button } from '../../ui/button.tsx';
 import { ScanOrgLogo, scanBrandLogoUrl, scanBrandStyle } from '../platform/scan-branding.tsx';
 import type { ScreenTone } from '../result/screen-look.ts';
-import { VerdictScreen } from '../result/verdict-card-screen.tsx';
 import './live-screen.css';
+import type { ScanApi } from '../api/scan-api.ts';
 import { MonitorHardware } from '../hardware/hardware-control.tsx';
+import { CUSTOMER_HOLD_MS } from '../marquee/holds.ts';
+import { MarqueeScreen } from '../marquee/marquee-screen.tsx';
+import { StaffEntry } from '../marquee/staff-entry.tsx';
+import { getNativeCapabilities } from '../platform/native-capabilities.ts';
 import { useNotices } from '../ui/use-notices.tsx';
 import {
   DRAFT_HOLD_MS,
@@ -40,13 +44,6 @@ function stageTone(row: ScanLiveRow | undefined): ScreenTone {
   }
 }
 
-const CUSTOMER_HOLD_MS: Record<ScanLiveRow['kind'], number> = {
-  ok: 4_000,
-  heads_up: 6_000,
-  refused: 6_000,
-  ready: 60_000,
-  undo: 2_400,
-};
 const SETUP_HOLD_MS = 900;
 /** Hooks run for every monitor; without an API there is nothing to call and the buttons never show. */
 const SETUP_SHOW_MS = 12_000;
@@ -55,12 +52,16 @@ export function LiveScreen({
   session,
   refetch,
   heartbeat,
+  api,
 }: {
   session: ScanSession;
   refetch: () => Promise<void>;
   /** The screen's 30 s heartbeat; absent in a gallery or a test. */
   heartbeat?: () => Promise<unknown>;
+  /** Staff sign-in on a Marquee screen; without it there is no staff entry. */
+  api?: ScanApi;
 }) {
+  const [paused, setPaused] = useState(false);
   const { rows, places, drafts, welcome, connected, now, setNow } = useLiveFeed(
     session,
     refetch,
@@ -130,14 +131,9 @@ export function LiveScreen({
 
   if (customer)
     return (
-      <VerdictScreen
-        tone={
-          !connected && wasUp.current
-            ? 'offline'
-            : shown && !held.leaving
-              ? 'review'
-              : stageTone(latest)
-        }
+      <MarqueeScreen
+        preset="validator"
+        tone={!connected && wasUp.current ? 'offline' : shown ? 'review' : stageTone(latest)}
         replay={replay}
         brandName={orgName || 'PassBook'}
         logoUrl={logoUrl}
@@ -146,6 +142,19 @@ export function LiveScreen({
         leaving={held.leaving}
         eyebrow={view?.greet ?? undefined}
         note={view?.band.sub ?? (connected ? undefined : CUSTOMER_COPY.reconnecting)}
+        paused={paused}
+        nfc={getNativeCapabilities()?.nfc?.available === true}
+        staff={
+          api ? (
+            <StaffEntry
+              session={session}
+              api={api}
+              paused={paused}
+              online={connected}
+              onPauseToggle={() => setPaused((p) => !p)}
+            />
+          ) : undefined
+        }
         style={scanBrandStyle(branding)}
       />
     );

@@ -508,21 +508,6 @@ func (r *PlatformOrgsRetentionReceiptsResource) List(ctx context.Context, orgId 
 	return newPager[PlatformOrgsRetentionReceiptsListItem](r.c, call{method: "GET", path: "/api/v1/platform/orgs/" + pathEscape(orgId) + "/retention/receipts", query: queryValues(query)}, "cursor", opts)
 }
 
-type PlatformOrgsPersonalLabelsResource struct {
-	c *core
-}
-
-func newPlatformOrgsPersonalLabelsResource(c *core) *PlatformOrgsPersonalLabelsResource {
-	return &PlatformOrgsPersonalLabelsResource{
-		c: c,
-	}
-}
-
-// List Names of the personal organizations, which are not listed, for views that show an org by id `GET /api/v1/platform/personal-org-labels`
-func (r *PlatformOrgsPersonalLabelsResource) List(ctx context.Context, query *PlatformOrgsPersonalLabelsListQuery, opts ...RequestOption) *Pager[PlatformOrgsPersonalLabelsListItem] {
-	return newPager[PlatformOrgsPersonalLabelsListItem](r.c, call{method: "GET", path: "/api/v1/platform/personal-org-labels", query: queryValues(query)}, "cursor", opts)
-}
-
 type PlatformOrgsResource struct {
 	c                 *core
 	Credits           *PlatformOrgsCreditsResource
@@ -532,7 +517,6 @@ type PlatformOrgsResource struct {
 	Usage             *PlatformOrgsUsageResource
 	LegalHolds        *PlatformOrgsLegalHoldsResource
 	RetentionReceipts *PlatformOrgsRetentionReceiptsResource
-	PersonalLabels    *PlatformOrgsPersonalLabelsResource
 }
 
 func newPlatformOrgsResource(c *core) *PlatformOrgsResource {
@@ -545,7 +529,6 @@ func newPlatformOrgsResource(c *core) *PlatformOrgsResource {
 		Usage:             newPlatformOrgsUsageResource(c),
 		LegalHolds:        newPlatformOrgsLegalHoldsResource(c),
 		RetentionReceipts: newPlatformOrgsRetentionReceiptsResource(c),
-		PersonalLabels:    newPlatformOrgsPersonalLabelsResource(c),
 	}
 }
 
@@ -1141,7 +1124,7 @@ func newPlatformGroupsMembersResource(c *core) *PlatformGroupsMembersResource {
 	}
 }
 
-// List List a group's members `GET /api/v1/platform/idp/groups/{key}/members`
+// List List a group's members. Names and emails are omitted for API-key callers. `GET /api/v1/platform/idp/groups/{key}/members`
 func (r *PlatformGroupsMembersResource) List(ctx context.Context, key string, query *PlatformGroupsMembersListQuery, opts ...RequestOption) *Pager[PlatformGroupsMembersListItem] {
 	return newPager[PlatformGroupsMembersListItem](r.c, call{method: "GET", path: "/api/v1/platform/idp/groups/" + pathEscape(key) + "/members", query: queryValues(query)}, "cursor", opts)
 }
@@ -1216,6 +1199,21 @@ func (r *PlatformGroupsResource) Update(ctx context.Context, key string, body *P
 		return nil, err
 	}
 	return &out, nil
+}
+
+type PlatformAdminsResource struct {
+	c *core
+}
+
+func newPlatformAdminsResource(c *core) *PlatformAdminsResource {
+	return &PlatformAdminsResource{
+		c: c,
+	}
+}
+
+// List Platform admins: PassBook grants, and accounts Polaris ID lists in the group that have none yet (`polaris_id`). Names and emails are omitted for API-key callers. `GET /api/v1/platform/idp/groups/platform_admin/members`
+func (r *PlatformAdminsResource) List(ctx context.Context, query *PlatformAdminsListQuery, opts ...RequestOption) *Pager[PlatformAdminsListItem] {
+	return newPager[PlatformAdminsListItem](r.c, call{method: "GET", path: "/api/v1/platform/idp/groups/platform_admin/members", query: queryValues(query)}, "cursor", opts)
 }
 
 type PlatformInvitationsResource struct {
@@ -1720,6 +1718,7 @@ type PlatformResource struct {
 	EntitlementPresets *PlatformEntitlementPresetsResource
 	Idp                *PlatformIdpResource
 	Groups             *PlatformGroupsResource
+	Admins             *PlatformAdminsResource
 	Invitations        *PlatformInvitationsResource
 	WalletAccounts     *PlatformWalletAccountsResource
 	RetentionReceipts  *PlatformRetentionReceiptsResource
@@ -1745,6 +1744,7 @@ func newPlatformResource(c *core) *PlatformResource {
 		EntitlementPresets: newPlatformEntitlementPresetsResource(c),
 		Idp:                newPlatformIdpResource(c),
 		Groups:             newPlatformGroupsResource(c),
+		Admins:             newPlatformAdminsResource(c),
 		Invitations:        newPlatformInvitationsResource(c),
 		WalletAccounts:     newPlatformWalletAccountsResource(c),
 		RetentionReceipts:  newPlatformRetentionReceiptsResource(c),
@@ -2891,7 +2891,7 @@ func (r *ScanningSessionsDevicesResource) BulkSetType(ctx context.Context, id st
 	return &out, nil
 }
 
-// ClearPINLock Clear a kiosk’s PIN lock `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock`
+// ClearPINLock Clear a Lobby’s PIN lock `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock`
 func (r *ScanningSessionsDevicesResource) ClearPINLock(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesClearPinLockResult, error) {
 	var out ScanningSessionsDevicesClearPinLockResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/clear-pin-lock"}, &out, opts); err != nil {
@@ -2909,7 +2909,12 @@ func (r *ScanningSessionsDevicesResource) Create(ctx context.Context, id string,
 	return &out, nil
 }
 
-// KioskStatus A kiosk’s live state and today’s counts `GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status`
+// ForgetNFCReader Make a device forget its NFC reader `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/nfc-reader/forget`
+func (r *ScanningSessionsDevicesResource) ForgetNFCReader(ctx context.Context, id string, deviceId string, opts ...RequestOption) error {
+	return r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/nfc-reader/forget"}, nil, opts)
+}
+
+// KioskStatus A Lobby’s live state and today’s counts `GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status`
 func (r *ScanningSessionsDevicesResource) KioskStatus(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesKioskStatusResult, error) {
 	var out ScanningSessionsDevicesKioskStatusResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/kiosk-status"}, &out, opts); err != nil {
@@ -2918,7 +2923,7 @@ func (r *ScanningSessionsDevicesResource) KioskStatus(ctx context.Context, id st
 	return &out, nil
 }
 
-// Pause Pause a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/pause`
+// Pause Pause a Lobby `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/pause`
 func (r *ScanningSessionsDevicesResource) Pause(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesPauseResult, error) {
 	var out ScanningSessionsDevicesPauseResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/pause"}, &out, opts); err != nil {
@@ -2927,7 +2932,7 @@ func (r *ScanningSessionsDevicesResource) Pause(ctx context.Context, id string, 
 	return &out, nil
 }
 
-// Reload Reload a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/reload`
+// Reload Reload a Lobby `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/reload`
 func (r *ScanningSessionsDevicesResource) Reload(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesReloadResult, error) {
 	var out ScanningSessionsDevicesReloadResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/reload"}, &out, opts); err != nil {
@@ -2936,7 +2941,7 @@ func (r *ScanningSessionsDevicesResource) Reload(ctx context.Context, id string,
 	return &out, nil
 }
 
-// Resume Resume a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume`
+// Resume Resume a Lobby `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume`
 func (r *ScanningSessionsDevicesResource) Resume(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesResumeResult, error) {
 	var out ScanningSessionsDevicesResumeResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/resume"}, &out, opts); err != nil {
@@ -2993,7 +2998,7 @@ func (r *ScanningSessionsResource) Archive(ctx context.Context, id string, opts 
 	return &out, nil
 }
 
-// KioskPresets Kiosk presets `GET /api/v1/kiosk-presets`
+// KioskPresets Lobby presets `GET /api/v1/kiosk-presets`
 func (r *ScanningSessionsResource) KioskPresets(ctx context.Context, opts ...RequestOption) (*ScanningSessionsKioskPresetsResult, error) {
 	var out ScanningSessionsKioskPresetsResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/kiosk-presets"}, &out, opts); err != nil {
@@ -3303,6 +3308,52 @@ func (r *NfcTagsResource) Retrieve(ctx context.Context, id string, opts ...Reque
 	return &out, nil
 }
 
+type NfcTagJobsResource struct {
+	c *core
+}
+
+func newNfcTagJobsResource(c *core) *NfcTagJobsResource {
+	return &NfcTagJobsResource{
+		c: c,
+	}
+}
+
+// Cancel Cancel a tag job `POST /api/v1/nfc/tag-jobs/{id}/cancel`
+func (r *NfcTagJobsResource) Cancel(ctx context.Context, id string, opts ...RequestOption) (*NfcTagJobsCancelResult, error) {
+	var out NfcTagJobsCancelResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-jobs/" + pathEscape(id) + "/cancel"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Create Ask a device to write tags `POST /api/v1/nfc/tag-jobs`
+func (r *NfcTagJobsResource) Create(ctx context.Context, body *NfcTagJobsCreateBody, opts ...RequestOption) (*NfcTagJobsCreateResult, error) {
+	var out NfcTagJobsCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-jobs", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Retrieve A tag job `GET /api/v1/nfc/tag-jobs/{id}`
+func (r *NfcTagJobsResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*NfcTagJobsRetrieveResult, error) {
+	var out NfcTagJobsRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/nfc/tag-jobs/" + pathEscape(id)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// TakeOver Ask the device to leave its scan for this job `POST /api/v1/nfc/tag-jobs/{id}/take-over`
+func (r *NfcTagJobsResource) TakeOver(ctx context.Context, id string, opts ...RequestOption) (*NfcTagJobsTakeOverResult, error) {
+	var out NfcTagJobsTakeOverResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-jobs/" + pathEscape(id) + "/take-over"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type NfcTagProgramsResource struct {
 	c *core
 }
@@ -3313,7 +3364,7 @@ func newNfcTagProgramsResource(c *core) *NfcTagProgramsResource {
 	}
 }
 
-// Cancel Stop setting up a Secure tag `POST /api/v1/nfc/tag-programs/{id}/abort`
+// Cancel Stop setting up a TrueTag `POST /api/v1/nfc/tag-programs/{id}/abort`
 func (r *NfcTagProgramsResource) Cancel(ctx context.Context, id string, body *NfcTagProgramsCancelBody, opts ...RequestOption) (*NfcTagProgramsCancelResult, error) {
 	var out NfcTagProgramsCancelResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-programs/" + pathEscape(id) + "/abort", body: body}, &out, opts); err != nil {
@@ -3322,7 +3373,7 @@ func (r *NfcTagProgramsResource) Cancel(ctx context.Context, id string, body *Nf
 	return &out, nil
 }
 
-// Complete Finish setting up a Secure tag `POST /api/v1/nfc/tag-programs/{id}/result`
+// Complete Finish setting up a TrueTag `POST /api/v1/nfc/tag-programs/{id}/result`
 func (r *NfcTagProgramsResource) Complete(ctx context.Context, id string, body *NfcTagProgramsCompleteBody, opts ...RequestOption) (NfcTagProgramsCompleteResult, error) {
 	var out NfcTagProgramsCompleteResult
 	err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-programs/" + pathEscape(id) + "/result", body: body}, &out, opts)
@@ -3408,6 +3459,7 @@ type NfcResource struct {
 	Bindings    *NfcBindingsResource
 	Keysets     *NfcKeysetsResource
 	Tags        *NfcTagsResource
+	TagJobs     *NfcTagJobsResource
 	TagPrograms *NfcTagProgramsResource
 	TagTypes    *NfcTagTypesResource
 }
@@ -3418,6 +3470,7 @@ func newNfcResource(c *core) *NfcResource {
 		Bindings:    newNfcBindingsResource(c),
 		Keysets:     newNfcKeysetsResource(c),
 		Tags:        newNfcTagsResource(c),
+		TagJobs:     newNfcTagJobsResource(c),
 		TagPrograms: newNfcTagProgramsResource(c),
 		TagTypes:    newNfcTagTypesResource(c),
 	}
@@ -4291,15 +4344,6 @@ func (r *PassImportsResource) SendEmails(ctx context.Context, id string, body *P
 	return &out, nil
 }
 
-// Undo Undo an ended import: remove the passes it made and restore the ones it changed, unless edited since `POST /api/v1/pass-imports/{id}/undo`
-func (r *PassImportsResource) Undo(ctx context.Context, id string, body *PassImportsUndoBody, opts ...RequestOption) (*PassImportsUndoResult, error) {
-	var out PassImportsUndoResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/pass-imports/" + pathEscape(id) + "/undo", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 type PassesAgreementsResource struct {
 	c *core
 }
@@ -4662,7 +4706,7 @@ func newPassesResource(c *core) *PassesResource {
 	}
 }
 
-// BulkApply Void, email or remove up to 100 passes of one org, or all passes a filter matches (Idempotency-Key for email) `POST /api/v1/passes/bulk`
+// BulkApply Void, unvoid, email or remove up to 100 passes of one org, or all passes a filter matches (Idempotency-Key for email) `POST /api/v1/passes/bulk`
 func (r *PassesResource) BulkApply(ctx context.Context, body *PassesBulkApplyBody, opts ...RequestOption) (*PassesBulkApplyResult, error) {
 	var out PassesBulkApplyResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/passes/bulk", body: body, idempotent: true}, &out, opts); err != nil {
@@ -4829,7 +4873,7 @@ func (r *PassesResource) Simulate(ctx context.Context, id string, body *PassesSi
 	return &out, nil
 }
 
-// StartRolling Start rolling wallet codes on a pass whose template rolls `POST /api/v1/passes/{id}/rolling`
+// StartRolling Start LiveCode on a pass whose template rolls `POST /api/v1/passes/{id}/rolling`
 func (r *PassesResource) StartRolling(ctx context.Context, id string, opts ...RequestOption) (*PassesStartRollingResult, error) {
 	var out PassesStartRollingResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/passes/" + pathEscape(id) + "/rolling"}, &out, opts); err != nil {
@@ -4926,7 +4970,7 @@ func (r *BulkRunsResource) Retrieve(ctx context.Context, id string, opts ...Requ
 	return &out, nil
 }
 
-// Start Void, email or remove every pass a filter matches, in the background `POST /api/v1/passes/bulk-runs`
+// Start Void, unvoid, email or remove every pass a filter matches, in the background `POST /api/v1/passes/bulk-runs`
 func (r *BulkRunsResource) Start(ctx context.Context, body *BulkRunsStartBody, opts ...RequestOption) (*BulkRunsStartResult, error) {
 	var out BulkRunsStartResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/passes/bulk-runs", body: body}, &out, opts); err != nil {
@@ -5320,6 +5364,15 @@ func (r *ScanStaffResource) ResetPIN(ctx context.Context, id string, opts ...Req
 	return &out, nil
 }
 
+// Retrieve Get one staff member `GET /api/v1/scan-staff/{id}`
+func (r *ScanStaffResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*ScanStaffRetrieveResult, error) {
+	var out ScanStaffRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scan-staff/" + pathEscape(id)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Update Update or disable a staff member `PATCH /api/v1/scan-staff/{id}`
 func (r *ScanStaffResource) Update(ctx context.Context, id string, body *ScanStaffUpdateBody, opts ...RequestOption) (*ScanStaffUpdateResult, error) {
 	var out ScanStaffUpdateResult
@@ -5429,6 +5482,15 @@ func (r *TerminalResource) Act(ctx context.Context, body *TerminalActBody, opts 
 	return &out, nil
 }
 
+// Identify Look up a code `POST /api/v1/scan/identify`
+func (r *TerminalResource) Identify(ctx context.Context, body *TerminalIdentifyBody, opts ...RequestOption) (*TerminalIdentifyResult, error) {
+	var out TerminalIdentifyResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scan/identify", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Resolve Read a code `POST /api/v1/scan/resolve`
 func (r *TerminalResource) Resolve(ctx context.Context, body *TerminalResolveBody, opts ...RequestOption) (*TerminalResolveResult, error) {
 	var out TerminalResolveResult
@@ -5458,9 +5520,9 @@ func newScannersPairingResource(c *core) *ScannersPairingResource {
 }
 
 // Create A new pairing code (replaces any live one) `POST /api/v1/scanners/{id}/pairing`
-func (r *ScannersPairingResource) Create(ctx context.Context, id string, query *ScannersPairingCreateQuery, opts ...RequestOption) (*ScannersPairingCreateResult, error) {
+func (r *ScannersPairingResource) Create(ctx context.Context, id string, body *ScannersPairingCreateBody, query *ScannersPairingCreateQuery, opts ...RequestOption) (*ScannersPairingCreateResult, error) {
 	var out ScannersPairingCreateResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanners/" + pathEscape(id) + "/pairing", query: queryValues(query)}, &out, opts); err != nil {
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanners/" + pathEscape(id) + "/pairing", query: queryValues(query), body: body}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -5532,19 +5594,56 @@ func (r *ScannersResource) Update(ctx context.Context, id string, body *Scanners
 	return &out, nil
 }
 
-type ScansResource struct {
+type ScansNotesResource struct {
 	c *core
 }
 
-func newScansResource(c *core) *ScansResource {
-	return &ScansResource{
+func newScansNotesResource(c *core) *ScansNotesResource {
+	return &ScansNotesResource{
 		c: c,
 	}
 }
 
-// List List scans (admins) or the scan feed (API keys with scans:read) `GET /api/v1/scans`
+// Create Add a staff note (API keys) `POST /api/v1/scans/passes/{passId}/notes`
+func (r *ScansNotesResource) Create(ctx context.Context, passId string, body *ScansNotesCreateBody, opts ...RequestOption) (*ScansNotesCreateResult, error) {
+	var out ScansNotesCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scans/passes/" + pathEscape(passId) + "/notes", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List A person's staff notes (API keys) `GET /api/v1/scans/passes/{passId}/notes`
+func (r *ScansNotesResource) List(ctx context.Context, passId string, opts ...RequestOption) (*ScansNotesListResult, error) {
+	var out ScansNotesListResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scans/passes/" + pathEscape(passId) + "/notes"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type ScansResource struct {
+	c     *core
+	Notes *ScansNotesResource
+}
+
+func newScansResource(c *core) *ScansResource {
+	return &ScansResource{
+		c:     c,
+		Notes: newScansNotesResource(c),
+	}
+}
+
+// List List scans (admins) or the scan feed (API keys with scans:read); `kind` adds identifies `GET /api/v1/scans`
 func (r *ScansResource) List(ctx context.Context, query *ScansListQuery, opts ...RequestOption) *Pager[any] {
 	return newPager[any](r.c, call{method: "GET", path: "/api/v1/scans", query: queryValues(query)}, "cursor", opts)
+}
+
+// RetrieveIdentify Get an identify (console sessions, or API keys with scans:read: ids only) `GET /api/v1/scans/identifies/{id}`
+func (r *ScansResource) RetrieveIdentify(ctx context.Context, id string, opts ...RequestOption) (ScansRetrieveIdentifyResult, error) {
+	var out ScansRetrieveIdentifyResult
+	err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scans/identifies/" + pathEscape(id)}, &out, opts)
+	return out, err
 }
 
 type TemplatesReviewsResource struct {

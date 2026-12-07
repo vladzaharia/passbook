@@ -437,7 +437,7 @@ routers are mounted but empty.
     commands `card.rise | card.tuck | card.swap`, the `held` state, `Presentation.{tint, dim, dock, card}`, and
     `view.buddy` without `seat` but with `card: 'in' | 'out'`;
   - `src/web/scan/timing.ts`: `SCAN_TIMING` from AC §3.4, with `BEAT_DELAY 150`, `BEAT_MAX 550`,
-    `NEXT_SCAN_AFTER_VERDICT 350`, `CARD_RISE 380`, `CARD_TUCK 180`, `CARD_SWAP_TUCK 150`, `DESK_DIM 200`,
+    `NEXT_SCAN_AFTER_VERDICT 350`, `CARD_RISE 120`, `CARD_TUCK 180`, `CARD_SWAP_TUCK 150`, `DESK_DIM 200`,
     `COMMIT_ARM 260` (SA §7.5);
   - `src/web/scan/machine/fixtures.test-support.ts`: builders for every state of AC §3.5 plus the card phases, the
     desk panel faces and `held`, each with a fixture `ScanDisplay` from DM §8, so the UI streams can render without a
@@ -638,6 +638,11 @@ painter, so it follows the direction with no TD change.
 | C27 | Occupancy rules: `placeOf(actor)`, `direction(state, settings, explicit, now)`, `entryPlan(...)`, `entryReason(lossRead)`, `dueAt(zone, since, tz)`; server `occupancyStatements(ctx, actor, pass, plan)`, `exitStatements(...)`, `overrideCheck(ctx, actor, overrideOf)`, `markOut(...)` | `modules/scan/occupancy/{rules,service}.ts` | OC.1 (stubs first) | SV, AX, ST |
 | C28 | Live override hooks: `publishResolved(ctx, original, outcome, by)`, customer body with `replaces`; `places[]` on every monitor row | `modules/scan/live/publish.ts` | ST.6 | SV, OC |
 | C29 | Screen-side props with no action props: `VerdictCard.Screen`, `RequestCard.Screen` and `PinSheetApprovers` (a Kiosk or Screen entry cannot reach it). Settings `appearance` (`system`, `light`, `dark`) and `monitorAudience` (`public`, `staff`) in `ScannerSettings`; role defaults and `audienceOf` in `scan-defaults.ts`: an absent audience is `public`, which shows no names, reasons or refusals | `src/shared/contracts/scan.ts`, `src/shared/scan-defaults.ts`, `src/web/scan/result/*` | U-P0 | UI, SC, CC, AD |
+| C30 | Marquee screen info: `ScreenInfoSchema` (`rev`, `media`, `passes`, `more`, `ways`), `ScreenAcceptedPassSchema`, `SCREEN_WAYS`, `SCREEN_MEDIA`, `ACCEPTED_PASS_CAP`; `ScanSession.screenInfo`, reported `ways` on `ReportedScanDeviceCapabilitiesSchema`, `KioskConfig.screen` (Lobby, ks sign-off). No template, event, zone or scanner id | `src/shared/contracts/scan-screen.ts`, `scan-session.ts`, `scan-device.ts`, `scan-kiosk.ts` | C1a | SV, SC, CC, UI, ks |
+| C31 | Customer view level 2: `CUSTOMER_VIEW_LEVEL`, `hold`, `partial`, `direction`, `progress`, `until`, `glyph`, `mark`, `route`, `lane` (all optional, `v` stays 1), `ScanCustomerViewReadSchema`, `downgradeCustomerView`; `ScanOutcome.customer`. `liveCode` follows in C1b | `src/shared/contracts/scan-customer.ts`, `scan.ts` | C1a | SV, CC, UI |
+| C32 | Customer display settings: `CustomerDisplaySettingsSchema` and read schema (preset, readerEdge, dwell, modules, verdict; `posters` reserved), `TemplateVerdictSchema` (template doc `display.customer.verdict`, in, out and value only), `SessionVerdictSchema` (session `customer.verdict.words`; `refusedLine` aliases `words.desk`), `ScannerSettings.display.customer`; the verdict word lint | `src/shared/contracts/scan-customer-display.ts`, `src/shared/verdict-words.ts`, `scan.ts`, `scanning-sessions.ts`, `src/passkit/template/scan-display/schema.ts` | C1a | SV, SC, AD, TD, CC, UI |
+| C33 | Customer display bridge message: `DisplayMessageSchema` (status record plus `view`, `screenInfo`, `display`, `level`), `parseDisplayMessage` (16 KB cap); defaults `waysOf`, `kioskWaysOf`, `customerDisplayDefaults` | `src/shared/contracts/customer-display-bridge.ts`, `src/shared/scan-screen-defaults.ts` | C1a | CC, UI, ns-ios, ns-android, kc |
+| C34 | LiveCode cue and mark: `ScanCustomerView.liveCode` (ok, ready and review only; stripped at level 1), `ScreenInfo.liveCodeMark` (optional, absent reads false; in `canonicalScreenInfo` only when true) and the `KioskConfig.screen` pick | `src/shared/contracts/scan-customer.ts`, `scan-screen.ts`, `scan-kiosk.ts` | C1b | SV, CC, UI, kc |
 
 **Changing a frozen contract.**
 1. Open a PR against `next/integration` that changes only the contract file and its tests.
@@ -655,7 +660,7 @@ Additive optional fields need no notice. Renames and removals need every consume
   - A replay gives `replay: true` and the same `scanId`.
   - Overrides and approvals send a **new** key: with `overrideOf` for overrides, and with `approval` for approvals.
 - **Timing.**
-  - Tint, ring, band colour and chirp land at T0 in one frame; the card is upright by T0 + 210 and at rest by 380.
+  - Tint, ring, band colour and chirp land at T0 in one frame; the result sheet is at rest by T0 + 120 (`CARD_RISE`; camera-first CF1).
   - The beat starts at T0 + 150 and is still by T0 + 700.
   - The camera keeps decoding during results; a different code is accepted at T0 + 350 and swaps the card.
   - The ok hold is 1.2 s at the door; at the desk the card stays up untinted after it (SA §7.5).
@@ -1150,7 +1155,7 @@ under 300 lines.
 - **Build:**
   - AC §3.4's transition tables for the door loop, env, overlay, block (including `'staff'`) and network;
   - the B amendments of SA §7.5: no decode pause during a verdict (only D0 → T0), a different code from T0 + 350, the
-    card layer (`rising` → `up` at 380 → `tucking` → removed at +180), `card.rise`/`tuck`/`swap` commands, a read
+    card layer (`rising` → `up` at 120 → `tucking` → removed at +180), `card.rise`/`tuck`/`swap` commands, a read
     during a result enters `checking` with the old card up (no rummage), the interrupt swap, a verdict mid-rise;
   - `present()` per AC §3.3 with SA §7.5's holds (desk `ok`: tint 1.2 s, then the card stays up), `tint`, `dim`, the
     dock mode (door row, amber pair, commit pair, keypad tray) and the promoted action (an available `take` with a
@@ -1283,7 +1288,7 @@ copy. The BF sheets are the visual target; the v1 `scan-*` mockups are supersede
 - **Done when:** the move is merged and announced to h0 and j.
 
 **UI.2 Shell, boot and Start** (M1; needs UI.1, CC.1 fixtures)
-- **Files:** `app.tsx`, `ui/{scan-shell,capsule,chips,live-announcer,scan-menu,start-panel,verdict-ring,dock,last-scan-strip}.tsx`,
+- **Files:** `app.tsx`, `ui/{scan-shell,capsule,chips,live-announcer,scan-menu,start-panel,result-frame,dock,last-scan-strip}.tsx`,
   `ui/scan.css`, `boot/{pair-view,pair-confirm,admin-scope,block-panel}.tsx`.
 - **Build:** SD §2 (IA, capsule, menu), §4 (the B frame), §5.1 (boot states and copy, as cards), §5.6 (chips, the
   **Test** chip); `ScanShell` with BF's layers and z-order (camera, tint, card layer, dock, buddy seat, capsule, ring);
@@ -1303,9 +1308,13 @@ copy. The BF sheets are the visual target; the v1 `scan-*` mockups are supersede
 - **Build:**
   - SD §4 and §5.2-5.3, §5.7, BF "The card", "Motion" and "iPad";
   - the camera layer: reticle, lock outline and live pill, fading while a card is up;
-  - the card layer: FLIP from the violet pass's live box (`--fx --fy --sx --sy`), rise 210 + settle to 380, the skin
-    lifting in 60, glyph pop, text rise, tuck 180, the interrupt swap (old at z 9 tucks in 150, new rises at z 11),
-    `commitStyles()` on a verdict mid-rise; reduced motion cross-fades in 120;
+  - the result sheet (camera-first CF1; replaces the FLIP card): on a handheld the card is a bottom sheet joined to the
+    input bar, compact (248 px max) and expanded (to the card top) detents, a grabber, swipe down to retract; it
+    slides in over `CARD_RISE` (120), tucks over `CARD_TUCK` (180) and a replacing card swaps in place over
+    `CARD_SWAP_TUCK` (150). The shell writes these from `SCAN_TIMING` as `--sheet-in`, `--sheet-out`, `--sheet-swap`;
+    the CSS holds no times of its own. The verdict text paints at frame 0 and never waits on motion. The verdict
+    colour is the result frame (a wash and a frame band, per-device-role, opacity only, `result/result-frame.tsx`);
+    `VerdictRing` and `--scan-card-bottom` are gone. Reduced motion cross-fades in `CARD_SWAP_TUCK`;
   - the verdict band: row, stack and stack-custom layouts; the iPad split (360 px column); solid glyphs; the custom
     icon with the verdict badge and the eyebrow; the hold rail; milestone foil ring and sparks;
   - the identity row (pass tile or photo, holder line, meta, flags then chips, chevron to `PassSheet`) and the compact

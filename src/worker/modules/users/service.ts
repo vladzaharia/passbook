@@ -17,7 +17,8 @@ import { BREAKGLASS_PROVIDER } from '../auth/breakglass-service.ts';
 import { emailsOf } from '../auth/repo.ts';
 import { OIDC_PROVIDER } from '../auth/service.ts';
 import { isLiveAdmin } from '../idp/platform-admin.ts';
-import { revokeGrant } from '../idp/repo-role-grants.ts';
+import { revokeAdmin } from '../idp/repo-admin-revoke.ts';
+import { liveAdminGrant, markUserDirty, namesAdmin } from '../idp/repo-platform-admin.ts';
 import { viewerOrgName } from '../orgs/personal-names.ts';
 import { suspendPersonalOrgOf } from '../orgs/personal-suspend.ts';
 import { personalOrgIdOf } from '../orgs/repo-personal.ts';
@@ -158,7 +159,11 @@ export async function refuseAdminTargetForKey(
   who: PlatformCaller,
   user: repo.UserRow,
 ): Promise<void> {
-  if (who.userId === null && (await isLiveAdmin(ctx, user.id, user.last_roles)))
+  if (
+    who.userId === null &&
+    ((await isLiveAdmin(ctx, user.id, user.last_roles)) ||
+      (await liveAdminGrant(ctx.env.DB, user.id)))
+  )
     throw new ConflictError(
       'Platform admins hold every role. Change it in Polaris ID.',
       'IDP_PLATFORM_ADMIN',
@@ -201,12 +206,9 @@ export async function setUserStatus(
     });
     if (status === 'disabled') {
       // A disabled person keeps no admin allowlist entry: enabling again does not bring it back.
-      await revokeGrant(ctx.env.DB, {
-        userId: id,
-        role: 'platform_admin',
-        by: actor.id ?? id,
-        now: ctx.clock.now(),
-      });
+      if ((await liveAdminGrant(ctx.env.DB, id)) || (await namesAdmin(ctx.env.DB, id)))
+        await revokeAdmin(ctx, { who }, { userId: id, by: actor.id ?? id, unlessLast: false });
+      await markUserDirty(ctx.env.DB, id);
       await suspendPersonalOrgOf(ctx, actor, id, who);
     }
   }

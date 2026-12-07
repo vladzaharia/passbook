@@ -34,6 +34,7 @@ export interface SummaryExtras {
     at: number;
     staff_name: string | null;
     approver: string | null;
+    approved_for: string | null;
     reason: string | null;
   }[];
 }
@@ -111,9 +112,10 @@ export async function readSummaryExtras(
       scanRead(
         db,
         auth,
-        `SELECT s.id AS id, s.at AS at, st.name AS staff_name, ap.name AS approver, ov.reason AS reason
+        `SELECT s.id AS id, s.at AS at, st.name AS staff_name, ap.name AS approver, apf.name AS approved_for, ov.reason AS reason
         ${fromOf(`
     LEFT JOIN scan_staff ap ON ap.id = s.approved_by AND ap.org_id = s.org_id
+    LEFT JOIN scan_staff apf ON apf.id = s.approved_for AND apf.org_id = s.org_id
     LEFT JOIN scans ov ON ov.id = s.override_of AND ov.org_id = s.org_id`)}
         AND s.override_of IS NOT NULL ORDER BY s.at DESC, s.id DESC LIMIT ${OVERRIDE_LIMIT}`,
         params,

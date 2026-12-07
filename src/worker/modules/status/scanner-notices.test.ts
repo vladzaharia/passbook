@@ -126,6 +126,6 @@ describe('GET /scan/session notices', () => {
     const { trips } = await tripsFrom(f.kit.env, /AS authorized/, async () => {
       expect((await session(f)).notices).toHaveLength(1);
     });
-    expect(trips).toBe(2);
+    expect(trips).toBe(3); // batch, seal key, event lookup: notices add none
   });
 });

@@ -13,8 +13,6 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'idempotent_requests',
   'identity_handles',
   'idp_group_rules',
-  // Which organizations a targeted incident names. Platform-written only: no tenant grant may name it.
-  'status_incident_orgs',
   'identity_runs',
   'identity_moves',
   'pass_moves',
@@ -48,6 +46,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'wallet_provider_instances',
   'wallet_samsung_callback_receipts',
   'wallet_google_callback_receipts',
+  // Second-save counts (0538): written only in the signed Google callback batch, like its receipts.
+  'wallet_google_badge_saves',
   'wallet_google_issuers',
   'wallet_org_cards',
   'wallet_samsung_tombstones',
@@ -91,6 +91,7 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_group_members',
   'scan_offline_reads',
   'scan_help_requests',
+  'scan_help_notes',
   'scan_badge_challenges',
   'scan_overrides',
   'scan_push_subscriptions',
@@ -100,6 +101,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'pass_bulk_runs',
   'pass_bulk_locks',
   'pass_views',
+  // Rehearsal practice (0561): per org, no mode (Test only), written by modules/rehearsal only.
+  'rehearsal_practice',
   'operations',
   // Usage metering (0250, 0251): written by the periods job, never by a grant.
   'pass_live_spans',
@@ -123,6 +126,9 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_hosts',
   // Kiosk walk-in checks (0506): per org and mode, written by the kiosk module only.
   'kiosk_walk_in_checks',
+  // Practice kit (0540): per org, written by the practice kit service only.
+  'scan_practice_kits',
+  'scan_practice_passes',
   // Pass assistant (0310): written by the run reservation and the workflow, never by a grant.
   'ai_threads',
   'ai_runs',
@@ -151,6 +157,7 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
   'wallet_provider_releases',
   'wallet_samsung_callback_receipts',
   'wallet_google_callback_receipts',
+  'wallet_google_badge_saves',
   'wallet_org_cards',
   'wallet_samsung_tombstones',
   'wallet_provider_projection_evidence',
@@ -184,6 +191,7 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
 ]);
 
 export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
+  'wallet_google_badge_saves',
   'connection_conflicts',
   'connection_field_locks',
   // Usage spans (0250) follow a pass by id with no foreign key.
@@ -228,4 +236,6 @@ export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
   'pass_guest_codes',
   // A walk-in check names the pass it issued; the pass going clears the link.
   'kiosk_walk_in_checks',
+  // A practice pass is registered by its pass id; archived, not deleted, on a reset.
+  'scan_practice_passes',
 ]);

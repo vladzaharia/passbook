@@ -81,6 +81,7 @@ import { Route as AdminPlatformIncidentsNewRouteImport } from './routes/admin/pl
 import { Route as AdminPlatformOrgsIndexRouteImport } from './routes/admin/platform/orgs/index'
 import { Route as AdminPlatformOrgsOrgIdRouteImport } from './routes/admin/platform/orgs/$orgId'
 import { Route as AdminPlatformPolarisIdIndexRouteImport } from './routes/admin/platform/polaris-id/index'
+import { Route as AdminPlatformRehearsalIndexRouteImport } from './routes/admin/platform/rehearsal/index'
 import { Route as AdminPlatformRetentionIndexRouteImport } from './routes/admin/platform/retention/index'
 import { Route as AdminPlatformSettingsIndexRouteImport } from './routes/admin/platform/settings/index'
 import { Route as AdminPlatformStatusIndexRouteImport } from './routes/admin/platform/status/index'
@@ -124,6 +125,7 @@ import { Route as AdminOOrgIdPassesPhotosRouteImport } from './routes/admin/o/$o
 import { Route as AdminOOrgIdPlanIndexRouteImport } from './routes/admin/o/$orgId/plan/index'
 import { Route as AdminOOrgIdPrivacyIndexRouteImport } from './routes/admin/o/$orgId/privacy/index'
 import { Route as AdminOOrgIdPrivacyRequestIdRouteImport } from './routes/admin/o/$orgId/privacy/$requestId'
+import { Route as AdminOOrgIdRehearsalIndexRouteImport } from './routes/admin/o/$orgId/rehearsal/index'
 import { Route as AdminOOrgIdRetentionIndexRouteImport } from './routes/admin/o/$orgId/retention/index'
 import { Route as AdminOOrgIdScanningIndexRouteImport } from './routes/admin/o/$orgId/scanning/index'
 import { Route as AdminOOrgIdScanningSetupRouteImport } from './routes/admin/o/$orgId/scanning/setup'
@@ -536,6 +538,12 @@ const AdminPlatformPolarisIdIndexRoute =
     path: '/polaris-id/',
     getParentRoute: () => AdminPlatformRouteRoute,
   } as any)
+const AdminPlatformRehearsalIndexRoute =
+  AdminPlatformRehearsalIndexRouteImport.update({
+    id: '/rehearsal/',
+    path: '/rehearsal/',
+    getParentRoute: () => AdminPlatformRouteRoute,
+  } as any)
 const AdminPlatformRetentionIndexRoute =
   AdminPlatformRetentionIndexRouteImport.update({
     id: '/retention/',
@@ -770,6 +778,12 @@ const AdminOOrgIdPrivacyRequestIdRoute =
   AdminOOrgIdPrivacyRequestIdRouteImport.update({
     id: '/privacy/$requestId',
     path: '/privacy/$requestId',
+    getParentRoute: () => AdminOOrgIdRouteRoute,
+  } as any)
+const AdminOOrgIdRehearsalIndexRoute =
+  AdminOOrgIdRehearsalIndexRouteImport.update({
+    id: '/rehearsal/',
+    path: '/rehearsal/',
     getParentRoute: () => AdminOOrgIdRouteRoute,
   } as any)
 const AdminOOrgIdRetentionIndexRoute =
@@ -1047,6 +1061,7 @@ export interface FileRoutesByFullPath {
   '/admin/platform/incidents/': typeof AdminPlatformIncidentsIndexRoute
   '/admin/platform/orgs/': typeof AdminPlatformOrgsIndexRoute
   '/admin/platform/polaris-id/': typeof AdminPlatformPolarisIdIndexRoute
+  '/admin/platform/rehearsal/': typeof AdminPlatformRehearsalIndexRoute
   '/admin/platform/retention/': typeof AdminPlatformRetentionIndexRoute
   '/admin/platform/settings/': typeof AdminPlatformSettingsIndexRoute
   '/admin/platform/status/': typeof AdminPlatformStatusIndexRoute
@@ -1080,6 +1095,7 @@ export interface FileRoutesByFullPath {
   '/admin/o/$orgId/passes/': typeof AdminOOrgIdPassesIndexRoute
   '/admin/o/$orgId/plan/': typeof AdminOOrgIdPlanIndexRoute
   '/admin/o/$orgId/privacy/': typeof AdminOOrgIdPrivacyIndexRoute
+  '/admin/o/$orgId/rehearsal/': typeof AdminOOrgIdRehearsalIndexRoute
   '/admin/o/$orgId/retention/': typeof AdminOOrgIdRetentionIndexRoute
   '/admin/o/$orgId/scanning/': typeof AdminOOrgIdScanningIndexRoute
   '/admin/o/$orgId/settings/': typeof AdminOOrgIdSettingsIndexRoute
@@ -1189,6 +1205,7 @@ export interface FileRoutesByTo {
   '/admin/platform/incidents': typeof AdminPlatformIncidentsIndexRoute
   '/admin/platform/orgs': typeof AdminPlatformOrgsIndexRoute
   '/admin/platform/polaris-id': typeof AdminPlatformPolarisIdIndexRoute
+  '/admin/platform/rehearsal': typeof AdminPlatformRehearsalIndexRoute
   '/admin/platform/retention': typeof AdminPlatformRetentionIndexRoute
   '/admin/platform/settings': typeof AdminPlatformSettingsIndexRoute
   '/admin/platform/status': typeof AdminPlatformStatusIndexRoute
@@ -1222,6 +1239,7 @@ export interface FileRoutesByTo {
   '/admin/o/$orgId/passes': typeof AdminOOrgIdPassesIndexRoute
   '/admin/o/$orgId/plan': typeof AdminOOrgIdPlanIndexRoute
   '/admin/o/$orgId/privacy': typeof AdminOOrgIdPrivacyIndexRoute
+  '/admin/o/$orgId/rehearsal': typeof AdminOOrgIdRehearsalIndexRoute
   '/admin/o/$orgId/retention': typeof AdminOOrgIdRetentionIndexRoute
   '/admin/o/$orgId/scanning': typeof AdminOOrgIdScanningIndexRoute
   '/admin/o/$orgId/settings': typeof AdminOOrgIdSettingsIndexRoute
@@ -1338,6 +1356,7 @@ export interface FileRoutesById {
   '/admin/platform/incidents/': typeof AdminPlatformIncidentsIndexRoute
   '/admin/platform/orgs/': typeof AdminPlatformOrgsIndexRoute
   '/admin/platform/polaris-id/': typeof AdminPlatformPolarisIdIndexRoute
+  '/admin/platform/rehearsal/': typeof AdminPlatformRehearsalIndexRoute
   '/admin/platform/retention/': typeof AdminPlatformRetentionIndexRoute
   '/admin/platform/settings/': typeof AdminPlatformSettingsIndexRoute
   '/admin/platform/status/': typeof AdminPlatformStatusIndexRoute
@@ -1371,6 +1390,7 @@ export interface FileRoutesById {
   '/admin/o/$orgId/passes/': typeof AdminOOrgIdPassesIndexRoute
   '/admin/o/$orgId/plan/': typeof AdminOOrgIdPlanIndexRoute
   '/admin/o/$orgId/privacy/': typeof AdminOOrgIdPrivacyIndexRoute
+  '/admin/o/$orgId/rehearsal/': typeof AdminOOrgIdRehearsalIndexRoute
   '/admin/o/$orgId/retention/': typeof AdminOOrgIdRetentionIndexRoute
   '/admin/o/$orgId/scanning/': typeof AdminOOrgIdScanningIndexRoute
   '/admin/o/$orgId/settings/': typeof AdminOOrgIdSettingsIndexRoute
@@ -1488,6 +1508,7 @@ export interface FileRouteTypes {
     | '/admin/platform/incidents/'
     | '/admin/platform/orgs/'
     | '/admin/platform/polaris-id/'
+    | '/admin/platform/rehearsal/'
     | '/admin/platform/retention/'
     | '/admin/platform/settings/'
     | '/admin/platform/status/'
@@ -1521,6 +1542,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/passes/'
     | '/admin/o/$orgId/plan/'
     | '/admin/o/$orgId/privacy/'
+    | '/admin/o/$orgId/rehearsal/'
     | '/admin/o/$orgId/retention/'
     | '/admin/o/$orgId/scanning/'
     | '/admin/o/$orgId/settings/'
@@ -1630,6 +1652,7 @@ export interface FileRouteTypes {
     | '/admin/platform/incidents'
     | '/admin/platform/orgs'
     | '/admin/platform/polaris-id'
+    | '/admin/platform/rehearsal'
     | '/admin/platform/retention'
     | '/admin/platform/settings'
     | '/admin/platform/status'
@@ -1663,6 +1686,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/passes'
     | '/admin/o/$orgId/plan'
     | '/admin/o/$orgId/privacy'
+    | '/admin/o/$orgId/rehearsal'
     | '/admin/o/$orgId/retention'
     | '/admin/o/$orgId/scanning'
     | '/admin/o/$orgId/settings'
@@ -1778,6 +1802,7 @@ export interface FileRouteTypes {
     | '/admin/platform/incidents/'
     | '/admin/platform/orgs/'
     | '/admin/platform/polaris-id/'
+    | '/admin/platform/rehearsal/'
     | '/admin/platform/retention/'
     | '/admin/platform/settings/'
     | '/admin/platform/status/'
@@ -1811,6 +1836,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/passes/'
     | '/admin/o/$orgId/plan/'
     | '/admin/o/$orgId/privacy/'
+    | '/admin/o/$orgId/rehearsal/'
     | '/admin/o/$orgId/retention/'
     | '/admin/o/$orgId/scanning/'
     | '/admin/o/$orgId/settings/'
@@ -2356,6 +2382,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPlatformPolarisIdIndexRouteImport
       parentRoute: typeof AdminPlatformRouteRoute
     }
+    '/admin/platform/rehearsal/': {
+      id: '/admin/platform/rehearsal/'
+      path: '/rehearsal'
+      fullPath: '/admin/platform/rehearsal/'
+      preLoaderRoute: typeof AdminPlatformRehearsalIndexRouteImport
+      parentRoute: typeof AdminPlatformRouteRoute
+    }
     '/admin/platform/retention/': {
       id: '/admin/platform/retention/'
       path: '/retention'
@@ -2657,6 +2690,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminOOrgIdPrivacyRequestIdRouteImport
       parentRoute: typeof AdminOOrgIdRouteRoute
     }
+    '/admin/o/$orgId/rehearsal/': {
+      id: '/admin/o/$orgId/rehearsal/'
+      path: '/rehearsal'
+      fullPath: '/admin/o/$orgId/rehearsal/'
+      preLoaderRoute: typeof AdminOOrgIdRehearsalIndexRouteImport
+      parentRoute: typeof AdminOOrgIdRouteRoute
+    }
     '/admin/o/$orgId/retention/': {
       id: '/admin/o/$orgId/retention/'
       path: '/retention'
@@ -2909,6 +2949,7 @@ interface AdminPlatformRouteRouteChildren {
   AdminPlatformIncidentsIndexRoute: typeof AdminPlatformIncidentsIndexRoute
   AdminPlatformOrgsIndexRoute: typeof AdminPlatformOrgsIndexRoute
   AdminPlatformPolarisIdIndexRoute: typeof AdminPlatformPolarisIdIndexRoute
+  AdminPlatformRehearsalIndexRoute: typeof AdminPlatformRehearsalIndexRoute
   AdminPlatformRetentionIndexRoute: typeof AdminPlatformRetentionIndexRoute
   AdminPlatformSettingsIndexRoute: typeof AdminPlatformSettingsIndexRoute
   AdminPlatformStatusIndexRoute: typeof AdminPlatformStatusIndexRoute
@@ -2935,6 +2976,7 @@ const AdminPlatformRouteRouteChildren: AdminPlatformRouteRouteChildren = {
   AdminPlatformIncidentsIndexRoute: AdminPlatformIncidentsIndexRoute,
   AdminPlatformOrgsIndexRoute: AdminPlatformOrgsIndexRoute,
   AdminPlatformPolarisIdIndexRoute: AdminPlatformPolarisIdIndexRoute,
+  AdminPlatformRehearsalIndexRoute: AdminPlatformRehearsalIndexRoute,
   AdminPlatformRetentionIndexRoute: AdminPlatformRetentionIndexRoute,
   AdminPlatformSettingsIndexRoute: AdminPlatformSettingsIndexRoute,
   AdminPlatformStatusIndexRoute: AdminPlatformStatusIndexRoute,
@@ -2972,6 +3014,7 @@ interface AdminOOrgIdRouteRouteChildren {
   AdminOOrgIdPassesIndexRoute: typeof AdminOOrgIdPassesIndexRoute
   AdminOOrgIdPlanIndexRoute: typeof AdminOOrgIdPlanIndexRoute
   AdminOOrgIdPrivacyIndexRoute: typeof AdminOOrgIdPrivacyIndexRoute
+  AdminOOrgIdRehearsalIndexRoute: typeof AdminOOrgIdRehearsalIndexRoute
   AdminOOrgIdRetentionIndexRoute: typeof AdminOOrgIdRetentionIndexRoute
   AdminOOrgIdScanningIndexRoute: typeof AdminOOrgIdScanningIndexRoute
   AdminOOrgIdSettingsIndexRoute: typeof AdminOOrgIdSettingsIndexRoute
@@ -3026,6 +3069,7 @@ const AdminOOrgIdRouteRouteChildren: AdminOOrgIdRouteRouteChildren = {
   AdminOOrgIdPassesIndexRoute: AdminOOrgIdPassesIndexRoute,
   AdminOOrgIdPlanIndexRoute: AdminOOrgIdPlanIndexRoute,
   AdminOOrgIdPrivacyIndexRoute: AdminOOrgIdPrivacyIndexRoute,
+  AdminOOrgIdRehearsalIndexRoute: AdminOOrgIdRehearsalIndexRoute,
   AdminOOrgIdRetentionIndexRoute: AdminOOrgIdRetentionIndexRoute,
   AdminOOrgIdScanningIndexRoute: AdminOOrgIdScanningIndexRoute,
   AdminOOrgIdSettingsIndexRoute: AdminOOrgIdSettingsIndexRoute,

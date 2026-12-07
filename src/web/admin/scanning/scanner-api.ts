@@ -36,14 +36,27 @@ export function useUpdateScanner(id: string) {
   });
 }
 
+/** What a code is for: `replaces` names the device it takes over; `restore` pairs a removed one again. */
+export interface PairingMint {
+  replaces?: string;
+  restore?: boolean;
+}
+
 /** A new code replaces any live one. */
-export function useNewPairing(id: string) {
+export async function mintPairing(id: string, mint: PairingMint = {}) {
+  const p = await api.post(
+    `${base(id)}/pairing`,
+    ScannerPairingSchema,
+    mint.replaces ? { replaces: mint.replaces } : undefined,
+    mint.restore ? { query: { restore: 'true' } } : {},
+  );
+  return { ...p, code: issued(p.code), url: issued(p.url) };
+}
+
+export function useNewPairing(id: string, mint: PairingMint = {}) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async () => {
-      const p = await api.post(`${base(id)}/pairing`, ScannerPairingSchema);
-      return { ...p, code: issued(p.code), url: issued(p.url) };
-    },
+    mutationFn: () => mintPairing(id, mint),
     onSuccess: () => client.invalidateQueries({ queryKey: scanningKeys.pairing(id) }),
   });
 }
@@ -59,6 +72,10 @@ export function usePairingState(id: string, active: boolean, pollMs = PAIRING_PO
     gcTime: 0,
   });
 }
+
+/** The pairing state once, outside the poll. */
+export const getPairingState = (id: string) =>
+  api.get(`${base(id)}/pairing`, ScannerPairingStateSchema);
 
 /** Pair the admin's own browser: sets the scanner cookie here. */
 export function usePairHere(id: string) {

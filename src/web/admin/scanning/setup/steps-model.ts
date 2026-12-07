@@ -22,10 +22,13 @@ export function setupSteps(d: Draft, lines: readonly SummaryLine[]): WizardStepD
 }
 
 /** What blocks each step, a pure function of the answers; Review's comes from the plan check. */
-export function setupErrors(d: Draft, review: string | undefined) {
+export function setupErrors(d: Draft, review: string | undefined, devices?: string | undefined) {
   const out: Partial<Record<StepId, Record<string, string>>> = {};
   for (const s of STEPS) {
-    const why = s.id === 'review' ? review : stepProblem(d, s.id);
+    const why =
+      s.id === 'review'
+        ? review
+        : (stepProblem(d, s.id) ?? (s.id === 'devices' ? devices : undefined));
     if (why) out[s.id] = { [s.id]: why };
   }
   return out;

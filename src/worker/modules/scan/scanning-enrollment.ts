@@ -1,3 +1,4 @@
+import type { NfcReaderSettings } from '../../../shared/contracts/nfc-reader.ts';
 import type { ScannerSettings } from '../../../shared/contracts/scan.ts';
 import { type AdmitsInput, admitsOf } from '../../../shared/contracts/scanners.ts';
 import type { ScanDeviceOverrides } from '../../../shared/contracts/scanning-sessions.ts';
@@ -14,6 +15,7 @@ export interface DeviceEnrollment {
   surface: StoredSurface;
   overrides: ScanDeviceOverrides;
   input?: 'auto' | 'touch' | 'keys';
+  nfcReader?: NfcReaderSettings;
   deviceKey?: string;
 }
 
@@ -65,6 +67,7 @@ export function addEnrollment(
     effectiveSurface: surface === 'auto' ? 'phone' : surface,
     overrides: enrollment?.overrides ?? {},
     inputMode: enrollment?.input,
+    nfcReader: enrollment?.nfcReader,
     adminUserId: input.adminUserId,
     deviceKey: enrollment?.deviceKey ?? (input.adminUserId ? id : undefined),
   });

@@ -6,6 +6,12 @@ import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type TenantPassWrite, tenantAuthorityOf } from '../passes/http.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
+import {
+  type CancelledJob,
+  cancelJobsOnDeviceChange,
+  ringCancelledJobs,
+  TAG_JOB_TABLE,
+} from './device-job-cancel.ts';
 import { DEFAULT_SETTINGS } from './dto-console.ts';
 import { TERMINAL_TTL_MS } from './pairing-token.ts';
 import {
@@ -22,7 +28,7 @@ import { addScannerInsert } from './repo-scanners.ts';
 import { SCANNER_CODES } from './scanners.ts';
 
 const PURPOSE: ScanPurpose = 'org_mode.scan.scanner.create';
-const TERMINAL_TABLES = ['scanners', 'scanner_templates', 'developer_sandboxes'];
+const TERMINAL_TABLES = ['scanners', 'scanner_templates', 'developer_sandboxes', TAG_JOB_TABLE];
 
 const LOG_WINDOW_MS = 60_000;
 const MAX_TRACKED = 1000;
@@ -119,7 +125,18 @@ export async function ensureSandboxTerminal(
       target: id,
     });
     // One that is expired (or not the one the sandbox names) still holds the name: it goes in the same grant.
-    if (held) addScannerRevoke(g, held.id, now);
+    let cancelled: CancelledJob[] = [];
+    if (held) {
+      cancelled = await cancelJobsOnDeviceChange(
+        ctx,
+        g,
+        orgId,
+        'test',
+        [held.id],
+        'DEVICE_REVOKED',
+      );
+      addScannerRevoke(g, held.id, now);
+    }
     addScannerInsert(g, {
       id,
       kind: 'terminal',
@@ -153,7 +170,9 @@ export async function ensureSandboxTerminal(
       // A racing call made it first: theirs stands.
       const winner = await heldTerminal(db, orgId);
       if (!winner || winner.id === held?.id) throw error;
+      return;
     }
+    await ringCancelledJobs(ctx, cancelled);
   } catch (error) {
     // A grant that keeps failing is logged once per caller and window, not on every call.
     const who = caller.kind === 'api_key' ? caller.keyId : orgId;

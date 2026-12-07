@@ -31,16 +31,21 @@ public class TagSessionTest {
         @Override public void lost(String session) { events.add("lost:" + session); }
         @Override public void reader(boolean on) { readerOn = on; }
         @Override public void deadline(long atMs) { deadline = atMs; }
+        @Override public void verify(String opId, String session, String holdId, String intent, String uid, long seq) {
+            asked.add(holdId + ":" + intent + ":" + uid); lastSeq = seq;
+        }
     };
+    private final List<String> asked = new ArrayList<>();
+    private long lastSeq;
     private final TagSession session = new TagSession(out, () -> now, () -> "minted-1");
     private final List<String> sent = new ArrayList<>();
     private byte[] reply = {(byte) 0x90, 0};
     private boolean fail;
     private Runnable during = () -> { };
     private final TagSession.Link link = apdu -> {
+        if (ApduAllowList.hex(apdu).equals("9060000000")) return new byte[] {0x6D, 0};
         during.run();
         if (fail) throw new IOException("gone");
-        if (ApduAllowList.hex(apdu).equals("9060000000")) return new byte[] {0x6D, 0};
         sent.add(ApduAllowList.hex(apdu));
         return reply;
     };
@@ -52,10 +57,21 @@ public class TagSessionTest {
         assertTrue(readerOn);
     }
 
-    private void hold(String intent, long expiresInMs) {
+    /** A held tag whose hold the shell has not fetched yet. */
+    private void unverified(String intent, long expiresInMs) {
         arm(intent, expiresInMs);
         assertTrue(session.found(tag, link, "ntag213", 18));
         assertEquals("minted-1", minted);
+    }
+
+    private static TagHold.Verdict verdict(TagLock lock, String purpose, long expiresAt) {
+        return new TagHold.Verdict(null, lock, expiresAt, purpose, null);
+    }
+
+    /** A held tag whose hold verified, with no lock. */
+    private void hold(String intent, long expiresInMs) {
+        unverified(intent, expiresInMs);
+        if (!intent.equals("read")) session.holdResult("minted-1", lastSeq, verdict(TagLock.NONE, null, WALL + expiresInMs), WALL);
     }
 
     @Test public void holdOver100CharactersIsRefused() {
@@ -139,12 +155,12 @@ public class TagSessionTest {
     }
 
     @Test public void clsFFFramesNeverReachTheCard() {
-        hold("read", 60_000);
         for (String frame : List.of("FFCA000000", "FFB0000410", "FFD600040401020304")) {
+            hold("read", 60_000);
             session.apdus("a1", "minted-1", List.of(frame));
             assertTrue(sent.isEmpty());
             assertTrue(refusals.get(refusals.size() - 1));
-            assertEquals(TagSession.State.HELD, session.state());
+            assertEquals("a refusal ends a read session", TagSession.State.IDLE, session.state());
         }
     }
 
@@ -322,6 +338,8 @@ public class TagSessionTest {
         arm("write", 60_000);
         assertNull(session.claim("s1")); // waiting
         session.found(tag, link, "ntag213", 18);
+        assertNull(session.claim("minted-1")); // the hold is not verified yet
+        session.holdResult("minted-1", lastSeq, verdict(TagLock.NONE, null, WALL + 60_000), WALL);
         assertNull(session.claim("s1")); // the op id is not the minted one
         TagSession.Claim claim = session.claim("minted-1");
         assertEquals("ntag213", claim.chip());

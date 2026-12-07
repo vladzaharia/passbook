@@ -1,6 +1,14 @@
 import { defaultNfcReaderSettings } from '../../shared/contracts/nfc-reader.ts';
 import type { KioskView } from '../../shared/contracts/scan-kiosk.ts';
-import { CONFIG, fresh, T0, WALKIN_CONFIG } from './kiosk/fixtures.test-support.ts';
+import {
+  CONFIG,
+  fresh,
+  SCREEN_CAMERA_ONLY,
+  SCREEN_EMPTY,
+  SCREEN_INFO,
+  T0,
+  WALKIN_CONFIG,
+} from './kiosk/fixtures.test-support.ts';
 import { emptyDraft } from './kiosk/reduce-walkin.ts';
 import { KioskStage } from './kiosk/screens/kiosk-stage.tsx';
 import type { KioskState } from './kiosk/types.ts';
@@ -181,9 +189,32 @@ export const STAFF_CASES: Record<string, () => KioskState> = {
   'staff-menu-paused': () => ({ ...staff(MENU), halt: 'paused' }),
 };
 
+type Approval = Extract<KioskState['screen'], { s: 'approve' }>['approval'];
+const approve = (approval: Approval): KioskState => ({
+  ...fresh(),
+  lastRefusal: T0 - 5000,
+  lastRefusalId: 'sc1',
+  screen: { s: 'approve', approval, busy: false, error: null, refusals: 0, touchedAt: T0 },
+});
+const GRANT = { grant: 'g1', expiresAt: T0 + 60_000 };
+
+/** The manager's approval sheet: the details, and the PIN pad a Low badge asks for. */
+export const APPROVE_CASES: Record<string, () => KioskState> = {
+  'approve-details': () =>
+    approve({
+      ...GRANT,
+      staff: { name: 'Jamie K.' },
+      guest: { name: 'Sam P.', passType: 'Day pass', reason: 'full' },
+    }),
+  'approve-pin': () => approve({ ...GRANT, needsPin: true }),
+};
+
 /** Every K10a screen, from a core state. */
 export const KIOSK_CASES: Record<string, () => KioskState> = {
   attract: () => fresh(),
+  accepted: () => fresh({ ...CONFIG, screen: SCREEN_INFO }),
+  'accepted-none': () => fresh({ ...CONFIG, screen: SCREEN_EMPTY }),
+  'accepted-camera': () => fresh({ ...CONFIG, screen: SCREEN_CAMERA_ONLY }),
   nfc: () => fresh({ ...CONFIG, nfcReader: { ...defaultNfcReaderSettings('kiosk'), use: true } }),
   few: () =>
     fresh({
@@ -217,7 +248,14 @@ const controller = {
   dispatch: noop,
   read: noop,
   askAdmit: () => true,
-  staff: { lookup: done, admit: done, pause: done, resume: done, exit: done } as never,
+  staff: {
+    lookup: done,
+    admit: done,
+    pause: done,
+    resume: done,
+    exit: done,
+    unsent: async () => 3,
+  } as never,
 };
 
 const ALL = { lookup: true, code: true, walkin: true, help: true };
@@ -237,6 +275,7 @@ export function KioskVisual({ name }: { name: string }) {
       PANEL_CASES[base] ??
       WALKIN_CASES[base] ??
       STAFF_CASES[base] ??
+      APPROVE_CASES[base] ??
       KIOSK_CASES.attract
     )?.() ?? fresh();
   return (

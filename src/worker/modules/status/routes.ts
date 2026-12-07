@@ -7,7 +7,7 @@ import {
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { statusIncidentRoutes } from './routes-incidents.ts';
-import { getStatus, listWorkflowRuns } from './service.ts';
+import { getStatus, listWorkflowRuns, statusFor } from './service.ts';
 
 export const statusRoutes = createRouter();
 
@@ -24,7 +24,9 @@ register(
   },
   async (c) => {
     const { fresh } = c.req.valid('query');
-    return c.json(await getStatus(serviceContext(c), { fresh: fresh === '1' }));
+    const auth = c.var.auth;
+    const status = await getStatus(serviceContext(c), { fresh: fresh === '1' });
+    return c.json(statusFor(status, auth?.kind === 'api_key' && auth.orgId === null));
   },
 );
 register(
@@ -38,6 +40,11 @@ register(
     query: CursorQuerySchema,
     response: WorkflowRunListSchema,
   },
-  async (c) => c.json(await listWorkflowRuns(serviceContext(c))),
+  async (c) => {
+    const auth = c.var.auth;
+    return c.json(
+      await listWorkflowRuns(serviceContext(c), auth?.kind === 'api_key' && auth.orgId === null),
+    );
+  },
 );
 statusRoutes.route('/', statusIncidentRoutes);

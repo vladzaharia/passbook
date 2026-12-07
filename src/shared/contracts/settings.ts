@@ -4,8 +4,8 @@ import { strictEmail } from '../email.ts';
 import { checkFromName } from '../email-from-name.ts';
 import { DATA_CLASSES, type RetentionClass } from '../privacy/data-classes.ts';
 import { DEFAULT_TIME_ZONE } from '../time-zone.ts';
+import { AcceptedCodesSchema } from './accepted-codes.ts';
 import {
-  AccessMinimumSchema,
   AssuranceLevelSchema,
   DEFAULT_MINIMUMS,
   OVERRIDE_BUDGET,
@@ -22,6 +22,7 @@ import {
 } from './quotes.ts';
 import { TimeZoneSchema } from './scan-base.ts';
 import { ScanApprovalPinModeSchema } from './scan-help.ts';
+import { NOTE_SUGGESTION_CAP, NoteSchema } from './scan-history.ts';
 
 export {
   SettingEntrySchema,
@@ -122,7 +123,7 @@ export const PlatformSettingsSchema = z.object({
   'retention.photosMaxDays': maxDays('photos'),
   'retention.importsMaxDays': maxDays('imports'),
   'retention.webhooksMaxDays': maxDays('webhooks'),
-  /** Pass assistant kill switch. Off hides every entry point and stops running runs at the next call. */
+  /** Ask Buddy kill switch. Off hides every entry point and stops running runs at the next call. */
   'ai.enabled': z.boolean().default(true),
   /** US dollars the assistant may spend a month, in the platform zone. The provider-side limit is the backstop. */
   'ai.monthlyBudgetUsd': z.number().int().min(0).max(2000).default(190),
@@ -151,6 +152,8 @@ export const OrgSettingsSchema = z.object({
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/)
     .optional(),
+  /** LiveCode colours: Foil Run, or the brand colours (needs `brand.liveCode`). Unset: Foil Run. */
+  'branding.liveCode': z.enum(['foil', 'brand']).optional(),
   'support.email': z
     .string()
     .max(254)
@@ -209,13 +212,18 @@ export const OrgSettingsSchema = z.object({
   /** Minimum assurance level to sign in and to approve. Lowering needs a step-up (`POLICY_STEP_UP`). */
   'scan.levels.signIn': AssuranceLevelSchema.default(DEFAULT_MINIMUMS.signIn),
   'scan.levels.approve': AssuranceLevelSchema.default(DEFAULT_MINIMUMS.approve),
-  'scan.levels.access': AccessMinimumSchema.default('low'),
+  /** The org default of accepted codes (`accepted-codes.ts`). Unset: all five. Adding a kind needs a step-up. */
+  'scan.acceptedCodes': AcceptedCodesSchema.optional(),
   /** In-person overrides: `dynamic` needs a rolling code or Secure NFC. */
   'scan.overrideFactor': OverrideFactorSchema.default('any'),
   /** In-person overrides one Manager may approve an hour. */
   'scan.overrideBudgetPerHour': OverrideBudgetSchema.default(OVERRIDE_BUDGET.default),
   /** Whether approving on a scanner asks for a PIN (D29): every time, only on Shared devices (default), or never. */
   'scan.approvalPin': ScanApprovalPinModeSchema.default('shared'),
+  /** One-tap chips on the scanner's note sheet. */
+  'scan.noteSuggestions': z.array(NoteSchema).max(NOTE_SUGGESTION_CAP).default([]),
+  /** The frame around a scan result on scanners; a scanner or setup may override it. */
+  'scan.resultFrame': z.boolean().default(true),
   /** Holder pages and emails use the pass logo as the web logo. Unset: on while there is no web logo. */
   'branding.webLogoSameAsLogo': z.boolean().optional(),
   /** Opt-in: the buddy sits on the pass email's card, as in the sign-in email. */

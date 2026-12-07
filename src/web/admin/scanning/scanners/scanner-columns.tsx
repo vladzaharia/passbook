@@ -5,6 +5,7 @@ import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import { Badge, RowLink, StatusPill } from '@/web/ui/index.ts';
 import { ModePill } from '@/web/ui/layout/mode-pill.tsx';
 import { RelTime } from '../../../ui/rel-time.tsx';
+import { DeviceKindMark } from '../device-kind-mark.tsx';
 import { acceptsText, scannerStatus } from './labels.ts';
 
 /** The second line under a name: what paired, or that nothing has. */
@@ -12,7 +13,7 @@ export const deviceLine = (s: ScannerDto): string =>
   s.adminSession
     ? `Admin · ${s.adminUser?.name ?? 'No owner'}`
     : s.deviceRole === 'customer'
-      ? 'Customer display'
+      ? 'Marquee'
       : s.deviceRole === 'monitor'
         ? 'Desk monitor'
         : s.kind === 'terminal'
@@ -21,6 +22,7 @@ export const deviceLine = (s: ScannerDto): string =>
 
 export function scannerColumns(
   now: number,
+  zone: string,
   eventName: (id: string) => string | undefined,
   session: (id: string | undefined) => { id: string; name: string; orgId: string } | undefined,
   staffName: (id: string) => string | undefined = () => undefined,
@@ -50,7 +52,12 @@ export function scannerColumns(
       header: 'Kind',
       id: 'kind',
       meta: { hideBelow: 'md', stackHidden: true, nowrap: true },
-      cell: ({ row }) => SCAN_HELP_COPY.kind[row.original.deviceRole],
+      cell: ({ row }) => (
+        <span className="inline-flex items-center gap-1.5">
+          <DeviceKindMark kind={row.original.deviceRole} mono />
+          {SCAN_HELP_COPY.kind[row.original.deviceRole]}
+        </span>
+      ),
     },
     {
       header: 'Owner',
@@ -137,7 +144,7 @@ export function scannerColumns(
         row.original.lastSeenAt === null ? (
           <span className="text-fg-muted">Never</span>
         ) : (
-          <RelTime at={row.original.lastSeenAt} now={now} />
+          <RelTime at={row.original.lastSeenAt} now={now} zone={zone} />
         ),
     },
   ];

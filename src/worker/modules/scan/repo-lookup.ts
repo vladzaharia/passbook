@@ -57,6 +57,8 @@ export interface Candidate extends CredentialTombstoneSnapshot {
   hasPhoto?: boolean;
   /** The pass is in a bundle, read with the pass: act answers carry it so the door asks for the members only then. */
   inBundle?: boolean;
+  /** The pass has a sealed rolling seed, read with the pass so the door's static-code refusal costs no trip. */
+  rollingOn?: boolean;
   /** Whether a pass override, a template policy or an org block can change the defaults; absent: unknown. */
   channelRules?: boolean;
   /** The credential a code input matched on; absent for a pass id or a tag. */
@@ -143,6 +145,7 @@ const PROJECTION = `${RACE_CANDIDATE_READ} SELECT p.*, snapshot.pass_json AS pas
         AND cs.key='channels.blocked' AND cs.value NOT IN ('[]','null'))) AS channel_rules,
     ${channelEpochSql('p.org_id', 'p.mode')} AS channel_epoch,
     EXISTS(SELECT 1 FROM bundle_passes bpx WHERE bpx.pass_id=p.id) AS in_bundle,
+    EXISTS(SELECT 1 FROM pass_rolling rl WHERE rl.org_id=p.org_id AND rl.mode=p.mode AND rl.pass_id=p.id) AS rolling_on,
     (SELECT rules FROM pass_check_in c WHERE c.org_id=p.org_id AND c.pass_id=p.id) AS check_in_rules,
     photo.version AS asset_photo_version, photo.r2_key AS asset_photo_key,
     photo.sha1 AS asset_photo_sha1, photo.include_in_pass AS asset_photo_included,
@@ -179,6 +182,8 @@ const JOINS = `JOIN credential_ref_keyset credential_keyset ON credential_keyset
     AND snapshot_active.version=COALESCE(ar.version,legacy.version)`;
 
 const ELIGIBLE = `p.deleted_at IS NULL AND p.test_data_quarantined = 0
+    AND (p.mode = 'live' OR NOT EXISTS(SELECT 1 FROM scan_practice_passes spp
+      WHERE spp.pass_id = p.id AND spp.archived_at IS NOT NULL))
     AND EXISTS(SELECT 1 FROM templates ot WHERE ot.id=p.template_id
       AND (ot.org_id IS NULL OR ot.org_id=p.org_id) AND ot.status!='deleted')
     AND (p.release_id IS NULL OR (${issuedReleasePredicateSql(
@@ -307,9 +312,15 @@ export async function candidatesByScopes(
   return candidates;
 }
 
-export async function candidateById(db: Db, orgId: string, id: string): Promise<Candidate | null> {
+export async function candidateById(
+  db: Db,
+  orgId: string,
+  id: string,
+  mode?: 'live' | 'test',
+): Promise<Candidate | null> {
   const row = await byIdStmt(db, orgId, id).first<Raw>();
-  return row ? toCandidate(row) : null;
+  const candidate = row ? toCandidate(row) : null;
+  return candidate && mode && candidate.pass.mode !== mode ? null : candidate;
 }
 
 /** The ids of a search page, as a subquery for statements that read the page's passes. */

@@ -37,7 +37,7 @@ export async function undoOnScanner(
     const g = scanWriteGrant(ctx, actor, {
       purpose: 'org_mode.scan.tag.unbind',
       now,
-      codes: { stale: 'TAG_HOLDER_CHANGED' },
+      codes: { stale: 'TAG_HOLDER_CHANGED', lineage: 'TAG_HOLDER_CHANGED' },
       tables: TABLES,
     });
     endBinding(g, row, 'undo', by, now);
@@ -45,7 +45,8 @@ export async function undoOnScanner(
     if (row.clearedLostAt !== null)
       g.update('nfc_tags', {
         set: { lost_at: row.clearedLostAt, lost_by: row.clearedLostBy ?? 'unknown' },
-        where: { id: row.tagId },
+        where: { id: row.tagId, lost_at: null },
+        require: 'one',
       });
     grantedAudit(g, ctx, {
       orgId: actor.orgId,

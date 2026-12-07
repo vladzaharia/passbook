@@ -2,6 +2,7 @@ package im.plrs.passbook.reader.protocol;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import im.plrs.passbook.reader.protocol.ApduAllowList.Intent;
@@ -85,6 +86,7 @@ public final class Ev2ZeroKeyTest {
         Rig rig = new Rig(true);
         rig.arm(Intent.PROGRAM);
         rig.card.poll(true);
+        rig.slot.sent.clear();
         rig.slot.answers.put("9071000002000000", hex(encrypt(key, rndB)) + "91AF");
         return rig;
     }
@@ -113,14 +115,21 @@ public final class Ev2ZeroKeyTest {
         assertTrue(rig.card.open());
     }
 
-    @Test public void partTwoWithoutAChallengeIsNotJudged() throws Exception {
+    @Test public void partTwoWithoutAChallengeIsRefused() throws Exception {
         byte[] rndB = seq(0), rndA = seq(0x40);
         Rig rig = new Rig(true);
         rig.arm(Intent.PROGRAM);
         rig.card.poll(true);
+        rig.slot.sent.clear();
         rig.send("a1", "90AF000020" + hex(encrypt(ZERO, concat(rndA, rotl(rndB)))) + "00");
-        assertFalse(rig.out.lastRefused);
-        assertEquals(1, rig.slot.sent.size());
+        assertTrue(rig.out.lastRefused);
+        assertEquals(0, rig.slot.sent.size());
+    }
+
+    @Test public void aNon16ByteAnswerToEitherAuthenticationStoresTheMarker() {
+        String odd = "33".repeat(17) + "91AF";
+        assertSame(Ev2ZeroKey.UNJUDGED, Ev2ZeroKey.challengeOf("9071000002000000", odd));
+        assertSame(Ev2ZeroKey.UNJUDGED, Ev2ZeroKey.challengeOf("90AA0000010000", odd));
     }
 
     /** Steps grouped into apdu ops: a step with batch true joins the op before it. */
@@ -157,9 +166,11 @@ public final class Ev2ZeroKeyTest {
             }, () -> 5_000L, () -> "m1");
             assertTrue(name, session.start("s1", "program", "hold", 61_000L, false, 20_000, 1_000L));
             assertTrue(name, session.found(new NdefReader.Tag("04aabbcc", false, "a", null), apdu -> {
+                if (ApduAllowList.hex(apdu).equals("9060000000")) return new byte[] {0x6D, 0};
                 sent.add(ApduAllowList.hex(apdu));
                 return unhex(answers.remove(0));
             }, "ntag213", 18));
+            session.holdResult("m1", 2, new TagHold.Verdict(null, TagLock.NONE, 61_000L, null, null), 1_000L);
             for (List<JSONObject> op : ops(c.getJSONArray("steps"))) {
                 int before = sent.size(), expected = 0;
                 List<String> apdus = new ArrayList<>();

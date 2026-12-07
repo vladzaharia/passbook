@@ -1,3 +1,4 @@
+import type { OrgBrand } from '../../../shared/contracts/brand.ts';
 import { PublicBundlePassParamSchema } from '../../../shared/contracts/bundles.ts';
 import { passDevice } from '../../../shared/device.ts';
 import { normalize } from '../../../shared/pass-view/index.ts';
@@ -5,6 +6,7 @@ import { stateWordOption } from '../../../shared/state-word.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { AppError } from '../../platform/errors.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
+import { errorSeen } from '../../ssr/error-response.ts';
 import { requestTheme } from '../../ssr/head.ts';
 import { renderNotFoundPage, renderPassPage } from '../../ssr/pass-page.tsx';
 import { orgBrandOf } from '../orgs/brand.ts';
@@ -36,6 +38,7 @@ export function registerMemberPage(router: ReturnType<typeof createRouter>) {
     async (c) => {
       const ctx = svc(c);
       const theme = requestTheme(c);
+      let brand: OrgBrand | undefined;
       try {
         const p = c.req.valid('param');
         const bundle = await bundleForToken(ctx, p.token);
@@ -55,6 +58,7 @@ export function registerMemberPage(router: ReturnType<typeof createRouter>) {
         const base = `/b/${p.token}/${pass.id}`;
         const live = canPresent(pass, model.passJson, ctx.clock.now()) && !model.removal;
         const providers = live ? await bundleWalletProviders(ctx, pass) : [];
+        brand = await orgBrandOf(ctx, pass.orgId, pass.brandId);
         const html = renderPassPage({
           view,
           passJson: model.passJson,
@@ -63,7 +67,7 @@ export function registerMemberPage(router: ReturnType<typeof createRouter>) {
           nonce: c.var.nonce,
           theme,
           orgName: view.organizationName || model.orgName,
-          brand: await orgBrandOf(ctx, pass.orgId, pass.brandId),
+          brand,
           orgLabel: model.orgName,
           passTitle: pass.displayTitle ?? view.description ?? model.orgName,
           downloadHref: live && model.channels.effective.apple.on ? `${base}/pass.pkpass` : null,
@@ -87,10 +91,13 @@ export function registerMemberPage(router: ReturnType<typeof createRouter>) {
         return new Response(html, { headers: PAGE_HEADERS });
       } catch (error) {
         if (error instanceof AppError && error.status === 404)
-          return new Response(renderNotFoundPage(c.var.nonce, theme, { what: 'bundle' }), {
-            status: 404,
-            headers: PAGE_HEADERS,
-          });
+          return new Response(
+            renderNotFoundPage(c.var.nonce, theme, { what: 'bundle', brand, ...errorSeen(c) }),
+            {
+              status: 404,
+              headers: PAGE_HEADERS,
+            },
+          );
         throw error;
       }
     },

@@ -3,7 +3,7 @@ import type { ServiceContext } from '../../../platform/service-context.ts';
 import { auditStmt } from '../../audit/repo.ts';
 import type { AuditEntry } from '../../audit/types.ts';
 import { platformInviteStands } from '../repo-key-creator.ts';
-import { columns, type NewOrgSpec, type PlatformRow } from './repo-platform-row.ts';
+import { columns, type MoreOrg, type NewOrgSpec, type PlatformRow } from './repo-platform-row.ts';
 
 export type { PlatformRow } from './repo-platform-row.ts';
 
@@ -132,11 +132,16 @@ export interface NewPlatform {
   groups: readonly string[];
   developer: boolean;
   personal: boolean;
+  platformAdmin?: boolean;
   name?: string | null;
   support?: boolean;
   /** Existing org: the paired org invitation, inserted before this row. */
   orgInvitationId?: string | null;
   newOrg?: NewOrgSpec | null;
+  /** The first org also links the person as scan staff. */
+  orgStaff?: boolean;
+  /** The orgs past the first. */
+  moreOrgs?: readonly MoreOrg[];
   createdByUser: string | null;
   createdByKey: string | null;
   now: number;
@@ -159,9 +164,9 @@ export async function insertPlatform(
   await batch(db, [
     stmt(
       db,
-      `INSERT INTO platform_invitations (id, email, token_hash, groups, developer, personal, name, support,
-         org_invitation_id, new_org, created_by_user, created_by_key, created_at, expires_at, claim_until)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO platform_invitations (id, email, token_hash, groups, developer, personal, platform_admin, name, support,
+         org_invitation_id, new_org, org_staff, more_orgs, created_by_user, created_by_key, created_at, expires_at, claim_until)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         n.id,
         n.email,
@@ -169,10 +174,13 @@ export async function insertPlatform(
         JSON.stringify(n.groups),
         n.developer ? 1 : 0,
         n.personal ? 1 : 0,
+        n.platformAdmin ? 1 : 0,
         n.name ?? null,
         n.support ? 1 : 0,
         n.orgInvitationId ?? null,
         n.newOrg ? JSON.stringify(n.newOrg) : null,
+        n.orgStaff ? 1 : 0,
+        n.moreOrgs?.length ? JSON.stringify(n.moreOrgs) : null,
         n.createdByUser,
         n.createdByKey,
         n.now,
@@ -249,9 +257,10 @@ export async function orgSlugTaken(
   const row = await first<{ ok: number }>(
     db,
     `SELECT 1 AS ok WHERE EXISTS (SELECT 1 FROM orgs WHERE slug = ?)
-       OR EXISTS (SELECT 1 FROM platform_invitations WHERE json_extract(new_org, '$.slug') = ?
+       OR EXISTS (SELECT 1 FROM platform_invitations WHERE (json_extract(new_org, '$.slug') = ?
+         OR EXISTS (SELECT 1 FROM json_each(more_orgs) j WHERE json_extract(j.value, '$.slug') = ?))
          AND accepted_at IS NULL AND revoked_at IS NULL AND id IS NOT ?)`,
-    [slug, slug, replacing],
+    [slug, slug, slug, replacing],
   );
   return row !== null;
 }

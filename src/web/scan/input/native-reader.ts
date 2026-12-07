@@ -17,6 +17,7 @@ import {
   type ReaderOutcome,
   type ReadResult,
 } from './native-settle.ts';
+import { nfcOff } from './nfc-preference.ts';
 import type { RawRead } from './types.ts';
 
 /** The bridge versions this page speaks. The app answers `ready` with the highest it shares. */
@@ -39,7 +40,8 @@ type CustomerDisplayStatus =
 /** Receipt is acknowledged at once (`scanAck`); acceptance only after this exact read receives a server verdict. */
 export function connectNativeReader(
   options: {
-    read(read: RawRead): ReadResult;
+    /** A read the rescan must stamp first answers once it has. */
+    read(read: RawRead): ReadResult | Promise<ReadResult>;
     /** Run the page's answer step on the current state: a verdict reached during `read` is owed now. */
     settleNow?(): void;
     cancelled(inputId: string): void;
@@ -97,7 +99,15 @@ export function connectNativeReader(
   /** `revise` and `dropped` go only to an app that listed `scanSettle`; others get today's answers. */
   const settles = () => version >= 2 && appAcks && appSettles;
   const settle = createNativeSettle(send, settles);
-  const answerRead = (nativeId: string, result: ReadResult) => {
+  const answerRead = (nativeId: string, pending: ReadResult | Promise<ReadResult>) => {
+    if (pending instanceof Promise) {
+      void pending.then(
+        (r) => answerRead(nativeId, r),
+        () => sendResult(nativeId, 'error'),
+      );
+      return;
+    }
+    const result = pending;
     if ('error' in result) sendResult(nativeId, 'error');
     else if ('drop' in result) settle.dropNative(nativeId, result.drop);
     else {
@@ -164,6 +174,8 @@ export function connectNativeReader(
       return;
     }
     if (readers?.handle(message) || shell.handle(message)) return;
+    // A read already in flight keeps its own verdict; the toggle stays tappable.
+    if (message.event === 'busy') return;
     if (message.event !== 'scan') {
       logNativeCode('scan.native_shell_unknown_event');
       return;
@@ -254,7 +266,9 @@ export function connectNativeReader(
     },
     /** A buzz at the negotiated version. */
     haptic,
-    start: () => send({ op: 'start', ...formats() }),
+    /** An NFC the person turned off sends `stop` with the same formats, so a page `start` never restarts it. */
+    start: () =>
+      send({ op: tagFormats && version >= 2 && nfcOff() ? 'stop' : 'start', ...formats() }),
     /** The verdict for a tracked read: `result` once, then `revise` when it changes. */
     result: settle.answer,
     /** End a tracked read that got no verdict. */

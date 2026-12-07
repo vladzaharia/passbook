@@ -1,6 +1,7 @@
 import { AppError, ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getDeps } from './deps.ts';
+import { effectiveOnMissing } from './on-missing-policy.ts';
 import { validEpochNumbers } from './record-epochs.ts';
 import { releaseBlockCode } from './record-issuance.ts';
 import type { Applied } from './records.ts';
@@ -104,15 +105,16 @@ export async function markIncomingMissing(
   preserveBinding: boolean,
 ): Promise<Applied> {
   if (!snapshot) return { outcome: 'unlinked' };
-  if (conn.onMissing === 'keep') return markIncomingSynced(sctx, snapshot, pass, now, nextSyncAt);
+  const onMissing = effectiveOnMissing(conn);
+  if (onMissing === 'keep') return markIncomingSynced(sctx, snapshot, pass, now, nextSyncAt);
   try {
-    const result = await getDeps().markPassMissing(sctx, snapshot, conn.onMissing);
+    const result = await getDeps().markPassMissing(sctx, snapshot, onMissing);
     const fence = mutationFence(result, snapshot, pass, preserveBinding);
     if (fence) return fence;
     return {
       outcome: 'missing',
       version: result.version,
-      status: conn.onMissing === 'void' ? 'voided' : 'active',
+      status: onMissing === 'void' ? 'voided' : 'active',
       identityId: result.identityId,
       credentialGeneration: result.credentialGeneration,
       lifecycleGeneration: result.lifecycleGeneration,

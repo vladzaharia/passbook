@@ -20,7 +20,7 @@ import { AssignCard, type AssignCardContext, toneOf } from './assign-card.tsx';
 import { AssignDock } from './assign-dock.tsx';
 import { TAG_EXTRA_COPY } from './copy.ts';
 import { TagProp } from './tag-prop.tsx';
-import { canTapToRead, type TagReader, tagReaderOf } from './tag-reader.ts';
+import { type TagReader, tagReaderOf } from './tag-reader.ts';
 import { tagsPortOf } from './tags-port.ts';
 
 type Role = 'door' | 'desk' | 'manager';
@@ -43,8 +43,6 @@ export interface TagUi {
   layer: ReactNode;
   /** The menu item: absent when this scanner cannot assign. */
   menu: { offline: boolean; onSelect: () => void } | null;
-  /** Door on an iPhone: the button that opens the system reader. */
-  tapToRead: (() => void) | null;
   /** On a result card: Add tag, and Assign tag for an unknown one. */
   addTag: (() => void) | null;
   assignUnknown: (() => void) | null;
@@ -272,6 +270,7 @@ export function useTagUi({
           readTag: tapRead,
           startNfc,
           lookUp: () => openLookup(true),
+          ...(strip?.bindingId ? { undo: () => dispatch({ type: 'assign.undo' }) } : {}),
         }}
       />
     ) : null,
@@ -284,7 +283,6 @@ export function useTagUi({
     onUndo: strip?.bindingId ? () => dispatch({ type: 'assign.undo' }) : null,
     layer,
     menu: canAssign ? { offline: !s.online, onSelect: () => open(null) } : null,
-    tapToRead: reader.kind === 'sheet' && device && canTapToRead(reader) && !a ? tapRead : null,
     addTag: isDeskResult && known ? () => open(known) : null,
     assignUnknown:
       canAssign && outcome && input?.tag && outcome.outcome.reason === 'not_found'

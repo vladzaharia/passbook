@@ -4,6 +4,7 @@ import { SCAN_HELP_COPY } from '@/shared/copy/scan-help.ts';
 import { DEVICE_KIND_LABELS, SCAN_SURFACE_LABELS } from '@/shared/scan-surfaces.ts';
 import { Badge, Button, Card, CardBody, StatusPill } from '@/web/ui/index.ts';
 import { RelTime, useNow } from '../../../ui/rel-time.tsx';
+import { DeviceKindMark } from '../device-kind-mark.tsx';
 import { DeviceTypeStatus } from './device-type-status.tsx';
 import { SURFACE_ICON } from './surface-picker.tsx';
 
@@ -12,6 +13,7 @@ export function DeviceCard({
   stopped = false,
   canManage,
   ownerName,
+  zone,
   onConfigure,
 }: {
   device: ScanningDevice;
@@ -20,6 +22,8 @@ export function DeviceCard({
   canManage: boolean;
   /** Who a Personal device belongs to. */
   ownerName?: string;
+  /** Times read in this org's zone. */
+  zone?: string;
   onConfigure: () => void;
 }) {
   const Icon =
@@ -82,7 +86,10 @@ export function DeviceCard({
                     ? 'Offline'
                     : 'Needs pairing'}
           </StatusPill>
-          <Badge>{SCAN_HELP_COPY.kind[device.deviceRole]}</Badge>
+          <Badge>
+            <DeviceKindMark kind={device.deviceRole} size={14} />
+            {SCAN_HELP_COPY.kind[device.deviceRole]}
+          </Badge>
           {device.deviceRole === 'scan' ? (
             <Badge>
               {device.ownership === 'personal'
@@ -104,7 +111,7 @@ export function DeviceCard({
             ) : null}
             {device.lastSeenAt ? (
               <p>
-                Last seen <RelTime at={device.lastSeenAt} now={now} />
+                Last seen <RelTime at={device.lastSeenAt} now={now} zone={zone} />
               </p>
             ) : null}
             {overrides ? (
@@ -115,7 +122,7 @@ export function DeviceCard({
             ) : null}
           </div>
         ) : null}
-        <DeviceTypeStatus device={device} />
+        <DeviceTypeStatus device={device} zone={zone} />
         <Button
           variant="outline"
           size="sm"

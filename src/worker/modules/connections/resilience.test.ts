@@ -261,6 +261,17 @@ describe('run listing', () => {
     const next = await listRuns(kit.env.DB, dto.id, { limit: 2, cursor: 'sync-x-1' });
     expect(next.map((r) => r.id)).toEqual(['sync-x-admin-9']);
   });
+
+  it("does not page from another connection's run", async () => {
+    const dto = await createDemo(kit);
+    const other = await createDemo(kit);
+    await run(
+      kit.env.DB,
+      "INSERT INTO connection_runs (id, connection_id, trigger, started_at, outcome) VALUES ('other-run', ?, 'schedule', 5000, 'unchanged'), ('own-run', ?, 'schedule', 1000, 'unchanged')",
+      [other.id, dto.id],
+    );
+    expect(await listRuns(kit.env.DB, dto.id, { limit: 5, cursor: 'other-run' })).toEqual([]);
+  });
 });
 
 describe('suspended orgs', () => {
@@ -933,7 +944,7 @@ describe('scheduled pass isolation', () => {
       quarantined.id,
     ]);
     expect((await service.getDetail(kit.sctx, dto.id)).metrics.passCount).toBe(1);
-    const list = await service.listAll(kit.sctx, { limit: 50 });
+    const list = await service.listAll(kit.sctx, { orgId: kit.org.id, limit: 50 });
     expect(list.items.find((item) => item.id === dto.id)?.passCount).toBe(1);
   });
 

@@ -1,16 +1,18 @@
 import { type ReactNode, useMemo, useRef } from 'react';
 import type { ScanCounts } from '../../../../shared/contracts/scan.ts';
 import type { ScanBranding, ScanSession } from '../../../../shared/contracts/scan-session.ts';
+import { sessionHelpAvailable } from '../../../../shared/contracts/scan-session-help.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { Toaster } from '../../../ui/toaster.tsx';
 import type { ScanApi } from '../../api/scan-api.ts';
 import { useScanMachine } from '../../machine/use-scan-machine.ts';
 import type { ScanRuntime } from '../../platform/runtime.ts';
 import { scanBrandStyle } from '../../platform/scan-branding.tsx';
-import { resultOf } from '../../result/desk.ts';
 import type { Announcement } from '../../ui/live-announcer.tsx';
 import { LiveAnnouncer } from '../../ui/live-announcer.tsx';
 import { isDeskRole, trackedPlace } from '../../ui/place.ts';
+import { AcceptedDesk } from '../accepted/accepted-desk.tsx';
+import { useCallManager } from '../call-manager/use-call-manager.ts';
 import { Floor } from '../floor/floor.tsx';
 import { viewsFor } from '../floor/floor-model.ts';
 import { RollCallDialogs, useRollControls } from '../floor/roll-call-dialogs.tsx';
@@ -23,14 +25,16 @@ import { useOperator } from '../use-operator.ts';
 import { useCamera } from './camera-dock.tsx';
 import { OperatorField } from './command-field.tsx';
 import { useConsoleTier } from './console-tier.ts';
+import { DeskCoachSlot } from './desk-coach-slot.tsx';
 import { HelpSheet, shortcutsFor } from './help-sheet.tsx';
 import { InputModeContext } from './input-mode.ts';
 import { ListBody, searchLine } from './list-body.tsx';
-import { recordContext } from './record-context.ts';
-import { RecordNav, RecordSlot } from './record-slot.tsx';
+import { RecordNav } from './record-slot.tsx';
 import { inNowOf, sessionChip } from './session-state.ts';
 import { StatusBar } from './status-bar.tsx';
 import { TopBar, undoOf } from './top-bar.tsx';
+import { useDeskExits } from './use-desk-exits.ts';
+import { useRecordPane } from './use-record-pane.tsx';
 import { useTierFocus } from './use-tier-focus.ts';
 import { useWedgeReadiness } from './use-wedge-readiness.ts';
 import { useWorkspaceInput } from './use-workspace-input.ts';
@@ -90,7 +94,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
     input,
     compact,
   });
-  const { dispatch: machine, now, view: scanView } = useScanMachine();
+  const { dispatch: machine } = useScanMachine();
   const { state, ui } = op;
   const view = ui.view;
   const floor = useFloor({
@@ -104,13 +108,18 @@ export function OperatorWorkspace(props: WorkspaceProps) {
     view,
     onBlocked: (info) => machine({ type: 'fail', key: '', ...info }),
   });
+  const callMgr = useCallManager({
+    api,
+    hub,
+    enabled: state.online && session.state === 'ready' && sessionHelpAvailable(session),
+  });
   const controls = useRollControls();
   const call = floor.roll.call;
   const isSearching = searching(ui);
   const timeZone = session.workspace?.session.timeZone ?? session.scanner?.timeZone;
   const chip = sessionChip(session);
   const camera = useCamera(op, props.videoRef, !state.focused || state.loop.s === 'paused');
-  const { readiness, hideCard, refocus } = useWedgeReadiness(state, runtime);
+  const { readiness, reader, hideCard, refocus } = useWedgeReadiness(state, runtime);
   const scanCard = hideCard ? null : props.scanCard;
   // A boot or blocked card is a record too: on one column it must show over the list.
   const recordOpen = op.recordOpen || Boolean(scanCard);
@@ -120,6 +129,8 @@ export function OperatorWorkspace(props: WorkspaceProps) {
     ? (ui.front === 'record' && recordOpen) || camera.open || Boolean(scanCard)
     : recordOpen;
   const covered = compact && front;
+  useDeskExits({ recordOpen: op.recordCommitted, view });
+  const coachOnRecord = compact && front;
   op.frontRef.current = front ? 'record' : 'list';
   useTierFocus(measured ? tier : null, front ? 'record' : 'list', input.mode === 'touch');
   // One polite region (design 12): a refusal must not interrupt a busy desk. The verdict word comes first.
@@ -134,7 +145,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
     walkIn: false,
     compact,
   });
-  const { person, mark } = useRollMarks(op, floor);
+  const rolls = useRollMarks(op, floor);
   const list = (
     <ListBody
       op={op}
@@ -148,39 +159,24 @@ export function OperatorWorkspace(props: WorkspaceProps) {
       compact={compact}
     />
   );
-  const result = resultOf(state.loop, counts);
-  const ctx = recordContext({
+  const { record, template } = useRecordPane({
     op,
     props,
+    counts,
+    chip,
     timeZone,
-    clock: now,
-    machine,
-    buddy: result ? scanView.buddy : null,
-    result,
+    recordOpen,
+    scanCard,
+    rolls,
+    call,
   });
-  const record = (
-    <RecordSlot
-      op={op}
-      ctx={ctx}
-      scanCard={scanCard}
-      dock={props.dock}
-      result={result}
-      session={session}
-      machine={machine}
-      person={person}
-      mark={mark}
-      call={call}
-      counts={counts}
-      chip={chip}
-      timeZone={timeZone}
-    />
-  );
   return (
     <InputModeContext.Provider value={input.mode}>
       <div
         ref={appRef}
         className="op-app"
         data-input={input.mode}
+        data-call={callMgr.visible ? '' : undefined}
         data-testid="operator-workspace"
         data-surface="operator"
         data-tier={tier}
@@ -205,7 +201,13 @@ export function OperatorWorkspace(props: WorkspaceProps) {
         />
         <div className="op-body" data-floor>
           <section className="op-list-pane" aria-label={OPERATOR_COPY.landmark.lists}>
-            <OperatorField op={op} readiness={readiness} camera={compact ? camera : null} />
+            <OperatorField
+              op={op}
+              readiness={readiness}
+              reader={reader}
+              camera={compact ? camera : null}
+              wide={compact ? null : camera}
+            />
             {call ? null : (
               <ViewTabs
                 views={views}
@@ -232,6 +234,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
             >
               {list}
             </div>
+            <DeskCoachSlot where="list" recordFront={coachOnRecord} />
           </section>
           <main
             className="op-record-pane"
@@ -243,7 +246,9 @@ export function OperatorWorkspace(props: WorkspaceProps) {
               <RecordNav onClose={op.close} keys={input.mode === 'keys'} />
             ) : null}
             {record}
+            <DeskCoachSlot where="record" recordFront={coachOnRecord} />
           </main>
+          <AcceptedDesk session={session} current={template} />
           <Floor
             floor={floor}
             online={state.online}
@@ -257,6 +262,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
           online={state.online}
           syncedAt={op.activity.syncedAt}
           place=""
+          call={callMgr}
           timeZone={timeZone}
           onHelp={() => op.send({ t: 'help', open: true })}
           facts={{

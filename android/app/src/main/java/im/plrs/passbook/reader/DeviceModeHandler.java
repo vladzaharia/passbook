@@ -11,6 +11,8 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.BatteryManager;
+import android.os.Build;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.webkit.CookieManager;
@@ -47,6 +49,7 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
     final LockTaskHandler lockTask;
     private final ExecutorService reads = Executors.newSingleThreadExecutor();
     private boolean reading;
+    private boolean destroyed;
     private boolean again;
     private final List<String> againHints = new ArrayList<>();
     /** Hint ids that coalesced into one read: answered with the first id's event (review-a10 L3). */
@@ -59,6 +62,9 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
     private String lastLock;
     private long lastPower = -POWER_MS;
     private BroadcastReceiver battery;
+    private PowerManager.OnThermalStatusChangedListener thermalListener;
+    private int lastPct = -1;
+    private boolean lastCharging;
     private final Runnable poll = new Runnable() {
         @Override public void run() { request((String) null); ctx.handler.postDelayed(this, POLL_MS); }
     };
@@ -118,7 +124,10 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         request(id == null || id.isEmpty() ? null : id);
     }
 
-    @Override public void onHello() { request((String) null); }
+    @Override public void onHello() {
+        request((String) null);
+        sendPower(true);
+    }
     @Override public void onPageStarted() { if (!quiet) request((String) null); }
     @Override public void onStart() { registerBattery(); }
     @Override public void onStop() { unregisterBattery(); }
@@ -146,6 +155,7 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
     }
 
     @Override public void onDestroy() {
+        destroyed = true;
         ctx.handler.removeCallbacks(poll);
         reads.shutdownNow();
     }
@@ -163,26 +173,31 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         }
         if (reading) { again = true; againHints.addAll(hints); return; }
         reading = true;
+        int generation = controller.generation();
         try {
             reads.execute(() -> {
                 DeviceModeRead read = DeviceModeReader.read(origin);
-                ctx.handler.post(() -> done(origin, read, hints));
+                ctx.handler.post(() -> done(origin, read, hints, generation));
             });
         } catch (java.util.concurrent.RejectedExecutionException closed) { reading = false; }
     }
 
-    private void done(String origin, DeviceModeRead read, List<String> hints) {
+    void done(String origin, DeviceModeRead read, List<String> hints, int generation) {
+        if (destroyed) return;
         reading = false;
         String first = hints.isEmpty() ? null : hints.get(0);
         if (hints.size() > 1) extraHints.put(first, new ArrayList<>(hints.subList(1, hints.size())));
-        if (!readDone(origin, read, first) && first != null) { extraHints.remove(first); }
+        if (!readDone(origin, read, first, generation) && first != null) { extraHints.remove(first); }
         if (again) { again = false; List<String> next = new ArrayList<>(againHints); againHints.clear(); request(next); }
     }
 
     /** Applies a finished read when its origin is still the current one; false when it was about another server. */
-    boolean readDone(String origin, DeviceModeRead read, String first) {
+    boolean readDone(String origin, DeviceModeRead read, String first) { return readDone(origin, read, first, controller.generation()); }
+
+    boolean readDone(String origin, DeviceModeRead read, String first, int generation) {
         if (ctx.config == null || !origin.equals(ctx.config.origin())) return false;
         // No credential any more (unpaired or removed): a staff lock ends with it.
+        if (generation != controller.generation()) { controller.onRead(read, first, generation); return true; }
         if (read.kind == DeviceModeRead.Kind.UNAUTHORIZED || read.kind == DeviceModeRead.Kind.NO_COOKIE) lockTask.policy().release();
         controller.onRead(read, first);
         if (read.kind == DeviceModeRead.Kind.TYPE) lockTask.typeConfirmed();
@@ -391,26 +406,74 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         };
         Intent sticky = ctx.activity.registerReceiver(battery, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         if (sticky != null) power(sticky);
+        registerThermal();
+    }
+
+    /** The page's heat states: none to moderate are nominal, severe slows the camera, critical and above stop it. */
+    static String thermalName(int status) {
+        if (status >= 4) return "off";
+        if (status == 3) return "slow";
+        return "nominal";
+    }
+
+    private void registerThermal() {
+        if (thermalListener != null || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return;
+        PowerManager pm = (PowerManager) ctx.activity.getSystemService(Context.POWER_SERVICE);
+        if (pm == null) return;
+        thermalListener = status -> sendPower(true);
+        pm.addThermalStatusListener(thermalListener);
+    }
+
+    private void unregisterThermal() {
+        if (thermalListener == null) return;
+        PowerManager pm = (PowerManager) ctx.activity.getSystemService(Context.POWER_SERVICE);
+        if (pm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) pm.removeThermalStatusListener(thermalListener);
+        thermalListener = null;
     }
 
     private void unregisterBattery() {
+        unregisterThermal();
         if (battery == null) return;
         try { ctx.activity.unregisterReceiver(battery); } catch (IllegalArgumentException gone) { /* already */ }
         battery = null;
+        lastPct = -1;
+    }
+
+    /** The battery's percent, or -1 when the reading is missing (the page then gets heat only). */
+    static int batteryPct(int level, int scale) {
+        if (level < 0 || scale <= 0) return -1;
+        return Math.max(0, Math.min(100, Math.round(level * 100f / scale)));
     }
 
     private void power(Intent intent) {
-        long now = SystemClock.elapsedRealtime();
-        if (now - lastPower < POWER_MS || !eventsOpen() || !ctx.feature("power")) return;
         int level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
         int scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
-        if (level < 0 || scale <= 0) return;
+        int pct = batteryPct(level, scale);
+        if (pct < 0) return;
         int status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
-        boolean charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL;
+        // Kept even while the page's channel is closed: the first send after it opens reports it.
+        lastPct = pct;
+        lastCharging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL;
+        long now = SystemClock.elapsedRealtime();
+        if (now - lastPower < POWER_MS || !eventsOpen() || !ctx.feature("power")) return;
         lastPower = now;
+        sendPower(false);
+    }
+
+    /** A heat change or a newly open channel goes out at once with the last battery reading, if any; below API 29 no heat is sent. */
+    private void sendPower(boolean thermalChanged) {
+        if (!eventsOpen() || !ctx.feature("power")) return;
+        boolean heat = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q;
+        if (lastPct < 0 && !heat) return;
         JSONObject event = ctx.message("power");
-        ReaderContext.put(event, "pct", Math.max(0, Math.min(100, Math.round(level * 100f / scale))));
-        ReaderContext.put(event, "charging", charging);
+        if (lastPct >= 0) {
+            ReaderContext.put(event, "pct", lastPct);
+            ReaderContext.put(event, "charging", lastCharging);
+        }
+        if (heat) {
+            PowerManager pm = (PowerManager) ctx.activity.getSystemService(Context.POWER_SERVICE);
+            if (pm != null) ReaderContext.put(event, "thermalState", thermalName(pm.getCurrentThermalStatus()));
+        }
         ctx.send(event);
     }
 }

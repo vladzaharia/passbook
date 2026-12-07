@@ -7,7 +7,7 @@ export const SCAN_READER_COPY = {
   removed: 'Reader removed by an admin.',
   reconnecting: 'Reader reconnecting',
   lowBattery: 'Reader battery low',
-  keyboardLimit: 'Keyboard mode reads the tag ID only. Secure tags need NDEF.',
+  keyboardLimit: 'Keyboard mode reads the tag ID only. TrueTags need NDEF.',
   firmware: "Update the reader's firmware to read this tag.",
   state: {
     none: 'No reader',

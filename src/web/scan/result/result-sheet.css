@@ -1,0 +1,89 @@
+/* LiveCode cue unfold timing, scanner only. */
+:root {
+  --lc-expand-delay: 0ms;
+  --lc-expand-verified: 720ms;
+  --lc-expand-dur: 200ms;
+  --lc-expand-ease: cubic-bezier(0, 0, 0.2, 1);
+}
+/* The result sheet: sits on the input bar, radius 24 on top, compact 248 or expanded. Transform and opacity only. */
+.scan-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - var(--scan-card-top) - var(--bar-h));
+  border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+  --sheet-bg: var(--w-neu-sheet);
+  background: var(--sheet-bg);
+  box-shadow: 0 -8px 32px rgb(0 0 0 / 0.28);
+  pointer-events: auto;
+  width: min(100%, var(--scan-card-w));
+  transform: translateY(var(--sheet-drag, 0px));
+}
+.scan-sheet:not([data-dragging]) {
+  transition: transform var(--sheet-swap) ease-out;
+}
+.scan-result-grab {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 2;
+  display: grid;
+  place-items: start center;
+  height: 28px;
+  padding: 8px 0 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.scan-result-grab i {
+  width: 36px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--v-on, currentColor);
+  opacity: 0.4;
+}
+.scan-result-grab:focus-visible {
+  outline: 2px solid var(--v-on, currentColor);
+  outline-offset: -4px;
+}
+.scan-sheet:has(.scan-result[data-kind="ok"]) {
+  --sheet-bg: var(--w-ok-sheet);
+}
+.scan-sheet:has(.scan-result[data-kind="heads_up"]) {
+  --sheet-bg: var(--w-warn-sheet);
+}
+.scan-sheet:has(.scan-result[data-kind="refused"]) {
+  --sheet-bg: var(--w-bad-sheet);
+}
+.scan-sheet-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+}
+.scan-sheet-body[data-more]::after {
+  content: "";
+  position: sticky;
+  bottom: 0;
+  display: block;
+  height: 28px;
+  margin-top: -28px;
+  background: linear-gradient(transparent, color-mix(in oklab, var(--sheet-bg) 92%, transparent));
+  pointer-events: none;
+}
+.scan-sheet .scan-result {
+  width: 100%;
+  border-radius: 0;
+  box-shadow: none;
+}
+.scan-sheet[data-detent="compact"] .scan-sheet-body {
+  max-height: var(--sheet-compact-max);
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-sheet:not([data-dragging]) {
+    transition: none;
+  }
+}

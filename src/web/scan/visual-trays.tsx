@@ -99,6 +99,15 @@ function OpenMenu() {
       {...(new URLSearchParams(location.search).get('manager') === '1'
         ? { onManage: () => undefined, onPolarisSignOut: () => undefined }
         : {})}
+      {...(new URLSearchParams(location.search).get('practice') === '1'
+        ? {
+            practice: {
+              label: 'Practice round',
+              onSelect: () => undefined,
+              approval: () => undefined,
+            },
+          }
+        : {})}
       open
       handheld={{
         sunlight: look.sun,
@@ -136,7 +145,10 @@ function DemoSteps({ tray }: { tray: TrayCase }) {
     if (['pin', 'pin-picker', 'pin-one', 'pin-code'].includes(tray))
       timers.push(
         setTimeout(
-          () => document.querySelector<HTMLElement>('.scan-dock [aria-haspopup="dialog"]')?.click(),
+          () =>
+            document
+              .querySelector<HTMLElement>('.scan-input-bar [aria-haspopup="dialog"]')
+              ?.click(),
           400,
         ),
       );

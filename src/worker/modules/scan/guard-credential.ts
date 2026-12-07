@@ -25,9 +25,11 @@ export type Credential = { scanner: ScannerAuth; key?: KeyTerminal } | { admin: 
 /** Terminal bearer or a till's API key, else the device cookie, else a user session. */
 export async function credentialOf(c: Context<AppBindings>, fresh = false): Promise<Credential> {
   const { scanners, sessions } = c.var.stores;
-  // An upload is not a contact: it never moves the floor the server holds queued reads to (batch.ts). The
-  // device socket and `POST /device` are contacts: the reconnect grace (repo-device.ts) covers their order.
-  const upload = c.req.method === 'POST' && /\/batch$/.test(c.req.path);
+  // An upload and the type read are not contacts: they never move the floor the server holds queued reads to (batch.ts).
+  // The device socket and `POST /device` are contacts: the reconnect grace (repo-device.ts) covers their order.
+  const upload =
+    (c.req.method === 'POST' && /\/batch$/.test(c.req.path)) ||
+    (c.req.method === 'GET' && /\/device\/type$/.test(c.req.path));
   const meta = { ipPrefix: ipPrefix(c.req.header('cf-connecting-ip')), contact: !upload, fresh };
   const header = c.req.header('authorization');
   if (header) {
@@ -70,8 +72,8 @@ export interface GuardOptions {
   keepIdle?: boolean;
   /** Tenant capability required of user sessions; configuration management is the safe default. */
   capability?: 'scanning:read' | 'scanning:manage' | 'passes:operate';
-  /** `draft`: count against `RL_SCAN_DRAFT` (key `d:<scanner>`) only, so drafts never use the commit's budget. */
-  rateNamespace?: 'draft';
+  /** `draft`: count against `RL_SCAN_DRAFT` (key `d:<scanner>`) only, so drafts never use the commit's budget. `image`: `RL_SCAN_IMAGE` (key `i:<scanner>`), so browsing sample images never costs door scans. */
+  rateNamespace?: 'draft' | 'image';
   /** The route's claim grant re-checks the scanner's epochs and the org in SQL: a cached entry needs no read first. */
   grant?: boolean;
 }

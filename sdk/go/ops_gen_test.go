@@ -1221,6 +1221,38 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"nfc.tagJobs.create", "POST", "/api/v1/nfc/tag-jobs", false,
+		`{"deviceId":"x","kind":"write"}`, `{"id":"x","kind":"write","state":"pending","mode":"live","deviceId":"x","deviceName":"x","passId":"x","passTitle":"x","tagId":"x","binding":"pass","lock":"none","targetCount":0,"doneCount":0,"tagHint":"x","createdAt":0,"expiresAt":0,"shownAt":0,"lastDeviceAt":0,"endedAt":0,"endedBy":"creator","errorCode":"TAG_JOB_REQUIRED","lastItem":{"via":"write","state":"started","reason":"moved","errorCode":"TAG_JOB_REQUIRED","at":0},"takeOver":false}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b NfcTagJobsCreateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.NFC.TagJobs.Create(ctx, &b)
+		},
+	},
+	{
+		"nfc.tagJobs.retrieve", "GET", "/api/v1/nfc/tag-jobs/id1", false,
+		"", `{"id":"x","kind":"write","state":"pending","mode":"live","deviceId":"x","deviceName":"x","passId":"x","passTitle":"x","tagId":"x","binding":"pass","lock":"none","targetCount":0,"doneCount":0,"tagHint":"x","createdAt":0,"expiresAt":0,"shownAt":0,"lastDeviceAt":0,"endedAt":0,"endedBy":"creator","errorCode":"TAG_JOB_REQUIRED","lastItem":{"via":"write","state":"started","reason":"moved","errorCode":"TAG_JOB_REQUIRED","at":0},"takeOver":false}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.NFC.TagJobs.Retrieve(ctx, "id1")
+		},
+	},
+	{
+		"nfc.tagJobs.cancel", "POST", "/api/v1/nfc/tag-jobs/id1/cancel", false,
+		"", `{"id":"x","kind":"write","state":"pending","mode":"live","deviceId":"x","deviceName":"x","passId":"x","passTitle":"x","tagId":"x","binding":"pass","lock":"none","targetCount":0,"doneCount":0,"tagHint":"x","createdAt":0,"expiresAt":0,"shownAt":0,"lastDeviceAt":0,"endedAt":0,"endedBy":"creator","errorCode":"TAG_JOB_REQUIRED","lastItem":{"via":"write","state":"started","reason":"moved","errorCode":"TAG_JOB_REQUIRED","at":0},"takeOver":false}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.NFC.TagJobs.Cancel(ctx, "id1")
+		},
+	},
+	{
+		"nfc.tagJobs.takeOver", "POST", "/api/v1/nfc/tag-jobs/id1/take-over", false,
+		"", `{"id":"x","kind":"write","state":"pending","mode":"live","deviceId":"x","deviceName":"x","passId":"x","passTitle":"x","tagId":"x","binding":"pass","lock":"none","targetCount":0,"doneCount":0,"tagHint":"x","createdAt":0,"expiresAt":0,"shownAt":0,"lastDeviceAt":0,"endedAt":0,"endedBy":"creator","errorCode":"TAG_JOB_REQUIRED","lastItem":{"via":"write","state":"started","reason":"moved","errorCode":"TAG_JOB_REQUIRED","at":0},"takeOver":false}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.NFC.TagJobs.TakeOver(ctx, "id1")
+		},
+	},
+	{
 		"nfc.tagPrograms.start", "POST", "/api/v1/nfc/tag-programs", false,
 		`{"uid":"x","version":"x","sig":"x","auth1":"x","purpose":"blank","idem":"x"}`, `{"id":"x","resume":false,"apdus":["x"],"expiresAt":0}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
@@ -1998,17 +2030,6 @@ var generatedOps = []opCase{
 		"", `{"items":[{"row":0,"action":"create","state":"planned","result":"created","passId":"x","externalId":"x","code":"x","message":"x","emailed":false}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.PassImports.Rows.List(ctx, "id1", nil).All(ctx)
-		},
-	},
-	{
-		"passImports.undo", "POST", "/api/v1/pass-imports/id1/undo", false,
-		`{}`, `{"state":"running","removed":0,"restored":0,"keptTotal":0,"kept":[{"passId":"x","code":"x"}],"emailsCancelled":0}`,
-		func(ctx context.Context, c *Client, body []byte) (any, error) {
-			var b PassImportsUndoBody
-			if err := json.Unmarshal(body, &b); err != nil {
-				return nil, err
-			}
-			return c.PassImports.Undo(ctx, "id1", &b)
 		},
 	},
 	{
@@ -2830,7 +2851,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"platform.idp.retrieve", "GET", "/api/v1/platform/idp", false,
-		"", `{"connected":false,"state":"absent","transport":"service_binding","layout":"x","origin":"x","mode":"dry_run","frozen":false,"keyExpiresAt":0,"problems":["x"],"setupBlock":["x"],"issues":[{"code":"x","role":"x","severity":"blocks_setup","fix":"setup"}],"signup":{"allowUserSignups":"disabled","emailVerification":"disabled","requireUserEmail":false,"emailsVerified":false,"defaultGroups":0,"mail":false},"client":{"name":"x","id":"x","restricted":false,"allowedRoles":["x"],"logo":false,"callbacks":0},"budget":{},"lastScimAt":0,"drift":{},"breakerOpen":false}`,
+		"", `{"connected":false,"state":"absent","transport":"service_binding","layout":"x","origin":"x","mode":"dry_run","frozen":false,"keyExpiresAt":0,"problems":["x"],"setupBlock":["x"],"issues":[{"code":"x","role":"x","severity":"blocks_setup","fix":"setup"}],"signup":{"allowUserSignups":"disabled","emailVerification":"disabled","requireUserEmail":false,"emailsVerified":false,"defaultGroups":0,"mail":false},"client":{"name":"x","id":"x","restricted":false,"allowedRoles":["x"],"logo":false,"callbacks":0},"budget":{},"lastScimAt":0,"drift":{},"breakerOpen":false,"protectedMembers":false}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Idp.Retrieve(ctx)
 		},
@@ -2879,6 +2900,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"platform.admins.list", "GET", "/api/v1/platform/idp/groups/platform_admin/members", false,
+		"", `{"items":[{"subject":"x","userId":"x","name":"x","email":"x","pinned":false,"source":"passbook","createdAt":0,"pending":false}],"nextCursor":null}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Admins.List(ctx, nil).All(ctx)
+		},
+	},
+	{
 		"platform.groups.update", "PATCH", "/api/v1/platform/idp/groups/id1", false,
 		`{"friendlyName":"x"}`, `{"key":"x","dryRun":false}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
@@ -2916,7 +2944,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"platform.groups.members.list", "GET", "/api/v1/platform/idp/groups/id1/members", false,
-		"", `{"items":[{"id":"x","subject":"x","userId":"x","source":"manual","createdAt":0}],"nextCursor":null}`,
+		"", `{"items":[{"id":"x","subject":"x","userId":"x","name":"x","email":"x","source":"manual","createdAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Groups.Members.List(ctx, "id1", nil).All(ctx)
 		},
@@ -2970,7 +2998,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"platform.invitations.list", "GET", "/api/v1/platform/invitations", false,
-		"", `{"items":[{"id":"x","email":"x","name":"x","groups":["x"],"developer":false,"support":false,"personal":false,"org":{"mode":"existing","id":"x","name":"x","roles":["org_admin"]},"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}],"nextCursor":null}`,
+		"", `{"items":[{"id":"x","email":"x","name":"x","groups":["x"],"developer":false,"support":false,"personal":false,"platformAdmin":false,"org":{"mode":"existing","id":"x","name":"x","roles":["org_admin"],"staff":false},"orgs":[{"mode":"existing","id":"x","name":"x","roles":["org_admin"],"staff":false}],"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Invitations.List(ctx, nil).All(ctx)
 		},
@@ -3131,13 +3159,6 @@ var generatedOps = []opCase{
 				return nil, err
 			}
 			return c.Platform.WalletAccounts.GoogleManaged.Complete(ctx, "id1", &b)
-		},
-	},
-	{
-		"platform.orgs.personalLabels.list", "GET", "/api/v1/platform/personal-org-labels", false,
-		"", `{"items":[{"orgId":"x","label":"x"}],"nextCursor":null}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Platform.Orgs.PersonalLabels.List(ctx, nil).All(ctx)
 		},
 	},
 	{
@@ -3516,6 +3537,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scanStaff.retrieve", "GET", "/api/v1/scan-staff/id1", false,
+		"", `{"id":"x","orgId":"x","name":"x","role":"door","pinSetAt":0,"pinResetRequired":false,"pinLockedToday":false,"locked":false,"disabledAt":0,"today":0,"lastScan":{"at":0,"scannerName":"x"}}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanStaff.Retrieve(ctx, "id1")
+		},
+	},
+	{
 		"scanStaff.update", "PATCH", "/api/v1/scan-staff/id1", false,
 		`{}`, `{"id":"x","orgId":"x","name":"x","role":"door","pinSetAt":0,"pinResetRequired":false,"pinLockedToday":false,"locked":false,"disabledAt":0,"today":0,"lastScan":{"at":0,"scannerName":"x"}}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
@@ -3602,6 +3630,17 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"terminal.identify", "POST", "/api/v1/scan/identify", false,
+		`{"idempotencyKey":"x","input":{"code":"x","method":"camera"},"clientTs":0,"via":"scan"}`, `{"id":"x","at":0,"outcome":"identified"}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b TerminalIdentifyBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Terminal.Identify(ctx, &b)
+		},
+	},
+	{
 		"terminal.resolve", "POST", "/api/v1/scan/resolve", false,
 		`{"idempotencyKey":"x","input":{"code":"x","method":"camera"},"clientTs":0}`, `{"scanId":"x","kind":"ok","reason":"not_found","replay":false,"action":{"id":"x","label":"x","kind":"check_in"},"card":{"passId":"x","version":0,"mode":"live","title":"x","subtitle":"x","template":{"id":"x","name":"x","style":"x"},"status":"active","validFrom":0,"validUntil":0,"flags":[{"label":"x","tone":"warning","stop":false}],"values":[{"input":"x","label":"x","goal":0,"format":"number"}],"actions":[{"id":"x","label":"x","kind":"check_in","available":false,"lock":"role","reason":"not_found","amount":{"fixed":0},"confirm":false,"confirmAbove":0,"cooldownRemainingMs":0,"armable":"sticky","rewardLabel":"x"}],"display":{"v":1,"screen":"ready","templateVersion":"x","variant":"x","identity":{"holder":"x","initials":"x","photo":{"url":"x","alt":"x"}},"header":{"title":"x","titleLines":1,"meta":"x","chips":[{"id":"x","text":"x","tone":"neutral"}]},"panels":[{"id":"x","kind":"membership","title":"x","tone":"neutral","rows":[{"type":"heading","id":"x","text":"x","detail":"x"}]}],"notes":{"staff":"x","refused":"x"}},"lastScans":[{"scanId":"x","at":0,"actionLabel":"x","outcome":"ok","scannerName":"x","undoable":false}],"bundle":{"id":"x","name":"x","size":0,"checkedIn":0},"door":{"state":"in"},"passView":{"assetBaseUrl":"x","assetGrant":"x","assetNames":["x"]}},"previous":{"scanId":"x","at":0,"scannerName":"x","staffName":"x","actionLabel":"x","override":false},"template":{"name":"x","style":"x"},"at":0,"cooldownRemainingMs":0,"value":{"input":"x","label":"x","goal":0,"format":"number"},"flags":["x"],"overridable":false,"approvals":false,"group":{"total":0,"done":0,"already":0,"refused":0},"counts":{"today":0,"event":{"arrived":0,"inside":0,"expected":0,"capacity":0},"asOf":0,"configRev":0},"milestone":"count","undoUntil":0,"display":{"v":1,"screen":"ready","templateVersion":"x","variant":"x","identity":{"holder":"x","initials":"x","photo":{"url":"x","alt":"x"}},"header":{"title":"x","titleLines":1,"meta":"x","chips":[{"id":"x","text":"x","tone":"neutral"}]},"panels":[{"id":"x","kind":"membership","title":"x","tone":"neutral","rows":[{"type":"heading","id":"x","text":"x","detail":"x"}]}],"notes":{"staff":"x","refused":"x"}}}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
@@ -3676,9 +3715,13 @@ var generatedOps = []opCase{
 	},
 	{
 		"scanners.pairing.create", "POST", "/api/v1/scanners/id1/pairing", false,
-		"", `{"code":"x","url":"x","expiresAt":0}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Scanners.Pairing.Create(ctx, "id1", nil)
+		`{}`, `{"code":"x","url":"x","expiresAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ScannersPairingCreateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Scanners.Pairing.Create(ctx, "id1", &b, nil)
 		},
 	},
 	{
@@ -3697,7 +3740,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"scanningSessions.list", "GET", "/api/v1/scanning-sessions", false,
-		"", `{"items":[{"id":"x","orgId":"x","orgName":"x","mode":"live","name":"x","status":"active","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","remoteApprovals":false,"createdAt":0,"updatedAt":0,"deviceCount":0,"onlineCount":0,"today":0}],"nextCursor":null}`,
+		"", `{"items":[{"id":"x","orgId":"x","orgName":"x","mode":"live","name":"x","status":"active","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","remoteApprovals":false,"requirePractice":"off","createdAt":0,"updatedAt":0,"deviceCount":0,"onlineCount":0,"today":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.ScanningSessions.List(ctx, nil).All(ctx)
 		},
@@ -3715,14 +3758,14 @@ var generatedOps = []opCase{
 	},
 	{
 		"scanningSessions.retrieve", "GET", "/api/v1/scanning-sessions/id1", false,
-		"", `{"id":"x","orgId":"x","orgName":"x","mode":"live","name":"x","status":"active","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","remoteApprovals":false,"createdAt":0,"updatedAt":0,"deviceCount":0,"onlineCount":0,"today":0,"devices":[{"id":"x","sessionId":"x","name":"x","deviceRole":"scan","surface":"auto","effectiveSurface":"phone","type":"scanner","view":{"type":"scanner"},"overrides":{},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"capabilities":{"width":0,"height":0,"touch":false,"camera":"unknown","keyboard":false,"nativeBarcode":false,"surfaces":["phone"],"preferred":"phone"},"reportedAt":0,"paired":false,"online":false,"revoked":false,"lastSeenAt":0,"updatedAt":0,"configRevision":0,"signIn":"paired","adminName":"x"}]}`,
+		"", `{"id":"x","orgId":"x","orgName":"x","mode":"live","name":"x","status":"active","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","remoteApprovals":false,"requirePractice":"off","createdAt":0,"updatedAt":0,"deviceCount":0,"onlineCount":0,"today":0,"devices":[{"id":"x","sessionId":"x","name":"x","deviceRole":"scan","surface":"auto","effectiveSurface":"phone","type":"scanner","view":{"type":"scanner"},"overrides":{},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"capabilities":{"width":0,"height":0,"touch":false,"camera":"unknown","keyboard":false,"nativeBarcode":false,"surfaces":["phone"],"preferred":"phone"},"reportedAt":0,"paired":false,"online":false,"revoked":false,"lastSeenAt":0,"updatedAt":0,"configRevision":0,"signIn":"paired","adminName":"x"}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.ScanningSessions.Retrieve(ctx, "id1")
 		},
 	},
 	{
 		"scanningSessions.update", "PATCH", "/api/v1/scanning-sessions/id1", false,
-		`{}`, `{"id":"x","orgId":"x","orgName":"x","mode":"live","name":"x","status":"active","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","remoteApprovals":false,"createdAt":0,"updatedAt":0,"deviceCount":0,"onlineCount":0,"today":0,"devices":[{"id":"x","sessionId":"x","name":"x","deviceRole":"scan","surface":"auto","effectiveSurface":"phone","type":"scanner","view":{"type":"scanner"},"overrides":{},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"capabilities":{"width":0,"height":0,"touch":false,"camera":"unknown","keyboard":false,"nativeBarcode":false,"surfaces":["phone"],"preferred":"phone"},"reportedAt":0,"paired":false,"online":false,"revoked":false,"lastSeenAt":0,"updatedAt":0,"configRevision":0,"signIn":"paired","adminName":"x"}]}`,
+		`{}`, `{"id":"x","orgId":"x","orgName":"x","mode":"live","name":"x","status":"active","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","remoteApprovals":false,"requirePractice":"off","createdAt":0,"updatedAt":0,"deviceCount":0,"onlineCount":0,"today":0,"devices":[{"id":"x","sessionId":"x","name":"x","deviceRole":"scan","surface":"auto","effectiveSurface":"phone","type":"scanner","view":{"type":"scanner"},"overrides":{},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"capabilities":{"width":0,"height":0,"touch":false,"camera":"unknown","keyboard":false,"nativeBarcode":false,"surfaces":["phone"],"preferred":"phone"},"reportedAt":0,"paired":false,"online":false,"revoked":false,"lastSeenAt":0,"updatedAt":0,"configRevision":0,"signIn":"paired","adminName":"x"}]}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b ScanningSessionsUpdateBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -3733,7 +3776,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"scanningSessions.archive", "POST", "/api/v1/scanning-sessions/id1/archive", false,
-		"", `{"id":"x","orgId":"x","orgName":"x","mode":"live","name":"x","status":"active","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","remoteApprovals":false,"createdAt":0,"updatedAt":0,"deviceCount":0,"onlineCount":0,"today":0,"devices":[{"id":"x","sessionId":"x","name":"x","deviceRole":"scan","surface":"auto","effectiveSurface":"phone","type":"scanner","view":{"type":"scanner"},"overrides":{},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"capabilities":{"width":0,"height":0,"touch":false,"camera":"unknown","keyboard":false,"nativeBarcode":false,"surfaces":["phone"],"preferred":"phone"},"reportedAt":0,"paired":false,"online":false,"revoked":false,"lastSeenAt":0,"updatedAt":0,"configRevision":0,"signIn":"paired","adminName":"x"}]}`,
+		"", `{"id":"x","orgId":"x","orgName":"x","mode":"live","name":"x","status":"active","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","remoteApprovals":false,"requirePractice":"off","createdAt":0,"updatedAt":0,"deviceCount":0,"onlineCount":0,"today":0,"devices":[{"id":"x","sessionId":"x","name":"x","deviceRole":"scan","surface":"auto","effectiveSurface":"phone","type":"scanner","view":{"type":"scanner"},"overrides":{},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"capabilities":{"width":0,"height":0,"touch":false,"camera":"unknown","keyboard":false,"nativeBarcode":false,"surfaces":["phone"],"preferred":"phone"},"reportedAt":0,"paired":false,"online":false,"revoked":false,"lastSeenAt":0,"updatedAt":0,"configRevision":0,"signIn":"paired","adminName":"x"}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.ScanningSessions.Archive(ctx, "id1")
 		},
@@ -3797,6 +3840,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scanningSessions.devices.forgetNfcReader", "POST", "/api/v1/scanning-sessions/id1/devices/id2/nfc-reader/forget", false,
+		"", "",
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return nil, c.ScanningSessions.Devices.ForgetNFCReader(ctx, "id1", "id2")
+		},
+	},
+	{
 		"scanningSessions.devices.pause", "POST", "/api/v1/scanning-sessions/id1/devices/id2/pause", false,
 		"", `{"scannerId":"x","paused":false,"at":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -3830,7 +3880,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"scanningSessions.overrideHours", "POST", "/api/v1/scanning-sessions/id1/hold", false,
-		`{"action":"close"}`, `{"id":"x","orgId":"x","orgName":"x","mode":"live","name":"x","status":"active","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","remoteApprovals":false,"createdAt":0,"updatedAt":0,"deviceCount":0,"onlineCount":0,"today":0,"devices":[{"id":"x","sessionId":"x","name":"x","deviceRole":"scan","surface":"auto","effectiveSurface":"phone","type":"scanner","view":{"type":"scanner"},"overrides":{},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"capabilities":{"width":0,"height":0,"touch":false,"camera":"unknown","keyboard":false,"nativeBarcode":false,"surfaces":["phone"],"preferred":"phone"},"reportedAt":0,"paired":false,"online":false,"revoked":false,"lastSeenAt":0,"updatedAt":0,"configRevision":0,"signIn":"paired","adminName":"x"}]}`,
+		`{"action":"close"}`, `{"id":"x","orgId":"x","orgName":"x","mode":"live","name":"x","status":"active","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","remoteApprovals":false,"requirePractice":"off","createdAt":0,"updatedAt":0,"deviceCount":0,"onlineCount":0,"today":0,"devices":[{"id":"x","sessionId":"x","name":"x","deviceRole":"scan","surface":"auto","effectiveSurface":"phone","type":"scanner","view":{"type":"scanner"},"overrides":{},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"capabilities":{"width":0,"height":0,"touch":false,"camera":"unknown","keyboard":false,"nativeBarcode":false,"surfaces":["phone"],"preferred":"phone"},"reportedAt":0,"paired":false,"online":false,"revoked":false,"lastSeenAt":0,"updatedAt":0,"configRevision":0,"signIn":"paired","adminName":"x"}]}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b ScanningSessionsOverrideHoursBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -3841,7 +3891,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"scanningSessions.restore", "POST", "/api/v1/scanning-sessions/id1/restore", false,
-		"", `{"id":"x","orgId":"x","orgName":"x","mode":"live","name":"x","status":"active","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","remoteApprovals":false,"createdAt":0,"updatedAt":0,"deviceCount":0,"onlineCount":0,"today":0,"devices":[{"id":"x","sessionId":"x","name":"x","deviceRole":"scan","surface":"auto","effectiveSurface":"phone","type":"scanner","view":{"type":"scanner"},"overrides":{},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"capabilities":{"width":0,"height":0,"touch":false,"camera":"unknown","keyboard":false,"nativeBarcode":false,"surfaces":["phone"],"preferred":"phone"},"reportedAt":0,"paired":false,"online":false,"revoked":false,"lastSeenAt":0,"updatedAt":0,"configRevision":0,"signIn":"paired","adminName":"x"}]}`,
+		"", `{"id":"x","orgId":"x","orgName":"x","mode":"live","name":"x","status":"active","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","remoteApprovals":false,"requirePractice":"off","createdAt":0,"updatedAt":0,"deviceCount":0,"onlineCount":0,"today":0,"devices":[{"id":"x","sessionId":"x","name":"x","deviceRole":"scan","surface":"auto","effectiveSurface":"phone","type":"scanner","view":{"type":"scanner"},"overrides":{},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"capabilities":{"width":0,"height":0,"touch":false,"camera":"unknown","keyboard":false,"nativeBarcode":false,"surfaces":["phone"],"preferred":"phone"},"reportedAt":0,"paired":false,"online":false,"revoked":false,"lastSeenAt":0,"updatedAt":0,"configRevision":0,"signIn":"paired","adminName":"x"}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.ScanningSessions.Restore(ctx, "id1")
 		},
@@ -3851,6 +3901,31 @@ var generatedOps = []opCase{
 		"", `{"items":[{"id":"x","at":0,"outcome":"ok","reason":"not_found","kind":"check_in","actionId":"x","actionLabel":"x","direction":"in","passId":"x","passTitle":"x","templateId":"x","templateName":"x","eventId":"x","eventName":"x","scannerId":"x","scannerName":"x","staffId":"x","staffName":"x","approvedBy":"x","method":"camera","amount":0,"passVersion":0,"override":false,"offline":false,"actor":{"type":"scanner","id":"x"},"undoneAt":0,"undoneBy":"x","undoes":"x"}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Scans.List(ctx, nil).All(ctx)
+		},
+	},
+	{
+		"scans.retrieveIdentify", "GET", "/api/v1/scans/identifies/id1", false,
+		"", `{"id":"x","at":0,"kind":"identify","outcome":"identified","reason":"not_found","via":"scan","method":"camera","passId":"x","templateId":"x","scannerId":"x","scannerName":"x","usedScanId":"x","passTitle":"x","templateName":"x","staffId":"x","staffName":"x","apiKeyId":"x","helpRequestId":"x"}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Scans.RetrieveIdentify(ctx, "id1")
+		},
+	},
+	{
+		"scans.notes.list", "GET", "/api/v1/scans/passes/id1/notes", false,
+		"", `{"items":[{"id":"x","at":0,"body":"x","by":"x","own":false,"edited":false}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Scans.Notes.List(ctx, "id1")
+		},
+	},
+	{
+		"scans.notes.create", "POST", "/api/v1/scans/passes/id1/notes", false,
+		`{"body":"x","idempotencyKey":"x"}`, `{"id":"x","at":0,"body":"x","by":"x","own":false,"edited":false}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ScansNotesCreateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Scans.Notes.Create(ctx, "id1", &b)
 		},
 	},
 	{
@@ -4252,7 +4327,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"platform.users.access.retrieve", "GET", "/api/v1/users/id1/access", false,
-		"", `{"userId":"x","connected":false,"platformAdmin":false,"disabled":false,"linked":false,"account":{"class":"created","disabledInIdp":false},"roles":[{"role":"console","wanted":false,"present":false,"presence":"none","held":false,"memberships":[{"org":{"id":"x","name":"x"}}],"sponsorships":[{"org":{"id":"x","name":"x"}}],"grantedAt":0,"error":"x"}]}`,
+		"", `{"userId":"x","connected":false,"platformAdmin":false,"adminGrant":false,"adminPending":false,"inUsersGroup":false,"disabled":false,"linked":false,"account":{"class":"created","disabledInIdp":false},"roles":[{"role":"console","wanted":false,"present":false,"presence":"none","held":false,"memberships":[{"org":{"id":"x","name":"x"}}],"sponsorships":[{"org":{"id":"x","name":"x"}}],"grantedAt":0,"error":"x"}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Users.Access.Retrieve(ctx, "id1")
 		},
@@ -4295,7 +4370,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"platform.users.roles.set", "POST", "/api/v1/users/id1/roles", false,
-		`{"role":"developer","grant":false}`, `{"userId":"x","connected":false,"platformAdmin":false,"disabled":false,"linked":false,"account":{"class":"created","disabledInIdp":false},"roles":[{"role":"console","wanted":false,"present":false,"presence":"none","held":false,"memberships":[{"org":{"id":"x","name":"x"}}],"sponsorships":[{"org":{"id":"x","name":"x"}}],"grantedAt":0,"error":"x"}]}`,
+		`{"role":"developer","grant":false}`, `{"userId":"x","connected":false,"platformAdmin":false,"adminGrant":false,"adminPending":false,"inUsersGroup":false,"disabled":false,"linked":false,"account":{"class":"created","disabledInIdp":false},"roles":[{"role":"console","wanted":false,"present":false,"presence":"none","held":false,"memberships":[{"org":{"id":"x","name":"x"}}],"sponsorships":[{"org":{"id":"x","name":"x"}}],"grantedAt":0,"error":"x"}]}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b PlatformUsersRolesSetBody
 			if err := json.Unmarshal(body, &b); err != nil {

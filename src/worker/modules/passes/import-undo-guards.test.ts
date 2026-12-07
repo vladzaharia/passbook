@@ -342,7 +342,7 @@ describe('LOW codes, counts and restores', () => {
 });
 
 describe('tenant and mode', () => {
-  it('another org gets 404, and a test-mode key cannot reach a live import', async () => {
+  it('a key of another org or of test mode is refused for a session-only undo', async () => {
     const id = await imported([HEAD, 'A,1,,T-1'].join('\n'));
     const other = await makeOrg(h.kit.fx, { name: 'Elsewhere' });
     const stranger = await h.auth.apiKey({
@@ -354,12 +354,12 @@ describe('tenant and mode', () => {
       { method: 'POST', headers: { ...stranger, 'content-type': 'application/json' }, body: '{}' },
       h.kit.env,
     );
-    expect(elsewhere.status).toBe(404);
+    expect(elsewhere.status).toBe(403);
     const test = await h.auth.apiKey({
       orgId: h.kit.org.id,
       scopes: ['passes:read', 'passes:write'],
       mode: 'test',
     });
-    expect((await undo(id, test)).status).toBe(404);
+    expect((await undo(id, test)).status).toBe(403);
   });
 });

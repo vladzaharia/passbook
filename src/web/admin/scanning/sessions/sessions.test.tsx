@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { json, membershipFixture, renderApp } from '@/web/lib/test-utils.tsx';
 import { pairingFixture, scannerFixture } from '../test-fixtures.ts';
+import { TILE_LABEL } from './add-device-draft.ts';
 
 import { SessionSummary } from './session-summary.tsx';
 import { managedSession as session } from './test-fixtures.ts';
@@ -342,9 +343,7 @@ describe('session administration', () => {
     expect(within(dialog).getByText('Wallet pass reader unavailable')).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: /^Console/ })).toBeEnabled();
     expect(within(dialog).getByRole('button', { name: /^Handheld/ })).toBeEnabled();
-    expect(
-      within(dialog).queryByRole('button', { name: /Customer screen/ }),
-    ).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: /Marquee/ })).not.toBeInTheDocument();
     expect(within(dialog).queryByRole('button', { name: /Desk display/ })).not.toBeInTheDocument();
     expect(within(dialog).queryByRole('button', { name: /^Pair/ })).not.toBeInTheDocument();
     const user = userEvent.setup();
@@ -366,8 +365,10 @@ describe('session administration', () => {
       handlers,
     });
     const dialog = await screen.findByRole('dialog', { name: 'Add device' });
-    expect(within(dialog).getByRole('radio', { name: /^Staff device/ })).toBeEnabled();
-    expect(within(dialog).getByRole('radio', { name: /^Screen/ })).toBeEnabled();
+    for (const tile of ['phone', 'customer'] as const)
+      expect(
+        within(dialog).getByRole('radio', { name: new RegExp(`^${TILE_LABEL[tile]}`) }),
+      ).toBeEnabled();
     expect(within(dialog).getByRole('button', { name: 'Kiosk' })).toBeEnabled();
   });
 });

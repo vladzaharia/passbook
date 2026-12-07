@@ -192,11 +192,14 @@ describe('a re-tap that reuses a timed-out key', () => {
   });
 });
 
-describe("a session's Secure-only level", () => {
+describe('a door that accepts TrueTag and no Basic tag', () => {
   it('refuses a Basic tag at act and resolve with tag_not_allowed, and admits a Secure one', async () => {
     const secureDoor = await f.kit.scanner({
       templateIds: [f.tpl],
-      settings: { roleWithoutSignIn: 'door', tags: { level: 'secure' } },
+      settings: {
+        roleWithoutSignIn: 'door',
+        checkIn: { acceptedCodes: ['live', 'secure-nfc', 'typed', 'print'] },
+      },
     });
     const desk = await f.desk();
     const { card } = await f.pass();
@@ -211,15 +214,18 @@ describe("a session's Secure-only level", () => {
     const uid = uid7();
     await enrolledSunTag(f.kit, ks, uid, pass, 5);
     expect(await act(secureDoor, await sunTap(ks, uid, 6))).toMatchObject({ kind: 'ok' });
-    // The same Basic tag opens a door with no level.
+    // The same Basic tag opens a door that accepts every code.
     const plain = await f.door();
     expect(await act(plain, basic)).not.toMatchObject({ reason: 'tag_not_allowed' });
   });
 
-  it('turns every tag away at level off', async () => {
+  it('turns every tag away where no tag is accepted', async () => {
     const off = await f.kit.scanner({
       templateIds: [f.tpl],
-      settings: { roleWithoutSignIn: 'door', tags: { level: 'off' } },
+      settings: {
+        roleWithoutSignIn: 'door',
+        checkIn: { acceptedCodes: ['live', 'typed', 'print'] },
+      },
     });
     const { pass } = await f.pass();
     const uid = uid7();
@@ -252,6 +258,35 @@ describe('SUN failures', () => {
       data: { code: 'TAG_SUN_FAILED', reason: 'TAG_SUN_VERIFY', orgId: f.kit.org.id },
     });
     expect(JSON.stringify(logs)).not.toMatch(/[0-9a-f]{16}/);
+  });
+
+  it('log a relayed read at warn and write an event, without counting it', async () => {
+    const logs: { event: string; data: Record<string, unknown> }[] = [];
+    const log = {
+      warn: (event: string, data: Record<string, unknown>) => logs.push({ event, data }),
+      info: () => undefined,
+    };
+    const points: { blobs: string[] }[] = [];
+    const env = {
+      ...f.kit.ctx.env,
+      EVENTS: { writeDataPoint: (p: { blobs: string[] }) => points.push(p) },
+    };
+    const ctx = { ...f.kit.ctx, env, log } as never;
+    const who = {
+      orgId: f.kit.org.id,
+      mode: 'live' as const,
+      actorKey: `k-${key()}`,
+      scanner: null,
+    };
+    await noteSunFailure(ctx, who, 'TAG_SUN_UID_MISMATCH');
+    expect(logs).toHaveLength(1);
+    expect(logs[0]).toMatchObject({
+      event: 'scan.tag_sun_failed',
+      data: { code: 'TAG_SUN_FAILED', reason: 'TAG_SUN_UID_MISMATCH', orgId: f.kit.org.id },
+    });
+    expect(logs[0]?.data).not.toHaveProperty('count');
+    expect(points.map((p) => p.blobs[0])).toEqual(['tag.sun_failed']);
+    expect(points[0]?.blobs[4]).toBe('TAG_SUN_UID_MISMATCH');
   });
 
   it('are counted when a door refuses a bad tap', async () => {

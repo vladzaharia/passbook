@@ -17,7 +17,7 @@ export function assertTakesTag(
 ): void {
   const fit = tagFit(ctx, candidate, assurance);
   if (fit === 'unreadable') throw new NotFoundError('Pass not found.', 'PASS_NOT_FOUND');
-  if (fit === 'low') throw new ConflictError('This pass needs a secure tag.', 'TAG_ASSURANCE_LOW');
+  if (fit === 'low') throw new ConflictError('This pass needs a TrueTag.', 'TAG_ASSURANCE_LOW');
 }
 
 /** `assertTakesTag` for a pass id. A pass with no scan release cannot be admitted by any tag, so it passes. */
@@ -25,9 +25,10 @@ export async function assertPassTakesTag(
   ctx: ServiceContext,
   orgId: string,
   passId: string,
+  assurance: TagAssurance = 'basic',
 ): Promise<Candidate | null> {
   const candidate = await candidateById(ctx.env.DB, orgId, passId);
-  if (candidate) assertTakesTag(ctx, candidate);
+  if (candidate) assertTakesTag(ctx, candidate, assurance);
   return candidate;
 }
 

@@ -14,6 +14,7 @@ import { buildOpenApiDocument } from '../../platform/openapi-document.ts';
 import { EXPORT_ENTITIES, exportPage } from '../org-lifecycle/repo-export.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import type { Pass } from './repo.ts';
+import { CANARY_NAMES, withoutPracticeExemption } from './rolling-canary-names.ts';
 import { googleRollingKey, mintRolling } from './rolling-emit.ts';
 import { startRolling } from './rolling-test-fixtures.ts';
 import { setupTenantTestAuth } from './tenant-test-fixtures.ts';
@@ -90,6 +91,18 @@ describe('rolling canary (F7): the static code and key material never leave', ()
     }
   });
 
+  // BL19-S2: the live code routes hand out a drawing and two durations, never the static code or a key.
+  it('keeps the static code and keys out of the live code routes, body and headers', async () => {
+    for (const path of [
+      `/p/${await linkToken(kit.env, pass)}/code`,
+      `/api/v1/me/passes/${pass.id}/code`,
+    ]) {
+      const res = await get(path, path.includes('/me/') ? holder : {});
+      expect(res.status, path).toBe(200);
+      expectClean(path, [...res.headers].join('\n') + (await res.text()));
+    }
+  });
+
   it('stays out of every .pkpass path', async () => {
     const wallet = await get(`/wallet/v1/passes/${TYPE}/${pass.serial}`, {
       authorization: `ApplePass ${deviceToken(pass)}`,
@@ -161,14 +174,12 @@ describe('rolling canary (F7): the static code and key material never leave', ()
 
   it('has no key material or rolling code in the OpenAPI, snapshot or reference examples', () => {
     const texts = {
-      openapi: JSON.stringify(buildOpenApiDocument(app)),
+      openapi: withoutPracticeExemption(buildOpenApiDocument(app)),
       ...docs,
     };
     expect(Object.keys(texts).length).toBeGreaterThan(5);
-    const names =
-      /"(scanCode|scan_code|keyHex|handleRef|rollingSeed|rollingKey|totpDetails|seed)"\s*:/;
     for (const [name, text] of Object.entries(texts)) {
-      expect(names.exec(text)?.[1], name).toBeUndefined();
+      expect(CANARY_NAMES.exec(text)?.[1], name).toBeUndefined();
       const strings = [...text.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((s) => s[1]);
       expect(
         strings.filter((s) => parseRollingCode(s)),

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { IdSchema, ModeSchema, TimestampSchema } from '../../../shared/contracts/common.ts';
+import { RequirePracticeSchema } from '../../../shared/contracts/scan-practice.ts';
 import { ScanningSessionStatusSchema } from '../../../shared/contracts/scanning-sessions.ts';
 import {
   StoredEffectiveSurfaceSchema,
@@ -102,6 +103,7 @@ const observedSessionSchema = z.object({
     hours: z.string().nullable().default(null),
     hold: z.string().nullable().default(null),
     remote_approvals: z.number().int().default(0),
+    require_practice: RequirePracticeSchema.default('off'),
     hours_next_at: z.number().int().nullable().default(null),
     created_at: TimestampSchema,
     updated_at: TimestampSchema,
@@ -121,6 +123,9 @@ const observedSessionSchema = z.object({
     effective_surface: StoredEffectiveSurfaceSchema,
     overrides: z.string(),
     input_mode: z.enum(['auto', 'touch', 'keys']).default('auto'),
+    nfc_reader: z.string().nullable().default(null),
+    reader_epoch: z.number().int().default(0),
+    kiosk_reader: z.string().nullable().default(null),
     capabilities: z.string().nullable(),
     reported_at: TimestampSchema.nullable(),
     admin_user_id: IdSchema.nullable(),

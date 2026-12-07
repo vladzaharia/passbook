@@ -180,7 +180,7 @@ function stringFor(key: string, kind: string, ctx: Ctx): string | undefined {
     [/^currency$/, 'USD'],
     [/^(sha|sha1)$/, () => hex(`${ctx.op}${k}`, 40)],
     [
-      /^(candidateHash|contentHash|sourceReleaseHash|providerIdentityHash|hash)$/,
+      /^(candidateHash|contentHash|sourceReleaseHash|providerIdentityHash|part2Sha256|hash)$/,
       () => hex(`${ctx.op}${k}`, 64),
     ],
     [
@@ -260,6 +260,10 @@ function contextString(key: string, kind: string, path: string, ctx: Ctx): strin
   switch (key) {
     case 'url':
       return kind === 'endpoint' ? 'https://hooks.example.com/passbook' : undefined;
+    case 'kind':
+      return ctx.doc?.info?.['x-area'] === 'rehearsal' || path.includes('/practice')
+        ? 'pass'
+        : undefined;
     case 'holderEmailField':
       return '/Holder email';
     case 'connectorType':
@@ -345,6 +349,8 @@ function contextString(key: string, kind: string, path: string, ctx: Ctx): strin
     case 'staff':
     case 'undoneBy':
       return 'Sam Rivera';
+    case 'approvedFor':
+      return 'Priya Nair';
     case 'code':
       return 'NW7K2Q';
     case 'enum':
@@ -382,6 +388,11 @@ function contextString(key: string, kind: string, path: string, ctx: Ctx): strin
       return 'A1B2C3D4E5';
     case 'uid':
       return '04A3B2C1D5E680';
+    case 'approves':
+    case 'grant':
+      return `0193a1b2-7c00-7000-8000-${hex(`${ctx.op}${key}`, 12)}`;
+    case 'passType':
+      return 'Day pass';
     case 'undoes':
       return `0193a1b2-7c00-7000-8000-${hex(`${ctx.op}undoes`, 12)}`;
     case 'urlMasked':
@@ -485,6 +496,9 @@ const FIELD: Record<string, Maker> = {
   requestBody: t('{"limit":25}'),
   responseBody: t('{"items":[],"nextCursor":null}'),
   orgSlug: t(ORG_SLUG),
+  svg: t(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29"><path d="M0 0h7v7H0z"/></svg>',
+  ),
   setupCode: t('7KCM-4XHF'),
   kid: t('k7Qm2xVd9LpA'),
   spki: t(
@@ -513,6 +527,7 @@ const FIELD: Record<string, Maker> = {
   prevMac: h(64),
   refsDigest: h(64),
   certSha256: h(64),
+  part2Sha256: h(64),
   sig: h(64),
   presetLabel: t('Standard'),
   parentVersion: t('2'),
@@ -525,6 +540,9 @@ const FIELD: Record<string, Maker> = {
   apnsBinding: t('production'),
   apnsReason: t('BadDeviceToken'),
   handle: t('northwind'),
+  lessonId: t('first-pass'),
+  tourId: t('console'),
+  piece: t('pass:alex'),
   pkcs12Base64: t('MIIKcQIBAzCCCjcGCSqGSIb3DQEHAaCC…'),
   p8: t(pem('PRIVATE KEY')),
   phase: t('active'),
@@ -863,6 +881,7 @@ const hex32 = (seed: string): string =>
         : hex(seed, 32);
 
 const PATTERNS: [string, (seed: string) => string][] = [
+  ['^[a-z][a-z0-9-]{0,39}(:[a-z0-9-]{1,40})?$', () => 'pass:alex'],
   ['^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$', () => '09:00-21:00'],
   ['^(zone|event):\\S{1,64}$', () => 'zone:main-hall'],
   ['^[0-9A-F]{4}$', (s) => hex(s, 4).toUpperCase()],

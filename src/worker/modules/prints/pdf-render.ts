@@ -20,8 +20,8 @@ import {
   type PrintFace,
   type PrintTurn,
 } from '../../../shared/contracts/prints.ts';
+import { drawPaperCode } from '../../../shared/paper-drawing.ts';
 import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';
-import { drawPaperCode } from '../../../web/paper/drawing.ts';
 import type { Issued } from '../../../web/paper/ticket-text.ts';
 import { needsFallback } from './pdf-coverage.ts';
 import { drawCardBack, drawCardFront } from './pdf-draw-card.ts';
@@ -36,9 +36,6 @@ import { embedPixels, type PdfPicture, type PictureFit, readPng } from './pdf-pn
 import type { PdfImages, Sheet } from './pdf-sheet.ts';
 
 export { type ImageSource, MAX_DISTINCT_IMAGES };
-
-/** Part of every cache fingerprint: bump it when the drawing changes. */
-export const PDF_RENDER_VERSION = 'pt4-16';
 
 /** One ticket of a PDF: its design, words, print code and images. */
 export interface PrintSheet {

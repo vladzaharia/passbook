@@ -8,8 +8,10 @@
     "src/web/developers/render.tsx!",
     "src/web/scan/camera/decode-worker.ts!",
     "src/web/ui/operation/{index,story-main,story-jobs-main}.ts*",
+    "src/web/ui/brand-mark-story-main.tsx",
     "src/web/ui/webhook-setup/{index,story-main}.ts*",
     "tools/dev/operation-story/vite.config.ts",
+    "tools/dev/brand-marks-story/vite.config.ts",
     "tools/dev/webhook-setup-story/vite.config.ts",
     "tools/*.ts",
     "tools/lib/render-print-engine.ts",
@@ -40,6 +42,7 @@
     "src/web/scan/sound/player.ts": ["exports"],
     "src/shared/tours/types.ts": ["files", "types"],
     "src/web/ui/role-icon.tsx": ["files", "exports", "types"],
+    "src/web/ui/lesson/{index,lesson-button,dock-store}.ts*": ["files", "exports", "types"],
     "src/web/scan/platform/help-alert.ts": ["files", "exports"],
     "src/shared/**": ["exports", "types"],
     "src/web/scan/{boot/admin-scope,ui/scan-menu}.tsx": ["files", "exports", "types"],
@@ -51,10 +54,14 @@
     "src/web/ui/operation/**": ["exports", "types"],
     "src/web/ui/webhook-setup/**": ["exports", "types"],
     "src/web/pass-card/index.tsx": ["types"],
+    "src/web/pass-forms/index.ts": ["files", "exports", "types"],
     "src/web/admin/passes/schema-form/index.ts": ["types"],
     "src/web/billing/sleeve/index.ts": ["files", "exports", "types"],
     "src/web/billing/inclusions/item.ts": ["exports", "types"],
+    "src/web/ui/lesson/fake-store.ts": ["files", "exports", "types"],
     "src/web/ui/tour/tour-chip.tsx": ["files"],
-    "src/generated/tour-index.ts": ["types"]
+    "src/generated/tour-index.ts": ["types"],
+    "src/generated/tour-loaders.ts": ["exports"],
+    "src/generated/rehearsal-kit.ts": ["files", "exports", "types"]
   }
 }

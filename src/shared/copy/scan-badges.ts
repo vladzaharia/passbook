@@ -1,8 +1,8 @@
 /** Scanner, admin and portal words for badge sign-in, overrides and levels. */
 export const SCAN_BADGE_COPY = {
-  useBadge: 'Use badge',
+  useBadge: 'BadgeIn',
   namePin: 'Name and PIN',
-  askManager: 'Ask a manager',
+  askManager: 'Ask remotely',
   enterPin: 'Enter your PIN',
   /** One message for not linked, not found, inactive and below level. */
   cantSignIn: "This badge can't sign in here.",
@@ -15,7 +15,7 @@ export const SCAN_BADGE_COPY = {
   needsTop: 'Needs Polaris ID.',
   goToDevice: 'Go to device',
   isComing: '{name} is coming',
-  needsManagerHere: 'Needs a manager here',
+  needsManagerHere: 'Needs a Greenlight at this device',
   receipt: 'You approved {summary} on {device} at {time}.',
   notMe: 'Not me',
   pinSet: 'PIN set',
@@ -29,11 +29,11 @@ export const SCAN_BADGE_COPY = {
   linkedNotice: 'Your pass {name} can now sign in to scanning at {org}.',
   stepUp: 'Confirm with Polaris ID',
   showBadge: 'Show your badge',
-  askingManager: 'Asking a manager',
+  askingManager: 'Asking for a Greenlight',
   goToNamed: 'Go to {device}',
   needsScanCode: 'Needs a scan-code barcode.',
   thisHour: 'This hour',
-  badgesOff: 'Badge sign-in is off',
+  badgesOff: 'BadgeIn is off',
   needsConnection: 'Needs a connection',
   signedIn: 'Signed in',
   wrongPin: 'Wrong PIN.',
@@ -53,6 +53,7 @@ export const BADGE_REASON_COPY = {
   code_used: { headline: 'Code used', sub: 'Use a tag or PIN.' },
   level_too_low: { headline: 'Needs more', sub: 'Ask a manager.' },
   rolling_failed: { headline: 'Code not valid', sub: 'Refresh the pass.' },
+  rolling_static: { headline: 'Old code', sub: 'Show the live code.' },
 } as const;
 
 /** Level names as people read them; `top` is Polaris ID. */
@@ -65,8 +66,8 @@ export const ASSURANCE_LEVEL_LABEL = {
 
 /** Badge onboarding: wizard, admin dialog, chips and the invite notice. `{host}` is the canonical host. */
 export const BADGE_SETUP_COPY = {
-  finishSetup: 'Finish badge setup',
-  setUpRow: 'Staff badge: Set up',
+  finishSetup: 'Finish BadgeIn setup',
+  setUpRow: 'BadgeIn: Set up',
   setUp: 'Set up',
   steps: ['Badge', 'Code', 'PIN', 'Wallet', 'Scanner app', 'Done'],
   claimPending: 'Claim pending. Check your email.',
@@ -92,7 +93,7 @@ export const BADGE_SETUP_COPY = {
   webScanner: 'Web scanner',
   doneReady: 'Badge ready',
   doneAlmost: 'Almost there',
-  doneHint: 'On a scanner, tap Use badge.',
+  doneHint: 'On a scanner, tap BadgeIn.',
   claimed: 'Claimed',
   fix: 'Fix',
   get: 'Get',
@@ -138,9 +139,9 @@ export const BADGE_STATE_CHIP = {
 export const CREDENTIAL_CHIP_LABEL = {
   static: 'Static',
   printed: 'Printed',
-  rolling: 'Rolling',
+  rolling: 'LiveCode',
   'basic-nfc': 'Basic tag',
-  'secure-nfc': 'Secure tag',
+  'secure-nfc': 'TrueTag',
   'staff-pin': 'Staff PIN',
   polaris: 'Polaris ID',
   pin: '+ PIN',

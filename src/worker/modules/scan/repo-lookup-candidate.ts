@@ -1,4 +1,5 @@
 import { CheckInPolicySchema } from '../../../shared/contracts/check-in.ts';
+import { createLogger } from '../../platform/log.ts';
 import { mapPass, type PassDbRow } from '../passes/repo-map.ts';
 import {
   type LiveTemplateSnapshotRow,
@@ -44,11 +45,30 @@ export type Raw = PassDbRow &
     check_in_rules: string | null;
     channel_rules?: number;
     in_bundle?: number;
+    rolling_on?: number;
     channel_epoch?: string;
     print_status?: string | null;
     print_voided_at?: number | null;
     print_void_cause?: string | null;
   } & PhotoProjection;
+
+const log = createLogger({ module: 'scan-lookup-candidate' });
+
+/** The pass's check-in rules; a stored value that no longer parses is none, so one row cannot fail a lookup page. */
+function checkInRulesOf(r: Raw): Candidate['checkInRules'] | null {
+  try {
+    const parsed = CheckInPolicySchema.safeParse(JSON.parse(r.check_in_rules ?? '{}'));
+    if (parsed.success) return parsed.data;
+  } catch {
+    // Not JSON: logged below with the rest.
+  }
+  log.warn('scan.lookup.check_in_rules_invalid', {
+    code: 'SCAN_CHECK_IN_RULES_INVALID',
+    orgId: r.org_id,
+    passId: r.id,
+  });
+  return null;
+}
 
 const NO_CREDENTIAL_REFS: readonly string[] = Object.freeze([]);
 
@@ -60,6 +80,8 @@ export function toCandidate(r: Raw): Candidate | null {
     r.image_generation < 0
   )
     return null;
+  const checkInRules = checkInRulesOf(r);
+  if (!checkInRules) return null;
   return {
     pass: {
       ...mapPass(r),
@@ -99,9 +121,10 @@ export function toCandidate(r: Raw): Candidate | null {
     activeReleaseCandidateHash: r.active_release_candidate_hash,
     activeTemplateVersion: r.active_template_version,
     displayTemplateVersion: r.display_template_version,
-    checkInRules: CheckInPolicySchema.parse(JSON.parse(r.check_in_rules ?? '{}')),
+    checkInRules,
     hasPhoto: r.asset_photo_version !== null,
     ...(r.in_bundle === undefined ? {} : { inBundle: r.in_bundle !== 0 }),
+    ...(r.rolling_on === undefined ? {} : { rollingOn: r.rolling_on !== 0 }),
     ...(r.channel_rules === undefined ? {} : { channelRules: r.channel_rules !== 0 }),
     ...(r.print_status
       ? {

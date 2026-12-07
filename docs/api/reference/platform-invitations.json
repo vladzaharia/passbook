@@ -14,12 +14,23 @@
       "developer": false,
       "support": false,
       "personal": false,
+      "platformAdmin": false,
       "org": {
         "mode": "existing",
         "id": "0193a1b2-7c00-7000-8000-0000000000a1",
         "name": "Northwind Climbing",
-        "roles": ["org_admin"]
+        "roles": ["org_admin"],
+        "staff": false
       },
+      "orgs": [
+        {
+          "mode": "existing",
+          "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "name": "Northwind Climbing",
+          "roles": ["org_admin"],
+          "staff": false
+        }
+      ],
       "state": "accepted",
       "createdAt": 1794362400000,
       "expiresAt": 1798790399999,
@@ -43,12 +54,23 @@
           "developer": false,
           "support": false,
           "personal": false,
+          "platformAdmin": false,
           "org": {
             "mode": "existing",
             "id": "0193a1b2-7c00-7000-8000-0000000000a1",
             "name": "Northwind Climbing",
-            "roles": ["org_admin"]
+            "roles": ["org_admin"],
+            "staff": false
           },
+          "orgs": [
+            {
+              "mode": "existing",
+              "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+              "name": "Northwind Climbing",
+              "roles": ["org_admin"],
+              "staff": false
+            }
+          ],
           "state": "accepted",
           "createdAt": 1794362400000,
           "expiresAt": 1798790399999,
@@ -78,12 +100,23 @@
       "developer": false,
       "support": false,
       "personal": false,
+      "platformAdmin": false,
       "org": {
         "mode": "existing",
         "id": "0193a1b2-7c00-7000-8000-0000000000a1",
         "name": "Northwind Climbing",
-        "roles": ["org_admin"]
+        "roles": ["org_admin"],
+        "staff": false
       },
+      "orgs": [
+        {
+          "mode": "existing",
+          "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "name": "Northwind Climbing",
+          "roles": ["org_admin"],
+          "staff": false
+        }
+      ],
       "state": "accepted",
       "createdAt": 1794362400000,
       "expiresAt": 1798790399999,

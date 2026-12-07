@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { isStaffDeviceRole } from '../scan-roles.ts';
 import { IdSchema, ModeSchema, PlainLineSchema, pageOf, TimestampSchema } from './common.ts';
 import { NfcReaderSettingsSchema, NfcReaderStatusSchema } from './nfc-reader.ts';
-import { SessionTagRulesSchema } from './nfc-tags.ts';
+import { SessionTagRulesSchema, SessionTagRulesWriteSchema } from './nfc-tags.ts';
 import {
   ScanApprovalSchema,
   ScannerSettingsSchema,
@@ -11,6 +11,11 @@ import {
   TimeZoneSchema,
 } from './scan.ts';
 import { HoursSpanSchema, SESSION_DEVICE_CAP, ZoneIdsSchema } from './scan-access.ts';
+import { ScanCameraSettingSchema, ScanIdentifySettingSchema } from './scan-base.ts';
+import {
+  SessionCustomerSettingsReadSchema,
+  SessionCustomerSettingsSchema,
+} from './scan-customer-display.ts';
 import {
   CreatableDeviceRoleSchema,
   ReportedScanDeviceCapabilitiesSchema,
@@ -22,8 +27,10 @@ import {
   staffDeviceFieldsValid,
 } from './scan-device.ts';
 import { AppliedTypeSchema, DeviceTypeEmittedSchema } from './scan-device-type.ts';
+import { RequirePracticeSchema } from './scan-practice.ts';
 import { AdmitsSchema, DeviceRoleSchema } from './scanners.ts';
 import { ScanDeviceOverridesWriteSchema } from './scanning-device-overrides-write.ts';
+import { DateKeySchema, orderedSpans } from './scanning-sessions-spans.ts';
 
 export {
   CreatableDeviceRoleSchema,
@@ -52,44 +59,33 @@ export const ScanDeviceOverridesSchema = ScannerSettingsSchema.pick({
   appearance: true,
   display: true,
 })
-  .extend({ follows: z.array(IdSchema).min(1).max(SESSION_DEVICE_CAP).optional() }) // absent: all
+  .extend({
+    follows: z.array(IdSchema).min(1).max(SESSION_DEVICE_CAP).optional(), // absent: all
+    identify: ScanIdentifySettingSchema.optional(), // absent: the session's
+    camera: ScanCameraSettingSchema.optional(), // absent: the session's
+  })
   .partial()
   .strict();
 export type ScanDeviceOverrides = z.infer<typeof ScanDeviceOverridesSchema>;
-/** What a customer screen says. Each field is optional; the defaults are in `copy/scan-customer.ts`. */
-export const SessionCustomerSettingsSchema = z.strictObject({
-  welcome: PlainLineSchema(40).optional(),
-  refusedLine: PlainLineSchema(40).optional(),
-  greet: z.boolean().optional(),
-  showReady: z.boolean().optional(),
-  showDraft: z.boolean().optional(),
-});
-export type SessionCustomerSettings = z.infer<typeof SessionCustomerSettingsSchema>;
+export {
+  type SessionCustomerSettings,
+  SessionCustomerSettingsSchema,
+} from './scan-customer-display.ts';
 /** `display` is not a precedence level for a session (§9.3): a device field and the setup default only. */
 export const ScanningSessionSettingsSchema = ScannerSettingsSchema.omit({ display: true }).extend({
   customer: SessionCustomerSettingsSchema.optional(),
   /** The assign rights of every device, plus the session's tag level (absent: the org's). */
   tags: SessionTagRulesSchema.optional(),
 });
+/** What a stored row or a response reads: the write schema with the unlinted customer block. */
+export const ScanningSessionSettingsReadSchema = ScanningSessionSettingsSchema.extend({
+  customer: SessionCustomerSettingsReadSchema.optional(),
+});
+export const ScanningSessionSettingsWriteSchema = ScanningSessionSettingsSchema.extend({
+  tags: SessionTagRulesWriteSchema.optional(),
+});
 export const ScanningSessionStatusSchema = z.enum(['active', 'paused', 'ended']);
-const DateKeySchema = z.string().refine((v) => {
-  const [y = 0, m = 0, d = 0] = v.split('-').map(Number);
-  const date = new Date(Date.UTC(y, m - 1, d));
-  return /^\d{4}-\d{2}-\d{2}$/.test(v) && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
-}, 'Use a date like 2026-12-25.');
 /** Dated exceptions, in the session's zone: no spans is closed all day, else that date's own hours. */
-const minutesOf = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
-/** Sorted by start, none overlapping (an end at or before its start runs past midnight). */
-function orderedSpans(spans: string[]): boolean {
-  let prevEnd = -1;
-  for (const s of spans) {
-    const start = minutesOf(s);
-    const end = minutesOf(s.slice(6));
-    if (start < prevEnd) return false;
-    prevEnd = end <= start ? end + 1440 : end;
-  }
-  return true;
-}
 export const SessionDatesSchema = z
   .record(
     DateKeySchema,
@@ -139,7 +135,7 @@ export const ScanningSessionSchema = z.object({
   name: PlainLineSchema(80),
   status: ScanningSessionStatusSchema,
   accepts: AdmitsSchema.nullable(),
-  settings: ScanningSessionSettingsSchema,
+  settings: ScanningSessionSettingsReadSchema,
   /** Access zones this session checks. Absent from servers that predate zones. */
   zoneIds: ZoneIdsSchema.optional(),
   timeZone: TimeZoneSchema,
@@ -152,6 +148,8 @@ export const ScanningSessionSchema = z.object({
   window: SessionWindowSchema.optional(),
   /** Devices may ask another device's staff to approve (`scanning.approvals`). Default on. */
   remoteApprovals: z.boolean(),
+  /** Whether staff must practise before signing in. Default offer. */
+  requirePractice: RequirePracticeSchema,
   createdAt: TimestampSchema,
   updatedAt: TimestampSchema,
   deviceCount: z.number().int(),
@@ -169,7 +167,7 @@ export const CreateScanningSessionSchema = z.strictObject({
   name: PlainLineSchema(80),
   timeZone: TimeZoneSchema,
   accepts: AdmitsSchema.nullable().default(null),
-  settings: ScanningSessionSettingsSchema.partial().optional(),
+  settings: ScanningSessionSettingsWriteSchema.partial().optional(),
   zoneIds: ZoneIdsSchema.optional(),
   hours: SessionHoursSchema.nullable().optional(),
 });
@@ -214,6 +212,7 @@ export const ScanningDeviceSchema = z.object({
   /** The external NFC reader setting and its last report (NR8 fills them); absent until the server sends them. */
   nfcReader: NfcReaderSettingsSchema.optional(),
   nfcReaderStatus: NfcReaderStatusSchema.nullable().optional(),
+  readerEpoch: z.number().int().min(0).optional(),
   reportedAt: TimestampSchema.nullable(),
   paired: z.boolean(),
   online: z.boolean(),
@@ -255,7 +254,7 @@ export const ScanningSessionDetailSchema = ScanningSessionSchema.extend({
   devices: z.array(ScanningDeviceSchema),
   activity: SessionActivitySchema.shape.items.default([]),
 });
-const STAFF_KEYS = ['surface', 'input', ...Object.keys(StaffDeviceFieldsSchema.shape)];
+const STAFF_KEYS = ['surface', 'input', 'nfcReader', ...Object.keys(StaffDeviceFieldsSchema.shape)];
 const staffOnly = (d: Record<string, unknown>) =>
   isStaffDeviceRole(d.deviceRole) || STAFF_KEYS.every((key) => d[key] === undefined);
 const STAFF_ONLY = 'A layout, owner, sign-in ceiling, alerts and coverage are for a Staff device.';
@@ -270,6 +269,8 @@ export const CreateScanningDeviceSchema = z
     surface: ScanSurfaceSchema.optional(),
     /** A Staff device only. Absent: `auto`. */
     input: ScanInputPinSchema.optional(),
+    /** A Staff device only. Absent: the role default. */
+    nfcReader: NfcReaderSettingsSchema.optional(),
     ...StaffDeviceFieldsSchema.shape,
     overrides: ScanDeviceOverridesWriteSchema.default({}),
   })
@@ -282,6 +283,8 @@ export const UpdateScanningDeviceSchema = z
     surface: ScanSurfaceSchema.optional(),
     /** A Staff device only. Absent: unchanged. */
     input: ScanInputPinSchema.optional(),
+    /** A Staff device only. Absent: unchanged. */
+    nfcReader: NfcReaderSettingsSchema.optional(),
     ...StaffDeviceFieldsSchema.shape,
     overrides: ScanDeviceOverridesWriteSchema.optional(),
     revision: TimestampSchema.optional(),

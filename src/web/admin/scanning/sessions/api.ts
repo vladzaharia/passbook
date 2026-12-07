@@ -51,7 +51,7 @@ export function useScanningSessions(orgId?: string) {
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
 }
-function useRefreshSessions() {
+export function useRefreshSessions() {
   const client = useQueryClient();
   return () =>
     Promise.all([
@@ -90,6 +90,17 @@ export function useAddSessionDevice(id: string) {
     mutationFn: (body: z.input<typeof CreateScanningDeviceSchema>) =>
       api.post(`/api/v1/scanning-sessions/${id}/devices`, CreatedScanningDeviceSchema, body),
     onSuccess: refresh,
+  });
+}
+/** The owner, sign-in ceiling, alerts and coverage Add device cannot send: an edit once the device exists. */
+export function useSaveStaffFields(sessionId: string) {
+  const refresh = useRefreshSessions();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: z.input<typeof UpdateScanningDeviceSchema> }) =>
+      api.patch(`/api/v1/scanning-sessions/${sessionId}/devices/${id}`, ScanningDeviceSchema, body),
+    onSuccess: () => {
+      void refresh();
+    },
   });
 }
 export function useUpdateSessionDevice(sessionId: string, id: string) {

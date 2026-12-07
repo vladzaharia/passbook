@@ -27,6 +27,7 @@ export interface WriteRow {
   scope: 'pass' | 'user' | null;
   typeId: string | null;
   password: Envelope | null;
+  jobId: string | null;
   tagId: string | null;
   refusal: string | null;
   expiresAt: number;
@@ -54,13 +55,14 @@ interface Raw {
   iv: EnvelopeRaw['iv'] | null;
   wrapped_dek: EnvelopeRaw['wrapped_dek'] | null;
   ciphertext: EnvelopeRaw['ciphertext'] | null;
+  job_id: string | null;
   tag_id: string | null;
   refusal: string | null;
   expires_at: number;
 }
 
 const COLUMNS = `id, org_id, mode, state, tier, lock, lock_applied, actor_key, scanner_id, staff_id, tag_ref, hint, ref_hash,
-  chip, pass_id, scope, type_id, kek_version, iv, wrapped_dek, ciphertext, tag_id, refusal, expires_at`;
+  chip, pass_id, scope, type_id, kek_version, iv, wrapped_dek, ciphertext, job_id, tag_id, refusal, expires_at`;
 
 const rowOf = (r: Raw): WriteRow => ({
   id: r.id,
@@ -89,6 +91,7 @@ const rowOf = (r: Raw): WriteRow => ({
           wrapped_dek: r.wrapped_dek as EnvelopeRaw['wrapped_dek'],
           ciphertext: r.ciphertext as EnvelopeRaw['ciphertext'],
         }),
+  jobId: r.job_id,
   tagId: r.tag_id,
   refusal: r.refusal,
   expiresAt: r.expires_at,
@@ -183,10 +186,12 @@ export interface NewWrite {
   hint: string;
   refHash: string | null;
   chip: string | null;
-  passId: string;
-  scope: 'pass' | 'user';
+  passId: string | null;
+  scope: 'pass' | 'user' | null;
   typeId: string | null;
   idem: string;
+  /** The tag job this item belongs to; null for a write started outside a job. */
+  jobId?: string | null;
   password: Envelope | null;
   now: number;
   expiresAt: number;
@@ -211,6 +216,7 @@ export function insertWrite(g: Grant, w: NewWrite): GrantedStatement {
     scope: w.scope,
     type_id: w.typeId,
     idem_key: w.idem,
+    job_id: w.jobId ?? null,
     kek_version: w.password?.kekVersion ?? null,
     iv: w.password?.iv ?? null,
     wrapped_dek: w.password?.wrappedDek ?? null,
@@ -260,4 +266,55 @@ export async function tagRefByRefHash(
     [orgId, mode, hash],
   );
   return r?.tag_ref ?? null;
+}
+
+/** The pass a tag is bound to now, or null while it is unbound (or unknown). */
+export async function boundPassOf(
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  tagRef: string,
+): Promise<string | null> {
+  const r = await first<{ pass_id: string }>(
+    db,
+    `SELECT b.pass_id FROM nfc_tags t JOIN tag_bindings b ON b.tag_id = t.id AND b.ended_at IS NULL
+     WHERE t.org_id = ? AND t.mode = ? AND t.tag_ref = ? LIMIT 1`,
+    [orgId, mode, tagRef],
+  );
+  return r?.pass_id ?? null;
+}
+
+/** The tags of this job whose retained (foreign) seals were opened and that are not completed yet: what the §4.1 cap counts. */
+export async function foreignOpenedRefs(
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  jobId: string,
+): Promise<string[]> {
+  const rows = await all<{ tag_ref: string }>(
+    db,
+    `SELECT DISTINCT w.tag_ref FROM nfc_tag_writes w
+     JOIN audit_log a ON a.target_id = w.id AND a.action = 'tag.password.opened'
+     WHERE w.org_id = ? AND w.mode = ? AND w.job_id = ? AND json_extract(a.detail, '$.source') = 'retained'
+       AND NOT EXISTS (SELECT 1 FROM nfc_tag_writes c WHERE c.org_id = w.org_id AND c.mode = w.mode AND c.job_id = w.job_id
+       AND c.tag_ref = w.tag_ref AND c.state = 'completed')`,
+    [orgId, mode, jobId],
+  );
+  return rows.map((r) => r.tag_ref);
+}
+
+/** Whether this job already completed a write of this tag: one tag counts once. */
+export async function jobWroteRef(
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  jobId: string,
+  ref: string,
+): Promise<boolean> {
+  const r = await first<{ n: number }>(
+    db,
+    `SELECT 1 AS n FROM nfc_tag_writes WHERE org_id = ? AND mode = ? AND job_id = ? AND tag_ref = ? AND state = 'completed' LIMIT 1`,
+    [orgId, mode, jobId, ref],
+  );
+  return r !== null;
 }

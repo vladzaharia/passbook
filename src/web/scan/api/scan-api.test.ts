@@ -267,8 +267,12 @@ describe('createScanApi', () => {
     const { api } = setup(() => json({}));
     expect(Object.keys(api).sort()).toEqual(
       [
+        'acceptedPasses',
         'act',
+        'approvalNotMe',
+        'approvalReceipts',
         'activity',
+        'addHelpNote',
         'appDiagnostics',
         'addNote',
         'addPhoto',
@@ -294,6 +298,7 @@ describe('createScanApi', () => {
         'overrideStart',
         'overrideConfirm',
         'request',
+        'resend',
         'batch',
         'endRollCall',
         'history',

@@ -11,7 +11,10 @@ import {
   OverrideChallengeSchema,
   OverrideConfirmSchema,
   OverrideStartSchema,
+  ScanApprovalReceiptSchema,
+  ScanApprovalReceiptsSchema,
   ScanCredentialSchema,
+  ScanDeviceNotMeSchema,
   SetBadgePinSchema,
   StaffStepUpSchema,
 } from './scan-badges.ts';
@@ -91,7 +94,7 @@ describe('badge requests refuse client-stated facts', () => {
 });
 
 describe('override', () => {
-  it('starts from an act or an undo and answers with a summary', () => {
+  it('starts from an act or an undo', () => {
     const act = {
       idempotencyKey: '0192f3a0-0000-7000-8000-000000000002',
       input: { code: 'abc', method: 'camera' },
@@ -108,6 +111,22 @@ describe('override', () => {
     expect(
       OverrideStartSchema.safeParse({ kind: 'act', request: act, level: 'high' }).success,
     ).toBe(false);
+  });
+
+  it('refuses an origin with a code input and keeps it with a passId input', () => {
+    const act = {
+      idempotencyKey: '0192f3a0-0000-7000-8000-000000000002',
+      input: { code: 'abc', method: 'camera' },
+      clientTs: 1,
+      actionId: 'auto',
+      origin: { identifyId: id },
+    };
+    expect(OverrideStartSchema.safeParse({ kind: 'act', request: act }).success).toBe(false);
+    const byPass = { ...act, input: { passId: id, method: 'manual' } };
+    expect(OverrideStartSchema.safeParse({ kind: 'act', request: byPass }).success).toBe(true);
+  });
+
+  it('answers with a summary', () => {
     const summary = {
       action: 'Add 5',
       amount: 5,
@@ -181,10 +200,59 @@ describe('additions to existing contracts are optional', () => {
     expect(s['scan.badges.enabled']).toBe(false);
     expect(s['scan.levels.signIn']).toBe('medium');
     expect(s['scan.levels.approve']).toBe('medium');
-    expect(s['scan.levels.access']).toBe('low');
+    expect(s['scan.acceptedCodes']).toBeUndefined();
     expect(s['scan.overrideFactor']).toBe('any');
     expect(s['scan.overrideBudgetPerHour']).toBe(20);
-    expect(OrgSettingsSchema.safeParse({ 'scan.levels.access': 'high' }).success).toBe(false);
+    expect(OrgSettingsSchema.safeParse({ 'scan.acceptedCodes': [] }).success).toBe(false);
     expect(OrgSettingsSchema.safeParse({ 'scan.overrideBudgetPerHour': 61 }).success).toBe(false);
+  });
+});
+
+describe('approver receipts on devices', () => {
+  const receipt = {
+    id,
+    at: 1_900_000_000_000,
+    passLabel: 'Season Pass',
+    deviceName: 'Door 2',
+    summary: {
+      action: 'Let in again',
+      amount: null,
+      max: null,
+      reason: 'Already scanned',
+      holder: 'Ana P.',
+      device: 'Door 2',
+    },
+    outcome: 'granted',
+    level: 'high',
+  };
+
+  it('round-trips a receipt and a list', () => {
+    expect(ScanApprovalReceiptSchema.parse(receipt)).toEqual(receipt);
+    const list = {
+      items: [
+        receipt,
+        { ...receipt, passLabel: null, outcome: 'used' },
+        { ...receipt, outcome: 'expired' },
+      ],
+    };
+    expect(ScanApprovalReceiptsSchema.parse(list)).toEqual(list);
+  });
+
+  it('refuses unknown outcomes, levels and fields', () => {
+    expect(ScanApprovalReceiptSchema.safeParse({ ...receipt, outcome: 'open' }).success).toBe(
+      false,
+    );
+    expect(ScanApprovalReceiptSchema.safeParse({ ...receipt, level: 'root' }).success).toBe(false);
+    expect(ScanApprovalReceiptSchema.safeParse({ ...receipt, holderEmail: 'a@b.co' }).success).toBe(
+      false,
+    );
+    const many = { items: Array.from({ length: 101 }, () => receipt) };
+    expect(ScanApprovalReceiptsSchema.safeParse(many).success).toBe(false);
+  });
+
+  it('device Not me takes the personal PIN and nothing else', () => {
+    expect(ScanDeviceNotMeSchema.parse({ pin: '482613' })).toEqual({ pin: '482613' });
+    expect(ScanDeviceNotMeSchema.safeParse({}).success).toBe(false);
+    expect(ScanDeviceNotMeSchema.safeParse({ pin: '482613', staffId: id }).success).toBe(false);
   });
 });

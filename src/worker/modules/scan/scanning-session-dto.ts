@@ -22,6 +22,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { storedAdmits } from './admits.ts';
 import { localDayStart } from './counts.ts';
+import { readerFieldsOf } from './device-reader.ts';
 import { staffFieldsOf } from './device-staff-fields.ts';
 import type { DeviceTypeFields } from './device-type-fields.ts';
 import { parseSettings } from './dto-console.ts';
@@ -238,6 +239,7 @@ export const deviceDto = (
       ? { screenNetwork: screenNetworkOf(row.settings)?.cidrs ?? null }
       : {}),
     capabilities: readStoredCapabilities(row.capabilities),
+    ...readerFieldsOf(row),
     reportedAt: row.reported_at,
     paired: !!row.token_hash || !!row.admin_user_id,
     online:
@@ -293,6 +295,7 @@ export async function sessionDto(
     hold: activeHold(row.hold, now),
     window: sessionWindow(row, now),
     remoteApprovals: row.remote_approvals === 1,
+    requirePractice: row.require_practice,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     deviceCount: stats.devices,

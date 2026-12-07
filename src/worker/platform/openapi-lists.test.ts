@@ -35,6 +35,7 @@ const NOT_COLLECTIONS = new Set([
   '/api/v1/settings',
   '/api/v1/platform/settings',
   '/api/v1/scan/passes/{passId}/notes',
+  '/api/v1/scans/passes/{passId}/notes',
   '/api/v1/scan/devices',
   '/api/v1/identities/{id}/certificates',
   '/api/v1/platform/apple-calls',
@@ -42,6 +43,7 @@ const NOT_COLLECTIONS = new Set([
   // Found once the filter read named schemas: each is a capped list, not a collection to page.
   '/api/v1/passes/views',
   '/api/v1/me/tours',
+  '/api/v1/practice',
   '/api/v1/webhook-endpoints/{id}/tests',
   // One row per endpoint of an event: capped by the endpoint limit.
   '/api/v1/events/{id}/deliveries',
@@ -58,6 +60,8 @@ const NOT_COLLECTIONS = new Set([
   '/api/v1/scan/help',
   // People on shift in the requester's session: capped at 100 and deduped live, not a page.
   '/api/v1/scan/approvers',
+  // One entry per round of the practice kit: capped by the round list, not a page.
+  '/api/v1/scan/practice/progress',
   // The kiosk's host picker: a name search capped to a few matches, not a page.
   '/api/v1/scan/kiosk/hosts',
   // The kiosk wizard's nine fixed starting points.
@@ -75,6 +79,10 @@ const NOT_COLLECTIONS = new Set([
   '/api/v1/me/data-requests/orgs',
   // The holder's own approvals: the newest 100, not a page.
   '/api/v1/me/approvals',
+  // The approver's own receipts: the newest 100 of the last 24 hours, not a page.
+  '/api/v1/scan/approvals/receipts',
+  // The devices a tag job can target: one org's scanners and tablets, bounded by the device cap, not a page.
+  '/api/v1/nfc/tag-devices',
   // The holder's own badges: one per staff link, a handful at most, not a page.
   '/api/v1/me/badges',
   // The platform notices an org sees: open and recent incidents aimed at it, the newest 20, not a page.

@@ -429,11 +429,22 @@
     "response": {
       "items": [
         {
-          "tourId": "northwind",
+          "tourId": "console",
           "status": "done",
           "step": 39,
           "version": 3,
-          "updatedAt": 1795399200000
+          "updatedAt": 1795399200000,
+          "kind": "tour",
+          "chapter": 20,
+          "context": {
+            "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+            "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+            "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+            "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+            "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+            "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
+            "bundleId": "0193a1b2-7c00-7000-8000-000000000032"
+          }
         }
       ]
     }
@@ -442,14 +453,78 @@
     "request": {
       "status": "done",
       "step": 39,
-      "version": 3
+      "version": 3,
+      "chapter": 20,
+      "context": {
+        "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031"
+      }
     },
     "response": {
-      "tourId": "northwind",
+      "tourId": "console",
       "status": "done",
       "step": 39,
       "version": 3,
-      "updatedAt": 1795399200000
+      "updatedAt": 1795399200000,
+      "kind": "tour",
+      "chapter": 20,
+      "context": {
+        "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+        "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+        "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
+        "bundleId": "0193a1b2-7c00-7000-8000-000000000032"
+      }
+    }
+  },
+  "me.getMePassesByIdCode": {
+    "response": {
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 29 29\"><path d=\"M0 0h7v7H0z\"/></svg>",
+      "refreshInMs": 800,
+      "validForMs": 1400
+    }
+  },
+  "me.getMeAccess": {
+    "response": {
+      "platform": [
+        {
+          "role": "platform_admin",
+          "opens": ["console"],
+          "via": "admin",
+          "since": 1794362400000
+        }
+      ],
+      "allOrgs": false,
+      "orgs": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "name": "Northwind Climbing",
+          "kind": "org",
+          "testOnly": false,
+          "plan": {
+            "id": "0193a1b2-7c00-7000-8000-d82565c8d8d9",
+            "name": "Always open"
+          },
+          "level": "org_admin",
+          "addOns": ["org_admin"],
+          "areas": [
+            {
+              "area": "passes",
+              "level": "view"
+            }
+          ],
+          "staff": {
+            "station": "door",
+            "via": "link"
+          },
+          "via": {
+            "kind": "invitation",
+            "at": 1795570500000
+          }
+        }
+      ]
     }
   }
 }

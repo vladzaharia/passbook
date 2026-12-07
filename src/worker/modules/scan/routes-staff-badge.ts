@@ -13,7 +13,8 @@ import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { kioskStaffSession } from '../kiosk/staff-session-view.ts';
 import { scanActorOf } from './guard.ts';
-import { signInWithBadge, signInWithBadgePin } from './staff-badge-sign-in.ts';
+import { signInWithBadgePin } from './staff-badge-pin-sign-in.ts';
+import { signInWithBadge } from './staff-badge-sign-in.ts';
 import { stepUp } from './staff-step-up.ts';
 
 /** A cookie-paired browser reads its CSRF secret back from the session it just changed. */
@@ -62,7 +63,7 @@ export function registerScanStaffBadgeRoutes(scanRoutes: OpenAPIHono<AppBindings
     {
       method: 'post',
       path: '/staff/badge/pin',
-      summary: 'Finish a badge sign-in with the personal PIN',
+      summary: 'Finish a BadgeIn sign-in with the personal PIN',
       body: BadgePinSchema,
       response: ScanSessionOrKioskSchema,
       codes: [

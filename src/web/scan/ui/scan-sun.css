@@ -33,7 +33,7 @@
   .scan-shell[data-sun]:not([data-tint="none"]) .scan-cam {
     visibility: hidden;
   }
-  .scan-shell[data-sun] :is(.scan-scrim, .scan-wash, .scan-ring) {
+  .scan-shell[data-sun] :is(.scan-scrim, .scan-wash, .scan-frame) {
     display: none;
   }
   /* The buddy is garnish and would sit over the instruction; a verdict field has none. */
@@ -42,7 +42,7 @@
   }
 
   /* Black chrome, white text: the dark palette, whatever the theme. */
-  .scan-shell[data-sun] :is(.scan-capsule, .scan-dock) {
+  .scan-shell[data-sun] :is(.scan-capsule, .scan-input-bar) {
     --scan-glass: #000000;
     --scan-glass-solid: #000000;
     --scan-accent-on: #04201c;
@@ -60,7 +60,14 @@
     .scan-card-layer[data-mode="result"]:has(.scan-result[data-density="glance"]) {
     align-items: flex-start;
     padding-inline: 0;
-    padding-block: calc(var(--scan-card-top) + 8px) var(--scan-dock-total);
+    padding-block: calc(var(--scan-card-top) + 8px) var(--bar-h);
+  }
+  .scan-shell[data-sun] .scan-sheet {
+    width: 100%;
+    transform: none;
+  }
+  .scan-shell[data-sun] .scan-result-grab {
+    display: none;
   }
   .scan-shell[data-sun] .scan-result[data-density="glance"] {
     --on: var(--sun-on);
@@ -81,26 +88,27 @@
     transform: none;
   }
 
-  .scan-shell[data-sun] .scan-result[data-density="glance"] .scan-result-band,
-  .scan-shell[data-sun] .scan-result[data-density="glance"] .scan-result-band[data-layout] {
+  .scan-shell[data-sun] .scan-result[data-density="glance"] .scan-verdict-head,
+  .scan-shell[data-sun] .scan-result[data-density="glance"] .scan-verdict-head[data-layout] {
     display: block;
     min-height: 0;
     padding: 0 28px;
     overflow: visible;
     background: var(--sun);
     color: var(--on);
+    --vg-mark: var(--sun);
   }
   .scan-shell[data-sun] .scan-result[data-density="glance"] .scan-verdict-glyph,
   .scan-shell[data-sun]
     .scan-result[data-density="glance"]
-    .scan-result-band[data-layout]
+    .scan-verdict-head[data-layout]
     .scan-verdict-glyph {
     width: 150px;
     height: 133px;
     margin: 0 0 16px;
   }
-  .scan-shell[data-sun] .scan-result[data-density="glance"] .scan-result-band h1,
-  .scan-shell[data-sun] .scan-result[data-density="glance"] .scan-result-band[data-layout] h1 {
+  .scan-shell[data-sun] .scan-result[data-density="glance"] .scan-verdict-head h1,
+  .scan-shell[data-sun] .scan-result[data-density="glance"] .scan-verdict-head[data-layout] h1 {
     margin: 0;
     font-size: 72px;
     line-height: 74px;
@@ -110,12 +118,12 @@
   /* Two-word headlines (Checked in, Already checked in) keep a line each. */
   .scan-shell[data-sun]
     .scan-result[data-density="glance"]:is([data-kind="ok"], [data-kind="heads_up"])
-    .scan-result-band
+    .scan-verdict-head
     h1 {
     font-size: 60px;
     line-height: 62px;
   }
-  .scan-shell[data-sun] .scan-result[data-density="glance"] .scan-result-band p {
+  .scan-shell[data-sun] .scan-result[data-density="glance"] .scan-verdict-head p {
     margin: 12px 0 0;
     font-size: 26px;
     line-height: 32px;
@@ -182,22 +190,22 @@
     .scan-shell[data-sun] .scan-result[data-density="glance"] .scan-verdict-glyph,
     .scan-shell[data-sun]
       .scan-result[data-density="glance"]
-      .scan-result-band[data-layout]
+      .scan-verdict-head[data-layout]
       .scan-verdict-glyph {
       width: 96px;
       height: 85px;
       margin-bottom: 8px;
     }
-    .scan-shell[data-sun] .scan-result[data-density="glance"] .scan-result-band h1,
-    .scan-shell[data-sun] .scan-result[data-density="glance"] .scan-result-band[data-layout] h1,
+    .scan-shell[data-sun] .scan-result[data-density="glance"] .scan-verdict-head h1,
+    .scan-shell[data-sun] .scan-result[data-density="glance"] .scan-verdict-head[data-layout] h1,
     .scan-shell[data-sun]
       .scan-result[data-density="glance"]:is([data-kind="ok"], [data-kind="heads_up"])
-      .scan-result-band
+      .scan-verdict-head
       h1 {
       font-size: 48px;
       line-height: 50px;
     }
-    .scan-shell[data-sun] .scan-result[data-density="glance"] .scan-result-band p {
+    .scan-shell[data-sun] .scan-result[data-density="glance"] .scan-verdict-head p {
       margin-top: 8px;
       font-size: 22px;
       line-height: 28px;

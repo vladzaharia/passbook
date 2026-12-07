@@ -36,8 +36,8 @@ export const scanHub = (ctx: ServiceContext, orgId: string, mode: string) =>
 
 /**
  * The sealed attachment for a socket. A screen (`customer`, `monitor`) reads rows; `device` is the control
- * socket of a scan-role device (paired scanner, never a till or a console): it carries `control`, `enroll`
- * and `resolved` and no rows.
+ * socket of a scan-role device (paired scanner, never a till or a console): it carries `control`, `enroll`,
+ * `tagJob` and `resolved` and no rows.
  */
 export function liveAttachment(
   ctx: ServiceContext,
@@ -245,7 +245,8 @@ export function publishScan(
         ctx,
         source,
         row,
-        evaluatedSnapshot,
+        // A refused static code of a rolling pass names no pass to a screen (BL12b).
+        out.kind === 'refused' && out.reason === 'rolling_static' ? null : evaluatedSnapshot,
         out.scanId,
         credentialContext?.credentialTombstoneRefs ?? [],
         {

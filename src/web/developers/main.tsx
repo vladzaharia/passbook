@@ -29,6 +29,7 @@ import './ui/gate.css';
 import './ui/state-card.css';
 import { PATHS } from '../../shared/developers.ts';
 import { WB_HOME } from '../../shared/workbench.ts';
+import { initBuddies } from './shell/buddies.ts';
 import { initCopy } from './shell/copy.ts';
 import { initChangelogFilter } from './shell/filter.ts';
 import { mountIslands } from './shell/islands.ts';
@@ -41,6 +42,7 @@ import { pointWorkbenchLink } from './shell/workbench-link.ts';
 if (location.pathname.replace(/\/+$/, '') === PATHS.home && location.hash === '#workbench')
   location.replace(WB_HOME);
 pointWorkbenchLink(false);
+initBuddies();
 initCopy();
 initChangelogFilter();
 initLanguage();

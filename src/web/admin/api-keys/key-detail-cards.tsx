@@ -14,7 +14,7 @@ import {
   StatusPill,
 } from '@/web/ui/index.ts';
 import { QueryFailed } from '@/web/ui/query-failed.tsx';
-import { ROLE_LABELS } from '../orgs/org-roles.ts';
+import { RoleChip } from '@/web/ui/roles/index.ts';
 import type { ApiKeyActivity, ApiKeyDetail } from './detail-queries.ts';
 import { keyPrefix, STATE_TONE } from './key-columns.tsx';
 import { keyReach } from './key-kind-fields.ts';
@@ -28,10 +28,12 @@ const Empty = ({ children }: { children: ReactNode }) => (
 export function AccessCard({
   detail: k,
   now,
+  zone,
   orgName,
 }: {
   detail: ApiKeyDetail;
   now: number;
+  zone: string;
   orgName: string;
 }) {
   const items: KeyValueItem[] = [
@@ -53,13 +55,16 @@ export function AccessCard({
       label: 'Permissions',
       value: (
         <ul className="flex flex-wrap gap-1.5">
-          {[...k.roles.map((r) => ROLE_LABELS[r]), ...k.scopes.map((s) => SCOPE_LABEL[s] ?? s)].map(
-            (label) => (
-              <li key={label}>
-                <Badge>{label}</Badge>
-              </li>
-            ),
-          )}
+          {k.roles.map((r) => (
+            <li key={r}>
+              <RoleChip value={r} />
+            </li>
+          ))}
+          {k.scopes.map((s) => (
+            <li key={s}>
+              <Badge>{SCOPE_LABEL[s] ?? s}</Badge>
+            </li>
+          ))}
         </ul>
       ),
     },
@@ -94,7 +99,7 @@ export function AccessCard({
       label: 'Last used',
       value: k.lastUsedAt ? (
         <>
-          <RelTime at={k.lastUsedAt} now={now} />
+          <RelTime at={k.lastUsedAt} now={now} zone={zone} />
           {k.lastIpPrefix ? <span className="text-fg-muted"> from {k.lastIpPrefix}</span> : null}
         </>
       ) : (
@@ -201,12 +206,14 @@ export function ChildrenCard({
 export function ActivityCard({
   data,
   now,
+  zone,
   loading,
   error,
   onRetry,
 }: {
   data: ApiKeyActivity | undefined;
   now: number;
+  zone: string;
   loading: boolean;
   error: unknown;
   onRetry: () => Promise<unknown>;
@@ -250,7 +257,7 @@ export function ActivityCard({
                   {call.code ? <span className="text-fg-muted"> · {call.code}</span> : null}
                 </span>
                 <span className="shrink-0 text-xs text-fg-muted">
-                  <RelTime at={call.at} now={now} />
+                  <RelTime at={call.at} now={now} zone={zone} />
                 </span>
               </li>
             ))}

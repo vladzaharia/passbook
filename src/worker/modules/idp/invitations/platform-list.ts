@@ -2,7 +2,7 @@ import type { PlatformInvitation } from '../../../../shared/contracts/platform-i
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { platformInviteOf } from './platform-resolve.ts';
 import { listPlatform, type PlatformRow, type PlatformState } from './repo-platform.ts';
-import { platformOrg } from './repo-platform-row.ts';
+import { platformOrg, platformOrgs } from './repo-platform-row.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
 const LISTED_FOR = 30 * DAY;
@@ -18,7 +18,9 @@ export function dto(row: PlatformRow, now: number): PlatformInvitation {
     developer: row.developer === 1,
     support: row.support === 1,
     personal: row.personal === 1,
+    platformAdmin: row.platform_admin === 1,
     org: platformOrg(row),
+    orgs: platformOrgs(row),
     state: invite?.state ?? 'revoked',
     createdAt: row.created_at,
     expiresAt: row.expires_at,

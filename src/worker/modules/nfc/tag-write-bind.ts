@@ -18,6 +18,8 @@ import { ownerIsActive } from './repo-enrollments.ts';
 import { activeBinding, passFacts } from './repo-tag-bindings.ts';
 import { orgTagCount, tagByRef } from './repo-tags.ts';
 import { type BindPlan, bindChecks } from './repo-tags-write.ts';
+import { assuranceOfSystem } from './systems/registry.ts';
+import type { SunProof } from './systems/sun.ts';
 import type { WriteAuthority } from './tag-write-authority.ts';
 import { decideBind, TAGS_PER_ORG_MODE } from './tags.ts';
 
@@ -41,6 +43,8 @@ interface Target {
   passId: string;
   scope: 'pass' | 'user';
   typeId: string | null;
+  /** A verified SUN read of a prepared Secure spare (D10): the tag must exist unbound, and the bind consumes the counter. */
+  sun?: SunProof | null;
 }
 
 /**
@@ -61,11 +65,19 @@ export async function planWriteBind(
   if (t.scope === 'user' && !(await ownerIsActive(ctx.env.DB, pass.ownerUserId)))
     throw new ValidationError('This person has no account yet.', [], 'TAG_NO_ACCOUNT');
   await assertBindableIfScannable(ctx, a.orgId, pass.id);
-  const candidate = await assertPassTakesTag(ctx, a.orgId, pass.id);
+  const candidate = await assertPassTakesTag(
+    ctx,
+    a.orgId,
+    pass.id,
+    t.sun ? assuranceOfSystem('sun') : 'basic',
+  );
   const tag = await tagByRef(ctx.env.DB, a.orgId, a.mode, t.tagRef);
-  if (tag && tag.system !== 'uid')
-    throw new ConflictError('This is a Secure tag. Tap it on a scanner.', 'TAG_SECURE_NEEDS_TAP');
+  if (t.sun && tag?.system !== 'sun') throw new NotFoundError('Tag not found.', 'TAG_NOT_FOUND');
+  if (!t.sun && tag && tag.system !== 'uid')
+    throw new ConflictError('This is a TrueTag. Tap it on a scanner.', 'TAG_SECURE_NEEDS_TAP');
   const active = tag ? await activeBinding(ctx.env.DB, tag.id) : null;
+  if (t.sun && active)
+    throw new ConflictError('This tag is already assigned.', 'TAG_ALREADY_ASSIGNED');
   const decision = decideBind(tag, active, pass, { scope: t.scope, move: false }, ctx.clock.now());
   const tagId = tag?.id ?? ctx.ids.id();
   if (decision.status === 'already_bound') return { tagId, newTag: null, plan: null, checks: [] };
@@ -74,7 +86,7 @@ export async function planWriteBind(
     passId: pass.id,
     candidate,
     scope: t.scope,
-    system: 'uid',
+    system: t.sun ? 'sun' : 'uid',
     tag,
     typeId: t.typeId ?? undefined,
     ending: decision.end?.id ?? null,
@@ -94,6 +106,7 @@ export async function planWriteBind(
   const plan: BindPlan = {
     tagId,
     newTag,
+    ...(t.sun ? { sun: t.sun } : {}),
     expiryDays: policy.expiryDays,
     endsAt: policy.endsAt,
     endLapsed: policy.lapsed,

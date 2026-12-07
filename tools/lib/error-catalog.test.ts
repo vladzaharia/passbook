@@ -35,6 +35,7 @@ const COMMON: Record<string, number> = {
 const TIES: Record<string, number[]> = {
   ADDON_NOT_FOUND: [404, 422],
   ADDON_REQUIRED: [409, 422],
+  BADGE_NOT_ACCEPTED: [403, 409],
   EMAIL_TAKEN: [403, 409],
   OPERATION_NOT_RETRYABLE: [404, 409],
   SCANNER_REVOKED: [401, 409],

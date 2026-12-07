@@ -53,7 +53,7 @@ describe('plan page', () => {
     expect(await usage.findByText('Usage · Nov 2026')).toBeVisible();
     const ticket = within(screen.getByRole('region', { name: 'Current plan' }));
     expect(await ticket.findByText(/\$30\.00 so far/)).toBeVisible();
-    expect(usage.getByRole('meter', { name: 'Assistant credits' })).toHaveAttribute(
+    expect(usage.getByRole('meter', { name: 'Ask Buddy credits' })).toHaveAttribute(
       'aria-valuetext',
       '380 of 400, Near limit',
     );
@@ -81,13 +81,13 @@ describe('plan page', () => {
   it('lists what is included, grouped, without platform-off channels', async () => {
     await open(planFixture());
     const included = within(await screen.findByRole('region', { name: "What's included" }));
-    expect(await included.findByText('Basic NFC tags')).toBeVisible();
+    expect(await included.findByText('Basic tags')).toBeVisible();
   });
 
   it('shows zero use quietly and near-limit use in the warning tone', async () => {
     await open(planFixture({ limits: [{ key: 'templates', limit: 25, used: 0 }] }));
     const usage = within(await screen.findByRole('region', { name: /^Usage/ }));
-    const credits = await usage.findByRole('meter', { name: 'Assistant credits' });
+    const credits = await usage.findByRole('meter', { name: 'Ask Buddy credits' });
     expect(credits.closest('.sl-m')).not.toHaveClass('is-quiet');
     expect(usage.getAllByRole('meter').filter((m) => m.closest('.is-quiet'))).toHaveLength(1);
   });

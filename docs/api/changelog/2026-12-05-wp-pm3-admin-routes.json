@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-05",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/platform/idp/groups/platform_admin/members/{id} new operation",
+      "class": "additive",
+      "operationId": "polaris-groups.deletePlatformIdpGroupsPlatformAdminMembersById",
+      "op": "DELETE /api/v1/platform/idp/groups/platform_admin/members/{id}",
+      "change": "new operation",
+      "note": "Remove a platform admin and end their sessions; needs a step-up. group=remove_external also removes one PassBook did not add. 3 an hour."
+    },
+    {
+      "key": "DELETE /api/v1/users/{id}/platform-admin new operation",
+      "class": "additive",
+      "operationId": "polaris-access.deleteUsersByIdPlatformAdmin",
+      "op": "DELETE /api/v1/users/{id}/platform-admin",
+      "change": "new operation",
+      "note": "Remove a platform admin and end their sessions; needs a step-up. group=remove_external also removes one PassBook did not add. 3 an hour."
+    },
+    {
+      "key": "GET /api/v1/platform/idp/groups/platform_admin/members new operation",
+      "class": "additive",
+      "operationId": "polaris-groups.getPlatformIdpGroupsPlatformAdminMembers",
+      "op": "GET /api/v1/platform/idp/groups/platform_admin/members",
+      "change": "new operation",
+      "note": "List platform admins, including ones added in Polaris ID (first page; pending = removal owed). Pages by cursor."
+    },
+    {
+      "key": "POST /api/v1/platform/idp/groups/platform_admin/members new operation",
+      "class": "additive",
+      "operationId": "polaris-groups.postPlatformIdpGroupsPlatformAdminMembers",
+      "op": "POST /api/v1/platform/idp/groups/platform_admin/members",
+      "change": "new operation",
+      "note": "Grant or confirm a platform admin; needs a step-up."
+    },
+    {
+      "key": "POST /api/v1/users/{id}/platform-admin new operation",
+      "class": "additive",
+      "operationId": "polaris-access.postUsersByIdPlatformAdmin",
+      "op": "POST /api/v1/users/{id}/platform-admin",
+      "change": "new operation",
+      "note": "Grant or confirm a platform admin; needs a step-up."
+    }
+  ]
+}

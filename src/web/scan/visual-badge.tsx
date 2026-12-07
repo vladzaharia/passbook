@@ -27,6 +27,7 @@ const CASES: Record<
   badge: () => ({}),
   'badge-high': () => ({}),
   'badge-listen': () => ({ view: 'listen' }),
+  'badge-checking': () => ({ view: 'listen', step: 'checking' }),
   'badge-pin': () => ({ view: 'pin', step: 'pin', until: Date.now() + 42_000 }),
   'badge-wrong': () => ({
     view: 'listen',
@@ -48,7 +49,7 @@ export function BadgeVisual({ by }: { by: string }) {
     state: 'staff_required',
     branding: { accent: '#0f766e', logo: null },
     badges: true,
-    levels: { signIn: level, approve: 'high', access: 'medium' },
+    levels: { signIn: level, approve: 'high' },
     staffList: [{ id: 'a', name: 'Dana Door', role: 'door' }],
   }) as ScanSession;
   // The gallery has no camera; hold the view instead of falling back to Name and PIN.

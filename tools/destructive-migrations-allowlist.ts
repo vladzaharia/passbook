@@ -97,6 +97,12 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
     reason: 'Rebuild keeps rows via _keep_ copies: a platform invitation may carry personal alone.',
   },
   {
+    file: '0567_platform_invitation_staff_alone.sql',
+    kind: 'table-rebuild',
+    table: 'platform_invitations',
+    reason: 'Rebuild keeps rows via _keep_ copies: a platform invitation may grant Staff alone.',
+  },
+  {
     file: '0421_identities_brands.sql',
     kind: 'table-rebuild',
     table: 'identity_runs',
@@ -136,5 +142,19 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
     table: 'authority_grants',
     reason:
       'Rebuild keeps rows via a _keep_ copy: widens the device purpose CHECK for the badge takeover.',
+  },
+  {
+    file: '0550_pass_bulk_runs_unvoid.sql',
+    kind: 'table-rebuild',
+    table: 'pass_bulk_runs',
+    reason:
+      'Rebuild copies every row and column into pass_bulk_runs_new and recreates both indexes and the developer trigger: widens the action CHECK to unvoid.',
+  },
+  {
+    file: '0565_identify_input_hash.sql',
+    kind: 'table-rebuild',
+    table: 'scan_identifies',
+    reason:
+      'Rebuild copies every row into scan_identifies_new and recreates the indexes and developer trigger: scopes the key unique by org and mode.',
   },
 ];

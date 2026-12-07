@@ -40,6 +40,9 @@ export function setup(
     card?: Record<string, unknown>;
     /** The device acts as a desk: notes and mark-out are open. */
     desk?: boolean;
+    linked?: NonNullable<ScanSession['linked']>;
+    /** `session.help.available`; defaults on. */
+    help?: boolean;
   } = {},
 ) {
   const lookup = vi.fn(
@@ -108,7 +111,18 @@ export function setup(
   const base = sessionFixture();
   const session = {
     ...base,
+    templates: base.templates.length
+      ? base.templates
+      : ['Members', 'Day pass'].map((name, i) => ({
+          id: `t${i}`,
+          name,
+          style: 'generic',
+          formats: [],
+          actions: [],
+        })),
     counts: fixtureCounts(),
+    help: { available: over.help ?? true },
+    ...(over.linked ? { linked: over.linked } : {}),
     scanner: base.scanner && {
       ...base.scanner,
       settings: {

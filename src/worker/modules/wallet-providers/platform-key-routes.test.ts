@@ -2,13 +2,20 @@
 // routes that stay a person's (design section 2.3).
 import { beforeAll, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
-import { fakeAuth, makeApiKey, makeSession } from '../../../../test/helpers/index.ts';
+import {
+  fakeAuth,
+  makeApiKey,
+  makeOrg,
+  makeSession,
+  makeUser,
+} from '../../../../test/helpers/index.ts';
 import { MINTABLE_PLATFORM_SCOPES } from '../../../shared/contracts/api-keys.ts';
 import { createApp } from '../../app.ts';
 import { systemClock } from '../../platform/clock.ts';
 import { all, run } from '../../platform/db.ts';
 import { createApiKeyStore } from '../api-keys/service.ts';
 import { createSessionStore } from '../auth/sessions.ts';
+import { seedLegacy } from './credential-migrate-test-fixtures.ts';
 import { type Kit, kit } from './wallet-wa1b-test-fixtures.ts';
 
 const P = '/api/v1/platform';
@@ -234,5 +241,24 @@ describe('a person on the platform wallet routes', () => {
     expect((await call(h, 'GET', '/wallet-credentials')).status).toBe(200);
     const member = await makeSession(k.f, { userId: (await k.member((await k.org()).id)).user.id });
     await expectProblem(await call(member.headers, 'GET', '/wallet-credentials'), 403, 'FORBIDDEN');
+  });
+});
+
+describe('migration report of a personal org', () => {
+  it('lists it to a person, not to a key', async () => {
+    const personal = await makeOrg(k.f, { personalUserId: (await makeUser(k.f)).id });
+    const { id } = await seedLegacy(k, personal.id, 'test', 'google', k.google('77'));
+    const admin = await makeSession(k.f, {
+      userId: (await makeUser(k.f)).id,
+      roles: ['admin', 'user'],
+    });
+    const ids = async (headers: Record<string, string>) =>
+      (
+        (await (await call(headers, 'GET', '/wallet-credentials/migrate')).json()) as {
+          items: { accountId: string }[];
+        }
+      ).items.map((i) => i.accountId);
+    expect(await ids((await platformKey(['platform:wallet'])).headers)).not.toContain(id);
+    expect(await ids(admin.headers)).toContain(id);
   });
 });

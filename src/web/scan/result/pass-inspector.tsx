@@ -17,7 +17,7 @@ import { holdVerbs } from '../machine/access-view.ts';
 import type { Recent, ScanOutcome } from '../machine/types.ts';
 import { useScanMachine } from '../machine/use-scan-machine.ts';
 import { scanId } from '../platform/id.ts';
-import { DockButton } from '../ui/dock.tsx';
+import { ActionButton } from '../ui/action-button.tsx';
 import { RecentList } from '../ui/recent-scans.tsx';
 import { SheetFrame } from '../ui/sheet-frame.tsx';
 import { verbIcon } from '../ui/verb-icon.tsx';
@@ -130,27 +130,27 @@ export function PassInspector({
   const hasPass = o !== null || card !== null;
   const footer =
     tab === 'recent' || !hasPass ? (
-      <DockButton primary variant="filled" onClick={onClose}>
+      <ActionButton primary variant="filled" onClick={onClose}>
         {COPY.done}
-      </DockButton>
+      </ActionButton>
     ) : showPass ? (
-      <DockButton primary variant="filled" onClick={() => setShowPass(false)}>
+      <ActionButton primary variant="filled" onClick={() => setShowPass(false)}>
         {COPY.hidePass}
-      </DockButton>
+      </ActionButton>
     ) : (
       <>
         {actions.slice(0, 2).map((a) => (
-          <DockButton key={a.key} onClick={a.run} disabled={a.key === 'show' && !card}>
+          <ActionButton key={a.key} onClick={a.run} disabled={a.key === 'show' && !card}>
             {a.icon}
             {a.label}
-          </DockButton>
+          </ActionButton>
         ))}
         {actions.length > 2 ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <DockButton shape="square" aria-label={COPY.moreLabel}>
+              <ActionButton shape="square" aria-label={COPY.moreLabel}>
                 <MoreHorizontal aria-hidden size={24} />
-              </DockButton>
+              </ActionButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               {actions.slice(2).map((a) => (

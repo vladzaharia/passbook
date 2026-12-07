@@ -1,11 +1,13 @@
-import type { ScanCodeInput } from '../../../shared/contracts/scan.ts';
+import type { ScanCodeInput } from '../../../shared/contracts/scan-act.ts';
 import { TYPED_NUMBER_FLAG } from '../../../shared/copy/scan.ts';
+import { classifyRollingRead } from '../../../shared/rolling-code.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { depsOf, overrideDeps } from '../passes/deps.ts';
 import { paperOff, printRefusal } from '../prints/door.ts';
 import { accessStop, joinReads, planAccessReads } from './access.ts';
-import { passRulesOf, planAdmission } from './admission.ts';
+import { hasAdmissionRules, passRulesOf, planAdmission } from './admission.ts';
 import type { AdmissionPreread } from './admission-types.ts';
+import { cleanCode, codeKeyOf } from './codes.ts';
 import {
   type CredentialTombstoneSnapshot,
   captureCredentialTombstoneSnapshot,
@@ -17,6 +19,7 @@ import type { ScanActor } from './guard.ts';
 import { occupancyAsRead, planOccupancy } from './occupancy/admission.ts';
 import { credentialTombstonesClear } from './repo-credential-tombstones.ts';
 import { type Candidate, hasScanPolicy } from './repo-lookup.ts';
+import { passRollingOn } from './repo-rolling-marks.ts';
 import { codeRotatedOut } from './repo-rotations.ts';
 import { activeFlags, type Evaluated, type Found, foundOf } from './resolve.ts';
 import {
@@ -157,13 +160,33 @@ async function evaluateObserved(
     actor.tag &&
     !(
       candidateTakesTag(ctx, one, actor.tag.assurance) &&
-      levelAllows(actor.settings.tags?.level, actor.tag.assurance) &&
+      levelAllows(actor.settings.checkIn?.acceptedCodes, actor.tag.assurance) &&
       tagTypeHolds(actor, one)
     )
   )
     return stop('refused', 'tag_not_allowed');
   if (one.orgRevision == null || one.templateRevision == null || !hasScanPolicy(one))
     return stop('refused', 'not_found', { stale: true });
+  // A rolling pass's static scan code is old: the live code, or the print code, is what the door takes (BL12b).
+  if (
+    matchedBy &&
+    (matchedBy === 'scan_code' || matchedBy === 'barcode') &&
+    'code' in input &&
+    classifyRollingRead(input.code).kind !== 'rolling' &&
+    codeKeyOf(cleanCode(input.code)) === one.pass.scanCode &&
+    // A void or removal is the stronger refusal: it shows its own reason.
+    one.pass.status === 'active' &&
+    one.pass.removedAt === null &&
+    (one.rollingOn ?? (await passRollingOn(ctx.env.DB, one.pass.orgId, one.pass.mode, one.pass.id)))
+  ) {
+    ctx.log.info('scan.rolling_static_refused', {
+      orgId: actor.orgId,
+      code: 'ROLLING_STATIC_REFUSED',
+    });
+    return candidateWallet(one)
+      ? stop('refused', 'rolling_static', { ...candidateAudit(one), at: null })
+      : stop('refused', 'not_found', { stale: true });
+  }
   const printed = printRefusal(one);
   if (printed)
     return candidateWallet(one)
@@ -191,8 +214,8 @@ async function evaluateObserved(
     return stop('refused', 'channel_off', { ...candidateAudit(one), channel: channel.channel });
   const configured =
     options.admits?.(found) !== false &&
-    (Object.keys(passRulesOf(found)).length > 0 ||
-      Object.keys(actor.settings.checkIn ?? {}).length > 0 ||
+    (hasAdmissionRules(passRulesOf(found)) ||
+      hasAdmissionRules(actor.settings.checkIn) ||
       actor.settings.direction === 'out' ||
       actor.settings.direction === 'both');
   const prepared = await options.prepareReads?.(found);

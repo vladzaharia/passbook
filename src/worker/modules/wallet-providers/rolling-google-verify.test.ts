@@ -1,8 +1,9 @@
 // BL15 T3: the barcode the phone computes from what Google was sent verifies through the shared door check.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { parseRollingCode, totp, verifyRollingValue } from '../../../shared/rolling-code.ts';
+import { googleRollingKey } from '../passes/rolling-emit.ts';
 import { kit, setupActionFixture, tpl } from '../scan/act-test-fixtures.ts';
-import { googleRollingKey, googleRollingWrite } from './rolling-google.ts';
+import { googleRollingWrite } from './rolling-google.ts';
 import { seedRolling } from './rolling-google-test-fixtures.ts';
 
 beforeAll(setupActionFixture);
@@ -49,6 +50,6 @@ describe('google rolling code verifies at the door', () => {
 
   it('is null for a pass that does not roll, and never exposes the S key', async () => {
     const pass = await kit.scanPass(tpl);
-    expect(await googleRollingKey(kit.ctx, { id: pass.id, orgId: 'x', mode: 'live' })).toBeNull();
+    expect(await googleRollingKey(kit.ctx, { id: pass.id, orgId: 'x' })).toBeNull();
   });
 });

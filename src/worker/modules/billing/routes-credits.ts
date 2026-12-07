@@ -10,9 +10,10 @@ import {
   CreditRevokeParamsSchema,
 } from '../../../shared/contracts/billing-statement-actions.ts';
 import { platformActorOf } from '../../platform/actor.ts';
-import { BadRequestError } from '../../platform/errors.ts';
+import { BadRequestError, NotFoundError } from '../../platform/errors.ts';
 import { idempotencyKeyHeader, idempotentJson, principalOf } from '../../platform/idempotency.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
+import { assertKeyMayReadOrg, keyOrgNotFound } from '../../platform/repo-own-personal.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requireNotPersonal } from '../orgs/personal-guard.ts';
 import { authOf } from '../passes/http.ts';
@@ -50,6 +51,7 @@ register(
     const ctx = serviceContext(c);
     const key = idempotencyKeyHeader(c.req.header('idempotency-key'));
     if (!key) throw new BadRequestError('Send an Idempotency-Key.', 'IDEMPOTENCY_KEY_REQUIRED');
+    await assertKeyMayReadOrg(ctx, c.var.auth, id, keyOrgNotFound);
     await requireNotPersonal(c.env.DB, id);
     const admin = platformActorOf(c, { scope: 'platform:billing' });
     return idempotentJson(
@@ -77,7 +79,9 @@ register(
   },
   async (c) => {
     const { id } = c.req.valid('param');
-    return c.json(await listOrgCredits(serviceContext(c), id, c.req.valid('query')));
+    const ctx = serviceContext(c);
+    await assertKeyMayReadOrg(ctx, c.var.auth, id, keyOrgNotFound);
+    return c.json(await listOrgCredits(ctx, id, c.req.valid('query')));
   },
 );
 
@@ -107,6 +111,12 @@ register(
     const ctx = serviceContext(c);
     if (!idempotencyKeyHeader(c.req.header('idempotency-key')))
       throw new BadRequestError('Send an Idempotency-Key.', 'IDEMPOTENCY_KEY_REQUIRED');
+    await assertKeyMayReadOrg(
+      ctx,
+      c.var.auth,
+      id,
+      () => new NotFoundError('Credit not found.', 'CREDIT_NOT_FOUND'),
+    );
     await requireNotPersonal(c.env.DB, id);
     const admin = platformActorOf(c, { scope: 'platform:billing' });
     return idempotentJson(

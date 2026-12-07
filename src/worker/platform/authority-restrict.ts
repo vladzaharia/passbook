@@ -44,6 +44,7 @@ export const TEMPLATE_REFS: Readonly<Record<string, TemplateRef>> = {
   pass_issuance_deliveries: direct(),
   scans: direct(),
   scan_gates: direct(),
+  scan_identifies: direct(),
   event_feed: direct(),
   pass_credential_transfers: ofPass(),
   pass_credential_tombstones: ofPass(),

@@ -38,6 +38,8 @@ export interface TrayProps {
   height?: number | undefined;
   children: ReactNode;
   testId?: string;
+  /** Extra class for a tray that docks somewhere other than the screen's foot. */
+  className?: string;
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
 }
 
@@ -46,7 +48,15 @@ export interface TrayProps {
  * swipe down and Esc close it; focus is trapped. There is no scrim: the verdict behind stays
  * lit. Under a system keyboard it rides above the keys.
  */
-export function Tray({ label, onClose, height, children, testId, onEscapeKeyDown }: TrayProps) {
+export function Tray({
+  label,
+  onClose,
+  height,
+  children,
+  testId,
+  className,
+  onEscapeKeyDown,
+}: TrayProps) {
   const opener = useOpener(true);
   const swipe = useSnapDrag('half', () => undefined, onClose);
   const view = useVisibleViewport();
@@ -61,7 +71,8 @@ export function Tray({ label, onClose, height, children, testId, onEscapeKeyDown
         <Dialog.Content
           ref={swipe.ref}
           aria-describedby={undefined}
-          className="scan-tray wl-dialog"
+          className={className ? `scan-tray wl-dialog ${className}` : 'scan-tray wl-dialog'}
+          data-scan-tray=""
           data-fixed={height ? '' : undefined}
           data-testid={testId}
           style={style}

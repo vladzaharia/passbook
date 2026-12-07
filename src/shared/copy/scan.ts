@@ -1,8 +1,10 @@
 import type { ScanReason } from '../contracts/scan.ts';
+import { ACCEPTED_CODES_REFUSAL } from './accepted-codes.ts';
 import { BADGE_REASON_COPY } from './scan-badges.ts';
 import { CUSTOMER_COPY } from './scan-customer.ts';
 import { SESSION_ENDED_COPY, TRY_AGAIN_COPY } from './scan-ended.ts';
 import { SCAN_HELP_COPY } from './scan-help.ts';
+import { SCAN_IDENTIFY_COPY } from './scan-identify.ts';
 import { SCAN_READER_COPY } from './scan-readers.ts';
 import { SCAN_TAG_COPY } from './scan-tags.ts';
 
@@ -31,6 +33,7 @@ export interface ScanLine {
 export const SCAN_REASON_COPY: Record<ScanReason | ClientScanReason, ScanLine> = {
   not_found: { headline: 'Not found', sub: "This code isn't a pass here." },
   ...BADGE_REASON_COPY,
+  code_not_accepted: ACCEPTED_CODES_REFUSAL.codeNotAccepted,
   code_replaced: { headline: 'Replaced code', sub: 'Check ID.' },
   ambiguous: { headline: 'More than one match', sub: 'Enter the code or name.' },
   test_pass: {
@@ -80,7 +83,7 @@ export const SCAN_REASON_COPY: Record<ScanReason | ClientScanReason, ScanLine> =
   ended: { headline: '{place} ended', sub: 'Ended {time}.' },
   capacity_full: { headline: '{place} full', sub: '{in} of {capacity} in.' },
   check_required: { headline: '{flag}', sub: 'Check it, then tap {action}.' },
-  needs_approval: { headline: 'Needs a manager', sub: '{action} needs a manager.' },
+  needs_approval: { headline: 'Needs a Greenlight', sub: '{action} needs a Greenlight.' },
   stale: { headline: '{input} changed', sub: 'Now {value}. Check it and set again.' },
   in_progress: {
     headline: 'Being scanned',
@@ -126,11 +129,12 @@ export const TYPED_NUMBER_FLAG = 'Typed number';
 
 /** Refusal sub-lines for a reason whose plan has nothing to say. They never ride a grant. */
 export const SCAN_REASON_VARIANTS = {
+  code_not_accepted: { noKind: ACCEPTED_CODES_REFUSAL.codeNotAccepted.subNoKind },
   outside_hours: { noHours: '{plan} has no hours this week. Ask a manager.' },
   zone_not_included: { noZone: '{plan} opens no zone here. Ask a manager.' },
   needs_approval: {
-    headline: 'Needs a manager or desk lead',
-    sub: '{action} needs approval.',
+    headline: 'Needs a Greenlight',
+    sub: '{action} needs a Greenlight.',
   },
   already_done: { noPrevious: 'Scanned earlier. Check ID.', short: '{ago} · {scanner}' },
   wrong_event: { noEvent: 'This scanner is for a different event.' },
@@ -160,6 +164,7 @@ export const SCAN_COUNTER_COPY: Record<string, ScanLine> = {
 
 export const SCAN_COPY = {
   help: SCAN_HELP_COPY,
+  identify: SCAN_IDENTIFY_COPY,
   reasons: SCAN_REASON_COPY,
   display: SCAN_DISPLAY_COPY,
   tags: SCAN_TAG_COPY,
@@ -205,8 +210,8 @@ export const SCAN_COPY = {
     markAsOut: 'Mark as out',
     letIn: 'Let in',
     addAnyway: 'Add anyway',
-    managerPin: 'Manager PIN',
-    askManager: 'Ask a manager',
+    managerPin: 'Enter PIN',
+    askManager: 'Ask remotely',
     askAdmin: 'Ask an admin to allow it.',
     review: 'Review',
     back: 'Back',
@@ -287,12 +292,12 @@ export const SCAN_COPY = {
   overrideWhy: 'Why?',
   /** A locked item or an amount over max offers this; the sheet takes a Manager's PIN with no name. */
   managerCode: {
-    action: 'Use manager code',
-    title: 'Manager code',
-    verb: '{action} needs a manager.',
+    action: 'Enter PIN',
+    title: 'PIN',
+    verb: '{action} needs a Greenlight.',
     /** Under Approvals: Desk staff too. */
-    titleDesk: 'Approval code',
-    verbDesk: '{action} needs a manager or desk lead.',
+    titleDesk: 'Greenlight PIN',
+    verbDesk: '{action} needs a Greenlight.',
     approver: 'Approver',
     field: '6-digit code',
     continue: 'Continue',

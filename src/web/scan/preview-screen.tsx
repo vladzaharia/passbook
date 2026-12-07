@@ -16,12 +16,16 @@ import { duoPosture } from './platform/duo-division.ts';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
 import { useNativeCapabilities } from './platform/use-native-capabilities.ts';
-import { CheckingCard } from './result/checking-card.tsx';
+import type { Tint } from './result/result-frame.tsx';
+import { SheetActions } from './result/sheet-actions.tsx';
 import { VerdictCard } from './result/verdict-card.tsx';
-import type { Tint } from './result/verdict-ring.tsx';
 import type { DockApproval } from './ui/approval-dock.tsx';
-import { DoorDock } from './ui/door-dock.tsx';
+import { BarControls } from './ui/bar-controls.tsx';
+import { BarExtras } from './ui/bar-extras.tsx';
+import { CheckingSlot } from './ui/checking/checking-slot.tsx';
+import { barControlsOf } from './ui/input-controls.ts';
 import type { StripEntry } from './ui/last-scan-strip.tsx';
+import { RecentList } from './ui/recent-scans.tsx';
 import './visual-gallery.css';
 
 const DEMO_BRANDING: ScanBranding = {
@@ -41,7 +45,7 @@ function useStaticStore(recent: Recent[], at: number) {
 export interface ScanPreviewScreenProps {
   /** None: the door is ready for the next code. */
   outcome: ScanOutcome | null;
-  /** The read is out and the verdict is not back: the card slot shows Checking… */
+  /** The read is out and the verdict is not back: the card slot shows the Checking pass indicator */
   checking?: boolean;
   /** The camera layer; a plain stage when absent. */
   camera?: ReactNode;
@@ -69,13 +73,15 @@ export interface ScanPreviewScreenProps {
   /** The capsule's menu trigger. */
   menu?: ReactNode;
   /** A tap on the tint outside the card. */
-  onTint?: () => void;
+  onRetract?: () => void;
   /** The verdict wash and ring; none when absent. */
   tint?: Tint;
   /** The clock "12 min ago" reads from; now when absent. */
   clock?: number;
   /** The device's recent scans, for the pass sheet's Recent tab. */
   recent?: Recent[];
+  /** The phone-heat state, shown in the wide pane. */
+  thermal?: ScanAppViewProps['thermal'];
   /** Sunlight mode and the mirrored thumb row, as a handheld's device settings set them. */
   look?: ScanAppViewProps['look'];
   /** A handheld's Manager PIN: the dock offers the tray for a `needs_approval` hold. */
@@ -83,9 +89,12 @@ export interface ScanPreviewScreenProps {
   /** The console card's Manager PIN and Ask a manager. */
   desk?: ComponentProps<typeof VerdictCard>['desk'];
   /** The dock's Look up; the gallery opens its fixture lookup, a preview leaves it inert. */
-  onLookup?: () => void;
   /** A Manager's PIN let this through: the sub names them. */
   approvedBy?: string;
+  /** The input bar's left controls. */
+  controls?: ReactNode;
+  /** The Call manager button and tab. */
+  callManager?: ReactNode;
   /** Rendered inside the scan store: sheets that read it. */
   children?: ReactNode;
 }
@@ -140,6 +149,28 @@ function OperatorSidebar({
  * with nothing live behind them. The visual gallery and the template designer's scan preview both
  * paint through it, so a screen cannot look different in the two.
  */
+const noop = () => undefined;
+const DEFAULT_BAR = barControlsOf({
+  hasCamera: true,
+  camera: 'live',
+  nfc: { enabled: true, device: 'continuous' },
+  reader: { paired: true },
+  type: true,
+});
+/** The bar every preview shows unless it names its own. */
+function DefaultControls() {
+  return (
+    <BarControls
+      controls={DEFAULT_BAR}
+      nfcOn
+      onCamera={noop}
+      onNfc={noop}
+      onType={noop}
+      onReader={noop}
+    />
+  );
+}
+
 export function ScanPreviewScreen({
   outcome,
   checking = false,
@@ -160,13 +191,15 @@ export function ScanPreviewScreen({
   recent = [],
   tint = 'none',
   menu,
-  onTint,
+  onRetract,
   clock,
   approval,
   desk,
-  onLookup,
   approvedBy,
   look,
+  controls,
+  callManager,
+  thermal,
   children,
 }: ScanPreviewScreenProps) {
   const store = useStaticStore(recent, clock ?? Date.now());
@@ -189,7 +222,12 @@ export function ScanPreviewScreen({
         branding={branding}
         tint={tint}
         look={look}
-        {...(onTint ? { onTint } : {})}
+        controls={controls ?? <DefaultControls />}
+        extras={<BarExtras canTorch />}
+        callManager={callManager}
+        thermal={thermal}
+        paneRecent={<RecentList onPick={() => undefined} />}
+        {...(onRetract ? { onRetract } : {})}
         capsule={{
           name: scannerName,
           orgName,
@@ -211,12 +249,9 @@ export function ScanPreviewScreen({
           <Buddy scene="scan" size="xl-scan" mood={mood === 'neutral' ? 'flat' : mood} immediate />
         }
         strip={strip}
-        dockRow={
-          <DoorDock
+        actions={
+          <SheetActions
             outcome={outcome}
-            runtime={runtime}
-            open={onLookup ?? (() => undefined)}
-            onError={() => undefined}
             approval={approval}
             handheld={density === 'glance'}
             direction={direction}
@@ -224,7 +259,7 @@ export function ScanPreviewScreen({
         }
         card={
           checking ? (
-            <CheckingCard />
+            <CheckingSlot />
           ) : outcome ? (
             <VerdictCard
               outcome={outcome}
