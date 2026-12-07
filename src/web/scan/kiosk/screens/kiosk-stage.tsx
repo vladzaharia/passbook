@@ -243,8 +243,8 @@ export function KioskStage({
     >
       <CheckingHandoff
         active={scr.s === 'checking' && scr.visible}
-        mark=".kstage-check .chk-mark"
-        target=".kview"
+        from=".kstage-check .chk-mark"
+        to=".kview"
       />
       <div className="kiosk-shift" style={{ translate: `${drift.x}px ${drift.y}px` }}>
         {body}
