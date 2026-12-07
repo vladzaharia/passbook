@@ -116,7 +116,8 @@ export const TRUE_TAG_DROPPED = 'PASS_ART_TRUE_TAG_DROPPED';
 /**
  * One scale of the composed artwork as PNG. Throws on a base that is not a PNG within the limit. The
  * lockup never costs a holder their art: when only it breaks the budget, the art ships without it and
- * `dropped` hears `LIVE_CODE_DROPPED` for the caller to log.
+ * `dropped` hears `LIVE_CODE_DROPPED` once for the caller to log (`TRUE_TAG_DROPPED` when only the
+ * TrueTag was drawn).
  */
 export function renderArt(
   req: ArtRender,
@@ -146,8 +147,7 @@ export function renderArt(
     return encodeArt(img, limit);
   } catch (error) {
     if (!(error instanceof ArtBudgetError)) throw error;
-    if (req.liveCode) dropped?.(LIVE_CODE_DROPPED);
-    if (req.trueTag) dropped?.(TRUE_TAG_DROPPED);
+    dropped?.(req.liveCode ? LIVE_CODE_DROPPED : TRUE_TAG_DROPPED);
     return encodeArt({ ...img, data: plain }, limit);
   }
 }

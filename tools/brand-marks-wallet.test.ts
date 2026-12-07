@@ -9,6 +9,11 @@ describe('wallet mark nodes', () => {
     expect(absolutePath('m1 1 2 2')).toBe('M1 1L3 3');
   });
 
+  it('returns the pen to the subpath start on close', () => {
+    expect(absolutePath('M2 3l4 0 0 4zm1 1l1 1')).toBe('M2 3L6 3L6 7ZM3 4L4 5');
+    expect(absolutePath('M2 3h4v4zl1 1')).toBe('M2 3H6V7ZL3 4');
+  });
+
   it('refuses commands the compositor cannot flatten', () => {
     expect(() => absolutePath('M0 0C1 1 2 2 3 3')).toThrow(/M L H V A Z/);
     expect(() => absolutePath('M0 0a1 1 0 0 1 2 2')).toThrow(/M L H V A Z/);

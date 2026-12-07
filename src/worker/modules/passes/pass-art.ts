@@ -3,7 +3,6 @@ import {
   artKey,
   artScales,
   decodeArtPhoto,
-  LIVE_CODE_DROPPED,
   renderArt,
 } from '../../../passkit/art/render.ts';
 import { PngError } from '../../../passkit/stamps/png.ts';
@@ -113,8 +112,8 @@ export async function passArt(
       stage = 'render';
       const pic = decodeArtPhoto(render);
       files = keys.map((k) =>
-        renderArt(render, k.scale, pic, () =>
-          ctx.log.warn('pass.art_live_code_dropped', { code: LIVE_CODE_DROPPED, orgId: who.orgId }),
+        renderArt(render, k.scale, pic, (code) =>
+          ctx.log.warn('pass.art_live_code_dropped', { code, orgId: who.orgId }),
         ),
       );
       stage = 'store';

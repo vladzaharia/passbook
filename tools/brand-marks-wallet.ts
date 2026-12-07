@@ -15,6 +15,8 @@ export function absolutePath(d: string): string {
   const out: string[] = [];
   let x = 0;
   let y = 0;
+  let sx = 0;
+  let sy = 0;
   let i = 0;
   let cmd = '';
   const num = () => {
@@ -28,13 +30,19 @@ export function absolutePath(d: string): string {
     const C = cmd.toUpperCase();
     if (C === 'Z') {
       out.push('Z');
+      x = sx;
+      y = sy;
       continue;
     }
     if (C === 'M' || C === 'L') {
       x = num() + (rel ? x : 0);
       y = num() + (rel ? y : 0);
       out.push(`${C}${fmt(x)} ${fmt(y)}`);
-      if (C === 'M') cmd = rel ? 'l' : 'L';
+      if (C === 'M') {
+        sx = x;
+        sy = y;
+        cmd = rel ? 'l' : 'L';
+      }
     } else if (C === 'H') {
       x = num() + (rel ? x : 0);
       out.push(`H${fmt(x)}`);
@@ -98,7 +106,7 @@ export function walletNodesFile(
     }),
   );
   return `${header}
-// Pass art's brand marks as shape nodes (tools/brand-marks-wallet.ts). The web imports only this module.
+// Pass art's brand marks as shape nodes (tools/brand-marks-wallet.ts). Pass art imports only this module.
 import type { LiveCodeNode } from '../../shared/live-code-mark-paint.ts';
 
 export const WALLET_MARK_NODES: { readonly truetag: readonly LiveCodeNode[] } = ${JSON.stringify(nodes, null, 2)};
