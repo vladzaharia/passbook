@@ -232,6 +232,7 @@ export const EPOCH_TABLES: EpochTable[] = [
         'capacity',
         'reentry',
         'hard_limit',
+        'accepted_codes',
         'archived_at',
         'org_id',
         'mode',

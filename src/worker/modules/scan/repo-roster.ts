@@ -15,6 +15,10 @@ export interface RosterRow {
   retired_print_hash: string | null;
   /** A check-in gate in the session's scope says the pass is in. */
   inside: 0 | 1;
+  /** The pass's template version `scan.acceptedCodes` as JSON, or null. */
+  template_codes: string | null;
+  /** The pass's own check-in `acceptedCodes` as JSON, or null. */
+  pass_codes: string | null;
 }
 
 export interface VoidedPrint {
@@ -54,7 +58,10 @@ export const rosterPage = (
                AND pp.code_key_version NOT IN (SELECT value FROM json_each(?))) AS retired_print_hash,
             EXISTS (SELECT 1 FROM scan_gates g
                     WHERE g.pass_id = p.id AND g.kind = 'check_in' AND g.state IN ('in', 'used')
-                      AND g.scope IN (SELECT value FROM json_each(?))) AS inside
+                      AND g.scope IN (SELECT value FROM json_each(?))) AS inside,
+            (SELECT json_extract(tv.manifest, '$.scan.acceptedCodes') FROM template_versions tv
+              WHERE tv.template_id = p.template_id AND tv.version = p.template_version) AS template_codes,
+            (SELECT json_extract(ci.rules, '$.acceptedCodes') FROM pass_check_in ci WHERE ci.pass_id = p.id) AS pass_codes
      FROM passes p
      WHERE p.org_id = ? AND p.mode = ? AND p.id > ?
        AND p.template_id IN (SELECT value FROM json_each(?))
@@ -67,7 +74,9 @@ export const rosterPage = (
             OR EXISTS (SELECT 1 FROM pass_prints x WHERE x.pass_id = p.id AND (x.created_at >= ? OR x.voided_at >= ?))
             OR EXISTS (SELECT 1 FROM pass_rolling r WHERE r.pass_id = p.id AND COALESCE(r.rotated_at, r.created_at) >= ?)
             OR EXISTS (SELECT 1 FROM pass_prints r WHERE r.pass_id = p.id AND r.status = 'active'
-                       AND r.code_key_version NOT IN (SELECT value FROM json_each(?))))`
+                       AND r.code_key_version NOT IN (SELECT value FROM json_each(?)))
+            OR EXISTS (SELECT 1 FROM pass_check_in k WHERE k.pass_id = p.id AND k.updated_at >= ?)
+            OR EXISTS (SELECT 1 FROM templates t WHERE t.id = p.template_id AND t.updated_at >= ?))`
        }
      ORDER BY p.id LIMIT ?`,
     [
@@ -88,6 +97,8 @@ export const rosterPage = (
             scope.since,
             scope.since,
             JSON.stringify(scope.printKeyVersions),
+            scope.since,
+            scope.since,
           ]),
       limit,
     ],

@@ -39,6 +39,8 @@ export async function getPassCheckIn(ctx: ServiceContext, passId: string, scope:
     ...(scan.checkIn?.durationFrom === undefined
       ? {}
       : { durationFrom: scan.checkIn.durationFrom }),
+    // The template's set shows as the default; the pass's own rule overrides it in `effective`.
+    ...(scan.acceptedCodes === undefined ? {} : { acceptedCodes: scan.acceptedCodes }),
   };
   const stored = await passCheckIn(ctx.env.DB, pass.orgId, passId);
   return {

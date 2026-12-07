@@ -24,6 +24,7 @@ export interface EventValues {
   capacity: number | null;
   reentry: boolean;
   hardLimit: boolean;
+  acceptedCodes?: readonly string[] | null;
   note: string | null;
   /** Set by Scan passes: one live event per template, start and name. */
   setupKey?: string | null;
@@ -49,6 +50,7 @@ export const addEventInsert = (
       'capacity',
       'reentry',
       'hard_limit',
+      'accepted_codes',
       'note',
       'created_by',
       'created_at',
@@ -66,6 +68,7 @@ export const addEventInsert = (
       e.capacity,
       e.reentry ? 1 : 0,
       e.hardLimit ? 1 : 0,
+      e.acceptedCodes?.length ? JSON.stringify(e.acceptedCodes) : null,
       e.note,
       createdBy,
       now,
@@ -84,6 +87,7 @@ interface EventPatch {
   capacity?: number | null;
   reentry?: boolean;
   hardLimit?: boolean;
+  acceptedCodes?: readonly string[] | null;
   note?: string | null;
 }
 
@@ -105,6 +109,8 @@ export function addEventUpdate(g: Grant, id: string, p: EventPatch, now: number)
   if (p.capacity !== undefined) set.capacity = p.capacity;
   if (p.reentry !== undefined) set.reentry = p.reentry ? 1 : 0;
   if (p.hardLimit !== undefined) set.hard_limit = p.hardLimit ? 1 : 0;
+  if (p.acceptedCodes !== undefined)
+    set.accepted_codes = p.acceptedCodes?.length ? JSON.stringify(p.acceptedCodes) : null;
   if (p.note !== undefined) set.note = p.note;
   return g.update('scan_events', { tag: RACE_EVENT_PATCH, set, where: { id }, require: 'one' });
 }

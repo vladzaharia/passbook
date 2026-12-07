@@ -143120,8 +143120,22 @@
             "maxLength": 140
           },
           "acceptedCodes": {
-            "deprecated": true,
-            "description": "Event accepted codes are not stored yet. Leave acceptedCodes out."
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "live",
+                "secure-nfc",
+                "basic-nfc",
+                "typed",
+                "print"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 5
           }
         },
         "required": [
@@ -143213,8 +143227,22 @@
             "maxLength": 140
           },
           "acceptedCodes": {
-            "deprecated": true,
-            "description": "Event accepted codes are not stored yet. Leave acceptedCodes out."
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "live",
+                "secure-nfc",
+                "basic-nfc",
+                "typed",
+                "print"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 5
           },
           "archived": {
             "type": "boolean"

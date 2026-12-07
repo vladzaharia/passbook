@@ -17,6 +17,7 @@ import { checkRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { act } from './act.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
+import { replayActorAt } from './batch-codes.ts';
 import { finishedRead, isResent } from './batch-resend.ts';
 import { ONLINE_SLACK_MS, sessionAcceptsAt } from './batch-session-window.ts';
 import { drainAdmitted, loadTypeWindow } from './batch-type-window.ts';
@@ -231,7 +232,7 @@ export async function syncBatch(
       // The daily gate is the day the door read the code, not the day it synced.
       const done = await act(
         ctx,
-        deepFreeze({ ...cloneObservedScanActor(actor), gateAt: clientTs }),
+        deepFreeze({ ...cloneObservedScanActor(replayActorAt(actor, clientTs)), gateAt: clientTs }),
         {
           idempotencyKey: item.idempotencyKey,
           input: { code, method: item.method },
