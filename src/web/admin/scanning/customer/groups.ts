@@ -82,8 +82,5 @@ export const CUSTOMER_GROUP_TITLES: Readonly<Record<string, string>> = {
   screen: 'Screen',
 };
 
-/** Which groups a look preset fills, for the gallery's diff. */
-export const LOOK_REPLACES = ['modules', 'verdict', 'words'] as const;
-
 export const presetLabel = (id: string): string =>
   (CUSTOMER_PRESET_NAMES as Record<string, string>)[id] ?? id;

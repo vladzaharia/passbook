@@ -33,6 +33,12 @@ describe('customerScreenPreview', () => {
     expect(out.view.band.headline).toBe('Welcome in');
   });
 
+  it('reads a stored bare-string word as well', () => {
+    const out = customerScreenPreview(req('in', { words: { in: 'Come on in' } }) as never);
+    if (out.kind !== 'customer') throw new Error('customer');
+    expect(out.view.band.headline).toBe('Come on in');
+  });
+
   it('keeps the partial flag off hold and desk', () => {
     for (const state of ['hold', 'desk'] as const) {
       const out = customerScreenPreview(req(state, {}, true) as never);

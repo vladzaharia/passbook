@@ -1,19 +1,17 @@
 import { ROUTES } from '@/shared/contracts/scan-customer.ts';
-import { VERDICT_WORD_SLOTS, verdictWordIssue } from '@/shared/verdict-words.ts';
+import { CUSTOMER_ROUTE_NAMES, CUSTOMER_WORD_SLOT_NAMES } from '@/shared/copy/scan-customer.ts';
+import {
+  VERDICT_LINE_MAX_CHARS,
+  VERDICT_WORD_MAX_CHARS,
+  VERDICT_WORD_SLOTS,
+  verdictWordIssue,
+} from '@/shared/verdict-words.ts';
 import { Input } from '@/web/ui/index.ts';
 import { NumberField } from '@/web/ui/number-field.tsx';
 import type { SelectOption } from '@/web/ui/select.tsx';
-import { cap, type EditorProps, Pick, Row } from './customer-editors.tsx';
+import { type EditorProps, Pick, Row } from './customer-editors.tsx';
 import { asRecord } from './draft.ts';
 import { defaultWord } from './style-defaults.ts';
-
-const SLOT_LABEL: Record<string, string> = {
-  in: 'In',
-  out: 'Out',
-  value: 'Value',
-  hold: 'Hold',
-  desk: 'Desk',
-};
 
 const wordOf = (slot: unknown): string =>
   typeof slot === 'string'
@@ -32,12 +30,11 @@ export function WordsFields({
   const v = asRecord(value);
   const up = asRecord(parent);
   const write = (slot: string, word: string) => {
-    const current = v[slot];
-    const next =
-      session || typeof current === 'string' || current === undefined
-        ? word
-        : { ...asRecord(current), word };
-    onChange({ ...v, [slot]: next === '' ? undefined : next });
+    if (session) return onChange({ ...v, [slot]: word === '' ? undefined : word });
+    // A scanner, setup or device stores `{word}`, beside any icon or sub the slot already holds.
+    const { word: _old, ...rest } = asRecord(v[slot]);
+    const next = word === '' ? rest : { ...rest, word };
+    return onChange({ ...v, [slot]: Object.keys(next).length ? next : undefined });
   };
   return (
     <div className="flex flex-col gap-2">
@@ -46,12 +43,12 @@ export function WordsFields({
         const issue = word ? verdictWordIssue(word, slot) : null;
         return (
           <div key={slot}>
-            <Row label={SLOT_LABEL[slot] ?? slot} id={`wd-${slot}`}>
+            <Row label={CUSTOMER_WORD_SLOT_NAMES[slot]} id={`wd-${slot}`}>
               <Input
                 id={`wd-${slot}`}
                 value={word}
                 placeholder={wordOf(up[slot]) || defaultWord(style, slot)}
-                maxLength={40}
+                maxLength={VERDICT_WORD_MAX_CHARS}
                 aria-invalid={issue ? true : undefined}
                 onChange={(e) => write(slot, e.target.value)}
               />
@@ -65,7 +62,7 @@ export function WordsFields({
           <Row label="Welcome" id="wd-welcome">
             <Input
               id="wd-welcome"
-              maxLength={80}
+              maxLength={VERDICT_LINE_MAX_CHARS}
               value={typeof v.welcome === 'string' ? v.welcome : ''}
               onChange={(e) => onChange({ ...v, welcome: e.target.value || undefined })}
             />
@@ -73,7 +70,7 @@ export function WordsFields({
           <Row label="Refused" id="wd-refused">
             <Input
               id="wd-refused"
-              maxLength={80}
+              maxLength={VERDICT_LINE_MAX_CHARS}
               value={typeof v.refusedLine === 'string' ? v.refusedLine : ''}
               onChange={(e) => onChange({ ...v, refusedLine: e.target.value || undefined })}
             />
@@ -86,7 +83,7 @@ export function WordsFields({
 
 const ARROW_OPTIONS: SelectOption[] = [
   { value: 'none', label: 'None' },
-  ...ROUTES.map((r) => ({ value: r, label: cap(r) })),
+  ...ROUTES.map((r) => ({ value: r, label: CUSTOMER_ROUTE_NAMES[r] })),
 ];
 
 export function RoutesFields({ value, onChange }: EditorProps) {
@@ -143,8 +140,11 @@ export function TimingFields({ value, onChange }: EditorProps) {
   const v = asRecord(value);
   const secs = (key: string, fallback: number) =>
     typeof v[key] === 'number' ? (v[key] as number) / 1000 : fallback;
-  const set = (key: string) => (n: number | null) =>
-    onChange({ ...v, [key]: Math.round((n ?? 0) * 1000) });
+  // A cleared field drops its key and inherits; 0 ms is not a dwell the server takes.
+  const set = (key: string) => (n: number | null) => {
+    const { [key]: _gone, ...rest } = v;
+    onChange(n === null ? rest : { ...rest, [key]: Math.round(n * 1000) });
+  };
   return (
     <div className="flex flex-col gap-2">
       <Row label="Accepted" id="tm-ok">

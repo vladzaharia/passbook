@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest';
+import { UpdateScannerSetupSchema } from '@/shared/contracts/scan-setups.ts';
+import { UpdateScanningDeviceSchema } from '@/shared/contracts/scanning-sessions.ts';
+import { UpdateScanningSessionSchema } from '@/shared/contracts/scanning-sessions-lifecycle.ts';
 import type { SettingsView } from '@/web/ui/settings/index.ts';
-import { EMPTY_DRAFT, resetGroup, saveBody, setGroup } from './draft.ts';
+import {
+  type CustomerDraft,
+  deviceBody,
+  EMPTY_DRAFT,
+  mergeCustomer,
+  resetGroup,
+  sessionBody,
+  setGroup,
+  setupBody,
+} from './draft.ts';
 
 const group = (key: string, source: string, value: unknown) => ({
   key,
@@ -10,78 +22,120 @@ const group = (key: string, source: string, value: unknown) => ({
   parentSource: 'org',
 });
 
-const base = {
-  level: 'device',
-  revision: 3,
-  presets: [],
-  groups: [
-    group('modules', 'device', [{ kind: 'hours', on: true, position: 0 }]),
-    group('verdict', 'device', { style: 'v2', layout: 'wide' }),
-    group('words', 'org', { in: 'Welcome in' }),
-  ],
-} as unknown as SettingsView;
+const viewOf = (level: string, groups: ReturnType<typeof group>[]) =>
+  ({ level, revision: 3, presets: [], groups }) as unknown as SettingsView;
+
+const MODULES = [{ kind: 'hours', on: true, position: 'auto' }];
+const deviceView = viewOf('device', [
+  group('modules', 'device', MODULES),
+  group('verdict', 'device', { style: 'v2', layout: 'stack' }),
+  group('words', 'org', { in: 'Welcome in' }),
+  group('timing', 'device', { okMs: 3000, seeDeskMs: 8000 }),
+]);
+const sessionView = viewOf('session', [group('words', 'org', {})]);
+
 const AT = { level: 'device', sessionId: 's', deviceId: 'd' } as const;
+const SETUP = { level: 'setup', deviceId: 'd' } as const;
+const SESSION = { level: 'session', sessionId: 's' } as const;
 
-const overrides = {
-  follows: ['d2'],
-  display: {
-    other: 1,
-    customer: {
-      brightness: 0.4,
-      futureKey: { a: 1 },
-      modules: [{ kind: 'hours', on: true, position: 0 }],
-      verdict: { style: 'v2', layout: 'wide' },
-    },
-  },
+const customer = {
+  brightness: { mode: 'fixed', fixed: 40 },
+  modules: MODULES,
+  verdict: { style: 'v2', layout: 'stack' },
+  dwell: { okMs: 3000, seeDeskMs: 8000 },
 };
+const overrides = { follows: ['d2'], display: { customer } };
+const edit = (...pairs: [string, unknown][]): CustomerDraft =>
+  pairs.reduce((d, [k, v]) => setGroup(d, k, v), EMPTY_DRAFT);
 
-describe('saveBody', () => {
-  it('keeps stored brightness, an unknown key and the other overrides on a modules-only save', () => {
-    const draft = setGroup(EMPTY_DRAFT, 'modules', [{ kind: 'hours', on: false, position: 0 }]);
-    const body = saveBody(AT, base, draft, overrides, 3) as {
-      overrides: typeof overrides;
-      revision: number;
-    };
+describe('save bodies', () => {
+  it('device: keeps brightness and the other overrides, and the body parses', () => {
+    const draft = edit(['modules', [{ kind: 'hours', on: false, position: 'auto' }]]);
+    const body = deviceBody(AT, deviceView, draft, overrides, 3);
     expect(body.revision).toBe(3);
-    expect(body.overrides.follows).toEqual(['d2']);
-    expect(body.overrides.display.other).toBe(1);
-    expect(body.overrides.display.customer).toEqual({
-      ...overrides.display.customer,
-      modules: [{ kind: 'hours', on: false, position: 0 }],
+    const out = body.overrides as typeof overrides;
+    expect(out.follows).toEqual(['d2']);
+    expect(out.display.customer.brightness).toEqual(customer.brightness);
+    expect(out.display.customer.modules[0]?.on).toBe(false);
+    expect(UpdateScanningDeviceSchema.safeParse(body).error?.issues).toBeUndefined();
+  });
+
+  it('device: a first word is stored as {word} and parses', () => {
+    const body = deviceBody(AT, deviceView, edit(['words', { in: 'Hello' }]), overrides, 3);
+    const slots = (body.overrides as typeof overrides).display.customer as unknown as {
+      verdict: { slots: unknown };
+    };
+    expect(slots.verdict.slots).toEqual({ in: { word: 'Hello' } });
+    expect(UpdateScanningDeviceSchema.safeParse(body).error?.issues).toBeUndefined();
+  });
+
+  it('setup: a first word is {word}, a stored bare string is normalised, and it parses', () => {
+    const stored = { customer: { verdict: { slots: { out: 'Bye' } } } };
+    const owned = viewOf('setup', [group('words', 'setup', { out: 'Bye' })]);
+    const body = setupBody(SETUP, owned, edit(['words', { in: 'Hello', out: 'Bye' }]), stored);
+    const slots = ((body.settings?.display ?? {}) as { customer: { verdict: { slots: unknown } } })
+      .customer.verdict.slots;
+    expect(slots).toEqual({ in: { word: 'Hello' }, out: { word: 'Bye' } });
+    expect(UpdateScannerSetupSchema.safeParse(body).error?.issues).toBeUndefined();
+  });
+
+  it('timing: a cleared field drops its key and the body parses', () => {
+    const body = deviceBody(AT, deviceView, edit(['timing', { seeDeskMs: 8000 }]), overrides, 3);
+    const dwell = (body.overrides as typeof overrides).display.customer.dwell;
+    expect(dwell).toEqual({ seeDeskMs: 8000 });
+    expect(UpdateScanningDeviceSchema.safeParse(body).error?.issues).toBeUndefined();
+  });
+
+  it('session: words are bare strings, welcome is kept, and the body parses', () => {
+    const body = sessionBody(
+      SESSION,
+      sessionView,
+      edit(['words', { in: 'Hi', welcome: 'Hello' }]),
+      { greet: false },
+      7,
+    );
+    expect(body.revision).toBe(7);
+    expect(body.settings?.customer).toMatchObject({
+      welcome: 'Hello',
+      greet: false,
+      verdict: { words: { in: 'Hi' } },
     });
+    expect(UpdateScanningSessionSchema.safeParse(body).error?.issues).toBeUndefined();
   });
 
   it('writes only the changed verdict key and drops the keys of a reset group', () => {
-    const changed = setGroup(EMPTY_DRAFT, 'verdict', { style: 'v5', layout: 'wide' });
-    const a = saveBody(AT, base, changed, overrides) as unknown as { overrides: typeof overrides };
-    expect(a.overrides.display.customer.verdict).toEqual({ style: 'v5', layout: 'wide' });
-    const b = saveBody(
+    const changed = edit(['verdict', { style: 'v5', layout: 'stack' }]);
+    const a = mergeCustomer(AT, deviceView, changed, customer) as typeof customer;
+    expect(a.verdict).toEqual({ style: 'v5', layout: 'stack' });
+    const b = mergeCustomer(
       AT,
-      base,
-      resetGroup(base, EMPTY_DRAFT, 'verdict'),
-      overrides,
-    ) as unknown as {
-      overrides: typeof overrides;
-    };
-    expect(b.overrides.display.customer.verdict).toBeUndefined();
-    expect(b.overrides.display.customer.brightness).toBe(0.4);
+      deviceView,
+      resetGroup(deviceView, EMPTY_DRAFT, 'verdict'),
+      customer,
+    ) as { verdict?: unknown; brightness: unknown };
+    expect(b.verdict).toBeUndefined();
+    expect(b.brightness).toEqual(customer.brightness);
   });
 
-  it('merges a session words edit into the stored customer block', () => {
-    const at = { level: 'session', sessionId: 's' } as const;
-    const sessionBase = {
-      ...base,
-      level: 'session',
-      groups: [group('words', 'org', {})],
-    } as unknown as SettingsView;
-    const draft = setGroup(EMPTY_DRAFT, 'words', { in: 'Hi', welcome: 'Hello' });
-    const body = saveBody(at, sessionBase, draft, { brightness: 0.2 }) as {
-      settings: { customer: Record<string, unknown> };
+  it('keeps an explicit None route and removes an empty one', () => {
+    const routes = viewOf('device', [group('routes', 'org', {})]);
+    const none = mergeCustomer(AT, routes, edit(['routes', { deskRoute: null }]), {}) as {
+      verdict: { deskRoute: unknown };
     };
-    expect(body.settings.customer).toEqual({
-      brightness: 0.2,
-      welcome: 'Hello',
-      verdict: { words: { in: 'Hi' } },
-    });
+    expect(none.verdict.deskRoute).toBeNull();
+    const gone = mergeCustomer(AT, routes, edit(['routes', { deskRoute: '' }]), none);
+    expect(gone).toEqual({});
+  });
+
+  it('a stale base is not merged over: the caller sends the base it read with its revision', () => {
+    const older = { ...customer, modules: [] };
+    const body = deviceBody(
+      AT,
+      deviceView,
+      edit(['words', { in: 'Hi' }]),
+      { display: { customer: older } },
+      2,
+    );
+    expect(body.revision).toBe(2);
   });
 });

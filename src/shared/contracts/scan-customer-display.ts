@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { type VerdictWordSlot, verdictLineIssue, verdictWordIssue } from '../verdict-words.ts';
+import {
+  VERDICT_LINE_MAX_CHARS,
+  VERDICT_WORD_MAX_CHARS,
+  type VerdictWordSlot,
+  verdictLineIssue,
+  verdictWordIssue,
+} from '../verdict-words.ts';
 import { IdSchema, PlainLineSchema } from './common.ts';
 import {
   LaneSchema,
@@ -82,10 +88,10 @@ const dwellOf = (write: boolean) =>
 const DwellSchema = dwellOf(true);
 
 /** A verdict word as stored or received: plain text, no lint. The lint runs on write only. */
-const StoredWordSchema = PlainLineSchema(20);
+const StoredWordSchema = PlainLineSchema(VERDICT_WORD_MAX_CHARS);
 /** The legacy session `refusedLine`: linted as the desk word, on write. */
-export const DeskLineSchema = PlainLineSchema(40).refine(
-  (line) => verdictLineIssue(line, 'desk', 40) === null,
+export const DeskLineSchema = PlainLineSchema(VERDICT_LINE_MAX_CHARS).refine(
+  (line) => verdictLineIssue(line, 'desk', VERDICT_LINE_MAX_CHARS) === null,
   'Name no reason and no refusal.',
 );
 /** The verdict slots a customer sees, guarded by the word lint (`verdict-words.ts`). */
@@ -228,7 +234,7 @@ export const SessionVerdictReadSchema = z.object({
 
 /** What a customer screen says. Each field is optional; the defaults are in `copy/scan-customer.ts`. */
 export const SessionCustomerSettingsSchema = z.strictObject({
-  welcome: PlainLineSchema(40).optional(),
+  welcome: PlainLineSchema(VERDICT_LINE_MAX_CHARS).optional(),
   refusedLine: DeskLineSchema.optional(),
   verdict: SessionVerdictSchema.optional(),
   greet: z.boolean().optional(),

@@ -179,3 +179,76 @@ export const CUSTOMER_VERDICT_STYLE_NAMES = {
   v8: 'Big icon',
   v9: 'Word only',
 } as const;
+
+/** The customer sheet's own words. Ids that read badly as labels have named maps below. */
+export const CUSTOMER_SHEET_COPY = {
+  button: 'Screen',
+  sheetTitle: 'Customer screen',
+  preview: 'As guests see it',
+  look: 'Look',
+  saved: 'Screen settings saved',
+  notSaved: 'Screen settings not saved',
+  loading: 'Loading screen settings',
+  subject: 'screen settings',
+  compare: 'Compare plans',
+  addOn: 'Add-on',
+  noLooks: 'No looks yet',
+} as const;
+
+export const includedFromLabel = (plan: string) => `Included from ${plan}`;
+
+export const CUSTOMER_LEVEL_NAMES = {
+  setup: 'Scanner',
+  session: 'Session',
+  device: 'Device',
+} as const;
+
+export const CUSTOMER_OUTCOME_NAMES = { ok: 'Ready', refused: 'Refused' } as const;
+
+export const CUSTOMER_MODULE_NAMES = {
+  accepted: 'Accepted passes',
+  howto: 'How to scan',
+  hours: 'Hours',
+  event: 'Event',
+  getPass: 'Get a pass',
+  message: 'Message',
+  wifi: 'Wi-Fi',
+  help: 'Help',
+} as const;
+
+export const CUSTOMER_WORD_SLOT_NAMES = {
+  in: 'In',
+  out: 'Out',
+  value: 'Value',
+  hold: 'Hold',
+  desk: 'Desk',
+} as const;
+
+export const CUSTOMER_LAYOUT_NAMES = {
+  stack: 'Stack',
+  'arrow-hero': 'Arrow hero',
+  'arrow-edge': 'Arrow edge',
+  inline: 'Inline',
+  text: 'Text',
+} as const;
+
+export const CUSTOMER_ARROW_NAMES = {
+  shaft: 'Shaft',
+  chevron: 'Chevron',
+  chevrons: 'Chevrons',
+  turn: 'Turn',
+  circle: 'Circle',
+  block: 'Block',
+  none: 'None',
+} as const;
+
+export const CUSTOMER_ROUTE_NAMES = {
+  ahead: 'Ahead',
+  left: 'Left',
+  right: 'Right',
+  'ahead-left': 'Ahead left',
+  'ahead-right': 'Ahead right',
+  up: 'Up',
+  down: 'Down',
+  back: 'Back',
+} as const;

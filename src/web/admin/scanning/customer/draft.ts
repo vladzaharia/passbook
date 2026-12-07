@@ -1,3 +1,7 @@
+import type { z } from 'zod';
+import type { UpdateScannerSetupSchema } from '@/shared/contracts/scan-setups.ts';
+import type { UpdateScanningDeviceSchema } from '@/shared/contracts/scanning-sessions.ts';
+import type { UpdateScanningSessionSchema } from '@/shared/contracts/scanning-sessions-lifecycle.ts';
 import type { SettingsView } from '@/web/ui/settings/index.ts';
 import type { CustomerAt } from './api.ts';
 
@@ -95,11 +99,11 @@ const leaves = (key: string, session: boolean): Leaf[] => {
     : slots;
 };
 
+/** Only a missing value or an empty one is a delete: `null` (route "None") is stored. */
 const empty = (v: unknown) =>
   v === undefined ||
-  v === null ||
   v === '' ||
-  (typeof v === 'object' && !Array.isArray(v) && !Object.keys(v as object).length);
+  (typeof v === 'object' && v !== null && !Array.isArray(v) && !Object.keys(v).length);
 
 /** Sets or, for an empty value, removes one stored key and prunes the objects it leaves empty. */
 function setLeaf(root: Record<string, unknown>, path: readonly string[], value: unknown): void {
@@ -119,6 +123,26 @@ function setLeaf(root: Record<string, unknown>, path: readonly string[], value: 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
+ * A slot word is `{word}` on a scanner, setup or device and a bare string on a session; an older
+ * stored shape is turned into the level's own, so one save never carries a shape the server refuses.
+ */
+function normaliseWords(out: Record<string, unknown>, session: boolean): void {
+  const verdict = asRecord(out.verdict);
+  const key = session ? 'words' : 'slots';
+  const words = asRecord(verdict[key]);
+  for (const [slot, raw] of Object.entries(words)) {
+    if (session && typeof raw !== 'string') {
+      const word = asRecord(raw).word;
+      if (typeof word === 'string') words[slot] = word;
+      else delete words[slot];
+    } else if (!session && typeof raw === 'string') words[slot] = { word: raw };
+  }
+}
+
+const slotValue = (value: unknown, session: boolean): unknown =>
+  !session && typeof value === 'string' ? { word: value } : value;
+
+/**
  * The stored customer block with the draft merged in. Everything the sheet does not edit stays as
  * stored (brightness, a key a later version adds); an edited group writes the keys it changed,
  * all of them when the level takes the group over, and a group sent back to inherit loses its keys.
@@ -131,6 +155,7 @@ export function mergeCustomer(
 ): Record<string, unknown> {
   const out = structuredClone(asRecord(stored));
   const session = at.level === 'session';
+  normaliseWords(out, session);
   for (const key of draft.reset) {
     for (const leaf of leaves(key, session)) setLeaf(out, leaf.path, undefined);
   }
@@ -143,7 +168,7 @@ export function mergeCustomer(
       const from = leaf.from;
       const nv = from ? next[from] : raw;
       if (owned && same(nv, from ? prev[from] : was?.value)) continue;
-      setLeaf(out, leaf.path, nv);
+      setLeaf(out, leaf.path, leaf.path[1] === 'slots' ? slotValue(nv, session) : nv);
     }
   }
   if (!session) {
@@ -164,20 +189,45 @@ export const storedCustomer = (at: CustomerAt, stored: unknown): unknown =>
       ? asRecord(asRecord(stored).display).customer
       : stored;
 
-/** The PATCH body for one level, to the endpoint the scanner or session page already uses. */
-export function saveBody(
+type SetupBody = z.input<typeof UpdateScannerSetupSchema>;
+type DeviceBody = z.input<typeof UpdateScanningDeviceSchema>;
+type SessionBody = z.input<typeof UpdateScanningSessionSchema>;
+
+/**
+ * The PATCH body for one level, to the endpoint the scanner or session page already uses. The
+ * merged customer block is checked by the write schema in the tests, so the casts name the
+ * target shape and nothing else.
+ */
+export function setupBody(
   at: CustomerAt,
   base: SettingsView,
   draft: CustomerDraft,
   stored: unknown,
-  revision?: number,
-) {
+): SetupBody {
+  const customer = mergeCustomer(at, base, draft, storedCustomer(at, stored));
+  return { settings: { display: { ...asRecord(stored), customer } } } as SetupBody;
+}
+
+export function deviceBody(
+  at: CustomerAt,
+  base: SettingsView,
+  draft: CustomerDraft,
+  stored: unknown,
+  revision: number,
+): DeviceBody {
   const customer = mergeCustomer(at, base, draft, storedCustomer(at, stored));
   const container = asRecord(stored);
-  if (at.level === 'setup') return { settings: { display: { ...container, customer } } };
-  if (at.level === 'device') {
-    const display = { ...asRecord(container.display), customer };
-    return { overrides: { ...container, display }, revision };
-  }
-  return { settings: { customer }, revision };
+  const display = { ...asRecord(container.display), customer };
+  return { overrides: { ...container, display }, revision } as DeviceBody;
+}
+
+export function sessionBody(
+  at: CustomerAt,
+  base: SettingsView,
+  draft: CustomerDraft,
+  stored: unknown,
+  revision: number,
+): SessionBody {
+  const customer = mergeCustomer(at, base, draft, storedCustomer(at, stored));
+  return { settings: { customer }, revision } as SessionBody;
 }

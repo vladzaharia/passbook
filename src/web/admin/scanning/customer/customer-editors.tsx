@@ -5,7 +5,13 @@ import {
   VERDICT_ARROWS,
   VERDICT_LAYOUTS,
 } from '@/shared/contracts/scan-customer-display.ts';
-import { CUSTOMER_VERDICT_STYLE_NAMES } from '@/shared/copy/scan-customer.ts';
+import {
+  CUSTOMER_ARROW_NAMES,
+  CUSTOMER_LAYOUT_NAMES,
+  CUSTOMER_MODULE_NAMES,
+  CUSTOMER_VERDICT_STYLE_NAMES,
+} from '@/shared/copy/scan-customer.ts';
+import { cap } from '@/web/lib/format.ts';
 import { Input } from '@/web/ui/index.ts';
 import { Label } from '@/web/ui/label.tsx';
 import { Select, type SelectOption } from '@/web/ui/select.tsx';
@@ -23,7 +29,6 @@ export const opts = (
   values: readonly string[],
   names: Record<string, string> = {},
 ): SelectOption[] => values.map((value) => ({ value, label: names[value] ?? cap(value) }));
-export const cap = (s: string) => (s.charAt(0).toUpperCase() + s.slice(1)).replace(/-/g, ' ');
 
 export function Row({ label, id, children }: { label: string; id: string; children: ReactNode }) {
   return (
@@ -71,16 +76,7 @@ export function Pick({
   );
 }
 
-const MODULE_NAMES: Record<ScreenModule['kind'], string> = {
-  accepted: 'Accepted passes',
-  howto: 'How to scan',
-  hours: 'Hours',
-  event: 'Event',
-  getPass: 'Get a pass',
-  message: 'Message',
-  wifi: 'Wi-Fi',
-  help: 'Help',
-};
+const MODULE_NAMES: Record<ScreenModule['kind'], string> = CUSTOMER_MODULE_NAMES;
 const MODULE_DEFAULTS: { [K in ScreenModule['kind']]: Extract<ScreenModule, { kind: K }> } = {
   accepted: { kind: 'accepted', on: false, position: 'auto', show: 'art' },
   howto: { kind: 'howto', on: false, position: 'auto', motion: 'full' },
@@ -201,8 +197,8 @@ export function VerdictFields({
         'style',
         opts(Object.keys(CUSTOMER_VERDICT_STYLE_NAMES), CUSTOMER_VERDICT_STYLE_NAMES),
       )}
-      {pick('vd-layout', 'Layout', 'layout', opts(VERDICT_LAYOUTS))}
-      {pick('vd-arrows', 'Arrows', 'arrows', opts(VERDICT_ARROWS))}
+      {pick('vd-layout', 'Layout', 'layout', opts(VERDICT_LAYOUTS, CUSTOMER_LAYOUT_NAMES))}
+      {pick('vd-arrows', 'Arrows', 'arrows', opts(VERDICT_ARROWS, CUSTOMER_ARROW_NAMES))}
       {pick('vd-fill', 'Fill', 'fill', FILLS)}
       {pick('vd-size', 'Glyph', 'glyphSize', SIZES)}
       {pick('vd-route', 'Route', 'routeStyle', ROUTE_STYLES)}

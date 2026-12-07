@@ -5,17 +5,18 @@ import type {
 import { customerSampleView } from '../../../shared/screen-sample-customer.ts';
 
 type CustomerRequest = Extract<ScreenPreviewRequest, { kind: 'customer' }>;
-type Slots = Record<string, { word?: unknown } | undefined>;
+type Slots = Record<string, { word?: unknown } | string | undefined>;
 
 const SLOTS = ['in', 'out', 'hold', 'desk'] as const;
 
-/** The draft's verdict words, by slot: only plain strings, never anything the sample view could not carry. */
+/** The draft's verdict words, by slot: words as `{word}` or a bare string, never anything the sample view could not carry. */
 function draftWords(draft: CustomerRequest['draft']) {
   const slots = draft.groups.words;
   if (slots === null || typeof slots !== 'object' || Array.isArray(slots)) return {};
   const words: Partial<Record<(typeof SLOTS)[number], string>> = {};
   for (const slot of SLOTS) {
-    const word = (slots as Slots)[slot]?.word;
+    const raw = (slots as Slots)[slot];
+    const word = typeof raw === 'string' ? raw : raw?.word;
     if (typeof word === 'string' && word.length > 0 && word.length <= 40) words[slot] = word;
   }
   return words;

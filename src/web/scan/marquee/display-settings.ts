@@ -51,9 +51,18 @@ export interface CustomerLook {
  * `customerDisplayDefaults` for every absent field. With no settings at all the screen keeps the
  * Validator it has always drawn and no verdict style.
  */
-export function customerLook(settings: CustomerDisplaySettings | undefined): CustomerLook {
+export function customerLook(
+  settings: CustomerDisplaySettings | undefined,
+  /** The session's `verdict.words` (bare strings); the device's own slots win over them. */
+  sessionWords?: unknown,
+): CustomerLook {
   if (!settings) {
-    return { preset: 'validator', vstyle: undefined, edge: undefined, words: {} };
+    return {
+      preset: 'validator',
+      vstyle: undefined,
+      edge: undefined,
+      words: effectiveWords([sessionWords]),
+    };
   }
   const defaults = customerDisplayDefaults();
   const preset = settings.preset ?? defaults.preset;
@@ -62,7 +71,7 @@ export function customerLook(settings: CustomerDisplaySettings | undefined): Cus
   // V1 is the plain look: no style, so `auto` still follows the window's size (`MarqueeScreen`).
   const vstyle = style === 'v1' ? undefined : style;
   return {
-    words: effectiveWords([settings.verdict?.slots]),
+    words: effectiveWords([sessionWords, settings.verdict?.slots]),
     // A chosen style on `auto` is drawn on the Validator, the preset every style is built on.
     preset: preset === 'auto' ? (vstyle ? 'validator' : undefined) : preset,
     vstyle,

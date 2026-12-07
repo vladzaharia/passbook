@@ -108,6 +108,7 @@ export function CustomerPreview({
         draft={draft}
         autoReadout={autoReadout(view)}
         playKey={playKey}
+        fitTabs
       >
         {(step) => (
           <Suspense fallback={<Skeleton className="aspect-video w-full" />}>

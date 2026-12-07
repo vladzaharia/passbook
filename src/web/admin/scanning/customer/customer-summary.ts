@@ -1,7 +1,5 @@
-import { CUSTOMER_VERDICT_STYLE_NAMES } from '@/shared/copy/scan-customer.ts';
+import { CUSTOMER_ROUTE_NAMES, CUSTOMER_VERDICT_STYLE_NAMES } from '@/shared/copy/scan-customer.ts';
 import { asRecord } from './draft.ts';
-
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/-/g, ' ');
 
 /** The one line shown while a group is inherited: what it resolves to. */
 export function summaryOf(key: string, value: unknown): string {
@@ -21,7 +19,9 @@ export function summaryOf(key: string, value: unknown): string {
     }
     case 'routes': {
       const arrow = asRecord(v.route).arrow;
-      return typeof arrow === 'string' ? cap(arrow) : 'None';
+      return typeof arrow === 'string'
+        ? ((CUSTOMER_ROUTE_NAMES as Record<string, string>)[arrow] ?? arrow)
+        : 'None';
     }
     case 'timing':
       return typeof v.okMs === 'number' ? `${v.okMs / 1000} s accepted` : 'Default timing';

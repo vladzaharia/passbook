@@ -3,8 +3,8 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { cn } from '../../lib/cn.ts';
 import { prefersReducedMotion } from '../../lib/motion.ts';
 import { SegmentedControl } from '../segmented-control.tsx';
-import { Select } from '../select.tsx';
 import { SETTINGS_COPY } from './copy.ts';
+import { FitTabs } from './fit-tabs.tsx';
 import { PREVIEW_STEPS, type PreviewStep } from './types.ts';
 
 export interface PreviewFrameProps {
@@ -27,6 +27,8 @@ export interface PreviewFrameProps {
    * (a lobby's walk-in, back soon, offline, locked) passes false: no bar, no playback.
    */
   steps?: boolean;
+  /** Tabs that do not fit become a select instead of scrolling. Off: the scrolling strip. */
+  fitTabs?: boolean;
   /** The kind's real preview, rendered for the step. */
   children: ReactNode | ((step: PreviewStep) => ReactNode);
 }
@@ -50,25 +52,24 @@ export function PreviewFrame({
   playKey,
   stepLabels = LABELS,
   steps = true,
+  fitTabs = false,
   children,
 }: PreviewFrameProps) {
   const [step, setStep] = useState<PreviewStep>('verdict');
-  const room = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);
-  // Tabs that do not fit in one row become a select: nothing is cut off or scrolled away.
-  const [compact, setCompact] = useState(false);
+  // A fade at the right edge while more tabs wait past it.
+  const [more, setMore] = useState(false);
   const measure = useCallback(() => {
-    const box = room.current;
-    const row = strip.current;
-    if (box && row) setCompact(row.offsetWidth > box.clientWidth + 1);
+    const el = strip.current;
+    if (el) setMore(el.scrollWidth - el.scrollLeft - el.clientWidth > 1);
   }, []);
   // biome-ignore lint/correctness/useExhaustiveDependencies: the tab list changes the strip's width
   useEffect(() => {
     measure();
-    const box = room.current;
-    if (!box || typeof ResizeObserver === 'undefined') return;
+    const el = strip.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(measure);
-    observer.observe(box);
+    observer.observe(el);
     return () => observer.disconnect();
   }, [measure, tabs]);
   // The key the effect last saw: StrictMode re-runs it with the same key and must not play.
@@ -115,29 +116,28 @@ export function PreviewFrame({
           />
         </div>
       </header>
-      <div ref={room} className="relative min-w-0" data-compact={compact}>
+      {fitTabs ? (
+        <FitTabs tabs={tabs} tab={tab} onTab={onTab} />
+      ) : (
         <div
           ref={strip}
-          aria-hidden={compact}
-          className={cn('w-max', compact && 'pointer-events-none invisible absolute left-0 top-0')}
+          onScroll={measure}
+          data-more={more}
+          className={cn(
+            'min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+            more && '[mask-image:linear-gradient(to_right,#000_calc(100%_-_2.5rem),transparent)]',
+          )}
         >
           <SegmentedControl
             label={SETTINGS_COPY.previewState}
             options={tabs}
             value={tab}
             onValueChange={onTab}
+            block
+            className="min-w-max"
           />
         </div>
-        {compact ? (
-          <Select
-            aria-label={SETTINGS_COPY.previewState}
-            options={tabs}
-            value={tab}
-            onValueChange={onTab}
-            className="w-full"
-          />
-        ) : null}
-      </div>
+      )}
       <div
         data-step={step}
         // The pane re-scopes the theme tokens, so the Marquee renderer draws in the chosen theme

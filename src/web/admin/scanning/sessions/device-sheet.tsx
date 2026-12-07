@@ -1,5 +1,5 @@
 import { RotateCcw } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import type { ScanInputPin, ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
 import { SCAN_MONITOR_NO_LOCK_NOTE, SCAN_MONITOR_STAFF_NOTE } from '@/shared/copy/scan-setup.ts';
 import { type StoredSurface, surfaceFor, wireSurface } from '@/shared/scan-surfaces.ts';
@@ -60,12 +60,20 @@ export function DeviceSheet({
   const [input, setInput] = useState(storedInput);
   const [overrides, setOverrides] = useState(device.overrides);
   const [revision, setRevision] = useState(device.configRevision);
+  // A screen save from this sheet moves the revision and the stored display: take both, keep the rest.
+  const [screenSaved, setScreenSaved] = useState(false);
+  useEffect(() => {
+    if (!screenSaved || device.configRevision === revision) return;
+    setRevision(device.configRevision);
+    setOverrides((o) => ({ ...o, display: device.overrides.display }));
+    setScreenSaved(false);
+  }, [screenSaved, device.configRevision, device.overrides.display, revision]);
   const [error, setError] = useState('');
   const save = useUpdateSessionDevice(session.id, device.id);
   const switchType = useSwitchDeviceType(session.id, device.id);
   const orgZone = useOrgTimeZone(session.orgId);
   const sessionZone = session.timeZone || orgZone;
-  const changed = device.configRevision !== revision;
+  const changed = device.configRevision !== revision && !screenSaved;
   const dirty =
     name !== device.name ||
     surface !== stored ||
@@ -235,11 +243,13 @@ export function DeviceSheet({
                 </section>
               ) : (
                 <>
-                  {canManage && device.paired ? (
+                  {canManage && device.paired && !device.revoked ? (
                     <CustomerSheetButton
                       at={{ level: 'device', sessionId: session.id, deviceId: device.id }}
                       name={device.name}
                       stored={device.overrides}
+                      revision={device.configRevision}
+                      onSaved={() => setScreenSaved(true)}
                     />
                   ) : null}
                   <DeviceFollows
