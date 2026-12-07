@@ -7,6 +7,8 @@ import {
   PassNoteEditSchema,
   PassNoteRequestSchema,
   PassNoteSchema,
+  PassNoteSyncRequestSchema,
+  PassNoteSyncResultSchema,
   PassNotesSchema,
 } from '../../../shared/contracts/scan-history.ts';
 import type { AppBindings } from '../../platform/context.ts';
@@ -16,6 +18,7 @@ import { scanActorOf } from './guard.ts';
 import { passHistory } from './history-pass.ts';
 import { addNote, notesFor } from './notes.ts';
 import { deleteNote, editNote } from './notes-change.ts';
+import { syncNotes } from './notes-sync.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
 
 const PassParam = z.object({ passId: z.string().min(1).max(64) });
@@ -123,5 +126,24 @@ export function registerScanHistoryRoutes(router: OpenAPIHono<AppBindings>): voi
       await deleteNote(serviceContext(c), cloneObservedScanActor(scanActorOf(c)), passId, noteId);
       return c.json({ ok: true as const });
     },
+  );
+  register(
+    router,
+    'scan',
+    {
+      method: 'post',
+      path: '/notes/sync',
+      summary: 'Send notes queued offline',
+      body: PassNoteSyncRequestSchema,
+      response: PassNoteSyncResultSchema,
+    },
+    async (c) =>
+      c.json(
+        await syncNotes(
+          serviceContext(c),
+          cloneObservedScanActor(scanActorOf(c)),
+          c.req.valid('json'),
+        ),
+      ),
   );
 }

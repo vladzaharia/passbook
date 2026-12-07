@@ -6,6 +6,8 @@ import {
   type PassNoteRequestSchema,
   type PassNotes,
 } from '../../../shared/contracts/scan-history.ts';
+import { SCAN_IDENTIFY_COPY } from '../../../shared/copy/scan-identify.ts';
+import { isKioskRole, isScreenRole } from '../../../shared/scan-roles.ts';
 import { rowIs } from '../../platform/authority-checks.ts';
 import { exists } from '../../platform/authority-cond.ts';
 import { classifyD1Error } from '../../platform/db.ts';
@@ -32,6 +34,13 @@ import { scanWriteGrant } from './scan-write-grant.ts';
 import { staleScanRead } from './stale-read.ts';
 
 const DAY = 86_400_000;
+
+/** A kiosk, customer screen, monitor or terminal never writes notes. */
+export function assertNoteDevice(actor: ScanActor): void {
+  const role = actor.scanner?.deviceRole;
+  if (actor.terminal || isKioskRole(role) || isScreenRole(role))
+    throw new ForbiddenError(SCAN_IDENTIFY_COPY.errors.NOTE_DEVICE, 'NOTE_DEVICE');
+}
 
 /** Written by this person: their staff id, else (no sign-in) this device. */
 function ownOf(actor: ScanActor, row: NoteRow): boolean {
@@ -112,11 +121,13 @@ export async function addNote(
   actor: ScanActor,
   passId: string,
   input: z.infer<typeof PassNoteRequestSchema>,
+  limited = true,
 ): Promise<PassNote> {
+  assertNoteDevice(actor);
   const scanner = actor.scanner;
   if (!scanner || !mayWriteNotes(actor, ctx.clock.now(), false))
     throw new ForbiddenError('Only Desk staff can add notes.', 'NOTE_ROLE');
-  await enforceRateLimit(ctx.env, 'RL_SCAN_LOOKUP', `note:${scanner.id}`);
+  if (limited) await enforceRateLimit(ctx.env, 'RL_SCAN_LOOKUP', `note:${scanner.id}`);
   const pass = await passFor(ctx, actor, passId);
   const scope = {
     orgId: actor.orgId,

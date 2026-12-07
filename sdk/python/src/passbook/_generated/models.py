@@ -3407,6 +3407,13 @@ __all__ = [
     "ScansListResponse1",
     "ScansListResponse2",
     "ScansListResult",
+    "ScansNotesCreateBody",
+    "ScansNotesCreateParams",
+    "ScansNotesCreateResponse",
+    "ScansNotesCreateResult",
+    "ScansNotesListResponse",
+    "ScansNotesListResponseItemsItem",
+    "ScansNotesListResult",
     "ScansUndoParams",
     "SessionActivity",
     "SessionActivityItemsItem",
@@ -25378,6 +25385,29 @@ class ScansListResponse2(_Model):
     items: _List[ScanFeedRow]
     nextCursor: str | None
 
+class ScansNotesCreateParams(_Model):
+    body: str
+    idempotencyKey: str
+
+class ScansNotesCreateResponse(_Model):
+    id: str
+    at: int
+    body: str
+    by: str
+    own: bool
+    edited: bool
+
+class ScansNotesListResponse(_Model):
+    items: _List[ScansNotesListResponseItemsItem]
+
+class ScansNotesListResponseItemsItem(_Model):
+    id: str
+    at: int
+    body: str
+    by: str
+    own: bool
+    edited: bool
+
 class ScansUndoParams(_Model):
     idempotencyKey: str
 
@@ -29199,6 +29229,12 @@ ScanningSessionsUpdateResult = ScanningSessionDetail
 ScansListResponse = ScansListResponse1 | ScansListResponse2
 
 ScansListResult = ScansListResponse
+
+ScansNotesCreateBody = ScansNotesCreateParams
+
+ScansNotesCreateResult = ScansNotesCreateResponse
+
+ScansNotesListResult = ScansNotesListResponse
 
 TemplateImportsListResult = TemplateImportsListResponse
 

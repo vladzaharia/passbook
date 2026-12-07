@@ -5471,6 +5471,15 @@
       ]
     },
     {
+      "code": "NOTE_DEVICE",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "NOTE_DEVICE_CAP",
       "statuses": [
         409

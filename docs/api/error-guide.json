@@ -1787,6 +1787,12 @@
     "fix": "Check the note id.",
     "retryable": false
   },
+  "NOTE_DEVICE": {
+    "title": "Notes not available here",
+    "when": "A kiosk, customer screen, monitor or terminal tried to add notes.",
+    "fix": "Add the note from a Scanner or Operator device.",
+    "retryable": false
+  },
   "NOTE_ROLE": {
     "title": "Note role not allowed",
     "when": "Reading or adding notes needs Desk staff, and changing one needs its author or a manager.",

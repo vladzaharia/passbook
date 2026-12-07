@@ -102,6 +102,13 @@ export const PassNoteSyncItemSchema = z.strictObject({
 });
 export type PassNoteSyncItem = z.infer<typeof PassNoteSyncItemSchema>;
 
+export const NOTE_SYNC_MAX = 50;
+/** `POST /scan/notes/sync`: the notes a device queued offline, oldest first. */
+export const PassNoteSyncRequestSchema = z.strictObject({
+  items: z.array(PassNoteSyncItemSchema).min(1).max(NOTE_SYNC_MAX),
+});
+export type PassNoteSyncRequest = z.infer<typeof PassNoteSyncRequestSchema>;
+
 /** `PATCH /scan/passes/{id}/notes/{noteId}`. An admin names the org in `scope`; a scanner never sends it. */
 export const PassNoteEditSchema = z.strictObject({
   body: NoteSchema,
@@ -122,3 +129,27 @@ export type PassNote = z.infer<typeof PassNoteSchema>;
 /** `GET /scan/passes/{id}/notes`: newest first. Desk and above, or staff allowed to identify. */
 export const PassNotesSchema = z.object({ items: z.array(PassNoteSchema).max(PASS_NOTE_CAP) });
 export type PassNotes = z.infer<typeof PassNotesSchema>;
+
+export const NOTE_SYNC_DROP_CODES = [
+  'NOTE_TARGET',
+  'NOTE_HOLDER_CHANGED',
+  'PASS_NOT_FOUND',
+  'NOTE_CAP',
+  'NOTE_DEVICE_CAP',
+] as const;
+/** One answer per sent item, in order: saved (or already saved under its key), or dropped with a code. */
+export const PassNoteSyncResultSchema = z.object({
+  items: z
+    .array(
+      z.discriminatedUnion('status', [
+        z.object({ status: z.literal('saved'), idempotencyKey: IdSchema, note: PassNoteSchema }),
+        z.object({
+          status: z.literal('dropped'),
+          idempotencyKey: IdSchema,
+          code: z.enum(NOTE_SYNC_DROP_CODES),
+        }),
+      ]),
+    )
+    .max(NOTE_SYNC_MAX),
+});
+export type PassNoteSyncResult = z.infer<typeof PassNoteSyncResultSchema>;

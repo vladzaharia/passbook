@@ -1,0 +1,79 @@
+import type { z } from 'zod';
+import type {
+  PassNoteSyncItem,
+  PassNoteSyncRequestSchema,
+  PassNoteSyncResult,
+} from '../../../shared/contracts/scan-history.ts';
+import { ForbiddenError } from '../../platform/errors.ts';
+import { enforceRateLimit } from '../../platform/rate-limit.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import type { ScanActor } from './actor.ts';
+import { mayWriteNotes } from './history-scope.ts';
+import { classify } from './identify-project.ts';
+import { addNote, assertNoteDevice, passFor } from './notes.ts';
+import { holderChangedSince } from './repo-notes-holder.ts';
+import { resolveOutcome } from './resolve-outcome.ts';
+
+type Item = PassNoteSyncResult['items'][number];
+type DropCode = Extract<Item, { status: 'dropped' }>['code'];
+
+const DROPS = new Set<string>(['NOTE_CAP', 'NOTE_DEVICE_CAP', 'PASS_NOT_FOUND']);
+
+/** The pass a queued note is for: its id, or the one its code identifies as the door would read it. */
+async function targetPass(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  item: PassNoteSyncItem,
+): Promise<string | null> {
+  if ('passId' in item.target) return item.target.passId;
+  const ev = await resolveOutcome(ctx, actor, {
+    idempotencyKey: ctx.ids.ordered(ctx.clock.now()),
+    clientTs: ctx.clock.now(),
+    input: { code: item.target.code, method: item.target.method },
+  });
+  // A static code on a rolling pass resolves as refused, so it is never a target.
+  return classify(ev).outcome === 'identified' ? (ev.evaluatedSnapshot?.pass.id ?? null) : null;
+}
+
+async function syncOne(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  item: PassNoteSyncItem,
+): Promise<Item> {
+  const key = item.idempotencyKey;
+  const drop = (code: DropCode): Item => ({ status: 'dropped', idempotencyKey: key, code });
+  const passId = await targetPass(ctx, actor, item);
+  if (!passId) return drop('NOTE_TARGET');
+  try {
+    // Only an earlier client time is trusted: a later one is clamped to now.
+    const since = Math.min(item.clientTs, ctx.clock.now());
+    const pass = await passFor(ctx, actor, passId);
+    if (await holderChangedSince(ctx.env.DB, actor.orgId, pass.id, since))
+      return drop('NOTE_HOLDER_CHANGED');
+    const note = await addNote(ctx, actor, passId, { body: item.body, idempotencyKey: key }, false);
+    return { status: 'saved', idempotencyKey: key, note };
+  } catch (error) {
+    const code = (error as { code?: string }).code;
+    if (error instanceof Error && code && DROPS.has(code)) {
+      ctx.log.info('scan.note.sync_dropped', { orgId: actor.orgId, code });
+      return drop(code as DropCode);
+    }
+    throw error;
+  }
+}
+
+/** `POST /scan/notes/sync`: queued notes in order. A refused one is dropped with its code, never retried. */
+export async function syncNotes(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  req: z.infer<typeof PassNoteSyncRequestSchema>,
+): Promise<PassNoteSyncResult> {
+  assertNoteDevice(actor);
+  const scanner = actor.scanner;
+  if (!scanner || !mayWriteNotes(actor, ctx.clock.now(), false))
+    throw new ForbiddenError('Only Desk staff can add notes.', 'NOTE_ROLE');
+  await enforceRateLimit(ctx.env, 'RL_SCAN_LOOKUP', `note:${scanner.id}`);
+  const items: Item[] = [];
+  for (const item of req.items) items.push(await syncOne(ctx, actor, item));
+  return { items };
+}

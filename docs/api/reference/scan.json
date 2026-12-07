@@ -8089,5 +8089,35 @@
         "recent": []
       }
     }
+  },
+  "scan.postScanNotesSync": {
+    "request": {
+      "items": [
+        {
+          "target": {
+            "passId": "0193a1b2-7c00-7000-8000-0000000000c1"
+          },
+          "body": "Waiver signed on paper; scan it to the file.",
+          "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+          "clientTs": 18
+        }
+      ]
+    },
+    "response": {
+      "items": [
+        {
+          "status": "saved",
+          "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+          "note": {
+            "id": "0193a1b2-7c00-7000-8000-7f99b59e680a",
+            "at": 1795570500000,
+            "body": "Waiver signed on paper; scan it to the file.",
+            "by": "Sam Rivera",
+            "own": false,
+            "edited": false
+          }
+        }
+      ]
+    }
   }
 }

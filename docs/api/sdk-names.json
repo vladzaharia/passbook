@@ -4366,5 +4366,19 @@
     "method": "download",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanNotesSync": {
+    "resource": "terminal.notes",
+    "method": "sync",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scans.getScansPassesByPassIdNotes": {
+    "resource": "scans.notes",
+    "method": "list"
+  },
+  "scans.postScansPassesByPassIdNotes": {
+    "resource": "scans.notes",
+    "method": "create"
   }
 }

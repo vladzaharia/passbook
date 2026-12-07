@@ -26061,6 +26061,39 @@ type ScansListResponse2 struct {
 	NextCursor *string       `json:"nextCursor"`
 }
 
+type ScansNotesCreateBody = ScansNotesCreateParams
+
+type ScansNotesCreateParams struct {
+	Body           string `json:"body"`
+	IdempotencyKey string `json:"idempotencyKey"`
+}
+
+type ScansNotesCreateResponse struct {
+	ID     string `json:"id"`
+	At     int64  `json:"at"`
+	Body   string `json:"body"`
+	By     string `json:"by"`
+	Own    bool   `json:"own"`
+	Edited bool   `json:"edited"`
+}
+
+type ScansNotesCreateResult = ScansNotesCreateResponse
+
+type ScansNotesListResponse struct {
+	Items []ScansNotesListResponseItemsItem `json:"items"`
+}
+
+type ScansNotesListResponseItemsItem struct {
+	ID     string `json:"id"`
+	At     int64  `json:"at"`
+	Body   string `json:"body"`
+	By     string `json:"by"`
+	Own    bool   `json:"own"`
+	Edited bool   `json:"edited"`
+}
+
+type ScansNotesListResult = ScansNotesListResponse
+
 type ScansUndoParams struct {
 	IdempotencyKey string `json:"idempotencyKey"`
 }
