@@ -76,3 +76,7 @@ export function stoppedPassFence(ctx: ServiceContext, evaluated: Stop, pass: Pas
       evaluated.auditCandidate?.templateSnapshot?.raw,
   );
 }
+
+/** A refusal that counts toward the scanner's miss streak: no pass, a replaced code or an expired LiveCode. */
+export const countsAsMiss = (reason: string | undefined) =>
+  reason === 'not_found' || reason === 'code_replaced' || reason === 'code_expired';
