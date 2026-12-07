@@ -206,6 +206,12 @@
   align-items: flex-start;
   gap: var(--s1);
 }
+/* Strip portrait: the stacked cue lines up with the headline instead of centring. */
+@media (max-aspect-ratio: 1 / 1) {
+  .cstage.mq .layer[data-preset="strip"] .mq-slot-cue:not([data-empty]) {
+    align-self: flex-start;
+  }
+}
 /* Strip: the ways are smaller than the headline so the row keeps two lines for it. */
 .cstage.mq .layer[data-preset="strip"] .cue-way {
   font-size: calc(var(--mq-line) * 0.7);
