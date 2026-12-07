@@ -1,3 +1,4 @@
+import type { Mode } from '../../../shared/contracts/common.ts';
 import { exactStmt } from '../../platform/db.ts';
 import { RACE_APPROVAL_READ } from './race-tags.ts';
 import { type Raw, type ScanRow, toScan } from './repo-scan-map.ts';
@@ -65,7 +66,7 @@ export async function readUndo(
   actorKey: string,
   key: string,
   scanId: string,
-  mode: unknown,
+  mode: Mode,
   approverId?: string,
 ): Promise<UndoRead> {
   const [existing, target, gate, presence, event, approver, group] = await db.batch([

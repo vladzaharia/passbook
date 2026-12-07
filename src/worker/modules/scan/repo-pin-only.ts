@@ -1,3 +1,4 @@
+import type { Mode } from '../../../shared/contracts/common.ts';
 import { localDate, startOfDay } from '../../../shared/zoned.ts';
 import { bumpIfStmt } from '../../platform/counters.ts';
 import { first, stmt } from '../../platform/db.ts';
@@ -48,7 +49,7 @@ export async function pinOnlyOff(db: D1Database, orgId: string): Promise<boolean
 }
 
 /** The number of active people (the budget scales with it). */
-export const pinOnlyStaffCountStatement = (db: D1Database, orgId: string, mode: unknown) =>
+export const pinOnlyStaffCountStatement = (db: D1Database, orgId: string, mode: Mode) =>
   stmt(
     db,
     `SELECT COUNT(*) AS count FROM scan_staff WHERE org_id = ? AND disabled_at IS NULL AND ${staffUsableSql(mode)}`,
@@ -56,7 +57,7 @@ export const pinOnlyStaffCountStatement = (db: D1Database, orgId: string, mode: 
   );
 
 /** The flag and the number of active people, in one batch. */
-export const pinOnlyGateStatements = (db: D1Database, orgId: string, mode: unknown) => [
+export const pinOnlyGateStatements = (db: D1Database, orgId: string, mode: Mode) => [
   ...flagStatements(db, orgId),
   pinOnlyStaffCountStatement(db, orgId, mode),
 ];

@@ -43,7 +43,7 @@ export const identifiedTodayStmt = (db: Db, orgId: string, mode: Mode, since: nu
     [orgId, mode, since],
   );
 
-export const managersStmt = (db: Db, orgId: string, mode: unknown, deskOk = false) =>
+export const managersStmt = (db: Db, orgId: string, mode: Mode, deskOk = false) =>
   stmt(
     db,
     `SELECT EXISTS (SELECT 1 FROM scan_staff

@@ -1,3 +1,4 @@
+import type { Mode } from '../../../shared/contracts/common.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import type { ScanCameraSetting } from '../../../shared/contracts/scan-base.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
@@ -81,7 +82,7 @@ export const staffStatement = (
   db: Db,
   orgId: string,
   id: string,
-  mode: unknown,
+  mode: Mode,
   tag = '',
 ): D1PreparedStatement =>
   stmt(
@@ -101,7 +102,7 @@ export const adminStaffStatement = (db: Db, orgId: string, id: string): D1Prepar
 export const managerRosterStatement = (
   db: Db,
   orgId: string,
-  mode: unknown,
+  mode: Mode,
   deskOk = false,
 ): D1PreparedStatement =>
   stmt(
@@ -120,7 +121,7 @@ export const pinOnlyCandidatesStatement = (
   db: Db,
   orgId: string,
   tag: string,
-  mode: unknown,
+  mode: Mode,
 ): D1PreparedStatement =>
   stmt(
     db,
@@ -138,7 +139,7 @@ export const approverStatement = (
   db: Db,
   orgId: string,
   staffId: string | undefined,
-  mode: unknown,
+  mode: Mode,
   deskOk = false,
 ) =>
   staffId
@@ -154,7 +155,7 @@ export const approverForRequest = (
   db: Db,
   orgId: string,
   approval: { staffId?: string | undefined; alone?: boolean | undefined },
-  mode: unknown,
+  mode: Mode,
   deskOk: boolean,
 ) => approverStatement(db, orgId, approval.alone ? undefined : approval.staffId, mode, deskOk);
 
@@ -163,7 +164,7 @@ export async function getStaff(
   db: Db,
   orgId: string,
   id: string,
-  mode: unknown,
+  mode: Mode,
 ): Promise<ScanStaffRow | null> {
   const row = await staffStatement(db, orgId, id, mode).first<StaffRaw>();
   return row ? toStaff(row) : null;
@@ -358,7 +359,7 @@ export async function getStaffBase(db: Db, orgId: string, id: string): Promise<S
 export const onlyApproverCheck = (
   orgId: string,
   approverId: string,
-  mode: unknown,
+  mode: Mode,
   deskOk: boolean,
 ): Check => ({
   reason: 'staff',

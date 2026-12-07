@@ -49,10 +49,6 @@ export function reachRows(
 }
 
 /** Someone with a role that can answer a help request. */
-export async function respondersExist(
-  db: D1Database,
-  orgId: string,
-  mode: unknown,
-): Promise<boolean> {
+export async function respondersExist(db: D1Database, orgId: string, mode: Mode): Promise<boolean> {
   return (await managersStmt(db, orgId, mode, true).first<{ has: number }>())?.has === 1;
 }
