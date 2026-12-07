@@ -112,6 +112,12 @@ test('open-a-door: every chapter ticks in the Console as the scanner is used', a
     await page.bringToFront();
     await tick(2);
 
+    // A dev build also runs the chapters that wait on unlanded work: skip them to reach the finish.
+    const skip = panel.getByRole('button', { name: 'Skip step', exact: true });
+    for (let held = lesson.chapters.length - chapters.length; held > 0; held--) {
+      if (await skip.isVisible()) await skip.click();
+    }
+
     // The lesson ends; Discard removes every kit row.
     await expect(panel.getByRole('button', { name: 'Discard', exact: true })).toBeVisible(TICK);
     await panel.getByRole('button', { name: 'Discard', exact: true }).click();
