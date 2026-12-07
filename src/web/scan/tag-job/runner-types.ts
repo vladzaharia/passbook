@@ -79,7 +79,7 @@ export type PerformResult =
   | { type: 'unavailable' };
 
 export interface PerformContext {
-  /** Aborts only the wait for a tag. Once `onHolding` was called it never fires: the item finishes. */
+  /** Aborts the wait for a tag. After `onHolding` it fires only through `stopRun`, so the item can stop reading back. */
   signal: AbortSignal;
   api: TagJobApi;
   /**
