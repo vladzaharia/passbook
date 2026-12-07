@@ -7,7 +7,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.6em;
-  margin: 0;
+  justify-self: start;
+  margin: 0.5em 0 0;
   color: var(--w-ok-on);
 }
 .klc-word {
@@ -36,4 +37,8 @@
   .klc-word {
     animation: none;
   }
+}
+/* The seal's row replaces the body's bottom slack, so the card grows by less than the row. */
+.kpass-body:has(.klc-seal) {
+  padding-bottom: 0.9em;
 }
