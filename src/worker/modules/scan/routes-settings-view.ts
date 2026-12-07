@@ -9,8 +9,6 @@ import { serviceContext } from '../../platform/service-context.ts';
 import { authOf } from '../passes/http.ts';
 import { screenPresets, screenSettingsView } from './settings-view.ts';
 
-const READ = { scope: 'scan-setup:read' } as const;
-
 /** `/api/v1/screen-settings`: one screen kind's settings sheet at org, setup, session or device level. */
 export const screenSettingsRoutes = createRouter();
 register(
@@ -20,7 +18,7 @@ register(
     method: 'get',
     path: '/',
     summary: 'Screen settings',
-    auth: READ,
+    auth: { scope: 'scan-setup:read', capability: 'scanning:read' },
     query: ScreenSettingsQuerySchema,
     response: SettingsViewSchema,
   },
@@ -36,7 +34,7 @@ register(
     method: 'get',
     path: '/',
     summary: 'Screen presets',
-    auth: READ,
+    auth: { scope: 'scan-setup:read', orgSso: 'open' },
     query: ScreenPresetsQuerySchema,
     response: ScreenPresetListSchema,
   },

@@ -24,7 +24,11 @@ export type ScreenSettingsRead = ScreenSettingsQuery & { orgId: string };
  */
 export interface ScreenSettingsHandler {
   kind: ScreenKind;
-  /** The sheet at `query.level`; ids are already proven to belong to `actor.orgId`. */
+  /**
+   * The sheet at `query.level`. The dispatcher has proven every id belongs to `actor.orgId` and its mode,
+   * and that a `deviceId` is live and its device role matches `kind`. Feature gates stay with the
+   * handler: the kiosk handler (Lobby, L2) checks `scanning.selfCheckIn` itself.
+   */
   view(
     ctx: ServiceContext,
     actor: ScreenSettingsActor,

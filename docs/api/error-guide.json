@@ -3065,6 +3065,12 @@
     "fix": "Read that screen's settings from its own route, or try again after a later release.",
     "retryable": false
   },
+  "SCREEN_VIEW_INVALID": {
+    "title": "Settings could not be read",
+    "when": "The server built a screen settings sheet or gallery that failed its own checks.",
+    "fix": "Try again. If it keeps failing, contact support.",
+    "retryable": true
+  },
   "SCREEN_ONLY": {
     "title": "Device is a screen",
     "when": "A screen device tried to scan or act.",

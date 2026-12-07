@@ -8,6 +8,7 @@ import {
   type SettingsView,
   SettingsViewSchema,
 } from '../../../shared/contracts/scan-settings-view.ts';
+import { isCustomerRole, isKioskRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { type AuthContext, modeOf } from '../../platform/auth.ts';
 import {
   AppError,
@@ -38,10 +39,10 @@ const handlerOf = (kind: ScreenKind): ScreenSettingsHandler => {
 
 type ReadMeta = { orgId?: string; kind: ScreenKind; read: 'view' | 'presets' };
 
-/** SCREEN_SETTINGS_INVALID (500): a handler result the C1 schema refuses, logged with the first path. */
+/** SCREEN_VIEW_INVALID (500): a handler result the C1 schema refuses, logged with the first path. */
 function refuse(ctx: ServiceContext, meta: ReadMeta, path: string): never {
-  ctx.log.error('scan.settings_view_invalid', { ...meta, code: 'SCREEN_SETTINGS_INVALID', path });
-  throw new AppError('SCREEN_SETTINGS_INVALID', 500, 'The settings could not be read. Try again.');
+  ctx.log.error('scan.settings_view_invalid', { ...meta, code: 'SCREEN_VIEW_INVALID', path });
+  throw new AppError('SCREEN_VIEW_INVALID', 500, 'The settings could not be read. Try again.');
 }
 
 function checked<T extends z.ZodType>(
@@ -58,6 +59,15 @@ function checked<T extends z.ZodType>(
 const sessionNotFound = () =>
   new NotFoundError('Scanning session not found.', 'SCANNING_SESSION_NOT_FOUND');
 const deviceNotFound = () => new NotFoundError('Device not found.', 'SCANNING_DEVICE_NOT_FOUND');
+const scannerNotFound = () => new NotFoundError('Scanner not found.', 'SCANNER_NOT_FOUND');
+
+/** Scanner and operator are the staff kinds; customer and kiosk match their own role. */
+const ROLE_OF_KIND: Record<ScreenKind, (role: unknown) => boolean> = {
+  scanner: isStaffDeviceRole,
+  operator: isStaffDeviceRole,
+  customer: isCustomerRole,
+  kiosk: isKioskRole,
+};
 
 /**
  * The org that owns the level, and the caller's `scanning:read` authority there. Same rules as the
@@ -77,15 +87,21 @@ async function readerOf(
     const actor = await sessionAuthority(ctx, auth, session.org_id, 'scanning:read');
     if (query.deviceId !== undefined) {
       const device = await scanningDeviceRow(ctx.env.DB, session.org_id, query.deviceId);
-      if (!device || device.session_id !== session.id || device.revoked_at !== null)
+      if (
+        !device ||
+        device.session_id !== session.id ||
+        device.mode !== mode ||
+        device.revoked_at !== null ||
+        !ROLE_OF_KIND[query.kind](device.device_role)
+      )
         throw deviceNotFound();
     }
     return actor;
   }
   if (query.deviceId !== undefined) {
     const scanner = await loadScanner(ctx, query.deviceId, mode);
-    if (query.orgId !== undefined && query.orgId !== scanner.orgId)
-      throw new NotFoundError('Scanner not found.', 'SCANNER_NOT_FOUND');
+    const otherOrg = query.orgId !== undefined && query.orgId !== scanner.orgId;
+    if (otherOrg || !ROLE_OF_KIND[query.kind](scanner.deviceRole)) throw scannerNotFound();
     return scannerAuthority(ctx, auth, scanner.orgId, 'scanning:read');
   }
   const orgId = query.orgId ?? (auth.kind === 'api_key' ? auth.orgId : null);

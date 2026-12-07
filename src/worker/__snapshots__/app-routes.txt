@@ -3602,12 +3602,12 @@ ALL /api/v1/screen-settings/*
 GET /api/v1/screen-settings
 GET /api/v1/screen-settings
 GET /api/v1/screen-settings
-GET /api/v1/screen-settings orgSso:undecided
+GET /api/v1/screen-settings orgSso:scoped
 ALL /api/v1/screen-presets/*
 GET /api/v1/screen-presets
 GET /api/v1/screen-presets
 GET /api/v1/screen-presets
-GET /api/v1/screen-presets orgSso:undecided
+GET /api/v1/screen-presets orgSso:open
 ALL /api/v1/scans/*
 ALL /api/v1/scans/*
 ALL /api/v1/scans/*

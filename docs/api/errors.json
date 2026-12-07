@@ -8844,7 +8844,15 @@
     {
       "code": "SCREEN_SETTINGS_INVALID",
       "statuses": [
-        422,
+        422
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "SCREEN_VIEW_INVALID",
+      "statuses": [
         500
       ],
       "modules": [

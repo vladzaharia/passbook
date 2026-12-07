@@ -1,12 +1,13 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
-import { makeOrg, makeUser } from '../../../../test/helpers/index.ts';
+import { makeOrg, makeScanner, makeUser } from '../../../../test/helpers/index.ts';
 import {
   galleryIds,
   type ScreenGallery,
   type ScreenKind,
   SettingsViewSchema,
 } from '../../../shared/contracts/scan-settings-view.ts';
+import { run } from '../../platform/db.ts';
 import { credentialKeysFixture } from './credential-keys-test-fixtures.ts';
 import type { ScreenSettingsHandler } from './settings-view-port.ts';
 import { grantScanMembership } from './test-kit.ts';
@@ -95,18 +96,18 @@ describe('GET /screen-settings and /screen-presets', () => {
     );
   });
 
-  it('refuses a handler result the C1 schema refuses as SCREEN_SETTINGS_INVALID', async () => {
+  it('refuses a handler result the C1 schema refuses as SCREEN_VIEW_INVALID', async () => {
     const { kit } = fixture;
     await expectProblem(
       await get(`/screen-settings?kind=operator&level=org&orgId=${kit.org.id}`),
       500,
-      'SCREEN_SETTINGS_INVALID',
+      'SCREEN_VIEW_INVALID',
     );
     handlers.scanner = { ...fakeHandler('scanner'), presets: () => ({ kind: 'scanner' }) };
     await expectProblem(
       await get('/screen-presets?kind=scanner&gallery=look'),
       500,
-      'SCREEN_SETTINGS_INVALID',
+      'SCREEN_VIEW_INVALID',
     );
     handlers.scanner = {
       ...fakeHandler('scanner'),
@@ -115,7 +116,7 @@ describe('GET /screen-settings and /screen-presets', () => {
     await expectProblem(
       await get(`/screen-settings?kind=scanner&level=org&orgId=${kit.org.id}`),
       500,
-      'SCREEN_SETTINGS_INVALID',
+      'SCREEN_VIEW_INVALID',
     );
   });
 
@@ -182,6 +183,58 @@ describe('GET /screen-settings and /screen-presets', () => {
       404,
       'SCANNING_DEVICE_NOT_FOUND',
     );
+  });
+
+  it('hides another org’s, the other mode’s, a revoked or another kind’s device', async () => {
+    const { kit, fake } = fixture;
+    const session = await fixture.parent('Gate');
+    const own = await fixture.device(session.id, 'Own');
+    const screen = await fixture.device(session.id, 'Screen', 'customer');
+    const other = await makeOrg(kit.fx);
+    const foreign = await makeScanner(kit.fx, { orgId: other.id });
+    const testMode = await makeScanner(kit.fx, { orgId: kit.org.id, mode: 'test' });
+    const member = await makeUser(kit.fx);
+    await grantScanMembership(kit.fx, kit.org.id, member.id, ['read_only']);
+    const asMember = fake.session({ userId: member.id, roles: ['user'] });
+    const key = (await keys.key(['scan-setup:read'])).headers;
+    const setup = (id: string) => `/screen-settings?kind=scanner&level=setup&deviceId=${id}`;
+    const device = (id: string) =>
+      `/screen-settings?kind=scanner&level=device&sessionId=${session.id}&deviceId=${id}`;
+    for (const id of [foreign.id, testMode.id, screen.id]) {
+      await expectProblem(await get(setup(id), asMember), 404, 'SCANNER_NOT_FOUND');
+      expect((await getByKey(setup(id), key)).status, id).toBe(404);
+    }
+    expect((await get(setup(own.id), asMember)).status).toBe(200);
+    await run(kit.env.DB, 'UPDATE scanners SET revoked_at = ? WHERE id = ?', [
+      kit.clock.now(),
+      own.id,
+    ]);
+    for (const id of [foreign.id, testMode.id, screen.id, own.id])
+      await expectProblem(await get(device(id), asMember), 404, 'SCANNING_DEVICE_NOT_FOUND');
+  });
+
+  it('serves an org sign-on session in its own org only', async () => {
+    const { kit, fake } = fixture;
+    const user = await makeUser(kit.fx);
+    await grantScanMembership(kit.fx, kit.org.id, user.id, ['read_only']);
+    const sso = fake.orgSso({ scopeOrg: kit.org.id, userId: user.id });
+    const own = await fixture.parent('Own');
+    const other = await makeOrg(kit.fx);
+    const scanner = await makeScanner(kit.fx, { orgId: other.id });
+    const theirs = kit.fx.ids.id();
+    await run(
+      kit.env.DB,
+      `INSERT INTO scanning_sessions (id,org_id,mode,name,status,accepts,settings,time_zone,created_at,updated_at)
+       SELECT ?,org_id,mode,name,'active','{}',settings,time_zone,created_at,updated_at FROM scanners WHERE id=?`,
+      [theirs, scanner.id],
+    );
+    const at = (id: string) => `/screen-settings?kind=scanner&level=session&sessionId=${id}`;
+    expect((await get(at(own.id), sso)).status).toBe(200);
+    expect(
+      (await get(`/screen-settings?kind=scanner&level=org&orgId=${kit.org.id}`, sso)).status,
+    ).toBe(200);
+    expect((await get(at(theirs), sso)).status).toBe(404);
+    expect((await get('/screen-presets?kind=scanner&gallery=look', sso)).status).toBe(200);
   });
 
   it('needs a signed-in caller or a key with the scope', async () => {
