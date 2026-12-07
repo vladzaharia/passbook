@@ -70,7 +70,7 @@ export const PATHS: readonly LessonPath[] = [
   },
   {
     id: 'print-cards-and-paper',
-    title: 'PassPrint',
+    title: 'Design a PassPrint',
     outcome: 'A card design on your template and one printed practice pass.',
     art: 'print',
     access: { scope: 'org', caps: ['templates:author', 'passes:operate'] },

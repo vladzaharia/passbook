@@ -22,7 +22,7 @@ export const PRINT_COPY = {
   codeNote: 'Type this code if the barcode will not scan.',
   /** Page for a holder whose ticket cannot be printed. */
   unavailable: 'Printing unavailable',
-  unavailableLine: (org: string) => `Ask ${org || 'the organization'} for a printed ticket.`,
+  unavailableLine: (org: string) => `Ask ${org || 'the organization'} for a PassPrint.`,
   noPrint: 'No print yet.',
   noPrintStaff: 'No active print. Make one from the pass.',
   codeUnavailable: 'Barcode unavailable',

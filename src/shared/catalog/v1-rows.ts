@@ -99,7 +99,7 @@ export const ROWS_V1_A: readonly PricingRow[] = [
   wallets('Mobile web ticket and pass page', all(T)),
   // The icon id stays as it was when the label changed.
   {
-    ...wallets('Paper tickets and cards', [F, T, T, T, T, T]),
+    ...wallets('PassPrint', [F, T, T, T, T, T]),
     iconKey: 'paper-tickets-and-print-sheets',
   },
   wallets('NFC tags (cards, fobs, stickers, wristbands)', [
