@@ -1,6 +1,6 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
-import { exists } from '../../platform/authority-cond.ts';
+import { exists, notExists } from '../../platform/authority-cond.ts';
 import { all, first } from '../../platform/db.ts';
 import type { QuadSource } from './derive.ts';
 
@@ -42,7 +42,8 @@ const COLUMNS = [
 
 /**
  * Inserts a planned row. With `digest` (a pass's scan-code column) it lands only while the pass row still
- * carries that digest, so a rotation that moved first leaves it out.
+ * carries that digest, so a rotation that moved first leaves it out. A static `pass` row also lands only
+ * while the pass neither rolls nor holds a guest code (see `staticQuadEligible`), whoever plans it.
  */
 export function insertQuadRow(
   g: Grant,
@@ -50,6 +51,15 @@ export function insertQuadRow(
   now: number,
   digest?: string,
 ): GrantedStatement {
+  const when = [
+    ...(digest ? [exists('passes', { id: plan.passId, scan_code: digest })] : []),
+    ...(plan.source === 'pass'
+      ? [
+          notExists('pass_rolling', { pass_id: plan.passId }),
+          notExists('pass_quad_codes', { pass_id: plan.passId, source: 'guest' }),
+        ]
+      : []),
+  ];
   return g.insertSelect(
     'pass_quad_codes',
     COLUMNS,
@@ -65,7 +75,7 @@ export function insertQuadRow(
       plan.expiresAt,
       now,
     ],
-    digest ? { when: [exists('passes', { id: plan.passId, scan_code: digest })] } : undefined,
+    when.length > 0 ? { when } : undefined,
   );
 }
 

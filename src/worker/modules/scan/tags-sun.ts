@@ -47,6 +47,8 @@ export interface SunWho {
   mode: Mode;
   actorKey: string;
   scanner?: { id: string } | null;
+  /** The reading device's role: a public kiosk's wedge read is never looked up as a typed QuadCode. Consumes nothing. */
+  deviceRole?: string | null;
   /** The actor a relayed read's counter is used up as; a read without one is refused but not burned. */
   burnAs?: ScanActor;
 }

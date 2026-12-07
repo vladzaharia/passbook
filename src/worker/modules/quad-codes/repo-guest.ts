@@ -2,7 +2,14 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { inList, lte } from '../../platform/authority-expr.ts';
 import { all, first } from '../../platform/db.ts';
-import { insertQuadRow, type QuadPlan, type QuadRow, type QuadRowRaw, toRow } from './repo.ts';
+import {
+  insertQuadRow,
+  type QuadPlan,
+  type QuadRow,
+  type QuadRowRaw,
+  retireQuadRows,
+  toRow,
+} from './repo.ts';
 
 export interface GuestRow extends QuadRow {
   mode: Mode;
@@ -34,6 +41,8 @@ export function swapGuestRow(g: Grant, oldId: string | null, plan: QuadPlan, now
       set: { retired_at: now },
       where: { id: oldId, retired_at: null },
     });
+  // A guest pass has no static code: its live one goes with the guest row's arrival.
+  retireQuadRows(g, plan.passId, 'pass', now);
   insertQuadRow(g, plan, now);
 }
 

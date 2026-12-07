@@ -124,9 +124,11 @@ describe('typed QuadCode guards', () => {
   it('a typed static code of a rolling pass is a miss', async () => {
     const s = await door();
     const pass = await kit.scanPass(tpl);
-    const { text } = await quadOf(pass.id);
+    const { text, orgId } = await quadOf(pass.id);
     await seedRolling(kit, pass.id);
+    const before = await orgMisses(orgId);
     const { out } = await resolve(s.headers, { code: text, method: 'manual' });
     expect(out.reason).toBe('not_found');
+    expect(await orgMisses(orgId)).toBe(before + 1);
   });
 });

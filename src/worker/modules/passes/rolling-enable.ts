@@ -1,4 +1,5 @@
 import { rollingOf } from '../../../passkit/template/scan-rolling.ts';
+import { exists } from '../../platform/authority-cond.ts';
 import { entitled } from '../../platform/authority-entitled.ts';
 import { loadKekRing } from '../../platform/crypto.ts';
 import { BadRequestError, ConflictError } from '../../platform/errors.ts';
@@ -8,7 +9,7 @@ import { resolveTemplate } from './builder.ts';
 import type { TenantPassWrite } from './http.ts';
 import { getPassForWrite } from './pass-access.ts';
 import { publishPass } from './publish.ts';
-import { hasRolling, insertRolling } from './repo-rolling.ts';
+import { hasRolling, insertRolling, passFence } from './repo-rolling.ts';
 import { insertRollingState } from './repo-rolling-state.ts';
 import { assertTemplateRolls, prepareRollingSeed } from './rolling-keys.ts';
 import type { ScopeArg } from './scope.ts';
@@ -61,6 +62,12 @@ export async function enableRolling(
     alsoCommit: (g, version) => {
       // The pass row is already bumped here, so the fence is the new version.
       insertRolling(g, plan, { intervalS: interval, expectedVersion: version, now });
+      // The live code is the credential now: the static row stops resolving with the seed's arrival.
+      g.update('pass_quad_codes', {
+        set: { retired_at: now },
+        where: { pass_id: pass.id, source: 'pass', retired_at: null },
+        when: [exists('passes', passFence(pass.id, version))],
+      });
       insertRollingState(g, pass.id, version);
     },
   });

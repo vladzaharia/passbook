@@ -54,6 +54,20 @@ describe('enable rolling', () => {
     ).toBe(1);
   });
 
+  it('retires the pass static QuadCode row', async () => {
+    const pass = await kit.pass();
+    const live =
+      "SELECT COUNT(*) AS n FROM pass_quad_codes WHERE pass_id = ? AND source = 'pass' AND retired_at IS NULL";
+    await run(
+      kit.env.DB,
+      "INSERT INTO pass_quad_codes (id, org_id, mode, source, pass_id, quad_ref, key_version, created_at) SELECT 'q-' || id, org_id, mode, 'pass', id, 'ref-' || id, 1, 1 FROM passes WHERE id = ?",
+      [pass.id],
+    );
+    expect(await count(live, pass.id)).toBe(1);
+    expect((await enable(pass.id)).status).toBe(200);
+    expect(await count(live, pass.id)).toBe(0);
+  });
+
   it('a second enable changes nothing', async () => {
     const pass = await kit.pass();
     await enable(pass.id);
