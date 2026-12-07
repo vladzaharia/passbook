@@ -15744,7 +15744,7 @@ export type PlatformUsersRolesRemoveExternalResponse = {
 };
 
 export type PlatformUsersRolesSetParams = {
-  role: "developer" | "personal";
+  role: "developer" | "support" | "personal";
   grant: boolean;
 };
 

@@ -19439,7 +19439,7 @@ class PlatformUsersRolesRemoveExternalResponseRolesItemSponsorshipsItemOrg(_Mode
     name: str
 
 class PlatformUsersRolesSetParams(_Model):
-    role: _Literal["developer", "personal"] | str
+    role: _Literal["developer", "support", "personal"] | str
     grant: bool
 
 class PlatformUsersRolesSetResponse(_Model):

@@ -147,7 +147,7 @@ describe('a Platform key on the routes that take one', () => {
     const boss = await person(f(), { link: true, lastRoles: ['admin', 'user'] });
     await expectProblem(
       await start(`/api/v1/users/${boss.id}/roles`, 'POST', key.headers, {
-        role: 'personal',
+        role: 'developer',
         grant: true,
       }),
       409,
@@ -298,7 +298,7 @@ describe('R2b fixes', () => {
       {
         method: 'POST',
         headers: { ...key.headers, 'content-type': 'application/json' },
-        body: JSON.stringify({ role: 'personal', grant: true }),
+        body: JSON.stringify({ role: 'developer', grant: true }),
       },
       rig.h.env,
       { waitUntil() {}, passThroughOnException() {} } as unknown as ExecutionContext,
