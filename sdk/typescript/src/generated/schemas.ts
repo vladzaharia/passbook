@@ -19201,6 +19201,7 @@ export type ScanOutcome = {
   flags: Array<string>;
   channel?: "mobile" | "apple" | "google" | "samsung" | "paper" | "nfc" | null;
   overridable: boolean;
+  refusalOverridable?: boolean;
   exitAllowed?: boolean;
   approvals: boolean;
   requestHash?: string | null;

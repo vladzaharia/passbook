@@ -249,6 +249,8 @@ export const ScanOutcomeBaseSchema = z.object({
   /** The channel a `channel_off` refusal names. */
   channel: ChannelSchema.nullable().optional(),
   overridable: z.boolean(), // A Manager PIN can unlock this heads-up.
+  /** The refusal is one an override can lift (a gate), not an entry rule. Absent from older servers. */
+  refusalOverridable: z.boolean().optional(),
   exitAllowed: z.boolean().optional(), // OC4: a voided or ended pass that is inside can only check out
   /** The org has active managers. */
   approvals: z.boolean(),

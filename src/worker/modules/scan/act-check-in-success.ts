@@ -1,9 +1,14 @@
 import type { ScanOutcome, ScanReason } from '../../../shared/contracts/scan.ts';
 import type { ResolvedScanAction } from '../../../shared/scan-defaults.ts';
-import { not, notExists } from '../../platform/authority-cond.ts';
+import { notExists } from '../../platform/authority-cond.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scanAccessOf, waiveOf } from './access.ts';
-import { commitConditions, credentialFacts, lostReason } from './act-check-in-facts.ts';
+import {
+  commitConditions,
+  credentialFacts,
+  heldReasons,
+  lostReason,
+} from './act-check-in-facts.ts';
 import { checkInFinalizer, planCheckInDisplay } from './act-check-in-finalize.ts';
 import {
   eventPlaceInputs,
@@ -12,7 +17,7 @@ import {
   planOccupancyCommit,
 } from './act-check-in-occupancy.ts';
 import { finishCheckInResult } from './act-check-in-result.ts';
-import { addCheckInStatements, type HeldVariant } from './act-check-in-statements.ts';
+import { addCheckInStatements } from './act-check-in-statements.ts';
 import { checkInVariants, signVariants } from './act-check-in-variants.ts';
 import type { ActRequest } from './act-claim.ts';
 import { heldOutcome } from './act-held.ts';
@@ -35,7 +40,7 @@ import { afterReads } from './scan-capture.ts';
 import type { StopAuthority } from './scan-stop-authority.ts';
 import type { ScanApprover } from './scan-write-grant.ts';
 import { capacityOpen, scanWriteGrant } from './scan-write-grant.ts';
-import { allOf, overrideOpen } from './scan-write-statements.ts';
+import { overrideOpen } from './scan-write-statements.ts';
 import type { PinReservation } from './staff-pin.ts';
 
 interface CheckInSuccessInput {
@@ -136,16 +141,10 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
     effect.presenceBefore,
     overrideOf,
   );
-  if (eventIn.limit?.length) admitted.reason = 'already_done';
+  if (eventIn.limit?.length) Object.assign(admitted, { reason: 'already_done', source: 'entry' });
   // Each way a scan that did not get in closes, the first that applies: another scan admitted the
   // pass, the event is full, or a rule of its place failed (step 15's order). One ledger row per reason.
-  const why: Omit<HeldVariant, 'variant'>[] = [
-    ...(admitted.conds.length
-      ? [{ reason: admitted.reason, when: [not(allOf(admitted.conds))], admit: true }]
-      : []),
-    ...(capacity ? [{ reason: 'capacity_full' as const, when: [not(capacity)] }] : []),
-    ...(occ?.holds.map(({ holds, ...h }) => ({ ...h, when: [not(holds)] })) ?? []),
-  ];
+  const why = heldReasons(admitted, capacity, occ?.holds ?? []);
   const { ok, lostVariant, held } = await signVariants(variant, lost, why);
 
   const finalized = checkInFinalizer({

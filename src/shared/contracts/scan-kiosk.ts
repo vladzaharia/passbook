@@ -161,6 +161,8 @@ export const KioskViewSchema = z.strictObject({
   room: z.number().int().min(1).max(999).optional(),
   hostNotified: z.boolean().optional(),
   approval: KioskApprovalSchema.optional(),
+  /** On `see_desk` after a scan: an override can lift this refusal. Absent from older servers, read as yes. */
+  overridable: z.boolean().optional(),
   /** On `see_desk` after a badge read that was not accepted. */
   staffNote: z.enum(['not_accepted', 'locked']).optional(),
   handoff: z

@@ -5,6 +5,7 @@ import type { EventRow } from '../events/repo.ts';
 import type { Finalizer } from './act-check-in-finalize.ts';
 import { addOccupancy, type OccupancyCommit } from './act-check-in-occupancy.ts';
 import type { AdmissionPlan } from './admission-types.ts';
+import { refusalOverridableOf } from './refusal-override.ts';
 import { type AccessGateWrite, startedVisit, writeAccessGate } from './repo-access.ts';
 import type * as gates from './repo-gates.ts';
 import { holderPart, presenceHolderPart } from './repo-scan-checks.ts';
@@ -29,6 +30,7 @@ interface CheckInVariant {
 /** A heads-up the scan closes with when its condition holds (the first that applies wins). */
 export interface HeldVariant {
   reason: ScanReason;
+  source: 'gate' | 'entry';
   /** A used-up guest is red wherever it is answered (AX); every other hold is a heads-up. */
   outcome?: 'heads_up' | 'refused';
   when: GrantCond[];
@@ -111,9 +113,19 @@ export function addCheckInStatements(g: Grant, i: CheckInStatementsInput) {
   const finalOk = finalizeScan(g, finalized('ok', null, false), won);
   const held = i.variants.held.map((h) => ({
     ...h,
-    statement: finalizeScan(g, finalized(h.outcome ?? 'heads_up', h.reason), h.when),
+    statement: finalizeScan(
+      g,
+      {
+        ...finalized(h.outcome ?? 'heads_up', h.reason),
+        refusalOverridable: refusalOverridableOf(h.source, h.reason),
+      },
+      h.when,
+    ),
   }));
-  finalizeScan(g, finalized('heads_up', lost));
+  finalizeScan(g, {
+    ...finalized('heads_up', lost),
+    refusalOverridable: refusalOverridableOf('gate', lost),
+  });
   for (const [v, outcome, reason] of [
     [i.variants.ok, 'ok', null],
     ...held.map((h) => [h.variant, h.outcome ?? 'heads_up', h.reason] as const),

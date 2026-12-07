@@ -19766,6 +19766,9 @@
           "overridable": {
             "type": "boolean"
           },
+          "refusalOverridable": {
+            "type": "boolean"
+          },
           "exitAllowed": {
             "type": "boolean"
           },
@@ -274903,6 +274906,9 @@
                       ],
                       "additionalProperties": false
                     },
+                    "overridable": {
+                      "type": "boolean"
+                    },
                     "staffNote": {
                       "type": "string",
                       "enum": [
@@ -274975,6 +274981,7 @@
                       "at": 1795570500000
                     }
                   },
+                  "overridable": false,
                   "staffNote": "not_accepted",
                   "handoff": {
                     "id": "0193a1b2-7c00-7000-8000-4b7261152470",
@@ -275304,6 +275311,9 @@
                       ],
                       "additionalProperties": false
                     },
+                    "overridable": {
+                      "type": "boolean"
+                    },
                     "staffNote": {
                       "type": "string",
                       "enum": [
@@ -275376,6 +275386,7 @@
                       "at": 1795570500000
                     }
                   },
+                  "overridable": false,
                   "staffNote": "not_accepted",
                   "handoff": {
                     "id": "0193a1b2-7c00-7000-8000-c7e1b69380e9",
@@ -275416,6 +275427,7 @@
           "KIOSK_NOT_ALLOWED",
           "KIOSK_ONLY",
           "KIOSK_PIN_LOCKED",
+          "KIOSK_REFUSAL_NOT_OVERRIDABLE",
           "KIOSK_STAFF_SIGN_IN_OFF",
           "ORG_NOT_FOUND",
           "PIN_INVALID",
@@ -275638,6 +275650,9 @@
                       ],
                       "additionalProperties": false
                     },
+                    "overridable": {
+                      "type": "boolean"
+                    },
                     "staffNote": {
                       "type": "string",
                       "enum": [
@@ -275710,6 +275725,7 @@
                       "at": 1795570500000
                     }
                   },
+                  "overridable": false,
                   "staffNote": "not_accepted",
                   "handoff": {
                     "id": "0193a1b2-7c00-7000-8000-a44c7c69f886",
@@ -275772,6 +275788,7 @@
           "KIOSK_APPROVAL_CAPPED",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_ONLY",
+          "KIOSK_REFUSAL_NOT_OVERRIDABLE",
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LINEAGE_CHANGED",
           "MODE_MISMATCH",
@@ -276467,6 +276484,9 @@
                       ],
                       "additionalProperties": false
                     },
+                    "overridable": {
+                      "type": "boolean"
+                    },
                     "staffNote": {
                       "type": "string",
                       "enum": [
@@ -276539,6 +276559,7 @@
                       "at": 1795570500000
                     }
                   },
+                  "overridable": false,
                   "staffNote": "not_accepted",
                   "handoff": {
                     "id": "0193a1b2-7c00-7000-8000-247fee6ca90c",
@@ -276600,6 +276621,7 @@
           "KIOSK_NOT_ALLOWED",
           "KIOSK_NO_REFUSAL",
           "KIOSK_ONLY",
+          "KIOSK_REFUSAL_NOT_OVERRIDABLE",
           "LINEAGE_CHANGED",
           "MODE_MISMATCH",
           "NEW_CODE_UNSUPPORTED",
@@ -277092,6 +277114,9 @@
                       ],
                       "additionalProperties": false
                     },
+                    "overridable": {
+                      "type": "boolean"
+                    },
                     "staffNote": {
                       "type": "string",
                       "enum": [
@@ -277164,6 +277189,7 @@
                       "at": 1795570500000
                     }
                   },
+                  "overridable": false,
                   "staffNote": "not_accepted",
                   "handoff": {
                     "id": "0193a1b2-7c00-7000-8000-a3fbe0d1b167",
@@ -277438,6 +277464,9 @@
                       ],
                       "additionalProperties": false
                     },
+                    "overridable": {
+                      "type": "boolean"
+                    },
                     "staffNote": {
                       "type": "string",
                       "enum": [
@@ -277510,6 +277539,7 @@
                       "at": 1795570500000
                     }
                   },
+                  "overridable": false,
                   "staffNote": "not_accepted",
                   "handoff": {
                     "id": "0193a1b2-7c00-7000-8000-7481548f23d6",
@@ -277809,6 +277839,9 @@
                       ],
                       "additionalProperties": false
                     },
+                    "overridable": {
+                      "type": "boolean"
+                    },
                     "staffNote": {
                       "type": "string",
                       "enum": [
@@ -277881,6 +277914,7 @@
                       "at": 1795570500000
                     }
                   },
+                  "overridable": false,
                   "staffNote": "not_accepted",
                   "handoff": {
                     "id": "0193a1b2-7c00-7000-8000-d25a29d5420a",
@@ -278444,6 +278478,9 @@
                       ],
                       "additionalProperties": false
                     },
+                    "overridable": {
+                      "type": "boolean"
+                    },
                     "staffNote": {
                       "type": "string",
                       "enum": [
@@ -278516,6 +278553,7 @@
                       "at": 1795570500000
                     }
                   },
+                  "overridable": false,
                   "staffNote": "not_accepted",
                   "handoff": {
                     "id": "0193a1b2-7c00-7000-8000-9ab79548e666",

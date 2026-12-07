@@ -8,7 +8,7 @@ import type { FoundAccess } from './access-types.ts';
 import type { AdmissionPlan } from './admission-types.ts';
 import { localDayStart } from './counts.ts';
 import { type FoundOccupancy, occupancyView, occupancyWaivers } from './occupancy/admission.ts';
-import { eventEntryPlan, eventExitPlan, hardLimited } from './occupancy/place.ts';
+import { eventEntryPlan, eventExitPlan, hardLimited, type PlaceSpec } from './occupancy/place.ts';
 import { insideOf, roomIn, waitedSince } from './occupancy/repo.ts';
 import {
   type EntryPlan,
@@ -35,11 +35,15 @@ import { admissionConds, allOf } from './scan-write-statements.ts';
 
 /** One reason a scan that did not move its place is held, and the condition that held it back. */
 interface OccupancyHold {
+  /** An entry rule is never lifted by an override; a gate is, unless it is a hard limit. */
+  source: 'gate' | 'entry';
   reason: ScanReason;
   outcome?: 'refused';
   /** True while this rule lets the entry through. */
   holds: GrantCond;
 }
+
+const capSource = (spec: PlaceSpec): 'gate' | 'entry' => (hardLimited(spec) ? 'entry' : 'gate');
 
 type EventRepeat = { kind: 'daily'; dayStart: number } | { kind: 'cooldown'; ms: number } | null;
 
@@ -89,7 +93,13 @@ export function planOccupancyCommit(
     const exit =
       spec.kind === 'zone' ? exitPlan(spec.zones, spec.zone.id) : eventExitPlan(spec.event);
     if (!exit) return null;
-    const holds = [{ reason: 'not_inside' as const, holds: insideOf(passId, exit.place, now) }];
+    const holds = [
+      {
+        source: 'gate' as const,
+        reason: 'not_inside' as const,
+        holds: insideOf(passId, exit.place, now),
+      },
+    ];
     return {
       ...base,
       entry: null,
@@ -125,18 +135,29 @@ export function planOccupancyCommit(
     const rule =
       r?.kind === 'daily' && i.override !== 'already_done'
         ? {
+            source: 'gate' as const,
             reason: 'already_done' as const,
             holds: waitedSince(passId, entry.place, r.dayStart - 1),
           }
         : r?.kind === 'cooldown' && i.override !== 'cooldown'
-          ? { reason: 'cooldown' as const, holds: waitedSince(passId, entry.place, now - r.ms) }
+          ? {
+              source: 'gate' as const,
+              reason: 'cooldown' as const,
+              holds: waitedSince(passId, entry.place, now - r.ms),
+            }
           : null;
     const holds: OccupancyHold[] = [
       ...(waivers.inside
         ? []
-        : [{ reason: 'still_inside' as const, holds: not(insideOf(passId, entry.place, now)) }]),
-      ...(rule ? [{ reason: rule.reason, holds: rule.holds }] : []),
-      ...(full ? [{ reason: 'capacity_full' as const, holds: full }] : []),
+        : [
+            {
+              source: 'gate' as const,
+              reason: 'still_inside' as const,
+              holds: not(insideOf(passId, entry.place, now)),
+            },
+          ]),
+      ...(rule ? [{ source: 'gate' as const, reason: rule.reason, holds: rule.holds }] : []),
+      ...(full ? [{ source: capSource(spec), reason: 'capacity_full' as const, holds: full }] : []),
     ];
     const when = [
       ...(i.cas ? [i.cas] : []),
@@ -165,16 +186,37 @@ export function planOccupancyCommit(
       );
   const holds: OccupancyHold[] = [
     ...(entry.parent
-      ? [{ reason: 'not_inside' as const, holds: insideOf(passId, entry.parent, now) }]
+      ? [
+          {
+            source: 'gate' as const,
+            reason: 'not_inside' as const,
+            holds: insideOf(passId, entry.parent, now),
+          },
+        ]
       : []),
     ...(entry.enforce && !waivers.inside
-      ? [{ reason: 'still_inside' as const, holds: not(insideOf(passId, entry.place, now)) }]
+      ? [
+          {
+            source: 'gate' as const,
+            reason: 'still_inside' as const,
+            holds: not(insideOf(passId, entry.place, now)),
+          },
+        ]
       : []),
     ...(wait !== null ? [{ reason: 'cooldown' as const, holds: quiet }] : []),
     ...(visit
-      ? [{ reason: 'guest_visits_used' as const, outcome: 'refused' as const, holds: visit }]
+      ? [
+          {
+            source: 'gate' as const,
+            reason: 'guest_visits_used' as const,
+            outcome: 'refused' as const,
+            holds: visit,
+          },
+        ]
       : []),
-    ...(room.length ? [{ reason: 'capacity_full' as const, holds: allOf(room) }] : []),
+    ...(room.length
+      ? [{ source: capSource(spec), reason: 'capacity_full' as const, holds: allOf(room) }]
+      : []),
   ];
   const when = [quiet, ...(visit ? [visit] : []), ...i.open];
   return { ...base, entry, exit: null, waivers, when, holds };
