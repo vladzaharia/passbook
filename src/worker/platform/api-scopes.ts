@@ -86,6 +86,14 @@ const ALSO_READS: Partial<Record<TenantScope, OrgCapability>> = {
  */
 const NOT_TENANT_AUTHORITY: readonly ApiScope[] = ['scans:write', 'assistant:run', 'zapier:hooks'];
 
+/** Scopes that stand for one narrow area: they never prove the broader capability they are mapped to in a derived list. */
+export const NARROW_SCOPES: readonly ApiScope[] = [
+  'data-requests:read',
+  'data-requests:write',
+  'nfc:read',
+  'nfc:write',
+];
+
 /** Whether a key holding `scope` may exercise `capability` in the org it belongs to. */
 export function scopeExercises(scope: ApiScope, capability: OrgCapability): boolean {
   if (isPlatformScope(scope) || NOT_TENANT_AUTHORITY.includes(scope)) return false;

@@ -160,7 +160,7 @@ register(
     query: OrgQuery,
     body: ExtendDataRequestSchema,
     response: DataRequestSchema,
-    auth: WRITE,
+    auth: STEP_UP,
   },
   async (c) => {
     const { ctx, a } = await writer(c, c.req.valid('query').orgId);
@@ -178,7 +178,7 @@ register(
     params: IdParamSchema,
     query: OrgQuery,
     response: DataRequestSchema,
-    auth: WRITE,
+    auth: STEP_UP,
   },
   async (c) => {
     const { ctx, a } = await writer(c, c.req.valid('query').orgId);

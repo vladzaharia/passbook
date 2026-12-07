@@ -20,6 +20,16 @@ export function assertLiveOnlyScopes(scopes: readonly string[], mode: 'live' | '
     throw invalid(`${over.join(', ')} works with Live keys only.`, 'API_KEY_SCOPE_LIVE_ONLY');
 }
 
+/** A personal key never holds a money scope, whoever mints it: money moves through a service key an integrations manager made. */
+export function assertNoPersonalMoneyScopes(scopes: readonly string[], kind: string): void {
+  const over = scopes.filter((s) => (LIVE_ONLY_SCOPES as readonly string[]).includes(s));
+  if (kind === 'personal' && over.length)
+    throw invalid(
+      `${over.join(', ')} is held by a service key only.`,
+      'API_KEY_SCOPE_SERVICE_ONLY',
+    );
+}
+
 /** Reading the audit log shows Live and Test rows alike (the log has no mode), so only a Live key holds it, or a developer sandbox key (Test only). */
 export async function assertAuditScope(
   db: D1Database,

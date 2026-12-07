@@ -79,3 +79,13 @@ describe('a key that holds several tenant scopes', () => {
     expect((await call(`/${op.id}`, headers)).status).toBe(404);
   });
 });
+
+describe('a key holding a narrow scope', () => {
+  it('does not read operations of passes:read kinds through data-requests:read or nfc:read', async () => {
+    const op = await start();
+    for (const scope of ['data-requests:read', 'nfc:read']) {
+      const headers = await keyHeaders(kit, [scope]);
+      expect((await call(`/${op.id}`, headers)).status, scope).toBe(403);
+    }
+  });
+});
