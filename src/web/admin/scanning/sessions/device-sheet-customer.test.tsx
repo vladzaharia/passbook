@@ -78,7 +78,10 @@ describe('device sheet customer screen', () => {
 
   it('takes the new revision after a screen save, with no changed-elsewhere notice', async () => {
     const first = screenDevice();
-    const next = screenDevice({ configRevision: 4, overrides: { display: { brightness: 0.5 } } });
+    const next = screenDevice({
+      configRevision: 4,
+      overrides: { display: { arrangement: 'duo' } },
+    });
     await renderInRouter(<Harness first={first} next={next} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Customer screen' }));
     fireEvent.click(screen.getByText('Refetch'));
