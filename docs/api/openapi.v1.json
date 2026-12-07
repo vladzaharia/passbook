@@ -271678,6 +271678,7 @@
           "PRACTICE_REQUIRED",
           "RATE_LIMITED",
           "SCANNER_UNAUTHENTICATED",
+          "SCAN_CODE_INVALID",
           "SCAN_CONFIG_CHANGED",
           "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
