@@ -69,6 +69,31 @@ Send an `Idempotency-Key`. The same key and body replays the answer with `replay
 
 Hand each device its `pairing.url`. The device opens it and joins, and staff sign in with their PIN.
 
+## Staff badges
+
+A staff member signs in on a device with a badge read, BadgeIn, instead of a PIN. A badge is a pass linked to one staff member.
+
+- **Link:** in the Console. Keys cannot link badges: `POST /api/v1/scan-staff/{id}/badges` is human only. Read the links with `GET /api/v1/scan-staff/{id}/badges`.
+- **Sign in:** `POST /api/v1/scan/staff/badge` with a `read` (`code` from a camera, wedge or NFC read, or a `tag`).
+- **Finish with the PIN:** when the answer is `401` with a challenge, send `POST /api/v1/scan/staff/badge/pin` with the `challenge` and the person's `pin`. A challenge is single use and lasts 60 seconds.
+- **Raise a sign-in:** `POST /api/v1/scan/staff/step-up` with a `pin` or a `read`. Use it before a decision that needs more assurance.
+
+Two PINs exist, and they differ:
+
+| PIN | Set by | Used for |
+| --- | --- | --- |
+| Staff PIN | Made with `scanning:admin` in the setup | Signing in on a device with no badge |
+| Personal badge PIN | The person, `PUT /api/v1/me/badges/{staffId}/pin`, in a session | The badge PIN challenge and step-up |
+
+A step-up lapses after 15 minutes with no user action on the device. The device records a touch at most once a minute.
+
+| Code | Cause | Fix |
+| --- | --- | --- |
+| [403 BADGE_NOT_ACCEPTED](/developers/errors/BADGE_NOT_ACCEPTED) | The read is not an active badge. A LiveCode badge read as a static code reports reason `rolling_static`. | Read the LiveCode. |
+| [409 BADGE_CODE_USED](/developers/errors/BADGE_CODE_USED) | The rolling step was already read. | Wait for the next code; `retryAfterMs` says when. |
+| [403 STEP_UP_REQUIRED](/developers/errors/STEP_UP_REQUIRED) | The decision needs a fresh step-up. | Raise the sign-in, then retry. |
+| [429 PIN_LOCKED](/developers/errors/PIN_LOCKED) | Too many PIN misses for this person and device. | Wait for the lockout to end. |
+
 ## Result
 
 In your organization the preview lists the places, events, staff and sessions the setup would make, with `checks` that say what to fix, and nothing is written until you apply. In a sandbox both calls answer `403 FEATURE_NOT_INCLUDED` and write nothing.

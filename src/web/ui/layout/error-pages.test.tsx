@@ -17,13 +17,14 @@ import {
   RouteError,
   ScopedDeniedPage,
   ScopeRefusal,
+  StaleAppPage,
 } from './error-pages.tsx';
 
-async function show(node: React.ReactNode) {
+async function show(node: React.ReactNode, path = '/') {
   const root = createRootRoute({ component: () => node });
   const router = createRouter({
     routeTree: root,
-    history: createMemoryHistory({ initialEntries: ['/'] }),
+    history: createMemoryHistory({ initialEntries: [path] }),
   });
   const queryClient = createQueryClient();
   render(
@@ -33,6 +34,18 @@ async function show(node: React.ReactNode) {
   );
   await router.load();
 }
+
+describe('stale app card as the whole page', () => {
+  it('is the main landmark in the console too, where the shell is gone', async () => {
+    await show(<StaleAppPage page />, '/admin');
+    expect(screen.getByRole('main')).toBeInTheDocument();
+  });
+
+  it('stays a section inside the console shell when it is a route error', async () => {
+    await show(<StaleAppPage />, '/admin');
+    expect(screen.queryByRole('main')).not.toBeInTheDocument();
+  });
+});
 
 describe('scope refusals', () => {
   it('names the organization and section, and offers the nearest one', async () => {
