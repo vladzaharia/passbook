@@ -1,10 +1,10 @@
 import {
+  KeyRound,
+  Link2,
   type LucideIcon,
   MailCheck,
   MailPlus,
   MailWarning,
-  KeyRound,
-  Link2,
   MailX,
   ShieldX,
   UserCheck,

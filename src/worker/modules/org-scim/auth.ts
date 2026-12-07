@@ -1,5 +1,4 @@
 import { createMiddleware } from 'hono/factory';
-import { mintScimCaller, type ScimCaller } from '../../jobs/scim-ingress.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { bump } from '../../platform/counters.ts';
 import { requireEntitled } from '../../platform/entitlements.ts';
@@ -9,6 +8,7 @@ import { ipPrefix } from '../../platform/ip.ts';
 import { checkRateLimit, clientIp, clientRatePrefix } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { activeToken, touchToken } from './repo.ts';
+import { mintScimCaller, type ScimCaller } from './repo-grants.ts';
 
 const MAX_TOKEN = 512;
 const MINUTE = 60_000;

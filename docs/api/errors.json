@@ -5134,7 +5134,6 @@
       "modules": [
         "dev-access",
         "idp",
-        "org-scim",
         "orgs"
       ]
     },

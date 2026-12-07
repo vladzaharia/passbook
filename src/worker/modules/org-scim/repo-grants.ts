@@ -1,10 +1,13 @@
-import { type ScimCaller, scimGrant } from '../../jobs/scim-ingress.ts';
+import { mintScimCaller, type ScimCaller, scimGrant } from '../../jobs/scim-ingress.ts';
 import type { Check } from '../../platform/authority-checks.ts';
 import { exists } from '../../platform/authority-cond.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { AuditEntry } from '../audit/types.ts';
 import { membersLimit } from '../orgs/repo-member-writes.ts';
+
+/** The one door to the scim-ingress factory: the rest of the module imports the caller from here. */
+export { mintScimCaller, type ScimCaller };
 
 /** An invitation nobody mailed: the person signs in through the org's sign-on and the link finds it. */
 export async function inviteUnmailed(

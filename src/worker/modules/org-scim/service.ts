@@ -2,7 +2,6 @@ import type { z } from 'zod';
 import { parseFlexibleBool, type ScimUserBodySchema } from '../../../shared/contracts/org-scim.ts';
 import { strictEmail } from '../../../shared/email.ts';
 import { INVITE_PREFIX } from '../../../shared/invitation-link.ts';
-import type { ScimCaller } from '../../jobs/scim-ingress.ts';
 import {
   BadRequestError,
   ConflictError,
@@ -15,7 +14,7 @@ import { recordAudit } from '../audit/service.ts';
 import { INVITATION_TTL } from '../orgs/membership-service.ts';
 import { endCliTokensOf } from '../workbench/cli-revoke.ts';
 import * as repo from './repo.ts';
-import { endMembership, inviteUnmailed, uninvite } from './repo-grants.ts';
+import { endMembership, inviteUnmailed, type ScimCaller, uninvite } from './repo-grants.ts';
 
 const DEFAULT_ROLES = JSON.stringify(['read_only']);
 

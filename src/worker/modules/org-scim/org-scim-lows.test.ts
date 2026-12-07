@@ -4,6 +4,7 @@ import { createApp } from '../../app.ts';
 import { ManualClock } from '../../platform/clock.ts';
 import { all, first, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
+import type { Logger } from '../../platform/log.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import * as repo from './repo.ts';
 import { mintOrgScimToken } from './token-service.ts';
@@ -209,10 +210,14 @@ describe('org SCIM token mail', () => {
     const send = vi.fn().mockRejectedValue(new Error('provider down'));
     (env as unknown as { EMAIL: unknown }).EMAIL = { send };
     const t = await team();
-    const log = { info: vi.fn(), error: vi.fn(), warn: vi.fn(), debug: vi.fn() };
-    const ctx = { ...createServiceContext(env, { clock }), log } as ReturnType<
-      typeof createServiceContext
-    >;
+    const log: Logger = {
+      info: vi.fn(),
+      error: vi.fn(),
+      warn: vi.fn(),
+      debug: vi.fn(),
+      child: () => log,
+    };
+    const ctx = createServiceContext(env, { clock, log });
     const admin = await makeUser(t.f);
     await addMember(t, admin.id, '["org_admin"]');
     const made = await mintOrgScimToken(ctx, actor, t.org.id, ORIGIN);

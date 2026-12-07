@@ -1,9 +1,9 @@
 import type { z } from 'zod';
 import type { ScimGroupBodySchema } from '../../../shared/contracts/org-scim.ts';
-import type { ScimCaller } from '../../jobs/scim-ingress.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import * as repo from './repo.ts';
+import type { ScimCaller } from './repo-grants.ts';
 
 type Body = z.infer<typeof ScimGroupBodySchema>;
 type Op = { op: string; path?: string | undefined; value?: unknown };
