@@ -72,6 +72,7 @@ describe('staff records and credentials', () => {
           'lastScan',
           'link',
           'overridesThisHour',
+          'identify',
         ].sort(),
       );
       expect(JSON.stringify(dto)).not.toContain(stored.pin_hash);

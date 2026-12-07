@@ -4,6 +4,7 @@ import { type CSSProperties, type ReactNode, useCallback, useEffect, useId, useS
 import type { MetricsOverview } from '@/shared/contracts/metrics.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { Buddy, Button, IconButton, Skeleton, Sparks, StepMarker, Tick } from '@/web/ui/index.ts';
+import { LessonButton } from '@/web/ui/lesson/index.ts';
 import { useTemplate, useTemplates } from '../templates/api.ts';
 import { nextAction } from '../templates/releases/next-action.ts';
 import { BrandRow } from './first-pass-brand.tsx';
@@ -178,7 +179,8 @@ export function FirstPassCard({
         {at === 'blueprint' ? (
           <>
             <FirstPassTiles orgId={orgId} />
-            <div className="text-center">
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <LessonButton lessonId="start-from-blueprint" />
               <Button asChild variant="ghost" iconEnd={<ChevronRight aria-hidden />}>
                 <Link to="/admin/o/$orgId/blueprints" params={{ orgId }}>
                   All blueprints

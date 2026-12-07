@@ -80,6 +80,9 @@ export function StepFooter({ view, actions }: { view: LessonView; actions: Lesso
       >
         {step.point ? C.next : C.skipStep}
       </Button>
+      <Button size="sm" variant="ghost" data-lesson-focus="end" onClick={actions.end}>
+        {C.endLesson}
+      </Button>
     </div>
   );
 }

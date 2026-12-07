@@ -2,9 +2,8 @@ import { GUIDE_SITUATION_COPY, KIT_COPY } from '../../../shared/copy/scan-practi
 import { COLORS, type TextStyle } from './pdf-kit.ts';
 import { CODE_BOX_MM, codeBox } from './staff-kit-code.ts';
 import { fill, KIT_PRINT_COPY } from './staff-kit-copy.ts';
-import type { KitForm } from './staff-kit-forms.ts';
 import { type KitMeta, section } from './staff-kit-furniture.ts';
-import type { KitPage } from './staff-kit-model.ts';
+import type { KitForm, KitPage } from './staff-kit-model.ts';
 import { type Grid, pt, typeStyle } from './staff-kit-tokens.ts';
 
 /** What the "We accept" block reads of the Door guide input. */

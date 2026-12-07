@@ -570,6 +570,16 @@
     "name": "admin-plan"
   },
   {
+    "role": "org",
+    "path": "/admin/o/{orgId}/rehearsal",
+    "name": "admin-rehearsal"
+  },
+  {
+    "role": "platform",
+    "path": "/admin/platform/rehearsal",
+    "name": "admin-platform-rehearsal"
+  },
+  {
     "role": "platform",
     "path": "/admin/platform/retention",
     "name": "admin-platform-retention"

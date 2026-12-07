@@ -117,6 +117,14 @@ describe('LessonPanel', () => {
     expect(store.calls).toEqual(['back', 'nextChapter', 'keep', 'discard', 'startNext']);
   });
 
+  it('ends the lesson from the step footer', async () => {
+    viewport(1440);
+    const store = createFakeLessonStore();
+    render(<LessonPanel store={store} />);
+    await userEvent.setup().click(screen.getByRole('button', { name: 'End lesson' }));
+    expect(store.calls).toContain('end');
+  });
+
   it('is a bottom sheet under 1024 and keeps the page clear of it', () => {
     viewport(834);
     const store = createFakeLessonStore();

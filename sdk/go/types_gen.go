@@ -22207,12 +22207,13 @@ type ScanCardActionInput struct {
 }
 
 type ScanCounts struct {
-	Today     int64                  `json:"today"`
-	Event     map[string]any         `json:"event"`
-	Place     map[string]any         `json:"place,omitempty"`
-	ByType    []ScanCountsByTypeItem `json:"byType,omitempty"`
-	AsOf      int64                  `json:"asOf"`
-	ConfigRev int64                  `json:"configRev"`
+	Today      int64                  `json:"today"`
+	Event      map[string]any         `json:"event"`
+	Place      map[string]any         `json:"place,omitempty"`
+	ByType     []ScanCountsByTypeItem `json:"byType,omitempty"`
+	Identified *int64                 `json:"identified,omitempty"`
+	AsOf       int64                  `json:"asOf"`
+	ConfigRev  int64                  `json:"configRev"`
 }
 
 type ScanCountsByTypeItem struct {
@@ -22768,6 +22769,11 @@ type ScanSession struct {
 	Inputs            *ScanSessionInputs         `json:"inputs,omitempty"`
 	ScreenInfo        map[string]any             `json:"screenInfo,omitempty"`
 	Linked            []ScanSessionLinkedItem    `json:"linked,omitempty"`
+	Help              *ScanSessionHelp           `json:"help,omitempty"`
+}
+
+type ScanSessionHelp struct {
+	Available bool `json:"available"`
 }
 
 type ScanSessionIdentify struct {
@@ -27348,6 +27354,78 @@ type ScanningSessionsUpdateParamsSettingsTags struct {
 
 type ScanningSessionsUpdateResult = ScanningSessionDetail
 
+type ScansListItem3 struct {
+	ID            string  `json:"id"`
+	At            int64   `json:"at"`
+	Kind          string  `json:"kind"`
+	Outcome       string  `json:"outcome"`
+	Reason        *string `json:"reason"`
+	Via           string  `json:"via"`
+	Method        *string `json:"method"`
+	PassID        *string `json:"passId"`
+	TemplateID    *string `json:"templateId"`
+	ScannerID     *string `json:"scannerId"`
+	ScannerName   *string `json:"scannerName"`
+	UsedScanID    *string `json:"usedScanId"`
+	PassTitle     *string `json:"passTitle"`
+	TemplateName  *string `json:"templateName"`
+	StaffID       *string `json:"staffId"`
+	StaffName     *string `json:"staffName"`
+	APIKeyID      *string `json:"apiKeyId"`
+	HelpRequestID *string `json:"helpRequestId"`
+}
+
+type ScansListItem4 struct {
+	ID          string  `json:"id"`
+	At          int64   `json:"at"`
+	Kind        string  `json:"kind"`
+	Outcome     string  `json:"outcome"`
+	Reason      *string `json:"reason"`
+	Via         string  `json:"via"`
+	Method      *string `json:"method"`
+	PassID      *string `json:"passId"`
+	TemplateID  *string `json:"templateId"`
+	ScannerID   *string `json:"scannerId"`
+	ScannerName *string `json:"scannerName"`
+	UsedScanID  *string `json:"usedScanId"`
+}
+
+type ScansListItem51 struct {
+	ID            string  `json:"id"`
+	At            int64   `json:"at"`
+	Kind          string  `json:"kind"`
+	Outcome       string  `json:"outcome"`
+	Reason        *string `json:"reason"`
+	Via           string  `json:"via"`
+	Method        *string `json:"method"`
+	PassID        *string `json:"passId"`
+	TemplateID    *string `json:"templateId"`
+	ScannerID     *string `json:"scannerId"`
+	ScannerName   *string `json:"scannerName"`
+	UsedScanID    *string `json:"usedScanId"`
+	PassTitle     *string `json:"passTitle"`
+	TemplateName  *string `json:"templateName"`
+	StaffID       *string `json:"staffId"`
+	StaffName     *string `json:"staffName"`
+	APIKeyID      *string `json:"apiKeyId"`
+	HelpRequestID *string `json:"helpRequestId"`
+}
+
+type ScansListItem61 struct {
+	ID          string  `json:"id"`
+	At          int64   `json:"at"`
+	Kind        string  `json:"kind"`
+	Outcome     string  `json:"outcome"`
+	Reason      *string `json:"reason"`
+	Via         string  `json:"via"`
+	Method      *string `json:"method"`
+	PassID      *string `json:"passId"`
+	TemplateID  *string `json:"templateId"`
+	ScannerID   *string `json:"scannerId"`
+	ScannerName *string `json:"scannerName"`
+	UsedScanID  *string `json:"usedScanId"`
+}
+
 type ScansListQuery struct {
 	Cursor        *string `json:"cursor,omitempty"`
 	Limit         *int64  `json:"limit,omitempty"`
@@ -27377,6 +27455,171 @@ type ScansListResponse2 struct {
 	Items      []ScanFeedRow `json:"items"`
 	NextCursor *string       `json:"nextCursor"`
 }
+
+type ScansListResponse3 struct {
+	Items      []ScansListResponse3ItemsItem `json:"items"`
+	NextCursor *string                       `json:"nextCursor"`
+}
+
+type ScansListResponse3ItemsItem struct {
+	ID            string  `json:"id"`
+	At            int64   `json:"at"`
+	Kind          string  `json:"kind"`
+	Outcome       string  `json:"outcome"`
+	Reason        *string `json:"reason"`
+	Via           string  `json:"via"`
+	Method        *string `json:"method"`
+	PassID        *string `json:"passId"`
+	TemplateID    *string `json:"templateId"`
+	ScannerID     *string `json:"scannerId"`
+	ScannerName   *string `json:"scannerName"`
+	UsedScanID    *string `json:"usedScanId"`
+	PassTitle     *string `json:"passTitle"`
+	TemplateName  *string `json:"templateName"`
+	StaffID       *string `json:"staffId"`
+	StaffName     *string `json:"staffName"`
+	APIKeyID      *string `json:"apiKeyId"`
+	HelpRequestID *string `json:"helpRequestId"`
+}
+
+type ScansListResponse4 struct {
+	Items      []ScansListResponse4ItemsItem `json:"items"`
+	NextCursor *string                       `json:"nextCursor"`
+}
+
+type ScansListResponse4ItemsItem struct {
+	ID          string  `json:"id"`
+	At          int64   `json:"at"`
+	Kind        string  `json:"kind"`
+	Outcome     string  `json:"outcome"`
+	Reason      *string `json:"reason"`
+	Via         string  `json:"via"`
+	Method      *string `json:"method"`
+	PassID      *string `json:"passId"`
+	TemplateID  *string `json:"templateId"`
+	ScannerID   *string `json:"scannerId"`
+	ScannerName *string `json:"scannerName"`
+	UsedScanID  *string `json:"usedScanId"`
+}
+
+type ScansListResponse5 struct {
+	Items      []any   `json:"items"`
+	NextCursor *string `json:"nextCursor"`
+}
+
+type ScansListResponse5ItemsItem1 struct {
+	ID            string  `json:"id"`
+	At            int64   `json:"at"`
+	Kind          string  `json:"kind"`
+	Outcome       string  `json:"outcome"`
+	Reason        *string `json:"reason"`
+	Via           string  `json:"via"`
+	Method        *string `json:"method"`
+	PassID        *string `json:"passId"`
+	TemplateID    *string `json:"templateId"`
+	ScannerID     *string `json:"scannerId"`
+	ScannerName   *string `json:"scannerName"`
+	UsedScanID    *string `json:"usedScanId"`
+	PassTitle     *string `json:"passTitle"`
+	TemplateName  *string `json:"templateName"`
+	StaffID       *string `json:"staffId"`
+	StaffName     *string `json:"staffName"`
+	APIKeyID      *string `json:"apiKeyId"`
+	HelpRequestID *string `json:"helpRequestId"`
+}
+
+type ScansListResponse6 struct {
+	Items      []any   `json:"items"`
+	NextCursor *string `json:"nextCursor"`
+}
+
+type ScansListResponse6ItemsItem1 struct {
+	ID          string  `json:"id"`
+	At          int64   `json:"at"`
+	Kind        string  `json:"kind"`
+	Outcome     string  `json:"outcome"`
+	Reason      *string `json:"reason"`
+	Via         string  `json:"via"`
+	Method      *string `json:"method"`
+	PassID      *string `json:"passId"`
+	TemplateID  *string `json:"templateId"`
+	ScannerID   *string `json:"scannerId"`
+	ScannerName *string `json:"scannerName"`
+	UsedScanID  *string `json:"usedScanId"`
+}
+
+type ScansNotesCreateBody = ScansNotesCreateParams
+
+type ScansNotesCreateParams struct {
+	Body           string `json:"body"`
+	IdempotencyKey string `json:"idempotencyKey"`
+}
+
+type ScansNotesCreateResponse struct {
+	ID     string `json:"id"`
+	At     int64  `json:"at"`
+	Body   string `json:"body"`
+	By     string `json:"by"`
+	Own    bool   `json:"own"`
+	Edited bool   `json:"edited"`
+}
+
+type ScansNotesCreateResult = ScansNotesCreateResponse
+
+type ScansNotesListResponse struct {
+	Items []ScansNotesListResponseItemsItem `json:"items"`
+}
+
+type ScansNotesListResponseItemsItem struct {
+	ID     string `json:"id"`
+	At     int64  `json:"at"`
+	Body   string `json:"body"`
+	By     string `json:"by"`
+	Own    bool   `json:"own"`
+	Edited bool   `json:"edited"`
+}
+
+type ScansNotesListResult = ScansNotesListResponse
+
+type ScansRetrieveIdentifyResponse = any
+
+type ScansRetrieveIdentifyResponse1 struct {
+	ID            string  `json:"id"`
+	At            int64   `json:"at"`
+	Kind          string  `json:"kind"`
+	Outcome       string  `json:"outcome"`
+	Reason        *string `json:"reason"`
+	Via           string  `json:"via"`
+	Method        *string `json:"method"`
+	PassID        *string `json:"passId"`
+	TemplateID    *string `json:"templateId"`
+	ScannerID     *string `json:"scannerId"`
+	ScannerName   *string `json:"scannerName"`
+	UsedScanID    *string `json:"usedScanId"`
+	PassTitle     *string `json:"passTitle"`
+	TemplateName  *string `json:"templateName"`
+	StaffID       *string `json:"staffId"`
+	StaffName     *string `json:"staffName"`
+	APIKeyID      *string `json:"apiKeyId"`
+	HelpRequestID *string `json:"helpRequestId"`
+}
+
+type ScansRetrieveIdentifyResponse2 struct {
+	ID          string  `json:"id"`
+	At          int64   `json:"at"`
+	Kind        string  `json:"kind"`
+	Outcome     string  `json:"outcome"`
+	Reason      *string `json:"reason"`
+	Via         string  `json:"via"`
+	Method      *string `json:"method"`
+	PassID      *string `json:"passId"`
+	TemplateID  *string `json:"templateId"`
+	ScannerID   *string `json:"scannerId"`
+	ScannerName *string `json:"scannerName"`
+	UsedScanID  *string `json:"usedScanId"`
+}
+
+type ScansRetrieveIdentifyResult = ScansRetrieveIdentifyResponse
 
 type ScansUndoParams struct {
 	IdempotencyKey string `json:"idempotencyKey"`
