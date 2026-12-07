@@ -35,6 +35,8 @@ test('Call manager: raised by a door, claimed by a manager on another device, th
 
     const button = requester.page.getByTestId('scan-call-manager');
     await expect(button).toHaveAttribute('data-status', 'idle');
+    // Controlled clock: the button ignores taps for a second after a send.
+    await requester.page.clock.install();
     await button.click();
     await expect(button).toHaveAttribute('data-status', 'waiting');
 
@@ -51,7 +53,8 @@ test('Call manager: raised by a door, claimed by a manager on another device, th
     expect(claimed.status).toBe(200);
     await expect(button).toHaveAttribute('data-status', 'claimed');
 
-    // The Call manager button itself cancels while a request is live.
+    // The Call manager button itself cancels while a request is live, once the send guard ends.
+    await requester.page.clock.fastForward(1_100);
     await button.click();
     await expect(button).toHaveAttribute('data-status', 'idle');
   } finally {
