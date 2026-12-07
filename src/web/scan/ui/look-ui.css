@@ -1,0 +1,146 @@
+/* Look up (code id `identify`): sky is its own hue; no verdict uses it. Colour is never the only cue:
+   the hatch band says "not a verdict" and the diamond marks the mode. */
+:root {
+  --id: #0369a1;
+  --idOn: #ffffff;
+  --idS: rgb(3 105 161 / 0.12);
+  --idB: rgb(3 105 161 / 0.4);
+  --id-hatch: repeating-linear-gradient(135deg, rgb(3 105 161 / 0.22) 0 6px, transparent 6px 12px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --id: #4cc3f5;
+    --idOn: #04283d;
+    --idS: rgb(76 195 245 / 0.16);
+    --idB: rgb(76 195 245 / 0.5);
+    --id-hatch: repeating-linear-gradient(
+      135deg,
+      rgb(76 195 245 / 0.26) 0 6px,
+      transparent 6px 12px
+    );
+  }
+}
+:root[data-theme="dark"] {
+  --id: #4cc3f5;
+  --idOn: #04283d;
+  --idS: rgb(76 195 245 / 0.16);
+  --idB: rgb(76 195 245 / 0.5);
+  --id-hatch: repeating-linear-gradient(135deg, rgb(76 195 245 / 0.26) 0 6px, transparent 6px 12px);
+}
+
+/* The lit toggle: Look up pressed is sky, with a ring that Check in never has. */
+.scan-mode-toggle[data-look] button[aria-pressed="true"] {
+  background: var(--id);
+  color: var(--idOn);
+  box-shadow: 0 0 0 3px var(--idS);
+}
+
+/* The stage over the camera: a 4 px sky border, a hatch band, the tag and the hint. */
+.scan-look-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 4px var(--id);
+}
+.scan-look-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 28px;
+  background: var(--id-hatch);
+}
+.scan-look-tag {
+  position: absolute;
+  inset-block-start: 40px;
+  inset-inline: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font: 600 13px / 16px var(--pk-font-sans);
+}
+.scan-look-tag > span {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--id);
+  color: var(--idOn);
+}
+.scan-look-tag > small {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--scan-glass-solid);
+  color: var(--sd-strong);
+  font: 500 13px / 18px var(--pk-font-sans);
+}
+
+/* The flash after a switch: 1.2 s, CSS only. */
+.scan-look-flash {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 38%;
+  z-index: 8;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  pointer-events: none;
+  text-align: center;
+  color: var(--sd-strong);
+}
+.scan-look-flash > strong {
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--id);
+  color: var(--idOn);
+  font: 600 20px / 24px var(--pk-font-sans);
+}
+.scan-look-flash[data-off] > strong {
+  background: var(--scan-glass-solid);
+  color: var(--sd-strong);
+  box-shadow: inset 0 0 0 2px var(--id);
+}
+.scan-look-flash > span {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--scan-glass-solid);
+  font: 500 14px / 20px var(--pk-font-sans);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scan-look-flash {
+    animation: scan-look-flash 1.2s ease both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-look-flash {
+    animation: scan-look-flash-still 1.2s steps(1, end) both;
+  }
+}
+@keyframes scan-look-flash {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  15%,
+  75% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes scan-look-flash-still {
+  0%,
+  99% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The capsule's status in Look up. */
+.scan-capsule-state[data-look] {
+  color: var(--id);
+  font-weight: 600;
+}

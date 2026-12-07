@@ -1,0 +1,159 @@
+/* Look up's cards: the neutral sky result, a hatch header, facts and lists. Never a verdict colour. */
+.scan-look-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--id-hatch), var(--idS);
+  color: var(--id);
+  font-weight: 600;
+}
+.scan-look-head h1 {
+  margin: 0;
+  flex: 1;
+  font-size: 15px;
+  font-weight: 600;
+  outline: none;
+}
+.scan-look-head time {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  opacity: 0.85;
+}
+.scan-look-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.scan-look-passes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.scan-look-pass {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--idB);
+  border-radius: 12px;
+}
+.scan-look-pass-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.scan-look-pass-title {
+  font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.scan-look-chip {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--idS);
+  color: var(--id);
+  font-size: 12px;
+  font-weight: 600;
+}
+.scan-look-chip[data-status="voided"],
+.scan-look-chip[data-status="removed"],
+.scan-look-chip[data-status="expired"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--idB);
+}
+.scan-look-fact {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+}
+.scan-look-fact b {
+  font-weight: 600;
+}
+.scan-look-sect h2 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--id);
+}
+.scan-look-sect ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.scan-look-recent {
+  display: flex;
+  gap: 8px;
+  font-size: 14px;
+}
+.scan-look-recent small,
+.scan-look-note small {
+  display: block;
+  font-size: 12px;
+  opacity: 0.7;
+}
+.scan-look-kind {
+  flex: none;
+  inline-size: 18px;
+  text-align: center;
+  color: var(--id);
+}
+.scan-look-note {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--idS);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.scan-look-note[data-pending] {
+  box-shadow: inset 0 0 0 1px var(--idB);
+}
+.scan-look-note[data-new] {
+  animation: scan-look-in 200ms ease-out;
+}
+.scan-look-more {
+  margin: 4px 0 0;
+  font-size: 12px;
+  opacity: 0.7;
+}
+.scan-look-big {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+.scan-look-sub {
+  margin: 0;
+  font-size: 14px;
+  opacity: 0.8;
+}
+.scan-look-code {
+  align-self: flex-start;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--idS);
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+@keyframes scan-look-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-look-note[data-new] {
+    animation: none;
+  }
+}
