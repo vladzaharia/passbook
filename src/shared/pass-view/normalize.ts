@@ -1,5 +1,6 @@
 import { parseColor, type Rgb } from '../../passkit/art/color.ts';
 import {
+  LIVE_CODE_THUMBNAIL,
   liveCodeCarrier,
   liveCodeGround,
   liveCodeInk,
@@ -7,8 +8,10 @@ import {
 import {
   DEFAULT_LIVE_CODE_PLACEMENT,
   type LiveCodePlacementInput,
+  liveCodeBox,
   liveCodePlacementSchema,
 } from '../../passkit/art/placement.ts';
+import { trueTagBadgeBoxes, trueTagBox, trueTagInk } from '../../passkit/art/true-tag.ts';
 import type { PassJson } from '../../passkit/types.ts';
 import { withLiveCodeFields } from '../live-code-fields.ts';
 import { resolveColors } from './color.ts';
@@ -17,7 +20,7 @@ import { resolveImages } from './images.ts';
 import { buildLayout, chooseStyle } from './layout.ts';
 import { withStatusWord } from './status-field.ts';
 import { localize } from './strings.ts';
-import type { LayoutView, LiveCodeView, PassTarget, PassView } from './types.ts';
+import type { LayoutView, LiveCodeView, PassTarget, PassView, TrueTagView } from './types.ts';
 import { upcomingEvents } from './upcoming.ts';
 import { validityOf } from './validity.ts';
 
@@ -26,6 +29,11 @@ export interface NormalizeOptions {
   liveCode?: {
     /** The template's `liveCode` block; absent is the default placement. */
     placement?: LiveCodePlacementInput | undefined;
+    /** The art is a per-pass photo, not the template's own ground. */
+    photo?: boolean;
+  };
+  /** The template takes only a TrueTag (`trueTagMarked`): draw the mark where the compositor puts it. */
+  trueTag?: {
     /** The art is a per-pass photo, not the template's own ground. */
     photo?: boolean;
   };
@@ -64,6 +72,26 @@ function liveCodeOf(
     badgeInk: css(liveCodeInk(fg, 'dark')),
     carrier: liveCodeCarrier(Boolean(option.photo), assetNames),
   };
+}
+
+/** The TrueTag's carrier, box and ink as the build gives them (`posterTrueTagBox`, `trueTagArt`). */
+function trueTagOf(
+  colors: ReturnType<typeof resolveColors>,
+  option: NonNullable<NormalizeOptions['trueTag']>,
+  assetNames: Iterable<string>,
+  liveCode: LiveCodeView | undefined,
+): TrueTagView | undefined {
+  const fg = parseColor(colors.foreground) ?? ([0, 0, 0] as Rgb);
+  const bg = parseColor(colors.background) ?? ([255, 255, 255] as Rgb);
+  const css = (c: Rgb) => `rgb(${c.map(Math.round).join(', ')})`;
+  const carrier = liveCodeCarrier(Boolean(option.photo), assetNames);
+  const ink = css(trueTagInk({ foreground: fg, background: bg }));
+  if (carrier === 'lockup') {
+    const lockup = liveCode?.carrier === 'lockup' ? liveCodeBox(liveCode.placement) : null;
+    return { carrier, box: trueTagBox(lockup), ink, plate: css(bg) };
+  }
+  const boxes = trueTagBadgeBoxes(LIVE_CODE_THUMBNAIL);
+  return boxes ? { carrier, box: boxes.plate, ink, plate: css(bg) } : undefined;
 }
 
 function withLiveCode(source: PassJson): PassJson {
@@ -107,6 +135,11 @@ export function normalize(source: PassJson, options: NormalizeOptions): PassView
   const voided = pass.voided === true;
   const expired = validUntil !== null && validUntil < now.getTime();
   const colors = resolveColors(pass);
+  const assetNames = Object.keys(options.assets);
+  const liveCode = options.liveCode ? liveCodeOf(colors, options.liveCode, assetNames) : undefined;
+  const trueTag = options.trueTag
+    ? trueTagOf(colors, options.trueTag, assetNames, liveCode)
+    : undefined;
   const loc = (k: string) =>
     typeof pass[k] === 'string' ? localize(options.strings, pass[k]) : undefined;
   const logoText = loc('logoText');
@@ -122,9 +155,8 @@ export function normalize(source: PassJson, options: NormalizeOptions): PassView
     ...(logoText ? { logoText } : {}),
     ...(eventLogoText ? { eventLogoText } : {}),
     colors,
-    ...(options.liveCode
-      ? { liveCode: liveCodeOf(colors, options.liveCode, Object.keys(options.assets)) }
-      : {}),
+    ...(liveCode ? { liveCode } : {}),
+    ...(trueTag ? { trueTag } : {}),
     images: resolveImages(options.assets, locale),
     upcoming: upcomingEvents(pass, ctx),
     voided,

@@ -1,4 +1,4 @@
-import type { LiveCodePlacement } from '../../passkit/art/placement.ts';
+import type { LiveCodePlacement, PosterBox } from '../../passkit/art/placement.ts';
 import type { ImageSlot, PassStyle } from '../../passkit/types.ts';
 
 /** `ios27` honours posterGeneric and poster event tickets; `legacy` is iOS 26 and earlier. */
@@ -136,6 +136,17 @@ export interface LiveCodeView {
   carrier: 'lockup' | 'badge';
 }
 
+/** The TrueTag mark a pass whose door policy takes only a TrueTag carries, placed as the compositor does. */
+export interface TrueTagView {
+  /** The lockup side of poster art (`box` in poster points), or the badge on the legacy thumbnail (`box` is its plate, in thumbnail points). */
+  carrier: 'lockup' | 'badge';
+  box: PosterBox;
+  /** `rgb(r, g, b)` of the mark's ink. */
+  ink: string;
+  /** `rgb(r, g, b)` under the thumbnail badge: the pass background. */
+  plate: string;
+}
+
 export interface PassView {
   style: PassStyle;
   target: PassTarget;
@@ -157,6 +168,8 @@ export interface PassView {
   suppressHeaderDarkening: boolean;
   /** Set when the pass rolls its code: the wallet art then carries the mark. */
   liveCode?: LiveCodeView;
+  /** Set when the template takes only a TrueTag: the wallet art then carries the mark. */
+  trueTag?: TrueTagView;
   locations: { latitude: number; longitude: number; relevantText?: string }[];
   relevantDate?: string;
   locale: string;
