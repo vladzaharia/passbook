@@ -5,10 +5,12 @@ import type { PassSetup } from '@/shared/contracts/pass-setup.ts';
 import { PASS_SETUP_COPY } from '@/shared/copy/pass-setup.ts';
 import type { SetupFacts } from '@/shared/org-setup-checks.ts';
 import { useMode } from '@/web/lib/mode.ts';
-import { Badge, Card, CardHeader } from '@/web/ui/index.ts';
+import { Badge, Card, CardHeader, toast } from '@/web/ui/index.ts';
+import { COPY, PROVIDER_NAME } from '../wallet-accounts/copy.ts';
 import { OrgProviderCard } from '../wallet-accounts/org-provider-card.tsx';
 import { useOrgCredentials, useOrgEnrolments } from '../wallet-accounts/queries.ts';
 import { AccountTiles } from './account-tiles.tsx';
+import { isSetupChanged, useSavePassSetup } from './api.ts';
 import { AppleIdentity } from './apple-identity.tsx';
 import { ChannelRow } from './channel-row.tsx';
 import type { Draft } from './draft.ts';
@@ -22,20 +24,44 @@ function ProviderAccount({
   provider,
   canManage,
   canReissue,
+  allowed,
+  revision,
 }: {
   orgId: string;
   provider: 'google' | 'samsung';
+  /** The saved page already allows the channel. */
+  allowed: boolean;
+  /** The saved page's revision. */
+  revision: string;
   canManage: boolean;
   canReissue: boolean;
 }) {
   const mode = useMode();
   const enrolments = useOrgEnrolments(orgId);
   const credentials = useOrgCredentials(orgId);
+  const save = useSavePassSetup(orgId);
   const enrolment = enrolments.data?.items.find((e) => e.provider === provider && e.mode === mode);
   if (!enrolment) return null;
   const own = credentials.data?.items.find(
     (c) => c.provider === provider && c.scope === 'org' && c.mode === mode && c.revokedAt === null,
   );
+  // A ready account turns on when a save allows its channel; if the channel was already allowed,
+  // a save of just that switch does it.
+  async function turnOn(): Promise<boolean> {
+    try {
+      const saved = await save.mutateAsync({
+        expectedRevision: revision,
+        channels: { [provider]: 'allowed' },
+      });
+      if (saved.view.channels[provider]?.account?.state === 'on') return true;
+      toast.error(COPY.notReady(PROVIDER_NAME[provider]));
+      return false;
+    } catch (cause) {
+      if (!isSetupChanged(cause)) throw cause;
+      toast.error(COPY.pageChanged);
+      return false;
+    }
+  }
   return (
     <div className="flex flex-col gap-4">
       {provider === 'google' && enrolment.source === null && own === undefined ? (
@@ -47,6 +73,7 @@ function ProviderAccount({
         own={own}
         canManage={canManage}
         canReissue={canReissue}
+        onTurnOn={allowed ? turnOn : undefined}
       />
     </div>
   );
@@ -123,6 +150,8 @@ export function ChannelsCard({
                     provider={c}
                     canManage={accounts === 'manage'}
                     canReissue={canOperatePasses}
+                    allowed={row.allowed && view.channels[c]?.allowed === true}
+                    revision={view.revision}
                   />
                 ) : null
               }
