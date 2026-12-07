@@ -11989,6 +11989,7 @@
   ],
   "scan-agreements patch /{id}": [
     "AGREEMENT_ARCHIVED",
+    "AGREEMENT_IN_USE",
     "AGREEMENT_NOT_FOUND",
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",

@@ -109,7 +109,8 @@ describe('a run that finds the pass already has its acceptances', () => {
     expect(once[1]).toBe(1);
     // The settled answer is lost (a crash before it was stored): the retry re-runs the whole request.
     await run(db, 'DELETE FROM idempotent_requests');
-    expect(await (await post(b, agreed)).json()).toMatchObject({ screen: 'welcome' });
+    // The guest is already checked in, so the re-run's check-in is refused: the desk settles it.
+    expect(await (await post(b, agreed)).json()).toEqual(SEE_DESK);
     spy.mockRestore();
     expect(await state()).toEqual(once);
   });
