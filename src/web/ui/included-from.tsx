@@ -1,6 +1,8 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowUpRight, Zap } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { BRAND as AUTOUP } from '@/generated/brand-marks/autoup.ts';
 import { StateArt } from './art/state-art.tsx';
+import { BrandMark } from './brand-mark.tsx';
 import { Button } from './button.tsx';
 import { StateView } from './state-view.tsx';
 
@@ -74,7 +76,7 @@ export function IncludedFromView({
             {addOn ? upgrade : null}
             {autoUpEligible ? (
               <Button variant="ghost" onClick={onAutoUp}>
-                <Zap aria-hidden />
+                <BrandMark brand={AUTOUP} size={20} className="[&_svg]:size-full" />
                 Turn on AutoUp
               </Button>
             ) : null}

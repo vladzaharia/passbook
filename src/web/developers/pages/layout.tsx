@@ -61,7 +61,7 @@ export function TopBar({
           aria-controls="dev-menu"
         />
       }
-      brand={<Wordmark to={PATHS.home} reload hello={false} surface={surface} />}
+      brand={<Wordmark to={PATHS.home} reload hello={false} surface={surface} tight />}
       nav={
         // The wrapper keeps the nav out of the flex row (display: contents); it shows from 1180 px (dev-layout.css).
         <div className="dev-nav">

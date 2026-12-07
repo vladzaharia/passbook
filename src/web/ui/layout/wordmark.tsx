@@ -61,7 +61,7 @@ export function Wordmark({
   reload?: boolean;
   /** The surface this lockup sits on (Console, Workbench, Developers): a foil bar, then the word. `null` is the bare wordmark in the lockup's markup, so a later surface can arrive with the bar and word. */
   surface?: string | null;
-  /** In the phone top bar: below 26 rem "PassBook" drops; the mark, bar and word stay (compact). */
+  /** In the phone top bar and the Developers header: below 26 rem "PassBook" drops; the mark, bar and word stay (compact). */
   tight?: boolean;
 }) {
   // Latched per instance, so a re-render mid-hello does not cut it short.
@@ -77,7 +77,7 @@ export function Wordmark({
     'inline-flex min-h-8 min-w-8 shrink-0 items-center justify-center rounded-md font-semibold text-fg-strong pointer-coarse:min-h-11 pointer-coarse:min-w-11',
     SIZES[size].link,
   );
-  const nameClass = tight ? 'max-[26rem]:sr-only' : undefined;
+  const nameClass = tight ? 'wl-lk-tight' : undefined;
   const label = surface ? `PassBook ${surface}` : undefined;
   const body = lockup ? (
     <SurfaceLockup surface={surface ?? undefined} hello={play} nameClassName={nameClass} />

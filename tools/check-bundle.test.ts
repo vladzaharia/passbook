@@ -5,6 +5,7 @@ import {
   checkBundle,
   DEV_BUDGET_BYTES,
   DEV_FORBIDDEN,
+  ERROR_RIG_MARKER,
   FORBIDDEN,
   initialAssets,
   islandAssets,
@@ -104,6 +105,15 @@ describe('check-bundle', () => {
     const css = Array.from({ length: 80_000 }, () => Math.random().toString(36)).join('');
     const over = checkBundle(() => css, html, DEV_BUDGET_BYTES, DEV_FORBIDDEN, true);
     expect(over.errors.some((e) => e.includes('exceeds budget 60000 B'))).toBe(true);
+  });
+
+  it('the scan and portal runs refuse the error stage, and every entry refuses the motion engine', () => {
+    for (const list of [SCAN_FORBIDDEN, DEV_FORBIDDEN]) {
+      expect(list).toContain(ERROR_RIG_MARKER);
+      expect(list).toContain(BRAND_MOTION_MARKER);
+    }
+    const { errors } = checkBundle(() => ERROR_RIG_MARKER, html, 0, DEV_FORBIDDEN);
+    expect(errors).toContain(`/assets/index.js contains ${ERROR_RIG_MARKER}`);
   });
 
   it('finds the playground island from the portal script and keeps the initial load out of it', () => {

@@ -37,9 +37,7 @@ describe('every wordmark wears the face', () => {
     await renderApp('/admin', { session: 'admin' });
     const links = await screen.findAllByRole('link', { name: 'PassBook Console' });
     const dropped = links.map((link) =>
-      link
-        .querySelector('.wl-lk > span:not([aria-hidden])')
-        ?.classList.contains('max-[26rem]:sr-only'),
+      link.querySelector('.wl-lk > span:not([aria-hidden])')?.classList.contains('wl-lk-tight'),
     );
     expect(dropped).toEqual([false, true]);
     for (const link of links) {
