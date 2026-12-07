@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
-import { makeTemplate } from '../../../../test/helpers/index.ts';
+import { makeTemplate, setLimit } from '../../../../test/helpers/index.ts';
 import { run } from '../../platform/db.ts';
 import { liveNeeds } from './live-features.ts';
 import {
@@ -122,6 +122,12 @@ describe('Go live for a kiosk reads its own settings', () => {
 
 describe('Go live for a leaving kiosk needs in/out tracking', () => {
   const kiosk = async (checkIn: string) => {
+    await setLimit(env.DB, orgId, 'scanning.selfCheckIn', 1);
+    await run(
+      env.DB,
+      `INSERT OR REPLACE INTO org_entitlement_overrides (org_id, key, value, updated_at) VALUES (?, 'scanning.rules', '"inout"', 1)`,
+      [orgId],
+    );
     const { body } = await create({ name: 'Lobby' }, admin('test'));
     await run(
       env.DB,
