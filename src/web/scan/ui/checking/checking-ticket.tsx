@@ -1,7 +1,12 @@
 import { Camera, Keyboard, Nfc, ScanLine } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import { SCAN_CHECKING_COPY } from '../../../../shared/copy/scan-checking.ts';
-import { CHECKING_LABEL_MS, checkingPhase, nextCheckingEdge } from './checking-timing.ts';
+import {
+  CHECKING_LABEL_MS,
+  type CheckingPhase,
+  checkingPhase,
+  nextCheckingEdge,
+} from './checking-timing.ts';
 import './checking-tokens.css';
 import './checking-ticket.css';
 
@@ -46,6 +51,27 @@ function useElapsed(since: number, now: () => number, labelDelay: number): numbe
     return () => clearTimeout(id);
   }, [edge, since, now]);
   return elapsed;
+}
+
+/** The phase and the words of a check in progress; `labelShown` is false until the label is due. */
+export function useCheckingLabel(
+  since: number,
+  offline: boolean,
+  surface: CheckingSurface,
+  labelDelay: number = CHECKING_LABEL_MS,
+  now: () => number = Date.now,
+): { phase: CheckingPhase; label: string; labelShown: boolean } {
+  const delay = usePrefersReducedMotion() ? 0 : labelDelay;
+  const elapsed = useElapsed(since, now, delay);
+  const phase = checkingPhase(elapsed, offline);
+  const labelShown = phase !== 'quiet' && (phase !== 'checking' || elapsed >= delay);
+  const label =
+    phase === 'offline'
+      ? SCAN_CHECKING_COPY.offline[surface]
+      : phase === 'long'
+        ? SCAN_CHECKING_COPY.long
+        : SCAN_CHECKING_COPY.checking;
+  return { phase, label, labelShown };
 }
 
 function PassLines() {
@@ -100,17 +126,8 @@ export function CheckingTicket({
   now?: () => number;
 }) {
   const reduced = usePrefersReducedMotion();
-  const delay = reduced ? 0 : labelDelay;
-  const elapsed = useElapsed(since, now, delay);
-  const phase = checkingPhase(elapsed, offline);
+  const { phase, label, labelShown } = useCheckingLabel(since, offline, surface, labelDelay, now);
   const id = useId();
-  const labelShown = phase !== 'quiet' && (phase !== 'checking' || elapsed >= delay);
-  const label =
-    phase === 'offline'
-      ? SCAN_CHECKING_COPY.offline[surface]
-      : phase === 'long'
-        ? SCAN_CHECKING_COPY.long
-        : SCAN_CHECKING_COPY.checking;
   return (
     <div
       className="chk"

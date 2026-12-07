@@ -1,6 +1,6 @@
 /* The checking ticket takes the scan target's box: the title and the actions never move. */
 .kstage-check {
-  --chk-m: 0.9;
+  --chk-m: 1.2;
   position: absolute;
   inset: 0;
   display: grid;
@@ -11,22 +11,18 @@
   box-shadow: 0 0 0 1px var(--pk-border-subtle);
   text-align: center;
 }
-.kstage-check .chk-label {
-  white-space: normal;
-  text-wrap: balance;
-}
 @container (min-width: 300px) and (min-height: 300px) {
   .kstage-check {
-    --chk-m: 1.4;
+    --chk-m: 1.9;
   }
 }
 @container (min-width: 420px) and (min-height: 420px) {
   .kstage-check {
-    --chk-m: 2;
+    --chk-m: 3;
   }
 }
 @container (min-width: 600px) and (min-height: 600px) {
   .kstage-check {
-    --chk-m: 2.8;
+    --chk-m: 4.4;
   }
 }
