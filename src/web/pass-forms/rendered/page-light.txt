@@ -1270,7 +1270,10 @@ button{border:0;background:none;cursor:pointer}
   display: block;
   flex: none;
   overflow: visible;
-  --art-w: 1.5;
+  --art-h: 72px;
+  --art-min: 1.5px;
+  --art-u: calc(var(--art-h) / 72);
+  --art-w: max(var(--art-min), calc(var(--art-u) * 1.25));
   fill: none;
   stroke: var(--art-l);
   stroke-width: var(--art-w);
@@ -1280,31 +1283,36 @@ button{border:0;background:none;cursor:pointer}
 .wl-art * {
   vector-effect: non-scaling-stroke;
 }
-/* Line weight per tier (base.tsx): the lines are non-scaling, so a smaller art draws thinner. L steps
-   to 112×84 under 640. */
+/* One proportion: every stroke keeps a fixed ratio to the rendered art height, the same Buddy at any
+   size. --art-u is one viewBox unit as rendered (the viewBox is 72 tall); the outline is 1.25u, the
+   other strokes are its multiples (.f 4/3, .h 2, the notch 4/3) and the dashes scale in units. The
+   lines are non-scaling, so this equals a scaling 1.25u stroke; --art-min (1.5px) floors the smallest
+   renders. Each tier names its height in --art-h; a surface that stretches the art sets only --art-h.
+   L steps to 112×84 under 640. */
 .wl-art[data-size="xs"] {
-  --art-w: 1;
+  --art-h: 36px;
 }
 .wl-art[data-size="sm"] {
-  --art-w: 1.25;
+  --art-h: 48px;
 }
 .wl-art[data-size="xl"] {
-  --art-w: 1.75;
+  --art-h: 96px;
 }
 .wl-art[data-size="xl-scan"] {
-  --art-w: 3;
+  --art-h: 144px;
 }
 @media (min-width: 48rem) {
   .wl-art[data-size="xl-scan"] {
     width: 256px;
     height: 192px;
-    --art-w: 3.25;
+    --art-h: 192px;
   }
 }
 @media (max-width: 39.99rem) {
   .wl-art[data-size="xl"] {
     width: 112px;
     height: 84px;
+    --art-h: 84px;
   }
 }
 .wl-art .o {
@@ -1331,10 +1339,10 @@ button{border:0;background:none;cursor:pointer}
   stroke-width: calc(var(--art-w) * 2);
 }
 .wl-art .dash {
-  stroke-dasharray: 3 3;
+  stroke-dasharray: calc(var(--art-u) * 3) calc(var(--art-u) * 3);
 }
 .wl-art .st {
-  stroke-dasharray: 2 2.5;
+  stroke-dasharray: calc(var(--art-u) * 2) calc(var(--art-u) * 2.5);
   opacity: 0.7;
 }
 .wl-art .c1 {
@@ -1859,7 +1867,7 @@ body:has([role="dialog"][data-state="open"] .wl-buddy) .wl-buddy:not([role="dial
   visibility: hidden;
 }
 [data-art="wallet"] [data-part="nt"] {
-  stroke-width: 2px;
+  stroke-width: calc(var(--art-w) * 4 / 3);
 }
 
 /* Wallet states (wallet-states.tsx), on the art engine; after art-wallet.css, so a state wins over

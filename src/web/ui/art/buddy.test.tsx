@@ -36,12 +36,20 @@ describe('buddy scale', () => {
     );
   });
 
-  it('weighs its lines per tier: S 1.25, M 1.5, L 1.75, the heavier lines in step', () => {
-    expect(art).toMatch(/\.wl-art \{[^}]*--art-w: 1\.5;[^}]*stroke-width: var\(--art-w\);/);
-    expect(art).toContain('.wl-art[data-size="sm"] { --art-w: 1.25; }');
-    expect(art).toContain('.wl-art[data-size="xl"] { --art-w: 1.75; }');
+  it('keeps every stroke at a fixed ratio to the art height: 1.25 viewBox units, 1.5px floor', () => {
+    expect(art).toMatch(
+      /\.wl-art \{[^}]*--art-h: 72px;[^}]*--art-min: 1\.5px;[^}]*--art-u: calc\(var\(--art-h\) \/ 72\);[^}]*--art-w: max\(var\(--art-min\), calc\(var\(--art-u\) \* 1\.25\)\);[^}]*stroke-width: var\(--art-w\);/,
+    );
+    expect(art).toContain('.wl-art[data-size="xs"] { --art-h: 36px; }');
+    expect(art).toContain('.wl-art[data-size="sm"] { --art-h: 48px; }');
+    expect(art).toContain('.wl-art[data-size="xl"] { --art-h: 96px; }');
     expect(art).toContain('.wl-art .f { stroke-width: calc(var(--art-w) * 4 / 3); }');
+    expect(art).toContain('.wl-art .h { stroke-width: calc(var(--art-w) * 2); }');
+    expect(art).toContain('stroke-dasharray: calc(var(--art-u) * 3) calc(var(--art-u) * 3);');
+    expect(wallet).toContain('stroke-width: calc(var(--art-w) * 4 / 3);');
     expect(art).not.toMatch(/stroke-width: \d/);
+    expect(wallet).not.toMatch(/stroke-width: \d/);
+    expect(art).not.toMatch(/--art-min: [2-9]/);
   });
 });
 
