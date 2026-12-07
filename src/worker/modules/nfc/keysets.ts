@@ -185,7 +185,7 @@ export async function createKeyset(
       slug: slug(),
       diversify: perTag ? false : input.diversify,
       perTag,
-      pageKeying: 'pageKeying' in input && input.pageKeying === true,
+      pageKeying: perTag && 'pageKeying' in input && input.pageKeying === true,
       first,
     });
     try {
