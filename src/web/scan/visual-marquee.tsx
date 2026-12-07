@@ -89,12 +89,13 @@ function progressFromUrl(v: string | null): MarqueeExtras['progress'] {
   return m ? { n: Number(m[1]), goal: Number(m[2]) } : undefined;
 }
 
-/** `preset`, `vs`, `route`, `until`, `progress` and `staffed` choose the preset and style until the contract carries them. */
+/** `preset`, `vs`, `route`, `rs` (route style), `desk`, `until`, `progress` and `staffed` choose the preset and style until the contract carries them. */
 function extrasFromUrl(): MarqueeExtras {
   const q = new URLSearchParams(window.location.search);
   return {
     vstyle: pick(q.get('vs'), VSTYLES),
     route: pick(q.get('route'), ['l', 'r', 'a'] as const),
+    routeStyle: pick(q.get('rs'), ['arrow', 'rail'] as const),
     deskRoute: pick(q.get('desk'), ['l', 'r'] as const),
     lane: q.get('lane') ?? undefined,
     person: q.get('person') ?? 'Priya Nair',

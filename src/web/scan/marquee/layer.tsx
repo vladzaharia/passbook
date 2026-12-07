@@ -10,6 +10,19 @@ import { slotOf } from './words.ts';
 
 export type { LayerContent } from './content.ts';
 
+/** The lit route edge of V3's rail style: the guest's left is the screen's left. */
+function Rail({ side }: { side: 'l' | 'r' }) {
+  return (
+    <div className="rail" data-side={side} aria-hidden="true">
+      {[0, 1, 2].map((n) => (
+        <svg key={n} viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      ))}
+    </div>
+  );
+}
+
 /**
  * One full-display layer: brand header, the verdict body, and the frame. The live one carries the
  * announced `.cstage-copy`; a leaving one is hidden from assistive tech and has no live region.
@@ -52,6 +65,7 @@ export function Layer({
       data-bg={h?.bg ?? slot.bg}
       data-slot={slot.kind}
       data-preset={preset ? c.preset : undefined}
+      data-rail={h?.v?.rail}
       data-edge={idle && !paused && !(h?.Body && c.preset === 'frame') ? edge : undefined}
       {...(over ? { 'data-under': '' } : {})}
       {...(live ? {} : { 'aria-hidden': true })}
@@ -74,6 +88,7 @@ export function Layer({
           </Copy>
         </>
       )}
+      {h?.v?.rail ? <Rail side={h.v.rail} /> : null}
       {frame ? (
         <>
           <i className="bloom" />

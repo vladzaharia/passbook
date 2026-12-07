@@ -127408,7 +127408,6 @@
                               "v1",
                               "v2",
                               "v3",
-                              "v4",
                               "v5",
                               "v6",
                               "v7",
@@ -127423,7 +127422,6 @@
                               "arrow-hero",
                               "arrow-edge",
                               "inline",
-                              "split",
                               "text"
                             ]
                           },
@@ -127456,49 +127454,39 @@
                           "caps": {
                             "type": "boolean"
                           },
-                          "split": {
+                          "route": {
                             "type": "object",
                             "properties": {
-                              "go": {
+                              "arrow": {
                                 "type": "string",
                                 "enum": [
+                                  "ahead",
                                   "left",
                                   "right",
-                                  "top",
-                                  "bottom"
+                                  "ahead-left",
+                                  "ahead-right",
+                                  "up",
+                                  "down",
+                                  "back"
                                 ]
                               },
-                              "desk": {
+                              "lane": {
                                 "type": "string",
-                                "enum": [
-                                  "left",
-                                  "right",
-                                  "top",
-                                  "bottom"
-                                ]
-                              },
-                              "words": {
-                                "type": "array",
-                                "prefixItems": [
-                                  {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 12
-                                  },
-                                  {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 12
-                                  }
-                                ]
+                                "minLength": 1,
+                                "maxLength": 10
                               }
                             },
                             "required": [
-                              "go",
-                              "desk",
-                              "words"
+                              "arrow"
                             ],
                             "additionalProperties": false
+                          },
+                          "routeStyle": {
+                            "type": "string",
+                            "enum": [
+                              "arrow",
+                              "rail"
+                            ]
                           },
                           "slots": {
                             "type": "object",
@@ -128773,7 +128761,6 @@
                               "v1",
                               "v2",
                               "v3",
-                              "v4",
                               "v5",
                               "v6",
                               "v7",
@@ -128788,7 +128775,6 @@
                               "arrow-hero",
                               "arrow-edge",
                               "inline",
-                              "split",
                               "text"
                             ]
                           },
@@ -128821,49 +128807,39 @@
                           "caps": {
                             "type": "boolean"
                           },
-                          "split": {
+                          "route": {
                             "type": "object",
                             "properties": {
-                              "go": {
+                              "arrow": {
                                 "type": "string",
                                 "enum": [
+                                  "ahead",
                                   "left",
                                   "right",
-                                  "top",
-                                  "bottom"
+                                  "ahead-left",
+                                  "ahead-right",
+                                  "up",
+                                  "down",
+                                  "back"
                                 ]
                               },
-                              "desk": {
+                              "lane": {
                                 "type": "string",
-                                "enum": [
-                                  "left",
-                                  "right",
-                                  "top",
-                                  "bottom"
-                                ]
-                              },
-                              "words": {
-                                "type": "array",
-                                "prefixItems": [
-                                  {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 12
-                                  },
-                                  {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 12
-                                  }
-                                ]
+                                "minLength": 1,
+                                "maxLength": 10
                               }
                             },
                             "required": [
-                              "go",
-                              "desk",
-                              "words"
+                              "arrow"
                             ],
                             "additionalProperties": false
+                          },
+                          "routeStyle": {
+                            "type": "string",
+                            "enum": [
+                              "arrow",
+                              "rail"
+                            ]
                           },
                           "slots": {
                             "type": "object",
@@ -130631,7 +130607,6 @@
                               "v1",
                               "v2",
                               "v3",
-                              "v4",
                               "v5",
                               "v6",
                               "v7",
@@ -130646,7 +130621,6 @@
                               "arrow-hero",
                               "arrow-edge",
                               "inline",
-                              "split",
                               "text"
                             ]
                           },
@@ -130679,49 +130653,39 @@
                           "caps": {
                             "type": "boolean"
                           },
-                          "split": {
+                          "route": {
                             "type": "object",
                             "properties": {
-                              "go": {
+                              "arrow": {
                                 "type": "string",
                                 "enum": [
+                                  "ahead",
                                   "left",
                                   "right",
-                                  "top",
-                                  "bottom"
+                                  "ahead-left",
+                                  "ahead-right",
+                                  "up",
+                                  "down",
+                                  "back"
                                 ]
                               },
-                              "desk": {
+                              "lane": {
                                 "type": "string",
-                                "enum": [
-                                  "left",
-                                  "right",
-                                  "top",
-                                  "bottom"
-                                ]
-                              },
-                              "words": {
-                                "type": "array",
-                                "prefixItems": [
-                                  {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 12
-                                  },
-                                  {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 12
-                                  }
-                                ]
+                                "minLength": 1,
+                                "maxLength": 10
                               }
                             },
                             "required": [
-                              "go",
-                              "desk",
-                              "words"
+                              "arrow"
                             ],
                             "additionalProperties": false
+                          },
+                          "routeStyle": {
+                            "type": "string",
+                            "enum": [
+                              "arrow",
+                              "rail"
+                            ]
                           },
                           "slots": {
                             "type": "object",
@@ -132660,7 +132624,6 @@
                               "v1",
                               "v2",
                               "v3",
-                              "v4",
                               "v5",
                               "v6",
                               "v7",
@@ -132675,7 +132638,6 @@
                               "arrow-hero",
                               "arrow-edge",
                               "inline",
-                              "split",
                               "text"
                             ]
                           },
@@ -132708,49 +132670,39 @@
                           "caps": {
                             "type": "boolean"
                           },
-                          "split": {
+                          "route": {
                             "type": "object",
                             "properties": {
-                              "go": {
+                              "arrow": {
                                 "type": "string",
                                 "enum": [
+                                  "ahead",
                                   "left",
                                   "right",
-                                  "top",
-                                  "bottom"
+                                  "ahead-left",
+                                  "ahead-right",
+                                  "up",
+                                  "down",
+                                  "back"
                                 ]
                               },
-                              "desk": {
+                              "lane": {
                                 "type": "string",
-                                "enum": [
-                                  "left",
-                                  "right",
-                                  "top",
-                                  "bottom"
-                                ]
-                              },
-                              "words": {
-                                "type": "array",
-                                "prefixItems": [
-                                  {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 12
-                                  },
-                                  {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 12
-                                  }
-                                ]
+                                "minLength": 1,
+                                "maxLength": 10
                               }
                             },
                             "required": [
-                              "go",
-                              "desk",
-                              "words"
+                              "arrow"
                             ],
                             "additionalProperties": false
+                          },
+                          "routeStyle": {
+                            "type": "string",
+                            "enum": [
+                              "arrow",
+                              "rail"
+                            ]
                           },
                           "slots": {
                             "type": "object",
@@ -136219,7 +136171,6 @@
                               "v1",
                               "v2",
                               "v3",
-                              "v4",
                               "v5",
                               "v6",
                               "v7",
@@ -136234,7 +136185,6 @@
                               "arrow-hero",
                               "arrow-edge",
                               "inline",
-                              "split",
                               "text"
                             ]
                           },
@@ -136267,49 +136217,39 @@
                           "caps": {
                             "type": "boolean"
                           },
-                          "split": {
+                          "route": {
                             "type": "object",
                             "properties": {
-                              "go": {
+                              "arrow": {
                                 "type": "string",
                                 "enum": [
+                                  "ahead",
                                   "left",
                                   "right",
-                                  "top",
-                                  "bottom"
+                                  "ahead-left",
+                                  "ahead-right",
+                                  "up",
+                                  "down",
+                                  "back"
                                 ]
                               },
-                              "desk": {
+                              "lane": {
                                 "type": "string",
-                                "enum": [
-                                  "left",
-                                  "right",
-                                  "top",
-                                  "bottom"
-                                ]
-                              },
-                              "words": {
-                                "type": "array",
-                                "prefixItems": [
-                                  {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 12
-                                  },
-                                  {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 12
-                                  }
-                                ]
+                                "minLength": 1,
+                                "maxLength": 10
                               }
                             },
                             "required": [
-                              "go",
-                              "desk",
-                              "words"
+                              "arrow"
                             ],
                             "additionalProperties": false
+                          },
+                          "routeStyle": {
+                            "type": "string",
+                            "enum": [
+                              "arrow",
+                              "rail"
+                            ]
                           },
                           "slots": {
                             "type": "object",
@@ -140556,7 +140496,6 @@
                               "v1",
                               "v2",
                               "v3",
-                              "v4",
                               "v5",
                               "v6",
                               "v7",
@@ -140571,7 +140510,6 @@
                               "arrow-hero",
                               "arrow-edge",
                               "inline",
-                              "split",
                               "text"
                             ]
                           },
@@ -140604,49 +140542,39 @@
                           "caps": {
                             "type": "boolean"
                           },
-                          "split": {
+                          "route": {
                             "type": "object",
                             "properties": {
-                              "go": {
+                              "arrow": {
                                 "type": "string",
                                 "enum": [
+                                  "ahead",
                                   "left",
                                   "right",
-                                  "top",
-                                  "bottom"
+                                  "ahead-left",
+                                  "ahead-right",
+                                  "up",
+                                  "down",
+                                  "back"
                                 ]
                               },
-                              "desk": {
+                              "lane": {
                                 "type": "string",
-                                "enum": [
-                                  "left",
-                                  "right",
-                                  "top",
-                                  "bottom"
-                                ]
-                              },
-                              "words": {
-                                "type": "array",
-                                "prefixItems": [
-                                  {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 12
-                                  },
-                                  {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 12
-                                  }
-                                ]
+                                "minLength": 1,
+                                "maxLength": 10
                               }
                             },
                             "required": [
-                              "go",
-                              "desk",
-                              "words"
+                              "arrow"
                             ],
                             "additionalProperties": false
+                          },
+                          "routeStyle": {
+                            "type": "string",
+                            "enum": [
+                              "arrow",
+                              "rail"
+                            ]
                           },
                           "slots": {
                             "type": "object",

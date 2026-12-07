@@ -23303,17 +23303,23 @@ type ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem8 struct {
 }
 
 type ScanSetupsCreateParamsSettingsDisplayCustomerVerdict struct {
-	Style     *string                                                          `json:"style,omitempty"`
-	Layout    *string                                                          `json:"layout,omitempty"`
-	Arrows    *string                                                          `json:"arrows,omitempty"`
-	Fill      *string                                                          `json:"fill,omitempty"`
-	GlyphSize *string                                                          `json:"glyphSize,omitempty"`
-	Caps      *bool                                                            `json:"caps,omitempty"`
-	Split     *ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSplit       `json:"split,omitempty"`
-	Slots     *ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlots       `json:"slots,omitempty"`
-	Routes    []ScanSetupsCreateParamsSettingsDisplayCustomerVerdictRoutesItem `json:"routes,omitempty"`
-	DeskRoute *string                                                          `json:"deskRoute,omitempty"`
-	HoldRoute *string                                                          `json:"holdRoute,omitempty"`
+	Style      *string                                                          `json:"style,omitempty"`
+	Layout     *string                                                          `json:"layout,omitempty"`
+	Arrows     *string                                                          `json:"arrows,omitempty"`
+	Fill       *string                                                          `json:"fill,omitempty"`
+	GlyphSize  *string                                                          `json:"glyphSize,omitempty"`
+	Caps       *bool                                                            `json:"caps,omitempty"`
+	Route      *ScanSetupsCreateParamsSettingsDisplayCustomerVerdictRoute       `json:"route,omitempty"`
+	RouteStyle *string                                                          `json:"routeStyle,omitempty"`
+	Slots      *ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlots       `json:"slots,omitempty"`
+	Routes     []ScanSetupsCreateParamsSettingsDisplayCustomerVerdictRoutesItem `json:"routes,omitempty"`
+	DeskRoute  *string                                                          `json:"deskRoute,omitempty"`
+	HoldRoute  *string                                                          `json:"holdRoute,omitempty"`
+}
+
+type ScanSetupsCreateParamsSettingsDisplayCustomerVerdictRoute struct {
+	Arrow string  `json:"arrow"`
+	Lane  *string `json:"lane,omitempty"`
 }
 
 type ScanSetupsCreateParamsSettingsDisplayCustomerVerdictRoutesItem struct {
@@ -23414,12 +23420,6 @@ type ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub1 struct {
 type ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub2 struct {
 	Kind string `json:"kind"`
 	Text string `json:"text"`
-}
-
-type ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSplit struct {
-	Go    string `json:"go"`
-	Desk  string `json:"desk"`
-	Words []any  `json:"words"`
 }
 
 type ScanSetupsCreateParamsSettingsTags struct {
@@ -23757,17 +23757,23 @@ type ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem8 struct {
 }
 
 type ScanSetupsUpdateParamsSettingsDisplayCustomerVerdict struct {
-	Style     *string                                                          `json:"style,omitempty"`
-	Layout    *string                                                          `json:"layout,omitempty"`
-	Arrows    *string                                                          `json:"arrows,omitempty"`
-	Fill      *string                                                          `json:"fill,omitempty"`
-	GlyphSize *string                                                          `json:"glyphSize,omitempty"`
-	Caps      *bool                                                            `json:"caps,omitempty"`
-	Split     *ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSplit       `json:"split,omitempty"`
-	Slots     *ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlots       `json:"slots,omitempty"`
-	Routes    []ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictRoutesItem `json:"routes,omitempty"`
-	DeskRoute *string                                                          `json:"deskRoute,omitempty"`
-	HoldRoute *string                                                          `json:"holdRoute,omitempty"`
+	Style      *string                                                          `json:"style,omitempty"`
+	Layout     *string                                                          `json:"layout,omitempty"`
+	Arrows     *string                                                          `json:"arrows,omitempty"`
+	Fill       *string                                                          `json:"fill,omitempty"`
+	GlyphSize  *string                                                          `json:"glyphSize,omitempty"`
+	Caps       *bool                                                            `json:"caps,omitempty"`
+	Route      *ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictRoute       `json:"route,omitempty"`
+	RouteStyle *string                                                          `json:"routeStyle,omitempty"`
+	Slots      *ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlots       `json:"slots,omitempty"`
+	Routes     []ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictRoutesItem `json:"routes,omitempty"`
+	DeskRoute  *string                                                          `json:"deskRoute,omitempty"`
+	HoldRoute  *string                                                          `json:"holdRoute,omitempty"`
+}
+
+type ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictRoute struct {
+	Arrow string  `json:"arrow"`
+	Lane  *string `json:"lane,omitempty"`
 }
 
 type ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictRoutesItem struct {
@@ -23868,12 +23874,6 @@ type ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub1 struct {
 type ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub2 struct {
 	Kind string `json:"kind"`
 	Text string `json:"text"`
-}
-
-type ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSplit struct {
-	Go    string `json:"go"`
-	Desk  string `json:"desk"`
-	Words []any  `json:"words"`
 }
 
 type ScanSetupsUpdateParamsSettingsTags struct {
@@ -25011,17 +25011,23 @@ type ScannersCreateParamsSettingsDisplayCustomerModulesItem8 struct {
 }
 
 type ScannersCreateParamsSettingsDisplayCustomerVerdict struct {
-	Style     *string                                                        `json:"style,omitempty"`
-	Layout    *string                                                        `json:"layout,omitempty"`
-	Arrows    *string                                                        `json:"arrows,omitempty"`
-	Fill      *string                                                        `json:"fill,omitempty"`
-	GlyphSize *string                                                        `json:"glyphSize,omitempty"`
-	Caps      *bool                                                          `json:"caps,omitempty"`
-	Split     *ScannersCreateParamsSettingsDisplayCustomerVerdictSplit       `json:"split,omitempty"`
-	Slots     *ScannersCreateParamsSettingsDisplayCustomerVerdictSlots       `json:"slots,omitempty"`
-	Routes    []ScannersCreateParamsSettingsDisplayCustomerVerdictRoutesItem `json:"routes,omitempty"`
-	DeskRoute *string                                                        `json:"deskRoute,omitempty"`
-	HoldRoute *string                                                        `json:"holdRoute,omitempty"`
+	Style      *string                                                        `json:"style,omitempty"`
+	Layout     *string                                                        `json:"layout,omitempty"`
+	Arrows     *string                                                        `json:"arrows,omitempty"`
+	Fill       *string                                                        `json:"fill,omitempty"`
+	GlyphSize  *string                                                        `json:"glyphSize,omitempty"`
+	Caps       *bool                                                          `json:"caps,omitempty"`
+	Route      *ScannersCreateParamsSettingsDisplayCustomerVerdictRoute       `json:"route,omitempty"`
+	RouteStyle *string                                                        `json:"routeStyle,omitempty"`
+	Slots      *ScannersCreateParamsSettingsDisplayCustomerVerdictSlots       `json:"slots,omitempty"`
+	Routes     []ScannersCreateParamsSettingsDisplayCustomerVerdictRoutesItem `json:"routes,omitempty"`
+	DeskRoute  *string                                                        `json:"deskRoute,omitempty"`
+	HoldRoute  *string                                                        `json:"holdRoute,omitempty"`
+}
+
+type ScannersCreateParamsSettingsDisplayCustomerVerdictRoute struct {
+	Arrow string  `json:"arrow"`
+	Lane  *string `json:"lane,omitempty"`
 }
 
 type ScannersCreateParamsSettingsDisplayCustomerVerdictRoutesItem struct {
@@ -25122,12 +25128,6 @@ type ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub1 struct {
 type ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub2 struct {
 	Kind string `json:"kind"`
 	Text string `json:"text"`
-}
-
-type ScannersCreateParamsSettingsDisplayCustomerVerdictSplit struct {
-	Go    string `json:"go"`
-	Desk  string `json:"desk"`
-	Words []any  `json:"words"`
 }
 
 type ScannersCreateParamsSettingsTags struct {
@@ -25354,17 +25354,23 @@ type ScannersUpdateParamsSettingsDisplayCustomerModulesItem8 struct {
 }
 
 type ScannersUpdateParamsSettingsDisplayCustomerVerdict struct {
-	Style     *string                                                        `json:"style,omitempty"`
-	Layout    *string                                                        `json:"layout,omitempty"`
-	Arrows    *string                                                        `json:"arrows,omitempty"`
-	Fill      *string                                                        `json:"fill,omitempty"`
-	GlyphSize *string                                                        `json:"glyphSize,omitempty"`
-	Caps      *bool                                                          `json:"caps,omitempty"`
-	Split     *ScannersUpdateParamsSettingsDisplayCustomerVerdictSplit       `json:"split,omitempty"`
-	Slots     *ScannersUpdateParamsSettingsDisplayCustomerVerdictSlots       `json:"slots,omitempty"`
-	Routes    []ScannersUpdateParamsSettingsDisplayCustomerVerdictRoutesItem `json:"routes,omitempty"`
-	DeskRoute *string                                                        `json:"deskRoute,omitempty"`
-	HoldRoute *string                                                        `json:"holdRoute,omitempty"`
+	Style      *string                                                        `json:"style,omitempty"`
+	Layout     *string                                                        `json:"layout,omitempty"`
+	Arrows     *string                                                        `json:"arrows,omitempty"`
+	Fill       *string                                                        `json:"fill,omitempty"`
+	GlyphSize  *string                                                        `json:"glyphSize,omitempty"`
+	Caps       *bool                                                          `json:"caps,omitempty"`
+	Route      *ScannersUpdateParamsSettingsDisplayCustomerVerdictRoute       `json:"route,omitempty"`
+	RouteStyle *string                                                        `json:"routeStyle,omitempty"`
+	Slots      *ScannersUpdateParamsSettingsDisplayCustomerVerdictSlots       `json:"slots,omitempty"`
+	Routes     []ScannersUpdateParamsSettingsDisplayCustomerVerdictRoutesItem `json:"routes,omitempty"`
+	DeskRoute  *string                                                        `json:"deskRoute,omitempty"`
+	HoldRoute  *string                                                        `json:"holdRoute,omitempty"`
+}
+
+type ScannersUpdateParamsSettingsDisplayCustomerVerdictRoute struct {
+	Arrow string  `json:"arrow"`
+	Lane  *string `json:"lane,omitempty"`
 }
 
 type ScannersUpdateParamsSettingsDisplayCustomerVerdictRoutesItem struct {
@@ -25465,12 +25471,6 @@ type ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub1 struct {
 type ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub2 struct {
 	Kind string `json:"kind"`
 	Text string `json:"text"`
-}
-
-type ScannersUpdateParamsSettingsDisplayCustomerVerdictSplit struct {
-	Go    string `json:"go"`
-	Desk  string `json:"desk"`
-	Words []any  `json:"words"`
 }
 
 type ScannersUpdateParamsSettingsTags struct {
@@ -26310,17 +26310,23 @@ type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem8 str
 }
 
 type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdict struct {
-	Style     *string                                                                        `json:"style,omitempty"`
-	Layout    *string                                                                        `json:"layout,omitempty"`
-	Arrows    *string                                                                        `json:"arrows,omitempty"`
-	Fill      *string                                                                        `json:"fill,omitempty"`
-	GlyphSize *string                                                                        `json:"glyphSize,omitempty"`
-	Caps      *bool                                                                          `json:"caps,omitempty"`
-	Split     *ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSplit       `json:"split,omitempty"`
-	Slots     *ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlots       `json:"slots,omitempty"`
-	Routes    []ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictRoutesItem `json:"routes,omitempty"`
-	DeskRoute *string                                                                        `json:"deskRoute,omitempty"`
-	HoldRoute *string                                                                        `json:"holdRoute,omitempty"`
+	Style      *string                                                                        `json:"style,omitempty"`
+	Layout     *string                                                                        `json:"layout,omitempty"`
+	Arrows     *string                                                                        `json:"arrows,omitempty"`
+	Fill       *string                                                                        `json:"fill,omitempty"`
+	GlyphSize  *string                                                                        `json:"glyphSize,omitempty"`
+	Caps       *bool                                                                          `json:"caps,omitempty"`
+	Route      *ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictRoute       `json:"route,omitempty"`
+	RouteStyle *string                                                                        `json:"routeStyle,omitempty"`
+	Slots      *ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlots       `json:"slots,omitempty"`
+	Routes     []ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictRoutesItem `json:"routes,omitempty"`
+	DeskRoute  *string                                                                        `json:"deskRoute,omitempty"`
+	HoldRoute  *string                                                                        `json:"holdRoute,omitempty"`
+}
+
+type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictRoute struct {
+	Arrow string  `json:"arrow"`
+	Lane  *string `json:"lane,omitempty"`
 }
 
 type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictRoutesItem struct {
@@ -26421,12 +26427,6 @@ type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsValu
 type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsValueSub2 struct {
 	Kind string `json:"kind"`
 	Text string `json:"text"`
-}
-
-type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSplit struct {
-	Go    string `json:"go"`
-	Desk  string `json:"desk"`
-	Words []any  `json:"words"`
 }
 
 type ScanningSessionsDevicesCreateResult = CreatedScanningDevice
@@ -26850,17 +26850,23 @@ type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem8 str
 }
 
 type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdict struct {
-	Style     *string                                                                        `json:"style,omitempty"`
-	Layout    *string                                                                        `json:"layout,omitempty"`
-	Arrows    *string                                                                        `json:"arrows,omitempty"`
-	Fill      *string                                                                        `json:"fill,omitempty"`
-	GlyphSize *string                                                                        `json:"glyphSize,omitempty"`
-	Caps      *bool                                                                          `json:"caps,omitempty"`
-	Split     *ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSplit       `json:"split,omitempty"`
-	Slots     *ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlots       `json:"slots,omitempty"`
-	Routes    []ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictRoutesItem `json:"routes,omitempty"`
-	DeskRoute *string                                                                        `json:"deskRoute,omitempty"`
-	HoldRoute *string                                                                        `json:"holdRoute,omitempty"`
+	Style      *string                                                                        `json:"style,omitempty"`
+	Layout     *string                                                                        `json:"layout,omitempty"`
+	Arrows     *string                                                                        `json:"arrows,omitempty"`
+	Fill       *string                                                                        `json:"fill,omitempty"`
+	GlyphSize  *string                                                                        `json:"glyphSize,omitempty"`
+	Caps       *bool                                                                          `json:"caps,omitempty"`
+	Route      *ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictRoute       `json:"route,omitempty"`
+	RouteStyle *string                                                                        `json:"routeStyle,omitempty"`
+	Slots      *ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlots       `json:"slots,omitempty"`
+	Routes     []ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictRoutesItem `json:"routes,omitempty"`
+	DeskRoute  *string                                                                        `json:"deskRoute,omitempty"`
+	HoldRoute  *string                                                                        `json:"holdRoute,omitempty"`
+}
+
+type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictRoute struct {
+	Arrow string  `json:"arrow"`
+	Lane  *string `json:"lane,omitempty"`
 }
 
 type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictRoutesItem struct {
@@ -26961,12 +26967,6 @@ type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsValu
 type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsValueSub2 struct {
 	Kind string `json:"kind"`
 	Text string `json:"text"`
-}
-
-type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSplit struct {
-	Go    string `json:"go"`
-	Desk  string `json:"desk"`
-	Words []any  `json:"words"`
 }
 
 type ScanningSessionsDevicesUpdateResult = ScanningDevice

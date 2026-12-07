@@ -20049,17 +20049,17 @@ export type ScanSetupsCreateParams = {
         }>;
         posters?: Array<string>;
         verdict?: {
-          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
-          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          style?: "v1" | "v2" | "v3" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "text";
           arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
           fill?: "wash" | "sheet";
           glyphSize?: "normal" | "hero";
           caps?: boolean;
-          split?: {
-            go: "left" | "right" | "top" | "bottom";
-            desk: "left" | "right" | "top" | "bottom";
-            words: [string, string];
+          route?: {
+            arrow: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
           };
+          routeStyle?: "arrow" | "rail";
           slots?: {
             in?: {
               word?: string;
@@ -20400,17 +20400,17 @@ export type ScanSetupsUpdateParams = {
         }>;
         posters?: Array<string>;
         verdict?: {
-          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
-          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          style?: "v1" | "v2" | "v3" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "text";
           arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
           fill?: "wash" | "sheet";
           glyphSize?: "normal" | "hero";
           caps?: boolean;
-          split?: {
-            go: "left" | "right" | "top" | "bottom";
-            desk: "left" | "right" | "top" | "bottom";
-            words: [string, string];
+          route?: {
+            arrow: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
           };
+          routeStyle?: "arrow" | "rail";
           slots?: {
             in?: {
               word?: string;
@@ -21535,17 +21535,17 @@ export type ScannersCreateParams = {
         }>;
         posters?: Array<string>;
         verdict?: {
-          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
-          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          style?: "v1" | "v2" | "v3" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "text";
           arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
           fill?: "wash" | "sheet";
           glyphSize?: "normal" | "hero";
           caps?: boolean;
-          split?: {
-            go: "left" | "right" | "top" | "bottom";
-            desk: "left" | "right" | "top" | "bottom";
-            words: [string, string];
+          route?: {
+            arrow: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
           };
+          routeStyle?: "arrow" | "rail";
           slots?: {
             in?: {
               word?: string;
@@ -21776,17 +21776,17 @@ export type ScannersUpdateParams = {
         }>;
         posters?: Array<string>;
         verdict?: {
-          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
-          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          style?: "v1" | "v2" | "v3" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "text";
           arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
           fill?: "wash" | "sheet";
           glyphSize?: "normal" | "hero";
           caps?: boolean;
-          split?: {
-            go: "left" | "right" | "top" | "bottom";
-            desk: "left" | "right" | "top" | "bottom";
-            words: [string, string];
+          route?: {
+            arrow: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
           };
+          routeStyle?: "arrow" | "rail";
           slots?: {
             in?: {
               word?: string;
@@ -22567,17 +22567,17 @@ export type ScanningSessionsDevicesCreateParams = {
         }>;
         posters?: Array<string>;
         verdict?: {
-          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
-          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          style?: "v1" | "v2" | "v3" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "text";
           arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
           fill?: "wash" | "sheet";
           glyphSize?: "normal" | "hero";
           caps?: boolean;
-          split?: {
-            go: "left" | "right" | "top" | "bottom";
-            desk: "left" | "right" | "top" | "bottom";
-            words: [string, string];
+          route?: {
+            arrow: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
           };
+          routeStyle?: "arrow" | "rail";
           slots?: {
             in?: {
               word?: string;
@@ -23035,17 +23035,17 @@ export type ScanningSessionsDevicesUpdateParams = {
         }>;
         posters?: Array<string>;
         verdict?: {
-          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
-          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          style?: "v1" | "v2" | "v3" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "text";
           arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
           fill?: "wash" | "sheet";
           glyphSize?: "normal" | "hero";
           caps?: boolean;
-          split?: {
-            go: "left" | "right" | "top" | "bottom";
-            desk: "left" | "right" | "top" | "bottom";
-            words: [string, string];
+          route?: {
+            arrow: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
           };
+          routeStyle?: "arrow" | "rail";
           slots?: {
             in?: {
               word?: string;

@@ -81,16 +81,6 @@ export const CUSTOMER_VERDICT_COPY = {
     left: 'Go left',
     right: 'Go right',
   },
-  v4: {
-    in: 'Go left',
-    out: 'Exit',
-    desk: 'Go right',
-    hold: 'One moment',
-    left: 'Go left',
-    right: 'Go right',
-    entry: 'Entry',
-    deskLane: 'Desk',
-  },
   v5: {
     in: 'Welcome, {name}',
     inAnon: 'Welcome',
