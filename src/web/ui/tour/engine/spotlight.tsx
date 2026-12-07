@@ -19,11 +19,8 @@ const grow = (b: Box): Box => ({
 });
 
 const openPopover = (el: HTMLDivElement | null) => {
-  try {
-    el?.showPopover?.();
-  } catch {
-    // Already open, or no popover support: the ring still shows under any dialog.
-  }
+  // Showing an open popover throws, and so does a browser without popovers.
+  if (el?.showPopover && !el.matches(':popover-open')) el.showPopover();
 };
 
 /**

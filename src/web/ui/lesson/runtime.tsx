@@ -4,6 +4,12 @@ import { type MutableRefObject, useEffect, useRef, useState } from 'react';
 import { ENTITY_ADAPTERS } from '../../../generated/lesson-adapters.ts';
 import { LESSON_LOADERS } from '../../../generated/tour-loaders.ts';
 import type { LessonContext, SetLessonProgress } from '../../../shared/contracts/tours.ts';
+import {
+  couldNotRemove,
+  discarded as discardedCopy,
+  kept as keptCopy,
+  REHEARSAL_COPY,
+} from '../../../shared/copy/rehearsal.ts';
 import type { LessonDefinition } from '../../../shared/tours/lesson-types.ts';
 import { toast } from '../toaster.tsx';
 import { Spotlight } from '../tour/engine/spotlight.tsx';
@@ -40,6 +46,8 @@ export interface LessonRuntimeProps {
   where: Where;
   control: MutableRefObject<LessonControl | null>;
   startLesson(id: string): void;
+  /** Closes the Rehearsal menu, so it never sits over the finish card. */
+  closeMenu(): void;
   onEnd(nonce: number): void;
 }
 
@@ -73,6 +81,7 @@ export function LessonRuntime({
   where,
   control,
   startLesson,
+  closeMenu,
   onEnd,
 }: LessonRuntimeProps) {
   const router = useRouter();
@@ -80,8 +89,8 @@ export function LessonRuntime({
   const save = useSetLessonProgress();
   const [engine, setEngine] = useState<LessonEngine | null>(null);
   const [ring, setRing] = useState<Box | null>(null);
-  const latest = useRef({ save, startLesson, onEnd, where, orgId });
-  latest.current = { save, startLesson, onEnd, where, orgId };
+  const latest = useRef({ save, startLesson, closeMenu, onEnd, where, orgId });
+  latest.current = { save, startLesson, closeMenu, onEnd, where, orgId };
   const ringTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: a lesson starts once per request; the rest is read from `latest`
@@ -89,6 +98,13 @@ export function LessonRuntime({
     let alive = true;
     let eng: LessonEngine | null = null;
     const load = LESSON_LOADERS[request.lessonId as keyof typeof LESSON_LOADERS];
+    let kitToasted = false;
+    const failKit = (err: unknown) => {
+      warn('lessons.kit_failed', err);
+      if (!alive || kitToasted) return;
+      kitToasted = true;
+      toast.error(err, REHEARSAL_COPY.kitFailed);
+    };
     const fail = (err: unknown, title: string) => {
       if (!alive) return;
       toast.error(err, title);
@@ -103,7 +119,7 @@ export function LessonRuntime({
       } catch (err) {
         // biome-ignore lint/suspicious/noConsole: the web has no client log; this is the one stable code
         console.error('lessons.load_failed', request.lessonId, err);
-        return fail(err, 'Could not start the lesson');
+        return fail(err, REHEARSAL_COPY.startFailed);
       }
       const kit: Record<string, string> = {};
       const need = async (chapter: number) => {
@@ -115,7 +131,7 @@ export function LessonRuntime({
       try {
         await need(request.resume?.chapter ?? 0);
       } catch (err) {
-        return fail(err, 'Could not set up the practice items');
+        return fail(err, REHEARSAL_COPY.kitFailed);
       }
       if (!alive) return;
       const current = (): RouteRef => {
@@ -130,15 +146,14 @@ export function LessonRuntime({
           current,
           subscribe: (l) => router.subscribe('onResolved', l),
         },
-        // A person who chose this lesson runs it even if its marker still stands (a dev build lists it).
-        isBlocked: (until) =>
-          until !== undefined && until === def.blockedUntil ? false : blockedNow(until),
+        // A dev build lists blocked lessons, so it runs them.
+        isBlocked: (until) => (import.meta.env.DEV ? false : blockedNow(until)),
         kit: () => kit,
         save: (id: string, next: SetLessonProgress) => {
           latest.current.save(id, next);
           // The chapter just entered, and the one after it, so a step never waits for its pieces.
-          void need(next.chapter + 1).catch((err) => warn('lessons.kit_failed', err));
-          void need(next.chapter).catch((err) => warn('lessons.kit_failed', err));
+          void need(next.chapter + 1).catch((err) => failKit(err));
+          void need(next.chapter).catch((err) => failKit(err));
         },
         upNext: (id) => {
           const next = nextInPath(id, availableLessons(latest.current.where));
@@ -159,8 +174,8 @@ export function LessonRuntime({
           const org = latest.current.orgId;
           if (!org) return;
           keepMade(org, id).then(
-            ({ kept }) => toast.success(kept === 1 ? 'Kept 1 item' : `Kept ${kept} items`),
-            (err) => toast.error(err, 'Could not keep the items'),
+            ({ kept }) => toast.success(keptCopy(kept)),
+            (err) => toast.error(err, REHEARSAL_COPY.keepFailed),
           );
         },
         onDiscard: (id) => {
@@ -170,13 +185,11 @@ export function LessonRuntime({
             (res) =>
               res.failed.length > 0
                 ? toast.error(
-                    new Error(`${res.failed.length} could not be removed`),
-                    'Some items stayed',
+                    new Error(couldNotRemove(res.failed.length)),
+                    REHEARSAL_COPY.someStayed,
                   )
-                : toast.success(
-                    res.discarded === 1 ? 'Discarded 1 item' : `Discarded ${res.discarded} items`,
-                  ),
-            (err) => toast.error(err, 'Could not discard the items'),
+                : toast.success(discardedCopy(res.discarded)),
+            (err) => toast.error(err, REHEARSAL_COPY.discardFailed),
           );
         },
         onStartNext: (_id, nextId) => {
@@ -209,6 +222,7 @@ export function LessonRuntime({
   useEffect(() => {
     if (!engine) return;
     let seen = false;
+    let finishedSeen = false;
     let at: string | null = null;
     const sync = () => {
       const v = engine.getSnapshot();
@@ -219,6 +233,10 @@ export function LessonRuntime({
         return;
       }
       seen = true;
+      if (v.phase === 'finished' && !finishedSeen) {
+        finishedSeen = true;
+        latest.current.closeMenu();
+      }
       const step = v.step ? { n: v.step.n, of: v.step.of, title: v.step.title } : null;
       setDock({ active: v.lessonId, step });
       if (v.step?.id !== at) {

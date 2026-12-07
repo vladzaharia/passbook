@@ -217,6 +217,12 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
     emit();
   }
 
+  function endLesson() {
+    if (def && state.phase !== 'idle' && state.phase !== 'finished')
+      deps.save(def.id, rowAt(def, context, state, 'dismissed', state.chapter, state.step));
+    reset();
+  }
+
   return {
     subscribe(listener) {
       listeners.add(listener);
@@ -235,11 +241,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
         settle();
       }
     },
-    end() {
-      if (def && state.phase !== 'idle' && state.phase !== 'finished')
-        deps.save(def.id, rowAt(def, context, state, 'dismissed', state.chapter, state.step));
-      reset();
-    },
+    end: endLesson,
     stop: reset,
     actions: {
       showMe() {
@@ -288,6 +290,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
         if (def) deps.onDiscard?.(def.id);
         reset();
       },
+      end: endLesson,
       startNext() {
         if (def) deps.onStartNext?.(def.id, deps.upNext?.(def.id)?.id ?? null);
         reset();
