@@ -54,7 +54,7 @@ export function ScanStory({ kind }: { kind: 'scanner' | 'operator' }) {
             presets={SETUP_PRESETS.map((label) => ({
               id: label.toLowerCase().replace(' ', '_'),
               label,
-              preview: () => <span className="block p-2 text-xs text-fg-muted">{label}</span>,
+              summary: 'Look up, camera, network',
               replaces: [
                 { key: 'lookUp', label: 'Look up' },
                 { key: 'camera', label: 'Camera' },
@@ -137,8 +137,7 @@ export function ScanStory({ kind }: { kind: 'scanner' | 'operator' }) {
                 key: 'direction',
                 label: 'Track in/out',
                 source: 'org',
-                control: <Input aria-label="Track in/out" defaultValue="Both" />,
-                error: 'Track in/out is not allowed for a lobby.',
+                control: <Input aria-label="Track in/out" defaultValue="In only" />,
               },
               {
                 key: 'approvals',

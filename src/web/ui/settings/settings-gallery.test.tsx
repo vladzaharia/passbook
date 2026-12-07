@@ -79,9 +79,9 @@ describe('PresetGallery', () => {
 
   it('reserves the diff row, so picking moves nothing below', () => {
     gallery();
-    expect(document.querySelector('[data-diff-slot]')).toHaveClass('min-h-14');
+    expect(document.querySelector('[data-diff-slot]')).toHaveClass('min-h-11');
     fireEvent.click(radios()[2] as HTMLElement);
-    expect(document.querySelector('[data-diff-slot]')).toHaveClass('min-h-14');
+    expect(document.querySelector('[data-diff-slot]')).toHaveClass('min-h-11');
   });
 
   it('offers Apply again for the preset in use once it is edited, not before', () => {

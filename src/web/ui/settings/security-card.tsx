@@ -80,8 +80,8 @@ function SecurityRow({ row }: { row: SecurityRowSpec }) {
 
 /**
  * Outside the sheet, with its own Save. It takes no preset, no Override and no Reset: a preset can
- * never reach it, because it has no props that carry one. The footer's height is reserved, so the
- * card does not grow when the first edit shows Discard and Save.
+ * never reach it, because it has no props that carry one. Discard and Save sit in the header, whose
+ * height is fixed, so the card never grows on the first edit.
  */
 export function SecurityCard({
   title,
@@ -95,24 +95,26 @@ export function SecurityCard({
 }: SecurityCardProps) {
   return (
     <Card data-security-card>
-      <CardHeader title={title} />
+      <CardHeader
+        title={title}
+        actions={
+          dirty ? (
+            <>
+              <Button variant="ghost" size="sm" onClick={onDiscard} disabled={saving}>
+                {discardLabel}
+              </Button>
+              <Button variant="primary" size="sm" onClick={onSave} loading={saving}>
+                {saveLabel}
+              </Button>
+            </>
+          ) : null
+        }
+      />
       <CardBody className="flex flex-col p-4">
         <div className="flex flex-col divide-y divide-border">
           {rows.map((row) => (
             <SecurityRow key={row.key} row={row} />
           ))}
-        </div>
-        <div className="flex min-h-12 items-end justify-end gap-2 pt-4" data-security-footer>
-          {dirty ? (
-            <>
-              <Button variant="ghost" onClick={onDiscard} disabled={saving}>
-                {discardLabel}
-              </Button>
-              <Button variant="primary" onClick={onSave} loading={saving}>
-                {saveLabel}
-              </Button>
-            </>
-          ) : null}
         </div>
       </CardBody>
     </Card>

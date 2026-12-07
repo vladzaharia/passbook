@@ -11,7 +11,9 @@ export interface PresetCardSpec {
   /** A use-based name from copy: "Door", "Front desk". No subtitle. */
   label: string;
   /** The kind's real exported preview, fed the fixed sample, in the chosen verdict state. */
-  preview: (outcome: string) => ReactNode;
+  preview?: (outcome: string) => ReactNode;
+  /** One line under the name when there is no preview: a compact text card. */
+  summary?: string;
   /** The groups applying it replaces. Security groups are dropped by the kit. */
   replaces: readonly { key: string; label: string; security?: SecurityRule | 'unknown' }[];
 }
@@ -110,9 +112,11 @@ export function PresetGallery({
                   : 'border-border-strong hover:border-fg-muted',
               )}
             >
-              <span className="pointer-events-none block aspect-video overflow-hidden rounded-md border border-border bg-surface-sunken">
-                {preset.preview(outcome)}
-              </span>
+              {preset.preview ? (
+                <span className="pointer-events-none block aspect-video overflow-hidden rounded-md border border-border bg-surface-sunken">
+                  {preset.preview(outcome)}
+                </span>
+              ) : null}
               <span className="flex min-h-6 items-center justify-between gap-2 text-sm font-medium text-fg-strong">
                 <span className="truncate">{preset.label}</span>
                 {current?.id === preset.id ? (
@@ -122,12 +126,15 @@ export function PresetGallery({
                   />
                 ) : null}
               </span>
+              {preset.preview ? null : (
+                <span className="line-clamp-1 min-h-5 text-xs text-fg-muted">{preset.summary}</span>
+              )}
             </div>
           );
         })}
       </div>
       {/* The diff row's height is reserved, so picking a card moves nothing below the grid. */}
-      <div className="min-h-14" data-diff-slot>
+      <div className="min-h-11" data-diff-slot>
         {pending && (current?.id !== pending.id || current?.edited) ? (
           // biome-ignore lint/a11y/useSemanticElements: an inline diff row, not a form fieldset
           <div

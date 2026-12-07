@@ -197,15 +197,13 @@ describe('SecurityCard rows', () => {
     );
   });
 
-  it('reserves the footer and shows Discard and Save only when dirty', () => {
+  it('shows Discard and Save only when dirty', () => {
     const { rerender } = render(
       <SecurityCard title="S" rows={[]} dirty={false} onSave={noop} onDiscard={noop} />,
     );
-    expect(document.querySelector('[data-security-footer]')).toHaveClass('min-h-12');
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
     rerender(<SecurityCard title="S" rows={[]} dirty onSave={noop} onDiscard={noop} />);
     expect(screen.getByRole('button', { name: 'Save' })).toBeVisible();
-    expect(document.querySelector('[data-security-footer]')).toHaveClass('min-h-12');
   });
 });
 

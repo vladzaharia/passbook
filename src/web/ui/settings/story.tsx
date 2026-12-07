@@ -154,6 +154,13 @@ export function SettingsKitStory({ narrow = false }: { narrow?: boolean }) {
                   { label: 'Exit', value: 'Manager', sources: ['session'], rule: 'strictest' },
                 ],
               },
+              {
+                key: 'direction',
+                label: 'Track in/out',
+                source: 'org',
+                control: <Input aria-label="Track in/out" defaultValue="Both" />,
+                error: 'Track in/out is not allowed for a lobby.',
+              },
             ]}
             dirty={false}
             onSave={() => {}}
