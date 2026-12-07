@@ -7,6 +7,7 @@ import '../../../../lib/test-utils.tsx';
 import { sampleDoc } from '../fixtures.ts';
 import type { Editor } from '../shared/outline/outline-ui.tsx';
 import { scanIssues } from './document.ts';
+import { scanIssueTarget } from './scan-issue-target.ts';
 import { VerdictWords, withVerdictSlot } from './verdict-words.tsx';
 
 const base = ScanDisplayDocSchema.parse({ v: 1, header: {} });
@@ -78,5 +79,11 @@ describe('verdict words group', () => {
     const again = ScanDisplayDocSchema.parse(JSON.parse(JSON.stringify(ok)));
     expect(again.customer).toEqual(ok.customer);
     expect(again.customer?.verdict?.in?.word).toBe('Welcome');
+  });
+
+  it('points a verdict word issue at the Customer screen section', () => {
+    expect(scanIssueTarget(base, 'scan.display.customer.verdict.in')).toBe('verdict');
+    expect(scanIssueTarget(base, 'scan.display.customer.verdict.in.sub.text')).toBe('verdict');
+    expect(scanIssueTarget(base, 'scan.display.customer.chips.0')).toBe('header');
   });
 });
