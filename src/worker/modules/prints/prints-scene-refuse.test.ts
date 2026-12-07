@@ -74,15 +74,18 @@ describe('an incomplete scene is never shipped', () => {
     ['the preview scan code', PREVIEW_SCAN_CODE],
   ])('refuses a real pass whose code is %s', async (_name, sample) => {
     for (const real of [
-      { pass, code: sample },
-      { pass: { ...pass, scanCode: sample } as typeof pass, code: sheet('x').code },
+      { code: sample, secrets: undefined },
+      {
+        code: sheet('x').code,
+        secrets: { scanCode: sample, barcodeMessages: [] },
+      },
     ]) {
       const { ctx, warn } = stub();
       const out = await renderSpecPdf(
         ctx,
-        real.pass,
+        pass,
         spec(),
-        sheet('x', { code: real.code }),
+        sheet('x', { code: real.code, ...(real.secrets ? { secrets: real.secrets } : {}) }),
         opts,
       );
       expect(out).toEqual({ refused: 'sample:code', engineFailure: false });

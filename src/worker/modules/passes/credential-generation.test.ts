@@ -8,6 +8,7 @@ import {
   makeTemplate,
   makeUser,
 } from '../../../../test/helpers/index.ts';
+import { stageLegacyScanCode } from '../../../../test/helpers/legacy-scan-code.ts';
 import { withoutTrigger } from '../../../../test/helpers/triggers.ts';
 import {
   credentialAad,
@@ -16,7 +17,7 @@ import {
   loadKekRing,
 } from '../../platform/crypto.ts';
 import { batch, first, run, stmt } from '../../platform/db.ts';
-import { sha256Hex, toBase32 } from '../../platform/ids.ts';
+import { sha256Hex } from '../../platform/ids.ts';
 import { setupSamsungCallbacks } from '../wallet-providers/callbacks-test-fixtures.ts';
 import { ensureCredentialRefKeyset } from './credential-keyset.ts';
 import { credentialTombstoneRef } from './credential-tombstones.ts';
@@ -125,6 +126,11 @@ async function start(db: D1Database, passId: string, now: number) {
   return id;
 }
 
+const randomDigest = () =>
+  [...crypto.getRandomValues(new Uint8Array(32))]
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+
 /** One artifact/credential update followed by completion in the same D1 transaction. */
 function finishStatements(db: D1Database, passId: string, transferId: string, now: number) {
   return [
@@ -135,7 +141,7 @@ function finishStatements(db: D1Database, passId: string, transferId: string, no
       [
         crypto.randomUUID(),
         `h1:${crypto.randomUUID()}`,
-        toBase32(crypto.getRandomValues(new Uint8Array(16))),
+        randomDigest(),
         'new-holder@example.test',
         `passes/${passId}/${crypto.randomUUID()}.pkpass`,
         now,
@@ -232,13 +238,15 @@ describe('0042 credential and lifecycle generations', () => {
       ).rejects.toThrow(/credential transfer required/);
     }
     // Old passes may receive their very first scan code without becoming a new holder.
-    await run(db, 'UPDATE passes SET scan_code = ? WHERE id = ?', [
-      'BACKFILLEDCODEABCDEFGHIJKL',
-      pass.id,
-    ]);
+    await stageLegacyScanCode(db, 'UPDATE passes SET scan_code = NULL WHERE id = ?', [pass.id]);
+    const backfilled = await sha256Hex('BACKFILLEDCODEABCDEFGHIJKL');
+    await run(db, 'UPDATE passes SET scan_code = ? WHERE id = ?', [backfilled, pass.id]);
     expect((await snapshot(db, pass.id)).credential_generation).toBe(before.credential_generation);
     await expect(
-      run(db, 'UPDATE passes SET scan_code = ? WHERE id = ?', ['REPLACEMENT', pass.id]),
+      run(db, 'UPDATE passes SET scan_code = ? WHERE id = ?', [
+        await sha256Hex('REPLACEMENT'),
+        pass.id,
+      ]),
     ).rejects.toThrow(/credential transfer required/);
     await expect(
       run(db, 'UPDATE passes SET scan_code = NULL WHERE id = ?', [pass.id]),
@@ -249,7 +257,7 @@ describe('0042 credential and lifecycle generations', () => {
       [pass.id],
     );
     expect(await snapshot(db, pass.id)).toMatchObject({
-      scan_code: 'BACKFILLEDCODEABCDEFGHIJKL',
+      scan_code: backfilled,
       credential_generation: before.credential_generation,
       holder_email: before.holder_email,
     });
@@ -816,11 +824,14 @@ describe('0042 pending transfer snapshots', () => {
 
   it('retains scoped keyed tombstones and rejects changes, deletion and replacement', async () => {
     const { db, pass, org, f } = await fixture();
-    const oldCode = 'A'.repeat(26);
-    await run(db, 'UPDATE passes SET scan_code = ? WHERE id = ?', [oldCode, pass.id]);
+    const oldDigest = await sha256Hex('A'.repeat(26));
+    await stageLegacyScanCode(db, 'UPDATE passes SET scan_code = ? WHERE id = ?', [
+      oldDigest,
+      pass.id,
+    ]);
     const before = await snapshot(db, pass.id);
     const transferId = await start(db, pass.id, f.clock.now());
-    const hash = await credentialTombstoneRef(f.env, org.id, 'live', await sha256Hex(oldCode));
+    const hash = await credentialTombstoneRef(f.env, org.id, 'live', oldDigest);
     const insert = `INSERT INTO pass_credential_tombstones
       (pass_id, org_id, mode, credential_generation, credential_kind, credential_hash, retired_at)
       VALUES (?, ?, 'live', ?, 'scan_code', ?, ?)`;

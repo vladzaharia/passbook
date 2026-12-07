@@ -6,6 +6,8 @@ import {
   credentialRefKeysetCommitment,
   requireCredentialRefKeyset,
 } from '../passes/credential-keyset.ts';
+import { sealScanCode } from '../passes/scan-code-seal.ts';
+import { revealedCode } from '../scan/scan-code-test-fixtures.ts';
 import { issueWalletOffer, listWalletOffers, redeemSamsungOffer } from './offers.ts';
 import { captureOfferContext, offerPassSnapshot } from './offers-snapshot.ts';
 import { setupWalletOfferKit } from './offers-test-fixtures.ts';
@@ -266,6 +268,12 @@ describe('native offer authority fences', () => {
     };
     const nextCtx = { ...f.kit.ctx, env: nextEnv };
     const nextCommitment = await credentialRefKeysetCommitment(nextEnv);
+    const sealed = await sealScanCode(
+      nextEnv,
+      await revealedCode(f.kit, f.pass.id),
+      f.pass.id,
+      f.kit.org.id,
+    );
     expect(nextCommitment).not.toBe(f.credentialKeysetCommitment);
     try {
       await replaceTestKeyset(db, null);
@@ -288,6 +296,18 @@ describe('native offer authority fences', () => {
       await expect(offerPassSnapshot(f.kit.ctx, f.pass.id)).rejects.toMatchObject({
         code: 'CREDENTIAL_REF_KEYSET_UNAVAILABLE',
       });
+      await db
+        .prepare(
+          'UPDATE pass_scan_code_seals SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ? WHERE pass_id = ?',
+        )
+        .bind(
+          sealed.envelope.kekVersion,
+          sealed.envelope.iv,
+          sealed.envelope.wrappedDek,
+          sealed.envelope.ciphertext,
+          f.pass.id,
+        )
+        .run();
       expect(await offerPassSnapshot(nextCtx, f.pass.id)).not.toBeNull();
       expect(await current()).toBe(false);
       expect(await current({ ...offer, deliver: true })).toBe(false);

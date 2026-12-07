@@ -471,7 +471,7 @@ describe('wallet provider operation fences', () => {
         id: 'pass-1',
         orgId: 'org-1',
         mode: 'live',
-        scanCode: 'a'.repeat(64),
+        scanCodeDigest: 'a'.repeat(64),
       });
       mocks.passJson.mockResolvedValue('{"barcodes":[{"message":"[[pb-scan-code]]"}]}');
       await runWalletProviderOperation(ctx, operation);

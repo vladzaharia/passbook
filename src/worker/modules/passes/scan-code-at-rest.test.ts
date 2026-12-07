@@ -24,8 +24,9 @@ afterEach(() => {
 });
 
 describe('scan code at rest, redaction off', () => {
-  it('passes the code and the JSON through', async () => {
-    expect(await scanCodeDigest(CODE)).toBe(CODE);
+  it('digests the code and passes the JSON through', async () => {
+    setAtRest({ redact: false });
+    expect(await scanCodeDigest(CODE)).toBe(await sha256Hex(CODE));
     expect(toStoredPassJson(json, CODE)).toBe(json);
     expect(openPassJson(json, CODE)).toBe(json);
     expect(await rosterHashOfColumn(CODE)).toBe((await sha256Hex(CODE)).slice(0, 32));
