@@ -115,7 +115,7 @@ describe('GET /scan/kiosk/config', () => {
     const config = async (agreementIds: string[]) => {
       const k = await pairKiosk(kit, templateId, {
         entries,
-        walkIn: { ...walkIn, agreementIds },
+        walkIn: { ...walkIn, fields: [...walkIn.fields], agreementIds },
       });
       const res = await send('GET', '/kiosk/config', k.headers);
       expect(res.status, await res.clone().text()).toBe(200);

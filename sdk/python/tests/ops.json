@@ -18746,10 +18746,7 @@
    }
   ],
   "query": [],
-  "body": {
-   "title": "x",
-   "body": "x"
-  },
+  "body": {},
   "binary": false,
   "idempotent": false,
   "raw": false,

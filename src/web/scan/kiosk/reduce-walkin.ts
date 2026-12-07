@@ -195,10 +195,10 @@ export function reduceWalkin(s: KioskState, e: KioskEvent): Step {
       return w.failed
         ? keep(s)
         : w.picker
-        ? at(s, { ...w, picker: null })
-        : w.i === 0
-          ? keep(s)
-          : at(s, { ...w, i: w.i - 1 });
+          ? at(s, { ...w, picker: null })
+          : w.i === 0
+            ? keep(s)
+            : at(s, { ...w, i: w.i - 1 });
     case 'walkInJump':
       return !w.failed && w.i === lastStep(cfg) && e.i >= 0 && e.i < lastStep(cfg)
         ? at(s, { ...w, i: e.i })

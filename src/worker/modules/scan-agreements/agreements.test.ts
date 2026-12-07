@@ -5,8 +5,8 @@ import type { Agreement, AgreementVersion } from '../../../shared/contracts/scan
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { createAuthStores } from '../../stores.ts';
-import { scanningSessionsFixture } from '../scan/scanning-sessions-test-fixtures.ts';
 import { pairKiosk } from '../kiosk/lookup-test-fixtures.ts';
+import { scanningSessionsFixture } from '../scan/scanning-sessions-test-fixtures.ts';
 import { grantScanMembership } from '../scan/test-kit.ts';
 
 const fixture = scanningSessionsFixture();
@@ -415,7 +415,9 @@ describe('agreements: edits and limits', () => {
       'AGREEMENT_IN_USE',
     );
     const other = await create();
-    const archived = await fixture.call('PATCH', `/scan-agreements/${other.id}`, { archived: true });
+    const archived = await fixture.call('PATCH', `/scan-agreements/${other.id}`, {
+      archived: true,
+    });
     expect(archived.status).toBe(200);
   });
 });

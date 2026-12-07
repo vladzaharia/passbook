@@ -22311,8 +22311,8 @@ class ScanAgreementsUpdateResponse(_Model):
     current: _Dict[str, _Any] | None
 
 class ScanAgreementsUpdateVersionParams(_Model):
-    title: str
-    body: str
+    title: str | None = None
+    body: str | None = None
     requiresReaccept: bool | None = None
 
 class ScanAgreementsUpdateVersionResponse(_Model):

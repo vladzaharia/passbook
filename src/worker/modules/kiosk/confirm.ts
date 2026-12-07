@@ -13,7 +13,12 @@ import { cancelAdmitOnAct, spendHandles } from './handles.ts';
 import { notifyHost } from './host-notice.ts';
 import { greetName } from './lookup.ts';
 import { withFloor } from './lookup-floor.ts';
-import { confirmOffered, kioskSettingsOf, requireInOut, requireSelfCheckIn } from './lookup-gate.ts';
+import {
+  confirmOffered,
+  kioskSettingsOf,
+  requireInOut,
+  requireSelfCheckIn,
+} from './lookup-gate.ts';
 import type { HandlePurpose, UsedHandle } from './repo-handles.ts';
 import { passRowsByIds } from './repo-lookup.ts';
 

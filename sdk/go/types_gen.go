@@ -22136,9 +22136,9 @@ type ScanAgreementsUpdateResult = ScanAgreementsUpdateResponse
 type ScanAgreementsUpdateVersionBody = ScanAgreementsUpdateVersionParams
 
 type ScanAgreementsUpdateVersionParams struct {
-	Title            string `json:"title"`
-	Body             string `json:"body"`
-	RequiresReaccept *bool  `json:"requiresReaccept,omitempty"`
+	Title            *string `json:"title,omitempty"`
+	Body             *string `json:"body,omitempty"`
+	RequiresReaccept *bool   `json:"requiresReaccept,omitempty"`
 }
 
 type ScanAgreementsUpdateVersionResponse struct {

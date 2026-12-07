@@ -293,7 +293,9 @@ export function kioskWalkIn(ctx: ServiceContext, actor: ScanActor, body: Body): 
     if (stored.screen !== 'welcome') return KioskViewSchema.parse(stored);
     // The guest's own request, replays included, supplies the name and the masked address.
     const masked =
-      passId && config.handoff !== 'qr' ? maskEmail(strictEmail(body.details.email) ?? '') : undefined;
+      passId && config.handoff !== 'qr'
+        ? maskEmail(strictEmail(body.details.email) ?? '')
+        : undefined;
     const host = body.hostId ? await hostFirstName(ctx, actor, body.hostId) : null;
     const view = KioskViewSchema.parse({
       ...stored,

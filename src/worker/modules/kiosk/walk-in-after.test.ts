@@ -276,7 +276,11 @@ describe('the stored replay answer', () => {
     const paired = await fx.pair([], {}, { handoff: 'email' });
     const b = fx.body({ acceptances: [] });
     const first = (await (await post(b, paired)).json()) as Record<string, unknown>;
-    expect(first).toMatchObject({ screen: 'welcome', greet: 'Zelda', maskedEmail: 'z•••@e•••.com' });
+    expect(first).toMatchObject({
+      screen: 'welcome',
+      greet: 'Zelda',
+      maskedEmail: 'z•••@e•••.com',
+    });
     const rows = await all<{ body: string }>(
       fx.kit.env.DB,
       'SELECT body FROM idempotent_requests WHERE key = ?',
@@ -286,6 +290,10 @@ describe('the stored replay answer', () => {
     const stored = rows[0]?.body ?? '';
     expect(stored).not.toMatch(/Zelda|z•••|example/i);
     const again = (await (await post(b, paired)).json()) as Record<string, unknown>;
-    expect(again).toMatchObject({ screen: 'welcome', greet: 'Zelda', maskedEmail: 'z•••@e•••.com' });
+    expect(again).toMatchObject({
+      screen: 'welcome',
+      greet: 'Zelda',
+      maskedEmail: 'z•••@e•••.com',
+    });
   });
 });
