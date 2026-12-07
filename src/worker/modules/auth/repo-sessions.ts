@@ -3,32 +3,12 @@ import type { SqlValue } from '../../platform/db.ts';
 import { all, batch, first, run, stmt } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmtWhere } from '../audit/repo.ts';
-import type { JobRow } from '../nfc/repo-tag-jobs.ts';
+import { liveJobsOfStaffLink, type RevokedJob, type SessionRow } from './repo-sessions-read.ts';
 
 type Db = D1Database;
-export type RevokedJob = Pick<JobRow, 'id' | 'orgId' | 'mode' | 'scannerId' | 'kind' | 'state'>;
 
-export interface SessionRow {
-  id_hash: string;
-  user_id: string;
-  amr: Amr;
-  auth_time: number | null;
-  roles: string;
-  csrf_secret: string;
-  created_at: number;
-  last_seen_at: number;
-  idle_expires_at: number;
-  expires_at: number;
-  revoked_at: number | null;
-  ip_prefix: string | null;
-  user_agent: string | null;
-  /** `web` or `app`: where the session was made (`lifetimeFor`). */
-  client: 'web' | 'app';
-  user_status: 'active' | 'disabled';
-  /** `auth.consoleEmailUntil` for an email session of a user in `console_email_grace`; null otherwise. */
-  console_until: number | null;
-}
-
+export type { RevokedJob, SessionRow } from './repo-sessions-read.ts';
+export { listLiveSessions, listRecentSessions } from './repo-sessions-read.ts';
 export const getSession = (db: Db, idHash: string) =>
   first<SessionRow>(
     db,
@@ -46,7 +26,7 @@ export async function insertSession(
   s: {
     idHash: string;
     userId: string;
-    amr: Amr;
+    amr: Exclude<Amr, 'org_sso'>;
     authTime?: number | null;
     roles: string[];
     csrfSecret: string;
@@ -180,23 +160,6 @@ export async function revokeMagicLinkSessions(
 export const endAdminAccess = (db: Db, userId: string) =>
   run(db, 'UPDATE users SET access_revision = access_revision + 1 WHERE id = ?', [userId]);
 
-export const listLiveSessions = (db: Db, userId: string, now: number) =>
-  all<SessionRow>(
-    db,
-    `SELECT s.*, 'active' AS user_status FROM sessions s
-     WHERE s.user_id = ? AND s.revoked_at IS NULL AND s.expires_at > ? AND s.idle_expires_at > ?
-     ORDER BY s.last_seen_at DESC LIMIT 100`,
-    [userId, now, now],
-  );
-
-export const listRecentSessions = (db: Db, userId: string, limit = 20) =>
-  all<SessionRow>(
-    db,
-    `SELECT s.*, 'active' AS user_status FROM sessions s WHERE s.user_id = ?
-     ORDER BY s.created_at DESC LIMIT ?`,
-    [userId, limit],
-  );
-
 /** Ends break-glass session rows (created before `before`, or all), so SQL-side liveness checks and Workbench tokens end with them. */
 export async function revokeBreakglassSessions(
   db: D1Database,
@@ -208,33 +171,6 @@ export async function revokeBreakglassSessions(
     "UPDATE sessions SET revoked_at = ? WHERE amr = 'breakglass' AND revoked_at IS NULL AND created_at < ?",
     [now, before],
   );
-}
-
-/** The live jobs of the unrevoked devices a staff member's link holds. */
-export async function liveJobsOfStaffLink(db: Db, userId: string): Promise<RevokedJob[]> {
-  const rows = await all<{
-    id: string;
-    org_id: string;
-    mode: RevokedJob['mode'];
-    scanner_id: string;
-    kind: RevokedJob['kind'];
-    state: RevokedJob['state'];
-  }>(
-    db,
-    `SELECT j.id, j.org_id, j.mode, j.scanner_id, j.kind, j.state FROM nfc_tag_jobs j
-     WHERE j.state IN ('pending', 'active')
-       AND j.scanner_id IN (SELECT d.scanner_id FROM scanning_devices d JOIN scanners s ON s.id = d.scanner_id
-         WHERE d.staff_user_id = ? AND s.revoked_at IS NULL)`,
-    [userId],
-  );
-  return rows.map((r) => ({
-    id: r.id,
-    orgId: r.org_id,
-    mode: r.mode,
-    scannerId: r.scanner_id,
-    kind: r.kind,
-    state: r.state,
-  }));
 }
 
 /**
@@ -275,4 +211,98 @@ export function rawJobCancels(
       ),
     ];
   });
+}
+
+const STAFF_DEVICES =
+  'SELECT scanner_id FROM scanning_devices WHERE staff_user_id = ? AND org_id = ?';
+
+/**
+ * Ends one person's access through one org in a single batch: the live tag jobs of their staff-link scanners there
+ * (selected by subquery, so a job created meanwhile is ended too, each with its audit row), their org sign-on
+ * sessions scoped to it (the Workbench member tokens that prove through those rows end with them), the sign-in of
+ * their staff rows there and their staff-link scanners. Polaris ID rows and other orgs stay. Returns the count and
+ * the jobs ended, for the caller to ring after the commit.
+ */
+export async function revokeOrgSsoSessionRows(
+  ctx: ServiceContext,
+  userId: string,
+  orgId: string,
+  now: number,
+): Promise<{ count: number; jobs: RevokedJob[] }> {
+  const db = ctx.env.DB;
+  const pin = [userId, orgId];
+  const [, , revoked] = await batch(db, [
+    stmt(
+      db,
+      `INSERT INTO audit_log (at, org_id, actor_type, actor_id, action, target_type, target_id, request_id, detail)
+       SELECT ?, j.org_id, 'system', NULL, 'tag.job.cancelled', 'tag_job', j.id, ?,
+         json_object('jobId', j.id, 'scannerId', j.scanner_id, 'kind', j.kind, 'reason', 'DEVICE_REVOKED')
+       FROM nfc_tag_jobs j WHERE j.state IN ('pending', 'active') AND j.scanner_id IN (${STAFF_DEVICES})`,
+      [now, ctx.requestId, ...pin],
+    ),
+    stmt(
+      db,
+      `UPDATE nfc_tag_jobs SET state = 'cancelled', ended_at = ?, ended_by = 'system', error_code = 'DEVICE_REVOKED'
+       WHERE state IN ('pending', 'active') AND scanner_id IN (${STAFF_DEVICES})`,
+      [now, ...pin],
+    ),
+    stmt(
+      db,
+      `UPDATE sessions SET revoked_at = ?
+       WHERE user_id = ? AND amr = 'org_sso' AND scope_org_id = ? AND revoked_at IS NULL`,
+      [now, ...pin],
+    ),
+    stmt(
+      db,
+      'UPDATE scan_staff SET auth_bump = auth_bump + 1 WHERE user_id = ? AND org_id = ?',
+      pin,
+    ),
+    stmt(
+      db,
+      `UPDATE scanners SET revoked_at = ?, revoked_reason = 'staff_link_ended'
+       WHERE revoked_at IS NULL AND id IN (${STAFF_DEVICES})`,
+      [now, ...pin],
+    ),
+  ]);
+  const rows = await all<{
+    id: string;
+    org_id: string;
+    mode: RevokedJob['mode'];
+    scanner_id: string;
+    kind: RevokedJob['kind'];
+    state: RevokedJob['state'];
+  }>(
+    db,
+    `SELECT id, org_id, mode, scanner_id, kind, state FROM nfc_tag_jobs
+     WHERE state = 'cancelled' AND ended_at = ? AND ended_by = 'system' AND error_code = 'DEVICE_REVOKED'
+       AND scanner_id IN (${STAFF_DEVICES})`,
+    [now, ...pin],
+  );
+  const jobs = rows.map((r) => ({
+    id: r.id,
+    orgId: r.org_id,
+    mode: r.mode,
+    scannerId: r.scanner_id,
+    kind: r.kind,
+    state: r.state,
+  }));
+  return { count: revoked?.meta.changes ?? 0, jobs };
+}
+
+/**
+ * Ends every org sign-on session scoped to an org that is no longer active. For a state change whose grant cannot
+ * write sessions: it runs right after that change commits, and does nothing while the org is active.
+ */
+export async function revokeOrgScopeSessions(
+  ctx: ServiceContext,
+  orgId: string,
+  now: number,
+): Promise<void> {
+  await run(
+    ctx.env.DB,
+    `UPDATE sessions SET revoked_at = ?
+     WHERE scope_org_id = ? AND revoked_at IS NULL
+       AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = ? AND o.status <> 'active')`,
+    [now, orgId, orgId],
+  );
 }

@@ -74,6 +74,8 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   },
   inOrg('developer_invitations'),
   inOrg('cli_sessions'),
+  // Org sign-on sessions of the org; a person's other sessions are not org data.
+  { table: 'sessions', where: 'scope_org_id = ?1' },
   inOrg('api_keys'),
   inOrg('outbox'),
   inOrg('captured_emails'),
@@ -196,6 +198,8 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
     table: 'org_invitation_setups',
     where: 'invitation_id IN (SELECT id FROM org_invitations WHERE org_id = ?1)',
   },
+  inOrg('org_scim_links'),
+  inOrg('org_scim_tokens'),
   inOrg('org_memberships'),
   inOrg('org_invitations'),
   inOrg('template_release_reissues'),

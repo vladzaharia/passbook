@@ -9,8 +9,8 @@ import { devicePassPushAad } from '../workbench/device-pass-push-seal.ts';
 import type { Samsung } from './rotation-test-fixtures.ts';
 
 /**
- * A device row, a registration, a connection file key, a scanner's offline seal key and a Basic tag
- * write's password sealed under `kek1` alone, as apple/push-token-seal.ts, connections/file-crypto.ts,
+ * A device row, a registration, a connection file key, a scanner's offline seal key, a Basic tag
+ * write's password and an org SCIM token sealed under `kek1` alone, as apple/push-token-seal.ts, connections/file-crypto.ts,
  * scan/offline-seal.ts and nfc/tag-write-seal.ts seal them. The registry's AAD builders
  * open them again in the tests, so a wrong builder fails there.
  */
@@ -115,5 +115,17 @@ export async function seedSealPlaces(t: Samsung, kek1: string): Promise<void> {
       pwd.wrappedDek,
       pwd.ciphertext,
     ],
+  );
+  const scimId = kit.ctx.ids.id();
+  const scim = await encryptSecret(
+    ring,
+    'scim_seed',
+    credentialAad(scimId, kit.org.id, 'org-scim-token'),
+  );
+  await run(
+    db,
+    `INSERT INTO org_scim_tokens (id, org_id, token_hash, kek_version, iv, wrapped_dek, ciphertext, created_by, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 'system', 1)`,
+    [scimId, kit.org.id, `h-${scimId}`, scim.kekVersion, scim.iv, scim.wrappedDek, scim.ciphertext],
   );
 }
