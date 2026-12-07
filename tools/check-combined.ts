@@ -117,13 +117,9 @@ export const GROUPS: { reason: string; paths: string[] }[] = [
       'src/worker/modules/passes/*-trips.test.ts',
     ],
   },
-];
-
-/** The files each entry names, relative to the repo root; an entry that names none is returned in `missing`. */
-export function expand(groups = GROUPS, cwd = root): { files: string[]; missing: string[] } {
-  const files = new Set<string>();
-  const missing: string[] = [  {
-    reason: 'A pass code sits in no table, every emitter shows it, and the conversion moves a legacy row',
+  {
+    reason:
+      'A pass code sits in no table, every emitter shows it, and the conversion moves a legacy row',
     paths: [
       'src/worker/modules/passes/scan-code-all-tables.test.ts',
       'src/worker/modules/passes/scan-code-emitters.test.ts',
@@ -131,6 +127,11 @@ export function expand(groups = GROUPS, cwd = root): { files: string[]; missing:
     ],
   },
 ];
+
+/** The files each entry names, relative to the repo root; an entry that names none is returned in `missing`. */
+export function expand(groups = GROUPS, cwd = root): { files: string[]; missing: string[] } {
+  const files = new Set<string>();
+  const missing: string[] = [];
   for (const path of groups.flatMap((g) => g.paths)) {
     const found = globSync(path, { cwd });
     if (!found.length) missing.push(path);
