@@ -1,10 +1,11 @@
 import { ScanLine, ScanSearch } from 'lucide-react';
+import './look-ui.css';
 
 export type ScanMode = 'check-in' | 'look-up';
 
 /**
  * Two round toggles in the input bar: Check in (the camera reads) and Look up (the roster search).
- * Hidden until the identify contract lands (`canIdentify`); CF2 wires the behaviour.
+ * Shown only when the device may look up (`canIdentify`). Look up pressed is lit sky, never a verdict hue.
  */
 export function ModeToggle({
   mode,
@@ -17,7 +18,11 @@ export function ModeToggle({
 }) {
   if (!canIdentify) return null;
   return (
-    <fieldset aria-label="Mode" className="scan-mode-toggle">
+    <fieldset
+      aria-label="Mode"
+      className="scan-mode-toggle"
+      data-look={mode === 'look-up' ? '' : undefined}
+    >
       <button
         type="button"
         aria-label="Check in"

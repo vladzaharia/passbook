@@ -135,7 +135,7 @@ describe('the staff mode guard', () => {
       await run(kit.env.DB, 'DELETE FROM scan_staff WHERE org_id = ? AND id <> ?', [
         kit.org.id,
         id,
-      ]).catch(() => {});
+      ]);
       for (const [mode, usable] of MODES)
         expect(await reaches(mode), `${name} ${String(mode)}`).toBe(usable);
     });
@@ -161,5 +161,29 @@ describe(`migration ${MIGRATION}`, () => {
     await expect(
       run(kit.env.DB, 'UPDATE scan_staff SET practice = 0 WHERE id = ?', [id]),
     ).rejects.toThrow();
+  });
+
+  it('refuses an account link or a badge on a practice row', async () => {
+    const user = (await all<{ id: string }>(kit.env.DB, 'SELECT id FROM users LIMIT 1'))[0]?.id;
+    expect(user).toBeTruthy();
+    await expect(
+      run(kit.env.DB, 'UPDATE scan_staff SET user_id = ? WHERE id = ?', [user ?? '', id]),
+    ).rejects.toThrow();
+    await expect(
+      run(
+        kit.env.DB,
+        `INSERT INTO scan_staff (id,org_id,name,role,pin_hash,pin_set_at,practice,user_id,created_by,created_at,updated_at)
+         VALUES (?,?,?,'manager','x',?,1,?,?,?,?)`,
+        [`pl-${id}`, kit.org.id, 'Linked', NOW, user ?? '', user ?? '', NOW, NOW],
+      ),
+    ).rejects.toThrow();
+    await expect(
+      run(
+        kit.env.DB,
+        `INSERT INTO scan_staff_badges (id, org_id, staff_id, pass_id, mode, created_by_user_id, created_at)
+         VALUES (?, ?, ?, ?, 'test', NULL, ?)`,
+        [`bd-${id}`, kit.org.id, id, `ps-${id}`, NOW],
+      ),
+    ).rejects.toThrow(/no badge/);
   });
 });

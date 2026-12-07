@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import type { Mode } from '../../../shared/contracts/common.ts';
 import type { KioskPinLockSchema } from '../../../shared/contracts/scan-kiosk-admin.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -30,7 +31,7 @@ const MARKERS = (id: string) => [
 ];
 
 /** Which budget refuses staff sign-in now, read as the sign-in counts it (the org's local day). */
-async function lockState(ctx: ServiceContext, orgId: string, scannerId: string, mode: unknown) {
+async function lockState(ctx: ServiceContext, orgId: string, scannerId: string, mode: Mode) {
   const db = ctx.env.DB;
   const [zone, total] = await db.batch([
     orgTimeZoneStmt(db, orgId),
@@ -58,7 +59,7 @@ export async function kioskPinLock(
   ctx: ServiceContext,
   orgId: string,
   scannerId: string,
-  mode: unknown,
+  mode: Mode,
 ) {
   const { scope } = await lockState(ctx, orgId, scannerId, mode);
   return { pinLocked: scope !== null, pinLockScope: scope };
