@@ -7,7 +7,7 @@ import { readCookie } from './cookies.ts';
 import { stepUpWrongAccountPage } from './step-up-pages.ts';
 
 /** Who the browser is signed in as when a step-up starts; undefined with no live session. */
-export async function heldStepUpUser(c: Context<AppBindings>, ctx: ServiceContext) {
+export async function heldStepUpUser(c: Context<AppBindings>) {
   const held = readCookie(c, SESSION_COOKIE);
   const session = held ? await c.var.stores.sessions.resolve(held) : null;
   return session ? { userId: session.userId, amr: session.amr } : undefined;

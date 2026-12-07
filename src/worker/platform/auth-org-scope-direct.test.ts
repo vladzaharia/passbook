@@ -15,7 +15,7 @@ const scoped: SessionAuth = {
   sessionId: 's1',
   roles: ['user'],
   csrfSecret: 'c',
-  amr: 'email',
+  amr: 'magic_link',
   client: 'web',
   consoleUntil: null,
   authTime: 1,
@@ -39,7 +39,7 @@ describe('org sign-on: direct session resolvers', () => {
       const stores = { sessions: { resolve: async () => scoped } } as unknown as AuthStores;
       c.set('stores', fenceOrgSessions(c, stores));
       try {
-        await heldStepUpUser(c, {} as never);
+        await heldStepUpUser(c);
         return c.text('resolved');
       } catch {
         return c.text('refused', 403);

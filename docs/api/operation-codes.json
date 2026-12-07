@@ -618,8 +618,7 @@
   ],
   "auth post /magic/resend": [],
   "auth post /native/exchange": [
-    "NATIVE_CODE_INVALID",
-    "ORG_SSO_SCOPE"
+    "NATIVE_CODE_INVALID"
   ],
   "auth post /sign-in": [
     "TURNSTILE_FAILED"
