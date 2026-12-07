@@ -1728,6 +1728,31 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"orgs.sso.retrieve", "GET", "/api/v1/orgs/id1/sso", false,
+		"", `{"orgId":"x","state":"draft","issuer":"x","clientId":"x","secretSet":true,"version":0,"testedAt":0,"domains":[{"domain":"x","recordName":"x","recordValue":"x","verifiedAt":0,"lastCheckedAt":0,"state":"pending"}],"updatedAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Orgs.Sso.Retrieve(ctx, "id1")
+		},
+	},
+	{
+		"orgs.sso.update", "PUT", "/api/v1/orgs/id1/sso", false,
+		`{"issuer":"x","clientId":"x","domains":["x"]}`, `{"orgId":"x","state":"draft","issuer":"x","clientId":"x","secretSet":true,"version":0,"testedAt":0,"domains":[{"domain":"x","recordName":"x","recordValue":"x","verifiedAt":0,"lastCheckedAt":0,"state":"pending"}],"updatedAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b OrgsSsoUpdateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Orgs.Sso.Update(ctx, "id1", &b)
+		},
+	},
+	{
+		"orgs.sso.check", "POST", "/api/v1/orgs/id1/sso/check", false,
+		"", `{"checked":0,"current":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Orgs.Sso.Check(ctx, "id1")
+		},
+	},
+	{
 		"platform.orgs.setStatus", "POST", "/api/v1/orgs/id1/status", false,
 		`{"status":"active"}`, `{"id":"x","slug":"x","name":"x","status":"active","createdAt":0,"counts":{"passes":0,"templates":0,"connections":0,"apiKeys":0},"countsCapped":false}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {

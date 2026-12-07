@@ -3569,6 +3569,36 @@ class OrgsScimTokenResource:
         return self._core.request("DELETE", f"/api/v1/orgs/{_p(id)}/scim-token", result=m.OrgsScimTokenRevokeResult, **opts)
 
 
+class OrgsSsoResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def check(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.OrgsSsoCheckResult:
+        """Look up the organization's domain records now. `POST /api/v1/orgs/{id}/sso/check`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/sso/check", result=m.OrgsSsoCheckResult, **opts)
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.OrgsSsoRetrieveResult:
+        """Read the organization's sign-on config and the DNS records its domains need. The secret is never returned. `GET /api/v1/orgs/{id}/sso`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/sso", result=m.OrgsSsoRetrieveResult, **opts)
+
+    def update(
+        self,
+        id: str,
+        body: m.OrgsSsoUpdateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.OrgsSsoUpdateResult:
+        """Set the organization's sign-on issuer, client, secret and domains. A change returns it to draft, ends its sign-on sessions and mails the org admins. The secret is write-only. `PUT /api/v1/orgs/{id}/sso`"""
+        return self._core.request("PUT", f"/api/v1/orgs/{_p(id)}/sso", body=body, result=m.OrgsSsoUpdateResult, **opts)
+
+
 class OrgsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -3577,6 +3607,7 @@ class OrgsResource:
         self.plan = OrgsPlanResource(core)
         self.roles = OrgsRolesResource(core)
         self.scim_token = OrgsScimTokenResource(core)
+        self.sso = OrgsSsoResource(core)
 
     def retrieve_pass_setup(
         self,

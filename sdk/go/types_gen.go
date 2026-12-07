@@ -8595,6 +8595,68 @@ type OrgsScimTokenRevokeResponse struct {
 
 type OrgsScimTokenRevokeResult = OrgsScimTokenRevokeResponse
 
+type OrgsSsoCheckResponse struct {
+	Checked int64 `json:"checked"`
+	Current int64 `json:"current"`
+}
+
+type OrgsSsoCheckResult = OrgsSsoCheckResponse
+
+type OrgsSsoRetrieveResponse struct {
+	OrgID     string                               `json:"orgId"`
+	State     string                               `json:"state"`
+	Issuer    string                               `json:"issuer"`
+	ClientID  string                               `json:"clientId"`
+	SecretSet bool                                 `json:"secretSet"`
+	Version   int64                                `json:"version"`
+	TestedAt  *int64                               `json:"testedAt"`
+	Domains   []OrgsSsoRetrieveResponseDomainsItem `json:"domains"`
+	UpdatedAt int64                                `json:"updatedAt"`
+}
+
+type OrgsSsoRetrieveResponseDomainsItem struct {
+	Domain        string `json:"domain"`
+	RecordName    string `json:"recordName"`
+	RecordValue   string `json:"recordValue"`
+	VerifiedAt    *int64 `json:"verifiedAt"`
+	LastCheckedAt *int64 `json:"lastCheckedAt"`
+	State         string `json:"state"`
+}
+
+type OrgsSsoRetrieveResult = OrgsSsoRetrieveResponse
+
+type OrgsSsoUpdateBody = OrgsSsoUpdateParams
+
+type OrgsSsoUpdateParams struct {
+	Issuer       string   `json:"issuer"`
+	ClientID     string   `json:"clientId"`
+	ClientSecret *string  `json:"clientSecret,omitempty"`
+	Domains      []string `json:"domains"`
+}
+
+type OrgsSsoUpdateResponse struct {
+	OrgID     string                             `json:"orgId"`
+	State     string                             `json:"state"`
+	Issuer    string                             `json:"issuer"`
+	ClientID  string                             `json:"clientId"`
+	SecretSet bool                               `json:"secretSet"`
+	Version   int64                              `json:"version"`
+	TestedAt  *int64                             `json:"testedAt"`
+	Domains   []OrgsSsoUpdateResponseDomainsItem `json:"domains"`
+	UpdatedAt int64                              `json:"updatedAt"`
+}
+
+type OrgsSsoUpdateResponseDomainsItem struct {
+	Domain        string `json:"domain"`
+	RecordName    string `json:"recordName"`
+	RecordValue   string `json:"recordValue"`
+	VerifiedAt    *int64 `json:"verifiedAt"`
+	LastCheckedAt *int64 `json:"lastCheckedAt"`
+	State         string `json:"state"`
+}
+
+type OrgsSsoUpdateResult = OrgsSsoUpdateResponse
+
 type OrgsStageBrandAssetBody = OrgsStageBrandAssetParams
 
 type OrgsStageBrandAssetParams struct {

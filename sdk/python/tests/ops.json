@@ -8432,6 +8432,114 @@
   }
  },
  {
+  "id": "orgs.getOrgSso",
+  "call": "orgs.sso.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{id}/sso",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "orgId": "x",
+   "state": "draft",
+   "issuer": "x",
+   "clientId": "x",
+   "secretSet": true,
+   "version": 0,
+   "testedAt": 0,
+   "domains": [
+    {
+     "domain": "x",
+     "recordName": "x",
+     "recordValue": "x",
+     "verifiedAt": 0,
+     "lastCheckedAt": 0,
+     "state": "pending"
+    }
+   ],
+   "updatedAt": 0
+  }
+ },
+ {
+  "id": "orgs.putOrgSso",
+  "call": "orgs.sso.update",
+  "published": true,
+  "http": "PUT",
+  "path": "/api/v1/orgs/{id}/sso",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "issuer": "x",
+   "clientId": "x",
+   "domains": [
+    "x"
+   ]
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "orgId": "x",
+   "state": "draft",
+   "issuer": "x",
+   "clientId": "x",
+   "secretSet": true,
+   "version": 0,
+   "testedAt": 0,
+   "domains": [
+    {
+     "domain": "x",
+     "recordName": "x",
+     "recordValue": "x",
+     "verifiedAt": 0,
+     "lastCheckedAt": 0,
+     "state": "pending"
+    }
+   ],
+   "updatedAt": 0
+  }
+ },
+ {
+  "id": "orgs.checkOrgSso",
+  "call": "orgs.sso.check",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{id}/sso/check",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "checked": 0,
+   "current": 0
+  }
+ },
+ {
   "id": "orgs.postOrgsByIdStatus",
   "call": "platform.orgs.set_status",
   "published": false,
