@@ -77,7 +77,7 @@ describe('native reader wiring', () => {
     expect(s.sent[0]?.features).not.toContain('nfcReaders');
     on = true;
     s.client?.rehello();
-    expect(s.sent.at(-1)?.features).toContain('nfcReaders');
+    expect(s.sent.findLast((o) => o.op === 'hello')?.features).toContain('nfcReaders');
   });
 
   it('a reader event reaches a slot and yields a read', async () => {

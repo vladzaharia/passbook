@@ -116,7 +116,7 @@ export function connectNativeReader(
           features: () => ((options.advertiseReaders?.() ?? true) ? [NFC_READERS_FEATURE] : []),
         }
       : {}),
-    /** The app restarts its native id counter on hello, so an old id must not settle a new scan. */
+    /** The app drops the reads it was gating on hello and never answers them; settling them later would be wrong. */
     hello() {
       settle.clear();
       readers?.reset();
