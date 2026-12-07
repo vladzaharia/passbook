@@ -18,6 +18,8 @@ export async function insertAgreement(
   orgId: string,
   mode: 'live' | 'test',
   archivedAt: number | null = null,
+  /** `published` adds a published first version, `draft` an unpublished one (a guest cannot accept it). */
+  version: 'none' | 'draft' | 'published' = 'none',
 ): Promise<string> {
   const id = crypto.randomUUID();
   await run(
@@ -26,5 +28,12 @@ export async function insertAgreement(
      VALUES (?, ?, ?, 'agreement', 'Rules', 1, 1, ?)`,
     [id, orgId, mode, archivedAt],
   );
+  if (version !== 'none')
+    await run(
+      db,
+      `INSERT INTO scan_agreement_versions (id, agreement_id, org_id, mode, version, title, body, created_at, published_at)
+       VALUES (?, ?, ?, ?, 1, 'Rules', 'I accept.', 1, ?)`,
+      [crypto.randomUUID(), id, orgId, mode, version === 'published' ? 1 : null],
+    );
   return id;
 }

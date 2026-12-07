@@ -1062,6 +1062,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -1465,6 +1466,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -1889,6 +1891,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -2292,6 +2295,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -2697,6 +2701,7 @@
                 "key": "tier",
                 "source": "device"
               },
+              "marqueePreset": "validator",
               "draftFailures": 1,
               "surfaces": ["phone"],
               "preferred": "phone"
@@ -4504,6 +4509,7 @@
             "key": "tier",
             "source": "device"
           },
+          "marqueePreset": "validator",
           "draftFailures": 1,
           "surfaces": ["phone"],
           "preferred": "phone"
@@ -5456,6 +5462,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -5767,6 +5774,7 @@
           "at": 1795570500000
         }
       },
+      "overridable": false,
       "staffNote": "not_accepted",
       "handoff": {
         "id": "0193a1b2-7c00-7000-8000-a3fbe0d1b167",
@@ -5816,6 +5824,7 @@
           "at": 1795570500000
         }
       },
+      "overridable": false,
       "staffNote": "not_accepted",
       "handoff": {
         "id": "0193a1b2-7c00-7000-8000-d25a29d5420a",
@@ -5916,6 +5925,7 @@
         "model": "any",
         "connection": "auto"
       },
+      "sound": false,
       "readerEpoch": 8
     }
   },
@@ -6033,7 +6043,8 @@
         "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
         "scope": "pass"
       },
-      "enrollmentId": "0193a1b2-7c00-7000-8000-d2eb0dbc7382"
+      "enrollmentId": "0193a1b2-7c00-7000-8000-d2eb0dbc7382",
+      "jobId": "0193a1b2-7c00-7000-8000-000000000063"
     },
     "response": {
       "state": "programmed",
@@ -6125,6 +6136,7 @@
           "at": 1795570500000
         }
       },
+      "overridable": false,
       "staffNote": "not_accepted",
       "handoff": {
         "id": "0193a1b2-7c00-7000-8000-7481548f23d6",
@@ -6174,6 +6186,7 @@
           "at": 1795570500000
         }
       },
+      "overridable": false,
       "staffNote": "not_accepted",
       "handoff": {
         "id": "0193a1b2-7c00-7000-8000-4b7261152470",
@@ -6235,6 +6248,7 @@
           "at": 1795570500000
         }
       },
+      "overridable": false,
       "staffNote": "not_accepted",
       "handoff": {
         "id": "0193a1b2-7c00-7000-8000-9ab79548e666",
@@ -6281,6 +6295,7 @@
           "at": 1795570500000
         }
       },
+      "overridable": false,
       "staffNote": "not_accepted",
       "handoff": {
         "id": "0193a1b2-7c00-7000-8000-247fee6ca90c",
@@ -6511,6 +6526,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -6918,6 +6934,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -7324,6 +7341,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -8003,6 +8021,7 @@
           "at": 1795570500000
         }
       },
+      "overridable": false,
       "staffNote": "not_accepted",
       "handoff": {
         "id": "0193a1b2-7c00-7000-8000-c7e1b69380e9",
@@ -8049,6 +8068,7 @@
           "at": 1795570500000
         }
       },
+      "overridable": false,
       "staffNote": "not_accepted",
       "handoff": {
         "id": "0193a1b2-7c00-7000-8000-a44c7c69f886",
@@ -8202,6 +8222,7 @@
     }
   },
   "scan.postScanNotesSync": {
+    "description": "Sends up to 50 notes queued offline, oldest first. The call answers 200 with one result per item, in order: `saved`, `dropped` or `limited`. A dropped item carries `code`: `NOTE_TARGET` (the code names no pass here, or is a static code on a rolling pass), `NOTE_HOLDER_CHANGED` (the pass changed holder after `clientTs`), `PASS_NOT_FOUND`, `NOTE_CAP` or `NOTE_DEVICE_CAP`. These are per-item results, not HTTP errors. On `limited`, resend only those items after `retryAfterMs`.",
     "request": {
       "items": [
         {
@@ -8280,6 +8301,19 @@
     "response": {
       "ok": true,
       "act": "pause"
+    }
+  },
+  "scan.postScanTagJobsByIdKeyings": {
+    "request": {
+      "idem": "keying-0001",
+      "uid": "04A3B2C1D5E680",
+      "version": "04040404040404040404040404040404040404040404040404040404",
+      "sig": "abababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+      "transport": "builtin"
+    },
+    "response": {
+      "holdId": "0193a1b2-7c00-7000-8000-2174f056ff9f",
+      "expiresAt": 1798790399999
     }
   }
 }

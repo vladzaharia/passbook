@@ -48,7 +48,7 @@ export function Issues({
   ].sort((a, b) => ORDER[a.severity] - ORDER[b.severity]);
   const errors = rows.filter((r) => r.severity === 'error').length;
   return (
-    <section aria-label="Issues" className="grid gap-2">
+    <section aria-label="Issues" data-tour="dz-issues" className="grid gap-2">
       <h2 className="flex items-center gap-2 text-sm font-semibold text-fg-strong">
         Issues
         <span className="text-xs font-normal text-fg-muted" role="status">

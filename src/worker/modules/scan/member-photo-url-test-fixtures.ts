@@ -30,6 +30,7 @@ export async function scanPhotoUrl(ctx: ServiceContext, actor: ScanActor, passId
     if (
       !templates ||
       !photoPolicyForResolved(
+        pinned,
         capturedActor,
         candidate,
         templates.pinned,

@@ -207,12 +207,14 @@ code {
 .cover-art {
   position: absolute;
   width: 460px;
+  container-type: inline-size;
   right: 48px;
   top: 270px;
 }
 .cover-art .wl-art {
   width: 440px;
   height: 330px;
+  --art-h: 330px;
   position: relative;
   z-index: 1;
 }

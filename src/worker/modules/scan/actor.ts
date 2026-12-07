@@ -208,12 +208,14 @@ export const ADMIN_SETTINGS: ScannerSettings = {
 };
 
 /** Used when a stored settings blob does not parse: the strictest posture. */
-const LOCKED_SETTINGS: ScannerSettings = {
+export const LOCKED_SETTINGS: ScannerSettings = {
   ...ADMIN_SETTINGS,
   flow: 'auto',
   roleWithoutSignIn: 'door',
   letInAgain: 'manager',
   lookup: false,
+  // Refuse every kind: an unreadable settings blob must not inherit the event or org set.
+  checkIn: { acceptedCodes: [] },
 };
 
 function settingsOf(ctx: ServiceContext, row: ScannerRow): ScannerSettings {

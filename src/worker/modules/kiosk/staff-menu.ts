@@ -4,6 +4,7 @@ import type {
   KioskStaffAdmitSchema,
   KioskViewSchema,
 } from '../../../shared/contracts/scan-kiosk.ts';
+import type { ScanReason } from '../../../shared/contracts/scan-reasons.ts';
 import { LAST_REFUSAL_FRESH_MS } from '../../../shared/kiosk-refusal.ts';
 import { AppError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -27,13 +28,13 @@ import { lastRefusalOf } from './repo-staff-menu.ts';
 type View = z.infer<typeof KioskViewSchema>;
 type Body = z.infer<typeof KioskStaffAdmitSchema>;
 
-/** Admit anyway is for soft refusals only; anything else stays refused. */
-export const SOFT_REASONS = new Set([
-  'capacity_full',
-  'already_done',
-  'still_inside',
-  'outside_hours',
-]);
+/**
+ * Admit anyway is for refusals the scan recorded as liftable. An entry rule (`checkIn` single or daily)
+ * shares the reasons of a gate but the scan's own act refuses it whoever approves, so it is turned
+ * away here, before any grant is touched.
+ */
+export const notOverridable = (): AppError =>
+  new AppError('KIOSK_REFUSAL_NOT_OVERRIDABLE', 409, 'That cannot be let in. See the desk.');
 const SEE_DESK: View = { screen: 'see_desk' };
 
 /** The signed-in person, at or above the role the kiosk's own settings name; no settings fails closed. */
@@ -50,14 +51,16 @@ export function requireMenuRole(
   return { staffId: staff.id, scannerId: scanner.id };
 }
 
-/** The scan's own act as the signed-in person; true when it let the pass in. */
+/** The scan's own act as the signed-in person: whether it let the pass in, and the reason when it did not. */
 export async function admitPass(
   ctx: ServiceContext,
   actor: ScanActor,
   passId: string,
   overrideOf?: string,
   onWin?: ActRequestInput['onWin'],
-): Promise<boolean> {
+  onWinTables?: ActRequestInput['onWinTables'],
+  gateConds?: ActRequestInput['gateConds'],
+): Promise<{ ok: boolean; reason: ScanReason | null }> {
   const scoped = capturingContext(ctx);
   const frozen = deepFreeze(cloneObservedScanActor(actor));
   const { outcome, evaluatedSnapshot, credentialContext } = await act(scoped, frozen, {
@@ -67,10 +70,12 @@ export async function admitPass(
     actionId: 'auto',
     ...(overrideOf ? { overrideOf } : {}),
     ...(onWin ? { onWin } : {}),
+    ...(onWinTables ? { onWinTables } : {}),
+    ...(gateConds ? { gateConds } : {}),
   });
   if (!outcome.replay)
     publishScan(scoped, frozen, outcome, evaluatedSnapshot, credentialContext, 'nfc', false, false);
-  return outcome.kind === 'ok';
+  return { ok: outcome.kind === 'ok', reason: outcome.reason };
 }
 
 /** Admit anyway (the last refusal) or Check someone in (`staff` handles), as the signed-in person. */
@@ -95,8 +100,9 @@ export async function kioskStaffAdmit(
       scannerId,
       ctx.clock.now() - LAST_REFUSAL_FRESH_MS,
     );
-    if (!refusal || !SOFT_REASONS.has(refusal.reason))
+    if (!refusal)
       throw new AppError('KIOSK_NO_REFUSAL', 409, 'There is nothing to let in. Scan again.');
+    if (!refusal.overridable) throw notOverridable();
     passIds = [refusal.passId];
     overrideOf = refusal.id;
   } else {
@@ -127,7 +133,7 @@ export async function kioskStaffAdmit(
     : undefined;
   const done: string[] = [];
   for (const passId of passIds)
-    if (await admitPass(ctx, actor, passId, overrideOf, inCommit)) done.push(passId);
+    if ((await admitPass(ctx, actor, passId, overrideOf, inCommit)).ok) done.push(passId);
   if (!inCommit || done.length === 0) await recordAudit(ctx, audit(done.length));
   const first = done[0];
   if (!first) return SEE_DESK;

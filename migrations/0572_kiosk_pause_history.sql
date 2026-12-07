@@ -17,6 +17,10 @@ CREATE INDEX scan_kiosk_pauses_org ON scan_kiosk_pauses (org_id);
 INSERT INTO scan_kiosk_pauses (scanner_id, org_id, mode, paused_at)
 SELECT id, org_id, mode, paused_at FROM scanners WHERE paused_at IS NOT NULL;
 
+CREATE TRIGGER scan_kiosk_pauses_developer_no_live BEFORE INSERT ON scan_kiosk_pauses
+WHEN NEW.mode = 'live' AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = NEW.org_id AND o.kind = 'developer')
+BEGIN SELECT RAISE(ABORT, 'a developer org holds no Live data'); END;
+
 CREATE TRIGGER scan_kiosk_pauses_open AFTER UPDATE OF paused_at ON scanners
 WHEN OLD.paused_at IS NULL AND NEW.paused_at IS NOT NULL
 BEGIN

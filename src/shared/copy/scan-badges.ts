@@ -1,3 +1,5 @@
+import { LIVE_CODE_COPY } from './live-code.ts';
+
 /** Scanner, admin and portal words for badge sign-in, overrides and levels. */
 export const SCAN_BADGE_COPY = {
   useBadge: 'BadgeIn',
@@ -53,7 +55,7 @@ export const BADGE_REASON_COPY = {
   code_used: { headline: 'Code used', sub: 'Use a tag or PIN.' },
   level_too_low: { headline: 'Needs more', sub: 'Ask a manager.' },
   rolling_failed: { headline: 'Code not valid', sub: 'Refresh the pass.' },
-  rolling_static: { headline: 'Old code', sub: 'Show the live code.' },
+  rolling_static: { headline: 'Old code', sub: `Show the ${LIVE_CODE_COPY.name}.` },
 } as const;
 
 /** Level names as people read them; `top` is Polaris ID. */

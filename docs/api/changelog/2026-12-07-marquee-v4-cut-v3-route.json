@@ -1,0 +1,278 @@
+{
+  "date": "2026-12-07",
+  "changes": [
+    {
+      "key": "PATCH /api/v1/scan-setups/{id} body.settings.display.customer.verdict.layout: enum value \"split\" removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScanSetupsById",
+      "op": "PATCH /api/v1/scan-setups/{id}",
+      "change": "body.settings.display.customer.verdict.layout: enum value \"split\" removed",
+      "note": "Verdict layout split is retired; a stored one reads as arrow-hero.",
+      "notice": "marquee-v4-split-removed"
+    },
+    {
+      "key": "PATCH /api/v1/scan-setups/{id} body.settings.display.customer.verdict.route: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanSetupsById",
+      "op": "PATCH /api/v1/scan-setups/{id}",
+      "change": "body.settings.display.customer.verdict.route: optional input field added",
+      "note": "route sets this screen's arrow and lane for v3."
+    },
+    {
+      "key": "PATCH /api/v1/scan-setups/{id} body.settings.display.customer.verdict.routeStyle: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanSetupsById",
+      "op": "PATCH /api/v1/scan-setups/{id}",
+      "change": "body.settings.display.customer.verdict.routeStyle: optional input field added",
+      "note": "routeStyle chooses arrow or rail for the v3 route."
+    },
+    {
+      "key": "PATCH /api/v1/scan-setups/{id} body.settings.display.customer.verdict.split: input field removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScanSetupsById",
+      "op": "PATCH /api/v1/scan-setups/{id}",
+      "change": "body.settings.display.customer.verdict.split: input field removed",
+      "note": "The split field is retired; its sides read as route and deskRoute.",
+      "notice": "marquee-v4-split-removed"
+    },
+    {
+      "key": "PATCH /api/v1/scan-setups/{id} body.settings.display.customer.verdict.style: enum value \"v4\" removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScanSetupsById",
+      "op": "PATCH /api/v1/scan-setups/{id}",
+      "change": "body.settings.display.customer.verdict.style: enum value \"v4\" removed",
+      "note": "Verdict style v4 is retired; stored v4 reads as v3 with a rail route.",
+      "notice": "marquee-v4-split-removed"
+    },
+    {
+      "key": "PATCH /api/v1/scanners/{id} body.settings.display.customer.verdict.layout: enum value \"split\" removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScannersById",
+      "op": "PATCH /api/v1/scanners/{id}",
+      "change": "body.settings.display.customer.verdict.layout: enum value \"split\" removed",
+      "note": "Verdict layout split is retired; a stored one reads as arrow-hero.",
+      "notice": "marquee-v4-split-removed"
+    },
+    {
+      "key": "PATCH /api/v1/scanners/{id} body.settings.display.customer.verdict.route: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.patchScannersById",
+      "op": "PATCH /api/v1/scanners/{id}",
+      "change": "body.settings.display.customer.verdict.route: optional input field added",
+      "note": "route sets this screen's arrow and lane for v3."
+    },
+    {
+      "key": "PATCH /api/v1/scanners/{id} body.settings.display.customer.verdict.routeStyle: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.patchScannersById",
+      "op": "PATCH /api/v1/scanners/{id}",
+      "change": "body.settings.display.customer.verdict.routeStyle: optional input field added",
+      "note": "routeStyle chooses arrow or rail for the v3 route."
+    },
+    {
+      "key": "PATCH /api/v1/scanners/{id} body.settings.display.customer.verdict.split: input field removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScannersById",
+      "op": "PATCH /api/v1/scanners/{id}",
+      "change": "body.settings.display.customer.verdict.split: input field removed",
+      "note": "The split field is retired; its sides read as route and deskRoute.",
+      "notice": "marquee-v4-split-removed"
+    },
+    {
+      "key": "PATCH /api/v1/scanners/{id} body.settings.display.customer.verdict.style: enum value \"v4\" removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScannersById",
+      "op": "PATCH /api/v1/scanners/{id}",
+      "change": "body.settings.display.customer.verdict.style: enum value \"v4\" removed",
+      "note": "Verdict style v4 is retired; stored v4 reads as v3 with a rail route.",
+      "notice": "marquee-v4-split-removed"
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.overrides.display.customer.verdict.layout: enum value \"split\" removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+      "change": "body.overrides.display.customer.verdict.layout: enum value \"split\" removed",
+      "note": "Verdict layout split is retired; a stored one reads as arrow-hero.",
+      "notice": "marquee-v4-split-removed"
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.overrides.display.customer.verdict.route: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+      "change": "body.overrides.display.customer.verdict.route: optional input field added",
+      "note": "route sets this screen's arrow and lane for v3."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.overrides.display.customer.verdict.routeStyle: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+      "change": "body.overrides.display.customer.verdict.routeStyle: optional input field added",
+      "note": "routeStyle chooses arrow or rail for the v3 route."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.overrides.display.customer.verdict.split: input field removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+      "change": "body.overrides.display.customer.verdict.split: input field removed",
+      "note": "The split field is retired; its sides read as route and deskRoute.",
+      "notice": "marquee-v4-split-removed"
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.overrides.display.customer.verdict.style: enum value \"v4\" removed",
+      "class": "breaking",
+      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+      "change": "body.overrides.display.customer.verdict.style: enum value \"v4\" removed",
+      "note": "Verdict style v4 is retired; stored v4 reads as v3 with a rail route.",
+      "notice": "marquee-v4-split-removed"
+    },
+    {
+      "key": "POST /api/v1/scan-setups body.settings.display.customer.verdict.layout: enum value \"split\" removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanSetups",
+      "op": "POST /api/v1/scan-setups",
+      "change": "body.settings.display.customer.verdict.layout: enum value \"split\" removed",
+      "note": "Verdict layout split is retired; a stored one reads as arrow-hero.",
+      "notice": "marquee-v4-split-removed"
+    },
+    {
+      "key": "POST /api/v1/scan-setups body.settings.display.customer.verdict.route: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.postScanSetups",
+      "op": "POST /api/v1/scan-setups",
+      "change": "body.settings.display.customer.verdict.route: optional input field added",
+      "note": "route sets this screen's arrow and lane for v3."
+    },
+    {
+      "key": "POST /api/v1/scan-setups body.settings.display.customer.verdict.routeStyle: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.postScanSetups",
+      "op": "POST /api/v1/scan-setups",
+      "change": "body.settings.display.customer.verdict.routeStyle: optional input field added",
+      "note": "routeStyle chooses arrow or rail for the v3 route."
+    },
+    {
+      "key": "POST /api/v1/scan-setups body.settings.display.customer.verdict.split: input field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanSetups",
+      "op": "POST /api/v1/scan-setups",
+      "change": "body.settings.display.customer.verdict.split: input field removed",
+      "note": "The split field is retired; its sides read as route and deskRoute.",
+      "notice": "marquee-v4-split-removed"
+    },
+    {
+      "key": "POST /api/v1/scan-setups body.settings.display.customer.verdict.style: enum value \"v4\" removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanSetups",
+      "op": "POST /api/v1/scan-setups",
+      "change": "body.settings.display.customer.verdict.style: enum value \"v4\" removed",
+      "note": "Verdict style v4 is retired; stored v4 reads as v3 with a rail route.",
+      "notice": "marquee-v4-split-removed"
+    },
+    {
+      "key": "POST /api/v1/scanners body.settings.display.customer.verdict.layout: enum value \"split\" removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanners",
+      "op": "POST /api/v1/scanners",
+      "change": "body.settings.display.customer.verdict.layout: enum value \"split\" removed",
+      "note": "Verdict layout split is retired; a stored one reads as arrow-hero.",
+      "notice": "marquee-v4-split-removed"
+    },
+    {
+      "key": "POST /api/v1/scanners body.settings.display.customer.verdict.route: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.postScanners",
+      "op": "POST /api/v1/scanners",
+      "change": "body.settings.display.customer.verdict.route: optional input field added",
+      "note": "route sets this screen's arrow and lane for v3."
+    },
+    {
+      "key": "POST /api/v1/scanners body.settings.display.customer.verdict.routeStyle: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.postScanners",
+      "op": "POST /api/v1/scanners",
+      "change": "body.settings.display.customer.verdict.routeStyle: optional input field added",
+      "note": "routeStyle chooses arrow or rail for the v3 route."
+    },
+    {
+      "key": "POST /api/v1/scanners body.settings.display.customer.verdict.split: input field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanners",
+      "op": "POST /api/v1/scanners",
+      "change": "body.settings.display.customer.verdict.split: input field removed",
+      "note": "The split field is retired; its sides read as route and deskRoute.",
+      "notice": "marquee-v4-split-removed"
+    },
+    {
+      "key": "POST /api/v1/scanners body.settings.display.customer.verdict.style: enum value \"v4\" removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanners",
+      "op": "POST /api/v1/scanners",
+      "change": "body.settings.display.customer.verdict.style: enum value \"v4\" removed",
+      "note": "Verdict style v4 is retired; stored v4 reads as v3 with a rail route.",
+      "notice": "marquee-v4-split-removed"
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices body.overrides.display.customer.verdict.layout: enum value \"split\" removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdDevices",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices",
+      "change": "body.overrides.display.customer.verdict.layout: enum value \"split\" removed",
+      "note": "Verdict layout split is retired; a stored one reads as arrow-hero.",
+      "notice": "marquee-v4-split-removed"
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices body.overrides.display.customer.verdict.route: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdDevices",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices",
+      "change": "body.overrides.display.customer.verdict.route: optional input field added",
+      "note": "route sets this screen's arrow and lane for v3."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices body.overrides.display.customer.verdict.routeStyle: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdDevices",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices",
+      "change": "body.overrides.display.customer.verdict.routeStyle: optional input field added",
+      "note": "routeStyle chooses arrow or rail for the v3 route."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices body.overrides.display.customer.verdict.split: input field removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdDevices",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices",
+      "change": "body.overrides.display.customer.verdict.split: input field removed",
+      "note": "The split field is retired; its sides read as route and deskRoute.",
+      "notice": "marquee-v4-split-removed"
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices body.overrides.display.customer.verdict.style: enum value \"v4\" removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsByIdDevices",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices",
+      "change": "body.overrides.display.customer.verdict.style: enum value \"v4\" removed",
+      "note": "Verdict style v4 is retired; stored v4 reads as v3 with a rail route.",
+      "notice": "marquee-v4-split-removed"
+    }
+  ],
+  "breaking": [
+    {
+      "id": "marquee-v4-split-removed",
+      "title": "Verdict style v4 and layout split removed; v3 carries the route",
+      "reach": "everyone",
+      "reason": "pre-ga",
+      "affects": "Integrations that send verdict.style \"v4\", verdict.layout \"split\" or a verdict.split block on scan setups, scanners or scanning-session devices.",
+      "before": "verdict.style could be \"v4\", with layout \"split\" and a split block.",
+      "after": "\"v4\" and split are refused. Stored v4 reads as v3 with routeStyle \"rail\"; a stored split layout reads as arrow-hero.",
+      "action": [
+        "Send style \"v3\" and set routeStyle to \"arrow\" or \"rail\".",
+        "Replace verdict.split with route and deskRoute."
+      ]
+    }
+  ]
+}

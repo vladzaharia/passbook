@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { TEST_NOW } from '../../../../test/helpers/index.ts';
-import { run } from '../../platform/db.ts';
+import { first as firstRow, run } from '../../platform/db.ts';
 import { kit, setupActionFixture } from './act-test-fixtures.ts';
 import type { ScanActor } from './actor.ts';
 import { LIST, rosterOf, ticketTemplate } from './offline-test-fixtures.ts';
@@ -49,8 +49,13 @@ describe('the offline list key is the scanner config epoch', () => {
     // The list's signature carries its download time: read it again at the first instant.
     kit.clock.set(t);
     expect(await keyOf(headers)).toEqual(first);
+    const stored = await firstRow<{ settings: string }>(
+      kit.env.DB,
+      'SELECT settings FROM scanners WHERE id = ?',
+      [scanner.id],
+    );
     await run(kit.env.DB, 'UPDATE scanners SET settings = ? WHERE id = ?', [
-      JSON.stringify({ ...LIST, staffSignIn: true, whenOffline: 'decide' }),
+      JSON.stringify({ ...JSON.parse(stored?.settings ?? '{}'), whenOffline: 'decide' }),
       scanner.id,
     ]);
     const edited = await keyOf(headers);

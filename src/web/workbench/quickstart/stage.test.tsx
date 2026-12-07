@@ -71,7 +71,7 @@ describe('Stage', () => {
     for (const [name, pane] of [
       ['Google', 'google-pane'],
       ['Samsung', 'samsung-pane'],
-      ['Paper', 'paper-pane'],
+      ['PassPrint · Paper', 'paper-pane'],
     ] as const) {
       await user.click(screen.getByRole('radio', { name }));
       expect(screen.getByText(pane)).toBeInTheDocument();

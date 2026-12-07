@@ -10,6 +10,19 @@ import { slotOf } from './words.ts';
 
 export type { LayerContent } from './content.ts';
 
+/** The lit route edge of V3's rail style: the guest's left is the screen's left. */
+function Rail({ side }: { side: 'l' | 'r' }) {
+  return (
+    <div className="rail" data-side={side} aria-hidden="true">
+      {[0, 1, 2].map((n) => (
+        <svg key={n} viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      ))}
+    </div>
+  );
+}
+
 /**
  * One full-display layer: brand header, the verdict body, and the frame. The live one carries the
  * announced `.cstage-copy`; a leaving one is hidden from assistive tech and has no live region.
@@ -32,16 +45,30 @@ export function Layer({
   const edge = c.edge ?? DEFAULT_READER_EDGE;
   const nfc = c.nfc ?? false;
   // The cue is the content the preset's cue slot waits for; every preset draws it there.
-  const content: LayerContent =
-    idle && !paused
-      ? { ...c, title: welcomeOf(nfc, c.title), cue: c.cue ?? <Cue edge={edge} nfc={nfc} /> }
-      : c;
+  // The seal draws only on a verified entry, in the verdict group (Extras), never on a hold or pause.
+  const sealed =
+    c.seal === true &&
+    !paused &&
+    (slot.kind === 'in' || slot.kind === 'out' || slot.kind === 'review');
+  // The cue drops its words only where the preset draws the modules slot beside it.
+  const bare = c.howto === true && !!(c.preset && PRESETS[c.preset]?.modules);
+  const content: LayerContent = {
+    ...(idle && !paused
+      ? {
+          ...c,
+          title: welcomeOf(nfc, c.title),
+          cue: c.cue ?? <Cue edge={edge} nfc={nfc} bare={bare} />,
+        }
+      : c),
+    seal: sealed,
+  };
   const preset = c.preset ? PRESETS[c.preset] : undefined;
   // Receipt, Frame and the verdict styles (MQ4) hang on the layer as hooks, not as a PRESETS entry.
   const h = paused ? null : layerHooks(c);
   const frame = h?.frame ?? slot.frame;
   // A brand colour that reads as the verdict's own colour must not tint it: the system frame stays.
-  const tone = h?.tone ?? (slot.tone || undefined);
+  // A partial is amber on every preset, hooked or not; it never reads as a plain ok.
+  const tone = h?.tone ?? (c.partial && slot.kind === 'in' ? 'warn' : slot.tone || undefined);
   const clash = tone !== undefined && c.brand !== undefined && stateClashesWithBrand(c.brand, tone);
   return (
     <div
@@ -51,6 +78,7 @@ export function Layer({
       data-bg={h?.bg ?? slot.bg}
       data-slot={slot.kind}
       data-preset={preset ? c.preset : undefined}
+      data-rail={h?.v?.rail}
       data-edge={idle && !paused && !(h?.Body && c.preset === 'frame') ? edge : undefined}
       {...(over ? { 'data-under': '' } : {})}
       {...(live ? {} : { 'aria-hidden': true })}
@@ -62,7 +90,7 @@ export function Layer({
           {preset && !preset.header ? null : <Brand c={c} />}
           <Copy live={live}>
             {paused ? (
-              <PausedBody replay={c.replay} />
+              <PausedBody />
             ) : h?.Body ? (
               <h.Body c={content} h={h} />
             ) : preset ? (
@@ -73,6 +101,7 @@ export function Layer({
           </Copy>
         </>
       )}
+      {h?.v?.rail ? <Rail side={h.v.rail} /> : null}
       {frame ? (
         <>
           <i className="bloom" />

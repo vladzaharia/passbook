@@ -16,6 +16,8 @@ import {
   typedManifest,
   typedPass,
 } from './scan-outline-utils.ts';
+import { VerdictWords } from './verdict-words.tsx';
+import { VERDICT_WORDS_COPY } from './verdict-words-copy.ts';
 
 type Screen = 'ready' | 'ok' | 'heads_up' | 'refused';
 
@@ -165,6 +167,14 @@ export function ScanOutline({
               onClick={() => toggle('notes', selected === 'notes')}
             >
               <Notes editor={editor} />
+            </OutlineSection>
+            <OutlineSection
+              title={VERDICT_WORDS_COPY.title}
+              id="verdict"
+              open={selected === 'verdict'}
+              onClick={() => toggle('verdict', selected === 'verdict')}
+            >
+              <VerdictWords editor={editor} />
             </OutlineSection>
           </ul>
           <div data-target="scan-display:panels" tabIndex={-1}>

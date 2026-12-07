@@ -225,7 +225,7 @@ export function PaperPreview({
                 onValueChange={(v) => {
                   const size = v as PaperSize;
                   setPicked(size);
-                  if (onEdit && !saved.derived)
+                  if (onEdit)
                     onEdit({
                       size,
                       ...(saved.barcode === 'code128' && !supportsCode128(size)

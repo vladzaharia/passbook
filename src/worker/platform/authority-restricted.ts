@@ -13,6 +13,7 @@ import { billingStatementsRestricted } from './authority-restricted/billing-stat
 import { entitlementsRestricted } from './authority-restricted/entitlements.ts';
 import { nfcRestricted } from './authority-restricted/nfc.ts';
 import { scanTypeChangesRestricted } from './authority-restricted/scan-type-changes.ts';
+import { statusRestricted } from './authority-restricted/status.ts';
 import type { RestrictedEntries } from './authority-restricted/types.ts';
 import { userRolesRestricted } from './authority-restricted/user-roles.ts';
 import { walletRestricted } from './authority-restricted/wallet.ts';
@@ -34,6 +35,7 @@ const AREAS: readonly RestrictedEntries[] = [
   billingStatementsRestricted,
   billingCollectionRestricted,
   scanTypeChangesRestricted,
+  statusRestricted,
   userRolesRestricted,
 ];
 

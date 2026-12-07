@@ -13,6 +13,9 @@ export interface HintFacts {
   /** The field holds text: the results are showing. */
   searching: boolean;
   record: boolean;
+  /** Look up is showing: nothing there marks a person out, and N needs a person found. */
+  lookUp?: boolean;
+  noteable?: boolean;
   undoable: boolean;
   views: number;
   rollCall?: boolean;
@@ -85,8 +88,8 @@ export function hintsOf(f: HintFacts): KeyHint[] {
     else if (f.record)
       hints.push(
         { keys: '↵', label: f.primaryLabel || H.open },
-        { keys: 'N', label: H.note },
-        { keys: 'O', label: H.out },
+        ...(f.lookUp && !f.noteable ? [] : [{ keys: 'N', label: H.note }]),
+        ...(f.lookUp ? [] : [{ keys: 'O', label: H.out }]),
         { keys: 'Esc', label: H.close },
       );
   }

@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import { effectiveChannels } from '../../../shared/channels.ts';
+import type { AcceptedCodeKind } from '../../../shared/contracts/accepted-codes.ts';
 import type { ScanRosterSchema } from '../../../shared/contracts/scan-session.ts';
 import { ROSTER_MAX_ENTRIES, ROSTER_TTL_MS } from '../../../shared/scan-offline.ts';
 import { derivedHmacKey } from '../../platform/crypto.ts';
@@ -13,7 +14,14 @@ import { type ScanActor, scopeSessionId } from './actor.ts';
 import { type AdmitsPass, matchesEvent } from './admits.ts';
 import { localDay } from './counts.ts';
 import { requireOfflineList } from './offline-policy.ts';
-import { type RosterRow, rosterPage, rotatedCodesSince, voidedPrintsSince } from './repo-roster.ts';
+import {
+  acceptedCodesChangedSince,
+  type RosterRow,
+  rosterPage,
+  rotatedCodesSince,
+  voidedPrintsSince,
+} from './repo-roster.ts';
+import { rosterRefuseOf } from './roster-refuse.ts';
 import { rollingRosterHashes } from './roster-rolling.ts';
 import { configEpochOf, credentialEpochOfActor } from './scan-epochs.ts';
 
@@ -63,6 +71,8 @@ async function entriesOf(
     group: () => string;
     /** A rolling pass's roster hash: it lists instead of the scan code, and offline reads it as static. */
     rolling: string | null;
+    /** The kinds this pass refuses on this device; absent when none. */
+    refuse?: AcceptedCodeKind[];
   },
   ended: readonly string[],
 ): Promise<{ live: Entry[]; gone: Entry[] }> {
@@ -85,8 +95,9 @@ async function entriesOf(
   const day = opts.day ? { day: true } : {};
   // An ordinal shared by one pass's entries in this response lets the device mark the phone and paper codes together.
   const g = hashes.size > 1 ? { g: opts.group() } : {};
+  const refuse = opts.refuse ? { refuse: opts.refuse } : {};
   return {
-    live: [...hashes].map((h) => ({ h, status, state, ...day, ...g })),
+    live: [...hashes].map((h) => ({ h, status, state, ...day, ...g, ...refuse })),
     // On a delta the device still holds a print that paper-off took off the list: tell it to drop it.
     gone: [
       ...ended,
@@ -99,6 +110,9 @@ async function entriesOf(
       .map((h) => ({ h, status: 'voided', state: null, ...day })),
   };
 }
+
+const eventIds = (actor: ScanActor): string[] =>
+  (actor.events ?? (actor.event ? [{ event: actor.event }] : [])).map((e) => e.event.id);
 
 function gateScopes(actor: ScanActor, now: number): string[] {
   return [
@@ -134,6 +148,9 @@ export async function rosterFor(
       templateIds: actor.templateIds,
       gateScopes: gateScopes(actor, now),
       since,
+      all:
+        since !== null &&
+        (await acceptedCodesChangedSince(ctx.env.DB, actor.orgId, eventIds(actor), since, now)),
       printKeyVersions: livePrintKeyVersions(ctx.env),
     },
     after,
@@ -172,6 +189,7 @@ export async function rosterFor(
       templateVersion: r.template_version,
     })),
   );
+  const refuseOf = await rosterRefuseOf(ctx, actor, now);
   let ordinal = 0;
   // A pass that left the event filter is taken off a door that still holds it. `gone` tells the device to
   // delete the hash, not store it: a pass it never held stays unlisted, not "voided". Old codes and prints
@@ -201,6 +219,7 @@ export async function rosterFor(
         delta: since !== null,
         group: () => String(++ordinal),
         rolling: rolling.get(row.id) ?? null,
+        refuse: refuseOf(row),
       },
       ended.get(row.id) ?? [],
     );

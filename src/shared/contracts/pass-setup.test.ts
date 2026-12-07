@@ -95,7 +95,7 @@ describe('PassSetupResultSchema', () => {
   });
 
   it('names a diff field per brand value and per channel', () => {
-    expect(PASS_SETUP_FIELDS).toHaveLength(19);
+    expect(PASS_SETUP_FIELDS).toHaveLength(20);
     expect(PassSetupFieldSchema.safeParse('channels.fax').success).toBe(false);
   });
 });

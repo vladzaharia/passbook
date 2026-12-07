@@ -39,7 +39,7 @@ struct DeviceModeProfile: Equatable {
     static let lockedAllowedOps: Set<String> = [
         "hello", "start", "stop", "result", "haptic", "scanAck", "revise", "dropped", "nfcRead", "tagRead", "tagCancel", "crashReportsAck", "deviceMode",
         "readerDiscover", "readerPair", "readerForget", "readerMode", "readerCardDone",
-        "readerArm:read", "tagSession:read", "tagSessionEnd"
+        "readerArm:read", "tagSession:read", "tagSessionEnd", "brightness"
     ]
 
     private static let locked = DeviceModeProfile(lock: .enter, awake: .always, bars: .hidden, secondaries: .off,
@@ -64,6 +64,8 @@ struct DeviceModeProfile: Equatable {
 
     /// Whether the page may send this op. A non-string `intent` is refused; `tagSession` with none means `read`.
     func allows(op: String, body: [String: Any]) -> Bool {
+        // The backlight is page-owned only on the locking types; staff types refuse it although `ops` is any.
+        if op == "brightness", !locks { return false }
         guard case .list(let allowed) = ops else { return true }
         let raw = body["intent"]
         if raw != nil, !(raw is String) { return false }
@@ -76,7 +78,7 @@ struct DeviceModeProfile: Equatable {
 
 /// The steps the shell runs on every type change and main-frame reload (no wipe among them).
 enum DeviceModeTeardownStep: CaseIterable {
-    case disarmScan, endNfcSession, stopReaders, dismissHelpAlert, dismissAuthSheet, closeSecondaryWebViews, dropKeepAwake
+    case disarmScan, endNfcSession, stopReaders, dismissHelpAlert, dismissAuthSheet, closeSecondaryWebViews, dropKeepAwake, restoreBrightness
 }
 
 /// Only when the lock is released by `unpaired`, or the credential is lost, never on a reload.

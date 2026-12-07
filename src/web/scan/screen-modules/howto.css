@@ -84,12 +84,25 @@ svg.sm-hws {
 .sm-hws .gw {
   transform-box: view-box;
 }
-.sm-hw-camera .ph,
+.sm-hw-camera .ph {
+  transform-origin: 35px 48px;
+}
 .sm-hw-typed .ph {
-  transform-origin: 32px 46px;
+  transform-origin: 21px 48px;
 }
 .sm-hw-nfc .ph {
-  transform-origin: 42px 46px;
+  transform-origin: 37px 48px;
+}
+.sm-hw .bob {
+  transform-box: fill-box;
+}
+.sm-hw .isl,
+.sm-hws-nfc circle {
+  fill: var(--sm-org);
+  stroke: none;
+}
+.sm-hw .tp {
+  stroke: var(--sm-org);
 }
 .sm-hws .cm,
 .sm-hws .sl,
@@ -122,8 +135,7 @@ svg.sm-hws {
 .sm-hws .sl {
   stroke-width: 3.6;
 }
-/* People and hands carry the text ink (3:1 on the surface in both themes); the phone and cues stay org. */
-.sm-hw .hd,
+/* People carry the text ink (3:1 on the surface in both themes); the phone and cues stay org. */
 .sm-hw .pn,
 .sm-hws .pn {
   stroke: var(--sm-ink);
