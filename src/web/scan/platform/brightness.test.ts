@@ -1,0 +1,141 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createBrightness } from './brightness.ts';
+import type { ShellResult } from './native-shell.ts';
+import { createScreenDim } from './screen-dim.ts';
+
+afterEach(() => {
+  document.body.replaceChildren();
+});
+
+const flush = () => new Promise((r) => setTimeout(r, 0));
+
+function setup(opts: { listed?: boolean; reply?: ShellResult; type?: unknown } = {}) {
+  const { listed = true, reply = { ok: true } as ShellResult } = opts;
+  const type = 'type' in opts ? opts.type : 'customer';
+  const calls: Array<[number | null, number]> = [];
+  let answer = reply;
+  const shell = {
+    has: (f: string) => listed && f === 'brightness',
+    brightness: vi.fn((level: number | null, rampMs = 0) => {
+      calls.push([level, rampMs]);
+      return Promise.resolve(answer);
+    }),
+  };
+  const lock = { requestQuiet: vi.fn(), release: vi.fn() };
+  const dim = createScreenDim(document, () => false);
+  const b = createBrightness(shell, { deviceType: type, dim, wakeLock: lock });
+  const layer = () => document.querySelector<HTMLElement>('[data-screen-dim]');
+  return { b, shell, calls, lock, layer, reply: (r: ShellResult) => (answer = r) };
+}
+
+describe('createBrightness', () => {
+  it('sends the op only on a change of level', async () => {
+    const { b, calls } = setup();
+    b.set({ level: 0.5, rampMs: 600 });
+    b.set({ level: 0.5, rampMs: 1200 });
+    b.set({ level: 1, rampMs: 0 });
+    b.set({ level: 1, rampMs: 0 });
+    await flush();
+    expect(calls).toEqual([
+      [0.5, 600],
+      [1, 0],
+    ]);
+  });
+
+  it('sends a verdict with no ramp, and draws no overlay while the shell takes it', async () => {
+    const { b, calls, layer } = setup();
+    b.set({ level: 1, rampMs: 0 });
+    await flush();
+    expect(calls).toEqual([[1, 0]]);
+    expect(layer()).toBeNull();
+  });
+
+  it('uses the overlay when brightness is not listed, without sending', () => {
+    const { b, shell, layer, lock } = setup({ listed: false });
+    b.set({ level: 0.25, rampMs: 600 });
+    expect(shell.brightness).not.toHaveBeenCalled();
+    expect(layer()?.style.opacity).toBe('0.75');
+    expect(layer()?.style.transition).toContain('600ms');
+    expect(lock.requestQuiet).toHaveBeenCalled();
+    b.dispose();
+    expect(layer()).toBeNull();
+  });
+
+  it('gives a verdict no transition on the overlay', () => {
+    const { b, layer } = setup({ listed: false });
+    b.set({ level: 0.25, rampMs: 600 });
+    b.set({ level: 1, rampMs: 0 });
+    expect(layer()?.style.transition).toBe('none');
+    expect(layer()?.style.opacity).toBe('0');
+    b.dispose();
+  });
+
+  it.each(['UNSUPPORTED', 'NOT_PERMITTED'] as const)(
+    'hands the backlight back and moves to the overlay on %s',
+    async (code) => {
+      const { b, calls, layer } = setup({ reply: { ok: false, code } });
+      b.set({ level: 0.4, rampMs: 600 });
+      await flush();
+      expect(calls).toEqual([
+        [0.4, 600],
+        [null, 0],
+      ]);
+      expect(layer()?.style.opacity).toBe('0.6');
+      b.set({ level: 0.2, rampMs: 0 });
+      await flush();
+      expect(calls).toHaveLength(2);
+      expect(layer()?.style.opacity).toBe('0.8');
+      b.dispose();
+    },
+  );
+
+  it('keeps the shell on a timeout', async () => {
+    const { b, calls, layer, reply } = setup({ reply: { ok: false, code: 'TIMEOUT' } });
+    b.set({ level: 0.4, rampMs: 0 });
+    await flush();
+    reply({ ok: true });
+    b.set({ level: 0.9, rampMs: 0 });
+    await flush();
+    expect(calls).toEqual([
+      [0.4, 0],
+      [0.9, 0],
+    ]);
+    expect(layer()).toBeNull();
+  });
+
+  it('never latches an overlay when a refusal lands after a switch to a staff type', async () => {
+    const { b, calls, layer } = setup({ reply: { ok: false, code: 'NOT_PERMITTED' } });
+    b.set({ level: 0.4, rampMs: 0 });
+    b.setDeviceType('scanner');
+    await flush();
+    expect(layer()).toBeNull();
+    expect(calls).toEqual([[0.4, 0]]);
+    b.set({ level: 0.2, rampMs: 0 });
+    expect(layer()).toBeNull();
+    expect(calls).toHaveLength(1);
+  });
+
+  it('sends and draws nothing for a type that does not own its backlight', () => {
+    for (const type of ['scanner', 'operator', undefined]) {
+      const { b, shell, layer } = setup({ type, listed: false });
+      b.set({ level: 0.2, rampMs: 0 });
+      expect(layer()).toBeNull();
+      expect(shell.brightness).not.toHaveBeenCalled();
+    }
+  });
+
+  it('re-requests the wake lock when the tab turns visible, and lets go on hide', () => {
+    const { b, lock } = setup({ listed: false });
+    b.set({ level: 0.5, rampMs: 0 });
+    lock.requestQuiet.mockClear();
+    const state = vi.spyOn(document, 'visibilityState', 'get');
+    state.mockReturnValue('hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(lock.release).toHaveBeenCalled();
+    state.mockReturnValue('visible');
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(lock.requestQuiet).toHaveBeenCalledTimes(1);
+    state.mockRestore();
+    b.dispose();
+  });
+});

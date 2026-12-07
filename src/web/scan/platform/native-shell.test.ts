@@ -26,7 +26,14 @@ describe('native shell', () => {
   it('lists the shell features in hello', () => {
     const { sent } = setup();
     expect(sent[0]?.features).toEqual(
-      expect.arrayContaining(['nativeSignIn', 'shell', 'crashReports', 'lockTask', 'deviceMode']),
+      expect.arrayContaining([
+        'nativeSignIn',
+        'shell',
+        'crashReports',
+        'lockTask',
+        'deviceMode',
+        'brightness',
+      ]),
     );
     expect(sent[0]?.features).not.toContain('insets');
   });
@@ -324,5 +331,37 @@ describe('device mode hint', () => {
     const before = sent.length;
     expect(client.shell.deviceModeHint()).toBe(false);
     expect(sent.length).toBe(before);
+  });
+
+  describe('brightness', () => {
+    it('sends the op with no rampMs at 0 and keeps it fire and forget', async () => {
+      const { client, ready, emit, ops } = setup();
+      ready(['shell', 'brightness']);
+      const first = client.shell.brightness(0.5, 600);
+      const second = client.shell.brightness(null);
+      expect(ops('brightness').map(({ id, ...rest }) => rest)).toEqual([
+        { version: 2, op: 'brightness', level: 0.5, rampMs: 600 },
+        { version: 2, op: 'brightness', level: null },
+      ]);
+      for (const m of ops('brightness')) emit({ event: 'shellResult', id: m.id, ok: true });
+      expect(await first).toEqual({ ok: true });
+      expect(await second).toEqual({ ok: true });
+    });
+
+    it('answers unsupported and sends nothing when not listed', async () => {
+      const { client, ready, sent } = setup();
+      ready(['shell']);
+      const before = sent.length;
+      expect(await client.shell.brightness(0.5, 0)).toEqual({ ok: false, code: 'UNSUPPORTED' });
+      expect(sent.length).toBe(before);
+    });
+
+    it('resolves the reply of an iOS shell that lists brightness but not shell', async () => {
+      const { client, ready, emit, ops } = setup();
+      ready(['brightness', 'deviceMode']);
+      const result = client.shell.brightness(0.3, 0);
+      emit({ event: 'shellResult', id: ops('brightness')[0]?.id, ok: false, code: 'UNSUPPORTED' });
+      expect(await result).toEqual({ ok: false, code: 'UNSUPPORTED' });
+    });
   });
 });
