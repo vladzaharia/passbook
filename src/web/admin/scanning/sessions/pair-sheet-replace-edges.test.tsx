@@ -15,7 +15,8 @@ function rig(device: ScanningDevice, over: Record<string, Handler> = {}) {
   const session = structuredClone(managedSession);
   session.devices = [device];
   const calls: string[] = [];
-  const state = { redeemed: false, sessionGets: 0 };
+  // Only the named code is redeemed; a later copy stays waiting, so a poll cannot pair it too.
+  const state = { redeemed: null as string | null, sessionGets: 0 };
   const list = () => json({ items: [], nextCursor: null });
   let made = 0;
   const handlers: Record<string, Handler> = {
@@ -47,7 +48,7 @@ function rig(device: ScanningDevice, over: Record<string, Handler> = {}) {
     handlers[`/api/v1/scanners/c${n}/pairing`] = (_u, init) =>
       init?.method === 'POST'
         ? json(pairingFixture())
-        : json({ state: state.redeemed ? 'paired' : 'waiting', device: null });
+        : json({ state: state.redeemed === `c${n}` ? 'paired' : 'waiting', device: null });
     handlers[`/api/v1/scanners/c${n}/revoke`] = () => {
       calls.push(`revoke c${n}`);
       return json(scannerFixture({ id: `c${n}`, status: 'revoked' }));
@@ -174,8 +175,12 @@ describe('Add scanner replacing: errors', () => {
     await waitFor(() => expect(srv.calls).toContain('POST c2')).catch(() => undefined);
     await waitFor(() => expect(srv.calls.some((c) => c.includes('(new)'))).toBe(true));
     const before = srv.state.sessionGets;
-    srv.state.redeemed = true;
-    await waitFor(() => expect(srv.calls).toContain('PATCH c2'), { timeout: 4000 });
+    srv.state.redeemed = 'c2';
+    // Close checks the code once and settles it, so the test does not wait for the 2 s poll.
+    await sheet.findByText(/K7QH/);
+    const user = userEvent.setup();
+    await user.click(sheet.getAllByRole('button', { name: 'Close' }).at(-1) as HTMLElement);
+    await waitFor(() => expect(srv.calls).toContain('PATCH c2'));
     await waitFor(() => expect(srv.state.sessionGets).toBeGreaterThan(before));
   });
 });
@@ -187,7 +192,7 @@ describe('Add scanner: a code redeemed just before it is dropped', () => {
     const sheet = await open(srv);
     // The code is on screen only once the sheet holds it; before that a pick or Close cannot drop it.
     await sheet.findByText(/K7QH/);
-    srv.state.redeemed = true;
+    srv.state.redeemed = 'c1';
     await pickDoor(sheet);
     expect(await sheet.findByText('1 paired')).toBeInTheDocument();
     expect(srv.calls).not.toContain('revoke c1');
@@ -198,7 +203,7 @@ describe('Add scanner: a code redeemed just before it is dropped', () => {
     const sheet = await open(srv);
     // The code is on screen only once the sheet holds it; before that a pick or Close cannot drop it.
     await sheet.findByText(/K7QH/);
-    srv.state.redeemed = true;
+    srv.state.redeemed = 'c1';
     const user = userEvent.setup();
     await user.click(sheet.getAllByRole('button', { name: 'Close' }).at(-1) as HTMLElement);
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Pair devices' })).toBeNull());
