@@ -79,6 +79,11 @@ describe('stored device reports', () => {
     const future = read('hologram');
     expect(future).not.toBeNull();
     expect(future && 'marqueePreset' in future).toBe(false);
+    for (const bad of ['auto', 7, null]) {
+      const row = readStoredCapabilities(JSON.stringify({ ...old, marqueePreset: bad }));
+      expect(row).not.toBeNull();
+      expect(row && 'marqueePreset' in row).toBe(false);
+    }
   });
 
   it('returns null for a row that is not a report, and says why', () => {

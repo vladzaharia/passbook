@@ -52,9 +52,9 @@ export function readStoredCapabilities(
     const unknown = parsed.error.issues.filter(
       (i): i is z.core.$ZodIssueUnrecognizedKeys => i.code === 'unrecognized_keys',
     );
-    // A preset id a newer release added: that field alone is dropped, never the row.
+    // A preset id a newer release added, or a malformed value: that field alone is dropped, never the row.
     const futurePreset = parsed.error.issues.filter(
-      (i) => i.code === 'invalid_value' && i.path.length === 1 && i.path[0] === 'marqueePreset',
+      (i) => i.path.length === 1 && i.path[0] === 'marqueePreset',
     );
     if (unknown.length + futurePreset.length !== parsed.error.issues.length) break;
     for (const issue of unknown) dropKeys(value, issue.path, issue.keys);
