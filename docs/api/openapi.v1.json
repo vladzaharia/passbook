@@ -141940,7 +141940,9 @@
                     "badges",
                     "counter",
                     "pickup",
-                    "house_rules"
+                    "house_rules",
+                    "livecode",
+                    "marquee"
                   ]
                 }
               },
@@ -141963,7 +141965,9 @@
                     "badges",
                     "counter",
                     "pickup",
-                    "house_rules"
+                    "house_rules",
+                    "livecode",
+                    "marquee"
                   ]
                 }
               },
@@ -142008,7 +142012,8 @@
                         "tag",
                         "balance",
                         "pickup",
-                        "id_first"
+                        "id_first",
+                        "old_code"
                       ]
                     },
                     "maxItems": 2
@@ -142245,7 +142250,9 @@
                     "badges",
                     "counter",
                     "pickup",
-                    "house_rules"
+                    "house_rules",
+                    "livecode",
+                    "marquee"
                   ]
                 }
               },
@@ -142268,7 +142275,9 @@
                     "badges",
                     "counter",
                     "pickup",
-                    "house_rules"
+                    "house_rules",
+                    "livecode",
+                    "marquee"
                   ]
                 }
               },
@@ -142313,7 +142322,8 @@
                         "tag",
                         "balance",
                         "pickup",
-                        "id_first"
+                        "id_first",
+                        "old_code"
                       ]
                     },
                     "maxItems": 2
@@ -142550,7 +142560,9 @@
                     "badges",
                     "counter",
                     "pickup",
-                    "house_rules"
+                    "house_rules",
+                    "livecode",
+                    "marquee"
                   ]
                 }
               },
@@ -142573,7 +142585,9 @@
                     "badges",
                     "counter",
                     "pickup",
-                    "house_rules"
+                    "house_rules",
+                    "livecode",
+                    "marquee"
                   ]
                 }
               },
@@ -142618,7 +142632,8 @@
                         "tag",
                         "balance",
                         "pickup",
-                        "id_first"
+                        "id_first",
+                        "old_code"
                       ]
                     },
                     "maxItems": 2
@@ -144852,6 +144867,7 @@
                         "scanner.m_wrong_door",
                         "scanner.m_groups",
                         "scanner.m_screenshots",
+                        "scanner.m_livecode",
                         "scanner.m_printed",
                         "scanner.m_capacity",
                         "scanner.m_visitors",
@@ -144859,6 +144875,7 @@
                         "scanner.m_badges",
                         "scanner.m_counter",
                         "scanner.m_pickup",
+                        "scanner.m_marquee",
                         "scanner.not_found",
                         "scanner.wont_scan",
                         "scanner.manager",
@@ -144873,6 +144890,8 @@
                         "desk.accepted",
                         "desk.your_turn",
                         "approval.ask",
+                        "approval.badge",
+                        "approval.remote",
                         "approval.pin",
                         "approval.your_call",
                         "approval.who_decides",
@@ -144915,7 +144934,9 @@
                         "badges",
                         "counter",
                         "pickup",
-                        "house_rules"
+                        "house_rules",
+                        "livecode",
+                        "marquee"
                       ]
                     },
                     {
@@ -144945,6 +144966,7 @@
                           "scanner.m_wrong_door",
                           "scanner.m_groups",
                           "scanner.m_screenshots",
+                          "scanner.m_livecode",
                           "scanner.m_printed",
                           "scanner.m_capacity",
                           "scanner.m_visitors",
@@ -144952,6 +144974,7 @@
                           "scanner.m_badges",
                           "scanner.m_counter",
                           "scanner.m_pickup",
+                          "scanner.m_marquee",
                           "scanner.not_found",
                           "scanner.wont_scan",
                           "scanner.manager",
@@ -144966,6 +144989,8 @@
                           "desk.accepted",
                           "desk.your_turn",
                           "approval.ask",
+                          "approval.badge",
+                          "approval.remote",
                           "approval.pin",
                           "approval.your_call",
                           "approval.who_decides",
@@ -145242,6 +145267,7 @@
                         "scanner.m_wrong_door",
                         "scanner.m_groups",
                         "scanner.m_screenshots",
+                        "scanner.m_livecode",
                         "scanner.m_printed",
                         "scanner.m_capacity",
                         "scanner.m_visitors",
@@ -145249,6 +145275,7 @@
                         "scanner.m_badges",
                         "scanner.m_counter",
                         "scanner.m_pickup",
+                        "scanner.m_marquee",
                         "scanner.not_found",
                         "scanner.wont_scan",
                         "scanner.manager",
@@ -145263,6 +145290,8 @@
                         "desk.accepted",
                         "desk.your_turn",
                         "approval.ask",
+                        "approval.badge",
+                        "approval.remote",
                         "approval.pin",
                         "approval.your_call",
                         "approval.who_decides",
@@ -145305,7 +145334,9 @@
                         "badges",
                         "counter",
                         "pickup",
-                        "house_rules"
+                        "house_rules",
+                        "livecode",
+                        "marquee"
                       ]
                     },
                     {
@@ -145335,6 +145366,7 @@
                           "scanner.m_wrong_door",
                           "scanner.m_groups",
                           "scanner.m_screenshots",
+                          "scanner.m_livecode",
                           "scanner.m_printed",
                           "scanner.m_capacity",
                           "scanner.m_visitors",
@@ -145342,6 +145374,7 @@
                           "scanner.m_badges",
                           "scanner.m_counter",
                           "scanner.m_pickup",
+                          "scanner.m_marquee",
                           "scanner.not_found",
                           "scanner.wont_scan",
                           "scanner.manager",
@@ -145356,6 +145389,8 @@
                           "desk.accepted",
                           "desk.your_turn",
                           "approval.ask",
+                          "approval.badge",
+                          "approval.remote",
                           "approval.pin",
                           "approval.your_call",
                           "approval.who_decides",
@@ -145632,6 +145667,7 @@
                         "scanner.m_wrong_door",
                         "scanner.m_groups",
                         "scanner.m_screenshots",
+                        "scanner.m_livecode",
                         "scanner.m_printed",
                         "scanner.m_capacity",
                         "scanner.m_visitors",
@@ -145639,6 +145675,7 @@
                         "scanner.m_badges",
                         "scanner.m_counter",
                         "scanner.m_pickup",
+                        "scanner.m_marquee",
                         "scanner.not_found",
                         "scanner.wont_scan",
                         "scanner.manager",
@@ -145653,6 +145690,8 @@
                         "desk.accepted",
                         "desk.your_turn",
                         "approval.ask",
+                        "approval.badge",
+                        "approval.remote",
                         "approval.pin",
                         "approval.your_call",
                         "approval.who_decides",
@@ -145695,7 +145734,9 @@
                         "badges",
                         "counter",
                         "pickup",
-                        "house_rules"
+                        "house_rules",
+                        "livecode",
+                        "marquee"
                       ]
                     },
                     {
@@ -145725,6 +145766,7 @@
                           "scanner.m_wrong_door",
                           "scanner.m_groups",
                           "scanner.m_screenshots",
+                          "scanner.m_livecode",
                           "scanner.m_printed",
                           "scanner.m_capacity",
                           "scanner.m_visitors",
@@ -145732,6 +145774,7 @@
                           "scanner.m_badges",
                           "scanner.m_counter",
                           "scanner.m_pickup",
+                          "scanner.m_marquee",
                           "scanner.not_found",
                           "scanner.wont_scan",
                           "scanner.manager",
@@ -145746,6 +145789,8 @@
                           "desk.accepted",
                           "desk.your_turn",
                           "approval.ask",
+                          "approval.badge",
+                          "approval.remote",
                           "approval.pin",
                           "approval.your_call",
                           "approval.who_decides",
@@ -146022,6 +146067,7 @@
                         "scanner.m_wrong_door",
                         "scanner.m_groups",
                         "scanner.m_screenshots",
+                        "scanner.m_livecode",
                         "scanner.m_printed",
                         "scanner.m_capacity",
                         "scanner.m_visitors",
@@ -146029,6 +146075,7 @@
                         "scanner.m_badges",
                         "scanner.m_counter",
                         "scanner.m_pickup",
+                        "scanner.m_marquee",
                         "scanner.not_found",
                         "scanner.wont_scan",
                         "scanner.manager",
@@ -146043,6 +146090,8 @@
                         "desk.accepted",
                         "desk.your_turn",
                         "approval.ask",
+                        "approval.badge",
+                        "approval.remote",
                         "approval.pin",
                         "approval.your_call",
                         "approval.who_decides",
@@ -146085,7 +146134,9 @@
                         "badges",
                         "counter",
                         "pickup",
-                        "house_rules"
+                        "house_rules",
+                        "livecode",
+                        "marquee"
                       ]
                     },
                     {
@@ -146115,6 +146166,7 @@
                           "scanner.m_wrong_door",
                           "scanner.m_groups",
                           "scanner.m_screenshots",
+                          "scanner.m_livecode",
                           "scanner.m_printed",
                           "scanner.m_capacity",
                           "scanner.m_visitors",
@@ -146122,6 +146174,7 @@
                           "scanner.m_badges",
                           "scanner.m_counter",
                           "scanner.m_pickup",
+                          "scanner.m_marquee",
                           "scanner.not_found",
                           "scanner.wont_scan",
                           "scanner.manager",
@@ -146136,6 +146189,8 @@
                           "desk.accepted",
                           "desk.your_turn",
                           "approval.ask",
+                          "approval.badge",
+                          "approval.remote",
                           "approval.pin",
                           "approval.your_call",
                           "approval.who_decides",
@@ -167764,10 +167819,17 @@
                         "additionalProperties": false
                       },
                       "maxItems": 500
+                    },
+                    "startedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
-                    "items"
+                    "items",
+                    "startedAt"
                   ],
                   "additionalProperties": false
                 },
@@ -167780,7 +167842,8 @@
                       "lessonId": "first-pass",
                       "piece": "pass:alex"
                     }
-                  ]
+                  ],
+                  "startedAt": 1794362400000
                 }
               }
             }
@@ -212180,6 +212243,7 @@
           "TEMPLATE_EXISTS",
           "TEMPLATE_IN_USE",
           "TEMPLATE_IS_BLUEPRINT",
+          "TEMPLATE_LIVE",
           "TEMPLATE_MODE_MISMATCH",
           "TEMPLATE_NOT_BLUEPRINT",
           "TEMPLATE_NOT_FOUND",
@@ -212381,6 +212445,7 @@
           "TEMPLATE_EXISTS",
           "TEMPLATE_IN_USE",
           "TEMPLATE_IS_BLUEPRINT",
+          "TEMPLATE_LIVE",
           "TEMPLATE_MODE_MISMATCH",
           "TEMPLATE_NOT_BLUEPRINT",
           "TEMPLATE_NOT_FOUND",
@@ -260843,8 +260908,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -261325,8 +261392,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -261728,8 +261797,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -262577,8 +262648,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -262987,8 +263060,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -268053,6 +268128,7 @@
           "sdk": false,
           "reason": "Scanner device protocol; needs a paired scanner session."
         },
+        "description": "Sends up to 50 notes queued offline, oldest first. The call answers 200 with one result per item, in order: `saved`, `dropped` or `limited`. A dropped item carries `code`: `NOTE_TARGET` (the code names no pass here, or is a static code on a rolling pass), `NOTE_HOLDER_CHANGED` (the pass changed holder after `clientTs`), `PASS_NOT_FOUND`, `NOTE_CAP` or `NOTE_DEVICE_CAP`. These are per-item results, not HTTP errors. On `limited`, resend only those items after `retryAfterMs`.",
         "security": [
           {
             "scanner": []
@@ -279917,7 +279993,9 @@
                       "badges",
                       "counter",
                       "pickup",
-                      "house_rules"
+                      "house_rules",
+                      "livecode",
+                      "marquee"
                     ]
                   }
                 },
@@ -280469,8 +280547,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -280831,8 +280911,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -281227,6 +281309,7 @@
                                   "scanner.m_wrong_door",
                                   "scanner.m_groups",
                                   "scanner.m_screenshots",
+                                  "scanner.m_livecode",
                                   "scanner.m_printed",
                                   "scanner.m_capacity",
                                   "scanner.m_visitors",
@@ -281234,6 +281317,7 @@
                                   "scanner.m_badges",
                                   "scanner.m_counter",
                                   "scanner.m_pickup",
+                                  "scanner.m_marquee",
                                   "scanner.not_found",
                                   "scanner.wont_scan",
                                   "scanner.manager",
@@ -281248,6 +281332,8 @@
                                   "desk.accepted",
                                   "desk.your_turn",
                                   "approval.ask",
+                                  "approval.badge",
+                                  "approval.remote",
                                   "approval.pin",
                                   "approval.your_call",
                                   "approval.who_decides",
@@ -281290,7 +281376,9 @@
                                   "badges",
                                   "counter",
                                   "pickup",
-                                  "house_rules"
+                                  "house_rules",
+                                  "livecode",
+                                  "marquee"
                                 ]
                               },
                               {
@@ -281320,6 +281408,7 @@
                                     "scanner.m_wrong_door",
                                     "scanner.m_groups",
                                     "scanner.m_screenshots",
+                                    "scanner.m_livecode",
                                     "scanner.m_printed",
                                     "scanner.m_capacity",
                                     "scanner.m_visitors",
@@ -281327,6 +281416,7 @@
                                     "scanner.m_badges",
                                     "scanner.m_counter",
                                     "scanner.m_pickup",
+                                    "scanner.m_marquee",
                                     "scanner.not_found",
                                     "scanner.wont_scan",
                                     "scanner.manager",
@@ -281341,6 +281431,8 @@
                                     "desk.accepted",
                                     "desk.your_turn",
                                     "approval.ask",
+                                    "approval.badge",
+                                    "approval.remote",
                                     "approval.pin",
                                     "approval.your_call",
                                     "approval.who_decides",
@@ -281496,6 +281588,7 @@
                           "scanner.m_wrong_door",
                           "scanner.m_groups",
                           "scanner.m_screenshots",
+                          "scanner.m_livecode",
                           "scanner.m_printed",
                           "scanner.m_capacity",
                           "scanner.m_visitors",
@@ -281503,6 +281596,7 @@
                           "scanner.m_badges",
                           "scanner.m_counter",
                           "scanner.m_pickup",
+                          "scanner.m_marquee",
                           "scanner.not_found",
                           "scanner.wont_scan",
                           "scanner.manager",
@@ -281517,6 +281611,8 @@
                           "desk.accepted",
                           "desk.your_turn",
                           "approval.ask",
+                          "approval.badge",
+                          "approval.remote",
                           "approval.pin",
                           "approval.your_call",
                           "approval.who_decides",
@@ -281568,6 +281664,7 @@
                           "scanner.m_wrong_door",
                           "scanner.m_groups",
                           "scanner.m_screenshots",
+                          "scanner.m_livecode",
                           "scanner.m_printed",
                           "scanner.m_capacity",
                           "scanner.m_visitors",
@@ -281575,6 +281672,7 @@
                           "scanner.m_badges",
                           "scanner.m_counter",
                           "scanner.m_pickup",
+                          "scanner.m_marquee",
                           "scanner.not_found",
                           "scanner.wont_scan",
                           "scanner.manager",
@@ -281589,6 +281687,8 @@
                           "desk.accepted",
                           "desk.your_turn",
                           "approval.ask",
+                          "approval.badge",
+                          "approval.remote",
                           "approval.pin",
                           "approval.your_call",
                           "approval.who_decides",
@@ -281652,7 +281752,9 @@
                           "badges",
                           "counter",
                           "pickup",
-                          "house_rules"
+                          "house_rules",
+                          "livecode",
+                          "marquee"
                         ]
                       }
                     },
@@ -281697,7 +281799,9 @@
                           "badges",
                           "counter",
                           "pickup",
-                          "house_rules"
+                          "house_rules",
+                          "livecode",
+                          "marquee"
                         ]
                       }
                     },
@@ -281833,6 +281937,7 @@
                             "scanner.m_wrong_door",
                             "scanner.m_groups",
                             "scanner.m_screenshots",
+                            "scanner.m_livecode",
                             "scanner.m_printed",
                             "scanner.m_capacity",
                             "scanner.m_visitors",
@@ -281840,6 +281945,7 @@
                             "scanner.m_badges",
                             "scanner.m_counter",
                             "scanner.m_pickup",
+                            "scanner.m_marquee",
                             "scanner.not_found",
                             "scanner.wont_scan",
                             "scanner.manager",
@@ -281854,6 +281960,8 @@
                             "desk.accepted",
                             "desk.your_turn",
                             "approval.ask",
+                            "approval.badge",
+                            "approval.remote",
                             "approval.pin",
                             "approval.your_call",
                             "approval.who_decides",
@@ -281896,7 +282004,9 @@
                             "badges",
                             "counter",
                             "pickup",
-                            "house_rules"
+                            "house_rules",
+                            "livecode",
+                            "marquee"
                           ]
                         },
                         {
@@ -281926,6 +282036,7 @@
                               "scanner.m_wrong_door",
                               "scanner.m_groups",
                               "scanner.m_screenshots",
+                              "scanner.m_livecode",
                               "scanner.m_printed",
                               "scanner.m_capacity",
                               "scanner.m_visitors",
@@ -281933,6 +282044,7 @@
                               "scanner.m_badges",
                               "scanner.m_counter",
                               "scanner.m_pickup",
+                              "scanner.m_marquee",
                               "scanner.not_found",
                               "scanner.wont_scan",
                               "scanner.manager",
@@ -281947,6 +282059,8 @@
                               "desk.accepted",
                               "desk.your_turn",
                               "approval.ask",
+                              "approval.badge",
+                              "approval.remote",
                               "approval.pin",
                               "approval.your_call",
                               "approval.who_decides",
@@ -293417,8 +293531,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -293761,8 +293877,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -294105,8 +294223,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -295057,8 +295177,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -295432,8 +295554,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -295807,8 +295931,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -297338,7 +297464,9 @@
                       "badges",
                       "counter",
                       "pickup",
-                      "house_rules"
+                      "house_rules",
+                      "livecode",
+                      "marquee"
                     ]
                   }
                 }
@@ -300984,8 +301112,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -301309,8 +301439,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -304415,8 +304547,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -304808,8 +304942,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -305201,8 +305337,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -306459,8 +306597,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -306784,8 +306924,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",

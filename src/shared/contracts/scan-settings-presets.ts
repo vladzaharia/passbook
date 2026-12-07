@@ -36,7 +36,7 @@ export const ARRANGEMENT_IDS = [
 export type ArrangementId = (typeof ARRANGEMENT_IDS)[number];
 
 /** Verdict styles in the gallery: V4 is cut, the route rides on V3. */
-export const VERDICT_STYLE_GALLERY = VERDICT_STYLES.filter((style) => style !== 'v4');
+export const VERDICT_STYLE_GALLERY = [...VERDICT_STYLES];
 
 /** Every gallery a kind has, with its ids in tile order. A kiosk has no arrangement: one screen. */
 export const GALLERY_IDS: Readonly<

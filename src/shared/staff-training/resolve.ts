@@ -29,7 +29,13 @@ export interface ModuleState {
   recommended: boolean;
   /** The signals that hold for this module, in the module's order. */
   reasons: readonly SignalHit[];
-  gate: { kind: ModuleGate /** The entitlement key, for a plan gate. */; key?: string } | null;
+  gate: {
+    kind: ModuleGate;
+    /** The entitlement key, for a plan gate. */
+    key?: string;
+    /** The plan that includes it, when known. */
+    plan?: string;
+  } | null;
 }
 
 /** What the org and the session say, as data. The server fills it from D1; the Console fills it from the same API. */

@@ -35,7 +35,8 @@ describe('galleries', () => {
   });
 
   it('cuts V4 from the verdict style gallery: eight styles', () => {
-    expect(VERDICT_STYLE_GALLERY).toEqual(VERDICT_STYLES.filter((s) => s !== 'v4'));
+    expect(VERDICT_STYLE_GALLERY).not.toContain('v4' as never);
+    expect(VERDICT_STYLE_GALLERY).toEqual([...VERDICT_STYLES]);
     expect(VERDICT_STYLE_GALLERY).toHaveLength(8);
     expect(galleryIds('scanner', 'verdict_style')).toBeUndefined();
   });
