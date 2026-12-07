@@ -25,5 +25,4 @@ export const ACCESS_REQUESTS_COPY = {
   },
   emptyPending: 'No pending requests',
   emptySearch: 'No matches',
-  sentTimes: (n: number) => `Sent ${n} times`,
 } as const;

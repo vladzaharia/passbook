@@ -1,6 +1,5 @@
 import type { AccessRequestDetail } from '@/shared/contracts/access-requests.ts';
 import { SIZE_LABELS } from '@/shared/copy/access.ts';
-import { ACCESS_REQUESTS_COPY as COPY } from '@/shared/copy/access-requests.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
 import { KeyValue } from '@/web/ui/index.ts';
 
@@ -18,7 +17,6 @@ export function RequestFields({
   return (
     <KeyValue
       items={[
-        { label: 'Email', value: r.email },
         { label: 'Role', value: r.role },
         { label: 'Organization', value: r.orgName },
         {
@@ -40,10 +38,7 @@ export function RequestFields({
         { label: 'Time zone', value: r.timeZone },
         { label: 'First submitted', value: formatDateTime(r.createdAt) },
         { label: 'Last submitted', value: formatDateTime(r.lastSubmittedAt) },
-        {
-          label: 'Times submitted',
-          value: r.submitCount > 1 ? COPY.sentTimes(r.submitCount) : '1',
-        },
+        ...(r.submitCount > 1 ? [{ label: 'Times submitted', value: String(r.submitCount) }] : []),
         {
           label: 'Message',
           value: r.message ? <span className="whitespace-pre-wrap">{r.message}</span> : null,

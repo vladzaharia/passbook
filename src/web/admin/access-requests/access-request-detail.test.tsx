@@ -28,12 +28,13 @@ describe('Access request detail', () => {
     expect(screen.getByRole('button', { name: 'Decline' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument();
     expect(screen.getByText('America/Los_Angeles')).toBeInTheDocument();
-    expect(screen.queryByText(/Sent \d+ times/)).toBeNull();
+    expect(screen.queryByText('Times submitted')).toBeNull();
   });
 
-  it('says how many times it was sent', async () => {
+  it('shows the submit count as a number when it is more than one', async () => {
     await at({ submitCount: 3 });
-    expect(await screen.findByText('Sent 3 times')).toBeInTheDocument();
+    expect(await screen.findByText('Times submitted')).toBeInTheDocument();
+    expect(screen.getByText('3')).toBeInTheDocument();
   });
 
   it('offers reopen and delete on a declined request', async () => {
