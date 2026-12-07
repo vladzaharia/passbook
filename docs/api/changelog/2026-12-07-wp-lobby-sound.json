@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-06",
+  "date": "2026-12-07",
   "changes": [
     {
       "key": "GET /api/v1/kiosk-presets 200.items[].settings.sound: field added",
