@@ -137,4 +137,23 @@ describe('downgradeDisplayMessage', () => {
     expect(downgradeDisplayMessage(bad, 1)).toEqual(old);
     expect(downgradeDisplayMessage(JSON.stringify({ ...old, sound: 'x' }), 1)).toBeNull();
   });
+  it('reads screenInfo on its own and strips what only level 2 reads', () => {
+    const info = {
+      rev: '0123456789abcdef',
+      media: [],
+      passes: [],
+      more: 0,
+      ways: [],
+      marks: ['a'.repeat(64)],
+    };
+    const raw = JSON.stringify({
+      ...old,
+      view: { ...view, extra: 1 },
+      screenInfo: { ...info, liveCodeMark: true },
+    });
+    expect(downgradeDisplayMessage(raw, 1)).toEqual({ ...old, screenInfo: { ...info, marks: [] } });
+    expect(
+      downgradeDisplayMessage(JSON.stringify({ ...old, screenInfo: { rev: 'x' } }), 1),
+    ).toEqual(old);
+  });
 });
