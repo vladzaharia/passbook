@@ -6767,7 +6767,6 @@ export type NfcTagsRetireManyParams = {
 export type NfcTagsRetireManyResponse = {
   retired: number;
   remaining: number;
-  notFound?: number;
 };
 
 export type NfcTagsRetireResponse = {

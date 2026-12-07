@@ -35,7 +35,7 @@ export async function assertStationKeyset(
   ctx: ServiceContext,
   authority: ApiKeyAuthority,
   input: z.infer<typeof CreateApiKeySchema>,
-  mode: Parameters<typeof effectiveScopes>[2],
+  mode: NonNullable<Parameters<typeof effectiveScopes>[2]>,
   orgId: string | null = null,
 ): Promise<string | undefined> {
   const held = effectiveScopes(input.scopes, input.roles, mode);

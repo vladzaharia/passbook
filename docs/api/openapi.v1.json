@@ -160493,10 +160493,6 @@
           "remaining": {
             "type": "integer",
             "minimum": 0
-          },
-          "notFound": {
-            "type": "integer",
-            "exclusiveMinimum": 0
           }
         },
         "required": [
@@ -318935,8 +318931,7 @@
                 },
                 "example": {
                   "retired": 31,
-                  "remaining": 17,
-                  "notFound": 11
+                  "remaining": 17
                 }
               }
             }
@@ -318957,6 +318952,7 @@
           "resource": "nfc.tags",
           "method": "retireMany"
         },
+        "description": "Retires tags by keying device or by ids, up to 100 per call; repeat until remaining is 0. An id that is not a tag of this organization and mode refuses the whole request with 404 TAG_NOT_FOUND.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",

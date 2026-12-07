@@ -10684,7 +10684,6 @@ class NfcTagsRetireManyParams2(_Model):
 class NfcTagsRetireManyResponse(_Model):
     retired: int
     remaining: int
-    notFound: int | None = None
 
 class NfcTagsRetireResponse(_Model):
     id: str

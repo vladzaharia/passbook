@@ -3826,7 +3826,7 @@ POST /api/v1/nfc/tags/retire
 POST /api/v1/nfc/tags/retire
 POST /api/v1/nfc/tags/retire
 POST /api/v1/nfc/tags/retire
-POST /api/v1/nfc/tags/retire orgSso:undecided
+POST /api/v1/nfc/tags/retire orgSso:scoped
 GET /api/v1/nfc/tag-types
 GET /api/v1/nfc/tag-types
 GET /api/v1/nfc/tag-types

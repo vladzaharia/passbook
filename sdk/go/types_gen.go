@@ -8020,9 +8020,8 @@ type NfcTagsRetireManyParams2 struct {
 }
 
 type NfcTagsRetireManyResponse struct {
-	Retired   int64  `json:"retired"`
-	Remaining int64  `json:"remaining"`
-	NotFound  *int64 `json:"notFound,omitempty"`
+	Retired   int64 `json:"retired"`
+	Remaining int64 `json:"remaining"`
 }
 
 type NfcTagsRetireManyResult = NfcTagsRetireManyResponse
