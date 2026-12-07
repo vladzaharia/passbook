@@ -15,6 +15,10 @@ import { createSessionStore } from '../auth/sessions.ts';
 import { kitBuilder } from '../rehearsal/kit/template.ts';
 import { type BlueprintKit, blueprintKit } from './blueprint-test-fixtures.ts';
 import { deleteTemplateIfUnused } from './delete-unused.ts';
+import { authorizeTemplateMutation } from './mutations.ts';
+import { getTemplate } from './repo.ts';
+import { deleteUploadedTemplate, softDeleteUploadedTemplate } from './repo-mutations.ts';
+import { noLiveUse, noReferences } from './repo-unused.ts';
 
 let k: BlueprintKit;
 beforeAll(async () => {
@@ -71,16 +75,127 @@ const status = async (id: string) =>
       .first<{ status: string }>()
   )?.status;
 
+const audited = async (id: string) =>
+  (
+    await k.env.DB.prepare(
+      "SELECT COUNT(*) AS n FROM audit_log WHERE action = 'template.delete' AND target_id = ?",
+    )
+      .bind(id)
+      .first<{ n: number }>()
+  )?.n;
+
+const policy = (orgId: string, id: string) =>
+  run(
+    k.env.DB,
+    `INSERT INTO template_channel_policies (org_id, mode, template_id, channels, updated_by, updated_at)
+     VALUES (?, 'test', ?, '{}', 'x', 1)`,
+    [orgId, id],
+  );
+
+async function joinLink(orgId: string, id: string) {
+  await run(
+    k.env.DB,
+    `INSERT INTO join_links (id, org_id, mode, template_id, token, created_at, updated_at)
+     VALUES (?, ?, 'test', ?, ?, 1, 1)`,
+    [f().ids.id(), orgId, id, `h1:${f().ids.token()}`],
+  );
+}
+
 describe('deleteTemplateIfUnused', () => {
-  it('deletes an unused template with its versions, and again is a no-op', async () => {
+  it('hard-deletes a never-released template with its versions and policies', async () => {
     const { org, auth } = await setup();
     const t = await template(org.id);
     expect(await count('template_versions', t.id)).toBeGreaterThan(0);
-    expect(await deleteTemplateIfUnused(ctx(), auth, org.id, t.id)).toEqual({ deleted: true });
+    await policy(org.id, t.id);
+    expect(await deleteTemplateIfUnused(ctx(), auth, org.id, t.id)).toEqual({
+      deleted: true,
+      removal: 'hard',
+    });
     expect(await status(t.id)).toBeUndefined();
     expect(await count('template_versions', t.id)).toBe(0);
+    expect(await count('template_channel_policies', t.id)).toBe(0);
+    expect(await audited(t.id)).toBe(1);
     await expect(deleteTemplateIfUnused(ctx(), auth, org.id, t.id)).rejects.toMatchObject({
       code: 'TEMPLATE_NOT_FOUND',
+    });
+  });
+
+  it('removes nothing when a join link appears after the check (hard path, in the batch)', async () => {
+    const { org, auth } = await setup();
+    const t = await template(org.id);
+    const row = await getTemplate(k.env.DB, t.id);
+    if (!row) throw new Error('No row.');
+    const authority = await authorizeTemplateMutation(ctx(), auth, row, 'templates:publish');
+    await joinLink(org.id, t.id);
+    expect(
+      await deleteUploadedTemplate(ctx(), row, t.id, authority, [noReferences(org.id, t.id)]),
+    ).toBe(false);
+    expect(await status(t.id)).toBe('active');
+    expect(await count('template_versions', t.id)).toBeGreaterThan(0);
+  });
+
+  it('removes nothing when a pass appears after the check (hard path, in the batch)', async () => {
+    const { org, auth } = await setup();
+    const t = await template(org.id);
+    const row = await getTemplate(k.env.DB, t.id);
+    if (!row) throw new Error('No row.');
+    const authority = await authorizeTemplateMutation(ctx(), auth, row, 'templates:publish');
+    await makePass(f(), { orgId: org.id, template: t, mode: 'test', persist: false });
+    expect(
+      await deleteUploadedTemplate(ctx(), row, t.id, authority, [noReferences(org.id, t.id)]),
+    ).toBe(false);
+    expect(await status(t.id)).toBe('active');
+  });
+
+  it('marks nothing deleted when a reference, pass or Live release appears after the check (soft path)', async () => {
+    const { org, auth } = await setup();
+    const made = await kitBuilder.build({ ctx: ctx(), auth, orgId: org.id }, 'template');
+    const row = await getTemplate(k.env.DB, made.id);
+    if (!row) throw new Error('No row.');
+    const authority = await authorizeTemplateMutation(ctx(), auth, row, 'templates:publish');
+    const soft = (checks: Parameters<typeof softDeleteUploadedTemplate>[5]) =>
+      softDeleteUploadedTemplate(ctx(), row, made.id, authority, k.clock.now(), checks);
+    await joinLink(org.id, made.id);
+    expect(await soft([noReferences(org.id, made.id)])).toBe(false);
+    await run(k.env.DB, 'DELETE FROM join_links WHERE template_id = ?', [made.id]);
+    const hex = (n: number) => n.toString(16).padStart(64, '0');
+    await run(
+      k.env.DB,
+      `INSERT INTO template_releases (id, template_id, org_id, mode, provider, generation, version, candidate_hash,
+         content_hash, adapter_revision, adapter_capabilities, audience_policy_revision, source, action, created_at)
+       SELECT ?, ?, ?, 'live', 'apple', 1, active_version, ?, ?, 1, '["apple-passkit"]', 1, 'legacy', 'system', 1
+       FROM templates WHERE id = ?`,
+      [f().ids.id(), made.id, org.id, hex(1), hex(2), made.id],
+    );
+    expect(await soft([noLiveUse(made.id)])).toBe(false);
+    expect(await status(made.id)).toBe('active');
+  });
+
+  it('throws TEMPLATE_LIVE for a Live release (checked before the batch)', async () => {
+    const { org, auth } = await setup();
+    const made = await kitBuilder.build({ ctx: ctx(), auth, orgId: org.id }, 'template');
+    const hex = (n: number) => n.toString(16).padStart(64, '0');
+    await run(
+      k.env.DB,
+      `INSERT INTO template_releases (id, template_id, org_id, mode, provider, generation, version, candidate_hash,
+         content_hash, adapter_revision, adapter_capabilities, audience_policy_revision, source, action, created_at)
+       SELECT ?, ?, ?, 'live', 'apple', 1, active_version, ?, ?, 1, '["apple-passkit"]', 1, 'legacy', 'system', 1
+       FROM templates WHERE id = ?`,
+      [f().ids.id(), made.id, org.id, hex(1), hex(2), made.id],
+    );
+    await expect(deleteTemplateIfUnused(ctx(), auth, org.id, made.id)).rejects.toMatchObject({
+      code: 'TEMPLATE_LIVE',
+    });
+    expect(await status(made.id)).toBe('active');
+  });
+
+  it('ignores a reference that belongs to another org', async () => {
+    const { org, auth } = await setup();
+    const other = await makeOrg(f());
+    const t = await template(org.id);
+    await joinLink(other.id, t.id);
+    expect(await deleteTemplateIfUnused(ctx(), auth, org.id, t.id)).toMatchObject({
+      deleted: true,
     });
   });
 
@@ -89,10 +204,18 @@ describe('deleteTemplateIfUnused', () => {
     const made = await kitBuilder.build({ ctx: ctx(), auth, orgId: org.id }, 'template');
     const releases = (await count('template_releases', made.id)) ?? 0;
     expect(releases).toBeGreaterThan(0);
-    expect(await deleteTemplateIfUnused(ctx(), auth, org.id, made.id)).toEqual({ deleted: true });
+    expect(await deleteTemplateIfUnused(ctx(), auth, org.id, made.id)).toEqual({
+      deleted: true,
+      removal: 'soft',
+    });
     expect(await status(made.id)).toBe('deleted');
     expect(await count('template_releases', made.id)).toBe(releases);
-    expect(await deleteTemplateIfUnused(ctx(), auth, org.id, made.id)).toEqual({ deleted: true });
+    expect(await audited(made.id)).toBe(1);
+    expect(await deleteTemplateIfUnused(ctx(), auth, org.id, made.id)).toEqual({
+      deleted: true,
+      removal: 'soft',
+    });
+    expect(await audited(made.id)).toBe(1);
   });
 
   it('leaves a template a pass uses', async () => {
@@ -143,10 +266,11 @@ describe('deleteTemplateIfUnused', () => {
            VALUES (?, ?, 'Band', 'uid', 'member', 1, 'x', 1)`,
           [typeId, orgId],
         );
-        await run(k.env.DB, 'INSERT INTO nfc_tag_type_templates (type_id, template_id) VALUES (?, ?)', [
-          typeId,
-          id,
-        ]);
+        await run(
+          k.env.DB,
+          'INSERT INTO nfc_tag_type_templates (type_id, template_id) VALUES (?, ?)',
+          [typeId, id],
+        );
       },
     ],
     [
@@ -198,16 +322,24 @@ describe('deleteTemplateIfUnused', () => {
        VALUES (?, ?, 'test', 'Old', ?, '{}', 'America/Los_Angeles', 1, 1, 2)`,
       [f().ids.id(), org.id, JSON.stringify({ templateIds: [t.id] })],
     );
-    expect(await deleteTemplateIfUnused(ctx(), auth, org.id, t.id)).toEqual({ deleted: true });
+    expect(await deleteTemplateIfUnused(ctx(), auth, org.id, t.id)).toMatchObject({
+      deleted: true,
+    });
   });
 
   it("refuses another org's template without touching it", async () => {
     const mine = await setup();
     const theirs = await setup();
     const t = await template(theirs.org.id);
-    await expect(deleteTemplateIfUnused(ctx(), mine.auth, mine.org.id, t.id)).rejects.toMatchObject({
-      code: 'TEMPLATE_NOT_FOUND',
-    });
+    await expect(deleteTemplateIfUnused(ctx(), mine.auth, mine.org.id, t.id)).rejects.toMatchObject(
+      {
+        code: 'TEMPLATE_NOT_FOUND',
+      },
+    );
+    // Own auth with the other org's id: the template is still not found.
+    await expect(
+      deleteTemplateIfUnused(ctx(), mine.auth, theirs.org.id, t.id),
+    ).rejects.toBeDefined();
     expect(await status(t.id)).toBe('active');
   });
 
