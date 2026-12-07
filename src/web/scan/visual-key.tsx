@@ -4,13 +4,13 @@ import { ScanAppView } from './app.tsx';
 import { initialState } from './machine/initial-state.ts';
 import { staticStore } from './machine/static-store.ts';
 import { ScanStoreContext } from './machine/use-scan-machine.ts';
+import { KeyOverlay } from './tag-job/ui/key-overlay.tsx';
 import {
   KEY_SCENARIOS,
   type KeyScenario,
   keyStates,
   readBacks,
-} from './tag-job/ui/key-fixtures.ts';
-import { KeyOverlay } from './tag-job/ui/key-overlay.tsx';
+} from './tag-job/ui/key-scenarios.ts';
 import { BarControls } from './ui/bar-controls.tsx';
 import { barControlsOf } from './ui/input-controls.ts';
 

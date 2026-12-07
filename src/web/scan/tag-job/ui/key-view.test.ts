@@ -10,7 +10,7 @@ import {
   keyProgressLabel,
 } from '../../../../shared/copy/tag-job-errors.ts';
 import { COUNT_MISMATCH, INITIAL } from '../runner-types.ts';
-import { at, failed, keyStates } from './key-fixtures.ts';
+import { at, failed, keyStates } from './key-scenarios.ts';
 import { deviceCodeLabel, keyView, needsLift } from './key-view.ts';
 
 const HOLDS = [

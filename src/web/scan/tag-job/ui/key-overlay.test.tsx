@@ -2,8 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import '../../../lib/test-utils.tsx';
-import { failed, KEY_SCENARIOS, keyStates } from './key-fixtures.ts';
 import { KeyOverlay } from './key-overlay.tsx';
+import { failed, KEY_SCENARIOS, keyStates } from './key-scenarios.ts';
 
 const on = () => ({ tryAgain: vi.fn(), nextTag: vi.fn(), cancel: vi.fn(), dismiss: vi.fn() });
 
