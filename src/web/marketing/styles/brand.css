@@ -53,6 +53,11 @@
 .mk-note.on-panel p {
   opacity: 0.86;
 }
+/* White on violet is 3.9:1; ink is 5.1:1. */
+.tone-violet .mk-note.on-panel p {
+  opacity: 1;
+  color: #060912;
+}
 .mk-note.neutral p {
   color: var(--muted);
 }
