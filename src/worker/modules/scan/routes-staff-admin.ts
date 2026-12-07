@@ -217,7 +217,7 @@ export function registerStaffAdmin(router: Router): void {
           await updateStaffByKey(k.ctx, authority, k.actorId, staff, c.req.valid('json'), k.ip),
         );
       }
-      const { staff, authority } = await authorizedStaff(k.ctx, k.auth, orgId, id);
+      const { staff, authority } = await authorizedStaff(k.ctx, k.auth, orgId, id, true);
       return c.json(
         await updateStaff(
           k.ctx,
@@ -249,7 +249,7 @@ export function registerStaffAdmin(router: Router): void {
       const found =
         k.auth.kind === 'api_key'
           ? await keyStaff(k, orgId, id)
-          : (await authorizedStaff(k.ctx, k.auth, orgId, id)).staff;
+          : (await authorizedStaff(k.ctx, k.auth, orgId, id, true)).staff;
       const holdsOrgManage = await tenantAuthorityOf(k.ctx, k.auth, found.orgId, 'org:manage').then(
         () => true,
         (e: unknown) => {

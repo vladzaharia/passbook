@@ -14,3 +14,16 @@ export const staffUsableSql = (mode: unknown, alias = ''): string =>
 /** The same guard where the mode is a SQL expression (a joined scanner, session or override row). Unknown values are Live. */
 export const staffUsableAs = (modeExpr: string, alias = ''): string =>
   `(${alias ? `${alias}.` : ''}practice = 0 OR ${modeExpr} = 'test')`;
+
+/** Who reads the roster: a practice row shows to the learner who made it, in Test only. */
+export interface StaffViewer {
+  userId: string;
+  mode: unknown;
+}
+
+/** Roster condition for `scan_staff` (aliased): plain accounts, plus the viewer's own practice row in Test. */
+export function staffRosterSql(viewer: StaffViewer | undefined, alias = 'st') {
+  if (viewer && staffUsableIn(viewer.mode) === 'test')
+    return { sql: `(${alias}.practice = 0 OR ${alias}.created_by = ?)`, params: [viewer.userId] };
+  return { sql: `${alias}.practice = 0`, params: [] as string[] };
+}

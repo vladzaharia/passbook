@@ -29792,6 +29792,9 @@
               "off",
               null
             ]
+          },
+          "practice": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -143494,6 +143497,9 @@
               "off",
               null
             ]
+          },
+          "practice": {
+            "type": "boolean"
           }
         },
         "required": [

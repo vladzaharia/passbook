@@ -29,9 +29,14 @@ export async function staffViews<T = never>(
   ctx: ServiceContext,
   session: SessionAuth,
   authority: ConsoleAuthority,
-  page: StaffPage,
+  rosterPage: StaffPage,
   beside?: () => Promise<T>,
 ): Promise<AdminStaffResult & { beside?: T }> {
+  // The viewer's own practice row shows in Test; nobody else's, and none in Live.
+  const page: StaffPage = {
+    ...rosterPage,
+    viewer: { userId: authority.userId, mode: authority.mode },
+  };
   let actor: Awaited<ReturnType<typeof captureConsoleFeed>>;
   try {
     actor = await captureConsoleFeed(ctx, session, authority);

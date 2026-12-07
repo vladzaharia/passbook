@@ -191,6 +191,8 @@ export interface NewStaff {
   identify?: boolean | undefined;
   createdBy: string | null;
   now: number;
+  /** A learner's rehearsal account: Test only, one per learner and org. */
+  practice?: boolean | undefined;
 }
 
 /** An account not disabled takes a slot of the `scanning.staff` limit; disabling one frees it. */
@@ -207,6 +209,7 @@ export const addStaffInsert = (g: Grant, row: NewStaff): GrantedStatement =>
   g.insertSelect(
     'scan_staff',
     [
+      ...(row.practice ? ['practice'] : []),
       'id',
       'name',
       'role',
@@ -221,6 +224,7 @@ export const addStaffInsert = (g: Grant, row: NewStaff): GrantedStatement =>
       'updated_at',
     ],
     [
+      ...(row.practice ? [1] : []),
       row.id,
       row.name,
       row.role,

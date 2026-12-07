@@ -9065,6 +9065,24 @@
       ]
     },
     {
+      "code": "STAFF_PRACTICE_EXISTS",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "STAFF_PRACTICE_TEST_ONLY",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "STAFF_REQUIRED",
       "statuses": [
         403
