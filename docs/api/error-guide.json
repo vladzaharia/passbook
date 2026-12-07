@@ -3239,6 +3239,18 @@
     "fix": "Start a new job with POST /api/v1/nfc/tag-jobs.",
     "retryable": false
   },
+  "TAG_JOB_MISMATCH": {
+    "title": "Tag job mismatch",
+    "when": "A key job's program result named no job, or the job is not the program's.",
+    "fix": "Send the result with the job id the program started under.",
+    "retryable": false
+  },
+  "TAG_JOB_TAG_RETRIES": {
+    "title": "Tag tried too often",
+    "when": "This tag was already keyed three times under the job.",
+    "fix": "Use another tag or start a new job.",
+    "retryable": false
+  },
   "TAG_DEVICE_CANNOT_KEY": {
     "title": "Device cannot key tags",
     "when": "The device is not on an app version that keys TrueTags.",
