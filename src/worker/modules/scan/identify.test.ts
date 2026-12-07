@@ -139,7 +139,7 @@ describe('POST /scan/identify', () => {
       { code: pass.scanCode ?? '', method: 'camera' },
       { via: 'help', helpRequestId: key() },
     );
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(422);
     expect((await body(res)).code).toBe('VALIDATION');
   });
 

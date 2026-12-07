@@ -10416,14 +10416,12 @@
     {
       "code": "VALIDATION",
       "statuses": [
-        422,
-        400
+        422
       ],
       "modules": [
         "idp",
         "passes",
         "platform",
-        "scan",
         "templates"
       ]
     },

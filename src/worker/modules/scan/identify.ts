@@ -12,7 +12,7 @@ import { SCAN_IDENTIFY_COPY } from '../../../shared/copy/scan-identify.ts';
 import { classifyRollingRead } from '../../../shared/rolling-code.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { keyedDigest } from '../../platform/crypto.ts';
-import { BadRequestError, ConflictError, ForbiddenError } from '../../platform/errors.ts';
+import { ConflictError, ForbiddenError, ValidationError } from '../../platform/errors.ts';
 import { IDEMPOTENCY_TTL_MS } from '../../platform/idempotency.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -161,7 +161,7 @@ export async function identify(
     );
   const { via, helpRequestId, ...base } = req;
   if (helpRequestId !== undefined)
-    throw new BadRequestError('helpRequestId is not accepted yet.', 'VALIDATION');
+    throw new ValidationError('helpRequestId is not accepted yet.');
   const input = base.input;
   assertPickAllowed(actor, input);
   await enforceRateLimit(ctx.env, 'RL_SCAN_LOOKUP', `identify:${actor.actorKey}`);
