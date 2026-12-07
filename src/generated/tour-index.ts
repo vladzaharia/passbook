@@ -8,7 +8,9 @@ export const TOUR_INDEX = [
 export type TourId = (typeof TOUR_INDEX)[number]['id'];
 
 export const LESSON_META = [
+  {"id":"manage-a-pass","kind":"lesson","version":1,"title":"Manage a pass","area":"Passes","minutes":8,"scope":"org","paths":["launch-a-pass"],"routes":["/admin/o/$orgId/passes/$passId"],"needs":{"caps":["passes:operate"]},"chapters":[{"title":"Read the pass page","minutes":2,"steps":2},{"title":"Edit and update","minutes":3,"steps":5},{"title":"Lost phone","minutes":3,"steps":5}]},
   {"id":"rehearsal-sample","kind":"lesson","version":1,"title":"Rehearsal sample","area":"Rehearsal","minutes":1,"scope":"org","paths":[],"routes":[],"needs":{"caps":["org:read"]},"blockedUntil":"marker:rehearsal-sample","chapters":[{"title":"Find the button","minutes":1,"steps":2}]},
+  {"id":"send-messages","kind":"lesson","version":1,"title":"Send messages","area":"Messages","minutes":11,"scope":"org","paths":["message-holders"],"routes":["/admin/o/$orgId/messages/","/admin/o/$orgId/messages/new","/admin/o/$orgId/messages/$broadcastId"],"needs":{"caps":["passes:operate","messages:manage"],"features":["messages.perDay","messages.scheduled","messages.rules"]},"chapters":[{"title":"Send now","minutes":4,"steps":5},{"title":"Automatic message","minutes":4,"steps":6},{"title":"A scheduled field change","minutes":3,"steps":6}]},
 ] as const satisfies readonly LessonMeta[];
 
 export type LessonId = (typeof LESSON_META)[number]['id'];
