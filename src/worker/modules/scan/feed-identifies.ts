@@ -12,6 +12,7 @@ import {
 import { listScanFeed, listScanRecords } from './feed.ts';
 import { captureConsoleFeed, consoleReadAuthority } from './feed-console-page.ts';
 import { consoleRows, feedRow } from './feed-identify-rows.ts';
+import { passCurrent } from './feed-identify-titles.ts';
 import { assertFeedKey, type ConsoleAuthority, type Feed } from './feed-projection.ts';
 import { getApiKeyFeedStatus, type ScanLogFilter } from './repo-feed.ts';
 import {
@@ -198,6 +199,8 @@ export async function listKeyActivity(
         q: undefined,
         staffId: undefined,
         passId: undefined,
+        policy: true,
+        now,
         after: from,
         limit,
       });
@@ -220,7 +223,7 @@ export async function listKeyActivity(
     for (let round = 0; round < identifyScanBounds.rounds && matched.length < size; round += 1) {
       const { authorized, rows } = await read(from, identifyScanBounds.rows);
       if (!authorized) return refuse();
-      matched.push(...rows.filter((r) => r.pass_id === scoped.passId));
+      matched.push(...rows.filter((r) => r.pass_id === scoped.passId && passCurrent(r)));
       const last = rows.at(-1);
       if (rows.length < identifyScanBounds.rows || !last) {
         bound = null;
@@ -283,7 +286,7 @@ export async function identifyKeyRecord(ctx: ServiceContext, auth: ApiKeyAuth, i
   const { authorized, rows } = await listIdentifyRows(
     ctx.env.DB,
     apiKeyReadAuthority(auth, orgId, now),
-    { id, limit: 1 },
+    { id, policy: true, now, limit: 1 },
   );
   if (!authorized) {
     assertFeedKey(

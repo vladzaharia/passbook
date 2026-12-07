@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { run } from '../../platform/db.ts';
 import {
   admin,
+  fake,
   get,
   kit,
   privatePass,
@@ -38,13 +39,13 @@ async function identifyRow() {
       kit.clock.advance(1000),
     ],
   );
-  const read = async () => {
-    const res = await get(`?orgId=${kit.org.id}&kind=identify`, admin);
+  const read = async (headers: Record<string, string> = admin) => {
+    const res = await get(`?orgId=${kit.org.id}&kind=identify`, headers);
     expect(res.status, await res.clone().text()).toBe(200);
     const { items } = (await res.json()) as { items: Item[] };
     return items.find((i) => i.id === id);
   };
-  return { pass, read };
+  return { pass, read, id };
 }
 
 type Change = { sql: string; params: unknown[] };
@@ -96,5 +97,15 @@ describe('identify rows of a pass that is no longer current', () => {
     expect(after?.passId ?? null).toBeNull();
     expect(after?.passTitle ?? null).toBeNull();
     expect(after?.templateName ?? null).toBeNull();
+  });
+
+  it('gives an API key no pass id once the pass is not current', async () => {
+    const { pass, read } = await identifyRow();
+    const key = fake.apiKey({ orgId: kit.org.id, scopes: ['scans:read'] });
+    expect((await read(key))?.passId).toBe(pass.id);
+    await run(kit.env.DB, 'UPDATE passes SET removed_at = 1 WHERE id = ?', [pass.id]);
+    expect((await read(key))?.passId).toBeNull();
+    const byPass = await get(`?kind=identify&passId=${pass.id}`, key);
+    expect(((await byPass.json()) as { items: Item[] }).items).toEqual([]);
   });
 });

@@ -13,7 +13,7 @@ export const feedRow = (r: IdentifyRaw) => ({
   reason: r.reason,
   via: r.via,
   method: r.method,
-  passId: r.pass_id,
+  passId: passCurrent(r) ? r.pass_id : null,
   templateId: r.template_id,
   scannerId: r.scanner_id,
   scannerName: null,
@@ -35,7 +35,7 @@ export async function consoleRows(
   const disclosures = await identifyDisclosures(ctx, rows, role);
   return rows.map((r) => {
     const found = r.pass_id ? disclosures.get(r.pass_id) : undefined;
-    if (!passCurrent(r)) return consoleRow({ ...r, pass_id: null }, null, false);
+    if (!passCurrent(r)) return consoleRow(r, null, false);
     return consoleRow(
       r,
       found?.policy.titleVisible(found.title) ? found.title : null,
