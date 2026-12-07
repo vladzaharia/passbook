@@ -171,6 +171,12 @@
   width: 16px;
   height: 16px;
 }
+.op-pin-gl {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+  color: var(--pk-text-strong);
+}
 .op-pin-foot {
   margin-top: 12px;
   color: var(--op-muted);

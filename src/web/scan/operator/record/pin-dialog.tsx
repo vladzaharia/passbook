@@ -5,6 +5,7 @@ import { Dialog, DialogContent } from '../../../ui/dialog.tsx';
 import type { PinNote } from '../../machine/types.ts';
 import { useDeskBusy } from '../../practice-ui/desk-signal.tsx';
 import { ApprovalSheet } from '../../result/approval-sheet.tsx';
+import { OpGreenlight } from '../marks/op-marks.tsx';
 import { useCurrentInputMode } from '../workspace/input-mode.ts';
 import { PinKeypad } from './pin-keypad.tsx';
 
@@ -44,7 +45,11 @@ export function PinDialog({
         title={SCAN_COPY.actions.managerPin}
         description={scanLine(R.question, { name })}
         data-testid="op-pin"
+        className="op-gl-edge"
       >
+        <p className="op-pin-gl">
+          <OpGreenlight />
+        </p>
         {held ? (
           <p className="op-pin-held">
             <ShieldCheck aria-hidden /> {held}
