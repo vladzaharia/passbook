@@ -45,6 +45,11 @@ const EXEMPT: Record<string, Exempt> = {
     reason:
       'mails platform admins about a held platform catalog publish, never an org or a holder: a developer org has no such mail to send',
   },
+  'src/worker/modules/org-scim/token-notice.ts': {
+    reason:
+      'mails an org its own admins that the team sync token changed; only a mint or revoke that passed the fence queues it',
+    via: 'src/worker/modules/org-scim/token-service.ts',
+  },
   'src/worker/modules/workbench/device-pass-build.ts': { reason: DEVICE_PASS },
   'src/worker/modules/workbench/device-pass-push.ts': { reason: DEVICE_PASS },
   'src/worker/modules/passes/import-read.ts': { reason: IMPORT_FILE },
