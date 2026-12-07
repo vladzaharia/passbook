@@ -109,10 +109,13 @@ describe('createBrightness', () => {
     b.setDeviceType('scanner');
     await flush();
     expect(layer()).toBeNull();
-    expect(calls).toEqual([[0.4, 0]]);
+    expect(calls).toEqual([
+      [0.4, 0],
+      [null, 0],
+    ]);
     b.set({ level: 0.2, rampMs: 0 });
     expect(layer()).toBeNull();
-    expect(calls).toHaveLength(1);
+    expect(calls).toHaveLength(2);
   });
 
   it('sends and draws nothing for a type that does not own its backlight', () => {
@@ -207,5 +210,17 @@ describe('createBrightness', () => {
     b.set({ level: 0.4, rampMs: 0 });
     await flush();
     expect(calls).toHaveLength(3);
+  });
+
+  it('hands the backlight back once on a switch to a staff type', async () => {
+    const { b, calls } = setup();
+    b.set({ level: 0.3, rampMs: 600 });
+    await flush();
+    b.setDeviceType('scanner');
+    b.setDeviceType('operator');
+    expect(calls).toEqual([
+      [0.3, 600],
+      [null, 0],
+    ]);
   });
 });

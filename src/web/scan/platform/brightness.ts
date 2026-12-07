@@ -103,6 +103,8 @@ export function createBrightness(
       deviceType = next;
       if (!canSetBrightness(next)) {
         wanted = null;
+        if (lastOp !== undefined && lastOp !== null && !latched && shell.has('brightness'))
+          void shell.brightness(null, 0);
         sleep();
         drop();
       }
