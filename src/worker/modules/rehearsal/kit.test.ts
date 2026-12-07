@@ -81,7 +81,7 @@ describe('practice kit pieces', () => {
     expect(id).toBeTruthy();
     const out = await discardPractice(ctx(), auth, org.id, LESSON, defaultRegistry);
     expect(out).toEqual({ discarded: 1, failed: [] });
-    const template = await k.env.DB.prepare('SELECT status FROM templates WHERE id = ?')
+    const template = await h.k.env.DB.prepare('SELECT status FROM templates WHERE id = ?')
       .bind(id)
       .first<{ status: string }>();
     expect(template?.status).toBe('deleted');
