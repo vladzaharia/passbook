@@ -4,20 +4,23 @@ import UIKit
 @MainActor
 final class UIKitBrightnessScreen: BrightnessScreen {
     let screen: UIScreen
-    init(_ screen: UIScreen) { self.screen = screen }
+    private let builtInScreen: () -> AnyObject?
+    init(_ screen: UIScreen, builtIn: @escaping () -> AnyObject? = { UIKitBrightnessScreen.builtIn() }) {
+        self.screen = screen
+        builtInScreen = builtIn
+    }
     var identity: AnyObject { screen }
     var level: Double {
         get { Double(screen.brightness) }
         set { screen.brightness = CGFloat(newValue) }
     }
-    /// The device's own screen backs the app's window scene; an external display backs an external-display scene.
-    var isBuiltIn: Bool { Self.builtIn() === screen }
+    var isBuiltIn: Bool { builtInScreen() === screen }
 
-    /// The screen of the connected `.windowApplication` scene, never an AirPlay, wired or Stage Manager display.
+    /// The device's own panel. Under Stage Manager a window on an external display keeps the `.windowApplication`
+    /// scene role, so the role cannot tell. `UIScreen.main` is deprecated (iOS 16) but still names the built-in panel
+    /// on every supported iOS, and there is no scene-based API for it.
     static func builtIn() -> UIScreen? {
-        UIApplication.shared.connectedScenes.lazy
-            .compactMap { $0 as? UIWindowScene }
-            .first { $0.session.role == .windowApplication }?.screen
+        UIScreen.main
     }
 }
 
@@ -51,13 +54,30 @@ final class TimerBrightnessTicker: BrightnessTicking {
 @MainActor
 final class TimerBrightnessDelayer: BrightnessDelaying {
     private var timer: Timer?
+    private var task = UIBackgroundTaskIdentifier.invalid
+
+    /// The debounce holds a background task, so a resign that goes straight to the background still gets to run it.
     func after(_ seconds: TimeInterval, _ work: @escaping @MainActor () -> Void) {
         cancel()
-        let timer = Timer(timeInterval: seconds, repeats: false) { _ in MainActor.assumeIsolated { work() } }
+        task = UIApplication.shared.beginBackgroundTask(withName: "brightness.restore") { [weak self] in
+            MainActor.assumeIsolated { self?.cancel() }
+        }
+        let timer = Timer(timeInterval: seconds, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.cancel()
+                work()
+            }
+        }
         RunLoop.main.add(timer, forMode: .common)
         self.timer = timer
     }
-    func cancel() { timer?.invalidate(); timer = nil }
+
+    func cancel() {
+        timer?.invalidate()
+        timer = nil
+        if task != .invalid { UIApplication.shared.endBackgroundTask(task) }
+        task = .invalid
+    }
 }
 
 /// The page's `brightness` op (G15). Advertised and answered only where the profile lets the page own the
@@ -93,6 +113,9 @@ final class BrightnessHandler: BridgeHandler {
                 Task { @MainActor in self?.controller.screenMayHaveChanged() }
             }
         }
+        observers.append(center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.didEnterBackground() }
+        })
     }
 
     func handle(_ message: BridgeMessage, reply: BridgeEmitter) {
@@ -122,6 +145,7 @@ final class BrightnessHandler: BridgeHandler {
 
     func pageStarted() { controller.restore(forget: true) }
     func willResignActive() { controller.willResignActive() }
+    func didEnterBackground() { controller.didEnterBackground() }
     func didBecomeActive() { controller.didBecomeActive() }
     func sceneDisconnected(_ scene: UIScene) { controller.restore(forget: true) }
     func teardown() {

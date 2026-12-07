@@ -13,6 +13,23 @@ protocol BrightnessScreen: AnyObject {
 struct BrightnessRecord: Codable, Equatable {
     var original: Double
     var lastWritten: Double
+    /// Where a running ramp is heading; nil whenever the screen reads `lastWritten`.
+    var target: Double?
+
+    init(original: Double, lastWritten: Double, target: Double? = nil) {
+        self.original = original
+        self.lastWritten = lastWritten
+        self.target = target
+    }
+}
+
+extension BrightnessRecord {
+    /// The screen still shows what this shell wrote: `lastWritten`, or anywhere on the way to `target` of a ramp
+    /// the process died in, within 0.01.
+    func screenStillReadsOurs(_ level: Double) -> Bool {
+        let low = min(lastWritten, target ?? lastWritten) - 0.01, high = max(lastWritten, target ?? lastWritten) + 0.01
+        return level >= low && level <= high
+    }
 }
 
 protocol BrightnessRecordStoring: AnyObject {
@@ -143,7 +160,7 @@ final class BrightnessController {
     /// this shell wrote; if the user or system moved it since, the record is stale and is dropped.
     func restoreAtLaunch(on screen: BrightnessScreen?) {
         guard let stored = store.record else { return }
-        if let screen, abs(screen.level - stored.lastWritten) < 0.01 { screen.level = stored.original }
+        if let screen, stored.screenStillReadsOurs(screen.level) { screen.level = stored.original }
         record = nil
         store.record = nil
     }
@@ -166,6 +183,12 @@ final class BrightnessController {
         guard record != nil else { return }
         restorePending = true
         delayer.after(Self.resignDebounce) { [weak self] in self?.restore(forget: false) }
+    }
+
+    /// Suspension is next and runs no timers: a restore still waiting for its debounce happens now.
+    func didEnterBackground() {
+        guard restorePending else { return }
+        restore(forget: false)
     }
 
     func didBecomeActive() {
@@ -224,6 +247,12 @@ final class BrightnessController {
             releases = true
         }
         let instant = request.rampMs == 0 || reduceMotion()
+        if !instant, var record {
+            // A kill mid-ramp must still find the screen between lastWritten and target.
+            record.target = target
+            self.record = record
+            persist()
+        }
         ramp = Ramp(from: current.level, to: target, started: now(), duration: instant ? 0 : Double(request.rampMs) / 1000,
                     releases: releases)
         if instant, now() - lastWrite >= Self.step {
@@ -255,6 +284,7 @@ final class BrightnessController {
         lastWrite = now()
         guard var record else { return }
         record.lastWritten = level
+        if final { record.target = nil }
         self.record = record
         if final || now() - lastPersist >= Self.persistInterval { persist() }
     }
@@ -264,8 +294,15 @@ final class BrightnessController {
         lastPersist = now()
     }
 
+    /// A ramp stopped early: the stored `lastWritten` must be what the screen reads, since a kill can follow at once.
     private func cancelRamp() {
+        let interrupted = ramp != nil
         ramp = nil
         ticker.stop()
+        if interrupted, var record {
+            record.target = nil
+            self.record = record
+            persist()
+        }
     }
 }

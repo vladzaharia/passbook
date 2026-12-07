@@ -161,4 +161,62 @@ final class BrightnessLifecycleTests: XCTestCase {
         XCTAssertEqual(store.record, BrightnessRecord(original: 0.6, lastWritten: 1))
         XCTAssertGreaterThan(screen.writes.count, 100)
     }
+
+    // MARK: kills and suspension
+
+    private func relaunch(on level: Double) -> (BrightnessController, FakeScreen) {
+        let fresh = FakeScreen(level)
+        let next = BrightnessController(screen: { fresh }, store: store, ticker: FakeTicker(), delayer: FakeDelayer(),
+                                        now: { 0 }, reduceMotion: { false }, allowed: { true })
+        next.restoreAtLaunch(on: fresh)
+        return (next, fresh)
+    }
+
+    /// N1: a ramp stopped in its first second, then a kill: the stored lastWritten is what the screen reads.
+    func testAResignInTheFirstSecondOfARampSurvivesAKill() {
+        _ = controller.apply(request(1, 2000))
+        rig.advance(0.5)
+        let mid = screen.level
+        XCTAssertGreaterThan(mid, 0.65)
+        controller.willResignActive()
+        XCTAssertEqual(store.record?.lastWritten ?? -1, mid, accuracy: 1e-9)
+        XCTAssertNil(store.record?.target)
+        let (_, fresh) = relaunch(on: mid)  // killed before the debounce ran
+        XCTAssertEqual(fresh.level, 0.6)
+        XCTAssertNil(store.record)
+    }
+
+    func testAKillInTheMiddleOfARampFindsTheScreenBetweenLastWrittenAndTarget() {
+        _ = controller.apply(request(1, 5000))
+        rig.advance(0.5)
+        rig.advance(0.5)
+        XCTAssertEqual(store.record?.target, 1)
+        let (_, fresh) = relaunch(on: screen.level)
+        XCTAssertEqual(fresh.level, 0.6)
+    }
+
+    func testALaunchRestoreStillDropsARecordTheUserMovedOffTheRamp() {
+        _ = controller.apply(request(1, 5000))
+        rig.advance(0.5)
+        let (_, fresh) = relaunch(on: 0.3)
+        XCTAssertEqual(fresh.level, 0.3)
+    }
+
+    /// N2: the debounce must not outlive the foreground, since a suspended app runs no timers.
+    func testEnteringTheBackgroundInsideTheDebounceRestoresAtOnce() {
+        _ = controller.apply(request(0.9))
+        controller.willResignActive()
+        XCTAssertEqual(screen.level, 0.9)
+        handler().didEnterBackground()
+        XCTAssertEqual(screen.level, 0.6)
+        XCTAssertNil(store.record)
+        XCTAssertFalse(rig.delayer.pending)
+    }
+
+    func testEnteringTheBackgroundWithNoResignPendingTouchesNothing() {
+        _ = controller.apply(request(0.9))
+        let writes = screen.writes.count
+        controller.didEnterBackground()
+        XCTAssertEqual(screen.writes.count, writes)
+    }
 }

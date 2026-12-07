@@ -190,6 +190,18 @@ final class BrightnessControllerTests: XCTestCase {
 }
 
 @MainActor
+final class BuiltInScreenTests: XCTestCase {
+    /// N3: the built-in check compares against the provider's screen, not the scene role.
+    func testOnlyTheProvidersScreenIsBuiltIn() {
+        let panel = UIScreen.main
+        XCTAssertTrue(UIKitBrightnessScreen(panel, builtIn: { panel }).isBuiltIn)
+        XCTAssertFalse(UIKitBrightnessScreen(panel, builtIn: { NSObject() }).isBuiltIn, "an external display is another object")
+        XCTAssertFalse(UIKitBrightnessScreen(panel, builtIn: { nil }).isBuiltIn)
+        XCTAssertTrue(UIKitBrightnessScreen.builtIn() === UIScreen.main)
+    }
+}
+
+@MainActor
 final class ProbeScreen: BrightnessScreen {
     var level: Double { didSet { onWrite() } }
     var isBuiltIn = true
