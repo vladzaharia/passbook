@@ -53,6 +53,17 @@ afterEach(() => {
 });
 
 describe('LessonPanel', () => {
+  it('marks a step that could not be saved, and clears it when it passes', () => {
+    viewport(1440);
+    const store = createFakeLessonStore();
+    render(<LessonPanel store={store} />);
+    expect(screen.queryByText('Not saved')).toBeNull();
+    act(() => store.set({ failed: true }));
+    expect(screen.getByText('Not saved')).toBeInTheDocument();
+    act(() => store.set({ failed: false, phase: 'passed' }));
+    expect(screen.queryByText('Not saved')).toBeNull();
+  });
+
   it('docks at 1440 with the step, the footer and one Buddy', async () => {
     viewport(1440);
     const store = createFakeLessonStore();

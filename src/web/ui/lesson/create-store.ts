@@ -80,6 +80,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
           collapsed,
           control: current ? labelOf(current.target, root) : null,
           made: madeViewsOf(made),
+          failed: markFail?.key === stepKey() && state.phase === 'step',
           upNext: finished ? (deps.upNext?.(def.id) ?? null) : null,
         })
       : null;
@@ -174,6 +175,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
         marking = false;
         made = before;
         markRefused(err, key);
+        emit();
         deps.onMarkFailed?.(lessonId, err);
       },
     );

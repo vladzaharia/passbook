@@ -25,6 +25,7 @@ export const REHEARSAL_COPY = {
   paused: 'Paused',
   seeking: 'Looking for it',
   stepDone: 'Done',
+  stepFailed: 'Not saved',
   wrongTurn: 'You left the lesson screen',
   backToLesson: 'Back to the lesson',
   blocked: 'Not available here',

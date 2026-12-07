@@ -292,6 +292,7 @@ describe('entity checks', () => {
       expect(made).toHaveLength(1);
       expect(failed).toHaveLength(1);
       expect(store.getSnapshot()?.phase).toBe('step');
+      expect(store.getSnapshot()?.failed).toBe(true);
       store.stop();
     });
 
