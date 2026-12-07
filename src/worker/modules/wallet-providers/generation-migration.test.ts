@@ -92,7 +92,7 @@ function finish(db: D1Database, passId: string, transferId: string, now: number)
       [
         crypto.randomUUID(),
         `h1:${crypto.randomUUID()}`,
-        crypto.randomUUID(),
+        crypto.randomUUID().replaceAll('-', '').repeat(2),
         'new-holder@example.test',
         `passes/${passId}/${crypto.randomUUID()}.pkpass`,
         now,

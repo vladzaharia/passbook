@@ -3,7 +3,7 @@ import { TEST_NOW } from '../../../../test/helpers/index.ts';
 import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
-import type { Pass } from '../passes/repo-map.ts';
+import type { IssuedPass } from '../passes/repo-map.ts';
 import { updatePass } from '../passes/service.ts';
 import { accessTemplate } from './access-test-fixtures.ts';
 import { act, kit, out, setupActionFixture } from './act-test-fixtures.ts';
@@ -29,7 +29,7 @@ const refusal: Record<State, string | null> = {
   suspended: 'suspended',
 };
 
-async function setState(pass: Pass, state: State): Promise<void> {
+async function setState(pass: IssuedPass, state: State): Promise<void> {
   if (state === 'voided')
     await run(kit.env.DB, "UPDATE passes SET status='voided' WHERE id=?", [pass.id]);
   if (state === 'voided_wallet' || state === 'expired')
@@ -59,7 +59,7 @@ async function setState(pass: Pass, state: State): Promise<void> {
 async function scan(
   mode: Mode,
   door: Awaited<ReturnType<typeof zoneDoor>>,
-  pass: Pass,
+  pass: IssuedPass,
   direction: 'in' | 'out',
 ): Promise<ScanOutcome> {
   if (mode === 'online') return scanAt(door, pass, direction);
@@ -169,7 +169,7 @@ describe('OC4 on a plain In/Out scanner (no zones)', () => {
       templateIds: [tpl],
       settings: { checkIn: { mode: 'in_out' }, direction: 'both' },
     });
-    const at = async (pass: Pass) =>
+    const at = async (pass: IssuedPass) =>
       out(await act(scanner.headers, codeOf(pass), { actionId: 'enter' }));
     return { tpl, at };
   };

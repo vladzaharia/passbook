@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { fakeRateLimiter, makeOrg, makeScanner } from '../../../../test/helpers/index.ts';
 import { all, run } from '../../platform/db.ts';
+import { sha256Hex } from '../../platform/ids.ts';
 import type { Pass } from '../passes/repo.ts';
 import { startRolling } from '../passes/rolling-test-fixtures.ts';
 import type { ScanActor } from './actor.ts';
@@ -16,6 +17,7 @@ import {
   setupPairingAuthorityFixture,
   templateId,
 } from './repo-pairing-authority-split-test-fixtures.ts';
+import { revealedCode } from './scan-code-test-fixtures.ts';
 
 setupPairingAuthorityFixture();
 
@@ -103,14 +105,21 @@ it('answers the persona and code of the kit, with no store', async () => {
   expect(body.personas.length).toBeGreaterThan(0);
   for (const c of body.personas)
     expect(Object.keys(c).sort()).toEqual(['personaId', 'practiceCode']);
-  const rows = await all<{ mode: string; scan_code: string }>(
+  const rows = await all<{ id: string; mode: string; scan_code: string }>(
     kit.env.DB,
-    `SELECT p.mode,p.scan_code FROM scan_practice_passes pp JOIN passes p ON p.id=pp.pass_id
+    `SELECT p.id,p.mode,p.scan_code FROM scan_practice_passes pp JOIN passes p ON p.id=pp.pass_id
      WHERE pp.live_session_id=? AND pp.archived_at IS NULL`,
     [r.liveSessionId],
   );
-  const registered = new Map(rows.map((x) => [x.scan_code, x.mode]));
-  for (const c of body.personas) expect(registered.get(c.practiceCode)).toBe('test');
+  const registered = new Map<string, { mode: string; digest: string }>();
+  for (const x of rows)
+    registered.set(await revealedCode(kit, x.id), { mode: x.mode, digest: x.scan_code });
+  for (const c of body.personas) {
+    expect(c.practiceCode).toMatch(/^[A-Z2-7]{26}$/);
+    const issued = registered.get(c.practiceCode);
+    expect(issued?.mode).toBe('test');
+    expect(await sha256Hex(c.practiceCode)).toBe(issued?.digest);
+  }
 });
 
 it('refuses a Live-paired device with the same answer as every other refusal', async () => {

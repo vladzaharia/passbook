@@ -5,9 +5,11 @@ import { stubTurnstile } from './helpers/turnstile.ts';
 
 const PAGES = [
   '/',
+  '/features',
   '/door',
   '/blueprints',
   '/build',
+  '/pricing',
   '/access',
   '/access/sent',
   '/terms',

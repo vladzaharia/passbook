@@ -55,7 +55,7 @@ interface PassRow {
 const passRow = async (id: string) =>
   (await first<PassRow>(kit.env.DB, 'SELECT * FROM passes WHERE id=?', [id])) as PassRow;
 const credentialInput = (p: PassRow) => ({
-  scanCode: p.scan_code,
+  scanCodeDigest: p.scan_code,
   barcodeHash: p.barcode_hash,
   lookupHash: p.lookup_hash,
   serial: p.serial,

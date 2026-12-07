@@ -43,6 +43,39 @@ describe('an unsure row hydrated after a reload', () => {
     );
   });
 
+  it('a check-in from Look up keeps its origin through the row and a reload', async () => {
+    const clock = fakeClock();
+    const { deps, api, unsure } = fakeDeps(clock);
+    const entry = {
+      key: 'k-origin',
+      sig: 's:k-origin',
+      draft: { actionId: 'auto', amount: null },
+      at: clock.now() - 1000,
+      state: 'retrying' as const,
+    };
+    const dispatch = vi.fn();
+    const host = {
+      state: () => fixtureState({ unsure: [entry], online: true }),
+      dispatch,
+      beat: () => undefined,
+    };
+    const first = createRunner(deps, host);
+    first.run([
+      { c: 'identify.checkin', key: 'k-origin', passId: 'P1', identifyId: 'idn-9' } as never,
+      { c: 'unsure.keep', entry } as never,
+    ]);
+    await flush();
+    expect((await unsure.all())[0]?.origin).toEqual({ identifyId: 'idn-9' });
+    // A reload: a fresh runner, the row read back from the store.
+    api.act.mockClear();
+    const second = createRunner(deps, host);
+    await second.retryUnsure();
+    await flush();
+    const body = api.act.mock.calls[0]?.[0] as unknown as Record<string, unknown>;
+    expect(body.origin).toEqual({ identifyId: 'idn-9' });
+    expect(body.input).toMatchObject({ passId: 'P1' });
+  });
+
   it('with no resend on the port is never sent as a request with no code', async () => {
     const clock = fakeClock();
     const { deps, api, unsure } = fakeDeps(clock);

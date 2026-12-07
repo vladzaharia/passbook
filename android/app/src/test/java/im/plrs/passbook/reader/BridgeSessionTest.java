@@ -157,8 +157,8 @@ public final class BridgeSessionTest {
     @Test public void featuresAreCapped() throws Exception {
         assertEquals(Set.of("a", "b"), BridgeSession.features(new JSONArray("[\"a\",\"b\",\"\"]")));
         StringBuilder many = new StringBuilder("[");
-        for (int index = 0; index < 20; index++) many.append(index == 0 ? "" : ",").append("\"f").append(index).append('"');
-        assertEquals(16, BridgeSession.features(new JSONArray(many.append(']').toString())).size());
+        for (int index = 0; index < 40; index++) many.append(index == 0 ? "" : ",").append("\"f").append(index).append('"');
+        assertEquals(32, BridgeSession.features(new JSONArray(many.append(']').toString())).size());
         assertTrue(BridgeSession.features(new JSONArray("[\"" + "x".repeat(33) + "\"]")).isEmpty());
         assertTrue(BridgeSession.features(null).isEmpty());
     }

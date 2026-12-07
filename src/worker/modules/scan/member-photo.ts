@@ -10,6 +10,7 @@ import type { PreparedAssetGrant } from './asset-types.ts';
 import { assetBaseUrl, preparePhotoGrant } from './assets.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
 import type { ScanActor } from './guard.ts';
+import { photoMinRole } from './member-photo-role.ts';
 import type { Candidate } from './repo-lookup.ts';
 import { matchesEvent } from './resolve-candidates.ts';
 import { ROLE_RANK } from './rules.ts';
@@ -147,6 +148,7 @@ function photoRole(
 
 /** Evaluate both original pinned and current approved policies without database reads. */
 export function photoPolicyForResolved(
+  ctx: Pick<ServiceContext, 'log'>,
   actor: ScanActor,
   candidate: Candidate,
   pinned: Pick<ResolvedTemplate, 'id' | 'version' | 'manifest'>,
@@ -172,8 +174,8 @@ export function photoPolicyForResolved(
     return false;
   const role = photoRole(actor, candidate, now, sourceRole);
   if (!role) return false;
-  const pinnedRole = pinned.manifest.scan?.display?.photo?.minRole ?? 'door';
-  const activeRole = active.manifest.scan?.display?.photo?.minRole ?? 'door';
+  const pinnedRole = photoMinRole(ctx, actor.orgId, pinned.manifest.scan?.display);
+  const activeRole = photoMinRole(ctx, actor.orgId, active.manifest.scan?.display);
   return ROLE_RANK[role] >= ROLE_RANK[pinnedRole] && ROLE_RANK[role] >= ROLE_RANK[activeRole];
 }
 
@@ -213,7 +215,15 @@ export async function photoPolicyAllowed(
             currentTemplate.version === policyVersion
           ? currentTemplate
           : await resolveTemplate(ctx, actor.orgId, candidate.pass.templateId, policyVersion);
-    return photoPolicyForResolved(actor, candidate, template, active, ctx.clock.now(), sourceRole);
+    return photoPolicyForResolved(
+      ctx,
+      actor,
+      candidate,
+      template,
+      active,
+      ctx.clock.now(),
+      sourceRole,
+    );
   } catch (error) {
     if (isNotFound(error)) return false;
     throw error;

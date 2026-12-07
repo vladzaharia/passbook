@@ -16,6 +16,10 @@ const rollingIds = new Set(['bound']);
 vi.mock('../public/repo.ts', () => ({
   passJsonAtVersion: async (_db: unknown, id: string) => stored[id] ?? null,
 }));
+vi.mock('../passes/stored-pass-json.ts', async (orig) => ({
+  ...(await orig<typeof import('../passes/stored-pass-json.ts')>()),
+  scanCodeOf: async () => CODE,
+}));
 vi.mock('../passes/rolling-holder.ts', async (orig) => ({
   ...(await orig<typeof import('../passes/rolling-holder.ts')>()),
   isRollingPass: async (_db: unknown, ids: readonly string[]) =>
@@ -29,7 +33,7 @@ const pass = (id: string) => ({
   orgId: 'org-1',
   version: 1,
   displayTitle: 'Maya Chen',
-  scanCode: CODE,
+  scanCodeDigest: CODE,
 });
 
 describe('passDetails', () => {

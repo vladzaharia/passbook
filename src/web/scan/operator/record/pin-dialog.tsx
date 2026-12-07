@@ -1,10 +1,10 @@
-import { ShieldCheck } from 'lucide-react';
 import { SCAN_COPY, scanLine } from '../../../../shared/copy/scan.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { Dialog, DialogContent } from '../../../ui/dialog.tsx';
 import type { PinNote } from '../../machine/types.ts';
 import { useDeskBusy } from '../../practice-ui/desk-signal.tsx';
 import { ApprovalSheet } from '../../result/approval-sheet.tsx';
+import { OpGreenlight } from '../marks/op-marks.tsx';
 import { useCurrentInputMode } from '../workspace/input-mode.ts';
 import { PinKeypad } from './pin-keypad.tsx';
 
@@ -19,7 +19,7 @@ export interface PinDesk {
 }
 
 /**
- * A Manager's PIN, in place over the record: who is asking, what was held, and that it approves
+ * A Manager's PIN, in place over the record: who is asking and that it approves
  * this entry only. The PIN form itself is the scanner's, so the tries and lockout read the same.
  */
 export function PinDialog({
@@ -27,13 +27,11 @@ export function PinDialog({
   onOpenChange,
   desk,
   name,
-  held,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   desk: PinDesk;
   name: string;
-  held: string | null;
 }) {
   const touch = useCurrentInputMode() === 'touch';
   useDeskBusy('pin', open);
@@ -44,12 +42,11 @@ export function PinDialog({
         title={SCAN_COPY.actions.managerPin}
         description={scanLine(R.question, { name })}
         data-testid="op-pin"
+        className="op-gl-edge"
       >
-        {held ? (
-          <p className="op-pin-held">
-            <ShieldCheck aria-hidden /> {held}
-          </p>
-        ) : null}
+        <p className="op-pin-gl">
+          <OpGreenlight />
+        </p>
         {touch ? (
           <PinKeypad desk={desk} onCancel={() => onOpenChange(false)} />
         ) : (

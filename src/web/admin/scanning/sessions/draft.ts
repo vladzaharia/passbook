@@ -55,6 +55,7 @@ export function sessionDraft(s: ScanningSession): SessionDraft {
     flow: s.settings.flow,
     reader: s.settings.reader === 'barcode' ? 'barcode' : 'none',
     lookup: s.settings.lookup,
+    identify: s.settings.identify ?? 'off',
     staffSignIn: s.settings.staffSignIn,
     roleWithoutSignIn: s.settings.roleWithoutSignIn,
     letInAgain: s.settings.letInAgain,

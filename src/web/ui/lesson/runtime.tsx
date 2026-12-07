@@ -18,6 +18,7 @@ import type { EntityAdapter } from './adapter.ts';
 import { availableLessons, blockedNow, nextInPath, type Where } from './catalog.ts';
 import { createLessonStore, type LessonEngine } from './create-store.ts';
 import { setDock } from './dock-store.ts';
+import { setKeysSince } from './entities/api-key.ts';
 import type { RouteRef } from './machine.ts';
 import { LessonPanel } from './panel.tsx';
 import { discardMade, keepMade, makeKit, markMade } from './practice-api.ts';
@@ -53,6 +54,8 @@ export interface LessonRuntimeProps {
 
 /** How long Show me keeps the ring on. */
 export const RING_MS = 3000;
+/** Slack for the server's clock against this one, so a key made just after the start is never dropped. */
+const CLOCK_SKEW_MS = 60_000;
 /** Phones: the panel starts folded to its pill. */
 const PHONE = '(max-width: 639.98px)';
 
@@ -168,7 +171,11 @@ export function LessonRuntime({
         onMade: (id, mark) => {
           const org = latest.current.orgId;
           if (org)
-            markMade(org, id, mark.kind, mark.id).catch((err) => warn('lessons.mark_failed', err));
+            markMade(org, id, mark.kind, mark.id).catch((err) => {
+              warn('lessons.mark_failed', err);
+              // Never go on with an item Discard cannot find.
+              fail(err, REHEARSAL_COPY.markFailed);
+            });
         },
         onKeep: (id) => {
           const org = latest.current.orgId;
@@ -206,6 +213,7 @@ export function LessonRuntime({
         resume: () => eng?.actions.resume(),
       };
       setEngine(eng);
+      setKeysSince(request.resume ? 0 : Date.now() - CLOCK_SKEW_MS);
       eng.start(def, { context: request.context, resume: request.resume });
       if (window.matchMedia?.(PHONE).matches) eng.actions.setCollapsed(true);
     })();

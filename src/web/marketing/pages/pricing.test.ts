@@ -109,4 +109,13 @@ describe('pricing page content', () => {
       for (const n of names) expect(text.includes(n), `${f}: ${n}`).toBe(false);
     }
   });
+
+  it('the AutoUp band keeps `hidden` working where it sets display', () => {
+    const css = readFileSync(
+      join(process.cwd(), 'src/web/marketing/styles/pricing-04.css'),
+      'utf8',
+    );
+    expect(css).toMatch(/\.au-band\s*\{[^}]*display:\s*flex/);
+    expect(css).toMatch(/\.au-band\[hidden\]\s*\{\s*display:\s*none/);
+  });
 });

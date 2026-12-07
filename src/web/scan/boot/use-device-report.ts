@@ -8,6 +8,7 @@ import { reportedCapabilities } from '../../../shared/scan-surfaces.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import { HARDWARE_EVENT, reportedHardware, withoutNativeHardware } from '../hardware/report.ts';
 import { DRAFT_HEALTH_EVENT, draftHealth } from '../machine/draft-health.ts';
+import { RESOLVED_PRESET_EVENT, resolvedPreset } from '../marquee/resolved-preset.ts';
 import {
   getNativeCapabilities,
   NATIVE_CAPABILITIES_EVENT,
@@ -25,6 +26,7 @@ export function deviceCapabilities(native?: NativeScannerCapabilities): ScanDevi
     ...(native ? { native: withoutNativeHardware(native) } : {}),
     ...(reportedHardware()?.length ? { hardware: reportedHardware() ?? [] } : {}),
     ...(draftHealth.failures() > 0 ? { draftFailures: draftHealth.failures() } : {}),
+    ...(resolvedPreset.get() ? { marqueePreset: resolvedPreset.get() ?? undefined } : {}),
     surfaces: ['phone'],
     preferred: 'phone',
   });
@@ -85,6 +87,7 @@ export function useDeviceReport(
     window.addEventListener(NATIVE_CAPABILITIES_EVENT, onNativeCapabilities);
     window.addEventListener(HARDWARE_EVENT, schedule);
     window.addEventListener(DRAFT_HEALTH_EVENT, schedule);
+    window.addEventListener(RESOLVED_PRESET_EVENT, schedule);
     window.addEventListener('focus', schedule);
     return () => {
       disposed = true;
@@ -95,6 +98,7 @@ export function useDeviceReport(
       window.removeEventListener('focus', schedule);
       window.removeEventListener(HARDWARE_EVENT, schedule);
       window.removeEventListener(DRAFT_HEALTH_EVENT, schedule);
+      window.removeEventListener(RESOLVED_PRESET_EVENT, schedule);
       window.removeEventListener(NATIVE_CAPABILITIES_EVENT, onNativeCapabilities);
     };
   }, [api, scannerId, refetch]);

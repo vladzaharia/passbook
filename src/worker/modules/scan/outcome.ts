@@ -20,7 +20,7 @@ import { policyActor } from './dto.ts';
 import { cardPrivacy } from './dto-projection.ts';
 import type { ScanActor } from './guard.ts';
 import type { Found, Stop } from './resolve.ts';
-import { activeFlags } from './resolve.ts';
+import { activeFlags } from './resolve-active-flags.ts';
 import { overridePolicyKind, ROLE_RANK, scanPolicy } from './rules.ts';
 import type { ScanEvaluation } from './scan-evaluation.ts';
 

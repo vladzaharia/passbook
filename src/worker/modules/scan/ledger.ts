@@ -66,8 +66,17 @@ export function ledgerRow(ctx: ServiceContext, actor: ScanActor, f: LedgerFacts)
     ...(f.presented
       ? {
           factor: f.presented.factor,
+          code: f.presented.code,
           pinKind: f.presented.pinKind,
           ...(f.presented.unverified ? { unverified: true } : {}),
+          ...(f.presented.accepted
+            ? {
+                accepted: {
+                  kinds: [...f.presented.accepted.kinds],
+                  from: { ...f.presented.accepted.from },
+                },
+              }
+            : {}),
         }
       : {}),
   };

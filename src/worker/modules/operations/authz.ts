@@ -1,5 +1,5 @@
 import type { OrgCapability } from '../../../shared/contracts/org-membership.ts';
-import { scopeExercises } from '../../platform/api-scopes.ts';
+import { NARROW_SCOPES, scopeExercises } from '../../platform/api-scopes.ts';
 import { type AuthContext, isOwnOnly } from '../../platform/auth.ts';
 import {
   capabilityState,
@@ -27,7 +27,9 @@ import {
  */
 function proverFor(auth: AuthContext, capability: OrgCapability): AuthContext | null {
   if (auth.kind !== 'api_key') return auth;
-  const scope = auth.scopes.find((s) => scopeExercises(s, capability));
+  const scope = auth.scopes.find(
+    (s) => !NARROW_SCOPES.includes(s) && scopeExercises(s, capability),
+  );
   if (!scope) return null;
   const copy = { ...auth };
   verifiedScopes.set(copy, scope);

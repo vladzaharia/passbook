@@ -10,7 +10,7 @@ import { mayPublish } from '../channels/repo-replace.ts';
 import { codesReplacedNotice } from '../channels/service.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { newPassCode } from '../passes/new-code.ts';
-import { getPass } from '../passes/repo-read-pass.ts';
+import { revealedCode } from '../scan/scan-code-test-fixtures.ts';
 import { key, ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { clearSettingsCache } from '../settings/service.ts';
 
@@ -77,7 +77,7 @@ describe('after replace codes', () => {
       'rotated',
     );
     expect(await resolve(s, old)).toMatchObject({ kind: 'refused', reason: 'code_replaced' });
-    const fresh = (await getPass(kit.env.DB, pass.id))?.scanCode ?? '';
+    const fresh = await revealedCode(kit, pass.id, kit.org.id);
     expect(fresh).not.toBe(old);
     expect((await resolve(s, fresh)).kind).not.toBe('refused');
     // A serial typed in by hand can no longer be told from a copy of the old code: it is checked.

@@ -16,11 +16,7 @@ import {
   OrgMembershipParamSchema,
   OrgMembershipSchema,
 } from '../../../shared/contracts/index.ts';
-import {
-  requireHolderSession,
-  requireStrictSession,
-  type SessionAuth,
-} from '../../platform/auth.ts';
+import { requireStrictSession, type SessionAuth } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { reportDenied } from '../../platform/denied.ts';
 import { AppError, UnauthenticatedError } from '../../platform/errors.ts';
@@ -60,9 +56,6 @@ export const membershipRoutes = createRouter();
 membershipRoutes.use('/invitations/accept', (c, next) =>
   c.req.method === 'GET' ? next() : requireStrictSession(c, next),
 );
-// The caller's own list is read by the account menu and the setup banner; an email link may read it.
-membershipRoutes.use('/memberships/me', requireHolderSession);
-
 // A key reaching for an administering role is an escalation attempt: audited as the key, in its org's log.
 membershipRoutes.use(
   '/:id/*',
@@ -169,6 +162,8 @@ register(
   {
     method: 'get',
     path: '/memberships/me',
+    // Read by the account menu and the setup banner; an email link may read it. An org sign-on session sees its org only.
+    auth: { human: true, signIn: 'any', orgSso: 'open' },
     summary: 'List my active organization memberships',
     query: CursorQuerySchema,
     response: OrgMembershipListSchema,

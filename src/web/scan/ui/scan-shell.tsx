@@ -64,6 +64,8 @@ export interface ScanShellProps {
   tintKey?: string | number | undefined;
   /** Boot cards and the result card, in the card layer. */
   card?: ReactNode;
+  /** A boot card that docks at the bottom, in the check-in card's slot (errors on a scanner device). */
+  cardDock?: boolean;
   /** `boot` centres the card; `result` pins it above the bar. */
   cardMode?: 'boot' | 'result';
   /** A phone's result card is a sheet; false for the sr-only idle title. */
@@ -108,6 +110,7 @@ export function ScanShell({
   tintKey,
   card,
   cardMode = 'result',
+  cardDock = false,
   sheet = true,
   dock,
   actions,
@@ -151,7 +154,12 @@ export function ScanShell({
         {camera}
       </div>
       <ResultFrame tint={tint} windowed={phone} frame={phone && frameOn} restartKey={tintKey} />
-      <div ref={layer} className="scan-layer scan-card-layer" data-mode={cardMode}>
+      <div
+        ref={layer}
+        className="scan-layer scan-card-layer"
+        data-mode={cardMode}
+        data-dock={cardMode === 'boot' && phone && cardDock ? '' : undefined}
+      >
         {wide ? (
           <ResultPane
             recent={recent}

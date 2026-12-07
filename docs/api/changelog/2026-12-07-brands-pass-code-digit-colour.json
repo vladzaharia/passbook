@@ -1,0 +1,189 @@
+{
+  "date": "2026-12-07",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/brand/web-logo 200.branding.passCodeDigitColor: field added",
+      "class": "additive",
+      "operationId": "brand.deleteBrandWebLogo",
+      "op": "DELETE /api/v1/brand/web-logo",
+      "change": "200.branding.passCodeDigitColor: field added",
+      "note": "An organization's branding holds the pass code digit colour; absent means the default blue."
+    },
+    {
+      "key": "DELETE /api/v1/orgs/{id}/branding/{slot} 200.branding.passCodeDigitColor: field added",
+      "class": "additive",
+      "operationId": "orgs.deleteOrgsByIdBrandingBySlot",
+      "op": "DELETE /api/v1/orgs/{id}/branding/{slot}",
+      "change": "200.branding.passCodeDigitColor: field added",
+      "note": "An organization's branding holds the pass code digit colour; absent means the default blue."
+    },
+    {
+      "key": "DELETE /api/v1/orgs/{orgId}/brands/{brandId} 200.branding.passCodeDigitColor: field added",
+      "class": "additive",
+      "operationId": "brands.deleteOrgsByOrgIdBrandsByBrandId",
+      "op": "DELETE /api/v1/orgs/{orgId}/brands/{brandId}",
+      "change": "200.branding.passCodeDigitColor: field added",
+      "note": "An organization's branding holds the pass code digit colour; absent means the default blue."
+    },
+    {
+      "key": "DELETE /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot} 200.branding.passCodeDigitColor: field added",
+      "class": "additive",
+      "operationId": "brands.deleteOrgsByOrgIdBrandsByBrandIdBrandingBySlot",
+      "op": "DELETE /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}",
+      "change": "200.branding.passCodeDigitColor: field added",
+      "note": "An organization's branding holds the pass code digit colour; absent means the default blue."
+    },
+    {
+      "key": "GET /api/v1/brand 200.passCodeDigitColor: field added",
+      "class": "additive",
+      "operationId": "brand.getBrand",
+      "op": "GET /api/v1/brand",
+      "change": "200.passCodeDigitColor: field added",
+      "note": "The brand kit returns the pass code digit colour (hex or null for the default blue)."
+    },
+    {
+      "key": "GET /api/v1/orgs/{id}/workspace 200.branding.passCodeDigitColor: field added",
+      "class": "additive",
+      "operationId": "orgs.getOrgsByIdWorkspace",
+      "op": "GET /api/v1/orgs/{id}/workspace",
+      "change": "200.branding.passCodeDigitColor: field added",
+      "note": "An organization's branding holds the pass code digit colour; absent means the default blue."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/brands 200.items[].branding.passCodeDigitColor: field added",
+      "class": "additive",
+      "operationId": "brands.getOrgsByOrgIdBrands",
+      "op": "GET /api/v1/orgs/{orgId}/brands",
+      "change": "200.items[].branding.passCodeDigitColor: field added",
+      "note": "An organization's branding holds the pass code digit colour; absent means the default blue."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/brands/{brandId} 200.branding.passCodeDigitColor: field added",
+      "class": "additive",
+      "operationId": "brands.getOrgsByOrgIdBrandsByBrandId",
+      "op": "GET /api/v1/orgs/{orgId}/brands/{brandId}",
+      "change": "200.branding.passCodeDigitColor: field added",
+      "note": "An organization's branding holds the pass code digit colour; absent means the default blue."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/pass-setup 200.brand.passCodeDigitColor: field added",
+      "class": "additive",
+      "operationId": "pass-setup.getOrgsByOrgIdPassSetup",
+      "op": "GET /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.brand.passCodeDigitColor: field added",
+      "note": "The pass-setup brand block carries the pass code digit colour (hex or null for the default blue)."
+    },
+    {
+      "key": "PATCH /api/v1/brand 200.branding.passCodeDigitColor: field added",
+      "class": "additive",
+      "operationId": "brand.patchBrand",
+      "op": "PATCH /api/v1/brand",
+      "change": "200.branding.passCodeDigitColor: field added",
+      "note": "The brand kit returns the pass code digit colour (hex or null for the default blue)."
+    },
+    {
+      "key": "PATCH /api/v1/brand body.passCodeDigitColor: optional input field added",
+      "class": "additive",
+      "operationId": "brand.patchBrand",
+      "op": "PATCH /api/v1/brand",
+      "change": "body.passCodeDigitColor: optional input field added",
+      "note": "Set or clear the pass code digit colour with a 6-digit hex; null clears it."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{id} 200.branding.passCodeDigitColor: field added",
+      "class": "additive",
+      "operationId": "orgs.patchOrgsById",
+      "op": "PATCH /api/v1/orgs/{id}",
+      "change": "200.branding.passCodeDigitColor: field added",
+      "note": "An organization's branding holds the pass code digit colour; absent means the default blue."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{id} body.branding.passCodeDigitColor: optional input field added",
+      "class": "additive",
+      "operationId": "orgs.patchOrgsById",
+      "op": "PATCH /api/v1/orgs/{id}",
+      "change": "body.branding.passCodeDigitColor: optional input field added",
+      "note": "Set or clear the pass code digit colour with a 6-digit hex; null clears it."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/brands/{brandId} 200.branding.passCodeDigitColor: field added",
+      "class": "additive",
+      "operationId": "brands.patchOrgsByOrgIdBrandsByBrandId",
+      "op": "PATCH /api/v1/orgs/{orgId}/brands/{brandId}",
+      "change": "200.branding.passCodeDigitColor: field added",
+      "note": "An organization's branding holds the pass code digit colour; absent means the default blue."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.diff[].field: enum value \"brand.passCodeDigitColor\" added",
+      "class": "notable",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.diff[].field: enum value \"brand.passCodeDigitColor\" added",
+      "note": "The pass-setup brand block carries the pass code digit colour (hex or null for the default blue)."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup 200.view.brand.passCodeDigitColor: field added",
+      "class": "additive",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "200.view.brand.passCodeDigitColor: field added",
+      "note": "The pass-setup brand block carries the pass code digit colour (hex or null for the default blue)."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/pass-setup body.brand.passCodeDigitColor: optional input field added",
+      "class": "additive",
+      "operationId": "pass-setup.patchOrgsByOrgIdPassSetup",
+      "op": "PATCH /api/v1/orgs/{orgId}/pass-setup",
+      "change": "body.brand.passCodeDigitColor: optional input field added",
+      "note": "The pass-setup brand block carries the pass code digit colour (hex or null for the default blue)."
+    },
+    {
+      "key": "POST /api/v1/orgs 201.branding.passCodeDigitColor: field added",
+      "class": "additive",
+      "operationId": "orgs.postOrgs",
+      "op": "POST /api/v1/orgs",
+      "change": "201.branding.passCodeDigitColor: field added",
+      "note": "An organization's branding holds the pass code digit colour; absent means the default blue."
+    },
+    {
+      "key": "POST /api/v1/orgs body.branding.passCodeDigitColor: optional input field added",
+      "class": "additive",
+      "operationId": "orgs.postOrgs",
+      "op": "POST /api/v1/orgs",
+      "change": "body.branding.passCodeDigitColor: optional input field added",
+      "note": "Set or clear the pass code digit colour with a 6-digit hex; null clears it."
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/brands 201.branding.passCodeDigitColor: field added",
+      "class": "additive",
+      "operationId": "brands.postOrgsByOrgIdBrands",
+      "op": "POST /api/v1/orgs/{orgId}/brands",
+      "change": "201.branding.passCodeDigitColor: field added",
+      "note": "An organization's branding holds the pass code digit colour; absent means the default blue."
+    },
+    {
+      "key": "PUT /api/v1/brand/web-logo 200.branding.passCodeDigitColor: field added",
+      "class": "additive",
+      "operationId": "brand.putBrandWebLogo",
+      "op": "PUT /api/v1/brand/web-logo",
+      "change": "200.branding.passCodeDigitColor: field added",
+      "note": "An organization's branding holds the pass code digit colour; absent means the default blue."
+    },
+    {
+      "key": "PUT /api/v1/orgs/{id}/branding/{slot} 200.branding.passCodeDigitColor: field added",
+      "class": "additive",
+      "operationId": "orgs.putOrgsByIdBrandingBySlot",
+      "op": "PUT /api/v1/orgs/{id}/branding/{slot}",
+      "change": "200.branding.passCodeDigitColor: field added",
+      "note": "An organization's branding holds the pass code digit colour; absent means the default blue."
+    },
+    {
+      "key": "PUT /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot} 200.branding.passCodeDigitColor: field added",
+      "class": "additive",
+      "operationId": "brands.putOrgsByOrgIdBrandsByBrandIdBrandingBySlot",
+      "op": "PUT /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}",
+      "change": "200.branding.passCodeDigitColor: field added",
+      "note": "An organization's branding holds the pass code digit colour; absent means the default blue."
+    }
+  ]
+}

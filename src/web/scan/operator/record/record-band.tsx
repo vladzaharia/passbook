@@ -2,6 +2,7 @@ import { CircleCheck, Eye, Info, OctagonX, TriangleAlert, Undo2 } from 'lucide-r
 import { SCAN_COPY } from '../../../../shared/copy/scan.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { sessionTime } from '../../ui/session-time.ts';
+import { hasFeatureName, MarkedText } from '../marks/op-marks.tsx';
 import { Kbd } from '../workspace/command-field.tsx';
 import type { Band } from './record-model.ts';
 
@@ -30,6 +31,8 @@ export function RecordBand({
   reason: string | null;
 }) {
   const Glyph = GLYPH[band.tone];
+  // One mark per band: the title's name wins, else the sub's.
+  const marked = hasFeatureName(band.title);
   return (
     <div
       className="op-band"
@@ -37,18 +40,23 @@ export function RecordBand({
       data-testid="scan-verdict"
       data-kind={kind}
       data-reason={reason ?? undefined}
+      data-greenlight={reason === 'needs_approval' ? '' : undefined}
     >
       <span className="op-band-glyph">
         <Glyph aria-hidden />
       </span>
       <p className="op-band-text">
-        <b>{band.title}</b>
+        <b>{marked ? <MarkedText text={band.title} /> : band.title}</b>
         {band.pill ? (
           <span className="op-band-pill" data-testid="scan-dir-pill">
             {SCAN_COPY.direction[band.pill]}
           </span>
         ) : null}
-        {band.sub ? <span className="op-band-sub">{band.sub}</span> : null}
+        {band.sub ? (
+          <span className="op-band-sub">
+            {!marked && hasFeatureName(band.sub) ? <MarkedText text={band.sub} /> : band.sub}
+          </span>
+        ) : null}
       </p>
       {band.at || where ? (
         <span className="op-band-when">

@@ -323,7 +323,7 @@ describe('session administration', () => {
       );
       for (const [label, value] of [
         ['Offline', rows[0]],
-        ['Lookup', rows[1]],
+        ['Name search', rows[1]],
         ['Photos', rows[2]],
       ] as const)
         expect(screen.getByText(label).parentElement).toHaveTextContent(value);
