@@ -141,6 +141,7 @@ export function StaffFormDialog({
             <Input
               {...props}
               data-autofocus
+              data-tour="st-name"
               value={name}
               maxLength={40}
               placeholder="Sam K."
@@ -160,6 +161,13 @@ export function StaffFormDialog({
               icon={option.icon}
               checked={role === option.value}
               onSelect={() => setRole(option.value)}
+              data-tour={
+                option.value === 'desk'
+                  ? 'st-role-desk'
+                  : option.value === 'manager'
+                    ? 'st-role-manager'
+                    : undefined
+              }
             />
           ))}
         </fieldset>
@@ -182,6 +190,7 @@ export function StaffFormDialog({
           title={`Change ${staff.name}'s role?`}
           description="Their scanner permissions change in both live and test."
           confirmLabel="Change role"
+          data-tour="st-confirm"
           onConfirm={save}
         />
       ) : null}

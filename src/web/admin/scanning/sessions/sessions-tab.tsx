@@ -61,7 +61,7 @@ export function SessionsTab({
           {online} {online === 1 ? 'device' : 'devices'} online
         </Badge>
       </div>
-      <div className="grid min-w-0 gap-4 md:grid-cols-2 2xl:grid-cols-3">
+      <div data-tour="ss-list" className="grid min-w-0 gap-4 md:grid-cols-2 2xl:grid-cols-3">
         {items.map((s) => (
           <Card key={s.id} className="overflow-hidden">
             <div className="flex items-start justify-between gap-3 border-b border-border p-4">

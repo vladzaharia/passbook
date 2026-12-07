@@ -25,6 +25,8 @@ export interface OptionTileProps {
   mark?: boolean;
   /** `stack` (default): icon above the name. `row`: icon beside it. */
   layout?: 'row' | 'stack';
+  /** The lesson target id (`data-tour`), on the radio. */
+  'data-tour'?: string;
 }
 
 /**
@@ -46,6 +48,7 @@ export function OptionTile({
   className,
   mark,
   layout,
+  'data-tour': tour,
 }: OptionTileProps) {
   const id = useId();
   return (
@@ -60,6 +63,7 @@ export function OptionTile({
       <input
         id={id}
         type="radio"
+        data-tour={tour}
         name={name}
         value={value}
         checked={checked}
