@@ -38,6 +38,8 @@ export function applyStyle(el: ElementCSSInlineStyle, css: string): void {
     if (at < 0) continue;
     const raw = declaration.slice(at + 1).trim();
     const value = raw.replace(/\s*!important$/i, '');
+    if (/url\(\s*(?!['"]?#)/i.test(value))
+      throw new Error('scene style url() must point at a fragment');
     el.style.setProperty(declaration.slice(0, at).trim(), value, value === raw ? '' : 'important');
   }
 }

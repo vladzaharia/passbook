@@ -138,6 +138,8 @@ export const PRINT_ENGINE_BUDGET_BYTES = 70_000; // 62,335 B measured in sweep 2
 export const PRINT_DESIGN_BUDGET_BYTES = 5_600; // 5,014 B measured for the poster design in sweep 34
 /** The Buddy rig reads its DOM writer from `ErrorStageHost`; every scene registers itself with `.scene("<slug>",`. */
 export const ERROR_RIG_MARKER = 'ErrorStageHost';
+/** The install: the chunk must write the host, or the rig finds it missing. Dropped when the module is treated as side-effect free. */
+export const ERROR_RIG_INSTALL = /\.ErrorStageHost\s*=[^=]/;
 export const ERROR_SCENE_PATTERN = /\.scene\(["'`]([a-z-]+)["'`]/g;
 /** The shared rig chunk (rig, props, base styles), in gzip bytes. Measured 18,283 B; budget about 10 % over. */
 export const ERROR_RIG_BUDGET_BYTES = 20_100;
@@ -155,6 +157,8 @@ export function errorStageAssets(
   const rigFiles = js.filter((f) => read(f).includes(ERROR_RIG_MARKER));
   const rig = rigFiles.reduce((sum, url) => sum + gzipSync(read(url)).length, 0);
   if (rigFiles.length === 0) errors.push('error stage: no chunk carries the Buddy rig');
+  else if (!rigFiles.some((f) => ERROR_RIG_INSTALL.test(read(f))))
+    errors.push('error stage: no chunk installs ErrorStageHost (installHost was dropped)');
   if (rig > ERROR_RIG_BUDGET_BYTES)
     errors.push(`error stage rig gzip ${rig} B exceeds budget ${ERROR_RIG_BUDGET_BYTES} B`);
   const scenes: Record<string, number> = {};

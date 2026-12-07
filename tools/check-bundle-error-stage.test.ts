@@ -14,7 +14,7 @@ function noise(length: number): string {
   }).join('');
 }
 
-const rig = `g.${ERROR_RIG_MARKER};`;
+const rig = `g.${ERROR_RIG_MARKER};globalThis.${ERROR_RIG_MARKER}={};`;
 const scene = (slug: string) => `e.scene(\`${slug}\`,{});`;
 
 describe('check-bundle: error stage', () => {
@@ -44,6 +44,14 @@ describe('check-bundle: error stage', () => {
     expect(errors.some((e) => e.includes('scene offline') && e.includes('exceeds'))).toBe(true);
     expect(errors.some((e) => e.includes('rig gzip') && e.includes('exceeds'))).toBe(true);
     expect(errors.some((e) => e.includes('sign-in+stale-app'))).toBe(true);
+  });
+
+  it('fails a rig chunk that only reads the host, as when installHost is dropped', () => {
+    const files: Record<string, string> = {
+      '/assets/rig.js': `g.${ERROR_RIG_MARKER};if(!g.${ERROR_RIG_MARKER})throw 1;`,
+    };
+    const out = errorStageAssets((u) => files[u] ?? '', Object.keys(files), []);
+    expect(out.errors.some((e) => e.includes('installs ErrorStageHost'))).toBe(true);
   });
 
   it('reports a build with no rig chunk', () => {
