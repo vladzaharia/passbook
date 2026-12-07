@@ -1,5 +1,6 @@
 import type { AccessRequestDetail } from '@/shared/contracts/access-requests.ts';
 import { SIZE_LABELS } from '@/shared/copy/access.ts';
+import { PRESET_LABEL } from '@/shared/copy/entitlements/text.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
 import { KeyValue } from '@/web/ui/index.ts';
 
@@ -12,9 +13,11 @@ const safeUrl = (value: string | null | undefined) => {
   }
 };
 
-/** Plan as the person picked it: the catalog's name, or "Not sure". */
+/** Plan as the person picked it: the catalog's name (the built-in name until it loads), or "Not sure". */
 export const planLabel = (plan: string, names: ReadonlyMap<string, string> | undefined) =>
-  plan === 'unsure' ? 'Not sure' : (names?.get(plan) ?? plan);
+  plan === 'unsure'
+    ? 'Not sure'
+    : (names?.get(plan) ?? PRESET_LABEL[plan as keyof typeof PRESET_LABEL] ?? plan);
 
 export function RequestFields({
   request: r,
