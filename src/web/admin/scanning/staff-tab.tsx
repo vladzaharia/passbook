@@ -175,24 +175,22 @@ function OrganizationStaff({
               }}
             />
           )}
-          <div data-tour="st-list">
-            <StaffRoster
-              rows={rows}
-              now={now}
-              zone={zone}
-              policy={policy}
-              canManage={canManage}
-              loading={staff.isPending || settling}
-              fetching={staff.isFetching && !staff.isPending}
-              hasMore={narrowed ? false : staff.hasNextPage}
-              loadingMore={staff.isFetchingNextPage}
-              onLoadMore={() => void staff.fetchNextPage()}
-              searching={Boolean(q) || trained !== 'any'}
-              training={training.byId}
-              setDialog={setDialog}
-              onBadge={canRead ? openBadge : undefined}
-            />
-          </div>
+          <StaffRoster
+            rows={rows}
+            now={now}
+            zone={zone}
+            policy={policy}
+            canManage={canManage}
+            loading={staff.isPending || settling}
+            fetching={staff.isFetching && !staff.isPending}
+            hasMore={narrowed ? false : staff.hasNextPage}
+            loadingMore={staff.isFetchingNextPage}
+            onLoadMore={() => void staff.fetchNextPage()}
+            searching={Boolean(q) || trained !== 'any'}
+            training={training.byId}
+            setDialog={setDialog}
+            onBadge={canRead ? openBadge : undefined}
+          />
         </>
       )}
       {canManage && (dialog?.type === 'create' || dialog?.type === 'edit') ? (

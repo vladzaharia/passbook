@@ -10,7 +10,6 @@ export type TourId = (typeof TOUR_INDEX)[number]['id'];
 export const LESSON_META = [
   {"id":"rehearsal-sample","kind":"lesson","version":1,"title":"Rehearsal sample","area":"Rehearsal","minutes":1,"scope":"org","paths":[],"routes":[],"needs":{"caps":["org:read"]},"blockedUntil":"marker:rehearsal-sample","chapters":[{"title":"Find the button","minutes":1,"steps":2}]},
   {"id":"run-the-session","kind":"lesson","version":1,"title":"Run the session","area":"Scanning","minutes":9,"scope":"org","paths":["design-the-scan-screen","run-a-door"],"routes":["/admin/o/$orgId/scanning"],"needs":{"caps":["scanning:manage"]},"chapters":[{"title":"Read the page","minutes":3,"steps":5},{"title":"Pause and resume","minutes":2,"steps":3},{"title":"Scan as Admin","minutes":4,"steps":3}]},
-  {"id":"staff-and-pins","kind":"lesson","version":1,"title":"Staff and PINs","area":"Scanning","minutes":6,"scope":"org","paths":["run-a-door"],"routes":["/admin/o/$orgId/scanning/"],"needs":{"caps":["scanning:manage"]},"chapters":[{"title":"Add staff","minutes":3,"steps":7},{"title":"Role and reset","minutes":3,"steps":7}]},
 ] as const satisfies readonly LessonMeta[];
 
 export type LessonId = (typeof LESSON_META)[number]['id'];

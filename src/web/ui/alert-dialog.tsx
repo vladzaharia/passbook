@@ -28,8 +28,6 @@ export interface ConfirmDialogProps {
   hideConfirm?: boolean;
   /** May be async; the dialog stays open and shows loading until it settles. */
   onConfirm: () => void | Promise<void>;
-  /** The lesson target id (`data-tour`). */
-  'data-tour'?: string;
 }
 
 /** In-app confirmation. Never use window.confirm. */
@@ -44,7 +42,6 @@ export function ConfirmDialog({
   confirmDisabled,
   hideConfirm,
   onConfirm,
-  'data-tour': tour,
 }: ConfirmDialogProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -71,7 +68,6 @@ export function ConfirmDialog({
         <DialogOverlay className="z-[60]" />
         <DialogPrimitive.Content
           role="alertdialog"
-          data-tour={tour}
           // The dialog itself takes focus (never Cancel), so a pointer user sees no ring.
           onOpenAutoFocus={focusInitial}
           onCloseAutoFocus={restoreOpener(opener)}

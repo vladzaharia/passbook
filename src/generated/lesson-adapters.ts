@@ -4,7 +4,6 @@ export const ENTITY_ADAPTERS = {
   "api-key": () => import('../web/ui/lesson/entities/api-key.ts'),
   "pass": () => import('../web/ui/lesson/entities/pass.ts'),
   "scan-check-in": () => import('../web/ui/lesson/entities/scan-check-in.ts'),
-  "scan-staff": () => import('../web/ui/lesson/entities/scan-staff.ts'),
   "session-status": () => import('../web/ui/lesson/entities/session-status.ts'),
   "template": () => import('../web/ui/lesson/entities/template.ts'),
 } as const;

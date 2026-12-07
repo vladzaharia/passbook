@@ -69,7 +69,6 @@ export function StaffResetDialog({
       title={`Reset ${staff.name}'s PIN?`}
       description={`${staff.disabledAt !== null ? 'They will remain disabled until you enable them. ' : ''}Their old PIN stops working and they will be signed out of all scanners in both live and test. Temporary PIN locks remain until they expire. Share the new PIN securely; it is shown only once. If the request is interrupted, reset again to get a new PIN.`}
       confirmLabel="Reset PIN"
-      data-tour="st-confirm"
       onConfirm={async () => {
         try {
           const result = await api.post(
@@ -104,7 +103,6 @@ export function StaffPinDialog({
       <DialogContent title={`${name}'s PIN`}>
         <SecretReveal
           savedLabel="I saved the PIN"
-          data-tour="st-pin"
           onDone={onClose}
           fields={[
             { label: 'PIN', value: pin, secret: false, copyLabel: 'Copy PIN', sheen: false },
