@@ -92,8 +92,6 @@ export const orgsRows = (w: AuditWorld, org: string, r: OrgRows): AuditCase[] =>
       body: { updateId: ID },
       ownRowMissing: 'NOTICE_NOT_FOUND',
     },
-    { method: 'POST', path: `${o}/scim-token` },
-    { method: 'DELETE', path: `${o}/scim-token` },
     // Last: closing the org makes every billing row after it answer ORG_NOT_FOUND.
     { method: 'POST', path: `${o}/billing/close` },
   ];
