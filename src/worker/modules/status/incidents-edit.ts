@@ -6,6 +6,7 @@ import type {
 import type { Actor as PlatformActor } from '../../platform/actor.ts';
 import { tenantSql } from '../../platform/authority-cond.ts';
 import type { Actor } from '../../platform/context.ts';
+import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmtWhere } from '../audit/repo.ts';
@@ -108,7 +109,17 @@ export async function editIncident(
       },
       [openOrgsNote(id)],
     );
-  await g.commit();
+  try {
+    await g.commit();
+  } catch (error) {
+    // A concurrent edit added the same org after targetIds was read; the batch rolled back whole.
+    if (added.length > 0 && classifyD1Error(error)?.detail.startsWith('status_incident_orgs.'))
+      throw new ConflictError(
+        "The note's organizations changed. Read it again.",
+        'INCIDENT_TARGETS_CHANGED',
+      );
+    throw error;
+  }
   clearPublicStatusMemo(db);
   return requireAdmin(db, id);
 }

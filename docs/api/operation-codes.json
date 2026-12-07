@@ -13797,11 +13797,15 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "status patch /incidents/{id}": [
+    "FORBIDDEN",
     "INCIDENT_AUDIENCE_FIXED",
     "INCIDENT_EDIT_CLOSED",
     "INCIDENT_NAMES_ORG",
     "INCIDENT_NOT_FOUND",
-    "ORG_NOT_FOUND"
+    "INCIDENT_TARGETS_CHANGED",
+    "MISSING_SCOPE",
+    "ORG_NOT_FOUND",
+    "UNAUTHENTICATED"
   ],
   "status patch /incidents/{id}/updates/{updateId}": [
     "INCIDENT_EDIT_CLOSED",
@@ -13811,9 +13815,12 @@
   ],
   "status post /alerts/test": [],
   "status post /incidents": [
+    "FORBIDDEN",
     "INCIDENT_NAMES_ORG",
     "INCIDENT_NOT_FOUND",
-    "ORG_NOT_FOUND"
+    "MISSING_SCOPE",
+    "ORG_NOT_FOUND",
+    "UNAUTHENTICATED"
   ],
   "status post /incidents/{id}/resolve": [
     "INCIDENT_NAMES_ORG",

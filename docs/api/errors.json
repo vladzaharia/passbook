@@ -4659,6 +4659,15 @@
       ]
     },
     {
+      "code": "INCIDENT_TARGETS_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
       "code": "INCIDENT_UPDATES_FULL",
       "statuses": [
         409

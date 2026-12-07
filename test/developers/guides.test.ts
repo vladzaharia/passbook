@@ -10,7 +10,7 @@ import {
   parseGuide,
 } from '../../src/web/developers/guide/parse.ts';
 import { expandSetupDirective } from '../../src/web/developers/guide/webhook-setup.ts';
-import { EXAMPLE_IDS } from '../../src/web/developers/model/ids.ts';
+import { pathValue } from '../../src/web/developers/model/ids.ts';
 import { type Call, kit, snippetWorld } from './snippet-world.ts';
 
 // The snippets import the published name; here it is the source.
@@ -153,13 +153,8 @@ describe('guides', () => {
         const url = new URL(
           `https://passbook.mobile${op.path.replace(/\{(\w+)\}/g, (_, name: string) =>
             name === 'id'
-              ? (made[segment] ??
-                (segment === 'passes'
-                  ? EXAMPLE_IDS.passId
-                  : segment === 'orgs'
-                    ? EXAMPLE_IDS.orgId
-                    : EXAMPLE_IDS.otherId))
-              : (fields[name] ?? (name === 'recipe' ? 'shopify-orders' : EXAMPLE_IDS.otherId)),
+              ? (made[segment] ?? pathValue(op.path, name, ''))
+              : (fields[name] ?? pathValue(op.path, name, '')),
           )}`,
         );
         for (const [k, v] of Object.entries(step.query ?? {})) url.searchParams.set(k, v);
