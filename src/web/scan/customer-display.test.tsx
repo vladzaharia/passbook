@@ -1,11 +1,39 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CustomerDisplayPage } from './customer-display.tsx';
+import { DisplayPageHelloSchema } from '../../shared/contracts/customer-display-bridge.ts';
+import { CustomerDisplayPage, DISPLAY_PAGE_HELLO } from './customer-display.tsx';
 import { sound } from './sound/player.ts';
 
 afterEach(() => {
   delete window.PassBookCustomerDisplay;
   vi.unstubAllGlobals();
+});
+
+describe('customer display hello', () => {
+  const bridge = () => ({
+    status: 'ready' as const,
+    revision: 0,
+    onmessage: null as ((event: { data: string }) => void) | null,
+    hello: vi.fn(),
+  });
+
+  it('tells the shell what the page draws, validated by the contract', () => {
+    const b = bridge();
+    window.PassBookCustomerDisplay = b;
+    render(<CustomerDisplayPage />);
+    expect(b.hello).toHaveBeenCalledTimes(1);
+    expect(b.hello).toHaveBeenCalledWith({ features: [], level: 1 });
+    expect(
+      DisplayPageHelloSchema.parse(JSON.parse(JSON.stringify(b.hello.mock.calls[0]?.[0]))),
+    ).toEqual(DISPLAY_PAGE_HELLO);
+  });
+
+  it('sends nothing without a bridge or a hello channel', () => {
+    expect(() => render(<CustomerDisplayPage />)).not.toThrow();
+    cleanup();
+    window.PassBookCustomerDisplay = { status: 'ready', revision: 0, onmessage: null };
+    expect(() => render(<CustomerDisplayPage />)).not.toThrow();
+  });
 });
 
 describe('Duo customer display', () => {
