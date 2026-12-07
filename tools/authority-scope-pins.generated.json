@@ -70,7 +70,8 @@
       "org_invitations:b0412e5d7f2e@use",
       "org_memberships:24e4f387f05b",
       "org_memberships:24e4f387f05b@use",
-      "orgs:a2406fa1c99f"
+      "orgs:a2406fa1c99f",
+      "scan_staff:c33e46c45037"
     ],
     "src/worker/modules/idp/invitations/repo-writes.ts": [
       "developer_invitations:c329d239065d",
@@ -224,7 +225,7 @@
       "captured_emails:54483bed5926"
     ],
     "src/worker/modules/scan/repo-act-claim.ts": [
-      "scans:6dcbf3a04bfc",
+      "scans:7eb701f69faf",
       "scans:eae11c80b490"
     ],
     "src/worker/modules/scan/repo-counts.ts": [
@@ -285,7 +286,7 @@
   },
   "opaque": {
     "src/worker/modules/events/repo.ts": "720b72bb98bf",
-    "src/worker/modules/idp/invitations/repo-provision-accept.ts": "19785ba1a31c",
+    "src/worker/modules/idp/invitations/repo-provision-accept.ts": "5ddd0ab3e6e8",
     "src/worker/modules/passes/repo-connection-state.ts": "b1d5f4260a65",
     "src/worker/modules/passes/repo-history-assets.ts": "19037573e956",
     "src/worker/modules/passes/repo-member-photo.ts": "926ac2322c1b",
@@ -293,8 +294,8 @@
     "src/worker/modules/passes/repo-remove-compensate.ts": "041bd8a55d08",
     "src/worker/modules/retention/repo-receipts.ts": "24afe1d75889",
     "src/worker/modules/retention/repo-sweep.ts": "2c639378ffde",
-    "src/worker/modules/scan/repo-act-claim.ts": "4d430a173da6",
-    "src/worker/modules/scan/repo-counts.ts": "76766d37f55c",
+    "src/worker/modules/scan/repo-act-claim.ts": "b605171b3f36",
+    "src/worker/modules/scan/repo-counts.ts": "eba6855170be",
     "src/worker/modules/scan/repo-scans.ts": "2614237d9968",
     "src/worker/modules/webhooks/repo-retention.ts": "ecda8a90d6f1"
   }

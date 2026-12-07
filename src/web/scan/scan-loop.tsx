@@ -5,6 +5,7 @@ import { getMode } from '../lib/mode.ts';
 import type { ScanApi } from './api/scan-api.ts';
 import { ScanAppView } from './app.tsx';
 import { useTagUi } from './assign/use-tag-ui.tsx';
+import { CallManagerHost } from './help/call-manager-host.tsx';
 import { useHoldHelp } from './help/use-hold-help.ts';
 import { LoopActions } from './loop-actions.tsx';
 import { LoopBuddy } from './loop-buddy.tsx';
@@ -18,6 +19,7 @@ import { loopScreen, tagExtraActions, tintDismisses } from './loop-screen.tsx';
 import { stripActions } from './loop-strip.ts';
 import type { ScanOutcome } from './machine/types.ts';
 import { useScanMachine } from './machine/use-scan-machine.ts';
+import { useHub } from './operator/floor/use-hub.ts';
 import { LazyOperatorPanel, LazyOperatorWorkspace } from './operator/lazy-operator-panel.tsx';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
@@ -90,7 +92,8 @@ export function ScanLoop({
   const last = s.recent[0];
   const approving = handheld && l.s === 'applying' ? (l.retry ?? null) : null;
   const result: ScanOutcome | null = resultOf(l, counts) ?? approving;
-  const asking = useHoldHelp(s, session, api, dispatch);
+  const hub = useHub(s.online && s.started);
+  const { asking, help } = useHoldHelp(s, session, api, dispatch, hub);
   const badge = useHoldBadge(s, session, api, runtime.claims, dispatch);
   const zone = scanner?.timeZone ?? session.event?.timeZone;
   const held = deskOf(l, session, dispatch, asking, badge, zone);
@@ -246,6 +249,11 @@ export function ScanLoop({
           direction={access.direction}
           accepted={acc.button}
         />
+      }
+      callManager={
+        handheld && !workspace ? (
+          <CallManagerHost help={help} session={session} online={s.online && s.started} />
+        ) : null
       }
       strip={
         tags.strip ??

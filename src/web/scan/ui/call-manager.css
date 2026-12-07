@@ -1,0 +1,182 @@
+/* Call manager (BL17-P6a): the bar's round button, its status ring and the tab on the bar's top edge. */
+.scan-cm {
+  --cm-ring: var(--sd-line);
+}
+.scan-cm-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+.scan-cm-mark > * {
+  grid-area: 1 / 1;
+}
+/* The foil layer sits over the mono mark and is drawn up from the bottom on a tap. */
+.scan-cm-fill {
+  clip-path: inset(100% 0 0 0);
+  opacity: 0;
+}
+.scan-cm[data-fill] .scan-cm-fill {
+  animation: scan-cm-fill 700ms var(--wl-ease-out, ease-out) both;
+}
+@keyframes scan-cm-fill {
+  0% {
+    opacity: 1;
+    clip-path: inset(100% 0 0 0);
+  }
+  55%,
+  75% {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(0);
+  }
+}
+/* The ring is a shape as well as a colour: dashed, solid, dotted. */
+.scan-cm[data-status]:not([data-status="idle"])::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 3px solid var(--cm-ring);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.scan-cm[data-status="waiting"] {
+  --cm-ring: var(--w-warn-frame);
+}
+.scan-cm[data-status="waiting"]::after {
+  border-style: dashed;
+  animation: scan-cm-turn 8s linear infinite;
+}
+.scan-cm[data-status="claimed"] {
+  --cm-ring: var(--w-ok-frame);
+}
+.scan-cm[data-status="none"] {
+  --cm-ring: var(--w-bad-frame);
+}
+.scan-cm[data-status="none"]::after {
+  border-style: dotted;
+}
+@keyframes scan-cm-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.scan-cm:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+/* The tab: a 40 px band on the bar's top edge. Everything that stacks on --bar-h rises by it. */
+.scan-shell:has(.scan-cm-tab) {
+  --bar-h: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px) + 40px);
+}
+.scan-input-bar {
+  --cm-band: 0px;
+}
+.scan-shell:has(.scan-cm-tab) .scan-input-bar {
+  --cm-band: 40px;
+}
+.scan-input-bar {
+  height: calc(var(--bar-h) - var(--cm-band));
+}
+.scan-cm-tab {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  box-sizing: border-box;
+  padding-inline: max(16px, env(safe-area-inset-left, 0px))
+    max(8px, env(safe-area-inset-right, 0px));
+  border-radius: 16px 16px 0 0;
+  background: inherit;
+  box-shadow: inset 0 0.5px 0 var(--sd-line);
+  color: var(--sd-strong);
+  font: 600 15px / 20px var(--pk-font-sans);
+}
+.scan-cm-line,
+.scan-cm-cancel {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.scan-cm-line {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+}
+.scan-cm-line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scan-cm-cancel {
+  flex: none;
+  padding-inline: 12px;
+  color: var(--sd-accent);
+}
+.scan-cm-cancel:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.scan-cm-line:focus-visible,
+.scan-cm-cancel:focus-visible {
+  outline: 2px solid var(--sd-accent);
+  outline-offset: -2px;
+}
+.scan-cm-sheet-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  color: var(--sd-strong);
+  font: 600 18px / 22px var(--pk-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-cm[data-fill] .scan-cm-fill {
+    animation: none;
+  }
+  .scan-cm[data-status="waiting"]::after {
+    animation: none;
+  }
+}
+@media (max-width: 420px) {
+  /* A short bar gives the reader chip up its icon first: the status dot stays. */
+  .scan-input-bar:has(.scan-cm) .scan-bar-reader > svg {
+    display: none;
+  }
+  .scan-input-bar:has(.scan-cm) .scan-bar-reader {
+    padding-inline: 12px;
+    min-width: 32px;
+  }
+}
+
+/* Wide: the result pane is full height on the right; the bar stops at it so its controls stay reachable. */
+.scan-shell[data-wide]:has(> .scan-card-layer[data-mode="result"]) > .scan-input-bar {
+  inset-inline-end: var(--pane-w);
+}
+
+/* The buddy stands on the tab's top edge, not behind it. */
+.scan-shell:has(.scan-cm-tab) .scan-buddy-seat {
+  inset-block-end: calc(var(--dock-h) + 36px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Tablet and up the sheet stands above the bar and its tab (64 + 40 px, the tray is outside .scan-shell's tokens). */
+@media (min-width: 640px) {
+  .scan-tray.scan-cm-tray {
+    inset-block-end: calc(var(--tray-bottom, 0px) + 112px + env(safe-area-inset-bottom, 0px));
+    border-radius: 28px;
+  }
+}

@@ -3401,6 +3401,42 @@
       ]
     },
     {
+      "code": "IDENTIFY_DEVICE",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "IDENTIFY_KEY_REUSED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "IDENTIFY_NOT_ALLOWED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "IDENTIFY_ORIGIN",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "IDENTITY_ALREADY_PROVISIONED",
       "statuses": [
         409
@@ -6995,6 +7031,24 @@
       ]
     },
     {
+      "code": "PROVISION_STAFF_FULL",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "PROVISION_STAFF_UNAVAILABLE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
       "code": "PROVISION_SUPPORT_ALONE",
       "statuses": [
         422
@@ -9369,6 +9423,15 @@
     },
     {
       "code": "TAG_MISMATCH",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_NOT_ACCEPTED",
       "statuses": [
         409
       ],

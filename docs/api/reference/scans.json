@@ -356,5 +356,28 @@
         }
       }
     }
+  },
+  "scans.getScansIdentifiesById": {
+    "description": "Returns one Look up record. A key with `scans:read` gets ids and outcomes, without names.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000043",
+      "at": 1795570500000,
+      "kind": "identify",
+      "outcome": "identified",
+      "reason": null,
+      "via": "scan",
+      "method": "camera",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+      "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+      "scannerName": "Front desk",
+      "usedScanId": "0193a1b2-7c00-7000-8000-000000000044",
+      "passTitle": "Day pass",
+      "templateName": "Day pass",
+      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+      "staffName": "Sam Rivera",
+      "apiKeyId": null,
+      "helpRequestId": null
+    }
   }
 }

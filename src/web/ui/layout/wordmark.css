@@ -45,6 +45,35 @@
   margin-right: -0.1em; /* trims the trailing tracking */
 }
 
+/* Mono: one colour, a solid bar (prints, stamps, one-ink places). */
+.wl-lk[data-mono] .wl-lk-bar {
+  background: currentColor;
+}
+.wl-lk[data-mono] .wl-lk-word {
+  color: currentColor;
+}
+/* Stack: the mark at 2S above "PassBook", the bar and word on a third line (splash, store, print). */
+.wl-lk[data-stack] {
+  flex-direction: column;
+  align-items: center;
+}
+.wl-lk[data-stack] > .wl-mark {
+  width: 2em;
+  height: 2em;
+  top: 0;
+}
+.wl-lk[data-stack] > .wl-lk-name {
+  margin: 0.5em 0 0;
+}
+.wl-lk-tag {
+  display: inline-flex;
+  align-items: baseline;
+  margin-top: 0.5em;
+}
+.wl-lk[data-stack] .wl-lk-bar {
+  margin-left: 0;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   /* The bar and word start when the logo's hello ends (surface-lockup.tsx), not on a timer. */
   .wl-lk[data-motion="hold"] :is(.wl-lk-bar, .wl-lk-word) {
@@ -69,6 +98,20 @@
   .wl-lk[data-motion="in"] .wl-lk-bar {
     animation: wl-lk-dip 260ms linear 140ms backwards;
   }
+  /* To bare, 360: the word goes back (240), then the bar retracts (120). */
+  .wl-lk[data-motion="tobare"] .wl-lk-word > span {
+    animation: wl-lk-back var(--wl-lk-out, 240ms) var(--wl-lk-exit) forwards;
+  }
+  .wl-lk[data-motion="tobare"] .wl-lk-bar {
+    animation: wl-lk-grow 120ms var(--wl-lk-exit) 240ms reverse forwards;
+  }
+  /* From bare, 591: the bar grows (240), the word comes out from 129 (462). */
+  .wl-lk[data-motion="frombare"] .wl-lk-bar {
+    animation: wl-lk-grow 240ms var(--wl-lk-emph) backwards;
+  }
+  .wl-lk[data-motion="frombare"] .wl-lk-word > span {
+    animation: wl-lk-flow 462ms var(--wl-lk-emph) 129ms backwards;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .wl-lk[data-motion="hello"] :is(.wl-lk-bar, .wl-lk-word) {
@@ -80,6 +123,13 @@
   }
   .wl-lk[data-motion="out"] .wl-lk-word {
     animation: wl-lk-fade var(--wl-lk-out, 75ms) linear reverse forwards;
+  }
+  /* To and from bare: one 150 ms cross-fade of the bar and word. */
+  .wl-lk[data-motion="tobare"] :is(.wl-lk-bar, .wl-lk-word) {
+    animation: wl-lk-fade var(--wl-lk-bare, 150ms) linear reverse forwards;
+  }
+  .wl-lk[data-motion="frombare"] :is(.wl-lk-bar, .wl-lk-word) {
+    animation: wl-lk-fade var(--wl-lk-bare, 150ms) linear backwards;
   }
 }
 

@@ -89,6 +89,17 @@ describe('POST /help/{id}/notes', () => {
     expect(await code(res)).toBe('KIOSK_NOT_ALLOWED');
   });
 
+  it('a customer screen and a monitor are refused', async () => {
+    const s = await makeHelpSession({ staffRole: 'door' });
+    const r = await raised(s.first.headers);
+    for (const role of ['customer', 'monitor'] as const) {
+      const d = await s.device(role);
+      const res = await note(d.headers, r.id);
+      expect(res.status, role).toBe(403);
+      expect(await code(res), role).toBe('HELP_NOTE_DEVICE');
+    }
+  });
+
   it('stops at the cap', async () => {
     const s = await makeHelpSession({ staffRole: 'door' });
     const r = await raised(s.first.headers);

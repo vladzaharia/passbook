@@ -5416,6 +5416,15 @@ func (r *TerminalResource) Act(ctx context.Context, body *TerminalActBody, opts 
 	return &out, nil
 }
 
+// Identify Look up a code `POST /api/v1/scan/identify`
+func (r *TerminalResource) Identify(ctx context.Context, body *TerminalIdentifyBody, opts ...RequestOption) (*TerminalIdentifyResult, error) {
+	var out TerminalIdentifyResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scan/identify", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Resolve Read a code `POST /api/v1/scan/resolve`
 func (r *TerminalResource) Resolve(ctx context.Context, body *TerminalResolveBody, opts ...RequestOption) (*TerminalResolveResult, error) {
 	var out TerminalResolveResult
@@ -5529,9 +5538,16 @@ func newScansResource(c *core) *ScansResource {
 	}
 }
 
-// List List scans (admins) or the scan feed (API keys with scans:read) `GET /api/v1/scans`
+// List List scans (admins) or the scan feed (API keys with scans:read); `kind` adds identifies `GET /api/v1/scans`
 func (r *ScansResource) List(ctx context.Context, query *ScansListQuery, opts ...RequestOption) *Pager[any] {
 	return newPager[any](r.c, call{method: "GET", path: "/api/v1/scans", query: queryValues(query)}, "cursor", opts)
+}
+
+// RetrieveIdentify Get an identify (console sessions, or API keys with scans:read: ids only) `GET /api/v1/scans/identifies/{id}`
+func (r *ScansResource) RetrieveIdentify(ctx context.Context, id string, opts ...RequestOption) (ScansRetrieveIdentifyResult, error) {
+	var out ScansRetrieveIdentifyResult
+	err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scans/identifies/" + pathEscape(id)}, &out, opts)
+	return out, err
 }
 
 type TemplatesReviewsResource struct {

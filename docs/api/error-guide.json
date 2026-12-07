@@ -923,6 +923,30 @@
     "fix": "Use a signed-in Scanner or Operator device, then send the request again.",
     "retryable": false
   },
+  "IDENTIFY_DEVICE": {
+    "title": "Look up not available here",
+    "when": "The device is a kiosk, customer or monitor screen, and the setting turns Look up on.",
+    "fix": "Use a scanner or operator device, or set Look up to off.",
+    "retryable": false
+  },
+  "IDENTIFY_KEY_REUSED": {
+    "title": "Request key already used",
+    "when": "The idempotency key was already used for a different code, pass or start.",
+    "fix": "Send the read again with a new idempotency key.",
+    "retryable": false
+  },
+  "IDENTIFY_NOT_ALLOWED": {
+    "title": "Look up not allowed",
+    "when": "Neither this staff member nor this device may look people up.",
+    "fix": "Ask a manager to turn on Look up for the staff member or the device.",
+    "retryable": false
+  },
+  "IDENTIFY_ORIGIN": {
+    "title": "Look up expired",
+    "when": "The look up the check-in names is older than two minutes, already used, another device's, or not of this pass.",
+    "fix": "Look the person up again, then check them in.",
+    "retryable": false
+  },
   "LINKAGE_ALREADY_DECIDED": {
     "title": "Finding already decided",
     "when": "The linkage finding was already combined or dismissed.",

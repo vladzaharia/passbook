@@ -52,7 +52,7 @@ export const ROLE_CARD_COPY: Record<RoleCardId, Line> = {
   lost_tablet: { title: 'Lost tablet', body: 'Tell an admin.' },
   far_away: { title: 'Far from the door', body: 'They keep scanning. You come.' },
   asked_pin: { title: 'Asked for your PIN', body: 'Never. Come to the device.' },
-  voided_paid: { title: 'Voided, "but I paid"', body: 'Issue a new pass in the console.' },
+  voided_paid: { title: 'Voided, “but I paid”', body: 'Issue a new pass in the Console.' },
   full: { title: 'Full means full', body: 'Nobody.' },
   too_late: { title: 'Too late to undo', body: 'An admin can fix it.' },
   before_doors: { title: 'Before doors', body: 'Run the briefing. Sign off.' },
@@ -106,7 +106,7 @@ export const GUIDE_SITUATION_COPY: Record<GuideSituationId, Line> = {
     title: "Another organisation's pass",
     body: 'Not accepted here. Send them to the desk.',
   },
-  voided: { title: 'Voided, "but I paid"', body: 'No entry. The desk can help.' },
+  voided: { title: 'Voided, “but I paid”', body: 'No entry. The desk can help.' },
   wrong_door: { title: 'Wrong door', body: 'Send them on. Say which door.' },
   lost_tag: { title: 'Lost tag', body: 'Keep it. Call security.' },
 };

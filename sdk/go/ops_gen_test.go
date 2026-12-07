@@ -2991,7 +2991,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"platform.invitations.list", "GET", "/api/v1/platform/invitations", false,
-		"", `{"items":[{"id":"x","email":"x","name":"x","groups":["x"],"developer":false,"support":false,"personal":false,"platformAdmin":false,"org":{"mode":"existing","id":"x","name":"x","roles":["org_admin"]},"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}],"nextCursor":null}`,
+		"", `{"items":[{"id":"x","email":"x","name":"x","groups":["x"],"developer":false,"support":false,"personal":false,"platformAdmin":false,"org":{"mode":"existing","id":"x","name":"x","roles":["org_admin"],"staff":false},"orgs":[{"mode":"existing","id":"x","name":"x","roles":["org_admin"],"staff":false}],"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Invitations.List(ctx, nil).All(ctx)
 		},
@@ -3623,6 +3623,17 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"terminal.identify", "POST", "/api/v1/scan/identify", false,
+		`{"idempotencyKey":"x","input":{"code":"x","method":"camera"},"clientTs":0,"via":"scan"}`, `{"id":"x","at":0,"outcome":"identified"}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b TerminalIdentifyBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Terminal.Identify(ctx, &b)
+		},
+	},
+	{
 		"terminal.resolve", "POST", "/api/v1/scan/resolve", false,
 		`{"idempotencyKey":"x","input":{"code":"x","method":"camera"},"clientTs":0}`, `{"scanId":"x","kind":"ok","reason":"not_found","replay":false,"action":{"id":"x","label":"x","kind":"check_in"},"card":{"passId":"x","version":0,"mode":"live","title":"x","subtitle":"x","template":{"id":"x","name":"x","style":"x"},"status":"active","validFrom":0,"validUntil":0,"flags":[{"label":"x","tone":"warning","stop":false}],"values":[{"input":"x","label":"x","goal":0,"format":"number"}],"actions":[{"id":"x","label":"x","kind":"check_in","available":false,"lock":"role","reason":"not_found","amount":{"fixed":0},"confirm":false,"confirmAbove":0,"cooldownRemainingMs":0,"armable":"sticky","rewardLabel":"x"}],"display":{"v":1,"screen":"ready","templateVersion":"x","variant":"x","identity":{"holder":"x","initials":"x","photo":{"url":"x","alt":"x"}},"header":{"title":"x","titleLines":1,"meta":"x","chips":[{"id":"x","text":"x","tone":"neutral"}]},"panels":[{"id":"x","kind":"membership","title":"x","tone":"neutral","rows":[{"type":"heading","id":"x","text":"x","detail":"x"}]}],"notes":{"staff":"x","refused":"x"}},"lastScans":[{"scanId":"x","at":0,"actionLabel":"x","outcome":"ok","scannerName":"x","undoable":false}],"bundle":{"id":"x","name":"x","size":0,"checkedIn":0},"door":{"state":"in"},"passView":{"assetBaseUrl":"x","assetGrant":"x","assetNames":["x"]}},"previous":{"scanId":"x","at":0,"scannerName":"x","staffName":"x","actionLabel":"x","override":false},"template":{"name":"x","style":"x"},"at":0,"cooldownRemainingMs":0,"value":{"input":"x","label":"x","goal":0,"format":"number"},"flags":["x"],"overridable":false,"approvals":false,"group":{"total":0,"done":0,"already":0,"refused":0},"counts":{"today":0,"event":{"arrived":0,"inside":0,"expected":0,"capacity":0},"asOf":0,"configRev":0},"milestone":"count","undoUntil":0,"display":{"v":1,"screen":"ready","templateVersion":"x","variant":"x","identity":{"holder":"x","initials":"x","photo":{"url":"x","alt":"x"}},"header":{"title":"x","titleLines":1,"meta":"x","chips":[{"id":"x","text":"x","tone":"neutral"}]},"panels":[{"id":"x","kind":"membership","title":"x","tone":"neutral","rows":[{"type":"heading","id":"x","text":"x","detail":"x"}]}],"notes":{"staff":"x","refused":"x"}}}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
@@ -3883,6 +3894,13 @@ var generatedOps = []opCase{
 		"", `{"items":[{"id":"x","at":0,"outcome":"ok","reason":"not_found","kind":"check_in","actionId":"x","actionLabel":"x","direction":"in","passId":"x","passTitle":"x","templateId":"x","templateName":"x","eventId":"x","eventName":"x","scannerId":"x","scannerName":"x","staffId":"x","staffName":"x","approvedBy":"x","method":"camera","amount":0,"passVersion":0,"override":false,"offline":false,"actor":{"type":"scanner","id":"x"},"undoneAt":0,"undoneBy":"x","undoes":"x"}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Scans.List(ctx, nil).All(ctx)
+		},
+	},
+	{
+		"scans.retrieveIdentify", "GET", "/api/v1/scans/identifies/id1", false,
+		"", `{"id":"x","at":0,"kind":"identify","outcome":"identified","reason":"not_found","via":"scan","method":"camera","passId":"x","templateId":"x","scannerId":"x","scannerName":"x","usedScanId":"x","passTitle":"x","templateName":"x","staffId":"x","staffName":"x","apiKeyId":"x","helpRequestId":"x"}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Scans.RetrieveIdentify(ctx, "id1")
 		},
 	},
 	{

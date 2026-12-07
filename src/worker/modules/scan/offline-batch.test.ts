@@ -39,6 +39,48 @@ describe('syncing queued reads', () => {
     });
   });
 
+  it('stamps a read queued from a Look up record, and leaves a plain one unstamped', async () => {
+    const { tpl, headers } = await door();
+    const [a, b] = [await kit.scanPass(tpl), await kit.scanPass(tpl)];
+    const roster = await rosterOf(headers);
+    const res = await batch(
+      headers,
+      [
+        item(a.scanCode ?? '', { door: 'listed', origin: 'identify' }),
+        item(b.scanCode ?? '', { door: 'listed' }),
+      ],
+      roster,
+    );
+    const items = (await batchOf(res)).items;
+    const stamp = (i: number) =>
+      rowsOf('SELECT identify_id, identify_offline FROM scans WHERE id = ?', [
+        items[i]?.outcome.scanId ?? '',
+      ]);
+    expect(await stamp(0)).toEqual([{ identify_id: null, identify_offline: 1 }]);
+    expect(await stamp(1)).toEqual([{ identify_id: null, identify_offline: 0 }]);
+  });
+
+  it('does not stamp a Look up read whose time was moved to the server', async () => {
+    const { tpl, headers } = await door();
+    const pass = await kit.scanPass(tpl);
+    const roster = await rosterOf(headers);
+    const res = await batch(
+      headers,
+      [
+        item(pass.scanCode ?? '', {
+          door: 'listed',
+          origin: 'identify',
+          clientTs: kit.clock.now() + 3_600_000,
+        }),
+      ],
+      roster,
+    );
+    const [only] = (await batchOf(res)).items;
+    expect(
+      await rowsOf('SELECT identify_offline FROM scans WHERE id = ?', [only?.outcome.scanId ?? '']),
+    ).toEqual([{ identify_offline: 0 }]);
+  });
+
   it('records a pass voided online after the door queued it as a conflict', async () => {
     const { tpl, headers } = await door();
     const pass = await kit.scanPass(tpl);
