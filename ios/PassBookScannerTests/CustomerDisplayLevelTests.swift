@@ -17,6 +17,7 @@ final class CustomerDisplayLevelTests: XCTestCase {
     func testEveryMessageVector() throws {
         let file = try vectors()
         XCTAssertEqual(file["maxBytes"] as? Int, CustomerDisplayLevel.maxBytes)
+        XCTAssertEqual(file["maxHelloBytes"] as? Int, CustomerDisplayLevel.maxHelloBytes)
         let cases = try XCTUnwrap(file["messages"] as? [[String: Any]])
         XCTAssertGreaterThan(cases.count, 30)
         for c in cases {
@@ -38,6 +39,23 @@ final class CustomerDisplayLevelTests: XCTestCase {
             let input = try XCTUnwrap(h["input"] as? String)
             XCTAssertEqual(CustomerDisplayLevel.level(fromHello: input), h["level"] as? Int, input)
         }
+    }
+
+    func testADisplayThatIsNotAnObjectDropsTheMessage() throws {
+        for name in ["null display drops the message", "string display drops the message", "array display drops the message"] {
+            let v = try vector(name)
+            XCTAssertNil(CustomerDisplayLevel.message(v.input, level: v.level), name)
+        }
+        for name in ["valid display passes at level 1", "display with unreadable fields passes at level 1"] {
+            let v = try vector(name)
+            XCTAssertNotNil(try object(CustomerDisplayLevel.message(v.input, level: v.level))?["display"], name)
+        }
+    }
+
+    func testAHelloReadsAFloatLevelAndRefusesAnOversizedOne() {
+        XCTAssertEqual(CustomerDisplayLevel.level(fromHello: "{\"level\":2.0}"), 2)
+        let big = "{\"level\":2,\"pad\":\"\(String(repeating: "x", count: 1024))\"}"
+        XCTAssertNil(CustomerDisplayLevel.level(fromHello: big))
     }
 
     func testTheIconListEqualsTheVectors() throws {

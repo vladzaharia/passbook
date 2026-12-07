@@ -288,6 +288,17 @@ vb('progress goal of zero', {
   ]),
 });
 
+const display = { preset: 'greeting', dwell: { okMs: 3000 }, future: 1 };
+add('valid display passes at level 1', 1, { ...status, display });
+add('display with unreadable fields passes at level 1', 1, {
+  ...status,
+  display: { preset: 'nope', modules: 5 },
+});
+add('null display drops the message', 1, { ...status, display: null });
+add('string display drops the message', 2, { ...status, display: 'x' });
+add('array display drops the message', 2, { ...status, display: [] });
+
+const HELLO_MAX_BYTES = 1024;
 const helloInputs: unknown[] = [
   {},
   { features: ['customerView'] },
@@ -301,16 +312,25 @@ const helloInputs: unknown[] = [
   { level: null },
   { features: 'customerView', level: 2 },
   { features: ['customerView'], level: 2, future: true },
+  '{"level":2.0}',
+  '{"level":2e0}',
+  { features: ['customerView'], level: 2, pad: 'x'.repeat(HELLO_MAX_BYTES) },
 ];
-const hellos = helloInputs.map((input) => ({
-  input: JSON.stringify(input),
-  level: DisplayPageHelloSchema.parse(input).level ?? null,
-}));
+const hellos = helloInputs.map((input) => {
+  const raw = typeof input === 'string' ? input : JSON.stringify(input);
+  // The cap is the shell's own rule: an over-size hello is not read at all.
+  const level =
+    Buffer.byteLength(raw) > HELLO_MAX_BYTES
+      ? null
+      : (DisplayPageHelloSchema.parse(JSON.parse(raw)).level ?? null);
+  return { input: raw, level };
+});
 
 const doc = {
   version: 1,
-  note: 'Customer display bridge, level 2. maxBytes is DISPLAY_MESSAGE_MAX_BYTES. hellos: a page hello (raw JSON) and the level the shell takes from it (null: absent, 1). messages: a raw message from the app, the level of the page it goes to (null: absent) and what the page gets (null: dropped). Compare as parsed JSON. Below level 2 the view is downgraded as downgradeCustomerView does and `level` is dropped; at 2 and above the message is unchanged. Unknown message keys stay; a view that is not valid (ScanCustomerViewSchema) is removed below level 2; an invalid status, revision, branding or sound, bad JSON or more than maxBytes UTF-8 bytes drops the message. Chips, the panel with its rows and lines are checked to the strict schema, so an icon that is not in `icons` removes the view below level 2. A case may carry `page`: what the page does with a message the shell passes unchanged (not checked by the shells). Expected values come from downgradeDisplayMessage.',
+  note: 'Customer display bridge, level 2. maxBytes is DISPLAY_MESSAGE_MAX_BYTES. hellos: a page hello (raw JSON; over maxHelloBytes it is not read) and the level the shell takes from it (null: absent, 1). messages: a raw message from the app, the level of the page it goes to (null: absent) and what the page gets (null: dropped). Compare as parsed JSON. Below level 2 the view is downgraded as downgradeCustomerView does and `level` is dropped; at 2 and above the message is unchanged. Unknown message keys stay; a view that is not valid (ScanCustomerViewSchema) is removed below level 2; an invalid status, revision, branding or sound, or a `display` that is not an object, bad JSON or more than maxBytes UTF-8 bytes drops the message. Chips, the panel with its rows and lines are checked to the strict schema, so an icon that is not in `icons` removes the view below level 2. A case may carry `page`: what the page does with a message the shell passes unchanged (not checked by the shells). Expected values come from downgradeDisplayMessage.',
   maxBytes: DISPLAY_MESSAGE_MAX_BYTES,
+  maxHelloBytes: HELLO_MAX_BYTES,
   icons: [...SCAN_ICONS],
   hellos,
   messages,

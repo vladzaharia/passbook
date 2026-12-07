@@ -22,7 +22,7 @@ enum CustomerDisplayLevel {
     }
 
     /// What a page at `level` (nil: 1) gets for `raw`, or nil when the message is dropped (`downgradeDisplayMessage`):
-    /// over `maxBytes`, not a JSON object, or an invalid `status`, `revision`, `branding` or `sound`. At level 2 and
+    /// over `maxBytes`, not a JSON object, or an invalid `status`, `revision`, `branding`, `sound` or `display` (present and not an object). At level 2 and
     /// above it is `raw` unchanged. Below, `level` is removed and `view` is downgraded; a `view` that is not null or a
     /// valid view (`ScanCustomerViewSchema`) is removed. Other keys stay.
     static func message(_ raw: String, level: Int?) -> String? {
@@ -31,6 +31,7 @@ enum CustomerDisplayLevel {
               let status = object["status"] as? String, statuses.contains(status),
               let revision = integer(object["revision"]), revision >= 0,
               validBranding(object["branding"]),
+              object["display"] == nil || object["display"] is [String: Any], // CustomerDisplaySettingsReadSchema: every field is caught, only a non-object fails
               object["sound"] == nil || bool(object["sound"]) != nil else { return nil }
         if (level ?? 1) >= current { return raw }
         object["level"] = nil
