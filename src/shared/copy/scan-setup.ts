@@ -1,5 +1,20 @@
+import type { ScanSetupPreset } from '../contracts/scan-setup-intent.ts';
+
 /** The menu item and the step-up prompt for minting a pairing code. */
 export const ADD_SCANNER_LABEL = 'Add scanner';
+
+/** Setup preset names by stored id: gallery tiles, the wizard and the device sheet. Ids never change. */
+export const SCAN_SETUP_PRESET_LABELS: Readonly<Record<ScanSetupPreset, string>> = {
+  front_desk: 'Front desk',
+  event_night: 'Event night',
+  venue: 'Several areas',
+  club: 'Club entry',
+  conference: 'Conference',
+  gates: 'Ticket gates',
+  counter: 'Counter',
+  pickup: 'Pickup',
+  capacity: 'Capacity',
+};
 
 /** Setup checks and plan errors, shared by the server, the wizard and the session page. `{x}` marks a value. */
 export const SCAN_SETUP_COPY = {
