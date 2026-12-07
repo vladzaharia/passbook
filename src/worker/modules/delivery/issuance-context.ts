@@ -27,7 +27,7 @@ const AuthoritySchema = z.discriminatedUnion('kind', [
     userId: z.string(),
     sessionId: z.string(),
     sessionRoles: z.array(RoleSchema),
-    amr: z.enum(['oidc', 'magic_link', 'breakglass']),
+    amr: z.enum(['oidc', 'magic_link', 'breakglass', 'org_sso']),
     membershipId: z.string(),
     roles: z.array(OrgRoleSchema),
     capability: OrgCapabilitySchema,

@@ -8,6 +8,7 @@ import { DOOR_CASES, DoorVisual } from './visual-door.tsx';
 import { BarVisual, barCase, pick } from './visual-input-bar.tsx';
 import { KEY_SCENARIOS, KeyVisual } from './visual-key.tsx';
 import { LOOK_CASES, LookVisual } from './visual-look.tsx';
+import { NoticesSurface } from './visual-notices.tsx';
 import { OFFLINE_SCENARIOS, OfflineVisual } from './visual-offline.tsx';
 import { OVERRIDE_CASES, OverrideVisual } from './visual-override.tsx';
 import { PRACTICE_CASES, PracticeVisual } from './visual-practice.tsx';
@@ -38,6 +39,7 @@ export function simpleSurface(surface: string, params: URLSearchParams): ReactEl
     return <AccessVisual scenario={pick(ACCESS_SCENARIOS, params.get('case'), 'grant')} />;
   if (surface === 'door')
     return <DoorVisual scenario={pick(DOOR_CASES, params.get('case'), 'ready')} />;
+  if (surface === 'notices') return <NoticesSurface params={params} />;
   if (surface === 'sound') return <SoundVisual muted={params.get('case') === 'muted'} />;
   if (surface === 'callmanager') return <CallManagerVisual scenario={callCase(params)} />;
   if (surface === 'bar') return <BarVisual scenario={barCase(params.get('case'))} />;

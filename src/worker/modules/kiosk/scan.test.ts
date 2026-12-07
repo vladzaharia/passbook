@@ -49,7 +49,7 @@ describe('POST /scan as a kiosk', () => {
 
   it('answers see_desk for a code that is not a pass', async () => {
     const res = await kit.post(kiosk.headers, '', { code: 'nope', method: 'camera' });
-    expect(await res.json()).toEqual({ screen: 'see_desk' });
+    expect(await res.json()).toEqual({ screen: 'see_desk', overridable: false });
   });
 
   it('gives a kiosk with a live Manager binding the same result as one without', async () => {

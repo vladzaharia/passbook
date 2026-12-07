@@ -36,10 +36,14 @@ final class DeviceModePolicy {
     private static final Profile SCANNER = new Profile("scanner", false, Awake.ARMED, false, false, false);
     private static final Profile OPERATOR = new Profile("operator", false, Awake.FOREGROUND, false, false, false);
 
-    static boolean known(String type) { return TYPES.contains(type); }
+    static boolean known(String type) { return type != null && TYPES.contains(type); }
 
-    /** Unknown types lock as a kiosk: a newer server's type must not unlock a device that was locked. */
+    /**
+     * No stored type (null) is an unmanaged device: the scanner profile, which never owns the backlight. Any other unknown
+     * type locks as a kiosk: a newer server's type must not unlock a device that was locked.
+     */
     static Profile of(String type) {
+        if (type == null) return SCANNER;
         if ("scanner".equals(type)) return SCANNER;
         if ("operator".equals(type)) return OPERATOR;
         String name = known(type) ? type : "kiosk";

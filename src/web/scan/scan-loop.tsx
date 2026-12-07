@@ -42,6 +42,7 @@ import { setSessionZone } from './ui/session-time.ts';
 import { dockStrip, stripOf } from './ui/strip-of.ts';
 import { useAccessUi } from './ui/use-access-ui.tsx';
 import { BarControlsHost, useBarState } from './ui/use-bar-controls.tsx';
+import { useLoopNotices } from './ui/use-notices.tsx';
 import { useOfflineSince } from './ui/use-offline-since.ts';
 import { useLookUi } from './use-look-ui.tsx';
 import './buddy/beats.css';
@@ -158,6 +159,7 @@ export function ScanLoop({
     lookCard: lk.card,
     setPass,
   });
+  const notices = useLoopNotices(session, s, tags.tint ?? view.tint, tags.card, dispatch);
   const testChip = <TestChip mode={scanner?.mode ?? getMode()} />;
   const chipsNode = (
     <LoopChips
@@ -168,6 +170,7 @@ export function ScanLoop({
     >
       {access.chips}
       {tags.chip}
+      {notices.chip}
     </LoopChips>
   );
   const on = stripActions({
@@ -291,6 +294,7 @@ export function ScanLoop({
       {practice.layer}
       {acc.layer}
       {tags.layer}
+      {notices.layer}
       {lk.layer}
       <LoopOverlays
         {...{ session, look: lk.look, tags, sheet, panel, pass, api, runtime, open, showPanel }}

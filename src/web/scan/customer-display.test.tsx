@@ -22,7 +22,7 @@ describe('customer display hello', () => {
     window.PassBookCustomerDisplay = b;
     render(<CustomerDisplayPage />);
     expect(b.hello).toHaveBeenCalledTimes(1);
-    expect(b.hello).toHaveBeenCalledWith({ features: [], level: 1 });
+    expect(b.hello).toHaveBeenCalledWith({ features: ['customerView'], level: 2 });
     expect(
       DisplayPageHelloSchema.parse(JSON.parse(JSON.stringify(b.hello.mock.calls[0]?.[0]))),
     ).toEqual(DISPLAY_PAGE_HELLO);
@@ -51,6 +51,118 @@ describe('customer display hello', () => {
     cleanup();
     window.PassBookCustomerDisplay = { status: 'ready', revision: 0, onmessage: null };
     expect(() => render(<CustomerDisplayPage />)).not.toThrow();
+  });
+});
+
+describe('customer display level 2', () => {
+  const base = {
+    v: 1,
+    ref: 'r1',
+    at: 1,
+    where: '',
+    greet: null,
+    chips: [],
+    panel: null,
+    lines: [],
+    milestone: null,
+    test: false,
+  };
+  const okView = {
+    ...base,
+    screen: 'ok',
+    band: { headline: 'Checked in', sub: null },
+    liveCode: true,
+  };
+  const deskView = {
+    ...base,
+    screen: 'see_desk',
+    band: { headline: 'Please see the desk', sub: null },
+  };
+  const info = {
+    rev: '0123456789abcdef',
+    media: ['wallet', 'tag'],
+    passes: [],
+    more: 0,
+    ways: ['camera', 'nfc'],
+    marks: [],
+    liveCodeMark: true,
+  };
+  const display = {
+    modules: [
+      { kind: 'accepted', on: true, position: 'auto', show: 'tiles' },
+      { kind: 'message', on: true, position: 'auto', text: 'Bags are checked' },
+    ],
+  };
+  const setup = () => {
+    vi.stubGlobal(
+      'matchMedia',
+      (query: string) => ({ matches: false, media: query }) as MediaQueryList,
+    );
+    const bridge = {
+      status: 'ready' as const,
+      revision: 0,
+      onmessage: null as ((event: { data: string }) => void) | null,
+    };
+    window.PassBookCustomerDisplay = bridge;
+    const view = render(<CustomerDisplayPage />);
+    const send = (message: unknown) =>
+      act(async () => {
+        bridge.onmessage?.({ data: JSON.stringify(message) });
+      });
+    return { ...view, send };
+  };
+
+  it('draws the seal on a verified entry when the door shows the mark', async () => {
+    const { container, send } = setup();
+    await send({ status: 'accepted', revision: 1, view: okView, screenInfo: info, display });
+    expect(container.querySelector('[data-testid="marquee-seal"]')).not.toBeNull();
+  });
+
+  it('draws no seal when the door hides the mark, or on a refusal', async () => {
+    const { container, send } = setup();
+    await send({
+      status: 'accepted',
+      revision: 1,
+      view: okView,
+      screenInfo: { ...info, liveCodeMark: false },
+    });
+    expect(container.querySelector('[data-testid="marquee-seal"]')).toBeNull();
+    await send({
+      status: 'rejected',
+      revision: 2,
+      view: deskView,
+      screenInfo: info,
+    });
+    expect(container.querySelector('[data-testid="marquee-seal"]')).toBeNull();
+  });
+
+  it('keeps showing after a message with unknown keys, and shows the idle modules from settings', async () => {
+    const { container, send } = setup();
+    await send({
+      status: 'ready',
+      revision: 1,
+      view: null,
+      screenInfo: info,
+      display,
+      future: { x: 1 },
+    });
+    expect(container.querySelector('.sm-acc')).not.toBeNull();
+    expect(container.textContent).toContain('Bags are checked');
+    expect(container.querySelector('.sm-acc .sm-title-mark')).not.toBeNull();
+  });
+
+  it('draws no modules without settings or with every module off', async () => {
+    const { container, send } = setup();
+    await send({ status: 'ready', revision: 1, view: null, screenInfo: info });
+    expect(container.querySelector('.sm-stack')).toBeNull();
+    await send({
+      status: 'ready',
+      revision: 2,
+      view: null,
+      screenInfo: info,
+      display: { modules: [] },
+    });
+    expect(container.querySelector('.sm-stack')).toBeNull();
   });
 });
 

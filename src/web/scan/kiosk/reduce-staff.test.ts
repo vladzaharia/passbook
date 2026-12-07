@@ -7,7 +7,15 @@ const who = { name: 'Sam', role: 'desk' } as const;
 const refused = (): KioskState => {
   const sent = run(fresh(), [[T0, { type: 'scan', code: 'P1', method: 'camera' }]]).state;
   return run(sent, [
-    [T0 + 1, { type: 'view', epoch: sent.epoch, source: 'pass', view: { screen: 'see_desk' } }],
+    [
+      T0 + 1,
+      {
+        type: 'view',
+        epoch: sent.epoch,
+        source: 'pass',
+        view: { screen: 'see_desk', overridable: true },
+      },
+    ],
   ]).state;
 };
 const menuOf = (s: KioskState) => {
@@ -87,7 +95,15 @@ describe('Admit anyway is for the most recent refusal only', () => {
   it('is replaced by any answer that is not a pass refusal', () => {
     const s = run(refused(), [[T0 + 5, { type: 'open', to: 'code' }]]).state;
     const view = run(s, [
-      [T0 + 6, { type: 'view', epoch: s.epoch, source: 'code', view: { screen: 'see_desk' } }],
+      [
+        T0 + 6,
+        {
+          type: 'view',
+          epoch: s.epoch,
+          source: 'code',
+          view: { screen: 'see_desk', overridable: true },
+        },
+      ],
     ]).state;
     expect(view.lastRefusal).toBeNull();
   });

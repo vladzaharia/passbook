@@ -20,6 +20,7 @@ import { useFloor } from '../floor/use-floor.ts';
 import { useHub } from '../floor/use-hub.ts';
 import { useRollMarks } from '../floor/use-roll-marks.ts';
 import { RESULT_LIST_ID } from '../lists/search-results.tsx';
+import { ModeSlot } from '../look-up/mode-switch.tsx';
 import { canCheckInRow, searching } from '../operator-model.ts';
 import { useOperator } from '../use-operator.ts';
 import { useCamera } from './camera-dock.tsx';
@@ -143,6 +144,9 @@ export function OperatorWorkspace(props: WorkspaceProps) {
     rollCall: call !== null,
     views: views.length,
     walkIn: false,
+    modes: op.look.canLook && recordOpen,
+    lookUp: op.look.looking,
+    noteable: op.look.noteable,
     compact,
   });
   const rolls = useRollMarks(op, floor);
@@ -181,6 +185,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
         data-surface="operator"
         data-tier={tier}
         data-record={front ? 'open' : 'closed'}
+        data-mode={op.look.mode}
         style={scanBrandStyle(props.branding)}
         onPointerDown={(e) => refocus(e.target)}
       >
@@ -195,6 +200,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
           menu={props.menu}
           onStaff={props.onTitle}
           undo={undoOf(op)}
+          modes={<ModeSlot look={op.look} keys={input.mode === 'keys'} />}
           rollCall={
             call ? { done: call.counts.present + call.counts.out, total: call.counts.total } : null
           }
@@ -268,6 +274,8 @@ export function OperatorWorkspace(props: WorkspaceProps) {
           facts={{
             searching: isSearching,
             record: recordOpen,
+            lookUp: op.look.looking,
+            noteable: op.look.noteable,
             compact,
             front: front ? 'record' : 'list',
             undoable: op.undoable,

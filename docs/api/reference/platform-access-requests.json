@@ -1,0 +1,134 @@
+{
+  "platform-access-requests.getPlatformAccessRequests": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-bc6f70065ab4",
+          "state": "pending",
+          "name": "Tomas Ortega",
+          "email": "tomas@example.com",
+          "orgName": "Northwind Climbing",
+          "plan": "standard",
+          "size": "under-500",
+          "submitCount": 1,
+          "createdAt": 1795399200000,
+          "lastSubmittedAt": 1795399200000
+        }
+      ],
+      "nextCursor": null,
+      "pending": 1
+    },
+    "description": "Lists requests to join PassBook, newest activity first. Filter by state or search by name, email or organization. Needs platform:users."
+  },
+  "platform-access-requests.getPlatformAccessRequestsById": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-bc6f70065ab4",
+      "state": "pending",
+      "name": "Tomas Ortega",
+      "email": "tomas@example.com",
+      "orgName": "Northwind Climbing",
+      "plan": "standard",
+      "size": "under-500",
+      "submitCount": 1,
+      "createdAt": 1795399200000,
+      "lastSubmittedAt": 1795399200000,
+      "role": "Owner",
+      "orgUrl": "https://northwind.example.com",
+      "purpose": "Membership cards for the climbing gym.",
+      "message": "Apple passes sign with PassBook's shared ID.",
+      "timeZone": "America/Los_Angeles",
+      "declinedAt": null,
+      "declineMail": "none",
+      "doneAt": null,
+      "invitations": [],
+      "flags": {
+        "userId": null,
+        "orgs": [
+          {
+            "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+            "name": "Northwind Climbing",
+            "slug": "northwind",
+            "via": "website"
+          }
+        ]
+      }
+    },
+    "description": "Returns one request with its answers, invitations and matches against existing users and organizations. Needs platform:users."
+  },
+  "platform-access-requests.postPlatformAccessRequestsByIdDecline": {
+    "request": {
+      "email": true
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-bc6f70065ab4",
+      "state": "declined",
+      "name": "Tomas Ortega",
+      "email": "tomas@example.com",
+      "orgName": "Northwind Climbing",
+      "plan": "standard",
+      "size": "under-500",
+      "submitCount": 1,
+      "createdAt": 1795399200000,
+      "lastSubmittedAt": 1795399200000,
+      "role": "Owner",
+      "orgUrl": "https://northwind.example.com",
+      "purpose": "Membership cards for the climbing gym.",
+      "message": "Apple passes sign with PassBook's shared ID.",
+      "timeZone": "America/Los_Angeles",
+      "declinedAt": 1795399200000,
+      "declineMail": "sent",
+      "doneAt": null,
+      "invitations": [],
+      "flags": {
+        "userId": null,
+        "orgs": [
+          {
+            "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+            "name": "Northwind Climbing",
+            "slug": "northwind",
+            "via": "website"
+          }
+        ]
+      }
+    },
+    "description": "Declines a pending request and can email the person. Needs a fresh sign-in; a key cannot call it."
+  },
+  "platform-access-requests.postPlatformAccessRequestsByIdReopen": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-bc6f70065ab4",
+      "state": "pending",
+      "name": "Tomas Ortega",
+      "email": "tomas@example.com",
+      "orgName": "Northwind Climbing",
+      "plan": "standard",
+      "size": "under-500",
+      "submitCount": 1,
+      "createdAt": 1795399200000,
+      "lastSubmittedAt": 1795399200000,
+      "role": "Owner",
+      "orgUrl": "https://northwind.example.com",
+      "purpose": "Membership cards for the climbing gym.",
+      "message": "Apple passes sign with PassBook's shared ID.",
+      "timeZone": "America/Los_Angeles",
+      "declinedAt": null,
+      "declineMail": "none",
+      "doneAt": null,
+      "invitations": [],
+      "flags": {
+        "userId": null,
+        "orgs": [
+          {
+            "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+            "name": "Northwind Climbing",
+            "slug": "northwind",
+            "via": "website"
+          }
+        ]
+      }
+    },
+    "description": "Moves a declined request back to pending. Needs a fresh sign-in; a key cannot call it."
+  },
+  "platform-access-requests.deletePlatformAccessRequestsById": {
+    "description": "Deletes a request in any state and answers 204. Needs a fresh sign-in; a key cannot call it."
+  }
+}

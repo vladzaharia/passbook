@@ -26,11 +26,11 @@ import {
   ScanPairPreviewSchema,
   ScanRecentSchema,
   ScanRosterSchema,
-  ScanSessionSchema,
   ScanStaffSearchSchema,
   type ScanStaffSignInSchema,
   ScanSummarySchema,
 } from '../../../shared/contracts/scan-session.ts';
+import { ScanSessionReadSchema } from '../../../shared/contracts/scan-session-read.ts';
 import { SessionDevicesSchema } from '../../../shared/contracts/scanning-session-devices.ts';
 import {
   type ScanDeviceCapabilities,
@@ -199,13 +199,13 @@ export function createScanApi(deps: ScanApiDeps) {
       request('POST', '/device', ScanWorkspaceSchema.nullable(), { capabilities }, call),
     pairPreview: (code: string) =>
       request('POST', '/pair/preview', ScanPairPreviewSchema, { code }),
-    pair: (code: string) => request('POST', '/pair', ScanSessionSchema, { code }),
+    pair: (code: string) => request('POST', '/pair', ScanSessionReadSchema, { code }),
     /** `pending`: reads queued on the device; 0 tells the server this contact is a clean one. */
     session: (scope?: AdminScope, call?: Call, pending?: number) =>
       request(
         'GET',
         `/session${scopeQuery(scope)}${pending === undefined ? '' : `${scope ? '&' : '?'}pending=${pending}`}`,
-        ScanSessionSchema,
+        ScanSessionReadSchema,
         undefined,
         call,
       ),
@@ -238,8 +238,8 @@ export function createScanApi(deps: ScanApiDeps) {
     signOut: () => request('POST', '/unpair', null),
     screenBeat: () => request('POST', '/live/beat', null),
     staffSignIn: (body: z.infer<typeof ScanStaffSignInSchema>) =>
-      request('POST', '/staff', ScanSessionSchema, body),
-    staffSignOut: () => request('DELETE', '/staff', ScanSessionSchema),
+      request('POST', '/staff', ScanSessionReadSchema, body),
+    staffSignOut: () => request('DELETE', '/staff', ScanSessionReadSchema),
     staffSearch: (q: string, call?: Call) =>
       request('GET', `/staff?q=${encodeURIComponent(q)}`, ScanStaffSearchSchema, undefined, call),
     roster: (cursor?: string, since?: number, call?: Call) =>
