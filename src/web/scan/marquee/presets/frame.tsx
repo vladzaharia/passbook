@@ -1,6 +1,7 @@
 import { CUSTOMER_COPY } from '../../../../shared/copy/scan-customer.ts';
 import { ResultSheet } from '../../result/result-sheet.tsx';
 import { SCREEN } from '../../result/screen-look.ts';
+import { Extras } from '../extras.tsx';
 import { ClockIcon, Glyph } from '../glyphs.tsx';
 import { ReadingTicket } from '../reading-ticket.tsx';
 import { SLOT } from '../slots.ts';
@@ -98,6 +99,7 @@ export function FrameBody({ c, h }: { c: LayerContent; h: LayerHooks }) {
                     {line}
                   </p>
                 ) : null}
+                {v?.slot === 'in' ? <Extras c={c} shown={`${greet} ${line}`} /> : null}
               </div>
             </div>
           </div>

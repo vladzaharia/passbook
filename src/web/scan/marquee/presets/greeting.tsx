@@ -63,7 +63,6 @@ function Body({ c }: { c: LayerContent }) {
     text = (
       <>
         <div className="gt-vrow">
-          {w.slot.glyph && kind !== 'offline' ? <Glyph name={w.slot.glyph} /> : null}
           <h1 className="hl stg" style={stg(0)}>
             {w.words}
           </h1>

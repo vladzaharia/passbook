@@ -1,6 +1,7 @@
 import { CustomerBuddy } from '../../live/customer-buddy.tsx';
 import { Brand, Copy } from '../chrome.tsx';
 import type { LayerContent } from '../content.ts';
+import { Extras, ValueLines } from '../extras.tsx';
 import { Glyph } from '../glyphs.tsx';
 import { ValidatorBody } from '../validator.tsx';
 import { slotOf, slotWords } from '../words.ts';
@@ -56,6 +57,10 @@ function DeskLayout({ c, live }: { c: LayerContent; live: boolean }) {
                       <p className="ln stg" style={stg(2)}>
                         {line}
                       </p>
+                    ) : null}
+                    {slot.kind === 'in' && c.receipt ? <ValueLines r={c.receipt} from={3} /> : null}
+                    {slot.kind === 'in' ? (
+                      <Extras c={c} shown={line} from={c.receipt ? 6 : 3} />
                     ) : null}
                   </div>
                   {buddy}

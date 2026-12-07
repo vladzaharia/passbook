@@ -127,6 +127,13 @@
 }
 .cstage .fp .scan-sheet {
   width: min(100%, 66.5%);
+  max-height: none;
+}
+/* The card is as tall as its lines (a validity or a value adds one); the sheet never clips or scrolls it. */
+.cstage .fp .scan-sheet .scan-sheet-body,
+.cstage .fp .scan-sheet[data-detent="compact"] .scan-sheet-body {
+  max-height: none;
+  overflow: visible;
 }
 .cstage .fp .scan-grab,
 .cstage .fp .scan-result-grab {
