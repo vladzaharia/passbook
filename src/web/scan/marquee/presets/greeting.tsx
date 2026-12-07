@@ -1,53 +1,31 @@
-import type { CustomerBuddyStatus } from '../../live/customer-buddy.tsx';
 import type { LayerContent } from '../content.ts';
 import { Draft } from '../draft.tsx';
 import { Extras, ValueLines } from '../extras.tsx';
 import { ClockIcon, Glyph } from '../glyphs.tsx';
-import { IdleBuddy } from '../idle.tsx';
 import { ReadingTicket } from '../reading-ticket.tsx';
 import { Seal } from '../seal.tsx';
-import type { SlotKind } from '../slots.ts';
 import { slotWords } from '../words.ts';
 import './greeting.css';
 import { PartialMark } from './glyph-mark.tsx';
 import { CueSlot, ModulesSlot } from './slots.tsx';
 import type { PresetDef } from './types.ts';
 
-/** The Buddy greets on idle only; every other state is Buddy-free, so a verdict is never shared with art. */
-const BUDDY: Record<SlotKind, CustomerBuddyStatus | null> = {
-  idle: 'ready',
-  reading: null,
-  review: null,
-  value: null,
-  partial: null,
-  hold: null,
-  in: null,
-  out: null,
-  desk: null,
-  undone: null,
-  offline: null,
-};
-
 const stg = (i: number) => ({ '--i': i }) as React.CSSProperties;
 
-/** The Buddy sits beside the words (above them on a tall screen); the word and glyph lead, the name follows. */
+/** The word and glyph lead, the name follows; the Buddy has the layer's bottom edge, not a place in this row. */
 function Body({ c }: { c: LayerContent }) {
   const w = slotWords(c);
   const kind = w.slot.kind;
-  const status = BUDDY[kind];
-  const seat = status ? (
-    <div aria-hidden="true" className="gt-seat">
-      <IdleBuddy c={c} className="cstage-buddy-art" />
-    </div>
-  ) : (
-    <div aria-hidden="true" className="gt-seat gt-mark">
-      {w.slot.glyph ? (
-        <PartialMark partial={c.partial && kind === 'in'}>
-          <Glyph name={w.slot.glyph} />
-        </PartialMark>
-      ) : null}
-    </div>
-  );
+  const seat =
+    kind === 'idle' || kind === 'review' ? null : (
+      <div aria-hidden="true" className="gt-seat gt-mark">
+        {w.slot.glyph ? (
+          <PartialMark partial={c.partial && kind === 'in'}>
+            <Glyph name={w.slot.glyph} />
+          </PartialMark>
+        ) : null}
+      </div>
+    );
   if (kind === 'reading')
     return (
       <div className="bdy" data-kind={kind}>

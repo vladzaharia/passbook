@@ -75,7 +75,7 @@
 .cstage .layer[data-under] {
   z-index: 2;
 }
-.cstage .layer[data-under] :is(.wl-buddy, .cstage-buddy) {
+.cstage .layer[data-under] .wl-buddy {
   visibility: hidden;
 }
 .cstage .layer > * {
@@ -214,18 +214,6 @@
 .cstage .rv .lb,
 .cstage .rv .fg {
   color: var(--org);
-}
-.cstage-buddy {
-  flex: none;
-  width: min(60vmin, 100%);
-  max-height: 100%;
-  pointer-events: none;
-}
-.cstage-buddy .wl-buddy {
-  position: relative;
-  inset: auto;
-  width: 100%;
-  translate: 0;
 }
 .cstage .cstage-copy,
 .cstage .mq-leaving {

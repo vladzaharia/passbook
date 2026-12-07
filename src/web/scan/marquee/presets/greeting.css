@@ -18,9 +18,6 @@
   width: calc(var(--u) * 40);
   max-height: 100%;
 }
-.cstage .p3 .bdy[data-kind="idle"] .gt-seat {
-  width: calc(var(--u) * 50);
-}
 .cstage .p3 .gt-seat .wl-buddy {
   position: relative;
   inset: auto;
@@ -57,9 +54,6 @@
   }
   .cstage .p3 .gt-seat {
     width: calc(var(--u) * 46);
-  }
-  .cstage .p3 .bdy[data-kind="idle"] .gt-seat {
-    width: calc(var(--u) * 30);
   }
   .cstage .p3 .ln,
   .cstage .p3 .rv {

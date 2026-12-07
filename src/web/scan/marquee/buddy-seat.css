@@ -1,0 +1,110 @@
+/* The Buddy's seat: the bottom edge, reader side (right unless the reader is left). Out of the flow,
+   so a verdict never loses room to it; --bd-lane is its width plus a gap, kept in every state. */
+.cstage .layer[data-seat] {
+  --bd-h: clamp(130px, calc(var(--mq-verdict) * 1.9), 250px);
+  --bd-w: calc(var(--bd-h) * 4 / 3);
+  --bd-lane: calc(var(--bd-w) + var(--s4));
+}
+.cstage .layer[data-seat] > .cstage-copy {
+  padding-bottom: calc(var(--bd-h) + var(--s2));
+}
+/* A cue on the bottom edge centres in what the lane leaves. */
+.cstage.mq .layer[data-seat][data-edge="bottom"] > .cstage-copy {
+  padding-bottom: max(
+    calc(var(--bd-h) + var(--s2)),
+    calc(var(--mq-verdict) * 1.2 + var(--mq-line) * 2 + var(--s6))
+  );
+}
+.cstage.mq
+  .layer[data-seat][data-edge="bottom"][data-side="r"]:not(
+    [data-preset="split"],
+    [data-preset="desk"]
+  )
+  .mq-slot-cue:not([data-empty]) {
+  right: var(--bd-lane);
+}
+.cstage.mq
+  .layer[data-seat][data-edge="bottom"][data-side="l"]:not(
+    [data-preset="split"],
+    [data-preset="desk"]
+  )
+  .mq-slot-cue:not([data-empty]) {
+  left: var(--bd-lane);
+}
+.bd-seat {
+  position: absolute;
+  z-index: 3;
+  bottom: var(--pad);
+  right: var(--pad);
+  width: var(--bd-w);
+  height: var(--bd-h);
+  display: flex;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.bd-seat[data-side="l"] {
+  right: auto;
+  left: var(--pad);
+}
+.bd-seat > .cstage-buddy-art {
+  width: 100%;
+}
+.bd-seat .wl-buddy {
+  position: relative;
+  inset: auto;
+  translate: 0;
+  width: 100%;
+}
+/* Split, tall: the verdict pane is the bottom row, so the corner is right. Wide: the pane is the left column. */
+@media (min-aspect-ratio: 1 / 1) {
+  .cstage .layer[data-preset="split"] .bd-seat[data-side="r"] {
+    right: auto;
+    left: calc(var(--pad) + (100% - 2 * var(--pad) - var(--s4)) * 5 / 12 - var(--bd-w));
+  }
+  /* Desk: the poster is the right column, as wide as the content height allows. */
+  .cstage .layer[data-preset="desk"] .bd-seat[data-side="r"] {
+    right: calc(var(--pad) + var(--s4) + (100dvh - 2 * var(--pad)) * 100 / 183);
+  }
+}
+/* The beat: one hop on the art, 480 ms at most, transform and opacity only. */
+@media (prefers-reduced-motion: no-preference) {
+  .bd-seat[data-beat] > .cstage-buddy-art {
+    animation: bd-hop 480ms var(--e-out, ease-out) both;
+  }
+}
+@keyframes bd-hop {
+  0% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-6%);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+/* Split and Desk keep the cue in the foot of the verdict pane; the lane is the seat's, not the cue's. */
+.cstage .layer[data-seat][data-side="r"]:is([data-preset="split"], [data-preset="desk"]) .mq-bfoot {
+  padding-inline-end: var(--bd-lane);
+}
+.cstage .layer[data-seat][data-side="l"]:is([data-preset="split"], [data-preset="desk"]) .mq-bfoot {
+  padding-inline-start: var(--bd-lane);
+}
+/* Frame: the welcome chip stays left of the seat; in portrait it sits above it. */
+.cstage .layer[data-seat] .fp-chip {
+  max-width: min(calc(100% - var(--fw) * 3 - var(--bd-lane)), 30em);
+}
+@media (orientation: portrait) {
+  .cstage .layer[data-seat] .fp-chip {
+    max-width: min(calc(100% - var(--fw) * 3), 30em);
+    bottom: calc(var(--pad) + var(--bd-h) + var(--s2));
+  }
+}
+/* In the foot the cue wraps rather than run under the seat. */
+.cstage .layer[data-seat]:is([data-preset="split"], [data-preset="desk"]) .mq-bfoot .cue-way {
+  white-space: normal;
+}
+/* The welcome chip's cue wraps inside the room the seat leaves. */
+.cstage .layer[data-seat] .fp-chip .cue-way {
+  white-space: normal;
+}

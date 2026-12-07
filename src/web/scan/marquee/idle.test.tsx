@@ -108,7 +108,7 @@ describe('sleeping Buddy', () => {
       const props = phased(preset);
       const { rerender } = render(<MarqueeScreen {...props} tone="ready" />);
       expect(asleep()).toBeNull();
-      expect(document.querySelector('.cstage-buddy-art, .dk-buddy')).not.toBeNull();
+      expect(document.querySelector('[data-testid=mq-seat] .cstage-buddy-art')).not.toBeNull();
       act(() => props.clock.advance(ATTRACT_MS));
       expect(asleep()).not.toBeNull();
       rerender(<MarqueeScreen {...props} tone="accepted" replay={1} />);

@@ -2,7 +2,6 @@ import { Brand, Copy } from '../chrome.tsx';
 import type { LayerContent } from '../content.ts';
 import { Extras, ValueLines } from '../extras.tsx';
 import { Glyph } from '../glyphs.tsx';
-import { IdleBuddy } from '../idle.tsx';
 import { Seal } from '../seal.tsx';
 import { ValidatorBody } from '../validator.tsx';
 import { slotOf, slotWords } from '../words.ts';
@@ -16,7 +15,7 @@ const stg = (i: number) => ({ '--i': i }) as React.CSSProperties;
 
 /**
  * P8 Desk, for the attendant's side: words on the left, the poster card on the right with nothing
- * over it, the Buddy on the words' bottom line. A verdict puts its glyph and word on top and the
+ * over it, the Buddy on the layer's bottom edge, beside the poster. A verdict puts its glyph and word on top and the
  * details beside the greeting.
  */
 function DeskLayout({ c, live }: { c: LayerContent; live: boolean }) {
@@ -24,12 +23,6 @@ function DeskLayout({ c, live }: { c: LayerContent; live: boolean }) {
   const slot = slotOf(c);
   const { words, greet, line } = slotWords(c);
   const hasRows = slot.kind === 'in' && c.rows && c.rows.length > 0;
-  const buddy =
-    slot.kind !== 'idle' ? null : (
-      <div className="dk-buddy" aria-hidden="true">
-        <IdleBuddy c={c} />
-      </div>
-    );
   const verdict = slot.glyph !== null;
   return (
     <>
@@ -68,15 +61,13 @@ function DeskLayout({ c, live }: { c: LayerContent; live: boolean }) {
                     ) : null}
                     {slot.kind === 'out' && c.seal ? <Seal i={3} /> : null}
                   </div>
-                  {buddy}
                 </div>
                 {hasRows && c.rows ? <DetailRows rows={c.rows} /> : null}
               </div>
             </div>
           ) : (
             <div className="dk-plain" data-kind={slot.kind}>
-              {slot.kind === 'idle' ? <IdleBody c={c} buddy={buddy} /> : <ValidatorBody c={c} />}
-              {slot.kind === 'idle' ? null : buddy}
+              {slot.kind === 'idle' ? <IdleBody c={c} /> : <ValidatorBody c={c} />}
             </div>
           )}
         </Copy>

@@ -83,4 +83,10 @@ export interface LayerContent extends MarqueeExtras {
   poster?: ReactNode | undefined;
   /** The org's time zone, for the Desk clock; the default zone when absent. */
   timeZone?: string | null | undefined;
+  /** The `buddy` display setting: absent means the look's default (off on Line and Strip). */
+  buddy?: boolean | undefined;
+  /** A white-label screen: no Buddy, and no lane reserved for one. */
+  whiteLabel?: boolean | undefined;
+  /** Duo: Buddy shows on the outside (Customer) screen only. */
+  duo?: 'inside' | 'outside' | undefined;
 }

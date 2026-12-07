@@ -95,17 +95,6 @@
   align-items: center;
   text-align: center;
 }
-.cstage [data-preset="desk"] .dk-buddy {
-  position: relative;
-  flex: none;
-  height: 0;
-  margin: auto 0 var(--s4);
-  pointer-events: none;
-}
-.cstage [data-preset="desk"] .dk-buddy .wl-buddy {
-  left: var(--s2);
-  translate: 0 -100%;
-}
 /* Rows sit flat on the wash, no card. */
 .cstage [data-preset="desk"] .mq-rows {
   align-self: center;
@@ -130,24 +119,12 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-.cstage [data-preset="desk"] .mq-bfoot > .dk-buddy {
-  margin: 0;
-}
-.cstage [data-preset="desk"] .mq-bfoot > .dk-buddy .wl-buddy {
-  left: auto;
-  right: 0;
-}
-/* On a portrait phone the art is out of flow: the cue goes under it instead of beneath its body.
-   --dk-art-h is the kit's xl-scan height below 48rem (ui/art/art.css); keep the two together. */
+/* On a portrait phone the cue goes under the body. */
 @media (max-width: 47.99rem) and (max-aspect-ratio: 1 / 1) {
   .cstage [data-preset="desk"] .mq-bfoot {
-    --dk-art-h: 144px;
     flex-direction: column-reverse;
     justify-content: flex-start;
     align-items: stretch;
     gap: var(--s2);
-  }
-  .cstage [data-preset="desk"] .mq-bfoot > .dk-buddy {
-    margin-top: var(--dk-art-h);
   }
 }

@@ -63,6 +63,12 @@ export interface MarqueeScreenProps extends MarqueeExtras {
   poster?: LayerContent['poster'];
   /** The org's time zone, for the Desk clock. */
   timeZone?: LayerContent['timeZone'];
+  /** The `buddy` display setting; absent is the look's default. */
+  buddy?: LayerContent['buddy'];
+  /** White-label: no Buddy, no lane. */
+  whiteLabel?: LayerContent['whiteLabel'];
+  /** Duo: Buddy on the outside screen only. */
+  duo?: LayerContent['duo'];
   /** The read in progress; the screen's reading clock restarts when it changes. Defaults to `replay`. */
   readId?: string | number | undefined;
   /** The screen itself has lost its live connection: the reading ticket asks for staff at once. */

@@ -158,9 +158,6 @@
     align-items: flex-start;
     flex: 1 1 0;
   }
-  .cstage .layer[data-slot="idle"] .cstage-buddy {
-    width: min(36vmin, 34%);
-  }
 }
 
 /* The cue sits in the preset's cue slot. Free-standing presets give the slot the whole layer, so the
@@ -196,6 +193,7 @@
   position: relative;
   inset: auto;
   translate: none;
+  max-width: 100%;
 }
 /* Strip is short: the chevron sits beside the ways, not above them. */
 .cstage.mq .layer[data-preset="strip"] .mq-slot-cue .cue[data-edge] {

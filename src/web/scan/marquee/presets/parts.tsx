@@ -60,9 +60,9 @@ export function DetailRows({ rows }: { rows: NonNullable<LayerContent['rows']> }
 
 /**
  * The idle body shared by Split and Desk: welcome, the hours line, and two empty slots for the
- * Accepted here module (MQ7) and the reader cue (MQ5). The Buddy sits with the cue.
+ * Accepted here module (MQ7) and the reader cue (MQ5). The Buddy sits on the layer's bottom edge.
  */
-export function IdleBody({ c, buddy }: { c: LayerContent; buddy: ReactNode }) {
+export function IdleBody({ c }: { c: LayerContent }) {
   const { words } = slotWords(c);
   return (
     <div className="bdy idle">
@@ -78,7 +78,6 @@ export function IdleBody({ c, buddy }: { c: LayerContent; buddy: ReactNode }) {
       <ModulesSlot c={c} />
       <div className="mq-bfoot">
         <CueSlot c={c} />
-        {buddy}
       </div>
     </div>
   );

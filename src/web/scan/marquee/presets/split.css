@@ -33,9 +33,6 @@
 .cstage [data-preset="split"] .bdy .gw {
   font-size: calc(var(--mq-greet) * 0.8);
 }
-.cstage [data-preset="split"] .cstage-buddy {
-  width: min(36vmin, 100%);
-}
 @media (max-aspect-ratio: 1 / 1) {
   .cstage .layer[data-preset="split"] {
     grid-template-columns: minmax(0, 1fr);

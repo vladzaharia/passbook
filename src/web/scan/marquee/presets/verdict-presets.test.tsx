@@ -138,7 +138,7 @@ describe('P4 Receipt idle', () => {
     const c = show({ tone: 'ready', preset: 'receipt' });
     expect(c.querySelector('h1.hl')?.textContent).toBeTruthy();
     expect(c.querySelector('[data-testid="mq-cue"]')).not.toBeNull();
-    expect(c.querySelector('.cstage-buddy')).not.toBeNull();
+    expect(c.querySelector('[data-testid="mq-seat"]')).not.toBeNull();
   });
 });
 

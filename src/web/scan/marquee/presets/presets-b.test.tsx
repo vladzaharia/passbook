@@ -86,15 +86,11 @@ describe.each(['split', 'desk'] as const)('%s preset', (preset) => {
 });
 
 describe.each(['split', 'desk'] as const)('%s idle', (preset) => {
-  it('keeps the headline and the foot in one column, with the cue and the Buddy in the foot', () => {
+  it('keeps the headline and the foot in one column, with the cue in the foot and the Buddy seated', () => {
     const { container } = render(<MarqueeScreen {...base} preset={preset} tone="ready" />);
     expect(container.querySelectorAll('.bdy.idle > .tx h1.hl')).toHaveLength(1);
     expect(container.querySelector('.bdy.idle > .mq-bfoot [data-testid="mq-cue"]')).not.toBeNull();
-    expect(
-      container.querySelector(
-        '.bdy.idle > .mq-bfoot .wl-buddy, .bdy.idle > .mq-bfoot .cstage-buddy',
-      ),
-    ).not.toBeNull();
+    expect(container.querySelector('.layer > [data-testid="mq-seat"]')).not.toBeNull();
   });
 });
 
