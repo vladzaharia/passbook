@@ -171,6 +171,9 @@ public final class CustomerDisplayBridgeTest {
         while (dir != null && !Files.exists(dir.resolve("test/vectors/customer-display-level2.json"))) dir = dir.getParent();
         JSONObject file = new JSONObject(new String(Files.readAllBytes(dir.resolve("test/vectors/customer-display-level2.json")), StandardCharsets.UTF_8));
         assertEquals(CustomerDisplayBridge.MAX_BYTES, file.getInt("maxBytes"));
+        JSONArray icons = file.getJSONArray("icons");
+        assertEquals("the icon list drifted from SCAN_ICONS", icons.length(), CustomerDisplayBridge.ICONS.size());
+        for (int i = 0; i < icons.length(); i++) assertTrue(icons.getString(i), CustomerDisplayBridge.ICONS.contains(icons.getString(i)));
         JSONArray hellos = file.getJSONArray("hellos");
         assertTrue(hellos.length() >= 10);
         for (int i = 0; i < hellos.length(); i++) {

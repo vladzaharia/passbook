@@ -31,6 +31,17 @@ final class CustomerDisplayBridge {
     private static final Set<String> DESK_GLYPHS = Set.of("bell", "staff", "desk", "chat", "info", "hand-raised", "dots");
     private static final Set<String> ROUTES = Set.of("ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back");
 
+    /** {@code SCAN_ICONS} (src/passkit/template/scan-display/icons.ts); the vectors carry the list and a test compares it. */
+    static final Set<String> ICONS = Set.of(
+        "user", "users", "child", "accessible", "id-card", "crown", "star", "gem",
+        "award", "medal", "trophy", "sparkles", "ticket", "door-open", "armchair", "map-pin",
+        "mic", "music", "parking", "key", "cloakroom", "coffee", "utensils", "wine",
+        "cake", "vegetarian", "gluten-free", "gift", "stamp", "coins", "wallet", "card",
+        "percent", "tag", "dumbbell", "pool", "health", "info", "hand", "calendar",
+        "infinity", "clock", "plane");
+    private static final Set<String> TONES = Set.of("neutral", "teal", "violet", "gold");
+    private static final Set<String> KINDS = Set.of("membership", "loyalty", "balance", "ticket", "offer", "access", "details", "note", "custom");
+
     private CustomerDisplayBridge() { }
 
     /** The level in a page's hello ({@code DisplayPageHelloSchema}): an integer 1 to 9, else absent (null). Unknown keys are ignored. */
@@ -104,8 +115,7 @@ final class CustomerDisplayBridge {
         if (text(view.opt("where"), 0, 40) == null) return false;
         if (!(view.opt("screen") instanceof String screen) || !SCREENS.contains(screen)) return false;
         if (!validBand(view.opt("band")) || !nullableText(view.opt("greet"), 24) || !validChips(view.opt("chips"))) return false;
-        Object panel = view.opt("panel");
-        if (!(panel == JSONObject.NULL || panel instanceof JSONObject) || !validLines(view.opt("lines"))) return false;
+        if (!validPanel(view.opt("panel")) || !validLines(view.opt("lines"))) return false;
         Object milestone = view.opt("milestone");
         if (!(milestone == JSONObject.NULL || milestone instanceof String m && Set.of("count", "all_in", "reward").contains(m))) return false;
         if (!(view.opt("test") instanceof Boolean)) return false;
@@ -143,14 +153,98 @@ final class CustomerDisplayBridge {
 
     private static boolean validChips(Object value) {
         if (!(value instanceof JSONArray chips) || chips.length() > 2) return false;
-        for (int i = 0; i < chips.length(); i++) if (!(chips.opt(i) instanceof JSONObject)) return false;
+        for (int i = 0; i < chips.length(); i++) if (!validChip(chips.opt(i))) return false;
         return true;
+    }
+
+    /** {@code ScanChipSchema}. */
+    private static boolean validChip(Object value) {
+        return value instanceof JSONObject chip && chip.opt("id") instanceof String && text(chip.opt("text"), 1, 16) != null
+            && inSet(chip.opt("tone"), TONES) && icon(chip.opt("icon"), true);
+    }
+
+    /** {@code ScanDisplayPanelSchema}, or null. */
+    private static boolean validPanel(Object value) {
+        if (value == JSONObject.NULL) return true;
+        if (!(value instanceof JSONObject panel) || !(panel.opt("id") instanceof String) || !inSet(panel.opt("kind"), KINDS)
+            || !nullableText(panel.opt("title"), 24) || !icon(panel.opt("icon"), true)
+            || !(panel.opt("tone") == JSONObject.NULL || inSet(panel.opt("tone"), TONES))
+            || !(panel.opt("rows") instanceof JSONArray rows) || rows.length() < 1 || rows.length() > 6) return false;
+        for (int i = 0; i < rows.length(); i++) if (!(rows.opt(i) instanceof JSONObject row && validRow(row))) return false;
+        return true;
+    }
+
+    /** {@code ScanDisplayRowSchema}, by {@code type}. Text limits count UTF-16 units, as zod does. */
+    private static boolean validRow(JSONObject row) {
+        if (!(row.opt("id") instanceof String) || !(row.opt("type") instanceof String type)) return false;
+        switch (type) {
+            case "heading": return text(row.opt("text"), 0, 24) != null && nullableText(row.opt("detail"), 24);
+            case "field":
+                return text(row.opt("label"), 0, 20) != null && text(row.opt("value"), 0, 48) != null && icon(row.opt("icon"), true) && row.opt("strong") instanceof Boolean;
+            case "big":
+                return nullableText(row.opt("label"), 20) && text(row.opt("value"), 0, 12) != null && nullableText(row.opt("unit"), 12)
+                    && (row.opt("tone") == JSONObject.NULL || inSet(row.opt("tone"), TONES));
+            case "columns": {
+                if (!inSet(row.opt("size"), Set.of("big", "normal")) || !(row.opt("oneLine") instanceof Boolean)) return false;
+                boolean big = "big".equals(row.opt("size"));
+                return items(row, 2, 4, item -> text(item.opt("label"), 0, 12) != null && text(item.opt("value"), 0, 16) != null
+                    && (!big || ((String) item.opt("value")).codePointCount(0, ((String) item.opt("value")).length()) <= 8));
+            }
+            case "progress": {
+                Long goal = integer(row.opt("goal")), rewards = integer(row.opt("rewards"));
+                return number(row.opt("value")) && goal != null && goal >= 1 && goal <= 1000 && (row.opt("before") == JSONObject.NULL || number(row.opt("before")))
+                    && inSet(row.opt("style"), Set.of("stamps", "bar")) && icon(row.opt("icon"), true) && rewards != null && rewards >= 0
+                    && text(row.opt("caption"), 0, 48) != null;
+            }
+            case "money": {
+                if (!nullableText(row.opt("label"), 20) || !number(row.opt("amount")) || text(row.opt("text"), 0, 16) == null || !(row.opt("low") instanceof Boolean)
+                    || !(row.opt("before") == JSONObject.NULL || number(row.opt("before"))) || !(row.opt("change") == JSONObject.NULL || number(row.opt("change")))
+                    || !(row.opt("currency") == JSONObject.NULL || row.opt("currency") instanceof String c && c.matches("[A-Z]{3}"))
+                    || !(row.opt("pending") instanceof JSONArray pending) || pending.length() > 6) return false;
+                for (int i = 0; i < pending.length(); i++) if (!(pending.opt(i) instanceof String)) return false;
+                return true;
+            }
+            case "history":
+                if (!(row.opt("empty") == JSONObject.NULL || row.opt("empty") instanceof String)) return false;
+                return items(row, 0, 6, item -> (item.opt("at") == JSONObject.NULL || integer(item.opt("at")) != null)
+                    && List.of("when", "amount", "where", "label").stream().allMatch(k -> item.opt(k) == JSONObject.NULL || item.opt(k) instanceof String)
+                    && (item.opt("delta") == JSONObject.NULL || number(item.opt("delta"))) && item.opt("elsewhere") instanceof Boolean);
+            case "image":
+                return inSet(row.opt("source"), Set.of("thumbnail", "strip")) && (row.opt("url") == JSONObject.NULL || row.opt("url") instanceof String)
+                    && row.opt("alt") instanceof String && nullableText(row.opt("title"), 32) && nullableText(row.opt("detail"), 40);
+            case "chips": return items(row, 1, 4, CustomerDisplayBridge::validChip);
+            case "list":
+                return row.opt("pair") instanceof Boolean && row.opt("oneLine") instanceof Boolean && items(row, 1, 4, item -> item.opt("id") instanceof String
+                    && icon(item.opt("icon"), false) && text(item.opt("text"), 0, 32) != null && nullableText(item.opt("detail"), 24));
+            case "note": return text(row.opt("text"), 0, 140) != null && inSet(row.opt("tone"), Set.of("neutral", "info", "attention")) && icon(row.opt("icon"), true);
+            case "divider": return true;
+            default: return false;
+        }
+    }
+
+    private static boolean items(JSONObject row, int min, int max, java.util.function.Predicate<JSONObject> check) {
+        if (!(row.opt("items") instanceof JSONArray list) || list.length() < min || list.length() > max) return false;
+        for (int i = 0; i < list.length(); i++) if (!(list.opt(i) instanceof JSONObject item && check.test(item))) return false;
+        return true;
+    }
+
+    private static boolean icon(Object value, boolean nullable) {
+        if (value == JSONObject.NULL) return nullable;
+        return value instanceof String s && ICONS.contains(s);
+    }
+
+    private static boolean inSet(Object value, Set<String> allowed) {
+        return value instanceof String s && allowed.contains(s);
+    }
+
+    private static boolean number(Object value) {
+        return value instanceof Number n && !Double.isNaN(n.doubleValue()) && !Double.isInfinite(n.doubleValue());
     }
 
     private static boolean validLines(Object value) {
         if (!(value instanceof JSONArray lines) || lines.length() > 2) return false;
         for (int i = 0; i < lines.length(); i++) {
-            if (!(lines.opt(i) instanceof JSONObject line) || line.length() != 2 || text(line.opt("icon"), 1, 64) == null || text(line.opt("text"), 0, 40) == null) return false;
+            if (!(lines.opt(i) instanceof JSONObject line) || line.length() != 2 || !icon(line.opt("icon"), false) || text(line.opt("text"), 0, 40) == null) return false;
         }
         return true;
     }
