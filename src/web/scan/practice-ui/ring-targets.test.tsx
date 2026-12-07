@@ -5,6 +5,8 @@ import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import '../../lib/test-utils.tsx';
 import { ALL_STEPS } from '../../../shared/staff-training/rounds.ts';
+import { AskHelp } from '../help/ask-help.tsx';
+import type { RequesterHelp } from '../help/requester.ts';
 import { heldIn } from '../machine/access-fixtures.test-support.ts';
 import { fixtureOutcome, states } from '../machine/fixtures.test-support.ts';
 import { fakeDeps } from '../machine/store.test-support.ts';
@@ -76,6 +78,17 @@ describe('Show me ring targets resolve in the real scanner DOM', () => {
     const { container } = render(dock(o));
     expect(resolves('let_in', container)).toBe(true);
   });
+  it('ask_manager is the Ask a manager button', () => {
+    const help = {
+      stage: { s: 'idle' },
+      busy: false,
+      ask: vi.fn(),
+      cancel: vi.fn(),
+    } as unknown as RequesterHelp;
+    const { container } = render(<AskHelp help={help} onPin={vi.fn()} />);
+    expect(resolves('ask_manager', container)).toBe(true);
+    expect(resolves('ask_manager', container, 'operator')).toBe(true);
+  });
   it('manager_pin rings the Greenlight PIN primary', () => {
     const { container } = render(
       <ApprovalDock
@@ -119,6 +132,8 @@ describe('coach layout', () => {
   });
 });
 
+const SCAN_ROOT = join(import.meta.dirname, '..');
+
 const scanSources = (dir: string): string[] =>
   readdirSync(dir).flatMap((f) => {
     const p = join(dir, f);
@@ -126,18 +141,33 @@ const scanSources = (dir: string): string[] =>
     return f !== 'coach-ring.tsx' &&
       /\.tsx?$/.test(f) &&
       !/\.test(-support)?\.tsx?$|\.test-support\.ts$/.test(f)
-      ? [readFileSync(p, 'utf8')]
+      ? [
+          readFileSync(p, 'utf8')
+            .split('\n')
+            .filter((l) => !/^\s*(\/\/|\/?\*)/.test(l))
+            .join('\n'),
+        ]
       : [];
   });
 
+// Ids the source renders indirectly (a template or a ternary), each with the text that renders it.
+const TEMPLATED: Record<string, string> = {
+  'scan-action-check-in': 'data-testid={`scan-action-${', // verdict-card and record-actions: one per action id
+  'dock-let-in': "'dock-let-in'", // sheet-actions: a ternary on the verb kind
+  'dock-tap-out': '`dock-tap-${', // sheet-actions: one per direction
+  'accepted-tab-email': 'data-testid={`accepted-tab-${', // accepted-panel: one per form kind
+};
+
 describe('every ring target is rendered somewhere under src/web/scan', () => {
-  const sources = scanSources('src/web/scan').join('\n');
-  // A testid or class is rendered if it appears literally, or as the prefix of a `prefix-${...}` template.
+  const sources = scanSources(SCAN_ROOT).join('\n');
   const rendered = (name: string, isClass: boolean): boolean => {
-    if (sources.includes(name)) return true;
-    if (isClass) return false;
-    const parts = name.split('-');
-    return parts.some((_, i) => i > 0 && sources.includes(`${parts.slice(0, i).join('-')}-\${`));
+    if (isClass) return sources.includes(name);
+    const tpl = TEMPLATED[name];
+    return (
+      sources.includes(`data-testid="${name}"`) ||
+      sources.includes(`data-testid: '${name}'`) ||
+      (tpl !== undefined && sources.includes(tpl))
+    );
   };
   const entries = Object.entries(RING_TARGET).flatMap(([action, per]) =>
     Object.entries(per).map(([surface, sel]) => ({ action, surface, sel: sel as string })),
