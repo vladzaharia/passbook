@@ -13,6 +13,7 @@ import type { ScanApi } from '../api/scan-api.ts';
 import { MonitorHardware } from '../hardware/hardware-control.tsx';
 import { CUSTOMER_HOLD_MS } from '../marquee/holds.ts';
 import { MarqueeScreen } from '../marquee/marquee-screen.tsx';
+import { resolvedPreset } from '../marquee/resolved-preset.ts';
 import { StaffEntry } from '../marquee/staff-entry.tsx';
 import { getNativeCapabilities } from '../platform/native-capabilities.ts';
 import {
@@ -26,6 +27,8 @@ import { useMonitorBeat } from './monitor-beat.ts';
 import { MonitorBoard } from './monitor-board.tsx';
 import { useLeaving } from './use-leaving.ts';
 import { useLiveFeed } from './use-live-feed.ts';
+
+const CUSTOMER_PRESET = 'validator';
 
 function stageTone(row: ScanLiveRow | undefined): ScreenTone {
   if (!row) return 'ready';
@@ -122,11 +125,16 @@ export function LiveScreen({
     if (setup) refresh.current?.focus();
   }, [setup]);
   useEffect(() => () => clearTimeout(hold.current), []);
+  useEffect(() => {
+    if (!customer) return;
+    resolvedPreset.set(CUSTOMER_PRESET);
+    return () => resolvedPreset.set(null);
+  }, [customer]);
 
   if (customer)
     return (
       <MarqueeScreen
-        preset="validator"
+        preset={CUSTOMER_PRESET}
         tone={!connected && wasUp.current ? 'offline' : shown ? 'review' : stageTone(latest)}
         replay={replay}
         brandName={orgName || 'PassBook'}
