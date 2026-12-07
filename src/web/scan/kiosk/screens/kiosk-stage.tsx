@@ -20,6 +20,7 @@ import { SlateCard } from './slate.tsx';
 import { StaffHotspot } from './staff-hotspot.tsx';
 import { StaffPanel } from './staff-panel.tsx';
 import { useBurnIn } from './use-burn-in.ts';
+import { useKioskBrightness } from './use-kiosk-brightness.ts';
 import { nfcWired, useKioskInput } from './use-kiosk-input.ts';
 import '../../marquee/shared.css';
 import './kiosk-screens.css';
@@ -72,6 +73,7 @@ export function KioskStage({
   const [camera, setCamera] = useState<CameraStatus>('off');
   const drift = useBurnIn();
   useKioskCue(state);
+  useKioskBrightness(state);
   const { dispatch } = controller;
   const scr = state.screen;
   // A pass scanned while a panel is open interrupts it: the core wipes the panel and reads the pass.
