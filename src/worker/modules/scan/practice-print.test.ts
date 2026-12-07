@@ -3,6 +3,8 @@ import { makeOrg } from '../../../../test/helpers/index.ts';
 import type { ScanInput } from '../../../shared/contracts/scan-act.ts';
 import { practiceCodeDigest } from '../../../shared/contracts/scan-practice-kit.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { scanCodeDigest } from '../passes/scan-code-at-rest.ts';
+import { scanCodeOf } from '../passes/stored-pass-json.ts';
 import type { ScanActor } from './actor.ts';
 import { resetDeviceKit, syncDeviceKit } from './practice-device.ts';
 import { practicePrintCodes } from './practice-kit.ts';
@@ -170,7 +172,9 @@ it('lookup still finds the printed pass after a claim and a reset', async () => 
   await syncDeviceKit(kit.ctx, a.actor);
   await resetDeviceKit(kit.ctx, a.actor, 'ins_outs');
   const code = await printCode(live, 'p1');
-  expect(await byScanCodeStmt(kit.env.DB, kit.org.id, code, 'test').first()).not.toBeNull();
+  expect(
+    await byScanCodeStmt(kit.env.DB, kit.org.id, await scanCodeDigest(code), 'test').first(),
+  ).not.toBeNull();
 });
 
 it('two trainees each scan the printed P1: their own Green, then their own Already in', async () => {
@@ -353,15 +357,21 @@ it('never maps for another org, a terminal, a key, a tag, a pass id or a non-pri
 
   // Codes that are not the print pass of this kit pass through: the others of the pack, a spare, a
   // person's own pass and a code that is no pass at all.
-  const codeOf = async (where: string) =>
-    (
-      await first<{ scan_code: string }>(
-        kit.env.DB,
-        `SELECT p.scan_code FROM scan_practice_passes pp JOIN passes p ON p.id=pp.pass_id
-         WHERE pp.live_session_id=? AND ${where} LIMIT 1`,
-        [live],
-      )
-    )?.scan_code ?? '';
+  const codeOf = async (where: string) => {
+    const row = await first<{ pass_id: string; scan_code: string }>(
+      kit.env.DB,
+      `SELECT pp.pass_id,p.scan_code FROM scan_practice_passes pp JOIN passes p ON p.id=pp.pass_id
+       WHERE pp.live_session_id=? AND ${where} LIMIT 1`,
+      [live],
+    );
+    return row
+      ? ((await scanCodeOf(kit.ctx, {
+          id: row.pass_id,
+          orgId: kit.org.id,
+          scanCodeDigest: row.scan_code,
+        })) ?? '')
+      : '';
+  };
   await syncDeviceKit(kit.ctx, t.actor);
   const others = [
     await codeOf("pp.persona_id='p2' AND pp.slot=0"),

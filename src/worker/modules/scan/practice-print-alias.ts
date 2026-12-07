@@ -1,5 +1,8 @@
 import type { ScanInput } from '../../../shared/contracts/scan-act.ts';
+import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { scanCodeDigest } from '../passes/scan-code-at-rest.ts';
+import { scanCodeOf } from '../passes/stored-pass-json.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
 import { cleanCode, codeKeyOf } from './codes.ts';
 import { claimSpareStmt } from './repo-practice-claims.ts';
@@ -27,7 +30,7 @@ export async function practicePrintAliasOf(
   const key = sessionId ? codeKeyOf(cleanCode(input.code)) : null;
   if (!sessionId || !key) return null;
   const db = ctx.env.DB;
-  const print = await printPassByCode(db, actor.orgId, sessionId, key);
+  const print = await printPassByCode(db, actor.orgId, sessionId, await scanCodeDigest(key));
   if (!print) return null;
   const place = {
     orgId: actor.orgId,
@@ -46,5 +49,18 @@ export async function practicePrintAliasOf(
     ctx.log.info('scan.practice_print_unclaimed', { orgId: actor.orgId, code: 'PRACTICE_REFILL' });
     return null;
   }
-  return { ...input, code: own.scan_code };
+  const code = await scanCodeOf(ctx, {
+    id: own.pass_id,
+    orgId: actor.orgId,
+    scanCodeDigest: own.scan_code,
+  }).catch((error: unknown) => {
+    if (!(error instanceof AppError) || error.code !== 'SCAN_CODE_SEAL_MISSING') throw error;
+    ctx.log.error('scan.practice_code_unreadable', {
+      orgId: actor.orgId,
+      passId: own.pass_id,
+      code: error.code,
+    });
+    return null;
+  });
+  return code ? { ...input, code } : null;
 }
