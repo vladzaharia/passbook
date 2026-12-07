@@ -28,5 +28,7 @@ export interface PracticeKind {
 
 /** One kit piece builder (`kit/<piece>.ts`); `piece` is the full key, for example `pass:alex`. */
 export interface KitBuilder {
+  /** One entity serves the whole org (Sam, Scan as Admin): no registry row, no rate-limit slot. Build is idempotent. */
+  shared?: true;
   build(scope: PracticeScope, piece: string): Promise<{ kind: string; id: string }>;
 }

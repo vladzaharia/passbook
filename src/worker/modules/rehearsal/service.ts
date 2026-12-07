@@ -107,6 +107,11 @@ export async function makeKit(
       made[piece] = { kind: have.entityKind, id: have.entityId };
       continue;
     }
+    if (builder.shared) {
+      const entity = await builder.build(scope, piece);
+      made[piece] = { kind: entity.kind, id: entity.id };
+      continue;
+    }
     // Only a call that builds something counts: a reload that finds every piece costs nothing.
     if (!limited) {
       await enforceRateLimit(ctx.env, 'RL_PRACTICE_KIT', `practice-kit:${orgId}:${auth.userId}`);
