@@ -26,6 +26,7 @@ export async function practicePrintAliasOf(
   if (actor.mode !== 'test' || actor.principal !== 'scanner' || actor.terminal || actor.apiKeyId)
     return null;
   if (scope || !actor.staff || !('code' in input)) return null;
+  const staffId = actor.staff.id;
   const sessionId = scopeSessionId(actor);
   const key = sessionId ? codeKeyOf(cleanCode(input.code)) : null;
   if (!sessionId || !key) return null;
@@ -36,13 +37,13 @@ export async function practicePrintAliasOf(
     orgId: actor.orgId,
     liveSessionId: print.live_session_id,
     templateId: print.template_id,
-    staffId: actor.staff.id,
+    staffId,
     personaId: print.persona_id,
   };
   const ownOf = async () =>
-    (
-      await currentPasses(db, actor.orgId, place.liveSessionId, place.templateId, actor.staff.id)
-    ).find((r) => r.staff_id === actor.staff.id && r.persona_id === place.personaId);
+    (await currentPasses(db, actor.orgId, place.liveSessionId, place.templateId, staffId)).find(
+      (r) => r.staff_id === staffId && r.persona_id === place.personaId,
+    );
   let own = await ownOf();
   if (!own) {
     // Also from the read-only /resolve: the read must name the pass the act will take, so it claims too (own staff, one per persona).
