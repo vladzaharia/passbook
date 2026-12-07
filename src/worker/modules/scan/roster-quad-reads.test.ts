@@ -2,7 +2,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { countD1, TEST_NOW } from '../../../../test/helpers/index.ts';
 import { readScanCodeSeals, SEAL_READ_CHUNK } from '../passes/repo-scan-code-seal.ts';
 import { kit, setupActionFixture } from './act-test-fixtures.ts';
-import { LIST, type RosterBody, rosterOf, ticketTemplate } from './offline-test-fixtures.ts';
+import { LIST, rosterOf, ticketTemplate } from './offline-test-fixtures.ts';
 
 beforeAll(setupActionFixture);
 afterEach(() => kit.clock.set(TEST_NOW));
@@ -18,9 +18,9 @@ describe('the roster page reads seals in batches', () => {
     const original = kit.env.DB;
     const counted = countD1(original);
     Object.assign(kit.env, { DB: counted.db });
-    let body: RosterBody & { entries: { q?: string }[] };
+    let body: { entries: { q?: string }[] };
     try {
-      body = (await rosterOf(door.headers)) as typeof body;
+      body = (await rosterOf(door.headers)) as unknown as typeof body;
     } finally {
       Object.assign(kit.env, { DB: original });
     }

@@ -78,9 +78,10 @@ export async function resolveOutcome(
   if (!plan.stmts.length) return refused;
   const countPlan = planCounts({ ...ctx, clock: { now: () => plan.now } }, actor, req.dayStart);
   // A typed QuadCode is judged against the door's accepted kinds, so the org default rides along when cold.
-  const orgSettings = plan.matchInput?.quadRefs?.length
-    ? orgSettingsStmtIfCold(ctx, actor.orgId)
-    : null;
+  const orgSettings =
+    plan.matchInput && 'quadRefs' in plan.matchInput && plan.matchInput.quadRefs?.length
+      ? orgSettingsStmtIfCold(ctx, actor.orgId)
+      : null;
   // One round trip: the candidates, the day's counts, the platform settings and the miss counter.
   const results = await ctx.env.DB.batch([
     ...plan.stmts,
