@@ -228,7 +228,7 @@ describe('a slow queue', () => {
   it('logs an enqueue that fails after the wait ran out', async () => {
     let fail: (error: Error) => void = () => undefined;
     vi.spyOn(kit.env.JOBS, 'send').mockReturnValue(
-      new Promise<void>((_, reject) => {
+      new Promise<QueueSendResponse>((_, reject) => {
         fail = reject;
       }),
     );

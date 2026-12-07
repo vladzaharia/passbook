@@ -40,7 +40,11 @@ function liveSettingsOf(row: { deviceRole: string; settings: string }): unknown 
   const settings: unknown = JSON.parse(row.settings);
   const kiosk =
     settings && typeof settings === 'object' && 'kiosk' in settings ? settings.kiosk : null;
-  return isKioskRole(row.deviceRole) && kiosk && typeof kiosk === 'object'
+  return isKioskRole(row.deviceRole) &&
+    settings &&
+    typeof settings === 'object' &&
+    kiosk &&
+    typeof kiosk === 'object'
     ? { ...settings, ...kiosk }
     : settings;
 }
