@@ -1,4 +1,3 @@
-import { PDFDocument } from 'pdf-lib';
 import { resolvePaper } from '../../../passkit/template/paper.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type {
@@ -18,7 +17,6 @@ import type { Pass } from '../passes/repo-map.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import type { ScopeArg } from '../passes/scope.ts';
 import { getTemplate } from '../templates/repo.ts';
-import { reverseTickets } from './bulk-render.ts';
 import { readBulkStatus, readOwnBulk, writeBulkStatus } from './bulk-status.ts';
 import { currentPrintKeyVersion } from './codes.ts';
 import { bulkMarkerKey, bulkPartKey } from './pdf-store.ts';
@@ -175,13 +173,18 @@ export async function bulkPrintPdf(
   }
   if (wanted.length === 1 && object) {
     if (pick.order === 'same') return object.body;
-    return reverseTickets(new Uint8Array(await object.arrayBuffer()), first.perTicket);
+    return (await import('./bulk-render.ts')).reverseTickets(
+      new Uint8Array(await object.arrayBuffer()),
+      first.perTicket,
+    );
   }
+  const { PDFDocument } = await import('pdf-lib');
   const doc = await PDFDocument.create({ updateMetadata: false });
   for (const [i, o] of objects.entries()) {
     let bytes: Uint8Array = new Uint8Array(await (o as R2ObjectBody).arrayBuffer());
     const perTicket = wanted[i]?.perTicket ?? [];
-    if (pick.order === 'reverse') bytes = await reverseTickets(bytes, perTicket);
+    if (pick.order === 'reverse')
+      bytes = await (await import('./bulk-render.ts')).reverseTickets(bytes, perTicket);
     const src = await PDFDocument.load(bytes, { updateMetadata: false });
     for (const page of await doc.copyPages(src, src.getPageIndices())) doc.addPage(page);
   }

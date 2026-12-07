@@ -13,7 +13,7 @@ const raiseMinimum = async () => {
   await run(f.kit.env.DB, 'DROP TRIGGER IF EXISTS template_versions_immutable');
   await run(
     f.kit.env.DB,
-    'UPDATE template_versions SET manifest = json_set(manifest, \'$.scan\', json(\'{"actions":[{"id":"check_in","label":"Check in","kind":"check_in"}],"tags":{"min":"secure"}}\')) WHERE template_id = ?',
+    'UPDATE template_versions SET manifest = json_set(manifest, \'$.scan\', json(\'{"actions":[{"id":"check_in","label":"Check in","kind":"check_in"}],"acceptedCodes":["live","secure-nfc"]}\')) WHERE template_id = ?',
     [f.kit.template.id],
   );
 };

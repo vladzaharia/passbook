@@ -14,6 +14,7 @@ import type { TenantPassWrite } from '../passes/http.ts';
 import { admitsJson } from './admits.ts';
 import { ruleChanges, settingsChanges, sortedIds } from './audit-changes.ts';
 import { DEFAULT_SETTINGS } from './dto-console.ts';
+import { assertIdentifySave } from './identify-save.ts';
 import { credentialKeyOf } from './key-credentials.ts';
 import { assertStandaloneSession } from './legacy-session.ts';
 import { kickScreen } from './live.ts';
@@ -174,6 +175,7 @@ export async function updateScanner(
       'SCANNER_CHANGED',
     );
   if (parent) assertWritable(parent);
+  assertIdentifySave(row.deviceRole, input.settings?.identify);
   const accepts = input.accepts
     ? await checkAccepts(ctx, row.orgId, row.mode, input.accepts, row.templateIds)
     : null;

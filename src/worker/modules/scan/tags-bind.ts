@@ -83,7 +83,7 @@ async function run(ctx: ServiceContext, actor: ScanActor, req: BindRequest): Pro
   const { ref, hint } = identity;
   const replayed = await replay(ctx, scannerId, req, ref);
   if (replayed) return replayed;
-  assertSessionLevel(actor.settings.tags?.level, identity.system);
+  assertSessionLevel(actor.settings.checkIn?.acceptedCodes, identity.system);
 
   // A Manager PIN stands in for a role below the setting, and is the only way to look a card up by id.
   const manager = rights.role === 'manager';

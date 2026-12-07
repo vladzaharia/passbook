@@ -297,7 +297,8 @@ export function TourHost({ children }: { children: ReactNode }) {
         <QuietBoundary onError={() => setWelcome(false)}>
           <Suspense fallback={null}>
             <Welcome
-              onStart={() => api.start(WELCOME_TOUR)}
+              onPick={startLesson}
+              onLook={() => api.start(WELCOME_TOUR)}
               onLater={() => {
                 setWelcome(false);
                 if (mayDismissWelcome(row)) {

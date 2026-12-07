@@ -3,8 +3,8 @@ import { InviteOrgMemberSchema, type OrgRole } from '@/shared/contracts/org-memb
 import { idpRoleNotice } from '@/shared/copy/org-roles.ts';
 import { CheckboxField } from '@/web/ui/index.ts';
 import { OrgRolePicker } from '@/web/ui/roles/index.ts';
+import { ROLE_LABELS } from '@/web/ui/roles/role-set.ts';
 import { InviteWizard } from '../users/invite/invite-wizard.tsx';
-import { ROLE_LABELS } from './org-roles.ts';
 import type { SendInvite } from './use-org-access.ts';
 
 /** The one Invite wizard on Members: roles, and Developer access when the plan and Polaris ID allow. Org admins see no group names. */

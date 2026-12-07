@@ -356,6 +356,13 @@ describe('the band title', () => {
       expect(title(name, 'Hi, {{holder.name}}').header.title, name).toBeNull();
   });
 
+  it('treats only a whole refusal word as no name, not a name that holds one', () => {
+    for (const name of ['Wrong', 'Sorry', 'ERROR'])
+      expect(title(name, 'Hi, {{holder.name}}').header.title, name).toBeNull();
+    for (const name of ['Wrongway Smith', 'Ana Issue', 'Sorrell'])
+      expect(title(name, 'Hi, {{holder.name}}').header.title, name).toBe(`Hi, ${name}`);
+  });
+
   it('uses the first word for firstName and shows nothing on heads_up', () => {
     expect(title('Maya Lopez').header.title).toBe('Welcome back, Maya');
     expect(title('Maya', 'Welcome back, {{holder.firstName}}', 'heads_up').header.title).toBeNull();

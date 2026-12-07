@@ -5,6 +5,8 @@ import tokensCss from '../../generated/ssr-tokens.css?raw';
 import { escapeHtml } from '../../shared/html.ts';
 import markCss from '../../web/ui/layout/brand-mark.css?raw';
 import { BrandMark } from '../../web/ui/layout/brand-mark.tsx';
+import { StaticSurfaceLockup } from '../../web/ui/layout/surface-lockup-static.tsx';
+import lockupCss from '../../web/ui/layout/wordmark.css?raw';
 
 /**
  * The SSR pages' base sheet: the SPA's fonts and tokens (ssr-tokens.css), its base layer, then the
@@ -31,10 +33,21 @@ export const WORDMARK_CSS = `.mark{display:inline-flex;align-items:center;justif
 @media(pointer:coarse){.mark{min-width:2.75rem;min-height:2.75rem}}
 ${markCss}`;
 
+/** The surface lockup's rules (the SPA's own sheet); the mark takes the accent the .mark>svg rule gives the bare one. */
+export const LOCKUP_CSS = `${lockupCss}
+.mark .wl-lk>.wl-mark{color:var(--pk-accent-fg)}`;
+
 const MARK = renderToStaticMarkup(createElement(BrandMark));
 
 /** Same wordmark as the console, as static markup. No hello on SSR pages; it smiles on hover. */
 export const wordmarkHtml = (href = '/') =>
   `<a class="mark" href="${escapeHtml(href)}">${MARK}PassBook</a>`;
+
+/**
+ * The Rule lockup (SurfaceLockup's own markup): where a person works in PassBook's product. The
+ * page also needs LOCKUP_CSS. The link's name carries the surface; the word is for the eye.
+ */
+export const surfaceLockupHtml = (surface: string, href = '/') =>
+  `<a class="mark" href="${escapeHtml(href)}" aria-label="PassBook ${escapeHtml(surface)}">${renderToStaticMarkup(createElement(StaticSurfaceLockup, { surface }))}</a>`;
 
 export { escapeHtml };

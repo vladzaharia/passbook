@@ -17,6 +17,7 @@ import { checkInVariants, signVariants } from './act-check-in-variants.ts';
 import type { ActRequest } from './act-claim.ts';
 import { heldOutcome } from './act-held.ts';
 import type { HeldHolder } from './act-held-holder.ts';
+import { originOnWin, originOpts } from './act-origin.ts';
 import { StaleScanAuthority } from './act-override.ts';
 import type { ActionHistoryPreflight } from './act-preflight.ts';
 import { deferTermStart } from './act-term-stamp.ts';
@@ -33,7 +34,7 @@ import type { Found } from './resolve.ts';
 import { afterReads } from './scan-capture.ts';
 import type { StopAuthority } from './scan-stop-authority.ts';
 import type { ScanApprover } from './scan-write-grant.ts';
-import { capacityOpen, SCAN_COMMIT_TABLES, scanWriteGrant } from './scan-write-grant.ts';
+import { capacityOpen, scanWriteGrant } from './scan-write-grant.ts';
 import { allOf, overrideOpen } from './scan-write-statements.ts';
 import type { PinReservation } from './staff-pin.ts';
 
@@ -183,7 +184,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
     },
     approver,
     // The release the answer was evaluated under still stands (the pre-commit read cannot hold it).
-    checks: [
+    ...originOpts(req, [
       effectiveReleaseCheck(found.pass.id, found.liveCandidate?.templateSnapshot?.raw, specHold),
       // The zone that let the pass in is still live and still the session's (C6).
       ...(access
@@ -192,10 +193,9 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
             accessInputPin(found.pass.id, found.pass.version),
           ]
         : []),
-    ],
+    ]),
     // Another pass's transfer can retire the presented credential after resolve (shared hash).
     credentialRefs: claim.credentialTombstoneRefs,
-    tables: SCAN_COMMIT_TABLES,
   });
   const statements = addCheckInStatements(g, {
     gate,
@@ -207,7 +207,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
     admitted,
     lost,
     finalized,
-    onWin: req.onWin,
+    onWin: originOnWin(req),
     occupancy: occ,
     access: access
       ? {

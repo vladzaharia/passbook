@@ -8,6 +8,7 @@ import { isOrgActive } from '../orgs/active.ts';
 import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
 import { packagePassObjects } from '../passes/package-objects.ts';
 import type { Pass } from '../passes/repo.ts';
+import { isPresentable } from '../public/presentable.ts';
 import { isTokenShape, type PublicPageModel, pageModel } from '../public/service.ts';
 import { bundleAssetPath } from './assets.ts';
 import { bindBundle, bundleEmailSnapshot, matchesBundle } from './email-binding.ts';
@@ -150,6 +151,7 @@ export async function addablePass(
 ): Promise<Pass> {
   const pass = await bundlePass(ctx, bundle, passId);
   if (pass.status !== 'active' || pass.removedAt !== null) throw notFound();
+  if (!(await isPresentable(ctx, pass))) throw notFound();
   // A linked staff badge has one use per link of its own: a bundle link never serves it.
   if ((await guardLinkedOutlet(ctx, pass, 'withhold')).linked) throw notFound();
   return pass;
@@ -159,10 +161,12 @@ export async function addablePass(
 export async function bundleArchive(ctx: ServiceContext, bundle: BundleRow) {
   await assertNotPreviewOnly(ctx.env.DB, bundle.org_id);
   const snapshot = await bundleEmailSnapshot(ctx.env.DB, bundle.id);
-  const live =
+  const open =
     snapshot && snapshot.bundle.token === bundle.token
       ? snapshot.passes.filter((pass) => pass.status === 'active' && pass.removedAt === null)
       : [];
+  const presentable = await Promise.all(open.map((pass) => isPresentable(ctx, pass)));
+  const live = open.filter((_, i) => presentable[i]);
   const apple = await Promise.all(live.map((pass) => channelOn(ctx, pass, 'apple')));
   const linked = await Promise.all(
     live.map(async (pass) => (await guardLinkedOutlet(ctx, pass, 'withhold')).linked),
