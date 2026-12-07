@@ -13,7 +13,7 @@ import type { ScanOutcome } from '../../machine/types.ts';
 import { verdictLine } from '../../machine/verdict-lines.ts';
 import { canAddPhoto } from '../../result/add-photo.tsx';
 import { sessionTime } from '../../ui/session-time.ts';
-import { barOthers, canNote, nextStepOf } from './record-facts.ts';
+import { approvalTitle, barOthers, canNote, nextStepOf } from './record-facts.ts';
 
 const R = OPERATOR_COPY.record;
 
@@ -78,7 +78,7 @@ export function bandOf(
   if (noExit) title = 'Check-out not allowed';
   else if (noReentry) title = 'No re-entry';
   else if (o.action?.id === 'undo') title = 'Undone';
-  else if (held) title = held.title;
+  else if (held) title = approvalTitle(o) ?? held.title;
   else if (ok)
     title =
       o.action?.kind === 'check_in'

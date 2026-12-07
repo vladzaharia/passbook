@@ -89,18 +89,14 @@ export function RecordIdentity({
         {who.meta ? <p className="op-ident-meta">{who.meta}</p> : null}
         {who.chips.length ? (
           <div className="op-ident-chips">
-            {who.chips.map((chip) =>
-              hasFeatureName(chip.text) ? (
-                // A chip that names a feature carries that feature's mark in place of its icon.
-                <span key={chip.id} className="sd-chip" data-tone={chip.tone}>
-                  <span dir="auto">
-                    <MarkedText text={chip.text} />
-                  </span>
-                </span>
-              ) : (
-                <DisplayChip key={chip.id} chip={chip} />
-              ),
-            )}
+            {who.chips.map((chip) => (
+              // A chip that names a feature carries that feature's mark in place of its icon.
+              <DisplayChip
+                key={chip.id}
+                chip={chip}
+                renderText={hasFeatureName(chip.text) ? (t) => <MarkedText text={t} /> : undefined}
+              />
+            ))}
           </div>
         ) : null}
       </div>

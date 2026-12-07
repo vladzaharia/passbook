@@ -1,4 +1,3 @@
-import { ShieldCheck } from 'lucide-react';
 import { SCAN_COPY, scanLine } from '../../../../shared/copy/scan.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { Dialog, DialogContent } from '../../../ui/dialog.tsx';
@@ -20,7 +19,7 @@ export interface PinDesk {
 }
 
 /**
- * A Manager's PIN, in place over the record: who is asking, what was held, and that it approves
+ * A Manager's PIN, in place over the record: who is asking and that it approves
  * this entry only. The PIN form itself is the scanner's, so the tries and lockout read the same.
  */
 export function PinDialog({
@@ -28,13 +27,11 @@ export function PinDialog({
   onOpenChange,
   desk,
   name,
-  held,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   desk: PinDesk;
   name: string;
-  held: string | null;
 }) {
   const touch = useCurrentInputMode() === 'touch';
   useDeskBusy('pin', open);
@@ -50,11 +47,6 @@ export function PinDialog({
         <p className="op-pin-gl">
           <OpGreenlight />
         </p>
-        {held ? (
-          <p className="op-pin-held">
-            <ShieldCheck aria-hidden /> {held}
-          </p>
-        ) : null}
         {touch ? (
           <PinKeypad desk={desk} onCancel={() => onOpenChange(false)} />
         ) : (

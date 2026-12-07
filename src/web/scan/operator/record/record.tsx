@@ -187,7 +187,6 @@ function RecordView({
           onNoteAdded: () => setNoteTick((n) => n + 1),
         }
       : null;
-  const held = band && o.kind !== 'ok' ? band.sub : null;
   return (
     <div className="op-rec-wrap">
       <RecordBuddy view={scan ? ctx.buddy : null} id={passId ?? o.scanId ?? ''} />
@@ -230,13 +229,7 @@ function RecordView({
           person={person}
         />
         {desk ? (
-          <PinDialog
-            open={asking}
-            onOpenChange={setPin}
-            desk={desk}
-            name={who?.name ?? ''}
-            held={held}
-          />
+          <PinDialog open={asking} onOpenChange={setPin} desk={desk} name={who?.name ?? ''} />
         ) : null}
       </article>
     </div>

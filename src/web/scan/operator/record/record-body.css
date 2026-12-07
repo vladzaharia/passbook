@@ -154,23 +154,6 @@
 }
 
 /* the PIN dialog */
-.op-pin-held {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 14px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--pk-danger-subtle);
-  color: var(--pk-danger);
-  font-size: 13px;
-  font-weight: 600;
-}
-.op-pin-held svg {
-  flex: none;
-  width: 16px;
-  height: 16px;
-}
 .op-pin-gl {
   display: flex;
   align-items: center;

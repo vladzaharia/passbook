@@ -11,16 +11,12 @@
 .op-app[data-tier="wide"][data-input="keys"] {
   --op-stack-right: calc(var(--op-floor) + var(--op-stack-gap));
 }
-/* What the stack covers is made room for, so no row or button ends up under it. */
-.op-record-pane {
-  padding-bottom: calc(var(--op-pad, 24px) + var(--op-stack-h));
-}
-/* The record's scroll box ends above the stack: nothing scrolls under it. */
+/* What the stack covers is made room for once: the record's scroll box ends above it. */
 .op-body:has(> .op-accepted-stack) .op-record-pane {
   margin-block-end: calc(var(--op-stack-h) + var(--op-stack-gap));
 }
+/* The panel scrolls under no box of its own, so it pads. */
 @container op-app (max-width: 1023px) {
-  .op-record-pane,
   .op-panel {
     padding-bottom: calc(24px + var(--op-stack-h));
   }
