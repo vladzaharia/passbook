@@ -43,7 +43,7 @@ describe('Marquee poses', () => {
 
   it('paints the end pose statically and beats only inside no-preference, under 480 ms', () => {
     expect(outside).not.toMatch(/animation/);
-    for (const name of ['point', 'present', 'jiggle']) {
+    for (const name of ['point', 'offer', 'jiggle']) {
       expect(keyframes).toContain(`@keyframes wl-b-${name} {`);
     }
     // Only a middle stop: every beat starts and ends on the pose.

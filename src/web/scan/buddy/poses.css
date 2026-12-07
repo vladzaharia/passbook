@@ -94,7 +94,7 @@
     translate: var(--pt-bx) var(--pt-by);
   }
 }
-@keyframes wl-b-present {
+@keyframes wl-b-offer {
   50% {
     translate: 0 -2.5px;
     rotate: 0deg;
@@ -116,7 +116,7 @@
     animation: wl-b-point 420ms var(--art-mv) var(--wl-beat-at) backwards;
   }
   .wl-buddy[data-pose="hold"][data-beat="present"][data-run] [data-k="hold"] {
-    animation: wl-b-present 400ms var(--art-mv) var(--wl-beat-at) backwards;
+    animation: wl-b-offer 400ms var(--art-mv) var(--wl-beat-at) backwards;
   }
   .wl-buddy[data-pose="unplugged"][data-beat="jiggle"][data-run] [data-k="plug"] {
     animation: wl-b-jiggle 420ms ease-in-out var(--wl-beat-at) backwards;
