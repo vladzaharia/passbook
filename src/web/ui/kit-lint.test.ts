@@ -172,8 +172,10 @@ describe('kit lint', () => {
     const banned = new Set(['lib/api.ts', 'lib/mode.ts', 'lib/operations-client.ts']);
     // Modules that may touch the session on purpose: its own read (`useSession`), the account menu,
     // the tray body, whose session client is the admin default the Workbench replaces, and the lazy
-    // error pages every route shares (their portal layout holds the holder's own client).
+    // error pages every route shares (their portal layout holds the holder's own client), and the
+    // Rehearsal chip, which PageHeader renders but which finds no lesson on a Workbench route.
     const stop = new Set([
+      'ui/lesson/rehearsal-chip.tsx',
       'ui/layout/lazy-error-pages.tsx',
       'lib/tool-api.tsx',
       'lib/session.ts',

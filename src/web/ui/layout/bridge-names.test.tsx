@@ -4,6 +4,7 @@ import { BridgeChip } from './bridge-chip.tsx';
 import { OpenInWorkbench } from './open-in-workbench.tsx';
 import { SidebarFoot } from './sidebar-foot.tsx';
 
+vi.mock('../../lib/org-filter.tsx', () => ({ useAdminScope: () => undefined }));
 vi.mock('../../lib/workbench-bridge.ts', () => ({
   QUIET_AFTER: 3,
   bridgeLabel: () => 'Events',
