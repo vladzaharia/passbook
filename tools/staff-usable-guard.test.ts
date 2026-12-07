@@ -60,6 +60,10 @@ const PRACTICE_ALLOWED: Record<string, string> = {
 
 // Reads of the staff table on an authority path that carry no guard of their own, one entry per declaration.
 const UNGUARDED_ALLOWED: Record<string, string> = {
+  'modules/scan/repo-practice-staff.ts::*':
+    'owner-scoped practice reads for practice staff admin and retention: grant no authority',
+  'modules/scan/repo-badge-approval.ts::liveWhere':
+    'epoch check on an already bound staff row of a live grant',
   'modules/scan/repo-staff.ts::getStaffAdmin': 'admin read: Console only',
   'modules/scan/repo-staff.ts::staffSlot': 'a seat count',
   'modules/scan/repo-staff.ts::adminStaffStatement': 'admin read by id: Console only',

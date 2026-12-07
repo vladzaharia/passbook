@@ -72,7 +72,9 @@ describe('the staff mode guard', () => {
       expect(staffUsableIn(mode)).toBe(usable ? 'test' : 'live');
       expect(staffUsableSql(mode, 's')).toBe(usable ? '1 = 1' : 's.practice = 0');
     }
-    expect(staffUsableAs('x.mode', 's')).toBe("(s.practice = 0 OR x.mode = 'test')");
+    expect(staffUsableAs('x.mode', 's')).toBe(
+      "(s.practice = 0 OR (x.mode = 'test' AND (s.created_by IS NULL OR s.created_by = NULL)))",
+    );
   });
 
   // One test per authority path: a practice row is refused on Live (and on an unknown mode), and works in Test.
