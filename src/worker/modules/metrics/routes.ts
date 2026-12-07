@@ -7,7 +7,7 @@ import {
 import { type AuthContext, modeFromRequest } from '../../platform/auth.ts';
 import { requireEntitled } from '../../platform/entitlements.ts';
 import { ForbiddenError, NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
-import { createRouter, register } from '../../platform/openapi.ts';
+import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { getOrgAccess } from '../orgs/access.ts';
 import { getOrgActivity } from './activity.ts';
@@ -36,6 +36,12 @@ async function requireMetricsReader(
 }
 
 export const metricsRoutes = createRouter();
+// Not `requireConsoleSession`: a guard refuses an org sign-on session before the route declares it. Registered
+// routes check their own caller; this keeps an anonymous request to an unknown path a 401, as before.
+guard(metricsRoutes, async (c, next) => {
+  if (!c.req.header('authorization') && !c.req.header('cookie')) throw new UnauthenticatedError();
+  await next();
+});
 register(
   metricsRoutes,
   'metrics',

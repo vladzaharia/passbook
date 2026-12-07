@@ -2663,6 +2663,7 @@ GET /api/v1/metrics/platform/developer
 GET /api/v1/metrics/platform/developer
 GET /api/v1/metrics/platform/developer
 ALL /api/v1/metrics/*
+ALL /api/v1/metrics/*
 GET /api/v1/metrics/overview
 GET /api/v1/metrics/overview
 GET /api/v1/metrics/overview
