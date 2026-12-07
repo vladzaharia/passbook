@@ -15,7 +15,13 @@ import { maskEmail } from './invite-steps.ts';
 import { useOfferedPlanIds } from './offered-plans.ts';
 import { useRowSeats } from './org-seats.ts';
 import { OrgsStep } from './org-step.tsx';
-import { needsOrg, provisionBody, provisionErrors, useProvisionDraft } from './provision-draft.ts';
+import {
+  needsOrg,
+  type ProvisionDraft,
+  provisionBody,
+  provisionErrors,
+  useProvisionDraft,
+} from './provision-draft.ts';
 import { provisionError, rowFieldKeys } from './provision-errors.ts';
 import { reviewSections } from './provision-review.ts';
 import { ALL_ROLES } from './provision-roles.ts';
@@ -28,12 +34,18 @@ export function NewUserWizard({
   onOpenChange,
   org,
   title,
+  seed,
+  onSent,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** The organization the wizard is fixed to (its Members page). */
   org?: { id: string; name: string };
   title?: string;
+  /** A draft to open with (an access request's); a stashed draft from a step-up wins. */
+  seed?: ProvisionDraft;
+  /** Called once the invitation is sent, after the lists refresh. */
+  onSent?: () => void;
 }) {
   const {
     draft: d,
@@ -44,7 +56,7 @@ export function NewUserWizard({
     removeRow,
     reset,
     setNewName,
-  } = useProvisionDraft(org);
+  } = useProvisionDraft(org, seed);
   const client = useQueryClient();
   const status = useIdpStatus();
   const dry = status.data?.mode === 'dry_run';
@@ -137,6 +149,7 @@ export function NewUserWizard({
       if (made.orgs.some((o) => o.mode === 'new'))
         void client.invalidateQueries({ queryKey: ['orgs'] });
       setSent({ email: d.email.trim() });
+      onSent?.();
     } catch (cause) {
       if (!isStepUp(cause)) throw provisionError(cause, d);
       // The draft is kept for a full-page sign-in; a window leaves the wizard as it is at Review.
@@ -161,8 +174,9 @@ export function NewUserWizard({
     clearStash();
     w.jump('review');
   }, [open]);
-  const dirty =
-    d.email !== '' || d.name !== '' || picked.length > 0 || d.orgs.some((r) => r.newName !== '');
+  const dirty = seed
+    ? JSON.stringify(d) !== JSON.stringify(seed)
+    : d.email !== '' || d.name !== '' || picked.length > 0 || d.orgs.some((r) => r.newName !== '');
 
   function labelOf(r: (typeof d.orgs)[number]): string | undefined {
     if (r.mode === 'new') return r.newName.trim() || undefined;
