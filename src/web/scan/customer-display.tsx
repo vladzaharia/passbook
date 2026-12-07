@@ -37,11 +37,11 @@ interface CustomerDisplayBridge {
   hello?: (value: unknown) => void;
 }
 
-/**
- * What this page draws, told to the shell. The page still reads the status record only, so it asks for no
- * `customerView` and speaks level 1; the level-2 view (MQ10a, PR 1399) moves this to `['customerView']` and 2.
- */
-export const DISPLAY_PAGE_HELLO = DisplayPageHelloSchema.parse({ features: [], level: 1 });
+/** What this page draws, told to the shell: the level-2 customer view. */
+export const DISPLAY_PAGE_HELLO = DisplayPageHelloSchema.parse({
+  features: ['customerView'],
+  level: 2,
+});
 
 declare global {
   interface Window {

@@ -22,7 +22,7 @@ describe('customer display hello', () => {
     window.PassBookCustomerDisplay = b;
     render(<CustomerDisplayPage />);
     expect(b.hello).toHaveBeenCalledTimes(1);
-    expect(b.hello).toHaveBeenCalledWith({ features: [], level: 1 });
+    expect(b.hello).toHaveBeenCalledWith({ features: ['customerView'], level: 2 });
     expect(
       DisplayPageHelloSchema.parse(JSON.parse(JSON.stringify(b.hello.mock.calls[0]?.[0]))),
     ).toEqual(DISPLAY_PAGE_HELLO);
