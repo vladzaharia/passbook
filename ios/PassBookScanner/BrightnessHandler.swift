@@ -10,8 +10,15 @@ final class UIKitBrightnessScreen: BrightnessScreen {
         get { Double(screen.brightness) }
         set { screen.brightness = CGFloat(newValue) }
     }
-    /// The first screen UIKit lists is the device's own; mirrored, AirPlay and wired displays follow it.
-    var isBuiltIn: Bool { UIScreen.screens.first === screen }
+    /// The device's own screen backs the app's window scene; an external display backs an external-display scene.
+    var isBuiltIn: Bool { Self.builtIn() === screen }
+
+    /// The screen of the connected `.windowApplication` scene, never an AirPlay, wired or Stage Manager display.
+    static func builtIn() -> UIScreen? {
+        UIApplication.shared.connectedScenes.lazy
+            .compactMap { $0 as? UIWindowScene }
+            .first { $0.session.role == .windowApplication }?.screen
+    }
 }
 
 /// The persisted `{original, lastWritten}` pair.
@@ -32,11 +39,25 @@ final class TimerBrightnessTicker: BrightnessTicking {
     private var timer: Timer?
     func start(_ tick: @escaping @MainActor () -> Void) {
         timer?.invalidate()
-        timer = Timer.scheduledTimer(withTimeInterval: BrightnessController.step, repeats: true) { _ in
+        let timer = Timer(timeInterval: BrightnessController.step, repeats: true) { _ in
             MainActor.assumeIsolated { tick() }
         }
+        RunLoop.main.add(timer, forMode: .common)  // keeps firing while a scroll or Control Center tracks touches
+        self.timer = timer
     }
     func stop() { timer?.invalidate(); timer = nil }
+}
+
+@MainActor
+final class TimerBrightnessDelayer: BrightnessDelaying {
+    private var timer: Timer?
+    func after(_ seconds: TimeInterval, _ work: @escaping @MainActor () -> Void) {
+        cancel()
+        let timer = Timer(timeInterval: seconds, repeats: false) { _ in MainActor.assumeIsolated { work() } }
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
+    }
+    func cancel() { timer?.invalidate(); timer = nil }
 }
 
 /// The page's `brightness` op (G15). Advertised and answered only where the profile lets the page own the
@@ -57,10 +78,10 @@ final class BrightnessHandler: BridgeHandler {
 
     convenience init(window: @escaping () -> UIWindow?, allowed: @escaping () -> Bool,
                      store: BrightnessRecordStoring = DefaultsBrightnessStore(),
-                     active: @escaping () -> Bool = { UIApplication.shared.applicationState != .background }) {
+                     active: @escaping () -> Bool = { UIApplication.shared.applicationState == .active }) {
         let controller = BrightnessController(
             screen: { window()?.windowScene.map { UIKitBrightnessScreen($0.screen) } },
-            store: store, ticker: TimerBrightnessTicker(), now: { ProcessInfo.processInfo.systemUptime },
+            store: store, ticker: TimerBrightnessTicker(), delayer: TimerBrightnessDelayer(), now: { ProcessInfo.processInfo.systemUptime },
             reduceMotion: { UIAccessibility.isReduceMotionEnabled }, allowed: allowed, active: active())
         self.init(controller: controller, allowed: allowed)
     }
@@ -93,7 +114,7 @@ final class BrightnessHandler: BridgeHandler {
     }
 
     func restoreAtLaunch() {
-        controller.restoreAtLaunch(on: UIScreen.screens.first.map { UIKitBrightnessScreen($0) })
+        controller.restoreAtLaunch(on: UIKitBrightnessScreen.builtIn().map { UIKitBrightnessScreen($0) })
     }
 
     func restore() { controller.restore(forget: true) }

@@ -105,12 +105,13 @@ The shell decides the mode; the page only hints. Op `deviceMode` carries `id` an
 
 ## Screen brightness (feature `brightness`)
 
-The page owns the backlight on Customer screen, Monitor and Kiosk. The feature is advertised there only (never on Scanner, Operator or unmanaged); the router answers `NOT_PERMITTED` elsewhere. Op `brightness { id, level, rampMs? }` answers `shellResult { id, ok }`; a non-number, NaN, non-integer `rampMs` or unknown key answers `ok: false, code: 'UNSUPPORTED'`, as does a screen that is not the built-in one. A page that is not `/scan` at the app origin gets no reply.
+The page owns the backlight on Customer screen, Monitor and Kiosk. The feature is advertised there only (never on Scanner, Operator or unmanaged); the router answers `NOT_PERMITTED` elsewhere. Op `brightness { id, level, rampMs? }` answers `shellResult { id, ok }`; a non-number, NaN, non-integer `rampMs` or unknown key answers `ok: false, code: 'UNSUPPORTED'`, as does a screen that is not the built-in one (the screen of the app's own window scene, not an AirPlay, wired or Stage Manager display). A page that is not `/scan` at the app origin gets no reply.
 
 - `level` clamps to 0.05 to 1, `rampMs` to 0 to 5000. Ramps are linear at most 30 times a second; a newer op replaces the one running. Reduce Motion applies the level at once.
 - `level: null` ramps to the level captured before the first write, then stops overriding. With nothing captured it answers `ok` and does nothing.
-- `{original, lastWritten}` is saved before the first write. At launch the original goes back only if the screen still reads `lastWritten` within 0.01; otherwise the record is dropped.
-- Resigning active, a new document, a lost web process, scene disconnect, a screen change and the `restoreBrightness` teardown step put the original back. A resign keeps the request: the return to the foreground captures again and reapplies. An op while in the background answers `ok` and applies on return. The release of a lock restores before the profile drops.
+- `{original, lastWritten}` is saved before the first write, then at most once a second during a ramp and once when it ends. At launch the original goes back only if the screen still reads `lastWritten` within 0.01; otherwise the record is dropped.
+- A new document, a lost web process, scene disconnect and the `restoreBrightness` teardown step put the original back at once. Resigning active stops the ramp at once and puts the original back after 300 ms; a return inside that window (Control Center, a Guided Access prompt) writes nothing. The request is kept: the return after a restore captures again and reapplies. An activation with no resign before it (launch) keeps the original already captured. An op in the background, or before the first activation, answers `ok` and applies on activation. An op that arrives before the window exists answers `ok` and applies as soon as the scene attaches. The release of a lock restores before the profile drops.
+- A move to an external display (a screen that is not the built-in one) puts the original back on the old screen. It is not transient: the next op answers `UNSUPPORTED`, and the page learns of the move only then. The request applies again if the window returns to the built-in screen.
 
 ## Tag writing (feature `tagWrite`, with `tagWriteRecord`)
 

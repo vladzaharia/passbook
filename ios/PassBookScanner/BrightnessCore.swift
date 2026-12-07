@@ -26,6 +26,13 @@ protocol BrightnessTicking: AnyObject {
     func stop()
 }
 
+/// A one-shot timer the controller can cancel (300 ms in the app, by hand in tests).
+@MainActor
+protocol BrightnessDelaying: AnyObject {
+    func after(_ seconds: TimeInterval, _ work: @escaping @MainActor () -> Void)
+    func cancel()
+}
+
 /// One `brightness` op after the shell's own input checks.
 struct BrightnessRequest: Equatable {
     var level: Double?
@@ -70,6 +77,10 @@ final class BrightnessController {
     nonisolated static let minimum = 0.05
     /// At most 30 writes a second.
     nonisolated static let step: TimeInterval = 1.0 / 30
+    /// A resign shorter than this (Control Center, a Guided Access prompt) does not move the screen.
+    nonisolated static let resignDebounce: TimeInterval = 0.3
+    /// The record is saved at most this often while a ramp runs, and once more when it ends.
+    nonisolated static let persistInterval: TimeInterval = 1
 
     enum Outcome: Equatable { case ok, unsupported }
 
@@ -85,24 +96,28 @@ final class BrightnessController {
     private let screen: () -> BrightnessScreen?
     private let store: BrightnessRecordStoring
     private let ticker: BrightnessTicking
+    private let delayer: BrightnessDelaying
     private let now: () -> TimeInterval
     private let reduceMotion: () -> Bool
     private let allowed: () -> Bool
 
     private(set) var record: BrightnessRecord?
-    /// What the page last asked for. Kept across a resign so the return applies it.
+    /// What the page last asked for. Kept across a resign and a screen move so the return applies it.
     private(set) var requested: BrightnessRequest?
     private var ramp: Ramp?
     private var tracked: BrightnessScreen?
     private var lastWrite = -TimeInterval.infinity
+    private var lastPersist = -TimeInterval.infinity
+    private var restorePending = false
     private(set) var active: Bool
 
     init(screen: @escaping () -> BrightnessScreen?, store: BrightnessRecordStoring, ticker: BrightnessTicking,
-         now: @escaping () -> TimeInterval, reduceMotion: @escaping () -> Bool, allowed: @escaping () -> Bool,
-         active: Bool = true) {
+         delayer: BrightnessDelaying, now: @escaping () -> TimeInterval, reduceMotion: @escaping () -> Bool,
+         allowed: @escaping () -> Bool, active: Bool = true) {
         self.screen = screen
         self.store = store
         self.ticker = ticker
+        self.delayer = delayer
         self.now = now
         self.reduceMotion = reduceMotion
         self.allowed = allowed
@@ -111,10 +126,12 @@ final class BrightnessController {
     }
 
     /// An op. The latest wins: a running ramp stops and the new one starts from the level on the screen now.
+    /// The router answers `NOT_PERMITTED` before this point, so a refusing profile here is a race, not a normal path.
     func apply(_ request: BrightnessRequest, foreground: Bool = true) -> Outcome {
         cancelRamp()
-        guard allowed() else { restore(forget: true); return .ok }
+        guard allowed() else { restore(forget: true); return .unsupported }
         guard let current = screen() else { requested = request; return .ok }  // no window yet: not a refusal
+        // An external screen is not transient: the page is told, and keeps being told, until it is back on the built-in one.
         guard current.isBuiltIn else { requested = nil; return .unsupported }
         requested = request
         guard active, foreground else { return .ok }  // applied on the return to the foreground
@@ -134,36 +151,56 @@ final class BrightnessController {
     /// Cancel the ramp and put the original back. `forget` also drops what the page asked for.
     func restore(forget: Bool) {
         cancelRamp()
+        delayer.cancel()
+        restorePending = false
         if let record, let target = tracked ?? screen() { target.level = record.original }
         record = nil
         store.record = nil
         if forget { requested = nil; tracked = nil }
     }
 
+    /// The ramp stops now; the original goes back only if the app stays away for the debounce.
     func willResignActive() {
         active = false
-        restore(forget: false)
+        cancelRamp()
+        guard record != nil else { return }
+        restorePending = true
+        delayer.after(Self.resignDebounce) { [weak self] in self?.restore(forget: false) }
     }
 
     func didBecomeActive() {
+        let resumed = !active
         active = true
-        // Anything still recorded is from before the break: capture again rather than trust it.
-        record = nil
-        store.record = nil
-        guard allowed(), let request = requested, let current = screen(), current.isBuiltIn else { return }
-        start(request, on: current)
+        if restorePending {
+            // Back before the debounce ran: the screen still holds our level and the record is good.
+            delayer.cancel()
+            restorePending = false
+        } else if resumed {
+            // The resign put the original back; capture again rather than trust what is on the screen.
+            record = nil
+            store.record = nil
+        }
+        // No resign before this activation (the launch one): the record, if any, is the user's original; keep it.
+        reapply()
     }
 
-    /// The scene moved to another screen (or lost it): put the original back on the one we wrote.
+    /// The scene moved to another screen, or got its first one: put the original back on the one we wrote and
+    /// apply the request on the new one when it is the built-in screen.
     func screenMayHaveChanged() {
-        guard let old = tracked else { return }
-        if let now = screen(), now.identity === old.identity { return }
-        cancelRamp()
-        if let record { old.level = record.original }
-        record = nil
-        store.record = nil
-        tracked = nil
-        guard allowed(), active, let request = requested, let current = screen(), current.isBuiltIn else { requested = nil; return }
+        if let old = tracked {
+            if let now = screen(), now.identity === old.identity { return }
+            cancelRamp()
+            if let record { old.level = record.original }
+            record = nil
+            store.record = nil
+            tracked = nil
+        }
+        reapply()
+    }
+
+    private func reapply() {
+        guard allowed(), active, !restorePending, let request = requested,
+              let current = screen(), current.isBuiltIn else { return }
         start(request, on: current)
     }
 
@@ -177,7 +214,7 @@ final class BrightnessController {
             if record == nil {
                 let original = current.level
                 record = BrightnessRecord(original: original, lastWritten: original)
-                store.record = record
+                persist()
             }
             target = level
             releases = false
@@ -201,8 +238,9 @@ final class BrightnessController {
         guard allowed() else { restore(forget: true); return }
         guard let ramp, let target = tracked else { ticker.stop(); return }
         let progress = ramp.duration == 0 ? 1 : min(1, max(0, (now() - ramp.started) / ramp.duration))
-        write(progress >= 1 ? ramp.to : ramp.from + (ramp.to - ramp.from) * progress, on: target)
-        guard progress >= 1 else { return }
+        let done = progress >= 1
+        write(done ? ramp.to : ramp.from + (ramp.to - ramp.from) * progress, on: target, final: done)
+        guard done else { return }
         self.ramp = nil
         ticker.stop()
         if ramp.releases {
@@ -212,13 +250,18 @@ final class BrightnessController {
         }
     }
 
-    private func write(_ level: Double, on target: BrightnessScreen) {
-        target.level = level
+    private func write(_ level: Double, on target: BrightnessScreen, final: Bool) {
+        if target.level != level { target.level = level }  // same level: nothing to tell the display
         lastWrite = now()
         guard var record else { return }
         record.lastWritten = level
         self.record = record
+        if final || now() - lastPersist >= Self.persistInterval { persist() }
+    }
+
+    private func persist() {
         store.record = record
+        lastPersist = now()
     }
 
     private func cancelRamp() {

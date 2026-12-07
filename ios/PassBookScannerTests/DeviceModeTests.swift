@@ -513,8 +513,8 @@ final class DeviceModeControllerTests: XCTestCase {
         let (handler, _, _, lock, log, emitter) = make(read: .unauthorized(reason: .unpaired, deviceId: "dev-1", orgId: "org-1"))
         let screen = FakeScreen(0.6)
         let allowed: () -> Bool = { handler.profile.allows(op: "brightness", body: [:]) }
-        let controller = BrightnessController(screen: { screen }, store: FakeBrightnessStore(), ticker: FakeTicker(), now: { 1 },
-                                              reduceMotion: { false }, allowed: allowed)
+        let controller = BrightnessController(screen: { screen }, store: FakeBrightnessStore(), ticker: FakeTicker(),
+                                              delayer: FakeDelayer(), now: { 1 }, reduceMotion: { false }, allowed: allowed)
         let page = BrightnessHandler(controller: controller, allowed: allowed)
         var effects = log.effects
         effects.apply = { page.profileApplied($0) }
