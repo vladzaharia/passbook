@@ -72,28 +72,28 @@ test('welcome, Start tour, five stops, then a blueprint tile', async ({ page }) 
   await expect(page.locator('main[inert], #root[inert], body > [inert]')).toHaveCount(0);
 });
 
-test('Not now leaves the pointer at the Tours button', async ({ page }) => {
+test('Not now leaves the pointer at the Rehearsal button', async ({ page }) => {
   await freshOrg(page);
   await expect(welcome(page)).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: 'Not now' }).click();
   await expect(welcome(page)).toHaveCount(0);
-  const pointer = page.getByText('Tours are here').locator('visible=true');
+  const pointer = page.getByText('Rehearsal is here').locator('visible=true');
   await expect(pointer).toBeVisible();
   await expect(pointer).toHaveCount(0, { timeout: 12_000 });
 });
 
-test('Esc ends the tour; the Tours menu continues it', async ({ page }) => {
+test('Esc ends the tour; the Rehearsal menu continues it', async ({ page }) => {
   await freshOrg(page);
   await expect(welcome(page)).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: 'Not now' }).click();
-  await page.getByRole('button', { name: 'Tours' }).click();
+  await page.getByRole('button', { name: 'Rehearsal' }).click();
   await page.getByRole('button', { name: /\d+ steps/ }).click();
   await card(page).getByRole('button', { name: 'Next' }).click();
   await expect(card(page).getByText('2 of 5')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(card(page)).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Tours' })).toBeFocused();
-  await page.getByRole('button', { name: 'Tours' }).click();
+  await expect(page.getByRole('button', { name: 'Rehearsal' })).toBeFocused();
+  await page.getByRole('button', { name: 'Rehearsal' }).click();
   await page.getByRole('button', { name: /Continue/ }).click();
   await expect(card(page).getByText('2 of 5')).toBeVisible();
   // Axe on a step.
@@ -101,13 +101,13 @@ test('Esc ends the tour; the Tours menu continues it', async ({ page }) => {
   expect(results.violations).toEqual([]);
 });
 
-test('on a phone the Tours row opens the menu and it stays open', async ({ page }) => {
+test('on a phone the Rehearsal row opens the menu and it stays open', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await freshOrg(page);
   await expect(welcome(page)).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: 'Not now' }).click();
   await page.getByRole('button', { name: 'Account menu' }).click();
-  await page.getByRole('menuitem', { name: /^Tours/ }).click();
+  await page.getByRole('menuitem', { name: /^Rehearsal/ }).click();
   const start = page.getByRole('button', { name: /\d+ steps/ });
   await expect(start).toBeVisible();
   // Past the account menu's exit animation, which used to hand focus back and dismiss the popover.
