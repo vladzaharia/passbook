@@ -35,9 +35,10 @@ const SEAM_CALLERS = new Set([
 ]);
 
 const SEAM_CALL =
-  /\b(?:revealScanCode|openPassJson|mintScanCode|freshScanCode|newScanCode|sealScanCode|readScanCodeSeal)\b/;
+  /\b(?:revealScanCode|openPassJson|mintScanCode|freshScanCode|newScanCode|sealScanCode|readScanCodeSeal|readScanCodeSeals)\b/;
 /** The stored-pass-json openers: they reveal a code through the seam, so the scanner side may not call them either. */
-const SCANNER_OPENER = /\b(?:scanCodeOf|openStored|openStoredPassJson)\b/;
+const SCANNER_OPENER =
+  /\b(?:scanCodeOf|scanCodesOf|openStored|openStoredPassJson|quadOfPassRow|quadsOfPassRows)\b/;
 /** The test switch, under any name: a production file never flips the at-rest switches. */
 const TEST_SWITCH = /\bsetAtRestForTests\b|test\/helpers\/at-rest(?:\.ts)?['"]/;
 const SENTINEL = /\[\[pb-scan-code\]\]/;
@@ -52,7 +53,7 @@ const SCANNER_ALLOWED = new Set([
   'src/worker/modules/scan/practice-kit.ts',
   // Reveals each practice pass's code through the seam for the "No printout" sheet; a pass with no readable seal is left out.
   'src/worker/modules/scan/practice-codes.ts',
-  // Reveals each rostered pass's code through quad-codes/pass-quad.ts to derive its QuadCode for the roster; only the QuadCode leaves.
+  // Opens each rostered pass's code through quad-codes/pass-quad.ts to derive its QuadCode tag for the roster; only the tag leaves.
   'src/worker/modules/scan/roster-quad.ts',
 ]);
 
