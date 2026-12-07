@@ -77,7 +77,7 @@ describe('PresetGallery', () => {
     expect(radios()[0]).toHaveFocus();
   });
 
-  it('reserves the diff row, so picking moves nothing below', () => {
+  it('keeps the diff in the header row, so picking moves nothing', () => {
     gallery();
     expect(document.querySelector('[data-diff-slot]')).toHaveClass('min-h-11');
     fireEvent.click(radios()[2] as HTMLElement);

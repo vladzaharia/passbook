@@ -15,6 +15,7 @@ import { PresetGallery } from './preset-gallery.tsx';
 import { PreviewFrame } from './preview-frame.tsx';
 import { SecurityCard } from './security-card.tsx';
 import { SettingsSheet } from './settings-sheet.tsx';
+import { DemoSelect, KIOSK_LOOKS } from './story-controls.tsx';
 import { MarqueeThumb } from './story-marquee.tsx';
 import type { SettingsView } from './types.ts';
 
@@ -87,16 +88,33 @@ export function SettingsKitStory({ narrow = false }: { narrow?: boolean }) {
         titles={GROUP_TITLES}
         fieldTitles={{ idle: 'Idle after', hold: 'Hold' }}
         look={
-          <PresetGallery
-            label="Look"
-            outcomes={PRESET_OUTCOMES}
-            presets={presetCards((id, outcome) => <MarqueeThumb id={id} outcome={outcome} />)}
-            current={{ id: 'validator', edited: true }}
-            onApply={(id) => {
-              setPlayKey(id);
-              setDirty(true);
-            }}
-          />
+          <div className="flex flex-col gap-6">
+            <PresetGallery
+              label="Kiosk look"
+              outcomes={[]}
+              presets={KIOSK_LOOKS.map(([id, label, summary]) => ({
+                id,
+                label,
+                summary,
+                replaces: [
+                  { key: 'modules', label: 'Modules' },
+                  { key: 'words', label: 'Words' },
+                ],
+              }))}
+              current={{ id: 'gym_front_door', edited: true }}
+              onApply={() => setDirty(true)}
+            />
+            <PresetGallery
+              label="Look"
+              outcomes={PRESET_OUTCOMES}
+              presets={presetCards((id, outcome) => <MarqueeThumb id={id} outcome={outcome} />)}
+              current={{ id: 'validator', edited: true }}
+              onApply={(id) => {
+                setPlayKey(id);
+                setDirty(true);
+              }}
+            />
+          </div>
         }
         summary={(key) => DIGEST[key] ?? FIELD_VALUES[key]}
         renderGroup={(key) =>
@@ -148,18 +166,25 @@ export function SettingsKitStory({ narrow = false }: { narrow?: boolean }) {
                 key: 'exit',
                 label: 'Exit role',
                 source: 'session',
-                control: <Input aria-label="Exit role" defaultValue="Manager" />,
-                note: 'Needs a manager.',
+                control: (
+                  <DemoSelect
+                    label="Exit role"
+                    options={['Anyone', 'Staff', 'Manager']}
+                    initial="Manager"
+                  />
+                ),
                 effective: [
                   { label: 'Exit', value: 'Manager', sources: ['session'], rule: 'strictest' },
                 ],
               },
               {
                 key: 'direction',
-                label: 'Track in/out',
+                label: 'Direction',
                 source: 'org',
-                control: <Input aria-label="Track in/out" defaultValue="Both" />,
-                error: 'Track in/out is not allowed for a lobby.',
+                control: (
+                  <DemoSelect label="Direction" options={['In', 'Out', 'Both']} initial="Both" />
+                ),
+                error: 'Out and Both need Track in/out on this session.',
               },
             ]}
             dirty={false}

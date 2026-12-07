@@ -69,14 +69,49 @@ export function PresetGallery({
   };
   return (
     <div className="flex flex-col gap-3">
-      {outcomes.length > 1 ? (
-        <SegmentedControl
-          label={outcomesLabel}
-          options={outcomes}
-          value={outcome}
-          onValueChange={setOutcome}
-        />
-      ) : null}
+      {/* One 44 px row: the verdict toggle (or the gallery name) left, the diff and Apply right. It never grows, so picking a card moves nothing. */}
+      <div className="flex min-h-11 items-center justify-between gap-3" data-diff-slot>
+        {outcomes.length > 1 ? (
+          <SegmentedControl
+            label={outcomesLabel}
+            options={outcomes}
+            value={outcome}
+            onValueChange={setOutcome}
+          />
+        ) : (
+          <h3 className="shrink-0 text-sm font-medium text-fg-strong">{label}</h3>
+        )}
+        {pending && (current?.id !== pending.id || current?.edited) ? (
+          // biome-ignore lint/a11y/useSemanticElements: an inline diff row, not a form fieldset
+          <div
+            role="group"
+            aria-label={`${SETTINGS_COPY.apply} ${pending.label}`}
+            className="flex min-w-0 items-center justify-end gap-2"
+          >
+            <p className="min-w-0 truncate text-sm text-fg">
+              <span className="text-fg-muted">{replacesLabel} </span>
+              {pending.replaces
+                .filter((r) => !r.security)
+                .map((r) => r.label)
+                .join(', ')}
+            </p>
+            <Button variant="ghost" size="sm" onClick={() => setPicked(null)}>
+              {SETTINGS_COPY.cancel}
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              className="shrink-0"
+              onClick={() => {
+                onApply(pending.id);
+                setPicked(null);
+              }}
+            >
+              {SETTINGS_COPY.apply} {pending.label}
+            </Button>
+          </div>
+        ) : null}
+      </div>
       <div role="radiogroup" aria-label={label} className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {presets.map((preset, index) => {
           const active = focusId === preset.id;
@@ -127,45 +162,11 @@ export function PresetGallery({
                 ) : null}
               </span>
               {preset.preview ? null : (
-                <span className="line-clamp-1 min-h-5 text-xs text-fg-muted">{preset.summary}</span>
+                <span className="truncate min-h-5 text-xs text-fg-muted">{preset.summary}</span>
               )}
             </div>
           );
         })}
-      </div>
-      {/* The diff row's height is reserved, so picking a card moves nothing below the grid. */}
-      <div className="min-h-11" data-diff-slot>
-        {pending && (current?.id !== pending.id || current?.edited) ? (
-          // biome-ignore lint/a11y/useSemanticElements: an inline diff row, not a form fieldset
-          <div
-            role="group"
-            aria-label={`${SETTINGS_COPY.apply} ${pending.label}`}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-sunken px-3 py-2"
-          >
-            <p className="min-w-0 text-sm text-fg">
-              <span className="text-fg-muted">{replacesLabel} </span>
-              {pending.replaces
-                .filter((r) => !r.security)
-                .map((r) => r.label)
-                .join(', ')}
-            </p>
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="sm" onClick={() => setPicked(null)}>
-                {SETTINGS_COPY.cancel}
-              </Button>
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => {
-                  onApply(pending.id);
-                  setPicked(null);
-                }}
-              >
-                {SETTINGS_COPY.apply} {pending.label}
-              </Button>
-            </div>
-          </div>
-        ) : null}
       </div>
     </div>
   );
