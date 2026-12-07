@@ -66,6 +66,7 @@ describe('tags on my passes', () => {
     expect(first[0]).toEqual({
       id: expect.any(String),
       label: null,
+      tier: 'basic',
       hint: expect.stringMatching(/^[0-9A-F]{4}$/),
       scope: expect.any(String),
       boundAt: expect.any(Number),
