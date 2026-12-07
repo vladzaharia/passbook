@@ -3,14 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { MenubarSearch } from './menubar.tsx';
 
 describe('MenubarSearch', () => {
-  it('renders the labelled field from lg and an icon button below', () => {
+  it('renders the labelled field from xl and an icon button below', () => {
     render(<MenubarSearch label="Search" hint="Ctrl K" />);
     const buttons = screen.getAllByRole('button', { hidden: true });
     expect(buttons).toHaveLength(2);
     const [icon, field] = buttons;
-    expect(icon?.className).toContain('lg:hidden');
-    expect(icon?.className).not.toContain('max-lg:hidden');
-    expect(field?.className).toContain('max-lg:hidden');
+    expect(icon?.className).toContain('xl:hidden');
+    expect(icon?.className).not.toContain('max-xl:hidden');
+    expect(field?.className).toContain('max-xl:hidden');
     expect(field?.textContent).toContain('Search');
     expect(field?.textContent).toContain('Ctrl K');
   });

@@ -146,7 +146,7 @@ export function MenubarSearch({
       <button
         type="button"
         aria-label={label}
-        className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-fg-muted wl-colors hover:bg-state-hover-tint hover:text-fg-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:size-11 lg:hidden"
+        className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-fg-muted wl-colors hover:bg-state-hover-tint hover:text-fg-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:size-11 xl:hidden"
         {...props}
       >
         <Search aria-hidden className="size-4" />
@@ -154,7 +154,7 @@ export function MenubarSearch({
       {/* Named by its visible text, shortcut included. */}
       <button
         type="button"
-        className={cn(SEARCH_BUTTON, 'max-lg:hidden lg:w-64 lg:min-w-0 lg:shrink lg:justify-start')}
+        className={cn(SEARCH_BUTTON, 'max-xl:hidden xl:w-64 xl:min-w-0 xl:shrink xl:justify-start')}
         {...props}
       >
         <Search aria-hidden className="size-4 shrink-0" />
