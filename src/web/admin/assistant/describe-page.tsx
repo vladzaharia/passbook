@@ -24,6 +24,7 @@ import { isLive, useAssistantStatus, useRun, useRunEnded, useStartRun, useStopRu
 import { BuildAside, BuildStep } from './build-step.tsx';
 import { creditsLeft } from './credits.ts';
 import { DescribeStep } from './describe-step.tsx';
+import { HideAskBuddy } from './hide-ask-buddy.tsx';
 import { Outcome } from './outcome.tsx';
 import { ResultStep } from './result-step.tsx';
 
@@ -206,16 +207,19 @@ export function DescribePage() {
           : {})}
       >
         {index === 0 ? (
-          <DescribeStep
-            orgId={orgId}
-            status={st}
-            text={text}
-            onText={setText}
-            images={images}
-            onImages={setImages}
-            onCreate={create}
-            creating={start.isPending}
-          />
+          <div className="flex flex-col gap-4">
+            <DescribeStep
+              orgId={orgId}
+              status={st}
+              text={text}
+              onText={setText}
+              images={images}
+              onImages={setImages}
+              onCreate={create}
+              creating={start.isPending}
+            />
+            <HideAskBuddy onClose={toTemplates} />
+          </div>
         ) : run.isError && !data ? (
           detailError(run, { entity: 'template', to: '/admin/templates' })
         ) : !data ? (

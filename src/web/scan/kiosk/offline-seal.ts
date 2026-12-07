@@ -67,6 +67,7 @@ export function sealQueue(
       return { ...row, code: new TextDecoder().decode(plain) };
     } catch {
       // A row sealed under a key that is gone cannot be read: drop it, as a wipe would.
+      report?.('kiosk.queue_row_unreadable', null);
       await rows.remove(row.key);
       return null;
     }
