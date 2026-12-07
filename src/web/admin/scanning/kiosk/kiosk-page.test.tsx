@@ -18,6 +18,7 @@ interface Setup {
   bodies?: unknown[];
   statusFails?: () => boolean;
   patchStatus?: number;
+  sessionMode?: 'test' | 'live';
   extra?: Record<string, (url: URL, init?: RequestInit) => Response>;
 }
 
@@ -39,7 +40,12 @@ function setup(opts: Setup) {
     selectedOrg: 'o1',
     handlers: {
       ...opts.extra,
-      [api]: () => json({ ...kioskSession(kioskDevice(opts.device)), timeZone: 'America/Chicago' }),
+      [api]: () =>
+        json({
+          ...kioskSession(kioskDevice(opts.device)),
+          mode: opts.sessionMode ?? 'live',
+          timeZone: 'America/Chicago',
+        }),
       [`${api}/devices/kiosk-1`]: (_u: URL, init?: RequestInit) => {
         calls.push(`${init?.method} device`);
         opts.bodies?.push(JSON.parse(String(init?.body)));
@@ -161,13 +167,19 @@ describe('kiosk page', () => {
 
 describe('kiosk page lesson button', () => {
   it('offers Rehearse on a Test Lobby', async () => {
-    setMode('test');
-    setup({});
+    setup({ sessionMode: 'test' });
     expect(await screen.findByRole('button', { name: 'Rehearse' })).toBeEnabled();
   });
 
   it('hides Rehearse on a live Lobby', async () => {
     setup({});
+    await screen.findByRole('button', { name: 'Pause' });
+    expect(screen.queryByRole('button', { name: 'Rehearse' })).toBeNull();
+  });
+
+  it('hides Rehearse on a live Lobby while the browser is in Test', async () => {
+    setMode('test');
+    setup({ sessionMode: 'live' });
     await screen.findByRole('button', { name: 'Pause' });
     expect(screen.queryByRole('button', { name: 'Rehearse' })).toBeNull();
   });

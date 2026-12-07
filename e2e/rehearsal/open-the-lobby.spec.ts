@@ -11,10 +11,10 @@ const WIDTHS = [
   { name: '1440', width: 1440, height: 900 },
 ];
 
-test('the lesson opens on the Lobby page and the Lobby pauses while it runs', async ({
+test('the lesson ticks on the learner pressing pause and resume, then Discard leaves nothing', async ({
   browser,
 }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
   const api = await recentAdminApi();
   const orgId = readSeed().org.id;
   // A lesson runs in Test mode, so the Lobby it opens on is a Test Lobby.
@@ -81,15 +81,44 @@ test('the lesson opens on the Lobby page and the Lobby pauses while it runs', as
       }
     }
 
-    await page
-      .getByRole('main')
-      .getByRole('button', { name: 'Pause', exact: true })
-      .click({ timeout: 15_000 });
+    const main = page.getByRole('main');
+    const step = (title: string) => panel.getByRole('heading', { name: title });
+    const practice = () =>
+      api.send(
+        'GET',
+        `/api/v1/practice?orgId=${orgId}&lessonId=open-the-lobby`,
+        undefined,
+        asTest,
+      ) as Promise<{ items: unknown[] }>;
+
+    // Chapter 1: read the page. Next on the point step, then a press on Settings Edit.
+    await expect(step('Now')).toBeVisible();
+    await panel.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(step('Settings')).toBeVisible();
+    await main.getByRole('button', { name: 'Edit', exact: true }).click();
+    await page.keyboard.press('Escape');
+    await expect(step('Pause')).toBeVisible({ timeout: 15_000 });
+
+    // Chapter 2: the step ticks on the press and the screen that follows, never before.
+    await main.getByRole('button', { name: 'Pause', exact: true }).click({ timeout: 15_000 });
     await page
       .getByRole('alertdialog')
       .locator('button:not([data-lesson-focus])', { hasText: 'Pause' })
       .click({ timeout: 15_000 });
-    await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible();
+    await expect(step('Resume')).toBeVisible({ timeout: 45_000 });
+    await main.getByRole('button', { name: 'Resume', exact: true }).click({ timeout: 15_000 });
+    await expect(panel).toContainText(/2 of \d+ chapters done|Chapter 3 of/, { timeout: 45_000 });
+
+    // The guest chapter makes the practice kit; skip to the end, then Discard leaves nothing.
+    await expect(step('Accepted here')).toBeVisible({ timeout: 30_000 });
+    expect((await practice()).items.length).toBeGreaterThan(0);
+    await panel.getByRole('button', { name: 'Next', exact: true }).click();
+    await panel.getByRole('button', { name: 'Skip step' }).click();
+    await expect(panel.getByRole('heading', { name: 'Lesson done' })).toBeVisible({
+      timeout: 15_000,
+    });
+    await panel.getByRole('button', { name: 'Discard' }).click();
+    await expect.poll(async () => (await practice()).items.length, { timeout: 30_000 }).toBe(0);
   } finally {
     await admin.close();
     await context.close();

@@ -7,7 +7,6 @@ import type {
 } from '@/shared/contracts/scanning-sessions.ts';
 import { SCAN_REPLACE_COPY as COPY } from '@/shared/copy/scan-replace.ts';
 import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
-import { useMode } from '@/web/lib/mode.ts';
 import { Button, PageHeader, TwoPane } from '@/web/ui/index.ts';
 import { LessonButton } from '@/web/ui/lesson/index.ts';
 import { useEntitled } from '../plan-gate.ts';
@@ -37,7 +36,6 @@ export function KioskView({
   device: ScanningDevice;
   canManage: boolean;
 }) {
-  const mode = useMode();
   const entitled = useEntitled(session.orgId, 'scanning.selfCheckIn');
   const zone = useOrgTimeZone(session.orgId);
   const stopped = session.status === 'ended';
@@ -123,7 +121,7 @@ export function KioskView({
         }
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            {mode === 'test' ? (
+            {session.mode === 'test' ? (
               <LessonButton lessonId="open-the-lobby" context={{ deviceId: device.id }} />
             ) : null}
             <KioskActions

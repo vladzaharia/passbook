@@ -12,6 +12,9 @@ const screenIs = (...screens: string[]): Check => ({
 /** What the Lobby screen shows once a guest is being served. */
 const SERVING = ['welcome', 'choose', 'partial', 'goodbye'];
 
+/** Every screen but paused: the Lobby is back, even if a guest arrived first. */
+const AWAKE = ['home', ...SERVING];
+
 /**
  * Opening the Lobby: the Lobby's device page. There is no staff-practice state, so the checks read the
  * screen the device reports (`kiosk-status`): paused, then back to home. The guest-view chapter waits
@@ -26,6 +29,7 @@ export const lesson = defineLesson({
   scope: 'org',
   paths: ['set-up-a-lobby'],
   routes: ['/admin/o/$orgId/scanning/sessions/$sessionId_/devices/$deviceId'],
+  requiresContext: ['deviceId'],
   needs: { caps: ['scanning:manage'], features: ['scanning.selfCheckIn'] },
   chapters: [
     {
@@ -44,11 +48,11 @@ export const lesson = defineLesson({
         {
           kind: 'do',
           title: 'Settings',
-          body: 'Press Edit on Settings and read Staffed hours, then close it.',
+          body: 'Press Edit on Settings and read Staffed hours.',
           target: 'lobby-settings-edit',
           in: 'page',
           check: { clicked: 'lobby-settings-edit' },
-          hint: 'Staffed hours decide what a guest who is refused reads.',
+          hint: 'Staffed hours decide when the front-desk text shows.',
         },
       ],
     },
@@ -63,7 +67,7 @@ export const lesson = defineLesson({
           body: 'Press Pause and confirm. Pause at close; revoke only a lost tablet.',
           target: 'lobby-pause',
           in: 'page',
-          check: screenIs('paused'),
+          check: { all: [{ clicked: 'lobby-pause' }, screenIs('paused')] },
           hint: 'The screen changes at its next check-in, a few seconds on.',
         },
         {
@@ -72,7 +76,7 @@ export const lesson = defineLesson({
           body: 'Press Resume.',
           target: 'lobby-resume',
           in: 'page',
-          check: screenIs('home'),
+          check: { all: [{ clicked: 'lobby-resume' }, screenIs(...AWAKE)] },
           hint: 'The screen changes at its next check-in, a few seconds on.',
         },
       ],
