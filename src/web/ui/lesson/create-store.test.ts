@@ -330,7 +330,7 @@ describe('entity checks', () => {
       expect(failed).toHaveLength(1);
       expect(store.getSnapshot()?.failed).toBe(true);
       deps.onMade = async (_id, mark) => void made.push(mark);
-      rows = [{ id: 't2', name: 'Spa' }, ...rows];
+      rows = [{ id: 't2', name: 'Gym' }, ...rows];
       await mutate();
       await tick(130);
       expect(made.map((m) => m.id)).toEqual(['t1', 't2']);

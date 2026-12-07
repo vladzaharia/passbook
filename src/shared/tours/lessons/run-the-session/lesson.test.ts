@@ -65,7 +65,15 @@ describe('run-the-session', () => {
     const check = find('"entity":"scan-result"');
     const row = (over: Record<string, unknown> = {}) => ({
       'scan-result': [
-        { id: 'r1', passId: 'p1', kind: 'check_in', outcome: 'ok', undoneAt: null, at: 9000, ...over },
+        {
+          id: 'r1',
+          passId: 'p1',
+          kind: 'check_in',
+          outcome: 'ok',
+          undoneAt: null,
+          at: 9000,
+          ...over,
+        },
       ],
     });
     const at = (entities: Record<string, unknown>) =>

@@ -1,7 +1,7 @@
 import { LESSON_META } from '../../../generated/tour-index.ts';
+import { blockedNow } from '../../../shared/blocked-markers.ts';
 import type { OrgCapability } from '../../../shared/contracts/org-membership.ts';
 import type { PracticeItem } from '../../../shared/contracts/rehearsal.ts';
-import { blockedNow } from '../../../shared/blocked-markers.ts';
 import type { LessonMeta } from '../../../shared/tours/lesson-types.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
 import { actorOf } from '../../platform/context.ts';

@@ -6,15 +6,11 @@ import { IDLE, type LessonAction, lessonReducer, type RouteRef } from './machine
 import type { Observer } from './observe.ts';
 import { findTarget, labelOf } from './probes.ts';
 import { progressFor, rowAt } from './progress-writes.ts';
-import {
-  afterClick,
-  onLessonRoute,
-  routeKey,
-  seekGaveUp,
-  wandered,
-} from './route-guard.ts';
+import { afterClick, onLessonRoute, routeKey, seekGaveUp, wandered } from './route-guard.ts';
 import { startStampOf, writeStamp } from './start-stamp.ts';
 import type { LessonView } from './store.ts';
+import { createActions } from './store-actions.ts';
+import { createMarker } from './store-marks.ts';
 import {
   buildSnapshot,
   checkOf,
@@ -25,8 +21,6 @@ import {
   resumeAt,
   type StoreDeps,
 } from './store-support.ts';
-import { createActions } from './store-actions.ts';
-import { createMarker } from './store-marks.ts';
 import { startWatch } from './store-watch.ts';
 
 export type { LessonEngine, StoreDeps } from './store-support.ts';
