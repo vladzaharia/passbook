@@ -2991,7 +2991,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"platform.invitations.list", "GET", "/api/v1/platform/invitations", false,
-		"", `{"items":[{"id":"x","email":"x","name":"x","groups":["x"],"developer":false,"support":false,"personal":false,"platformAdmin":false,"org":{"mode":"existing","id":"x","name":"x","roles":["org_admin"]},"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}],"nextCursor":null}`,
+		"", `{"items":[{"id":"x","email":"x","name":"x","groups":["x"],"developer":false,"support":false,"personal":false,"platformAdmin":false,"org":{"mode":"existing","id":"x","name":"x","roles":["org_admin"],"staff":false},"orgs":[{"mode":"existing","id":"x","name":"x","roles":["org_admin"],"staff":false}],"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Invitations.List(ctx, nil).All(ctx)
 		},
@@ -3894,6 +3894,13 @@ var generatedOps = []opCase{
 		"", `{"items":[{"id":"x","at":0,"outcome":"ok","reason":"not_found","kind":"check_in","actionId":"x","actionLabel":"x","direction":"in","passId":"x","passTitle":"x","templateId":"x","templateName":"x","eventId":"x","eventName":"x","scannerId":"x","scannerName":"x","staffId":"x","staffName":"x","approvedBy":"x","method":"camera","amount":0,"passVersion":0,"override":false,"offline":false,"actor":{"type":"scanner","id":"x"},"undoneAt":0,"undoneBy":"x","undoes":"x"}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Scans.List(ctx, nil).All(ctx)
+		},
+	},
+	{
+		"scans.retrieveIdentify", "GET", "/api/v1/scans/identifies/id1", false,
+		"", `{"id":"x","at":0,"kind":"identify","outcome":"identified","reason":"not_found","via":"scan","method":"camera","passId":"x","templateId":"x","scannerId":"x","scannerName":"x","usedScanId":"x","passTitle":"x","templateName":"x","staffId":"x","staffName":"x","apiKeyId":"x","helpRequestId":"x"}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Scans.RetrieveIdentify(ctx, "id1")
 		},
 	},
 	{

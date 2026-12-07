@@ -308614,7 +308614,7 @@
           "resource": "scans",
           "method": "retrieveIdentify"
         },
-        "description": "Returns one Look up record. A key with `scans:read` gets ids and outcomes, without names.",
+        "description": "Gets one identify: the full row for admins, ids only for a key with `scans:read`.",
         "security": [
           {
             "apiKey": [

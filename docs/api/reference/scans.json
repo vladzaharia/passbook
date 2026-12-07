@@ -386,5 +386,28 @@
       "own": false,
       "edited": false
     }
+  },
+  "scans.getScansIdentifiesById": {
+    "description": "Gets one identify: the full row for admins, ids only for a key with `scans:read`.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000043",
+      "at": 1795570500000,
+      "kind": "identify",
+      "outcome": "identified",
+      "reason": null,
+      "via": "scan",
+      "method": "camera",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+      "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+      "scannerName": "Front desk",
+      "usedScanId": "0193a1b2-7c00-7000-8000-000000000044",
+      "passTitle": "Day pass",
+      "templateName": "Day pass",
+      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+      "staffName": "Sam Rivera",
+      "apiKeyId": null,
+      "helpRequestId": null
+    }
   }
 }

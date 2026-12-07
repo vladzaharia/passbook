@@ -16687,8 +16687,20 @@
       "name": "x",
       "roles": [
        "org_admin"
-      ]
+      ],
+      "staff": false
      },
+     "orgs": [
+      {
+       "mode": "existing",
+       "id": "x",
+       "name": "x",
+       "roles": [
+        "org_admin"
+       ],
+       "staff": false
+      }
+     ],
      "state": "pending",
      "createdAt": 0,
      "expiresAt": 0,
@@ -22200,6 +22212,45 @@
     }
    ],
    "nextCursor": null
+  }
+ },
+ {
+  "id": "scans.getScansIdentifiesById",
+  "call": "scans.retrieve_identify",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/scans/identifies/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "at": 0,
+   "kind": "identify",
+   "outcome": "identified",
+   "reason": "not_found",
+   "via": "scan",
+   "method": "camera",
+   "passId": "x",
+   "templateId": "x",
+   "scannerId": "x",
+   "scannerName": "x",
+   "usedScanId": "x",
+   "passTitle": "x",
+   "templateName": "x",
+   "staffId": "x",
+   "staffName": "x",
+   "apiKeyId": "x",
+   "helpRequestId": "x"
   }
  },
  {

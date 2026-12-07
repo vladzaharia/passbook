@@ -17,9 +17,9 @@ import { tenantAuthorityOf } from '../passes/http.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { passIs } from './notes.ts';
-import { auditPassRead } from './repo-read-audit.ts';
 import { type NoteRow, noteById, noteByKey, underCap } from './repo-notes.ts';
 import { keyHasTerminals, listPassNotes } from './repo-notes-tenant.ts';
+import { auditPassRead } from './repo-read-audit.ts';
 
 type KeyAuth = Extract<AuthContext, { kind: 'api_key' }>;
 

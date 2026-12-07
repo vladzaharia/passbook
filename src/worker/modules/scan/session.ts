@@ -19,8 +19,8 @@ import { getOrgSettings, orgSettingsStmtIfCold, primeOrgSettings } from '../sett
 import { planCounts } from './counts.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
 import type { ScanActor } from './guard.ts';
-import { mayIdentify } from './identify-scope.ts';
 import { mayReadNotes } from './history-scope.ts';
+import { mayIdentify } from './identify-scope.ts';
 import { sealKeyFor } from './offline-seal.ts';
 import { undoWindowMinutes } from './outcome.ts';
 import { pausedByOf } from './repo-device-pause.ts';
