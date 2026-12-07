@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ScanDisplayDoc } from '../../../passkit/template/scan-display/schema.ts';
 import { authorizedDocument } from './display-document-policy.ts';
 import type { Found } from './resolve.ts';
-import { readDisplay } from './resolve-display.ts';
+import { readDisplay, UNREADABLE_DISPLAY } from './resolve-display.ts';
 
 const field = { id: 'f', type: 'field', label: 'Plan', value: 'x' };
 const ctxOf = () => ({ log: { warn: vi.fn(), info: vi.fn(), error: vi.fn(), debug: vi.fn() } });
@@ -33,11 +33,11 @@ describe('readDisplay', () => {
     expect(doc?.panels?.[0]?.rows).toHaveLength(1);
   });
 
-  it('is undefined and logged when unreadable, silent when absent', () => {
+  it('is the closed screen and logged when unreadable, silent when absent', () => {
     const ctx = ctxOf();
     expect(readDisplay(ctx as never, 'org', undefined)).toBeUndefined();
     expect(ctx.log.warn).not.toHaveBeenCalled();
-    expect(readDisplay(ctx as never, 'org', { v: 9 })).toBeUndefined();
+    expect(readDisplay(ctx as never, 'org', { v: 9 })).toBe(UNREADABLE_DISPLAY);
     expect(ctx.log.warn).toHaveBeenCalledWith('scan.display_unreadable', {
       orgId: 'org',
       code: 'SCAN_DISPLAY_UNREADABLE',
@@ -87,5 +87,19 @@ describe('authorizedDocument', () => {
     expect(out.panels ?? []).toEqual([]);
     expect(out.photo).toBeUndefined();
     expect(ctx.log.warn).toHaveBeenCalled();
+  });
+});
+
+describe('an unreadable stored screen at the door', () => {
+  it('shows no panels and no photo', () => {
+    const found = {
+      pass: { orgId: 'org' },
+      passJson: {},
+      template: { manifest: { scan: { display: { v: 9 } } } },
+    } as unknown as Found;
+    const doc = readDisplay(ctxOf() as never, 'org', { v: 9 }) as ScanDisplayDoc;
+    const out = authorizedDocument(ctxOf(), found, structuredClone(doc), 'door', false, 'ok');
+    expect(out.panels ?? []).toEqual([]);
+    expect(out.photo).toBeUndefined();
   });
 });

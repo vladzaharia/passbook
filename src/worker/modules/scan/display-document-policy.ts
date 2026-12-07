@@ -66,13 +66,6 @@ export function safeDefaultSources(
   };
 }
 
-const UNREADABLE_POLICY: ScanDisplayDoc = {
-  v: 1,
-  photo: { minRole: 'manager' },
-  header: {},
-  panels: [],
-};
-
 /**
  * A retained display build is not authority to bypass the current display's role
  * restrictions. A panel, row or item must exist for this role in both documents.
@@ -91,8 +84,6 @@ export function authorizedDocument(
   const originals = [found.template, current].map((template) => {
     const raw = template.manifest.scan?.display;
     const read = readDisplay(ctx, found.pass.orgId, raw);
-    // A stored document this build cannot read grants nothing: every role limit stays closed.
-    if (!read && raw != null) return UNREADABLE_POLICY;
     return migrateScanDisplay(read ?? defaultScanDisplay(template.manifest, found.passJson));
   });
   const policies = originals.map((policy) => filterDoc(policy, role, terminal));

@@ -2,6 +2,14 @@ import { readScanDisplayWith } from '../../../passkit/template/scan-display/read
 import type { ScanDisplayDoc } from '../../../passkit/template/scan-display/schema.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 
+/** A stored screen this build cannot read grants nothing: no panels or notes, the photo held to managers. */
+export const UNREADABLE_DISPLAY: ScanDisplayDoc = {
+  v: 1,
+  photo: { minRole: 'manager' },
+  header: {},
+  panels: [],
+};
+
 /** A stored `scan.display` for the renderer: trimmed where this build cannot read it, logged when it is. */
 export function readDisplay(
   ctx: Pick<ServiceContext, 'log'>,
@@ -15,5 +23,5 @@ export function readDisplay(
       orgId,
       code: outcome === 'trimmed' ? 'SCAN_DISPLAY_TRIMMED' : 'SCAN_DISPLAY_UNREADABLE',
     });
-  return doc;
+  return doc ?? UNREADABLE_DISPLAY;
 }
