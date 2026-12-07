@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import { KioskViewSchema, type KioskWalkInSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import { featureNotIncluded } from '../../../shared/copy/entitlements.ts';
+import { strictEmail } from '../../../shared/email.ts';
 import { AppError, FeatureNotIncludedError } from '../../platform/errors.ts';
 import { entitledIn } from '../../platform/feature-guard.ts';
 import { withIdempotency } from '../../platform/idempotency.ts';
@@ -31,7 +32,7 @@ type Body = z.infer<typeof KioskWalkInSchema>;
 const SEE_DESK: View = { screen: 'see_desk' };
 const OPERATION = 'POST /scan/kiosk/walk-in';
 
-/** What is stored for a replay: the view, plus the pass id so a replay can reissue the handoff. Never a URL. */
+/** What is stored for a replay: the view, plus the pass id so a replay can reissue the handoff. Never a URL, a name or an email: the replay request carries those. */
 type Settled = View & { passId?: string };
 
 /** `a•••@d•••.com`: the guest sees which address the pass went to, a bystander learns little. */
@@ -223,7 +224,8 @@ async function walkIn(
       return SEE_DESK;
     }
     keys.length = 0;
-    if (!(await actFor(ctx, actor, pass.id, false, 'kiosk_walk_in')) || thrown) return SEE_DESK;
+    // Only a failed check-in is the desk's: once it succeeded the guest is in, whatever threw after the pass.
+    if (!(await actFor(ctx, actor, pass.id, false, 'kiosk_walk_in'))) return SEE_DESK;
   } catch (error) {
     ctx.log.error('kiosk.walk_in.post_commit_failed', {
       orgId: actor.orgId,
@@ -235,13 +237,11 @@ async function walkIn(
     await dropSignatures(ctx, actor.orgId, scannerId, keys);
     return SEE_DESK;
   }
-  const masked = emails ? maskEmail(checked.email) : undefined;
+  // A step threw after the pass committed: welcome, with no handoff or host notice (they need `passId`).
   return {
     screen: 'welcome',
-    greet: body.details.firstName,
     ...(hostName ? { hostName: hostName.split(/\s+/u)[0]?.slice(0, 24) ?? hostName } : {}),
-    ...(masked ? { maskedEmail: masked } : {}),
-    passId: pass.id,
+    ...(thrown ? {} : { passId: pass.id }),
   };
 }
 
@@ -274,9 +274,16 @@ export function kioskWalkIn(ctx: ServiceContext, actor: ScanActor, body: Body): 
         body: await walkIn(ctx, actor, config, settings.signatureRetentionDays, body),
       }),
     );
-    const { passId, ...shown } = done.body as Settled;
-    const view = KioskViewSchema.parse(shown);
-    if (view.screen !== 'welcome' || !passId) return view;
+    const { passId, ...stored } = done.body as Settled;
+    if (stored.screen !== 'welcome') return KioskViewSchema.parse(stored);
+    // The guest's own request, replays included, supplies the name and the masked address.
+    const masked = config.handoff === 'qr' ? undefined : maskEmail(strictEmail(body.details.email) ?? '');
+    const view = KioskViewSchema.parse({
+      ...stored,
+      greet: body.details.firstName,
+      ...(masked ? { maskedEmail: masked } : {}),
+    });
+    if (!passId) return view;
     const handoff = await runSeam(ctx, actor, 'handoff', async () => {
       const h = await walkInSeams.handoff(ctx, actor, passId, done.replayed);
       return h && HandoffView.parse({ id: h.id, url: h.url, expiresAt: h.expiresAt });
