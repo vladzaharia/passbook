@@ -11,7 +11,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.8em;
-  min-height: max(56px, 3.6em);
+  min-height: max(var(--kbtn-h), 3.6em);
   padding: 0.4em 0.9em 0.4em 0.5em;
   border: 1px solid var(--pk-border-strong);
   border-radius: 1em;

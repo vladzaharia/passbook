@@ -78,7 +78,7 @@
   justify-content: space-between;
   gap: 0.6em;
   width: 100%;
-  min-height: max(56px, 2.9em);
+  min-height: var(--kbtn-h);
   padding: 0 0.8em;
   border: 1px solid var(--pk-border-strong);
   border-radius: 1em;
@@ -108,7 +108,7 @@
 }
 .kwalk-hosts .kpanel-row {
   width: 100%;
-  min-height: max(56px, 2.9em);
+  min-height: var(--kbtn-h);
   padding: 0 0.8em;
   border: 1px solid var(--pk-border-strong);
   border-radius: 1em;
@@ -142,7 +142,7 @@
   display: flex;
   align-items: center;
   gap: 0.8em;
-  min-height: max(56px, 2.9em);
+  min-height: var(--kbtn-h);
   color: var(--pk-text-strong);
   font-size: 1.25em;
   font-weight: 650;
@@ -180,7 +180,7 @@
 .kwalk-row .kpanel-link {
   grid-row: 1;
   grid-column: 2;
-  min-height: 56px;
+  min-height: var(--kbtn-h);
 }
 .kwalk-row-sub {
   grid-template-columns: minmax(0, 1fr);

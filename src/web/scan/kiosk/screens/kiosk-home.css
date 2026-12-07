@@ -10,7 +10,7 @@
   grid-template-rows: auto auto minmax(0, 1fr) auto minmax(var(--kstage-reserve), auto);
   row-gap: 1em;
   height: 100dvh;
-  padding: clamp(16px, calc(1.6vw + 1.6vh), 64px);
+  padding: clamp(24px, calc(1.6vw + 1.6vh), 64px);
   background:
     radial-gradient(
       ellipse at 70% 40%,
@@ -198,7 +198,7 @@
   justify-content: center;
   gap: 0.4em;
   min-width: 0;
-  min-height: max(56px, 4.6em);
+  min-height: max(var(--kbtn-h), 4.6em);
   padding: 0.7em 0.9em;
   border: 1px solid var(--pk-border-strong);
   border-radius: 1em;
@@ -219,7 +219,7 @@
 .kiosk-action[data-action="help"] {
   flex: 1 1 100%;
   flex-direction: row;
-  min-height: max(56px, 3.4em);
+  min-height: var(--kbtn-h);
 }
 .kiosk-action[data-action="help"] {
   background: transparent;
@@ -266,7 +266,7 @@
     flex: 0 0 auto;
     flex-direction: row;
     justify-content: flex-start;
-    min-height: max(48px, 2.8em);
+    min-height: var(--kbtn-h);
     padding-block: 0.4em;
     text-align: left;
   }

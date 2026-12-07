@@ -1,11 +1,13 @@
-/* One control size for Lobby: every button, pill, input and key shares these. Absolute lengths, so an input and a button beside it match whatever font-size each sets. */
+/* One control size for Lobby: every button, input and key shares these. Absolute lengths, so an input and a button beside it match whatever font-size each sets. The sheet's own --ssheet-h is set per .ssheet below. */
 .kiosk {
   --kfs: clamp(16px, calc(1.7vmin + 10px), 30px);
   --kbtn-h: max(56px, calc(var(--kfs) * 3.2));
   --kbtn-w: 44px;
   --kbtn-r: 1em;
-  --ssheet-h: var(--kbtn-h);
   font-size: var(--kfs);
+}
+.kiosk .ssheet {
+  --ssheet-h: var(--kbtn-h);
 }
 .kiosk .kbtn,
 .kiosk .ssheet-btn,
@@ -39,8 +41,19 @@
   border-radius: var(--kbtn-r);
 }
 .kiosk .kkey,
-.kiosk .kkeys .scan-key {
+.kiosk .kkeys .scan-key,
+.kiosk .ssheet-keys .scan-key {
   min-width: var(--kbtn-w);
+  min-height: var(--kbtn-h);
+  height: max(var(--kkey-h, 0px), var(--kbtn-h));
+}
+.kiosk .kcode-cell {
+  min-height: var(--kbtn-h);
+  min-width: var(--kbtn-w);
+}
+.kiosk .kkeys,
+.kiosk .ssheet-keys {
+  gap: 0.4em;
 }
 
 /* A busy button shows a spinner and keeps its size. */
@@ -94,8 +107,8 @@
   text-overflow: ellipsis;
 }
 
-/* Offline pill: icon only on a narrow screen, the text stays in the title and the status role. */
-@media (max-width: 480px) {
+/* Offline pill: a status, not a tap target, so it stays under 56 px. Icon only below 520 px (one breakpoint), the text stays in the title and the status role. */
+@media (max-width: 520px) {
   .kiosk-chip-text {
     position: absolute;
     width: 1px;
@@ -138,4 +151,26 @@
 }
 .kiosk .cstage-eyebrow {
   color: var(--pk-text-default);
+}
+
+/* Result and slate screens: the stage block grows with the height (Buddy and badge), so the gap above the actions stays about one control tall. */
+.kview-stage {
+  align-content: center;
+  gap: clamp(0.6em, 2.2dvh, 1.6em);
+}
+.kview-buddy {
+  width: clamp(10.5em, min(36dvh, 70vw), 26em);
+  justify-self: center;
+}
+.kview-badge {
+  font-size: clamp(1em, 2.4dvh, 1.8em);
+}
+@media (min-aspect-ratio: 1 / 1) {
+  .kview-buddy {
+    width: clamp(9em, 30dvh, 20em);
+  }
+}
+.kview {
+  padding-block: max(24px, clamp(16px, calc(1.6vw + 1.6vh), 64px));
+  padding-inline: max(24px, clamp(16px, calc(1.6vw + 1.6vh), 64px));
 }
