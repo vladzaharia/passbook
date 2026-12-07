@@ -50,7 +50,7 @@ export function failure(
     code,
     reason: result.type === 'tagLost' ? 'moved' : 'failed',
     canRetry: !threw && !isNoRetry(code) && count < TAG_JOB_STARTS_PER_TAG,
-    canNext: job.kind === 'spares' && isLive(job),
+    canNext: (job.kind === 'spares' || (job.kind === 'key' && job.binding === null)) && isLive(job),
   };
 }
 

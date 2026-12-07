@@ -115,6 +115,14 @@ const NO_RETRY = new Set<string>([
   'TAG_JOB_TAG_RETRIES',
   'TAG_ALREADY_ASSIGNED',
   'TAG_PASSWORD_LOCKED',
+  // A key job: the server's verdict on the tag or the device, the same on every try.
+  'TAG_NOT_BLANK',
+  'TAG_KNOWN',
+  'TAG_KEY_CAP_REACHED',
+  'TAG_KEY_LIVE_ONLY',
+  'TAG_DEVICE_CANNOT_KEY',
+  'TAG_KEYSET_REQUIRED',
+  'TAG_JOB_MISMATCH',
 ]);
 export const isJobOver = (code: string | null) => code !== null && JOB_OVER.has(code);
 export const isNoRetry = (code: string | null) => code !== null && NO_RETRY.has(code);

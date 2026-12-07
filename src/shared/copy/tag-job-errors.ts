@@ -12,3 +12,19 @@ export const TAG_KEY_COPY: Partial<Record<TagJobErrorCode, string>> = {
 
 /** The Key tags dialog line: the transcript is visible to the reader. */
 export const KEY_TAGS_NOTE = "The device and its reader see this tag's keys.";
+
+/** The other codes a `key` job can stop on: the tag's own refusals and the job's. */
+const KEY_JOB_COPY: Record<string, string> = {
+  TAG_NOT_BLANK: 'This tag is already set up elsewhere.',
+  TAG_KNOWN: 'This tag is already yours.',
+  TAG_JOB_TAG_RETRIES: 'Three tries on this tag. Use another one.',
+  TAG_JOB_MISMATCH: 'This is not the job’s tag.',
+};
+
+/** The words for a code a `key` job stopped on; null for a code with none here. */
+export const keyErrorCopy = (code: string): string | null =>
+  (TAG_KEY_COPY as Record<string, string | undefined>)[code] ?? KEY_JOB_COPY[code] ?? null;
+
+/** The overlay of a `key` job: `n` is the tag being keyed, `m` the job's count. */
+export const keyProgressLabel = (n: number, m: number): string => `Keying ${n} of ${m}`;
+export const KEY_HOLD_LABEL = 'Keep holding';
