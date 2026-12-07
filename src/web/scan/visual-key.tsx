@@ -11,8 +11,17 @@ import {
   readBacks,
 } from './tag-job/ui/key-fixtures.ts';
 import { KeyOverlay } from './tag-job/ui/key-overlay.tsx';
+import { BarControls } from './ui/bar-controls.tsx';
+import { barControlsOf } from './ui/input-controls.ts';
 
 const noop = () => undefined;
+const barControls = barControlsOf({
+  hasCamera: true,
+  camera: 'live',
+  nfc: { enabled: true, device: 'continuous' },
+  reader: { paired: true },
+  type: true,
+});
 
 export type { KeyScenario };
 export { KEY_SCENARIOS };
@@ -28,6 +37,17 @@ export function KeyVisual({ scenario }: { scenario: KeyScenario }) {
           orgName: 'Northwind HQ',
           state: scenario === 'done' ? 'ready' : 'keying',
         }}
+        controls={
+          <BarControls
+            controls={barControls}
+            nfcOn
+            reading={false}
+            onCamera={noop}
+            onNfc={noop}
+            onType={noop}
+            onReader={noop}
+          />
+        }
         camera={<div className="scan-visual-camera" />}
         card={
           <KeyOverlay

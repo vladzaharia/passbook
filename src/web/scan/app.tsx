@@ -163,7 +163,14 @@ export function ScanAppView({
       card={body}
       sheet={Boolean(card)}
       dock={
-        showDock ? <InputBar controls={controls} extras={extras} callManager={callManager} /> : null
+        showDock ? (
+          <InputBar
+            controls={controls}
+            extras={extras}
+            callManager={callManager}
+            inert={capsule?.state === 'keying'}
+          />
+        ) : null
       }
       actions={showDock ? actions : null}
       tray={
