@@ -10,6 +10,7 @@ import type { KitBuilder } from '../types.ts';
  * and Live lists, so it is never registered or discarded. The lesson adds Dana Practice by hand.
  */
 export const kitBuilder: KitBuilder = {
+  shared: true,
   async build(scope, piece) {
     requireTest(scope);
     const { ctx, auth, orgId } = scope;
@@ -22,7 +23,7 @@ export const kitBuilder: KitBuilder = {
         orgId,
       );
       const sam = await findPracticeManager(ctx, orgId);
-      return { kind: 'scan-staff', id: sam.id, shared: true };
+      return { kind: 'scan-staff', id: sam.id };
     }
     throw new NotFoundError('Practice item not found.', 'PRACTICE_NOT_FOUND');
   },

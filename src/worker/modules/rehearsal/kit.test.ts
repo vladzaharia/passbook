@@ -268,6 +268,28 @@ describe('practice kit pieces', () => {
     });
   });
 
+  it('refuses staff in Live use on a personal device', async () => {
+    const { org } = await orgs();
+    const auth = await person(org.id, 'org_admin');
+    const now = k.clock.now();
+    await run(
+      k.env.DB,
+      `INSERT INTO scan_staff (id, org_id, name, role, pin_hash, pin_set_at, created_by, created_at, updated_at)
+       VALUES ('staff-live-2', ?, 'Kim', 'door', 'x', ?, ?, ?, ?)`,
+      [org.id, now, auth.userId, now, now],
+    );
+    await run(
+      k.env.DB,
+      `INSERT INTO scanners (id, org_id, mode, kind, name, settings, time_zone, ownership, personal_staff_id, created_at, updated_at)
+       VALUES ('scanner-live-2', ?, 'live', 'device', 'Kim phone', '{}', 'America/Los_Angeles', 'personal', 'staff-live-2', ?, ?)`,
+      [org.id, now, now],
+    );
+    const kind = await defaultRegistry.kinds['scan-staff']?.();
+    await expect(
+      kind?.practiceKind.verify({ ctx: ctx(), auth, orgId: org.id }, 'staff-live-2'),
+    ).rejects.toMatchObject({ code: 'PRACTICE_LIVE' });
+  });
+
   it('needs the template before the pieces that use it', async () => {
     const { org } = await orgs();
     const auth = await person(org.id, 'org_admin');

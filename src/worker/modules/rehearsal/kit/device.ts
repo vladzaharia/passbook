@@ -6,6 +6,7 @@ import type { KitBuilder } from '../types.ts';
 
 /** Scan as Admin: the person's own Test scanner, which is the kit's only device. Shared and unregistered: it is the Console's own setup, so discard leaves it. */
 export const kitBuilder: KitBuilder = {
+  shared: true,
   async build(scope) {
     requireTest(scope);
     const { ctx, auth, orgId } = scope;
@@ -18,6 +19,6 @@ export const kitBuilder: KitBuilder = {
       new URL(ctx.env.PUBLIC_BASE_URL).origin,
       authority,
     );
-    return { kind: 'scan-device', id: made.setupId, shared: true };
+    return { kind: 'scan-device', id: made.setupId };
   },
 };
