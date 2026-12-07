@@ -43,6 +43,7 @@ function fakeBridge(
     script?: string[];
     readBackLost?: boolean;
     refuse?: string;
+    relay?: string;
     shortVersion?: boolean;
     partial?: string[];
     onApdu?: (frame: string) => void;
@@ -73,6 +74,7 @@ function fakeBridge(
         if (!o.loseAlways) lose = undefined;
         return { type: 'lost', ...(o.partial ? { partial: o.partial } : {}) };
       }
+      if (o.relay && f.startsWith(o.relay)) return { type: 'relay' };
       if (o.refuse && f.startsWith(o.refuse)) return { type: 'refused', code: 'HOLD_EXPIRED' };
       if (f === '9060000000') return { type: 'ok', value: [`${'11'.repeat(7)}91AF`] };
       if (f === '90AF000000') {
@@ -206,6 +208,16 @@ describe('createKeyPerform', () => {
     const r = await createKeyPerform(bridge)(job(), ctx(api));
     expect(r).toEqual({ type: 'refused', code: 'HOLD_EXPIRED', tag: '04AABBCCDDEE80' });
     expect(api.tagProgramResult).not.toHaveBeenCalled();
+  });
+
+  it('an allow-list refusal of a frame is a relay failure, not a lost tag', async () => {
+    const { bridge } = fakeBridge({ relay: 'cc' });
+    const r = await createKeyPerform(bridge)(job(), ctx(fakeApi()));
+    expect(r).toMatchObject({
+      type: 'failed',
+      code: 'TAG_PROGRAM_RELAY',
+      session: { kind: 'program', id: 'p1' },
+    });
   });
 
   it('a refused script frame is refused with its session', async () => {

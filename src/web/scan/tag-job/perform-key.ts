@@ -20,7 +20,9 @@ const MAX_REAUTH = 3;
 export type BridgeStep<T> =
   | { type: 'ok'; value: T }
   | { type: 'lost'; partial?: string[] }
-  | { type: 'refused'; code: HoldCode };
+  | { type: 'refused'; code: HoldCode }
+  /** The shell's allow-list stopped a frame (`APDU_REFUSED`): a relay failure, not a lost tag. */
+  | { type: 'relay' };
 
 /** The page's side of the program bridge for one tag (`tag-program-bridge.ts`), over a key transport. */
 export interface KeyBridge {
@@ -80,8 +82,17 @@ export function createKeyPerform(bridge: KeyBridge): Perform {
       ...(program ? { session: program } : {}),
       ...(responses ? { responses } : {}),
     });
-    const stop = (r: { type: 'lost' } | { type: 'refused'; code: HoldCode }): PerformResult =>
-      r.type === 'refused' ? refused(r.code) : lost();
+    const stop = (
+      r:
+        | { type: 'lost'; partial?: string[] }
+        | { type: 'refused'; code: HoldCode }
+        | { type: 'relay' },
+    ): PerformResult =>
+      r.type === 'refused'
+        ? refused(r.code)
+        : r.type === 'relay'
+          ? fail('TAG_PROGRAM_RELAY')
+          : lost(r.partial);
     try {
       const frames: string[] = [];
       for (const f of [...GET_VERSION, READ_SIG]) {
@@ -106,8 +117,7 @@ export function createKeyPerform(bridge: KeyBridge): Perform {
       });
       const hold = () => bridge.hold(session, keying.holdId, keying.expiresAt);
       const held1 = await hold();
-      if (held1.type === 'refused') return refused(held1.code);
-      if (held1.type === 'lost') return lost();
+      if (held1.type !== 'ok') return stop(held1);
       const p1 = await bridge.apdu(session, [AUTH_PART_1]);
       if (p1.type !== 'ok') return stop(p1);
       const auth1 = hex(p1.value[0], 16, SW_MORE);
@@ -125,8 +135,7 @@ export function createKeyPerform(bridge: KeyBridge): Perform {
       program = { kind: 'program', id: started.id };
       // The second fetch carries `challenge` and `part2Sha256`: the shell sends part 2 only if both match.
       const held2 = await hold();
-      if (held2.type === 'refused') return refused(held2.code);
-      if (held2.type === 'lost') return lost();
+      if (held2.type !== 'ok') return stop(held2);
       let part2 = started.apdus;
       let step: Awaited<ReturnType<typeof ctx.api.tagProgramAuth>> | undefined;
       for (let tries = 0; tries <= MAX_REAUTH; tries++) {
@@ -145,8 +154,7 @@ export function createKeyPerform(bridge: KeyBridge): Perform {
       }
       if (step?.next !== 'script') return fail('TAG_PROGRAM_FAILED');
       const ran = await bridge.apdu(session, step.apdus);
-      if (ran.type === 'refused') return refused(ran.code);
-      if (ran.type === 'lost') return lost(ran.partial);
+      if (ran.type !== 'ok') return stop(ran);
       responses = ran.value;
       const clean =
         responses.length === step.apdus.length &&
@@ -154,7 +162,7 @@ export function createKeyPerform(bridge: KeyBridge): Perform {
       if (!clean) return fail('TAG_PROGRAM_FAILED');
       const readback = await bridge.readBack(session);
       if (readback.type !== 'ok')
-        return readback.type === 'refused' ? refused(readback.code) : lost(responses);
+        return readback.type === 'lost' ? lost(responses) : stop(readback);
       const pid = program.id;
       const body = { jobId: job.id, responses, readback: readback.value };
       const done = await ctx.api.tagProgramResult(pid, body).catch((error: unknown) => {

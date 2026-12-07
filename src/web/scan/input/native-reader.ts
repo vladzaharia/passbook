@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
 import { NFC_READERS_FEATURE } from '../../../shared/contracts/reader-bridge.ts';
 import { flushDeviceModeHint } from '../platform/device-mode-hint.ts';
+import { createNativeKeyBridge, KEY_PAGE_FEATURES } from '../platform/native-key-bridge.ts';
 import {
   createNativeShell,
   type NativeShellHooks,
@@ -56,6 +57,7 @@ export function connectNativeReader(
     readers?: Omit<NativeReadersDeps, 'send' | 'now'>;
     /** Whether this device may use a reader; asked at each hello. Default yes. */
     advertiseReaders?(): boolean;
+    keying?: { transportReady(transport: 'builtin' | 'usb'): boolean };
   },
   bridge = (globalThis as { PassBookNative?: Bridge }).PassBookNative,
 ) {
@@ -77,6 +79,7 @@ export function connectNativeReader(
   const readers = options.readers
     ? createNativeReaders({ ...options.readers, send, now: Date.now })
     : null;
+  const keys = options.keying ? createNativeKeyBridge({ send, ...options.keying }) : null;
   let customerDisplayAvailable = false;
   let lastCustomerStatus: {
     status: CustomerDisplayStatus;
@@ -136,8 +139,10 @@ export function connectNativeReader(
       if (newSession) {
         shell.clear();
         readers?.reset();
+        keys?.reset();
       }
       if (message.event === 'ready' || Array.isArray(message.features)) {
+        keys?.setFeatures(version >= 2 ? message.features : []);
         shell.setFeatures(version >= 2 ? message.features : []);
         readers?.setFeatures(version >= 2 ? message.features : []);
         flushDeviceModeHint();
@@ -164,6 +169,7 @@ export function connectNativeReader(
       syncCustomerBranding();
       return;
     }
+    if (keys?.handle(message)) return;
     if (message.event === 'timeout' || message.event === 'cancelled') {
       // A `cancelled` naming the one-shot tag read ends that read only; a barcode check in flight stays.
       if (!(message.event === 'cancelled' && tagPending && message.id === tagPending)) cancel();
@@ -221,6 +227,7 @@ export function connectNativeReader(
         features: [
           ...BRIDGE_FEATURES,
           ...(readers && (options.advertiseReaders?.() ?? true) ? [NFC_READERS_FEATURE] : []),
+          ...(keys ? KEY_PAGE_FEATURES : []),
         ],
       }),
     );
@@ -238,6 +245,7 @@ export function connectNativeReader(
     shell,
     /** External readers, when the page wired them. */
     readers,
+    keyBridge: (transport: 'builtin' | 'usb') => keys?.bridge(transport) ?? null,
     /** Sends a new hello, so a changed `advertiseReaders` answer reaches the app. */
     rehello: hello,
     /** The app speaks v2: tags can be read. */
@@ -309,6 +317,7 @@ export function connectNativeReader(
     dispose: () => {
       if (bridge.onmessage !== onMessage) return;
       shell.clear();
+      keys?.reset();
       cancel();
       readers?.stop();
       readers?.reset();
