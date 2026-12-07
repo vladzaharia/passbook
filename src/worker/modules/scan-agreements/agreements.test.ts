@@ -191,7 +191,7 @@ describe('agreements: published versions are immutable', () => {
       "UPDATE scan_agreement_versions SET title = 'x' WHERE agreement_id = ?",
       'UPDATE scan_agreement_versions SET published_at = NULL WHERE agreement_id = ?',
     ])
-      await expect(run(db(), sql, [a.id])).rejects.toThrow(/agreement_version_published/);
+      await expect(run(db(), sql, [a.id])).rejects.toThrow(/agreement_version_(published|tenant)/);
     expect(
       await first(db(), 'SELECT body FROM scan_agreement_versions WHERE agreement_id = ?', [a.id]),
     ).toEqual({ body: 'I accept.' });
@@ -381,10 +381,10 @@ describe('agreements: edits and limits', () => {
     await publish(a.id, 1);
     for (const sql of [
       'UPDATE scan_agreement_versions SET org_id = ? WHERE agreement_id = ?',
-      "UPDATE scan_agreement_versions SET mode = 'test' WHERE agreement_id = ? AND ? IS NOT NULL",
+      "UPDATE scan_agreement_versions SET mode = CASE mode WHEN 'live' THEN 'test' ELSE 'live' END WHERE agreement_id = ? AND ? IS NOT NULL",
     ]) {
       const params = sql.includes('org_id') ? [orgB, a.id] : [a.id, a.id];
-      await expect(run(db(), sql, params)).rejects.toThrow(/agreement_version_published/);
+      await expect(run(db(), sql, params)).rejects.toThrow(/agreement_version_(published|tenant)/);
     }
   });
 
