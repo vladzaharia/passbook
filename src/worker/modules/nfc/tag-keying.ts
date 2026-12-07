@@ -60,11 +60,14 @@ export function startKeying(
       expiresAt,
     });
     const results = await g.commit();
-    if (!changed(results, g, insert))
+    if (!changed(results, g, insert)) {
+      if ((await keyingCountOf(db, a.orgId, a.mode, job.id, ref)) >= TAG_JOB_STARTS_PER_TAG)
+        throw new ConflictError('Try a different tag.', 'TAG_JOB_TAG_RETRIES');
       throw new ConflictError(
         'This device has keyed enough tags for today.',
         'TAG_KEY_CAP_REACHED',
       );
+    }
     return { holdId: id, expiresAt };
   });
 }

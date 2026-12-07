@@ -26,10 +26,9 @@ import {
   scopeOf,
 } from './program-hold.ts';
 import {
+  bindGrant,
   bindKeyingHold,
   finishesTornKey,
-  keyingChecks,
-  programTables,
   programTransport,
   refuseKeyFence,
 } from './program-keying.ts';
@@ -51,7 +50,6 @@ import {
   type ProgramAuthority,
   type ProgramRow,
   programByIdem,
-  programGrant,
   programKeyset,
   unresolvedByRef,
 } from './repo-programs.ts';
@@ -223,7 +221,7 @@ async function begin(
   const id = ctx.ids.id();
   const now = ctx.clock.now();
   const hold = await newHold(actorKeyOf(a), req, a.relay, old?.keys[0]);
-  const g = programGrant(ctx, a, [...nfcChecks(), ...keyingChecks(a)], programTables(a));
+  const g = bindGrant(ctx, a, nfcChecks());
   const row = {
     id,
     purpose: rekey ? ('rekey' as const) : ('blank' as const),
@@ -294,7 +292,7 @@ async function resume(
   const old = open.purpose === 'rekey' ? await loadRekey(ctx, open) : null;
   if (open.purpose === 'rekey' && !old) throw programError('TAG_NOT_REKEYABLE');
   const hold = await newHold(by, req, a.relay, old?.keys[0]);
-  const g = programGrant(ctx, a, [...nfcChecks(), ...keyingChecks(a)], programTables(a));
+  const g = bindGrant(ctx, a, nfcChecks());
   const expiresAt = now + HOLD_TTL_MS;
   const move = moveProgram(g, open.id, {
     from: [open.state],

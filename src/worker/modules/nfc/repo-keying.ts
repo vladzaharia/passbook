@@ -1,4 +1,5 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
+import { TAG_JOB_STARTS_PER_TAG } from '../../../shared/contracts/nfc-tag-jobs-core.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { tenantSql } from '../../platform/authority-cond.ts';
 import { all, first } from '../../platform/db.ts';
@@ -141,7 +142,7 @@ export async function keyingOfProgram(
 ): Promise<KeyingRow | null> {
   const r = await first<Raw>(
     db,
-    `SELECT ${COLUMNS} FROM nfc_tag_keying WHERE org_id = ? AND mode = ? AND program_id = ? ORDER BY started_at DESC, id DESC LIMIT 1`,
+    `SELECT ${COLUMNS} FROM nfc_tag_keying WHERE org_id = ? AND mode = ? AND program_id = ? ORDER BY (status IN ('failed', 'replaced')), started_at DESC, id DESC LIMIT 1`,
     [orgId, mode, programId],
   );
   return r && rowOf(r);
@@ -201,6 +202,11 @@ export function insertKeying(g: Grant, k: NewKeying): GrantedStatement {
         `(SELECT COUNT(*) FROM nfc_tag_keying k WHERE k.org_id = {org} AND k.mode = {mode}
            AND k.scanner_id = ? AND k.via = 'device' AND k.started_at > ?) < ?`,
         [k.scannerId, k.now - DAY_MS, KEYING_DAILY_CAP],
+      ),
+      tenantSql(
+        `(SELECT COUNT(*) FROM nfc_tag_keying k WHERE k.org_id = {org} AND k.mode = {mode}
+           AND k.job_id = ? AND k.tag_ref = ?) < ?`,
+        [k.jobId, k.tagRef, TAG_JOB_STARTS_PER_TAG],
       ),
     ],
   });
