@@ -17,7 +17,7 @@ import {
   staffMember,
   sync,
 } from './practice-test-fixtures.ts';
-import { byScanCodeStmt } from './repo-lookup.ts';
+import { byScanCodeStmt } from './repo-lookup-code.ts';
 import { kit, setupPairingAuthorityFixture } from './repo-pairing-authority-split-test-fixtures.ts';
 import { PRINT_SLOT } from './repo-practice-print.ts';
 import { key } from './test-kit.ts';
