@@ -67,10 +67,12 @@ export const COPY = {
     artTitle: 'Stamp art',
     artBody:
       'Drop a square PNG on Filled stamp. Use the practice stamp from /rehearsal/corner-coffee-stamp.png.',
+    artHint: 'Save corner-coffee-stamp.png from /rehearsal first.',
     barcodeTitle: 'Barcode',
     barcodeBody: 'Open Barcode.',
     altTitle: 'Alt text',
-    altBody: 'Alt text from is the Card number input. Open it and keep Input: Card number.',
+    altBody: 'Alt text from already shows Input: Card number. Open it and leave it.',
+    altHint: 'Click the Alt text from field, or focus it and press Enter.',
     relevanceTitle: 'Relevance',
     relevanceBody: 'Open Relevance.',
     expiryTitle: 'Expiry',

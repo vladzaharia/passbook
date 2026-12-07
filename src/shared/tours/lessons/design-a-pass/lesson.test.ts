@@ -106,8 +106,11 @@ describe('design-a-pass', () => {
     const art = (v: string) => snap({ fields: { 'dz-stamp-art': { value: v, checked: false } } });
     expect(evaluate(by('Stamp art'), art('')).ok).toBe(false);
     expect(evaluate(by('Stamp art'), art('stamps/filled.png')).ok).toBe(true);
-    expect(steps.map((s) => s.target)).toEqual(
-      expect.arrayContaining(['dz-section-barcode', 'dz-barcode-alt']),
-    );
+    const barcode = by('Barcode');
+    const alt = by('Alt text');
+    expect(evaluate(barcode, snap({})).ok).toBe(false);
+    expect(evaluate(barcode, snap({ clicked: new Set(['dz-section-barcode']) })).ok).toBe(true);
+    expect(evaluate(alt, snap({})).ok).toBe(false);
+    expect(evaluate(alt, snap({ clicked: new Set(['dz-barcode-alt']) })).ok).toBe(true);
   });
 });
