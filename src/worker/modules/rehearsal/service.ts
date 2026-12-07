@@ -27,6 +27,7 @@ import {
   practiceOfEntity,
   practiceOfPiece,
 } from './repo.ts';
+import { kitMessagesOf } from './repo-observed.ts';
 import type { PracticeScope } from './types.ts';
 
 const notFound = () => new NotFoundError('Practice item not found.', 'PRACTICE_NOT_FOUND');
@@ -249,6 +250,21 @@ export async function discardPractice(
   const rows = await practiceOf(ctx.env.DB, orgId, auth.userId, lessonId);
   const failed: PracticeDiscard['failed'] = [];
   let discarded = 0;
+  // A message the lesson never marked (the mark failed) must not keep sending. Before the kit template goes.
+  if (!lessonId || lessonId === 'send-messages') {
+    const found = await kitMessagesOf(ctx.env.DB, orgId, auth.userId);
+    const swept = [
+      ...found.broadcasts.map((id) => ({ kind: 'broadcast', id })),
+      ...found.rules.map((id) => ({ kind: 'message-rule', id })),
+    ];
+    for (const { kind, id } of swept) {
+      const code = await discardOne(scope, registry, {
+        entityKind: kind,
+        entityId: id,
+      } as PracticeRow);
+      if (code !== null) failed.push({ kind, id, reason: code });
+    }
+  }
   for (const row of rows) {
     const code = await discardOne(scope, registry, row);
     if (code === null) {

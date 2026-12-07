@@ -1,6 +1,7 @@
 import { AppError, NotFoundError } from '../../../platform/errors.ts';
 import { deleteRule, requireRule } from '../../message-rules/service.ts';
 import { tenantAuthorityOf } from '../../passes/http.ts';
+import { reachesOnlyKit } from '../kit-support.ts';
 import type { PracticeKind, PracticeScope } from '../types.ts';
 
 const notFound = () => new NotFoundError('Practice item not found.', 'PRACTICE_NOT_FOUND');
@@ -22,6 +23,7 @@ export const practiceKind: PracticeKind = {
   async verify(scope, id) {
     await tenantAuthorityOf(scope.ctx, scope.auth, scope.orgId, 'messages:manage');
     const row = await testRule(scope, id);
+    await reachesOnlyKit(scope, JSON.parse(row.template_ids) as string[]);
     return {
       createdAt: row.created_at,
       createdBy: row.created_by_type === 'user' ? row.created_by_id : null,

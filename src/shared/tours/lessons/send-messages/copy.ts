@@ -13,7 +13,8 @@ export const COPY = {
     newTitle: 'New message',
     newBody: 'Press New message.',
     audienceTitle: 'Audience',
-    audienceBody: 'Under Templates, tick Corner Coffee card. Only Practice passes are in it.',
+    audienceBody:
+      'Under Templates, tick only your Corner Coffee card. A message to any other template does not count.',
     quickTitle: 'A quick message',
     quickBody: `Press ${doors} under Content.`,
     sendTitle: 'Send now',
@@ -44,7 +45,7 @@ export const COPY = {
     newTitle: 'New message',
     newBody: 'Press New message.',
     audienceTitle: 'Audience',
-    audienceBody: 'Tick Corner Coffee card.',
+    audienceBody: 'Tick only your Corner Coffee card.',
     kindTitle: 'Field change',
     kindBody: 'Set Type to Field change, then pick a field and a new value.',
     whenTitle: 'Schedule',

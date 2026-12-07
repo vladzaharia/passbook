@@ -56,6 +56,12 @@ async function setup(lessonId: string, start = true) {
     expect(started.status).toBe(200);
     h.clock.set(h.clock.now() + 1000);
   }
+  await run(
+    h.env.DB,
+    `INSERT INTO rehearsal_practice (org_id, user_id, lesson_id, piece, entity_kind, entity_id, created_at)
+     VALUES (?, ?, ?, 'template', 'template', 'kt', ?)`,
+    [org.id, user.id, lessonId, h.clock.now()],
+  );
   return { org, user, test };
 }
 type Ctx = Awaited<ReturnType<typeof setup>>;
@@ -103,12 +109,21 @@ const broadcast = (
   state: string,
   by: string,
   at = h.clock.now(),
+  templateIds: string[] = ['kt'],
 ) =>
   run(
     h.env.DB,
     `INSERT INTO broadcasts (id, org_id, mode, kind, name, state, target, patch, created_by_type, created_by_id, created_at)
-     VALUES (?, ?, 'test', ?, 'Practice', ?, '{"templateIds":["t1"]}', '{"message":"m"}', 'user', ?, ?)`,
-    [id, c.org.id, kind, state, by, at],
+     VALUES (?, ?, 'test', ?, 'Practice', ?, ?, '{"message":"m"}', 'user', ?, ?)`,
+    [id, c.org.id, kind, state, JSON.stringify({ templateIds }), by, at],
+  );
+
+const rule = (c: Ctx, id: string, templateIds: string[] = ['kt']) =>
+  run(
+    h.env.DB,
+    `INSERT INTO message_rules (id, org_id, mode, name, state, template_ids, anchor_kind, offset_amount, offset_unit, offset_when, time_zone, message, created_by_type, created_by_id, created_at, edited_at)
+     VALUES (?, ?, 'test', 'R', 'on', ?, 'last_scan', 1, 'day', 'after', 'America/Los_Angeles', 'm', 'user', ?, ?, ?)`,
+    [id, c.org.id, JSON.stringify(templateIds), c.user.id, h.clock.now(), h.clock.now()],
   );
 
 describe('observed pass actions', () => {
@@ -162,18 +177,51 @@ describe('observed messages', () => {
     await broadcast(c, 'b-mine', 'message', 'sent', c.user.id);
     await broadcast(c, 'b-old', 'message', 'sent', c.user.id, h.clock.now() - 5000);
     await broadcast(c, 'b-other', 'message', 'sent', 'someone-else');
-    await run(
-      h.env.DB,
-      `INSERT INTO message_rules (id, org_id, mode, name, state, template_ids, anchor_kind, anchor_input, offset_amount, offset_unit, offset_when, time_zone, message, created_by_type, created_by_id, created_at, edited_at)
-       VALUES ('r-mine', ?, 'test', 'R', 'on', '[]', 'input', 'expiry', 1, 'day', 'before', 'America/Los_Angeles', 'm', 'user', ?, ?, ?)`,
-      [c.org.id, c.user.id, h.clock.now(), h.clock.now()],
-    );
+    await rule(c, 'r-mine');
     expect(await items(c, MSG_LESSON, 'broadcast')).toEqual([
       expect.objectContaining({ id: 'b-mine', type: 'message', state: 'sent' }),
     ]);
     expect(await items(c, MSG_LESSON, 'message-rule')).toEqual([
       expect.objectContaining({ id: 'r-mine', type: 'rule', state: 'on' }),
     ]);
+  });
+});
+
+describe('observed messages need the learner own template', () => {
+  const mark = (c: Ctx, kind: string, id: string) =>
+    h.call(`/api/v1/practice/items?orgId=${c.org.id}`, {
+      method: 'POST',
+      headers: c.test,
+      json: { lessonId: MSG_LESSON, kind, id },
+    });
+
+  it('does not tick or mark a message to a colleague template or a real Test template', async () => {
+    const c = await setup(MSG_LESSON);
+    await broadcast(c, 'b-colleague', 'message', 'sent', c.user.id, h.clock.now(), [
+      'colleague-kit',
+    ]);
+    await broadcast(c, 'b-real', 'message', 'sent', c.user.id, h.clock.now(), ['kt', 'real-test']);
+    await broadcast(c, 'b-none', 'message', 'sent', c.user.id, h.clock.now(), []);
+    await rule(c, 'r-real', ['real-test']);
+    expect(await items(c, MSG_LESSON, 'broadcast')).toEqual([]);
+    expect(await items(c, MSG_LESSON, 'message-rule')).toEqual([]);
+    for (const [kind, id] of [
+      ['broadcast', 'b-colleague'],
+      ['broadcast', 'b-real'],
+      ['broadcast', 'b-none'],
+      ['message-rule', 'r-real'],
+    ] as const)
+      await expectProblem(await mark(c, kind, id), 404, 'PRACTICE_NOT_FOUND');
+  });
+
+  it('does not count rule test-sends, retries or child rows as sends', async () => {
+    const c = await setup(MSG_LESSON);
+    await broadcast(c, 'b-own', 'message', 'sent', c.user.id);
+    for (const col of ['rule_id', 'parent_id', 'retry_of']) {
+      await broadcast(c, `b-${col}`, 'message', 'sent', c.user.id);
+      await run(h.env.DB, `UPDATE broadcasts SET ${col} = 'x' WHERE id = ?`, [`b-${col}`]);
+    }
+    expect((await items(c, MSG_LESSON, 'broadcast')).map((i) => i.id)).toEqual(['b-own']);
   });
 });
 
@@ -225,15 +273,25 @@ describe('practice message kinds', () => {
 
   it('deletes a practice automatic message on discard', async () => {
     const c = await setup(MSG_LESSON);
-    await run(
-      h.env.DB,
-      `INSERT INTO message_rules (id, org_id, mode, name, state, template_ids, anchor_kind, offset_amount, offset_unit, offset_when, time_zone, message, created_by_type, created_by_id, created_at, edited_at)
-       VALUES ('r1', ?, 'test', 'R', 'on', '[]', 'last_scan', 1, 'day', 'after', 'America/Los_Angeles', 'm', 'user', ?, ?, ?)`,
-      [c.org.id, c.user.id, h.clock.now(), h.clock.now()],
-    );
+    await rule(c, 'r1');
     expect((await mark(c, 'message-rule', 'r1')).status).toBe(200);
     expect(await discard(c)).toEqual({ discarded: 1, failed: [] });
     expect(await state('message_rules', 'r1')).toBeUndefined();
+  });
+
+  it('discard stops an unmarked draft, scheduled message and rule to the kit template, not others', async () => {
+    const c = await setup(MSG_LESSON);
+    await broadcast(c, 'b-unmarked', 'message', 'scheduled', c.user.id);
+    await broadcast(c, 'b-elsewhere-tpl', 'message', 'draft', c.user.id, h.clock.now(), [
+      'real-test',
+    ]);
+    await rule(c, 'r-unmarked');
+    await rule(c, 'r-real', ['real-test']);
+    await discard(c);
+    expect(await state('broadcasts', 'b-unmarked')).toBe('cancelled');
+    expect(await state('broadcasts', 'b-elsewhere-tpl')).toBe('draft');
+    expect(await state('message_rules', 'r-unmarked')).toBeUndefined();
+    expect(await state('message_rules', 'r-real')).toBe('on');
   });
 
   it('does not find a Live message or another organization one', async () => {

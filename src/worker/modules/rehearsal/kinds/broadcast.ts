@@ -2,6 +2,7 @@ import { AppError, NotFoundError } from '../../../platform/errors.ts';
 import { requireBroadcast } from '../../broadcasts/guards.ts';
 import { cancelBroadcast } from '../../broadcasts/service.ts';
 import { tenantAuthorityOf } from '../../passes/http.ts';
+import { reachesOnlyKit } from '../kit-support.ts';
 import type { PracticeKind, PracticeScope } from '../types.ts';
 
 const notFound = () => new NotFoundError('Practice item not found.', 'PRACTICE_NOT_FOUND');
@@ -31,6 +32,8 @@ export const practiceKind: PracticeKind = {
   async verify(scope, id) {
     await tenantAuthorityOf(scope.ctx, scope.auth, scope.orgId, 'messages:manage');
     const row = await testMessage(scope, id);
+    const target = JSON.parse(row.target) as { templateIds?: string[]; passIds?: string[] };
+    await reachesOnlyKit(scope, target.templateIds ?? [], target.passIds ?? []);
     return {
       createdAt: row.created_at,
       createdBy: row.created_by_type === 'user' ? row.created_by_id : null,

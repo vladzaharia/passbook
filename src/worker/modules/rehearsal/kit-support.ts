@@ -29,3 +29,27 @@ export async function kitTemplateId(scope: PracticeScope): Promise<string> {
     throw new NotFoundError('Make the practice template first.', 'PRACTICE_NOT_FOUND');
   return id;
 }
+
+/**
+ * A message may be practice only if it reaches the person's own kit template and no single pass, so a
+ * colleague's template or the org's real Test template never counts or gets marked.
+ */
+export async function reachesOnlyKit(
+  scope: PracticeScope,
+  templateIds: readonly string[],
+  passIds: readonly string[] = [],
+): Promise<void> {
+  const kit = await practiceOfPiece(
+    scope.ctx.env.DB,
+    scope.orgId,
+    scope.auth.userId,
+    KIT_TEMPLATE_PIECE,
+  );
+  if (
+    !kit ||
+    passIds.length > 0 ||
+    templateIds.length === 0 ||
+    templateIds.some((t) => t !== kit.entityId)
+  )
+    throw new NotFoundError('Practice item not found.', 'PRACTICE_NOT_FOUND');
+}
