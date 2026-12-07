@@ -51,6 +51,7 @@ register(
     codes: [
       'IDP_DRY_RUN',
       'IDP_UNAVAILABLE',
+      'ACCESS_REQUEST_NOT_PENDING',
       'PLATFORM_INVITE_PENDING',
       'PROVISION_ORG_NOT_FOUND',
       'PROVISION_ORG_PERSONAL',

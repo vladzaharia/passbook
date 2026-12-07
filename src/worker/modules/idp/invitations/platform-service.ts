@@ -18,6 +18,12 @@ import type { ServiceContext } from '../../../platform/service-context.ts';
 import { recordAudit } from '../../audit/service.ts';
 import { createEmailBindingMailer } from '../../delivery/mailer.ts';
 import { userName } from '../../orgs/repo-members.ts';
+import {
+  assertRequestPending,
+  markInvitedStmts,
+  requestBlocked,
+} from '../../access-requests/links.ts';
+import { notPending } from '../../access-requests/errors.ts';
 import { auditActorOf } from '../actor.ts';
 import { liveAdminGrant } from '../repo-platform-admin.ts';
 import { platformInvitationEmail } from './platform-email.ts';
@@ -130,6 +136,7 @@ async function issue(
         now,
         expires: now + TTL,
         claimUntil: now + TTL + DAY,
+        accessRequestId: input.accessRequestId,
       },
       {
         ...auditActorOf(actor),
@@ -138,10 +145,21 @@ async function issue(
         targetId: id,
         detail: detailOf(op, input, prepared),
       },
+      input.accessRequestId
+        ? markInvitedStmts(ctx, {
+            requestId: input.accessRequestId,
+            invitationId: id,
+            now,
+            actor: auditActorOf(actor),
+          })
+        : [],
     );
   } catch (error) {
     await undoAll();
-    throw (await secondOpen(db, input.email, now, error)) ? pending() : error;
+    if (await secondOpen(db, input.email, now, error)) throw pending();
+    if (input.accessRequestId && (await requestBlocked(db, input.accessRequestId, now)))
+      throw notPending();
+    throw error;
   }
   const shownAt = Math.max(headAt, 0);
   const shown = prepared[shownAt] ? { p: prepared[shownAt], o: input.orgs[shownAt] } : null;
@@ -215,6 +233,7 @@ export async function createPlatformInvitation(
   await assertGroupsKnown(ctx, input.groups);
   const orgNames: (string | null)[] = [];
   for (const [i, o] of input.orgs.entries()) orgNames.push(await checkOrgAt(ctx, actor, o, i));
+  if (input.accessRequestId) await assertRequestPending(ctx, input.accessRequestId);
   if (await openPlatformFor(ctx.env.DB, input.email, ctx.clock.now())) throw pending();
   await checkProvisionRate(ctx, actor, input.orgs.filter((o) => o.mode === 'new').length);
   return issue(ctx, actor, 'create', {
@@ -226,6 +245,7 @@ export async function createPlatformInvitation(
     platformAdmin: input.platformAdmin,
     orgs: input.orgs,
     orgNames,
+    accessRequestId: input.accessRequestId ?? null,
   });
 }
 
@@ -262,6 +282,7 @@ export async function resendPlatformInvitation(
     platformAdmin: invite.platformAdmin,
     orgs,
     orgNames,
+    accessRequestId: old.access_request_id,
   });
 }
 

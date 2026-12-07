@@ -156,6 +156,7 @@ export interface NewPlatform {
   expires: number;
   /** The window to finish after a setup or claim starts here, a day past `expires`. */
   claimUntil: number;
+  accessRequestId?: string | null;
 }
 
 /**
@@ -166,6 +167,7 @@ export async function insertPlatform(
   ctx: ServiceContext,
   n: NewPlatform,
   audit: AuditEntry,
+  extra: D1PreparedStatement[] = [],
 ): Promise<void> {
   const db = ctx.env.DB;
   const open = openFor(n.email, n.id, n.now);
@@ -173,8 +175,8 @@ export async function insertPlatform(
     stmt(
       db,
       `INSERT INTO platform_invitations (id, email, token_hash, groups, developer, personal, platform_admin, name,
-         org_invitation_id, new_org, org_staff, more_orgs, created_by_user, created_by_key, created_at, expires_at, claim_until)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         org_invitation_id, new_org, org_staff, more_orgs, created_by_user, created_by_key, created_at, expires_at, claim_until, access_request_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         n.id,
         n.email,
@@ -193,10 +195,12 @@ export async function insertPlatform(
         n.now,
         n.expires,
         n.claimUntil,
+        n.accessRequestId ?? null,
       ],
     ),
     auditStmt(db, ctx, audit),
     stmt(db, `SELECT json('{') WHERE EXISTS (${open.sql})`, open.params),
+    ...extra,
   ]);
 }
 
