@@ -11,6 +11,9 @@ const boxOf = (el: Element): Box => {
   return { left: r.left, top: r.top, width: r.width, height: r.height };
 };
 
+export const STAFF_FROM = '.scan-checking-slot .chk-mark';
+export const STAFF_TO = '[data-testid="scan-sheet"], .scan-result';
+
 /**
  * The verdict takes over from the indicator at frame 0: the result is already on screen, and a ghost outline
  * grows from the ticket's rect to the result's rect while it fades. Reduced motion: no ghost, the result
@@ -18,14 +21,14 @@ const boxOf = (el: Element): Box => {
  */
 export function CheckingHandoff({
   active,
-  mark = '.scan-checking-slot .chk-mark',
-  target = '[data-testid="scan-sheet"], .scan-result',
+  from: fromSelector = STAFF_FROM,
+  to: toSelector = STAFF_TO,
 }: {
   active: boolean;
-  /** Selector of the ticket's mark; the scanner's slot by default. */
-  mark?: string;
-  /** Selector of the verdict the ghost grows toward. */
-  target?: string;
+  /** The ticket's mark; defaults to the staff slot's. */
+  from?: string;
+  /** The result that takes over; defaults to the staff result. */
+  to?: string;
 }) {
   const last = useRef<Box | null>(null);
   const was = useRef(false);
@@ -35,8 +38,8 @@ export function CheckingHandoff({
   // Every commit: while checking, remember the ticket's rect; on the commit that ends it, measure the result.
   useLayoutEffect(() => {
     if (active) {
-      const el = document.querySelector(mark);
-      if (el) last.current = boxOf(el);
+      const mark = document.querySelector(fromSelector);
+      if (mark) last.current = boxOf(mark);
       was.current = true;
       return;
     }
@@ -44,10 +47,10 @@ export function CheckingHandoff({
     was.current = false;
     const from = last.current;
     last.current = null;
-    const to = document.querySelector(target);
-    if (!from || !to || prefersReducedMotion()) return;
+    const target = document.querySelector(toSelector);
+    if (!from || !target || prefersReducedMotion()) return;
     if (typeof Element.prototype.animate !== 'function') return;
-    setRun({ from, to: boxOf(to) });
+    setRun({ from, to: boxOf(target) });
   });
 
   useLayoutEffect(() => {
