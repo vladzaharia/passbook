@@ -4,6 +4,7 @@ import type { ScanManifest } from '../../../passkit/types.ts';
 import { KioskConfigSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import { ACCEPTED_PASS_CAP, ScreenInfoSchema } from '../../../shared/contracts/scan-screen.ts';
 import { createApp } from '../../app.ts';
+import { keyedDigest } from '../../platform/crypto.ts';
 import { run } from '../../platform/db.ts';
 import * as builder from '../passes/builder.ts';
 import { createScannerStore } from '../scan/auth-store.ts';
@@ -97,6 +98,20 @@ describe('KioskConfig.screen', () => {
     expect(again?.rev).toBe(first1?.rev);
     expect(other?.passes[0]?.key).not.toBe(first1?.passes[0]?.key);
     expect(other?.rev).not.toBe(first1?.rev);
+  });
+
+  it('hashes a body without LiveCode to the rev it had before the mark existed', async () => {
+    const k = await pairKiosk(kit, templateId);
+    await beat(k.headers);
+    const { text } = await configOf(k.headers);
+    const { rev, ...body } = JSON.parse(text).screen;
+    expect(body.liveCodeMark).toBe(false);
+    // The wire fills the default in; the rev is of the body as built, with no key when false.
+    delete body.liveCodeMark;
+    const expected = (
+      await keyedDigest(kit.env, 'kiosk.screen-rev.v1', JSON.stringify(body))
+    ).slice(0, 16);
+    expect(rev).toBe(expected);
   });
 
   it('drops an archived template and caps the list at 12 with the rest in more', async () => {
