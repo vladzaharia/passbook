@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { ScanDisplayDocSchema } from '../../passkit/template/scan-display/schema.ts';
 import { usableVerdictWord } from '../verdict-words.ts';
 import { ScannerSettingsSchema, ScannerSettingsWriteSchema } from './scan.ts';
@@ -7,6 +8,7 @@ import {
   CustomerDisplaySettingsSchema,
   MARQUEE_PRESETS,
   omitRoutingSettings,
+  RETIRED_V4_MESSAGE,
   ScreenModuleSchema,
   SessionVerdictReadSchema,
   SessionVerdictSchema,
@@ -18,6 +20,7 @@ import {
   ReportedScanDeviceCapabilitiesSchema,
   ScanDeviceCapabilitiesSchema,
 } from './scan-device.ts';
+import { ScanDeviceOverridesWriteSchema } from './scanning-device-overrides-write.ts';
 import { ScanDeviceOverridesSchema, SessionCustomerSettingsSchema } from './scanning-sessions.ts';
 
 const ok = (schema: { safeParse: (v: unknown) => { success: boolean } }, value: unknown) =>
@@ -160,19 +163,65 @@ describe('verdict settings', () => {
       false,
     );
   });
-  it('refuses the retired V4 style, layout and split sides on write', () => {
-    expect(ok(VerdictSettingsSchema, { style: 'v4' })).toBe(false);
-    expect(ok(VerdictSettingsSchema, { layout: 'split' })).toBe(false);
-    expect(
-      ok(VerdictSettingsSchema, { split: { go: 'left', desk: 'right', words: ['a', 'b'] } }),
-    ).toBe(false);
+  it('refuses the retired V4 style, layout and split sides on write with one stable issue', () => {
+    for (const [doc, key] of [
+      [{ style: 'v4' }, 'style'],
+      [{ layout: 'split' }, 'layout'],
+      [{ split: { go: 'left', desk: 'right', words: ['a', 'b'] } }, 'split'],
+    ] as const) {
+      const result = VerdictSettingsSchema.safeParse(doc);
+      expect(result.success).toBe(false);
+      const issue = result.error?.issues[0];
+      expect(issue).toMatchObject({ code: 'custom', message: RETIRED_V4_MESSAGE, path: [key] });
+    }
+    expect(RETIRED_V4_MESSAGE).toBe("Verdict style v4 is retired; use v3 with routeStyle 'rail'.");
   });
-  it('takes a route style and defaults a missing one to the arrow', () => {
+  it('takes a route style and leaves a missing one absent', () => {
     expect(ok(VerdictSettingsSchema, { routeStyle: 'rail' })).toBe(true);
     expect(ok(VerdictSettingsSchema, { routeStyle: 'edge' })).toBe(false);
-    expect(VerdictSettingsSchema.parse({}).routeStyle).toBe('arrow');
-    expect(VerdictSettingsReadSchema.parse({ style: 'v3' }).routeStyle).toBe('arrow');
+    expect(VerdictSettingsSchema.parse({}).routeStyle).toBeUndefined();
+    expect(VerdictSettingsSchema.parse({ style: 'v3' })).not.toHaveProperty('routeStyle');
+    expect(VerdictSettingsReadSchema.parse({ style: 'v3' }).routeStyle).toBeUndefined();
     expect(VerdictSettingsReadSchema.parse({ routeStyle: 'rail' }).routeStyle).toBe('rail');
+  });
+  it('a write without routeStyle does not override a stored rail', () => {
+    const stored = { routeStyle: 'rail', route: { arrow: 'left' } } as const;
+    const write = VerdictSettingsSchema.parse({ style: 'v3', fill: 'sheet' });
+    expect({ ...stored, ...write }.routeStyle).toBe('rail');
+    const override = ScanDeviceOverridesWriteSchema.parse({
+      display: { customer: { verdict: { fill: 'sheet' } } },
+    });
+    expect(JSON.stringify(override)).not.toContain('routeStyle');
+  });
+  it('a V4 lookalike on another style is not migrated', () => {
+    const parsed = VerdictSettingsReadSchema.parse({
+      style: 'v3',
+      split: { go: 'left', desk: 'right', words: ['a', 'b'] },
+    });
+    expect(parsed).toEqual({ style: 'v3' });
+    expect(VerdictSettingsReadSchema.parse({ fill: 'wash' })).toEqual({ fill: 'wash' });
+  });
+  it('maps every split side and ignores an inherited key', () => {
+    const read = (go: string, desk: string) =>
+      VerdictSettingsReadSchema.parse({ style: 'v4', split: { go, desk, words: ['a', 'b'] } });
+    expect(read('top', 'bottom')).toMatchObject({ route: { arrow: 'ahead' }, deskRoute: 'back' });
+    expect(read('left', 'right')).toMatchObject({ route: { arrow: 'left' }, deskRoute: 'right' });
+    const odd = read('constructor', '__proto__');
+    expect(odd).toMatchObject({ style: 'v3', routeStyle: 'rail' });
+    expect(odd).not.toHaveProperty('route');
+    expect(odd).not.toHaveProperty('deskRoute');
+  });
+  it('an old client schema still reads a V3 rail payload', () => {
+    const oldClient = z.object({
+      style: z.enum(['v1', 'v2', 'v3']),
+      route: z.object({ arrow: z.enum(['left', 'right', 'ahead', 'back']) }).optional(),
+    });
+    const payload = VerdictSettingsReadSchema.parse({
+      style: 'v3',
+      routeStyle: 'rail',
+      route: { arrow: 'right' },
+    });
+    expect(oldClient.parse(payload)).toEqual({ style: 'v3', route: { arrow: 'right' } });
   });
   it('reads a saved V4 as V3 and keeps its route', () => {
     const parsed = VerdictSettingsReadSchema.parse({

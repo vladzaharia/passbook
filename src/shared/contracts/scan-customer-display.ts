@@ -8,6 +8,7 @@ import {
   VerdictGlyphGoSchema,
 } from './scan-customer.ts';
 import { lintSubLines, lintVerdictWords } from './scan-customer-display-lint.ts';
+import { asRecord, isRetiredV4, migrateRetiredV4 } from './scan-customer-display-migrate.ts';
 import { ScreenShaSchema } from './scan-screen.ts';
 
 /**
@@ -154,8 +155,8 @@ function verdictSettings(write: boolean) {
     caps: z.boolean(),
     /** This screen's lane, in the guest's frame: the arrow V3 shows on a go and the lane name under it. */
     route: object(write, { arrow: RouteSchema, lane: LaneSchema.optional() }),
-    /** How a route shows: `arrow` is one arrow in the glyph seat; `rail` lights the route's edge and keeps one message. */
-    routeStyle: z.enum(ROUTE_STYLES).default('arrow'),
+    /** How a route shows: `arrow` is one arrow in the glyph seat; `rail` lights the route's edge and keeps one message. Absent means the arrow; it stays absent so a partial write keeps a stored rail. `route` and `routeStyle` apply to the whole screen, ahead of the per-page `routes` rules. */
+    routeStyle: z.enum(ROUTE_STYLES),
     slots: slotsOf(write, word),
     /** First match wins, at most 8. Resolved server-side; the screen gets only `route` and `lane`. */
     routes: z.array(routeRuleOf(write)).max(8),
@@ -180,35 +181,18 @@ function verdictSettings(write: boolean) {
     }
   });
 }
-export const VerdictSettingsSchema = verdictSettings(true);
-
-const SIDE_ROUTE: Record<string, z.infer<typeof RouteSchema>> = {
-  left: 'left',
-  right: 'right',
-  top: 'ahead',
-  bottom: 'back',
-};
-const asRecord = (value: unknown): Record<string, unknown> | null =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null;
-/** A saved V4 (style `v4`, layout `split`, `split` sides) reads as V3 with the rail, the closest to its lit side: its go side becomes the route. */
-function migrateRetiredV4(value: unknown): unknown {
+export const RETIRED_V4_MESSAGE = "Verdict style v4 is retired; use v3 with routeStyle 'rail'.";
+/** A write names V4 in its style, layout or split key: one fixed issue, not an enum miss. */
+export const VerdictSettingsSchema = z.preprocess((value, ctx) => {
   const stored = asRecord(value);
-  if (!stored) return value;
-  const { split, ...rest } = stored;
-  const wasV4 = stored.style === 'v4' || stored.layout === 'split' || split !== undefined;
-  if (!wasV4) return value;
-  if (rest.style === 'v4') rest.style = 'v3';
-  if (rest.layout === 'split') rest.layout = 'arrow-hero';
-  if (rest.routeStyle === undefined) rest.routeStyle = 'rail';
-  const sides = asRecord(split);
-  const go = typeof sides?.go === 'string' ? SIDE_ROUTE[sides.go] : undefined;
-  const desk = typeof sides?.desk === 'string' ? SIDE_ROUTE[sides.desk] : undefined;
-  if (go && rest.route === undefined) rest.route = { arrow: go };
-  if (desk && rest.deskRoute === undefined) rest.deskRoute = desk;
-  return rest;
-}
+  if (stored && (isRetiredV4(stored) || 'split' in stored)) {
+    const key = stored.style === 'v4' ? 'style' : stored.layout === 'split' ? 'layout' : 'split';
+    ctx.issues.push({ code: 'custom', input: value, path: [key], message: RETIRED_V4_MESSAGE });
+    return z.NEVER;
+  }
+  return value;
+}, verdictSettings(true));
+
 /** What a stored row or a client reads: the same fields, unlinted, so a later-banned word is kept. */
 export const VerdictSettingsReadSchema = z.preprocess(migrateRetiredV4, verdictSettings(false));
 export type VerdictSettings = z.infer<typeof VerdictSettingsSchema>;
