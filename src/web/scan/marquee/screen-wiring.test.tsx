@@ -32,17 +32,22 @@ describe('screenModules', () => {
     const c = draw(
       screenModules(
         settings([
-          on('message', { text: 'Last', position: 'end' }),
+          on('howto', { position: 'end' }),
           on('hours'),
-          on('help'),
+          on('accepted', { show: 'tiles' }),
           on('message', { text: 'First', position: 'start' }),
         ]),
         info,
       ),
     );
-    const text = c.textContent ?? '';
-    expect(text.indexOf('First')).toBeLessThan(text.indexOf('Last'));
-    expect(c.querySelectorAll('.sm-stack > *').length).toBeLessThanOrEqual(3);
+    const kids = [...c.querySelectorAll('.sm-stack > *')];
+    expect(kids[0]?.textContent).toContain('First');
+    expect(kids.at(-1)?.classList.contains('sm-how')).toBe(true);
+    expect(kids).toHaveLength(3);
+  });
+  it('draws no empty tile: no media, no ways', () => {
+    const none = { ...info, media: [], ways: [] } as typeof info;
+    expect(screenModules(settings([on('accepted'), on('howto')]), none)).toBeUndefined();
   });
   it('shows pass art only for show art', () => {
     const withPass = {

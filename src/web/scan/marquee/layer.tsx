@@ -46,13 +46,19 @@ export function Layer({
   const nfc = c.nfc ?? false;
   // The cue is the content the preset's cue slot waits for; every preset draws it there.
   // The seal draws only on a verified entry, in the verdict group (Extras), never on a hold or pause.
-  const sealed = c.seal === true && slot.kind === 'in' && !paused;
+  const sealed =
+    c.seal === true &&
+    !paused &&
+    (slot.kind === 'in' || slot.kind === 'out' || (slot.kind === 'review' && !!c.draft));
+  // The cue drops its words only where the preset draws the modules slot beside it.
+  const bare =
+    c.howto === true && (c.preset === 'greeting' || c.preset === 'split' || c.preset === 'desk');
   const content: LayerContent = {
     ...(idle && !paused
       ? {
           ...c,
           title: welcomeOf(nfc, c.title),
-          cue: c.cue ?? <Cue edge={edge} nfc={nfc} bare={c.howto === true} />,
+          cue: c.cue ?? <Cue edge={edge} nfc={nfc} bare={bare} />,
         }
       : c),
     seal: sealed,

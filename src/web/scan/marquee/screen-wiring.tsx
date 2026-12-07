@@ -37,6 +37,7 @@ function ordered(settings: CustomerDisplaySettings): Module[] {
 function tile(m: Module, info: Info, edge: ReaderEdge | undefined): ReactNode {
   switch (m.kind) {
     case 'accepted':
+      if (info.media.length === 0) return null;
       return (
         <AcceptedHere
           key={m.kind}
@@ -48,6 +49,7 @@ function tile(m: Module, info: Info, edge: ReaderEdge | undefined): ReactNode {
         />
       );
     case 'howto':
+      if (info.ways.length === 0) return null;
       return (
         <HowToScan
           key={m.kind}

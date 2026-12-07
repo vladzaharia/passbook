@@ -13,7 +13,7 @@ describe('the LiveCode seal', () => {
     const c = show({ tone: 'accepted', seal: true });
     const s = seal(c);
     expect(s).not.toBeNull();
-    expect(s?.textContent).toBe('LiveCode');
+    expect(s?.textContent).toContain('LiveCode');
     expect(s?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
   });
   it('sits in the verdict group, after the validity line, not as a free-floating mark', () => {
@@ -21,6 +21,36 @@ describe('the LiveCode seal', () => {
     const s = seal(c);
     expect(s?.closest('.bdy')).not.toBeNull();
     expect(s?.previousElementSibling?.textContent).toBe('Good until 10 PM');
+  });
+  it('draws on a checkout and on a review with a draft, only when on', () => {
+    expect(seal(show({ tone: 'checkedOut', seal: true }))).not.toBeNull();
+    expect(seal(show({ tone: 'checkedOut', seal: false }))).toBeNull();
+    const draft = { label: 'Amount', value: '12' };
+    expect(seal(show({ tone: 'review', draft, seal: true }))).not.toBeNull();
+    expect(seal(show({ tone: 'review', draft, seal: false }))).toBeNull();
+    expect(seal(show({ tone: 'review', seal: true }))).toBeNull();
+  });
+  it.each(['greeting', 'split', 'desk', 'line', 'strip', 'frame'] as const)(
+    'draws on a checkout and a review on %s only where its body carries it',
+    (preset) => {
+      const out = seal(show({ tone: 'checkedOut', seal: true, preset }));
+      const rv = seal(
+        show({ tone: 'review', draft: { label: 'A', value: '1' }, seal: true, preset }),
+      );
+      if (preset === 'greeting' || preset === 'split' || preset === 'desk') {
+        expect(out).not.toBeNull();
+        expect(rv).not.toBeNull();
+      }
+    },
+  );
+  it('keeps the bare word out of the live region and says Verified by LiveCode', () => {
+    const s = seal(show({ tone: 'accepted', seal: true }));
+    expect(s?.querySelector('.mq-seal-word')?.getAttribute('aria-hidden')).toBe('true');
+    expect(s?.querySelector('.sr-only')?.textContent).toBe('Verified by LiveCode');
+  });
+  it('comes after the stamps', () => {
+    const s = seal(show({ tone: 'accepted', seal: true, progress: { n: 1, goal: 3 } }));
+    expect(s?.previousElementSibling?.classList.contains('pg')).toBe(true);
   });
   it('is absent when the seal is off or unset', () => {
     expect(seal(show({ tone: 'accepted', seal: false }))).toBeNull();

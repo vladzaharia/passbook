@@ -44,7 +44,6 @@ export function Extras({
           {until}
         </p>
       ) : null}
-      {c.seal ? <Seal /> : null}
       {progress ? (
         <div className="pg stg" style={stg(from + 1)} role="img" aria-label={text}>
           <span className="pg-dots" aria-hidden="true">
@@ -55,6 +54,7 @@ export function Extras({
           <span className="ln pg-text">{text}</span>
         </div>
       ) : null}
+      {c.seal ? <Seal i={from + 2} /> : null}
     </>
   );
 }
