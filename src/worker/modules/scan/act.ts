@@ -242,9 +242,10 @@ async function actOnce(
       | { id?: unknown; at?: unknown }
       | undefined;
     const found = plan.finish(results.slice(0, plan.stmts.length));
-    const candidates = plan.rolling
+    const door = plan.rolling
       ? await verifyDoorRolling(ctx, actor, plan.rolling, results, found)
-      : found;
+      : { candidates: found, live: undefined };
+    const { candidates } = door;
     if (plan.capacityStmt) rememberHistoryCapacities(candidates, results[plan.stmts.length]);
     const overrideIndex = plan.stmts.length + (plan.capacityStmt ? 1 : 0);
     const collisionIndex = overrideIndex + (overrideQuery ? 1 : 0) + (req.approval ? 1 : 0);
@@ -285,6 +286,7 @@ async function actOnce(
       overrideQuery ? results[overrideIndex] : undefined,
       req.approval ? results[overrideIndex + (overrideQuery ? 1 : 0)] : undefined,
       spec,
+      door.live,
     );
   } catch (error) {
     if (error instanceof FastClaimDenied) throw error;

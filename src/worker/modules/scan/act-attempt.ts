@@ -1,6 +1,7 @@
 import type { ScanReason } from '../../../shared/contracts/scan.ts';
 import type { ResolvedScanAction } from '../../../shared/scan-defaults.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { type SeenRead, withCodeFacts } from './accepted.ts';
 import { accessGateStop, waiveOf } from './access.ts';
 import { executeApprovedAction } from './act-approval.ts';
 import { stoppedAuditPass, stoppedPassFence } from './act-attempt-audit.ts';
@@ -54,6 +55,47 @@ export async function attempt(
   approver: readonly PinStaffSnapshot[],
   onFailureCommitted: () => void,
   spec: SpecReads | null = null,
+  live?: 'verified' | 'stale',
+): Promise<ScanEvaluation> {
+  const seen: SeenRead = {};
+  return withCodeFacts(
+    await attemptRead(
+      ctx,
+      actor,
+      req,
+      scanId,
+      claimAt,
+      requestHash,
+      credentials,
+      candidates,
+      undoWindow,
+      capturedOverride,
+      approver,
+      onFailureCommitted,
+      spec,
+      live,
+      seen,
+    ),
+    seen,
+  );
+}
+
+async function attemptRead(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  req: ActRequest,
+  scanId: string,
+  claimAt: number,
+  requestHash: string,
+  credentials: CredentialTombstoneSnapshot,
+  candidates: Candidate[] | null,
+  undoWindow: number,
+  capturedOverride: Override | null,
+  approver: readonly PinStaffSnapshot[],
+  onFailureCommitted: () => void,
+  spec: SpecReads | null,
+  live: 'verified' | 'stale' | undefined,
+  seen: SeenRead,
 ): Promise<ScanEvaluation> {
   const authorityActor = actor;
   const ownedClaim = claimOf(ctx, authorityActor, req, scanId, requestHash);
@@ -97,7 +139,8 @@ export async function attempt(
     },
     credentials,
     {
-      candidateRead: { candidates },
+      candidateRead: { candidates, ...(live ? { live } : {}) },
+      seen,
       prepareReads: reads.prepare,
       admits: (found) => admitsCheckIn(actor, found, req),
       commitsExit: (found) => commitsExit(actor, found, req),
@@ -193,7 +236,10 @@ export async function attempt(
       outcome: await finishStop(
         {
           ...stopFor(action),
-          countMiss: evaluated.reason === 'not_found' || evaluated.reason === 'code_replaced',
+          countMiss:
+            evaluated.reason === 'not_found' ||
+            evaluated.reason === 'code_replaced' ||
+            evaluated.reason === 'code_expired',
         },
         evaluated,
         {

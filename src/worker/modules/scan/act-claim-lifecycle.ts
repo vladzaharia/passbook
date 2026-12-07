@@ -80,6 +80,7 @@ export async function executeClaimedAction(
   approverResult: D1Result | undefined,
   /** The preflight the claim batch read speculatively; null on a reopen. */
   spec: SpecReads | null = null,
+  live?: 'verified' | 'stale',
 ): Promise<ScanEvaluation> {
   let failureCommitted = false;
   try {
@@ -100,6 +101,7 @@ export async function executeClaimedAction(
         failureCommitted = true;
       },
       spec,
+      live,
     );
   } catch (cause) {
     const error = cause;

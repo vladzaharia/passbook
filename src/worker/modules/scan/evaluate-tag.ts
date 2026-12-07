@@ -6,6 +6,7 @@ import { type SunSeen, sunFollowupFrom, sunStoredFrom, sunStoredStmt } from '../
 import { assuranceOfSystem, recogniseTag } from '../nfc/systems/registry.ts';
 import type { TagEnv } from '../nfc/systems/types.ts';
 import { UID_SYSTEM } from '../nfc/systems/uid.ts';
+import { doorCodes } from './accepted.ts';
 import type { ScanActor } from './actor.ts';
 import type { CredentialTombstoneSnapshot } from './credential-input.ts';
 import { type Candidate, candidatesOf } from './repo-lookup.ts';
@@ -128,8 +129,8 @@ export async function planTagReads(
       });
       const assurance = assuranceOfSystem(tag.system);
       // The session's level: a Secure-only door never takes a Basic tag, whatever the template says.
-      if (!levelAllows(actor.settings.checkIn?.acceptedCodes, assurance)) {
-        ctx.log.info('scan.tag_refused', { orgId: actor.orgId, code: 'TAG_LEVEL_LOW' });
+      if (!levelAllows(doorCodes(actor).kinds, assurance)) {
+        ctx.log.info('scan.tag_refused', { orgId: actor.orgId, code: 'TAG_NOT_ACCEPTED' });
         return halt('tag_not_allowed');
       }
       if (tag.status !== 'active') {

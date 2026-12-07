@@ -1,8 +1,8 @@
-import { layerOf } from '../../../shared/accepted-codes.ts';
-import type { AcceptedCodes } from '../../../shared/contracts/accepted-codes.ts';
+import type { AcceptedCodeKind } from '../../../shared/contracts/accepted-codes.ts';
 import type { ScanTag } from '../../../shared/contracts/nfc-tags.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { UID_SYSTEM } from '../nfc/systems/uid.ts';
+import { passCodes } from './accepted.ts';
 import type { ScanActor } from './actor.ts';
 import { type Candidate, candidatesByScopes } from './repo-lookup.ts';
 import { ownerPassIds } from './repo-tags-bind.ts';
@@ -13,11 +13,9 @@ type Assurance = ScanTag['assurance'];
 
 const MAX_SKIPPED = 8;
 
-/** Whether a set of accepted codes (a door's `checkIn.acceptedCodes`, a template's) takes a tag of this tier. Absent: any. */
-export const levelAllows = (
-  kinds: Readonly<AcceptedCodes> | null | undefined,
-  tag: Assurance,
-): boolean => kinds == null || kinds.includes(tag === 'secure' ? 'secure-nfc' : 'basic-nfc');
+/** Whether an effective set of accepted codes takes a tag of this tier. */
+export const levelAllows = (kinds: readonly AcceptedCodeKind[], tag: Assurance): boolean =>
+  kinds.includes(tag === 'secure' ? 'secure-nfc' : 'basic-nfc');
 
 /** Whether a tag may admit on, or bind to, the candidate by its active release. An unreadable snapshot fails closed. */
 export function tagFit(
@@ -25,13 +23,12 @@ export function tagFit(
   c: Candidate,
   tag: Assurance = UID_SYSTEM.assurance,
 ): 'ok' | 'low' | 'unreadable' {
-  const templates = resolveCandidateReadTemplates(c);
-  if (!templates) {
+  const set = passCodes(c);
+  if (!set) {
     ctx.log.warn('scan.tag_refused', { orgId: c.pass.orgId, code: 'TAG_TEMPLATE_UNREADABLE' });
     return 'unreadable';
   }
-  const { scan } = templates.active.manifest;
-  return levelAllows(layerOf(scan?.acceptedCodes), tag) ? 'ok' : 'low';
+  return levelAllows(set.kinds, tag) ? 'ok' : 'low';
 }
 
 export const candidateTakesTag = (

@@ -8,6 +8,12 @@ import type { RollingDoorRead } from './resolve-candidates.ts';
 import { type RollingParsed, verifyAgainstRow, verifyRollingRead } from './rolling-verify.ts';
 import { scanWriteGrant } from './scan-write-grant.ts';
 
+/** The candidates a rolling read leaves, and whether its value held. `stale` keeps the handle's candidates to judge the set. */
+export interface DoorRolling {
+  candidates: Candidate[] | null;
+  live: 'verified' | 'stale';
+}
+
 /**
  * A door read of a rolling code (`access` purpose, any channel): its pass verified against the sealed row read
  * in the claim's own batch, or no candidate. A verified read raises the channel's mark in one fenced
@@ -19,10 +25,10 @@ export async function verifyDoorRolling(
   door: RollingDoorRead,
   results: readonly D1Result[],
   candidates: Candidate[] | null,
-): Promise<Candidate[] | null> {
-  if (!candidates) return candidates;
+): Promise<DoorRolling> {
+  if (!candidates) return { candidates, live: 'verified' };
   const row = rollingRowOf(results[door.rowIndex], actor.orgId);
-  if (!row) return [];
+  if (!row) return { candidates: [], live: 'verified' };
   const ring = await loadKekRing(ctx.env);
   const verdict = await verifyAgainstRow(
     ctx.env,
@@ -32,7 +38,8 @@ export async function verifyDoorRolling(
     'access',
     actor.gateAt ?? ctx.clock.now(),
   );
-  if (!verdict.ok) return [];
+  // The handle has a row but the value does not hold: the door says expired, never which pass it was.
+  if (!verdict.ok) return { candidates, live: 'stale' };
   try {
     const g = scanWriteGrant(ctx, actor, {
       purpose: 'org_mode.scan.rolling_mark',
@@ -45,9 +52,9 @@ export async function verifyDoorRolling(
   } catch (error) {
     if (!(error instanceof AppError)) throw error;
     ctx.log.info('scan.rolling_refused', { orgId: actor.orgId, code: error.code });
-    return [];
+    return { candidates: [], live: 'verified' };
   }
-  return candidates.filter((c) => c.pass.id === verdict.passId);
+  return { candidates: candidates.filter((c) => c.pass.id === verdict.passId), live: 'verified' };
 }
 
 /** A queued rolling read at sync: does its value hold at the time the door read it (D14)? No mark is raised here. */
