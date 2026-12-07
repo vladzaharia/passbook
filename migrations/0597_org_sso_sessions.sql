@@ -59,6 +59,7 @@ END;
 -- A key minted from an org sign-on session belongs to that org: `created_amr` stays NULL (it names Polaris ID,
 -- email or break-glass sign-ins) and `created_scope_org` names the org. Set at insert, never changed.
 ALTER TABLE api_keys ADD COLUMN created_scope_org TEXT REFERENCES orgs (id);
+CREATE INDEX api_keys_created_scope_org ON api_keys (created_scope_org) WHERE created_scope_org IS NOT NULL;
 CREATE TRIGGER api_keys_scope_org_insert BEFORE INSERT ON api_keys
 WHEN NEW.created_scope_org IS NOT NULL
   AND (NEW.created_scope_org IS NOT NEW.org_id OR NEW.created_amr IS NOT NULL)
