@@ -93,7 +93,9 @@ export function bandOf(
       ? SCAN_COPY.verdict.noReentrySub
       : o.kind === 'queued'
         ? R.saved
-        : (held?.sub ?? line?.sub ?? null);
+        : o.reason === 'needs_approval'
+          ? null
+          : (held?.sub ?? line?.sub ?? null);
   const tone: Tone = ok ? 'ok' : o.kind === 'heads_up' ? 'hu' : o.kind === 'refused' ? 'no' : 'sys';
   return { tone, title, sub, pill: directionPill(o), at: o.at };
 }
@@ -312,7 +314,7 @@ export function actionsOf(o: ScanOutcome, f: ActionFacts): Actions {
       icon: 'search',
       run: { t: 'look-up', q: f.name ?? '' },
     });
-    reason ??= nextStepOf(o);
+    if (o.reason !== 'needs_approval') reason ??= nextStepOf(o);
   }
   if (f.passId && f.rights.note)
     acts.push({ id: 'note', label: R.note, icon: 'note', key: 'N', run: { t: 'note' } });

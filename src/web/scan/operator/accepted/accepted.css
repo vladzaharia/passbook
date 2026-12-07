@@ -15,6 +15,10 @@
 .op-record-pane {
   padding-bottom: calc(var(--op-pad, 24px) + var(--op-stack-h));
 }
+/* The record's scroll box ends above the stack: nothing scrolls under it. */
+.op-body:has(> .op-accepted-stack) .op-record-pane {
+  margin-block-end: calc(var(--op-stack-h) + var(--op-stack-gap));
+}
 @container op-app (max-width: 1023px) {
   .op-record-pane,
   .op-panel {
