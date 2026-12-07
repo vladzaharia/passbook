@@ -114,7 +114,7 @@ describe('Template channels', () => {
       handlers(0),
     );
     await screen.findByRole('radiogroup', { name: 'Apple Wallet' });
-    expect(group('Card')).toBeInTheDocument();
+    expect(group('PassPrint · Card')).toBeInTheDocument();
     expect(screen.queryByRole('radiogroup', { name: 'PassPrint' })).toBeNull();
   });
 

@@ -1,4 +1,4 @@
-import { printLabel } from './print-stock.ts';
+import { PRINT_ANY, printLabel } from './print-stock.ts';
 
 /** Words on the print page, the admin Print card and the designer's print tab. */
 export const PRINT_COPY = {
@@ -39,7 +39,7 @@ export const PRINT_COPY = {
   limited: 'Too many changes. Try again later.',
   back: 'Back to pass',
   /** Admin card. */
-  card: (size?: string) => printLabel(size),
+  card: PRINT_ANY,
   cardEmpty: 'Nothing printed.',
   printed: (n: number) => `Print ${n}`,
   made: 'Ticket printed',
