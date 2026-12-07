@@ -97,6 +97,7 @@ export function ActivityView({
   onUndo,
   looks = [],
   onLook,
+  selectedLookId = null,
 }: {
   items: readonly ActivityItem[];
   loaded: boolean;
@@ -108,6 +109,8 @@ export function ActivityView({
   /** This device's own Look ups, shown among the scans by time. */
   looks?: readonly LookEntry[];
   onLook?: (passId: string) => void;
+  /** The Look up on show, by its row id: a scan of the same person is not the selected row. */
+  selectedLookId?: string | null;
 }) {
   const roving = useRoving();
   const scroller = useRef<HTMLDivElement>(null);
@@ -165,7 +168,7 @@ export function ActivityView({
                 entry={row.entry}
                 index={index}
                 roving={roving}
-                selected={selectedPassId !== null && row.entry.passId === selectedPassId}
+                selected={selectedLookId === row.entry.id}
                 onOpen={(passId) => onLook?.(passId)}
                 timeZone={timeZone}
               />
@@ -175,7 +178,11 @@ export function ActivityView({
                 item={row.item}
                 index={index}
                 roving={roving}
-                selected={selectedPassId !== null && row.item.passId === selectedPassId}
+                selected={
+                  selectedLookId === null &&
+                  selectedPassId !== null &&
+                  row.item.passId === selectedPassId
+                }
                 onOpen={onOpen}
                 onUndo={onUndo}
                 timeZone={timeZone}

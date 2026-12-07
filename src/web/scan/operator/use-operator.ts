@@ -189,6 +189,7 @@ export function useOperator({
     recordKeys,
     input,
     modes: look.canLook,
+    identify: look.mode === 'identify',
     setMode: look.setMode,
   });
 

@@ -29,9 +29,14 @@ export function addLook(log: readonly LookEntry[], entry: LookEntry): LookEntry[
   return [entry, ...log].sort((a, b) => b.at - a.at).slice(0, LOG_MAX);
 }
 
-/** The pass "Check in now" acts on: the first one the server says may be checked in. */
+/** The passes the server says may be checked in. */
+export const allowedPasses = (record: IdentifyRecord): string[] =>
+  record.passes.filter((pass) => pass.actions[0]?.allowed).map((pass) => pass.passId);
+
+/** The pass Enter checks in: the only one allowed. With several, the operator picks; null. */
 export function checkInTarget(record: IdentifyRecord): string | null {
-  return record.passes.find((pass) => pass.actions[0]?.allowed)?.passId ?? null;
+  const allowed = allowedPasses(record);
+  return allowed.length === 1 ? (allowed[0] ?? null) : null;
 }
 
 export type OfflineKind = 'listed' | 'unlisted' | 'voided' | 'removed' | 'nolist';

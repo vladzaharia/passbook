@@ -65,5 +65,7 @@ export function useLookUp({
     (passId: string) => send({ type: 'identify.checkin', passId }),
     [send],
   );
-  return { mode, canLook, view, looking, log, open, close, setMode, checkIn };
+  // N has a person to write on only when the look found one.
+  const noteable = view?.s === 'record' && Boolean(view.result.record);
+  return { mode, canLook, view, looking, noteable, log, open, close, setMode, checkIn };
 }

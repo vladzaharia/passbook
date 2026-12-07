@@ -10,8 +10,9 @@ import type { ScanRuntime } from '../../platform/runtime.ts';
 import { sessionTime } from '../../ui/session-time.ts';
 import type { Command } from '../keys.ts';
 import { IdentityCard } from './identity-card.tsx';
-import { checkInTarget, type OfflineKind, offlineKind } from './look-model.ts';
+import { allowedPasses, checkInTarget, type OfflineKind, offlineKind } from './look-model.ts';
 import { QuickNote } from './quick-note.tsx';
+import './look-state.css';
 import './look-up.css';
 
 const S = LOOK_COPY.state;
@@ -54,10 +55,16 @@ export function LookPane({
   useEffect(() => setNoting(false), [resultId]);
   const target = record ? checkInTarget(record) : null;
   const first = record?.passes[0]?.passId ?? null;
+  const several = record ? allowedPasses(record).length > 1 : false;
   useEffect(() => {
     recordKeys.current = (command) => {
       if (command.c === 'primary' && target) {
         onCheckIn(target);
+        return true;
+      }
+      // Several passes could check in: Enter does not choose one, it moves to the first button.
+      if (command.c === 'primary' && several) {
+        document.querySelector<HTMLElement>('[data-look-check]')?.focus();
         return true;
       }
       if (command.c === 'note' && first) {
@@ -69,7 +76,7 @@ export function LookPane({
     return () => {
       recordKeys.current = null;
     };
-  }, [recordKeys, target, first, onCheckIn]);
+  }, [recordKeys, target, several, first, onCheckIn]);
 
   if (view.s === 'checking') {
     return (

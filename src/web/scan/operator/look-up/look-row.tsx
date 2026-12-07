@@ -41,7 +41,7 @@ export function LookRow({
         onClick={() => passId && onOpen(passId)}
       >
         <span className="lk-av">
-          <PersonAvatar name={entry.title} tone="ok" />
+          <PersonAvatar name={entry.title} />
           <i className="lk-diamond" aria-hidden>
             <Search />
           </i>

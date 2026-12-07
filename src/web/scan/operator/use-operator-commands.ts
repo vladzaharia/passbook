@@ -39,6 +39,8 @@ export function useOperatorCommands(o: {
   /** The pane the workspace shows in front, camera and boot card included. */
   frontRef: { current: 'list' | 'record' };
   recordOpen: boolean;
+  /** Look up is the mode: nothing here acts on a person's list row. */
+  identify: boolean;
   views: readonly OperatorView[];
   send: Dispatch<OperatorEvent>;
   setQuery: (q: string) => void;
@@ -120,6 +122,11 @@ export function useOperatorCommands(o: {
           setQuery(u.query + command.ch);
           break;
         default:
+          // Look up reads: O, S and X on a list row would act on people.
+          if (o.identify) {
+            if (recordKeys.current?.(command) && !touchRef.current) settleFocusSoon(() => null);
+            break;
+          }
           if (held?.row && actOnRowCommand(command.c, held.row)) break;
           if (!held && actOnRowCommand(command.c)) break;
           if (held?.row && (command.c === 'out' || command.c === 'safe' || command.c === 'gone'))
@@ -148,6 +155,7 @@ export function useOperatorCommands(o: {
       setQuery,
       waitingOn,
       setMode,
+      o.identify,
     ],
   );
   const facts = (): KeyFacts => ({
@@ -159,7 +167,7 @@ export function useOperatorCommands(o: {
     rollCall: rollKeys.current?.open ?? false,
     walkIn: false,
     modes: o.modes,
-    rowList: focusedRowList(),
+    rowList: o.identify ? null : focusedRowList(),
     undoable: latest.current.undoId !== null,
     recordId: openPassId(latest.current.ui.record),
   });

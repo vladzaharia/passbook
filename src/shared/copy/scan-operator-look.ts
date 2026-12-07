@@ -44,6 +44,7 @@ export const LOOK_COPY = {
     cancel: 'Cancel',
     max: 140,
     left: '{n} left',
+    needText: 'Write a note to save',
     saved: 'Note saved',
     queued: 'Note saved, sends when online',
     failed: 'Note not saved. Try again.',

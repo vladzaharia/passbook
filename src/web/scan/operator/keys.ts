@@ -217,8 +217,11 @@ function inRecord(k: KeyInput, c: KeyContext): Resolved | null {
   const letter = k.key.toLowerCase();
   if (k.key === '/') return later({ c: 'focus-search' });
   if (k.key === '?') return later({ c: 'help' });
-  if (c.modes && !k.shift && letter === 'c') return later({ c: 'mode', mode: 'check_in' }, false);
-  if (c.modes && !k.shift && letter === 'i') return later({ c: 'mode', mode: 'identify' }, false);
+  // Like N and O, C and I take the letter only with a person open; otherwise it starts a search.
+  if (c.modes && person && !k.shift && letter === 'c')
+    return later({ c: 'mode', mode: 'check_in' }, false);
+  if (c.modes && person && !k.shift && letter === 'i')
+    return later({ c: 'mode', mode: 'identify' }, false);
   if (c.rowList && !k.shift) {
     if (c.rowList === 'inside' && letter === 'o') return later({ c: 'out' }, false);
     if (c.rowList === 'roll' && letter === 's') return later({ c: 'safe' }, false);
@@ -249,6 +252,8 @@ export interface ShortcutRow {
   label: string;
   /** Shown only when the key does something here. */
   when?: 'record' | 'rollCall' | 'views' | 'walkIn' | 'modes';
+  /** Look up shows no person to act on this way: the row is left out of the sheet. */
+  lookUp?: 'never' | 'withRecord';
 }
 
 /** The list-switch keys for `n` views, as the sheet and the status bar both show them. */
@@ -265,9 +270,23 @@ export const SHORTCUTS: readonly ShortcutRow[] = [
   { id: 'walk-in', group: 'find', keys: ['⌥N'], label: 'Add a walk-in', when: 'walkIn' },
   { id: 'mode', group: 'find', keys: ['C', 'I'], label: LOOK_COPY.keys.mode, when: 'modes' },
   { id: 'primary', group: 'record', keys: ['↵', '⌘↵'], label: 'Primary action', when: 'record' },
-  { id: 'out', group: 'record', keys: ['O'], label: 'Mark out', when: 'record' },
-  { id: 'note', group: 'record', keys: ['N'], label: 'Add a note', when: 'record' },
-  { id: 'photo', group: 'record', keys: ['P'], label: 'Add a photo', when: 'record' },
+  { id: 'out', group: 'record', keys: ['O'], label: 'Mark out', when: 'record', lookUp: 'never' },
+  {
+    id: 'note',
+    group: 'record',
+    keys: ['N'],
+    label: 'Add a note',
+    when: 'record',
+    lookUp: 'withRecord',
+  },
+  {
+    id: 'photo',
+    group: 'record',
+    keys: ['P'],
+    label: 'Add a photo',
+    when: 'record',
+    lookUp: 'never',
+  },
   { id: 'safe', group: 'record', keys: ['S'], label: 'Safe', when: 'rollCall' },
   { id: 'gone', group: 'record', keys: ['X'], label: 'Out', when: 'rollCall' },
   { id: 'close', group: 'record', keys: ['Esc'], label: 'Close person', when: 'record' },

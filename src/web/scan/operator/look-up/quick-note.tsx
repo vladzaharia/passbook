@@ -1,4 +1,4 @@
-import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { type FormEvent, type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
 import { scanLine } from '../../../../shared/copy/scan.ts';
 import { LOOK_COPY } from '../../../../shared/copy/scan-operator-look.ts';
 import { ApiError } from '../../../lib/errors.ts';
@@ -9,6 +9,7 @@ import { ScanTextField } from '../../input/wedge-field.tsx';
 import { scanId } from '../../platform/id.ts';
 import type { ScanRuntime } from '../../platform/runtime.ts';
 import { noteBody } from './look-model.ts';
+import './look-note.css';
 
 const N = LOOK_COPY.note;
 
@@ -38,6 +39,7 @@ export function QuickNote({
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(false);
   const key = useRef(scanId());
+  const hintId = useId();
   const field = useRef<HTMLInputElement | null>(null);
   useEffect(() => field.current?.focus({ preventScroll: true }), []);
   const body = noteBody(text, N.max);
@@ -104,16 +106,17 @@ export function QuickNote({
       />
       <div className="lk-note-foot">
         <span
+          id={hintId}
           className="lk-note-hint"
           role={problem ? 'alert' : undefined}
           data-problem={problem || undefined}
         >
-          {problem ? N.failed : scanLine(N.left, { n: N.max - text.length })}
+          {problem ? N.failed : body ? scanLine(N.left, { n: N.max - text.length }) : N.needText}
         </span>
         <Button type="button" variant="ghost" onClick={onClose}>
           {N.cancel}
         </Button>
-        <Button type="submit" aria-disabled={!body || busy || undefined}>
+        <Button type="submit" disabled={!body || busy} aria-describedby={hintId}>
           {N.save}
         </Button>
       </div>

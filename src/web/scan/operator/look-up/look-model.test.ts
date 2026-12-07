@@ -56,9 +56,10 @@ describe('addLook', () => {
 });
 
 describe('checkInTarget', () => {
-  it('is the first pass that may be checked in', () => {
+  it('is the one pass that may be checked in, and none when there are several', () => {
     expect(checkInTarget(record(pass('p1', false), pass('p2', true)))).toBe('p2');
     expect(checkInTarget(record(pass('p1', false)))).toBeNull();
+    expect(checkInTarget(record(pass('p1', true), pass('p2', true)))).toBeNull();
   });
 });
 

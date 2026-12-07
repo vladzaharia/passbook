@@ -9,6 +9,7 @@ import { Button } from '../../../ui/button.tsx';
 import { sessionTime } from '../../ui/session-time.ts';
 import { PersonAvatar } from '../lists/person-avatar.tsx';
 import { Kbd } from '../workspace/command-field.tsx';
+import './look-card.css';
 
 const C = LOOK_COPY.card;
 const A = LOOK_COPY.action;
@@ -81,7 +82,12 @@ export function IdentityCard({
                     </span>
                   ) : null}
                   {single || !action?.allowed ? null : (
-                    <Button variant="outline" size="sm" onClick={() => onCheckIn(pass.passId)}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      data-look-check
+                      onClick={() => onCheckIn(pass.passId)}
+                    >
                       {A.checkIn}
                     </Button>
                   )}

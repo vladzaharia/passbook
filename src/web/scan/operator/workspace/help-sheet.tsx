@@ -25,6 +25,9 @@ export function shortcutsFor(facts: {
   walkIn: boolean;
   /** The session may look people up. */
   modes?: boolean;
+  /** Look up is showing; `noteable` says it found a person to write a note on. */
+  lookUp?: boolean;
+  noteable?: boolean;
   /** One pane at a time: Esc in the person goes back to the list. */
   compact?: boolean;
 }): SheetRow[] {
@@ -40,7 +43,14 @@ export function shortcutsFor(facts: {
     if (row.id === 'views') shown = { ...row, keys: [viewKeys(Math.max(2, facts.views))] };
     if (row.id === 'close' && facts.compact) shown = { ...row, label: H.back };
     return { ...shown, dim: !live };
-  }).filter((row) => !((row.when === 'walkIn' || row.when === 'modes') && row.dim));
+  }).filter(
+    (row) =>
+      !((row.when === 'walkIn' || row.when === 'modes') && row.dim) &&
+      !(
+        facts.lookUp &&
+        (row.lookUp === 'never' || (row.lookUp === 'withRecord' && !facts.noteable))
+      ),
+  );
 }
 
 /** `?`: every shortcut, from the same table the keys resolve from. */

@@ -144,7 +144,9 @@ export function OperatorWorkspace(props: WorkspaceProps) {
     rollCall: call !== null,
     views: views.length,
     walkIn: false,
-    modes: op.look.canLook,
+    modes: op.look.canLook && recordOpen,
+    lookUp: op.look.looking,
+    noteable: op.look.noteable,
     compact,
   });
   const rolls = useRollMarks(op, floor);
@@ -272,6 +274,8 @@ export function OperatorWorkspace(props: WorkspaceProps) {
           facts={{
             searching: isSearching,
             record: recordOpen,
+            lookUp: op.look.looking,
+            noteable: op.look.noteable,
             compact,
             front: front ? 'record' : 'list',
             undoable: op.undoable,

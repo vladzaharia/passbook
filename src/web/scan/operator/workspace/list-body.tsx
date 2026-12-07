@@ -137,6 +137,7 @@ function Body({
       onOpen={(item, key) => item.passId && op.open(item.passId, 'activity', { opener: key })}
       onUndo={op.undo}
       looks={op.look.log}
+      selectedLookId={op.look.view?.s === 'record' ? op.look.view.result.id : null}
       onLook={(passId) => op.open(passId, 'activity')}
     />
   );
