@@ -55,7 +55,7 @@ Do this first: the device stops taking jobs. The answer is the scanner plus `key
 
 ## 2. List the tags it keyed
 
-Tags whose latest keying record is this device, retired ones included (state `retired`); add `status=spare`, `assigned`, `lost` or `lent` to list only active ones. Pages of 100; a `nextCursor` that is not `null` means more.
+Active tags whose latest keying record is this device; retired tags and tags rekeyed on another device are not listed. `status=spare`, `assigned`, `lost` or `lent` narrows the list. Pages of 100; a `nextCursor` that is not `null` means more.
 
 ```sh name=list-keyed-tags confirm=no
 : "${DEVICE_ID:?run set-params first}" && pbk "$BASE_URL/api/v1/nfc/tags?keyedBy=$DEVICE_ID&limit=100${ORG_ID:+&orgId=$ORG_ID}" | sed '$d' | jq '{count: (.items | length), nextCursor, tags: [.items[] | {id, hint, label, state}]}'
@@ -103,12 +103,10 @@ To retire named tags, send `{"tagIds":[...]}` (1 to 500 ids). The answer then al
 
 ## 5. Verify
 
-No active tag is left under the device (tags you rekeyed list under their new device; retired ones stay listed as `retired`). Each state is asked on its own, and the block ends non-zero if any has a tag:
+No active tag is left under the device (tags you rekeyed list under their new device; retired ones are not listed). One call, and the block ends non-zero if any tag is returned:
 
 ```sh name=verify-none-left confirm=no
-: "${DEVICE_ID:?run set-params first}" && for S in assigned lent lost spare; do
-  pbk "$BASE_URL/api/v1/nfc/tags?keyedBy=$DEVICE_ID&status=$S&limit=1${ORG_ID:+&orgId=$ORG_ID}" | sed '$d' | jq -e '(.items | length) == 0' >/dev/null || { echo "$S: tags left"; FAIL=1; }
-done; [ -z "$FAIL" ]
+: "${DEVICE_ID:?run set-params first}" && pbk "$BASE_URL/api/v1/nfc/tags?keyedBy=$DEVICE_ID&limit=1${ORG_ID:+&orgId=$ORG_ID}" | sed '$d' | jq -e '(.items | length) == 0' >/dev/null || { echo "tags left"; false; }
 ```
 
 Then look for `tag.bulk_retired` and the revoke in the Console audit log.
