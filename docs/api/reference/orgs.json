@@ -27,13 +27,11 @@
     "request": {
       "slug": "northwind-climbing",
       "name": "Northwind Climbing",
-      "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
       "branding": {
         "accent": "#ffc400",
         "passCodeDigitColor": "#112a4a",
         "supportEmail": "help@example.com"
-      },
-      "preset": "standard"
+      }
     },
     "response": {
       "id": "0193a1b2-7c00-7000-8000-0000000000a1",

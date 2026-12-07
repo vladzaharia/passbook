@@ -20,7 +20,8 @@ func main() {
 	if err := json.Unmarshal([]byte(`{
   "accent": "#ffc400",
   "passCodeDigitColor": "#112a4a",
-  "mark": "full"
+  "mark": "full",
+  "configRevision": 3
 }`), &body); err != nil {
 		panic(err)
 	}

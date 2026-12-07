@@ -184466,12 +184466,11 @@
               "example": {
                 "slug": "northwind-climbing",
                 "name": "Northwind Climbing",
-                "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
                 "branding": {
                   "accent": "#ffc400",
-                  "passCodeDigitColor": "#112a4a"
-                },
-                "preset": "standard"
+                  "passCodeDigitColor": "#112a4a",
+                  "supportEmail": "help@example.com"
+                }
               }
             }
           }
@@ -185768,7 +185767,8 @@
               "example": {
                 "accent": "#ffc400",
                 "passCodeDigitColor": "#112a4a",
-                "mark": "full"
+                "mark": "full",
+                "configRevision": 3
               }
             }
           }

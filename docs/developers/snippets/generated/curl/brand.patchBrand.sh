@@ -4,5 +4,6 @@ curl -X PATCH "https://passbook.mobile/api/v1/brand" \
   -d '{
   "accent": "#ffc400",
   "passCodeDigitColor": "#112a4a",
-  "mark": "full"
+  "mark": "full",
+  "configRevision": 3
 }'
