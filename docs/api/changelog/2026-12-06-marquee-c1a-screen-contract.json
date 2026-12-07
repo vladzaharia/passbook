@@ -50,14 +50,6 @@
       "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
     },
     {
-      "key": "GET /api/v1/scan/kiosk/config 200.screen: field added",
-      "class": "additive",
-      "operationId": "scan.getScanKioskConfig",
-      "op": "GET /api/v1/scan/kiosk/config",
-      "change": "200.screen: field added",
-      "note": "Kiosk config gains `screen` (accepted passes, media, ways), optional."
-    },
-    {
       "key": "GET /api/v1/scan/live 200.rows[].customer.direction: field added",
       "class": "additive",
       "operationId": "scan.getScanLive",

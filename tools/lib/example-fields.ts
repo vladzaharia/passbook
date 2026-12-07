@@ -150,6 +150,8 @@ const RULES: Rule[] = [
     'https://vladzaharia.github.io/passbook/fdroid/repo?fingerprint=B1487911B4DCC4D9B797DE9E7A1500245FD27171A90C807A1AB0FF352ABD2425',
   ],
   [/^me\.getScannerApps$/, /^\.(ios|android)\[\d+\]\.availability$/, 'sideload'],
+  // An Operator's linked Scanner screens: a device name, not a person.
+  [/^scan\./, /\.linked\[\d+\]\.name$/, 'Front door'],
   [ANY, /(^|\.)pairing\.code$/, PAIRING_CODE],
   [/^scan\.postScanPair|^scanners\.postScannersByIdPairing$/, /^\.code$/, PAIRING_CODE],
   [

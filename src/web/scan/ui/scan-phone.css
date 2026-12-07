@@ -8,7 +8,6 @@
 }
 @media (max-width: 639px) {
   :root {
-    --dock-h: calc(168px + var(--bar-row));
     --scan-card-top: 117px;
     --scan-card-w: 350px;
     --scan-strip-h: 44px;
@@ -30,22 +29,10 @@
 
   /* The buddy stands on the dock's top edge: the seat is the standing line, the art rises from it. */
   .scan-shell:not([data-surface="duo"]) .scan-buddy-seat {
-    inset-block-end: calc(var(--scan-dock-total) - 4px);
+    inset-block-end: calc(var(--bar-h) - 4px);
     height: 0;
   }
 
-  /* Dock: strip 44 over a 56 thumb row; the buttons' hit areas run down into the safe area. */
-  .scan-dock {
-    gap: 10px;
-    height: var(--scan-dock-total);
-    padding: 14px 16px max(44px, calc(env(safe-area-inset-bottom, 0px) + 8px));
-  }
-  .scan-dock-strip {
-    height: var(--scan-strip-h);
-  }
-  .scan-dock-row {
-    height: var(--scan-row-h);
-  }
   .scan-dock-btn {
     position: relative;
     height: var(--scan-row-h);

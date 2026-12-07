@@ -25,9 +25,10 @@ export async function assertPassTakesTag(
   ctx: ServiceContext,
   orgId: string,
   passId: string,
+  assurance: TagAssurance = 'basic',
 ): Promise<Candidate | null> {
   const candidate = await candidateById(ctx.env.DB, orgId, passId);
-  if (candidate) assertTakesTag(ctx, candidate);
+  if (candidate) assertTakesTag(ctx, candidate, assurance);
   return candidate;
 }
 

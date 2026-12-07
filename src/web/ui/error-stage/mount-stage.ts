@@ -44,8 +44,8 @@ export function mountErrorStage(
   stageEl: HTMLElement,
   slug: ErrorSlug,
   options: StageOptions,
-): { destroy(): void } {
-  if (options.reduced) return { destroy() {} };
+): { destroy(): void; leave(): void } {
+  if (options.reduced) return { destroy() {}, leave() {} };
   const scene: SceneSlug = sceneFor(slug);
   let dead = false;
   let handle: SceneHandle | null = null;
@@ -85,6 +85,34 @@ export function mountErrorStage(
       handle?.destroy();
       handle = null;
       delete stageEl.dataset.live;
+    },
+    /**
+     * The page is going away: the live scene moves into a fixed overlay on <body>, tucks for 280 ms and
+     * is removed, while the next page renders at once. Without a live scene it is just `destroy`.
+     * Call before the stage node leaves the DOM; the overlay and its handle are gone when it ends.
+     */
+    leave() {
+      const live = handle;
+      const root = stageEl.querySelector(':scope > .es');
+      if (dead || !live?.leave || !root) return this.destroy();
+      dead = true;
+      cancel();
+      handle = null;
+      const ghost = document.createElement('div');
+      ghost.className = 'ec-stage ec-stage-leaving';
+      ghost.setAttribute('aria-hidden', 'true');
+      ghost.append(root);
+      document.body.append(ghost);
+      delete stageEl.dataset.live;
+      const end = () => {
+        live.destroy();
+        ghost.remove();
+      };
+      try {
+        live.leave(end);
+      } catch {
+        end();
+      }
     },
   };
 }

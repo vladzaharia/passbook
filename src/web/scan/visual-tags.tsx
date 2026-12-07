@@ -12,8 +12,8 @@ import { initialState } from './machine/initial-state.ts';
 import { moodOf, presentOutcome } from './machine/present.ts';
 import { staticStore } from './machine/static-store.ts';
 import { ScanStoreContext } from './machine/use-scan-machine.ts';
+import { SheetActions } from './result/sheet-actions.tsx';
 import { VerdictCard } from './result/verdict-card.tsx';
-import { DoorDock } from './ui/door-dock.tsx';
 import { assigns, doors, TAG_SCENARIOS, type TagScenario } from './visual-tags-cases.ts';
 
 const noop = () => undefined;
@@ -35,6 +35,7 @@ const dockHandlers = {
   readTag: noop,
   startNfc: noop,
   lookUp: noop,
+  undo: noop,
 };
 const TINT = {
   ok: 'green',
@@ -63,7 +64,7 @@ export function TagVisual({
   const store = useStaticStore();
   const assign = assigns[scenario];
   const door = doors[scenario];
-  const runtime = { camera: { hasTorch: () => false, toggleTorch: async () => false } } as never;
+  const _runtime = { camera: { hasTorch: () => false, toggleTorch: async () => false } } as never;
   const a = assign?.a;
   const request = a?.request;
   const chips = a ? (
@@ -110,7 +111,7 @@ export function TagVisual({
               }
             : { kind: 'ok', title: 'Taylor Chen', meta: '6:42 PM', undoable: false }
         }
-        dockRow={
+        actions={
           a && assign ? (
             <AssignDock
               a={a}
@@ -120,11 +121,8 @@ export function TagVisual({
               on={dockHandlers}
             />
           ) : (
-            <DoorDock
+            <SheetActions
               outcome={door?.outcome ?? null}
-              runtime={runtime}
-              open={noop}
-              onError={noop}
               tags={{
                 addTag: door?.add ? noop : null,
                 assignUnknown: door?.unknown ? noop : null,

@@ -1,22 +1,11 @@
 import { z } from 'zod';
-import {
-  ScanCountsSchema,
-  ScanOutcomeSchema,
-  ScanUndoRequestSchema,
-} from '../../../shared/contracts/scan.ts';
+import { ScanOutcomeSchema, ScanUndoRequestSchema } from '../../../shared/contracts/scan.ts';
 import {
   ScanActRequestSchema,
   type ScanInput,
   ScanResolveRequestSchema,
 } from '../../../shared/contracts/scan-act.ts';
-import {
-  ScanLookupRequestSchema,
-  ScanLookupResultSchema,
-  ScanRecentSchema,
-  ScanSessionSchema,
-  ScanSummarySchema,
-  ScanSummaryScopeSchema,
-} from '../../../shared/contracts/scan-session.ts';
+import { ScanSessionSchema } from '../../../shared/contracts/scan-session.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { markGuardDone } from '../../platform/request-timing.ts';
 import { ownUse } from '../../platform/router-scope.ts';
@@ -27,9 +16,7 @@ import { deepFreeze } from './freeze.ts';
 import { actGroup, undoGroup, withBundle } from './group.ts';
 import { scanActorOf } from './guard.ts';
 import { retryOnStaleGuard } from './guard-retry.ts';
-import { recentFor, summaryFor } from './history.ts';
 import { liveReadyId, publishScan } from './live.ts';
-import { lookup } from './lookup.ts';
 import { withParentHint } from './occupancy/parent-hint.ts';
 import { assertPickAllowed } from './pick-lookup.ts';
 import { resolveOutcome } from './resolve-outcome.ts';
@@ -45,11 +32,14 @@ import { registerScanEnrollmentRoutes } from './routes-enrollment.ts';
 import { mountScanGuards } from './routes-guards.ts';
 import { registerScanHelpRoutes } from './routes-help.ts';
 import { registerScanHistoryRoutes } from './routes-history.ts';
+import { registerScanIdentifyRoutes } from './routes-identify.ts';
 import { registerScanOccupancyRoutes } from './routes-occupancy.ts';
 import { registerScanOfflineRoutes } from './routes-offline.ts';
 import { registerScanOverrideRoutes } from './routes-override.ts';
 import { limitScanBodies, registerScanPhotoRoute } from './routes-photo.ts';
 import { registerScanPushRoutes } from './routes-push.ts';
+import { registerScanReadRoutes } from './routes-read.ts';
+import { registerScanScreenActRoutes } from './routes-screen-act.ts';
 import { registerScanSessionHoursRoutes } from './routes-session-hours.ts';
 import { registerScanSessionInfoRoutes } from './routes-session-info.ts';
 import { registerScanSignOutRoute } from './routes-sign-out.ts';
@@ -59,7 +49,6 @@ import { registerScanTrainingRoutes } from './routes-training.ts';
 import { capturingContext } from './scan-capture.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
 import { buildSession } from './session.ts';
-import { statsFor } from './stats.ts';
 import { personAct } from './step-gestures.ts';
 
 /** A tag read is never a presented credential: customer screens skip it and hub rows carry no tag. */
@@ -109,6 +98,7 @@ registerScanBrandingRoute(scanRoutes);
 registerScanPhotoRoute(scanRoutes);
 registerScanHistoryRoutes(scanRoutes);
 registerScanHelpRoutes(scanRoutes);
+registerScanScreenActRoutes(scanRoutes);
 registerScanOverrideRoutes(scanRoutes);
 registerScanApproverReceiptRoutes(scanRoutes);
 registerKioskLookupRoutes(scanRoutes);
@@ -197,68 +187,11 @@ register(
     }),
 );
 
-register(
-  scanRoutes,
-  'scan',
-  {
-    method: 'get',
-    path: '/scans',
-    summary: "This scanner's latest scans",
-    query: z.object({ limit: z.coerce.number().int().min(1).max(20).default(20) }),
-    response: ScanRecentSchema,
-  },
-  async (c) =>
-    c.json(await recentFor(serviceContext(c), scanActorOf(c), c.req.valid('query').limit)),
-);
-
-register(
-  scanRoutes,
-  'scan',
-  {
-    method: 'get',
-    path: '/summary',
-    summary: "This scanner's tally",
-    query: z.object({
-      since: z.coerce.number().int().nonnegative().optional(),
-      updatedSince: z.coerce.number().int().nonnegative().optional(),
-      scope: ScanSummaryScopeSchema.default('device'),
-    }),
-    response: ScanSummarySchema,
-  },
-  async (c) => {
-    const { since, updatedSince, scope } = c.req.valid('query');
-    return c.json(
-      await summaryFor(serviceContext(c), scanActorOf(c), updatedSince ?? since, scope),
-    );
-  },
-);
-
-register(
-  scanRoutes,
-  'scan',
-  { method: 'get', path: '/stats', summary: 'Counts', query: DayStart, response: ScanCountsSchema },
-  async (c) =>
-    c.json(await statsFor(serviceContext(c), scanActorOf(c), c.req.valid('query').dayStart)),
-);
+registerScanReadRoutes(scanRoutes);
+registerScanIdentifyRoutes(scanRoutes);
 
 registerScanAssetRoute(scanRoutes);
 
-register(
-  scanRoutes,
-  'scan',
-  {
-    method: 'post',
-    path: '/lookup',
-    summary: 'Find a pass',
-    body: ScanLookupRequestSchema,
-    response: ScanLookupResultSchema,
-  },
-  async (c) => {
-    const actor = scanActorOf(c);
-    markGuardDone(c, actor.orgId);
-    return c.json(await lookup(serviceContext(c), actor, c.req.valid('json').q));
-  },
-);
 register(
   scanRoutes,
   'scan',

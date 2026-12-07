@@ -4,24 +4,28 @@ import './input-bar.css';
 
 /**
  * The input bar: the camera-first scanner's bottom shell, `--bar-pad` above the real bottom inset
- * and joined to the result sheet above it. CF1 wires only what exists: the legacy slot holds the
- * dock strip and thumb row unchanged until CF2 and CF3 move them. The mode toggle stays hidden.
+ * and joined to the result sheet above it. Controls (camera, NFC, type, reader) sit at the start,
+ * the door's extras (torch, direction, Accepted passes, Who's in) at the end. Actions never live
+ * here: they belong to the result sheet.
  */
 export function InputBar({
-  legacy,
+  controls,
+  extras,
   mode = 'check-in',
   onMode,
   canIdentify = false,
 }: {
-  legacy: ReactNode;
+  controls?: ReactNode;
+  extras?: ReactNode;
   mode?: ScanMode;
   onMode?: (mode: ScanMode) => void;
   canIdentify?: boolean;
 }) {
   return (
     <div className="scan-input-bar" data-testid="scan-input-bar">
+      {controls}
+      <div className="scan-bar-extras">{extras}</div>
       <ModeToggle mode={mode} onMode={onMode ?? (() => undefined)} canIdentify={canIdentify} />
-      <div className="scan-input-legacy">{legacy}</div>
     </div>
   );
 }

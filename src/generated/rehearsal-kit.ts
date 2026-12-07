@@ -6,5 +6,7 @@ export const KIT_BUILDERS = {
 
 /** Worker practice kinds (verify and discard): src/worker/modules/rehearsal/kinds/<kind>.ts. */
 export const PRACTICE_KINDS = {
-
+  "api-key": () => import('../worker/modules/rehearsal/kinds/api-key.ts'),
+  "pass": () => import('../worker/modules/rehearsal/kinds/pass.ts'),
+  "template": () => import('../worker/modules/rehearsal/kinds/template.ts'),
 } as const;

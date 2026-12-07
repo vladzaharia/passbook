@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { isStaffDeviceRole } from '../scan-roles.ts';
 import { IdSchema, ModeSchema, PlainLineSchema, pageOf, TimestampSchema } from './common.ts';
 import { NfcReaderSettingsSchema, NfcReaderStatusSchema } from './nfc-reader.ts';
-import { SessionTagRulesSchema } from './nfc-tags.ts';
+import { SessionTagRulesSchema, SessionTagRulesWriteSchema } from './nfc-tags.ts';
 import {
   ScanApprovalSchema,
   ScannerSettingsSchema,
@@ -79,6 +79,9 @@ export const ScanningSessionSettingsSchema = ScannerSettingsSchema.omit({ displa
 /** What a stored row or a response reads: the write schema with the unlinted customer block. */
 export const ScanningSessionSettingsReadSchema = ScanningSessionSettingsSchema.extend({
   customer: SessionCustomerSettingsReadSchema.optional(),
+});
+export const ScanningSessionSettingsWriteSchema = ScanningSessionSettingsSchema.extend({
+  tags: SessionTagRulesWriteSchema.optional(),
 });
 export const ScanningSessionStatusSchema = z.enum(['active', 'paused', 'ended']);
 const DateKeySchema = z.string().refine((v) => {
@@ -180,7 +183,7 @@ export const CreateScanningSessionSchema = z.strictObject({
   name: PlainLineSchema(80),
   timeZone: TimeZoneSchema,
   accepts: AdmitsSchema.nullable().default(null),
-  settings: ScanningSessionSettingsSchema.partial().optional(),
+  settings: ScanningSessionSettingsWriteSchema.partial().optional(),
   zoneIds: ZoneIdsSchema.optional(),
   hours: SessionHoursSchema.nullable().optional(),
 });

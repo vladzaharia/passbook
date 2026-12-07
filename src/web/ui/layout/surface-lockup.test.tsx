@@ -1,7 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { act, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { HELLO_DEADLINE_MS } from '../../lib/brand-timing.ts';
-import { IN_MS, OUT_MS, SurfaceLockup } from './surface-lockup.tsx';
+import { HELLO_DEADLINE_MS, LOGO_IN_MS } from '../../lib/brand-timing.ts';
+import { FADE_MS, IN_MS, OUT_MS, SurfaceLockup } from './surface-lockup.tsx';
 
 // The chunk's arrival and the logo's end are the test's to give, never a clock.
 let arrive: (m: unknown) => void = () => {};
@@ -136,5 +137,27 @@ describe('SurfaceLockup', () => {
     first.unmount();
     const next = render(<fresh.SurfaceLockup surface="Console" hello={false} />);
     expect(lockup(next.container)).not.toHaveAttribute('data-motion');
+  });
+});
+
+describe("the Rule's timing", () => {
+  const css = readFileSync('src/web/ui/layout/wordmark.css', 'utf8');
+  const px = (re: RegExp) => Number(css.match(re)?.[1]);
+  it('logo in 1374, switch 671, reduced cross-fade 150', () => {
+    expect(LOGO_IN_MS).toBe(1374);
+    expect(OUT_MS + IN_MS).toBe(671);
+    expect(FADE_MS * 2).toBe(150);
+  });
+  it('bar 240 at logo end, word +160 over 462, total 1996, reduced fade 120', () => {
+    const bar = px(/--wl-lk-grow-ms, (\d+)ms/);
+    const arrive = px(/--wl-lk-arrive, (\d+)ms/);
+    const wordAt = px(
+      /wl-lk-flow var\(--wl-lk-arrive, \d+ms\) var\(--wl-lk-emph\) (\d+)ms backwards/,
+    );
+    expect(bar).toBe(240);
+    expect(arrive).toBe(462);
+    expect(wordAt).toBe(160);
+    expect(LOGO_IN_MS + wordAt + arrive).toBe(1996);
+    expect(px(/wl-lk-fade (\d+)ms linear/)).toBe(120);
   });
 });

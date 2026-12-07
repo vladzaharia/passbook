@@ -13,6 +13,8 @@ export interface SceneMountOptions {
 
 export interface SceneHandle {
   destroy(): void;
+  /** Plays the Tuck (280 ms) and calls `done`; the caller destroys after. */
+  leave?(done: () => void): void;
 }
 
 export interface SceneApi {

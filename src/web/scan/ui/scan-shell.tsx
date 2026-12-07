@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { type CSSProperties, type ReactNode, useRef } from 'react';
 import type { ScanBranding } from '../../../shared/contracts/scan-session.ts';
 import type { NativeScannerCapabilities } from '../../../shared/contracts/scanning-sessions.ts';
 import { scanBrandStyle } from '../platform/scan-branding.tsx';
@@ -7,7 +7,7 @@ import '../display/display.css';
 import '../display/display-rows.css';
 import './scan.css';
 import './scan-capsule.css';
-import './scan-dock.css';
+import './scan-actions.css';
 import './scan-dock-tail.css';
 import './scan-duo.css';
 import './scan-phone.css';
@@ -22,6 +22,7 @@ import { ResultFrame, type Tint, useResultFrameSetting } from '../result/result-
 import { ResultPane } from '../result/result-pane.tsx';
 import { ResultSheet } from '../result/result-sheet.tsx';
 import { ThermalCard, type ThermalLevel } from '../result/thermal-card.tsx';
+import { useScrollCue } from '../result/use-scroll-cue.ts';
 import { SCAN_TIMING } from '../timing.ts';
 import { type Announcement, LiveAnnouncer } from './live-announcer.tsx';
 
@@ -63,24 +64,36 @@ export interface ScanShellProps {
   tintKey?: string | number | undefined;
   /** Boot cards and the result card, in the card layer. */
   card?: ReactNode;
-  /** `boot` centres the card; `result` pins it above the dock. */
+  /** `boot` centres the card; `result` pins it above the bar. */
   cardMode?: 'boot' | 'result';
   /** A phone's result card is a sheet; false for the sr-only idle title. */
   sheet?: boolean;
+  /** The input bar. */
   dock?: ReactNode;
+  /** The result's actions: in the sheet on a phone, a tray over the bar elsewhere. */
+  actions?: ReactNode;
+  /** The last scan's strip, over the bar while no card is up (Undo, the queue line). */
+  tray?: ReactNode;
   /** The buddy's seat (BU draws into it). */
   buddy?: ReactNode;
   capsule?: ReactNode;
   announcement?: Announcement | null;
   /** Wide screens: Recent, under the verdict in the result pane. */
   recent?: ReactNode;
-  /** The phone is hot: a card in the pane, and the camera dims at `off`. Preview and gallery wiring only: no real heat signal exists yet, so the shipped scan path never sets it. */
-  thermal?: { level: ThermalLevel; onCameraOff?: () => void; onType?: () => void } | undefined;
+  /** The phone is hot: a card in the pane, and the camera dims at `off`. Set from the shell's `thermalState` (never without a shell) or the gallery's `?thermal=`. */
+  thermal?:
+    | {
+        level: ThermalLevel;
+        onCameraOff?: () => void;
+        onCameraOn?: () => void;
+        onType?: () => void;
+      }
+    | undefined;
 }
 
 /**
  * The scanner's layers in BF z-order: camera (0), scrim and washes (0), lock and reticle (4-6, in
- * the camera), a tucking card (9), dock (10), card (11), buddy (12), capsule (20).
+ * the camera), a tucking card (9), bar (10), card (11), buddy (12), capsule (20).
  * DOM order below is paint order; z-index settles the rest. Direction B lives in this shell, the
  * result, display, desk and buddy folders only.
  */
@@ -97,6 +110,8 @@ export function ScanShell({
   cardMode = 'result',
   sheet = true,
   dock,
+  actions,
+  tray,
   buddy,
   capsule,
   announcement = null,
@@ -105,10 +120,13 @@ export function ScanShell({
   thermal,
 }: ScanShellProps) {
   const frameOn = useResultFrameSetting();
+  const layer = useRef<HTMLDivElement>(null);
+  useScrollCue(layer);
   // The thick frame is for scanner devices (handheld and tablet) only; desk and operator get a light wash.
   const phone = surface === 'phone';
   // From the console floor a scanner device shows the result in a side pane; desk, operator and duo keep their own layouts.
   const wide = useWideLayout() && phone && cardMode === 'result';
+  const inSheet = !wide && phone && cardMode === 'result' && sheet && Boolean(card);
   const style = {
     '--sheet-in': `${SCAN_TIMING.CARD_RISE}ms`,
     '--sheet-out': `${SCAN_TIMING.CARD_TUCK}ms`,
@@ -133,7 +151,7 @@ export function ScanShell({
         {camera}
       </div>
       <ResultFrame tint={tint} windowed={phone} frame={phone && frameOn} restartKey={tintKey} />
-      <div className="scan-layer scan-card-layer" data-mode={cardMode}>
+      <div ref={layer} className="scan-layer scan-card-layer" data-mode={cardMode}>
         {wide ? (
           <ResultPane
             recent={recent}
@@ -142,6 +160,7 @@ export function ScanShell({
                 <ThermalCard
                   level={thermal.level}
                   onCameraOff={thermal.onCameraOff}
+                  onCameraOn={thermal.onCameraOn}
                   onType={thermal.onType}
                 />
               ) : null
@@ -149,14 +168,20 @@ export function ScanShell({
           >
             {card}
           </ResultPane>
-        ) : phone && cardMode === 'result' && sheet && card ? (
-          <ResultSheet onRetract={onRetract} resetKey={tintKey}>
+        ) : inSheet ? (
+          <ResultSheet onRetract={onRetract} resetKey={tintKey} actions={actions}>
             {card}
           </ResultSheet>
         ) : (
           card
         )}
       </div>
+      {inSheet ? null : (
+        <div className="scan-actions-tray" data-testid="scan-actions-tray">
+          <div className="scan-dock-row">{actions}</div>
+          {tray}
+        </div>
+      )}
       {dock}
       <div aria-hidden className="scan-buddy-seat">
         {buddy}

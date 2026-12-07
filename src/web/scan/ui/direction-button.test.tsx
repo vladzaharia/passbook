@@ -10,7 +10,7 @@ import { ScanStoreContext } from '../machine/use-scan-machine.ts';
 import type { ScanRuntime } from '../platform/runtime.ts';
 import { Capsule } from './capsule.tsx';
 import { DirectionButton } from './direction-button.tsx';
-import { DoorDock } from './door-dock.tsx';
+import { LoopBarExtras } from './loop-bar-extras.tsx';
 
 const runtime = {
   camera: { hasTorch: () => true, toggleTorch: vi.fn() },
@@ -25,14 +25,7 @@ function dock(
     <ScanStoreContext.Provider value={store}>{children}</ScanStoreContext.Provider>
   );
   return render(
-    <DoorDock
-      outcome={null}
-      runtime={runtime}
-      open={vi.fn()}
-      onError={vi.fn()}
-      handheld={handheld}
-      direction={direction}
-    />,
+    <LoopBarExtras runtime={runtime} onError={vi.fn()} handheld={handheld} direction={direction} />,
     { wrapper: wrap },
   );
 }
@@ -53,7 +46,7 @@ describe('the direction button', () => {
     expect((await axe(container)).violations).toEqual([]);
   });
 
-  it('sits in the thumb row of a Both scanner on a handheld, ahead of the torch', () => {
+  it('sits in the bar of a Both scanner on a handheld, ahead of the torch', () => {
     const onCycle = vi.fn();
     dock({ value: 'in', onCycle });
     const row = screen.getByTestId('dock-direction');
