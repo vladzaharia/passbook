@@ -65,10 +65,10 @@ const REVIEWED_EXPORTS: Wrappers = {
   'src/worker/modules/passes/create-row.ts': ['createPassRowWithRelease'],
   'src/worker/modules/passes/credential-transfer-build.ts': ['buildTransfer'],
   'src/worker/modules/passes/publish-flow-prepare.ts': ['preparePublishAttempt'],
-  // REVIEW: the mint carries the opened code as `scanCode`; holder-code.ts is its only non-test importer.
+  // The mint carries the opened code as `scanCode` for the holder's own code (holder-code.ts, its one importer); a new importer needs review.
   'src/worker/modules/passes/rolling-emit.ts': ['mintRolling'],
   'src/worker/modules/scan/jobs.ts': ['backfillScanLookups'],
-  // REVIEW: the sheet carries each practice code; routes-practice-device.ts returns it to the signed-in device.
+  // The sheet carries each practice code to the signed-in practice device (routes-practice-device.ts, its one importer); a new importer needs review.
   'src/worker/modules/scan/practice-codes.ts': ['practiceCodes'],
 };
 const NEVER = /(?!)/;
