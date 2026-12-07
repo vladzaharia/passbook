@@ -81,3 +81,16 @@
     transition: none;
   }
 }
+
+.wl-tour-layer[popover] {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  color: inherit;
+}

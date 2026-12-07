@@ -1253,6 +1253,36 @@
     "resource": "messageRules",
     "method": "sendTest"
   },
+  "rehearsal.getPractice": {
+    "resource": "rehearsal.practice",
+    "method": "list",
+    "sdk": false,
+    "reason": "Signed-in people only; API keys are refused."
+  },
+  "rehearsal.postPracticeDiscard": {
+    "resource": "rehearsal.practice",
+    "method": "discard",
+    "sdk": false,
+    "reason": "Signed-in people only; API keys are refused."
+  },
+  "rehearsal.postPracticeItems": {
+    "resource": "rehearsal.practice",
+    "method": "mark",
+    "sdk": false,
+    "reason": "Signed-in people only; API keys are refused."
+  },
+  "rehearsal.postPracticeKeep": {
+    "resource": "rehearsal.practice",
+    "method": "keep",
+    "sdk": false,
+    "reason": "Signed-in people only; API keys are refused."
+  },
+  "rehearsal.postPracticeKit": {
+    "resource": "rehearsal.practice",
+    "method": "makeKit",
+    "sdk": false,
+    "reason": "Signed-in people only; API keys are refused."
+  },
   "webhooks.postWebhookEndpointsByIdVerify": {
     "resource": "webhookEndpoints",
     "method": "verify"
@@ -2721,6 +2751,12 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanHelpByIdNotes": {
+    "resource": "terminal.help",
+    "method": "addHelpNote",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanHelpByIdRelease": {
     "resource": "terminal.help",
     "method": "releaseHelp",
@@ -2732,6 +2768,10 @@
     "method": "resolveHelp",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanIdentify": {
+    "resource": "terminal",
+    "method": "identify"
   },
   "scan.postScanLookup": {
     "resource": "terminal",
@@ -2806,6 +2846,24 @@
   "scan.postScanScansByScanIdUndo": {
     "resource": "terminal.scans",
     "method": "undo"
+  },
+  "scan.postScanScreenAct": {
+    "resource": "terminal",
+    "method": "actScreen",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired screen session."
+  },
+  "scan.postScanScreenActPin": {
+    "resource": "terminal",
+    "method": "actScreenPin",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired screen session."
+  },
+  "scan.postScanScreenActRead": {
+    "resource": "terminal",
+    "method": "actScreenRead",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired screen session."
   },
   "scan.postScanSessionOpenNow": {
     "resource": "terminal",
@@ -3114,6 +3172,10 @@
   "scans.getScansById": {
     "resource": "scans",
     "method": "retrieve"
+  },
+  "scans.getScansIdentifiesById": {
+    "resource": "scans",
+    "method": "retrieveIdentify"
   },
   "scans.getScansExport": {
     "resource": "scans",

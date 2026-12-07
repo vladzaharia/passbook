@@ -12,7 +12,7 @@ import { openPrintArt } from './print-art.ts';
 export type ImageCache = Map<string, ImageSource | null>;
 
 /** Reads a body, giving up past `max` bytes so a crafted file never fills the isolate. */
-async function readCapped(
+export async function readCapped(
   body: ReadableStream<Uint8Array>,
   max: number,
 ): Promise<Uint8Array | null> {

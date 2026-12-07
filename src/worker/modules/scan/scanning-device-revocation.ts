@@ -3,8 +3,14 @@ import type { Grant } from '../../platform/authority.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
+import {
+  type CancelledJob,
+  cancelJobsOnDeviceChange,
+  ringCancelledJobs,
+  TAG_JOB_TABLE,
+} from './device-job-cancel.ts';
 import { kickScreen } from './live.ts';
-import { adminActorOf, adminGrant, audited } from './repo-admin-grant.ts';
+import { adminActorOf, adminGrant, audited, SCAN_ADMIN_TABLES } from './repo-admin-grant.ts';
 import { assertAdminConfigurationAuthority } from './repo-scanner-configuration-authority.ts';
 import { addScannerRevoke } from './repo-scanner-state.ts';
 import { getConsoleScanner } from './repo-scanners.ts';
@@ -46,6 +52,15 @@ export async function revokeScanner(
     [],
     REVOKE_CODES,
     id,
+    [...SCAN_ADMIN_TABLES, TAG_JOB_TABLE],
+  );
+  const cancelled = await cancelJobsOnDeviceChange(
+    ctx,
+    g,
+    row.orgId,
+    row.mode,
+    [id],
+    'DEVICE_REVOKED',
   );
   addScannerRevoke(g, id, ctx.clock.now());
   addAdminDeviceRelease(g, id);
@@ -70,19 +85,28 @@ export async function revokeScanner(
       return scannerView(ctx, id);
     throw error;
   }
+  await ringCancelledJobs(ctx, cancelled);
   if (!isStaffDeviceRole(row.deviceRole)) await kickScreen(ctx, row.orgId, row.mode, id);
   return scannerView(ctx, id);
 }
 
 /** End with Remove its devices, and archive: every live device of the session is revoked in the session's own write. */
-export function addDeviceRevokes(
+export async function addDeviceRevokes(
   g: Grant,
   ctx: ServiceContext,
   orgId: string,
   userId: string,
   authority: TenantPassWrite,
   scannerIds: readonly string[],
-): void {
+): Promise<CancelledJob[]> {
+  const cancelled = await cancelJobsOnDeviceChange(
+    ctx,
+    g,
+    orgId,
+    authority.mode,
+    scannerIds,
+    'DEVICE_REVOKED',
+  );
   for (const id of scannerIds) {
     addScannerRevoke(g, id, ctx.clock.now());
     addAdminDeviceRelease(g, id);
@@ -96,4 +120,5 @@ export function addDeviceRevokes(
       }),
     );
   }
+  return cancelled;
 }

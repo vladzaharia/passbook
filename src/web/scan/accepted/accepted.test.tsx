@@ -6,7 +6,7 @@ import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import '../../lib/test-utils.tsx';
 import { formsFixture } from '../../pass-forms/fixtures.ts';
 import type { FormsData } from '../../pass-forms/index.ts';
-import { DoorThumbRow } from '../ui/dock.tsx';
+import { BarExtras } from '../ui/bar-extras.tsx';
 import { StartPanel } from '../ui/start-panel.tsx';
 import {
   type AcceptedPass,
@@ -59,7 +59,7 @@ function Host(p: {
   });
   return (
     <>
-      {acc.entry ? <DoorThumbRow onLookUp={() => undefined} accepted={acc.button} /> : null}
+      {acc.entry ? <BarExtras accepted={acc.button} /> : null}
       {acc.layer}
     </>
   );

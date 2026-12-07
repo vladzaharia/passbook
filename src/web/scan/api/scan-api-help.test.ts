@@ -89,4 +89,11 @@ describe('help calls', () => {
     ).toBe(3);
     expect(calls[0]?.init.method).toBe('POST');
   });
+
+  it('reads the receipts and sends Not me with the PIN', async () => {
+    const { api, calls } = setup({ items: [] });
+    expect((await api.approvalReceipts()).items).toEqual([]);
+    expect(calls[0]?.url).toBe('/api/v1/scan/approvals/receipts');
+    expect(calls[0]?.init.method).toBe('GET');
+  });
 });

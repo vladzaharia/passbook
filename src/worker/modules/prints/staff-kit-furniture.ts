@@ -2,6 +2,7 @@ import type { BrandMark } from '../../../shared/contracts/orgs.ts';
 import type { KitCover, KitSize } from '../../../shared/contracts/scan-practice.ts';
 import { COLORS, type Pen, type TextStyle } from './pdf-kit.ts';
 import { fill, KIT_PRINT_COPY } from './staff-kit-copy.ts';
+import { type KitImage, logoTile } from './staff-kit-image.ts';
 import type { KitPage } from './staff-kit-model.ts';
 import { type Grid, MARGIN, pt, typeStyle, WHITE } from './staff-kit-tokens.ts';
 
@@ -21,6 +22,8 @@ export interface KitMeta {
   /** Template art colours for the motif strip; empty for Motif None. */
   motif: readonly string[];
   eyebrow: string;
+  /** The org's logo; null or absent draws the accent initial square. */
+  logo?: KitImage | null;
 }
 
 export const DEFAULT_ACCENT = '#334155';
@@ -68,10 +71,7 @@ export function fitLine(
 export function runningHead(page: KitPage, g: Grid, m: KitMeta): number {
   const s = pt(18);
   const y = g.y;
-  page.rect({ x: g.x, y, w: s, h: s }, { fill: m.accent, r: pt(3) });
-  const initial = typeStyle('heading', m.size, readableOn(m.accent));
-  const letter = ([...m.orgName][0] ?? '').toUpperCase();
-  page.text(letter, g.x, y + (s - page.pen.lineHeight(initial)) / 2, initial, 'center', s);
+  logoTile(page, { x: g.x, y, w: s, h: s }, m, readableOn(m.accent), m.size);
   const name = typeStyle('action', 'standard');
   const nameStyle = { ...name, size: pt(9), lh: 1.2 };
   const fitted = fitLine(page.pen, m.orgName, g.w / 2 - s - pt(6), nameStyle, pt(7));
@@ -167,7 +167,7 @@ export function footer(
   m: KitMeta,
   n: number,
   total: number,
-  reprint = true,
+  reprint: boolean | string = true,
 ): void {
   const st = typeStyle('footer');
   const lh = page.pen.lineHeight(st);
@@ -176,7 +176,7 @@ export function footer(
   page.line(g.x, top - pt(4), g.x + g.w, top - pt(4), COLORS.hair, pt(0.5));
   const leftW = g.w - pt(150);
   const l1 = `${m.sessionName} · ${KIT_PRINT_COPY.printed} ${m.printed}`;
-  const l2 = `${KIT_PRINT_COPY.edition} ${m.edition}${reprint ? ` · ${KIT_PRINT_COPY.reprint}` : ''}`;
+  const l2 = `${KIT_PRINT_COPY.edition} ${m.edition}${reprint ? ` · ${typeof reprint === 'string' ? reprint : KIT_PRINT_COPY.reprint}` : ''}`;
   page.text(page.pen.wrap(l1, leftW, st, 1)[0] ?? '', g.x, top, st);
   page.text(page.pen.wrap(l2, leftW, st, 1)[0] ?? '', g.x, top + lh, st);
   const pageText = fill(fill(KIT_PRINT_COPY.page, n), total, 'm');

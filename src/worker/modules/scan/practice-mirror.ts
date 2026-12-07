@@ -1,6 +1,6 @@
 import type { Admits } from '../../../shared/contracts/scanners.ts';
 import {
-  ScanningSessionSettingsSchema,
+  ScanningSessionSettingsReadSchema,
   SessionHoursSchema,
 } from '../../../shared/contracts/scanning-sessions.ts';
 import { classifyD1Error } from '../../platform/db.ts';
@@ -56,7 +56,7 @@ export async function mirrorInputs(
   released: string[],
 ) {
   const settings = mirrorSettings(live.settings);
-  const parsedSettings = ScanningSessionSettingsSchema.partial().safeParse(settings.value);
+  const parsedSettings = ScanningSessionSettingsReadSchema.partial().safeParse(settings.value);
   const parsedHours =
     live.hours === null ? null : SessionHoursSchema.safeParse(parseJson(live.hours));
   if (!parsedSettings.success || (parsedHours && !parsedHours.success)) throw unreadable();

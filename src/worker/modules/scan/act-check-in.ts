@@ -8,6 +8,7 @@ import { commitCheckInSuccess } from './act-check-in-success.ts';
 import type { ActRequest } from './act-claim.ts';
 import { gateWasHeld, type HeldGateSnapshot } from './act-gate-preflight.ts';
 import { finishHeldGate } from './act-held.ts';
+import { identifyOriginRefused } from './act-origin.ts';
 import { assertTapOut, type Override, StaleScanAuthority } from './act-override.ts';
 import type { ActionHistoryPreflight, ActionPreflight } from './act-preflight.ts';
 import { ScanAttemptRaced } from './act-stale-refusal.ts';
@@ -258,6 +259,8 @@ export async function commitCheckIn(input: CommitInput): Promise<ScanOutcome> {
       onFailureCommitted,
     });
   if (action.kind !== 'check_in') {
+    // Only a check-in carries an origin; a value action chosen by `auto` never ignores one.
+    if (req.identified) throw identifyOriginRefused();
     const approver = approverOf(input, scanId);
     const outcome = await commitValue({
       ctx,

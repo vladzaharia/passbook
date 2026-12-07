@@ -109,11 +109,22 @@ export function findTarget(id: TargetId, root: ParentNode = document): HTMLEleme
   return findTargets([id], root);
 }
 
+/** Text of each text node, one space between, so a name and its sub-line stay apart. */
+function textWords(el: Element): string {
+  const words: string[] = [];
+  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const t = n.textContent?.trim();
+    if (t) words.push(t);
+  }
+  return words.join(' ');
+}
+
 /** The control's own words: its aria-label, else its text. */
 export function labelOf(id: TargetId, root: ParentNode = document): string | null {
   const el = findTarget(id, root)[0];
   if (!el) return null;
-  const label = el.getAttribute('aria-label') ?? el.textContent ?? '';
+  const label = el.getAttribute('aria-label') ?? textWords(el);
   return label.trim() || null;
 }
 

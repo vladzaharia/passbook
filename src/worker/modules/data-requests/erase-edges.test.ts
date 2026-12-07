@@ -206,3 +206,39 @@ describe('exports', () => {
     );
   });
 });
+
+describe('help notes', () => {
+  it("deletes the notes of the erased holder's help requests and keeps other requests' notes", async () => {
+    const person = who('helpnote');
+    const seedHelp = (id: string, passId: string | null) =>
+      run(
+        db(),
+        `INSERT INTO scan_help_requests (id, org_id, mode, session_id, requester_scanner_id, kind, topic, needs, pass_id, raised_at, expires_at, idempotency_key)
+         VALUES (?, ?, 'live', 's', 'sc', 'approval', 'act', 'desk', ?, 1, 2, ?)`,
+        [id, org(), passId, id],
+      );
+    const seedNote = (id: string, requestId: string) =>
+      run(
+        db(),
+        "INSERT INTO scan_help_notes (id, org_id, request_id, at, body, idempotency_key) VALUES (?, ?, ?, 1, 'free text', ?)",
+        [id, org(), requestId, id],
+      );
+    const mine = `hr-mine-${org()}`;
+    const other = `hr-other-${org()}`;
+    const id = await approved(person, async () => {
+      const pass = await first<{ id: string }>(
+        db(),
+        'SELECT id FROM passes WHERE org_id = ? AND holder_email = ?',
+        [org(), person],
+      );
+      await seedHelp(mine, pass?.id ?? null);
+      await seedHelp(other, null);
+      await seedNote(`hn-mine-${org()}`, mine);
+      await seedNote(`hn-other-${org()}`, other);
+    });
+    await runErase(jobCtxOf(kit), id);
+    expect(await has('scan_help_notes WHERE id = ?', `hn-mine-${org()}`)).toBe(false);
+    expect(await has('scan_help_notes WHERE id = ?', `hn-other-${org()}`)).toBe(true);
+    expect(await has('scan_help_requests WHERE id = ? AND pass_id IS NULL', mine)).toBe(true);
+  });
+});

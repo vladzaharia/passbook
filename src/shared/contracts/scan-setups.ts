@@ -2,9 +2,9 @@ import { z } from 'zod';
 import { IdSchema, ModeSchema, PlainLineSchema, pageOf, TimestampSchema } from './common.ts';
 import { ScannerSettingsWriteSchema, ScanReasonSchema, TimeZoneSchema } from './scan.ts';
 import { ZoneIdsSchema } from './scan-access.ts';
-import { ScanCustomerViewSchema } from './scan-customer.ts';
+import { ScanCustomerViewReadSchema, ScanCustomerViewSchema } from './scan-customer.ts';
 import { CreatableDeviceRoleSchema } from './scan-device.ts';
-import { ScanLiveDraftSchema } from './scan-draft.ts';
+import { ScanLiveDraftReadSchema } from './scan-draft.ts';
 import { ScanOccupancySchema, ScanOutCauseSchema, ScanPlaceRevSchema } from './scan-occupancy.ts';
 import { ScannerAcceptsSchema, ScannerKindSchema, ScannerSchema } from './scanners.ts';
 
@@ -94,6 +94,16 @@ export const ScanLiveSnapshotSchema = z.object({
   welcome: z.string().max(40).optional(),
   places: z.array(ScanPlaceRevSchema).max(64).optional(),
 });
+/** What a client parses: a customer body it cannot read leaves the row, not the whole snapshot. */
+export const ScanLiveSnapshotReadSchema = ScanLiveSnapshotSchema.extend({
+  rows: z
+    .array(
+      ScanLiveRowSchema.extend({
+        customer: ScanCustomerViewReadSchema.nullable().optional().catch(undefined),
+      }),
+    )
+    .max(100),
+});
 /** Sent only to the device whose refusal was overridden, as its own socket message. */
 export const ScanLiveResolvedSchema = z.object({
   of: IdSchema,
@@ -110,11 +120,12 @@ export const ScanLiveTagJobSchema = z.union([
   z.object({ id: IdSchema, expiresAt: TimestampSchema, takeOver: z.boolean().optional() }),
   z.object({ id: IdSchema, cancelled: z.literal(true) }),
 ]);
+/** One socket message as a client parses it: the customer bodies read through the read forms. */
 export const ScanLiveMessageSchema = z.union([
-  ScanLiveSnapshotSchema,
+  ScanLiveSnapshotReadSchema,
   z.object({ resolved: ScanLiveResolvedSchema }),
   z.object({ control: z.literal('reset') }),
   z.object({ enroll: ScanLiveEnrollSchema }),
   z.object({ tagJob: ScanLiveTagJobSchema }),
-  z.object({ draft: ScanLiveDraftSchema }),
+  z.object({ draft: ScanLiveDraftReadSchema }),
 ]);

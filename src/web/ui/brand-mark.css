@@ -1,4 +1,5 @@
 /* Brand marks (brand-mark.tsx). Colours come from src/generated/brand-marks.css via [data-brand]. */
+@import "./brand-mark-greenlight.css";
 .pb-brand {
   --ink: #060912;
   --pb-size: 24px;

@@ -1,0 +1,75 @@
+import { CustomerBuddy } from '../live/customer-buddy.tsx';
+import type { LayerContent } from './content.ts';
+import { Draft } from './draft.tsx';
+import { ClockIcon, Glyph } from './glyphs.tsx';
+import { CueSlot } from './presets/slots.tsx';
+import { ReadingTicket } from './reading-ticket.tsx';
+import { slotWords } from './words.ts';
+
+const stg = (i: number) => ({ '--i': i }) as React.CSSProperties;
+
+/** P1 Validator, the layer's own body for every slot. */
+export function ValidatorBody({ c }: { c: LayerContent }) {
+  const { slot, words, greet, line } = slotWords(c);
+  switch (slot.kind) {
+    case 'idle':
+      return (
+        <>
+          <div className="bdy">
+            <div className="tx">
+              <h1 className="hl">{words}</h1>
+            </div>
+            <div aria-hidden="true" className="cstage-buddy">
+              <CustomerBuddy className="cstage-buddy-art" status="ready" replay={c.replay} />
+            </div>
+          </div>
+          <CueSlot c={c} />
+        </>
+      );
+    case 'reading':
+      return (
+        <div className="bdy">
+          <ReadingTicket />
+        </div>
+      );
+    case 'review':
+      return (
+        <div className="bdy">
+          {c.draft ? (
+            <div className="rv">
+              {greet ? <p className="gw">{greet}</p> : null}
+              <Draft draft={c.draft} leaving={c.leaving} />
+              {line ? <p className="sb">{line}</p> : null}
+            </div>
+          ) : (
+            <>
+              <div className="ld" aria-hidden="true" />
+              <p className="eb late">{words}</p>
+            </>
+          )}
+        </div>
+      );
+    default:
+      return (
+        <div className="bdy">
+          {slot.glyph ? <Glyph name={slot.glyph} /> : null}
+          <div className="tx">
+            <h1 className="hl stg" style={stg(0)}>
+              {words}
+            </h1>
+            {greet ? (
+              <p className="gw stg" style={stg(1)}>
+                {greet}
+              </p>
+            ) : null}
+            {line ? (
+              <p className="ln stg" style={stg(2)}>
+                {slot.kind === 'in' ? <ClockIcon /> : null}
+                {line}
+              </p>
+            ) : null}
+          </div>
+        </div>
+      );
+  }
+}

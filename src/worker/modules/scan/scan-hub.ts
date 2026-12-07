@@ -5,6 +5,7 @@ import {
   ScanLiveEnrollSchema,
   ScanLiveResolvedSchema,
   type ScanLiveSnapshotSchema,
+  ScanLiveTagJobSchema,
 } from '../../../shared/contracts/scan-setups.ts';
 import { isMonitorRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { AppEnv } from '../../platform/env.ts';
@@ -204,6 +205,15 @@ export class ScanHub extends DurableObject<AppEnv> {
     now?: number;
   }): Promise<number> {
     return this.toDevice(input, { enroll: ScanLiveEnrollSchema.parse(input.enrollment) }, false);
+  }
+
+  /** Ring a device: a Console tag job, its take-over or its cancellation. A doorbell; the job row is the truth. */
+  async tagJob(
+    input: Omit<Parameters<ScanHub['enroll']>[0], 'enrollment'> & {
+      job: z.input<typeof ScanLiveTagJobSchema>;
+    },
+  ): Promise<number> {
+    return this.toDevice(input, { tagJob: ScanLiveTagJobSchema.parse(input.job) }, false);
   }
 
   /**

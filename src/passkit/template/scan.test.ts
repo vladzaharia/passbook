@@ -397,16 +397,14 @@ describe('scanIssues: money amounts', () => {
 });
 
 describe('scan.tags', () => {
-  it('accepts basic and secure, and an absent min', () => {
-    expect(only({ ...act({}), tags: { min: 'secure' } })).toEqual([]);
-    expect(only({ ...act({}), tags: { min: 'basic' } })).toEqual([]);
+  it('takes an empty or absent tags', () => {
     expect(only({ ...act({}), tags: {} })).toEqual([]);
     expect(only(act({}))).toEqual([]);
   });
 
   it('takes uses, each of member, staff or visitor once', () => {
     expect(only({ ...act({}), tags: { uses: ['member'] } })).toEqual([]);
-    expect(only({ ...act({}), tags: { min: 'secure', uses: ['staff', 'visitor'] } })).toEqual([]);
+    expect(only({ ...act({}), tags: { uses: ['staff', 'visitor'] } })).toEqual([]);
     for (const uses of [
       [],
       ['asset'],
@@ -417,9 +415,17 @@ describe('scan.tags', () => {
       expect(only({ ...act({}), tags: { uses } })).toEqual(['error:SCAN_TAGS']);
   });
 
-  it('refuses another value or key', () => {
-    expect(only({ ...act({}), tags: { min: 'strong' } })).toEqual(['error:SCAN_TAGS']);
+  it('refuses another key, the retired min included', () => {
+    expect(only({ ...act({}), tags: { min: 'secure' } })).toEqual(['error:SCAN_TAGS']);
     expect(only({ ...act({}), tags: { max: 'basic' } })).toEqual(['error:SCAN_TAGS']);
     expect(only({ ...act({}), tags: 'secure' })).toEqual(['error:SCAN_TAGS']);
+  });
+});
+
+describe('scan.acceptedCodes', () => {
+  it('takes a set of kinds, each once', () => {
+    expect(only({ ...act({}), acceptedCodes: ['live', 'secure-nfc'] })).toEqual([]);
+    for (const acceptedCodes of [[], ['rolling'], ['live', 'live'], 'live'])
+      expect(only({ ...act({}), acceptedCodes })).toEqual(['error:SCAN_ACCEPTED_CODES']);
   });
 });

@@ -10,7 +10,7 @@ import { safeEqual } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ActRequest } from './act-claim.ts';
 import { StaleScanAuthority } from './act-override.ts';
-import { passRulesOf, planAdmission } from './admission.ts';
+import { hasAdmissionRules, passRulesOf, planAdmission } from './admission.ts';
 import { type CredentialTombstoneSnapshot, presentedCodeOf } from './credential-input.ts';
 import { policyActor } from './dto.ts';
 import { verifyEventActionLabelHash } from './event-safe-projection.ts';
@@ -153,8 +153,8 @@ export async function replayOutcome(
   let fence: ActionPassFence | null = null;
   let admissionAllowed = true;
   const configured =
-    Object.keys(passRulesOf(found)).length > 0 ||
-    Object.keys(actor.settings.checkIn ?? {}).length > 0 ||
+    hasAdmissionRules(passRulesOf(found)) ||
+    hasAdmissionRules(actor.settings.checkIn) ||
     actor.settings.direction === 'out' ||
     actor.settings.direction === 'both';
   if (row.direction || configured) {

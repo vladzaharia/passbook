@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { cn } from '../lib/cn.ts';
 import { useDocumentTitle } from '../lib/route-focus.tsx';
 import { useScopeCrumb } from '../lib/scope-context.ts';
+import { ChipSlot } from './lesson/chip-slot.tsx';
 
 export interface Crumb {
   label: string;
@@ -110,7 +111,10 @@ export function PageHeader({
             ) : null}
           </div>
         </div>
-        {actions ? <div className="flex items-center gap-2 max-sm:w-full">{actions}</div> : null}
+        <div className="flex items-center gap-2 empty:hidden max-sm:w-full">
+          {actions}
+          <ChipSlot />
+        </div>
       </div>
     </header>
   );

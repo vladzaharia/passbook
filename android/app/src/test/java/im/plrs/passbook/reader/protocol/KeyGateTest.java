@@ -77,4 +77,53 @@ public class KeyGateTest {
         keys.clearPending();
         assertEquals(false, keys.versionPending());
     }
+
+    private static int[] frame(byte[] part2) {
+        int[] f = new int[37];
+        int[] h = {0x90, 0xAF, 0x00, 0x00, 0x20};
+        System.arraycopy(h, 0, f, 0, 5);
+        for (int i = 0; i < 32; i++) f[5 + i] = part2[i] & 0xFF;
+        return f;
+    }
+
+    private static String sha(byte[] data) throws Exception {
+        StringBuilder b = new StringBuilder();
+        for (byte x : java.security.MessageDigest.getInstance("SHA-256").digest(data)) b.append(String.format("%02x", x & 0xFF));
+        return b.toString();
+    }
+
+    private static KeyGate lifted(byte[] challenge, byte[] part2, long deadline) throws Exception {
+        KeyGate keys = new KeyGate();
+        keys.purpose("blank");
+        StringBuilder c = new StringBuilder();
+        for (byte x : challenge) c.append(String.format("%02x", x & 0xFF));
+        keys.lift("h1", "04aabb", new TagHold.Bind(c.toString(), sha(part2)), deadline);
+        return keys;
+    }
+
+    @Test public void deadlineIsMonotonicAndExclusive() throws Exception {
+        byte[] ch = new byte[16], p2 = new byte[32];
+        java.util.Arrays.fill(ch, (byte) 7); java.util.Arrays.fill(p2, (byte) 9);
+        assertFalse("at the deadline", lifted(ch, p2, 1000).spend(ch, frame(p2), "04AABB", "usb", 1000));
+        assertFalse("after the deadline", lifted(ch, p2, 1000).spend(ch, frame(p2), "04AABB", "usb", 1001));
+        KeyGate keys = lifted(ch, p2, 1000);
+        assertTrue("before the deadline", keys.spend(ch, frame(p2), "04AABB", "builtin", 999));
+        assertFalse("spent", keys.spend(ch, frame(p2), "04AABB", "builtin", 999));
+        assertFalse("bluetooth", lifted(ch, p2, 1000).spend(ch, frame(p2), "04AABB", "bluetooth", 0));
+    }
+
+    @Test public void hashCoversOnlyTheThirtyTwoPart2Bytes() throws Exception {
+        byte[] ch = new byte[16], p2 = new byte[32];
+        java.util.Arrays.fill(p2, (byte) 5);
+        int[] f = frame(p2);
+        byte[] all = new byte[37];
+        for (int i = 0; i < 37; i++) all[i] = (byte) f[i];
+        KeyGate wholeApdu = new KeyGate();
+        wholeApdu.purpose("blank");
+        wholeApdu.lift("h1", "04aabb", new TagHold.Bind("00".repeat(16), sha(all)), 1000);
+        assertFalse("hash over the whole APDU", wholeApdu.spend(ch, f, "04aabb", "usb", 0));
+        assertTrue("hash over frame[5..37)", lifted(ch, p2, 1000).spend(ch, f, "04aabb", "usb", 0));
+        int[] f38 = java.util.Arrays.copyOf(f, 38);
+        assertTrue("38-byte frame, same range", lifted(ch, p2, 1000).spend(ch, f38, "04aabb", "usb", 0));
+    }
 }

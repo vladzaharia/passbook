@@ -65,7 +65,7 @@ export function ReadyScreen({
       />
     );
   if (!isStaffDeviceRole(session.scanner?.deviceRole) && session.scanner !== null)
-    return <LiveScreen session={session} refetch={refetch} heartbeat={heartbeat} />;
+    return <LiveScreen session={session} refetch={refetch} heartbeat={heartbeat} api={api} />;
   if (session.state === 'staff_required')
     return (
       <Suspense fallback={<ScanShell branding={session.branding} cardMode="boot" />}>

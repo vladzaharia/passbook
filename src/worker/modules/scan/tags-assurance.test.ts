@@ -19,7 +19,7 @@ beforeAll(async () => {
   f = await tagScanFixture();
   secure = await f.kit.scanTemplate('Staff badge', {
     actions: [CHECK_IN],
-    tags: { min: 'secure' },
+    acceptedCodes: ['live', 'secure-nfc'],
   });
 });
 
@@ -43,7 +43,7 @@ const post = (
     })
     .then(json);
 
-describe('template tag minimum', () => {
+describe('template accepted tags', () => {
   it('refuses to bind a Basic tag to a pass whose template needs a secure one', async () => {
     const s = await f.desk({ templateIds: [f.tpl, secure] });
     const { card } = await f.pass({ template: secure });
@@ -55,8 +55,11 @@ describe('template tag minimum', () => {
     expect((await f.active()).length).toBe(0);
   });
 
-  it('treats an explicit basic like no setting', async () => {
-    const t = await f.kit.scanTemplate('Explicit', { actions: [CHECK_IN], tags: { min: 'basic' } });
+  it('takes a Basic tag where the template accepts one', async () => {
+    const t = await f.kit.scanTemplate('Explicit', {
+      actions: [CHECK_IN],
+      acceptedCodes: ['basic-nfc', 'secure-nfc'],
+    });
     const s = await f.desk({ templateIds: [t] });
     const { card } = await f.pass({ template: t });
     expect((await f.bind(s, { card })).status).toBe(200);
@@ -115,13 +118,34 @@ describe('template tag minimum', () => {
     await run(f.kit.env.DB, 'DROP TRIGGER template_versions_immutable');
     await run(
       f.kit.env.DB,
-      'UPDATE template_versions SET manifest = json_set(manifest, \'$.scan.tags\', json(\'{"min":"secure"}\')) WHERE template_id = ?',
+      'UPDATE template_versions SET manifest = json_set(manifest, \'$.scan.acceptedCodes\', json(\'["live","secure-nfc"]\')) WHERE template_id = ?',
       [f.tpl],
     );
     const refused = { kind: 'refused', reason: 'tag_not_allowed' };
     expect(await post(s, '/resolve', tagInput(tag))).toMatchObject(refused);
     expect(await post(s, '/actions', tagInput(tag))).toMatchObject(refused);
     expect(await post(s, '/actions', tagInput(tag, { passId: pass.id }))).toMatchObject(refused);
+  });
+});
+
+describe('a stored template acceptedCodes that does not parse', () => {
+  it('takes no tag: a string is not a set', async () => {
+    const t = await f.kit.scanTemplate('Bad codes', { actions: [CHECK_IN] });
+    const s = await f.desk({ templateIds: [t] });
+    const { card } = await f.pass({ template: t });
+    const tag = f.read();
+    expect((await f.bind(s, { card, tag })).status).toBe(200);
+    expect(await post(s, '/resolve', tagInput(tag))).toMatchObject({ kind: 'ready' });
+    await run(f.kit.env.DB, 'DROP TRIGGER IF EXISTS template_versions_immutable');
+    await run(
+      f.kit.env.DB,
+      "UPDATE template_versions SET manifest = json_set(manifest, '$.scan.acceptedCodes', 'basic-nfc') WHERE template_id = ?",
+      [t],
+    );
+    expect(await post(s, '/resolve', tagInput(tag))).toMatchObject({
+      kind: 'refused',
+      reason: 'tag_not_allowed',
+    });
   });
 });
 
