@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { UserPlus } from 'lucide-react';
 import { useState } from 'react';
@@ -12,6 +13,7 @@ import {
   CardBody,
   CardHeader,
   ConfirmDialog,
+  CopyButton,
   detailError,
   EntityAvatar,
   ListRow,
@@ -25,9 +27,10 @@ import {
 import { useIdpConnected } from '../idp/status-queries.ts';
 import { NewUserWizard } from '../users/invite/new-user-wizard.tsx';
 import { useOfferedPlanIds } from '../users/invite/offered-plans.ts';
-import { stashedDraft } from '../users/invite/provision-stash.ts';
+import { stashedDraftFor } from '../users/invite/provision-stash.ts';
 import { usePlanNames, useRequest, useRequestMutations } from './api.ts';
 import { DeclineDialog } from './decline-dialog.tsx';
+import { requestKeys } from './keys.ts';
 import { RequestFields } from './request-fields.tsx';
 import { RequestFlags } from './request-flags.tsx';
 import { setupDraft } from './setup-draft.ts';
@@ -72,7 +75,7 @@ function Loaded({
   const [declining, setDeclining] = useState(false);
   const [deleting, setDeleting] = useState(false);
   // Back from a step-up the stashed draft says which request it was for.
-  const [setting, setSetting] = useState(() => stashedDraft()?.accessRequestId === r.id);
+  const [setting, setSetting] = useState(() => stashedDraftFor(r.id) !== undefined);
   const del = deleteRequestConfirm(r.name);
 
   const reopenNow = async () => {
@@ -96,12 +99,10 @@ function Loaded({
             <StatusPill status={r.state} tone={STATE_TONE[r.state]}>
               {COPY.states[r.state]}
             </StatusPill>
-            <a
-              href={`mailto:${r.email}`}
-              className="cursor-pointer text-sm text-fg-muted underline-offset-2 hover:text-fg-strong hover:underline"
-            >
+            <span className="inline-flex items-center gap-1 text-sm text-fg-muted">
               {r.email}
-            </a>
+              <CopyButton value={r.email} label="Copy email" />
+            </span>
           </>
         }
         actions={
@@ -219,6 +220,14 @@ function SetupWizard({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const client = useQueryClient();
   const [seed] = useState(() => setupDraft(request, new Set(offered)));
-  return <NewUserWizard open={open} onOpenChange={onOpenChange} seed={seed} />;
+  return (
+    <NewUserWizard
+      open={open}
+      onOpenChange={onOpenChange}
+      seed={seed}
+      onSent={() => void client.invalidateQueries({ queryKey: requestKeys.all })}
+    />
+  );
 }

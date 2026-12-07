@@ -45,7 +45,6 @@ export function usePlanNames() {
 
 export function useRequestMutations(id: string) {
   const client = useQueryClient();
-  const refresh = () => client.invalidateQueries({ queryKey: requestKeys.all });
   const setDetail = (data: unknown) => {
     client.setQueryData(requestKeys.detail(id), data);
     void client.invalidateQueries({ queryKey: ['access-requests', 'list'] });
@@ -63,7 +62,11 @@ export function useRequestMutations(id: string) {
     }),
     remove: useMutation({
       mutationFn: () => api.delete(path(id)),
-      onSuccess: refresh,
+      onSuccess: () => {
+        client.removeQueries({ queryKey: requestKeys.detail(id) });
+        void client.invalidateQueries({ queryKey: ['access-requests', 'list'] });
+        void client.invalidateQueries({ queryKey: requestKeys.count });
+      },
     }),
   };
 }

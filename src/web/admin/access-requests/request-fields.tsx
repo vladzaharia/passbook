@@ -3,6 +3,15 @@ import { SIZE_LABELS } from '@/shared/copy/access.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
 import { KeyValue } from '@/web/ui/index.ts';
 
+const safeUrl = (value: string | null | undefined) => {
+  try {
+    const { protocol } = new URL(value ?? '');
+    return protocol === 'http:' || protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
 /** Plan as the person picked it: the catalog's name, or "Not sure". */
 export const planLabel = (plan: string, names: ReadonlyMap<string, string> | undefined) =>
   plan === 'unsure' ? 'Not sure' : (names?.get(plan) ?? plan);
@@ -21,16 +30,18 @@ export function RequestFields({
         { label: 'Organization', value: r.orgName },
         {
           label: 'Website',
-          value: r.orgUrl ? (
+          value: safeUrl(r.orgUrl) ? (
             <a
               href={r.orgUrl}
               target="_blank"
-              rel="noreferrer noopener"
+              rel="noopener noreferrer"
               className="cursor-pointer text-accent-fg underline-offset-2 hover:underline"
             >
               {r.orgUrl}
             </a>
-          ) : null,
+          ) : (
+            r.orgUrl || null
+          ),
         },
         { label: 'Size', value: SIZE_LABELS[r.size] },
         { label: 'Plan', value: planLabel(r.plan, planNames) },

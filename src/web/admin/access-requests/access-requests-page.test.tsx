@@ -58,7 +58,7 @@ describe('Access requests page', () => {
     expect(await screen.findByText('No pending requests')).toBeInTheDocument();
     const ui = userEvent.setup();
     await ui.click(screen.getByRole('radio', { name: 'Declined' }));
-    await screen.findByText('No pending requests');
+    await screen.findByText('No declined requests');
     expect(urls.some((s) => s.includes('state=declined'))).toBe(true);
   });
 });

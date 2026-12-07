@@ -23,6 +23,14 @@ describe('provision draft with a seed', () => {
     expect(result.current.draft.name).toBe('Typed');
   });
 
+  it('ignores a stash for another request, or one on a page with none', () => {
+    stashDraft({ ...seed, name: 'Typed', accessRequestId: 'r9' });
+    expect(renderHook(() => useProvisionDraft(undefined, seed)).result.current.draft.name).toBe(
+      'Maya',
+    );
+    expect(renderHook(() => useProvisionDraft()).result.current.draft.name).toBe('');
+  });
+
   it('puts the request id in the body only when there is one', () => {
     expect(provisionBody(seed)).toMatchObject({ accessRequestId: 'r1' });
     expect(provisionBody(emptyDraft())).not.toHaveProperty('accessRequestId');

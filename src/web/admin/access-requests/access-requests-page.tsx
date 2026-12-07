@@ -144,7 +144,18 @@ export function AccessRequestsPage({
             />
           }
           emptyFiltered={<StateView art="people" state="filtered" title={COPY.emptySearch} />}
-          empty={<StateView art="people" title={COPY.emptyPending} />}
+          empty={
+            <StateView
+              art="people"
+              title={
+                state === 'pending'
+                  ? COPY.emptyPending
+                  : state === 'all'
+                    ? COPY.emptyAll
+                    : `No ${COPY.states[state].toLowerCase()} requests`
+              }
+            />
+          }
           footer={<LoadMore query={list} shown={rows.length} noun={['request', 'requests']} />}
           columns={cols}
         />

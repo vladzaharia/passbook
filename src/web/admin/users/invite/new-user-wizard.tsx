@@ -25,7 +25,7 @@ import {
 import { provisionError, rowFieldKeys } from './provision-errors.ts';
 import { reviewSections } from './provision-review.ts';
 import { ALL_ROLES } from './provision-roles.ts';
-import { clearStash, stashDraft, stashedDraft } from './provision-stash.ts';
+import { clearStash, stashDraft, stashedDraftFor } from './provision-stash.ts';
 import { AccessStep, PersonStep } from './provision-steps.tsx';
 
 /** The one New user wizard: Person, Access, Organizations (with Console Access), Review. */
@@ -84,7 +84,7 @@ export function NewUserWizard({
   );
   const [sent, setSent] = useState<{ email: string }>();
   // Back from a step-up: the stored draft reopens the wizard at Review.
-  const resume = useRef(stashedDraft() !== undefined);
+  const resume = useRef(stashedDraftFor(seed?.accessRequestId) !== undefined);
   // One key per distinct request: a retry of the same body replays, a changed one is a new send.
   const key = useRef<{ body: string; id: string } | undefined>(undefined);
   const errors = provisionErrors(d, seats, presets.isPending || offered.isPending);
