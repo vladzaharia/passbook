@@ -6,7 +6,7 @@ import type { MachineEvent } from '../machine/access-events.ts';
 import { fixtureCard, fixtureState } from '../machine/fixtures.test-support.ts';
 import type { ScanState } from '../machine/types.ts';
 import type { ScanNotice } from './notice-chip.tsx';
-import { noticesCovered, useNotices } from './use-notices.tsx';
+import { noticesCovered, useLoopNotices, useNotices } from './use-notices.tsx';
 
 // 2026-12-04 20:00 UTC = 12:00 PM in Los Angeles; the notices were posted on the day before.
 const NOW = Date.UTC(2026, 11, 4, 20, 0);
@@ -50,6 +50,12 @@ function Host({
   );
 }
 
+/** The wiring the scanner loop uses: the verdict tint and the tag card cover the chip. */
+function LoopHost({ tint, tagCard }: { tint: string | undefined; tagCard: unknown }) {
+  const notices = useLoopNotices(session(), fixtureState(), tint, tagCard, () => undefined);
+  return <>{notices.chip}</>;
+}
+
 /** A host with the machine's overlay: a scan result clears it, as a verdict does. */
 function Machine({
   s,
@@ -87,6 +93,14 @@ afterEach(() => {
   else Reflect.deleteProperty(navigator, 'vibrate');
 });
 
+/** Covered, the chip stays in the layout so the capsule keeps its width, but it is not shown or reachable. */
+const expectCovered = () => {
+  const chip = screen.getByTestId('notice-chip');
+  expect(chip).toHaveAttribute('aria-hidden', 'true');
+  expect(chip).toHaveAttribute('tabindex', '-1');
+  expect(chip.style.visibility).toBe('hidden');
+};
+
 describe('notice chip', () => {
   it('shows the most serious note with +N', () => {
     render(<Host s={session()} state={fixtureState()} />);
@@ -105,11 +119,11 @@ describe('notice chip', () => {
     ];
     for (const state of hidden) {
       const { unmount } = render(<Host s={session()} state={state} />);
-      expect(screen.queryByTestId('notice-chip')).toBeNull();
+      expectCovered();
       unmount();
     }
     render(<Host s={session()} state={fixtureState()} covered />);
-    expect(screen.queryByTestId('notice-chip')).toBeNull();
+    expectCovered();
   });
 
   it('is hidden while a verdict tint shows', () => {
@@ -118,6 +132,15 @@ describe('notice chip', () => {
     expect(noticesCovered('none', null)).toBe(false);
     expect(noticesCovered(undefined, null)).toBe(false);
     expect(noticesCovered('none', { id: 'tag' })).toBe(true);
+  });
+
+  it('the loop wiring shows the chip when idle and covers it under a verdict tint or a tag card', () => {
+    const { rerender } = render(<LoopHost tint={undefined} tagCard={null} />);
+    expect(screen.getByTestId('notice-chip')).not.toHaveAttribute('aria-hidden');
+    rerender(<LoopHost tint="green" tagCard={null} />);
+    expectCovered();
+    rerender(<LoopHost tint="none" tagCard={{ id: 'tag' }} />);
+    expectCovered();
   });
 
   it('is hidden for Kiosk and Customer screen devices', () => {
@@ -157,10 +180,10 @@ describe('notice chip', () => {
     fireEvent.click(screen.getByTestId('notice-chip'));
     expect(dispatch).toHaveBeenCalledWith({ type: 'overlay', open: 'recent' });
     expect(screen.getByTestId('notice-sheet')).toBeInTheDocument();
-    expect(screen.queryByTestId('notice-chip')).toBeNull();
+    expectCovered();
     act(() => result.deliver?.());
     expect(screen.queryByTestId('notice-sheet')).toBeNull();
-    expect(screen.queryByTestId('notice-chip')).toBeNull();
+    expectCovered();
   });
 
   it('releases the overlay when the sheet is closed', () => {

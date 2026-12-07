@@ -65,6 +65,7 @@ CREATE TABLE status_notice_dismissals (
   dismissed_at INTEGER NOT NULL,
   PRIMARY KEY (user_id, incident_id)
 );
+CREATE INDEX status_notice_dismissals_incident ON status_notice_dismissals (incident_id);
 
 -- Backstop: a closed note takes no update. The service inserts conditionally, so its normal path never aborts.
 CREATE TRIGGER status_incident_updates_guard BEFORE INSERT ON status_incident_updates

@@ -4,7 +4,7 @@ import { omitRoutingSettings } from '../../../shared/contracts/scan-customer-dis
 import { ScanBrandingSchema, type ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { knownEmail } from '../../../shared/email.ts';
 import { identifyOf } from '../../../shared/scan-defaults.ts';
-import { isStaffDeviceRole, typeOf } from '../../../shared/scan-roles.ts';
+import { isMonitorRole, isStaffDeviceRole, typeOf } from '../../../shared/scan-roles.ts';
 import { UnavailableError } from '../../platform/errors.ts';
 import { entitledIn } from '../../platform/feature-guard.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -107,11 +107,12 @@ async function sessionFor(
       : listStaff
         ? staffListStmt(db, actor.orgId)
         : null;
-  // Same batch, no added trip. Guest-facing devices (customer, kiosk, display) never get notices.
+  // Same batch, no added trip, so a failing notices query fails the session: the incident-notes migration test pins
+  // the schema. Guest-facing devices (customer, kiosk, display) never get notices.
   const wantsNotices =
     actor.principal === 'admin' ||
     (actor.scanner?.kind !== 'display' &&
-      (actor.scanner?.deviceRole === 'scan' || actor.scanner?.deviceRole === 'monitor'));
+      (isStaffDeviceRole(actor.scanner?.deviceRole) || isMonitorRole(actor.scanner?.deviceRole)));
   const sealStmt =
     actor.scanner?.kind === 'device' && actor.principal === 'scanner' && !actor.apiKeyId
       ? sealKeyStmt(db, actor.scanner.id)
@@ -125,19 +126,24 @@ async function sessionFor(
   const helpStmt = helpDeviceMayRaise(actor) ? managersStmt(db, actor.orgId, true) : null;
   // The org's note chips ride the batch (last) when its settings are cold; only staff who read notes get them.
   const suggestStmt = mayReadNotes(actor, now) ? orgSettingsStmtIfCold(ctx, actor.orgId) : null;
+  // One batch; each optional statement's result index is taken as it is added, never counted by hand.
+  const statements = [
+    scanAuthorizedStmt(db, countAuthority.at(now)),
+    orgNameStmt(db, actor.orgId),
+    orgBrandingStmt(db, actor.orgId),
+  ];
+  const slot = (statement: (typeof statements)[number] | null) =>
+    statement ? statements.push(statement) - 1 : -1;
+  const noticesAt = slot(wantsNotices ? scannerNoticesStmt(db, actor.orgId) : null);
+  const sealAt = slot(sealStmt);
+  const peopleAt = slot(peopleStmt);
+  const countsAt = statements.length;
+  statements.push(...(counts?.stmts ?? []));
+  const linkedAt = slot(linkedStmt);
+  const helpAt = slot(helpStmt);
+  const suggestAt = slot(suggestStmt);
   const [results, undoWindow, nfcOn] = await Promise.all([
-    db.batch([
-      scanAuthorizedStmt(db, countAuthority.at(now)),
-      orgNameStmt(db, actor.orgId),
-      orgBrandingStmt(db, actor.orgId),
-      ...(wantsNotices ? [scannerNoticesStmt(db, actor.orgId)] : []),
-      ...(sealStmt ? [sealStmt] : []),
-      ...(peopleStmt ? [peopleStmt] : []),
-      ...(counts?.stmts ?? []),
-      ...(linkedStmt ? [linkedStmt] : []),
-      ...(helpStmt ? [helpStmt] : []),
-      ...(suggestStmt ? [suggestStmt] : []),
-    ]),
+    db.batch(statements),
     undoWindowMinutes(ctx),
     entitledIn(ctx, actor.orgId, 'nfc', actor.mode, 'basic'),
   ]);
@@ -151,18 +157,14 @@ async function sessionFor(
     accent: storedBranding.accent ?? null,
     logo: scanLogoOf(storedBranding)?.image ?? null,
   });
-  const noticesAt = wantsNotices ? 3 : -1;
-  const sealAt = sealStmt ? 3 + (wantsNotices ? 1 : 0) : -1;
-  const peopleAt = 3 + (wantsNotices ? 1 : 0) + (sealStmt ? 1 : 0);
   const storedSeal = sealStmt
     ? ((results[sealAt]?.results?.[0] as { kid: string; spki: string } | undefined) ?? null)
     : null;
   const peopleRows = peopleStmt ? (results[peopleAt]?.results ?? []) : [];
-  const countsAt = peopleAt + (peopleStmt ? 1 : 0);
   const countResults = results.slice(countsAt, countsAt + (counts?.stmts.length ?? 0));
-  const suggestResult = suggestStmt ? results[results.length - 1] : undefined;
+  const suggestResult = suggestStmt ? results[suggestAt] : undefined;
   if (suggestResult) primeOrgSettings(ctx, actor.orgId, suggestResult);
-  const notices = wantsNotices ? scannerNoticesOf(results[noticesAt]) : [];
+  const notices = wantsNotices ? scannerNoticesOf(ctx.log, actor.orgId, results[noticesAt]) : [];
   const noteSuggestions = mayReadNotes(actor, now)
     ? (await getOrgSettings(ctx, actor.orgId))['scan.noteSuggestions']
     : [];
@@ -217,10 +219,7 @@ async function sessionFor(
         )
       : null;
   const user = peopleRows[0] as { name: string | null; primary_email: string } | undefined;
-  const linked = linkedStmt
-    ? linkedScannersOf(results[countsAt + (counts?.stmts.length ?? 0)]?.results ?? [], now)
-    : [];
-  const helpAt = countsAt + (counts?.stmts.length ?? 0) + (linkedStmt ? 1 : 0);
+  const linked = linkedStmt ? linkedScannersOf(results[linkedAt]?.results ?? [], now) : [];
   const responders = (results[helpAt]?.results?.[0] as { has?: number } | undefined)?.has === 1;
   const help = { available: helpStmt ? await helpAvailable(ctx, actor, responders) : false };
   const workspace =

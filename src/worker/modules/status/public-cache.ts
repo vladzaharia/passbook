@@ -40,6 +40,6 @@ export async function purgePublicStatus(c: Context<AppBindings>): Promise<void> 
       ),
     );
   } catch (error) {
-    c.var.log.warn('status.public_purge_failed', { code: 'STATUS_PURGE_FAILED', error });
+    c.var.log.error('status.public_purge_failed', { code: 'STATUS_PURGE_FAILED', error });
   }
 }

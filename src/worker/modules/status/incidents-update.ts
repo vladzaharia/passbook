@@ -48,6 +48,7 @@ export async function postUpdate(
     db,
     [{ field: 'body', text: input.body }],
     orgs.length === 1 ? (orgs[0] ?? null) : null,
+    actor.type === 'api_key',
   );
   const updateId = ctx.ids.id();
   const impact = input.impact ?? note.impact;

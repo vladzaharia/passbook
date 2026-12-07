@@ -1,4 +1,5 @@
 import { ValidationError } from '../../platform/errors.ts';
+import { personalOwners } from './repo-personal.ts';
 import { orgNames } from './repo-targets.ts';
 
 export interface GuardedText {
@@ -88,6 +89,7 @@ export async function assertNoOrgNames(
   db: D1Database,
   texts: readonly GuardedText[],
   allowedOrgId: string | null,
+  byKey = false,
 ): Promise<void> {
   const present = texts.filter((t) => t.text.trim() !== '');
   if (present.length === 0) return;
@@ -103,7 +105,11 @@ export async function assertNoOrgNames(
       if (word.test(fold(t.text)))
         issues.push({
           path: t.field,
-          message: `Names the organization "${name}". Remove it.`,
+          // A key never sees a personal org's name, not even to be told it matched.
+          message:
+            byKey && (await personalOwners(db, [org.id])).has(org.id)
+              ? 'Names an organization. Remove it.'
+              : `Names the organization "${name}". Remove it.`,
           code: 'INCIDENT_NAMES_ORG',
         });
   }

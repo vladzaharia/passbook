@@ -23,11 +23,10 @@ import * as seal from './scan-batch-seal.ts';
 import { DeviceTypeStateSchema } from './scan-device-type.ts';
 import { NOTE_SUGGESTION_CAP, NoteSchema } from './scan-history.ts';
 import { ScanIdentifyAccessSchema } from './scan-identify.ts';
-import { ScanSessionHelpShape } from './scan-session-help.ts';
+import { ScanSessionStatusShape } from './scan-session-notices.ts';
 import { ScanSessionScreenShape } from './scan-session-screen.ts';
 import { DeviceRoleSchema, ScannerKindSchema } from './scanners.ts';
 import { ScanWorkspaceSchema } from './scanning-sessions.ts';
-import { ScanNoticeSchema } from './status.ts';
 import { ScanRosterTagShape } from './tag-records.ts';
 
 /** The device API's session, pairing, staff, lookup, recent, summary and offline shapes (SA 4.2). */
@@ -125,8 +124,6 @@ export const ScanSessionSchema = z.object({
   csrfToken: z.string().nullable(),
   undoWindowMinutes: z.number().int(),
   counts: ScanCountsSchema,
-  /** Open notes that affect scanning: at most three, most serious first. */
-  notices: z.array(ScanNoticeSchema).max(3).optional(),
   /** The effective Identify access for this device and the signed-in person. Absent: off. */
   identify: ScanIdentifyAccessSchema.optional(),
   /** The org's one-tap note chips (`scan.noteSuggestions`). */
@@ -136,7 +133,7 @@ export const ScanSessionSchema = z.object({
   /** What the org's plan allows as input; an absent field means allowed. `false` hides the control. */
   inputs: ScanInputFactsSchema.optional(),
   ...ScanSessionScreenShape,
-  ...ScanSessionHelpShape,
+  ...ScanSessionStatusShape,
 });
 export type ScanSession = z.infer<typeof ScanSessionSchema>;
 

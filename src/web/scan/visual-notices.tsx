@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
+import type { ScanSession } from '../../shared/contracts/scan-session.ts';
 import { fixtureOutcome } from './machine/fixtures.test-support.ts';
 import { ScanPreviewScreen } from './preview-screen.tsx';
 import { MenuTrigger } from './ui/capsule.tsx';
@@ -65,3 +66,15 @@ export function NoticeVisual({
     </ScanPreviewScreen>
   );
 }
+
+/** The `notices` surface: `?case=` picks the note, `?open=1` opens the sheet. */
+export const NoticesSurface = ({ params }: { params: URLSearchParams }) => (
+  <NoticeVisual
+    scenario={NOTICE_CASES.find((c) => c === params.get('case')) ?? 'outage'}
+    open={params.get('open') === '1'}
+  />
+);
+
+/** The Monitor variant of the gallery: `?surface=monitor&notices=1` carries open notes. */
+export const withVisualNotices = (session: ScanSession, params: URLSearchParams): ScanSession =>
+  params.get('notices') === '1' ? { ...session, notices: VISUAL_NOTICES } : session;

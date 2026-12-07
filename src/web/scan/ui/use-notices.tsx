@@ -10,6 +10,15 @@ import { NoticeSheet } from './notice-sheet.tsx';
 export const noticesCovered = (tint: string | undefined, tagCard: unknown): boolean =>
   (tint ?? 'none') !== 'none' || Boolean(tagCard);
 
+/** The scanner loop's wiring: the verdict tint and the tag card decide whether the chip is covered. */
+export const useLoopNotices = (
+  session: ScanSession,
+  s: NoticeHold,
+  tint: string | undefined,
+  tagCard: unknown,
+  dispatch: (event: MachineEvent) => void,
+) => useNotices(session, s, noticesCovered(tint, tagCard), dispatch);
+
 /** What the chip reads of the machine; a Monitor has none and passes its connection. */
 export type NoticeHold = Pick<ScanState, 'online' | 'card' | 'block' | 'overlay'>;
 

@@ -32,11 +32,11 @@ export function NoticeChip({
   onOpen,
 }: {
   notices: readonly ScanNotice[] | undefined;
-  /** A verdict or card is up, a panel is open, or the device is offline. */
+  /** A verdict or card is up, a panel is open, or the device is offline: kept in layout, not shown. */
   hidden: boolean;
   onOpen: () => void;
 }) {
-  if (hidden || !notices || notices.length === 0) return null;
+  if (!notices || notices.length === 0) return null;
   const [top] = sortNotices(notices);
   if (!top) return null;
   const Icon = IMPACT_ICON[top.impact];
@@ -50,6 +50,8 @@ export function NoticeChip({
       data-testid="notice-chip"
       aria-haspopup="dialog"
       aria-label={noticeChipLabel(top.impact, top.title, more)}
+      // Covered, the chip keeps its width so the capsule does not shift with every verdict.
+      {...(hidden ? { 'aria-hidden': true, tabIndex: -1, style: { visibility: 'hidden' } } : {})}
       onClick={onOpen}
     >
       <Icon aria-hidden size={14} />

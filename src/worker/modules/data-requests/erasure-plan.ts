@@ -115,7 +115,7 @@ export const ERASURE_PLAN: Readonly<Record<string, ErasureClass>> = {
   'scanning_devices.input_mode': 'not-holder',
   'scanning_sessions.name': 'not-holder',
   'scans.override_note': 'kept:a staff note on a scan row, which is kept with its pass cleared',
-  'status_incidents.note': 'not-holder',
+  'status_incident_updates.body': 'not-holder',
   'template_imports.name': 'not-holder',
   'template_version_extras.name': 'not-holder',
   'templates.name': 'not-holder',

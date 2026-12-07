@@ -73,6 +73,7 @@ export async function editIncident(
     db,
     newTitle === null && !orgsChanged ? [] : texts,
     note.audience === 'orgs' && finalOrgs.length === 1 ? (finalOrgs[0] ?? null) : null,
+    actor.type === 'api_key',
   );
   await db.batch([
     ...(newTitle === null
@@ -134,6 +135,7 @@ export async function editUpdate(
     db,
     [{ field: 'body', text: input.body }],
     orgs.length === 1 ? (orgs[0] ?? null) : null,
+    actor.type === 'api_key',
   );
   await db.batch([
     editUpdateStmt(db, id, updateId, input.body, at),

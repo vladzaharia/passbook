@@ -3,9 +3,12 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { fakeAuth, fixtures, makeEnv, makeOrg } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
+import { ManualClock } from '../../platform/clock.ts';
 import { all, first, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
+import { createServiceContext } from '../../platform/service-context.ts';
 import { seedNote } from './incident-test-fixtures.ts';
+import { postUpdate } from './incidents-update.ts';
 
 const fake = fakeAuth();
 const app = createApp({ stores: fake.stores });
@@ -122,6 +125,29 @@ describe('incident updates', () => {
     expect(
       await all(env.DB, 'SELECT id FROM status_incident_updates WHERE incident_id = ?', [note.id]),
     ).toHaveLength(1);
+  });
+
+  it('a resolve racing another update at the same instant still closes the note', async () => {
+    const ctx = createServiceContext(base, { clock: new ManualClock(1_800_000_000_000) });
+    const actor = { type: 'user', id: 'u1' } as const;
+    const note = await open();
+    await Promise.allSettled([
+      postUpdate(ctx, actor, note.id, { status: 'monitoring', body: 'Watching.' }),
+      postUpdate(ctx, actor, note.id, { status: 'resolved', body: 'Fixed.' }),
+    ]);
+    const row = await first<{ status: string; resolved_at: number | null }>(
+      env.DB,
+      'SELECT status, resolved_at FROM status_incidents WHERE id = ?',
+      [note.id],
+    );
+    expect(row?.status).toBe('resolved');
+    expect(row?.resolved_at).not.toBeNull();
+    const times = await all<{ posted_at: number }>(
+      env.DB,
+      'SELECT posted_at FROM status_incident_updates WHERE incident_id = ?',
+      [note.id],
+    );
+    expect(new Set(times.map((r) => r.posted_at)).size).toBe(times.length);
   });
 
   it('holds 50 updates at most', async () => {

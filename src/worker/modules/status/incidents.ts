@@ -93,6 +93,7 @@ export async function openIncident(
       { field: 'note', text: input.note },
     ],
     orgIds.length === 1 ? (orgIds[0] ?? null) : null,
+    actor.type === 'api_key',
   );
   const id = ctx.ids.id();
   const at = ctx.clock.now();

@@ -95,6 +95,26 @@ describe('the org-name guard', () => {
     ).toEqual([]);
   });
 
+  it('never names a personal org to an API key, and still names it to an admin', async () => {
+    await makeOrg(f, { name: 'Pat Quill', personalUserId: 'pat-user' });
+    const body = { title: 'Issue for Pat Quill', note: 'n', impact: 'notice' };
+    const asKey = await app.request(
+      '/api/v1/status/incidents',
+      {
+        method: 'POST',
+        headers: { ...fake.platformKey(), 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      },
+      base,
+    );
+    const key = (await asKey.json()) as { code: string; issues: { message: string }[] };
+    expect(asKey.status).toBe(422);
+    expect(key.code).toBe('INCIDENT_NAMES_ORG');
+    expect(JSON.stringify(key)).not.toContain('Pat Quill');
+    const asAdmin = (await (await send('', { body })).json()) as { issues: { message: string }[] };
+    expect(asAdmin.issues[0]?.message).toContain('Pat Quill');
+  });
+
   it('does not let a common-word org name block an ordinary note', async () => {
     await makeOrg(f, { name: 'Email' });
     await makeOrg(f, { name: 'Wallet' });

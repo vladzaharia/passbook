@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { makeOrg } from '../../../../test/helpers/index.ts';
 import { IncidentComponentSchema } from '../../../shared/contracts/status.ts';
 import { run } from '../../platform/db.ts';
@@ -16,6 +16,7 @@ const IMPACTS = ['notice', 'degraded', 'outage'] as const;
 const affects = (component: string | null, impact: string) =>
   component === 'scanning' || ((component === null || component === 'api') && impact !== 'notice');
 
+const log = { error: vi.fn() };
 const clear = (db: D1Database) => run(db, 'DELETE FROM status_incidents');
 
 type Session = { notices?: { id: string; title: string; body: string }[] };
@@ -42,7 +43,11 @@ describe('scannerNoticesStmt', () => {
               startedAt: T0,
               ...(target ? { orgIds: [target] } : {}),
             });
-            const rows = scannerNoticesOf((await scannerNoticesStmt(db, orgA).all()) ?? undefined);
+            const rows = scannerNoticesOf(
+              log,
+              orgA,
+              (await scannerNoticesStmt(db, orgA).all()) ?? undefined,
+            );
             const expected = affects(component, impact) && target !== orgB;
             expect(
               rows.map((r) => r.id),
@@ -70,7 +75,11 @@ describe('scannerNoticesStmt', () => {
        VALUES ('top-u9', 'top', 'identified', 'outage', 'latest', ?)`,
       [T0 + 50],
     );
-    const rows = scannerNoticesOf(await scannerNoticesStmt(db, f.kit.org.id).all());
+    const rows = scannerNoticesOf(
+      log,
+      f.kit.org.id,
+      await scannerNoticesStmt(db, f.kit.org.id).all(),
+    );
     expect(rows.map((r) => r.id)).toEqual(['top', 'extra', 'mid']);
     expect(rows[0]?.body).toBe('latest');
   });
@@ -119,13 +128,38 @@ describe('GET /scan/session notices', () => {
     }
   });
 
-  it('adds no round trip: the notices ride the existing batch', async () => {
+  it('adds no round trip: a session with a notice makes the same trips as one without', async () => {
     const f = await activityFixture({ role: 'manager' });
     await clear(f.kit.env.DB);
+    const measure = async (expected: number) =>
+      (
+        await tripsFrom(f.kit.env, /AS authorized/, async () => {
+          expect((await session(f)).notices ?? []).toHaveLength(expected);
+        })
+      ).trips;
+    const without = await measure(0);
     await seedNote(f.kit.env.DB, { id: 'door', component: 'scanning', startedAt: T0 });
-    const { trips } = await tripsFrom(f.kit.env, /AS authorized/, async () => {
-      expect((await session(f)).notices).toHaveLength(1);
+    expect(await measure(1)).toBe(without);
+  });
+
+  it('drops a row it cannot read and logs it with a code, never throwing', () => {
+    log.error.mockClear();
+    const good = {
+      id: 'a',
+      title: 't',
+      body: 'b',
+      status: 'identified',
+      impact: 'degraded',
+      updated_at: 5,
+    };
+    const rows = scannerNoticesOf(log, 'o1', {
+      results: [{ ...good, id: 'x', status: 'future' }, good, { ...good, id: 'y', impact: null }],
     });
-    expect(trips).toBe(3); // batch, seal key, event lookup: notices add none
+    expect(rows.map((r) => r.id)).toEqual(['a']);
+    expect(log.error).toHaveBeenCalledTimes(2);
+    expect(log.error).toHaveBeenCalledWith('scan.session_notice_unreadable', {
+      orgId: 'o1',
+      code: 'SCAN_NOTICE_UNREADABLE',
+    });
   });
 });

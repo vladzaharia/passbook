@@ -6,7 +6,8 @@ export const MAX_UPDATES = 50;
 export const MAX_UPDATES_WITH_CLOSE = MAX_UPDATES + 1;
 
 /**
- * Inserts only while the note is open and below the cap, so the normal path never reaches the trigger's abort and
+ * `posted_at` is computed in the insert, strictly after the note's latest update, so two racing writers never tie
+ * and the trigger applies the later insert. Inserts only while the note is open and below the cap, so the normal path never reaches the trigger's abort and
  * a lost race writes nothing (the caller then finds its update missing).
  */
 export const insertUpdateStmt = (
@@ -24,7 +25,7 @@ export const insertUpdateStmt = (
   stmt(
     db,
     `INSERT INTO status_incident_updates (id, incident_id, status, impact, body, posted_at, posted_by)
-     SELECT ?, ?, ?, ?, ?, ?, ?
+     SELECT ?, ?, ?, ?, ?, max(?, (SELECT updated_at + 1 FROM status_incidents WHERE id = ?)), ?
      WHERE EXISTS (SELECT 1 FROM status_incidents WHERE id = ? AND resolved_at IS NULL AND withdrawn_at IS NULL
          AND audience IN ('all', 'orgs'))
        AND (SELECT count(*) FROM status_incident_updates WHERE incident_id = ?) < ${row.status === 'resolved' ? MAX_UPDATES_WITH_CLOSE : MAX_UPDATES}`,
@@ -35,6 +36,7 @@ export const insertUpdateStmt = (
       row.impact,
       row.body,
       row.at,
+      row.incidentId,
       row.by,
       row.incidentId,
       row.incidentId,
