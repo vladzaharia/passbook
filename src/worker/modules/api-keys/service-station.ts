@@ -28,7 +28,8 @@ export const isStationKey = (scopes: readonly string[]) =>
 
 /**
  * A station key (`nfc:program` without `nfc:keys`) programs on one keyset and must name it; a key that holds
- * `nfc:keys` stays unbound. A page keying keyset belongs to the page relay: a station never binds to it. A child of a bound key stays on its parent's keyset. Returns the keyset to bind.
+ * `nfc:keys` stays unbound. A page keying keyset belongs to the page relay: a station never binds to it.
+ * A child of a bound key stays on its parent's keyset. Returns the keyset to bind.
  */
 export async function assertStationKeyset(
   ctx: ServiceContext,

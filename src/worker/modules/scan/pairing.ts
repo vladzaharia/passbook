@@ -9,6 +9,7 @@ import { safeEqual, sha256Hex, toHex } from '../../platform/ids.ts';
 import type { Settle } from '../../platform/repo-idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
+import { keyedTagCount } from '../nfc/repo-keying.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import {
   type CancelledJob,
@@ -87,6 +88,8 @@ export interface Pairing {
   code: string;
   url: string;
   expiresAt: number;
+  /** Replace only: the active tags the replaced device keyed. */
+  keyedTags?: number;
 }
 
 /** A fresh code replaces any live one. The code is returned here and nowhere else. */
@@ -157,7 +160,14 @@ export async function createPairing(
   );
   if (restored) addRestoreAudit(g, ctx, userId, scanner, authority, ip);
   // A restore makes the name active again; another scanner may have taken it meanwhile.
-  const made = { code, url: `${origin}/scan#pair=${code}`, expiresAt };
+  const made: Pairing = {
+    code,
+    url: `${origin}/scan#pair=${code}`,
+    expiresAt,
+    ...(replaced
+      ? { keyedTags: await keyedTagCount(ctx.env.DB, replaced.orgId, replaced.mode, replaced.id) }
+      : {}),
+  };
   await grantedBatchWith(ctx.env.DB, [g], [], settle ? [settle(made)] : []).catch(nameTaken);
   committed();
   return made;

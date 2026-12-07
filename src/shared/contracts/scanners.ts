@@ -132,6 +132,12 @@ export const ScannerPairingSchema = z.object({
   code: z.string().nullable().describe('Null only on an Idempotency-Key replay.'),
   url: z.string().nullable().describe('Null only on an Idempotency-Key replay.'),
   expiresAt: TimestampSchema,
+  keyedTags: z
+    .number()
+    .int()
+    .nonnegative()
+    .optional()
+    .describe('A replacing code only: the active tags the replaced device keyed.'),
 });
 export const ScannerPairingStateSchema = z.object({
   state: z.enum(['waiting', 'paired', 'expired']),
