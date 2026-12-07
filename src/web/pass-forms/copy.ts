@@ -1,3 +1,4 @@
+import { PRINT_STOCK } from '../../shared/copy/print-stock.ts';
 import type { FormKind } from './types.ts';
 
 /** Words on the forms for staff training: the markers and each form's caption. */
@@ -13,8 +14,8 @@ export const FORMS_COPY = {
     wallet: 'Wallet',
     email: 'Email',
     page: 'Pass page',
-    card: 'Card',
-    paper: 'Paper',
+    card: PRINT_STOCK.card,
+    paper: PRINT_STOCK.paper,
   } satisfies Record<FormKind, string>,
   /** What staff do with each form. */
   action: {
