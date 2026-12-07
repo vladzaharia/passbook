@@ -5,6 +5,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './actor.ts';
 import { usedRelease } from './effective-release.ts';
 import { sourceActor } from './event-safe-projection-policy.ts';
+import { verdictWordsOf } from './live-found-words.ts';
 import type { LiveRingRow } from './live-ring.ts';
 import { photoPolicyForResolved, scannerCandidateAllowed } from './member-photo.ts';
 import { scanIdentity } from './projection-privacy.ts';
@@ -12,21 +13,6 @@ import type { Candidate } from './repo-lookup.ts';
 import { foundOf } from './resolve.ts';
 
 const ROLES: readonly ScanRole[] = ['door', 'desk', 'manager'];
-
-/** The template's own words, set apart from their glyphs and subs; absent when it sets none. */
-function verdictWordsOf(
-  verdict:
-    | { in?: { word?: string }; out?: { word?: string }; value?: { word?: string } }
-    | undefined,
-): LiveRingRow['verdict'] {
-  if (!verdict) return undefined;
-  const words = {
-    ...(verdict.in?.word ? { in: verdict.in.word } : {}),
-    ...(verdict.out?.word ? { out: verdict.out.word } : {}),
-    ...(verdict.value?.word ? { value: verdict.value.word } : {}),
-  };
-  return Object.keys(words).length ? words : undefined;
-}
 
 /**
  * The pass facts a live row discloses, taken from the candidate the scan evaluated: the holder name

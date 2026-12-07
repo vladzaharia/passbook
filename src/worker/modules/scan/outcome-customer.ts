@@ -5,13 +5,18 @@ import {
   type ScanCustomerView,
 } from '../../../shared/contracts/scan-customer.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
+import { readStoredCapabilities } from '../../../shared/stored-capabilities.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './actor.ts';
-import { liveCodeCue } from './live-level2.ts';
-import { customerRow } from './live-render.ts';
-import { receiptOf } from './live-receipt.ts';
-import type { LiveRingRow } from './live-ring.ts';
 import { liveRowId } from './live.ts';
+import { parseCustomer } from './live-customer-settings.ts';
+import { foundWordsOf } from './live-found-words.ts';
+import { liveCodeCue } from './live-level2.ts';
+import { receiptOf } from './live-receipt.ts';
+import { customerRow } from './live-render-customer.ts';
+import type { LiveRingRow } from './live-ring.ts';
+import type { Candidate } from './repo-lookup.ts';
+import { observedScanningSession } from './scanning-workspace-observation.ts';
 
 /** The level the device's own screen draws; an unreadable one is absent, so a scan is never refused over it. */
 export const ActLevelQuerySchema = z.object({
@@ -24,13 +29,15 @@ export const ActLevelQuerySchema = z.object({
 });
 
 /**
- * The customer body for an act made by a staff device with a screen watching it, so the device can
- * draw its own outer screen from the answer. The capability is `hasScreens`, already on the scanner
- * row the guard read: unknown (a guard hit that read nothing) or false gives none, and no query is
- * added. It goes through `customerRow`, the render the live ring uses, so the words, hold and
- * LiveCode cue match what a screen on the socket draws. The pass counts as found (visible) when the
- * outcome names its template, as the contract says; a manual read never names the holder. The pass's own template words, chips and
- * stamp progress, and the session's words, ride the ring entry only; they are not read here.
+ * The customer body for an act made by a staff device whose own customer display is active and that
+ * asked for a level, so the device can draw that display from the answer. The capability is the
+ * device's `customerDisplay.active` report and the level its opt-in (`?level=`), both already read
+ * with the session the guard observed: no level, no report, or a report that is not active gives none,
+ * and no query is added. It goes through `customerRow`, the render the live ring uses, with the
+ * session's customer settings, the device's words and the evaluated template's words, actions and
+ * stamp counter, so the words, hold, reward, progress and LiveCode cue match what a screen on the
+ * socket draws. The pass counts as found (visible) when the outcome names its template, as the
+ * contract says; a manual read never names the holder.
  */
 export async function outcomeCustomer(
   ctx: ServiceContext,
@@ -38,17 +45,22 @@ export async function outcomeCustomer(
   out: ScanOutcome,
   presented: boolean,
   level: number | undefined,
+  evaluated?: Candidate | null,
 ): Promise<ScanCustomerView | undefined> {
   const scanner = actor.scanner;
+  const observed = observedScanningSession(actor);
   if (
+    level === undefined ||
     !scanner ||
     out.replay ||
     actor.principal !== 'scanner' ||
     actor.terminal ||
     !isStaffDeviceRole(scanner.deviceRole) ||
-    scanner.hasScreens !== true
+    readStoredCapabilities(observed?.device.capabilities ?? null)?.native?.customerDisplay
+      .active !== true
   )
     return undefined;
+  const words = foundWordsOf(evaluated);
   const at = ctx.clock.now();
   const card = out.card;
   const entry: LiveRingRow = {
@@ -76,9 +88,14 @@ export async function outcomeCustomer(
     refPrefixes: [],
     holderRoles: [],
     photoRoles: [],
-    receipt: receiptOf(out, []),
+    receipt: receiptOf(out, words?.actions ?? [], words?.stampsInput ?? null),
+    ...(words?.verdict ? { verdict: words.verdict } : {}),
     ...liveCodeCue(out.liveCode),
   };
-  const audience = { actor, customer: {}, attachment: { level } };
+  const audience = {
+    actor,
+    customer: parseCustomer(observed?.parent.settings),
+    attachment: { level },
+  };
   return customerRow(audience, entry, out.template !== null && presented)?.customer ?? undefined;
 }

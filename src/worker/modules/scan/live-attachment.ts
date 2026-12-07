@@ -42,36 +42,46 @@ const tenantAuthority = z.strictObject({
   sessionExpiresAt: timestamp,
   sessionCsrfProof: proof,
 });
-const attachmentSchema = z
-  .strictObject({
-    orgId: IdSchema,
-    mode: ModeSchema,
-    scannerId: IdSchema,
-    role: z.enum(['customer', 'monitor', 'device']),
-    /** The customer view level the screen said in its hello; absent is 1. */
-    level: z.number().int().min(1).max(9).optional(),
-    tokenHash: z.union([z.literal(''), hex]),
-    scannerCsrfProof: proof.nullable(),
-    credentialKeysetCommitment: hex,
-    revision: timestamp,
-    expiresAt: timestamp,
-    session: session.nullable(),
-    actor: z.unknown(),
-    // Epochs ride on a symbol key that JSON drops, so they travel beside the actor.
-    epochs: epochsSchema,
-    observation: z.unknown(),
-    admin: z
-      .strictObject({ sessionId: z.string().min(1), userId: IdSchema, tenantAuthority })
-      .optional(),
-  })
-  .refine((a) =>
-    a.admin
-      ? a.admin.sessionId === a.admin.tenantAuthority.sessionId &&
-        a.admin.userId === a.admin.tenantAuthority.userId &&
-        a.orgId === a.admin.tenantAuthority.orgId &&
-        a.mode === a.admin.tenantAuthority.mode
-      : !!a.tokenHash && a.scannerCsrfProof !== null,
-  );
+const attachmentShape = {
+  orgId: IdSchema,
+  mode: ModeSchema,
+  scannerId: IdSchema,
+  role: z.enum(['customer', 'monitor', 'device']),
+  /** The customer view level the screen said in its hello; absent is 1. */
+  level: z.number().int().min(1).max(9).optional(),
+  tokenHash: z.union([z.literal(''), hex]),
+  scannerCsrfProof: proof.nullable(),
+  credentialKeysetCommitment: hex,
+  revision: timestamp,
+  expiresAt: timestamp,
+  session: session.nullable(),
+  actor: z.unknown(),
+  // Epochs ride on a symbol key that JSON drops, so they travel beside the actor.
+  epochs: epochsSchema,
+  observation: z.unknown(),
+  admin: z
+    .strictObject({ sessionId: z.string().min(1), userId: IdSchema, tenantAuthority })
+    .optional(),
+};
+
+type AttachmentShape = z.infer<z.ZodObject<typeof attachmentShape>>;
+
+const consistent = (a: AttachmentShape) =>
+  a.admin
+    ? a.admin.sessionId === a.admin.tenantAuthority.sessionId &&
+      a.admin.userId === a.admin.tenantAuthority.userId &&
+      a.orgId === a.admin.tenantAuthority.orgId &&
+      a.mode === a.admin.tenantAuthority.mode
+    : !!a.tokenHash && a.scannerCsrfProof !== null;
+
+/** What this Worker seals: exactly its own keys. */
+const attachmentSchema = z.strictObject(attachmentShape).refine(consistent);
+/**
+ * What this Worker opens: a key it does not know (a field a newer release added, then rolled back
+ * from) is dropped, so a socket sealed by either release is still read. The sealed bytes are
+ * authenticated, so a dropped key is never attacker input.
+ */
+const readSchema = z.object(attachmentShape).refine(consistent);
 
 const envelopeSchema = z.strictObject({
   scannerId: IdSchema,
@@ -181,13 +191,8 @@ export async function openLiveAttachment(
       aad(scannerId, binding),
     );
     const innerJson = decoder.decode(plaintext);
-    const attachment = attachmentSchema.safeParse(JSON.parse(innerJson));
-    if (
-      !attachment.success ||
-      JSON.stringify(attachment.data) !== innerJson ||
-      attachment.data.scannerId !== scannerId
-    )
-      return null;
+    const attachment = readSchema.safeParse(JSON.parse(innerJson));
+    if (!attachment.success || attachment.data.scannerId !== scannerId) return null;
     const captured = cloneLiveAttachment(attachment.data as LiveAttachment);
     if (!captured) return null;
     const expected = new Uint8Array(

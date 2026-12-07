@@ -3,7 +3,7 @@ import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import { omitRoutingSettings } from '../../../shared/contracts/scan-customer-display.ts';
 import { ScanBrandingSchema, type ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { knownEmail } from '../../../shared/email.ts';
-import { isStaffDeviceRole, typeOf } from '../../../shared/scan-roles.ts';
+import { isScreenRole, isStaffDeviceRole, typeOf } from '../../../shared/scan-roles.ts';
 import {
   type AppError,
   ConflictError,
@@ -165,8 +165,10 @@ async function sessionFor(
     ]),
     undoWindowMinutes(ctx),
     entitledIn(ctx, actor.orgId, 'nfc', actor.mode, 'basic'),
-    // Screens only: a staff device's read keeps its two trips.
-    screen && scopedTemplates !== null ? screenInfoOf(ctx, sourceActor) : undefined,
+    // Customer and monitor screens only: a staff device or a kiosk read keeps its trips.
+    isScreenRole(actor.scanner?.deviceRole) && scopedTemplates !== null
+      ? screenInfoOf(ctx, sourceActor)
+      : undefined,
   ]);
   if ((results[0]?.results?.[0] as { authorized?: number } | undefined)?.authorized !== 1)
     throw await authorityLost(ctx, sourceActor);

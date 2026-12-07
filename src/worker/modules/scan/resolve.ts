@@ -22,6 +22,7 @@ import { visibleIdentity, visibleSource } from './card-semantics.ts';
 import type { CredentialTombstoneSnapshot } from './credential-input.ts';
 import { cardPrivacy } from './dto-projection.ts';
 import type { ScanActor } from './guard.ts';
+import { rememberFoundWords } from './live-found-words.ts';
 import { scannerPassState } from './member-photo.ts';
 import type { FoundOccupancy } from './occupancy/admission.ts';
 import {
@@ -291,6 +292,7 @@ export async function foundOf(
         displaySubtitle: identity.subtitle,
       };
     }
+    rememberFoundWords(c, found);
     return found;
   } catch (error) {
     if (isNotFound(error)) return null;

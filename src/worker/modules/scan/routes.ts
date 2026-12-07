@@ -196,14 +196,25 @@ register(
         lc,
         await withParentHint(ctx.env.DB, actor.orgId, personAct(c, req, shown)),
       );
-      // A staff device with a screen draws its own outer screen from this body (no extra read).
-      const customer = await outcomeCustomer(
-        ctx,
-        actor,
-        answer,
-        liveMethod(input) !== 'manual' || 'code' in input,
-        c.req.valid('query').level,
-      );
+      // A staff device with an active customer display draws it from this body (no extra read). The
+      // scan is committed: a render that throws is logged and the answer goes out without it.
+      let customer: Awaited<ReturnType<typeof outcomeCustomer>>;
+      try {
+        customer = await outcomeCustomer(
+          ctx,
+          actor,
+          answer,
+          liveMethod(input) !== 'manual' || 'code' in input,
+          c.req.valid('query').level,
+          evaluatedSnapshot,
+        );
+      } catch (error) {
+        ctx.log.error('scan.act_customer_failed', {
+          orgId: actor.orgId,
+          code: 'SCAN_ACT_CUSTOMER_FAILED',
+          error,
+        });
+      }
       return c.json(customer ? { ...answer, customer } : answer);
     }),
 );

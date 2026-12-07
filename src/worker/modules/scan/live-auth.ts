@@ -4,7 +4,6 @@ import { SESSION_DEVICE_CAP } from '../../../shared/contracts/scan-access.ts';
 import { ScanWatchSchema } from '../../../shared/contracts/scan-setups.ts';
 import {
   ScanDeviceOverridesSchema,
-  ScanningSessionSettingsReadSchema,
   type SessionCustomerSettings,
 } from '../../../shared/contracts/scanning-sessions.ts';
 import { AppError } from '../../platform/errors.ts';
@@ -18,6 +17,7 @@ import {
   sameSession,
   tenantReadAuthority,
 } from './live-auth-guards.ts';
+import { parseCustomer } from './live-customer-settings.ts';
 import { liveRecipientStmt } from './repo-live-render.ts';
 import { scanReadAuthority } from './repo-read-authority.ts';
 import { type ScanAuthorityEpochs, scanEpochsOf, setScanEpochs } from './scan-epochs.ts';
@@ -207,18 +207,6 @@ function safeJson(raw: string): unknown {
     return JSON.parse(raw);
   } catch (error) {
     if (error instanceof SyntaxError) return null;
-    throw error;
-  }
-}
-
-/** The session's customer block; a stored value that no longer parses is the defaults. */
-function parseCustomer(raw: unknown): SessionCustomerSettings {
-  if (typeof raw !== 'string') return {};
-  try {
-    const parsed = ScanningSessionSettingsReadSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? (parsed.data.customer ?? {}) : {};
-  } catch (error) {
-    if (error instanceof SyntaxError) return {};
     throw error;
   }
 }
