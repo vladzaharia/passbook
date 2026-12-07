@@ -18,14 +18,14 @@ const PAPER = [
 ] as const;
 
 /** Live counts for a line-per-row field: lines used and the longest line. Turns red past a limit. */
-function Counter({ text }: { text: string }) {
+function Counter({ text, id }: { text: string; id: string }) {
   const rows = text.split('\n').filter((l) => l.trim());
   const longest = Math.max(0, ...text.split('\n').map((l) => l.length));
   const over = rows.length > TRAINING_LIMITS.textLines || longest > TRAINING_LIMITS.textLineChars;
   return (
     <p
+      id={id}
       className={`m-0 mt-1 text-right text-xs tabular-nums ${over ? 'text-danger-fg' : 'text-fg-muted'}`}
-      aria-live="polite"
     >
       {rows.length}/{TRAINING_LIMITS.textLines} lines · longest {longest}/
       {TRAINING_LIMITS.textLineChars}
@@ -35,7 +35,6 @@ function Counter({ text }: { text: string }) {
 
 export function TextStep({ draft, set, errors }: { draft: KitDraft; set: Set; errors: Errors }) {
   const max = TRAINING_LIMITS.replacedBackRows;
-  const lineHint = `${TRAINING_LIMITS.textLines} lines of ${TRAINING_LIMITS.textLineChars}`;
   return (
     <div className="grid gap-6">
       <SectionHead icon={FileText} title="House rules" id="kit-rules">
@@ -43,24 +42,24 @@ export function TextStep({ draft, set, errors }: { draft: KitDraft; set: Set; er
           {(p) => (
             <Textarea
               {...p}
+              aria-describedby={`${p['aria-describedby'] ?? ''} kit-rules-count`.trim()}
               value={draft.houseRules}
-              placeholder={lineHint}
               onChange={(e) => set({ houseRules: e.target.value })}
             />
           )}
         </FormField>
-        <Counter text={draft.houseRules} />
+        <Counter id="kit-rules-count" text={draft.houseRules} />
         <FormField label="Contacts" error={errors.contacts}>
           {(p) => (
             <Textarea
               {...p}
+              aria-describedby={`${p['aria-describedby'] ?? ''} kit-contacts-count`.trim()}
               value={draft.contacts}
-              placeholder={lineHint}
               onChange={(e) => set({ contacts: e.target.value })}
             />
           )}
         </FormField>
-        <Counter text={draft.contacts} />
+        <Counter id="kit-contacts-count" text={draft.contacts} />
       </SectionHead>
       {draft.roles.includes('scanner') && draft.houseRules.trim() ? (
         <SectionHead icon={ListChecks} title={`Replace card rows · up to ${max}`} id="kit-rows">

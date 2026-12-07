@@ -71,6 +71,12 @@ describe('print kit draft', () => {
     expect(lobby.pieces).toEqual(['door_guide', 'kiosk_card']);
   });
 
+  it('drops the Lobby card when facts failed, and keeps the draft while they load', () => {
+    const base = { ...emptyKitDraft(), pieces: ['door_guide' as const, 'kiosk_card' as const] };
+    expect(applyFacts(base, undefined, false).pieces).toEqual(['door_guide', 'kiosk_card']);
+    expect(applyFacts(base, undefined, true).pieces).toEqual(['door_guide']);
+  });
+
   it('splits text into trimmed lines in the request', () => {
     const d = { ...emptyKitDraft(), houseRules: ' a \n\nb', contacts: 'x' };
     expect(setupOf(d).houseRules).toEqual(['a', 'b']);

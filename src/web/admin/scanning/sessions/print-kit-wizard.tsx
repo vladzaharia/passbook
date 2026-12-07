@@ -1,9 +1,19 @@
+import { useNavigate } from '@tanstack/react-router';
 import { Printer } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { KitPiece, RequirePractice } from '@/shared/contracts/scan-practice.ts';
 import { useSettings } from '@/web/admin/settings/queries.ts';
+import { leaveKitConfirm } from '@/web/lib/confirms.ts';
 import { saveBlob } from '@/web/lib/save-file.ts';
-import { Dialog, DialogContent, QueryFailed, useWizard, WizardDialog } from '@/web/ui/index.ts';
+import {
+  ConfirmDialog,
+  Dialog,
+  DialogContent,
+  QueryFailed,
+  toast,
+  useWizard,
+  WizardDialog,
+} from '@/web/ui/index.ts';
 import {
   applyFacts,
   controlsOf,
@@ -83,9 +93,22 @@ function KitBody({
   title: string;
   onClose: () => void;
 }) {
-  const facts = useTrainingFacts(session.id).data;
-  const [raw, setDraft] = useState(initial);
-  const draft = applyFacts(raw, facts);
+  const factsQuery = useTrainingFacts(session.id);
+  const facts = factsQuery.data;
+  const settled = !factsQuery.isPending;
+  const [start] = useState(initial);
+  const [raw, setDraft] = useState(start);
+  const draft = applyFacts(raw, facts, settled);
+  const [leaving, setLeaving] = useState(false);
+  const navigate = useNavigate();
+  const told = useRef(false);
+  useEffect(() => {
+    if (!settled || told.current) return;
+    told.current = true;
+    const applied = applyFacts(start, facts);
+    if (JSON.stringify(applied) !== JSON.stringify(start))
+      toast.info('Some choices were turned off: this session cannot support them.');
+  }, [settled, facts, start]);
   const [made, setMade] = useState<Made>();
   const save = useSaveTrainingSetup(session.id);
   const urls = useRef<string[]>([]);
@@ -148,6 +171,7 @@ function KitBody({
             errors={w.errors}
             rehearsalTitle={title}
             lobby={facts?.lobby === true}
+            loading={!settled}
           />
         );
       case 'use':
@@ -158,7 +182,11 @@ function KitBody({
             facts={facts}
             sessionId={session.id}
             orgId={session.orgId}
-            onLeave={onClose}
+            onLeave={(e) => {
+              if (raw === start) return onClose();
+              e.preventDefault();
+              setLeaving(true);
+            }}
           />
         );
       case 'text':
@@ -186,7 +214,7 @@ function KitBody({
       wizard={w}
       dirty={!made}
       finishLabel="Print"
-      busy={save.isPending}
+      busy={save.isPending || !settled}
       result={
         made
           ? {
@@ -216,6 +244,18 @@ function KitBody({
       <div className="-mx-1 px-1 min-[760px]:h-[min(34rem,calc(100dvh-16rem))] min-[760px]:overflow-y-auto">
         {body()}
       </div>
+      <ConfirmDialog
+        open={leaving}
+        onOpenChange={setLeaving}
+        {...leaveKitConfirm()}
+        onConfirm={() => {
+          onClose();
+          void navigate({
+            to: '/admin/o/$orgId/scanning/sessions/$sessionId',
+            params: { orgId: session.orgId, sessionId: session.id },
+          });
+        }}
+      />
     </WizardDialog>
   );
 }

@@ -166,11 +166,24 @@ export const unsupportedModules = (facts: TrainingFacts | undefined): TrainingMo
       ).map((m) => m.id)
     : [];
 
-/** The draft with the unsupported modules off and the Lobby card dropped when no Lobby is paired. */
-export function applyFacts(d: KitDraft, facts: TrainingFacts | undefined): KitDraft {
-  if (!facts) return d;
+/**
+ * The draft with the unsupported modules off and the Lobby card dropped when no Lobby is paired.
+ * Once facts have settled without a result (failed or absent) Lobby counts as off, so a hidden
+ * Lobby card never prints.
+ */
+export function applyFacts(
+  d: KitDraft,
+  facts: TrainingFacts | undefined,
+  settled = true,
+): KitDraft {
+  if (!settled) return d;
+  const noLobby = (x: KitDraft): KitDraft => ({
+    ...x,
+    pieces: x.pieces.filter((p) => p !== 'kiosk_card'),
+  });
+  if (!facts) return noLobby(d);
   const base = unsupportedModules(facts).reduce((acc, id) => withModule(acc, id, false), d);
-  return facts.lobby ? base : { ...base, pieces: base.pieces.filter((p) => p !== 'kiosk_card') };
+  return facts.lobby ? base : noLobby(base);
 }
 
 export function setupOf(d: KitDraft): TrainingSetup {

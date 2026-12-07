@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { ListChecks, Printer, RotateCcw, Users } from 'lucide-react';
+import type { MouseEvent } from 'react';
 import {
   KIT_PIECE_IDS,
   type KitPiece,
@@ -48,6 +49,7 @@ export function PiecesStep({
   errors,
   rehearsalTitle,
   lobby,
+  loading = false,
 }: {
   draft: KitDraft;
   set: Set;
@@ -55,6 +57,8 @@ export function PiecesStep({
   rehearsalTitle: string;
   /** A Lobby is paired to the session; the Lobby card is offered only then. */
   lobby: boolean;
+  /** Facts are still loading: the choices wait so the Lobby card is not toggled blind. */
+  loading?: boolean;
 }) {
   return (
     <SectionHead icon={Printer} title="Pieces" id="kit-pieces">
@@ -64,6 +68,7 @@ export function PiecesStep({
             key={piece}
             label={piece === 'practice_pack' ? rehearsalTitle : PIECE_LABEL[piece]}
             checked={draft.pieces.includes(piece)}
+            disabled={loading}
             onCheckedChange={(on) => set({ pieces: toggle(draft.pieces, piece, on === true) })}
           />
         ))}
@@ -86,7 +91,7 @@ export function UseStep({
   facts: TrainingFacts | undefined;
   sessionId: string;
   orgId: string;
-  onLeave: () => void;
+  onLeave: (e: MouseEvent) => void;
 }) {
   const reset = () => set(resetToPreset(draft));
   const unsupported = unsupportedModules(facts);
