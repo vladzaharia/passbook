@@ -61,6 +61,35 @@ See the [terminal reference](/developers/reference/terminal).
 
 `POST /scan/sign-out` with a pass id marks the person out of every tracked place and collects a lent tag (`tag`: `returned`, or `not_returned` to report it lost). Send `read` instead of `passId` to tap the lent tag. The same `idempotencyKey` repeats the first answer. A terminal that is in no scanning session, or whose session has no zones, marks nobody out: the answer counts those places in `stillInside`.
 
+## Show a LiveCode
+
+A LiveCode pass refuses its static code: the scan outcome is `refused` with reason `rolling_static`. The holder shows a LiveCode instead. The code is an SVG with `refreshInMs` and `validForMs`; fetch a new one after `refreshInMs`.
+
+- **Holder, signed in:** `GET /api/v1/me/passes/{id}/code`.
+- **Holder, pass link:** `GET /p/{token}/code`.
+
+A pass or token that is not available answers [404 HOLDER_CODE_NOT_FOUND](/developers/errors/HOLDER_CODE_NOT_FOUND), the same for both cases. To start rolling on a pass, see [update a pass](/developers/guides/update-a-pass).
+
+## Let in a held scan
+
+A manager lets in a held or refused scan with Greenlight, by presenting a Manager badge and PIN.
+
+1. `POST /api/v1/scan/approvals/override` with `kind: "act"` and the `request` of the scan you want to let in. The answer has a `challenge`, a `summary` and `expiresAt`. The challenge lasts 120 seconds.
+2. The manager presents a Manager badge: `POST /api/v1/scan/approvals/override/{id}` with a `read`. Then send the `challenge` and the manager's `pin`. The answer has an `overrideId`.
+3. Send the scan again as an action with `approval: { overrideId }`. The grant is single use and lasts 60 seconds.
+
+Or, for a held scan you already have: `POST /api/v1/scan/overrides` with `overrideOf` (the held scan's id), an `approval` with a `pin`, and an optional `note` (`forgot_out`, `known`, `paid` or `other`). Then `POST /api/v1/scan/overrides/{scanId}/note` says why the person was let in.
+
+| Code | Cause | Fix |
+| --- | --- | --- |
+| [403 APPROVAL_LEVEL](/developers/errors/APPROVAL_LEVEL) | The approver's assurance is below the action's. The answer says `required`, `have` and `stepUp`. | Raise the approver's sign-in, or use a Manager. |
+| [409 APPROVAL_GRANT_INVALID](/developers/errors/APPROVAL_GRANT_INVALID) | The grant expired, was spent, or does not match the request. | Open a new override and redo the steps. |
+| [429 OVERRIDE_LIMIT](/developers/errors/OVERRIDE_LIMIT) | The override limit is reached. | Check the override policy. |
+
+## Call a manager
+
+A scanner asks for a manager with a help request: `POST /api/v1/scan/help` with `kind: "help"` and `topic: "scanner_help"`. The label on the device is Call manager. A manager lists open requests with `GET /api/v1/scan/help`, takes one with `POST /api/v1/scan/help/{id}/claim`, and closes it with `POST /api/v1/scan/help/{id}/resolve`.
+
 ## Result
 
 The admit answered `ok`, and the second scan answered `already_done`. After the undo the pass admits again.
