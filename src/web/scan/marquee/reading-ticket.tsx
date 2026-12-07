@@ -19,7 +19,6 @@ export function ReadingTicket({ small = false }: { small?: boolean }) {
         surface="customer"
         stack={!small}
         bare={small}
-        offline={clock?.offline ?? false}
         {...(clock ? { now: clock.now } : {})}
       />
     </div>

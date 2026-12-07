@@ -66,7 +66,6 @@ export interface MarqueeScreenProps extends MarqueeExtras {
   /** The read in progress; the screen's reading clock restarts when it changes. Defaults to `replay`. */
   readId?: string | number | undefined;
   /** The screen itself has lost its live connection: the reading ticket asks for staff at once. */
-  offline?: boolean | undefined;
   /** A gallery or test pins the reading clock instead of the screen's own. */
   readingClock?: { since: number; now: () => number } | undefined;
   style?: React.CSSProperties | undefined;
@@ -83,7 +82,6 @@ export function MarqueeScreen({
   clock = realClock,
   preset: chosen,
   readId,
-  offline = false,
   readingClock,
   ...rest
 }: MarqueeScreenProps) {
@@ -95,7 +93,7 @@ export function MarqueeScreen({
   const checking = content.tone === 'checking';
   const ownSince = useReadSince(checking, readId ?? rest.replay);
   const reading = readingClock ?? (ownSince === null ? null : { since: ownSince, now: Date.now });
-  const readClock = reading ? { ...reading, offline } : null;
+  const readClock = reading ? reading : null;
   const look = SCREEN[content.tone];
   const resting = content.paused || content.tone === 'ready';
   const phase = useIdlePhase(resting && !content.paused, clock);

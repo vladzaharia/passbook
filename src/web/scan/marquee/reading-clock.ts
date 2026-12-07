@@ -3,7 +3,6 @@ import { createContext, useEffect, useState } from 'react';
 /** The screen's own clock for the read in progress. `now` is the seam a gallery frame freezes. */
 export interface ReadingClock {
   since: number;
-  offline: boolean;
   now: () => number;
 }
 

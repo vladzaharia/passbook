@@ -80,10 +80,6 @@ describe('MarqueeScreen reading clock', () => {
     act(() => void vi.advanceTimersByTime(400));
     expect(label(container)).toBe(SCAN_CHECKING_COPY.checking);
   });
-  it('asks for staff at once when the screen is offline', () => {
-    const { container } = render(<MarqueeScreen {...base} tone="checking" readId="r1" offline />);
-    expect(label(container)).toBe(SCAN_CHECKING_COPY.offline.customer);
-  });
   it('shows "Checking pass" at 400 ms and "Still checking…" at 2 s in the gallery', () => {
     const now = () => 100_000;
     const at = (ms: number) => ({ since: now() - ms, now });
