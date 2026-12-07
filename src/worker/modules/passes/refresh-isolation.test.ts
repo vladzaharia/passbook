@@ -329,7 +329,7 @@ describe('connector snapshot fencing', () => {
     expect(updated?.credentialGeneration).toBe(pass.credentialGeneration + 1);
     expect(updated?.serial).not.toBe(pass.serial);
     expect(updated?.authToken).not.toBe(pass.authToken);
-    expect(updated?.scanCode).not.toBe(pass.scanCode);
+    expect(updated?.scanCodeDigest).not.toBe(pass.scanCodeDigest);
     expect(
       await first(kit.env.DB, 'SELECT 1 FROM bundle_passes WHERE bundle_id = ? AND pass_id = ?', [
         bundleId,

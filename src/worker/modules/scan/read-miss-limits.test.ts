@@ -73,11 +73,11 @@ describe('a miss window is safe by construction', () => {
         archivedAt: null,
       },
     };
-    const keys = { scanCode: 'S'.repeat(26), barcodeHash: HEX('d'), lookupHash: HEX('e') };
+    const keys = { scanCodeDigest: 'S'.repeat(26), barcodeHash: HEX('d'), lookupHash: HEX('e') };
     const windows = [
       notFoundWindow(actor, { passId: 'p1' }),
       notFoundWindow(actor, {
-        scanCode: keys.scanCode,
+        scanCodeDigest: keys.scanCodeDigest,
         barcodeHash: keys.barcodeHash,
         lookupHash: keys.lookupHash,
         serial: 'x',
