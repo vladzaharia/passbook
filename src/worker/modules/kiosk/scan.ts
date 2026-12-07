@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
 import { type KioskView, KioskViewSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import type { KioskScanSchema } from '../../../shared/contracts/scan-kiosk-api.ts';
 import { RateLimitedError } from '../../platform/errors.ts';
@@ -14,11 +15,15 @@ import { limitBadgeReads } from '../scan/staff-badge-refusals.ts';
 import { issueApproval } from './approve.ts';
 import { badgeReadOf } from './approve-checks.ts';
 import { cancelAdmitOnAct } from './handles.ts';
-import { kioskSettingsOf } from './lookup-gate.ts';
+import { kioskSettingsOf, requireInOut, requireSelfCheckIn } from './lookup-gate.ts';
 import { passRowOfScan } from './repo-lookup.ts';
 import { kioskViewOf } from './view.ts';
 
 type Body = z.infer<typeof KioskScanSchema>;
+
+/** What the door recorded decides the screen; the setting only stands in when the outcome names no direction. */
+const leftOf = (outcome: ScanOutcome, fallback: boolean): boolean =>
+  outcome.kind === 'ok' && outcome.checkIn ? outcome.checkIn.direction === 'out' : fallback;
 
 /**
  * A guest scans their own pass at the kiosk. It runs the door's act as the device, with no staff role
@@ -30,9 +35,11 @@ export async function kioskScan(
   actor: ScanActor,
   body: Body,
 ): Promise<KioskView> {
+  await requireSelfCheckIn(ctx, actor);
   await cancelAdmitOnAct(ctx, actor);
   const settings = kioskSettingsOf(actor);
   if (!settings?.entries.pass) return { screen: 'see_desk' };
+  if (settings.direction !== 'in') await requireInOut(ctx, actor);
   // On see-desk a badge is never a guest's act: it approves the refused read. A guest pass scans as usual.
   const read = badgeReadOf(body);
   if (body.approves && actor.scanner) {
@@ -50,7 +57,13 @@ export async function kioskScan(
   const method = body.method === 'hid' ? 'wedge' : body.method;
   const out = settings.direction === 'out';
   const scoped = capturingContext(ctx);
-  const frozen = deepFreeze(cloneObservedScanActor(actor));
+  // Act reads the top-level direction; the kiosk keeps its own, so a Lobby set to out or both lends it.
+  const frozen = deepFreeze(
+    cloneObservedScanActor({
+      ...actor,
+      settings: { ...actor.settings, direction: settings.direction },
+    }),
+  );
   const { outcome, evaluatedSnapshot, credentialContext } = await act(scoped, frozen, {
     idempotencyKey: body.scanId ?? ctx.ids.id(),
     input: { code: body.code, method },
@@ -74,5 +87,5 @@ export async function kioskScan(
     outcome.kind === 'ok' && outcome.scanId
       ? await passRowOfScan(ctx.env.DB, actor.orgId, actor.mode, outcome.scanId)
       : null;
-  return KioskViewSchema.parse(kioskViewOf(outcome, pass, out));
+  return KioskViewSchema.parse(kioskViewOf(outcome, pass, leftOf(outcome, out)));
 }

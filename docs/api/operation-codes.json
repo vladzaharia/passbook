@@ -13254,6 +13254,7 @@
   "scanners post /{id}/mode": [
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
+    "KIOSK_DIRECTION_NEEDS_TRACKING",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
     "SANDBOX_TEST_ONLY",

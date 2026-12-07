@@ -5279,6 +5279,12 @@
     "fix": "List the hosts and use one of their ids.",
     "retryable": false
   },
+  "KIOSK_DIRECTION_NEEDS_TRACKING": {
+    "title": "Lobby needs Track in / out",
+    "when": "A Lobby set to out or both has no Track in / out on its settings or its session.",
+    "fix": "Turn on Track in / out for the Lobby, or set its direction to in.",
+    "retryable": false
+  },
   "KIOSK_NOT_FOUND": {
     "title": "Kiosk not found",
     "when": "The device id is not a kiosk in this session.",
