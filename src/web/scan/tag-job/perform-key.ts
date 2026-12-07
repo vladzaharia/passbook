@@ -20,7 +20,7 @@ const MAX_REAUTH = 3;
 export type BridgeStep<T> =
   | { type: 'ok'; value: T }
   | { type: 'lost'; partial?: string[] }
-  /** `partial` is what answered before a refusal part way through a batch (the page keeps it for the script). */
+  /** `partial` is what answered before a refusal part way through a batch (the page drops it on `refused`). */
   | { type: 'refused'; code: HoldCode; partial?: string[] }
   /** The shell's allow-list stopped a frame (`APDU_REFUSED`): a relay failure, not a lost tag. */
   | { type: 'relay'; partial?: string[] };

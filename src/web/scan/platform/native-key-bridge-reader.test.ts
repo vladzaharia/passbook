@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createReaderKeyBridge } from './native-key-bridge-reader.ts';
 
 const readTagMock = vi.hoisted(() => vi.fn());
-vi.mock('../input/reader/read-tag.ts', () => ({ readTag: readTagMock }));
+vi.mock('../input/reader/read-tag.ts', () => ({
+  readTag: readTagMock,
+  isCompleteRead: (t: { incomplete?: boolean }) => t.incomplete !== true,
+}));
 
 const READER = 'r-00000001';
 const UID = '04AABBCCDDEE80';
@@ -259,5 +262,89 @@ describe('usb key bridge', () => {
       clearTimeout: () => {},
     });
     expect(k.bridge()).toBeNull();
+  });
+
+  it('re-fetches the bind with the same hold and session', async () => {
+    const r = rig();
+    await r.opened();
+    const held = {
+      event: 'readerHold',
+      reader: READER,
+      intent: 'program',
+      session: 'c1',
+      lock: 'none',
+      expiresAt: 123,
+    };
+    const first = r.bridge.hold('c1', 'hold-1', 123);
+    const armA = r.last();
+    r.reply(held);
+    await first;
+    const again = r.bridge.hold('c1', 'hold-1', 123);
+    expect(r.last()).toEqual(armA);
+    r.reply(held);
+    expect(await again).toEqual({ type: 'ok', value: true });
+  });
+
+  it('fails closed when the hold expires mid-script', async () => {
+    const r = rig();
+    await r.opened();
+    const a = r.bridge.apdu('c1', ['aa', 'bb']);
+    r.reply({
+      event: 'readerApdu',
+      id: r.last().id,
+      session: 'c1',
+      responses: ['9100'],
+      refused: 'HOLD_EXPIRED',
+    });
+    expect(await a).toEqual({ type: 'refused', code: 'HOLD_EXPIRED', partial: ['9100'] });
+    const h = r.bridge.hold('c1', 'hold-1', 123);
+    r.reply({
+      event: 'readerHoldFailed',
+      reader: READER,
+      session: 'c1',
+      code: 'HOLD_EXPIRED',
+    });
+    expect(await h).toEqual({ type: 'refused', code: 'HOLD_EXPIRED' });
+  });
+
+  it('ignores an apdu reply for another session', async () => {
+    const r = rig();
+    await r.opened();
+    const a = r.bridge.apdu('c1', ['aa']);
+    expect(
+      r.reply({ event: 'readerApdu', id: r.last().id, session: 'c9', responses: ['9100'] }),
+    ).toBe(false);
+    r.reply({ event: 'readerApdu', id: r.last().id, session: 'c1', responses: ['9100'] });
+    expect(await a).toEqual({ type: 'ok', value: ['9100'] });
+  });
+
+  it('ignores an error for an unrelated op id', async () => {
+    const r = rig();
+    await r.opened();
+    const a = r.bridge.apdu('c1', ['aa']);
+    expect(
+      r.reply({ event: 'readerError', id: 'other-1', reader: READER, code: 'CARD_LOST' }),
+    ).toBe(false);
+    r.reply({ event: 'readerApdu', id: r.last().id, session: 'c1', responses: ['9100'] });
+    expect(await a).toEqual({ type: 'ok', value: ['9100'] });
+  });
+
+  it('fails the earlier waiter closed when a second wait starts', async () => {
+    const r = rig();
+    await r.opened();
+    const a = r.bridge.apdu('c1', ['aa']);
+    const b = r.bridge.apdu('c1', ['bb']);
+    expect(await a).toEqual({ type: 'lost' });
+    r.reply({ event: 'readerApdu', id: r.last().id, session: 'c1', responses: ['9100'] });
+    expect(await b).toEqual({ type: 'ok', value: ['9100'] });
+  });
+
+  it('treats an incomplete read-back as lost', async () => {
+    const r = rig();
+    await r.opened();
+    readTagMock.mockResolvedValue({ ...URL_TAG, incomplete: true });
+    const b = r.bridge.readBack('c1', new AbortController().signal);
+    r.reply({ event: 'readerCard', reader: READER, session: 'c2', atr: '3B8F' });
+    expect(await b).toEqual({ type: 'lost' });
   });
 });

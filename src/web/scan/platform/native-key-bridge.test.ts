@@ -346,3 +346,17 @@ describe('handle', () => {
     for (const spy of [log, warn, info, dbg]) spy.mockRestore();
   });
 });
+
+describe('orphans and a live session', () => {
+  it('still surfaces a real tagLost on a live session while an orphan exists', async () => {
+    const r = rig();
+    const ac = new AbortController();
+    const orphan = r.keys.bridge('builtin')?.open({ signal: ac.signal });
+    ac.abort();
+    await orphan;
+    const b = await opened(r);
+    const p = b.apdu('s1', ['aa']);
+    expect(r.keys.handle({ event: 'tagLost', session: 's1' })).toBe(true);
+    expect(await p).toEqual({ type: 'lost' });
+  });
+});
