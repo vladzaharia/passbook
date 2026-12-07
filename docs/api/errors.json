@@ -9337,6 +9337,15 @@
       ]
     },
     {
+      "code": "TAG_DEVICE_CANNOT_KEY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
       "code": "TAG_DEVICE_UNREACHABLE",
       "statuses": [
         409
@@ -9411,9 +9420,45 @@
       ]
     },
     {
+      "code": "TAG_JOB_TAG_RETRIES",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_KEYSET_REQUIRED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_KEY_CAP_REACHED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
       "code": "TAG_KEY_LIMITED",
       "statuses": [
         403
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_KEY_LIVE_ONLY",
+      "statuses": [
+        409
       ],
       "modules": [
         "nfc"

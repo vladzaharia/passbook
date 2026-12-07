@@ -9759,6 +9759,7 @@ class NfcKeysetsCreateParams3(_Model):
     name: str
     perTag: _Literal[True]
     metaKey: str
+    pageKeying: bool | None = None
 
 class NfcKeysetsCreateResponse(_Model):
     id: str
@@ -10099,6 +10100,7 @@ class NfcTagProgramsCompleteParams(_Model):
     prove: _List[str] | None = None
     bind: NfcTagProgramsCompleteParamsBind | None = None
     enrollmentId: str | None = None
+    jobId: str | None = None
 
 class NfcTagProgramsCompleteParamsBind(_Model):
     passId: str

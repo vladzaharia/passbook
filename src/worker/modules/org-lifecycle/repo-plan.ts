@@ -48,6 +48,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('scan_offline_seal_keys'),
   inOrg('roll_calls'),
   inOrg('scan_staff'),
+  inOrg('nfc_tag_keying'),
   inOrg('scanners'),
   inOrg('scanning_sessions'),
   inOrg('scan_zones'),

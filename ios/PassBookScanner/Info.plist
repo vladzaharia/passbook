@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
-	<key>CFBundleDisplayName</key><string>PassBook Scanner</string>
+	<key>CFBundleDisplayName</key><string>PassBook</string>
 	<key>CFBundleIdentifier</key><string>mobile.passbook.scanner</string>
 	<key>CFBundleName</key><string>PassBookScanner</string>
 	<key>CFBundlePackageType</key><string>APPL</string>

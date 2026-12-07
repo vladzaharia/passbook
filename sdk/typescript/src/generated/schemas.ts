@@ -5745,6 +5745,7 @@ export type NfcKeysetsCreateParams = {
   name: string;
   perTag: true;
   metaKey: string;
+  pageKeying?: boolean;
 };
 
 export type NfcKeysetsCreateResponse = {
@@ -6145,6 +6146,7 @@ export type NfcTagProgramsCompleteParams = {
     scope: "pass" | "user";
   };
   enrollmentId?: string;
+  jobId?: string;
 };
 
 export type NfcTagProgramsCompleteResponse = {

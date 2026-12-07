@@ -14,6 +14,8 @@ export interface KeysetRow {
   diversify: boolean;
   /** The tags carry their own file keys (imported); the keyset holds the shared meta key. */
   perTag: boolean;
+  /** Reserved for tags keyed through the page: no station program or key may use it. */
+  pageKeying: boolean;
   createdAt: number;
   disabledAt: number | null;
 }
@@ -37,11 +39,13 @@ interface RawKeyset {
   slug: string;
   diversify: number;
   per_tag: number;
+  page_keying: number;
   created_at: number;
   disabled_at: number | null;
 }
 
-const KEYSET = 'id, org_id, mode, name, slug, diversify, per_tag, created_at, disabled_at';
+const KEYSET =
+  'id, org_id, mode, name, slug, diversify, per_tag, page_keying, created_at, disabled_at';
 const keysetOf = (r: RawKeyset): KeysetRow => ({
   id: r.id,
   orgId: r.org_id,
@@ -50,6 +54,7 @@ const keysetOf = (r: RawKeyset): KeysetRow => ({
   slug: r.slug,
   diversify: r.diversify === 1,
   perTag: r.per_tag === 1,
+  pageKeying: r.page_keying === 1,
   createdAt: r.created_at,
   disabledAt: r.disabled_at,
 });

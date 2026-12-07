@@ -6034,7 +6034,8 @@
         "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
         "scope": "pass"
       },
-      "enrollmentId": "0193a1b2-7c00-7000-8000-d2eb0dbc7382"
+      "enrollmentId": "0193a1b2-7c00-7000-8000-d2eb0dbc7382",
+      "jobId": "0193a1b2-7c00-7000-8000-000000000063"
     },
     "response": {
       "state": "programmed",
@@ -8281,6 +8282,19 @@
     "response": {
       "ok": true,
       "act": "pause"
+    }
+  },
+  "scan.postScanTagJobsByIdKeyings": {
+    "request": {
+      "idem": "keying-0001",
+      "uid": "04A3B2C1D5E680",
+      "version": "04040404040404040404040404040404040404040404040404040404",
+      "sig": "abababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+      "transport": "builtin"
+    },
+    "response": {
+      "holdId": "0193a1b2-7c00-7000-8000-2174f056ff9f",
+      "expiresAt": 1798790399999
     }
   }
 }
