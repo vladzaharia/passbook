@@ -14,6 +14,7 @@ export function recordSession(base: ScanSession, scenario: string): ScanSession 
       : {};
   return {
     ...base,
+    help: { available: true },
     staff: { id: ID, name: 'Theo B.', role: 'desk', ...assurance },
     staffList: [{ id: '01900000-0000-7000-8000-0000000000b2', name: 'Ana R.', role: 'manager' }],
     scanner: { ...scanner, settings },
