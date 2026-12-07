@@ -184,7 +184,8 @@ describe('Add scanner: a code redeemed just before it is dropped', () => {
   it('keeps the device when a pick follows the redeem', async () => {
     const srv = rig(paired());
     const sheet = await open(srv);
-    await waitFor(() => expect(srv.calls.some((c) => c.startsWith('create'))).toBe(true));
+    // The code is on screen only once the sheet holds it; before that a pick or Close cannot drop it.
+    await sheet.findByText(/K7QH/);
     srv.state.redeemed = true;
     await pickDoor(sheet);
     expect(await sheet.findByText('1 paired')).toBeInTheDocument();
@@ -194,7 +195,8 @@ describe('Add scanner: a code redeemed just before it is dropped', () => {
   it('keeps the device when Close follows the redeem', async () => {
     const srv = rig(paired());
     const sheet = await open(srv);
-    await waitFor(() => expect(srv.calls.some((c) => c.startsWith('create'))).toBe(true));
+    // The code is on screen only once the sheet holds it; before that a pick or Close cannot drop it.
+    await sheet.findByText(/K7QH/);
     srv.state.redeemed = true;
     const user = userEvent.setup();
     await user.click(sheet.getAllByRole('button', { name: 'Close' }).at(-1) as HTMLElement);
