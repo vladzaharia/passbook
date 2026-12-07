@@ -62,7 +62,7 @@ export function Layer({
           {preset && !preset.header ? null : <Brand c={c} />}
           <Copy live={live}>
             {paused ? (
-              <PausedBody replay={c.replay} />
+              <PausedBody />
             ) : h?.Body ? (
               <h.Body c={content} h={h} />
             ) : preset ? (

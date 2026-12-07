@@ -56,6 +56,8 @@ export interface LayerContent extends MarqueeExtras {
   eyebrow?: string | undefined;
   note?: string | undefined;
   sub?: CustomerSub | undefined;
+  /** The idle screen settled to attract (no scan for the dwell): the Buddy sleeps. Idle only. */
+  asleep?: boolean | undefined;
   /** Staff paused the screen: "Back soon", no data, no cue. */
   paused?: boolean | undefined;
   /** The edge that faces the reader. Top until the contract carries it. */
