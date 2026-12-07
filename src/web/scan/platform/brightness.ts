@@ -33,7 +33,12 @@ export function createBrightness(
   const wakeLock = options.wakeLock ?? createWakeLock(() => {});
   let deviceType = options.deviceType;
   let latched = false;
+  /** The level the shell confirmed with `ok`; a timeout or no reply never counts, so the next change resends. */
   let sent: number | null | undefined;
+  /** A level on its way: not sent twice while its reply is awaited. */
+  let inflight: number | null | undefined;
+  /** The last level any op carried; the shell may hold it even unconfirmed. */
+  let lastOp: number | null | undefined;
   let wanted: Pick<BrightnessTarget, 'level' | 'rampMs'> | null = null;
   let awake = false;
   let disposed = false;
@@ -56,6 +61,8 @@ export function createBrightness(
   const drop = () => {
     dim.clear();
     sent = undefined;
+    inflight = undefined;
+    lastOp = undefined;
   };
   const onHide = () => api.dispose();
   const view = doc.defaultView;
@@ -67,13 +74,18 @@ export function createBrightness(
     dim.set(target.level, target.rampMs);
   };
   const toShell = (target: Pick<BrightnessTarget, 'level' | 'rampMs'>) => {
-    if (sent !== undefined && sent === target.level) return;
+    if (sent === target.level || inflight === target.level) return;
     dim.clear();
-    sent = target.level;
-    void shell.brightness(target.level, target.rampMs).then((result) => {
+    const level = target.level;
+    inflight = level;
+    lastOp = level;
+    void shell.brightness(level, target.rampMs).then((result) => {
+      if (inflight === level) inflight = undefined;
+      if (result.ok && !disposed && lastOp === level) sent = level;
       if (disposed || !latchesOverlay(result) || latched || !canSetBrightness(deviceType)) return;
       latched = true;
       sent = undefined;
+      lastOp = undefined;
       void shell.brightness(null, 0);
       if (wanted) toOverlay(wanted);
     });
@@ -100,7 +112,7 @@ export function createBrightness(
       if (disposed) return;
       disposed = true;
       wanted = null;
-      if (sent !== undefined && sent !== null && !latched && shell.has('brightness'))
+      if (lastOp !== undefined && lastOp !== null && !latched && shell.has('brightness'))
         void shell.brightness(null, 0);
       view?.removeEventListener('pagehide', onHide);
       sleep();

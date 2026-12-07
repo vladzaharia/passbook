@@ -190,4 +190,22 @@ describe('createBrightness', () => {
     expect(document.querySelector<HTMLElement>('[data-screen-dim]')?.style.transition).toBe('none');
     dim.clear();
   });
+
+  it('resends the same level after a timeout, and not after ok', async () => {
+    const { b, calls, reply } = setup({ reply: { ok: false, code: 'TIMEOUT' } });
+    b.set({ level: 0.4, rampMs: 0 });
+    b.set({ level: 0.4, rampMs: 0 });
+    await flush();
+    expect(calls).toHaveLength(1);
+    b.set({ level: 0.4, rampMs: 0 });
+    await flush();
+    expect(calls).toHaveLength(2);
+    reply({ ok: true });
+    b.set({ level: 0.4, rampMs: 0 });
+    await flush();
+    expect(calls).toHaveLength(3);
+    b.set({ level: 0.4, rampMs: 0 });
+    await flush();
+    expect(calls).toHaveLength(3);
+  });
 });
