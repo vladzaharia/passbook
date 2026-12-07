@@ -16320,7 +16320,6 @@ type PlatformInvitationsCreateParams struct {
 	Name          *string  `json:"name,omitempty"`
 	Groups        []string `json:"groups,omitempty"`
 	Developer     *bool    `json:"developer,omitempty"`
-	Support       *bool    `json:"support,omitempty"`
 	Personal      *bool    `json:"personal,omitempty"`
 	PlatformAdmin *bool    `json:"platformAdmin,omitempty"`
 	Org           any      `json:"org,omitempty"`

@@ -115,7 +115,6 @@ test('existing organization: the invited roles', async ({ browser }) => {
     email: address,
     groups: [],
     developer: false,
-    support: false,
     personal: true,
     org: { mode: 'existing', orgId: org.id, roles: ['read_only'] },
   });
@@ -134,7 +133,6 @@ test('new organization: the person administers it', async ({ browser }) => {
     email: address,
     groups: [],
     developer: false,
-    support: false,
     personal: true,
     org: { mode: 'new', name: 'Provision Gym', slug, preset: 'standard' },
   });

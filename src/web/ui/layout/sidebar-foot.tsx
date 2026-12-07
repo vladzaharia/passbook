@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { ArrowUpRight, Compass, Wrench } from 'lucide-react';
 import { REHEARSAL_PAGE } from '@/shared/copy/rehearsal-surfaces.ts';
 import { BRIDGE_COPY } from '@/shared/copy/workbench-bridge.ts';
+import { canAccessOrgSection } from '../../lib/guards.ts';
 import { isNativeApp } from '../../lib/native-app.ts';
 import { useAdminScope, useOrgScope } from '../../lib/org-filter.tsx';
 import type { AdminScope } from '../../lib/scope.ts';
@@ -37,7 +38,7 @@ export function SidebarFoot() {
   const native = isNativeApp();
   const at = useAdminScope();
   const { membership } = useOrgScope();
-  const mayRead = membership?.revokedAt === null && membership.capabilities.includes('org:read');
+  const mayRead = canAccessOrgSection('/rehearsal', membership);
   const here =
     REHEARSAL_ON && !native && (at?.kind === 'platform' || (at?.kind === 'org' && mayRead))
       ? at
