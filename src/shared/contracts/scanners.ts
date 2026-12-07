@@ -88,6 +88,10 @@ export const ScannerSchema = z.object({
   createdAt: TimestampSchema,
 });
 export type ScannerDto = z.infer<typeof ScannerSchema>;
+/** A revoke also says how many active tags the device keyed: they stay readable by whoever holds its keys. */
+export const RevokedScannerSchema = ScannerSchema.extend({
+  keyedTags: z.number().int().nonnegative(),
+});
 /** The mode comes from the console's current mode, never from the body. */
 export const CreateScannerSchema = z.object({
   orgId: IdSchema,

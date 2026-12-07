@@ -320,3 +320,19 @@ export function bindKeying(
     returning: ['id'],
   });
 }
+
+/** Active tags whose current keying record is this device: what a revoke or replace leaves exposed. */
+export async function keyedTagCount(
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  scannerId: string,
+): Promise<number> {
+  const r = await first<{ n: number }>(
+    db,
+    `SELECT count(*) AS n FROM nfc_tag_keying k JOIN nfc_tags t ON t.id = k.tag_id
+     WHERE k.org_id = ? AND k.mode = ? AND k.scanner_id = ? AND k.status = 'keyed' AND t.status = 'active'`,
+    [orgId, mode, scannerId],
+  );
+  return r?.n ?? 0;
+}

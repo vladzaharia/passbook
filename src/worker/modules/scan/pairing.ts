@@ -254,7 +254,7 @@ export async function completePairing(
     g.include(clearDeviceDayPart(hit.id));
     cancelled.length = 0;
     cancelled.push(...(await cancelOnRedeem(ctx, g, hit)));
-    addReplacement(g, ctx, hit, ip);
+    await addReplacement(g, ctx, hit, ip);
     g.add(
       audited(g, ctx, {
         orgId: hit.orgId,
