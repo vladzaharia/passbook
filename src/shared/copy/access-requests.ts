@@ -24,5 +24,6 @@ export const ACCESS_REQUESTS_COPY = {
     emailThem: 'Email them',
   },
   emptyPending: 'No pending requests',
-  emptySearch: 'No matches',
+  emptyAll: 'No requests yet',
+  emptySearch: 'No requests match',
 } as const;

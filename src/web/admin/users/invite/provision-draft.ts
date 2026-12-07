@@ -8,7 +8,7 @@ import { PROVISION_COPY as COPY } from '@/shared/copy/platform-invite.ts';
 import { slugify } from '../../orgs/create-org-dialog.tsx';
 import type { RowSeats } from './org-seats.ts';
 import { ADMIN_SELECTS, type RoleKey } from './provision-roles.ts';
-import { stashedDraft } from './provision-stash.ts';
+import { stashedDraftFor } from './provision-stash.ts';
 
 const PRESET = CreateOrgSchema.shape.preset;
 const SLUG = /^[a-z0-9][a-z0-9-]{1,63}$/;
@@ -71,7 +71,7 @@ export interface SeatState {
 /** The draft and its setters; `setNewName` keeps the slug following the name until it is typed. */
 export function useProvisionDraft(org?: { id: string; name: string }, seed?: ProvisionDraft) {
   const [draft, setDraft] = useState(() => {
-    const saved = stashedDraft();
+    const saved = stashedDraftFor(seed?.accessRequestId);
     return saved && Array.isArray(saved.orgs) && saved.roles ? saved : (seed ?? emptyDraft(org));
   });
   const patch = (next: Partial<ProvisionDraft>) => setDraft((d) => ({ ...d, ...next }));

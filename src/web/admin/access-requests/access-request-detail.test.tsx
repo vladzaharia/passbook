@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { dismissStepUp } from '@/web/lib/step-up.ts';
 import { json, renderApp } from '@/web/lib/test-utils.tsx';
+import { emptyDraft } from '../users/invite/provision-draft.ts';
+import { stashDraft } from '../users/invite/provision-stash.ts';
 import { detail, handlers } from './kit.tsx';
 
 afterEach(() => {
@@ -110,6 +112,39 @@ describe('Access request detail', () => {
     expect(calls).not.toContain('DELETE');
     await ui.click(within(dialog).getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(calls).toContain('DELETE'));
+  });
+
+  it('shows the email as text with a copy control, no mailto', async () => {
+    await at({});
+    await screen.findByRole('button', { name: 'Set up account' });
+    expect(screen.getByText('maya@acme.example')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Copy email' })).toBeInTheDocument();
+    expect(document.querySelector('a[href^="mailto:"]')).toBeNull();
+  });
+
+  it('links the website only when it is http or https', async () => {
+    await at({ orgUrl: 'javascript:alert(1)' });
+    await screen.findByText('javascript:alert(1)');
+    expect(screen.queryByRole('link', { name: 'javascript:alert(1)' })).toBeNull();
+  });
+
+  it('links an https website safely', async () => {
+    await at({});
+    const link = await screen.findByRole('link', { name: 'https://acme.example' });
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('ignores a stash made for another request', async () => {
+    stashDraft({ ...emptyDraft(), name: 'Other', accessRequestId: 'r9' });
+    await at({});
+    await screen.findByRole('button', { name: 'Set up account' });
+    expect(screen.queryByRole('dialog', { name: 'New user' })).toBeNull();
+  });
+
+  it('reopens on a stash made for this request', async () => {
+    stashDraft({ ...emptyDraft(), name: 'Typed', email: 'a@b.test', accessRequestId: 'r1' });
+    await at({});
+    expect(await screen.findByRole('dialog', { name: 'New user' })).toBeInTheDocument();
   });
 
   it('opens the wizard prefilled', async () => {
