@@ -31,6 +31,15 @@ export function untilText(until: string, timeZone: string): string {
 }
 
 /**
+ * The verdict word. A value view's band headline is the receipt label ("Paid"), so the title stays
+ * unset and the verdict word ("Checked in") comes from the screen's own words.
+ */
+export function viewTitle(view: CustomerView | null | undefined): string | undefined {
+  if (!view) return undefined;
+  return view.screen === 'ok' && !view.partial && view.figure ? undefined : view.band.headline;
+}
+
+/**
  * What a level-2 body adds to the layer: the Already-in hold, the amber partial, the receipt value,
  * the lane arrow, validity and stamps. A level-1 body carries none of them, so this is `{}`. A hold
  * has no person, time or count: nothing but the hold flag comes from it.

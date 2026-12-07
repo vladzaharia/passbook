@@ -9,8 +9,6 @@ export interface CustomerLook {
   /** Undefined is V1, the plain look. */
   vstyle: VStyle | undefined;
   edge: ReaderEdge | undefined;
-  /** The modules the screen shows, resolved with the shared defaults (drawn once MQ10b feeds them). */
-  modules: NonNullable<CustomerDisplaySettings['modules']>;
 }
 
 /**
@@ -20,7 +18,7 @@ export interface CustomerLook {
  */
 export function customerLook(settings: CustomerDisplaySettings | undefined): CustomerLook {
   if (!settings) {
-    return { preset: 'validator', vstyle: undefined, edge: undefined, modules: [] };
+    return { preset: 'validator', vstyle: undefined, edge: undefined };
   }
   const defaults = customerDisplayDefaults();
   const preset = settings.preset ?? defaults.preset;
@@ -33,6 +31,5 @@ export function customerLook(settings: CustomerDisplaySettings | undefined): Cus
     preset: preset === 'auto' ? (vstyle ? 'validator' : undefined) : preset,
     vstyle,
     edge: edge === 'auto' ? undefined : edge,
-    modules: settings.modules ?? defaults.modules,
   };
 }

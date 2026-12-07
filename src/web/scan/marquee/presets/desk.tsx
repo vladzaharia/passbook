@@ -5,6 +5,7 @@ import { Extras, ValueLines } from '../extras.tsx';
 import { Glyph } from '../glyphs.tsx';
 import { ValidatorBody } from '../validator.tsx';
 import { slotOf, slotWords } from '../words.ts';
+import { PartialMark } from './glyph-mark.tsx';
 import { DetailRows, IdleBody, PosterPane } from './parts.tsx';
 import './desk.css';
 import type { PresetDef } from './types.ts';
@@ -40,7 +41,9 @@ function DeskLayout({ c, live }: { c: LayerContent; live: boolean }) {
           {verdict ? (
             <div className="bdy dk-vd">
               <div className="dk-vrow">
-                <Glyph name={slot.glyph as NonNullable<typeof slot.glyph>} />
+                <PartialMark partial={c.partial && slot.kind === 'in'}>
+                  <Glyph name={slot.glyph as NonNullable<typeof slot.glyph>} />
+                </PartialMark>
                 <h1 className="hl stg" style={stg(0)}>
                   {words}
                 </h1>

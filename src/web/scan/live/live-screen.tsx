@@ -16,7 +16,7 @@ import { customerLook } from '../marquee/display-settings.ts';
 import { holdMs } from '../marquee/holds.ts';
 import { MarqueeScreen } from '../marquee/marquee-screen.tsx';
 import { StaffEntry } from '../marquee/staff-entry.tsx';
-import { viewExtras } from '../marquee/view-props.ts';
+import { viewExtras, viewTitle } from '../marquee/view-props.ts';
 import { getNativeCapabilities } from '../platform/native-capabilities.ts';
 import {
   DRAFT_HOLD_MS,
@@ -139,7 +139,7 @@ export function LiveScreen({
         replay={replay}
         brandName={orgName || 'PassBook'}
         logoUrl={logoUrl}
-        title={view ? view.band.headline : latest ? latest.label : (welcome ?? undefined)}
+        title={view ? viewTitle(view) : latest ? latest.label : (welcome ?? undefined)}
         draft={shown ? reviewAmount(shown) : undefined}
         leaving={held.leaving}
         eyebrow={view?.greet ?? undefined}

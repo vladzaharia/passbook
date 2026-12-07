@@ -7,6 +7,7 @@ import { ReadingTicket } from '../reading-ticket.tsx';
 import type { SlotKind } from '../slots.ts';
 import { slotWords } from '../words.ts';
 import './greeting.css';
+import { PartialMark } from './glyph-mark.tsx';
 import { CueSlot, ModulesSlot } from './slots.tsx';
 import type { PresetDef } from './types.ts';
 
@@ -38,7 +39,11 @@ function Body({ c }: { c: LayerContent }) {
     </div>
   ) : (
     <div aria-hidden="true" className="gt-seat gt-mark">
-      {w.slot.glyph ? <Glyph name={w.slot.glyph} /> : null}
+      {w.slot.glyph ? (
+        <PartialMark partial={c.partial && kind === 'in'}>
+          <Glyph name={w.slot.glyph} />
+        </PartialMark>
+      ) : null}
     </div>
   );
   if (kind === 'reading')

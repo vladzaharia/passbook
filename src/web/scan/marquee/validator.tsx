@@ -3,6 +3,7 @@ import type { LayerContent } from './content.ts';
 import { Draft } from './draft.tsx';
 import { Extras, ValueLines } from './extras.tsx';
 import { ClockIcon, Glyph } from './glyphs.tsx';
+import { PartialMark } from './presets/glyph-mark.tsx';
 import { CueSlot } from './presets/slots.tsx';
 import { ReadingTicket } from './reading-ticket.tsx';
 import { slotWords } from './words.ts';
@@ -53,7 +54,11 @@ export function ValidatorBody({ c }: { c: LayerContent }) {
     default:
       return (
         <div className="bdy">
-          {slot.glyph ? <Glyph name={slot.glyph} /> : null}
+          {slot.glyph ? (
+            <PartialMark partial={c.partial && slot.kind === 'in'}>
+              <Glyph name={slot.glyph} />
+            </PartialMark>
+          ) : null}
           <div className="tx">
             <h1 className="hl stg" style={stg(0)}>
               {words}

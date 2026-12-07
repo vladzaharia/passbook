@@ -3,7 +3,7 @@ import { ScanCustomerViewReadSchema } from '../../../shared/contracts/scan-custo
 import { customerDisplayDefaults } from '../../../shared/scan-screen-defaults.ts';
 import { customerLook } from './display-settings.ts';
 import { holdMs } from './holds.ts';
-import { untilText, viewExtras } from './view-props.ts';
+import { untilText, viewExtras, viewTitle } from './view-props.ts';
 
 const body = (screen: string, extra: Record<string, unknown> = {}) =>
   ScanCustomerViewReadSchema.parse({
@@ -57,6 +57,16 @@ describe('viewExtras', () => {
       receipt: { label: 'Paid', value: '$12.00', note: 'Balance $30.50' },
     });
   });
+  it('keeps the verdict word apart from the receipt label', () => {
+    const view = body('ok', {
+      figure: '$12.00',
+      band: { headline: 'Paid today', sub: 'Balance $30.50' },
+    });
+    expect(viewExtras(view, 'America/Chicago').receipt?.label).toBe('Paid today');
+    expect(viewTitle(view)).toBeUndefined();
+    expect(viewTitle(body('ok'))).toBe('Checked in');
+    expect(viewTitle(body('ok', { partial: true, figure: '$1.00' }))).toBe('Checked in');
+  });
   it('gives a check-out no arrow', () => {
     const view = body('ok', { direction: 'out', route: 'right' });
     expect(viewExtras(view, 'America/Chicago').route).toBeUndefined();
@@ -96,9 +106,6 @@ describe('customerLook', () => {
       preset: 'validator',
       vstyle: 'v3',
     });
-  });
-  it('fills modules from the shared defaults', () => {
-    expect(customerLook({}).modules).toEqual(customerDisplayDefaults().modules);
   });
 });
 

@@ -7,18 +7,27 @@ const stg = (i: number) => ({ '--i': i }) as React.CSSProperties;
 const plain = (s: string) => s.trim().toLowerCase();
 
 /** True when the line the screen already shows says the validity (a note of "Good until 10 PM"). */
-export function saysUntil(until: string | undefined, shown: string | undefined): boolean {
+export function saysUntil(
+  until: string | undefined,
+  shown: string | string[] | undefined,
+): boolean {
   if (!until || !shown) return false;
-  const a = plain(until);
-  const b = plain(shown);
-  return a === b || b.includes(a) || a.includes(b);
+  return (Array.isArray(shown) ? shown : [shown]).some((s) => plain(s) === plain(until));
 }
 
 /**
  * The level-2 lines under a verdict: validity as plain text, then the stamps. Nothing when neither is
  * sent. `shown` is the line the body already drew; a validity it repeats is not drawn twice.
  */
-export function Extras({ c, shown, from = 3 }: { c: LayerContent; shown?: string; from?: number }) {
+export function Extras({
+  c,
+  shown,
+  from = 3,
+}: {
+  c: LayerContent;
+  shown?: string | string[];
+  from?: number;
+}) {
   const until = saysUntil(c.until, shown) ? undefined : c.until;
   if (!until && !c.progress) return null;
   const { progress } = c;

@@ -97,7 +97,7 @@ export function FrameBody({ c, h }: { c: LayerContent; h: LayerHooks }) {
                   </p>
                 ) : null}
                 {showValue && r ? <ValueLines r={r} from={3} /> : null}
-                {v?.slot === 'in' ? <Extras c={c} shown={`${greet} ${line}`} /> : null}
+                {v?.slot === 'in' ? <Extras c={c} shown={[greet, line]} /> : null}
               </div>
             </div>
           </div>

@@ -29,9 +29,10 @@ describe('a value on every preset', () => {
 });
 
 describe('the validity is said once', () => {
-  it('matches a note that repeats it, in any case', () => {
+  it('matches a line that repeats it exactly, in any case', () => {
     expect(saysUntil('Good until 10 PM', 'good until 10 pm')).toBe(true);
-    expect(saysUntil('10 PM', 'Good until 10 PM')).toBe(true);
+    expect(saysUntil('10 PM', 'Good until 10 PM')).toBe(false);
+    expect(saysUntil('Good until 10 PM', ['Hi', 'Good until 10 PM'])).toBe(true);
     expect(saysUntil('Good until 10 PM', 'Balance $3.00')).toBe(false);
     expect(saysUntil(undefined, 'Good until 10 PM')).toBe(false);
   });

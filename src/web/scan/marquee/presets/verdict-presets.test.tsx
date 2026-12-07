@@ -162,3 +162,21 @@ describe('the full-display frame', () => {
     expect(c.textContent).toContain('Good until 10 PM');
   });
 });
+
+describe('partial on every preset', () => {
+  it.each(['validator', 'greeting', 'line', 'strip', 'split', 'desk', 'receipt', 'frame'] as const)(
+    '%s carries the warn tone and the dot',
+    (preset) => {
+      const c = show({ tone: 'accepted', preset, partial: true, note: 'Paid $8.00 of $12.00' });
+      expect(c.querySelector('.layer')?.getAttribute('data-tone')).toBe('warn');
+      expect(c.querySelector('[data-partial]')).not.toBeNull();
+    },
+  );
+  it('a plain ok is not warn', () => {
+    expect(
+      show({ tone: 'accepted', preset: 'strip' })
+        .querySelector('.layer')
+        ?.getAttribute('data-tone'),
+    ).not.toBe('warn');
+  });
+});
