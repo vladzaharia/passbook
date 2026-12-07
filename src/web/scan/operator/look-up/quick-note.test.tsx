@@ -16,7 +16,7 @@ function mount(over: { online?: boolean; addNote?: ReturnType<typeof vi.fn> } = 
       passId="p1"
       suggestions={['Left a bag']}
       online={over.online ?? true}
-      api={{ addNote }}
+      api={{ addNote } as never}
       runtime={{ notes: { add } } as never}
       onClose={onClose}
     />,
