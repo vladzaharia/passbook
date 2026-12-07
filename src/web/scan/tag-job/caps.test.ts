@@ -39,6 +39,33 @@ function fakeBridge(
 }
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
+describe('buildCaps keying', () => {
+  const reader = (transport: string) => ({
+    transport,
+    state: 'ready',
+    mode: 'app',
+    passThrough: true,
+    model: 'acr1252',
+  });
+  const feats = ['tagHold', 'tagProgram', 'readerHold', 'tagBlankLift'];
+  it('built-in NFC reports keying only with tagBlankLift', () => {
+    const on = fakeBridge({
+      native: native(),
+      features: ['tagHold', 'tagProgram', 'tagBlankLift'],
+    });
+    expect(buildCaps(on.view).tagWrite.sources[0]).toMatchObject({ keying: true });
+    const off = fakeBridge({ native: native(), features: ['tagHold', 'tagProgram'] });
+    expect(buildCaps(off.view).tagWrite.sources[0]).not.toHaveProperty('keying');
+  });
+  it('a USB reader reports keying; a Bluetooth reader never does', () => {
+    const b = fakeBridge({ features: feats, readers: [reader('usb'), reader('bluetooth')] });
+    const [usb, bt] = buildCaps(b.view).tagWrite.sources;
+    expect(usb).toMatchObject({ transport: 'usb', keying: true });
+    expect(bt).toMatchObject({ transport: 'bluetooth' });
+    expect(bt).not.toHaveProperty('keying');
+  });
+});
+
 describe('buildCaps', () => {
   it('reports built-in NFC with tiers and lock support from the features', () => {
     const b = fakeBridge({ native: native(), features: ['tagHold', 'tagProgram'] });

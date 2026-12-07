@@ -11,6 +11,18 @@ import {
   type TagDeviceReportSchema,
 } from '../../../shared/contracts/nfc-tag-jobs.ts';
 import {
+  TagJobKeyingSchema,
+  type TagJobKeyingStart,
+  type TagJobProgramResult,
+  type TagJobProgramStart,
+} from '../../../shared/contracts/nfc-tag-jobs-device.ts';
+import {
+  TagProgramReauthedSchema,
+  TagProgramResultAnswerSchema,
+  TagProgramStartedSchema,
+  TagProgramStepSchema,
+} from '../../../shared/contracts/nfc-tag-programs.ts';
+import {
   type TagWriteAbort,
   type TagWriteComplete,
   TagWriteDoneSchema,
@@ -20,7 +32,11 @@ import type { Call, ScanRequest } from '../api/scan-api-support.ts';
 const writePath = (id: string, verb: 'complete' | 'abort') =>
   `/scan/tags/writes/${encodeURIComponent(id)}/${verb}`;
 
-const programPath = (id: string) => `/scan/tag-programs/${encodeURIComponent(id)}/abort`;
+const programPath = (id: string, verb = 'abort') =>
+  `/scan/tag-programs/${encodeURIComponent(id)}/${verb}`;
+
+/** A program step is never replayed on a 409: it spends the tag's challenge. */
+const once = (call?: Call) => ({ ...call, retry: false as const });
 
 /** One open item of a job: a write (`/scan/tags/writes`) or a program session (`/scan/tag-programs`). */
 export interface ItemSession {
@@ -93,6 +109,33 @@ export function tagJobCalls(request: ScanRequest) {
             { responses: o.responses ?? [], why: PROGRAM_WHY[reason] },
             call,
           ),
+    /** A `key` job, step 2: the tag's own answers. A repeat for the same tag returns the open keying (resume). */
+    startTagJobKeying: (jobId: string, body: TagJobKeyingStart, call?: Call) =>
+      request(
+        'POST',
+        `/scan/tag-jobs/${encodeURIComponent(jobId)}/keyings`,
+        TagJobKeyingSchema,
+        body,
+        once(call),
+      ),
+    /** Starts the program; the answer carries auth part 2. */
+    startTagProgram: (body: TagJobProgramStart, call?: Call) =>
+      request('POST', '/scan/tag-programs', TagProgramStartedSchema, body, once(call)),
+    tagProgramAuth: (id: string, responses: string[], call?: Call) =>
+      request('POST', programPath(id, 'auth'), TagProgramStepSchema, { responses }, once(call)),
+    tagProgramProbe: (id: string, responses: string[], call?: Call) =>
+      request('POST', programPath(id, 'probe'), TagProgramStepSchema, { responses }, once(call)),
+    tagProgramReauth: (id: string, responses: string[], call?: Call) =>
+      request(
+        'POST',
+        programPath(id, 'reauth'),
+        TagProgramReauthedSchema,
+        { responses },
+        once(call),
+      ),
+    /** A `key` job's end: `jobId` is required, the server takes the bind from the job. */
+    tagProgramResult: (id: string, body: TagJobProgramResult, call?: Call) =>
+      request('POST', programPath(id, 'result'), TagProgramResultAnswerSchema, body, once(call)),
     /** The device cancels its own job. */
     cancelTagJob: (id: string, call?: Call) =>
       request('POST', scanTagJobCancelPath(id), null, {}, call),
