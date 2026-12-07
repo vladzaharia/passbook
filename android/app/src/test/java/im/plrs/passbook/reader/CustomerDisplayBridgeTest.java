@@ -238,7 +238,27 @@ public final class CustomerDisplayBridgeTest {
             String out = CustomerDisplayBridge.message(c.getString("input"), level);
             if (c.isNull("expected")) { assertNull(name, out); continue; }
             assertNotNull(name, out);
-            assertTrue(name + "\nexpected " + c.get("expected") + "\nactual   " + out, same(c.get("expected"), new JSONObject(out)));
+            assertTrue(name + "\nexpected " + c.get("expected") + "\nactual   " + out, same(c.get("expected"), new JSONObject(wellFormed(new JSONObject(out).toString()))));
         }
+    }
+
+    /** The shared vectors read a lone surrogate as U+FFFD (a Swift string cannot hold one); the shell keeps it, so compare alike. */
+    private static String wellFormed(String text) {
+        StringBuilder out = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            if (Character.isHighSurrogate(ch) && i + 1 < text.length() && Character.isLowSurrogate(text.charAt(i + 1))) {
+                out.append(ch).append(text.charAt(++i));
+            } else out.append(Character.isSurrogate(ch) ? '\uFFFD' : ch);
+        }
+        return out.toString();
+    }
+
+    @Test public void nestingUpToSixtyFourIsKeptAndDeeperIsDropped() {
+        String head = "{\"status\":\"accepted\",\"revision\":4,\"x\":";
+        assertNotNull(CustomerDisplayBridge.message(head + "[".repeat(64) + "]".repeat(64) + "}", 1));
+        assertNull(CustomerDisplayBridge.message(head + "[".repeat(65) + "]".repeat(65) + "}", 1));
+        assertNotNull(CustomerDisplayBridge.message(head + "[".repeat(63) + "1" + "]".repeat(63) + "}", 1));
+        assertNull(CustomerDisplayBridge.message(head + "[".repeat(64) + "1" + "]".repeat(64) + "}", 1));
     }
 }
