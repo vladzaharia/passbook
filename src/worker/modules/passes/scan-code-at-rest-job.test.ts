@@ -268,3 +268,55 @@ it('does nothing while redaction is off', async () => {
   expect(await codeOf(kit.env.DB, pass.id)).toBe(code);
   expect(await flag(AT_REST_DONE)).toBeNull();
 });
+
+it('skips a pass that fails to move, logs it by id and converts the rest', async () => {
+  const { kit, make, ctx, convert, flag, setDone } = await setup();
+  const before = await make();
+  const poisoned = await make();
+  const after = await make();
+  await run(
+    kit.env.DB,
+    `CREATE TRIGGER test_poison_pass BEFORE UPDATE ON passes WHEN OLD.id = '${poisoned.id}'
+     BEGIN SELECT RAISE(ABORT, 'poisoned'); END`,
+  );
+  await setDone(BACKFILL_DONE);
+  setAtRest({ redact: true });
+  const warn = vi.spyOn(ctx.log, 'error');
+  const info = vi.spyOn(ctx.log, 'info');
+  try {
+    await convert();
+  } finally {
+    await run(kit.env.DB, 'DROP TRIGGER test_poison_pass');
+  }
+
+  expect(await codeOf(kit.env.DB, before.id)).toMatch(/^[0-9a-f]{64}$/);
+  expect(await codeOf(kit.env.DB, after.id)).toMatch(/^[0-9a-f]{64}$/);
+  expect(await codeOf(kit.env.DB, poisoned.id)).toMatch(/^[A-Z2-7]{26}$/);
+  expect(warn).toHaveBeenCalledWith(
+    'passes.scan_code_at_rest_failed',
+    expect.objectContaining({ passId: poisoned.id, code: expect.any(String) }),
+  );
+  expect(info).toHaveBeenCalledWith(
+    'passes.scan_code_at_rest',
+    expect.objectContaining({ converted: 2, skipped: 1, remaining: 1 }),
+  );
+  expect(await flag(AT_REST_DONE)).toBeNull();
+});
+
+it('lets a publish write leave a legacy row alone and still refuses a changed plaintext value', async () => {
+  const { kit, make } = await setup();
+  const pass = await make();
+  const code = (await codeOf(kit.env.DB, pass.id)) as string;
+  await run(kit.env.DB, 'UPDATE passes SET scan_code = COALESCE(scan_code, ?) WHERE id = ?', [
+    'OTHERCODEABCDEFGHIJKLMNOP',
+    pass.id,
+  ]);
+  expect(await codeOf(kit.env.DB, pass.id)).toBe(code);
+  await expect(
+    run(kit.env.DB, 'UPDATE passes SET scan_code = ? WHERE id = ?', [
+      'OTHERCODEABCDEFGHIJKLMNOP',
+      pass.id,
+    ]),
+  ).rejects.toThrow();
+  expect(await codeOf(kit.env.DB, pass.id)).toBe(code);
+});

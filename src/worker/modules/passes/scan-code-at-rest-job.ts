@@ -13,7 +13,6 @@ import {
   legacyCodePage,
   mailCarrying,
   markAtRestDone,
-  type PreparedConversion,
   prepareConversion,
   readLegacyPass,
   rotatedRefs,
@@ -36,7 +35,14 @@ const CHUNK = 25;
 const MAX_ROWS = 2000;
 const MAX_MS = 20_000;
 
-const refusal = (error: unknown) => error instanceof AppError && error.status < 500;
+/** A pass the conversion could not move: it stays as it is, is counted as skipped, and the rest go on. */
+function logFailed(ctx: ServiceContext, orgId: string | null, passId: string, error: unknown) {
+  ctx.log.error('passes.scan_code_at_rest_failed', {
+    code: error instanceof AppError ? error.code : 'SCAN_CODE_AT_REST_FAILED',
+    orgId,
+    passId,
+  });
+}
 
 /** The JSON text with `code` (and, for an older version, the code its own barcode carries) replaced. Null when it is not JSON. */
 function redactedText(
@@ -112,22 +118,28 @@ async function planOf(ctx: ServiceContext, id: string): Promise<ConversionPlan |
   };
 }
 
-/** Commits a chunk; a refused chunk is retried one pass at a time. Returns how many passes converted. */
-async function commitChunk(ctx: ServiceContext, items: PreparedConversion[]): Promise<number> {
+/** Commits a chunk; a chunk that fails is retried one pass at a time. Returns how many passes converted. */
+async function commitChunk(
+  ctx: ServiceContext,
+  items: { id: string; plan: ConversionPlan }[],
+): Promise<number> {
   const db = ctx.env.DB;
   try {
-    await commitConversions(db, items);
+    await commitConversions(
+      db,
+      items.map((i) => prepareConversion(ctx, db, i.plan)),
+    );
     return items.length;
-  } catch (error) {
-    if (!refusal(error)) throw error;
+  } catch {
+    // Retried one at a time below, so one pass cannot hold the others. A grant commits once: each try prepares its own.
   }
   let converted = 0;
-  for (const item of items) {
+  for (const { id, plan } of items) {
     try {
-      await commitConversions(db, [item]);
+      await commitConversions(db, [prepareConversion(ctx, db, plan)]);
       converted++;
     } catch (error) {
-      if (!refusal(error)) throw error;
+      logFailed(ctx, null, id, error);
     }
   }
   return converted;
@@ -159,11 +171,16 @@ export async function convertScanCodesAtRest(ctx: ServiceContext): Promise<void>
     if (ids.length === 0) break;
     after = ids[ids.length - 1] as string;
     seen += ids.length;
-    const items: PreparedConversion[] = [];
+    const items: { id: string; plan: ConversionPlan }[] = [];
     for (const id of ids) {
-      const plan = await planOf(ctx, id);
-      if (plan) items.push(prepareConversion(ctx, db, plan));
-      else skipped++;
+      try {
+        const plan = await planOf(ctx, id);
+        if (plan) items.push({ id, plan });
+        else skipped++;
+      } catch (error) {
+        logFailed(ctx, null, id, error);
+        skipped++;
+      }
     }
     for (let at = 0; at < items.length; at += CHUNK) {
       const chunk = items.slice(at, at + CHUNK);
