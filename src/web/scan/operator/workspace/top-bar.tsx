@@ -105,6 +105,7 @@ export function TopBar({
   onStaff,
   rollCall,
   undo,
+  modes,
 }: {
   session: ScanSession;
   chip: SessionChip;
@@ -118,6 +119,8 @@ export function TopBar({
   /** A roll call is open: how far it is. */
   rollCall?: { done: number; total: number } | null | undefined;
   undo?: TopUndo | null | undefined;
+  /** The Check in / Look up switch, when the session has one. */
+  modes?: ReactNode;
 }) {
   const touch = useCurrentInputMode() === 'touch';
   const org = session.scanner?.orgName ?? session.admin?.orgs[0]?.name ?? '';
@@ -142,6 +145,7 @@ export function TopBar({
         </div>
       </div>
       <span className="op-sep" aria-hidden />
+      {modes}
       {testing}
       <span className="op-chip op-chip-state" data-tone={chip.open ? 'open' : 'closed'}>
         <span className="op-dot" data-off={chip.open ? undefined : ''} aria-hidden />

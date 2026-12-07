@@ -1,4 +1,5 @@
 import { type Dispatch, type MutableRefObject, useCallback } from 'react';
+import type { ScanMode } from '../machine/identify-state.ts';
 import type { Command, OperatorView } from './keys.ts';
 import { actOnRowCommand, focusedRowList } from './lists/row-keys.ts';
 import type { SearchResult } from './lists/search-results.tsx';
@@ -50,9 +51,12 @@ export function useOperatorCommands(o: {
   rollKeys: MutableRefObject<{ open: boolean; run: (command: Command) => boolean } | null>;
   recordKeys: MutableRefObject<((command: Command) => boolean) | null>;
   input: Pick<InputModeControl, 'mode' | 'hardwareKey'>;
+  /** The session may look people up: C and I switch the mode. */
+  modes: boolean;
+  setMode: (mode: ScanMode) => void;
 }): void {
   const { latest, touchRef, compactRef, send, setQuery, open, close, undo, changeView } = o;
-  const { submit, waitingOn, rollKeys, recordKeys } = o;
+  const { submit, waitingOn, rollKeys, recordKeys, setMode } = o;
   const run = useCallback(
     (command: Command, held?: Held) => {
       const { ui: u, results: found, undoId: target } = latest.current;
@@ -108,6 +112,9 @@ export function useOperatorCommands(o: {
         case 'help':
           send({ t: 'help', open: true });
           break;
+        case 'mode':
+          setMode(command.mode);
+          break;
         case 'type':
           focusSearch(false);
           setQuery(u.query + command.ch);
@@ -140,6 +147,7 @@ export function useOperatorCommands(o: {
       submit,
       setQuery,
       waitingOn,
+      setMode,
     ],
   );
   const facts = (): KeyFacts => ({
@@ -150,6 +158,7 @@ export function useOperatorCommands(o: {
     front: o.frontRef.current,
     rollCall: rollKeys.current?.open ?? false,
     walkIn: false,
+    modes: o.modes,
     rowList: focusedRowList(),
     undoable: latest.current.undoId !== null,
     recordId: openPassId(latest.current.ui.record),

@@ -72,6 +72,16 @@ describe('the record zone', () => {
     expect(cmd(key({ key: 's' }), ctx({ rollCall: true }))).toEqual({ c: 'safe' });
     expect(cmd(key({ key: 'x' }), ctx({ rollCall: true }))).toEqual({ c: 'gone' });
   });
+  it('C and I switch the mode when the session can look people up', () => {
+    expect(resolveKey(key({ key: 'i' }), ctx({ modes: true }))).toMatchObject({
+      command: { c: 'mode', mode: 'identify' },
+      deferred: true,
+    });
+    expect(resolveKey(key({ key: 'c' }), ctx({ modes: true }))).toMatchObject({
+      command: { c: 'mode', mode: 'check_in' },
+    });
+    expect(resolveKey(key({ key: 'i' }), ctx())).toMatchObject({ command: { c: 'type' } });
+  });
   it('with no record open, a letter is type-to-search', () => {
     expect(resolveKey(key({ key: 'o' }), ctx({ record: false }))).toMatchObject({
       command: { c: 'type', ch: 'o' },

@@ -74,10 +74,14 @@ function Body({
         op.open(passId, 'search', { opener: key });
       }}
       query={ui.query}
-      onCheckIn={(passId, key) => {
-        if (op.touch) searchField()?.blur();
-        op.open(passId, 'search', { run: 'primary-if-check-in', opener: key });
-      }}
+      onCheckIn={
+        op.look.mode === 'identify'
+          ? undefined
+          : (passId, key) => {
+              if (op.touch) searchField()?.blur();
+              op.open(passId, 'search', { run: 'primary-if-check-in', opener: key });
+            }
+      }
     />
   ) : call ? (
     <RollCallView
@@ -132,6 +136,8 @@ function Body({
       timeZone={timeZone}
       onOpen={(item, key) => item.passId && op.open(item.passId, 'activity', { opener: key })}
       onUndo={op.undo}
+      looks={op.look.log}
+      onLook={(passId) => op.open(passId, 'activity')}
     />
   );
 }

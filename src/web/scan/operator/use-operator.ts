@@ -3,6 +3,7 @@ import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { useNow } from '../../ui/rel-time.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
 import { useLookup } from '../lookup/use-lookup.ts';
+import type { MachineState } from '../machine/internal.ts';
 import { useScanMachine } from '../machine/use-scan-machine.ts';
 import type { ScanRuntime } from '../platform/runtime.ts';
 import type { Command, OperatorView } from './keys.ts';
@@ -10,6 +11,7 @@ import { useProblemActions } from './lists/let-in.ts';
 import { mergeActivity, problemsOf } from './lists/problems-model.ts';
 import { useResultHighlight } from './lists/use-result-highlight.ts';
 import { useSessionActivity } from './lists/use-session-activity.ts';
+import { useLookUp } from './look-up/use-look-up.ts';
 import { INITIAL, type RecordRef, reduceOperator, searching } from './operator-model.ts';
 import { scanLive } from './operator-open.ts';
 import { useCheckInRun } from './use-check-in-run.ts';
@@ -103,10 +105,6 @@ export function useOperator({
     !touch && !compact && searching(ui) && previewed
       ? { kind: 'pass', passId: previewed.passId, from: 'preview' }
       : null;
-  const record = ui.record ?? preview;
-  const recordOpen = live || record !== null;
-  // A search preview is not a record the operator opened: the Desk practice ticks on this one.
-  const recordCommitted = live || ui.record !== null;
 
   useResultHighlight(found?.items, previewed?.passId, send);
 
@@ -122,7 +120,7 @@ export function useOperator({
   latest.current = { ui, results, undoId, busy };
 
   const { waitingOn, abandon, resolved } = checkInRun;
-  const { open, close } = useOpenRecord({
+  const { open: openRaw, close: closeRaw } = useOpenRecord({
     run: checkInRun,
     latest,
     opener,
@@ -131,6 +129,19 @@ export function useOperator({
     send,
     machine,
   });
+  const look = useLookUp({
+    state: state as MachineState,
+    send: machine,
+    runtime,
+    setQuery,
+    openRaw,
+    closeRaw,
+  });
+  const { open, close } = look;
+  const record = ui.record ?? preview;
+  const recordOpen = live || record !== null || look.looking;
+  // A search preview is not a record the operator opened: the Desk practice ticks on this one.
+  const recordCommitted = live || ui.record !== null || look.looking;
   useEffect(() => {
     if (!picked) return;
     const passId = picked.card?.passId;
@@ -177,12 +188,23 @@ export function useOperator({
     rollKeys,
     recordKeys,
     input,
+    modes: look.canLook,
+    setMode: look.setMode,
   });
 
-  useScanFeed({ live, latest, send, machine, last, refresh: activity.refresh, compactRef });
+  useScanFeed({
+    live: live || look.looking,
+    latest,
+    send,
+    machine,
+    last,
+    refresh: activity.refresh,
+    compactRef,
+  });
 
   return {
     state,
+    look,
     runtime,
     machine,
     ui,

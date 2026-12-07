@@ -7,7 +7,6 @@ import { sessionFixture } from './boot/session.test-support.ts';
 import { WedgeFieldsContext } from './input/wedge-field.tsx';
 import { createWedgeSource, WedgeFields } from './input/wedge-source.ts';
 import { fixtureCounts, fixtureOutcome } from './machine/fixture-data.test-support.ts';
-import { states } from './machine/fixtures.test-support.ts';
 import { fakeClock, fakeDeps } from './machine/store.test-support.ts';
 import { createScanStore } from './machine/store.ts';
 import { ScanStoreContext } from './machine/use-scan-machine.ts';
@@ -15,6 +14,7 @@ import { OperatorWorkspace } from './operator/workspace/workspace.tsx';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { FLOOR_CASES, floorApi } from './visual-operator-floor.ts';
 import { historyPage, NOTES } from './visual-operator-history.ts';
+import { galleryState, IDENTIFY_CASES, identifyLater } from './visual-operator-identify.ts';
 import {
   GALLERY_NOW,
   mara,
@@ -36,6 +36,7 @@ export const OPERATOR_CASES = [
   'blurred',
   ...RECORD_CASES,
   ...FLOOR_CASES,
+  ...IDENTIFY_CASES,
 ] as const;
 export type OperatorCase = (typeof OPERATOR_CASES)[number];
 
@@ -239,13 +240,7 @@ export function OperatorVisual({
   const api = useMemo(() => apiFor(scenario === 'empty' ? [] : ROWS, scenario), [scenario]);
   const store = useMemo(
     () =>
-      createScanStore(
-        fakeDeps(fakeClock(GALLERY_NOW)).deps,
-        scenario === 'blurred'
-          ? { ...states.ready(), focused: false }
-          : (recordState(scenario) ??
-              (scenario === 'offline' ? { ...states.ready(), online: false } : states.ready())),
-      ),
+      createScanStore(fakeDeps(fakeClock(GALLERY_NOW)).deps, galleryState(scenario, recordState)),
     [scenario],
   );
   const fields = useMemo(() => new WedgeFields(), []);
@@ -288,6 +283,7 @@ export function OperatorVisual({
       }, 150);
     if (scenario === 'record')
       later(() => document.querySelector<HTMLElement>('[data-testid="op-result"]')?.click(), 900);
+    identifyLater(scenario, later);
     if (scenario === 'problems')
       later(() => document.querySelector<HTMLElement>('#op-tab-problems')?.click(), 150);
     if (scenario === 'inside')

@@ -4,6 +4,8 @@
  * sheet is drawn from the same table.
  */
 
+import { LOOK_COPY } from '../../../shared/copy/scan-operator-look.ts';
+import type { ScanMode } from '../machine/identify-state.ts';
 import type { RowList } from './lists/row-keys.ts';
 
 export type OperatorView = 'activity' | 'problems' | 'inside';
@@ -31,6 +33,7 @@ export type Command =
   | { c: 'view'; view: OperatorView }
   | { c: 'walk-in' }
   | { c: 'help' }
+  | { c: 'mode'; mode: ScanMode }
   | { c: 'type'; ch: string };
 
 export interface KeyInput {
@@ -130,6 +133,8 @@ export interface KeyContext {
   front?: 'list' | 'record';
   rollCall: boolean;
   walkIn: boolean;
+  /** The session may look people up: C is Check in, I is Look up. */
+  modes?: boolean;
   /** The list whose row holds focus: O acts on a Who's in row, S and X on a roll-call row, with no record open. */
   rowList?: RowList | null;
   /** This device has a scan it may undo now. */
@@ -212,6 +217,8 @@ function inRecord(k: KeyInput, c: KeyContext): Resolved | null {
   const letter = k.key.toLowerCase();
   if (k.key === '/') return later({ c: 'focus-search' });
   if (k.key === '?') return later({ c: 'help' });
+  if (c.modes && !k.shift && letter === 'c') return later({ c: 'mode', mode: 'check_in' }, false);
+  if (c.modes && !k.shift && letter === 'i') return later({ c: 'mode', mode: 'identify' }, false);
   if (c.rowList && !k.shift) {
     if (c.rowList === 'inside' && letter === 'o') return later({ c: 'out' }, false);
     if (c.rowList === 'roll' && letter === 's') return later({ c: 'safe' }, false);
@@ -241,7 +248,7 @@ export interface ShortcutRow {
   keys: readonly string[];
   label: string;
   /** Shown only when the key does something here. */
-  when?: 'record' | 'rollCall' | 'views' | 'walkIn';
+  when?: 'record' | 'rollCall' | 'views' | 'walkIn' | 'modes';
 }
 
 /** The list-switch keys for `n` views, as the sheet and the status bar both show them. */
@@ -256,6 +263,7 @@ export const SHORTCUTS: readonly ShortcutRow[] = [
   { id: 'check-in-row', group: 'find', keys: ['⌘↵'], label: 'Check in' },
   { id: 'clear', group: 'find', keys: ['Esc'], label: 'Clear, then leave the field' },
   { id: 'walk-in', group: 'find', keys: ['⌥N'], label: 'Add a walk-in', when: 'walkIn' },
+  { id: 'mode', group: 'find', keys: ['C', 'I'], label: LOOK_COPY.keys.mode, when: 'modes' },
   { id: 'primary', group: 'record', keys: ['↵', '⌘↵'], label: 'Primary action', when: 'record' },
   { id: 'out', group: 'record', keys: ['O'], label: 'Mark out', when: 'record' },
   { id: 'note', group: 'record', keys: ['N'], label: 'Add a note', when: 'record' },
