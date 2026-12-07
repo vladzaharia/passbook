@@ -2,7 +2,13 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../lib/test-utils.tsx';
 import { ArrangementGallery } from './arrangement-gallery.tsx';
-import { ARRANGEMENTS, CUSTOMER_VIEW, GROUP_TITLES, presetCards } from './fixtures.ts';
+import {
+  ARRANGEMENTS,
+  CUSTOMER_VIEW,
+  GROUP_TITLES,
+  PRESET_OUTCOMES,
+  presetCards,
+} from './fixtures.ts';
 import { PresetGallery } from './preset-gallery.tsx';
 import { PreviewFrame } from './preview-frame.tsx';
 import { SecurityCard } from './security-card.tsx';
@@ -39,6 +45,7 @@ describe('SettingsSheet', () => {
     const timing = document.querySelector('[data-group="timing"]');
     expect(timing).toHaveTextContent('Idle after: 45 s · Org');
     expect(timing).toHaveTextContent('Fallback in use');
+    expect(timing?.querySelectorAll('[data-field-sources] li')).toHaveLength(2);
   });
 
   it('hides instead of disabling', () => {
@@ -134,7 +141,7 @@ describe('SettingsSheet', () => {
 });
 
 describe('PresetGallery', () => {
-  const cards = presetCards((id) => <span>{id}</span>);
+  const cards = presetCards((id, outcome) => <span>{`${id}:${outcome}`}</span>);
   it('is a radiogroup of nine and shows the diff without security groups', () => {
     const onApply = vi.fn();
     const withSecurity = cards.map((c, i) =>
@@ -142,7 +149,14 @@ describe('PresetGallery', () => {
         ? { ...c, replaces: [...c.replaces, { key: 'exit', label: 'Exit', security: true }] }
         : c,
     );
-    render(<PresetGallery label="Look" presets={withSecurity} onApply={onApply} />);
+    render(
+      <PresetGallery
+        label="Look"
+        presets={withSecurity}
+        onApply={onApply}
+        outcomes={PRESET_OUTCOMES}
+      />,
+    );
     const group = screen.getByRole('radiogroup', { name: 'Look' });
     const radios = within(group).getAllByRole('radio');
     expect(radios).toHaveLength(9);
@@ -155,9 +169,21 @@ describe('PresetGallery', () => {
     expect(screen.queryByRole('group', { name: /^Apply/ })).toBeNull();
   });
 
+  it('shows every card in the chosen verdict state', () => {
+    render(
+      <PresetGallery label="Look" presets={cards} onApply={noop} outcomes={PRESET_OUTCOMES} />,
+    );
+    expect(screen.getByText('validator:ok')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: 'Refused' }));
+    expect(screen.getAllByText(/:refused$/)).toHaveLength(9);
+    expect(screen.queryByText('validator:ok')).toBeNull();
+  });
+
   it('moves with arrow keys', () => {
-    render(<PresetGallery label="Look" presets={cards} onApply={noop} />);
-    const radios = screen.getAllByRole('radio');
+    render(
+      <PresetGallery label="Look" presets={cards} onApply={noop} outcomes={PRESET_OUTCOMES} />,
+    );
+    const radios = within(screen.getByRole('radiogroup', { name: 'Look' })).getAllByRole('radio');
     radios[0]?.focus();
     fireEvent.keyDown(radios[0] as HTMLElement, { key: 'ArrowRight' });
     expect(radios[1]).toHaveFocus();

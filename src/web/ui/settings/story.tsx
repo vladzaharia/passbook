@@ -3,7 +3,14 @@ import { Input } from '../input.tsx';
 import { Label } from '../label.tsx';
 import { SwitchRow } from '../switch-row.tsx';
 import { ArrangementGallery } from './arrangement-gallery.tsx';
-import { ARRANGEMENTS, CUSTOMER_VIEW, GROUP_TITLES, presetCards, SAMPLE } from './fixtures.ts';
+import {
+  ARRANGEMENTS,
+  CUSTOMER_VIEW,
+  GROUP_TITLES,
+  PRESET_OUTCOMES,
+  presetCards,
+  SAMPLE,
+} from './fixtures.ts';
 import { PresetGallery } from './preset-gallery.tsx';
 import { PreviewFrame } from './preview-frame.tsx';
 import { SecurityCard } from './security-card.tsx';
@@ -16,7 +23,7 @@ const TABS = ['Ready', 'In', 'Out', 'Value', 'Hold', 'Desk', 'Review'].map((labe
 }));
 
 // A stand-in for a kind's real exported Preview: each kind swaps its own renderer in.
-function SampleFace({ step, preset }: { step: PreviewStep; preset?: string }) {
+function SampleFace({ step, outcome = 'ok' }: { step: PreviewStep; outcome?: string }) {
   return (
     <div
       data-sample-face
@@ -24,15 +31,23 @@ function SampleFace({ step, preset }: { step: PreviewStep; preset?: string }) {
     >
       {step === 'verdict' ? (
         <>
-          <span className="text-lg font-semibold text-fg-strong">Welcome, {SAMPLE.holder}</span>
-          <span className="text-sm text-fg-muted">
-            {SAMPLE.pass} · {SAMPLE.value}
-          </span>
+          {outcome === 'ok' ? (
+            <>
+              <span className="text-lg font-semibold text-fg-strong">Welcome, {SAMPLE.holder}</span>
+              <span className="text-sm text-fg-muted">
+                {SAMPLE.pass} · {SAMPLE.value}
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="text-lg font-semibold text-danger">Not valid</span>
+              <span className="text-sm text-fg-muted">{SAMPLE.holder}</span>
+            </>
+          )}
         </>
       ) : (
         <span className="text-sm text-fg-muted">{step === 'idle' ? 'Ready' : 'Reading'}</span>
       )}
-      {preset ? <span className="text-[10px] text-fg-subtle">{preset}</span> : null}
     </div>
   );
 }
@@ -76,10 +91,12 @@ export function SettingsKitStory({ narrow = false }: { narrow?: boolean }) {
           </div>
         }
         titles={GROUP_TITLES}
+        fieldTitles={{ idle: 'Idle after', hold: 'Hold' }}
         look={
           <PresetGallery
             label="Look"
-            presets={presetCards((id) => <SampleFace step="verdict" preset={id} />)}
+            outcomes={PRESET_OUTCOMES}
+            presets={presetCards((_id, outcome) => <SampleFace step="verdict" outcome={outcome} />)}
             current={{ id: 'validator', edited: true }}
             onApply={(id) => {
               setPlayKey(id);
@@ -127,7 +144,9 @@ export function SettingsKitStory({ narrow = false }: { narrow?: boolean }) {
                 label: 'Exit role',
                 source: 'session',
                 control: <Input aria-label="Exit role" defaultValue="Manager" />,
-                effective: [{ label: 'Exit', value: 'Manager', via: 'Session' }],
+                effective: [
+                  { label: 'Exit', value: 'Manager', sources: ['session'], rule: 'strictest' },
+                ],
               },
             ]}
             dirty={false}

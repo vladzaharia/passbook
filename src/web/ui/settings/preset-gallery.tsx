@@ -1,14 +1,15 @@
 import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from 'react';
 import { cn } from '../../lib/cn.ts';
 import { Button } from '../button.tsx';
+import { SegmentedControl } from '../segmented-control.tsx';
 import { SourceChip } from './source-chip.tsx';
 
 export interface PresetCardSpec {
   id: string;
   /** A use-based name from copy: "Door", "Front desk". No subtitle. */
   label: string;
-  /** The kind's real exported preview, fed the fixed sample in this preset's verdict state. */
-  preview: ReactNode;
+  /** The kind's real exported preview, fed the fixed sample, in the chosen verdict state. */
+  preview: (outcome: string) => ReactNode;
   /** The groups applying it replaces. Security groups are dropped by the kit. */
   replaces: readonly { key: string; label: string; security?: boolean }[];
 }
@@ -21,6 +22,9 @@ export interface PresetGalleryProps {
   /** Fills the draft. Nothing is saved until the SaveBar. */
   onApply: (id: string) => void;
   replacesLabel?: string;
+  /** The verdict states every card shows, from copy: "Ready" and "Refused". The first is shown first. */
+  outcomes: readonly { value: string; label: string }[];
+  outcomesLabel?: string;
 }
 
 const KEY_STEP: Record<string, 1 | -1> = {
@@ -40,7 +44,10 @@ export function PresetGallery({
   current,
   onApply,
   replacesLabel = 'Replaces:',
+  outcomes,
+  outcomesLabel = 'Verdict state',
 }: PresetGalleryProps) {
+  const [outcome, setOutcome] = useState(outcomes[0]?.value ?? '');
   const [picked, setPicked] = useState<string | null>(null);
   const groupId = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -56,6 +63,14 @@ export function PresetGallery({
   };
   return (
     <div className="flex flex-col gap-3">
+      {outcomes.length > 1 ? (
+        <SegmentedControl
+          label={outcomesLabel}
+          options={outcomes}
+          value={outcome}
+          onValueChange={setOutcome}
+        />
+      ) : null}
       <div role="radiogroup" aria-label={label} className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {presets.map((preset, index) => {
           const active = focusId === preset.id;
@@ -83,7 +98,7 @@ export function PresetGallery({
               )}
             >
               <span className="pointer-events-none block aspect-[4/3] overflow-hidden rounded-md border border-border bg-surface-sunken">
-                {preset.preview}
+                {preset.preview(outcome)}
               </span>
               <span className="flex min-h-6 items-center justify-between gap-2 text-sm font-medium text-fg-strong">
                 <span className="truncate">{preset.label}</span>

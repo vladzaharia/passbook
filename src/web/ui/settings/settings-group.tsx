@@ -16,6 +16,10 @@ export interface SettingsGroupProps {
   children: ReactNode;
   onOverride: (key: string) => void;
   onReset: (key: string) => void;
+  /** The fallback badge text, from copy. */
+  warningLabel?: string;
+  /** Row names from copy, by field key. */
+  fieldTitles?: Readonly<Record<string, string>>;
 }
 
 /**
@@ -32,6 +36,8 @@ export function SettingsGroup({
   children,
   onOverride,
   onReset,
+  warningLabel = 'Fallback in use',
+  fieldTitles,
 }: SettingsGroupProps) {
   const owned = group.source === level;
   const accepts = group.levels.includes(level);
@@ -48,7 +54,7 @@ export function SettingsGroup({
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <h3 className="text-sm font-semibold text-fg-strong">{title}</h3>
           <SourceChip source={group.source} />
-          {group.warning ? <Badge tone="warning">{group.warning}</Badge> : null}
+          {group.warning ? <Badge tone="warning">{warningLabel}</Badge> : null}
         </div>
         {owned && accepts ? (
           <Button variant="ghost" size="sm" onClick={() => onReset(group.key)}>
@@ -70,6 +76,16 @@ export function SettingsGroup({
       ) : (
         <div className="text-sm text-fg">{summary}</div>
       )}
+      {group.fields && group.fields.length > 0 ? (
+        <ul className="m-0 flex list-none flex-wrap gap-2 p-0" data-field-sources>
+          {group.fields.map((field) => (
+            <li key={field.key} className="flex items-center gap-1 text-xs text-fg-muted">
+              <span>{fieldTitles?.[field.key] ?? field.key}</span>
+              <SourceChip source={field.source} />
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <EffectiveLines lines={group.effective} />
     </section>
   );

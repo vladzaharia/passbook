@@ -31,6 +31,8 @@ export interface SettingsSheetProps {
   previewTitle?: string;
   /** A SecurityCard. Never part of a group. */
   security?: ReactNode;
+  /** Row names from copy, by field key, for a group's per-row source chips. */
+  fieldTitles?: Readonly<Record<string, string>>;
   /** "Not on this device:" */
   notOnDeviceLabel?: string;
   onOverride: (key: string) => void;
@@ -62,6 +64,7 @@ export function SettingsSheet({
   preview,
   previewTitle = 'Preview',
   security,
+  fieldTitles,
   notOnDeviceLabel = 'Not on this device:',
   onOverride,
   onReset,
@@ -75,7 +78,7 @@ export function SettingsSheet({
 }: SettingsSheetProps) {
   const compact = useMediaQuery(BELOW_LG);
   const [open, setOpen] = useState(false);
-  const shown = view.groups.filter((g) => g.hidden !== 'platform' && g.hidden !== 'capability');
+  const shown = view.groups.filter((g) => !g.hidden);
   const capabilityHidden = view.groups.filter((g) => g.hidden === 'capability');
   const anyOwned = view.groups.some((g) => g.source === view.level && !g.hidden);
   return (
@@ -127,6 +130,7 @@ export function SettingsSheet({
                 summary={summary(group.key)}
                 onOverride={onOverride}
                 onReset={onReset}
+                fieldTitles={fieldTitles}
               >
                 {renderGroup(group.key)}
               </SettingsGroup>

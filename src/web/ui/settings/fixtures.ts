@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { ArrangementCardSpec } from './arrangement-gallery.tsx';
 import type { PresetCardSpec } from './preset-gallery.tsx';
 import type { SettingsView } from './types.ts';
@@ -24,7 +25,11 @@ export const CUSTOMER_VIEW: SettingsView = {
     id: 'validator',
     source: 'preset',
     edited: true,
-    auto: { resolved: 'Landscape', viewport: '1920×1080', orientation: 'landscape' },
+    auto: {
+      resolved: 'validator',
+      viewport: { width: 1920, height: 1080 },
+      orientation: 'landscape',
+    },
   },
   groups: [
     {
@@ -44,6 +49,7 @@ export const CUSTOMER_VIEW: SettingsView = {
     {
       key: 'words',
       source: 'template',
+      parentSource: 'default',
       templateName: 'Gold member',
       levels: ['template'],
       presetable: true,
@@ -51,21 +57,44 @@ export const CUSTOMER_VIEW: SettingsView = {
     {
       key: 'routes',
       source: 'default',
+      parentSource: 'default',
       levels: ['device'],
       gate: { plan: 'Backstage', included: false },
     },
     {
       key: 'timing',
+      fields: [
+        { key: 'idle', source: 'org' },
+        { key: 'hold', source: 'device' },
+      ],
       source: 'org',
       parentSource: 'default',
       levels: ['org', 'session', 'device'],
-      effective: [{ label: 'Idle after', value: '45 s', via: 'Org' }],
-      warning: 'Fallback in use',
+      effective: [{ label: 'Idle after', value: '45 s', sources: ['org'], rule: 'replace' }],
+      warning: { code: 'resolve_fallback', from: 'device' },
     },
     { key: 'screen', source: 'setup', parentSource: 'default', levels: ['device'] },
-    { key: 'camera', source: 'default', levels: ['device'], hidden: 'capability' },
-    { key: 'nfc', source: 'default', levels: ['device'], hidden: 'capability' },
-    { key: 'hours', source: 'default', levels: ['device'], hidden: 'platform' },
+    {
+      key: 'camera',
+      source: 'default',
+      parentSource: 'default',
+      levels: ['device'],
+      hidden: 'capability',
+    },
+    {
+      key: 'nfc',
+      source: 'default',
+      parentSource: 'default',
+      levels: ['device'],
+      hidden: 'capability',
+    },
+    {
+      key: 'hours',
+      source: 'default',
+      parentSource: 'default',
+      levels: ['device'],
+      hidden: 'platform',
+    },
   ],
 };
 
@@ -88,8 +117,21 @@ export const PRESET_NAMES = [
   ['desk', 'Staff desk'],
 ] as const;
 
-export const presetCards = (preview: (id: string) => PresetCardSpec['preview']): PresetCardSpec[] =>
-  PRESET_NAMES.map(([id, label]) => ({ id, label, preview: preview(id), replaces: REPLACES }));
+/** Verdict states every preset card can show, from copy in the real adapter. */
+export const PRESET_OUTCOMES = [
+  { value: 'ok', label: 'Ready' },
+  { value: 'refused', label: 'Refused' },
+] as const;
+
+export const presetCards = (
+  preview: (id: string, outcome: string) => ReactNode,
+): PresetCardSpec[] =>
+  PRESET_NAMES.map(([id, label]) => ({
+    id,
+    label,
+    preview: (outcome) => preview(id, outcome),
+    replaces: REPLACES,
+  }));
 
 export const ARRANGEMENTS: ArrangementCardSpec[] = [
   {
