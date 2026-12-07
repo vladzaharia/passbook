@@ -40,17 +40,21 @@ final class CustomerDisplayLevelTests: XCTestCase {
         }
     }
 
-    private let view: [String: Any] = [
-        "v": 1, "screen": "ok", "ref": "r", "band": ["headline": "Hi", "sub": NSNull()],
+    private let base: [String: Any] = [
+        "v": 1, "ref": "r", "at": 1, "where": "Door", "band": ["headline": "Hi", "sub": NSNull()], "greet": NSNull(),
+        "chips": [], "panel": NSNull(), "lines": [], "milestone": NSNull(), "test": false, "screen": "ok",
+    ]
+    private let level2: [String: Any] = [
         "liveCode": true, "partial": true, "direction": "in", "progress": ["n": 1, "goal": 2], "until": "Good until 1:07 PM",
         "glyph": "check", "mark": String(repeating: "a", count: 64), "route": "ahead", "lane": "3",
     ]
 
-    private func send(_ view: [String: Any], level: Int?) throws -> [String: Any] {
-        let data = try JSONSerialization.data(withJSONObject: ["status": "ready", "revision": 1, "view": view, "level": 2])
-        let out = try XCTUnwrap(CustomerDisplayLevel.message(String(decoding: data, as: UTF8.self), level: level))
-        let message = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(out.utf8)) as? [String: Any])
-        return message
+    private func send(_ view: [String: Any], level: Int?, extra: [String: Any] = [:]) throws -> [String: Any]? {
+        var message: [String: Any] = ["status": "ready", "revision": 1, "view": view, "level": 2]
+        message.merge(extra) { $1 }
+        let data = try JSONSerialization.data(withJSONObject: message)
+        guard let out = CustomerDisplayLevel.message(String(decoding: data, as: UTF8.self), level: level) else { return nil }
+        return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(out.utf8)) as? [String: Any])
     }
 
     func testLevel2PassesThroughUnchanged() throws {
@@ -60,10 +64,11 @@ final class CustomerDisplayLevelTests: XCTestCase {
     }
 
     func testDowngradeStripsEachLevel2Field() throws {
-        for key in ["liveCode", "partial", "direction", "progress", "until", "glyph", "mark", "route", "lane"] {
-            var one: [String: Any] = ["screen": "ok", "ref": "r"]
-            one[key] = view[key]
-            let message = try send(one, level: nil)
+        for key in level2.keys {
+            var one = base
+            one[key] = level2[key]
+            if key == "partial" { one["glyph"] = "check" }
+            let message = try XCTUnwrap(try send(one, level: nil))
             let result = try XCTUnwrap(message["view"] as? [String: Any])
             XCTAssertNil(result[key], key)
             XCTAssertEqual(result["screen"] as? String, "ok")
@@ -73,12 +78,60 @@ final class CustomerDisplayLevelTests: XCTestCase {
     }
 
     func testHoldReadsAsSeeDeskAndLevel1KeepsTheRest() throws {
-        var hold = view
+        var hold = base
         hold["screen"] = "hold"
-        let result = try XCTUnwrap(try send(hold, level: 1)["view"] as? [String: Any])
+        hold["glyph"] = "hand-raised"
+        hold["route"] = "back"
+        let result = try XCTUnwrap(try XCTUnwrap(send(hold, level: 1))["view"] as? [String: Any])
         XCTAssertEqual(result["screen"] as? String, "see_desk")
-        XCTAssertEqual(Set(result.keys), ["v", "screen", "ref", "band"])
-        XCTAssertEqual(try send(["screen": "review"], level: 1)["view"] as? NSDictionary, ["screen": "review"])
+        XCTAssertEqual(Set(result.keys), Set(base.keys))
+        var review = base
+        review["screen"] = "review"
+        XCTAssertEqual(try XCTUnwrap(send(review, level: 1))["view"] as? NSDictionary, review as NSDictionary)
+    }
+
+    func testAnInvalidViewIsRemovedBelowLevel2() throws {
+        var unknownKey = base
+        unknownKey["future"] = "x"
+        var unknownScreen = base
+        unknownScreen["screen"] = "later"
+        var holdLive = base
+        holdLive["screen"] = "hold"
+        holdLive["glyph"] = "hand-raised"
+        holdLive["liveCode"] = true
+        var wrongGlyph = base
+        wrongGlyph["glyph"] = "desk"
+        for (name, view) in ["unknown key": unknownKey, "unknown screen": unknownScreen, "liveCode on hold": holdLive, "glyph family": wrongGlyph] {
+            let message = try XCTUnwrap(try send(view, level: 1), name)
+            XCTAssertNil(message["view"], name)
+            XCTAssertEqual(message["status"] as? String, "ready", name)
+            XCTAssertNotNil(try send(view, level: 2)?["view"], name)
+        }
+    }
+
+    func testInvalidBrandingOrSoundDropsTheMessage() throws {
+        XCTAssertNil(try send(base, level: 2, extra: ["branding": ["name": ""]]))
+        XCTAssertNil(try send(base, level: 1, extra: ["sound": "yes"]))
+        XCTAssertNil(try send(base, level: 1, extra: ["branding": ["name": "A", "accent": NSNull(), "logoSha": NSNull(), "x": 1]]))
+        XCTAssertNotNil(try send(base, level: 1, extra: ["branding": ["name": "A", "accent": "#00ff00", "logoSha": NSNull()], "sound": true]))
+    }
+
+    func testAHelloFromTheDocumentBeingLeftIsIgnored() {
+        var state = DisplayHelloState()
+        state.started()
+        state.didCommit()
+        state.hello("{\"level\":2}")
+        XCTAssertEqual(state.level, 2)
+        state.started()
+        state.hello("{\"level\":2}")
+        XCTAssertNil(state.level, "the old document's hello arrives after the next navigation started")
+        state.didCommit()
+        XCTAssertNil(state.level)
+        state.hello("{\"level\":1}")
+        XCTAssertEqual(state.level, 1)
+        state.started()
+        state.didCommit()
+        XCTAssertNil(state.level, "a new document says nothing until it says hello")
     }
 
     func testSizeCapCountsBytes() {
@@ -95,7 +148,8 @@ final class CustomerDisplayLevelTests: XCTestCase {
         let raw = "{\"status\":\"ready\",\"revision\":1,\"surprise\":{\"a\":[1,2]},\"view\":{\"screen\":\"ok\",\"surprise\":true,\"liveCode\":true}}"
         let message = try XCTUnwrap(try object(CustomerDisplayLevel.message(raw, level: 1)))
         XCTAssertNotNil(message["surprise"])
-        XCTAssertEqual(message["view"] as? NSDictionary, ["screen": "ok", "surprise": true])
+        XCTAssertNil(message["view"], "a view with an unknown key is removed below level 2, never kept")
+        XCTAssertEqual(CustomerDisplayLevel.message(raw, level: 2), raw)
         XCTAssertNil(CustomerDisplayLevel.message("{\"status\":\"nope\",\"revision\":1}", level: 1))
         XCTAssertNil(CustomerDisplayLevel.message("not json", level: 2))
     }

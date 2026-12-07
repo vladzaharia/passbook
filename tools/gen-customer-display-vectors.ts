@@ -6,13 +6,8 @@ import { resolve } from 'node:path';
 import {
   DISPLAY_MESSAGE_MAX_BYTES,
   DisplayPageHelloSchema,
-  parseDisplayMessage,
+  downgradeDisplayMessage,
 } from '../src/shared/contracts/customer-display-bridge.ts';
-import {
-  CUSTOMER_VIEW_LEVEL,
-  downgradeCustomerView,
-  ScanCustomerViewSchema,
-} from '../src/shared/contracts/scan-customer.ts';
 
 const file = resolve(import.meta.dirname, '../test/vectors/customer-display-level2.json');
 
@@ -59,25 +54,15 @@ const screenInfo = { rev: '0123456789abcdef', media: [], passes: [], more: 0, wa
 
 type Case = { name: string; level: number | null; input: string; expected: unknown };
 
-// The shell's answer for one raw message: a failed contract parse drops it; a view is read as a
-// view or absent; below level 2 the view is downgraded and `level` is dropped. Other keys stay.
-function expectedOf(raw: string, level: number | null): unknown {
-  if (!parseDisplayMessage(raw).success) return null;
-  const message = JSON.parse(raw) as Record<string, unknown>;
-  if ((level ?? 1) >= CUSTOMER_VIEW_LEVEL) return message;
-  const { level: _level, view, ...rest } = message;
-  if (view === undefined) return rest;
-  if (view === null) return { ...rest, view: null };
-  const parsed = ScanCustomerViewSchema.safeParse(view);
-  return parsed.success
-    ? { ...rest, view: downgradeCustomerView(parsed.data, level ?? undefined) }
-    : rest;
-}
-
 const messages: Case[] = [];
 const add = (name: string, level: number | null, message: unknown) => {
   const input = typeof message === 'string' ? message : JSON.stringify(message);
-  messages.push({ name, level, input, expected: expectedOf(input, level) });
+  messages.push({
+    name,
+    level,
+    input,
+    expected: downgradeDisplayMessage(input, level ?? undefined),
+  });
 };
 for (const [name, view] of Object.entries(views)) {
   const message = { ...status, view, screenInfo, level: 2 };
@@ -89,10 +74,13 @@ for (const [name, view] of Object.entries(views)) {
 add('status only, no level', null, status);
 add('status only, level 2', 2, status);
 add('null view is idle', 1, { ...status, view: null });
-add('view that is not an object is dropped', 1, { ...status, view: 5 });
+add('view that is not an object drops the view', 1, { ...status, view: 5 });
 add('unknown top-level fields stay', 1, { ...status, future: { a: 1 }, view: views.ok });
 add('unknown top-level fields stay at level 2', 2, { ...status, future: [1], view: views.ok });
-add('unknown view fields stay', 2, { ...status, view: { ...(views.ok as object), future: 'x' } });
+add('unknown view fields stay at level 2', 2, {
+  ...status,
+  view: { ...(views.ok as object), future: 'x' },
+});
 add('bad status fails the message', 2, { ...status, status: 'nope' });
 add('negative revision fails the message', 2, { ...status, revision: -1 });
 add('not JSON fails the message', 2, '{"status":');
@@ -100,19 +88,51 @@ add('not an object fails the message', 2, '[1]');
 const pad = 'x'.repeat(DISPLAY_MESSAGE_MAX_BYTES);
 add('over the cap fails the message', 2, { ...status, future: pad });
 const fits = JSON.stringify({ ...status, future: '' });
-add(
-  'exactly at the cap passes',
-  2,
-  JSON.stringify({ ...status, future: 'é'.repeat((DISPLAY_MESSAGE_MAX_BYTES - fits.length) / 2) }),
-);
-add(
-  'cap counts bytes, not characters',
-  2,
+const room = DISPLAY_MESSAGE_MAX_BYTES - fits.length;
+const atCap = (extra: number) =>
   JSON.stringify({
     ...status,
-    future: 'é'.repeat((DISPLAY_MESSAGE_MAX_BYTES - fits.length) / 2 + 1),
-  }),
-);
+    future: `${'é'.repeat(Math.floor((room + extra) / 2))}${'x'.repeat((room + extra) % 2)}`,
+  });
+add('exactly at the cap passes', 2, atCap(0));
+add('exactly at the cap passes, level 1', 1, atCap(0));
+add('one byte over the cap fails', 2, atCap(1));
+add('cap counts bytes, not characters', 2, atCap(2));
+add('invalid branding fails the message', 2, { ...status, branding: { name: '' } });
+add('invalid sound fails the message', 1, { ...status, sound: 'yes' });
+add('unknown branding key fails the message', 2, {
+  ...status,
+  branding: { name: 'A', accent: null, logoSha: null, extra: 1 },
+});
+add('screenInfo with liveCodeMark, level 2', 2, {
+  ...status,
+  screenInfo: { ...screenInfo, liveCodeMark: true },
+  view: views.ready,
+});
+add('screenInfo with liveCodeMark, level 1', 1, {
+  ...status,
+  screenInfo: { ...screenInfo, liveCodeMark: true },
+  view: views.ready,
+});
+const holdLive = { ...base, screen: 'hold', glyph: 'hand-raised', liveCode: true };
+add('liveCode on hold passes through at level 2', 2, { ...status, view: holdLive });
+add('liveCode on hold is an invalid view at level 1', 1, { ...status, view: holdLive });
+add('unknown view key drops the view at level 1', 1, {
+  ...status,
+  view: { ...(views.ok as object), future: 'x' },
+});
+add('unknown screen drops the view at level 1', 1, {
+  ...status,
+  view: { ...base, screen: 'later' },
+});
+add('unknown screen passes through at level 2', 2, {
+  ...status,
+  view: { ...base, screen: 'later' },
+});
+add('wrong glyph family drops the view at level 1', 1, {
+  ...status,
+  view: { ...base, screen: 'ok', glyph: 'desk' },
+});
 
 const helloInputs: unknown[] = [
   {},
@@ -135,7 +155,7 @@ const hellos = helloInputs.map((input) => ({
 
 const doc = {
   version: 1,
-  note: 'Customer display bridge, level 2. maxBytes is DISPLAY_MESSAGE_MAX_BYTES. hellos: a page hello (raw JSON) and the level the shell takes from it (null: absent, 1). messages: a raw message from the app, the level of the page it goes to (null: absent) and what the page gets (null: dropped). Compare as parsed JSON. Below level 2 the view is downgraded as downgradeCustomerView does and `level` is dropped; at 2 and above the message is unchanged. Unknown keys stay; a view that is not an object is dropped; an invalid status or revision, bad JSON or more than maxBytes UTF-8 bytes drops the message.',
+  note: 'Customer display bridge, level 2. maxBytes is DISPLAY_MESSAGE_MAX_BYTES. hellos: a page hello (raw JSON) and the level the shell takes from it (null: absent, 1). messages: a raw message from the app, the level of the page it goes to (null: absent) and what the page gets (null: dropped). Compare as parsed JSON. Below level 2 the view is downgraded as downgradeCustomerView does and `level` is dropped; at 2 and above the message is unchanged. Unknown message keys stay; a view that is not valid (ScanCustomerViewSchema) is removed below level 2; an invalid status, revision, branding or sound, bad JSON or more than maxBytes UTF-8 bytes drops the message. Expected values come from downgradeDisplayMessage.',
   maxBytes: DISPLAY_MESSAGE_MAX_BYTES,
   hellos,
   messages,
