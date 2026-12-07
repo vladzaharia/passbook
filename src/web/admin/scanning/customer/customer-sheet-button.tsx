@@ -31,8 +31,8 @@ export function CustomerSheetButton({ at, name, stored, disabled }: CustomerShee
         Screen
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent title="Customer screen" side="bottom" size="lg">
-          <div className="px-4 pb-6">
+        <SheetContent title="Customer screen" side="right" size="lg">
+          <div className="px-4 pt-4">
             {open ? (
               <Suspense fallback={null}>
                 <CustomerSheet at={at} name={name} stored={stored} onSaved={() => setOpen(false)} />

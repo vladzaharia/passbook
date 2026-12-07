@@ -18,10 +18,22 @@ import {
 import { Skeleton } from '@/web/ui/skeleton.tsx';
 import { useUpdateScanner } from '../scanner-api.ts';
 import { useUpdateSession, useUpdateSessionDevice } from '../sessions/api.ts';
-import { type CustomerAt, customerKeys, useCustomerPresets, useCustomerView } from './api.ts';
+import {
+  type CustomerAt,
+  customerKeys,
+  getCustomerView,
+  useCustomerPresets,
+  useCustomerView,
+} from './api.ts';
 import { ModulesFields, VerdictFields } from './customer-editors.tsx';
 import { RoutesFields, TimingFields, WordsFields } from './customer-editors-text.tsx';
-import { CustomerPreview, LazyMarqueePreview, lookExtras, lookOf } from './customer-preview.tsx';
+import {
+  CustomerPreview,
+  LazyMarqueePreview,
+  lookExtras,
+  lookOf,
+  wordsOf,
+} from './customer-preview.tsx';
 import { summaryOf } from './customer-summary.ts';
 import {
   applyLook,
@@ -103,8 +115,15 @@ export function CustomerSheet({ at, name, stored, onSaved }: CustomerSheetProps)
   const save = async () => {
     const body = saveBody(at, base, draft, stored, base.revision);
     try {
-      if (at.level === 'setup') await updateScanner.mutateAsync(body as never);
-      else if (at.level === 'device') await updateDevice.mutateAsync(body as never);
+      if (at.level === 'setup') {
+        // The scanner PATCH carries no revision, so a changed level is caught by reading it again.
+        const fresh = await getCustomerView(at);
+        if (fresh.revision !== base.revision) {
+          setConflict(true);
+          return;
+        }
+        await updateScanner.mutateAsync(body as never);
+      } else if (at.level === 'device') await updateDevice.mutateAsync(body as never);
       else await updateSession.mutateAsync(body as never);
       setDraft(EMPTY_DRAFT);
       setConflict(false);
@@ -140,6 +159,7 @@ export function CustomerSheet({ at, name, stored, onSaved }: CustomerSheetProps)
   return (
     <div data-tour="customer-sheet">
       <SettingsSheet
+        contained
         view={local}
         header={
           <div className="flex min-h-9 flex-wrap items-center gap-2">
@@ -171,7 +191,7 @@ export function CustomerSheet({ at, name, stored, onSaved }: CustomerSheetProps)
             />
           </div>
         }
-        summary={(key) => summaryOf(key, groupValue(key))}
+        summary={(key) => summaryOf(key, key === 'words' ? wordsOf(local) : groupValue(key))}
         renderGroup={(key) => (
           <div data-tour={`customer-${key}`}>
             {key === 'modules' ? (

@@ -2,6 +2,7 @@ import { type ComponentProps, lazy, Suspense, useState } from 'react';
 import { CUSTOMER_PREVIEW_STATES } from '@/shared/contracts/scan-settings-preview.ts';
 import { customerSampleView } from '@/shared/screen-sample-customer.ts';
 import type { PresetId, Route, VStyle } from '@/web/scan/marquee/content.ts';
+import { effectiveWords, type SlotWords } from '@/web/scan/marquee/display-settings.ts';
 import type { MarqueePreview as MarqueePreviewType } from '@/web/scan/marquee/preview.tsx';
 import { PreviewFrame, type SettingsView } from '@/web/ui/settings/index.ts';
 import { Skeleton } from '@/web/ui/skeleton.tsx';
@@ -27,24 +28,14 @@ export const PREVIEW_TABS = CUSTOMER_PREVIEW_STATES.map((value) => ({
 }));
 
 type State = (typeof CUSTOMER_PREVIEW_STATES)[number];
-const SLOTS = ['in', 'out', 'hold', 'desk'] as const;
-
 const locked = (view: SettingsView, key: string) =>
   view.groups.find((g) => g.key === key)?.gate?.included === false;
 
 /** The words the device would say: the inherited ones under this level's, none while the plan locks them. */
-export function wordsOf(view: SettingsView): Partial<Record<(typeof SLOTS)[number], string>> {
-  const out: Partial<Record<(typeof SLOTS)[number], string>> = {};
+export function wordsOf(view: SettingsView): SlotWords {
   const group = view.groups.find((g) => g.key === 'words');
-  if (!group || locked(view, 'words')) return out;
-  for (const layer of [asRecord(group.parentValue), asRecord(group.value)]) {
-    for (const slot of SLOTS) {
-      const raw = layer[slot];
-      const word = typeof raw === 'string' ? raw : asRecord(raw).word;
-      if (typeof word === 'string' && word) out[slot] = word;
-    }
-  }
-  return out;
+  if (!group || locked(view, 'words')) return {};
+  return effectiveWords([group.parentValue, group.value]);
 }
 
 const ROUTE_OF: Record<string, Route> = {

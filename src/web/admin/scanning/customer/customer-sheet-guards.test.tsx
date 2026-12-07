@@ -1,0 +1,139 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MARQUEE_PRESETS } from '@/shared/contracts/scan-customer-display.ts';
+import type { SettingsViewRead } from '@/shared/contracts/scan-settings-view.ts';
+import { renderInRouter } from '@/web/ui/settings/kit-test-utils.tsx';
+
+const state = vi.hoisted(() => ({
+  view: undefined as unknown,
+  fresh: undefined as unknown,
+  items: [] as unknown[],
+  updateScanner: vi.fn(),
+  updateSession: vi.fn(),
+  refetch: vi.fn(),
+}));
+
+vi.mock('@/web/lib/mode.ts', () => ({ useMode: () => 'live' }));
+vi.mock('@/web/lib/org-filter.tsx', () => ({ useOrgScope: () => ({ orgId: 'org_1' }) }));
+vi.mock('@/web/scan/marquee/preview.tsx', () => ({
+  MarqueePreview: () => <div data-testid="marquee" />,
+}));
+vi.mock('./api.ts', async (orig) => ({
+  ...(await orig<typeof import('./api.ts')>()),
+  useCustomerView: () => ({ data: state.view, isError: false, refetch: state.refetch }),
+  useCustomerPresets: () => ({ data: { items: state.items } }),
+  getCustomerView: () => Promise.resolve(state.fresh),
+}));
+vi.mock('../scanner-api.ts', () => ({
+  useUpdateScanner: () => ({ isPending: false, mutateAsync: state.updateScanner }),
+}));
+vi.mock('../sessions/api.ts', () => ({
+  useUpdateSession: () => ({ isPending: false, mutateAsync: state.updateSession }),
+  useUpdateSessionDevice: () => ({ isPending: false, mutateAsync: vi.fn() }),
+}));
+
+const { CustomerSheet } = await import('./customer-sheet.tsx');
+
+const group = (key: string, over: Record<string, unknown> = {}) => ({
+  key,
+  source: 'org',
+  value: null,
+  parentValue: null,
+  parentSource: 'default',
+  levels: ['org', 'setup', 'session', 'device'],
+  ...over,
+});
+const view = (level: string, revision: number, groups: unknown[]) =>
+  ({ kind: 'customer', level, revision, presets: [], groups }) as unknown as SettingsViewRead;
+
+const mount = (at: Parameters<typeof CustomerSheet>[0]['at']) =>
+  renderInRouter(
+    <QueryClientProvider client={new QueryClient()}>
+      <CustomerSheet at={at} name="Front screen" />
+    </QueryClientProvider>,
+  );
+
+const SETUP = { level: 'setup', deviceId: 'd1' } as const;
+const SESSION = { level: 'session', sessionId: 's1' } as const;
+const timing = group('timing', { source: 'org', value: { okMs: 4000, seeDeskMs: 8000 } });
+
+describe('CustomerSheet gallery', () => {
+  beforeEach(() => {
+    state.view = view('device', 1, [timing]);
+  });
+
+  it('lists every customer preset the shared list names', async () => {
+    state.items = MARQUEE_PRESETS.map((id) => ({ id, replaces: ['modules'] }));
+    await mount({ level: 'device', sessionId: 's1', deviceId: 'd1' });
+    const look = within(await screen.findByRole('radiogroup', { name: 'Look' }));
+    expect(MARQUEE_PRESETS).toHaveLength(9);
+    expect(look.getAllByRole('radio')).toHaveLength(9);
+  });
+
+  it('falls back to the shared list while the server has none', async () => {
+    state.items = [];
+    await mount({ level: 'device', sessionId: 's1', deviceId: 'd1' });
+    const look = within(await screen.findByRole('radiogroup', { name: 'Look' }));
+    expect(look.getAllByRole('radio')).toHaveLength(MARQUEE_PRESETS.length);
+  });
+});
+
+describe('CustomerSheet stale saves', () => {
+  beforeEach(() => {
+    state.items = [];
+    state.updateScanner.mockReset().mockResolvedValue({});
+    state.updateSession.mockReset().mockResolvedValue({});
+    state.refetch.mockReset();
+  });
+
+  const edit = async () => {
+    fireEvent.click(
+      (await screen.findAllByRole('button', { name: /override/i }))[0] as HTMLElement,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: /^save/i }));
+  };
+
+  it('does not write a setup level that changed since it was read', async () => {
+    state.view = view('setup', 3, [timing]);
+    state.fresh = view('setup', 4, [timing]);
+    await mount(SETUP);
+    await edit();
+    expect(await screen.findByText(/changed elsewhere/i)).toBeTruthy();
+    expect(state.updateScanner).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /reload/i }));
+    expect(state.refetch).toHaveBeenCalled();
+  });
+
+  it('writes a setup level that is unchanged', async () => {
+    state.view = view('setup', 3, [timing]);
+    state.fresh = view('setup', 3, [timing]);
+    await mount(SETUP);
+    await edit();
+    await waitFor(() => expect(state.updateScanner).toHaveBeenCalled());
+  });
+
+  it('sends the read revision on a session save', async () => {
+    state.view = view('session', 7, [timing]);
+    await mount(SESSION);
+    await edit();
+    await waitFor(() => expect(state.updateSession).toHaveBeenCalled());
+    expect(state.updateSession.mock.calls[0]?.[0].revision).toBe(7);
+  });
+});
+
+describe('CustomerSheet words summary', () => {
+  it('shows the words the parent sets, not the default', async () => {
+    state.items = [];
+    state.view = view('device', 1, [
+      group('words', {
+        source: 'org',
+        value: { in: 'Welcome in' },
+        parentValue: { in: 'Welcome in' },
+      }),
+    ]);
+    await mount({ level: 'device', sessionId: 's1', deviceId: 'd1' });
+    expect(await screen.findByText(/Welcome in/)).toBeTruthy();
+    expect(screen.queryByText(/Default words/)).toBeNull();
+  });
+});

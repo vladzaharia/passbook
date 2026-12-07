@@ -28,11 +28,12 @@ export const customerKeys = {
     [...customerKeys.all, 'presets', gallery, mode] as const,
 };
 
+/** Exactly the ids a level names (`refineSettingsAt`): setup the scanner, session the session, device both. */
 export const viewQuery = (at: CustomerAt) => ({
-  kind: 'customer',
+  kind: 'customer' as const,
   level: at.level,
-  sessionId: at.sessionId,
-  deviceId: at.deviceId,
+  ...(at.level !== 'setup' && at.sessionId ? { sessionId: at.sessionId } : {}),
+  ...(at.level !== 'session' && at.deviceId ? { deviceId: at.deviceId } : {}),
 });
 
 export const getCustomerView = (at: CustomerAt, signal?: AbortSignal): Promise<SettingsViewRead> =>

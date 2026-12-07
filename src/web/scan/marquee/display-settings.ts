@@ -1,9 +1,44 @@
 import type { CustomerDisplaySettings } from '../../../shared/contracts/scan-customer-display.ts';
 import { customerDisplayDefaults } from '../../../shared/scan-screen-defaults.ts';
+import { usableVerdictWord } from '../../../shared/verdict-words.ts';
 import type { PresetId, VStyle } from './content.ts';
 import type { ReaderEdge } from './idle.ts';
 
+export const WORD_SLOTS = ['in', 'out', 'hold', 'desk'] as const;
+export type SlotWords = Partial<Record<(typeof WORD_SLOTS)[number], string>>;
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/**
+ * The words a screen says: layers from least to most specific, each slot a string or `{ word }`.
+ * A word that fails the lint is skipped, so the style's own word shows. The live screen and the
+ * Console preview both resolve words here.
+ */
+export function effectiveWords(layers: readonly unknown[]): SlotWords {
+  const out: SlotWords = {};
+  for (const layer of layers) {
+    if (!isRecord(layer)) continue;
+    for (const slot of WORD_SLOTS) {
+      const raw = layer[slot];
+      const word = usableVerdictWord(
+        typeof raw === 'string'
+          ? raw
+          : isRecord(raw)
+            ? (raw.word as string | undefined)
+            : undefined,
+        slot,
+        '',
+      );
+      if (word) out[slot] = word;
+    }
+  }
+  return out;
+}
+
 export interface CustomerLook {
+  /** What the device's own slots say; empty when none is set. */
+  words: SlotWords;
   /** Undefined: the size's default (`auto`). */
   preset: PresetId | undefined;
   /** Undefined is V1, the plain look. */
@@ -18,7 +53,7 @@ export interface CustomerLook {
  */
 export function customerLook(settings: CustomerDisplaySettings | undefined): CustomerLook {
   if (!settings) {
-    return { preset: 'validator', vstyle: undefined, edge: undefined };
+    return { preset: 'validator', vstyle: undefined, edge: undefined, words: {} };
   }
   const defaults = customerDisplayDefaults();
   const preset = settings.preset ?? defaults.preset;
@@ -27,6 +62,7 @@ export function customerLook(settings: CustomerDisplaySettings | undefined): Cus
   // V1 is the plain look: no style, so `auto` still follows the window's size (`MarqueeScreen`).
   const vstyle = style === 'v1' ? undefined : style;
   return {
+    words: effectiveWords([settings.verdict?.slots]),
     // A chosen style on `auto` is drawn on the Validator, the preset every style is built on.
     preset: preset === 'auto' ? (vstyle ? 'validator' : undefined) : preset,
     vstyle,
