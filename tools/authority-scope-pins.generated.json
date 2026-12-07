@@ -286,7 +286,7 @@
   },
   "opaque": {
     "src/worker/modules/events/repo.ts": "720b72bb98bf",
-    "src/worker/modules/idp/invitations/repo-provision-accept.ts": "5ddd0ab3e6e8",
+    "src/worker/modules/idp/invitations/repo-provision-accept.ts": "4dcfc9be47a6",
     "src/worker/modules/passes/repo-connection-state.ts": "b1d5f4260a65",
     "src/worker/modules/passes/repo-history-assets.ts": "19037573e956",
     "src/worker/modules/passes/repo-member-photo.ts": "926ac2322c1b",

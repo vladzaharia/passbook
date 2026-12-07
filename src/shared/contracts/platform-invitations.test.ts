@@ -36,13 +36,10 @@ describe('CreatePlatformInvitationSchema grants', () => {
     expect(r.success).toBe(false);
   });
 
-  it('refuses support alone and takes support with developer or an org', () => {
-    expect(CreatePlatformInvitationSchema.safeParse({ ...base, support: true }).success).toBe(
-      false,
-    );
+  it('no longer takes a support field', () => {
     expect(
       CreatePlatformInvitationSchema.safeParse({ ...base, developer: true, support: true }).success,
-    ).toBe(true);
+    ).toBe(false);
     expect(CreatePlatformInvitationSchema.safeParse({ ...base, org: created }).success).toBe(true);
   });
 
@@ -51,7 +48,6 @@ describe('CreatePlatformInvitationSchema grants', () => {
       CreatePlatformInvitationSchema.safeParse({
         ...base,
         developer: true,
-        support: true,
         name: 'x'.repeat(101),
       }).success,
     ).toBe(false);
@@ -59,7 +55,6 @@ describe('CreatePlatformInvitationSchema grants', () => {
       CreatePlatformInvitationSchema.safeParse({
         ...base,
         developer: true,
-        support: true,
         name: 'Ada',
       }).success,
     ).toBe(true);

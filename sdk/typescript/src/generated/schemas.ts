@@ -13538,7 +13538,7 @@ export type PlatformGroupsDeleteResponse = {
 };
 
 export type PlatformGroupsEnsureParams = {
-  role: "console" | "developer" | "support" | "personal";
+  role: "console" | "developer" | "personal";
 };
 
 export type PlatformGroupsEnsureResponse = {
@@ -13962,7 +13962,6 @@ export type PlatformInvitationsCreateParams = {
   name?: string;
   groups?: Array<string>;
   developer?: boolean;
-  support?: boolean;
   personal?: boolean;
   platformAdmin?: boolean;
   org?: {
@@ -15745,7 +15744,7 @@ export type PlatformUsersRolesRemoveExternalResponse = {
 };
 
 export type PlatformUsersRolesSetParams = {
-  role: "developer" | "support" | "personal";
+  role: "developer" | "personal";
   grant: boolean;
 };
 
