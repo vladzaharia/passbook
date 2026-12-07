@@ -1,0 +1,1339 @@
+{
+  "version": 1,
+  "note": "Customer display bridge, level 2. maxBytes is DISPLAY_MESSAGE_MAX_BYTES. hellos: a page hello (raw JSON) and the level the shell takes from it (null: absent, 1). messages: a raw message from the app, the level of the page it goes to (null: absent) and what the page gets (null: dropped). Compare as parsed JSON. Below level 2 the view is downgraded as downgradeCustomerView does and `level` is dropped; at 2 and above the message is unchanged. Unknown keys stay; a view that is not an object is dropped; an invalid status or revision, bad JSON or more than maxBytes UTF-8 bytes drops the message.",
+  "maxBytes": 16384,
+  "hellos": [
+    {
+      "input": "{}",
+      "level": null
+    },
+    {
+      "input": "{\"features\":[\"customerView\"]}",
+      "level": null
+    },
+    {
+      "input": "{\"features\":[\"customerView\"],\"level\":1}",
+      "level": 1
+    },
+    {
+      "input": "{\"features\":[\"customerView\"],\"level\":2}",
+      "level": 2
+    },
+    {
+      "input": "{\"level\":9}",
+      "level": 9
+    },
+    {
+      "input": "{\"level\":10}",
+      "level": null
+    },
+    {
+      "input": "{\"level\":0}",
+      "level": null
+    },
+    {
+      "input": "{\"level\":2.5}",
+      "level": null
+    },
+    {
+      "input": "{\"level\":\"2\"}",
+      "level": null
+    },
+    {
+      "input": "{\"level\":null}",
+      "level": null
+    },
+    {
+      "input": "{\"features\":\"customerView\",\"level\":2}",
+      "level": 2
+    },
+    {
+      "input": "{\"features\":[\"customerView\"],\"level\":2,\"future\":true}",
+      "level": 2
+    }
+  ],
+  "messages": [
+    {
+      "name": "ok, level 2 passes through",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\",\"liveCode\":true,\"direction\":\"in\",\"progress\":{\"n\":2,\"goal\":5},\"until\":\"Good until 1:07 PM\",\"glyph\":\"check\",\"mark\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"route\":\"ahead-left\",\"lane\":\"Lane 3\"},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok",
+          "liveCode": true,
+          "direction": "in",
+          "progress": {
+            "n": 2,
+            "goal": 5
+          },
+          "until": "Good until 1:07 PM",
+          "glyph": "check",
+          "mark": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "route": "ahead-left",
+          "lane": "Lane 3"
+        },
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "level": 2
+      }
+    },
+    {
+      "name": "ok, level 3 passes through",
+      "level": 3,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\",\"liveCode\":true,\"direction\":\"in\",\"progress\":{\"n\":2,\"goal\":5},\"until\":\"Good until 1:07 PM\",\"glyph\":\"check\",\"mark\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"route\":\"ahead-left\",\"lane\":\"Lane 3\"},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok",
+          "liveCode": true,
+          "direction": "in",
+          "progress": {
+            "n": 2,
+            "goal": 5
+          },
+          "until": "Good until 1:07 PM",
+          "glyph": "check",
+          "mark": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "route": "ahead-left",
+          "lane": "Lane 3"
+        },
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "level": 2
+      }
+    },
+    {
+      "name": "ok, no level downgrades",
+      "level": null,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\",\"liveCode\":true,\"direction\":\"in\",\"progress\":{\"n\":2,\"goal\":5},\"until\":\"Good until 1:07 PM\",\"glyph\":\"check\",\"mark\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"route\":\"ahead-left\",\"lane\":\"Lane 3\"},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok"
+        }
+      }
+    },
+    {
+      "name": "ok, level 1 downgrades",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\",\"liveCode\":true,\"direction\":\"in\",\"progress\":{\"n\":2,\"goal\":5},\"until\":\"Good until 1:07 PM\",\"glyph\":\"check\",\"mark\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"route\":\"ahead-left\",\"lane\":\"Lane 3\"},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok"
+        }
+      }
+    },
+    {
+      "name": "ok partial, level 2 passes through",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\",\"partial\":true,\"glyph\":\"check-circle\"},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok",
+          "partial": true,
+          "glyph": "check-circle"
+        },
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "level": 2
+      }
+    },
+    {
+      "name": "ok partial, level 3 passes through",
+      "level": 3,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\",\"partial\":true,\"glyph\":\"check-circle\"},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok",
+          "partial": true,
+          "glyph": "check-circle"
+        },
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "level": 2
+      }
+    },
+    {
+      "name": "ok partial, no level downgrades",
+      "level": null,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\",\"partial\":true,\"glyph\":\"check-circle\"},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok"
+        }
+      }
+    },
+    {
+      "name": "ok partial, level 1 downgrades",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\",\"partial\":true,\"glyph\":\"check-circle\"},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok"
+        }
+      }
+    },
+    {
+      "name": "review, level 2 passes through",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"review\",\"liveCode\":true,\"progress\":{\"n\":1,\"goal\":3},\"figure\":\"$12.00\"},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "review",
+          "liveCode": true,
+          "progress": {
+            "n": 1,
+            "goal": 3
+          },
+          "figure": "$12.00"
+        },
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "level": 2
+      }
+    },
+    {
+      "name": "review, level 3 passes through",
+      "level": 3,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"review\",\"liveCode\":true,\"progress\":{\"n\":1,\"goal\":3},\"figure\":\"$12.00\"},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "review",
+          "liveCode": true,
+          "progress": {
+            "n": 1,
+            "goal": 3
+          },
+          "figure": "$12.00"
+        },
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "level": 2
+      }
+    },
+    {
+      "name": "review, no level downgrades",
+      "level": null,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"review\",\"liveCode\":true,\"progress\":{\"n\":1,\"goal\":3},\"figure\":\"$12.00\"},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "figure": "$12.00",
+          "screen": "review"
+        }
+      }
+    },
+    {
+      "name": "review, level 1 downgrades",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"review\",\"liveCode\":true,\"progress\":{\"n\":1,\"goal\":3},\"figure\":\"$12.00\"},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "figure": "$12.00",
+          "screen": "review"
+        }
+      }
+    },
+    {
+      "name": "ready, level 2 passes through",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ready\",\"liveCode\":true},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ready",
+          "liveCode": true
+        },
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "level": 2
+      }
+    },
+    {
+      "name": "ready, level 3 passes through",
+      "level": 3,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ready\",\"liveCode\":true},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ready",
+          "liveCode": true
+        },
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "level": 2
+      }
+    },
+    {
+      "name": "ready, no level downgrades",
+      "level": null,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ready\",\"liveCode\":true},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ready"
+        }
+      }
+    },
+    {
+      "name": "ready, level 1 downgrades",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ready\",\"liveCode\":true},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ready"
+        }
+      }
+    },
+    {
+      "name": "hold, level 2 passes through",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"hold\",\"glyph\":\"hand-raised\",\"route\":\"back\",\"lane\":\"Desk\"},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "hold",
+          "glyph": "hand-raised",
+          "route": "back",
+          "lane": "Desk"
+        },
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "level": 2
+      }
+    },
+    {
+      "name": "hold, level 3 passes through",
+      "level": 3,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"hold\",\"glyph\":\"hand-raised\",\"route\":\"back\",\"lane\":\"Desk\"},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "hold",
+          "glyph": "hand-raised",
+          "route": "back",
+          "lane": "Desk"
+        },
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "level": 2
+      }
+    },
+    {
+      "name": "hold, no level downgrades",
+      "level": null,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"hold\",\"glyph\":\"hand-raised\",\"route\":\"back\",\"lane\":\"Desk\"},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "see_desk"
+        }
+      }
+    },
+    {
+      "name": "hold, level 1 downgrades",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"hold\",\"glyph\":\"hand-raised\",\"route\":\"back\",\"lane\":\"Desk\"},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "see_desk"
+        }
+      }
+    },
+    {
+      "name": "see_desk, level 2 passes through",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"see_desk\",\"glyph\":\"desk\",\"mark\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "see_desk",
+          "glyph": "desk",
+          "mark": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "level": 2
+      }
+    },
+    {
+      "name": "see_desk, level 3 passes through",
+      "level": 3,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"see_desk\",\"glyph\":\"desk\",\"mark\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "see_desk",
+          "glyph": "desk",
+          "mark": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "level": 2
+      }
+    },
+    {
+      "name": "see_desk, no level downgrades",
+      "level": null,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"see_desk\",\"glyph\":\"desk\",\"mark\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "see_desk"
+        }
+      }
+    },
+    {
+      "name": "see_desk, level 1 downgrades",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"see_desk\",\"glyph\":\"desk\",\"mark\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "see_desk"
+        }
+      }
+    },
+    {
+      "name": "level 1 only, level 2 passes through",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\",\"welcome\":\"Hi there\"},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok",
+          "welcome": "Hi there"
+        },
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "level": 2
+      }
+    },
+    {
+      "name": "level 1 only, level 3 passes through",
+      "level": 3,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\",\"welcome\":\"Hi there\"},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok",
+          "welcome": "Hi there"
+        },
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "level": 2
+      }
+    },
+    {
+      "name": "level 1 only, no level downgrades",
+      "level": null,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\",\"welcome\":\"Hi there\"},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "welcome": "Hi there",
+          "screen": "ok"
+        }
+      }
+    },
+    {
+      "name": "level 1 only, level 1 downgrades",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\",\"welcome\":\"Hi there\"},\"screenInfo\":{\"rev\":\"0123456789abcdef\",\"media\":[],\"passes\":[],\"more\":0,\"ways\":[],\"marks\":[]},\"level\":2}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "screenInfo": {
+          "rev": "0123456789abcdef",
+          "media": [],
+          "passes": [],
+          "more": 0,
+          "ways": [],
+          "marks": []
+        },
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "welcome": "Hi there",
+          "screen": "ok"
+        }
+      }
+    },
+    {
+      "name": "status only, no level",
+      "level": null,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true
+      }
+    },
+    {
+      "name": "status only, level 2",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true
+      }
+    },
+    {
+      "name": "null view is idle",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":null}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": null
+      }
+    },
+    {
+      "name": "view that is not an object is dropped",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":5}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true
+      }
+    },
+    {
+      "name": "unknown top-level fields stay",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"future\":{\"a\":1},\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\",\"liveCode\":true,\"direction\":\"in\",\"progress\":{\"n\":2,\"goal\":5},\"until\":\"Good until 1:07 PM\",\"glyph\":\"check\",\"mark\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"route\":\"ahead-left\",\"lane\":\"Lane 3\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "future": {
+          "a": 1
+        },
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok"
+        }
+      }
+    },
+    {
+      "name": "unknown top-level fields stay at level 2",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"future\":[1],\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\",\"liveCode\":true,\"direction\":\"in\",\"progress\":{\"n\":2,\"goal\":5},\"until\":\"Good until 1:07 PM\",\"glyph\":\"check\",\"mark\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"route\":\"ahead-left\",\"lane\":\"Lane 3\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "future": [1],
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok",
+          "liveCode": true,
+          "direction": "in",
+          "progress": {
+            "n": 2,
+            "goal": 5
+          },
+          "until": "Good until 1:07 PM",
+          "glyph": "check",
+          "mark": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "route": "ahead-left",
+          "lane": "Lane 3"
+        }
+      }
+    },
+    {
+      "name": "unknown view fields stay",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\",\"liveCode\":true,\"direction\":\"in\",\"progress\":{\"n\":2,\"goal\":5},\"until\":\"Good until 1:07 PM\",\"glyph\":\"check\",\"mark\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"route\":\"ahead-left\",\"lane\":\"Lane 3\",\"future\":\"x\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok",
+          "liveCode": true,
+          "direction": "in",
+          "progress": {
+            "n": 2,
+            "goal": 5
+          },
+          "until": "Good until 1:07 PM",
+          "glyph": "check",
+          "mark": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "route": "ahead-left",
+          "lane": "Lane 3",
+          "future": "x"
+        }
+      }
+    },
+    {
+      "name": "bad status fails the message",
+      "level": 2,
+      "input": "{\"status\":\"nope\",\"revision\":4,\"branding\":null,\"sound\":true}",
+      "expected": null
+    },
+    {
+      "name": "negative revision fails the message",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":-1,\"branding\":null,\"sound\":true}",
+      "expected": null
+    },
+    {
+      "name": "not JSON fails the message",
+      "level": 2,
+      "input": "{\"status\":",
+      "expected": null
+    },
+    {
+      "name": "not an object fails the message",
+      "level": 2,
+      "input": "[1]",
+      "expected": null
+    },
+    {
+      "name": "over the cap fails the message",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"future\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+      "expected": null
+    },
+    {
+      "name": "exactly at the cap passes",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"future\":\"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\"}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "future": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      }
+    },
+    {
+      "name": "cap counts bytes, not characters",
+      "level": 2,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"future\":\"ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\"}",
+      "expected": null
+    }
+  ]
+}

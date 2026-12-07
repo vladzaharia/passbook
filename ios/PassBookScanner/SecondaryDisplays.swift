@@ -105,8 +105,11 @@ final class SceneSurface: DisplaySurface {
 
 /// A role's page on a secondary screen. It gets `PassBookCustomerDisplay` and no `PassBookNative`: no bridge op reaches the app from here.
 @MainActor
-final class SecondaryDisplayViewController: UIViewController, WKNavigationDelegate {
+final class SecondaryDisplayViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHandler {
+    static let helloName = "passbookDisplayHello"
     private let url: URL
+    /// The level in the current page's hello; absent is 1. Forgotten when a navigation starts.
+    private(set) var pageLevel: Int?
     private var webView: WKWebView!
     private var gate = SecondaryPageGate()
     private var reloads = ReloadBudget()
@@ -122,6 +125,7 @@ final class SecondaryDisplayViewController: UIViewController, WKNavigationDelega
     override func loadView() {
         let userContent = WKUserContentController()
         userContent.addUserScript(WKUserScript(source: CustomerDisplayModel.bridgeScript, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        userContent.add(WeakScriptHandler(self), name: Self.helloName)
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = WKWebsiteDataStore(forIdentifier: ScannerDataStore.identifier)
         configuration.userContentController = userContent
@@ -141,8 +145,15 @@ final class SecondaryDisplayViewController: UIViewController, WKNavigationDelega
 
     private func load() { webView.load(URLRequest(url: url, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 30)) }
 
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.name == Self.helloName, message.frameInfo.isMainFrame, SecondaryPagePolicy.isRolePage(webView.url),
+              let json = message.body as? String else { return }
+        pageLevel = CustomerDisplayLevel.level(fromHello: json)
+    }
+
     func post(_ json: String) {
         guard gate.admitsPost, SecondaryPagePolicy.isRolePage(webView.url),
+              let json = CustomerDisplayLevel.message(json, level: pageLevel),
               let data = try? JSONSerialization.data(withJSONObject: [json]),
               let argument = String(data: data, encoding: .utf8) else { return }
         webView.evaluateJavaScript("window.PassBookCustomerDisplay?.onmessage?.({data:\(argument)[0]})")
@@ -159,7 +170,10 @@ final class SecondaryDisplayViewController: UIViewController, WKNavigationDelega
         webView.evaluateJavaScript("(a=>{const d=window.PassBookCustomerDisplay;if(!d)return;d[a[2]]=JSON.parse(a[0]);d.onmessage?.({data:a[1]})})(\(argument))")
     }
 
-    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) { gate.started() }
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        pageLevel = nil
+        gate.started()
+    }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         gate.finished().forEach(deliver)
@@ -174,6 +188,7 @@ final class SecondaryDisplayViewController: UIViewController, WKNavigationDelega
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        pageLevel = nil
         gate.started()
         guard reloads.allow(at: Date()) else {
             DispatchQueue.main.async { [weak self] in self?.onFailed?() }

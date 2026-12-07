@@ -127,6 +127,9 @@ final class CustomerDisplayModel: NSObject {
           branding: {name: 'PassBook', accent: null, logoSha: null},
           sound: false,
           onmessage: null,
+          hello(value) {
+            try { window.webkit?.messageHandlers?.passbookDisplayHello?.postMessage(JSON.stringify(value)); } catch (e) {}
+          },
           update(value) {
             this.status = value.status;
             this.revision = value.revision;
