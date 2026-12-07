@@ -7,4 +7,5 @@ export const ENTITY_ADAPTERS = {
   "pass": () => import('../web/ui/lesson/entities/pass.ts'),
   "quickstart": () => import('../web/ui/lesson/entities/quickstart.ts'),
   "template": () => import('../web/ui/lesson/entities/template.ts'),
+  "template-version": () => import('../web/ui/lesson/entities/template-version.ts'),
 } as const;

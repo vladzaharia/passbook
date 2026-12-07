@@ -82,7 +82,11 @@ export async function listPractice(
 ): Promise<PracticeList> {
   const scope = lessonId ? await gate(ctx, auth, orgId, lessonId) : await gateOrg(ctx, auth, orgId);
   const rows = await practiceOf(ctx.env.DB, scope.orgId, auth.userId, lessonId);
-  return { items: await Promise.all(rows.map((r) => toItem(registry, r))) };
+  const started = lessonId ? await lessonStartedAt(ctx.env.DB, auth.userId, lessonId) : null;
+  return {
+    items: await Promise.all(rows.map((r) => toItem(registry, r))),
+    startedAt: started?.startedAt ?? null,
+  };
 }
 
 /**
