@@ -4,5 +4,8 @@ export const TOUR_LOADERS = {
 } as const;
 
 export const LESSON_LOADERS = {
+  "create-an-api-key": () => import('../shared/tours/lessons/create-an-api-key/lesson.ts'),
+  "open-the-lobby": () => import('../shared/tours/lessons/open-the-lobby/lesson.ts'),
+  "quickstart": () => import('../shared/tours/lessons/quickstart/lesson.ts'),
   "rehearsal-sample": () => import('../shared/tours/lessons/rehearsal-sample/lesson.ts'),
 } as const;

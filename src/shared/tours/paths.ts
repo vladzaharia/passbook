@@ -115,6 +115,7 @@ export const PATHS: readonly LessonPath[] = [
     entries: [
       lesson('open-a-door', 12),
       lesson('set-up-a-lobby', 13),
+      lesson('open-the-lobby', 6),
       lesson('write-a-waiver', 5, { more: true }),
     ],
   },
@@ -167,7 +168,7 @@ export const PATHS: readonly LessonPath[] = [
     art: 'api',
     access: { scope: 'org', caps: ['integrations:manage'], sandbox: true },
     entries: [
-      lesson('quickstart', 5),
+      lesson('quickstart', 5, { blocked: true }),
       lesson('create-an-api-key', 4),
       lesson('use-the-workbench', 12),
       lesson('send-webhooks', 7),

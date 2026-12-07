@@ -12,6 +12,12 @@ import {
 import { run } from '../../platform/db.ts';
 import { harness, type TestHarness } from '../auth/test-support.ts';
 
+// rehearsal-sample is held back in production; these tests run it, and only the quickstart marker stays on.
+vi.mock('../../../shared/blocked-markers.ts', async (orig) => ({
+  ...(await orig<typeof import('../../../shared/blocked-markers.ts')>()),
+  blockedNow: (until?: string) => until === 'marker:workbench-lesson-host',
+}));
+
 // A fixture pass has no buildable template, so the passes service's own void-and-delete is stood in for;
 // it removes the row, which is what the kind relies on. The real path is covered by the passes suite.
 vi.mock('../passes/service.ts', async (original) => ({

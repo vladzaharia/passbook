@@ -1,4 +1,5 @@
 import { LESSON_META } from '../../../generated/tour-index.ts';
+import { blockedNow } from '../../../shared/blocked-markers.ts';
 import type { OrgCapability } from '../../../shared/contracts/org-membership.ts';
 import type {
   PracticeDiscard,
@@ -8,6 +9,7 @@ import type {
   PracticeKit,
   PracticeList,
 } from '../../../shared/contracts/rehearsal.ts';
+import type { LessonMeta } from '../../../shared/tours/lesson-types.ts';
 import { writeEvent } from '../../platform/analytics.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
 import { actorOf } from '../../platform/context.ts';
@@ -41,8 +43,8 @@ async function gate(
   // The route has already proved a signed-in person; Practice is Test mode only.
   if (auth.mode !== 'test')
     throw new ConflictError('Practice works in Test mode. Switch to Test.', 'PRACTICE_TEST_ONLY');
-  const meta = LESSON_META.find((l) => l.id === lessonId);
-  if (!meta) throw notFound();
+  const meta = (LESSON_META as readonly LessonMeta[]).find((l) => l.id === lessonId);
+  if (!meta || blockedNow(meta.blockedUntil)) throw notFound();
   const caps = new Set<string>(['org:read', ...meta.needs.caps]);
   for (const cap of caps) await tenantAuthorityOf(ctx, auth, orgId, cap as OrgCapability);
   return { ctx, auth, orgId };

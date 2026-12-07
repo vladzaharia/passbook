@@ -44,7 +44,7 @@ export async function publishChangedAttempt(
         scanCode,
       ),
     };
-    prepared.passJson = JSON.stringify(prepared.artifact.passJson);
+    prepared.passJson = JSON.stringify(prepared.artifact.storedPassJson);
     silenced = true;
   }
   if (
