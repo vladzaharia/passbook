@@ -213,10 +213,12 @@ describe('org sign-on: service contexts', () => {
   it('carries the fence into a context built before the session resolved', async () => {
     early = undefined;
     expect((await call('get', '/api/v1/probe/early', sso())).status).toBe(200);
-    expect((early as ServiceContext | undefined)?.scope?.orgId).toBe(orgA);
+    expect((early as ServiceContext | undefined)?.orgScope?.()?.orgId).toBe(orgA);
+    const copy = { ...(early as ServiceContext) };
+    expect(copy.orgScope?.()?.orgId).toBe(orgA);
     early = undefined;
     expect((await call('get', '/api/v1/probe/early', fake.user(userId))).status).toBe(200);
-    expect((early as ServiceContext | undefined)?.scope).toBeUndefined();
+    expect((early as ServiceContext | undefined)?.orgScope?.()).toBeUndefined();
   });
 
   it('is unscoped for a context with no request', async () => {
