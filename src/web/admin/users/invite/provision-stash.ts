@@ -21,6 +21,12 @@ export function stashedDraft(): ProvisionDraft | undefined {
   }
 }
 
+/** The stash only for the request it was made for: none on a page without one, and never another request's. */
+export function stashedDraftFor(accessRequestId: string | undefined): ProvisionDraft | undefined {
+  const saved = stashedDraft();
+  return saved && saved.accessRequestId === accessRequestId ? saved : undefined;
+}
+
 export function clearStash(): void {
   try {
     sessionStorage.removeItem(KEY);

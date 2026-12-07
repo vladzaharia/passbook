@@ -12558,6 +12558,94 @@
   }
  },
  {
+  "id": "platform-access-requests.getPlatformAccessRequests",
+  "call": "platform.access_requests.list",
+  "published": false,
+  "http": "GET",
+  "path": "/api/v1/platform/access-requests",
+  "pathParams": [],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": "cursor",
+  "result": {
+   "items": [
+    {
+     "id": "x",
+     "state": "pending",
+     "name": "x",
+     "email": "x",
+     "orgName": "x",
+     "plan": "trial",
+     "size": "under-500",
+     "submitCount": 0,
+     "createdAt": 0,
+     "lastSubmittedAt": 0
+    }
+   ],
+   "nextCursor": null,
+   "pending": 0
+  }
+ },
+ {
+  "id": "platform-access-requests.getPlatformAccessRequestsById",
+  "call": "platform.access_requests.retrieve",
+  "published": false,
+  "http": "GET",
+  "path": "/api/v1/platform/access-requests/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "state": "pending",
+   "name": "x",
+   "email": "x",
+   "orgName": "x",
+   "plan": "trial",
+   "size": "under-500",
+   "submitCount": 0,
+   "createdAt": 0,
+   "lastSubmittedAt": 0,
+   "role": "x",
+   "orgUrl": "x",
+   "purpose": "x",
+   "message": "x",
+   "timeZone": "x",
+   "declinedAt": 0,
+   "declineMail": "none",
+   "doneAt": 0,
+   "invitations": [
+    {
+     "id": "x",
+     "state": "pending",
+     "createdAt": 0
+    }
+   ],
+   "flags": {
+    "userId": "x",
+    "orgs": [
+     {
+      "id": "x",
+      "name": "x",
+      "slug": "x",
+      "via": "members"
+     }
+    ]
+   }
+  }
+ },
+ {
   "id": "wallet-identities.getPlatformAppleCalls",
   "call": "platform.apple_calls.list",
   "published": false,

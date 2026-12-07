@@ -71767,6 +71767,11 @@
             },
             "maxItems": 10,
             "default": []
+          },
+          "accessRequestId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
           }
         },
         "required": [
@@ -72464,6 +72469,689 @@
           "acceptedAt",
           "revokedAt",
           "createdBy"
+        ]
+      },
+      "PlatformAccessRequestsListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "invited",
+                    "done",
+                    "declined"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "orgName": {
+                  "type": "string"
+                },
+                "plan": {
+                  "type": "string",
+                  "enum": [
+                    "trial",
+                    "starter",
+                    "standard",
+                    "business",
+                    "premium",
+                    "enterprise",
+                    "unsure"
+                  ]
+                },
+                "size": {
+                  "type": "string",
+                  "enum": [
+                    "under-500",
+                    "500-5000",
+                    "5000-50000",
+                    "over-50000",
+                    "unsure"
+                  ]
+                },
+                "submitCount": {
+                  "type": "integer"
+                },
+                "createdAt": {
+                  "type": "integer"
+                },
+                "lastSubmittedAt": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "state",
+                "name",
+                "email",
+                "orgName",
+                "plan",
+                "size",
+                "submitCount",
+                "createdAt",
+                "lastSubmittedAt"
+              ]
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pending": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor",
+          "pending"
+        ]
+      },
+      "PlatformAccessRequestsRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "invited",
+              "done",
+              "declined"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "orgName": {
+            "type": "string"
+          },
+          "plan": {
+            "type": "string",
+            "enum": [
+              "trial",
+              "starter",
+              "standard",
+              "business",
+              "premium",
+              "enterprise",
+              "unsure"
+            ]
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "under-500",
+              "500-5000",
+              "5000-50000",
+              "over-50000",
+              "unsure"
+            ]
+          },
+          "submitCount": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "integer"
+          },
+          "lastSubmittedAt": {
+            "type": "integer"
+          },
+          "role": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "orgUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "declinedAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "declineMail": {
+            "type": "string",
+            "enum": [
+              "none",
+              "sent",
+              "failed"
+            ]
+          },
+          "doneAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "invitations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "accepted",
+                    "expired",
+                    "revoked",
+                    "ended"
+                  ]
+                },
+                "createdAt": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "state",
+                "createdAt"
+              ]
+            }
+          },
+          "flags": {
+            "type": "object",
+            "properties": {
+              "userId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "orgs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "via": {
+                      "type": "string",
+                      "enum": [
+                        "members",
+                        "website"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "slug",
+                    "via"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "userId",
+              "orgs"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "name",
+          "email",
+          "orgName",
+          "plan",
+          "size",
+          "submitCount",
+          "createdAt",
+          "lastSubmittedAt",
+          "role",
+          "orgUrl",
+          "purpose",
+          "message",
+          "timeZone",
+          "declinedAt",
+          "declineMail",
+          "doneAt",
+          "invitations",
+          "flags"
+        ]
+      },
+      "PlatformAccessRequestsDeclineParams": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "PlatformAccessRequestsDeclineResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "invited",
+              "done",
+              "declined"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "orgName": {
+            "type": "string"
+          },
+          "plan": {
+            "type": "string",
+            "enum": [
+              "trial",
+              "starter",
+              "standard",
+              "business",
+              "premium",
+              "enterprise",
+              "unsure"
+            ]
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "under-500",
+              "500-5000",
+              "5000-50000",
+              "over-50000",
+              "unsure"
+            ]
+          },
+          "submitCount": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "integer"
+          },
+          "lastSubmittedAt": {
+            "type": "integer"
+          },
+          "role": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "orgUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "declinedAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "declineMail": {
+            "type": "string",
+            "enum": [
+              "none",
+              "sent",
+              "failed"
+            ]
+          },
+          "doneAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "invitations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "accepted",
+                    "expired",
+                    "revoked",
+                    "ended"
+                  ]
+                },
+                "createdAt": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "state",
+                "createdAt"
+              ]
+            }
+          },
+          "flags": {
+            "type": "object",
+            "properties": {
+              "userId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "orgs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "via": {
+                      "type": "string",
+                      "enum": [
+                        "members",
+                        "website"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "slug",
+                    "via"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "userId",
+              "orgs"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "name",
+          "email",
+          "orgName",
+          "plan",
+          "size",
+          "submitCount",
+          "createdAt",
+          "lastSubmittedAt",
+          "role",
+          "orgUrl",
+          "purpose",
+          "message",
+          "timeZone",
+          "declinedAt",
+          "declineMail",
+          "doneAt",
+          "invitations",
+          "flags"
+        ]
+      },
+      "PlatformAccessRequestsReopenResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "invited",
+              "done",
+              "declined"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "orgName": {
+            "type": "string"
+          },
+          "plan": {
+            "type": "string",
+            "enum": [
+              "trial",
+              "starter",
+              "standard",
+              "business",
+              "premium",
+              "enterprise",
+              "unsure"
+            ]
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "under-500",
+              "500-5000",
+              "5000-50000",
+              "over-50000",
+              "unsure"
+            ]
+          },
+          "submitCount": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "integer"
+          },
+          "lastSubmittedAt": {
+            "type": "integer"
+          },
+          "role": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "orgUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "declinedAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "declineMail": {
+            "type": "string",
+            "enum": [
+              "none",
+              "sent",
+              "failed"
+            ]
+          },
+          "doneAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "invitations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "accepted",
+                    "expired",
+                    "revoked",
+                    "ended"
+                  ]
+                },
+                "createdAt": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "state",
+                "createdAt"
+              ]
+            }
+          },
+          "flags": {
+            "type": "object",
+            "properties": {
+              "userId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "orgs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "via": {
+                      "type": "string",
+                      "enum": [
+                        "members",
+                        "website"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "slug",
+                    "via"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "userId",
+              "orgs"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "name",
+          "email",
+          "orgName",
+          "plan",
+          "size",
+          "submitCount",
+          "createdAt",
+          "lastSubmittedAt",
+          "role",
+          "orgUrl",
+          "purpose",
+          "message",
+          "timeZone",
+          "declinedAt",
+          "declineMail",
+          "doneAt",
+          "invitations",
+          "flags"
         ]
       },
       "PlatformGroupsClaimsRetrieveResponse": {
@@ -200001,6 +200689,7 @@
           "conditional": false
         },
         "x-codes": [
+          "ACCESS_REQUEST_NOT_PENDING",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
@@ -200360,6 +201049,7 @@
           "conditional": false
         },
         "x-codes": [
+          "ACCESS_REQUEST_NOT_PENDING",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
@@ -200390,6 +201080,528 @@
           "PROVISION_STAFF_UNAVAILABLE",
           "RATE_LIMITED",
           "ROLE_SET_INVALID",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/access-requests": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:users"
+            ]
+          },
+          {
+            "apiKey": [
+              "platform:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:users",
+        "summary": "List requests to join PassBook",
+        "tags": [
+          "platform-access-requests"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "invited",
+                "done",
+                "declined",
+                "all"
+              ],
+              "default": "pending"
+            },
+            "required": false,
+            "name": "state",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 120
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformAccessRequestsListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-bc6f70065ab4",
+                      "state": "pending",
+                      "name": "Tomas Ortega",
+                      "email": "tomas@example.com",
+                      "orgName": "Northwind Climbing",
+                      "plan": "standard",
+                      "size": "under-500",
+                      "submitCount": 1,
+                      "createdAt": 1795399200000,
+                      "lastSubmittedAt": 1795399200000
+                    }
+                  ],
+                  "nextCursor": null,
+                  "pending": 1
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "platform-access-requests.getPlatformAccessRequests",
+        "x-sdk": {
+          "resource": "platform.accessRequests",
+          "method": "list"
+        },
+        "description": "Lists requests to join PassBook, newest activity first. Filter by state or search by name, email or organization. Needs platform:users.",
+        "x-sign-in": "oidc",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/access-requests/{id}": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:users"
+            ]
+          },
+          {
+            "apiKey": [
+              "platform:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:users",
+        "summary": "Get one request to join PassBook",
+        "tags": [
+          "platform-access-requests"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformAccessRequestsRetrieveResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-bc6f70065ab4",
+                  "state": "pending",
+                  "name": "Tomas Ortega",
+                  "email": "tomas@example.com",
+                  "orgName": "Northwind Climbing",
+                  "plan": "standard",
+                  "size": "under-500",
+                  "submitCount": 1,
+                  "createdAt": 1795399200000,
+                  "lastSubmittedAt": 1795399200000,
+                  "role": "Owner",
+                  "orgUrl": "https://northwind.example.com",
+                  "purpose": "Membership cards for the climbing gym.",
+                  "message": "Apple passes sign with PassBook's shared ID.",
+                  "timeZone": "America/Los_Angeles",
+                  "declinedAt": null,
+                  "declineMail": "none",
+                  "doneAt": null,
+                  "invitations": [],
+                  "flags": {
+                    "userId": null,
+                    "orgs": [
+                      {
+                        "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+                        "name": "Northwind Climbing",
+                        "slug": "northwind",
+                        "via": "website"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "platform-access-requests.getPlatformAccessRequestsById",
+        "x-sdk": {
+          "resource": "platform.accessRequests",
+          "method": "retrieve"
+        },
+        "description": "Returns one request with its answers, invitations and matches against existing users and organizations. Needs platform:users.",
+        "x-sign-in": "oidc",
+        "x-codes": [
+          "ACCESS_REQUEST_NOT_FOUND",
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      },
+      "delete": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-platform-scope": "platform:users",
+        "summary": "Delete a request in any state",
+        "tags": [
+          "platform-access-requests"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "platform-access-requests.deletePlatformAccessRequestsById",
+        "x-sdk": {
+          "resource": "platform.accessRequests",
+          "method": "delete"
+        },
+        "description": "Deletes a request in any state and answers 204. Needs a fresh sign-in; a key cannot call it.",
+        "x-sign-in": "oidc",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "ACCESS_REQUEST_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/access-requests/{id}/decline": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-platform-scope": "platform:users",
+        "summary": "Decline a pending request, optionally telling the person",
+        "tags": [
+          "platform-access-requests"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlatformAccessRequestsDeclineParams"
+              },
+              "example": {
+                "email": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformAccessRequestsDeclineResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-bc6f70065ab4",
+                  "state": "declined",
+                  "name": "Tomas Ortega",
+                  "email": "tomas@example.com",
+                  "orgName": "Northwind Climbing",
+                  "plan": "standard",
+                  "size": "under-500",
+                  "submitCount": 1,
+                  "createdAt": 1795399200000,
+                  "lastSubmittedAt": 1795399200000,
+                  "role": "Owner",
+                  "orgUrl": "https://northwind.example.com",
+                  "purpose": "Membership cards for the climbing gym.",
+                  "message": "Apple passes sign with PassBook's shared ID.",
+                  "timeZone": "America/Los_Angeles",
+                  "declinedAt": 1795399200000,
+                  "declineMail": "sent",
+                  "doneAt": null,
+                  "invitations": [],
+                  "flags": {
+                    "userId": null,
+                    "orgs": [
+                      {
+                        "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+                        "name": "Northwind Climbing",
+                        "slug": "northwind",
+                        "via": "website"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "platform-access-requests.postPlatformAccessRequestsByIdDecline",
+        "x-sdk": {
+          "resource": "platform.accessRequests",
+          "method": "decline"
+        },
+        "description": "Declines a pending request and can email the person. Needs a fresh sign-in; a key cannot call it.",
+        "x-sign-in": "oidc",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "ACCESS_REQUEST_NOT_FOUND",
+          "ACCESS_REQUEST_NOT_PENDING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/access-requests/{id}/reopen": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-platform-scope": "platform:users",
+        "summary": "Reopen a declined request",
+        "tags": [
+          "platform-access-requests"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformAccessRequestsReopenResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-bc6f70065ab4",
+                  "state": "pending",
+                  "name": "Tomas Ortega",
+                  "email": "tomas@example.com",
+                  "orgName": "Northwind Climbing",
+                  "plan": "standard",
+                  "size": "under-500",
+                  "submitCount": 1,
+                  "createdAt": 1795399200000,
+                  "lastSubmittedAt": 1795399200000,
+                  "role": "Owner",
+                  "orgUrl": "https://northwind.example.com",
+                  "purpose": "Membership cards for the climbing gym.",
+                  "message": "Apple passes sign with PassBook's shared ID.",
+                  "timeZone": "America/Los_Angeles",
+                  "declinedAt": null,
+                  "declineMail": "none",
+                  "doneAt": null,
+                  "invitations": [],
+                  "flags": {
+                    "userId": null,
+                    "orgs": [
+                      {
+                        "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+                        "name": "Northwind Climbing",
+                        "slug": "northwind",
+                        "via": "website"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "platform-access-requests.postPlatformAccessRequestsByIdReopen",
+        "x-sdk": {
+          "resource": "platform.accessRequests",
+          "method": "reopen"
+        },
+        "description": "Moves a declined request back to pending. Needs a fresh sign-in; a key cannot call it.",
+        "x-sign-in": "oidc",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "ACCESS_REQUEST_EXISTS",
+          "ACCESS_REQUEST_NOT_DECLINED",
+          "ACCESS_REQUEST_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "RATE_LIMITED",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION"

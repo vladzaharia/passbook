@@ -10,12 +10,14 @@ import {
   Undo2,
   UserCheck,
 } from 'lucide-react';
+import { ACCESS_REQUEST_ACTIONS } from './actions-access-requests.ts';
 import type { Tone } from './status.ts';
 
 const a = (label: string, icon: LucideIcon, tone: Tone) => ({ label, icon, tone });
 
-/** The life of a holder's data request. */
+/** The life of a holder's data request, and of a request to join PassBook (the same queue shape). */
 export const DATA_REQUEST_ACTIONS = {
+  ...ACCESS_REQUEST_ACTIONS,
   'data_request.create': a('Data request filed', FilePlus2, 'info'),
   'data_request.approve': a('Data request approved', UserCheck, 'success'),
   'data_request.decline': a('Data request declined', FileX2, 'warning'),

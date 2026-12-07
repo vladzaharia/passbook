@@ -67,7 +67,7 @@ describe('admin navigation per scope', () => {
     const groups = adminNavGroups(PLATFORM, true);
     expect(labels(groups)).toEqual([
       ['Overview'],
-      ['Organizations', 'Users', 'Polaris ID'],
+      ['Organizations', 'Users', 'Access requests', 'Polaris ID'],
       ['Status', 'Audit log', 'Retention'],
       ['Plans', 'Wallet accounts', 'API keys', 'Ask Buddy', 'Settings'],
     ]);

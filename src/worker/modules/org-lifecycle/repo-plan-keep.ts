@@ -34,6 +34,7 @@ export const PURGE_KEEP: Readonly<Record<string, string>> = {
 
 /** Tables with no tenant rows. The authority tables (grants live inside one batch and are swept) count as well. */
 export const PURGE_NOT_TENANT: Readonly<Record<string, string>> = {
+  access_requests: 'requests to join PassBook, no org',
   apns_keys: 'platform push key',
   scan_retention_checkpoints: 'platform audit checkpoints, no org_id',
   billing_linkage_findings: 'platform billing review across orgs, no org_id',

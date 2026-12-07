@@ -8044,6 +8044,33 @@
     "WALLET_PROJECTION_UNSUPPORTED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "platform access requests delete /access-requests/{id}": [
+    "ACCESS_REQUEST_NOT_FOUND",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "UNAUTHENTICATED"
+  ],
+  "platform access requests get /access-requests": [
+    "VALIDATION"
+  ],
+  "platform access requests get /access-requests/{id}": [
+    "ACCESS_REQUEST_NOT_FOUND"
+  ],
+  "platform access requests post /access-requests/{id}/decline": [
+    "ACCESS_REQUEST_NOT_FOUND",
+    "ACCESS_REQUEST_NOT_PENDING",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "UNAUTHENTICATED"
+  ],
+  "platform access requests post /access-requests/{id}/reopen": [
+    "ACCESS_REQUEST_EXISTS",
+    "ACCESS_REQUEST_NOT_DECLINED",
+    "ACCESS_REQUEST_NOT_FOUND",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "UNAUTHENTICATED"
+  ],
   "platform invitations delete /invitations/{id}": [
     "FORBIDDEN",
     "IDP_BUDGET",
@@ -8065,6 +8092,7 @@
     "UNAUTHENTICATED"
   ],
   "platform invitations post /invitations": [
+    "ACCESS_REQUEST_NOT_PENDING",
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",
     "IDEMPOTENCY_KEY_INVALID",
@@ -8096,6 +8124,7 @@
     "VALIDATION"
   ],
   "platform invitations post /invitations/{id}/resend": [
+    "ACCESS_REQUEST_NOT_PENDING",
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",
     "IDEMPOTENCY_KEY_INVALID",

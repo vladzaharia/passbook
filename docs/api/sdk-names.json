@@ -1907,6 +1907,26 @@
     "resource": "passViews",
     "method": "replace"
   },
+  "platform-access-requests.deletePlatformAccessRequestsById": {
+    "resource": "platform.accessRequests",
+    "method": "delete"
+  },
+  "platform-access-requests.getPlatformAccessRequests": {
+    "resource": "platform.accessRequests",
+    "method": "list"
+  },
+  "platform-access-requests.getPlatformAccessRequestsById": {
+    "resource": "platform.accessRequests",
+    "method": "retrieve"
+  },
+  "platform-access-requests.postPlatformAccessRequestsByIdDecline": {
+    "resource": "platform.accessRequests",
+    "method": "decline"
+  },
+  "platform-access-requests.postPlatformAccessRequestsByIdReopen": {
+    "resource": "platform.accessRequests",
+    "method": "reopen"
+  },
   "platform-invitations.deletePlatformInvitationsById": {
     "resource": "platform.invitations",
     "method": "revoke"

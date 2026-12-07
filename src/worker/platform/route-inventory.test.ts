@@ -19,7 +19,7 @@ import { isPlatformKeysOwn, platformKeyOf, signInLevelOf } from './sign-in-guard
 
 /** Open to anyone on purpose: a capability URL, a provider signature or a sign-in step is the route's own credential. */
 const PUBLIC = [
-  // The site's Request access form: same origin, honeypot and two rate limits; it only mails PassBook's inbox.
+  // The site's Request access form: same origin, honeypot and two rate limits; it stores the request and mails PassBook's inbox.
   'POST /access',
   // The site's pages and sitemap: static, public, no data.
   'GET /',
@@ -504,6 +504,8 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'GET /api/v1/metrics/platform/overview',
   'GET /api/v1/orgs',
   'GET /api/v1/orgs/:id',
+  'GET /api/v1/platform/access-requests',
+  'GET /api/v1/platform/access-requests/:id',
   'GET /api/v1/platform/apple-calls',
   'GET /api/v1/platform/apple/identities',
   'GET /api/v1/platform/apple/identity-moves',
@@ -643,6 +645,10 @@ const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   'POST /api/v1/users/:id/platform-admin',
   'POST /api/v1/platform/invitations',
   'POST /api/v1/platform/invitations/:id/resend',
+  // Deciding who may join PassBook: a person's call with a fresh sign-in.
+  'DELETE /api/v1/platform/access-requests/:id',
+  'POST /api/v1/platform/access-requests/:id/decline',
+  'POST /api/v1/platform/access-requests/:id/reopen',
   // S6: the CLI kill switch ends other people's CLI tokens: a platform admin with a recent Polaris ID sign-in.
   'POST /api/v1/platform/cli-tokens/revoke',
   // Sends a test alert out; needs a signed-in platform admin with step-up.

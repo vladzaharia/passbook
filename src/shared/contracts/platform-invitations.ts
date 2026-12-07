@@ -69,6 +69,8 @@ export const CreatePlatformInvitationSchema = z
     org: PlatformInvitationOrgInputSchema.optional(),
     /** Omitted: no org. Each org once; granted together at accept. */
     orgs: z.array(PlatformInvitationOrgInputSchema).max(PLATFORM_INVITATION_MAX_ORGS).default([]),
+    /** The access request this invitation answers; it must still be pending. */
+    accessRequestId: IdSchema.optional(),
   })
   .refine((v) => v.org === undefined || v.orgs.length === 0, {
     message: 'Send orgs, not org and orgs.',
