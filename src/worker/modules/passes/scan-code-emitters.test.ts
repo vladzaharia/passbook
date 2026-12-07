@@ -110,4 +110,14 @@ describe('a null column with the placeholder stored', () => {
       status: 503,
     });
   });
+
+  it('answers SCAN_CODE_SEAL_MISSING on the holder presentation of a current pass', async () => {
+    setAtRest({ redact: true });
+    const { id } = await make();
+    await tools.setColumn(id, null);
+    await expect(presentationForPass(kit.ctx, await tools.passOf(id))).rejects.toMatchObject({
+      code: 'SCAN_CODE_SEAL_MISSING',
+      status: 503,
+    });
+  });
 });
