@@ -77,5 +77,7 @@ export const SetLessonProgressSchema = SetTourProgressSchema.extend({
   step: z.number().int().min(0).max(LESSON_STEP_MAX),
   chapter: z.number().int().min(0).max(LESSON_CHAPTER_MAX).default(0),
   context: LessonContextSchema.nullable().optional(),
+  /** A fresh start of a lesson: the server moves the run's start stamp to its own clock. A resume omits it. */
+  restart: z.boolean().optional(),
 });
 export type SetLessonProgress = z.infer<typeof SetLessonProgressSchema>;

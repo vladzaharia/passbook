@@ -165656,6 +165656,9 @@
                       }
                     },
                     "additionalProperties": false
+                  },
+                  "restart": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -165673,7 +165676,8 @@
                 "context": {
                   "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
                   "scannerId": "0193a1b2-7c00-7000-8000-000000000031"
-                }
+                },
+                "restart": false
               }
             }
           }

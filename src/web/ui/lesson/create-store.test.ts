@@ -183,7 +183,10 @@ describe('start and the view', () => {
     expect(store.getSnapshot()?.step?.control).toBe('Create template');
     expect(seen).toHaveBeenCalled();
     expect(saves).toEqual([
-      ['demo', { status: 'started', step: 0, chapter: 0, version: 2, context: null }],
+      [
+        'demo',
+        { status: 'started', step: 0, chapter: 0, version: 2, context: null, restart: true },
+      ],
     ]);
     store.stop();
   });

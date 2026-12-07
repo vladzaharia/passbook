@@ -55,6 +55,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
   let reanchor: RouteRef | null = null;
   let pressedNext = false;
   let startedAt: number | undefined;
+  let fresh = false;
   let view: LessonView | null = null;
   let seekTimer: ReturnType<typeof setTimeout> | null = null;
   let seekKey = '';
@@ -104,7 +105,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
       pressedNext = false;
       hintOpen = false;
     }
-    const row = def ? progressFor(def, context, prev, state) : null;
+    const row = def ? progressFor(def, context, prev, state, fresh && prev.phase === 'idle') : null;
     if (def && row) deps.save(def.id, row);
     if (state.phase === 'finished' || state.phase === 'idle') unwatch();
     emit();
@@ -214,7 +215,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
     emit();
   }
 
-  function finish(done: ((lessonId: string) => void) | undefined) {
+  function finish(done?: (lessonId: string) => void) {
     if (def) {
       writeStamp(def.id, undefined);
       done?.(def.id);
@@ -223,10 +224,9 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
   }
 
   function endLesson() {
-    if (def) writeStamp(def.id, undefined);
     if (def && state.phase !== 'idle' && state.phase !== 'finished')
       deps.save(def.id, rowAt(def, context, state, 'dismissed', state.chapter, state.step));
-    reset();
+    finish();
   }
 
   return {
@@ -239,6 +239,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
       reset();
       def = next;
       context = opts.context ?? opts.resume?.context ?? null;
+      fresh = !opts.resume;
       startedAt = startStampOf(next.id, !!opts.resume, opts.resume?.startedAt);
       const plan = planOf(next, deps.isBlocked);
       const at = resumeAt(plan, next.version, opts.resume);

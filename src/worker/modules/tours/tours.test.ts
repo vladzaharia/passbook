@@ -192,7 +192,7 @@ describe('lessons', () => {
     expect((await list(s.headers)).items[0]).toMatchObject({ status: 'started', step: 0 });
   });
 
-  it('moves startedAt on a fresh start, keeps it on a resume, and hides it when not running', async () => {
+  it('moves startedAt only on an explicit restart, keeps it on a resume, and hides it when not running', async () => {
     const s = await consoleUser();
     const org = await makeOrg(f());
     await grantMember(s.userId, org.id);
@@ -206,11 +206,20 @@ describe('lessons', () => {
     expect((await read()).startedAt).toBe(first);
     h.clock.set(first + 2000);
     await lesson(s.headers, org.id, base);
-    expect((await read()).startedAt).toBe(first + 2000);
+    expect((await read()).startedAt).toBe(first);
     h.clock.set(first + 3000);
-    await lesson(s.headers, org.id, { ...base, status: 'done', step: 5, chapter: 2 });
+    await lesson(s.headers, org.id, { ...base, step: 4, chapter: 1, restart: true });
+    expect((await read()).startedAt).toBe(first + 3000);
+    h.clock.set(first + 4000);
+    await lesson(s.headers, org.id, {
+      ...base,
+      status: 'done',
+      step: 5,
+      chapter: 2,
+      restart: true,
+    });
     expect((await read()).startedAt).toBeNull();
     await lesson(s.headers, org.id, base);
-    expect((await read()).startedAt).toBe(first + 3000);
+    expect((await read()).startedAt).toBe(first + 4000);
   });
 });

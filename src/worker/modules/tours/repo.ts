@@ -56,6 +56,7 @@ export async function upsertTour(
   db: D1Database,
   userId: string,
   progress: LessonProgress,
+  restarted = false,
 ): Promise<boolean> {
   const { tourId, status, step, version, updatedAt, kind, chapter, context } = progress;
   const ctx = context ? JSON.stringify(context) : null;
@@ -68,15 +69,14 @@ export async function upsertTour(
   );
   if (created.changes > 0) return true;
   if (status === 'offered') return false;
-  // `started_at` moves only when the lesson (re)starts: a step or chapter within a start keeps it, a fresh
-  // start (step 0, chapter 0) resets it even over a running row. The stamp is per user (the row is), not per org.
+  // `started_at` moves only when the lesson (re)starts: a step or chapter within a start keeps it, an explicit
+  // restart resets it even over a running row. The stamp is per user (the row is), not per org.
   const restart = status === 'started';
-  const fresh = step === 0 && chapter === 0 ? 1 : 0;
   const set = `SET ${restart ? "started_at = CASE WHEN status <> 'started' OR ? = 1 THEN ? ELSE started_at END," : ''}
     status = ?, step = ?, version = ?, updated_at = ?, chapter = ?, context = ?
     WHERE user_id = ? AND tour_id = ? AND version <= ?`;
   const args = [
-    ...(restart ? [fresh, updatedAt] : []),
+    ...(restart ? [restarted ? 1 : 0, updatedAt] : []),
     status,
     step,
     version,

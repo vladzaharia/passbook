@@ -16,6 +16,14 @@
       "op": "PUT /api/v1/me/tours/{tourId}",
       "change": "200.startedAt: field added",
       "note": "A lesson in progress reports when its current run began, in ms; null otherwise."
+    },
+    {
+      "key": "PUT /api/v1/me/tours/{tourId} body.restart: optional input field added",
+      "class": "additive",
+      "operationId": "me.putMeToursByTourId",
+      "op": "PUT /api/v1/me/tours/{tourId}",
+      "change": "body.restart: optional input field added",
+      "note": "A lesson's first write on a fresh start may send restart: true so the run's start stamp moves to the server clock; a resume omits it."
     }
   ]
 }
