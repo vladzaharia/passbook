@@ -42,6 +42,7 @@ const deep = (v: unknown, test: (key: string, value: unknown) => boolean): boole
 const SCAN_INPUT = new Set([
   'scan.postScanResolve',
   'scan.postScanActions',
+  'scan.postScanIdentify',
   // Device-only: a key gets 403 API_KEY_ROUTE (staff-device-architecture: /scan/help is the device's, admins use /scan-help).
   'scan.postScanHelp',
   // Device-only: the override starts at the requester's scanner session; a key gets 403 API_KEY_ROUTE.

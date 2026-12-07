@@ -58,7 +58,7 @@ async function complete(
   await bumpTagCap(db, 'bind', scannerId, ctx.clock.now());
   await ensureCredentialRefKeyset(db, ctx.env);
   const identity = await identifyRead(ctx, actor, read, actor);
-  assertSessionLevel(actor.settings.tags?.level, identity.system);
+  assertSessionLevel(actor.settings.checkIn?.acceptedCodes, identity.system);
   const pass = await passFacts(db, row.passId);
   const holderChanged = () =>
     new ConflictError('The pass changed hands. Ask for a new request.', 'TAG_HOLDER_CHANGED');

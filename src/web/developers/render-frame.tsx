@@ -22,6 +22,8 @@ export interface FrameOpts {
   pager?: PagerLinks;
   /** The sections "On this page" lists; each id is on the page (see `toc` below). */
   toc?: readonly TocItem[];
+  /** The surface word in the header lockup and the tab title; Developers when unset. */
+  surface?: string;
 }
 
 const home: Crumb = { label: DEV_COPY.brand, href: PATHS.home };
@@ -83,6 +85,7 @@ export function framer(site: Site, guides: readonly NavGuide[]) {
     crumbs: o.crumbs,
     pager: o.pager,
     toc: o.toc,
+    surface: o.surface,
   });
   const html = (node: ReactElement) => renderToStaticMarkup(node);
   return {

@@ -3,6 +3,7 @@ import type { KitPrintRequest } from '../../../shared/contracts/scan-practice.ts
 import { SessionHoursSchema } from '../../../shared/contracts/scanning-sessions.ts';
 import { KIT_COPY } from '../../../shared/copy/scan-practice.ts';
 import { parseColor, type Rgb } from '../../../shared/pass-view/color.ts';
+import { offlineModeOf } from '../../../shared/scan-offline.ts';
 import { localDate } from '../../../shared/zoned.ts';
 import { ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -18,6 +19,7 @@ import type { DoorInput } from './staff-kit-door-p1.ts';
 import { doorEdition } from './staff-kit-edition.ts';
 import { acceptedForms } from './staff-kit-forms.ts';
 import { accentOf } from './staff-kit-furniture.ts';
+import { kitLogoOf } from './staff-kit-image-load.ts';
 import { effectiveModules, setupSignals } from './staff-kit-signals.ts';
 
 const hex = (c: Rgb) => `#${[c.r, c.g, c.b].map((n) => n.toString(16).padStart(2, '0')).join('')}`;
@@ -88,7 +90,7 @@ export async function loadDoorInput(
       : scopes === null
         ? []
         : [...new Set([...admits.templateIds, ...scopes.flatMap((s) => s.templateIds)])];
-  const [brand, undo, tpl, events, approvers, fromData, forms] = await Promise.all([
+  const [brand, undo, tpl, events, approvers, fromData, forms, logo] = await Promise.all([
     orgBrandOf(ctx, row.org_id),
     undoWindowMinutes(ctx),
     templateNames(ctx.env.DB, row.org_id, admits?.templateIds ?? []),
@@ -96,6 +98,7 @@ export async function loadDoorInput(
     approverRows(ctx.env.DB, row.org_id, settings.data.approvals === 'desk'),
     dataSignals(ctx.env.DB, row.org_id, row.mode, row.id, accepted),
     acceptedForms(ctx, row.org_id, row.mode, accepted),
+    kitLogoOf(ctx, row.org_id),
   ]);
   const body = {
     templates: [
@@ -106,6 +109,7 @@ export async function loadDoorInput(
     forms: forms.forms,
     doorRows: doorRows(settings.data, undo),
     approvers,
+    offline: offlineModeOf(settings.data),
     modules: effectiveModules(
       req.setup,
       new Set([
@@ -131,6 +135,7 @@ export async function loadDoorInput(
     orgName: brand.name,
     accent: accentOf(brand.accent),
     mark: brand.mark,
+    logo,
     sessionName: row.name,
     printed: fmt(now, zone, {
       month: 'short',
@@ -138,6 +143,7 @@ export async function loadDoorInput(
       year: 'numeric',
       hour: 'numeric',
       minute: '2-digit',
+      timeZoneName: 'short',
     }),
     today,
     hoursToday: hours,
@@ -147,6 +153,7 @@ export async function loadDoorInput(
       org: brand.name,
       accent: brand.accent,
       mark: brand.mark,
+      logo: logo?.id,
       greyscale: req.greyscale === true,
       size: req.size,
       cover: req.cover,

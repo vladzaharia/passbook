@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ErrorSlug } from '@/shared/errors/slugs.ts';
 import { mountErrorStage } from './mount-stage.ts';
 import { sceneFor } from './scene-map.ts';
@@ -72,12 +72,32 @@ export function ErrorStage({ slug }: { slug: ErrorSlug }) {
   const ref = useRef<HTMLDivElement>(null);
   const scene = sceneFor(slug);
   const { theme, reduced } = useStageEnv();
+  const stageRef = useRef<ReturnType<typeof mountErrorStage> | null>(null);
+  const left = useRef(false);
+  const [gen, setGen] = useState(0);
+  // The page going away tucks the live scene out in an overlay; a theme, motion or slug change only rebuilds it.
+  // Layout cleanups run before React removes the stage node, so the scene can still be lifted out. A Suspense
+  // boundary hiding this tree runs the same cleanup and then the setup again on re-show: that rebuilds the scene.
+  useLayoutEffect(() => {
+    // Still holding a stage that was lifted out: the tree is back from hiding (StrictMode's replay has none).
+    if (left.current && stageRef.current) setGen((g) => g + 1);
+    left.current = false;
+    return () => {
+      left.current = true;
+      stageRef.current?.leave();
+    };
+  }, []);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: gen only re-runs the mount after a Suspense re-show
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const stage = mountErrorStage(el, slug, { theme, reduced });
-    return () => stage.destroy();
-  }, [slug, theme, reduced]);
+    stageRef.current = stage;
+    return () => {
+      stage.destroy();
+      if (stageRef.current === stage) stageRef.current = null;
+    };
+  }, [slug, theme, reduced, gen]);
   return (
     <div ref={ref} className="ec-stage" data-error-stage={slug} aria-hidden="true">
       <Still scene={scene} theme={theme} />

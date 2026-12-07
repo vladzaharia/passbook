@@ -16,7 +16,7 @@ export const MODULE_COPY: Record<TrainingModuleId, ModuleCopy> = {
     name: 'Ins and outs',
     needs: 'Needs a door that tracks in and out',
     guide: { title: 'Back again', body: "This door's rule. Tap In or Tap Out." },
-    briefing: 'Already in. "I just stepped out."',
+    briefing: 'Already in. “I just stepped out.”',
   },
   wrong_door: {
     name: 'Wrong door, day or time',

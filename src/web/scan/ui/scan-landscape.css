@@ -3,29 +3,8 @@
    and the verdict puts its glyph beside its words. Loaded after scan-phone.css. */
 @media (min-width: 640px) and (max-width: 1023px) and (max-height: 500px) {
   :root {
-    --dock-h: 80px;
     --scan-card-top: calc(env(safe-area-inset-top, 0px) + 64px);
     --scan-buddy-room: 12px;
-  }
-  .scan-dock {
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
-    height: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px));
-    padding: 0 16px env(safe-area-inset-bottom, 0px);
-    border-radius: 24px 24px 0 0;
-  }
-  .scan-dock-strip {
-    flex: 1 1 0;
-    align-self: center;
-    width: auto;
-    max-width: none;
-  }
-  .scan-dock-row {
-    flex: 0 1 auto;
-    align-self: center;
-    width: auto;
-    max-width: none;
   }
   .scan-dock-row .scan-dock-btn:not([data-shape="square"]) {
     flex: 1 1 auto;

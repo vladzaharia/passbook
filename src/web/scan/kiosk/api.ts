@@ -3,7 +3,7 @@ import type { BadgePinSchema, BadgeSignInSchema } from '../../../shared/contract
 import { KioskHostResultSchema } from '../../../shared/contracts/scan-hosts.ts';
 import {
   type KioskCodeSchema,
-  KioskConfigSchema,
+  KioskConfigReadSchema,
   type KioskConfirmSchema,
   KioskHeartbeatResultSchema,
   type KioskHeartbeatSchema,
@@ -47,7 +47,8 @@ export function createKioskApi(api: Pick<ScanApi, 'request'>) {
   const { request } = api;
   const badge = badgeSend(request);
   return {
-    config: (call?: Call) => request('GET', '/kiosk/config', KioskConfigSchema, undefined, call),
+    config: (call?: Call) =>
+      request('GET', '/kiosk/config', KioskConfigReadSchema, undefined, call),
     heartbeat: (body: Body<typeof KioskHeartbeatSchema>, call?: Call) =>
       request('POST', '/kiosk/heartbeat', KioskHeartbeatResultSchema, body, call),
     scan: (body: Body<typeof KioskScanSchema>, call?: Call) =>
