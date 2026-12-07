@@ -17,6 +17,7 @@ import { isLive, useAssistantStatus, useRun, useRunEnded, useStopRun } from './a
 import { useApplyChange, useStartPassChange } from './change-api.ts';
 import { Asked, ChangeOutcome, ChangeRunning, GateNote } from './change-parts.tsx';
 import { creditsLeft, gateOf } from './credits.ts';
+import { HideAskBuddy } from './hide-ask-buddy.tsx';
 import { PassChangeCompare } from './pass-change-compare.tsx';
 import { PrivacyNote } from './privacy-note.tsx';
 
@@ -209,6 +210,9 @@ export function PassChangeSheet({
                 )}
               </>
             )}
+          </div>
+          <div className="p-4 pt-0">
+            <HideAskBuddy onClose={() => onOpenChange(false)} />
           </div>
         </SheetContent>
       </Sheet>

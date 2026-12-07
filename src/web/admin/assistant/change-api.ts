@@ -8,6 +8,7 @@ import { SaveVersionResponseSchema } from '@/shared/contracts/template-versions.
 import { TemplateVersionDetailSchema } from '@/shared/contracts/templates.ts';
 import { docOfVersion, versionBody } from '@/shared/designer-ops/version-doc.ts';
 import { api } from '../../lib/api.ts';
+import { useAskBuddyHidden } from '../../lib/ask-buddy-flag.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
 import { passKeys } from '../passes/api.ts';
 import { templateKeys } from '../templates/keys.ts';
@@ -26,7 +27,8 @@ export function useChangeEntry(): { visible: boolean; orgId: string | undefined 
     status.data.reason === 'no_key' ||
     status.data.reason === 'platform_off' ||
     status.data.reason === 'org_off';
-  return { visible: canAuthor && !off, orgId };
+  const hidden = useAskBuddyHidden();
+  return { visible: canAuthor && !off && !hidden, orgId };
 }
 
 /** Whether "Change it" is offered on a pass: passes:operate and the assistant not off. */
@@ -39,7 +41,8 @@ export function usePassChangeEntry(): { visible: boolean; orgId: string | undefi
     status.data.reason === 'no_key' ||
     status.data.reason === 'platform_off' ||
     status.data.reason === 'org_off';
-  return { visible: can && !off, orgId };
+  const hidden = useAskBuddyHidden();
+  return { visible: can && !off && !hidden, orgId };
 }
 
 export function useStartPassChange(orgId: string | undefined, passId: string) {

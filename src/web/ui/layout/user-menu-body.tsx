@@ -1,7 +1,9 @@
 import { Link, useRouterState } from '@tanstack/react-router';
-import { RefreshCw } from 'lucide-react';
+import { Eye, RefreshCw } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { ASK_BUDDY_VISIBILITY } from '@/shared/copy/assistant.ts';
 import { canUseSpace, needsPocketId, SPACE_HOME, SPACES, type Space } from '@/shared/spaces.ts';
+import { showAskBuddy, useAskBuddyHidden } from '../../lib/ask-buddy-flag.ts';
 import { isAdminPath } from '../../lib/guards.ts';
 import { accountPath, isActivePath } from '../../lib/nav.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
@@ -34,6 +36,7 @@ export function SignedInUserMenu({
   defaultOpen: boolean;
   extra?: ReactNode;
 }) {
+  const askHidden = useAskBuddyHidden();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const scope = useOrgScope();
   const ready = !scope.isLoading && !scope.isError;
@@ -66,13 +69,24 @@ export function SignedInUserMenu({
       spaces={spaces}
       link={SpaLink}
       defaultOpen={defaultOpen}
-      onSignOut={() => void sayGoodbye('sign-out').then(() => signOut(authed.csrfToken))}
+      onSignOut={() =>
+        void sayGoodbye('sign-out').then(() => {
+          showAskBuddy();
+          return signOut(authed.csrfToken);
+        })
+      }
       extra={
         <>
           {scope.isError ? (
             <DropdownMenuItem onSelect={() => void scope.refetch()}>
               <RefreshCw aria-hidden />
               Retry organization access
+            </DropdownMenuItem>
+          ) : null}
+          {askHidden ? (
+            <DropdownMenuItem onSelect={showAskBuddy}>
+              <Eye aria-hidden />
+              {ASK_BUDDY_VISIBILITY.show}
             </DropdownMenuItem>
           ) : null}
           {extra}
