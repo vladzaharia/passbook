@@ -166,6 +166,7 @@
   right: -15%;
   bottom: -14%;
   width: 30%;
+  container-type: inline-size;
   pointer-events: none;
   animation: kiosk-breathe 4.5s ease-in-out infinite;
 }
@@ -175,9 +176,10 @@
   width: 100%;
   translate: 0;
 }
-.kstage-buddy .wl-art {
+.kstage-buddy .wl-art[data-size] {
   width: 100%;
   height: auto;
+  --art-h: 75cqw;
 }
 @keyframes kiosk-breathe {
   50% {

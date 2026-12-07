@@ -148,6 +148,7 @@
   position: absolute;
   top: 0;
   left: 50%;
+  container-type: inline-size;
   width: calc(var(--cp-u) * 64);
   translate: -50% 0;
   animation: kcp-nod var(--cp-tick) ease-out calc(var(--cp-tick) * -0.06) infinite;
@@ -158,9 +159,10 @@
   width: 100%;
   translate: 0;
 }
-.kcp-buddy .wl-art {
+.kcp-buddy .wl-art[data-size] {
   width: 100%;
   height: auto;
+  --art-h: 75cqw;
 }
 @keyframes kcp-blink {
   0%,

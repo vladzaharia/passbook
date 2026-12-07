@@ -99,6 +99,7 @@
   padding-inline: 0.6em;
 }
 .kview-buddy {
+  container-type: inline-size;
   width: 10.5em;
   justify-self: end;
   margin-top: 0.5em;
@@ -110,9 +111,10 @@
   width: 100%;
   translate: 0;
 }
-.kview-buddy .wl-art {
+.kview-buddy .wl-art[data-size] {
   width: 100%;
   height: auto;
+  --art-h: 75cqw;
 }
 
 /* The pass card: a band for the verdict, the name under it. */
