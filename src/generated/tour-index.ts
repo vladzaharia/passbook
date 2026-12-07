@@ -8,6 +8,7 @@ export const TOUR_INDEX = [
 export type TourId = (typeof TOUR_INDEX)[number]['id'];
 
 export const LESSON_META = [
+  {"id":"open-a-door","kind":"lesson","version":1,"title":"Open a door","area":"Scanning","minutes":13,"scope":"org","paths":["design-the-scan-screen","run-a-door","set-up-a-lobby"],"routes":["/admin/scanning"],"needs":{"caps":["scanning:read"]},"chapters":[{"title":"Open the scanner","minutes":3,"steps":3},{"title":"Read the result","minutes":3,"steps":3},{"title":"Check in more people","minutes":3,"steps":3},{"title":"Call a manager","minutes":2,"steps":2,"blockedUntil":"marker:call-manager-1349"},{"title":"The LiveCode pill","minutes":2,"steps":1,"blockedUntil":"marker:livecode-pill-cf6"}]},
   {"id":"rehearsal-sample","kind":"lesson","version":1,"title":"Rehearsal sample","area":"Rehearsal","minutes":1,"scope":"org","paths":[],"routes":[],"needs":{"caps":["org:read"]},"blockedUntil":"marker:rehearsal-sample","chapters":[{"title":"Find the button","minutes":1,"steps":2}]},
 ] as const satisfies readonly LessonMeta[];
 

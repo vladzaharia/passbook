@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { OrgCapabilitySchema } from '../src/shared/contracts/org-membership.ts';
+import { PENDING_SCANNER_TARGETS, SCANNER_TARGETS } from '../src/shared/scanner-targets.ts';
 import type { Check, LessonDefinition } from '../src/shared/tours/lesson-types.ts';
 import { PLANNED_MINUTES, pathsOfLesson } from '../src/shared/tours/paths.ts';
 import type { TourStep } from '../src/shared/tours/types.ts';
@@ -148,9 +149,11 @@ export function lintLesson(lesson: LessonDefinition, source: string, env: Lesson
 }
 
 if (import.meta.main) {
-  const declared = new Set(
-    walk(resolve(root, 'src/web')).flatMap((f) => declaredIds(readFileSync(f, 'utf8'))),
-  );
+  const declared = new Set([
+    ...walk(resolve(root, 'src/web')).flatMap((f) => declaredIds(readFileSync(f, 'utf8'))),
+    ...SCANNER_TARGETS,
+    ...PENDING_SCANNER_TARGETS,
+  ]);
   const missing = new Set<string>();
   const tours = await loadTours();
   for (const tour of tours) {
