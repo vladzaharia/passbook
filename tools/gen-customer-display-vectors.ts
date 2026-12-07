@@ -312,6 +312,36 @@ add(
   1,
   '{"status":"accepted","revision":4,"revision":-1}',
 );
+// A lone surrogate survives JSON.parse and JSON.stringify as an escape, but a Swift string cannot hold one: the shells
+// read it as U+FFFD, and the rest of the message must still pass. `expected` is the contract's answer made well formed.
+const wellFormed = (value: unknown) =>
+  JSON.parse(JSON.stringify(value).replace(/\\\\|\\u(d[89a-f][0-9a-f]{2})/g, (m, hex) => (hex ? '\uFFFD' : m)));
+const addLone = (name: string, level: number, message: unknown) => {
+  add(name, level, message);
+  const last = messages[messages.length - 1];
+  last.expected = wellFormed(last.expected);
+};
+addLone('branding name of a lone high surrogate reads as U+FFFD and passes', 1, named('\uD800'));
+addLone('lane of a lone low surrogate reads as U+FFFD and keeps the view', 1, withLane('\uDC00'));
+addLone('lone surrogate in a key and a value near the cap reads as U+FFFD', 1, {
+  ...status,
+  '\uD83Dk': '\uD83D',
+  pad: 'p'.repeat(DISPLAY_MESSAGE_MAX_BYTES - 200),
+});
+
+// JSON nesting depth: StrictJson's rule. The root object is depth 0 and any value deeper than 64 drops the message.
+// Here `x` holds N nested empty arrays (innermost at depth N: 64 passes, 65 drops), or N-1 around one number (the number is at depth N).
+const nested = (arrays: number, leaf: string) =>
+  `{"status":"accepted","revision":4,"sound":true,"x":${'['.repeat(arrays)}${leaf}${']'.repeat(arrays)}}`;
+const droppedByDepth = (name: string, level: number, input: string) =>
+  messages.push({ name, level, input, expected: null });
+add('nesting 64 deep is kept', 1, nested(64, ''));
+droppedByDepth('nesting 65 deep drops the message', 1, nested(65, ''));
+add('nesting 63 deep around a number is kept', 1, nested(63, '1'));
+droppedByDepth('nesting 64 deep around a number drops the message', 1, nested(64, '1'));
+add('nesting 64 deep passes through at level 2', 2, nested(64, ''));
+droppedByDepth('nesting 65 deep drops the message at level 2', 2, nested(65, ''));
+
 const display = { preset: 'greeting', dwell: { okMs: 3000 }, future: 1 };
 add('valid display passes at level 1', 1, { ...status, display });
 add('display with unreadable fields passes at level 1', 1, {
@@ -352,7 +382,7 @@ const hellos = helloInputs.map((input) => {
 
 const doc = {
   version: 1,
-  note: 'Customer display bridge, level 2. maxBytes is DISPLAY_MESSAGE_MAX_BYTES. hellos: a page hello (raw JSON; over maxHelloBytes it is not read) and the level the shell takes from it (null: absent, 1). messages: a raw message from the app, the level of the page it goes to (null: absent) and what the page gets (null: dropped). Compare as parsed JSON. Below level 2 the view is downgraded as downgradeCustomerView does and `level` is dropped; at 2 and above the message is unchanged. Unknown message keys stay; a view that is not valid (ScanCustomerViewSchema) is removed below level 2; an invalid status, revision, branding or sound, or a `display` that is not an object, bad JSON or more than maxBytes UTF-8 bytes drops the message. Chips, the panel with its rows and lines are checked to the strict schema, so an icon that is not in `icons` removes the view below level 2. A case may carry `page`: what the page does with a message the shell passes unchanged (not checked by the shells). Expected values come from downgradeDisplayMessage.',
+  note: 'Customer display bridge, level 2. maxBytes is DISPLAY_MESSAGE_MAX_BYTES. hellos: a page hello (raw JSON; over maxHelloBytes it is not read) and the level the shell takes from it (null: absent, 1). messages: a raw message from the app, the level of the page it goes to (null: absent) and what the page gets (null: dropped). Compare as parsed JSON. Below level 2 the view is downgraded as downgradeCustomerView does and `level` is dropped; at 2 and above the message is unchanged. Unknown message keys stay; a view that is not valid (ScanCustomerViewSchema) is removed below level 2; an invalid status, revision, branding or sound, or a `display` that is not an object, bad JSON or more than maxBytes UTF-8 bytes drops the message. Chips, the panel with its rows and lines are checked to the strict schema, so an icon that is not in `icons` removes the view below level 2. A case may carry `page`: what the page does with a message the shell passes unchanged (not checked by the shells). Expected values come from downgradeDisplayMessage. Nesting deeper than 64 (the root is depth 0, any value deeper than 64) drops the message in both shells. A lone surrogate reads as U+FFFD (a Swift string cannot hold one); Android compares after the same replacement.',
   maxBytes: DISPLAY_MESSAGE_MAX_BYTES,
   maxHelloBytes: HELLO_MAX_BYTES,
   icons: [...SCAN_ICONS],

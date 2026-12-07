@@ -77,6 +77,29 @@ final class CustomerDisplayLevelTests: XCTestCase {
         XCTAssertEqual(icons.count, CustomerDisplayLevel.icons.count)
     }
 
+    /// A lone surrogate escape goes through JSON.parse, JSON.stringify and JSONSerialization. Swift strings hold no lone surrogate.
+    func testLoneSurrogatesRoundTripThroughTheNormalizer() throws {
+        for escape in ["\\ud800", "\\udc00", "\\ud83d"] {
+            let parsed = CustomerDisplayLevel.parseObject("{\"a\":\"x\(escape)y\",\"b\":1}")
+            let a = try XCTUnwrap(parsed?["a"] as? String, escape)
+            XCTAssertEqual(parsed?["b"] as? Int, 1, escape)
+            XCTAssertTrue(a.hasPrefix("x") && a.hasSuffix("y"), escape)
+            XCTAssertEqual(a.unicodeScalars.count, 3, escape)
+        }
+        XCTAssertEqual(CustomerDisplayLevel.parseObject("{\"a\":\"\\ud83d\\ude00\"}")?["a"] as? String, "\u{1F600}")
+    }
+
+    func testDepthIsCountedAsAndroidDoes() {
+        func nested(_ arrays: Int, _ leaf: String) -> String {
+            "{\"x\":" + String(repeating: "[", count: arrays) + leaf + String(repeating: "]", count: arrays) + "}"
+        }
+        XCTAssertNotNil(CustomerDisplayLevel.parseObject(nested(64, "")))
+        XCTAssertNil(CustomerDisplayLevel.parseObject(nested(65, "")))
+        XCTAssertNotNil(CustomerDisplayLevel.parseObject(nested(63, "1")))
+        XCTAssertNil(CustomerDisplayLevel.parseObject(nested(64, "1")))
+        XCTAssertNotNil(CustomerDisplayLevel.parseObject("{\"k\":\"" + String(repeating: "[", count: 200) + "\\\"[\"}"), "brackets in strings do not count")
+    }
+
     private func vector(_ name: String) throws -> (input: String, level: Int?, expected: Any) {
         let cases = try XCTUnwrap(try vectors()["messages"] as? [[String: Any]])
         let c = try XCTUnwrap(cases.first { $0["name"] as? String == name }, name)

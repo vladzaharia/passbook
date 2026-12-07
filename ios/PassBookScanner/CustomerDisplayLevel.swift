@@ -22,18 +22,47 @@ enum CustomerDisplayLevel {
         return integer(object["level"]).flatMap { (1...9).contains($0) ? $0 : nil }
     }
 
-    nonisolated(unsafe) private static let jsParser = JSContext()
+    /// Deepest value allowed, counted as `StrictJson` on Android does: the root is depth 0, a value deeper than this drops the message.
+    static let maxDepth = 64
+
+    /// The JavaScript normalizer, compiled once. A lone surrogate escape becomes U+FFFD (`JSONSerialization` rejects it, and Swift strings cannot hold one). JavaScriptCore is not thread safe, so every call holds `jsParserLock`.
+    nonisolated(unsafe) private static let jsNormalizer: JSValue? = JSContext()?.evaluateScript(
+        """
+        (s) => { try { const v = JSON.parse(s); if (v === null || typeof v !== 'object' || Array.isArray(v)) return null;
+          return JSON.stringify(v).replace(/\\\\\\\\|\\\\u(d[89a-f][0-9a-f]{2})/g, (m, hex) => (hex ? '\\\\ufffd' : m)); } catch (e) { return null; } }
+        """)
     private static let jsParserLock = NSLock()
 
     /// A JSON object as `JSON.parse` reads it: the last of a repeated key wins, which `JSONSerialization` does not do.
-    /// The text goes through `JSON.parse` and `JSON.stringify` in JavaScriptCore, then the usual parser.
+    /// The text goes through `JSON.parse` and `JSON.stringify` in JavaScriptCore, then the usual parser. Nested deeper than `maxDepth`, it is nil.
     static func parseObject(_ json: String) -> [String: Any]? {
+        guard withinDepth(json) else { return nil }
         jsParserLock.lock()
         defer { jsParserLock.unlock() }
-        guard let context = jsParser,
-              let normalize = context.evaluateScript("(s) => { try { const v = JSON.parse(s); return v !== null && typeof v === 'object' && !Array.isArray(v) ? JSON.stringify(v) : null; } catch (e) { return null; } }"),
+        guard let normalize = jsNormalizer,
               let text = normalize.call(withArguments: [json]), text.isString else { return nil }
         return (try? JSONSerialization.jsonObject(with: Data(text.toString().utf8))) as? [String: Any]
+    }
+
+    /// True when no value of the JSON text is deeper than `maxDepth` (the root is 0). Strings are skipped; syntax is left to `JSON.parse`.
+    static func withinDepth(_ json: String) -> Bool {
+        var depth = 0
+        var inString = false
+        var escaped = false
+        for byte in json.utf8 {
+            if inString {
+                if escaped { escaped = false } else if byte == 0x5C { escaped = true } else if byte == 0x22 { inString = false }
+                continue
+            }
+            switch byte {
+            case 0x20, 0x09, 0x0A, 0x0D, 0x2C, 0x3A: continue // space, tab, newline, return, comma, colon
+            case 0x5D, 0x7D: depth -= 1 // ] }
+            default:
+                if depth > maxDepth { return false } // a value starts here
+                if byte == 0x5B || byte == 0x7B { depth += 1 } else if byte == 0x22 { inString = true }
+            }
+        }
+        return true
     }
 
     /// What a page at `level` (nil: 1) gets for `raw`, or nil when the message is dropped (`downgradeDisplayMessage`):
