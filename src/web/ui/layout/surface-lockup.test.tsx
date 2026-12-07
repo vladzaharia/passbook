@@ -156,6 +156,11 @@ describe('SurfaceLockup', () => {
     expect(container.querySelector('.wl-mark')).not.toHaveClass('text-accent-fg');
   });
 
+  it("stack='start' is the header form", () => {
+    const { container } = render(<SurfaceLockup surface="Scanner" hello={false} stack="start" />);
+    expect(lockup(container)).toHaveAttribute('data-stack', 'start');
+  });
+
   it('a bare lockup has no bar or word', () => {
     const { container } = render(<SurfaceLockup hello={false} />);
     expect(container.querySelector('.wl-lk-bar')).toBeNull();

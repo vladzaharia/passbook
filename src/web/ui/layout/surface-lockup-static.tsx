@@ -18,7 +18,8 @@ export function StaticSurfaceLockup({
 }: {
   surface?: string | undefined;
   mono?: boolean;
-  stack?: boolean;
+  /** `true`: the mark above, centred. `'start'`: the mark left of both lines, the bar under the name's left edge. */
+  stack?: boolean | 'start';
   nameClassName?: string;
   /** The SPA's SurfaceLockup adds these; SSR leaves them out. */
   hello?: boolean;
@@ -43,7 +44,7 @@ export function StaticSurfaceLockup({
       data-motion={motion}
       style={style}
       data-mono={mono || undefined}
-      data-stack={stack || undefined}
+      data-stack={stack === 'start' ? 'start' : stack || undefined}
     >
       <BrandMark ref={markRef} hello={hello} className={mono ? undefined : 'text-accent-fg'} />
       <span className={nameClassName ? `wl-lk-name ${nameClassName}` : 'wl-lk-name'}>PassBook</span>
