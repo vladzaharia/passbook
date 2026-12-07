@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { OrgMembership } from '@/shared/contracts/org-membership.ts';
 import { fixtureOperation, HOLDER_RESEND } from '../ui/operation/fixtures.test-support.ts';
 import { cachedOperation, trackOperation } from '../ui/operation/store.ts';
+import { hideAskBuddy } from './ask-buddy-flag.ts';
 import { fetchPreview } from './preview-batch.ts';
 import { clearSavedPasses } from './saved-passes.ts';
 import { leaveSignedOut, membershipsQuery, sessionQuery, useInvalidateSession } from './session.ts';
@@ -163,6 +164,22 @@ describe('session and membership scope', () => {
 
     await client.fetchQuery({ ...sessionQuery, staleTime: 0 });
     await rejected;
+  });
+
+  it('shows Ask Buddy again when the principal changes and on sign-out', async () => {
+    const client = clientWith('user');
+    const session = sessionFixture('user');
+    if (!session.authenticated) throw new Error('Expected an authenticated fixture');
+    stubFetch({
+      '/api/v1/session': () => json({ ...session, user: { ...session.user, id: 'u2' } }),
+    });
+    hideAskBuddy();
+    await client.fetchQuery({ ...sessionQuery, staleTime: 0 });
+    expect(sessionStorage.getItem('wallet-ask-buddy-hidden')).toBeNull();
+
+    hideAskBuddy();
+    leaveSignedOut('/login');
+    expect(sessionStorage.getItem('wallet-ask-buddy-hidden')).toBeNull();
   });
 
   it("drops the old account's operations from the cache when the account changes, and on sign-out", async () => {
