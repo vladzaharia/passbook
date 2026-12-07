@@ -163,6 +163,12 @@ export async function moveOrgStatusAsAdmin(
     where: { id, status: from },
     returning: ['id'],
   });
+  if (to !== 'active')
+    g.update('sessions', {
+      set: { revoked_at: ctx.clock.now() },
+      where: { scope_org_id: id, revoked_at: null },
+      when: [exists('orgs', { id, status: to })],
+    });
   if (audit) grantedAudit(g, ctx, audit, [exists('orgs', { id, status: to })]);
   const [result] = await g.commit();
   return (result?.results.length ?? 0) > 0;

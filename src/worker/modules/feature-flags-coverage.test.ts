@@ -69,6 +69,7 @@ const SITES: Record<string, Site> = {
   print: { file: 'modules/prints/routes.ts' },
   'reports.full': { file: 'modules/metrics/routes.ts' },
   'roles.advanced': { file: 'modules/orgs/role-gate.ts' },
+  'members.sync': { file: 'modules/org-scim/auth.ts' },
   'scanning.approvals': { file: 'modules/scan/help-gate.ts' },
   'scanning.desk': { file: 'modules/scan/allowed-surfaces.ts' },
   'scanning.display': { file: 'modules/scan/live-features.ts' },

@@ -17,9 +17,11 @@ import { customerLook } from '../marquee/display-settings.ts';
 import { holdMs } from '../marquee/holds.ts';
 import { MarqueeScreen } from '../marquee/marquee-screen.tsx';
 import { resolvedPreset } from '../marquee/resolved-preset.ts';
+import { cueNfc, howtoOn, screenModules, sealOf } from '../marquee/screen-wiring.tsx';
 import { StaffEntry } from '../marquee/staff-entry.tsx';
 import { viewExtras, viewTitle } from '../marquee/view-props.ts';
 import { getNativeCapabilities } from '../platform/native-capabilities.ts';
+import { useNotices } from '../ui/use-notices.tsx';
 import {
   DRAFT_HOLD_MS,
   reviewAmount,
@@ -84,6 +86,11 @@ export function LiveScreen({
   const beat = useMonitorBeat(rows);
   const wasUp = useRef(false);
   if (connected) wasUp.current = true;
+  const notices = useNotices(
+    session,
+    { online: connected, card: null, block: null, overlay: null },
+    false,
+  );
 
   const branding = session.branding ?? null;
   const logoUrl = scanBrandLogoUrl(branding, session);
@@ -154,7 +161,10 @@ export function LiveScreen({
         eyebrow={view?.greet ?? undefined}
         note={view?.band.sub ?? (connected ? undefined : CUSTOMER_COPY.reconnecting)}
         paused={paused}
-        nfc={getNativeCapabilities()?.nfc?.available === true}
+        nfc={cueNfc(session.screenInfo, getNativeCapabilities()?.nfc?.available === true)}
+        modules={screenModules(display, session.screenInfo, look.edge)}
+        seal={sealOf(view, session.screenInfo)}
+        howto={howtoOn(display, session.screenInfo)}
         staff={
           api ? (
             <StaffEntry
@@ -221,6 +231,7 @@ export function LiveScreen({
         <span role="status" className="sr-only">
           {setup ? 'Setup options shown' : ''}
         </span>
+        {notices.chip}
         <MonitorHardware online={connected} />
         <span role="status" className="scan-live-status" data-connected={connected}>
           {connected ? 'Live' : SCAN_COPY.public.offlineLine}
@@ -233,6 +244,7 @@ export function LiveScreen({
         timeZone={session.scanner?.timeZone}
         beat={beat}
       />
+      {notices.layer}
     </main>
   );
 }

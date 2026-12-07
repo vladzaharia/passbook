@@ -3,6 +3,7 @@ import { SCREEN_ANONYMOUS } from '../../result/screen-look.ts';
 import { Extras, ValueLines } from '../extras.tsx';
 import { ClockIcon } from '../glyphs.tsx';
 import type { LayerContent, LayerHooks } from '../presets/types.ts';
+import { Seal } from '../seal.tsx';
 import { VerdictGlyph } from './verdict-glyphs.tsx';
 
 const stg = (i: number) => ({ '--i': i }) as React.CSSProperties;
@@ -65,6 +66,8 @@ export function VerdictBody({ c, h }: { c: LayerContent; h: LayerHooks }) {
         {v.slot === 'value' && c.receipt ? <ValueLines r={c.receipt} /> : null}
         {v.slot === 'in' || v.slot === 'partial' || v.slot === 'value' ? (
           <Extras c={c} shown={v.slot === 'value' ? c.receipt?.note : line} />
+        ) : c.seal ? (
+          <Seal i={3} />
         ) : null}
       </div>
     </div>

@@ -72,6 +72,28 @@ describe('the record zone', () => {
     expect(cmd(key({ key: 's' }), ctx({ rollCall: true }))).toEqual({ c: 'safe' });
     expect(cmd(key({ key: 'x' }), ctx({ rollCall: true }))).toEqual({ c: 'gone' });
   });
+  it('C and I switch the mode when the session can look people up', () => {
+    expect(resolveKey(key({ key: 'i' }), ctx({ modes: true }))).toMatchObject({
+      command: { c: 'mode', mode: 'identify' },
+      deferred: true,
+    });
+    expect(resolveKey(key({ key: 'c' }), ctx({ modes: true }))).toMatchObject({
+      command: { c: 'mode', mode: 'check_in' },
+    });
+    expect(resolveKey(key({ key: 'i' }), ctx())).toMatchObject({ command: { c: 'type' } });
+  });
+  it('C and I are mode keys only beside a person, as N and O are; else they type ahead', () => {
+    const none = ctx({ modes: true, record: false });
+    expect(cmd(key({ key: 'c' }), none)).toEqual({ c: 'type', ch: 'c' });
+    expect(cmd(key({ key: 'i' }), none)).toEqual({ c: 'type', ch: 'i' });
+    expect(cmd(key({ key: 'n' }), none)).toEqual({ c: 'type', ch: 'n' });
+    expect(cmd(key({ key: 'i' }), ctx({ modes: true }))).toEqual({ c: 'mode', mode: 'identify' });
+    expect(cmd(key({ key: 'n' }), ctx({ modes: true }))).toEqual({ c: 'note' });
+    expect(cmd(key({ key: 'C', shift: true }), ctx({ modes: true }))).toEqual({
+      c: 'type',
+      ch: 'C',
+    });
+  });
   it('with no record open, a letter is type-to-search', () => {
     expect(resolveKey(key({ key: 'o' }), ctx({ record: false }))).toMatchObject({
       command: { c: 'type', ch: 'o' },

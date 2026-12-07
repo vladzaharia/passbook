@@ -67,6 +67,8 @@ import { Route as AdminOOrgIdIndexRouteImport } from './routes/admin/o/$orgId/in
 import { Route as AdminPassesChangeIndexRouteImport } from './routes/admin/passes/change/index'
 import { Route as AdminPassesImportIndexRouteImport } from './routes/admin/passes/import/index'
 import { Route as AdminPassesImportImportIdRouteImport } from './routes/admin/passes/import/$importId'
+import { Route as AdminPlatformAccessRequestsIndexRouteImport } from './routes/admin/platform/access-requests/index'
+import { Route as AdminPlatformAccessRequestsRequestIdRouteImport } from './routes/admin/platform/access-requests/$requestId'
 import { Route as AdminPlatformApiKeysIndexRouteImport } from './routes/admin/platform/api-keys/index'
 import { Route as AdminPlatformApiKeysKeyIdRouteImport } from './routes/admin/platform/api-keys/$keyId'
 import { Route as AdminPlatformAssistantIndexRouteImport } from './routes/admin/platform/assistant/index'
@@ -75,6 +77,9 @@ import { Route as AdminPlatformCatalogIndexRouteImport } from './routes/admin/pl
 import { Route as AdminPlatformCatalogVersionIdRouteImport } from './routes/admin/platform/catalog/$versionId'
 import { Route as AdminPlatformGroupsIndexRouteImport } from './routes/admin/platform/groups/index'
 import { Route as AdminPlatformGroupsKeyRouteImport } from './routes/admin/platform/groups/$key'
+import { Route as AdminPlatformIncidentsIndexRouteImport } from './routes/admin/platform/incidents/index'
+import { Route as AdminPlatformIncidentsIncidentIdRouteImport } from './routes/admin/platform/incidents/$incidentId'
+import { Route as AdminPlatformIncidentsNewRouteImport } from './routes/admin/platform/incidents/new'
 import { Route as AdminPlatformOrgsIndexRouteImport } from './routes/admin/platform/orgs/index'
 import { Route as AdminPlatformOrgsOrgIdRouteImport } from './routes/admin/platform/orgs/$orgId'
 import { Route as AdminPlatformPolarisIdIndexRouteImport } from './routes/admin/platform/polaris-id/index'
@@ -455,6 +460,18 @@ const AdminPassesImportImportIdRoute =
     path: '/passes/import/$importId',
     getParentRoute: () => AdminRouteRoute,
   } as any)
+const AdminPlatformAccessRequestsIndexRoute =
+  AdminPlatformAccessRequestsIndexRouteImport.update({
+    id: '/access-requests/',
+    path: '/access-requests/',
+    getParentRoute: () => AdminPlatformRouteRoute,
+  } as any)
+const AdminPlatformAccessRequestsRequestIdRoute =
+  AdminPlatformAccessRequestsRequestIdRouteImport.update({
+    id: '/access-requests/$requestId',
+    path: '/access-requests/$requestId',
+    getParentRoute: () => AdminPlatformRouteRoute,
+  } as any)
 const AdminPlatformApiKeysIndexRoute =
   AdminPlatformApiKeysIndexRouteImport.update({
     id: '/api-keys/',
@@ -501,6 +518,24 @@ const AdminPlatformGroupsKeyRoute = AdminPlatformGroupsKeyRouteImport.update({
   path: '/groups/$key',
   getParentRoute: () => AdminPlatformRouteRoute,
 } as any)
+const AdminPlatformIncidentsIndexRoute =
+  AdminPlatformIncidentsIndexRouteImport.update({
+    id: '/incidents/',
+    path: '/incidents/',
+    getParentRoute: () => AdminPlatformRouteRoute,
+  } as any)
+const AdminPlatformIncidentsIncidentIdRoute =
+  AdminPlatformIncidentsIncidentIdRouteImport.update({
+    id: '/incidents/$incidentId',
+    path: '/incidents/$incidentId',
+    getParentRoute: () => AdminPlatformRouteRoute,
+  } as any)
+const AdminPlatformIncidentsNewRoute =
+  AdminPlatformIncidentsNewRouteImport.update({
+    id: '/incidents/new',
+    path: '/incidents/new',
+    getParentRoute: () => AdminPlatformRouteRoute,
+  } as any)
 const AdminPlatformOrgsIndexRoute = AdminPlatformOrgsIndexRouteImport.update({
   id: '/orgs/',
   path: '/orgs/',
@@ -1006,9 +1041,12 @@ export interface FileRoutesByFullPath {
   '/admin/connections/webhooks/$endpointId': typeof AdminConnectionsWebhooksEndpointIdRoute
   '/admin/connections/webhooks/new': typeof AdminConnectionsWebhooksNewRoute
   '/admin/passes/import/$importId': typeof AdminPassesImportImportIdRoute
+  '/admin/platform/access-requests/$requestId': typeof AdminPlatformAccessRequestsRequestIdRoute
   '/admin/platform/api-keys/$keyId': typeof AdminPlatformApiKeysKeyIdRoute
   '/admin/platform/catalog/$versionId': typeof AdminPlatformCatalogVersionIdRoute
   '/admin/platform/groups/$key': typeof AdminPlatformGroupsKeyRoute
+  '/admin/platform/incidents/$incidentId': typeof AdminPlatformIncidentsIncidentIdRoute
+  '/admin/platform/incidents/new': typeof AdminPlatformIncidentsNewRoute
   '/admin/platform/orgs/$orgId': typeof AdminPlatformOrgsOrgIdRoute
   '/admin/platform/users/$userId': typeof AdminPlatformUsersUserIdRoute
   '/admin/platform/wallet-accounts/$identityId': typeof AdminPlatformWalletAccountsIdentityIdRoute
@@ -1030,11 +1068,13 @@ export interface FileRoutesByFullPath {
   '/admin/o/$orgId/': typeof AdminOOrgIdIndexRoute
   '/admin/passes/change/': typeof AdminPassesChangeIndexRoute
   '/admin/passes/import/': typeof AdminPassesImportIndexRoute
+  '/admin/platform/access-requests/': typeof AdminPlatformAccessRequestsIndexRoute
   '/admin/platform/api-keys/': typeof AdminPlatformApiKeysIndexRoute
   '/admin/platform/assistant/': typeof AdminPlatformAssistantIndexRoute
   '/admin/platform/audit/': typeof AdminPlatformAuditIndexRoute
   '/admin/platform/catalog/': typeof AdminPlatformCatalogIndexRoute
   '/admin/platform/groups/': typeof AdminPlatformGroupsIndexRoute
+  '/admin/platform/incidents/': typeof AdminPlatformIncidentsIndexRoute
   '/admin/platform/orgs/': typeof AdminPlatformOrgsIndexRoute
   '/admin/platform/polaris-id/': typeof AdminPlatformPolarisIdIndexRoute
   '/admin/platform/rehearsal/': typeof AdminPlatformRehearsalIndexRoute
@@ -1147,9 +1187,12 @@ export interface FileRoutesByTo {
   '/admin/connections/webhooks/$endpointId': typeof AdminConnectionsWebhooksEndpointIdRoute
   '/admin/connections/webhooks/new': typeof AdminConnectionsWebhooksNewRoute
   '/admin/passes/import/$importId': typeof AdminPassesImportImportIdRoute
+  '/admin/platform/access-requests/$requestId': typeof AdminPlatformAccessRequestsRequestIdRoute
   '/admin/platform/api-keys/$keyId': typeof AdminPlatformApiKeysKeyIdRoute
   '/admin/platform/catalog/$versionId': typeof AdminPlatformCatalogVersionIdRoute
   '/admin/platform/groups/$key': typeof AdminPlatformGroupsKeyRoute
+  '/admin/platform/incidents/$incidentId': typeof AdminPlatformIncidentsIncidentIdRoute
+  '/admin/platform/incidents/new': typeof AdminPlatformIncidentsNewRoute
   '/admin/platform/orgs/$orgId': typeof AdminPlatformOrgsOrgIdRoute
   '/admin/platform/users/$userId': typeof AdminPlatformUsersUserIdRoute
   '/admin/platform/wallet-accounts/$identityId': typeof AdminPlatformWalletAccountsIdentityIdRoute
@@ -1171,11 +1214,13 @@ export interface FileRoutesByTo {
   '/admin/o/$orgId': typeof AdminOOrgIdIndexRoute
   '/admin/passes/change': typeof AdminPassesChangeIndexRoute
   '/admin/passes/import': typeof AdminPassesImportIndexRoute
+  '/admin/platform/access-requests': typeof AdminPlatformAccessRequestsIndexRoute
   '/admin/platform/api-keys': typeof AdminPlatformApiKeysIndexRoute
   '/admin/platform/assistant': typeof AdminPlatformAssistantIndexRoute
   '/admin/platform/audit': typeof AdminPlatformAuditIndexRoute
   '/admin/platform/catalog': typeof AdminPlatformCatalogIndexRoute
   '/admin/platform/groups': typeof AdminPlatformGroupsIndexRoute
+  '/admin/platform/incidents': typeof AdminPlatformIncidentsIndexRoute
   '/admin/platform/orgs': typeof AdminPlatformOrgsIndexRoute
   '/admin/platform/polaris-id': typeof AdminPlatformPolarisIdIndexRoute
   '/admin/platform/rehearsal': typeof AdminPlatformRehearsalIndexRoute
@@ -1295,9 +1340,12 @@ export interface FileRoutesById {
   '/admin/connections/webhooks/$endpointId': typeof AdminConnectionsWebhooksEndpointIdRoute
   '/admin/connections/webhooks/new': typeof AdminConnectionsWebhooksNewRoute
   '/admin/passes/import/$importId': typeof AdminPassesImportImportIdRoute
+  '/admin/platform/access-requests/$requestId': typeof AdminPlatformAccessRequestsRequestIdRoute
   '/admin/platform/api-keys/$keyId': typeof AdminPlatformApiKeysKeyIdRoute
   '/admin/platform/catalog/$versionId': typeof AdminPlatformCatalogVersionIdRoute
   '/admin/platform/groups/$key': typeof AdminPlatformGroupsKeyRoute
+  '/admin/platform/incidents/$incidentId': typeof AdminPlatformIncidentsIncidentIdRoute
+  '/admin/platform/incidents/new': typeof AdminPlatformIncidentsNewRoute
   '/admin/platform/orgs/$orgId': typeof AdminPlatformOrgsOrgIdRoute
   '/admin/platform/users/$userId': typeof AdminPlatformUsersUserIdRoute
   '/admin/platform/wallet-accounts/$identityId': typeof AdminPlatformWalletAccountsIdentityIdRoute
@@ -1319,11 +1367,13 @@ export interface FileRoutesById {
   '/admin/o/$orgId/': typeof AdminOOrgIdIndexRoute
   '/admin/passes/change/': typeof AdminPassesChangeIndexRoute
   '/admin/passes/import/': typeof AdminPassesImportIndexRoute
+  '/admin/platform/access-requests/': typeof AdminPlatformAccessRequestsIndexRoute
   '/admin/platform/api-keys/': typeof AdminPlatformApiKeysIndexRoute
   '/admin/platform/assistant/': typeof AdminPlatformAssistantIndexRoute
   '/admin/platform/audit/': typeof AdminPlatformAuditIndexRoute
   '/admin/platform/catalog/': typeof AdminPlatformCatalogIndexRoute
   '/admin/platform/groups/': typeof AdminPlatformGroupsIndexRoute
+  '/admin/platform/incidents/': typeof AdminPlatformIncidentsIndexRoute
   '/admin/platform/orgs/': typeof AdminPlatformOrgsIndexRoute
   '/admin/platform/polaris-id/': typeof AdminPlatformPolarisIdIndexRoute
   '/admin/platform/rehearsal/': typeof AdminPlatformRehearsalIndexRoute
@@ -1444,9 +1494,12 @@ export interface FileRouteTypes {
     | '/admin/connections/webhooks/$endpointId'
     | '/admin/connections/webhooks/new'
     | '/admin/passes/import/$importId'
+    | '/admin/platform/access-requests/$requestId'
     | '/admin/platform/api-keys/$keyId'
     | '/admin/platform/catalog/$versionId'
     | '/admin/platform/groups/$key'
+    | '/admin/platform/incidents/$incidentId'
+    | '/admin/platform/incidents/new'
     | '/admin/platform/orgs/$orgId'
     | '/admin/platform/users/$userId'
     | '/admin/platform/wallet-accounts/$identityId'
@@ -1468,11 +1521,13 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/'
     | '/admin/passes/change/'
     | '/admin/passes/import/'
+    | '/admin/platform/access-requests/'
     | '/admin/platform/api-keys/'
     | '/admin/platform/assistant/'
     | '/admin/platform/audit/'
     | '/admin/platform/catalog/'
     | '/admin/platform/groups/'
+    | '/admin/platform/incidents/'
     | '/admin/platform/orgs/'
     | '/admin/platform/polaris-id/'
     | '/admin/platform/rehearsal/'
@@ -1585,9 +1640,12 @@ export interface FileRouteTypes {
     | '/admin/connections/webhooks/$endpointId'
     | '/admin/connections/webhooks/new'
     | '/admin/passes/import/$importId'
+    | '/admin/platform/access-requests/$requestId'
     | '/admin/platform/api-keys/$keyId'
     | '/admin/platform/catalog/$versionId'
     | '/admin/platform/groups/$key'
+    | '/admin/platform/incidents/$incidentId'
+    | '/admin/platform/incidents/new'
     | '/admin/platform/orgs/$orgId'
     | '/admin/platform/users/$userId'
     | '/admin/platform/wallet-accounts/$identityId'
@@ -1609,11 +1667,13 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId'
     | '/admin/passes/change'
     | '/admin/passes/import'
+    | '/admin/platform/access-requests'
     | '/admin/platform/api-keys'
     | '/admin/platform/assistant'
     | '/admin/platform/audit'
     | '/admin/platform/catalog'
     | '/admin/platform/groups'
+    | '/admin/platform/incidents'
     | '/admin/platform/orgs'
     | '/admin/platform/polaris-id'
     | '/admin/platform/rehearsal'
@@ -1732,9 +1792,12 @@ export interface FileRouteTypes {
     | '/admin/connections/webhooks/$endpointId'
     | '/admin/connections/webhooks/new'
     | '/admin/passes/import/$importId'
+    | '/admin/platform/access-requests/$requestId'
     | '/admin/platform/api-keys/$keyId'
     | '/admin/platform/catalog/$versionId'
     | '/admin/platform/groups/$key'
+    | '/admin/platform/incidents/$incidentId'
+    | '/admin/platform/incidents/new'
     | '/admin/platform/orgs/$orgId'
     | '/admin/platform/users/$userId'
     | '/admin/platform/wallet-accounts/$identityId'
@@ -1756,11 +1819,13 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/'
     | '/admin/passes/change/'
     | '/admin/passes/import/'
+    | '/admin/platform/access-requests/'
     | '/admin/platform/api-keys/'
     | '/admin/platform/assistant/'
     | '/admin/platform/audit/'
     | '/admin/platform/catalog/'
     | '/admin/platform/groups/'
+    | '/admin/platform/incidents/'
     | '/admin/platform/orgs/'
     | '/admin/platform/polaris-id/'
     | '/admin/platform/rehearsal/'
@@ -2245,6 +2310,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPassesImportImportIdRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/platform/access-requests/': {
+      id: '/admin/platform/access-requests/'
+      path: '/access-requests'
+      fullPath: '/admin/platform/access-requests/'
+      preLoaderRoute: typeof AdminPlatformAccessRequestsIndexRouteImport
+      parentRoute: typeof AdminPlatformRouteRoute
+    }
+    '/admin/platform/access-requests/$requestId': {
+      id: '/admin/platform/access-requests/$requestId'
+      path: '/access-requests/$requestId'
+      fullPath: '/admin/platform/access-requests/$requestId'
+      preLoaderRoute: typeof AdminPlatformAccessRequestsRequestIdRouteImport
+      parentRoute: typeof AdminPlatformRouteRoute
+    }
     '/admin/platform/api-keys/': {
       id: '/admin/platform/api-keys/'
       path: '/api-keys'
@@ -2299,6 +2378,27 @@ declare module '@tanstack/react-router' {
       path: '/groups/$key'
       fullPath: '/admin/platform/groups/$key'
       preLoaderRoute: typeof AdminPlatformGroupsKeyRouteImport
+      parentRoute: typeof AdminPlatformRouteRoute
+    }
+    '/admin/platform/incidents/': {
+      id: '/admin/platform/incidents/'
+      path: '/incidents'
+      fullPath: '/admin/platform/incidents/'
+      preLoaderRoute: typeof AdminPlatformIncidentsIndexRouteImport
+      parentRoute: typeof AdminPlatformRouteRoute
+    }
+    '/admin/platform/incidents/$incidentId': {
+      id: '/admin/platform/incidents/$incidentId'
+      path: '/incidents/$incidentId'
+      fullPath: '/admin/platform/incidents/$incidentId'
+      preLoaderRoute: typeof AdminPlatformIncidentsIncidentIdRouteImport
+      parentRoute: typeof AdminPlatformRouteRoute
+    }
+    '/admin/platform/incidents/new': {
+      id: '/admin/platform/incidents/new'
+      path: '/incidents/new'
+      fullPath: '/admin/platform/incidents/new'
+      preLoaderRoute: typeof AdminPlatformIncidentsNewRouteImport
       parentRoute: typeof AdminPlatformRouteRoute
     }
     '/admin/platform/orgs/': {
@@ -2873,17 +2973,22 @@ const AdminAllRouteRouteWithChildren = AdminAllRouteRoute._addFileChildren(
 
 interface AdminPlatformRouteRouteChildren {
   AdminPlatformIndexRoute: typeof AdminPlatformIndexRoute
+  AdminPlatformAccessRequestsRequestIdRoute: typeof AdminPlatformAccessRequestsRequestIdRoute
   AdminPlatformApiKeysKeyIdRoute: typeof AdminPlatformApiKeysKeyIdRoute
   AdminPlatformCatalogVersionIdRoute: typeof AdminPlatformCatalogVersionIdRoute
   AdminPlatformGroupsKeyRoute: typeof AdminPlatformGroupsKeyRoute
+  AdminPlatformIncidentsIncidentIdRoute: typeof AdminPlatformIncidentsIncidentIdRoute
+  AdminPlatformIncidentsNewRoute: typeof AdminPlatformIncidentsNewRoute
   AdminPlatformOrgsOrgIdRoute: typeof AdminPlatformOrgsOrgIdRoute
   AdminPlatformUsersUserIdRoute: typeof AdminPlatformUsersUserIdRoute
   AdminPlatformWalletAccountsIdentityIdRoute: typeof AdminPlatformWalletAccountsIdentityIdRoute
+  AdminPlatformAccessRequestsIndexRoute: typeof AdminPlatformAccessRequestsIndexRoute
   AdminPlatformApiKeysIndexRoute: typeof AdminPlatformApiKeysIndexRoute
   AdminPlatformAssistantIndexRoute: typeof AdminPlatformAssistantIndexRoute
   AdminPlatformAuditIndexRoute: typeof AdminPlatformAuditIndexRoute
   AdminPlatformCatalogIndexRoute: typeof AdminPlatformCatalogIndexRoute
   AdminPlatformGroupsIndexRoute: typeof AdminPlatformGroupsIndexRoute
+  AdminPlatformIncidentsIndexRoute: typeof AdminPlatformIncidentsIndexRoute
   AdminPlatformOrgsIndexRoute: typeof AdminPlatformOrgsIndexRoute
   AdminPlatformPolarisIdIndexRoute: typeof AdminPlatformPolarisIdIndexRoute
   AdminPlatformRehearsalIndexRoute: typeof AdminPlatformRehearsalIndexRoute
@@ -2896,18 +3001,24 @@ interface AdminPlatformRouteRouteChildren {
 
 const AdminPlatformRouteRouteChildren: AdminPlatformRouteRouteChildren = {
   AdminPlatformIndexRoute: AdminPlatformIndexRoute,
+  AdminPlatformAccessRequestsRequestIdRoute:
+    AdminPlatformAccessRequestsRequestIdRoute,
   AdminPlatformApiKeysKeyIdRoute: AdminPlatformApiKeysKeyIdRoute,
   AdminPlatformCatalogVersionIdRoute: AdminPlatformCatalogVersionIdRoute,
   AdminPlatformGroupsKeyRoute: AdminPlatformGroupsKeyRoute,
+  AdminPlatformIncidentsIncidentIdRoute: AdminPlatformIncidentsIncidentIdRoute,
+  AdminPlatformIncidentsNewRoute: AdminPlatformIncidentsNewRoute,
   AdminPlatformOrgsOrgIdRoute: AdminPlatformOrgsOrgIdRoute,
   AdminPlatformUsersUserIdRoute: AdminPlatformUsersUserIdRoute,
   AdminPlatformWalletAccountsIdentityIdRoute:
     AdminPlatformWalletAccountsIdentityIdRoute,
+  AdminPlatformAccessRequestsIndexRoute: AdminPlatformAccessRequestsIndexRoute,
   AdminPlatformApiKeysIndexRoute: AdminPlatformApiKeysIndexRoute,
   AdminPlatformAssistantIndexRoute: AdminPlatformAssistantIndexRoute,
   AdminPlatformAuditIndexRoute: AdminPlatformAuditIndexRoute,
   AdminPlatformCatalogIndexRoute: AdminPlatformCatalogIndexRoute,
   AdminPlatformGroupsIndexRoute: AdminPlatformGroupsIndexRoute,
+  AdminPlatformIncidentsIndexRoute: AdminPlatformIncidentsIndexRoute,
   AdminPlatformOrgsIndexRoute: AdminPlatformOrgsIndexRoute,
   AdminPlatformPolarisIdIndexRoute: AdminPlatformPolarisIdIndexRoute,
   AdminPlatformRehearsalIndexRoute: AdminPlatformRehearsalIndexRoute,

@@ -2,7 +2,7 @@ import type { Check } from '../../platform/authority-checks.ts';
 import type { Principal } from '../../platform/authority-principal.ts';
 import { authorityPredicate } from '../../platform/authority-read.ts';
 import type { SqlValue } from '../../platform/db.ts';
-import { STRONG_AMR_SQL } from '../../platform/repo-session-strength-sql.ts';
+import { strongForOrgSql } from '../../platform/repo-session-strength-sql.ts';
 
 /**
  * Who may read which rows, as SQL. `ctes` follow `WITH` (empty for a starter read); `from` is the read's
@@ -96,7 +96,7 @@ export function starterFence(
     where: `o.audience = 'starter' AND o.actor_type = 'user' AND o.actor_id = ?${ownSession ? ' AND o.actor_session = ?' : ''}
       ${pinnedOrg === undefined ? '' : "AND o.org_id = ? AND o.mode = 'test'"}
       AND EXISTS (SELECT 1 FROM sessions s WHERE s.id_hash = ? AND s.user_id = ? AND s.revoked_at IS NULL
-        AND s.expires_at > ? AND s.idle_expires_at > ?${writer ? ` AND s.amr IN ${STRONG_AMR_SQL}` : ''})`,
+        AND s.expires_at > ? AND s.idle_expires_at > ?${writer ? ` AND ${strongForOrgSql('s', 'o.org_id')}` : ''})`,
     whereParams: [
       session.userId,
       ...(ownSession ? [session.sessionId] : []),

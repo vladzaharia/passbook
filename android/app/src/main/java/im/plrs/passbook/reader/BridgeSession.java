@@ -13,6 +13,9 @@ import org.json.JSONObject;
  * overrides a page start that named an untrusted URL.
  */
 final class BridgeSession<R> {
+    /** Mirrors {@code MAX_BRIDGE_FEATURES} in {@code native-shell.ts}; a drift test reads it. */
+    static final int MAX_FEATURES = 32;
+    static final int MAX_FEATURE_NAME = 32;
     private enum Page { UNKNOWN, TRUSTED, UNTRUSTED }
 
     private boolean ready;
@@ -89,9 +92,9 @@ final class BridgeSession<R> {
     static Set<String> features(JSONArray offered) {
         if (offered == null) return Set.of();
         HashSet<String> names = new HashSet<>();
-        for (int index = 0; index < offered.length() && index < 32; index++) {
+        for (int index = 0; index < offered.length() && index < MAX_FEATURES; index++) {
             String name = offered.optString(index);
-            if (!name.isEmpty() && name.length() <= 32) names.add(name);
+            if (!name.isEmpty() && name.length() <= MAX_FEATURE_NAME) names.add(name);
         }
         return Set.copyOf(names);
     }

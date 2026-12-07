@@ -1,0 +1,135 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
+import '../../lib/test-utils.tsx';
+import { ScanAppView } from '../app.tsx';
+import { sessionFixture } from '../boot/session.test-support.ts';
+import { capsuleOf } from '../loop-capsule.ts';
+import { initialState } from '../machine/initial-state.ts';
+import { staticStore } from '../machine/static-store.ts';
+import { ScanStoreContext } from '../machine/use-scan-machine.ts';
+import type { KeyBridge } from './perform-key.ts';
+import { performKeyOn, useDeviceKeyJob } from './use-device-key-job.tsx';
+
+const s = vi.hoisted(() => ({ onOpen: null as null | (() => void) }));
+const connect = ((o: { onOpen(): void }) => {
+  s.onOpen = o.onOpen;
+  return { close: vi.fn() };
+}) as never;
+
+const KEY_JOB = {
+  id: '01900000-0000-7000-8000-0000000000cc',
+  kind: 'key',
+  state: 'active',
+  takeOver: false,
+  targetCount: 10,
+  doneCount: 2,
+  expiresAt: 9e12,
+  binding: null,
+};
+const bridgeView = {
+  features: () => [],
+  native: () => undefined,
+  readers: () => [],
+  webNfc: () => false,
+  subscribe: () => () => undefined,
+};
+/** A bridge whose tap never comes: the job waits for a tag until it is cancelled. */
+const waitingBridge = (): KeyBridge =>
+  ({
+    transport: 'builtin',
+    open: ({ signal }: { signal: AbortSignal }) =>
+      new Promise((resolve) =>
+        signal.addEventListener('abort', () => resolve({ type: 'aborted' })),
+      ),
+    end: vi.fn(),
+  }) as unknown as KeyBridge;
+
+function setup(over: { shell?: boolean; role?: 'scan' | 'customer' } = {}) {
+  const api = {
+    currentTagJob: vi.fn(async () => ({ job: KEY_JOB })),
+    shownTagJob: vi.fn(async () => undefined),
+    abortItem: vi.fn(),
+    cancelTagJob: vi.fn(async () => undefined),
+    putTagDeviceCaps: vi.fn(async () => undefined),
+  };
+  const bridge = vi.fn((t: string) => (t === 'builtin' ? waitingBridge() : null));
+  const runtime = { keying: { shell: over.shell ?? true, bridge, view: bridgeView } } as never;
+  const base = sessionFixture();
+  const session: ScanSession = {
+    ...base,
+    scanner: base.scanner ? { ...base.scanner, deviceRole: over.role ?? 'scan' } : null,
+  };
+  // The nearest real container: the hook, the capsule builder and the app shell that ScanLoop composes.
+  function Host() {
+    const [store] = useState(() => staticStore(initialState(Date.now()), Date.now()));
+    const job = useDeviceKeyJob({
+      runtime,
+      session,
+      api: { tagJobs: api } as never,
+      hub: { up: true, connect },
+      busy: false,
+    });
+    return (
+      <ScanStoreContext.Provider value={store}>
+        <ScanAppView
+          screen={{ s: 'loop' }}
+          capsule={capsuleOf({
+            ...{ session, logoUrl: null, menu: null, s: initialState(Date.now()), auto: true },
+            direction: null,
+            keying: job.keying,
+            chips: null,
+            onTitle: () => undefined,
+          })}
+          camera={<div />}
+          card={job.card}
+        />
+      </ScanStoreContext.Provider>
+    );
+  }
+  return { api, bridge, ...render(<Host />) };
+}
+const tick = () => act(() => new Promise<void>((r) => setTimeout(r, 0)));
+
+beforeEach(() => vi.clearAllMocks());
+
+describe('the device key job, mounted', () => {
+  it('shows the overlay and "Keying tags", and gives the capsule back when Cancel ends the job', async () => {
+    const t = setup();
+    await tick();
+    act(() => s.onOpen?.());
+    await tick();
+    expect(await screen.findByTestId('scan-key-overlay')).toBeTruthy();
+    expect(screen.getByTestId('scan-capsule').textContent).toContain('Keying tags');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await tick();
+    expect(t.api.cancelTagJob).toHaveBeenCalled();
+    expect(screen.queryByTestId('scan-key-overlay')).toBeNull();
+    expect(screen.getByTestId('scan-capsule').textContent).not.toContain('Keying tags');
+  });
+
+  it('stays off outside a native shell and on a screen', async () => {
+    const off = setup({ shell: false });
+    await tick();
+    expect(off.api.currentTagJob).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('scan-key-overlay')).toBeNull();
+  });
+});
+
+describe('performKeyOn', () => {
+  it('prefers the built-in reader, then USB, and does not run other kinds', async () => {
+    const bridge = vi.fn((t: string) => (t === 'usb' ? waitingBridge() : null));
+    const perform = performKeyOn({ bridge });
+    const ctx = { signal: new AbortController().signal } as never;
+    expect(await perform({ ...KEY_JOB, kind: 'write' } as never, ctx)).toEqual({
+      type: 'unavailable',
+    });
+    expect(bridge).not.toHaveBeenCalled();
+    const ac = new AbortController();
+    const run = perform(KEY_JOB as never, { signal: ac.signal } as never);
+    expect(bridge.mock.calls.map((c) => c[0])).toEqual(['builtin', 'usb']);
+    ac.abort();
+    await run;
+  });
+});

@@ -466,7 +466,9 @@ export async function makeSession(
   options: {
     userId: string;
     roles?: ('admin' | 'user' | 'developer' | 'console' | 'personal')[];
-    amr?: 'oidc' | 'magic_link' | 'breakglass';
+    amr?: 'oidc' | 'magic_link' | 'breakglass' | 'org_sso';
+    /** The org an `org_sso` session is scoped to; required with it, refused without. */
+    scopeOrg?: string;
     /** Idle and absolute lifetime, for suites that advance their clock past the defaults. */
     lifetimeMs?: number;
     /** When the sign-in was proven (ms). Default: now for Polaris ID and break-glass; an email link has none. */
@@ -492,8 +494,8 @@ export async function makeSession(
   const seenAt = now + Math.max(0, (span ?? 0) - life.idleMs);
   await run(
     f.env.DB,
-    `INSERT INTO sessions (id_hash, user_id, amr, auth_time, roles, csrf_secret, created_at, last_seen_at, idle_expires_at, expires_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO sessions (id_hash, user_id, amr, auth_time, roles, csrf_secret, created_at, last_seen_at, idle_expires_at, expires_at, scope_org_id)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       await sha256Hex(cookieValue),
       options.userId,
@@ -505,6 +507,7 @@ export async function makeSession(
       seenAt,
       now + (options.lifetimeMs ?? 3600_000),
       now + (options.lifetimeMs ?? 12 * 3600_000),
+      options.scopeOrg ?? null,
     ],
   );
   // A Polaris ID session implies a linked identity, which a personal key needs to resolve (KEY_OWNER_NEEDS_IDP).

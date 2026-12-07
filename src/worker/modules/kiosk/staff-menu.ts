@@ -29,16 +29,12 @@ type View = z.infer<typeof KioskViewSchema>;
 type Body = z.infer<typeof KioskStaffAdmitSchema>;
 
 /**
- * Admit anyway is for soft refusals only; anything else stays refused. A refusal from a pass or kiosk
- * entry rule (`checkIn` single or daily, resolve-evaluate's `hard`) shares these reasons but the scan's
- * own act still refuses it, so it answers see_desk.
+ * Admit anyway is for refusals the scan recorded as liftable. An entry rule (`checkIn` single or daily)
+ * shares the reasons of a gate but the scan's own act refuses it whoever approves, so it is turned
+ * away here, before any grant is touched.
  */
-export const SOFT_REASONS = new Set([
-  'capacity_full',
-  'already_done',
-  'still_inside',
-  'outside_hours',
-]);
+export const notOverridable = (): AppError =>
+  new AppError('KIOSK_REFUSAL_NOT_OVERRIDABLE', 409, 'That cannot be let in. See the desk.');
 const SEE_DESK: View = { screen: 'see_desk' };
 
 /** The signed-in person, at or above the role the kiosk's own settings name; no settings fails closed. */
@@ -104,8 +100,9 @@ export async function kioskStaffAdmit(
       scannerId,
       ctx.clock.now() - LAST_REFUSAL_FRESH_MS,
     );
-    if (!refusal || !SOFT_REASONS.has(refusal.reason))
+    if (!refusal)
       throw new AppError('KIOSK_NO_REFUSAL', 409, 'There is nothing to let in. Scan again.');
+    if (!refusal.overridable) throw notOverridable();
     passIds = [refusal.passId];
     overrideOf = refusal.id;
   } else {

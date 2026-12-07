@@ -44,6 +44,10 @@ export interface MarqueeExtras {
   until?: string | undefined;
   /** Stamps toward a reward, on an accepted entry. */
   progress?: { n: number; goal: number } | undefined;
+  /** The entry was verified by LiveCode and the screen shows the mark: the seal on an accepted verdict. */
+  seal?: boolean | undefined;
+  /** The how-to list is on screen, so the reader cue keeps only its arrow. */
+  howto?: boolean | undefined;
 }
 
 /** What one layer says. The old layer keeps its own copy of these while it leaves. */
@@ -62,6 +66,8 @@ export interface LayerContent extends MarqueeExtras {
   eyebrow?: string | undefined;
   note?: string | undefined;
   sub?: CustomerSub | undefined;
+  /** The idle screen settled to attract (no scan for the dwell): the Buddy sleeps. Idle only. */
+  asleep?: boolean | undefined;
   /** Staff paused the screen: "Back soon", no data, no cue. */
   paused?: boolean | undefined;
   /** The edge that faces the reader. Top until the contract carries it. */

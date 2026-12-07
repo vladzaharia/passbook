@@ -1,4 +1,5 @@
 import { CUSTOMER_COPY } from '../../../shared/copy/scan-customer.ts';
+import { LiveCodeMark } from '../../ui/live-code-mark.tsx';
 import { MediaTiles } from './media-tiles.tsx';
 import { PassFan } from './pass-fan.tsx';
 import {
@@ -23,6 +24,8 @@ export interface AcceptedHereProps {
   cardWidth?: number;
   /** 'tile' (default) shows boxed tiles; 'inline' is flat, small information text. */
   look?: 'tile' | 'inline';
+  /** The door accepts LiveCode: a plain mark beside the title. */
+  liveCodeMark?: boolean;
   className?: string;
 }
 
@@ -39,6 +42,7 @@ export function AcceptedHere({
   size = 'M',
   cardWidth,
   look = 'tile',
+  liveCodeMark = false,
   className,
 }: AcceptedHereProps) {
   if (media.length === 0) return null;
@@ -57,7 +61,12 @@ export function AcceptedHere({
         .join(' ')}
       aria-label={CUSTOMER_COPY.acceptedHere}
     >
-      <b className="sm-title">{CUSTOMER_COPY.acceptedHere}</b>
+      <b className="sm-title">
+        {liveCodeMark ? (
+          <LiveCodeMark size={20} tone="mono" state="open" decorative className="sm-title-mark" />
+        ) : null}
+        {CUSTOMER_COPY.acceptedHere}
+      </b>
       <MediaTiles media={media} />
       {shown.length === 0 ? null : size === 'S' ? (
         <p className="sm-names">{rest > 0 ? `${names} ${more(rest)}` : names}</p>
