@@ -121,4 +121,15 @@ final class BrightnessHandlerTests: XCTestCase {
         XCTAssertTrue(emitter.events.isEmpty)
         XCTAssertTrue(screen.writes.isEmpty)
     }
+
+    /// The background task is about to expire: the pending restore runs before the task ends.
+    func testAnExpiringBackgroundTaskRunsThePendingRestoreFirst() {
+        let delayer = TimerBrightnessDelayer()
+        var ran = 0
+        delayer.after(60) { ran += 1 }
+        delayer.expire()
+        XCTAssertEqual(ran, 1)
+        delayer.expire()
+        XCTAssertEqual(ran, 1, "the work runs once")
+    }
 }

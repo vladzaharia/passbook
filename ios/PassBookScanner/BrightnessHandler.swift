@@ -54,29 +54,45 @@ final class TimerBrightnessTicker: BrightnessTicking {
 @MainActor
 final class TimerBrightnessDelayer: BrightnessDelaying {
     private var timer: Timer?
+    private var work: (@MainActor () -> Void)?
     private var task = UIBackgroundTaskIdentifier.invalid
 
     /// The debounce holds a background task, so a resign that goes straight to the background still gets to run it.
     func after(_ seconds: TimeInterval, _ work: @escaping @MainActor () -> Void) {
         cancel()
+        self.work = work
         task = UIApplication.shared.beginBackgroundTask(withName: "brightness.restore") { [weak self] in
-            MainActor.assumeIsolated { self?.cancel() }
+            MainActor.assumeIsolated { self?.expire() }
         }
         let timer = Timer(timeInterval: seconds, repeats: false) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.cancel()
-                work()
-            }
+            MainActor.assumeIsolated { self?.expire() }
         }
         RunLoop.main.add(timer, forMode: .common)
         self.timer = timer
     }
 
+    /// The timer fired, or the system is about to suspend the task: run the restore first, then give the task back.
+    func expire() {
+        let pending = work
+        cancel()
+        pending?()
+    }
+
     func cancel() {
         timer?.invalidate()
         timer = nil
+        work = nil
+        endTask()
+    }
+
+    private func endTask() {
         if task != .invalid { UIApplication.shared.endBackgroundTask(task) }
         task = .invalid
+    }
+
+    deinit {
+        let leftover = task
+        if leftover != .invalid { Task { @MainActor in UIApplication.shared.endBackgroundTask(leftover) } }
     }
 }
 
