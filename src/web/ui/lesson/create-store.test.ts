@@ -231,6 +231,35 @@ describe('entity checks', () => {
     store.stop();
   });
 
+  it('a refused mark does not pass the step; the next look tries again and passes', async () => {
+    html(visible('make'));
+    const failed: unknown[] = [];
+    let refuse = true;
+    deps.onMade = async (_id, mark) => {
+      made.push(mark);
+      if (refuse) throw new Error('refused');
+    };
+    deps.onMarkFailed = (_id, err) => void failed.push(err);
+    const store = createLessonStore(deps);
+    store.start(def, { resume: { step: 2, chapter: 0, version: 2, context: null } });
+    rows = [{ id: 't1', name: 'Gym' }];
+    const mutate = () =>
+      qc
+        .getMutationCache()
+        .build(qc, { mutationFn: async () => 'ok' })
+        .execute(undefined);
+    await mutate();
+    await tick(130);
+    expect(failed).toHaveLength(1);
+    expect(store.getSnapshot()?.phase).toBe('step');
+    refuse = false;
+    await mutate();
+    await tick(130);
+    expect(made).toHaveLength(2);
+    expect(store.getSnapshot()?.phase).toBe('passed');
+    store.stop();
+  });
+
   it('a kind with no adapter or no scope reads as no rows', () => {
     html(visible('make'));
     deps.scope = () => null;

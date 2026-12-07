@@ -22,6 +22,7 @@ import type { RouteRef } from './machine.ts';
 import { LessonPanel } from './panel.tsx';
 import { discardMade, keepMade, makeKit, markMade } from './practice-api.ts';
 import { useSetLessonProgress } from './progress.ts';
+import { beginLesson } from './start-stamp.ts';
 
 export interface LessonRequest {
   lessonId: string;
@@ -167,8 +168,11 @@ export function LessonRuntime({
         },
         onMade: (id, mark) => {
           const org = latest.current.orgId;
-          if (org)
-            markMade(org, id, mark.kind, mark.id).catch((err) => warn('lessons.mark_failed', err));
+          return org ? markMade(org, id, mark.kind, mark.id) : Promise.resolve();
+        },
+        onMarkFailed: (_id, err) => {
+          warn('lessons.mark_failed', err);
+          if (alive) toast.error(err, REHEARSAL_COPY.markFailed);
         },
         onKeep: (id) => {
           const org = latest.current.orgId;
@@ -206,6 +210,7 @@ export function LessonRuntime({
         resume: () => eng?.actions.resume(),
       };
       setEngine(eng);
+      beginLesson(def.id, request.resume !== undefined);
       eng.start(def, { context: request.context, resume: request.resume });
       if (window.matchMedia?.(PHONE).matches) eng.actions.setCollapsed(true);
     })();

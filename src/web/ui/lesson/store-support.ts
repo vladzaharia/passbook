@@ -30,8 +30,10 @@ export interface StoreDeps {
   navigate?(to: RouteRef): void;
   /** Show me: the v1 ring on the control. */
   spotlight?(els: HTMLElement[]): void;
-  /** A row a check marked; the lesson keeps it as "made". */
-  onMade?(lessonId: string, mark: Mark): void;
+  /** A row a check marked; the lesson keeps it as "made". The step passes once this resolves. */
+  onMade?(lessonId: string, mark: Mark): void | Promise<void>;
+  /** The server refused or lost a mark: the step stays current and the check tries again. */
+  onMarkFailed?(lessonId: string, err: unknown): void;
   onKeep?(lessonId: string): void;
   onDiscard?(lessonId: string): void;
   onStartNext?(lessonId: string, nextId: string | null): void;

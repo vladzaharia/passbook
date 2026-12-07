@@ -217,6 +217,51 @@ describe('LessonRuntime', () => {
     expect(h.toast.success).toHaveBeenCalledWith('Discarded 1 item');
   });
 
+  it('hands the mark promise to the store, and toasts when the server refuses', async () => {
+    h.api.markMade.mockRejectedValue(new Error('no'));
+    mount();
+    await flush();
+    const mark = { name: 'x', kind: 'pass', id: 'p1' };
+    await expect(dep('onMade')('rehearsal-sample', mark)).rejects.toThrow('no');
+    dep('onMarkFailed')('rehearsal-sample', new Error('no'));
+    expect(h.toast.error).toHaveBeenCalledWith(
+      expect.any(Error),
+      'Could not save that step. Try again',
+    );
+  });
+
+  it('stamps a new start, and a resume reads the stamp or admits all', async () => {
+    localStorage.clear();
+    const { lessonStart } = await import('./start-stamp.ts');
+    const before = Date.now();
+    mount();
+    await flush();
+    const stamp = lessonStart();
+    expect(stamp).toBeGreaterThan(0);
+    expect(stamp).toBeLessThanOrEqual(before);
+    mount({
+      request: {
+        lessonId: 'rehearsal-sample',
+        context: null,
+        nonce: 2,
+        resume: { step: 1, chapter: 0, version: 1, context: null },
+      },
+    });
+    await flush();
+    expect(lessonStart()).toBe(stamp);
+    localStorage.clear();
+    mount({
+      request: {
+        lessonId: 'rehearsal-sample',
+        context: null,
+        nonce: 3,
+        resume: { step: 1, chapter: 0, version: 1, context: null },
+      },
+    });
+    await flush();
+    expect(lessonStart()).toBe(0);
+  });
+
   it('says so when a discard leaves items behind', async () => {
     h.api.discardMade.mockResolvedValue({
       discarded: 0,

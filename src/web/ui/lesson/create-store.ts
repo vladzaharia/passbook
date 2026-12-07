@@ -107,10 +107,34 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
     emit();
   }
 
-  function remember(marks: readonly Mark[], snap: Snapshot) {
+  /** Marks being stored; the step passes only when the server has them. */
+  let marking = false;
+
+  /** True when the step may pass now; false while a mark is stored or after the server refused it. */
+  function remember(marks: readonly Mark[], snap: Snapshot): boolean {
+    if (marking) return false;
+    const before = made;
     const next = rememberMarks(made, marks, snap);
     made = next.made;
-    for (const mark of next.added) if (def) deps.onMade?.(def.id, mark);
+    if (!def || next.added.length === 0) return true;
+    const lessonId = def.id;
+    const at = state;
+    marking = true;
+    void Promise.all(next.added.map((m) => deps.onMade?.(lessonId, m))).then(
+      () => {
+        marking = false;
+        if (def?.id === lessonId && state === at) {
+          dispatch({ type: 'passed' });
+          settle();
+        }
+      },
+      (err) => {
+        marking = false;
+        made = before;
+        deps.onMarkFailed?.(lessonId, err);
+      },
+    );
+    return false;
   }
 
   /** One look at the page for the current phase. */
@@ -126,8 +150,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
       const snap = buildSnapshot(deps, root, { check, context, made, clicked, next: pressedNext });
       const verdict = evaluate(check, snap);
       if (verdict.ok) {
-        remember(verdict.marks, snap);
-        dispatch({ type: 'passed' });
+        if (remember(verdict.marks, snap)) dispatch({ type: 'passed' });
       } else {
         reanchor = afterClick(state.anchor, reanchor, here, clicked.has(current.target));
         if (wandered(current, [state.anchor, reanchor], here))
