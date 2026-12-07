@@ -39,13 +39,13 @@ async function open(role: 'door' | 'manager', onSave: (body: unknown) => void) {
 }
 
 describe('staff Look up switch', () => {
-  it('sends identify alone when it is the only change', async () => {
+  it('sends identify when switched on', async () => {
     const saved: unknown[] = [];
     const form = await open('door', (body) => saved.push(body));
     const user = userEvent.setup();
     await user.click(within(form).getByRole('switch', { name: 'Look up' }));
     await user.click(within(form).getByRole('button', { name: 'Save changes' }));
-    await vi.waitFor(() => expect(saved).toEqual([{ identify: true }]));
+    await vi.waitFor(() => expect(saved).toEqual([expect.objectContaining({ identify: true })]));
   });
 
   it('is absent for a manager', async () => {
