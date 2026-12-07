@@ -217,3 +217,8 @@ export const pendingInvitationId = (db: D1Database, orgId: string, email: string
        AND accepted_at IS NULL AND expires_at > ?`,
     [orgId, email, now],
   );
+
+export async function orgName(db: D1Database, orgId: string): Promise<string | null> {
+  const row = await first<{ name: string }>(db, 'SELECT name FROM orgs WHERE id = ?', [orgId]);
+  return row?.name ?? null;
+}

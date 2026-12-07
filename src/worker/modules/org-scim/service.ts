@@ -19,13 +19,13 @@ import { endMembership, inviteUnmailed, uninvite } from './repo-grants.ts';
 
 const DEFAULT_ROLES = JSON.stringify(['read_only']);
 
-const audit = (orgId: string, action: string, targetType: string, targetId: string) => ({
-  orgId,
+const audit = (caller: ScimCaller, action: string, targetType: string, targetId: string) => ({
+  orgId: caller.orgId,
   actorType: 'system' as const,
   action,
   targetType,
   targetId,
-  detail: { via: 'scim' },
+  detail: { via: 'scim', tokenId: caller.tokenId },
 });
 
 async function invite(ctx: ServiceContext, caller: ScimCaller, email: string): Promise<void> {
@@ -42,7 +42,7 @@ async function invite(ctx: ServiceContext, caller: ScimCaller, email: string): P
       now,
       expires: now + INVITATION_TTL,
     },
-    audit(caller.orgId, 'org_invitation.create', 'org_invitation', id),
+    audit(caller, 'org_invitation.create', 'org_invitation', id),
   );
 }
 
@@ -68,7 +68,7 @@ async function removePerson(ctx: ServiceContext, caller: ScimCaller, email: stri
     if ((JSON.parse(member.roles) as string[]).includes('org_admin')) {
       await recordAudit(
         ctx,
-        audit(caller.orgId, 'org_membership.scim_refused', 'org_membership', member.id),
+        audit(caller, 'org_membership.scim_refused', 'org_membership', member.id),
       );
       throw new ConflictError(
         'This member is an org admin. Remove them in the Console.',
@@ -79,7 +79,7 @@ async function removePerson(ctx: ServiceContext, caller: ScimCaller, email: stri
       ctx,
       caller,
       member.id,
-      audit(caller.orgId, 'org_membership.revoke', 'org_membership', member.id),
+      audit(caller, 'org_membership.revoke', 'org_membership', member.id),
     );
   }
   const pending = await repo.pendingInvitationId(db, caller.orgId, email, ctx.clock.now());
@@ -88,7 +88,7 @@ async function removePerson(ctx: ServiceContext, caller: ScimCaller, email: stri
       ctx,
       caller,
       pending.id,
-      audit(caller.orgId, 'org_invitation.revoke', 'org_invitation', pending.id),
+      audit(caller, 'org_invitation.revoke', 'org_invitation', pending.id),
     );
   if (member)
     await endCliTokensOf(ctx, { userId: member.user_id, orgId: caller.orgId }, 'membership_ended');

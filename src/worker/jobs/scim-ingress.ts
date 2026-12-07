@@ -8,13 +8,15 @@ declare const verified: unique symbol;
 export interface ScimCaller {
   readonly [verified]: true;
   readonly orgId: string;
+  /** The id of the token that was verified; every audit row of the request names it. */
+  readonly tokenId: string;
 }
 
 const minted = new WeakSet<object>();
 
 /** Called by the bearer check of `modules/org-scim/auth.ts` and nothing else (import allowlist). */
-export function mintScimCaller(orgId: string): ScimCaller {
-  const token = Object.freeze({ orgId });
+export function mintScimCaller(orgId: string, tokenId: string): ScimCaller {
+  const token = Object.freeze({ orgId, tokenId });
   minted.add(token);
   return token as unknown as ScimCaller;
 }

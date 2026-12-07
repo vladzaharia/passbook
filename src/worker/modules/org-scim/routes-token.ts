@@ -8,6 +8,7 @@ import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { requestActor } from '../audit/http.ts';
+import { isPersonalOrg } from '../orgs/repo-personal.ts';
 import { authOf, tenantAuthorityOf } from '../passes/http.ts';
 import { mintOrgScimToken, revokeOrgScimToken } from './token-service.ts';
 
@@ -26,6 +27,11 @@ async function liveOrgAdmin(c: Parameters<typeof authOf>[0], orgId: string) {
     throw new ForbiddenError(
       'Only a signed-in person can manage the team sync token.',
       'SCIM_TOKEN_HUMAN_ONLY',
+    );
+  if (await isPersonalOrg(serviceContext(c).env.DB, orgId))
+    throw new ForbiddenError(
+      'Team sync is not available for a personal organization.',
+      'SCIM_PERSONAL_ORG',
     );
   const authority = await tenantAuthorityOf(serviceContext(c), auth, orgId, 'org:manage');
   if (authority.mode !== 'live') throw new ForbiddenError('Team sync works in Live mode only.');

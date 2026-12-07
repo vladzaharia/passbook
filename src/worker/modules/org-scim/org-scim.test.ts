@@ -282,6 +282,12 @@ describe('org SCIM users', () => {
       [t.org.id],
     );
     expect(refused.length).toBeGreaterThanOrEqual(1);
+    const row = await first<{ detail: string }>(
+      env.DB,
+      "SELECT detail FROM audit_log WHERE org_id = ? AND action = 'org_membership.scim_refused'",
+      [t.org.id],
+    );
+    expect(row?.detail).toContain('tokenId');
   });
 
   it('removes a leaver known by a secondary verified address, even when disabled', async () => {

@@ -7,6 +7,7 @@ import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
 import * as repo from './repo.ts';
+import { mailScimTokenChange } from './token-notice.ts';
 
 const entry = (actor: Actor, orgId: string, action: string, id: string, tokenId = id) => ({
   ...auditActor(actor),
@@ -41,6 +42,7 @@ export async function mintOrgScimToken(
     { id, orgId, hash: await sha256Hex(token), envelope, by: actor.id ?? 'system', now },
     entry(actor, orgId, 'org_scim_token.mint', id),
   );
+  await mailScimTokenChange(ctx, orgId, 'made');
   return { token, baseUrl: `${origin}/scim/orgs/${orgId}/v2`, createdAt: now };
 }
 
@@ -51,10 +53,12 @@ export async function revokeOrgScimToken(
   orgId: string,
 ): Promise<boolean> {
   const live = await repo.liveTokenId(ctx.env.DB, orgId);
-  return repo.revokeToken(
+  const revoked = await repo.revokeToken(
     ctx,
     orgId,
     ctx.clock.now(),
     entry(actor, orgId, 'org_scim_token.revoke', orgId, live ?? orgId),
   );
+  if (revoked) await mailScimTokenChange(ctx, orgId, 'revoked');
+  return revoked;
 }

@@ -57,6 +57,6 @@ export const orgScimAuth = createMiddleware<AppBindings>(async (c, next) => {
       c.var.log.warn('org_scim.touch_failed', { code: 'SCIM_TOUCH_FAILED' });
     });
   }
-  c.set('scimCaller', mintScimCaller(row.org_id));
+  c.set('scimCaller', mintScimCaller(row.org_id, row.id));
   await next();
 });

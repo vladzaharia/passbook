@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fakeAuth, fixtures, makeEnv, makeOrg, makeUser } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { ManualClock } from '../../platform/clock.ts';
@@ -142,5 +142,29 @@ describe('org SCIM token routes', () => {
       [t.org.id],
     );
     expect(rev?.detail).toContain('tokenId');
+  });
+
+  it('mails the org admins on mint and revoke, never with the token', async () => {
+    const send = vi.fn().mockResolvedValue({ messageId: 'm1' });
+    (env as unknown as { EMAIL: unknown }).EMAIL = { send };
+    const t = await team();
+    const admin = await orgAdmin(t, clock.now());
+    send.mockClear();
+    const res = await call(t.org.id, admin);
+    const { token } = (await res.json()) as { token: string };
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(send.mock.calls[0])).not.toContain(token);
+    expect((await call(t.org.id, admin, 'DELETE')).status).toBe(200);
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it('refuses a personal org with SCIM_PERSONAL_ORG', async () => {
+    const t = await team();
+    const owner = await makeUser(t.f);
+    const personal = await makeOrg(t.f, { personalUserId: owner.id });
+    const session = fake.session({ userId: owner.id, roles: ['user'], authTime: clock.now() });
+    const res = await call(personal.id, session);
+    expect(res.status, await res.clone().text()).toBe(403);
+    expect(((await res.json()) as { code: string }).code).toBe('SCIM_PERSONAL_ORG');
   });
 });
