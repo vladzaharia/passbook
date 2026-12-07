@@ -1,6 +1,7 @@
 import type { PassJson } from '../../../passkit/types.ts';
 import type { Envelope } from '../../platform/crypto.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { stripStored } from '../passes/stored-pass-json.ts';
 
 export type GoogleMessageState =
   | 'pending'
@@ -138,7 +139,7 @@ const MAX_MIDDLE = 19;
 
 /**
  * `[base, ...stored versions strictly between, target]`, read by exact version. More than 19 in between: the base
- * and the target only. Null when the base row or the target row is missing (purged, or a metadata-only bump).
+ * and the target only. The placeholder is stripped from every version, so a message never carries it. Null when the base row or the target row is missing (purged, or a metadata-only bump).
  */
 export async function readPassVersionRange(
   db: D1Database,
@@ -164,7 +165,9 @@ export async function readPassVersionRange(
   );
   const rows = middle.length > MAX_MIDDLE ? [] : middle;
   try {
-    return [baseRow, ...rows, targetRow].map((r) => JSON.parse(r.pass_json) as PassJson);
+    return [baseRow, ...rows, targetRow].map((r) =>
+      stripStored(JSON.parse(r.pass_json) as PassJson),
+    );
   } catch {
     return null;
   }

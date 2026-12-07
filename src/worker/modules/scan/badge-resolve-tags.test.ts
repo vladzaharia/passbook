@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { makeUser } from '../../../../test/helpers/index.ts';
 import { formatRollingCode } from '../../../shared/rolling-code.ts';
-import { first, run } from '../../platform/db.ts';
+import { run } from '../../platform/db.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { nextUid, type ResolveKit, resolveKit, tagRead } from './badge-resolve-test-fixtures.ts';
 import { enrolledSunTag, sunKeyset, sunTap } from './sun-test-fixtures.ts';
@@ -196,14 +196,8 @@ describe('pass state and order', () => {
     await startScanCredentialTransfer(bk.kit, pass.id);
     expect(await bk.resolve(codeOf(pass))).toEqual(refused('not_found'));
     // The transfer rotates the scan code: the current one finds no active link.
-    const row = await first<{ scan_code: string }>(
-      bk.db,
-      'SELECT scan_code FROM passes WHERE id = ?',
-      [pass.id],
-    );
-    expect(await bk.resolve({ code: row?.scan_code ?? '', method: 'camera' })).toEqual(
-      refused('not_linked'),
-    );
+    const current = await bk.kit.codeOf(pass.id);
+    expect(await bk.resolve({ code: current, method: 'camera' })).toEqual(refused('not_linked'));
   });
 
   it('a pass whose template is deleted is inactive', async () => {

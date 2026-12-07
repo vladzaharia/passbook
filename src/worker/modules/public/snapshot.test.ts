@@ -22,6 +22,7 @@ import { ICON_PNG, type Kit, setupKit, TINY_PNG } from '../passes/pass-test-fixt
 import type { Pass } from '../passes/repo.ts';
 import { memberPhoto } from '../passes/repo-member-photo.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
+import { revealedCode } from '../scan/scan-code-test-fixtures.ts';
 import { makePng } from '../templates/package/fixtures.ts';
 import { setupWalletOfferKit } from '../wallet-providers/offers-test-fixtures.ts';
 import { setWalletProvidersEnabledForTest } from '../wallet-providers/provider-policy.ts';
@@ -285,7 +286,7 @@ describe('public pass snapshots', () => {
     {
       name: 'a stale captured scan code',
       change: async (pass: Pass) => {
-        pass.scanCode = null;
+        pass.scanCodeDigest = null;
       },
     },
   ])(
@@ -448,7 +449,7 @@ describe('public credential transfer fence', () => {
     expect(await linkToken(kit.env, fresh)).toBe(pendingToken);
     expect(fresh.ownerUserId).toBe(nextOwner.id);
     expect(fresh.serial).not.toBe(pass.serial);
-    expect(fresh.scanCode).not.toBe(pass.scanCode);
+    expect(fresh.scanCodeDigest).not.toBe(pass.scanCodeDigest);
     // START really advanced the persisted generation. Isolate that dimension from the other
     // transfer changes by holding the fresh row's token, owner and artifact fixed.
     expect(fresh.credentialGeneration).toBe(pass.credentialGeneration + 1);
@@ -466,7 +467,9 @@ describe('public credential transfer fence', () => {
     await expect(capturePassSnapshot(kit.ctx, pass)).rejects.toMatchObject({ status: 404 });
     await expect(passImages(kit.ctx, pass)).rejects.toMatchObject({ status: 404 });
     await expect(presentationForPass(kit.ctx, pass)).rejects.toMatchObject({ status: 404 });
-    expect((await presentationForPass(kit.ctx, fresh)).barcode?.message).toBe(fresh.scanCode);
+    expect((await presentationForPass(kit.ctx, fresh)).barcode?.message).toBe(
+      await revealedCode(kit, fresh.id, fresh.orgId),
+    );
     expect((await passForToken(kit.ctx, await linkToken(kit.env, fresh))).id).toBe(pass.id);
     const images = await passImages(kit.ctx, fresh);
     expect(images.length).toBeGreaterThan(0);

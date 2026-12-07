@@ -3,6 +3,7 @@ import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
 import { type BadgePolicy, BadgeReadSchema } from '../../../shared/contracts/scan-badges.ts';
 import { classifyRollingRead } from '../../../shared/rolling-code.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { scanCodeDigest } from '../passes/scan-code-at-rest.ts';
 import { printCodeRefs } from '../prints/codes.ts';
 import { type BadgeCommit, type BadgeSunUse, badgeCommit } from './badge-commit.ts';
 import { passActive } from './badge-pass-active.ts';
@@ -100,7 +101,12 @@ async function codeTarget(
   const clean = cleanCode(raw);
   const key = codeKeyOf(clean);
   if (key) {
-    const facts = await badgePassByScanCode(ctx.env.DB, scope.orgId, scope.mode, key);
+    const facts = await badgePassByScanCode(
+      ctx.env.DB,
+      scope.orgId,
+      scope.mode,
+      await scanCodeDigest(key),
+    );
     if (!facts) return notAccepted('not_found');
     // The live code is the credential of a rolling pass: its static scan code signs no one in (BL12b).
     if (await passRollingOn(ctx.env.DB, scope.orgId, scope.mode, facts.id)) {

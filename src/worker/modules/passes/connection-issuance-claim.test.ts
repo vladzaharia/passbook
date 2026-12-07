@@ -347,7 +347,7 @@ describe('retained webhook issuance claim', () => {
         ownerUserId: pass.ownerUserId,
         serial: pass.serial,
         authToken: pass.authToken,
-        scanCode: pass.scanCode,
+        scanCodeDigest: pass.scanCodeDigest,
         version: pass.version,
         linkGeneration: pass.linkGeneration,
         credentialGeneration: pass.credentialGeneration,
