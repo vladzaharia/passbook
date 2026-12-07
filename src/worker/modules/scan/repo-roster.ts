@@ -61,9 +61,8 @@ export const rosterPage = (
             EXISTS (SELECT 1 FROM scan_gates g
                     WHERE g.pass_id = p.id AND g.kind = 'check_in' AND g.state IN ('in', 'used')
                       AND g.scope IN (SELECT value FROM json_each(?))) AS inside,
-            (SELECT json_extract(tv.manifest, '$.scan.acceptedCodes') FROM templates t
-               JOIN template_versions tv ON tv.template_id = t.id AND tv.version = t.active_version
-              WHERE t.id = p.template_id) AS template_codes,
+            (SELECT json_extract(tv.manifest, '$.scan.acceptedCodes') FROM template_versions tv
+              WHERE tv.template_id = p.template_id AND tv.version = p.template_version) AS template_codes,
             (SELECT json_extract(ci.rules, '$.acceptedCodes') FROM pass_check_in ci WHERE ci.pass_id = p.id) AS pass_codes
      FROM passes p
      WHERE p.org_id = ? AND p.mode = ? AND p.id > ?
