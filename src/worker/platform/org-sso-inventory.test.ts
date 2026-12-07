@@ -58,7 +58,6 @@ it('lists every session route that declares nothing, and only those', () => {
   const found = [
     ...new Set(statuses.filter((s) => s.status === 'undecided').map((s) => s.key)),
   ].sort();
-  console.log('UNDECIDED_LIST', JSON.stringify(found));
   expect(found).toEqual([...ORG_SSO_UNDECIDED].sort());
 });
 

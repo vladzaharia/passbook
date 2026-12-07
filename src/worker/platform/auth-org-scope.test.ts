@@ -5,9 +5,10 @@ import { fakeAuth, fixtures, makeEnv, makeOrg, makeUser } from '../../../test/he
 import { createApp } from '../app.ts';
 import { getOrgAccess, requireOrgCapability } from '../modules/orgs/access.ts';
 import { tenantAuthorityOf } from '../modules/passes/http.ts';
-import { assertOrgAccess, assertWorkbenchOrg } from './auth.ts';
+import { assertOrgAccess } from './auth.ts';
 import { assertScopeOrg, orgSsoOf, orgSsoUnchecked } from './auth-org-scope.ts';
 import type { SessionAuth } from './auth-types.ts';
+import { assertWorkbenchOrg } from './auth-workbench.ts';
 import { ManualClock } from './clock.ts';
 import { run } from './db.ts';
 import type { AppEnv } from './env.ts';
