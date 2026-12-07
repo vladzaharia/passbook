@@ -47,7 +47,7 @@
       "operationId": "rehearsal.postPracticeItems",
       "op": "POST /api/v1/practice/items",
       "change": "new operation",
-      "note": "Marks something made during a lesson as practice, so it can be discarded. Answers 409 PRACTICE_LESSON_NOT_STAMPED when the lesson has no start time, and 409 PRACTICE_LIVE for a template Live passes use."
+      "note": "Marks something made during a lesson as practice. 409 PRACTICE_LESSON_NOT_STAMPED: lesson not started; 409 PRACTICE_LIVE: a template Live passes use."
     },
     {
       "key": "POST /api/v1/practice/keep new operation",
