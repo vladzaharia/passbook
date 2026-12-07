@@ -1,6 +1,7 @@
 import {
   Archive,
   ArrowLeftRight,
+  BellRing,
   BookOpen,
   Building2,
   Cable,
@@ -49,6 +50,7 @@ export const GUIDE_ICONS: Record<string, LucideIcon> = {
   'links-and-external-ids': Link2,
   'partner-apps': Puzzle,
   'go-live': Rocket,
+  'status-notices': BellRing,
 };
 
 export const guideIcon = (id: string): LucideIcon => GUIDE_ICONS[id] ?? BookOpen;

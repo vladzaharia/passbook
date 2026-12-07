@@ -11,6 +11,7 @@ import { nextToConfirm, rollOrder } from '../floor/floor-model.ts';
 import { RollCallStrip } from '../floor/roll-call-cards.tsx';
 import type { useFloor } from '../floor/use-floor.ts';
 import type { useRollMarks } from '../floor/use-roll-marks.ts';
+import { LookPane } from '../look-up/look-pane.tsx';
 import { passIdOf, type RecordContext, RecordPass, RecordScan } from '../record/record.tsx';
 import { RecordPreview } from '../record/record-preview.tsx';
 import type { useOperator } from '../use-operator.ts';
@@ -90,6 +91,21 @@ export function RecordSlot({
       </p>
     );
   }
+  if (op.look.view) {
+    return (
+      <LookPane
+        view={op.look.view}
+        suggestions={session.noteSuggestions ?? []}
+        online={state.online}
+        api={ctx.api}
+        runtime={ctx.runtime}
+        timeZone={timeZone}
+        keys={!op.touch}
+        recordKeys={op.recordKeys}
+        onCheckIn={op.look.checkIn}
+      />
+    );
+  }
   if (op.record?.kind === 'pass' && op.record.from === 'preview') {
     const row = op.previewRow;
     return row ? (
@@ -97,7 +113,11 @@ export function RecordSlot({
         row={row}
         timeZone={timeZone}
         onOpen={() => op.open(row.passId, 'search')}
-        onCheckIn={() => op.open(row.passId, 'search', { run: 'primary-if-check-in' })}
+        onCheckIn={
+          op.look.mode === 'identify'
+            ? undefined
+            : () => op.open(row.passId, 'search', { run: 'primary-if-check-in' })
+        }
       />
     ) : null;
   }
@@ -130,6 +150,7 @@ export function RecordSlot({
         chip,
         now: op.clock,
         timeZone,
+        looked: op.look.log.length,
       }}
       learned={learned}
       onOpen={(item) => item.passId && op.open(item.passId, 'activity')}

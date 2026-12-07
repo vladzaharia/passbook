@@ -10,12 +10,48 @@
       ]
     },
     {
-      "code": "ACCESS_MAIL_UNAVAILABLE",
+      "code": "ACCESS_REQUEST_EXISTS",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "access-requests"
+      ]
+    },
+    {
+      "code": "ACCESS_REQUEST_NOT_DECLINED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "access-requests"
+      ]
+    },
+    {
+      "code": "ACCESS_REQUEST_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "access-requests"
+      ]
+    },
+    {
+      "code": "ACCESS_REQUEST_NOT_PENDING",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "access-requests"
+      ]
+    },
+    {
+      "code": "ACCESS_STORE_UNAVAILABLE",
       "statuses": [
         503
       ],
       "modules": [
-        "marketing"
+        "access-requests"
       ]
     },
     {
@@ -4614,9 +4650,81 @@
       ]
     },
     {
+      "code": "INCIDENT_AUDIENCE_FIXED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "INCIDENT_EDIT_CLOSED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "INCIDENT_NAMES_ORG",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
       "code": "INCIDENT_NOT_FOUND",
       "statuses": [
         404
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "INCIDENT_RESOLVED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "INCIDENT_TARGETS_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "INCIDENT_UPDATES_FULL",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "INCIDENT_UPDATE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "INCIDENT_WITHDRAWN",
+      "statuses": [
+        409
       ],
       "modules": [
         "status"
@@ -4682,6 +4790,7 @@
         "operations",
         "retention",
         "scan",
+        "status",
         "templates",
         "webhooks"
       ]
@@ -5087,6 +5196,15 @@
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "KIOSK_REFUSAL_NOT_OVERRIDABLE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "kiosk"
       ]
     },
     {
@@ -5592,6 +5710,33 @@
       ]
     },
     {
+      "code": "NOTICE_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "NOTICE_NOT_DISMISSABLE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "NOTICE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
       "code": "NOT_A_CAPTURE_ENDPOINT",
       "statuses": [
         409
@@ -6007,7 +6152,8 @@
     {
       "code": "ORG_NOT_FOUND",
       "statuses": [
-        404
+        404,
+        422
       ],
       "modules": [
         "api-keys",
@@ -6028,6 +6174,7 @@
         "scan",
         "scan-agreements",
         "settings",
+        "status",
         "templates",
         "usage",
         "wallet-providers",
@@ -8783,7 +8930,17 @@
         401
       ],
       "modules": [
-        "idp"
+        "idp",
+        "org-scim"
+      ]
+    },
+    {
+      "code": "SCIM_IMMUTABLE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "org-scim"
       ]
     },
     {
@@ -8792,7 +8949,62 @@
         400
       ],
       "modules": [
-        "idp"
+        "idp",
+        "org-scim"
+      ]
+    },
+    {
+      "code": "SCIM_INVALID_FILTER",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "org-scim"
+      ]
+    },
+    {
+      "code": "SCIM_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "org-scim"
+      ]
+    },
+    {
+      "code": "SCIM_PERSONAL_ORG",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "org-scim"
+      ]
+    },
+    {
+      "code": "SCIM_PROTECTED_MEMBER",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "org-scim"
+      ]
+    },
+    {
+      "code": "SCIM_TOKEN_HUMAN_ONLY",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "org-scim"
+      ]
+    },
+    {
+      "code": "SCIM_UNIQUENESS",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "org-scim"
       ]
     },
     {

@@ -1,7 +1,6 @@
 import type { Grant } from '../../platform/authority.ts';
-import { not } from '../../platform/authority-cond.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { type commitConditions, credentialFacts } from './act-check-in-facts.ts';
+import { type commitConditions, credentialFacts, heldReasons } from './act-check-in-facts.ts';
 import type { OccupancyCommit } from './act-check-in-occupancy.ts';
 import type { HeldVariant } from './act-check-in-statements.ts';
 import type { ActRequest } from './act-claim.ts';
@@ -13,7 +12,6 @@ import type { Candidate } from './repo-lookup.ts';
 import { effectiveReleaseCheck, type SpecHold } from './repo-scan-checks.ts';
 import type { Found } from './resolve.ts';
 import { capacityOpen, type ScanApprover, scanWriteGrant } from './scan-write-grant.ts';
-import { allOf } from './scan-write-statements.ts';
 
 type Access = NonNullable<Found['access']>;
 
@@ -88,12 +86,7 @@ export function heldWhy(
   admitted: ReturnType<typeof commitConditions>,
   capacity: ReturnType<typeof capacityOf>,
   occ: OccupancyCommit | null,
+  capSource: 'gate' | 'entry',
 ): Omit<HeldVariant, 'variant'>[] {
-  return [
-    ...(admitted.conds.length
-      ? [{ reason: admitted.reason, when: [not(allOf(admitted.conds))], admit: true }]
-      : []),
-    ...(capacity ? [{ reason: 'capacity_full' as const, when: [not(capacity)] }] : []),
-    ...(occ?.holds.map(({ holds, ...h }) => ({ ...h, when: [not(holds)] })) ?? []),
-  ];
+  return heldReasons(admitted, capacity, occ?.holds ?? [], capSource);
 }

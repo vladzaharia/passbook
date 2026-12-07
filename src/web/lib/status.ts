@@ -317,6 +317,7 @@ export const SIGN_IN_METHOD: Record<SignInMethod, string> = {
   oidc: 'Polaris ID',
   magic_link: 'Email link',
   breakglass: 'Break-glass',
+  org_sso: 'Org sign-on',
 };
 export const signInMethodLabel = (key: string): string =>
   SIGN_IN_METHOD[key as SignInMethod] ?? humanizeStatus(key);

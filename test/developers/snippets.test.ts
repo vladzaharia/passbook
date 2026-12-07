@@ -86,6 +86,9 @@ const LIVE_ONLY = new Map([
   ['pass-imports.deletePassImportsMappings', 'MODE_LIVE_REQUIRED'],
   ['pass-setup.patchOrgsByOrgIdPassSetup', 'MODE_LIVE_REQUIRED'],
   ['pass-setup.postOrgsByOrgIdBrandAssets', 'MODE_LIVE_REQUIRED'],
+  // The team sync token is for a signed-in person, never an API key.
+  ['orgs.postOrgScimToken', 'SCIM_TOKEN_HUMAN_ONLY'],
+  ['orgs.deleteOrgScimToken', 'SCIM_TOKEN_HUMAN_ONLY'],
 ]);
 
 /** Google and Samsung ship dark: the reissue route answers WALLET_PROVIDER_DISABLED until a provider is released. */
