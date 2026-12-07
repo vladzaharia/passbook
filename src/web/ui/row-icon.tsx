@@ -22,6 +22,7 @@ export function RowIcon({ icon, label, mono, className }: RowIconProps) {
     <span
       data-row-icon={icon}
       data-area={found.area}
+      data-brand={found.brand}
       style={{ '--row-accent': AREA_ACCENTS[found.area] } as CSSProperties}
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
       className={cn('inline-flex size-5 shrink-0 [&>svg]:size-full', className)}
