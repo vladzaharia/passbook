@@ -38,6 +38,7 @@ export async function sunKeyset(
     mode?: 'live' | 'test';
     diversify?: boolean;
     perTag?: boolean;
+    pageKeying?: boolean;
     meta?: Uint8Array;
     file?: Uint8Array;
   } = {},
@@ -56,9 +57,18 @@ export async function sunKeyset(
   const now = kit.clock.now();
   await run(
     kit.env.DB,
-    `INSERT INTO nfc_tag_keysets (id, org_id, mode, name, slug, diversify, per_tag, created_at, created_by)
-     VALUES (?, ?, ?, 'Badges', ?, ?, ?, ?, 'test')`,
-    [keyset.id, orgId, mode, keyset.slug, keyset.diversify ? 1 : 0, keyset.perTag ? 1 : 0, now],
+    `INSERT INTO nfc_tag_keysets (id, org_id, mode, name, slug, diversify, per_tag, page_keying, created_at, created_by)
+     VALUES (?, ?, ?, 'Badges', ?, ?, ?, ?, ?, 'test')`,
+    [
+      keyset.id,
+      orgId,
+      mode,
+      keyset.slug,
+      keyset.diversify ? 1 : 0,
+      keyset.perTag ? 1 : 0,
+      options.pageKeying ? 1 : 0,
+      now,
+    ],
   );
   await addKeyVersion(kit, keyset, 1, keyset.meta, keyset.file);
   return keyset;

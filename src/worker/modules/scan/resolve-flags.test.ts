@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createDisplayFixture, SCAN_CODE } from './display-split-fixture.ts';
-import { activeFlags } from './resolve.ts';
+import { activeFlags } from './resolve-active-flags.ts';
 
 const { fixture, inputOf } = createDisplayFixture();
 

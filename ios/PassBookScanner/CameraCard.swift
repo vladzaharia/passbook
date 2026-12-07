@@ -5,7 +5,7 @@ enum CameraCard {
     @MainActor
     static func install(in view: UIView, onDismiss: @escaping () -> Void) -> UIView {
         let label = UILabel()
-        label.text = "Camera is off for PassBook Scanner."
+        label.text = "Camera is off for PassBook."
         label.font = UIFontMetrics(forTextStyle: .body).scaledFont(for: .systemFont(ofSize: 15))
         label.adjustsFontForContentSizeCategory = true
         label.numberOfLines = 0

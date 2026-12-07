@@ -22,6 +22,7 @@ const preset: KioskPreset = {
     hours: null,
     staffedHours: null,
     idle: { warnS: 20, resetS: 45 },
+    sound: false,
     help: { unstaffedText: 'Ask at the desk.' },
     walkIn: {
       fields: [
@@ -68,6 +69,7 @@ describe('kioskSettings', () => {
       walkIn: null,
       presetId: null,
       idle: { warnS: 20, resetS: 45 },
+      sound: false,
     });
   });
   it('lists the fields that are on, with the pass and agreements', () => {

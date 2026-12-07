@@ -276,6 +276,7 @@ export function Designer({
           ) : null}
           {phone || readOnly || !allows.save ? null : (
             <SaveBar
+              data-tour="dz-save"
               dirty={create ? created.made === null : dirty}
               saving={create ? created.saving : flow.saving}
               saveLabel={create ? 'Create template' : 'Save version'}

@@ -1,4 +1,4 @@
-# PassBook Reader 0.3.0
+# PassBook 0.3.0
 
 - Device mode: a dedicated staff device can lock itself to scanning, and a locked device moves to its server-attested replacement without an unlock.
 - NFC: Basic tag writes, external USB readers (ACS CCID), a wider tag read (ISO 15693, FeliCa), and the tag session and APDU relay. Before any keyed frame it checks a server-issued hold for the tag (`/api/v1`, UID re-read), and every frame is checked against the shared APDU allow-list.

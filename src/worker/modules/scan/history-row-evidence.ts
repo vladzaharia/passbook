@@ -1,6 +1,7 @@
 import type { TemplateManifest } from '../../../passkit/types.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { SCAN_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
 import {
   currentHistoryTitle,
   type HistoryManifest,
@@ -105,6 +106,7 @@ export function privateValues(
       raw.pass_download_token,
       raw.pass_web_service_url,
       raw.pass_scan_code,
+      SCAN_CODE_SENTINEL,
       raw.pass_external_id,
       raw.pass_holder_email,
     ].filter((value): value is string => typeof value === 'string' && value.length > 0);

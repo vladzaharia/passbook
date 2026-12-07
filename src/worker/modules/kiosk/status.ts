@@ -26,14 +26,16 @@ const median = (values: number[]): number | null => {
   );
 };
 
-function readerOf(raw: string | null) {
+function readerOf(ctx: ServiceContext, orgId: string, raw: string | null) {
   if (!raw) return null;
   try {
     const parsed = NfcReaderStatusSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : null;
+    if (parsed.success) return parsed.data;
   } catch {
-    return null;
+    // Falls through to the log below.
   }
+  ctx.log.warn('kiosk.status.reader_invalid', { orgId, code: 'KIOSK_STATUS_READER_INVALID' });
+  return null;
 }
 
 /** The live mirror of one kiosk and today's numbers, with the day in the session's zone. */
@@ -63,7 +65,7 @@ export async function kioskStatus(ctx: ServiceContext, session: ScanningSessionR
         ? { pct: row.battery_pct, charging: row.charging === 1 }
         : null,
     camera: row?.camera ?? null,
-    nfcReader: readerOf(row?.nfc_reader ?? null),
+    nfcReader: readerOf(ctx, orgId, row?.nfc_reader ?? null),
     today,
     help: {
       opened: help.length,

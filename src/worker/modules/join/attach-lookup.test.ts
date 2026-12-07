@@ -1,4 +1,5 @@
 // A joined card on a template with a desk lookup attaches on new credentials, or not at all.
+
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { revealToken } from '../../platform/capability-token.ts';
 import { first, run } from '../../platform/db.ts';
@@ -9,6 +10,7 @@ import { credentialReferences } from '../passes/credential-references.ts';
 import { tombstoneExists } from '../passes/repo-credential-transfer-read.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { lookupHashOf } from '../passes/scan-code.ts';
+import { revealedCode } from '../scan/scan-code-test-fixtures.ts';
 import { joinTemplate } from './join-test-fixtures.ts';
 import { BASE, type PublicKit, publicKit, turnstile, verdictOf } from './public-test-fixtures.ts';
 
@@ -66,7 +68,8 @@ suite('a joined card on a template with a generated desk lookup', true, (get) =>
     const email = address();
     const joiner = await join(t, email);
     const before = await getPass(t.kit.env.DB, joiner.passId);
-    if (!before?.scanCode) throw new Error('no joined pass');
+    if (!before) throw new Error('no joined pass');
+    const oldCode = await revealedCode(t.kit, joiner.passId);
     const oldLookup = String(before.personalization.cardNumber);
     expect(oldLookup).toMatch(/^\d{10}$/);
     const oldHash = await lookupHashOf(oldLookup);
@@ -74,12 +77,13 @@ suite('a joined card on a template with a generated desk lookup', true, (get) =>
     const { userId } = await signInMagicLink(ctx, email, sign);
 
     const after = await getPass(t.kit.env.DB, joiner.passId);
+    if (!after) throw new Error('no joined pass');
     expect(after?.ownerUserId).toBe(userId);
     const mine = await listMyPasses(ctx, userId, { limit: 20 });
     expect(mine.items.map((p) => p.id)).toEqual([joiner.passId]);
     expect(mine.reissueRequired).toEqual([]);
     // Every credential a second party could hold is new.
-    expect(after?.scanCode).not.toBe(before.scanCode);
+    expect(after?.scanCodeDigest).not.toBe(before.scanCodeDigest);
     expect(after?.serial).not.toBe(before.serial);
     expect(after?.authToken).not.toBe(before.authToken);
     expect(after?.downloadToken).not.toBe(before.downloadToken);
@@ -88,11 +92,12 @@ suite('a joined card on a template with a generated desk lookup', true, (get) =>
     expect(newLookup).toMatch(/^\d{10}$/);
     expect(newLookup).not.toBe(oldLookup);
     // The old code and lookup value are retired for the door; the new ones are not.
-    expect(await tombstoned(t, before, { scanCode: before.scanCode })).toBe(true);
+    expect(await tombstoned(t, before, { scanCode: oldCode })).toBe(true);
     expect(await tombstoned(t, before, { lookupValue: oldLookup })).toBe(true);
     expect(await tombstoned(t, before, { lookupValue: newLookup })).toBe(false);
-    if (!after?.scanCode) throw new Error('no new code');
-    expect(await tombstoned(t, before, { scanCode: after.scanCode })).toBe(false);
+    expect(
+      await tombstoned(t, before, { scanCode: await revealedCode(t.kit, joiner.passId) }),
+    ).toBe(false);
     // A desk lookup by the old value finds nothing; by the new value finds the card.
     const byHash = (h: string) =>
       first<{ id: string }>(
@@ -121,14 +126,15 @@ suite('a joined card on a template with a generated desk lookup', true, (get) =>
     const email = address();
     const joiner = await join(t, email);
     const before = await getPass(t.kit.env.DB, joiner.passId);
-    if (!before?.scanCode || !siblingBefore) throw new Error('no joined pass');
+    if (!before || !siblingBefore) throw new Error('no joined pass');
+    const oldCode = await revealedCode(t.kit, joiner.passId);
     await signInMagicLink(jobCtxOf(t.kit), email, sign);
     const siblingAfter = await getPass(t.kit.env.DB, sibling.passId);
-    expect(siblingAfter?.scanCode).toBe(siblingBefore.scanCode);
+    expect(siblingAfter?.scanCodeDigest).toBe(siblingBefore.scanCodeDigest);
     expect(siblingAfter?.downloadToken).toBe(siblingBefore.downloadToken);
     expect(siblingAfter?.personalization).toEqual(siblingBefore.personalization);
     const old = {
-      scanCode: before.scanCode,
+      scanCode: oldCode,
       lookupValue: String(before.personalization.cardNumber),
     };
     const other = before.mode === 'live' ? 'test' : 'live';
@@ -142,22 +148,23 @@ suite('a joined card on a template with a generated desk lookup', true, (get) =>
     const email = address();
     const joiner = await join(t, email, 'test');
     const before = await getPass(t.kit.env.DB, joiner.passId);
-    if (!before?.scanCode) throw new Error('no joined pass');
+    if (!before) throw new Error('no joined pass');
+    const oldCode = await revealedCode(t.kit, joiner.passId);
     expect(before.mode).toBe('test');
     const ctx = jobCtxOf(t.kit);
     const { userId } = await signInMagicLink(ctx, email, sign);
     const after = await getPass(t.kit.env.DB, joiner.passId);
     expect(after?.ownerUserId).toBe(userId);
-    expect(after?.scanCode).not.toBe(before.scanCode);
-    expect(await tombstoned(t, before, { scanCode: before.scanCode })).toBe(true);
-    expect(
-      await tombstoned(t, { orgId: before.orgId, mode: 'live' }, { scanCode: before.scanCode }),
-    ).toBe(false);
+    expect(after?.scanCodeDigest).not.toBe(before.scanCodeDigest);
+    expect(await tombstoned(t, before, { scanCode: oldCode })).toBe(true);
+    expect(await tombstoned(t, { orgId: before.orgId, mode: 'live' }, { scanCode: oldCode })).toBe(
+      false,
+    );
     // Signing in again attaches nothing more: no second rotation.
     await signInMagicLink(ctx, email, sign);
     const again = await getPass(t.kit.env.DB, joiner.passId);
     expect(again?.version).toBe(after?.version);
-    expect(again?.scanCode).toBe(after?.scanCode);
+    expect(again?.scanCodeDigest).toBe(after?.scanCodeDigest);
     expect(again?.personalization).toEqual(after?.personalization);
     expect(again?.linkGeneration).toBe(after?.linkGeneration);
   });
@@ -175,7 +182,7 @@ suite('a joined card whose lookup value is the same for every card', 'default', 
     const after = await getPass(t.kit.env.DB, joiner.passId);
     expect(after?.ownerUserId).toBeNull();
     expect(after?.linkGeneration).toBe(before?.linkGeneration);
-    expect(after?.scanCode).toBe(before?.scanCode);
+    expect(after?.scanCodeDigest).toBe(before?.scanCodeDigest);
     const mine = await listMyPasses(ctx, userId, { limit: 20 });
     expect(mine.items).toEqual([]);
     expect(mine.reissueRequired.map((r) => r.passId)).toEqual([joiner.passId]);

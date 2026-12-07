@@ -169,7 +169,7 @@ export async function grantData(
     pass.downloadToken,
     pass.authToken,
     pass.objectKey,
-    pass.scanCode,
+    pass.scanCodeDigest,
     pass.externalRef,
     assetPhoto?.key ?? null,
   ];

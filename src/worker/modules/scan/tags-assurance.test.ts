@@ -7,7 +7,7 @@ import { getScanner } from './repo-device.ts';
 import { candidateById } from './repo-lookup.ts';
 import { readScannerScope } from './repo-scope.ts';
 import { evaluate } from './resolve-evaluate.ts';
-import { candidateTakesTag } from './tag-assurance.ts';
+import { tagFit } from './tag-assurance.ts';
 import { type TagScanFixture, tagScanFixture } from './tags-scan-test-fixtures.ts';
 import { resolveCandidateReadTemplates } from './template-read-snapshot.ts';
 import { key, proofedScanActor } from './test-kit.ts';
@@ -80,10 +80,10 @@ describe('template accepted tags', () => {
     await expect(assertBindable(f.kit.ctx, f.kit.org.id, basic.id)).resolves.toBeUndefined();
     const candidate = await candidateById(f.kit.env.DB, f.kit.org.id, basic.id);
     if (!candidate) throw new Error('no candidate');
-    expect(candidateTakesTag(f.kit.ctx, candidate)).toBe(true);
+    expect(await tagFit(f.kit.ctx, candidate)).toBe('ok');
     expect(resolveCandidateReadTemplates(candidate)).not.toBeNull();
     const unreadable = { ...candidate, templateSnapshot: null };
-    expect(candidateTakesTag(f.kit.ctx, unreadable)).toBe(false);
+    expect(await tagFit(f.kit.ctx, unreadable)).toBe('unreadable');
   });
 
   it('a user fob opens basic passes, skips secure ones, and the preview names them', async () => {

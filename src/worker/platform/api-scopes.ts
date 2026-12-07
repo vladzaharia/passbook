@@ -65,7 +65,7 @@ export const scopeCapability: Record<TenantScope, OrgCapability> = {
   'identities:write': 'org:manage',
   'billing:read': 'billing:read',
   'billing:write': 'billing:manage',
-  'data-requests:read': 'org:read',
+  'data-requests:read': 'passes:read',
   'data-requests:write': 'org:manage',
   'assistant:run': 'templates:author',
 };
@@ -85,6 +85,14 @@ const ALSO_READS: Partial<Record<TenantScope, OrgCapability>> = {
  * `zapier:hooks` is the Zapier connection's key (bound by `api_key_connections`): only `/api/v1/zapier` reads it, and it stands for no capability.
  */
 const NOT_TENANT_AUTHORITY: readonly ApiScope[] = ['scans:write', 'assistant:run', 'zapier:hooks'];
+
+/** Scopes that stand for one narrow area: they never prove the broader capability they are mapped to in a derived list. */
+export const NARROW_SCOPES: readonly ApiScope[] = [
+  'data-requests:read',
+  'data-requests:write',
+  'nfc:read',
+  'nfc:write',
+];
 
 /** Whether a key holding `scope` may exercise `capability` in the org it belongs to. */
 export function scopeExercises(scope: ApiScope, capability: OrgCapability): boolean {

@@ -37,8 +37,10 @@ import { HoldsCard } from '../retention/holds-card.tsx';
 import { ReceiptsCard } from '../retention/receipts-card.tsx';
 import { BootstrapOrgAdmin, ProvisioningCounts, showBootstrap } from './org-provisioning.tsx';
 import { OrgStatus } from './orgs-page.tsx';
+import { ChangePlanButton } from './plan/change-plan-button.tsx';
 import { PlanTab } from './plan/plan-tab.tsx';
-import { useDeleteOrg, useOrg, useRevokeOrgCredentials, useSetOrgStatus } from './queries.ts';
+import { useDeleteOrg, useOrg, useRevokeOrgCredentials } from './queries.ts';
+import { useStatusToggle } from './use-status-toggle.ts';
 
 const REVOKE_WINDOWS = [
   { days: 1, label: 'the last day' },
@@ -46,28 +48,6 @@ const REVOKE_WINDOWS = [
   { days: 30, label: 'the last 30 days' },
 ] as const;
 const DAY_MS = 86_400_000;
-
-/** Suspend is undone from its toast; Reactivate just runs. Neither asks first. */
-function useStatusToggle(orgId: string) {
-  const setStatus = useSetOrgStatus(orgId);
-  const suspend = async () => {
-    try {
-      await setStatus.mutateAsync('suspended');
-      toast.undo('Organization suspended', () => setStatus.mutateAsync('active'));
-    } catch (cause) {
-      toast.error(cause, 'Could not suspend');
-    }
-  };
-  const reactivate = async () => {
-    try {
-      await setStatus.mutateAsync('active');
-      toast.success('Organization reactivated');
-    } catch (cause) {
-      toast.error(cause, 'Could not reactivate');
-    }
-  };
-  return { suspend, reactivate, pending: setStatus.isPending };
-}
 
 /** Platform provisioning is independent of tenant membership and never loads a workspace. */
 export type OrgDetailTab = 'overview' | 'plan';
@@ -91,6 +71,7 @@ export function OrgDetailPage({
   const created = useCreated(`org:${orgId}`);
   const navigate = useNavigate();
   const [deleting, setDeleting] = useState(false);
+  const [changingPlan, setChangingPlan] = useState(false);
   const crumbs = [
     { label: 'Organizations', to: '/admin/orgs' },
     { label: query.data?.name ?? 'Organization' },
@@ -140,6 +121,13 @@ export function OrgDetailPage({
         }
         actions={
           <>
+            <ChangePlanButton
+              orgId={org.id}
+              onClick={() => {
+                onTab?.('plan');
+                setChangingPlan(true);
+              }}
+            />
             {canOpenWorkspace ? (
               <Button asChild variant="outline">
                 <Link
@@ -258,7 +246,12 @@ export function OrgDetailPage({
           </TwoPane>
         </TabsContent>
         <TabsContent value="plan">
-          <PlanTab orgId={org.id} orgName={org.name} />
+          <PlanTab
+            orgId={org.id}
+            orgName={org.name}
+            changing={changingPlan}
+            onChangingChange={setChangingPlan}
+          />
         </TabsContent>
       </Tabs>
       <ConfirmDialog

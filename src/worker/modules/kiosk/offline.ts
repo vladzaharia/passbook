@@ -41,11 +41,12 @@ export async function kioskRoster(
   if (actor.scanner)
     await touchRosterAt(ctx.env.DB, actor.scanner.id, actor.orgId, ctx.clock.now());
   return {
-    entries: full.entries.map(({ h, status, state, day }) => ({
+    entries: full.entries.map(({ h, status, state, day, refuse }) => ({
       h,
       status,
       state,
       ...(day ? { day } : {}),
+      ...(refuse ? { refuse } : {}),
     })),
     cursor: full.cursor ? await sealCursor(ctx, full.cursor, actor.actorKey) : null,
     asOf: full.asOf,

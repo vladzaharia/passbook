@@ -7,7 +7,6 @@ import type {
 import { LAST_REFUSAL_FRESH_MS } from '../../../shared/kiosk-refusal.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { grantedAudit } from '../audit/repo-granted.ts';
 import { type ResolvedBadge, resolveBadgeRead } from '../scan/badge-resolve.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { oneActApprover } from '../scan/kiosk-approval-actor.ts';
@@ -20,7 +19,7 @@ import {
   approvalPinNeeded,
   issueApprovalGrant,
   kioskApprovalRequestHash,
-  takeApprovalGrant,
+  peekApprovalGrant,
   takeApprovalPin,
 } from '../scan/kiosk-approval-grant.ts';
 import {
@@ -33,14 +32,15 @@ import { auditApprovalRefused, limitBadgeReads } from '../scan/staff-badge-refus
 import { challengeInvalid, commitOfChallenge } from '../scan/staff-badge-sign-in.ts';
 import { requireSignIn } from '../scan/staff-session.ts';
 import { readBadgePolicy } from '../settings/badge-settings.ts';
+import { admitOnGrant } from './approve-admit.ts';
 import { approverOf, type KioskBadgeRead, noteOf, scannerOf } from './approve-checks.ts';
 import { guestOf, staffShortName } from './approve-view.ts';
 import { greetName } from './lookup.ts';
 import { kioskSettingsOf } from './lookup-gate.ts';
-import { noNewerKioskScan, scanIdOfKey, writePinRehash } from './repo-approve.ts';
+import { scanIdOfKey, writePinRehash } from './repo-approve.ts';
 import { passRowsByIds } from './repo-lookup.ts';
 import { type LastRefusal, lastRefusalOf } from './repo-staff-menu.ts';
-import { admitPass, SOFT_REASONS } from './staff-menu.ts';
+import { SOFT_REASONS } from './staff-menu.ts';
 
 type View = z.infer<typeof KioskViewSchema>;
 const SEE_DESK: View = { screen: 'see_desk' };
@@ -243,7 +243,7 @@ async function redeemStep(
   const refusal = await currentRefusal(ctx, actor, scanner.id);
   if (!refusal || !SOFT_REASONS.has(refusal.reason)) throw stale(ctx, actor);
   await requireKioskStaffOn(ctx, scanner);
-  const row = await takeApprovalGrant(ctx, actor, body.grant, refusal);
+  const row = await peekApprovalGrant(ctx, actor, body.grant, refusal);
   if (!row.staffId) throw challengeInvalid();
   const staff = await approverOf(ctx, actor, scanner, row.staffId);
   const approver = await oneActApprover(
@@ -256,37 +256,20 @@ async function redeemStep(
   const refund = await reserveKioskApprovalBudget(ctx, scanner, staff.id);
   const pinned =
     row.requestHash === (await kioskApprovalRequestHash('kiosk_admit_pinned', refusal, scanner.id));
-  const audit = {
-    orgId: actor.orgId,
-    actorType: 'scanner' as const,
-    actorId: scanner.id,
-    action: 'scan.kiosk.admit',
-    targetType: 'scanner',
-    targetId: scanner.id,
-    detail: {
-      scannerId: scanner.id,
-      staffId: staff.id,
-      via: 'badge_approval',
-      passes: 1,
-      admitted: 1,
-      factor: row.factor,
-      level: pinned ? 'personal_pin' : 'badge',
-      refusalScanId: refusal.id,
-    },
-  };
-  let admitted = false;
-  try {
-    admitted = await admitPass(ctx, approver, refusal.passId, refusal.id, (g, _scanId, won) => {
-      // The refusal must still be the kiosk's newest scan when the admit commits.
-      // Newer is (at, id), the order lastRefusalOf reads the kiosk's newest scan in.
-      won.push(noNewerKioskScan(scanner.id, refusal));
-      grantedAudit(g, ctx, audit, won);
+  const admit = await admitOnGrant(ctx, actor, {
+    scanner,
+    staff,
+    row,
+    refusal,
+    approver,
+    pinned,
+    refund,
+  });
+  if (!admit.ok) {
+    await auditApprovalRefused(ctx, actor, {
+      code: admit.reason ?? 'KIOSK_OVERRIDE_ENTRY_RULE',
+      cause: 'admit_refused',
     });
-  } finally {
-    if (!admitted) await refundKioskBudget(ctx, actor, scanner, refund);
-  }
-  if (!admitted) {
-    await auditApprovalRefused(ctx, actor, { code: 'KIOSK_NO_REFUSAL', cause: 'admit_refused' });
     return SEE_DESK;
   }
   const [pass] = await passRowsByIds(ctx.env.DB, actor.orgId, actor.mode, [refusal.passId]);

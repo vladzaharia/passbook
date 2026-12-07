@@ -19,7 +19,7 @@
   font-size: var(--mq-figure);
   font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--mq-track);
   font-variant-numeric: tabular-nums;
 }
 .cstage-digit {

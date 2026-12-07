@@ -38,6 +38,8 @@ export const TRAINING_MODULE_IDS = [
   'counter',
   'pickup',
   'house_rules',
+  'livecode',
+  'marquee',
 ] as const;
 export const TrainingModuleSchema = z.enum(TRAINING_MODULE_IDS);
 export type TrainingModuleId = z.infer<typeof TrainingModuleSchema>;
@@ -62,6 +64,7 @@ export const POCKET_ROW_IDS = [
   'balance',
   'pickup',
   'id_first',
+  'old_code',
 ] as const;
 export type PocketRowId = (typeof POCKET_ROW_IDS)[number];
 
@@ -97,6 +100,7 @@ export const SCANNER_STEP_IDS = [
   'scanner.m_wrong_door',
   'scanner.m_groups',
   'scanner.m_screenshots',
+  'scanner.m_livecode',
   'scanner.m_printed',
   'scanner.m_capacity',
   'scanner.m_visitors',
@@ -104,6 +108,7 @@ export const SCANNER_STEP_IDS = [
   'scanner.m_badges',
   'scanner.m_counter',
   'scanner.m_pickup',
+  'scanner.m_marquee',
   'scanner.not_found',
   'scanner.wont_scan',
   'scanner.manager',
@@ -122,6 +127,8 @@ export const DESK_STEP_IDS = [
 ] as const;
 export const APPROVAL_STEP_IDS = [
   'approval.ask',
+  'approval.badge',
+  'approval.remote',
   'approval.pin',
   'approval.your_call',
   'approval.who_decides',

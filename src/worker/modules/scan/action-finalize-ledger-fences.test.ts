@@ -48,7 +48,7 @@ async function legacyExtraScenario(): Promise<Scenario> {
     event: null,
     scanner,
     manager,
-    pass,
+    pass: { ...pass, scanCode: await kit.codeOf(row.id) },
     managed: null,
     post: (body) => kit.post(scanner.headers, '/actions', body),
   };

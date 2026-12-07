@@ -1,5 +1,5 @@
 import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
-import { scanLine } from '../../../../shared/copy/scan.ts';
+import { SCAN_REASON_COPY, scanLine } from '../../../../shared/copy/scan.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { isStaffDeviceRole } from '../../../../shared/scan-roles.ts';
 import { formatDay, formatWeekdayTime } from '../../../lib/format.ts';
@@ -90,4 +90,13 @@ export function markOutPlace(o: ScanOutcome): string | null {
 export function barOthers<T extends { id: string }>(acts: T[]): T[] {
   const out = acts.filter((a) => a.id === 'out');
   return [...acts.filter((a) => a.id !== 'out').slice(0, 3 - out.length), ...out];
+}
+
+/** "Check in needs a Greenlight": the held action named in the band's title; null when none is known. */
+export function approvalTitle(o: ScanOutcome): string | null {
+  if (o.reason !== 'needs_approval' || !o.action?.label) return null;
+  return scanLine(SCAN_REASON_COPY.needs_approval.sub, { action: o.action.label }).replace(
+    /\.$/,
+    '',
+  );
 }

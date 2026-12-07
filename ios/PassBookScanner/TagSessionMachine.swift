@@ -312,9 +312,12 @@ final class TagSessionMachine: TagSessionEvents {
         finish(active, closePort: false)
     }
 
-    /// `tagSessionEnd`: the page is done with the held tag.
+    /// `tagSessionEnd`: the page is done with the tag. While waiting for one the session id is the op id and the end is
+    /// quiet (no `tagLost`); once a tag is held only the minted session id matches.
     func end(session: String, message: String?) {
-        guard let active = current, active.tag != nil, active.sessionId == session else { return }
+        guard let active = current else { return }
+        let matches = active.tag == nil ? active.request.id == session : active.sessionId == session
+        guard matches else { return }
         answerRelay(active, refused: true)
         close(active, message: message)
         clear(active)

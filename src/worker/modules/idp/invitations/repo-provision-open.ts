@@ -40,7 +40,6 @@ export interface PlatformAccept {
   email: string;
   groups: readonly string[];
   developer: boolean;
-  support: boolean;
   personal: boolean;
   /** Also the Platform Admin grant, which selects every role (the Polaris ID group is added after the batch). */
   platformAdmin: boolean;
@@ -50,7 +49,6 @@ export interface PlatformAccept {
   grantedBy: string;
   memberIds: readonly string[];
   grantId: string;
-  supportGrantId: string;
   personalGrantId: string;
   adminGrantId: string;
   now: number;

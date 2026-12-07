@@ -1,0 +1,105 @@
+/* M3 to M8: one tile, one idea, one line. Sizes follow the module scale (S 1x, M 1.25x, L 1.6x). */
+.sm-info {
+  --u: 1rem;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.75);
+  min-width: 0;
+  padding: calc(var(--u) * 0.75) calc(var(--u) * 1.1);
+  border-radius: calc(var(--u) * 0.9);
+  background: color-mix(in srgb, var(--sm-ink) 6%, transparent);
+  color: var(--sm-ink);
+  font-size: var(--u);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.sm-info-S {
+  --u: 0.9375rem;
+}
+.sm-info-M {
+  --u: 1.1875rem;
+}
+.sm-info-L {
+  --u: 1.5rem;
+}
+.sm-info .sm-pg {
+  width: 1.3em;
+  height: 1.3em;
+  flex: none;
+  fill: none;
+  stroke: var(--sm-org);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sm-info .sm-t {
+  min-width: 0;
+  text-align: start;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.sm-info b {
+  font-weight: 700;
+}
+.sm-info em {
+  font-style: normal;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--sm-ink) 72%, transparent);
+}
+.sm-info .sm-t > em {
+  display: block;
+}
+.sm-info .sm-t > em.sm-pw::before {
+  content: none;
+}
+.sm-wifi .sm-pw {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.sm-getpass {
+  align-items: center;
+}
+.sm-qr {
+  flex: none;
+  width: calc(var(--u) * 4.4);
+  height: calc(var(--u) * 4.4);
+  padding: calc(var(--u) * 0.3);
+  border-radius: calc(var(--u) * 0.4);
+  background: #fff;
+  box-sizing: border-box;
+}
+.sm-qr img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sm-help {
+  position: relative;
+}
+/* Buddy sits on the tile's top edge, toward the end, as everywhere else. */
+.sm-help-buddy {
+  position: absolute;
+  inset-inline-end: calc(var(--u) * 1.2);
+  top: 0;
+  width: 0;
+  height: 0;
+}
+.sm-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6rem;
+  width: min(100%, 26rem);
+  min-width: 0;
+}
+.sm-stack > .sm-info {
+  flex: none;
+}
+.sm-info .sm-pg-set {
+  display: inline-flex;
+}
+.sm-info .sm-pg-set svg {
+  width: 100%;
+  height: 100%;
+  stroke: var(--sm-org);
+}

@@ -13,7 +13,7 @@ describe('F-Droid inputs', () => {
     const yml = metadataYml();
     expect(yml).toContain('NonFreeNet:');
     expect(yml).toContain('SourceCode: https://github.com/vladzaharia/passbook');
-    expect(yml).toContain('Name: "PassBook Reader"');
+    expect(yml).toContain('Name: "PassBook"');
   });
 
   it('keeps whole bullets within the limit', () => {

@@ -83,6 +83,7 @@ function renderDocument(
   options: RenderScanDisplayOptions,
 ): ScanDisplay | null {
   const authorized = authorizedDocument(
+    ctx,
     found,
     doc,
     options.role,

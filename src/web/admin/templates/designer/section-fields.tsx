@@ -139,6 +139,7 @@ export function FieldsSection({ group }: { group: GroupId }) {
         <Button
           variant="outline"
           size="sm"
+          data-tour="dz-field-add"
           disabled={full}
           iconStart={<Plus aria-hidden />}
           onClick={() => edit({ op: 'field-add', group })}

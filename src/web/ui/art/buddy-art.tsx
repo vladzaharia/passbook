@@ -27,6 +27,9 @@ export type BuddyScene =
   | 'explain'
   | 'beat';
 
+/** Where the reader sits, as the viewer sees the screen (pose "aim"; scan/buddy/poses.css). */
+export type BuddyAim = 'top' | 'bottom' | 'left' | 'right';
+
 export interface BuddyProps {
   mood?: WalletMood;
   state?: WalletState;
@@ -43,6 +46,7 @@ export interface BuddyProps {
   /** Beat and pose names are the scan chunk's (BM); the kit only renders them. */
   beat?: string;
   pose?: string;
+  aim?: BuddyAim;
   dir?: 'fwd' | 'out';
   onCard?: ReactNode;
   front?: ReactNode;
@@ -99,6 +103,7 @@ export function BuddyArt({
   className,
   beat,
   pose,
+  aim,
   dir,
   onCard,
   aside,
@@ -116,6 +121,7 @@ export function BuddyArt({
       data-replay={immediate ? undefined : ''}
       data-beat={beat}
       data-pose={pose}
+      data-aim={aim}
       data-dir={dir}
       data-scene={scene}
       data-prop={prop ? '' : undefined}

@@ -26,7 +26,7 @@ export function registerMyCode(router: ReturnType<typeof createRouter>) {
     {
       method: 'get',
       path: '/passes/{id}/code',
-      summary: 'The live code of one of my passes',
+      summary: 'The LiveCode of one of my passes',
       params: IdParamSchema,
       response: HolderCodeSchema,
     },

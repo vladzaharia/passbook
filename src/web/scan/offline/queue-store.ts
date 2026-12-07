@@ -19,6 +19,8 @@ export interface QueueRow {
   door: 'listed' | 'unverified' | 'refused';
   /** The staff signed in when the read was made; absent for a row queued before this was kept. */
   staffId?: string;
+  /** The read was a "Check in now" from a Look up record. */
+  origin?: 'identify';
 }
 
 /** What is kept: the sealed code and its last four characters, or `code` for a memory-only queue. */
