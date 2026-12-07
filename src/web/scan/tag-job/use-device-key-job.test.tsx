@@ -39,7 +39,7 @@ const bridgeView = {
 const waitingBridge = (): KeyBridge =>
   ({
     transport: 'builtin',
-    open: ({ signal }) =>
+    open: ({ signal }: { signal: AbortSignal }) =>
       new Promise((resolve) =>
         signal.addEventListener('abort', () => resolve({ type: 'aborted' })),
       ),

@@ -4,6 +4,7 @@ import { SCAN_COPY } from '../../shared/copy/scan.ts';
 import { capsuleStateOf } from './loop-screen.tsx';
 import type { ShownDirection } from './machine/direction-view.ts';
 import type { ScanState } from './machine/types.ts';
+import type { CapsuleState } from './ui/capsule.tsx';
 import { modeLabel } from './ui/mode-label.ts';
 
 /** The capsule's props for a paired device. `direction` is the handheld's, when it is off the cycle. */
@@ -30,6 +31,9 @@ export function capsuleOf({
   onTitle: () => void;
 }) {
   const scanner = session.scanner;
+  const state: CapsuleState = keying
+    ? 'keying'
+    : capsuleStateOf(s.online, s.loop.s, s.started || auto);
   return {
     logoUrl,
     orgName: scanner?.orgName ?? session.admin?.orgs[0]?.name ?? '',
@@ -37,7 +41,7 @@ export function capsuleOf({
     staff: session.staff?.name,
     mode: modeLabel(session),
     ...(direction && !direction.onCycle ? { direction: SCAN_COPY.direction[direction.value] } : {}),
-    state: keying ? 'keying' : capsuleStateOf(s.online, s.loop.s, s.started || auto),
+    state,
     menu,
     onTitle,
     chips,

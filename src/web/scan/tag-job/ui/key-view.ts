@@ -15,7 +15,7 @@ import {
 } from '../../../../shared/copy/tag-job-errors.ts';
 import {
   COUNT_MISMATCH,
-  type ErrorCode,
+  type HoldCode,
   type RunnerCode,
   type RunnerState,
 } from '../runner-types.ts';
@@ -33,7 +33,7 @@ export interface KeyView {
 }
 
 /** The device-side codes: a hold the shell refused, or the device's own count check. */
-export type DeviceCode = Exclude<RunnerCode, ErrorCode>;
+export type DeviceCode = HoldCode | typeof COUNT_MISMATCH;
 
 /** Exhaustive: a new `HoldCode` fails typecheck here until it has a label. */
 export function deviceCodeLabel(code: DeviceCode): string {
