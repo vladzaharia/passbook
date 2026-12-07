@@ -1,5 +1,6 @@
 import type { ScanReason } from '../../../shared/contracts/scan.ts';
 import type { GrantCond } from '../../platform/authority-cond.ts';
+import { scanCodeDigest } from '../passes/scan-code-at-rest.ts';
 import type { AdmissionPlan } from './admission-types.ts';
 import { barcodeHashOfCode, cleanCode, codeKeyOf, lookupHashOf } from './codes.ts';
 import type * as gates from './repo-gates.ts';
@@ -50,7 +51,10 @@ export async function credentialFacts(
 ): Promise<Partial<Record<ScanCredentialColumn, string>>> {
   const clean = cleanCode(code);
   const key = codeKeyOf(clean);
-  if (key && pass.scanCode === key) return { scan_code: key };
+  if (key) {
+    const column = await scanCodeDigest(key);
+    if (pass.scanCodeDigest === column) return { scan_code: column };
+  }
   const barcode = await barcodeHashOfCode(clean);
   if (pass.barcodeHash === barcode) return { barcode_hash: barcode };
   const lookup = await lookupHashOf(clean);

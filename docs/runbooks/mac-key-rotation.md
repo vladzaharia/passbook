@@ -11,6 +11,8 @@ Availability after a change of MAC root. It revokes nothing: the sealed copies s
 
 Needs the new root in place (`KEK_V2`). Set both values as Worker vars in `wrangler.jsonc` `vars`, not secrets (an integer or a digit string): `npm run deploy:check` reads them from the config. `deploy:check` (with `--secrets`) and Status refuse a pin that is malformed, names a root (`KEK_V<n>` or `MAC_ROOT_V<n>`) that is not set, or equals the other. A pin changed without `MAC_KEY_VERSION_PREVIOUS` breaks every link, and `tokens.remac` logs `TOKEN_MAC_ROOT_MISMATCH` (error, sampled every 6 hours) when stored MACs match no root.
 
+Scan codes are outside this rotation: they carry no MAC. A pass stores a digest of its code and a copy sealed with the KEK, so MAC key rotation does not touch them.
+
 ## Prerequisites
 
 Profile `passbook-owner` defines `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. `KEK_V2` is set.

@@ -10,6 +10,7 @@ import {
   requireCredentialRefKeyset,
 } from '../passes/credential-keyset.ts';
 import { credentialTombstoneRef } from '../passes/credential-tombstones.ts';
+import { SCAN_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
 import { barcodeHashOfCode, cleanCode, codeKeyOf, lookupHashOf } from './codes.ts';
 import {
   validCredentialKeysetCommitment,
@@ -54,6 +55,8 @@ export function snapshotCredentialEnv<T extends object>(
   return Object.freeze(snapshot) as unknown as T;
 }
 
+const NO_KEY = 'no-key:placeholder';
+
 export async function scanCredentialKeys(
   env: AppEnv,
   orgId: string,
@@ -67,6 +70,8 @@ export async function scanCredentialKeys(
   CredentialTombstoneSnapshot & {
     clean: string;
     scanCode: string | null;
+    /** The code's `passes.scan_code` column value: its digest (or a legacy code not yet converted). */
+    scanCodeDigest: string | null;
     barcodeHash: string;
     lookupHash: string;
   }
@@ -75,15 +80,22 @@ export async function scanCredentialKeys(
   const credentialEnv = snapshotCredentialEnv(env, capturedKeyEnv);
   const clean = cleanCode(raw);
   const scanCode = codeKeyOf(clean);
+  // The stored placeholder is not a credential: an input that holds it matches no key.
+  const hashed = clean.includes(SCAN_CODE_SENTINEL) ? NO_KEY : clean;
   const [barcodeHash, lookupHash] = await Promise.all([
-    barcodeHashOfCode(clean),
-    lookupHashOf(clean),
+    barcodeHashOfCode(hashed),
+    lookupHashOf(hashed),
   ]);
   if (observed)
     return {
       credentialKeysetCommitment: observed.credentialKeysetCommitment,
       clean,
       scanCode,
+      scanCodeDigest: scanCode
+        ? scanCode === clean
+          ? barcodeHash
+          : await sha256Hex(scanCode)
+        : null,
       barcodeHash,
       lookupHash,
       credentialTombstoneRefs: observed.credentialTombstoneRefs,
@@ -112,6 +124,7 @@ export async function scanCredentialKeys(
   return {
     clean,
     scanCode,
+    scanCodeDigest: scanHash,
     barcodeHash,
     lookupHash,
     credentialKeysetCommitment,
@@ -165,4 +178,16 @@ export function credentialInputValid(
   return 'code' in input
     ? own.length > 0 && other.length > 0
     : own.length === 0 && other.length === 0;
+}
+
+/** The scan code a request presented, for scrubbing it from what the same read returns. */
+export function presentedCodeOf(input: AnyScanInput): string | undefined {
+  return 'code' in input ? (codeKeyOf(cleanCode(input.code)) ?? undefined) : undefined;
+}
+
+/** Whether the pass's `scan_code` column holds this typed code: the code or its digest; no code matches only an empty column. */
+export async function passHoldsCode(column: string | null, code: string): Promise<boolean> {
+  const key = codeKeyOf(cleanCode(code));
+  if (key === null) return column === null;
+  return column === key || column === (await sha256Hex(key));
 }
