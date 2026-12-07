@@ -49,6 +49,14 @@ export type MoneyRule = true | { when: (c: Context<AppBindings>) => boolean | Pr
 
 export const MONEY_STEP_UP_SECONDS = 600;
 
+/**
+ * An org sign-on session (`scopeOrg`) reaches a route only if the route says so. `scoped`: it acts in its org and
+ * every org check refuses the rest. `open`: no org is named (the caller's own session or list), and the handler shows
+ * `scopeOrg` only. Undeclared is refused (403 ORG_SSO_SCOPE). A tenant route with a `capability` is `scoped` by
+ * itself: its proof is `tenantAuthorityOf`.
+ */
+export type OrgSsoDecl = 'scoped' | 'open';
+
 export type RouteAuth =
   /**
    * A bearer API key holding the scope, or else a tenant cookie session. `capability` is what the
@@ -73,6 +81,7 @@ export type RouteAuth =
       money?: MoneyRule;
       signIn?: never;
       platformKeys?: never;
+      orgSso?: OrgSsoDecl;
     }
   /**
    * A key with the scope, or any session: one with no console access (an email link, or Polaris ID without the
@@ -94,6 +103,7 @@ export type RouteAuth =
        * started. Only the operations routes take it; the route inventory lists them.
        */
       platformKeys?: 'own';
+      orgSso?: never;
     }
   /** A signed-in person: never a key. `requestMode` adopts the x-passbook-mode header; `feature` needs it. */
   | {
@@ -109,6 +119,7 @@ export type RouteAuth =
       stepUp?: StepUp;
       /** Needs developer access (the `developer` role, or a platform admin): else 403 DEVELOPER_ACCESS_REQUIRED. */
       developer?: true;
+      orgSso?: OrgSsoDecl;
     }
   /**
    * A platform admin session. `key` opts a Platform key in (one holding the scope, or `platform:read` for GET and
@@ -123,6 +134,7 @@ export type RouteAuth =
       stepUp?: StepUp;
       money?: MoneyRule;
       signIn?: 'oidc';
+      orgSso?: never;
     };
 
 /** Reads (GET, HEAD) need `read`, everything else `write`. */

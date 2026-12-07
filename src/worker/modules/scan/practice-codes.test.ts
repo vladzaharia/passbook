@@ -67,14 +67,15 @@ it('no practice-kit route sends a scan code', async () => {
     }),
   ];
   // Every code the kit ever held, resets included.
-  const codes = (
-    await all<{ scan_code: string }>(
-      kit.env.DB,
-      `SELECT p.scan_code FROM passes p JOIN scan_practice_passes pp ON pp.pass_id=p.id
-       WHERE pp.live_session_id=? AND p.scan_code IS NOT NULL`,
-      [sessionId],
-    )
-  ).map((r) => r.scan_code);
+  const codes = await Promise.all(
+    (
+      await all<{ pass_id: string }>(
+        kit.env.DB,
+        'SELECT pass_id FROM scan_practice_passes WHERE live_session_id=?',
+        [sessionId],
+      )
+    ).map((r) => kit.codeOf(r.pass_id)),
+  );
   expect(codes.length).toBeGreaterThan(0);
   for (const res of responses) {
     const text = JSON.stringify(await res.json());

@@ -35,7 +35,7 @@ export function currentPublicGeneration(
       pass.objectSha256,
       pass.status,
       pass.removedAt,
-      pass.scanCode,
+      pass.scanCodeDigest,
       pass.barcodeHash,
     ],
   ).then((row) =>

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the PassBook Scanner iOS app. Generates the Xcode project from ios/project.yml with XcodeGen, then
+# Builds the PassBook iOS app. Generates the Xcode project from ios/project.yml with XcodeGen, then
 # builds with xcodebuild. It never installs anything on a device.
 #
 #   ios/scripts/build.sh                  generate, then build for the iOS Simulator (no team needed)

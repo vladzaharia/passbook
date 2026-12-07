@@ -200,7 +200,7 @@ describe('scan contracts', () => {
     expect(CreateScanEventSchema.safeParse({ ...create, closesAt: 1 }).success).toBe(false);
   });
 
-  it('refuses event accepted codes on create and update until they are stored', () => {
+  it('accepts stored event accepted codes (a set or null) and refuses an empty or unknown set', () => {
     const create = {
       orgId: id,
       name: 'Gala',
@@ -210,6 +210,10 @@ describe('scan contracts', () => {
       timeZone: 'UTC',
     };
     for (const acceptedCodes of [['live'], null]) {
+      expect(CreateScanEventSchema.safeParse({ ...create, acceptedCodes }).success).toBe(true);
+      expect(UpdateScanEventSchema.safeParse({ acceptedCodes }).success).toBe(true);
+    }
+    for (const acceptedCodes of [[], ['static']]) {
       expect(CreateScanEventSchema.safeParse({ ...create, acceptedCodes }).success).toBe(false);
       expect(UpdateScanEventSchema.safeParse({ acceptedCodes }).success).toBe(false);
     }

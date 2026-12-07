@@ -69,8 +69,7 @@ describe('provider-backed transfer and scanner history', () => {
     });
     const { kit, pass } = t;
     const db = kit.env.DB;
-    if (!pass.scanCode) throw new Error('The issued pass needs its original scan credential.');
-    const oldCode = pass.scanCode;
+    const oldCode = issued.scanCode;
     const other = await scanKit.scanPass(templateId, { memberName: 'Alex Guest' });
     const scanner = await makeScanner(kit.fx, {
       orgId: kit.org.id,
@@ -235,7 +234,7 @@ describe('provider-backed transfer and scanner history', () => {
       holderEmail: OLD_EMAIL,
       credentialGeneration: pass.credentialGeneration + 1,
       linkGeneration: pass.linkGeneration + 1,
-      scanCode: oldCode,
+      scanCodeDigest: pass.scanCodeDigest,
     });
     expect(pending.downloadToken).not.toBe(pass.downloadToken);
     expect(
@@ -469,12 +468,13 @@ describe('provider-backed transfer and scanner history', () => {
     });
     const fresh = await getPass(db, pass.id);
     const completedEffects = await effects(db, pass.id);
-    if (!fresh?.scanCode) throw new Error('Missing completed transfer credential.');
+    if (!fresh) throw new Error('Missing completed transfer pass.');
+    const freshCode = await scanKit.codeOf(pass.id);
     expect(fresh).toMatchObject({
       holderEmail: NEW_EMAIL,
       credentialGeneration: pass.credentialGeneration + 1,
     });
-    expect(fresh.scanCode).not.toBe(oldCode);
+    expect(freshCode).not.toBe(oldCode);
     expect(fresh.serial).not.toBe(pass.serial);
     expect(fresh.authToken).not.toBe(pass.authToken);
     expect(
@@ -500,9 +500,7 @@ describe('provider-backed transfer and scanner history', () => {
       template: null,
     });
     noSecrets(JSON.stringify(oldResult));
-    const newResult = await json<ScanOutcome>(
-      await resolve({ code: fresh.scanCode, method: 'camera' }),
-    );
+    const newResult = await json<ScanOutcome>(await resolve({ code: freshCode, method: 'camera' }));
     expect(newResult).toMatchObject({ kind: 'ready', card: { passId: pass.id } });
     expect(newResult.card?.lastScans?.find((row) => row.scanId === scanId)).toBeUndefined();
     expect(JSON.stringify(newResult.card?.lastScans)).not.toContain(SCANNER);

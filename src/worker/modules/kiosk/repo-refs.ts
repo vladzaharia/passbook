@@ -14,7 +14,7 @@ export const orgTemplateIds = async (db: D1Database, orgId: string, ids: readonl
     ).map((r) => r.id),
   );
 
-/** The ids of this org's unarchived agreements in this mode among `ids`. */
+/** The ids of this org's unarchived agreements in this mode among `ids` that have a published version: one a guest can accept. */
 export const orgAgreementIds = async (
   db: D1Database,
   orgId: string,
@@ -26,6 +26,7 @@ export const orgAgreementIds = async (
       await all<{ id: string }>(
         db,
         `SELECT id FROM scan_agreements WHERE org_id = ? AND mode = ? AND archived_at IS NULL
+         AND EXISTS (SELECT 1 FROM scan_agreement_versions v WHERE v.agreement_id = scan_agreements.id AND v.published_at IS NOT NULL)
          AND id IN (SELECT value FROM json_each(?))`,
         [orgId, mode, JSON.stringify(ids)],
       )

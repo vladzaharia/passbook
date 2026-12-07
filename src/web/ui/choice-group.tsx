@@ -37,6 +37,8 @@ type ChoiceBase<V extends string> = {
   /** Enter or double-click on a single choice: pick and move on. */
   onCommit?: () => void;
   idPrefix: string;
+  /** The lesson target id (`data-tour`). */
+  'data-tour'?: string;
 };
 
 export type ChoiceGroupProps<V extends string> = ChoiceBase<V> &
@@ -125,6 +127,7 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
   return (
     <fieldset
       ref={root}
+      data-tour={props['data-tour']}
       role={labelled ? undefined : groupRole}
       aria-invalid={error ? true : undefined}
       aria-describedby={errorId}

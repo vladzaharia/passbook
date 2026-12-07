@@ -3,6 +3,7 @@ import type { SessionResponse } from '../../../shared/contracts/index.ts';
 import { knownEmail } from '../../../shared/email.ts';
 import { isStrongAmr } from '../../../shared/sign-in.ts';
 import { SESSION_COOKIE } from '../../platform/auth.ts';
+import { allowOrgSsoSession } from '../../platform/auth-org-scope.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { csrfGuard } from '../../platform/csrf.ts';
 import { clientIp } from '../../platform/rate-limit.ts';
@@ -25,6 +26,7 @@ import { revokeOne, revokeSessionsFor } from './sessions.ts';
 export async function getSession(c: Context<AppBindings>): Promise<SessionResponse> {
   const ctx = serviceContext(c);
   const cookie = readCookie(c, SESSION_COOKIE);
+  allowOrgSsoSession(c);
   const auth = cookie ? await c.var.stores.sessions.resolve(cookie) : null;
   const user = auth ? await findUser(ctx, auth.userId) : null;
   if (auth && user) {
@@ -78,6 +80,8 @@ async function endSessionUrl(c: Context<AppBindings>): Promise<string | null> {
 export async function logout(c: Context<AppBindings>) {
   const ctx = serviceContext(c);
   const cookie = readCookie(c, SESSION_COOKIE);
+  // Signing out of this session is open to an org sign-on session; `all=1` reaches the user's other sessions: refused.
+  if (c.req.query('all') !== '1') allowOrgSsoSession(c);
   const auth = cookie ? await c.var.stores.sessions.resolve(cookie) : null;
   let target = loginPath(c.req.query('next'));
   if (auth) {

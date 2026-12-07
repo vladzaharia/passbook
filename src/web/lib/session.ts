@@ -4,6 +4,7 @@ import { type SessionResponse, SessionResponseSchema } from '@/shared/contracts/
 import { NEXT_COOKIE, NEXT_COOKIE_PATH, safeNextPath } from '@/shared/next.ts';
 import { resetOperationCache } from '../ui/operation/store.ts';
 import { api, resetSessionEnded } from './api.ts';
+import { showAskBuddy } from './ask-buddy-flag.ts';
 import { ApiError, problemToError } from './errors.ts';
 import { clearLocalDrafts } from './local-drafts.ts';
 import { setTestOnlyOrgs } from './mode.ts';
@@ -42,6 +43,7 @@ export const sessionQuery = queryOptions({
           clearPreviewBatches();
           // The old account's operations leave this tab's cache, tray and toasts with its queries.
           resetOperationCache();
+          showAskBuddy();
           const cache = client.getQueryCache();
           for (const query of cache.getAll()) {
             if (query.queryKey.length === 1 && query.queryKey[0] === 'session') continue;
@@ -250,6 +252,7 @@ export function leaveSignedOut(target: string, next?: string): void {
   announceSessionEnd();
   clearLocalDrafts();
   clearPendingEmails();
+  showAskBuddy();
   try {
     sessionStorage.setItem(BYE, String(Date.now()));
     const safe = safeNextPath(next);

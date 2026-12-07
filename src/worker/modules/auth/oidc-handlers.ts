@@ -152,7 +152,7 @@ export async function startOidc(c: Context<AppBindings>) {
   // A step-up (max_age=0, or `next` the done page) from a browser holding a session must return the same person.
   const next = safeNext(c.req.query('next'));
   const stepUp = c.req.query('max_age') === '0' || stepUpAttemptOf(next) !== null;
-  const stepUpUser = stepUp ? await heldStepUpUser(c, ctx) : undefined;
+  const stepUpUser = stepUp ? await heldStepUpUser(c) : undefined;
   return beginFlow(c, rp, discovered, {
     next,
     ...(c.req.query('prompt') === 'login' ? { prompt: 'login' as const } : {}),
@@ -279,7 +279,7 @@ async function runCallback(c: Context<AppBindings>) {
       ...(typeof claims.auth_time === 'number' ? { authTime: claims.auth_time * 1000 } : {}),
     });
   }
-  if (flow.step_up_user_id && (await heldStepUpUser(c, ctx))?.userId !== flow.step_up_user_id)
+  if (flow.step_up_user_id && (await heldStepUpUser(c))?.userId !== flow.step_up_user_id)
     return stepUpWrongAccount(c, ctx, next); // another tab changed who is signed in
   const proofBinding = ctx.ids.token(32);
   try {

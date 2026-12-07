@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PAPER_SIZES, PAPER_SPECS, stockOf } from '../../passkit/template/paper-sizes.ts';
 import { CHANNEL_LABEL, channelLabelFor } from './channels.ts';
-import { PRINT_ANY, printLabel, printLabelOf, STOCK_LABEL } from './print-stock.ts';
+import { PRINT_ANY, PRINT_STOCK, printLabel, printLabelOf, STOCK_LABEL } from './print-stock.ts';
 
 describe('print stock words', () => {
   it('derives stock from the size table: card layouts are card, the rest paper', () => {
@@ -12,11 +12,12 @@ describe('print stock words', () => {
   });
 
   it('labels a size by its stock', () => {
-    expect(printLabel('cr80')).toBe('Card');
-    expect(printLabel('cr80p')).toBe('Card');
-    expect(printLabel('a4')).toBe('Paper');
-    expect(printLabel('stub')).toBe('Paper');
+    expect(printLabel('cr80')).toBe('PassPrint · Card');
+    expect(printLabel('cr80p')).toBe('PassPrint · Card');
+    expect(printLabel('a4')).toBe('PassPrint · Paper');
+    expect(printLabel('stub')).toBe('PassPrint · Paper');
     expect(STOCK_LABEL).toEqual({ paper: 'Paper', card: 'Card' });
+    expect(PRINT_STOCK).toEqual({ paper: 'PassPrint · Paper', card: 'PassPrint · Card' });
   });
 
   it('reads PassPrint where no size is in context', () => {
@@ -26,15 +27,15 @@ describe('print stock words', () => {
   });
 
   it('labels a set by its one stock, or both', () => {
-    expect(printLabelOf(['cr80', 'cr80p'])).toBe('Card');
-    expect(printLabelOf(['a4', 'letter', 'stub'])).toBe('Paper');
+    expect(printLabelOf(['cr80', 'cr80p'])).toBe('PassPrint · Card');
+    expect(printLabelOf(['a4', 'letter', 'stub'])).toBe('PassPrint · Paper');
     expect(printLabelOf(['a4', 'cr80'])).toBe(PRINT_ANY);
   });
 
   it('channelLabelFor changes only the paper channel', () => {
     expect(CHANNEL_LABEL.paper).toBe(PRINT_ANY);
-    expect(channelLabelFor('paper', 'cr80')).toBe('Card');
-    expect(channelLabelFor('paper', 'a4')).toBe('Paper');
+    expect(channelLabelFor('paper', 'cr80')).toBe('PassPrint · Card');
+    expect(channelLabelFor('paper', 'a4')).toBe('PassPrint · Paper');
     expect(channelLabelFor('paper')).toBe(PRINT_ANY);
     expect(channelLabelFor('apple', 'cr80')).toBe('Apple Wallet');
   });

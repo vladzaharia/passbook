@@ -32,16 +32,32 @@ describe('buddy scale', () => {
       expect(svg).toHaveAttribute('width', String(DIM[size][0]));
     }
     expect(art).toContain(
-      '@media (max-width: 39.99rem) { .wl-art[data-size="xl"] { width: 112px; height: 84px; } }',
+      '@media (max-width: 39.99rem) { .wl-art[data-size="xl"] { width: 112px; height: 84px; --art-h: 84px; } }',
     );
   });
 
-  it('weighs its lines per tier: S 1.25, M 1.5, L 1.75, the heavier lines in step', () => {
-    expect(art).toMatch(/\.wl-art \{[^}]*--art-w: 1\.5;[^}]*stroke-width: var\(--art-w\);/);
-    expect(art).toContain('.wl-art[data-size="sm"] { --art-w: 1.25; }');
-    expect(art).toContain('.wl-art[data-size="xl"] { --art-w: 1.75; }');
-    expect(art).toContain('.wl-art .f { stroke-width: calc(var(--art-w) * 4 / 3); }');
+  it('keeps every stroke at a fixed ratio to the art height: 1.25 viewBox units, 1.5px floor', () => {
+    expect(art).toMatch(
+      /\.wl-art \{[^}]*--art-h: 72px;[^}]*--art-min: 1\.5px;[^}]*--art-u: calc\(var\(--art-h\) \/ 72\);[^}]*--art-w: max\(var\(--art-min\), calc\(var\(--art-u\) \* 1\.25\)\);[^}]*stroke-width: var\(--art-w\);/,
+    );
+    expect(art).toContain('.wl-art[data-size="xs"] { --art-h: 36px; }');
+    expect(art).toContain('.wl-art[data-size="sm"] { --art-h: 48px; }');
+    expect(art).toContain('.wl-art[data-size="xl"] { --art-h: 96px; }');
+    expect(art).toContain('@media (min-resolution: 2dppx) { .wl-art { --art-min: 0.75px; } }');
+    expect(art).toContain('@media (min-resolution: 3dppx) { .wl-art { --art-min: 0.5px; } }');
+    expect(art).toContain(
+      '.wl-art .f { stroke-width: max(var(--art-min), calc(var(--art-u) * 5 / 3)); }',
+    );
+    expect(art).toContain(
+      '.wl-art .h { stroke-width: max(var(--art-min), calc(var(--art-u) * 2.5)); }',
+    );
+    expect(art).toContain('stroke-dasharray: calc(var(--art-w) * 2.4) calc(var(--art-w) * 2.4);');
+    expect(art).toContain('stroke-dasharray: calc(var(--art-w) * 1.6) calc(var(--art-w) * 2);');
+    expect(art).not.toMatch(/dasharray: calc\(var\(--art-u\)/);
+    expect(wallet).toContain('stroke-width: max(var(--art-min), calc(var(--art-u) * 5 / 3));');
     expect(art).not.toMatch(/stroke-width: \d/);
+    expect(wallet).not.toMatch(/stroke-width: \d/);
+    expect(art).not.toMatch(/--art-min: [2-9]/);
   });
 });
 

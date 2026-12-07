@@ -8,10 +8,10 @@ import { baseUrl } from '../../platform/env.ts';
 import { AppError, NotFoundError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { parseStoredPassJson } from '../passes/detail.ts';
 import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
 import { applyRemoval } from '../passes/remove-build.ts';
 import type { Pass } from '../passes/repo.ts';
+import { openStoredPassJson } from '../passes/stored-pass-json.ts';
 import { passJsonAtVersion } from '../public/repo.ts';
 import { openPublicAsset, passImages } from '../public/service.ts';
 import { deviceTestIdentity } from './device-pass-identity.ts';
@@ -61,7 +61,7 @@ export async function buildDevicePass(
     webServiceURL: `${baseUrl(ctx.env)}/wallet`,
     expirationDate: ended ? (row.voided_at ?? ctx.clock.now()) : row.expires_at,
   };
-  const json = applyDevicePassOverrides(parseStoredPassJson(raw), overrides);
+  const json = applyDevicePassOverrides(await openStoredPassJson(ctx, source, raw), overrides);
   if (ended) applyRemoval(json, { message: null, at: overrides.expirationDate });
   const broken = devicePassViolations(json, overrides);
   if (broken.length > 0) {

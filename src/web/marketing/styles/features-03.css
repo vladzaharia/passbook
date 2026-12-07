@@ -1,0 +1,64 @@
+/* Blueprint fan and its motion. */
+.fx-bp {
+  width: 150px;
+  height: auto;
+  overflow: visible;
+}
+.fx-bp .s {
+  fill: var(--raised);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+.fx-bp .t {
+  fill: var(--teal);
+}
+.fx-bp .g {
+  fill: var(--gold);
+}
+.fx-bp .r {
+  fill: var(--violet);
+}
+.fx-bp .q {
+  fill: var(--strong);
+}
+.fx-bp .l {
+  stroke: var(--border-strong);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.fx-bp-p {
+  transform-box: view-box;
+  transform-origin: 75px 108px;
+  transform: rotate(var(--s));
+}
+.fx-bp-p.pl {
+  --s: -20deg;
+}
+.fx-bp-p.pc {
+  --s: 0deg;
+}
+.fx-bp-p.pr {
+  --s: 20deg;
+}
+
+/* Blueprints and the fan have their own motion; the per-mark signatures live in signatures.css. */
+@media (prefers-reduced-motion: no-preference) {
+  .fx-card[data-brand="blueprints"]:hover .fx-bp-p {
+    animation: fx-spread 0.48s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+  }
+  .fx-fan-t {
+    animation: fx-deal 0.48s cubic-bezier(0.3, 1.2, 0.5, 1) both;
+    animation-delay: calc(var(--k) * 26ms);
+  }
+}
+@keyframes fx-spread {
+  45% {
+    transform: rotate(calc(var(--s) * 1.7)) translateY(-5px);
+  }
+}
+@keyframes fx-deal {
+  from {
+    transform: rotate(0deg);
+    opacity: 0;
+  }
+}

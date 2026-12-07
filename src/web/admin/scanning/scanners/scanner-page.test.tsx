@@ -66,7 +66,7 @@ describe('Scanner page', () => {
     expect(
       await screen.findByRole('heading', { name: 'Front door', level: 1 }),
     ).toBeInTheDocument();
-    expect(await screen.findByLabelText(/^Name/)).toBeDisabled();
+    expect(await screen.findByLabelText(/^Name(?! search)/)).toBeDisabled();
     expect(screen.getByRole('heading', { name: 'Device' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Pair again' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'More' })).not.toBeInTheDocument();
@@ -143,7 +143,7 @@ describe('Scanner page', () => {
       });
     });
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
-    expect(await screen.findByLabelText(/^Name/)).toBeDisabled();
+    expect(await screen.findByLabelText(/^Name(?! search)/)).toBeDisabled();
     expect(screen.queryByRole('button', { name: 'Pair again' })).not.toBeInTheDocument();
   });
 
@@ -203,7 +203,7 @@ describe('Scanner page', () => {
       },
     });
     const user = userEvent.setup();
-    const name = await screen.findByLabelText(/^Name/);
+    const name = await screen.findByLabelText(/^Name(?! search)/);
     await user.clear(name);
     await user.type(name, 'Main door');
     await user.click(await screen.findByRole('button', { name: /Save/ }));
@@ -318,7 +318,7 @@ describe('Scanner page', () => {
     expect(
       await screen.findByText('Switch to Test mode to edit scanner settings.'),
     ).toBeInTheDocument();
-    expect(await screen.findByLabelText(/^Name/)).toBeDisabled();
+    expect(await screen.findByLabelText(/^Name(?! search)/)).toBeDisabled();
     expect(
       fetchMock.mock.calls.some(([url]) => String(url).startsWith('/api/v1/templates/eligible')),
     ).toBe(false);
@@ -372,7 +372,7 @@ describe('Scanner page', () => {
     expect(await screen.findByText('Revoked')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Pair again' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Revoke' })).toBeNull();
-    expect(await screen.findByLabelText(/^Name/)).toBeDisabled();
+    expect(await screen.findByLabelText(/^Name(?! search)/)).toBeDisabled();
   });
   it('redirects a selected organization’s session device to its session', async () => {
     const { router } = await renderApp('/admin/scanning/scanners/s1', {

@@ -2,9 +2,8 @@ import { useEffect } from 'react';
 import { sound } from '../../sound/player.ts';
 import type { KioskState } from '../types.ts';
 
-/** The station's Sound setting as the kiosk config carries it; absent is off. The device's saved flag never turns it on. */
-export const stationSoundOf = (config: KioskState['config']): boolean =>
-  Boolean(config && (config as { sound?: boolean }).sound === true);
+/** The station's Sound setting as the kiosk config carries it. The device's saved flag never turns it on. */
+export const stationSoundOf = (config: KioskState['config']): boolean => config?.sound === true;
 
 /**
  * Lobby's verdict cue: one ok chirp per new check-in or check-out, like a Screen (`use-screen-cue.ts`).

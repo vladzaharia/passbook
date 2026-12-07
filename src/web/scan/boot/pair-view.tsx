@@ -152,6 +152,10 @@ export function PairView({
         <p
           className="scan-card-line flex flex-wrap justify-center gap-x-4 text-center"
           data-testid="pair-legal"
+          style={{
+            fontSize: 'var(--pk-font-size-sm)',
+            lineHeight: 'var(--pk-line-height-sm, 1.4)',
+          }}
         >
           {LEGAL_LINKS_TEXT.map((line) => (
             <span className="whitespace-nowrap" key={line}>
