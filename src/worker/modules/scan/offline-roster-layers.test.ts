@@ -2,6 +2,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { TEST_NOW } from '../../../../test/helpers/index.ts';
 import { run } from '../../platform/db.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
+import { clearSettingsCache } from '../settings/service.ts';
 import { kit, setupActionFixture } from './act-test-fixtures.ts';
 import type { ScanActor } from './actor.ts';
 import { hashOf, LIST, ticketTemplate } from './offline-test-fixtures.ts';
@@ -22,17 +23,22 @@ const find = async (headers: Record<string, string>, code: string, since?: numbe
   return (await rosterAt(headers, since)).entries.find((e) => e.h === h);
 };
 
-const setOrg = (value: string[]) =>
-  run(
+const setOrg = async (value: string[]) => {
+  clearSettingsCache(kit.env.DB);
+  await run(
     kit.env.DB,
     `INSERT INTO settings (scope, key, value, updated_at) VALUES (?, 'scan.acceptedCodes', ?, ?)
      ON CONFLICT (scope, key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
     [`org:${kit.org.id}`, JSON.stringify(value), kit.clock.now()],
   );
-const clearOrg = () =>
-  run(kit.env.DB, `DELETE FROM settings WHERE scope = ? AND key = 'scan.acceptedCodes'`, [
+  clearSettingsCache(kit.env.DB);
+};
+const clearOrg = async () => {
+  await run(kit.env.DB, `DELETE FROM settings WHERE scope = ? AND key = 'scan.acceptedCodes'`, [
     `org:${kit.org.id}`,
   ]);
+  clearSettingsCache(kit.env.DB);
+};
 const setEvent = (id: string, codes: string[] | null) =>
   run(kit.env.DB, `UPDATE scan_events SET accepted_codes = ? WHERE id = ?`, [
     codes ? JSON.stringify(codes) : null,

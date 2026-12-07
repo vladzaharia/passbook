@@ -231,7 +231,7 @@ export async function syncBatch(
       outcome = endedOutcome(item.clientTs);
     else {
       // Judged by the set in force now (fail closed); a set changed since the read is recorded.
-      if (codesChangedAfter(codesAt, clientTs))
+      if (codesChangedAfter(codesAt, item.clientTs))
         ctx.log.info('scan.batch.codes_changed', {
           orgId: actor.orgId,
           code: 'CODES_CHANGED_AFTER_READ',

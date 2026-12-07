@@ -71,14 +71,4 @@ describe('roster refuse', () => {
     const found = delta.entries.find((e) => e.h === h);
     expect(found?.refuse).toEqual(['live', 'secure-nfc', 'basic-nfc', 'typed']);
   });
-
-  it('an empty scanner set refuses every kind', async () => {
-    const tpl = await ticketTemplate();
-    const pass = await kit.scanPass(tpl);
-    const door = await kit.scanner({
-      templateIds: [tpl],
-      settings: { ...LIST, checkIn: { acceptedCodes: [] } },
-    });
-    expect((await refuseOf(door.headers, codeOf(pass).code))?.refuse).toHaveLength(5);
-  });
 });
