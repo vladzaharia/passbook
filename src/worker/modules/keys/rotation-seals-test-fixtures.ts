@@ -128,4 +128,12 @@ export async function seedSealPlaces(t: Samsung, kek1: string): Promise<void> {
      VALUES (?, ?, ?, ?, ?, ?, ?, 'system', 1)`,
     [scimId, kit.org.id, `h-${scimId}`, scim.kekVersion, scim.iv, scim.wrappedDek, scim.ciphertext],
   );
+  const ssoId = kit.ctx.ids.id();
+  const sso = await encryptSecret(ring, 'sso_seed', credentialAad(ssoId, kit.org.id, 'org_sso_client'));
+  await run(
+    db,
+    `INSERT INTO org_sso_configs (id, org_id, issuer, client_id, kek_version, iv, wrapped_dek, ciphertext, created_by, created_at, updated_at)
+     VALUES (?, ?, 'https://idp.example', 'client', ?, ?, ?, ?, 'system', 1, 1)`,
+    [ssoId, kit.org.id, sso.kekVersion, sso.iv, sso.wrappedDek, sso.ciphertext],
+  );
 }
