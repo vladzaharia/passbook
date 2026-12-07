@@ -63,9 +63,11 @@ test('the public site draws under its own policy', async ({ page }) => {
   const violations = watch(page);
   for (const path of [
     '/',
+    '/features',
     '/door',
     '/blueprints',
     '/build',
+    '/pricing',
     '/access',
     '/access/sent',
     '/terms',
