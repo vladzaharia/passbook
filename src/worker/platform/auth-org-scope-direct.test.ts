@@ -2,8 +2,12 @@ import { Hono } from 'hono';
 import { describe, expect, it, vi } from 'vitest';
 import { makeEnv } from '../../../test/helpers/index.ts';
 import { heldStepUpUser } from '../modules/auth/step-up.ts';
-import { getOrgAccess } from '../modules/orgs/access.ts';
-import { orgActorOf } from '../modules/orgs/org-actor.ts';
+import {
+  getOrgAccess,
+  listMyOrgMemberships,
+  requireOrgCapability,
+} from '../modules/orgs/access.ts';
+import { OrgActor, orgActorOf } from '../modules/orgs/org-actor.ts';
 import { SESSION_COOKIE } from './auth.ts';
 import { fenceOrgSessions } from './auth-org-scope.ts';
 import type { AuthStores, SessionAuth } from './auth-types.ts';
@@ -86,10 +90,40 @@ describe('getOrgAccess under an org sign-on scope', () => {
     const env = await makeEnv();
     const check = { done: false };
     const ctx = createServiceContext(env);
-    const actor = orgActorOf({ userId: 'u1', scopeOrg: 'org-a', orgCheck: check });
+    const actor = orgActorOf({ kind: 'session', userId: 'u1', scopeOrg: 'org-a', orgCheck: check });
     expect(await getOrgAccess(ctx, actor, 'org-b')).toBeNull();
     expect(check.done).toBe(false);
     await getOrgAccess(ctx, actor, 'org-a');
     expect(check.done).toBe(true);
+  });
+});
+
+describe('OrgActor construction', () => {
+  it('refuses a literal and a non-session principal', () => {
+    // @ts-expect-error a literal is not an OrgActor: only orgActorOf and OrgActor.unscoped build one
+    const literal: OrgActor = { userId: 'u1', scopeOrg: null };
+    // @ts-expect-error orgActorOf takes a session, not any { userId }
+    orgActorOf({ userId: 'u1' });
+    expect(literal.userId).toBe('u1');
+  });
+});
+
+describe('the request org scope and the actor must agree', () => {
+  it('fails closed at each choke point when they differ', async () => {
+    const env = await makeEnv();
+    const scoped = {
+      ...createServiceContext(env),
+      orgScope: () => ({ orgId: 'org-a', check: { done: false } }),
+    };
+    const other = orgActorOf({ kind: 'session', userId: 'u1', scopeOrg: 'org-b' });
+    for (const actor of [other, OrgActor.unscoped('u1')]) {
+      await expect(getOrgAccess(scoped, actor, 'org-a')).rejects.toMatchObject({ status: 403 });
+      await expect(requireOrgCapability(scoped, actor, 'org-a', 'org:read')).rejects.toMatchObject({
+        status: 403,
+      });
+      await expect(listMyOrgMemberships(scoped, actor)).rejects.toMatchObject({ status: 403 });
+    }
+    const same = orgActorOf({ kind: 'session', userId: 'u1', scopeOrg: 'org-a' });
+    await expect(getOrgAccess(scoped, same, 'org-b')).resolves.toBeNull();
   });
 });

@@ -5,6 +5,7 @@ import {
   type OrgMembership,
   type OrgRole,
 } from '../../../shared/contracts/org-membership.ts';
+import { orgSsoScope } from '../../platform/auth-org-scope.ts';
 import { ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import { ORG_CAPABILITIES, ROLE_GRANTS } from '../../platform/org-role-grants.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -60,11 +61,17 @@ export function membershipDto(row: MembershipRow, own = false): OrgMembership {
     revokedAt: row.revoked_at,
   };
 }
+/** Fail closed when the request's org sign-on scope and the actor's disagree (an actor built for another principal). */
+function assertSameScope(ctx: ServiceContext, actor: OrgActor): void {
+  const held = ctx.orgScope?.();
+  if (held && held.orgId !== actor.scopeOrg) throw orgSsoScope();
+}
 export async function getOrgAccess(
   ctx: ServiceContext,
   actor: OrgActor,
   orgId: string,
 ): Promise<OrgMembership | null> {
+  assertSameScope(ctx, actor);
   if (actor.scopeOrg) {
     // Org sign-on: the session's other memberships do not exist for it.
     if (actor.scopeOrg !== orgId) return null;
@@ -80,6 +87,7 @@ export async function requireOrgCapability(
   capability: OrgCapability,
 ): Promise<OrgMembership> {
   if (!ORG_CAPABILITIES.includes(capability)) throw new ForbiddenError();
+  assertSameScope(ctx, actor);
   if (actor.scopeOrg && actor.scopeOrg !== orgId) throw new NotFoundError();
   const membership = await getOrgAccess(ctx, actor, orgId);
   if (!membership?.capabilities.includes(capability)) throw new ForbiddenError();
@@ -89,6 +97,7 @@ export async function listMyOrgMemberships(
   ctx: ServiceContext,
   actor: OrgActor,
 ): Promise<OrgMembership[]> {
+  assertSameScope(ctx, actor);
   if (actor.scopeOrg && actor.check) actor.check.done = true;
   return (await myMemberships(ctx.env.DB, actor.userId))
     .filter((row) => !actor.scopeOrg || row.org_id === actor.scopeOrg)

@@ -1,25 +1,31 @@
 // `OrgActor.unscoped(userId)` reads memberships with no org sign-on fence. Only code that holds no request session
-// may build one: `src/worker/jobs/`, `src/worker/workflows/` and cron. Run in `npm run check:rules`.
+// may build one: the exact files in `ALLOWED_FILES`. Run in `npm run check:rules`.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { stripComments } from './authority-scope-statements.ts';
 
 const root = resolve(import.meta.dirname, '..');
-const ALLOWED = [/^src\/worker\/jobs\//, /^src\/worker\/workflows\//, /(^|\/)cron[\w-]*\.ts$/];
 const DEFINITION = 'src/worker/modules/orgs/org-actor.ts';
-/** Reviewed exceptions: job code that lives in a module. Every entry needs a reason. */
+/** Reviewed exceptions, exact paths only: job handlers, which hold no session. Every entry needs a reason. */
 const ALLOWED_FILES: Record<string, string> = {
-  'src/worker/modules/wallet-providers/wallet-reissue-starter.ts':
-    'Re-proves the user who started a queued bulk reissue; called from job handlers only (a job holds no session).',
+  'src/worker/modules/wallet-providers/wallet-reissue.ts':
+    'handleWalletReissue (a queued job) builds the starter actor it re-proves.',
+  'src/worker/modules/prints/jobs.ts':
+    'handlePrintsBulk (a queued job) builds the starter actor it re-proves.',
 };
 const TEST_FILE = /\.test\.tsx?$/;
-const UNSCOPED = /\bOrgActor\s*\.\s*unscoped\b|\.unscoped\s*\(/;
+/** Any reference to `unscoped` (call, destructure, bracket access, alias), a literal null scope, or a literal passed to `orgActorOf`. */
+const FORBIDDEN = [
+  /\bunscoped\s*[(,;}\])='"]/,
+  /\bscopeOrg\s*:\s*null\b/,
+  /\borgActorOf\s*\(\s*\{/,
+];
 
 /** Whether `text` (the source of repo-relative `path`) builds an unscoped actor where it may not. */
 export function buildsUnscopedActor(path: string, text: string): boolean {
   if (TEST_FILE.test(path) || path === DEFINITION || path in ALLOWED_FILES) return false;
-  if (ALLOWED.some((pattern) => pattern.test(path))) return false;
-  return UNSCOPED.test(stripComments(text).text);
+  const code = stripComments(text).text;
+  return FORBIDDEN.some((pattern) => pattern.test(code));
 }
 
 function* sources(dir: string): Generator<string> {
@@ -38,7 +44,7 @@ if (import.meta.main) {
   }
   if (bad.length) {
     console.error(
-      `OrgActor.unscoped is for jobs, workflows and cron only. Use orgActorOf(auth) in:\n${bad.map((f) => `  ${f}`).join('\n')}`,
+      `OrgActor.unscoped is for the reviewed job handlers only. Use orgActorOf(session) in:\n${bad.map((f) => `  ${f}`).join('\n')}`,
     );
     process.exit(1);
   }

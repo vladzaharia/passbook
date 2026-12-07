@@ -7,6 +7,7 @@ import { toDto } from '../operations/dto.ts';
 import { progressOf } from '../operations/progress.ts';
 import { rowById } from '../operations/repo.ts';
 import { tryStartOrgOperation } from '../operations/start-org.ts';
+import { OrgActor } from '../orgs/org-actor.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { getWalletInstanceById } from './instance.ts';
 import type { WalletMode, WalletProvider } from './instance-types.ts';
@@ -162,7 +163,9 @@ export async function handleWalletReissue(
     const row = await rowById(db, job.operationId);
     starter = row ? toDto(row).startedBy : { type: 'user', id: null };
   }
-  if (starter && !(await reissueStarterStill(ctx, starter, job.orgId))) {
+  const starterActor =
+    starter?.type === 'user' && starter.id ? OrgActor.unscoped(starter.id) : null;
+  if (starter && !(await reissueStarterStill(ctx, starter, job.orgId, starterActor))) {
     ctx.log.warn('wallet.reissue_starter_revoked', {
       orgId: job.orgId,
       operationId: job.operationId,

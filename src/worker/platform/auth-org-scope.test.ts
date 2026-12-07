@@ -203,7 +203,7 @@ describe('org sign-on: the org checks', () => {
   it('answers the unit checks at each choke point', async () => {
     const ctx = createServiceContext(env, { clock });
     const check = { done: false };
-    const actor = orgActorOf({ userId, scopeOrg: orgA, orgCheck: check });
+    const actor = orgActorOf({ kind: 'session', userId, scopeOrg: orgA, orgCheck: check });
     expect(await getOrgAccess(ctx, actor, orgA)).not.toBeNull();
     expect(await getOrgAccess(ctx, actor, orgB)).toBeNull();
     expect(check.done).toBe(true);
