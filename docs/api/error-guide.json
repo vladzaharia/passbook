@@ -215,6 +215,18 @@
     "fix": "Request only sandbox scopes. A key that already holds one cannot be rolled: create a new key.",
     "retryable": false
   },
+  "API_KEY_SCOPE_LIVE_ONLY": {
+    "title": "Scope needs a Live key",
+    "when": "A Test key asked for a billing or other Live-only scope. issues names them.",
+    "fix": "Create a Live key for the scope, or drop it from the Test key.",
+    "retryable": false
+  },
+  "API_KEY_SCOPE_SERVICE_ONLY": {
+    "title": "Scope needs a service key",
+    "when": "A personal key asked for, or holds, a billing scope. issues names them.",
+    "fix": "Create a service key for billing calls. A personal key that already holds one cannot be rolled.",
+    "retryable": false
+  },
   "API_KEY_TERMINALS_REQUIRED": {
     "title": "Terminals required",
     "when": "A key with the scans:write scope was created without terminals.",
