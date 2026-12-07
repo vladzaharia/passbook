@@ -40,9 +40,6 @@ export const ISSUED: readonly Allowed[] = [
       types: ['object'],
     },
   ),
-  once('token', ['orgs.postOrgScimToken'], `org directory sync bearer token, ${SHOWN_ONCE}`, {
-    at: [''],
-  }),
   once(
     'pin',
     ['scan-staff.postScanStaff', 'scan-staff.postScanStaffByIdResetPin', 'scan.postScanStaffPin'],

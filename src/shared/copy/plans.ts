@@ -152,7 +152,6 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
       { key: 'members', label: 'Members', kind: 'limit' },
       { key: 'members.developers', label: 'Developers', kind: 'limit' },
       { key: 'roles.advanced', label: 'Advanced roles', kind: 'flag' },
-      { key: 'members.sync', label: 'Team sync', kind: 'flag' },
     ],
   },
   {
