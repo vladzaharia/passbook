@@ -61,6 +61,7 @@ export async function admitPass(
   passId: string,
   overrideOf?: string,
   onWin?: ActRequestInput['onWin'],
+  onWinTables?: ActRequestInput['onWinTables'],
 ): Promise<boolean> {
   const scoped = capturingContext(ctx);
   const frozen = deepFreeze(cloneObservedScanActor(actor));
@@ -71,6 +72,7 @@ export async function admitPass(
     actionId: 'auto',
     ...(overrideOf ? { overrideOf } : {}),
     ...(onWin ? { onWin } : {}),
+    ...(onWinTables ? { onWinTables } : {}),
   });
   if (!outcome.replay)
     publishScan(scoped, frozen, outcome, evaluatedSnapshot, credentialContext, 'nfc', false, false);

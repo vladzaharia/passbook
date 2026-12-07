@@ -20,7 +20,8 @@ import {
   approvalPinNeeded,
   issueApprovalGrant,
   kioskApprovalRequestHash,
-  takeApprovalGrant,
+  peekApprovalGrant,
+  spendApprovalGrant,
   takeApprovalPin,
 } from '../scan/kiosk-approval-grant.ts';
 import {
@@ -243,7 +244,7 @@ async function redeemStep(
   const refusal = await currentRefusal(ctx, actor, scanner.id);
   if (!refusal || !SOFT_REASONS.has(refusal.reason)) throw stale(ctx, actor);
   await requireKioskStaffOn(ctx, scanner);
-  const row = await takeApprovalGrant(ctx, actor, body.grant, refusal);
+  const row = await peekApprovalGrant(ctx, actor, body.grant, refusal);
   if (!row.staffId) throw challengeInvalid();
   const staff = await approverOf(ctx, actor, scanner, row.staffId);
   const approver = await oneActApprover(
@@ -276,17 +277,29 @@ async function redeemStep(
   };
   let admitted = false;
   try {
-    admitted = await admitPass(ctx, approver, refusal.passId, refusal.id, (g, _scanId, won) => {
-      // The refusal must still be the kiosk's newest scan when the admit commits.
-      // Newer is (at, id), the order lastRefusalOf reads the kiosk's newest scan in.
-      won.push(noNewerKioskScan(scanner.id, refusal));
-      grantedAudit(g, ctx, audit, won);
-    });
+    admitted = await admitPass(
+      ctx,
+      approver,
+      refusal.passId,
+      refusal.id,
+      (g, _scanId, won) => {
+        // The refusal must still be the kiosk's newest scan when the admit commits.
+        // Newer is (at, id), the order lastRefusalOf reads the kiosk's newest scan in.
+        won.push(noNewerKioskScan(scanner.id, refusal));
+        // The grant is spent in this batch: a refused admit commits nothing and leaves it usable.
+        won.push(spendApprovalGrant(g, row, refusal, ctx.clock.now()));
+        grantedAudit(g, ctx, audit, won);
+      },
+      ['scan_badge_challenges'],
+    );
   } finally {
     if (!admitted) await refundKioskBudget(ctx, actor, scanner, refund);
   }
   if (!admitted) {
-    await auditApprovalRefused(ctx, actor, { code: 'KIOSK_NO_REFUSAL', cause: 'admit_refused' });
+    await auditApprovalRefused(ctx, actor, {
+      code: 'KIOSK_OVERRIDE_ENTRY_RULE',
+      cause: 'admit_refused',
+    });
     return SEE_DESK;
   }
   const [pass] = await passRowsByIds(ctx.env.DB, actor.orgId, actor.mode, [refusal.passId]);

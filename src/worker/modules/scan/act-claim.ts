@@ -30,6 +30,8 @@ export type ActRequest = Omit<ActBody, 'input' | 'approval'> & {
   via?: ScanVia | undefined;
   /** Server-side only: rows that commit with the check-in's own batch, only while the scan won. */
   onWin?: ((g: Grant, scanId: string, won: GrantCond[]) => void) | undefined;
+  /** Server-side only: unguarded tables `onWin` writes through grant parts. */
+  onWinTables?: readonly string[] | undefined;
   /** Server-side only: the identify this act is bound to, once checked (`boundOrigin`). */
   identified?: IdentifyOrigin | null | undefined;
   /** The chosen host of a walk-in (K6b); rides the ledger row into `pass.scanned`. */
