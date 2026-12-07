@@ -150,6 +150,15 @@ export const PUBLIC: readonly Allowed[] = [
   once('code', ['scan.getScanAcceptedPasses'], 'fixed demo print code, never a pass code', {
     at: ['card', 'paper'],
   }),
+  once(
+    'code',
+    ['scan.postScanIdentify'],
+    'the kind of code read (live, typed, static), never the code',
+    {
+      at: ['passes'],
+      types: ['enum'],
+    },
+  ),
   once('key', CONFIG_KEY_OPS, 'group, zone or linkage key', { at: [''] }),
   once('key', CONFIG_KEY_LIST_OPS, 'catalog, setting, group or zone key', { at: ['items'] }),
 

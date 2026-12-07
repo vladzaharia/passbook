@@ -251198,6 +251198,7 @@
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
+          "ORG_NOT_FOUND",
           "PAIRING_INVALID",
           "RATE_LIMITED",
           "SCANNER_REPAIR",
@@ -251751,6 +251752,7 @@
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
+          "ORG_NOT_FOUND",
           "RATE_LIMITED",
           "SCANNER_REPAIR",
           "SCANNER_UNAUTHENTICATED",
@@ -254284,6 +254286,7 @@
           "KIOSK_PIN_LOCKED",
           "KIOSK_PIN_RESET",
           "KIOSK_STAFF_SIGN_IN_OFF",
+          "ORG_NOT_FOUND",
           "PIN_INVALID",
           "PRACTICE_REQUIRED",
           "RATE_LIMITED",
@@ -254775,6 +254778,7 @@
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
           "INVALID_API_KEY",
+          "ORG_NOT_FOUND",
           "PRACTICE_REQUIRED",
           "RATE_LIMITED",
           "SCANNER_REPAIR",
@@ -255280,6 +255284,7 @@
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
           "INVALID_API_KEY",
+          "ORG_NOT_FOUND",
           "PRACTICE_REQUIRED",
           "RATE_LIMITED",
           "SCANNER_REPAIR",
@@ -255796,6 +255801,7 @@
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
           "INVALID_API_KEY",
+          "ORG_NOT_FOUND",
           "PIN_INVALID",
           "PRACTICE_REQUIRED",
           "RATE_LIMITED",
@@ -284002,6 +284008,20 @@
         "tags": [
           "scan"
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9,
+              "description": "The customer view level the device screen draws; absent is 1."
+            },
+            "required": false,
+            "description": "The customer view level the device screen draws; absent is 1.",
+            "name": "level",
+            "in": "query"
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -289430,6 +289450,7 @@
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
           "IDP_SIGN_IN_REQUIRED",
+          "ORG_NOT_FOUND",
           "PAIRING_INVALID",
           "RATE_LIMITED",
           "SCANNER_REPAIR",
@@ -297388,6 +297409,16 @@
             },
             "required": false,
             "name": "after",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9
+            },
+            "required": false,
+            "name": "level",
             "in": "query"
           },
           {

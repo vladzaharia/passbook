@@ -25,6 +25,7 @@ export const CUSTOMER_COPY = {
   checkedIn: 'Checked in',
   checkedOut: 'Checked out',
   holdHeadline: 'Already in',
+  goodUntil: 'Good until {when}',
   calmDesk: 'One moment please',
   stayed: 'Stayed {stay}',
   added: 'Added {amount}',

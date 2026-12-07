@@ -22,7 +22,8 @@ import { credentialTombstonesClear } from './repo-credential-tombstones.ts';
 import { type Candidate, hasScanPolicy } from './repo-lookup.ts';
 import { passRollingOn } from './repo-rolling-marks.ts';
 import { codeRotatedOut } from './repo-rotations.ts';
-import { activeFlags, type Evaluated, type Found, foundOf } from './resolve.ts';
+import { type Evaluated, type Found, foundOf } from './resolve.ts';
+import { activeFlags } from './resolve-active-flags.ts';
 import {
   accepts,
   candidateAudit,

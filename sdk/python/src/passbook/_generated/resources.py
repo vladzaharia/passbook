@@ -5024,10 +5024,12 @@ class TerminalResource:
     def act(
         self,
         body: m.TerminalActBody | _Dict[str, _Any],
+        *,
+        level: int | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> m.TerminalActResult:
         """Scan and act `POST /api/v1/scan/actions`"""
-        return self._core.request("POST", "/api/v1/scan/actions", body=body, result=m.TerminalActResult, **opts)
+        return self._core.request("POST", "/api/v1/scan/actions", body=body, query={"level": level}, result=m.TerminalActResult, **opts)
 
     def identify(
         self,
