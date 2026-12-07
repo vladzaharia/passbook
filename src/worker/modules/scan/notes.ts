@@ -127,7 +127,6 @@ export async function addNote(
   const scanner = actor.scanner;
   if (!scanner || !mayWriteNotes(actor, ctx.clock.now(), false))
     throw new ForbiddenError('Only Desk staff can add notes.', 'NOTE_ROLE');
-  if (limited) await enforceRateLimit(ctx.env, 'RL_SCAN_LOOKUP', `note:${scanner.id}`);
   const pass = await passFor(ctx, actor, passId);
   const scope = {
     orgId: actor.orgId,
@@ -137,6 +136,8 @@ export async function addNote(
   };
   const earlier = await noteByKey(ctx.env.DB, scope, input.idempotencyKey);
   if (earlier) return noteOf(actor, earlier);
+  // After the replay check: a note already saved costs nothing.
+  if (limited) await enforceRateLimit(ctx.env, 'RL_SCAN_LOOKUP', `note:${scanner.id}`);
   const now = ctx.clock.now();
   const id = ctx.ids.ordered(now);
   const g = scanWriteGrant(ctx, actor, {

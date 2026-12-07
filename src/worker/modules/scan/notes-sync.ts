@@ -4,18 +4,22 @@ import type {
   PassNoteSyncRequestSchema,
   PassNoteSyncResult,
 } from '../../../shared/contracts/scan-history.ts';
-import { ForbiddenError } from '../../platform/errors.ts';
+import { ForbiddenError, RateLimitedError } from '../../platform/errors.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './actor.ts';
 import { mayWriteNotes } from './history-scope.ts';
 import { classify } from './identify-project.ts';
-import { addNote, assertNoteDevice, passFor } from './notes.ts';
+import { addNote, assertNoteDevice, noteOf, passFor } from './notes.ts';
+import { noteByDeviceKey } from './repo-notes.ts';
 import { holderChangedSince } from './repo-notes-holder.ts';
 import { resolveOutcome } from './resolve-outcome.ts';
 
 type Item = PassNoteSyncResult['items'][number];
 type DropCode = Extract<Item, { status: 'dropped' }>['code'];
+
+/** The limiter's window: a spent limit is open again after this. */
+const LIMIT_WINDOW_MS = 60_000;
 
 const DROPS = new Set<string>(['NOTE_CAP', 'NOTE_DEVICE_CAP', 'PASS_NOT_FOUND']);
 
@@ -26,7 +30,7 @@ async function targetPass(
   item: PassNoteSyncItem,
 ): Promise<string | null> {
   if ('passId' in item.target) return item.target.passId;
-  // A spent limit throws out of the batch: the rest is refused with it, never answered saved or dropped.
+  // A spent limit throws out of the item: the batch loop answers it and the rest as limited.
   await enforceRateLimit(ctx.env, 'RL_SCAN_LOOKUP', actor.actorKey);
   const ev = await resolveOutcome(ctx, actor, {
     idempotencyKey: ctx.ids.ordered(ctx.clock.now()),
@@ -44,6 +48,15 @@ async function syncOne(
 ): Promise<Item> {
   const key = item.idempotencyKey;
   const drop = (code: DropCode): Item => ({ status: 'dropped', idempotencyKey: key, code });
+  const scanner = actor.scanner;
+  const earlier = scanner
+    ? await noteByDeviceKey(
+        ctx.env.DB,
+        { orgId: actor.orgId, mode: actor.mode, scannerId: scanner.id },
+        key,
+      )
+    : null;
+  if (earlier) return { status: 'saved', idempotencyKey: key, note: noteOf(actor, earlier) };
   const passId = await targetPass(ctx, actor, item);
   if (!passId) return drop('NOTE_TARGET');
   try {
@@ -52,7 +65,14 @@ async function syncOne(
     const pass = await passFor(ctx, actor, passId);
     if (await holderChangedSince(ctx.env.DB, actor.orgId, pass.id, since))
       return drop('NOTE_HOLDER_CHANGED');
-    const note = await addNote(ctx, actor, passId, { body: item.body, idempotencyKey: key });
+    const note = await addNote(
+      ctx,
+      actor,
+      passId,
+      { body: item.body, idempotencyKey: key },
+      // A code was charged once as a lookup; a pass id is charged here.
+      'passId' in item.target,
+    );
     return { status: 'saved', idempotencyKey: key, note };
   } catch (error) {
     const code = (error as { code?: string }).code;
@@ -74,6 +94,18 @@ export async function syncNotes(
   if (!actor.scanner || !mayWriteNotes(actor, ctx.clock.now(), false))
     throw new ForbiddenError('Only Desk staff can add notes.', 'NOTE_ROLE');
   const items: Item[] = [];
-  for (const item of req.items) items.push(await syncOne(ctx, actor, item));
-  return { items };
+  let limited = false;
+  for (const item of req.items) {
+    if (!limited) {
+      try {
+        items.push(await syncOne(ctx, actor, item));
+        continue;
+      } catch (error) {
+        if (!(error instanceof RateLimitedError)) throw error;
+        limited = true;
+      }
+    }
+    items.push({ status: 'limited', idempotencyKey: item.idempotencyKey });
+  }
+  return limited ? { items, retryAfterMs: LIMIT_WINDOW_MS } : { items };
 }

@@ -67,26 +67,48 @@ describe('POST /scan/notes/sync', () => {
     expect(await noteCount(pass.id)).toBe(1);
   });
 
-  it('charges per item and refuses the rest once the limit is spent', async () => {
-    const passes = [
-      await kit.scanPass(templateId),
-      await kit.scanPass(templateId),
-      await kit.scanPass(templateId),
-    ];
+  it('finishes a long batch across retries, charging only unsaved notes', async () => {
+    const passes = await Promise.all(Array.from({ length: 6 }, () => kit.scanPass(templateId)));
     const { headers } = await desk();
+    const items = passes.map((p) => item({ passId: p.id }));
     const real = kit.env.RL_SCAN_LOOKUP;
-    kit.env.RL_SCAN_LOOKUP = fakeRateLimiter({ limit: 2 });
+    type Out = { items: { status: string }[]; retryAfterMs?: number };
     try {
-      const res = await sync(
-        headers,
-        passes.map((p) => item({ code: p.scanCode ?? '', method: 'camera' })),
-      );
-      expect(res.status).toBe(429);
+      kit.env.RL_SCAN_LOOKUP = fakeRateLimiter({ limit: 4 });
+      const first = (await (await sync(headers, items)).json()) as Out;
+      expect(first.items.map((i) => i.status)).toEqual([
+        ...Array(4).fill('saved'),
+        'limited',
+        'limited',
+      ]);
+      expect(first.retryAfterMs).toBeGreaterThan(0);
+      // Next window: only the two unsaved notes may cost anything.
+      kit.env.RL_SCAN_LOOKUP = fakeRateLimiter({ limit: 2 });
+      const second = (await (await sync(headers, items)).json()) as Out;
+      expect(second.items.every((i) => i.status === 'saved')).toBe(true);
+      expect(second.retryAfterMs).toBeUndefined();
     } finally {
       kit.env.RL_SCAN_LOOKUP = real;
     }
-    expect(await noteCount(passes[2]?.id ?? '')).toBe(0);
-    expect(await noteCount(passes[0]?.id ?? '')).toBe(1);
+    for (const p of passes) expect(await noteCount(p.id)).toBe(1);
+  });
+
+  it('charges a code target once, as a lookup', async () => {
+    const passes = await Promise.all(Array.from({ length: 3 }, () => kit.scanPass(templateId)));
+    const { headers } = await desk();
+    const real = kit.env.RL_SCAN_LOOKUP;
+    try {
+      kit.env.RL_SCAN_LOOKUP = fakeRateLimiter({ limit: 3 });
+      const res = (await (
+        await sync(
+          headers,
+          passes.map((p) => item({ code: p.scanCode ?? '', method: 'camera' })),
+        )
+      ).json()) as { items: { status: string }[] };
+      expect(res.items.map((i) => i.status)).toEqual(['saved', 'saved', 'saved']);
+    } finally {
+      kit.env.RL_SCAN_LOOKUP = real;
+    }
   });
 
   it('drops a code that names no pass, and a static code of a rolling pass', async () => {

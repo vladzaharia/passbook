@@ -93,6 +93,21 @@ export function noteByKey(db: D1Database, scope: NoteScope, key: string): Promis
   );
 }
 
+/** A note this device already saved under the key, on a pass still at that note's generation. */
+export function noteByDeviceKey(
+  db: D1Database,
+  q: { orgId: string; mode: string; scannerId: string },
+  key: string,
+): Promise<NoteRow | null> {
+  return first<NoteRow>(
+    db,
+    `SELECT n.id, n.created_at, n.body, n.author_name, n.author_staff_id, n.scanner_id, n.edited_at
+     FROM pass_notes n JOIN passes p ON p.id = n.pass_id AND p.credential_generation = n.credential_generation
+     WHERE n.org_id = ? AND n.mode = ? AND n.scanner_id = ? AND n.idempotency_key = ?`,
+    [q.orgId, q.mode, q.scannerId, key],
+  );
+}
+
 export function noteById(db: D1Database, scope: NoteScope, id: string): Promise<NoteRow | null> {
   return first<NoteRow>(
     db,

@@ -258672,10 +258672,34 @@
                               "idempotencyKey",
                               "code"
                             ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "limited"
+                                ]
+                              },
+                              "idempotencyKey": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "idempotencyKey"
+                            ]
                           }
                         ]
                       },
                       "maxItems": 50
+                    },
+                    "retryAfterMs": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0
                     }
                   },
                   "required": [
@@ -258696,7 +258720,8 @@
                         "edited": false
                       }
                     }
-                  ]
+                  ],
+                  "retryAfterMs": 1771
                 }
               }
             }

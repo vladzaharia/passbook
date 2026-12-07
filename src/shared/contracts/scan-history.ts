@@ -137,7 +137,7 @@ export const NOTE_SYNC_DROP_CODES = [
   'NOTE_CAP',
   'NOTE_DEVICE_CAP',
 ] as const;
-/** One answer per sent item, in order: saved (or already saved under its key), or dropped with a code. */
+/** One answer per sent item, in order: saved (or already saved under its key), dropped with a code, or limited (resend). */
 export const PassNoteSyncResultSchema = z.object({
   items: z
     .array(
@@ -148,8 +148,11 @@ export const PassNoteSyncResultSchema = z.object({
           idempotencyKey: IdSchema,
           code: z.enum(NOTE_SYNC_DROP_CODES),
         }),
+        // The rate limit ran out before this item: nothing was decided, send it again after `retryAfterMs`.
+        z.object({ status: z.literal('limited'), idempotencyKey: IdSchema }),
       ]),
     )
     .max(NOTE_SYNC_MAX),
+  retryAfterMs: z.number().int().positive().optional(),
 });
 export type PassNoteSyncResult = z.infer<typeof PassNoteSyncResultSchema>;
