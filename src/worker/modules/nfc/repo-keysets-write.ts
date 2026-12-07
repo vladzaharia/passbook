@@ -93,6 +93,7 @@ export interface NewKeyset {
   slug: string;
   diversify: boolean;
   perTag: boolean;
+  pageKeying?: boolean;
   first: NewVersion;
 }
 
@@ -124,8 +125,17 @@ export function createKeysetGrant(ctx: ServiceContext, a: KeysetAuthority, k: Ne
   const g = keysetGrant(ctx, 'org_mode.nfc.keyset.create', a, [entitled('nfc', 'secure')]);
   g.insertSelect(
     'nfc_tag_keysets',
-    ['id', 'name', 'slug', 'diversify', 'per_tag', 'created_at', 'created_by'],
-    [k.id, k.name, k.slug, k.diversify ? 1 : 0, k.perTag ? 1 : 0, now, keysetActorId(a)],
+    ['id', 'name', 'slug', 'diversify', 'per_tag', 'page_keying', 'created_at', 'created_by'],
+    [
+      k.id,
+      k.name,
+      k.slug,
+      k.diversify ? 1 : 0,
+      k.perTag ? 1 : 0,
+      k.pageKeying === true ? 1 : 0,
+      now,
+      keysetActorId(a),
+    ],
   );
   g.insertJoined('nfc_tag_keys', {
     parents: { keyset_id: k.id },
@@ -139,7 +149,12 @@ export function createKeysetGrant(ctx: ServiceContext, a: KeysetAuthority, k: Ne
       a,
       keysetId: k.id,
       action: 'tag_keyset.create',
-      detail: { mode: a.mode, diversify: k.diversify, perTag: k.perTag },
+      detail: {
+        mode: a.mode,
+        diversify: k.diversify,
+        perTag: k.perTag,
+        pageKeying: k.pageKeying === true,
+      },
     },
     exists('nfc_tag_keys', { keyset_id: k.id, version: 1 }),
   );

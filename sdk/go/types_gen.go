@@ -6973,9 +6973,10 @@ type NfcKeysetsCreateParams2 struct {
 }
 
 type NfcKeysetsCreateParams3 struct {
-	Name    string `json:"name"`
-	PerTag  bool   `json:"perTag"`
-	MetaKey string `json:"metaKey"`
+	Name       string `json:"name"`
+	PerTag     bool   `json:"perTag"`
+	MetaKey    string `json:"metaKey"`
+	PageKeying *bool  `json:"pageKeying,omitempty"`
 }
 
 type NfcKeysetsCreateResponse struct {
@@ -7395,6 +7396,7 @@ type NfcTagProgramsCompleteParams struct {
 	Prove        []string                             `json:"prove,omitempty"`
 	Bind         *NfcTagProgramsCompleteParamsBind    `json:"bind,omitempty"`
 	EnrollmentID *string                              `json:"enrollmentId,omitempty"`
+	JobID        *string                              `json:"jobId,omitempty"`
 }
 
 type NfcTagProgramsCompleteParamsBind struct {

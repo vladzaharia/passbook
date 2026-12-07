@@ -135,7 +135,7 @@ describe('hold bind, keysets, tags', () => {
         metaKey: '0'.repeat(32),
         pageKeying: true,
       }).success,
-    ).toBe(false);
+    ).toBe(true);
   });
   it('lists by keyedBy and retires by keyedBy or ids', () => {
     expect(TagListQuerySchema.safeParse({ keyedBy: id }).success).toBe(true);

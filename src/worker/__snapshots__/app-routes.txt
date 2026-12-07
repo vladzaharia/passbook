@@ -2498,6 +2498,7 @@ ALL /api/v1/scan/tag-devices/me
 ALL /api/v1/scan/tag-jobs/current
 ALL /api/v1/scan/tag-jobs/:id/shown
 ALL /api/v1/scan/tag-jobs/:id/tags
+ALL /api/v1/scan/tag-jobs/:id/keyings
 ALL /api/v1/scan/tag-jobs/:id/cancel
 PUT /api/v1/scan/tag-devices/me
 PUT /api/v1/scan/tag-devices/me
@@ -2511,6 +2512,10 @@ POST /api/v1/scan/tag-jobs/:id/tags
 POST /api/v1/scan/tag-jobs/:id/tags
 POST /api/v1/scan/tag-jobs/:id/tags
 POST /api/v1/scan/tag-jobs/:id/tags
+POST /api/v1/scan/tag-jobs/:id/keyings
+POST /api/v1/scan/tag-jobs/:id/keyings
+POST /api/v1/scan/tag-jobs/:id/keyings
+POST /api/v1/scan/tag-jobs/:id/keyings
 POST /api/v1/scan/tags/writes/:id/complete
 POST /api/v1/scan/tags/writes/:id/complete
 POST /api/v1/scan/tags/writes/:id/complete
