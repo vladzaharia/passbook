@@ -19,10 +19,10 @@ import {
 import type { ScanActor } from './guard.ts';
 import { occupancyAsRead, planOccupancy } from './occupancy/admission.ts';
 import { credentialTombstonesClear } from './repo-credential-tombstones.ts';
-import { type Candidate, hasScanPolicy } from './repo-lookup.ts';
+import { hasScanPolicy } from './repo-lookup.ts';
 import { passRollingOn } from './repo-rolling-marks.ts';
 import { codeRotatedOut } from './repo-rotations.ts';
-import { activeFlags, type Evaluated, type Found, foundOf } from './resolve.ts';
+import { activeFlags, type Evaluated, foundOf } from './resolve.ts';
 import {
   accepts,
   candidateCredentialSnapshotValid,
