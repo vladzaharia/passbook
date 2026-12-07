@@ -291,6 +291,11 @@ export async function deleteSandbox(
     where: { id: orgId, status: 'deleted', kind: 'developer', purge_started_at: null },
   });
   g.update('api_keys', { set: { revoked_at: now }, where: { org_id: orgId, revoked_at: null } });
+  g.update('sessions', {
+    set: { revoked_at: now },
+    where: { scope_org_id: orgId, revoked_at: null },
+    when: [exists('orgs', { id: orgId, status: 'deleted' })],
+  });
   g.delete('developer_sandboxes', {
     where: { id: sandbox.id, org_id: orgId, user_id: by.userId },
     when: [exists('orgs', { id: orgId, status: 'deleted' })],

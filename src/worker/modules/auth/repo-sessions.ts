@@ -288,3 +288,21 @@ export async function revokeOrgSsoSessionRows(
   }));
   return { count: revoked?.meta.changes ?? 0, jobs };
 }
+
+/**
+ * Ends every org sign-on session scoped to an org that is no longer active. For a state change whose grant cannot
+ * write sessions: it runs right after that change commits, and does nothing while the org is active.
+ */
+export async function revokeOrgScopeSessions(
+  ctx: ServiceContext,
+  orgId: string,
+  now: number,
+): Promise<void> {
+  await run(
+    ctx.env.DB,
+    `UPDATE sessions SET revoked_at = ?
+     WHERE scope_org_id = ? AND revoked_at IS NULL
+       AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = ? AND o.status <> 'active')`,
+    [now, orgId, orgId],
+  );
+}

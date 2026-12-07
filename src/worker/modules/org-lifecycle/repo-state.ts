@@ -2,6 +2,7 @@ import { grant } from '../../platform/authority.ts';
 import { exists } from '../../platform/authority-cond.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { revokeOrgScopeSessions } from '../auth/repo-sessions.ts';
 import type { OrgWriteAuthority } from '../orgs/repo-org-writes.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
 import type { LifecycleRow } from './repo.ts';
@@ -64,7 +65,10 @@ export async function closeOrgRow(
     });
   }
   const [result] = await g.commit();
-  return (result?.results.length ?? 0) > 0;
+  const moved = (result?.results.length ?? 0) > 0;
+  // A tenant grant cannot write sessions: the owner's close revokes straight after it commits.
+  if (moved && by.kind === 'owner') await revokeOrgScopeSessions(ctx, before.id, now);
+  return moved;
 }
 
 /**
