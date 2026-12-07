@@ -48,9 +48,9 @@ export async function pinnedBadge(
 }
 
 /**
- * A member pass read twice at a kiosk whose session setting `checkIn.mode` is `single`: the second read is refused as already done and the screen says to see the desk.
- * The kiosk ignores the same code for 5 s after an accepted read, so the second read sends the pass's scan code
- * instead of the member id: another code for the same pass, with no wait.
+ * Issues a member pass with no pass-level entry rule and reads it twice at the kiosk: the first read
+ * is accepted and dismissed, the second (its scan code, since the kiosk ignores the same code for 5 s)
+ * is refused by the action's own once-only repeat, which Admit anyway can lift. Returns the member id.
  */
 export async function refuseAtDesk(
   page: Page,
