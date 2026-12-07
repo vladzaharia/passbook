@@ -791,6 +791,12 @@
     "fix": "Call the API server-side with an API key in the Authorization header instead of from a browser page.",
     "retryable": false
   },
+  "CUSTOMER_PREVIEW_INVALID": {
+    "title": "Preview not valid",
+    "when": "The sample state or settings cannot be drawn.",
+    "fix": "Pick a listed sample state and send valid display settings.",
+    "retryable": false
+  },
   "DELIVERY_PENDING": {
     "title": "Delivery already queued",
     "when": "The delivery you replay is already waiting to be sent.",

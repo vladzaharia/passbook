@@ -3,6 +3,7 @@ import { routePath } from 'hono/route';
 import type { AppBindings } from '../../platform/context.ts';
 import { requireScanActor } from './guard.ts';
 import { tillKeyAccess } from './routes-key-access.ts';
+import { mountScreenArtGuard } from './routes-screen-art.ts';
 
 /** Which capability guards each device route, by method. */
 export function mountScanGuards(router: OpenAPIHono<AppBindings>): void {
@@ -24,6 +25,7 @@ export function mountScanGuards(router: OpenAPIHono<AppBindings>): void {
     (c.req.method === 'GET' ? readSessionActor : manageSessionActor)(c, next),
   );
   router.use('/branding/logo', readSessionActor);
+  mountScreenArtGuard(router);
   router.use(
     '/device',
     requireScanActor({ capability: 'scanning:manage', staffOptional: true, screens: true }),

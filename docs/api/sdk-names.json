@@ -4420,5 +4420,17 @@
     "method": "download",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.getScanScreenArtBySha": {
+    "resource": "terminal",
+    "method": "downloadScreenArt",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired screen session."
+  },
+  "scan.postScanDevicesByIdCustomerDisplayPreview": {
+    "resource": "terminal.devices",
+    "method": "previewCustomerDisplay",
+    "sdk": false,
+    "reason": "Console preview; renders unsaved settings for a device."
   }
 }

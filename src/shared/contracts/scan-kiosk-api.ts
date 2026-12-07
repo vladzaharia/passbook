@@ -146,6 +146,8 @@ export const KIOSK_ALLOWED_ENDPOINTS: readonly KioskEndpoint[] = [
   ep('GET', '/scan/kiosk/roster', 'refuse', null, KioskRosterSchema),
   ep('POST', '/scan/kiosk/batch', 'refuse', KioskBatchRequestSchema, KioskBatchResultSchema),
   ep('GET', '/scan/kiosk/live', 'answer', null, KioskLiveSnapshotSchema),
+  // Template art the kiosk's own `screen.passes` and `screen.marks` name; any other sha is a 404.
+  ep('GET', '/scan/screen/art/{sha}', 'answer', null, null),
   ep('POST', '/scan/staff', 'answer', null, KioskStaffSessionSchema),
   ep('DELETE', '/scan/staff', 'answer', null, KioskStaffSessionSchema),
   // Badge sign-in and see-desk approval; step-up and override stay off.
