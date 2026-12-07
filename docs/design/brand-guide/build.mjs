@@ -146,15 +146,16 @@ try {
     .map((file) => read(`${fontRoot}/${file}`))
     .join('\n\n');
   writeFileSync(resolve(out, 'font-licenses.txt'), licenses);
-  const content = read('docs/design/brand-guide/pages.html').replace(
-    /\{\{([\w-]+)\}\}/g,
-    (_, name) => {
+  const content = read('docs/design/brand-guide/pages.html')
+    .replace(/class="sheet (dark|light)/g, 'data-theme="$1" class="sheet $1')
+    .replace(/\{\{([\w-]+)\}\}/g, (_, name) => {
       assert(slots[name], `Missing guide slot: ${name}`);
       return slots[name]();
-    },
-  );
+    });
   const styles = [
     fonts,
+    // Tokens only: its @font-face rules point at /fonts/, which a file:// page cannot load.
+    read('src/generated/ssr-tokens.css').replace(/@font-face\{[^}]*\}/g, ''),
     ART_CSS,
     read('src/web/ui/layout/brand-mark.css'),
     read('docs/design/brand-guide/guide.css'),
