@@ -2740,6 +2740,7 @@ POST /api/v1/scan/resolve
 POST /api/v1/scan/actions
 POST /api/v1/scan/actions
 POST /api/v1/scan/actions
+POST /api/v1/scan/actions
 GET /api/v1/scan/scans
 GET /api/v1/scan/scans
 GET /api/v1/scan/summary

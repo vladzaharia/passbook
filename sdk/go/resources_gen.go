@@ -5408,9 +5408,9 @@ func newTerminalResource(c *core) *TerminalResource {
 }
 
 // Act Scan and act `POST /api/v1/scan/actions`
-func (r *TerminalResource) Act(ctx context.Context, body *TerminalActBody, opts ...RequestOption) (*TerminalActResult, error) {
+func (r *TerminalResource) Act(ctx context.Context, body *TerminalActBody, query *TerminalActQuery, opts ...RequestOption) (*TerminalActResult, error) {
 	var out TerminalActResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scan/actions", body: body}, &out, opts); err != nil {
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scan/actions", query: queryValues(query), body: body}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil

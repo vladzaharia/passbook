@@ -16,7 +16,8 @@ import { type CardPrivacy, cardPrivacy } from './dto-projection.ts';
 import { currencyField, schemaOf } from './effects-value.ts';
 import { gateScope } from './gate.ts';
 import type { ScanActor } from './guard.ts';
-import { activeFlags, type Found } from './resolve.ts';
+import type { Found } from './resolve.ts';
+import { activeFlags } from './resolve-active-flags.ts';
 import { scanPolicy } from './rules.ts';
 
 export { cardAssetStmt } from './repo-dto.ts';

@@ -3619,7 +3619,7 @@ var generatedOps = []opCase{
 			if err := json.Unmarshal(body, &b); err != nil {
 				return nil, err
 			}
-			return c.Terminal.Act(ctx, &b)
+			return c.Terminal.Act(ctx, &b, nil)
 		},
 	},
 	{

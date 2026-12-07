@@ -5,6 +5,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './actor.ts';
 import { usedRelease } from './effective-release.ts';
 import { sourceActor } from './event-safe-projection-policy.ts';
+import { verdictWordsOf } from './live-found-words.ts';
 import type { LiveRingRow } from './live-ring.ts';
 import { photoPolicyForResolved, scannerCandidateAllowed } from './member-photo.ts';
 import { scanIdentity } from './projection-privacy.ts';
@@ -27,7 +28,7 @@ export async function passDetail(
 ): Promise<
   | (Pick<
       LiveRingRow,
-      'templateId' | 'gen' | 'release' | 'validUntil' | 'holderRoles' | 'photoRoles'
+      'templateId' | 'gen' | 'release' | 'validUntil' | 'holderRoles' | 'photoRoles' | 'verdict'
     > & {
       holder: string | null;
       actions: readonly ResolvedScanAction[];
@@ -73,6 +74,7 @@ export async function passDetail(
     holder: title ? title.slice(0, 40) : null,
     holderRoles,
     photoRoles,
+    verdict: verdictWordsOf(found.scan.display?.customer?.verdict),
     actions: found.scan.actions,
     stampsInput: found.template.manifest.stamps?.input ?? null,
   };
