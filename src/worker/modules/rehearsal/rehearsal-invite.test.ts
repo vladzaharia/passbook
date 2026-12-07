@@ -1,0 +1,143 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { expectProblem } from '../../../../test/helpers/denial.ts';
+import { fixtures, makeOrg, makeSession, makeUser } from '../../../../test/helpers/index.ts';
+import { run } from '../../platform/db.ts';
+import { harness, type TestHarness } from '../auth/test-support.ts';
+
+const LESSON = 'invite-a-member';
+const PRACTICE = 'colleague@example.com';
+
+let h: TestHarness;
+const f = () => fixtures(h.env, h.clock);
+beforeEach(async () => {
+  h = await harness();
+});
+afterEach(() => h.restore());
+
+async function join(userId: string, orgId: string, role: string) {
+  const fx = f();
+  const invitationId = fx.ids.id();
+  const now = h.clock.now();
+  const roles = JSON.stringify([role]);
+  await run(
+    h.env.DB,
+    `INSERT INTO org_invitations
+      (id, org_id, email, roles, token_hash, created_at, expires_at, accepted_at)
+     SELECT ?, ?, primary_email, ?, ?, ?, ?, ? FROM users WHERE id = ?`,
+    [invitationId, orgId, roles, fx.ids.token(), now, now + 3600_000, now, userId],
+  );
+  await run(
+    h.env.DB,
+    `INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [fx.ids.id(), orgId, userId, invitationId, roles, now],
+  );
+}
+
+/** A member of an existing org with a signed-in Test session, who started the lesson. */
+async function member(orgId: string, role: string) {
+  const user = await makeUser(f());
+  await join(user.id, orgId, role);
+  const s = await makeSession(f(), { userId: user.id, roles: ['user', 'console'] });
+  const test = { ...s.headers, 'x-passbook-mode': 'test' };
+  const started = await h.call(`/api/v1/me/tours/${LESSON}?orgId=${orgId}`, {
+    method: 'PUT',
+    headers: test,
+    json: { status: 'started', step: 0, version: 1, chapter: 0, context: null },
+  });
+  expect(started.status).toBe(200);
+  return { user, test };
+}
+
+async function setup() {
+  const org = await makeOrg(f());
+  const admin = await member(org.id, 'org_admin');
+  h.clock.set(h.clock.now() + 1000);
+  return { org, admin };
+}
+type Ctx = Awaited<ReturnType<typeof setup>>;
+type Who = { test: Record<string, string> };
+
+const invite = async (c: Ctx, email: string, who: Who = c.admin) => {
+  const res = await h.call(`/api/v1/orgs/${c.org.id}/invitations`, {
+    method: 'POST',
+    headers: who.test,
+    json: { email, roles: ['read_only'] },
+  });
+  expect(res.status).toBe(201);
+  return ((await res.json()) as { id: string }).id;
+};
+const post = (c: Ctx, path: string, json: object, who: Who = c.admin, mode = 'test') =>
+  h.call(`/api/v1/practice${path}?orgId=${c.org.id}`, {
+    method: 'POST',
+    headers: { ...who.test, 'x-passbook-mode': mode },
+    json,
+  });
+const mark = (c: Ctx, id: string, who: Who = c.admin, mode = 'test') =>
+  post(c, '/items', { lessonId: LESSON, kind: 'invite', id }, who, mode);
+const revokedAt = async (id: string) =>
+  (
+    await h.env.DB.prepare('SELECT revoked_at FROM org_invitations WHERE id = ?')
+      .bind(id)
+      .first<{ revoked_at: number | null }>()
+  )?.revoked_at;
+
+describe('practice invitation kind', () => {
+  it('is stored without mail, marked, and revoked by Discard', async () => {
+    const c = await setup();
+    const id = await invite(c, PRACTICE);
+    expect(h.mail).toHaveLength(0);
+    expect((await mark(c, id)).status).toBe(200);
+    const res = await post(c, '/discard', { lessonId: LESSON });
+    expect(await res.json()).toEqual({ discarded: 1, failed: [] });
+    expect(await revokedAt(id)).not.toBeNull();
+    expect((await post(c, '/discard', { lessonId: LESSON })).status).toBe(200);
+  });
+
+  it('refuses an address that is not example.com, and never revokes it', async () => {
+    const c = await setup();
+    for (const email of ['real.person@corp.test', 'a@mail.example.com', 'a@example.com.corp.test']) {
+      const id = await invite(c, email);
+      await expectProblem(await mark(c, id), 404, 'PRACTICE_NOT_FOUND');
+      await post(c, '/discard', { lessonId: LESSON });
+      expect(await revokedAt(id)).toBeNull();
+    }
+  });
+
+  it('refuses Live, and does not treat a live session as practice', async () => {
+    const c = await setup();
+    const id = await invite(c, PRACTICE);
+    await expectProblem(await mark(c, id, c.admin, 'live'), 409, 'PRACTICE_TEST_ONLY');
+    await expectProblem(
+      await post(c, '/discard', { lessonId: LESSON }, c.admin, 'live'),
+      409,
+      'PRACTICE_TEST_ONLY',
+    );
+    expect(await revokedAt(id)).toBeNull();
+  });
+
+  it('needs the capability to invite, and finds only the sender\'s own invitation', async () => {
+    const c = await setup();
+    const id = await invite(c, PRACTICE);
+    const reader = await member(c.org.id, 'read_only');
+    await expectProblem(await mark(c, id, reader), 403, ['FORBIDDEN', 'INSUFFICIENT_CAPABILITY']);
+    const other = await member(c.org.id, 'org_admin');
+    h.clock.set(h.clock.now() + 1000);
+    await expectProblem(await mark(c, id, other), 404, 'PRACTICE_NOT_FOUND');
+    expect(await revokedAt(id)).toBeNull();
+  });
+
+  it('does not find another org\'s invitation', async () => {
+    const c = await setup();
+    const elsewhere = await makeOrg(f());
+    const theirs = await member(elsewhere.id, 'org_admin');
+    h.clock.set(h.clock.now() + 1000);
+    const res = await h.call(`/api/v1/orgs/${elsewhere.id}/invitations`, {
+      method: 'POST',
+      headers: theirs.test,
+      json: { email: PRACTICE, roles: ['read_only'] },
+    });
+    const id = ((await res.json()) as { id: string }).id;
+    await expectProblem(await mark(c, id), 404, 'PRACTICE_NOT_FOUND');
+  });
+});

@@ -6,6 +6,7 @@ import {
   type OrgRole,
 } from '../../../shared/contracts/org-membership.ts';
 import { PERSONAL_ORG_COPY } from '../../../shared/copy/personal-org.ts';
+import { isExampleAddress } from '../../../shared/email.ts';
 import { INVITE_PATH, INVITE_PREFIX } from '../../../shared/invitation-link.ts';
 import type { Actor } from '../../platform/actor.ts';
 import type { AuthContext } from '../../platform/auth.ts';
@@ -219,7 +220,9 @@ export async function inviteOrgMember(
     row,
     auditOf(actor, orgId, 'org_invitation.create', 'org_invitation', row.id),
   );
-  await deliverInvitation(ctx, actor, orgId, row.id, row.email, parsed.data.roles, token);
+  // A practice invitation (Test mode, example.com) is stored and never mailed.
+  if (!(auth.mode === 'test' && isExampleAddress(row.email)))
+    await deliverInvitation(ctx, actor, orgId, row.id, row.email, parsed.data.roles, token);
   return {
     id: row.id,
     orgId,
