@@ -82,7 +82,9 @@ describe('tag source', () => {
   it('a UID-only reader or keyboard read is refused where Secure is required', async () => {
     const { tag } = await bound();
     const open = await f.desk();
-    const secure = await f.desk({ tags: { level: 'secure' } });
+    const secure = await f.desk({
+      settings: { checkIn: { acceptedCodes: ['live', 'secure-nfc', 'typed', 'print'] } },
+    });
     for (const source of ['reader', 'keyboard'] as const) {
       expect(await door.post(open, '/resolve', { ...tag, source })).toMatchObject({
         kind: 'ready',

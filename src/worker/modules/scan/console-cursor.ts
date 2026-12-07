@@ -31,6 +31,8 @@ export interface ConsoleCursorScope {
     | 'to'
   >;
   operation: 'list' | 'export';
+  /** Identify rows or the merged activity; scans-only lists keep their earlier binding. */
+  kind?: 'identify' | 'all';
 }
 
 type CursorContext = Pick<ServiceContext, 'env' | 'clock'>;
@@ -73,6 +75,7 @@ function associatedData(scope: ConsoleCursorScope, kekVersion: number): string {
     f.to ?? null,
     // After the older fields, so a cursor of an unfiltered list keeps its binding.
     ...(f.templateId ? [f.templateId] : []),
+    ...(scope.kind ? [scope.kind] : []),
   ]);
 }
 

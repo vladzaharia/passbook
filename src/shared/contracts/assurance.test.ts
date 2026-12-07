@@ -108,7 +108,6 @@ describe('meets and defaults', () => {
     expect(DEFAULT_MINIMUMS.signIn).toBe('medium');
     expect(DEFAULT_MINIMUMS.approve).toBe('medium');
     expect(DEFAULT_MINIMUMS.networkedApprove).toBe('medium');
-    expect(DEFAULT_MINIMUMS.access).toBe('low');
     expect(meets('low', DEFAULT_MINIMUMS.signIn)).toBe(false);
     expect(meets('medium', DEFAULT_MINIMUMS.approve)).toBe(true);
   });
@@ -127,7 +126,7 @@ describe('meets and defaults', () => {
 
 describe('needsStepUp', () => {
   it('a level minimum being lowered needs one; raised or equal does not', () => {
-    for (const key of ['scan.levels.signIn', 'scan.levels.approve', 'scan.levels.access']) {
+    for (const key of ['scan.levels.signIn', 'scan.levels.approve']) {
       expect(needsStepUp(key, 'high', 'medium')).toBe(true);
       expect(needsStepUp(key, 'medium', 'low')).toBe(true);
       expect(needsStepUp(key, 'low', 'medium')).toBe(false);
@@ -139,6 +138,13 @@ describe('needsStepUp', () => {
     expect(needsStepUp('scan.badges.enabled', false, true)).toBe(true);
     expect(needsStepUp('scan.badges.enabled', true, false)).toBe(true);
     expect(needsStepUp('scan.badges.enabled', true, true)).toBe(false);
+  });
+
+  it('accepting another code needs one; accepting fewer does not', () => {
+    expect(needsStepUp('scan.acceptedCodes', ['live'], ['live', 'print'])).toBe(true);
+    expect(needsStepUp('scan.acceptedCodes', ['live'], undefined)).toBe(true);
+    expect(needsStepUp('scan.acceptedCodes', undefined, ['live'])).toBe(false);
+    expect(needsStepUp('scan.levels.access', 'medium', 'low')).toBe(false);
   });
 
   it('override factor dynamic to any needs one; any to dynamic does not', () => {

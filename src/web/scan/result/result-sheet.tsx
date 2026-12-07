@@ -1,4 +1,5 @@
 import { type CSSProperties, type ReactNode, useRef, useState } from 'react';
+import { CueSlotContext } from './cue-slot.tsx';
 import { useScrollCue } from './use-scroll-cue.ts';
 import { useSheetDetent } from './use-sheet-detent.ts';
 import './result-sheet.css';
@@ -34,48 +35,52 @@ export function ResultSheet({
   }
   // After the first slide in, a replacing card swaps in place with a fade instead of sliding again.
   const [settled, setSettled] = useState(false);
+  const [cueEl, setCueEl] = useState<HTMLElement | null>(null);
   const style: SheetStyle = drag ? { '--sheet-drag': `${drag}px` } : {};
   return (
-    <div
-      className="scan-sheet"
-      data-testid="scan-sheet"
-      data-detent={detent}
-      data-dragging={drag !== null ? '' : undefined}
-      data-settled={settled ? '' : undefined}
-      style={style}
-      onAnimationEnd={(e) => {
-        if (e.animationName === 'scan-sheet-in') setSettled(true);
-      }}
-    >
-      <button
-        type="button"
-        className="scan-result-grab"
-        aria-label="Result details"
-        aria-expanded={detent === 'expanded'}
-        onKeyUp={(e) => {
-          if (e.key === ' ') e.preventDefault();
+    <CueSlotContext.Provider value={{ el: cueEl }}>
+      <div
+        className="scan-sheet"
+        data-testid="scan-sheet"
+        data-detent={detent}
+        data-dragging={drag !== null ? '' : undefined}
+        data-settled={settled ? '' : undefined}
+        style={style}
+        onAnimationEnd={(e) => {
+          if (e.animationName === 'scan-sheet-in') setSettled(true);
         }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            setDetent(detent === 'compact' ? 'expanded' : 'compact');
-          }
-          if (e.key === 'ArrowUp') setDetent('expanded');
-          if (e.key === 'ArrowDown') {
-            if (detent === 'expanded') setDetent('compact');
-            else onRetract?.();
-          }
-        }}
-        {...handlers}
       >
-        <i />
-      </button>
-      <div ref={body} className="scan-sheet-body">
-        {children}
+        <div className="lcr-slot" ref={setCueEl} />
+        <button
+          type="button"
+          className="scan-result-grab"
+          aria-label="Result details"
+          aria-expanded={detent === 'expanded'}
+          onKeyUp={(e) => {
+            if (e.key === ' ') e.preventDefault();
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setDetent(detent === 'compact' ? 'expanded' : 'compact');
+            }
+            if (e.key === 'ArrowUp') setDetent('expanded');
+            if (e.key === 'ArrowDown') {
+              if (detent === 'expanded') setDetent('compact');
+              else onRetract?.();
+            }
+          }}
+          {...handlers}
+        >
+          <i />
+        </button>
+        <div ref={body} className="scan-sheet-body">
+          {children}
+        </div>
+        <div className="scan-sheet-actions scan-dock-row" data-testid="scan-sheet-actions">
+          {actions}
+        </div>
       </div>
-      <div className="scan-sheet-actions scan-dock-row" data-testid="scan-sheet-actions">
-        {actions}
-      </div>
-    </div>
+    </CueSlotContext.Provider>
   );
 }

@@ -4,12 +4,12 @@ import {
   type TagWriteDone,
 } from '../../../shared/contracts/nfc-tag-writes.ts';
 import { exists } from '../../platform/authority-cond.ts';
-import { gte, lt } from '../../platform/authority-expr.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { AppError, ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import { jobRow } from './repo-tag-jobs.ts';
+import { addJobItemDone } from './repo-tag-jobs-write.ts';
 import { spareCheck } from './repo-tag-write-cap.ts';
 import { endWrite, type WriteRow } from './repo-tag-writes.ts';
 import { tagByRef, tagView } from './repo-tags.ts';
@@ -105,7 +105,9 @@ async function commitWrite(
       ...(job && spares ? [spareCheck(job.id, row.tagRef, row.id)] : []),
     ],
     ['nfc_tag_writes', 'nfc_tags', 'tag_bindings', ...(job ? ['nfc_tag_jobs'] : [])],
-    spares ? { lineage: 'TAG_HOLDER_CHANGED', stale: 'TAG_ALREADY_ASSIGNED' } : undefined,
+    spares
+      ? { lineage: 'TAG_HOLDER_CHANGED', stale: 'TAG_JOB_ENDED', release: 'TAG_ALREADY_ASSIGNED' }
+      : undefined,
   );
   if (bind.plan) addBind(g, ctx, bind.plan);
   else if (bind.newTag)
@@ -134,16 +136,7 @@ async function commitWrite(
       set: { state: 'failed', ended_at: now, ended_by: 'device', error_code: refusal },
       where: { id: job.id, ended_at: null },
     });
-  } else if (job) {
-    g.update('nfc_tag_jobs', {
-      inc: ['done_count'],
-      where: { id: job.id, ended_at: null, done_count: lt(job.targetCount) },
-    });
-    g.update('nfc_tag_jobs', {
-      set: { state: 'done', ended_at: now, ended_by: 'device' },
-      where: { id: job.id, ended_at: null, done_count: gte(job.targetCount) },
-    });
-  }
+  } else if (job) addJobItemDone(g, job, now);
   grantedAudit(
     g,
     ctx,

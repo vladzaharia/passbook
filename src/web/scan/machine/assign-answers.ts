@@ -295,6 +295,8 @@ export function failed(s: MachineState, ev: Of<'assign.failed'>, env: Env): Out 
       return error({ kind: 'failed_check' });
     case 'TAGS_OFF':
       return error({ kind: 'off' });
+    case 'TAG_NOT_ACCEPTED':
+      return error({ kind: 'not_accepted' });
     case 'TAG_LIMIT':
     case 'TAG_BINDING_LIMIT':
       return error({ kind: 'limit' });

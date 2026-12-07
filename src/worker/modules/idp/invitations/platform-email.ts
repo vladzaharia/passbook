@@ -2,6 +2,7 @@ import {
   PLATFORM_INVITE_EMAIL as copy,
   type PlatformInviteItems,
 } from '../../../../shared/copy/platform-invite.ts';
+import { SURFACE_WORDS } from '../../../../shared/copy/surfaces.ts';
 import { safeUrl } from '../../../email/safe.ts';
 import {
   buttonHtml,
@@ -49,6 +50,7 @@ ${buttonHtml(input.link, copy.button, true)}
       lang: 'en',
       title: copy.subject,
       header: 'PassBook',
+      surface: SURFACE_WORDS.console,
       ...(images
         ? {
             headerMark: `${input.base}/apple-touch-icon.png`,

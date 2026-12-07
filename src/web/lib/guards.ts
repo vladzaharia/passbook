@@ -37,6 +37,7 @@ export function canAccessOrgSection(rest: string, membership: OrgMembership | un
   if (within(path, '/members')) return hasCapability(membership, 'members:manage');
   if (within(path, '/wallet-accounts') || within(path, '/brand'))
     return hasCapability(membership, 'org:read');
+  if (within(path, '/rehearsal')) return hasCapability(membership, 'org:read');
   if (within(path, '/audit')) return hasCapability(membership, 'audit:read');
   if (within(path, '/api-keys')) return hasCapability(membership, 'integrations:read');
   if (within(path, '/passes')) {

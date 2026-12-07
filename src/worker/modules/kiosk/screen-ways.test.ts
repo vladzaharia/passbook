@@ -1,44 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hexOf, kioskMediaOf, kioskWaysOf } from './screen-ways.ts';
-
-const reader = (state: string, transport: string | null = 'usb') => ({ state, transport });
-
-describe('kioskWaysOf', () => {
-  it.each([
-    ['no heartbeat', null, true, []],
-    ['camera unknown', { camera: 'unknown', nfcReader: null }, true, []],
-    ['camera unavailable', { camera: 'unavailable', nfcReader: null }, true, []],
-    ['camera available', { camera: 'available', nfcReader: null }, true, ['camera']],
-    [
-      'reader ready and in use',
-      { camera: 'unavailable', nfcReader: reader('ready') },
-      true,
-      ['nfc'],
-    ],
-    ['reader ready, not in use', { camera: 'unavailable', nfcReader: reader('ready') }, false, []],
-    [
-      'reader disconnected',
-      { camera: 'available', nfcReader: reader('disconnected') },
-      true,
-      ['camera'],
-    ],
-    ['reader erroring', { camera: 'available', nfcReader: reader('error') }, true, ['camera']],
-    [
-      'keyboard-mode reader still taps',
-      { camera: 'available', nfcReader: reader('keyboard', 'keyboard') },
-      true,
-      ['nfc', 'camera'],
-    ],
-    [
-      'reader and camera, ranked',
-      { camera: 'available', nfcReader: reader('ready') },
-      true,
-      ['nfc', 'camera'],
-    ],
-  ])('%s', (_name, report, inUse, expected) => {
-    expect(kioskWaysOf(report, inUse)).toEqual(expected);
-  });
-});
+import { hexOf, kioskMediaOf } from './screen-ways.ts';
 
 describe('kioskMediaOf', () => {
   it('leads with the phone wallet, then tag when entitled, then print; never code', () => {

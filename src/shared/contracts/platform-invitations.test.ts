@@ -75,6 +75,25 @@ describe('PlatformInvitationOrgInput', () => {
     ).toBe(false);
   });
 
+  it('takes Staff without roles, roles omitted or empty, and refuses neither', () => {
+    const staffOnly = { ...existing, staff: true };
+    const { roles: _roles, ...omitted } = staffOnly;
+    for (const org of [omitted, { ...staffOnly, roles: [] }])
+      expect(CreatePlatformInvitationSchema.safeParse({ ...base, org }).success).toBe(true);
+    expect(
+      CreatePlatformInvitationSchema.safeParse({ ...base, org: omitted }).success &&
+        CreatePlatformInvitationSchema.parse({ ...base, org: omitted }).orgs[0],
+    ).toMatchObject({ roles: [], staff: true });
+    const { roles: _r2, ...bare } = existing;
+    expect(CreatePlatformInvitationSchema.safeParse({ ...base, org: bare }).success).toBe(false);
+  });
+
+  it('a new org takes no roles: it always gets an admin, so it is never Staff-only', () => {
+    expect(
+      CreatePlatformInvitationSchema.safeParse({ ...base, org: { ...created, roles: [] } }).success,
+    ).toBe(false);
+  });
+
   it('refuses a bad slug and fields of the other mode', () => {
     expect(
       CreatePlatformInvitationSchema.safeParse({ ...base, org: { ...created, slug: 'Bad Slug' } })

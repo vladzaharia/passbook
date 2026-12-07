@@ -1,6 +1,7 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { deleteObjects } from '../passes/repo-ops-retention.ts';
 import { type ExportRow, expiredExports, exportRows } from './repo.ts';
+import { exportNotes } from './repo-export-notes.ts';
 import { clearExports } from './repo-scrub-grants.ts';
 
 /** A subject export stays this long after the request closes. */
@@ -22,7 +23,8 @@ export async function writeSubjectExport(
     ...p,
     personalization: JSON.parse(String(p.personalization ?? '{}')) as unknown,
   }));
-  await ctx.env.BUCKET.put(key, JSON.stringify({ requestId: id, passes }), {
+  const notes = await exportNotes(ctx.env.DB, orgId, passIds);
+  await ctx.env.BUCKET.put(key, JSON.stringify({ requestId: id, passes, notes }), {
     httpMetadata: { contentType: 'application/json' },
   });
   return key;

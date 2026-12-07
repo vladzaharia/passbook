@@ -356,5 +356,58 @@
         }
       }
     }
+  },
+  "scans.getScansPassesByPassIdNotes": {
+    "description": "Lists the staff notes on a pass, newest first, for a key with `scans:read`. Notes are free text about a person.",
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-8223d6295c46",
+          "at": 1795570500000,
+          "body": "Waiver signed on paper; scan it to the file.",
+          "by": "Sam Rivera",
+          "own": false,
+          "edited": false
+        }
+      ]
+    }
+  },
+  "scans.postScansPassesByPassIdNotes": {
+    "description": "Adds a staff note to a pass for a key with `scans:write`. Send an `idempotencyKey`; a retry returns the first note.",
+    "request": {
+      "body": "Waiver signed on paper; scan it to the file.",
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000043",
+      "at": 1795570500000,
+      "body": "Waiver signed on paper; scan it to the file.",
+      "by": "Sam Rivera",
+      "own": false,
+      "edited": false
+    }
+  },
+  "scans.getScansIdentifiesById": {
+    "description": "Gets one identify. A key with `scans:read` gets ids only; a Console session gets the full row.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000043",
+      "at": 1795570500000,
+      "kind": "identify",
+      "outcome": "identified",
+      "reason": null,
+      "via": "scan",
+      "method": "camera",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+      "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+      "scannerName": "Front desk",
+      "usedScanId": "0193a1b2-7c00-7000-8000-000000000044",
+      "passTitle": "Day pass",
+      "templateName": "Day pass",
+      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+      "staffName": "Sam Rivera",
+      "apiKeyId": null,
+      "helpRequestId": null
+    }
   }
 }

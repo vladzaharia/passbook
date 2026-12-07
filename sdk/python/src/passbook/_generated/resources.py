@@ -5029,6 +5029,14 @@ class TerminalResource:
         """Scan and act `POST /api/v1/scan/actions`"""
         return self._core.request("POST", "/api/v1/scan/actions", body=body, result=m.TerminalActResult, **opts)
 
+    def identify(
+        self,
+        body: m.TerminalIdentifyBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.TerminalIdentifyResult:
+        """Look up a code `POST /api/v1/scan/identify`"""
+        return self._core.request("POST", "/api/v1/scan/identify", body=body, result=m.TerminalIdentifyResult, **opts)
+
     def resolve(
         self,
         body: m.TerminalResolveBody | _Dict[str, _Any],
@@ -5120,9 +5128,32 @@ class ScannersResource:
         return self._core.request("PATCH", f"/api/v1/scanners/{_p(id)}", body=body, result=m.ScannersUpdateResult, **opts)
 
 
+class ScansNotesResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def create(
+        self,
+        pass_id: str,
+        body: m.ScansNotesCreateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScansNotesCreateResult:
+        """Add a staff note (API keys) `POST /api/v1/scans/passes/{passId}/notes`"""
+        return self._core.request("POST", f"/api/v1/scans/passes/{_p(pass_id)}/notes", body=body, result=m.ScansNotesCreateResult, **opts)
+
+    def list(
+        self,
+        pass_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScansNotesListResult:
+        """A person's staff notes (API keys) `GET /api/v1/scans/passes/{passId}/notes`"""
+        return self._core.request("GET", f"/api/v1/scans/passes/{_p(pass_id)}/notes", result=m.ScansNotesListResult, **opts)
+
+
 class ScansResource:
     def __init__(self, core: Core) -> None:
         self._core = core
+        self.notes = ScansNotesResource(core)
 
     def list(
         self,
@@ -5136,16 +5167,24 @@ class ScansResource:
         template_id: str | None = None,
         pass_id: str | None = None,
         outcome: _Literal["ok", "heads_up", "refused", "undone"] | None = None,
-        reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose"] | None = None,
+        reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "code_not_accepted", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose"] | None = None,
         from_: int | None | None = None,
         to: int | None | None = None,
         created_after: int | None | None = None,
         created_before: int | None | None = None,
         kind: _Literal["scan", "identify", "all"] | None = None,
         **opts: _Unpack[RequestOptions],
-    ) -> Page[m.ScanRecord | m.ScanFeedRow]:
-        """List scans (admins) or the scan feed (API keys with scans:read) `GET /api/v1/scans`"""
+    ) -> Page[m.ScanRecord | m.ScanFeedRow | m.ScansListItem3 | m.ScansListItem4 | m.ScansListItem51 | m.ScanRecord | m.ScansListItem61 | m.ScanFeedRow]:
+        """List scans (admins) or the scan feed (API keys with scans:read); `kind` adds identifies `GET /api/v1/scans`"""
         return self._core.paginate("GET", "/api/v1/scans", query={"cursor": cursor, "limit": limit, "q": q, "scannerId": scanner_id, "staffId": staff_id, "eventId": event_id, "templateId": template_id, "passId": pass_id, "outcome": outcome, "reason": reason, "from": from_, "to": to, "createdAfter": created_after, "createdBefore": created_before, "kind": kind}, result=m.ScansListResult, cursor_param="cursor", **opts)
+
+    def retrieve_identify(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScansRetrieveIdentifyResult:
+        """Get an identify (console sessions, or API keys with scans:read: ids only) `GET /api/v1/scans/identifies/{id}`"""
+        return self._core.request("GET", f"/api/v1/scans/identifies/{_p(id)}", result=m.ScansRetrieveIdentifyResult, **opts)
 
 
 class TemplatesReviewsResource:

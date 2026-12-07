@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AcceptedCodesSchema } from './accepted-codes.ts';
 import { IdSchema, TimestampSchema } from './common.ts';
 
 export const CheckInModeSchema = z.enum(['single', 'daily', 'unlimited', 'in_out']);
@@ -15,6 +16,8 @@ export const CheckInPolicySchema = z
     durationFrom: z.enum(['first_scan', 'issued']).optional(),
     /** Ends at local midnight after this many days, counted from `durationFrom` (1 = tonight). */
     days: z.number().int().min(1).max(366).nullable().optional(),
+    /** The codes this pass or door accepts (`accepted-codes.ts`); absent inherits. */
+    acceptedCodes: AcceptedCodesSchema.optional(),
   })
   .refine((p) => p.validFrom == null || p.validUntil == null || p.validUntil > p.validFrom, {
     message: 'End must be after start.',

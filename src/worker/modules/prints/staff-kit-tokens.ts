@@ -1,5 +1,5 @@
 import type { KitSize } from '../../../shared/contracts/scan-practice.ts';
-import { COLORS, type TextStyle } from './pdf-kit.ts';
+import { COLORS, type TextStyle } from './pdf-style.ts';
 
 /** Points to millimetres: the kit is specified in points and drawn in millimetres. */
 export const pt = (n: number): number => (n * 25.4) / 72;
@@ -56,6 +56,8 @@ export const VERDICT_COLORS = {
   red: '#b91c1c',
   grey: '#334155',
 } as const;
+/** A verdict tag's border: the verdict colour, with a darker green and amber that hold on paper. */
+export const TAG_BORDER = { ...VERDICT_COLORS, green: '#1f9d4d', yellow: '#c27c05' } as const;
 export const WHITE = COLORS.white;
 
 export type TypeRole =
@@ -104,4 +106,27 @@ export function typeStyle(
     ...(s.ls ? { ls: s.ls } : {}),
     ...(s.upper ? { upper: true } : {}),
   };
+}
+
+/** Relative luminance of a `#rrggbb` colour, 0 to 1. */
+export function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** The org colour as a stroke or small fill: darkened until it is 35% grey or darker in mono. */
+export function strokeAccent(hex: string): string {
+  let c = hex;
+  for (let i = 0; i < 12 && luminance(c) > 0.3; i++) {
+    const n = [1, 3, 5].map((k) =>
+      Math.round(Number.parseInt(c.slice(k, k + 2), 16) * 0.85)
+        .toString(16)
+        .padStart(2, '0'),
+    );
+    c = `#${n.join('')}`;
+  }
+  return c;
 }

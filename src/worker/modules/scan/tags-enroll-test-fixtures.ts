@@ -101,7 +101,10 @@ export async function enrollFixture() {
     );
 
   /** A scan-role device in a session that reports tag reading, at a role. */
-  async function device(role: 'door' | 'desk', over: { tags?: object; reads?: boolean } = {}) {
+  async function device(
+    role: 'door' | 'desk',
+    over: { tags?: object; checkIn?: object; reads?: boolean } = {},
+  ) {
     const scanner = await kit.scanner({
       templateIds: [f.tpl],
       settings: { roleWithoutSignIn: role },
@@ -110,7 +113,12 @@ export async function enrollFixture() {
       kit,
       scanner,
       { templateIds: [f.tpl] },
-      { ...DEFAULT_SETTINGS, roleWithoutSignIn: role, ...(over.tags ? { tags: over.tags } : {}) },
+      {
+        ...DEFAULT_SETTINGS,
+        roleWithoutSignIn: role,
+        ...(over.tags ? { tags: over.tags } : {}),
+        ...(over.checkIn ? { checkIn: over.checkIn } : {}),
+      },
     );
     if (over.reads !== false)
       await run(db, 'UPDATE scanning_devices SET capabilities = ? WHERE scanner_id = ?', [
