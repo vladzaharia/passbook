@@ -57,6 +57,16 @@ describe('the pass file follows the page', () => {
     await res.arrayBuffer();
   });
 
+  it('spends exactly one link use on a successful download of an active pass', async () => {
+    const pass = await b.pass();
+    const staff = await makeScanStaff(b.kit.fx, { orgId: b.kit.org.id, role: 'desk' });
+    await b.link(staff.id, pass.id);
+    const res = await call(`/p/${await linkToken(b.kit.env, pass)}/pass.pkpass`, 'POST');
+    expect(res.status).toBe(200);
+    await res.arrayBuffer();
+    expect(await uses(pass.id)).toBe(1);
+  });
+
   describe.each(states)('a pass that is %s', (_name, apply) => {
     it.each(['GET', 'POST'] as const)(
       '%s answers the page not-found and spends nothing',

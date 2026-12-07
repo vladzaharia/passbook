@@ -7,7 +7,6 @@ import { holderChannelsMany } from '../channels/gate.ts';
 import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
 import type { Pass } from '../passes/repo.ts';
 import { hasActiveBadgeLink } from '../passes/repo-linked.ts';
-import { assertPresentable } from '../public/presentable.ts';
 import { GoogleWalletError } from '../wallet-providers/google-errors.ts';
 import {
   issueWalletOffer,
@@ -67,7 +66,6 @@ export async function bundleWalletLocation(
 ): Promise<string> {
   const pass = await addablePass(ctx, bundle, passId);
   await assertBundleMember(ctx, bundle, pass);
-  await assertPresentable(ctx, pass);
   const token = await revealToken(ctx.env, 'pass', pass.id, pass.orgId, pass.downloadToken);
   const location = await issueWalletOffer(ctx, token, provider);
   await assertBundleMember(ctx, bundle, pass);

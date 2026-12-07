@@ -80,18 +80,21 @@ holderPrintRoutes.get('/:token/print', async (c) => {
 
 holderPrintRoutes.post('/:token/print', async (c) => {
   const call = await holderCall(c);
+  await assertPresentable(call.ctx, call.pass);
   const print = await mintPrint(call.ctx, call.caller, call.pass, false);
   return c.json(print, 200, noStore);
 });
 
 holderPrintRoutes.post('/:token/print/reprint', async (c) => {
   const call = await holderCall(c);
+  await assertPresentable(call.ctx, call.pass);
   return c.json(await mintPrint(call.ctx, call.caller, call.pass, true), 200, noStore);
 });
 
 /** The page's Print button: the active print is drawn again, so it matches the pass as it is now. */
 holderPrintRoutes.post('/:token/print/drawn', async (c) => {
   const call = await holderCall(c);
+  await assertPresentable(call.ctx, call.pass);
   const print = await refreshActivePrint(call.ctx, call.caller.writer, call.pass);
   if (!print) throw new NotFoundError('No active print.', 'PRINT_NOT_FOUND');
   return c.json(print, 200, noStore);
