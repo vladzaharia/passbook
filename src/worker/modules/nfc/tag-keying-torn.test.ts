@@ -64,20 +64,30 @@ describe('a torn key', () => {
   it('is not started by a station on a page-keying keyset', async () => {
     const station = await h.key();
     const r = await h.call(station.headers, '/tag-programs', await h.hello(h.sim(), 'usb'));
-    expect(r.status).toBeGreaterThanOrEqual(400);
+    expect(r.status).toBe(409);
+    expect(((await r.json()) as { code?: string }).code).toBe('KEYSET_NOT_PROGRAMMABLE');
   });
 
-  it('survives a tag lost after the second key change', async () => {
+  it('survives a tag lost after the third key change and rebinds part 2 [R3]', async () => {
     const d = await keyingDevice(h);
     const sim = h.sim();
     const jobId = await keyJob(h, d.scanner.id);
-    await expect(keyTag(h, d, jobId, sim, 'builtin', 11)).rejects.toMatchObject({
+    await expect(keyTag(h, d, jobId, sim, 'builtin', 12)).rejects.toMatchObject({
       name: 'TagLostError',
     });
+    expect(sim.tag.versions).toEqual([0, 1, 1, 1, 0]);
+    const before = await all<{ id: string; part2_sha256: string; attempts: number }>(
+      h.db(),
+      'SELECT id, part2_sha256, attempts FROM nfc_tag_keying WHERE job_id = ?',
+      [jobId],
+    );
+    expect(before).toHaveLength(1);
     sim.reattach();
     const id = await keyTag(h, d, jobId, sim);
     await h.f.expectKeysMatch(sim);
-    expect((await rows(id))?.status).toBe('keyed');
+    const after = await rows(id);
+    expect(after?.status).toBe('keyed');
+    expect(after?.part2_sha256).not.toBe(before[0]?.part2_sha256);
   });
 
   it('is not blank at /auth once another key is on it', async () => {
