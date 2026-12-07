@@ -77,6 +77,15 @@ test('the public site draws under its own policy', async ({ page }) => {
     await expect(page.getByRole('main')).toBeVisible();
     await page.waitForLoadState('networkidle');
   }
+  // The estimator writes its form and result through trustedHtml, then re-renders on input and on a plan click.
+  await page.goto('/pricing');
+  await expect(page.locator('.est-in')).toBeVisible();
+  await page.locator('.est-in input[type=number]').first().fill('5000');
+  const door = page.locator('.est-door input[type=checkbox]').first();
+  if (await door.count()) await door.check();
+  await expect(page.locator('.est-out .best h3')).toBeVisible();
+  await page.locator('.bars .bar:not([disabled])').first().click();
+  await expect(page.locator('.est-out .best h3')).toBeVisible();
   expect(await violations()).toEqual([]);
 });
 
