@@ -129,10 +129,7 @@ function CollapsibleSearch({
   );
 }
 
-/**
- * The search field from 1024 px, an icon button below (the bar is full at tablet widths); `hint` is the shortcut (omitted on touch).
- * `collapsible` swaps both for the expanding field above.
- */
+/** Search field from `lg`, icon button below; `hint` is the shortcut; `collapsible` swaps both for the expanding field. */
 export function MenubarSearch({
   label,
   hint,
