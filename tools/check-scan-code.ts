@@ -32,6 +32,8 @@ const SEAM_CALLERS = new Set([
   'src/worker/modules/passes/stored-pass-json.ts',
   // Reveals the code the rolling mint hands to the Apple package splice.
   'src/worker/modules/passes/rolling-emit.ts',
+  // Swaps a printed practice code for the reader's own practice pass code, opened through practice-kit's practiceCodeOf; test mode only.
+  'src/worker/modules/scan/practice-print-alias.ts',
 ]);
 
 const SEAM_CALL =
