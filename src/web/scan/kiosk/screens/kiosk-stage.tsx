@@ -17,6 +17,7 @@ import { OpenedCard, ResultCard } from './kiosk-greeting-card.tsx';
 import { KIOSK_PANELS, type KioskPanels } from './panels.ts';
 import { SlateCard } from './slate.tsx';
 import { StaffHotspot } from './staff-hotspot.tsx';
+import { sameLine } from './same-line.ts';
 import { StaffPanel } from './staff-panel.tsx';
 import { useBurnIn } from './use-burn-in.ts';
 import { nfcWired, useKioskInput } from './use-kiosk-input.ts';
@@ -47,10 +48,6 @@ function makeVideo(): HTMLVideoElement {
  * The kiosk's stage: one screen per core state, the idle warning over it, the camera, wedge and NFC
  * feeding `controller.read`, and a few pixels of drift every five minutes.
  */
-/** The unstaffed text is a note only when it says more than the title does. */
-const sameLine = (a: string | undefined, b: string): boolean =>
-  !a || a.replace(/[.!\s]+$/, '').toLowerCase() === b.replace(/[.!\s]+$/, '').toLowerCase();
-
 export function KioskStage({
   state,
   controller,

@@ -88,3 +88,54 @@
 .kiosk .ssheet-head h2 {
   text-wrap: balance;
 }
+.kiosk .kbtn-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Offline pill: icon only on a narrow screen, the text stays in the title and the status role. */
+@media (max-width: 480px) {
+  .kiosk-chip-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .kiosk-chip {
+    position: relative;
+    width: 2.4em;
+    justify-content: center;
+    padding: 0;
+  }
+}
+
+/* Panel heads: a smaller title that balances over two lines, and the same gap from head to first field. */
+.kpanel .ssheet-head h2 {
+  font-size: 1.4em;
+  text-wrap: balance;
+}
+.kpanel[data-fixed] .ssheet-body,
+.kpanel[data-fixed] .kpanel-body {
+  gap: 0.8em;
+}
+
+/* Short screens (1024x600): the heading and the reserve follow the height, so the finder keeps its room. */
+@media (max-height: 640px) {
+  .kstage {
+    --kstage-reserve: calc(max(56px, 3.4em) + 1em);
+  }
+  .kstage-copy h1 {
+    font-size: min(2.4em, 9dvh);
+  }
+}
+
+/* Headline and eyebrow read at full strength on the light page. */
+.kstage-copy h1,
+.kview-title {
+  color: var(--pk-text-strong);
+}
+.kiosk .cstage-eyebrow {
+  color: var(--pk-text-default);
+}
