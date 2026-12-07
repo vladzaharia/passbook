@@ -10,7 +10,7 @@
 	<key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>CFBundleIconName</key><string>AppIcon</string>
-	<key>UILaunchScreen</key><dict><key>UIColorName</key><string>LaunchBackground</string></dict>
+	<key>UILaunchScreen</key><dict><key>UIColorName</key><string>LaunchBackground</string><key>UIImageName</key><string>ScannerLockup</string></dict>
 	<key>LSRequiresIPhoneOS</key><true/>
 	<key>ITSAppUsesNonExemptEncryption</key><false/>
 	<key>NSCameraUsageDescription</key><string>Scan pass barcodes with the camera.</string>
