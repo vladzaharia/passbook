@@ -33,19 +33,27 @@ export function importGraph(entry: string, options: { dynamic?: boolean } = {}):
   const walk = (file: string) => {
     if (seen.has(file)) return;
     seen.add(file);
-    const code = readFileSync(file, 'utf8');
-    for (const m of code.matchAll(OPAQUE)) {
-      const line = code.slice(0, m.index).split('\n').length;
-      throw new Error(`${file}:${line}: import() with a non-literal argument cannot be followed`);
-    }
-    const specs = [...code.matchAll(STATIC)].map((m) => m[1] ?? m[2] ?? '');
-    if (options.dynamic !== false)
-      specs.push(...[...code.matchAll(DYNAMIC)].map((m) => m[1] ?? ''));
-    for (const spec of specs) {
-      const next = resolveImport(file, spec);
-      if (next) walk(next);
-    }
+    for (const next of edgesOf(file, options.dynamic !== false)) walk(next);
   };
   walk(entry);
   return seen;
+}
+
+const edgeCache = new Map<string, string[]>();
+
+/** A file's resolved imports, read and parsed once per run: the guard walks the graph from every file. */
+function edgesOf(file: string, dynamic: boolean): string[] {
+  const key = `${dynamic ? 'd' : 's'}:${file}`;
+  const hit = edgeCache.get(key);
+  if (hit) return hit;
+  const code = readFileSync(file, 'utf8');
+  for (const m of code.matchAll(OPAQUE)) {
+    const line = code.slice(0, m.index).split('\n').length;
+    throw new Error(`${file}:${line}: import() with a non-literal argument cannot be followed`);
+  }
+  const specs = [...code.matchAll(STATIC)].map((m) => m[1] ?? m[2] ?? '');
+  if (dynamic) specs.push(...[...code.matchAll(DYNAMIC)].map((m) => m[1] ?? ''));
+  const edges = specs.flatMap((spec) => resolveImport(file, spec) ?? []);
+  edgeCache.set(key, edges);
+  return edges;
 }

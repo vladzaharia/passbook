@@ -45,7 +45,7 @@ export function rightsOf(session: ScanSession): Rights {
   };
 }
 
-export { type Band, bandOf, type Tone } from './record-band-model.ts';
+export { type Band, bandOf } from './record-band-model.ts';
 
 export interface Presence {
   state: 'in' | 'out' | 'none';
