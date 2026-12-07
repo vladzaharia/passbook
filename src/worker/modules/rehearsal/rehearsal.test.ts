@@ -175,6 +175,18 @@ describe('practice routes', () => {
     });
   });
 
+  it('lists the lesson start time, null without a lesson or a start', async () => {
+    const c = await setup();
+    const list = async (q: string) =>
+      (await (await h.call(`${url('', c.org.id)}${q}`, { headers: c.test })).json()) as {
+        startedAt: number | null;
+      };
+    expect((await list(`&lessonId=${LESSON}`)).startedAt).toBeNull();
+    await startLesson(c);
+    expect((await list(`&lessonId=${LESSON}`)).startedAt).toBe(h.clock.now());
+    expect((await list('')).startedAt).toBeNull();
+  });
+
   it('keeps the entity and forgets the row', async () => {
     const c = await setup();
     await startLesson(c);
