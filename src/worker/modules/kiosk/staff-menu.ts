@@ -4,6 +4,7 @@ import type {
   KioskStaffAdmitSchema,
   KioskViewSchema,
 } from '../../../shared/contracts/scan-kiosk.ts';
+import type { ScanReason } from '../../../shared/contracts/scan-reasons.ts';
 import { LAST_REFUSAL_FRESH_MS } from '../../../shared/kiosk-refusal.ts';
 import { AppError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -54,7 +55,7 @@ export function requireMenuRole(
   return { staffId: staff.id, scannerId: scanner.id };
 }
 
-/** The scan's own act as the signed-in person; true when it let the pass in. */
+/** The scan's own act as the signed-in person: whether it let the pass in, and the reason when it did not. */
 export async function admitPass(
   ctx: ServiceContext,
   actor: ScanActor,
@@ -62,7 +63,8 @@ export async function admitPass(
   overrideOf?: string,
   onWin?: ActRequestInput['onWin'],
   onWinTables?: ActRequestInput['onWinTables'],
-): Promise<boolean> {
+  gateConds?: ActRequestInput['gateConds'],
+): Promise<{ ok: boolean; reason: ScanReason | null }> {
   const scoped = capturingContext(ctx);
   const frozen = deepFreeze(cloneObservedScanActor(actor));
   const { outcome, evaluatedSnapshot, credentialContext } = await act(scoped, frozen, {
@@ -73,10 +75,11 @@ export async function admitPass(
     ...(overrideOf ? { overrideOf } : {}),
     ...(onWin ? { onWin } : {}),
     ...(onWinTables ? { onWinTables } : {}),
+    ...(gateConds ? { gateConds } : {}),
   });
   if (!outcome.replay)
     publishScan(scoped, frozen, outcome, evaluatedSnapshot, credentialContext, 'nfc', false, false);
-  return outcome.kind === 'ok';
+  return { ok: outcome.kind === 'ok', reason: outcome.reason };
 }
 
 /** Admit anyway (the last refusal) or Check someone in (`staff` handles), as the signed-in person. */
@@ -133,7 +136,7 @@ export async function kioskStaffAdmit(
     : undefined;
   const done: string[] = [];
   for (const passId of passIds)
-    if (await admitPass(ctx, actor, passId, overrideOf, inCommit)) done.push(passId);
+    if ((await admitPass(ctx, actor, passId, overrideOf, inCommit)).ok) done.push(passId);
   if (!inCommit || done.length === 0) await recordAudit(ctx, audit(done.length));
   const first = done[0];
   if (!first) return SEE_DESK;

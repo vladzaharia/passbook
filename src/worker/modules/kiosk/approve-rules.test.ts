@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { setLimit } from '../../../../test/helpers/index.ts';
 import { BADGE_LIMITS } from '../../../shared/contracts/scan-badges.ts';
 import { LAST_REFUSAL_FRESH_MS } from '../../../shared/kiosk-refusal.ts';
-import { first, run } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 import { type FlowKit, flowKit } from '../scan/badge-flow-test-fixtures.ts';
 import { seedRolling } from '../scan/rolling-test-fixtures.ts';
 import { key } from '../scan/test-kit.ts';
@@ -85,7 +85,12 @@ describe('badge approval rules', () => {
       f.post(k, '/kiosk/approve', body),
       f.post(k, '/kiosk/approve', body),
     ]);
-    expect([a.status, b.status].sort()).toEqual([200, 409]);
+    const [win, lose] = a.status === 200 ? [a, b] : [b, a];
+    expect(win.status).toBe(200);
+    // Which stage turns the loser away depends on timing; every way is one refusal.
+    expect(['BADGE_CHALLENGE_INVALID', 'SCAN_OVERRIDE_TAKEN', 'SCAN_IN_PROGRESS']).toContain(
+      ((await lose.json()) as { code: string }).code,
+    );
     expect(await approvedAdmits()).toBe(1);
   });
 
@@ -111,17 +116,23 @@ describe('badge approval rules', () => {
     expect(
       await f.countOf(
         'audit_log',
-        "action = 'scan.kiosk.approval_refused' AND detail LIKE '%KIOSK_OVERRIDE_ENTRY_RULE%' AND org_id = ?",
+        "action = 'scan.kiosk.approval_refused' AND detail LIKE '%already_done%' AND org_id = ?",
         [f.kit.org.id],
       ),
     ).toBe(1);
   });
+
+  const gateState = () =>
+    all(f.db, 'SELECT pass_id, last_scan_id, count FROM scan_gates ORDER BY pass_id, action_id');
+  const presenceState = () =>
+    all(f.db, 'SELECT pass_id, last_scan_id, state FROM scan_presence ORDER BY pass_id, scope');
 
   it('a grant spent by a rival before the commit admits nothing', async () => {
     await f.policy('low');
     const k = await kiosk();
     const { sheet } = await sheetFor(k);
     const grant = sheet.approval?.grant;
+    const [gatesBefore, presenceBefore] = [await gateState(), await presenceState()];
     const tap = await atCommit(
       { kit: f.kit } as Parameters<typeof atCommit>[0],
       'UPDATE scan_badge_challenges SET consumed_at',
@@ -131,6 +142,31 @@ describe('badge approval rules', () => {
       () => f.post(k, '/kiosk/approve', { grant }),
     );
     expect(await view(tap)).toEqual({ screen: 'see_desk' });
+    expect(await approvedAdmits()).toBe(0);
+    expect(await gateState()).toEqual(gatesBefore);
+    expect(await presenceState()).toEqual(presenceBefore);
+  });
+
+  it('a grant voided by an epoch change before the commit moves no gate and no presence', async () => {
+    await f.policy('low');
+    const k = await kiosk();
+    const { sheet } = await sheetFor(k);
+    const grant = sheet.approval?.grant;
+    const [gatesBefore, presenceBefore] = [await gateState(), await presenceState()];
+    const tap = await atCommit(
+      { kit: f.kit } as Parameters<typeof atCommit>[0],
+      'UPDATE scan_badge_challenges SET consumed_at',
+      async (db) => {
+        await run(db, 'UPDATE scan_badge_challenges SET staff_auth_epoch = 999 WHERE id = ?', [
+          grant,
+        ]);
+      },
+      () => f.post(k, '/kiosk/approve', { grant }),
+    );
+    expect(await view(tap)).toEqual({ screen: 'see_desk' });
+    expect(await spent(grant)).toBeNull();
+    expect(await gateState()).toEqual(gatesBefore);
+    expect(await presenceState()).toEqual(presenceBefore);
     expect(await approvedAdmits()).toBe(0);
   });
 

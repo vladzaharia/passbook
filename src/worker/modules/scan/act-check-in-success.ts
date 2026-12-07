@@ -207,6 +207,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
     admitted,
     lost,
     finalized,
+    gateConds: req.gateConds,
     onWin: originOnWin(req),
     occupancy: occ,
     access: access
