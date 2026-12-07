@@ -203,5 +203,13 @@ describe('enqueue entry points refuse org B', () => {
     expect(got).toEqual({ reissue: forbidden, commit: forbidden, send: forbidden });
     expect(sent()).toEqual(before);
     expect(await dbDigest(w.env.DB)).toBe(digest);
+    // The same member passes the org check in its own org, so the 403 above is org B's.
+    const own = await as('/api/v1/passes/bulk-reissue', {
+      orgId: w.orgA,
+      templateId: tplA,
+      cause: 'resign',
+    });
+    // 409: the earlier org A reissue still holds the template; either way the handler ran.
+    expect([202, 409]).toContain(own.status);
   });
 });

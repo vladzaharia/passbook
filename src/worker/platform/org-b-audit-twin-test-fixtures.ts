@@ -26,13 +26,13 @@ export async function expectTwin(w: AuditWorld, c: AuditCase): Promise<void> {
     expect({ s: res.status, code }, label).toEqual({ s: 404, code: c.ownRowMissing });
     return;
   }
-  expect(res.status, label).not.toBe(404);
-  expect(res.status, label).not.toBe(401);
-  expect({ s: res.status, t: text.includes('ORG_SSO_SCOPE') }, label).not.toEqual({
-    s: 403,
-    t: true,
-  });
+  // A 401 or 403 means org A never reached the handler, so org B's 404 would prove nothing. The one
+  // exception is a 403 the handler raises after the org check (the Google provider is off in tests).
+  if (res.status === 403 && HANDLER_403.has(code)) return;
+  expect([401, 403, 404], label).not.toContain(res.status);
 }
+
+const HANDLER_403 = new Set(['WALLET_PROVIDER_DISABLED']);
 
 /** Workflow bindings that record a start and run nothing, so an org A twin leaves no instance running. */
 export function fakeWorkflows(): Partial<AppEnv> {
