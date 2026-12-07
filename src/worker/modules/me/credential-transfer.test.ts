@@ -119,7 +119,7 @@ describe('self-removal credential transfers', () => {
     expect(listText).not.toContain(before.downloadToken);
     expect(listText).not.toContain(pendingPass.downloadToken);
     expect(listText).not.toContain(before.authToken);
-    if (before.scanCode) expect(listText).not.toContain(before.scanCode);
+    expect(listText).not.toContain(pass.scanCode);
     expect(
       await first(kit.env.DB, 'SELECT 1 FROM bundle_passes WHERE bundle_id = ?', [bundleId]),
     ).toBeNull();
@@ -183,7 +183,7 @@ describe('self-removal credential transfers', () => {
     expect(after?.ownerUserId).toBeNull();
     expect(after?.serial).not.toBe(before.serial);
     expect(after?.authToken).not.toBe(before.authToken);
-    expect(after?.scanCode).not.toBe(before.scanCode);
+    expect(after?.scanCodeDigest).not.toBe(before.scanCodeDigest);
     expect(await attachWaitingPassesForEmail(jobCtxOf(kit), user.id, email)).toBe(0);
     expect((await getPass(kit.env.DB, t.pass.id))?.ownerUserId).toBeNull();
   });

@@ -4,7 +4,8 @@ import type { ScanActor } from './guard.ts';
 export type CandidateMatchInput =
   | { passId: string }
   | {
-      scanCode: string | null;
+      /** The `passes.scan_code` column value of the code (its digest). */
+      scanCodeDigest: string | null;
       barcodeHash: string;
       lookupHash: string;
       serial: string | null;
@@ -23,9 +24,9 @@ export function candidateMatchPredicate(input: CandidateMatchInput): {
     matches.push('p.id=?');
     params.push(input.passId);
   } else {
-    if (input.scanCode) {
+    if (input.scanCodeDigest) {
       matches.push('p.scan_code=?');
-      params.push(input.scanCode);
+      params.push(input.scanCodeDigest);
     }
     matches.push('p.barcode_hash=?', 'p.lookup_hash=?');
     params.push(input.barcodeHash, input.lookupHash);

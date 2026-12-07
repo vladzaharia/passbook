@@ -8,6 +8,9 @@ export const SENSITIVE_KEY =
 export const PIN_KEY =
   /(?:^|[^a-zA-Z])[pP]in(?:[-_]?[hH]ash|[-_]?[cC]ode|s)?$|[a-z]Pin(?:Hash|Code|s)?$|(?:^|_)PINS?(?:_HASH)?$|[a-z]PINS?$|[a-z](?:Seed|Handle)(?:Ref)?$/;
 
+/** A code typed in groups of four (`ABCD-EFGH-...-YZ`): uppercase base32 only, one separator throughout. Nothing looser, so prose is never touched. */
+const GROUPED_CODE = /\b[A-Z2-7]{4}([\s-])(?:[A-Z2-7]{4}\1){5}[A-Z2-7]{2}\b/g;
+
 /** Capability URLs and tokens (`CAPABILITY_SHAPES`), ApplePass/Bearer headers, webhook secrets, JWTs, PEM blocks and emails. Shared with the developer request log. */
 export const VALUE_PATTERNS: [RegExp, string][] = [
   ...CAPABILITY_SHAPES,
@@ -15,6 +18,9 @@ export const VALUE_PATTERNS: [RegExp, string][] = [
   [/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, '[redacted jwt]'],
   [/-----BEGIN [A-Z ]+-----[\s\S]*?-----END [A-Z ]+-----/g, '[redacted pem]'],
   [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[redacted email]'],
+  [/PBR1[GSAW][A-Z2-7]{26}[0-9]{8}/g, '[redacted code]'],
+  [/\b[A-Z2-7]{26}\b/gi, '[redacted code]'],
+  [GROUPED_CODE, '[redacted code]'],
 ];
 
 const MAX_DEPTH = 6;

@@ -44,11 +44,15 @@ describe('scan.backfill', () => {
         [id],
       );
     const filled = await row(a.id);
-    expect(filled?.scan_code).toMatch(/^[A-Z2-7]{26}$/);
+    expect(filled?.scan_code).toMatch(/^[0-9a-f]{64}$/);
+    const filledCode = await kit.codeOf(a.id, kit.org.id);
+    expect(filledCode).toMatch(/^[A-Z2-7]{26}$/);
+    expect(filled?.scan_code).toBe(await sha256Hex(filledCode));
     expect(filled?.barcode_hash).toMatch(/^[0-9a-f]{64}$/);
     expect(filled?.lookup_hash).toBe(await sha256Hex(normalizeLookup('GYM-7')));
     const kept = await row(removed.id);
-    expect(kept?.scan_code).toMatch(/^[A-Z2-7]{26}$/);
+    expect(kept?.scan_code).toMatch(/^[0-9a-f]{64}$/);
+    expect(await kit.codeOf(removed.id, kit.org.id)).toMatch(/^[A-Z2-7]{26}$/);
     expect(kept?.barcode_hash).toBeNull();
     expect(
       await first(kit.env.DB, 'SELECT 1 FROM settings WHERE scope = ? AND key = ?', [

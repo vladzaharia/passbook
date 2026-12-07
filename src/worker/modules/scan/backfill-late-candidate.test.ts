@@ -60,5 +60,5 @@ it('does not mark backfill complete when a candidate arrives after the empty rea
     'SELECT scan_code FROM passes WHERE id=?',
     [passId],
   );
-  expect(row?.scan_code).toMatch(/^[A-Z2-7]{26}$/);
+  expect(row?.scan_code).toMatch(/^[0-9a-f]{64}$/);
 });

@@ -28,6 +28,7 @@ const mocks = vi.hoisted(() => ({
   approved: vi.fn(),
   snapshot: vi.fn(),
   passJson: vi.fn(),
+  pass: vi.fn(),
   render: vi.fn(),
   callback: vi.fn(),
   googleClass: vi.fn(),
@@ -81,7 +82,10 @@ vi.mock('./repo-projection.ts', async (original) => ({
   getProjectionRetirementMetadata: mocks.metadata,
 }));
 vi.mock('./repo-instance.ts', () => ({ readPassSnapshot: mocks.snapshot }));
-vi.mock('../passes/repo-read-pass.ts', () => ({ currentPassJson: mocks.passJson }));
+vi.mock('../passes/repo-read-pass.ts', () => ({
+  currentPassJson: mocks.passJson,
+  getPass: mocks.pass,
+}));
 vi.mock('./render-projection.ts', () => ({ renderGoogleProjection: mocks.render }));
 vi.mock('./repo-sync-targets.ts', () => ({
   ensureSamsungSyncTargets: mocks.ensureTargets,
@@ -109,6 +113,7 @@ vi.mock('./samsung.ts', () => ({
   },
 }));
 
+let setAtRest: typeof import('../../../../test/helpers/at-rest.ts').setAtRest;
 let GoogleWalletError: typeof googleErrors.GoogleWalletError;
 let WalletRuntimeError: typeof runtimeModule.WalletRuntimeError;
 let runWalletProviderOperation: typeof operationModule.runWalletProviderOperation;
@@ -117,6 +122,8 @@ let finishWalletProviderRetirement: typeof retirementModule.finishWalletProvider
 beforeAll(async () => {
   // Dynamic imports after clearing setup's module cache make the mock boundaries effective.
   vi.resetModules();
+  // The switch must belong to the same module instance the operation imports.
+  ({ setAtRest } = await import('../../../../test/helpers/at-rest.ts'));
   ({ GoogleWalletError } = await import('./google-errors.ts'));
   ({ WalletRuntimeError } = await import('./runtime.ts'));
   ({ runWalletProviderOperation } = await import('./sync-operation.ts'));
@@ -249,6 +256,7 @@ beforeEach(async () => {
     projection,
   });
   mocks.passJson.mockResolvedValue('{}');
+  mocks.pass.mockResolvedValue({ id: 'pass-1', orgId: 'org-1', mode: 'live' });
   mocks.render.mockReturnValue({ classProjection: {}, objectProjection: { state: 'ACTIVE' } });
   mocks.callback.mockResolvedValue({
     callbackOptions: { url: 'https://example.test/wallet/v1/google/account-1' },
@@ -440,6 +448,47 @@ describe('wallet provider operation fences', () => {
         credentialGeneration: 2,
       }),
     );
+  });
+
+  it('rejects an upsert whose pass is not the operation owner, rendering nothing', async () => {
+    mocks.pass.mockResolvedValue(null);
+    mocks.passJson.mockResolvedValue('{"description":"x"}');
+    await runWalletProviderOperation(ctx, operation);
+    expect(mocks.complete).toHaveBeenCalledWith(
+      ctx,
+      expect.objectContaining({
+        result: { kind: 'failure', reason: 'rejected', retryable: false },
+      }),
+    );
+    expect(mocks.render).not.toHaveBeenCalled();
+    expect(mocks.googleObject).not.toHaveBeenCalled();
+  });
+
+  it('answers unavailable and retryable when the stored pass holds the placeholder and the seal is gone', async () => {
+    setAtRest({ redact: true });
+    try {
+      mocks.pass.mockResolvedValue({
+        id: 'pass-1',
+        orgId: 'org-1',
+        mode: 'live',
+        scanCodeDigest: 'a'.repeat(64),
+      });
+      mocks.passJson.mockResolvedValue('{"barcodes":[{"message":"[[pb-scan-code]]"}]}');
+      await runWalletProviderOperation(ctx, operation);
+      expect(mocks.complete).toHaveBeenCalledWith(
+        ctx,
+        expect.objectContaining({
+          result: { kind: 'failure', reason: 'unavailable', retryable: true },
+        }),
+      );
+      expect(ctx.log.error).toHaveBeenCalledWith('wallet.google_sync_seal_missing', {
+        code: 'SCAN_CODE_SEAL_MISSING',
+        orgId: 'org-1',
+      });
+      expect(mocks.render).not.toHaveBeenCalled();
+    } finally {
+      setAtRest();
+    }
   });
 
   it('defers an upsert for an org that is not enrolled: no claim, no provider call', async () => {

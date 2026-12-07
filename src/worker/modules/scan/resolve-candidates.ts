@@ -25,11 +25,11 @@ import {
   byLookupHashStmt,
   byPrintHashStmt,
   byRollingRefsStmt,
-  byScanCodeStmt,
   bySerialStmt,
   type Candidate,
   candidatesOf,
 } from './repo-lookup.ts';
+import { byScanCodeStmt } from './repo-lookup-code.ts';
 import { scanReadAuthority, scanReadFence } from './repo-read-authority.ts';
 import { type CandidateMatchInput, candidateCapacityStmt } from './repo-resolve-candidates.ts';
 import { rollingRowStmt } from './repo-rolling-marks.ts';
@@ -104,7 +104,7 @@ export async function planCandidateReads(
     stmts.push(byIdStmt(db, actor.orgId, input.passId));
     capacityInput = { passId: input.passId };
   } else {
-    const { clean, scanCode, barcodeHash, lookupHash } = await scanCredentialKeys(
+    const { clean, scanCode, scanCodeDigest, barcodeHash, lookupHash } = await scanCredentialKeys(
       ctx.env,
       actor.orgId,
       actor.mode,
@@ -115,14 +115,14 @@ export async function planCandidateReads(
     if (clean) {
       const printRefs = await printCodeRefs(ctx.env, actor.orgId, actor.mode, clean);
       capacityInput = {
-        scanCode,
+        scanCodeDigest,
         barcodeHash,
         lookupHash,
         serial: input.method === 'manual' ? clean : null,
         printRefs,
       };
-      if (scanCode) {
-        stmts.push(byScanCodeStmt(db, actor.orgId, scanCode, actor.mode));
+      if (scanCode && scanCodeDigest) {
+        stmts.push(byScanCodeStmt(db, actor.orgId, scanCodeDigest, actor.mode));
         matchKinds.push('scan_code');
       }
       stmts.push(byBarcodeHashStmt(db, actor.orgId, barcodeHash, actor.mode));

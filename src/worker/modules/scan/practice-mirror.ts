@@ -8,7 +8,7 @@ import { NotFoundError, ValidationError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
-import { newScanCode } from '../passes/scan-code.ts';
+import { absentScanCode } from '../passes/scan-code-seal.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import { admitsJson } from './admits.ts';
 import { undoWindowMinutes } from './outcome.ts';
@@ -170,7 +170,7 @@ export async function ensureMirror(
     org_id: live.org_id,
     test_session_id: testSessionId,
     template_id: null,
-    not_found_code: newScanCode(ctx),
+    not_found_code: absentScanCode(ctx),
     code_salt: ctx.ids.token(),
     edition,
     synced_at: now,

@@ -13,7 +13,7 @@ import { denyAllStores } from '../../platform/auth.ts';
 import { createSessionStore, hashSessionCookie } from '../auth/sessions.ts';
 import { ensureCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { putMemberPhoto } from '../passes/member-photo.ts';
-import type { Pass } from '../passes/repo.ts';
+import type { IssuedPass } from '../passes/repo-map.ts';
 import { makePng } from '../templates/package/fixtures.ts';
 import {
   insertManagedScannerSetup,
@@ -42,7 +42,7 @@ export interface Scenario extends Suite {
   event: EventFixture | null;
   scanner: ScannerFixture;
   manager: StaffFixture;
-  pass: Pass;
+  pass: IssuedPass;
   post(body: Record<string, unknown>): Promise<Response>;
   managed: { sessionId: string; membershipId: string } | null;
 }

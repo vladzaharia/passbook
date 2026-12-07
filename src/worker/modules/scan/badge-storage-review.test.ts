@@ -331,7 +331,7 @@ describe('L1 and L3 what ends a link', () => {
     await run(
       t.db,
       `UPDATE passes SET owner_user_id = ?, version = version + 1, serial = serial || '-n1',
-         auth_token = 'h1:n1-auth', scan_code = 'n1-scan', object_key = 'n1-object', modified_at = ?
+         auth_token = 'h1:n1-auth', scan_code = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', object_key = 'n1-object', modified_at = ?
        WHERE id = ?`,
       [stranger.id, NOW + 5, pass.id],
     );
