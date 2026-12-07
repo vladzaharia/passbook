@@ -2,6 +2,7 @@ import { type CSSProperties, useCallback, useMemo, useRef, useState } from 'reac
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { opensLine } from '../../../../shared/next-open.ts';
 import type { CameraStatus } from '../../machine/types.ts';
+import { CheckingHandoff } from '../../ui/checking/checking-handoff.tsx';
 import type { KioskController } from '../controller.ts';
 import { entriesOf, offlineDesk } from '../reduce.ts';
 import { STALE_CODE } from '../reduce-approve.ts';
@@ -226,6 +227,7 @@ export function KioskStage({
         nfc={nfc}
         panels={panels}
         checking={scr.s === 'checking' && scr.visible}
+        since={scr.s === 'checking' ? scr.since : undefined}
       />
     );
   })();
@@ -239,6 +241,11 @@ export function KioskStage({
       style={accent}
       onPointerDown={() => dispatch({ type: 'touch' })}
     >
+      <CheckingHandoff
+        active={scr.s === 'checking' && scr.visible}
+        mark=".kstage-check .chk-mark"
+        target=".kview"
+      />
       <div className="kiosk-shift" style={{ translate: `${drift.x}px ${drift.y}px` }}>
         {body}
       </div>

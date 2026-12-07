@@ -16,7 +16,17 @@ const boxOf = (el: Element): Box => {
  * grows from the ticket's rect to the result's rect while it fades. Reduced motion: no ghost, the result
  * simply replaces the indicator. Mount once next to the loop; `active` is true while the check runs.
  */
-export function CheckingHandoff({ active }: { active: boolean }) {
+export function CheckingHandoff({
+  active,
+  mark = '.scan-checking-slot .chk-mark',
+  target = '[data-testid="scan-sheet"], .scan-result',
+}: {
+  active: boolean;
+  /** Selector of the ticket's mark; the scanner's slot by default. */
+  mark?: string;
+  /** Selector of the verdict the ghost grows toward. */
+  target?: string;
+}) {
   const last = useRef<Box | null>(null);
   const was = useRef(false);
   const ghost = useRef<HTMLSpanElement>(null);
@@ -25,8 +35,8 @@ export function CheckingHandoff({ active }: { active: boolean }) {
   // Every commit: while checking, remember the ticket's rect; on the commit that ends it, measure the result.
   useLayoutEffect(() => {
     if (active) {
-      const mark = document.querySelector('.scan-checking-slot .chk-mark');
-      if (mark) last.current = boxOf(mark);
+      const el = document.querySelector(mark);
+      if (el) last.current = boxOf(el);
       was.current = true;
       return;
     }
@@ -34,10 +44,10 @@ export function CheckingHandoff({ active }: { active: boolean }) {
     was.current = false;
     const from = last.current;
     last.current = null;
-    const target = document.querySelector('[data-testid="scan-sheet"], .scan-result');
-    if (!from || !target || prefersReducedMotion()) return;
+    const to = document.querySelector(target);
+    if (!from || !to || prefersReducedMotion()) return;
     if (typeof Element.prototype.animate !== 'function') return;
-    setRun({ from, to: boxOf(target) });
+    setRun({ from, to: boxOf(to) });
   });
 
   useLayoutEffect(() => {
