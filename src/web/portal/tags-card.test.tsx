@@ -14,6 +14,7 @@ const tag = (over: Partial<MyTag>): MyTag => ({
   id: 't1',
   label: 'Blue fob',
   hint: '7F3A',
+  tier: 'secure',
   scope: 'user',
   boundAt: NOV_3,
   lostAt: null,
@@ -21,7 +22,7 @@ const tag = (over: Partial<MyTag>): MyTag => ({
 });
 const tags = [
   tag({}),
-  tag({ id: 't2', label: null, hint: '1B09', scope: 'pass' }),
+  tag({ id: 't2', label: null, hint: '1B09', scope: 'pass', tier: 'basic' }),
   tag({ id: 't3', label: 'Old fob', hint: '44C2', lostAt: SEP_30 }),
 ];
 
@@ -35,13 +36,13 @@ describe('Tags card', () => {
     const rows = within(list).getAllByRole('listitem');
     expect(rows).toHaveLength(3);
     expect(rows[0]).toHaveTextContent('Blue fob');
-    expect(rows[0]).toHaveTextContent('All your passes · •• 7F3A · Added Nov 3');
+    expect(rows[0]).toHaveTextContent('TrueTag · All your passes · •• 7F3A · Added Nov 3');
     expect(rows[1]).toHaveTextContent('Tag');
-    expect(rows[1]).toHaveTextContent('This pass · •• 1B09');
-    expect(rows[2]).toHaveTextContent('•• 44C2 · Reported Sep 30');
+    expect(rows[1]).toHaveTextContent('Basic tag · This pass · •• 1B09');
+    expect(rows[2]).toHaveTextContent('TrueTag · •• 44C2 · Reported Sep 30');
     expect(rows[2]).toHaveTextContent('Lost');
     expect(within(rows[2] as HTMLElement).queryByRole('button')).toBeNull();
-    expect(list.textContent).not.toMatch(/basic|secure/i);
+    expect(list.textContent).not.toMatch(/secure/i);
     expect((await axe(container)).violations).toEqual([]);
   });
 
