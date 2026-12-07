@@ -22,6 +22,7 @@ import { SelectableDevice, SelectionBar, useDeviceSelection } from './device-sel
 import { DeviceSheet } from './device-sheet.tsx';
 import { DeviceTypeDialog } from './device-type-dialog.tsx';
 import { EndSessionDialog } from './end-session-dialog.tsx';
+import { HelpLog } from './help-log.tsx';
 import { PairSheet } from './pair-sheet.tsx';
 import { SessionActions } from './session-actions.tsx';
 import { SessionActivity } from './session-activity.tsx';
@@ -234,6 +235,7 @@ export function SessionDetail({
           )}
         </section>
         <SessionActivity items={s.activity} timeZone={s.timeZone} />
+        <HelpLog sessionId={s.id} timeZone={s.timeZone} />
       </TwoPane>
       {canManage && dialog === 'rules' ? (
         <SessionRulesDialog session={s} onClose={() => setDialog(undefined)} />
