@@ -80,6 +80,7 @@ describe('a throw out of createPassIdempotent after the pass committed', () => {
     const first = (await res.json()) as Record<string, unknown>;
     expect(first.screen).toBe('welcome');
     expect(first).not.toHaveProperty('handoff');
+    expect(first).not.toHaveProperty('maskedEmail');
     spy.mockRestore();
     const [passes, , , scans] = [...(await state()), await fx.count('scans')];
     expect(passes).toBe(1);
@@ -195,9 +196,16 @@ describe('the real seams', () => {
     const first = (await (await post(b, paired)).json()) as {
       screen: string;
       hostNotified?: boolean;
+      hostName?: string;
       handoff?: { id: string; url: string };
     };
-    expect(first).toMatchObject({ screen: 'welcome', hostNotified: true });
+    expect(first).toMatchObject({ screen: 'welcome', hostNotified: true, hostName: 'Sam' });
+    const rows = await all<{ body: string }>(
+      fx.kit.env.DB,
+      'SELECT body FROM idempotent_requests WHERE key = ?',
+      [b.idempotencyKey],
+    );
+    expect(rows[0]?.body ?? '').not.toContain('Sam');
     expect(first.handoff?.url).toMatch(/^https:\/\/.+\/h\/[^/]+$/);
     const notices = () =>
       send.mock.calls.filter((c) => (c[0] as { kind: string }).kind === 'kiosk.host_notice');
@@ -211,6 +219,7 @@ describe('the real seams', () => {
     expect(notices()).toHaveLength(1);
     const again = (await (await post(b, paired)).json()) as typeof first;
     expect(again.hostNotified).toBeUndefined();
+    expect(again).toMatchObject({ hostName: 'Sam' });
     expect(again.handoff?.id).not.toBe(first.handoff?.id);
     expect(await open()).toEqual([{ id: again.handoff?.id }]);
     expect(notices()).toHaveLength(1);

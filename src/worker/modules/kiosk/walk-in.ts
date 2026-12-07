@@ -2,7 +2,7 @@ import type { z } from 'zod';
 import { KioskViewSchema, type KioskWalkInSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import { featureNotIncluded } from '../../../shared/copy/entitlements.ts';
 import { strictEmail } from '../../../shared/email.ts';
-import { AppError, FeatureNotIncludedError } from '../../platform/errors.ts';
+import { AppError, FeatureNotIncludedError, NotFoundError } from '../../platform/errors.ts';
 import { entitledIn } from '../../platform/feature-guard.ts';
 import { withIdempotency } from '../../platform/idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -13,6 +13,7 @@ import type { ScanActor } from '../scan/guard.ts';
 import { credentialEpochOfActor } from '../scan/scan-epochs.ts';
 import { actFor } from './confirm.ts';
 import { cancelAdmitOnAct } from './handles.ts';
+import { requireHost } from './hosts.ts';
 import { withFloor } from './lookup-floor.ts';
 import { kioskSettingsOf, requireSelfCheckIn } from './lookup-gate.ts';
 import { orgTemplateIds } from './repo-refs.ts';
@@ -72,6 +73,17 @@ async function runSeam<T>(
       cause: error instanceof Error ? error.name : 'unknown',
     });
     return null;
+  }
+}
+
+/** The visited host's first name, read again on every answer so the stored replay holds no name. */
+async function hostFirstName(ctx: ServiceContext, actor: ScanActor, hostId: string) {
+  try {
+    const host = await requireHost(ctx, hostId, actor.orgId, actor.mode);
+    return host.displayName.split(/\s+/u)[0]?.slice(0, 24) || null;
+  } catch (error) {
+    if (error instanceof NotFoundError) return null;
+    throw error;
   }
 }
 
@@ -240,7 +252,6 @@ async function walkIn(
   // A step threw after the pass committed: welcome, with no handoff or host notice (they need `passId`).
   return {
     screen: 'welcome',
-    ...(hostName ? { hostName: hostName.split(/\s+/u)[0]?.slice(0, 24) ?? hostName } : {}),
     ...(thrown ? {} : { passId: pass.id }),
   };
 }
@@ -277,10 +288,13 @@ export function kioskWalkIn(ctx: ServiceContext, actor: ScanActor, body: Body): 
     const { passId, ...stored } = done.body as Settled;
     if (stored.screen !== 'welcome') return KioskViewSchema.parse(stored);
     // The guest's own request, replays included, supplies the name and the masked address.
-    const masked = config.handoff === 'qr' ? undefined : maskEmail(strictEmail(body.details.email) ?? '');
+    const masked =
+      passId && config.handoff !== 'qr' ? maskEmail(strictEmail(body.details.email) ?? '') : undefined;
+    const host = body.hostId ? await hostFirstName(ctx, actor, body.hostId) : null;
     const view = KioskViewSchema.parse({
       ...stored,
       greet: body.details.firstName,
+      ...(host ? { hostName: host } : {}),
       ...(masked ? { maskedEmail: masked } : {}),
     });
     if (!passId) return view;
