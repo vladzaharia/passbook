@@ -9,7 +9,7 @@ import {
 } from '../../../shared/contracts/scan-identify.ts';
 import type { Call, ScanRequest } from './scan-api-support.ts';
 
-/** Look up (identify) and the offline person-note sync. Identify is read-only: it never admits. */
+/** Look up (identify) and the offline person-note sync. Identify only reads: it never admits. */
 export function identifyCalls(request: ScanRequest) {
   return {
     identify: (body: z.infer<typeof ScanIdentifyRequestSchema>, call?: Call) =>
