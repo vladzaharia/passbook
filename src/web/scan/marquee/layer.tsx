@@ -5,6 +5,7 @@ import { Cue } from './cue.tsx';
 import { DEFAULT_READER_EDGE, welcomeOf } from './idle.ts';
 import { PausedBody } from './idle.tsx';
 import { layerHooks, PRESETS } from './presets/index.ts';
+import { Seal } from './seal.tsx';
 import { ValidatorBody } from './validator.tsx';
 import { slotOf } from './words.ts';
 
@@ -88,6 +89,7 @@ export function Layer({
           </Copy>
         </>
       )}
+      {c.seal && slot.kind === 'in' && !paused ? <Seal /> : null}
       {h?.v?.rail ? <Rail side={h.v.rail} /> : null}
       {frame ? (
         <>

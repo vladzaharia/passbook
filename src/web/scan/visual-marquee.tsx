@@ -248,6 +248,7 @@ export function MarqueeVisual({ params }: { params: URLSearchParams }) {
       logoUrl={null}
       staff={staffFor(scenario)}
       modules={infoModules(params) ?? modulesFromUrl(params)}
+      seal={params.get('seal') === '1'}
       style={scanBrandStyle({ accent: '#0b7a6f', logo: null })}
     />
   );
