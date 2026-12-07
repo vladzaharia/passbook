@@ -60,6 +60,10 @@ export function KioskSettings({
             },
             { label: 'Unstaffed help', value: settings?.help.unstaffedText || null },
             {
+              label: 'Sound',
+              value: settings ? (settings.sound ? 'On' : 'Off') : null,
+            },
+            {
               label: 'Idle reset',
               value: settings
                 ? `Warn at ${settings.idle.warnS} s, reset at ${settings.idle.resetS} s`

@@ -136866,6 +136866,9 @@
               },
               "nfcReader": {
                 "$ref": "#/components/schemas/NfcReaderSettings"
+              },
+              "sound": {
+                "type": "boolean"
               }
             },
             "additionalProperties": false
@@ -137275,6 +137278,10 @@
               },
               "nfcReader": {
                 "$ref": "#/components/schemas/NfcReaderSettings"
+              },
+              "sound": {
+                "type": "boolean",
+                "default": false
               }
             },
             "required": [
@@ -138704,6 +138711,10 @@
               },
               "nfcReader": {
                 "$ref": "#/components/schemas/NfcReaderSettings"
+              },
+              "sound": {
+                "type": "boolean",
+                "default": false
               }
             },
             "required": [
@@ -141122,6 +141133,10 @@
               },
               "nfcReader": {
                 "$ref": "#/components/schemas/NfcReaderSettings"
+              },
+              "sound": {
+                "type": "boolean",
+                "default": false
               }
             },
             "required": [
@@ -148127,6 +148142,10 @@
                     },
                     "nfcReader": {
                       "$ref": "#/components/schemas/NfcReaderSettings"
+                    },
+                    "sound": {
+                      "type": "boolean",
+                      "default": false
                     },
                     "walkIn": {
                       "type": [
@@ -273882,6 +273901,9 @@
                     "nfcReader": {
                       "$ref": "#/components/schemas/NfcReaderSettings"
                     },
+                    "sound": {
+                      "type": "boolean"
+                    },
                     "readerEpoch": {
                       "type": "integer",
                       "minimum": 0
@@ -273972,6 +273994,7 @@
                     "hostPicker",
                     "helpConnected",
                     "nfcReader",
+                    "sound",
                     "readerEpoch"
                   ],
                   "additionalProperties": false
@@ -274085,6 +274108,7 @@
                     "model": "any",
                     "connection": "auto"
                   },
+                  "sound": false,
                   "readerEpoch": 8
                 }
               }
