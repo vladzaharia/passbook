@@ -83,7 +83,7 @@ export const ClaimsResultSchema = z.object({
 });
 export type ClaimsResult = z.infer<typeof ClaimsResultSchema>;
 
-/** A writable role (`console`, `developer`, `support`, `personal`; `staff` and `beta` are never written through the API) or a custom or adopted group key. */
+/** A writable role (`console`, `developer`, `personal`; `staff` and `beta` are never written through the API) or a custom or adopted group key. */
 export const GroupKeyParamSchema = z.object({ key: z.string().regex(/^[a-z0-9_]{1,64}$/) });
 
 const OrgRefSchema = z.object({ id: IdSchema, name: z.string() });
@@ -130,7 +130,7 @@ export const AccessViewSchema = z.object({
 export type AccessView = z.infer<typeof AccessViewSchema>;
 
 /** Roles a platform admin may grant. */
-export const GRANTABLE_ROLES = ['developer', 'support', 'personal'] as const;
+export const GRANTABLE_ROLES = ['developer', 'personal'] as const;
 
 /** `grant: false` revokes. Console follows memberships and is never granted here. */
 export const GrantRoleSchema = z.strictObject({
@@ -228,8 +228,8 @@ export const GroupNewKeySchema = z
   )
   .refine((key) => !GROUP_RESERVED_KEYS.includes(key), 'This key is reserved.');
 export const GroupFriendlyNameSchema = z.string().trim().min(2).max(50);
-/** Four roles on purpose: no API grants `staff` or `beta`. */
-export const WritableRoleSchema = z.enum(['console', 'developer', 'support', 'personal']);
+/** Three roles on purpose: no API grants `staff` or `beta`. */
+export const WritableRoleSchema = z.enum(['console', 'developer', 'personal']);
 
 export const GroupKindSchema = z.enum(['role', 'custom', 'adopted']);
 export const GroupSchema = z.object({

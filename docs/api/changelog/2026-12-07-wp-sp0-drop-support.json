@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-07",
+  "changes": [
+    {
+      "key": "POST /api/v1/platform/idp/groups/ensure body.role: enum value \"support\" removed",
+      "class": "breaking",
+      "operationId": "polaris-groups.postPlatformIdpGroupsEnsure",
+      "op": "POST /api/v1/platform/idp/groups/ensure",
+      "change": "body.role: enum value \"support\" removed",
+      "note": "The Support role is no longer offered as a grant."
+    },
+    {
+      "key": "POST /api/v1/platform/invitations body.support: input field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "body.support: input field removed",
+      "note": "The Support role is no longer offered as a grant."
+    },
+    {
+      "key": "POST /api/v1/users/{id}/roles body.role: enum value \"support\" removed",
+      "class": "breaking",
+      "operationId": "polaris-access.postUsersByIdRoles",
+      "op": "POST /api/v1/users/{id}/roles",
+      "change": "body.role: enum value \"support\" removed",
+      "note": "The Support role is no longer offered as a grant."
+    }
+  ]
+}

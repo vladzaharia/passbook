@@ -54,7 +54,6 @@ export const PROVISION_COPY = {
   sendFailed: 'Unable to deliver the invitation. Try again.',
   pending: 'This address already has a pending invitation.',
   pendingLink: 'View pending',
-  supportAlone: 'Support needs developer access or an organization.',
   slugReserved: 'That slug is reserved. Choose another.',
   inviteEnded: 'The organization invitation ended. Send a new invitation.',
   dryRun: 'Polaris ID is in dry run.',
