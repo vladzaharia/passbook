@@ -5,6 +5,7 @@ import {
   type NativeStartQuery,
 } from '../../../shared/contracts/auth-native.ts';
 import type { Amr } from '../../platform/auth.ts';
+import { orgSsoScope } from '../../platform/auth-org-scope.ts';
 import {
   credentialAad,
   decryptSecretText,
@@ -194,6 +195,7 @@ export async function exchangeNativeCode(
     row.step_up && sign.previousCookie
       ? await resolveSession(ctx.env, ctx.clock, sign.previousCookie)
       : null;
+  if (held?.scopeOrg) throw orgSsoScope();
   const result = await provider.signIn(ctx, rest, {
     ...sign,
     ...(held ? { stepUpUserId: held.userId } : {}),
