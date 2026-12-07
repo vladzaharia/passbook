@@ -78,6 +78,7 @@ function GoalStepper({ goal }: { goal: number }) {
       <div className="flex items-center gap-2">
         <IconButton
           label="Fewer stamps"
+          data-tour="dz-stamps-fewer"
           icon={<Minus aria-hidden />}
           variant="outline"
           disabled={goal <= GOAL_MIN}

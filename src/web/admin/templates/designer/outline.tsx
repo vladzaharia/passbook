@@ -79,7 +79,7 @@ export function Outline() {
         <Disclosure section="style" index={next()}>
           <StyleSection />
         </Disclosure>
-        <Disclosure section="colors" index={next()}>
+        <Disclosure section="colors" index={next()} data-tour="dz-section-colors">
           <Panel>
             <ColorsSection />
           </Panel>
@@ -90,7 +90,7 @@ export function Outline() {
           </Panel>
         </Disclosure>
         {STRIP_STYLES.some((s) => s === style) ? (
-          <Disclosure section="stamps" index={next()}>
+          <Disclosure section="stamps" index={next()} data-tour="dz-section-stamps">
             <Panel>
               <StampsSection />
             </Panel>
@@ -106,6 +106,7 @@ export function Outline() {
             key={g}
             section={g}
             index={next()}
+            data-tour={g === 'secondaryFields' ? 'dz-section-secondary' : undefined}
             count={fieldsOf(doc.passJson, g, doc.target).length}
           >
             <Panel>
@@ -113,7 +114,12 @@ export function Outline() {
             </Panel>
           </Disclosure>
         ))}
-        <Disclosure section="inputs" index={next()} count={readInputs(doc.manifest).length}>
+        <Disclosure
+          section="inputs"
+          index={next()}
+          count={readInputs(doc.manifest).length}
+          data-tour="dz-section-inputs"
+        >
           <Panel>
             <InputsSection />
           </Panel>
