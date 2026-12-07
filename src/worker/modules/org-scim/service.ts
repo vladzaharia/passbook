@@ -1,17 +1,18 @@
+import type { z } from 'zod';
 import { parseFlexibleBool, type ScimUserBodySchema } from '../../../shared/contracts/org-scim.ts';
 import { strictEmail } from '../../../shared/email.ts';
+import { INVITE_PREFIX } from '../../../shared/invitation-link.ts';
 import type { ScimCaller } from '../../jobs/scim-ingress.ts';
-import { AppError, ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
+import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import type { z } from 'zod';
-import { INVITE_PREFIX } from '../../../shared/invitation-link.ts';
+import { recordAudit } from '../audit/service.ts';
+import { INVITATION_TTL } from '../orgs/membership-service.ts';
 import { endCliTokensOf } from '../workbench/cli-revoke.ts';
-import { endMembership, inviteUnmailed, uninvite } from './repo-grants.ts';
 import * as repo from './repo.ts';
+import { endMembership, inviteUnmailed, uninvite } from './repo-grants.ts';
 
 const DEFAULT_ROLES = JSON.stringify(['viewer']);
-const INVITE_LIFETIME = 90 * 24 * 60 * 60 * 1000;
 
 const audit = (orgId: string, action: string, targetType: string, targetId: string) => ({
   orgId,
@@ -34,7 +35,7 @@ async function invite(ctx: ServiceContext, caller: ScimCaller, email: string): P
       roles: DEFAULT_ROLES,
       hash: await sha256Hex(`${INVITE_PREFIX.member}${ctx.ids.token(32)}`),
       now,
-      expires: now + INVITE_LIFETIME,
+      expires: now + INVITATION_TTL,
     },
     audit(caller.orgId, 'org_invitation.create', 'org_invitation', id),
   );
@@ -52,28 +53,29 @@ async function ensureInvited(ctx: ServiceContext, caller: ScimCaller, email: str
 
 /**
  * Takes the person out of the org: membership, pending invitation, and the CLI tokens they hold for it.
+ * Callers hold the org's own link for this address (created or linked by the directory), and never an org admin: a refusal is audited and leaves them be.
  * Revocation wiring waits on R2a: the person's org sign-on sessions are not ended here yet.
  */
 async function removePerson(ctx: ServiceContext, caller: ScimCaller, email: string): Promise<void> {
   const db = ctx.env.DB;
-  const user = await repo.userByEmail(db, email);
-  const member = user ? await repo.activeMembershipOf(db, caller.orgId, user.id) : null;
+  const member = await repo.memberByEmail(db, caller.orgId, email);
   if (member) {
-    try {
-      await endMembership(
+    if ((JSON.parse(member.roles) as string[]).includes('org_admin')) {
+      await recordAudit(
         ctx,
-        caller,
-        member.id,
-        audit(caller.orgId, 'org_membership.revoke', 'org_membership', member.id),
+        audit(caller.orgId, 'org_membership.scim_refused', 'org_membership', member.id),
       );
-    } catch (error) {
-      if (error instanceof AppError && error.code === 'LAST_ORG_ADMIN')
-        throw new ConflictError(
-          'This is the last org admin. Make someone else an org admin first.',
-          'LAST_ORG_ADMIN',
-        );
-      throw error;
+      throw new ConflictError(
+        'This member is an org admin. Remove them in the Console.',
+        'SCIM_PROTECTED_MEMBER',
+      );
     }
+    await endMembership(
+      ctx,
+      caller,
+      member.id,
+      audit(caller.orgId, 'org_membership.revoke', 'org_membership', member.id),
+    );
   }
   const pending = await repo.pendingInvitationId(db, caller.orgId, email, ctx.clock.now());
   if (pending)
@@ -83,7 +85,8 @@ async function removePerson(ctx: ServiceContext, caller: ScimCaller, email: stri
       pending.id,
       audit(caller.orgId, 'org_invitation.revoke', 'org_invitation', pending.id),
     );
-  if (user) await endCliTokensOf(ctx, { userId: user.id, orgId: caller.orgId }, 'membership_ended');
+  if (member)
+    await endCliTokensOf(ctx, { userId: member.user_id, orgId: caller.orgId }, 'membership_ended');
 }
 
 function emailOf(body: z.infer<typeof ScimUserBodySchema>): string {
@@ -99,9 +102,6 @@ export async function createUser(
   body: z.infer<typeof ScimUserBodySchema>,
 ): Promise<repo.LinkRow> {
   const email = emailOf(body);
-  if (await repo.userLinkByEmail(ctx.env.DB, caller.orgId, email))
-    throw new ConflictError('A user with this userName exists.', 'SCIM_UNIQUENESS');
-  const userId = body.active ? await ensureInvited(ctx, caller, email) : null;
   const now = ctx.clock.now();
   const link: repo.LinkRow = {
     org_id: caller.orgId,
@@ -110,14 +110,25 @@ export async function createUser(
     external_id: body.externalId ?? null,
     email,
     display_name: body.displayName ?? null,
-    user_id: userId,
+    user_id: null,
     active: body.active ? 1 : 0,
     members: '[]',
     created_at: now,
     updated_at: now,
   };
-  await repo.insertLink(ctx.env.DB, link);
-  return link;
+  // The unique index decides a race: only the create that wins the row goes on to invite.
+  if (!(await repo.insertLink(ctx.env.DB, link)))
+    throw new ConflictError('A user with this userName exists.', 'SCIM_UNIQUENESS');
+  if (!body.active) return link;
+  try {
+    const userId = await ensureInvited(ctx, caller, email);
+    if (userId)
+      await repo.updateLink(ctx.env.DB, caller.orgId, link.scim_id, { user_id: userId }, now);
+    return { ...link, user_id: userId };
+  } catch (error) {
+    await repo.deleteLink(ctx.env.DB, caller.orgId, link.scim_id);
+    throw error;
+  }
 }
 
 export async function userOf(ctx: ServiceContext, caller: ScimCaller, id: string) {

@@ -57,6 +57,30 @@ const scim = (
     env,
   );
 
+async function member(
+  t: { f: ReturnType<typeof fixtures>; org: { id: string } },
+  userId: string,
+  roles: string,
+  id: string,
+) {
+  await run(
+    env.DB,
+    'INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at) VALUES (?, ?, ?, NULL, ?, ?)',
+    [id, t.org.id, userId, roles, clock.now()],
+  );
+}
+const revokedAt = async (id: string) =>
+  (
+    await first<{ revoked_at: number | null }>(
+      env.DB,
+      'SELECT revoked_at FROM org_memberships WHERE id = ?',
+      [id],
+    )
+  )?.revoked_at ?? null;
+const deactivate = {
+  schemas: ['urn:ietf:params:scim:api:messages:2.0:PatchOp'],
+  Operations: [{ op: 'Replace', path: 'active', value: 'False' }],
+};
 const userBody = (email: string, extra: object = {}) => ({
   schemas: ['urn:ietf:params:scim:schemas:core:2.0:User'],
   userName: email,
@@ -157,12 +181,6 @@ describe('org SCIM users', () => {
       'INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at) VALUES (?, ?, ?, NULL, ?, ?)',
       [mid, t.org.id, person.id, '["read_only"]', clock.now()],
     );
-    const admin = await makeUser(t.f);
-    await run(
-      env.DB,
-      'INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at) VALUES (?, ?, ?, NULL, ?, ?)',
-      [t.f.ids.id(), t.org.id, admin.id, '["admin"]', clock.now()],
-    );
     const key = await makeApiKey(t.f, { orgId: t.org.id });
     await run(
       env.DB,
@@ -208,20 +226,71 @@ describe('org SCIM users', () => {
     expect((await scim(t, 'GET', `/Users/${made.id}`)).status).toBe(404);
   });
 
-  it('keeps the last org admin', async () => {
+  it('refuses to remove an org admin and audits the refusal', async () => {
     const t = await team();
     const boss = await makeUser(t.f);
-    await run(
-      env.DB,
-      'INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at) VALUES (?, ?, ?, NULL, ?, ?)',
-      [t.f.ids.id(), t.org.id, boss.id, '["admin"]', clock.now()],
-    );
+    const mid = t.f.ids.id();
+    await member(t, boss.id, '["org_admin"]', mid);
     const made = (await (await scim(t, 'POST', '/Users', userBody(boss.primaryEmail))).json()) as {
       id: string;
     };
     const res = await scim(t, 'DELETE', `/Users/${made.id}`);
     expect(res.status).toBe(409);
-    expect(((await res.json()) as { code?: string }).code).toBe('LAST_ORG_ADMIN');
+    expect(((await res.json()) as { code?: string }).code).toBe('SCIM_PROTECTED_MEMBER');
+    expect(await revokedAt(mid)).toBeNull();
+    const off = await scim(t, 'PATCH', `/Users/${made.id}`, deactivate);
+    expect(off.status).toBe(409);
+    expect(await revokedAt(mid)).toBeNull();
+    const refused = await all<{ action: string }>(
+      env.DB,
+      "SELECT action FROM audit_log WHERE org_id = ? AND action = 'org_membership.scim_refused'",
+      [t.org.id],
+    );
+    expect(refused.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('removes a leaver known by a secondary verified address, even when disabled', async () => {
+    const t = await team();
+    const person = await makeUser(t.f);
+    const secondary = `${t.f.ids
+      .token(6)
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, 'x')}@second.test`;
+    await run(
+      env.DB,
+      "INSERT INTO user_emails (email, user_id, verified_via, verified_at) VALUES (?, ?, 'admin', ?)",
+      [secondary, person.id, clock.now()],
+    );
+    await run(env.DB, "UPDATE users SET status = 'disabled' WHERE id = ?", [person.id]);
+    const mid = t.f.ids.id();
+    await member(t, person.id, '["read_only"]', mid);
+    const made = (await (await scim(t, 'POST', '/Users', userBody(secondary))).json()) as {
+      id: string;
+    };
+    expect((await scim(t, 'PATCH', `/Users/${made.id}`, deactivate)).status).toBe(200);
+    expect(await revokedAt(mid)).not.toBeNull();
+  });
+
+  it('answers a concurrent create with one link and one conflict', async () => {
+    const t = await team();
+    const email = 'race@example.test';
+    const results = await Promise.all([
+      scim(t, 'POST', '/Users', userBody(email)),
+      scim(t, 'POST', '/Users', userBody(email)),
+    ]);
+    expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+    const links = await all(env.DB, 'SELECT 1 FROM org_scim_links WHERE org_id = ? AND email = ?', [
+      t.org.id,
+      email,
+    ]);
+    expect(links).toHaveLength(1);
+    const invites = await all<{ created_at: number; expires_at: number }>(
+      env.DB,
+      'SELECT created_at, expires_at FROM org_invitations WHERE org_id = ? AND email = ?',
+      [t.org.id, email],
+    );
+    expect(invites).toHaveLength(1);
+    expect((invites[0]?.expires_at ?? 0) - (invites[0]?.created_at ?? 0)).toBe(7 * 86_400_000);
   });
 });
 

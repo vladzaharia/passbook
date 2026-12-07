@@ -22,6 +22,11 @@ const AUTH = {
 
 async function liveOrgAdmin(c: Parameters<typeof authOf>[0], orgId: string) {
   const auth = authOf(c);
+  if (auth.kind !== 'session')
+    throw new ForbiddenError(
+      'Only a signed-in person can manage the team sync token.',
+      'SCIM_TOKEN_HUMAN_ONLY',
+    );
   const authority = await tenantAuthorityOf(serviceContext(c), auth, orgId, 'org:manage');
   if (authority.mode !== 'live') throw new ForbiddenError('Team sync works in Live mode only.');
 }

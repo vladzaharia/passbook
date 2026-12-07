@@ -48,7 +48,8 @@ export async function createGroup(ctx: ServiceContext, caller: ScimCaller, body:
     created_at: now,
     updated_at: now,
   };
-  await repo.insertLink(ctx.env.DB, link);
+  if (!(await repo.insertLink(ctx.env.DB, link)))
+    throw new ConflictError('A group with this displayName exists.', 'SCIM_UNIQUENESS');
   return link;
 }
 

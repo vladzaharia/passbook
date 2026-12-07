@@ -13,8 +13,8 @@ import { BadRequestError, NotFoundError } from '../../platform/errors.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { orgScimAuth } from './auth.ts';
 import * as repo from './repo.ts';
-import * as groups from './service-groups.ts';
 import * as users from './service.ts';
+import * as groups from './service-groups.ts';
 import { eqFilter, groupResource, listResponse, pageOf, scimJson, userResource } from './wire.ts';
 
 /**
@@ -50,9 +50,7 @@ const orgOf = (c: C): string => c.req.param('id') ?? '';
 async function list(c: C, kind: 'user' | 'group') {
   const filter = eqFilter(
     c.req.query('filter'),
-    kind === 'user'
-      ? { userName: 'email', externalId: 'external_id' }
-      : { displayName: 'display_name', externalId: 'external_id' },
+    kind === 'user' ? ['email', 'external_id'] : ['display_name', 'external_id'],
   );
   if (filter === 'invalid') throw new BadRequestError('Unsupported filter.', 'SCIM_INVALID_FILTER');
   const page = pageOf(c.req.query('startIndex'), c.req.query('count'));

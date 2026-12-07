@@ -1,4 +1,5 @@
 import { SCIM_GROUP_SCHEMA, SCIM_USER_SCHEMA } from '../../../shared/contracts/org-scim.ts';
+import { normalizeEmail } from '../../../shared/email.ts';
 import type { LinkRow } from './repo.ts';
 
 const LIST_SCHEMA = 'urn:ietf:params:scim:api:messages:2.0:ListResponse';
@@ -51,15 +52,25 @@ export const scimJson = (body: unknown, status = 200): Response =>
     headers: { 'content-type': CONTENT_TYPE, 'cache-control': 'private, no-store' },
   });
 
+type FilterColumn = 'email' | 'external_id' | 'display_name';
+
+/** SCIM attribute names are case-insensitive; the map holds own keys only, so `constructor` and the like miss. */
+const FILTER_COLUMNS = new Map<string, FilterColumn>([
+  ['username', 'email'],
+  ['externalid', 'external_id'],
+  ['displayname', 'display_name'],
+]);
+
 /** `userName eq "x"` (and the same for `externalId` and `displayName`): the only filter directories need. */
 export function eqFilter(
   filter: string | undefined,
-  allowed: Record<string, 'email' | 'external_id' | 'display_name'>,
-): { column: 'email' | 'external_id' | 'display_name'; value: string } | null | 'invalid' {
+  allowed: readonly FilterColumn[],
+): { column: FilterColumn; value: string } | null | 'invalid' {
   if (!filter) return null;
   const m = /^\s*(\w+)\s+eq\s+"([^"]{1,254})"\s*$/i.exec(filter);
-  const column = m?.[1] ? allowed[m[1]] : undefined;
-  return m?.[2] && column ? { column, value: m[2] } : 'invalid';
+  const column = m?.[1] ? FILTER_COLUMNS.get(m[1].toLowerCase()) : undefined;
+  if (!m?.[2] || !column || !allowed.includes(column)) return 'invalid';
+  return { column, value: column === 'email' ? normalizeEmail(m[2]) : m[2] };
 }
 
 export function pageOf(startIndex: unknown, count: unknown) {

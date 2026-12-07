@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import type { OrgScimTokenSchema } from '../../../shared/contracts/org-scim.ts';
-import type { Actor } from '../../platform/actor.ts';
+import type { Actor } from '../../platform/context.ts';
 import { credentialAad, encryptSecret, loadKekRing } from '../../platform/crypto.ts';
 import { requireEntitled } from '../../platform/entitlements.ts';
 import { sha256Hex } from '../../platform/ids.ts';
@@ -8,12 +8,13 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
 import * as repo from './repo.ts';
 
-const entry = (actor: Actor, orgId: string, action: string, id: string) => ({
+const entry = (actor: Actor, orgId: string, action: string, id: string, tokenId = id) => ({
   ...auditActor(actor),
   orgId,
   action,
   targetType: 'org_scim_token',
   targetId: id,
+  detail: { tokenId },
 });
 
 /**
@@ -37,22 +38,23 @@ export async function mintOrgScimToken(
   );
   await repo.insertToken(
     ctx,
-    { id, orgId, hash: await sha256Hex(token), envelope, by: actor.id, now },
+    { id, orgId, hash: await sha256Hex(token), envelope, by: actor.id ?? 'system', now },
     entry(actor, orgId, 'org_scim_token.mint', id),
   );
   return { token, baseUrl: `${origin}/scim/orgs/${orgId}/v2`, createdAt: now };
 }
 
 /** True when a token was live. The directory's next call answers 401. */
-export function revokeOrgScimToken(
+export async function revokeOrgScimToken(
   ctx: ServiceContext,
   actor: Actor,
   orgId: string,
 ): Promise<boolean> {
+  const live = await repo.liveTokenId(ctx.env.DB, orgId);
   return repo.revokeToken(
     ctx,
     orgId,
     ctx.clock.now(),
-    entry(actor, orgId, 'org_scim_token.revoke', orgId),
+    entry(actor, orgId, 'org_scim_token.revoke', orgId, live ?? orgId),
   );
 }

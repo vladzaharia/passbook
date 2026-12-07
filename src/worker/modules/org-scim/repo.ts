@@ -67,6 +67,16 @@ export async function revokeToken(
   return (done?.meta.changes ?? 0) > 0;
 }
 
+/** The id of the org's live token, for the audit row of its revocation. */
+export async function liveTokenId(db: D1Database, orgId: string): Promise<string | null> {
+  const row = await first<{ id: string }>(
+    db,
+    'SELECT id FROM org_scim_tokens WHERE org_id = ? AND revoked_at IS NULL',
+    [orgId],
+  );
+  return row?.id ?? null;
+}
+
 /** The active token of an active org with this hash. */
 export function activeToken(db: D1Database, orgId: string, hash: string) {
   return first<TokenRow>(
@@ -132,25 +142,28 @@ export function listLinks(
   ]);
 }
 
-export const insertLink = (db: D1Database, l: LinkRow) =>
-  run(
-    db,
-    `INSERT INTO org_scim_links (org_id, scim_id, kind, external_id, email, display_name, user_id, active, members, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [
-      l.org_id,
-      l.scim_id,
-      l.kind,
-      l.external_id,
-      l.email,
-      l.display_name,
-      l.user_id,
-      l.active,
-      l.members,
-      l.created_at,
-      l.updated_at,
-    ],
-  );
+/** False when a link with this userName or displayName already exists (a concurrent create lost the race). */
+export const insertLink = async (db: D1Database, l: LinkRow): Promise<boolean> =>
+  (
+    await run(
+      db,
+      `INSERT INTO org_scim_links (org_id, scim_id, kind, external_id, email, display_name, user_id, active, members, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
+      [
+        l.org_id,
+        l.scim_id,
+        l.kind,
+        l.external_id,
+        l.email,
+        l.display_name,
+        l.user_id,
+        l.active,
+        l.members,
+        l.created_at,
+        l.updated_at,
+      ],
+    )
+  ).changes > 0;
 
 export const updateLink = (
   db: D1Database,
@@ -175,6 +188,20 @@ export const userByEmail = (db: D1Database, email: string) =>
   first<{ id: string }>(db, "SELECT id FROM users WHERE primary_email = ? AND status = 'active'", [
     email,
   ]);
+
+/**
+ * The org's active membership of whoever holds this address as a verified email or as a primary email, whatever
+ * the account's status: a leaver whose account is disabled or who signs in with a secondary address still matches.
+ */
+export const memberByEmail = (db: D1Database, orgId: string, email: string) =>
+  first<{ id: string; user_id: string; roles: string }>(
+    db,
+    `SELECT m.id, m.user_id, m.roles FROM org_memberships m
+     WHERE m.org_id = ? AND m.revoked_at IS NULL
+       AND (EXISTS (SELECT 1 FROM user_emails e WHERE e.user_id = m.user_id AND e.email = ?)
+         OR EXISTS (SELECT 1 FROM users u WHERE u.id = m.user_id AND u.primary_email = ?))`,
+    [orgId, email, email],
+  );
 
 export const activeMembershipOf = (db: D1Database, orgId: string, userId: string) =>
   first<{ id: string }>(
