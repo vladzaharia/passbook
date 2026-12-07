@@ -67,6 +67,7 @@ export const NOT_TEST_WAIVABLE: readonly string[] = [
   'members',
   'members.developers',
   'roles.advanced',
+  'members.sync',
   'brand.mark',
   'brand.liveCode',
   'identity.own',

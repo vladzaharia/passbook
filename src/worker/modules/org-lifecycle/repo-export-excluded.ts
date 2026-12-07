@@ -267,6 +267,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   webhook_captures: 'Test mode webhook tester captures, not org data',
   webhook_deliveries: 'delivery log',
   webhook_endpoint_secrets: SEALED,
+  org_scim_tokens: SEALED,
   webhook_events: BOOKKEEPING,
   workflow_release_snapshot_sets: BOOKKEEPING,
   workflow_release_snapshots: BOOKKEEPING,
