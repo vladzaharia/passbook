@@ -7,7 +7,8 @@ import { initialsOf } from './glyphs.ts';
 import { drawLiveCodeBadge, drawLiveCodeLockup, type LiveCodeArt } from './mark.ts';
 import { liveCodeBox } from './placement.ts';
 import { quantize } from './quantize.ts';
-import type { ArtManifest, Focus } from './schema.ts';
+import { type ArtManifest, type Focus, POSTER } from './schema.ts';
+import { drawTrueTag, type TrueTagArt, trueTagBox, trueTagGeometryKey } from './true-tag.ts';
 
 /** Poster artwork is 1074x1344 at @3x: 1.44 MP. */
 export const ART_BASE_MAX_PIXELS = 1_500_000;
@@ -27,6 +28,8 @@ export interface ArtRender {
   focus?: Focus | null;
   /** The LiveCode lockup drawn over the composed art; absent or null draws none. */
   liveCode?: LiveCodeArt | null;
+  /** The TrueTag mark beside the lockup; absent or null draws none and leaves the key as it was. */
+  trueTag?: TrueTagArt | null;
 }
 
 /**
@@ -60,10 +63,15 @@ export async function artKey(req: ArtRender): Promise<string> {
         req.photo ? (req.focus ?? null) : null,
         req.liveCode ?? null,
         await lockupGeometry(req.liveCode),
+        ...(req.trueTag ? ['true-tag', req.trueTag, await trueTagGeometryKey()] : []),
       ]),
     ),
   );
 }
+
+/** The TrueTag's box on poster art: beside the lockup when there is one. */
+export const posterTrueTagBox = (liveCode: LiveCodeArt | null | undefined) =>
+  trueTagBox(liveCode ? liveCodeBox(liveCode.placement) : null);
 
 /**
  * Bytes one composed artwork may take: with the 270 px photo as its thumbnail and the template's other
@@ -102,6 +110,8 @@ export const decodeArtPhoto = (req: ArtRender): Rgba | null =>
 
 /** Logged by the caller when a lockup was left off composed art to keep it within budget. */
 export const LIVE_CODE_DROPPED = 'PASS_ART_LIVE_CODE_DROPPED';
+/** Logged by the caller when the TrueTag was left off composed art to keep it within budget. */
+export const TRUE_TAG_DROPPED = 'PASS_ART_TRUE_TAG_DROPPED';
 
 /**
  * One scale of the composed artwork as PNG. Throws on a base that is not a PNG within the limit. The
@@ -112,10 +122,11 @@ export function renderArt(
   req: ArtRender,
   scale: 2 | 3,
   photo: Rgba | null,
-  dropped?: (code: typeof LIVE_CODE_DROPPED) => void,
+  dropped?: (code: typeof LIVE_CODE_DROPPED | typeof TRUE_TAG_DROPPED) => void,
 ): Uint8Array {
   const layer = req.art.layers[0];
   if (!layer) throw new Error('The art block has no layer.');
+  const tagBox = req.trueTag ? posterTrueTagBox(req.liveCode) : null;
   const img = composeArtwork({
     base: decodePng(req.base[scale], ART_BASE_MAX_PIXELS),
     photo,
@@ -124,16 +135,19 @@ export function renderArt(
     scrim: req.art.scrim !== 'none',
     colors: req.colors,
     initials: initialsOf(req.name),
+    evenHead: tagBox !== null && tagBox.x < POSTER.w / 2,
   });
   const limit = artByteLimit(req);
-  if (!req.liveCode) return encodeArt(img, limit);
+  if (!req.liveCode && !req.trueTag) return encodeArt(img, limit);
   const plain = img.data.slice();
-  drawLiveCodeLockup(img, req.liveCode);
+  if (req.liveCode) drawLiveCodeLockup(img, req.liveCode);
+  if (req.trueTag && tagBox) drawTrueTag(img, img.width / POSTER.w, tagBox, req.trueTag.ink);
   try {
     return encodeArt(img, limit);
   } catch (error) {
     if (!(error instanceof ArtBudgetError)) throw error;
-    dropped?.(LIVE_CODE_DROPPED);
+    if (req.liveCode) dropped?.(LIVE_CODE_DROPPED);
+    if (req.trueTag) dropped?.(TRUE_TAG_DROPPED);
     return encodeArt({ ...img, data: plain }, limit);
   }
 }
@@ -187,8 +201,13 @@ export const opaque = (img: Rgba): boolean => {
 export function renderLiveCodeThumbnail(png: Uint8Array, scale: 1 | 2 | 3, ink: Rgb): Uint8Array {
   const img = decodePng(png, THUMBNAIL_MAX_PIXELS);
   drawLiveCodeBadge(img, scale, ink);
+  return encodeThumbnail(img, png.length);
+}
+
+/** A badged thumbnail as PNG: full colour, or paletted when smaller and opaque; `inputBytes` is the source's. */
+export function encodeThumbnail(img: Rgba, inputBytes: number): Uint8Array {
   let best = encodePng(img);
-  const cap = Math.min(png.length, ART_PHOTO_ALLOWANCE);
+  const cap = Math.min(inputBytes, ART_PHOTO_ALLOWANCE);
   // The paletted encoder writes no alpha, so a thumbnail with transparency stays full colour.
   if (best.length > cap && opaque(img))
     for (const damping of DAMPINGS) {
