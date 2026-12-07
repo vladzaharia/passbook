@@ -18,7 +18,7 @@ import {
 } from '../passes/http.ts';
 import { bulkPrintPdf, bulkPrintStatus, startBulkPrint } from './bulk-service.ts';
 import { bulkPrincipalOf } from './bulk-status.ts';
-import { PDF_HEADERS } from './pdf-service.ts';
+import { PDF_HEADERS } from './pdf-headers.ts';
 
 type Router = ReturnType<typeof createRouter>;
 

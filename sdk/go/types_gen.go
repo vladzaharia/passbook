@@ -22769,6 +22769,11 @@ type ScanSession struct {
 	Inputs            *ScanSessionInputs         `json:"inputs,omitempty"`
 	ScreenInfo        map[string]any             `json:"screenInfo,omitempty"`
 	Linked            []ScanSessionLinkedItem    `json:"linked,omitempty"`
+	Help              *ScanSessionHelp           `json:"help,omitempty"`
+}
+
+type ScanSessionHelp struct {
+	Available bool `json:"available"`
 }
 
 type ScanSessionIdentify struct {
@@ -27542,6 +27547,39 @@ type ScansListResponse6ItemsItem1 struct {
 	ScannerName *string `json:"scannerName"`
 	UsedScanID  *string `json:"usedScanId"`
 }
+
+type ScansNotesCreateBody = ScansNotesCreateParams
+
+type ScansNotesCreateParams struct {
+	Body           string `json:"body"`
+	IdempotencyKey string `json:"idempotencyKey"`
+}
+
+type ScansNotesCreateResponse struct {
+	ID     string `json:"id"`
+	At     int64  `json:"at"`
+	Body   string `json:"body"`
+	By     string `json:"by"`
+	Own    bool   `json:"own"`
+	Edited bool   `json:"edited"`
+}
+
+type ScansNotesCreateResult = ScansNotesCreateResponse
+
+type ScansNotesListResponse struct {
+	Items []ScansNotesListResponseItemsItem `json:"items"`
+}
+
+type ScansNotesListResponseItemsItem struct {
+	ID     string `json:"id"`
+	At     int64  `json:"at"`
+	Body   string `json:"body"`
+	By     string `json:"by"`
+	Own    bool   `json:"own"`
+	Edited bool   `json:"edited"`
+}
+
+type ScansNotesListResult = ScansNotesListResponse
 
 type ScansRetrieveIdentifyResponse = any
 

@@ -64,10 +64,10 @@ describe('DisplayMessageSchema', () => {
         more: 0,
         ways: [],
         marks: [],
-        liveCodeMark: true,
+        futureKey: true,
       },
     };
-    expect(DisplayMessageSchema.parse(message).screenInfo).not.toHaveProperty('liveCodeMark');
+    expect(DisplayMessageSchema.parse(message).screenInfo).not.toHaveProperty('futureKey');
     expect(
       DisplayMessageSchema.parse({ ...message, screenInfo: { rev: 'bad' } }).screenInfo,
     ).toBeUndefined();

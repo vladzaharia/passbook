@@ -53,10 +53,12 @@ import {
   listKeyActivity,
   loadIdentifyOrg,
 } from './feed-identifies.ts';
+import { registerKeyNoteRoutes } from './routes-scans-notes.ts';
 
 import { consoleUndo } from './undo.ts';
 
 const TAG = 'scans';
+const NOTES_PATH = /\/passes\/[^/]+\/notes$/;
 
 /** The console's undo takes the key only; the org comes from the scan. */
 const ConsoleUndoSchema = ScanUndoRequestSchema.pick({ idempotencyKey: true });
@@ -88,15 +90,23 @@ async function scanAuthority(
 export function createScansRoutes(deps: { undo: ConsoleUndo }) {
   const routes = createRouter();
   const keyOrSession = requireTenantSessionOrApiKey('scans:read');
+  const noteRead = requireTenantSessionOrApiKey(['scans:read']);
+  const noteWrite = requireTenantSessionOrApiKey(['scans:write']);
   routes.use(
     '*',
     declareKeyAccess(
       createMiddleware<AppBindings>(async (c, next) => {
         const isList =
           c.req.method === 'GET' && /\/scans(?:\/identifies\/[^/]+)?\/?$/.test(c.req.path);
+        if (NOTES_PATH.test(c.req.path))
+          return (c.req.method === 'GET' ? noteRead : noteWrite)(c, next);
         return isList ? keyOrSession(c, next) : requireTenantSession(c, next);
       }),
-      { read: ['scans:read'], only: /\/scans(?:\/identifies\/[^/]+)?\/?$/ },
+      {
+        read: ['scans:read'],
+        write: ['scans:write'],
+        only: /\/scans(?:\/identifies\/[^/]+)?\/?$|\/passes\/[^/]+\/notes$/,
+      },
     ),
   );
   routes.use('*', limitBody(16 * 1024));
@@ -253,6 +263,7 @@ export function createScansRoutes(deps: { undo: ConsoleUndo }) {
       return c.json(outcome);
     },
   );
+  registerKeyNoteRoutes(routes);
   return routes;
 }
 

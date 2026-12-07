@@ -31,7 +31,7 @@ describe('one hub per device', () => {
       const hub = useHub(true);
       const { help } = useHoldHelp(
         fixtureState(),
-        sessionFixture({ state: 'ready', approvals: true }),
+        sessionFixture({ state: 'ready', approvals: true, help: { available: true } }),
         api,
         vi.fn(),
         hub,

@@ -8,6 +8,7 @@ const CAPS = ['templates:author', 'passes:operate', 'scanning:manage', 'integrat
 function open(viewer = viewerOf({ caps: CAPS })) {
   const onPick = vi.fn();
   const onLater = vi.fn();
+  const onLook = vi.fn();
   render(
     <WelcomeView
       lessons={allPathLessons()}
@@ -15,9 +16,10 @@ function open(viewer = viewerOf({ caps: CAPS })) {
       viewer={viewer}
       onPick={onPick}
       onLater={onLater}
+      onLook={onLook}
     />,
   );
-  return { onPick, onLater };
+  return { onPick, onLater, onLook };
 }
 
 describe('Rehearsal welcome', () => {
@@ -43,9 +45,10 @@ describe('Rehearsal welcome', () => {
   });
 
   it('lets the person just look around', () => {
-    const { onLater, onPick } = open();
+    const { onLook, onLater, onPick } = open();
     fireEvent.click(screen.getByRole('button', { name: /Just look around/ }));
-    expect(onLater).toHaveBeenCalled();
+    expect(onLook).toHaveBeenCalled();
+    expect(onLater).not.toHaveBeenCalled();
     expect(onPick).not.toHaveBeenCalled();
   });
 
