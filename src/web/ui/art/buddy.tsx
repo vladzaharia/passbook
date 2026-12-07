@@ -2,7 +2,7 @@ import { BuddyArt, type BuddyProps } from './buddy-art.tsx';
 import { useRegisterBuddy } from './presence.ts';
 import { useScene } from './replay.ts';
 
-export type { BuddyProps, BuddyScene } from './buddy-art.tsx';
+export type { BuddyAim, BuddyProps, BuddyScene } from './buddy-art.tsx';
 
 /**
  * The mascot seated on its host's top edge (art-wallet.css): the host is position: relative and
