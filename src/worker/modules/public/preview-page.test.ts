@@ -43,7 +43,7 @@ describe('/preview/<link>', () => {
     expect(res.headers.get('cache-control')).toBe('private, no-store');
     const html = await res.text();
     expect(html).toContain('<meta name="robots" content="noindex');
-    for (const tab of ['Apple', 'Google', 'Samsung', 'Paper'])
+    for (const tab of ['Apple', 'Google', 'Samsung', 'PassPrint · Paper'])
       expect(html).toContain(`>${tab}</label>`);
     // Apple front and back, Google, Samsung, and one per printed page.
     expect(bands(html)).toBeGreaterThanOrEqual(5);
