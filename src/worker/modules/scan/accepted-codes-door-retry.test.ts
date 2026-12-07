@@ -108,7 +108,7 @@ describe('a door whose layers cannot be read', () => {
       get(target, property) {
         if (property === 'prepare')
           return (sql: string) => {
-            if (/FROM settings/i.test(sql)) throw new Error('settings unavailable');
+            if (/FROM settings/i.test(sql)) throw new Error('settings unavailable'); // sql-shape
             return target.prepare(sql);
           };
         const value = Reflect.get(target, property, target);
