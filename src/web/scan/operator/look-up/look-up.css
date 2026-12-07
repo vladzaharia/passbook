@@ -196,6 +196,7 @@
   min-inline-size: 0;
   flex: 1;
 }
+.lk-fact-sub,
 .lk-fact-text small {
   color: var(--op-muted);
   font-size: 12px;

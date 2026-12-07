@@ -69,7 +69,8 @@ export function IdentityCard({
               return (
                 <li key={pass.passId} className="lk-fact" data-testid="look-pass">
                   <span className="lk-fact-text">
-                    <b>{pass.title}</b> · {LOOK_COPY.pass[pass.status]}
+                    <b>{pass.title}</b>
+                    <span className="lk-fact-sub">{LOOK_COPY.pass[pass.status]}</span>
                     {action && !action.allowed && action.reason ? (
                       <small>{reasonHeadline(action.reason)}</small>
                     ) : null}
@@ -96,7 +97,8 @@ export function IdentityCard({
               {recent.map((row) => (
                 <li key={row.scanId} className="lk-fact" data-tone={row.outcome}>
                   <span className="lk-fact-text">
-                    <b>{row.actionLabel}</b> · {row.scannerName}
+                    <b>{row.actionLabel}</b>
+                    <span className="lk-fact-sub">{row.scannerName}</span>
                   </span>
                   <span className="lk-fact-end">{sessionTime(row.at, timeZone)}</span>
                 </li>
