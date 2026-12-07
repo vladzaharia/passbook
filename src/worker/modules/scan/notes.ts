@@ -54,7 +54,7 @@ const passIs = (passId: string, pass: Awaited<ReturnType<typeof passFor>>) =>
     'lineage',
   );
 
-const noteOf = (actor: ScanActor, row: NoteRow): PassNote => ({
+export const noteOf = (actor: ScanActor, row: NoteRow): PassNote => ({
   id: row.id,
   at: row.created_at,
   body: row.body,

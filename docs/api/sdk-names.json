@@ -2769,6 +2769,10 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanIdentify": {
+    "resource": "terminal",
+    "method": "identify"
+  },
   "scan.postScanLookup": {
     "resource": "terminal",
     "method": "lookup",

@@ -20,18 +20,21 @@ export const IDENTIFY_ERROR_CODES = [
   'IDENTIFY_NOT_ALLOWED',
   'IDENTIFY_DEVICE',
   'IDENTIFY_ORIGIN',
+  'IDENTIFY_KEY_REUSED',
 ] as const;
 export const IdentifyErrorCodeSchema = z.enum(IDENTIFY_ERROR_CODES);
 export type IdentifyErrorCode = z.infer<typeof IdentifyErrorCodeSchema>;
 /**
  * `IDENTIFY_NOT_ALLOWED`: neither the staff member nor the device may identify.
  * `IDENTIFY_DEVICE`: a kiosk, customer screen, monitor or terminal.
+ * `IDENTIFY_KEY_REUSED`: an idempotency key already used for another code, pass or start.
  * `IDENTIFY_ORIGIN`: an act's `origin.identifyId` is stale, foreign, used or not for this pass.
  */
 export const IDENTIFY_ERROR_STATUS: Record<IdentifyErrorCode, 403 | 409> = {
   IDENTIFY_NOT_ALLOWED: 403,
   IDENTIFY_DEVICE: 403,
   IDENTIFY_ORIGIN: 409,
+  IDENTIFY_KEY_REUSED: 409,
 };
 
 /** Where the identify started: a read, a name search pick, or a help request's Open record. */

@@ -3401,6 +3401,33 @@
       ]
     },
     {
+      "code": "IDENTIFY_DEVICE",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "IDENTIFY_KEY_REUSED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "IDENTIFY_NOT_ALLOWED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "IDENTITY_ALREADY_PROVISIONED",
       "statuses": [
         409
@@ -10389,12 +10416,14 @@
     {
       "code": "VALIDATION",
       "statuses": [
-        422
+        422,
+        400
       ],
       "modules": [
         "idp",
         "passes",
         "platform",
+        "scan",
         "templates"
       ]
     },
