@@ -50,8 +50,17 @@ export async function agreementTexts(
 async function sessionHours(ctx: ServiceContext, actor: ScanActor): Promise<KioskConfig['hours']> {
   const session = await scanningSessionForDevice(ctx.env.DB, actor.orgId, actor.scanner?.id ?? '');
   if (!session?.hours) return null;
-  const parsed = SessionHoursSchema.safeParse(JSON.parse(session.hours));
-  return parsed.success ? parsed.data : null;
+  try {
+    const parsed = SessionHoursSchema.safeParse(JSON.parse(session.hours));
+    if (parsed.success) return parsed.data;
+  } catch {
+    // Falls through to the log below: bad hours leave the kiosk always open.
+  }
+  ctx.log.error('kiosk.config.session_hours_invalid', {
+    orgId: actor.orgId,
+    code: 'KIOSK_SESSION_HOURS_INVALID',
+  });
+  return null;
 }
 
 /** Everything the kiosk screen needs to run: its settings under the plan it has now (K-D3, K-D20). */
@@ -67,13 +76,21 @@ export async function kioskConfig(ctx: ServiceContext, actor: ScanActor): Promis
     entitlementsOf(ctx, orgId),
     settings.hours ? Promise.resolve(settings.hours) : sessionHours(ctx, actor),
   ]);
-  const walkIn =
+  const texts =
     walkInPlan && settings.walkIn
-      ? {
-          fields: settings.walkIn.fields,
-          handoff: settings.walkIn.handoff,
-          agreements: await agreementTexts(ctx, actor, settings.walkIn.agreementIds),
-        }
+      ? await agreementTexts(ctx, actor, settings.walkIn.agreementIds)
+      : [];
+  // An agreement that cannot be accepted (archived, unpublished, gone) would send every guest to the desk after the form.
+  const unavailable = texts.length !== (settings.walkIn?.agreementIds.length ?? 0);
+  if (walkInPlan && settings.walkIn && unavailable)
+    ctx.log.warn('kiosk.walk_in.agreement_unavailable', {
+      orgId,
+      scannerId: scanner.id,
+      code: 'KIOSK_AGREEMENT_UNAVAILABLE',
+    });
+  const walkIn =
+    walkInPlan && settings.walkIn && !unavailable
+      ? { fields: settings.walkIn.fields, handoff: settings.walkIn.handoff, agreements: texts }
       : null;
   const screen = await kioskScreenInfo(ctx, actor);
   return KioskConfigSchema.parse({

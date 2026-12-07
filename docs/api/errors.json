@@ -111,6 +111,15 @@
       ]
     },
     {
+      "code": "AGREEMENT_IN_USE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan-agreements"
+      ]
+    },
+    {
       "code": "AGREEMENT_NOT_FOUND",
       "statuses": [
         404
@@ -4957,6 +4966,15 @@
       "code": "KIOSK_APPROVAL_CAPPED",
       "statuses": [
         429
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "KIOSK_DIRECTION_NEEDS_TRACKING",
+      "statuses": [
+        422
       ],
       "modules": [
         "scan"

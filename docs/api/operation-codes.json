@@ -12066,6 +12066,7 @@
   ],
   "scan-agreements patch /{id}": [
     "AGREEMENT_ARCHIVED",
+    "AGREEMENT_IN_USE",
     "AGREEMENT_NOT_FOUND",
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
@@ -13333,6 +13334,7 @@
   "scanners post /{id}/mode": [
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
+    "KIOSK_DIRECTION_NEEDS_TRACKING",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
     "SANDBOX_TEST_ONLY",

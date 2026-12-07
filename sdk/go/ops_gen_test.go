@@ -3384,7 +3384,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"scanAgreements.updateVersion", "PATCH", "/api/v1/scan-agreements/id1/versions/2", false,
-		`{"title":"x","body":"x"}`, `{"id":"x","version":0,"title":"x","body":"x","publishedAt":0,"requiresReaccept":false}`,
+		`{}`, `{"id":"x","version":0,"title":"x","body":"x","publishedAt":0,"requiresReaccept":false}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b ScanAgreementsUpdateVersionBody
 			if err := json.Unmarshal(body, &b); err != nil {

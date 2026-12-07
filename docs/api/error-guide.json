@@ -23,6 +23,12 @@
     "fix": "Restore it with PATCH /api/v1/scan-agreements/{id} and archived false, then send the request again.",
     "retryable": false
   },
+  "AGREEMENT_IN_USE": {
+    "title": "Agreement in use",
+    "when": "A Lobby still asks guests to accept this agreement, so it cannot be archived.",
+    "fix": "Remove the agreement from that Lobby's walk-in settings, then archive it again.",
+    "retryable": false
+  },
   "AGREEMENT_NOT_FOUND": {
     "title": "Agreement not found",
     "when": "No agreement with that id exists in this organization and mode.",
@@ -5313,6 +5319,12 @@
     "title": "Host not found",
     "when": "No host with this id exists in this org and mode.",
     "fix": "List the hosts and use one of their ids.",
+    "retryable": false
+  },
+  "KIOSK_DIRECTION_NEEDS_TRACKING": {
+    "title": "Lobby needs Track in / out",
+    "when": "A Lobby set to out or both has no Track in / out on its settings or its session.",
+    "fix": "Turn on Track in / out for the Lobby, or set its direction to in.",
     "retryable": false
   },
   "KIOSK_NOT_FOUND": {
