@@ -3,6 +3,7 @@ import type { PassJson } from '../../../passkit/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { lookupValueOf } from '../passes/scan-code.ts';
+import { stripQuadJson } from '../passes/scan-code-at-rest.ts';
 import {
   guestInputOf,
   openStored,
@@ -23,7 +24,7 @@ export async function doorSecrets(ctx: ServiceContext, pass: Pass): Promise<Door
   // Opened, so the code is denied wherever the stored form held its placeholder.
   const scanCode = await scanCodeOf(ctx, pass);
   const passJson: PassJson | undefined = raw
-    ? await openStored(ctx, pass, readStoredPassJson(raw), scanCode)
+    ? await openStored(ctx, pass, stripQuadJson(readStoredPassJson(raw)), scanCode)
     : undefined;
   const input = (manifest?.scan as { lookup?: { input?: unknown } } | undefined)?.lookup?.input;
   // The door's own reading of the value, so the guard and the door agree on what is a credential.
