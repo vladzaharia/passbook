@@ -20,7 +20,7 @@ test('the lesson ticks on the learner pressing pause and resume, then Discard le
   const orgId = readSeed().org.id;
   // A lesson runs in Test mode, so the Lobby it opens on is a Test Lobby.
   const asTest = { 'x-passbook-mode': 'test' };
-  const template = await memberTemplate(api, orgId);
+  const template = await memberTemplate(api, orgId, undefined, 'test');
   const session = await api.send(
     'POST',
     '/api/v1/scanning-sessions',
@@ -124,7 +124,7 @@ test('the lesson ticks on the learner pressing pause and resume, then Discard le
     await panel.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(step('How to scan')).toBeVisible();
     const memberId = uid('MEM').toUpperCase();
-    await issue(api, orgId, template, { holder: 'Mira Okafor', memberId });
+    await issue(api, orgId, template, { holder: 'Mira Okafor', memberId }, undefined, 'test');
     await hardwareCode(lobbyPage, memberId);
     await expect(panel.getByRole('heading', { name: 'Lesson done' })).toBeVisible({
       timeout: 60_000,
