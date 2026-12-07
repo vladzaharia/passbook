@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { ScanCustomerViewReadSchema } from './scan-customer.ts';
+import {
+  CUSTOMER_VIEW_LEVEL,
+  downgradeCustomerView,
+  ScanCustomerViewReadSchema,
+  ScanCustomerViewSchema,
+} from './scan-customer.ts';
 import { CustomerDisplaySettingsReadSchema } from './scan-customer-display.ts';
 import { ScreenInfoReadSchema } from './scan-screen.ts';
 
@@ -67,4 +72,24 @@ export function parseDisplayMessage(raw: string) {
   } catch {
     return DisplayMessageSchema.safeParse(null);
   }
+}
+
+/**
+ * What a page that said `level` in its hello (absent: 1) is sent for one raw message, or `null` when
+ * the message is dropped (`parseDisplayMessage` fails). From level 2 the message is unchanged. Below,
+ * `level` goes and `view` is downgraded (`downgradeCustomerView`); a `view` that fails the strict
+ * `ScanCustomerViewSchema` is removed, never passed on. Other keys, known or not, stay.
+ */
+export function downgradeDisplayMessage(
+  raw: string,
+  level?: number,
+): Record<string, unknown> | null {
+  if (!parseDisplayMessage(raw).success) return null;
+  const message = JSON.parse(raw) as Record<string, unknown>;
+  if ((level ?? 1) >= CUSTOMER_VIEW_LEVEL) return message;
+  const { level: _level, view, ...rest } = message;
+  if (view === undefined || view === null) return view === null ? { ...rest, view: null } : rest;
+  const parsed = ScanCustomerViewSchema.safeParse(view);
+  if (!parsed.success) return rest;
+  return { ...rest, view: downgradeCustomerView(parsed.data, level) };
 }
