@@ -3,6 +3,7 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import type { ConnectionMode } from '../../../shared/contracts/connections.ts';
 import type { SealRow } from '../../platform/capability-token.ts';
 import type { JoinKeys, PassIssuanceExecution } from './create-types.ts';
+import type { GuestCodeSeal } from './guest-code-seal.ts';
 import type { FieldSources } from './repo-map.ts';
 import type { PassReleaseSnapshot } from './repo-release.ts';
 import type { RetainedIssuanceClaim } from './repo-write-retained.ts';
@@ -64,6 +65,8 @@ export interface NewPassRow {
   scanCode: string;
   /** The sealed copy of the code, written with the row. Every minting path supplies it. */
   scanCodeSeal: ScanCodeSeal;
+  /** The sealed guest code of a kiosk guest pass, written with the row. */
+  guestCodeSeal?: GuestCodeSeal;
   barcodeHash: string | null;
   lookupHash: string | null;
   execution: PassIssuanceExecution;

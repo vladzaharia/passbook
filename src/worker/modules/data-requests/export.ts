@@ -1,4 +1,6 @@
+import type { Personalization } from '../../../passkit/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { stripGuestInput } from '../passes/guest-code-seal.ts';
 import { deleteObjects } from '../passes/repo-ops-retention.ts';
 import { type ExportRow, expiredExports, exportRows } from './repo.ts';
 import { exportNotes } from './repo-export-notes.ts';
@@ -21,7 +23,9 @@ export async function writeSubjectExport(
   const key = subjectExportKey(orgId, id);
   const passes = (await exportRows(ctx.env.DB, orgId, passIds)).map((p) => ({
     ...p,
-    personalization: JSON.parse(String(p.personalization ?? '{}')) as unknown,
+    personalization: stripGuestInput(
+      JSON.parse(String(p.personalization ?? '{}')) as Personalization,
+    ),
   }));
   const notes = await exportNotes(ctx.env.DB, orgId, passIds);
   await ctx.env.BUCKET.put(key, JSON.stringify({ requestId: id, passes, notes }), {

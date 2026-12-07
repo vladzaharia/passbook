@@ -4,6 +4,7 @@ import { run } from '../../platform/db.ts';
 import { toBase64 } from '../../platform/ids.ts';
 import { pushTokenAad } from '../apple/push-token-seal.ts';
 import { newTagPassword, sealTagPassword } from '../nfc/tag-write-seal.ts';
+import { sealGuestCode } from '../passes/guest-code-seal.ts';
 import { insertSealKey } from '../scan/repo-offline-seal.ts';
 import { devicePassPushAad } from '../workbench/device-pass-push-seal.ts';
 import type { Samsung } from './rotation-test-fixtures.ts';
@@ -43,6 +44,24 @@ export async function seedSealPlaces(t: Samsung, kek1: string): Promise<void> {
       reg.wrappedDek,
       reg.ciphertext,
       pass.credentialGeneration,
+    ],
+  );
+  const guest = await sealGuestCode({ KEK_V1: kek1 }, 'ABCD-EFGH', {
+    passId: pass.id,
+    orgId: kit.org.id,
+    digest: 'rotation-digest',
+  });
+  await run(
+    db,
+    `INSERT INTO pass_guest_code_seals (pass_id, org_id, mode, code_digest, kek_version, iv, wrapped_dek, ciphertext)
+     SELECT id, org_id, mode, ?, ?, ?, ?, ? FROM passes WHERE id = ?`,
+    [
+      guest.digest,
+      guest.envelope.kekVersion,
+      guest.envelope.iv,
+      guest.envelope.wrappedDek,
+      guest.envelope.ciphertext,
+      pass.id,
     ],
   );
   const fileId = kit.ctx.ids.id();

@@ -8,7 +8,7 @@ import { resolveTemplate } from '../passes/template-resolve.ts';
  * Every personalization write ends in one publish, so this is the one place a guest code is held: a write
  * from import, undo, bulk change or sync that carries another value (or none) for the code field keeps the
  * stored value, silently, so a file or feed with that column never fails a whole run. The PATCH route
- * refuses the edit up front instead. Only rotate, which sets `allowGuestCode`, may change it. The template it
+ * refuses the edit up front instead. Only rotate, which passes `guestRotation`, changes the code. The template it
  * resolved comes back so the build of the same version does not read it again.
  */
 export async function keepGuestCode(

@@ -161,6 +161,10 @@ const SITES: Record<string, { calls: Record<string, number>; tables: string[] | 
     calls: { encryptSecret: 1 },
     tables: ['pass_scan_code_seals'],
   },
+  'modules/passes/guest-code-seal.ts': {
+    calls: { encryptSecret: 1 },
+    tables: ['pass_guest_code_seals'],
+  },
   'modules/passes/rolling-keys.ts': { calls: { encryptSecret: 1 }, tables: ['pass_rolling'] },
   'modules/passes/identity-move-state.ts': {
     calls: { encryptSecret: 1 },

@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fakeAuth } from '../../../../test/helpers/fake-auth.ts';
 import { setLimit } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
-import { all, first, run } from '../../platform/db.ts';
+import { all, run } from '../../platform/db.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { createPassRow } from '../passes/create.ts';
@@ -13,7 +13,7 @@ import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { requireApprovedRelease } from '../templates/releases.ts';
 import { guestCodeDigest, withGuestCode } from './guest-code.ts';
 import { sweepGuestCodes } from './guest-code-jobs.ts';
-import { guestCodeOfValue } from './guest-code-mark.ts';
+import { guestCodeOf } from './guest-code-test-fixtures.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 
 const flags = vi.hoisted(() => ({ failAfterCommit: false, failBuild: false }));
@@ -95,16 +95,7 @@ const rowsOf = (passId: string) =>
     'SELECT code_digest, expires_at FROM pass_guest_codes WHERE pass_id = ?',
     [passId],
   );
-const rawOf = async (passId: string) => {
-  const row = await first<{ personalization: string }>(
-    kit.env.DB,
-    'SELECT personalization FROM passes WHERE id = ?',
-    [passId],
-  );
-  return JSON.parse(row?.personalization ?? '{}').memberNo as string;
-};
-const fieldOf = async (passId: string) =>
-  guestCodeOfValue(kit.env, { id: passId, orgId: kit.org.id }, await rawOf(passId));
+const fieldOf = (passId: string) => guestCodeOf(kit.env, { id: passId, orgId: kit.org.id });
 const digestOf = (code: string) => guestCodeDigest(kit.env, kit.org.id, 'live', code);
 const setPreset = (preset: string) =>
   run(kit.env.DB, 'UPDATE org_entitlements SET preset = ? WHERE org_id = ?', [preset, kit.org.id]);
@@ -138,15 +129,15 @@ describe('rotate keeps exactly the code the pass shows', () => {
 });
 
 describe('rotate interleaved with another rotate', () => {
-  it('settles on the code the field holds after the other rotate lands between read and delete', async () => {
+  it('settles on the code the seal holds after the other rotate lands between read and delete', async () => {
     const pass = await kit.scanPass(tpl, { plan: 'guest' });
     hook.beforeDelete = async () => {
       expect((await send(admin(), 'POST', `/passes/${pass.id}/guest-code`)).status).toBe(200);
     };
     const rotated = await send(admin(), 'POST', `/passes/${pass.id}/guest-code`);
-    expect(rotated.status).toBe(200);
+    // The rotate that lost the race answers a conflict: the code it made is not the live one.
+    expect(rotated.status).toBe(409);
     const shown = await fieldOf(pass.id);
-    expect(((await rotated.json()) as { code: string }).code).toBe(shown);
     expect((await rowsOf(pass.id)).map((r) => r.code_digest)).toEqual([await digestOf(shown)]);
   });
 });
@@ -154,16 +145,17 @@ describe('rotate interleaved with another rotate', () => {
 describe('the code field of a pass', () => {
   it('cannot be edited by a pass update, but the same value may be sent back', async () => {
     const pass = await kit.scanPass(tpl, { plan: 'guest' });
-    const shown = await rawOf(pass.id);
+    const shown = await fieldOf(pass.id);
     const bad = await send(admin(), 'PATCH', `/passes/${pass.id}`, {
       input: { memberNo: 'ZZZZZZ' },
     });
     expect(bad.status).toBe(422);
     const gone = await send(admin(), 'PATCH', `/passes/${pass.id}`, { input: { memberNo: null } });
     expect(gone.status).toBe(422);
-    const same = await send(admin(), 'PATCH', `/passes/${pass.id}`, { input: { memberNo: shown } });
+    // A detail read shows the field empty: sending that back is not an edit.
+    const same = await send(admin(), 'PATCH', `/passes/${pass.id}`, { input: { memberNo: '' } });
     expect(same.status).toBe(200);
-    expect(await rawOf(pass.id)).toBe(shown);
+    expect(await fieldOf(pass.id)).toBe(shown);
   });
 
   it('moves its expiry when an update moves the guest window', async () => {

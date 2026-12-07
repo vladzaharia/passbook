@@ -66,7 +66,13 @@ export async function createPassRowWithRelease(
     await ensurePlatformIdentity(ctx.env, ctx.clock.now(), ctx.log);
 
   const id = p.reservedPassId ?? p.passId ?? ctx.ids.id();
-  const { input, ...code } = await withGuestCode(ctx, p, id, template.manifest, stamped);
+  const { input, guestCode, guestSeal, ...code } = await withGuestCode(
+    ctx,
+    p,
+    id,
+    template.manifest,
+    stamped,
+  );
   const minted = await mintScanCode(ctx, { passId: id, orgId: p.orgId });
   const scanCode = minted.code;
   // A personalizable pass is addressed by serial in Apple's personalize flow, so the caller never picks it.
@@ -92,6 +98,7 @@ export async function createPassRowWithRelease(
     templateId: template.id,
     templateVersion: template.version,
     personalization: input,
+    ...(guestCode === undefined ? {} : { guestCode }),
     status: 'active',
     ...(p.rolling ? { rolling: true } : {}),
   });
@@ -180,6 +187,7 @@ export async function createPassRowWithRelease(
       ...(p.replacement ? { replacement: true } : {}),
       scanCode: minted.digest,
       scanCodeSeal: minted.seal,
+      ...(guestSeal ? { guestCodeSeal: guestSeal } : {}),
       barcodeHash: artifact.barcodeHash,
       lookupHash: artifact.lookupHash,
       credentialKeysetCommitment: keysetCommitment,

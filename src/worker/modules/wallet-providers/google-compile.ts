@@ -11,6 +11,7 @@ import { resolveWalletView } from '../../../passkit/wallets/view.ts';
 import { baseUrl } from '../../platform/env.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { resolveTemplate } from '../passes/builder.ts';
+import { stripGuestInput } from '../passes/guest-code-seal.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { currentPassJson } from '../passes/repo-read-pass.ts';
 import type { StoredPassJson } from '../passes/scan-code-at-rest.ts';
@@ -134,7 +135,7 @@ export async function compileGooglePass(
       now,
       timeZone: await readOrgTimeZone(ctx.env.DB, pass.orgId),
       locales: [],
-      input: pass.personalization,
+      input: stripGuestInput(pass.personalization),
       assets: template.assets.map((asset) => {
         const size = art.sizes.get(asset.name);
         return size ? { ...asset, ...size } : asset;

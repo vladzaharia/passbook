@@ -1,7 +1,10 @@
-import { guestCodeOfValue } from './guest-code-mark.ts';
+import { revealGuestCode } from '../passes/guest-code-seal.ts';
+import { readGuestCodeSeal } from '../passes/repo-guest-code-seal.ts';
 
-type PassLike = { id: string; orgId: string; personalization: Record<string, unknown> };
-
-/** The code a pass shows: its stored mark, derived again. */
-export const shownGuestCode = (env: object, pass: PassLike, field = 'memberNo') =>
-  guestCodeOfValue(env, pass, String(pass.personalization[field]));
+/** The code a guest pass was issued or rotated with: the plaintext lives only in its seal. */
+export async function guestCodeOf(
+  env: { DB: D1Database },
+  pass: { id: string; orgId: string },
+): Promise<string> {
+  return revealGuestCode(env, pass, await readGuestCodeSeal(env.DB, pass.orgId, pass.id));
+}

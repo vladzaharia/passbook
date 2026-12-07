@@ -2,15 +2,21 @@ import { guestUntil } from '../../../passkit/template/access/decide.ts';
 import { applyDefaults } from '../../../passkit/template/manifest.ts';
 import type { Personalization, TemplateManifest } from '../../../passkit/types.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
-import { keyedDigest } from '../../platform/crypto.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError, ValidationError } from '../../platform/errors.ts';
+import { fromBase64Url } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import {
+  assertNoGuestMark,
+  GUEST_CODE_SENTINEL,
+  type GuestCodeSeal,
+  guestCodeDigest,
+  sealGuestCode,
+} from '../passes/guest-code-seal.ts';
 import { getPassForWrite } from '../passes/pass-access.ts';
 import type { ScopeArg } from '../passes/scope.ts';
 import { resolveTemplate } from '../passes/template-resolve.ts';
 import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
-import { guestCodeAt, guestMark } from './guest-code-mark.ts';
 import {
   deleteGuestCode,
   guestCodeTaken,
@@ -18,11 +24,19 @@ import {
   setGuestCodeExpiry,
 } from './repo-guest-codes.ts';
 
+const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const TRIES = 8;
 
-/** The digest a code is stored and looked up by: scoped to the org and mode, so no two orgs share a row. */
-export const guestCodeDigest = (env: object, orgId: string, mode: Mode, code: string) =>
-  keyedDigest(env, 'guest-code.v1', `${orgId}\n${mode}\n${code}`);
+/** Six Crockford characters, five bits each, from 30 of 32 random bits: no modulo bias. */
+export function newGuestCode(ctx: ServiceContext): string {
+  const b = fromBase64Url(ctx.ids.token(4));
+  const bits = (((b[0] ?? 0) << 24) | ((b[1] ?? 0) << 16) | ((b[2] ?? 0) << 8) | (b[3] ?? 0)) >>> 0;
+  let code = '';
+  for (let i = 0; i < 6; i++) code += ALPHABET[(bits >>> (27 - 5 * i)) & 31];
+  return code;
+}
+
+export { guestCodeDigest };
 
 interface Slot {
   orgId: string;
@@ -31,18 +45,17 @@ interface Slot {
   expiresAt: number;
 }
 
-/** Counts up from `after` until a code is free. Returns its mark and code with its digest; the row exists when this returns. */
+/** Draws codes until one is free. Returns it with its digest; the row exists when this returns. */
 export async function reserveGuestCode(
   ctx: ServiceContext,
   slot: Slot,
-  after = 0,
-): Promise<{ code: string; digest: string; mark: string }> {
-  for (let n = after + 1; n <= after + TRIES; n++) {
-    const code = await guestCodeAt(ctx.env, { id: slot.passId, orgId: slot.orgId }, n);
+): Promise<{ code: string; digest: string }> {
+  for (let attempt = 0; attempt < TRIES; attempt++) {
+    const code = newGuestCode(ctx);
     const digest = await guestCodeDigest(ctx.env, slot.orgId, slot.mode, code);
     try {
       await insertGuestCode(ctx.env.DB, { ...slot, digest, now: ctx.clock.now() });
-      return { code, digest, mark: guestMark(n) };
+      return { code, digest };
     } catch (error) {
       if (classifyD1Error(error)?.kind !== 'unique') throw error;
     }
@@ -66,7 +79,8 @@ export async function guestCodeSlot(
 }
 
 /**
- * Issue path: the input with a fresh, unused code in the guest code field (or untouched). Nothing is stored
+ * Issue path: the input with the guest code mark in the guest code field (or untouched), the fresh, unused
+ * code for the build, and its sealed copy. Nothing is stored
  * until `hold`, which the caller runs inside the protected region just before the pass insert; `release`
  * drops the row again, and does nothing before `hold` has succeeded. The unique digest is the guarantee: a
  * code taken in the meantime fails `hold`, and the issue is retried.
@@ -77,24 +91,32 @@ export async function withGuestCode(
   passId: string,
   manifest: TemplateManifest,
   stamped: Personalization,
-): Promise<{ input: Personalization; hold: () => Promise<void>; release: () => Promise<void> }> {
+): Promise<{
+  input: Personalization;
+  guestCode?: string;
+  guestSeal?: GuestCodeSeal;
+  hold: () => Promise<void>;
+  release: () => Promise<void>;
+}> {
+  assertNoGuestMark(stamped);
   const q = { ...p, passId, manifest, input: stamped };
   const none = { input: q.input, hold: async () => {}, release: async () => {} };
   const slot = await guestCodeSlot(ctx, { ...q, createdAt: ctx.clock.now() });
   if (!slot) return none;
-  let mark = '';
+  let code = '';
   let digest = '';
-  for (let n = 1; n <= TRIES; n++) {
-    const code = await guestCodeAt(ctx.env, { id: passId, orgId: q.orgId }, n);
+  for (let attempt = 0; attempt < TRIES; attempt++) {
+    code = newGuestCode(ctx);
     digest = await guestCodeDigest(ctx.env, q.orgId, q.mode, code);
-    mark = guestMark(n);
     if (!(await guestCodeTaken(ctx.env.DB, q.orgId, q.mode, digest))) break;
-    if (n === TRIES)
+    if (attempt === TRIES - 1)
       throw new ConflictError('Could not make a guest code. Try again.', 'GUEST_CODE_EXHAUSTED');
   }
   let held = false;
   return {
-    input: { ...q.input, [slot.field]: mark },
+    input: { ...q.input, [slot.field]: GUEST_CODE_SENTINEL },
+    guestCode: code,
+    guestSeal: await sealGuestCode(ctx.env, code, { passId, orgId: q.orgId, digest }),
     hold: async () => {
       try {
         await insertGuestCode(ctx.env.DB, {
@@ -149,7 +171,12 @@ export async function assertGuestCodeUntouched(
   const pass = await getPassForWrite(ctx.env.DB, passId, scope);
   const template = await resolveTemplate(ctx, pass.orgId, pass.templateId, pass.templateVersion);
   const field = template.manifest.scan?.roles?.guestCode;
-  if (field && Object.hasOwn(input, field) && input[field] !== pass.personalization[field])
+  if (
+    field &&
+    Object.hasOwn(input, field) &&
+    input[field] !== pass.personalization[field] &&
+    !(input[field] === '' && pass.personalization[field] === GUEST_CODE_SENTINEL)
+  )
     throw new ValidationError('The guest code cannot be edited. Rotate it instead.', [
       { path: `input.${field}`, message: 'Rotate the guest code instead.' },
     ]);

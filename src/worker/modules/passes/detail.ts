@@ -10,6 +10,7 @@ import { replacedBy } from './assets.ts';
 import { resolveTemplate } from './builder.ts';
 import { pushBudgetOf } from './change-messages.ts';
 import { warningsFor } from './detail-warnings.ts';
+import { stripGuestInput } from './guest-code-seal.ts';
 import type { TenantPassWrite } from './http.ts';
 import { passLinks } from './pass-links.ts';
 import { getVersion, lastVoidEvent, listPassDevices, listVersions, type Pass } from './repo.ts';
@@ -182,7 +183,7 @@ export async function detailOf(
     pushBudget: await pushBudgetOf(ctx, pass.id),
     ownerName: owner?.name ?? null,
     ownerEmail: withEmail ? (owner?.email ?? null) : owner ? pass.holderEmail : null,
-    personalization: pass.personalization,
+    personalization: stripGuestInput(pass.personalization),
     personalized: await isPersonalized(db, pass.id),
     fieldSources: pass.fieldSources,
     passJson,
@@ -256,7 +257,7 @@ export async function getVersionDetail(
   return {
     ...detail,
     templateVersion: row.templateVersion,
-    personalization: row.personalization,
+    personalization: stripGuestInput(row.personalization),
     passJson: stripStoredPassJson(row.passJson),
   };
 }

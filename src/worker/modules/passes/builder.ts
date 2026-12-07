@@ -19,7 +19,6 @@ import { type FieldIssue, NotFoundError, ValidationError } from '../../platform/
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { isPreviewOnlyOrg } from '../developer/fence.ts';
 import type { IdentityRow } from '../identities/repo.ts';
-import { type GuestMark, openGuestInput } from '../kiosk/guest-code-mark.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import { parseAssetName, replacedBy } from './assets.ts';
 import { appliedBranding, readBranding } from './branding.ts';
@@ -30,6 +29,7 @@ import { artifactOf, editPass, tenantOf } from './builder-finish.ts';
 import { buildIssue } from './builder-issues.ts';
 import { backContactsFor } from './contacts.ts';
 import { depsOf } from './deps.ts';
+import { guestBuildInput } from './guest-code-seal.ts';
 import { passArt } from './pass-art.ts';
 import { withArt, withPhoto } from './pass-art-rows.ts';
 import type { Removal } from './remove-build.ts';
@@ -54,11 +54,11 @@ export interface BuildRequest {
   templateId: string;
   templateVersion?: string;
   personalization: Personalization;
-  /** Set by the build: the guest code inputs it opened, put back as marks in the stored JSON. */
-  guestMarks?: GuestMark[];
   status: PassStatus;
   /** Bound as `{{pass.scanCode}}`. */
   scanCode?: string;
+  /** The guest code the personalization's mark stands for: signed into the pass, never stored. */
+  guestCode?: string;
   /** Raw `orgs.branding`; colours, logo and icon replace the template's (readBranding). */
   branding?: unknown;
   /**
@@ -164,13 +164,7 @@ async function legacyCrc(bucket: R2Bucket, a: AssetRow): Promise<number> {
 }
 
 /** Resolves, builds, signs and packages one pass. Does not touch R2 or D1 state. */
-export async function buildArtifact(ctx: ServiceContext, asked: BuildRequest): Promise<Artifact> {
-  const opened = await openGuestInput(
-    ctx.env,
-    { id: asked.passId, orgId: asked.orgId },
-    asked.personalization,
-  );
-  const req: BuildRequest = { ...asked, personalization: opened.input, guestMarks: opened.marks };
+export async function buildArtifact(ctx: ServiceContext, req: BuildRequest): Promise<Artifact> {
   const deps = depsOf(ctx.env);
   const held = req.prefetched?.template;
   const resolved =
@@ -205,6 +199,11 @@ export async function buildArtifact(ctx: ServiceContext, asked: BuildRequest): P
     ctx.env.BUCKET,
     await brandedOverrides(ctx.env.BUCKET, req.orgId, withArt(passOverrides, art), branding),
   );
+  const input = guestBuildInput(
+    req.personalization,
+    resolved.manifest.scan?.roles?.guestCode,
+    req.guestCode,
+  );
   const now = new Date(ctx.clock.now());
   const timeZone = (await getOrgSettings(ctx, req.orgId))['org.timeZone'];
   try {
@@ -213,7 +212,7 @@ export async function buildArtifact(ctx: ServiceContext, asked: BuildRequest): P
       const built = await buildPassPreview({
         template,
         registry,
-        input: req.personalization,
+        input,
         server: {
           serial: req.serial,
           authToken,
@@ -244,7 +243,7 @@ export async function buildArtifact(ctx: ServiceContext, asked: BuildRequest): P
     const built = await buildPass({
       template,
       registry,
-      input: req.personalization,
+      input,
       server: {
         serial: req.serial,
         authToken,

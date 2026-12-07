@@ -2,14 +2,14 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fakeAuth } from '../../../../test/helpers/fake-auth.ts';
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { GUEST_CODE_SENTINEL } from '../passes/guest-code-seal.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { createScannerStore } from '../scan/auth-store.ts';
 import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { guestCodeDigest } from './guest-code.ts';
 import { ACTOR_ROTATES } from './guest-code-limits.ts';
-import { guestCodeOfValue } from './guest-code-mark.ts';
-import { shownGuestCode } from './guest-code-test-fixtures.ts';
+import { guestCodeOf } from './guest-code-test-fixtures.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 
 let kit: ScanKit;
@@ -61,7 +61,7 @@ const setPreset = (preset: string) =>
 describe('POST /passes/{id}/guest-code', () => {
   it('replaces the code: the old digest goes, the new one is stored, the field changes', async () => {
     const pass = await kit.scanPass(tpl, { plan: 'guest' });
-    const old = await shownGuestCode(kit.env, pass);
+    const old = await guestCodeOf(kit.env, pass);
     const lines: string[] = [];
     const spies = (['log', 'info', 'warn', 'error'] as const).map((m) =>
       vi.spyOn(console, m).mockImplementation((l) => void lines.push(String(l))),
@@ -83,9 +83,9 @@ describe('POST /passes/{id}/guest-code', () => {
       'SELECT personalization FROM passes WHERE id = ?',
       [pass.id],
     );
-    expect(
-      await guestCodeOfValue(kit.env, pass, JSON.parse(stored?.personalization ?? '{}').memberNo),
-    ).toBe(body.code);
+    expect(JSON.parse(stored?.personalization ?? '{}').memberNo).toBe(GUEST_CODE_SENTINEL);
+    expect(stored?.personalization).not.toContain(body.code);
+    expect(await guestCodeOf(kit.env, pass)).toBe(body.code);
     const audit = await first<{ detail: string | null }>(
       kit.env.DB,
       "SELECT detail FROM audit_log WHERE action = 'pass.guest_code_rotate' AND target_id = ?",

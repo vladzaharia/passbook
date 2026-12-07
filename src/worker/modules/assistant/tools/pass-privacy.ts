@@ -4,7 +4,8 @@ import {
   isFormatSecret,
   secretInputs,
 } from '../../../../passkit/template/scan-display/scope.ts';
-import type { TemplateManifest } from '../../../../passkit/types.ts';
+import type { Personalization, TemplateManifest } from '../../../../passkit/types.ts';
+import { stripGuestInput } from '../../passes/guest-code-seal.ts';
 
 type Schema = Record<string, unknown>;
 const asSchema = (v: unknown): Schema =>
@@ -75,6 +76,9 @@ export const withoutPrivateInput = (
   const schema = asSchema(manifest.inputs);
   if (opaque(schema)) return {};
   const secrets = secretInputs(manifest);
-  const kept = without(input, schema) as Record<string, unknown>;
+  const kept = without(stripGuestInput(input as Personalization), schema) as Record<
+    string,
+    unknown
+  >;
   return Object.fromEntries(Object.entries(kept).filter(([name]) => !secrets.has(name)));
 };

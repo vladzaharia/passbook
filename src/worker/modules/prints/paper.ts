@@ -11,6 +11,7 @@ import type { PassJson, TemplateManifest } from '../../../passkit/types.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { resolveTemplate } from '../passes/builder.ts';
+import { stripGuestInput } from '../passes/guest-code-seal.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { openStored, readStoredPassJson, scanCodeOf } from '../passes/stored-pass-json.ts';
 import { passJsonAtVersion } from '../public/repo.ts';
@@ -114,7 +115,7 @@ export async function paperTicket(
       TemplateManifest,
       'wallets' | 'behaviors' | 'inputs' | 'lookups' | 'scan' | 'display' | 'name' | 'bindings'
     >,
-    personalization: pass.personalization,
+    personalization: stripGuestInput(pass.personalization),
     scanCode,
     design: base,
     images,

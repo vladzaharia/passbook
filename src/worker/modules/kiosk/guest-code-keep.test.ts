@@ -1,12 +1,13 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { all, first } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
+import { GUEST_CODE_SENTINEL } from '../passes/guest-code-seal.ts';
 import { publishPass } from '../passes/publish.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { guestCodeDigest } from './guest-code.ts';
-import { guestCodeOfValue } from './guest-code-mark.ts';
+import { guestCodeOf } from './guest-code-test-fixtures.ts';
 
 let kit: ScanKit;
 let tpl: string;
@@ -25,7 +26,11 @@ const stored = async (passId: string) => {
     'SELECT personalization FROM passes WHERE id = ?',
     [passId],
   );
-  const code = JSON.parse(row?.personalization ?? '{}').memberNo as string | undefined;
+  const mark = JSON.parse(row?.personalization ?? '{}').memberNo as string | undefined;
+  const code =
+    mark === GUEST_CODE_SENTINEL
+      ? await guestCodeOf(kit.env, { id: passId, orgId: kit.org.id })
+      : mark;
   const rows = await all<{ code_digest: string }>(
     kit.env.DB,
     'SELECT code_digest FROM pass_guest_codes WHERE pass_id = ?',
@@ -36,14 +41,7 @@ const stored = async (passId: string) => {
 const agree = async (passId: string, was: string | undefined) => {
   const now = await stored(passId);
   expect(now.code).toBe(was);
-  expect(now.digests).toEqual([
-    await guestCodeDigest(
-      kit.env,
-      kit.org.id,
-      'live',
-      await guestCodeOfValue(kit.env, { id: passId, orgId: kit.org.id }, was ?? ''),
-    ),
-  ]);
+  expect(now.digests).toEqual([await guestCodeDigest(kit.env, kit.org.id, 'live', was ?? '')]);
 };
 
 // Import, import undo, bulk change and connection sync all write through publishPass with a `mutate` that

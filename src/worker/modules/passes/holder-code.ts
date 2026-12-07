@@ -9,6 +9,7 @@ import { presentationCodeSvg } from '../../ssr/presentation-code.tsx';
 import { channelGate } from '../channels/gate.ts';
 import { canPresent, type PresentationBarcode } from '../public/presentation.ts';
 import { passJsonAtVersion } from '../public/repo.ts';
+import { stripGuestJson } from './guest-code-seal.ts';
 import { guardLinkedOutlet } from './linked-delivery.ts';
 import type { Pass } from './repo.ts';
 import { getOrg } from './repo-read-issuance.ts';
@@ -83,7 +84,7 @@ export async function holderCodeAccess(
   await channelGate(ctx, pass, 'mobile');
   if ((await getOrg(ctx.env.DB, pass.orgId))?.status !== 'active') throw holderCodeNotFound();
   const raw = await passJsonAtVersion(ctx.env.DB, pass.id, pass.version);
-  const json = raw ? (readStoredPassJson(raw) as Record<string, unknown>) : null;
+  const json = raw ? (stripGuestJson(readStoredPassJson(raw)) as Record<string, unknown>) : null;
   if (!json || !canPresent(pass, json, ctx.clock.now())) throw holderCodeNotFound();
   if (req.withholdLinked && (await guardLinkedOutlet(ctx, pass, 'withhold')).linked)
     throw holderCodeNotFound();

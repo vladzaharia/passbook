@@ -3215,6 +3215,15 @@
       ]
     },
     {
+      "code": "GUEST_CODE_RESERVED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
       "code": "HANDOFF_NOT_FOUND",
       "statuses": [
         404
@@ -6276,6 +6285,7 @@
         "connections",
         "delivery",
         "holders",
+        "kiosk",
         "passes",
         "scan"
       ]

@@ -5,11 +5,11 @@ import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { withoutPersonalizationFiles } from '../apple/personalize-files.ts';
 import { keepGuestCode } from '../kiosk/guest-code-keep.ts';
-import { openMarkedJson } from '../kiosk/guest-code-mark.ts';
 import { assertAccessInput } from './access-input.ts';
 import { brandedOrg } from './brand-layer.ts';
 import { type BuildRequest, buildArtifact } from './builder.ts';
 import { credentialTombstoneRef } from './credential-tombstones.ts';
+import { GUEST_CODE_KIND, hasGuestMark, revealGuestCode } from './guest-code-seal.ts';
 import type { PublishOptions } from './publish.ts';
 import { artifactCredentialRefs, type PublishAttempt } from './publish-service-artifact.ts';
 import {
@@ -18,12 +18,13 @@ import {
   releaseChanged,
   resolvePublishRelease,
 } from './publish-service-release.ts';
+import { readGuestCodeSeal } from './repo-guest-code-seal.ts';
 import type { Pass } from './repo-map.ts';
 import type { PublishReads } from './repo-read-publish-bundle.ts';
 import type { PublishRemovalSnapshot } from './repo-write-publish-snapshot.ts';
 import { rollingRotationPlan } from './rolling-plan.ts';
 import { primaryBarcodeMessage } from './scan-code.ts';
-import { openPassJson, rosterHashOfColumn } from './scan-code-at-rest.ts';
+import { openPassJson, openSecret, rosterHashOfColumn } from './scan-code-at-rest.ts';
 import { mintScanCode, revealScanCode } from './scan-code-seal.ts';
 import { sameAsRender } from './timed-variant.ts';
 
@@ -75,9 +76,11 @@ export async function preparePublishAttempt(
   // the template the guest-code step resolves for the build to reuse.
   const buildCtx = reads.personalized ? withoutPersonalizationFiles(ctx) : ctx;
   const mutation = options.mutate?.(current) ?? {};
-  const kept = options.allowGuestCode
-    ? { personalization: mutation.personalization ?? current.personalization, template: undefined }
-    : await keepGuestCode(buildCtx, current, mutation.personalization ?? current.personalization);
+  const kept = await keepGuestCode(
+    buildCtx,
+    current,
+    mutation.personalization ?? current.personalization,
+  );
   const next = {
     personalization: kept.personalization,
     fieldSources: mutation.fieldSources ?? current.fieldSources,
@@ -115,6 +118,19 @@ export async function preparePublishAttempt(
     current.scanCodeDigest === null
       ? null
       : await revealScanCode(ctx.env, current, reads.scanCodeSeal);
+  // A guest code is opened for this build only: the stored forms hold its mark.
+  const oldGuest = hasGuestMark(current.personalization)
+    ? await revealGuestCode(
+        ctx.env,
+        current,
+        await readGuestCodeSeal(ctx.env.DB, current.orgId, current.id),
+      )
+    : undefined;
+  const guestCode = options.guestRotation?.code ?? oldGuest;
+  const openStoredJson = (stored: string) => {
+    const opened = openPassJson(JSON.parse(stored) as PassJson, existingCode ?? '');
+    return oldGuest === undefined ? opened : openSecret(GUEST_CODE_KIND, opened, oldGuest);
+  };
   const minted =
     options.rotateScanCode || existingCode === null
       ? await mintScanCode(ctx, { passId: current.id, orgId: current.orgId })
@@ -146,13 +162,7 @@ export async function preparePublishAttempt(
       ? {}
       : {
           changeMessages: {
-            previous: previous
-              ? await openMarkedJson(
-                  ctx.env,
-                  current,
-                  openPassJson(JSON.parse(previous) as PassJson, existingCode ?? ''),
-                )
-              : null,
+            previous: previous ? openStoredJson(previous) : null,
             notify: options.notify,
             ...(options.changeText === undefined
               ? {}
@@ -167,6 +177,7 @@ export async function preparePublishAttempt(
     ...(removalAt !== null ? { removal: { at: removalAt, message: removalSnapshot.message } } : {}),
     passId: current.id,
     scanCode,
+    ...(guestCode === undefined ? {} : { guestCode }),
     serial: current.serial,
     authToken: current.authToken,
     webServiceUrl: current.webServiceUrl,
@@ -221,13 +232,7 @@ export async function preparePublishAttempt(
       scanCode,
     ),
   };
-  const previousParsed = previousJson
-    ? await openMarkedJson(
-        ctx.env,
-        current,
-        openPassJson(JSON.parse(previousJson) as PassJson, existingCode ?? ''),
-      )
-    : null;
+  const previousParsed = previousJson ? openStoredJson(previousJson) : null;
   const passJson = JSON.stringify(artifact.storedPassJson);
   // A template upgrade that leaves pass.json and every asset unchanged is not a new pass:
   // devices must not be pushed (catalog 22). Legacy rows without a hash compare pass.json.

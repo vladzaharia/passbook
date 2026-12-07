@@ -6,16 +6,16 @@ import type { ResolvedTemplate } from '../../../passkit/template/registry.ts';
 import type { PassJson, Personalization } from '../../../passkit/types.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { PREVIEW_CONTENT_TYPE, PREVIEW_OBJECT_SUFFIX } from '../developer/fence.ts';
-import { toMarkedJson } from '../kiosk/guest-code-mark.ts';
 import { brandingWarnings, type TenantBranding, tenantPassJson } from './branding.ts';
 import type { Artifact, BuildRequest } from './builder.ts';
 import { applyChangeMessages, stripChangeMessages } from './change-messages.ts';
 import { withBackContacts } from './contacts.ts';
+import { assertNoGuestMark, GUEST_CODE_KIND, stripGuestInput } from './guest-code-seal.ts';
 import { issuerName } from './issuer.ts';
 import { applyRemoval } from './remove-build.ts';
 import type { AssetRow } from './repo-history-assets.ts';
 import { barcodeHashOf, lookupHashOf, lookupValueOf } from './scan-code.ts';
-import { type StoredPassJson, toStoredPassJson } from './scan-code-at-rest.ts';
+import { redactSecret, type StoredPassJson, toStoredPassJson } from './scan-code-at-rest.ts';
 
 export function displayOf(
   template: ResolvedTemplate,
@@ -89,15 +89,19 @@ export async function artifactOf(input: {
   artHashes: Parameters<typeof brandingWarnings>[3];
 }): Promise<Artifact> {
   const { built, req, resolved, template, branding, passOverrides, artHashes } = input;
-  const display = displayOf(template, req.personalization);
+  const shown = stripGuestInput(req.personalization);
+  const display = displayOf(template, shown);
   const lookupInput = resolved.manifest.scan?.lookup?.input;
-  const lookupValue = lookupInput ? lookupValueOf(req.personalization, lookupInput) : null;
+  const lookupValue = lookupInput ? lookupValueOf(shown, lookupInput) : null;
   // The signed bytes carry the device token; the copy kept in the database never does.
   const { authenticationToken: _token, ...plainPassJson } = built.passJson;
-  const marked = toMarkedJson(plainPassJson, req.guestMarks ?? []);
-  const storedPassJson = req.scanCode
-    ? toStoredPassJson(marked, req.scanCode)
-    : (marked as StoredPassJson);
+  assertNoGuestMark(plainPassJson);
+  const scanStored = req.scanCode
+    ? toStoredPassJson(plainPassJson, req.scanCode)
+    : (plainPassJson as StoredPassJson);
+  const storedPassJson = req.guestCode
+    ? redactSecret(GUEST_CODE_KIND, scanStored, req.guestCode)
+    : scanStored;
   return {
     bytes: input.bytes,
     previewOnly: input.previewOnly,

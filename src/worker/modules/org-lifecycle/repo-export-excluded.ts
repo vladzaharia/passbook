@@ -124,6 +124,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   pass_token_seals: SEALED,
   pass_rolling: SEALED,
   pass_scan_code_seals: SEALED,
+  pass_guest_code_seals: SEALED,
   pass_rolling_marks: BOOKKEEPING,
   pass_rolling_state: BOOKKEEPING,
   badge_device_supersedes: BOOKKEEPING,

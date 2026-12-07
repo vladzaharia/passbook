@@ -10,6 +10,7 @@ import { syncGuestCodeExpiry } from '../kiosk/guest-code.ts';
 import { indexKioskLookup } from '../kiosk/lookup-hook.ts';
 import { onGuestPlan, queueLentWindow } from '../nfc/lent-window.ts';
 import { ensureCredentialRefKeysetWith, requireCredentialRefKeyset } from './credential-keyset.ts';
+import type { GuestCodeSeal } from './guest-code-seal.ts';
 import type { TenantPassWrite } from './http.ts';
 import { publishChangedAttempt } from './publish-flow-changed.ts';
 import { type PublishReleaseState, preparePublishAttempt } from './publish-flow-prepare.ts';
@@ -92,8 +93,8 @@ export interface PublishOptions {
   alsoCommit?: (g: Grant, version: number) => void;
   /** The pass starts rolling in this write: its build already carries the LiveCode mark. */
   rolling?: boolean;
-  /** Rotate only: lets this write change the guest code field, which every other write keeps. */
-  allowGuestCode?: true;
+  /** Rotate only: the pass's new guest code, signed into this write and sealed in its batch. Needs `authority`. */
+  guestRotation?: { code: string; seal: GuestCodeSeal };
   /** Mints a new scan code in place; the pass keeps its serial, token and holder. */
   rotateScanCode?: boolean;
   /** Refuses (with this error) when a credential transfer is pending; checked in the first read trip. */

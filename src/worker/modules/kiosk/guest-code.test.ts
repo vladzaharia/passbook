@@ -1,11 +1,12 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { all, first } from '../../platform/db.ts';
-import { openStoredPassJson } from '../passes/stored-pass-json.ts';
+import { toBase64Url } from '../../platform/ids.ts';
+import { GUEST_CODE_SENTINEL } from '../passes/guest-code-seal.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
-import { guestCodeDigest, reserveGuestCode } from './guest-code.ts';
-import { shownGuestCode } from './guest-code-test-fixtures.ts';
+import { guestCodeDigest, newGuestCode, reserveGuestCode } from './guest-code.ts';
+import { guestCodeOf } from './guest-code-test-fixtures.ts';
 
 let kit: ScanKit;
 let tpl: string;
@@ -29,56 +30,31 @@ const slot = (passId: string, orgId = kit.org.id, mode: 'live' | 'test' = 'live'
   passId,
   expiresAt: kit.clock.now() + 1000,
 });
+const scripted = (...draws: Uint8Array[]) => {
+  const queue = [...draws];
+  return {
+    ...kit.ctx,
+    ids: {
+      ...kit.ctx.ids,
+      token: (n: number) => {
+        const next = queue.shift();
+        return next ? toBase64Url(next) : kit.ctx.ids.token(n);
+      },
+    },
+  };
+};
+
 describe('guest code at issue', () => {
-  it('writes a Crockford code into the field and stores only its digest', async () => {
+  it('seals a Crockford code, leaves the mark in the field and stores only its digest', async () => {
     const pass = await kit.scanPass(tpl, { plan: 'guest' });
-    const code = await shownGuestCode(kit.env, pass);
+    expect(pass.personalization.memberNo).toBe(GUEST_CODE_SENTINEL);
+    const code = await guestCodeOf(kit.env, pass);
     expect(code).toMatch(CROCKFORD);
     const rows = await rowsOf(pass.id);
     expect(rows).toHaveLength(1);
     expect(rows[0]?.code_digest).toBe(await guestCodeDigest(kit.env, kit.org.id, 'live', code));
     expect(JSON.stringify(rows)).not.toContain(code);
     expect(rows[0]?.expires_at).toBeGreaterThan(kit.clock.now());
-  });
-
-  it('keeps the code out of the stored rows and opens it where the pass is shown', async () => {
-    const shownTpl = await kit.scanTemplate(
-      'Guest code shown',
-      { actions: [CHECK_IN], access: ACCESS, roles: { guestCode: 'memberNo' } },
-      { barcode: '{{memberNo}}' },
-    );
-    const pass = await kit.scanPass(shownTpl, { plan: 'guest' });
-    const code = await shownGuestCode(kit.env, pass);
-    const row = await first<{ stored: string; pass_json: string }>(
-      kit.env.DB,
-      `SELECT json_object('p', p.personalization, 'v', (SELECT group_concat(personalization || coalesce(pass_json, ''))
-                FROM pass_versions WHERE pass_id = p.id), 'q', coalesce(p.pending_pass_json, '')) AS stored,
-              (SELECT pass_json FROM pass_versions WHERE pass_id = p.id AND pass_json IS NOT NULL
-                ORDER BY version DESC LIMIT 1) AS pass_json
-         FROM passes p WHERE p.id = ?`,
-      [pass.id],
-    );
-    expect(row?.stored).not.toContain(code);
-    expect(row?.pass_json).not.toContain(code);
-    expect(row?.pass_json).toContain('[[pb-guest-code:');
-    const shown = await openStoredPassJson(
-      kit.ctx,
-      { id: pass.id, orgId: kit.org.id, scanCodeDigest: null },
-      row?.pass_json ?? null,
-    );
-    expect(JSON.stringify(shown)).toContain(code);
-    expect(JSON.stringify(shown)).not.toContain('[[pb-guest-code:');
-  });
-
-  it('finds the pass by the digest of the code', async () => {
-    const pass = await kit.scanPass(tpl, { plan: 'guest' });
-    const digest = await guestCodeDigest(
-      kit.env,
-      kit.org.id,
-      'live',
-      await shownGuestCode(kit.env, pass),
-    );
-    expect(await rowsOf(pass.id)).toMatchObject([{ code_digest: digest }]);
   });
 
   it('leaves a pass on another plan alone', async () => {
@@ -89,7 +65,7 @@ describe('guest code at issue', () => {
 
   it('keeps test and live codes apart', async () => {
     const pass = await kit.scanPass(tpl, { plan: 'guest' }, { mode: 'test' });
-    const code = await shownGuestCode(kit.env, pass);
+    const code = await guestCodeOf(kit.env, pass);
     const row = (await rowsOf(pass.id))[0];
     expect(row?.mode).toBe('test');
     expect(row?.code_digest).not.toBe(await guestCodeDigest(kit.env, kit.org.id, 'live', code));
@@ -97,15 +73,21 @@ describe('guest code at issue', () => {
   });
 });
 
-describe('code derivation', () => {
-  it('counts on to the next code when the digest is taken', async () => {
+describe('code drawing', () => {
+  it('maps 30 random bits to six characters', () => {
+    expect(newGuestCode(scripted(new Uint8Array([0, 0, 0, 0])))).toBe('000000');
+    expect(newGuestCode(scripted(new Uint8Array([255, 255, 255, 255])))).toBe('ZZZZZZ');
+  });
+
+  it('draws again when the digest is taken', async () => {
     const pass = await kit.scanPass(tpl, { plan: 'gold' });
-    const one = await reserveGuestCode(kit.ctx, slot(pass.id));
-    expect(one.code).toMatch(CROCKFORD);
-    expect(one.mark).toBe('[[pb-guest-code:1]]');
-    const next = await reserveGuestCode(kit.ctx, slot(pass.id));
-    expect(next.mark).toBe('[[pb-guest-code:2]]');
-    expect(next.code).not.toBe(one.code);
+    const taken = await reserveGuestCode(scripted(new Uint8Array([0, 0, 0, 0])), slot(pass.id));
+    expect(taken.code).toBe('000000');
+    const next = await reserveGuestCode(
+      scripted(new Uint8Array([0, 0, 0, 0]), new Uint8Array([8, 0, 0, 0])),
+      slot(pass.id),
+    );
+    expect(next.code).toBe('100000');
     const stored = await first<{ n: number }>(
       kit.env.DB,
       'SELECT count(*) AS n FROM pass_guest_codes WHERE pass_id = ?',
@@ -116,17 +98,19 @@ describe('code derivation', () => {
 
   it('gives up after eight collisions', async () => {
     const pass = await kit.scanPass(tpl, { plan: 'gold' });
-    for (let i = 0; i < 8; i++) await reserveGuestCode(kit.ctx, slot(pass.id));
-    await expect(reserveGuestCode(kit.ctx, slot(pass.id))).rejects.toMatchObject({
+    await reserveGuestCode(scripted(new Uint8Array([16, 0, 0, 0])), slot(pass.id));
+    const same = Array.from({ length: 8 }, () => new Uint8Array([16, 0, 0, 0]));
+    await expect(reserveGuestCode(scripted(...same), slot(pass.id))).rejects.toMatchObject({
       code: 'GUEST_CODE_EXHAUSTED',
     });
   });
 
-  it('lets the test mode hold the same code as live', async () => {
+  it('lets another org or mode hold the same code', async () => {
     const pass = await kit.scanPass(tpl, { plan: 'gold' });
-    const live = await reserveGuestCode(kit.ctx, slot(pass.id));
-    const test = await reserveGuestCode(kit.ctx, slot(pass.id, kit.org.id, 'test'));
-    expect(test.code).toBe(live.code);
-    expect(test.digest).not.toBe(live.digest);
+    const draw = new Uint8Array([24, 0, 0, 0]);
+    await reserveGuestCode(scripted(draw), slot(pass.id));
+    const other = await kit.scanPass(tpl, { plan: 'gold' }, { mode: 'test' });
+    const again = await reserveGuestCode(scripted(draw), slot(other.id, kit.org.id, 'test'));
+    expect(again.code).toBe(newGuestCode(scripted(draw)));
   });
 });

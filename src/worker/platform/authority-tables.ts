@@ -55,6 +55,7 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   scan_code_rotations: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   pass_rolling: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   pass_scan_code_seals: { org: 'org_id', mode: 'mode', pass: 'pass_id', conflict: ['pass_id'] },
+  pass_guest_code_seals: { org: 'org_id', mode: 'mode', pass: 'pass_id', conflict: ['pass_id'] },
   pass_rolling_marks: { org: null, edges: [edge('pass_id', 'pass_rolling', 'pass_id')] },
   pass_rolling_state: { org: null, edges: [edge('pass_id', 'pass_rolling', 'pass_id')] },
   badge_device_supersedes: { org: null, edges: [edge('pass_id', 'passes')], pass: 'pass_id' },

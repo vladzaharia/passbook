@@ -21,6 +21,8 @@ import type { AppEnv } from '../../platform/env.ts';
 import { createLogger } from '../../platform/log.ts';
 import { extractMacRoot } from '../../platform/mac-roots.ts';
 import { createJobContext } from '../../platform/service-context.ts';
+import { revealGuestCode, sealGuestCode } from '../passes/guest-code-seal.ts';
+import { readGuestCodeSeal } from '../passes/repo-guest-code-seal.ts';
 import { openBody, sealBody } from '../sandbox/captured-body.ts';
 import { readSystemValue } from '../settings/repo.ts';
 import {
@@ -170,6 +172,30 @@ describe('keys.rewrap', () => {
     expect(stored?.text.startsWith('enc1:2.')).toBe(true);
     expect(await openBody(only2, cap, kit.org.id, stored?.html ?? '')).toBe('<p>html</p>');
     expect(await openBody(only2, cap, kit.org.id, stored?.text ?? '')).toBe('plain');
+  });
+
+  it('moves a pass guest-code seal to the new KEK and the code still opens', async () => {
+    const kit = await setup();
+    const db = kit.f.env.DB;
+    const sealed = await sealGuestCode(kit.base, 'ABCD-EFGH', {
+      passId: kit.pass.id,
+      orgId: kit.org.id,
+      digest: 'digest-1',
+    });
+    const e = sealed.envelope;
+    await run(
+      db,
+      `INSERT INTO pass_guest_code_seals (pass_id, org_id, mode, code_digest, kek_version, iv, wrapped_dek, ciphertext)
+       SELECT id, org_id, mode, ?, ?, ?, ?, ? FROM passes WHERE id = ?`,
+      [sealed.digest, e.kekVersion, e.iv, e.wrappedDek, e.ciphertext, kit.pass.id],
+    );
+    await untilDone(kit.v2, kit.f);
+    expect((await versions(db, 'pass_guest_code_seals')).every((r) => r.v === 2)).toBe(true);
+    const only2 = { ...kit.base, KEK_V1: undefined, KEK_V2: kek(2) } as AppEnv;
+    const seal = await readGuestCodeSeal(db, kit.org.id, kit.pass.id);
+    expect(await revealGuestCode(only2, { id: kit.pass.id, orgId: kit.org.id }, seal)).toBe(
+      'ABCD-EFGH',
+    );
   });
 
   it('is done after a clean sweep, and a later run then costs one read and the ring record', async () => {

@@ -4,6 +4,7 @@ import { objectFileOf } from './builder-finish.ts';
 import type { PublishOptions } from './publish.ts';
 import type { PreparedPublishAttempt } from './publish-flow-prepare.ts';
 import { assertPublishAuthority, assertReleaseFence } from './publish-service-release.ts';
+import { upsertGuestCodeSeal } from './repo-guest-code-seal.ts';
 import { casPublish } from './repo-write-publish.ts';
 import { PublishDeclined } from './repo-write-publish-granted.ts';
 
@@ -74,7 +75,14 @@ export async function commitPublishArtifact(
       ...(options.closedOk ? { closedOk: true as const } : {}),
       commit: options.commit,
       extraChecks: options.extraChecks,
-      alsoCommit: options.alsoCommit,
+      alsoCommit:
+        options.guestRotation || options.alsoCommit
+          ? (g, version) => {
+              options.alsoCommit?.(g, version);
+              if (options.guestRotation)
+                upsertGuestCodeSeal(g, current.id, version, options.guestRotation.seal);
+            }
+          : undefined,
       clock: ctx.clock,
     });
   } catch (error) {

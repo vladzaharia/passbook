@@ -1,5 +1,6 @@
 import type { PassJson } from '../../../passkit/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { stripGuestJson } from './guest-code-seal.ts';
 import { rollingPassIds } from './repo-rolling-reads.ts';
 import { scanCodeBarcodeIndexes } from './rolling-emit.ts';
 import { SCAN_CODE_SENTINEL, type StoredPassJson } from './scan-code-at-rest.ts';
@@ -95,5 +96,7 @@ export async function holderViewJson(
 ): Promise<PassJson> {
   if (!rolling) return openStored(ctx, pass, stored, code);
   const revealed = code === undefined ? await scanCodeOf(ctx, pass) : code;
-  return holderProjection<PassJson>(stored, revealed, true, { log: ctx.log, orgId: pass.orgId });
+  return stripGuestJson(
+    holderProjection<PassJson>(stored, revealed, true, { log: ctx.log, orgId: pass.orgId }),
+  );
 }
