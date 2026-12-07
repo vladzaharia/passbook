@@ -8908,6 +8908,18 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "rehearsal get /observed": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "PRACTICE_NOT_FOUND",
+    "PRACTICE_NOT_OBSERVED",
+    "PRACTICE_TEST_ONLY",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "rehearsal post /discard": [
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",

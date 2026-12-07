@@ -2,6 +2,8 @@ import {
   PracticeDiscardSchema,
   PracticeKeptSchema,
   PracticeKitSchema,
+  type PracticeObservedKind,
+  PracticeObservedSchema,
 } from '../../../shared/contracts/rehearsal.ts';
 import { api } from '../../lib/api.ts';
 
@@ -33,3 +35,15 @@ export const keepMade = (orgId: string, lessonId: string) =>
 
 export const discardMade = (orgId: string, lessonId: string) =>
   api.post(at('/discard', orgId), PracticeDiscardSchema, { lessonId });
+
+/** What the person did since the lesson started: the server reads it, so a kept kit never counts. */
+export const observed = (
+  orgId: string,
+  lessonId: string,
+  kind: PracticeObservedKind,
+  signal?: AbortSignal,
+) =>
+  api.get(`${BASE}/observed`, PracticeObservedSchema, {
+    query: { orgId, lessonId, kind },
+    ...(signal ? { signal } : {}),
+  });

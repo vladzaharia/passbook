@@ -10,6 +10,8 @@ import {
   PracticeListQuerySchema,
   PracticeListSchema,
   PracticeMarkRequestSchema,
+  PracticeObservedQuerySchema,
+  PracticeObservedSchema,
   PracticeOrgQuerySchema,
 } from '../../../shared/contracts/rehearsal.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
@@ -17,6 +19,7 @@ import type { AppBindings } from '../../platform/context.ts';
 import { NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { observedSince } from './service-observed.ts';
 import { discardPractice, keepPractice, listPractice, makeKit, markPractice } from './service.ts';
 
 export const practiceRoutes = createRouter();
@@ -126,5 +129,23 @@ register(
     const { lessonId } = c.req.valid('json');
     c.header('Cache-Control', 'no-store');
     return c.json(await discardPractice(serviceContext(c), sessionOf(c), orgId, lessonId));
+  },
+);
+
+register(
+  practiceRoutes,
+  'rehearsal',
+  {
+    method: 'get',
+    path: '/observed',
+    summary: 'What I did in Test since a lesson started',
+    auth: HUMAN,
+    query: PracticeObservedQuerySchema,
+    response: PracticeObservedSchema,
+  },
+  async (c) => {
+    const { orgId, lessonId, kind } = c.req.valid('query');
+    c.header('Cache-Control', 'private, no-store');
+    return c.json(await observedSince(serviceContext(c), sessionOf(c), orgId, lessonId, kind));
   },
 );

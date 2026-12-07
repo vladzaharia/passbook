@@ -9,6 +9,7 @@ export const PRACTICE_ERROR_CODES = [
   'PRACTICE_PIECE_UNKNOWN',
   'PRACTICE_LESSON_NOT_STAMPED',
   'PRACTICE_LIVE',
+  'PRACTICE_NOT_OBSERVED',
 ] as const;
 
 /** A lesson's id: the same space as a tour's. */
@@ -90,3 +91,31 @@ export const PracticeDiscardSchema = z.strictObject({
     .max(500),
 });
 export type PracticeDiscard = z.infer<typeof PracticeDiscardSchema>;
+
+/** What a lesson may watch the person do: a pass action, a message, an automatic message. */
+export const PRACTICE_OBSERVED_KINDS = ['pass-action', 'broadcast', 'message-rule'] as const;
+export const PracticeObservedKindSchema = z.enum(PRACTICE_OBSERVED_KINDS);
+export type PracticeObservedKind = z.infer<typeof PracticeObservedKindSchema>;
+
+export const PracticeObservedQuerySchema = PracticeOrgQuerySchema.extend({
+  lessonId: PracticeLessonIdSchema,
+  kind: PracticeObservedKindSchema,
+});
+
+/**
+ * Things the signed-in person did in Test since the lesson started. `type` is the pass action
+ * (`edit`, `update`, `rotate`, `void`, `unvoid`), the message kind (`message`, `change`) or `rule`.
+ */
+export const PracticeObservedSchema = z.strictObject({
+  items: z
+    .array(
+      z.strictObject({
+        id: PracticeIdSchema,
+        type: z.string().max(40),
+        state: z.string().max(40).nullable(),
+        at: z.number().int(),
+      }),
+    )
+    .max(200),
+});
+export type PracticeObserved = z.infer<typeof PracticeObservedSchema>;

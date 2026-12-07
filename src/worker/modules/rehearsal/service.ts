@@ -32,7 +32,7 @@ import type { PracticeScope } from './types.ts';
 const notFound = () => new NotFoundError('Practice item not found.', 'PRACTICE_NOT_FOUND');
 
 /** Who is practising where: the lesson's own needs are proved before anything is read or made. */
-async function gate(
+export async function gate(
   ctx: ServiceContext,
   auth: SessionAuth,
   orgId: string,
