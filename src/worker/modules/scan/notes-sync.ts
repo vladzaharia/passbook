@@ -52,11 +52,24 @@ async function syncOne(
   const earlier = scanner
     ? await noteByDeviceKey(
         ctx.env.DB,
-        { orgId: actor.orgId, mode: actor.mode, scannerId: scanner.id },
+        {
+          orgId: actor.orgId,
+          mode: actor.mode,
+          scannerId: scanner.id,
+          passId: 'passId' in item.target ? item.target.passId : undefined,
+        },
         key,
       )
     : null;
-  if (earlier) return { status: 'saved', idempotencyKey: key, note: noteOf(actor, earlier) };
+  // A replay counts only while its pass is live and in this device's scope; otherwise the normal path decides.
+  if (
+    earlier &&
+    (await passFor(ctx, actor, earlier.pass_id).then(
+      () => true,
+      () => false,
+    ))
+  )
+    return { status: 'saved', idempotencyKey: key, note: noteOf(actor, earlier) };
   const passId = await targetPass(ctx, actor, item);
   if (!passId) return drop('NOTE_TARGET');
   try {
