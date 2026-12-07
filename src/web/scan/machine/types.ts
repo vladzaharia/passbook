@@ -213,7 +213,16 @@ export type ScanEvent =
   /** The reader setup and its health: the scanner's reader kind, and `badLayout` from the wedge source. */
   | { type: 'reader'; reader: Partial<ScanState['reader']> };
 
-export type Tone = 'ok' | 'reward' | 'heads_up' | 'refused' | 'system' | 'undo' | 'read';
+export type Tone =
+  | 'ok'
+  | 'reward'
+  | 'heads_up'
+  | 'refused'
+  | 'system'
+  | 'undo'
+  | 'read'
+  | 'identify'
+  | 'mode';
 
 export type { BuddyBeat } from './types-beats.ts';
 
