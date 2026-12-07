@@ -144,4 +144,11 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
     reason:
       'Rebuild copies every row and column into pass_bulk_runs_new and recreates both indexes and the developer trigger: widens the action CHECK to unvoid.',
   },
+  {
+    file: '0564_nfc_tag_keying.sql',
+    kind: 'table-rebuild',
+    table: 'nfc_tag_jobs',
+    reason:
+      'Rebuild copies every row and column into nfc_tag_jobs_new and recreates the triggers that name it: widens the kind CHECK to key and adds keyset_id.',
+  },
 ];

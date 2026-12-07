@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-06",
+  "changes": [
+    {
+      "key": "POST /api/v1/nfc/keysets body|0.pageKeying: input field removed",
+      "class": "breaking",
+      "operationId": "nfc-keysets.postNfcKeysets",
+      "op": "POST /api/v1/nfc/keysets",
+      "change": "body|0.pageKeying: input field removed",
+      "note": "Keyset create takes pageKeying for a per-tag keyset reserved for keying through the page.",
+      "notice": "keyset-create-page-keying"
+    },
+    {
+      "key": "POST /api/v1/nfc/keysets body|1.pageKeying: input field removed",
+      "class": "breaking",
+      "operationId": "nfc-keysets.postNfcKeysets",
+      "op": "POST /api/v1/nfc/keysets",
+      "change": "body|1.pageKeying: input field removed",
+      "note": "Keyset create takes pageKeying for a per-tag keyset reserved for keying through the page.",
+      "notice": "keyset-create-page-keying"
+    },
+    {
+      "key": "POST /api/v1/nfc/keysets body|2.pageKeying: optional input field added",
+      "class": "additive",
+      "operationId": "nfc-keysets.postNfcKeysets",
+      "op": "POST /api/v1/nfc/keysets",
+      "change": "body|2.pageKeying: optional input field added",
+      "note": "Keyset create takes pageKeying for a per-tag keyset reserved for keying through the page."
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-programs/{id}/result body.jobId: optional input field added",
+      "class": "additive",
+      "operationId": "nfc-programs.postNfcTagProgramsByIdResult",
+      "op": "POST /api/v1/nfc/tag-programs/{id}/result",
+      "change": "body.jobId: optional input field added",
+      "note": "Result takes jobId for a key job; the bind then comes from the job."
+    },
+    {
+      "key": "POST /api/v1/scan/tag-jobs/{id}/keyings new operation",
+      "class": "additive",
+      "operationId": "scan.postScanTagJobsByIdKeyings",
+      "op": "POST /api/v1/scan/tag-jobs/{id}/keyings",
+      "change": "new operation",
+      "note": "A key job takes the keying route: the tag answers start one keying row; its id is the hold id."
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs/{id}/result body.jobId: optional input field added",
+      "class": "additive",
+      "operationId": "scan.postScanTagProgramsByIdResult",
+      "op": "POST /api/v1/scan/tag-programs/{id}/result",
+      "change": "body.jobId: optional input field added",
+      "note": "Result takes jobId for a key job; the bind then comes from the job."
+    }
+  ],
+  "breaking": [
+    {
+      "id": "keyset-create-page-keying",
+      "title": "Keyset create takes pageKeying on a per-tag keyset",
+      "reach": "everyone",
+      "reason": "pre-ga",
+      "affects": "Clients that post POST /nfc/keysets with a per-tag keyset.",
+      "before": "The create body had no way to reserve a per-tag keyset for keying through the page.",
+      "after": "A per-tag keyset create takes an optional pageKeying; the body is a union of variants, so each variant keeps its own fields.",
+      "action": [
+        "Send pageKeying: true only to reserve a per-tag keyset for keying through the page; nothing else changes."
+      ]
+    }
+  ]
+}

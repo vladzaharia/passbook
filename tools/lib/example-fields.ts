@@ -248,6 +248,18 @@ const RULES: Rule[] = [
   ],
   [/TagPrograms/, /(^|\.)auth1$/, '5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a'],
   [/TagPrograms/, /(^|\.)transport$/, 'builtin'],
+  [
+    /TagJobsByIdKeyings$/,
+    /(^|\.)version$/,
+    '04040404040404040404040404040404040404040404040404040404',
+  ],
+  [
+    /TagJobsByIdKeyings$/,
+    /(^|\.)sig$/,
+    'abababababababababababababababababababababababababababababababababababababababababababababababababababababababab',
+  ],
+  [/TagJobsByIdKeyings$/, /(^|\.)transport$/, 'builtin'],
+  [/TagJobsByIdKeyings$/, /(^|\.)idem$/, 'keying-0001'],
   [/TagPrograms/, /(^|\.)idem$/, 'program-0001'],
   [/TagPrograms\w*Result$/, /(^|\.)state$/, 'programmed'],
   [/TagPrograms\w*Result$/, /(^|\.)refusal$/, null],

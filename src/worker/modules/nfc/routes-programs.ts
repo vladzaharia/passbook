@@ -1,10 +1,7 @@
 import type { OpenAPIHono } from '@hono/zod-openapi';
 import { z } from 'zod';
 import { IdSchema } from '../../../shared/contracts/common.ts';
-import {
-  TagJobProgramResultSchema,
-  TagJobProgramStartSchema,
-} from '../../../shared/contracts/nfc-tag-jobs-device.ts';
+import { TagJobProgramStartSchema } from '../../../shared/contracts/nfc-tag-jobs-device.ts';
 import {
   TagProgramAbortedSchema,
   TagProgramAbortSchema,
@@ -80,6 +77,8 @@ const keyAuthority: AuthorityOf = (c, transport) =>
   keyProgramAuthority(serviceContext(c), c.var.auth, transport);
 
 const IdParam = z.object({ id: IdSchema });
+/** A key job's result names its `jobId` and takes its bind from the job row; the plain result is unchanged. */
+const ResultBody = TagProgramResultSchema.extend({ jobId: IdSchema.optional() });
 
 /**
  * Secure tag setup, relayed: the app or the API carries APDUs between the tag and the Worker, which holds the
@@ -158,7 +157,7 @@ function registerProgramRoutes(
       path: '/tag-programs/{id}/result',
       summary: 'Finish setting up a TrueTag',
       params: IdParam,
-      body: z.union([TagJobProgramResultSchema, TagProgramResultSchema]),
+      body: ResultBody,
       response: TagProgramResultAnswerSchema,
     },
     async (c) => {
@@ -166,10 +165,11 @@ function registerProgramRoutes(
       const body = c.req.valid('json');
       const ctx = serviceContext(c);
       const id = c.req.valid('param').id;
+      const { jobId, ...plain } = body;
       return c.json(
-        'jobId' in body
-          ? await resultKeyProgram(ctx, a, id, body)
-          : await resultProgram(ctx, a, id, body),
+        jobId
+          ? await resultKeyProgram(ctx, a, id, { ...plain, jobId })
+          : await resultProgram(ctx, a, id, plain),
       );
     },
   );

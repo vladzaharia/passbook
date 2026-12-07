@@ -148695,9 +148695,6 @@
                   true
                 ]
               },
-              "pageKeying": {
-                "type": "boolean"
-              },
               "generate": {
                 "type": "boolean",
                 "enum": [
@@ -148728,9 +148725,6 @@
                 "enum": [
                   true
                 ]
-              },
-              "pageKeying": {
-                "type": "boolean"
               },
               "metaKey": {
                 "type": "string",
@@ -148765,6 +148759,9 @@
               "metaKey": {
                 "type": "string",
                 "pattern": "^[0-9a-fA-F]{32}$"
+              },
+              "pageKeying": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -150249,6 +150246,11 @@
             "additionalProperties": false
           },
           "enrollmentId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "jobId": {
             "type": "string",
             "minLength": 1,
             "maxLength": 64
@@ -251299,6 +251301,11 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 64
+                  },
+                  "jobId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
                   }
                 },
                 "required": [
@@ -251321,7 +251328,8 @@
                   "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
                   "scope": "pass"
                 },
-                "enrollmentId": "0193a1b2-7c00-7000-8000-d2eb0dbc7382"
+                "enrollmentId": "0193a1b2-7c00-7000-8000-d2eb0dbc7382",
+                "jobId": "0193a1b2-7c00-7000-8000-000000000063"
               }
             }
           }
@@ -253465,6 +253473,150 @@
           "TAG_USE_MISMATCH",
           "TAG_WRITE_BUSY",
           "TAG_WRITE_EXPIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/scan/tag-jobs/{id}/keyings": {
+      "post": {
+        "summary": "Start keying a blank tag for the tag job",
+        "tags": [
+          "scan"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "idem": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 100
+                  },
+                  "uid": {
+                    "type": "string",
+                    "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{16}|[0-9a-fA-F]{20})$"
+                  },
+                  "version": {
+                    "type": "string",
+                    "minLength": 56,
+                    "maxLength": 56,
+                    "pattern": "^(?:[0-9a-fA-F]{2})+$"
+                  },
+                  "sig": {
+                    "type": "string",
+                    "minLength": 112,
+                    "maxLength": 112,
+                    "pattern": "^(?:[0-9a-fA-F]{2})+$"
+                  },
+                  "transport": {
+                    "type": "string",
+                    "enum": [
+                      "builtin",
+                      "usb"
+                    ]
+                  }
+                },
+                "required": [
+                  "idem",
+                  "uid",
+                  "version",
+                  "sig",
+                  "transport"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "idem": "keying-0001",
+                "uid": "04A3B2C1D5E680",
+                "version": "04040404040404040404040404040404040404040404040404040404",
+                "sig": "abababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+                "transport": "builtin"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "holdId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "expiresAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "holdId",
+                    "expiresAt"
+                  ]
+                },
+                "example": {
+                  "holdId": "0193a1b2-7c00-7000-8000-2174f056ff9f",
+                  "expiresAt": 1798790399999
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanTagJobsByIdKeyings",
+        "x-sdk": {
+          "resource": "terminal.tagJobs",
+          "method": "startKeying",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "INVALID_API_KEY",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "SCANNER_NOT_FOUND",
+          "SCANNER_UNAUTHENTICATED",
+          "TAG_JOB_ENDED",
+          "TAG_JOB_MISMATCH",
+          "TAG_JOB_NOT_FOUND",
+          "TAG_JOB_TAG_RETRIES",
+          "TAG_KEY_CAP_REACHED",
+          "TAG_PROGRAM_FAILED",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -300901,6 +301053,7 @@
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "KEYSET_NOT_FOUND",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
@@ -300914,9 +301067,12 @@
           "TAGS_OFF",
           "TAG_ASSURANCE_LOW",
           "TAG_DEVICE_BUSY",
+          "TAG_DEVICE_CANNOT_KEY",
           "TAG_DEVICE_UNREACHABLE",
           "TAG_JOB_NOT_FOUND",
+          "TAG_KEYSET_REQUIRED",
           "TAG_KEY_LIMITED",
+          "TAG_KEY_LIVE_ONLY",
           "TAG_LOCK_FORBIDDEN",
           "TAG_NOT_FOUND",
           "TAG_NO_ACCOUNT",
@@ -303572,7 +303728,8 @@
                   "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
                   "scope": "pass"
                 },
-                "enrollmentId": "0193a1b2-7c00-7000-8000-3e21df22d87d"
+                "enrollmentId": "0193a1b2-7c00-7000-8000-3e21df22d87d",
+                "jobId": "0193a1b2-7c00-7000-8000-000000000063"
               }
             }
           }

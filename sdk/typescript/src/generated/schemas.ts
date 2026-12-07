@@ -5729,19 +5729,18 @@ export type NfcKeysetsCreateParams = {
   name: string;
   diversify?: boolean;
   confirmShared?: true;
-  pageKeying?: boolean;
   generate: true;
 } | {
   name: string;
   diversify?: boolean;
   confirmShared?: true;
-  pageKeying?: boolean;
   metaKey: string;
   fileKey: string;
 } | {
   name: string;
   perTag: true;
   metaKey: string;
+  pageKeying?: boolean;
 };
 
 export type NfcKeysetsCreateResponse = {
@@ -6142,6 +6141,7 @@ export type NfcTagProgramsCompleteParams = {
     scope: "pass" | "user";
   };
   enrollmentId?: string;
+  jobId?: string;
 };
 
 export type NfcTagProgramsCompleteResponse = {

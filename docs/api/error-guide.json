@@ -3239,6 +3239,24 @@
     "fix": "Start a new job with POST /api/v1/nfc/tag-jobs.",
     "retryable": false
   },
+  "TAG_DEVICE_CANNOT_KEY": {
+    "title": "Device cannot key tags",
+    "when": "The device is not on an app version that keys TrueTags.",
+    "fix": "Update the app on the device, or pick another device.",
+    "retryable": false
+  },
+  "TAG_KEYSET_REQUIRED": {
+    "title": "Keyset required",
+    "when": "A key job names no keyset, or one that is not reserved for keying through the page.",
+    "fix": "Send a keysetId of a per-tag keyset created with pageKeying.",
+    "retryable": false
+  },
+  "TAG_KEY_LIVE_ONLY": {
+    "title": "Keying is live only",
+    "when": "A key job was requested in test mode.",
+    "fix": "Create the job in live mode.",
+    "retryable": false
+  },
   "TAG_JOB_NOT_FOUND": {
     "title": "Tag job not found",
     "when": "No tag job with that id exists in this organization and mode.",
