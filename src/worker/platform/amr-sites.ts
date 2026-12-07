@@ -83,7 +83,7 @@ export const AMR_SITES: Record<string, { class: AmrSiteClass; why: string }> = {
   },
   'src/worker/modules/auth/repo-sessions.ts': {
     class: 'refuse',
-    why: 'per-method revocation never touches org_sso',
+    why: 'per-method revocation never touches org_sso; the org revoke names it with the scope',
   },
   'src/worker/modules/auth/repo.ts': { class: 'refuse', why: 'primary email proof' },
   'src/worker/modules/auth/session-refusal.ts': { class: 'refuse', why: 'break-glass reason only' },

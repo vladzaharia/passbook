@@ -5,10 +5,13 @@
     ],
     "src/worker/modules/auth/repo-sessions.ts": [
       "nfc_tag_jobs:95c103dc03f9",
+      "scan_staff:00a3335b4ffd",
       "scan_staff:55102f65ada7",
+      "scanners:17d247bacb78",
       "scanners:93772cb988c6",
       "sessions:52e6852de8c6",
       "sessions:70917955b048",
+      "sessions:7923a83273e4",
       "sessions:b0a06a56c10d",
       "sessions:d0c2564ed9b5",
       "sessions:d1f3be895ab6",
