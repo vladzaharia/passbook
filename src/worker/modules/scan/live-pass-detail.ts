@@ -54,6 +54,7 @@ export async function passDetail(
     : [];
   const photoRoles = ROLES.filter((r) =>
     photoPolicyForResolved(
+      ctx,
       sourceActor(actor, r),
       candidate,
       found.template,

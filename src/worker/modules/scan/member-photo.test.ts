@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
 import type { PassJson } from '../../../passkit/types.ts';
 import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
@@ -8,7 +8,12 @@ import { deleteMemberPhoto, putMemberPhoto } from '../passes/member-photo.ts';
 import { makePng } from '../templates/package/fixtures.ts';
 import { replaceCallbackKeysetForTest } from '../wallet-providers/callbacks-test-fixtures.ts';
 import { assetActorFor } from './asset-test-fixtures.ts';
-import { knownPhotoUrl, photoGrantUrl, scannerPassActive } from './member-photo.ts';
+import {
+  knownPhotoUrl,
+  photoGrantUrl,
+  photoPolicyAllowed,
+  scannerPassActive,
+} from './member-photo.ts';
 import { scanPhotoUrl } from './member-photo-url-test-fixtures.ts';
 import { candidateById } from './repo-lookup.ts';
 import { codeOf, key, type ScanKit, setupScanKit } from './test-kit.ts';
@@ -112,6 +117,36 @@ describe('scanner member photos', () => {
     );
     const scanner = await kit.scanner({ templateIds: [restricted] });
     expect((await read(scanner.headers, codeOf(pass))).display?.identity.photo).toBeNull();
+  });
+
+  it('logs a code when the stored screen trims at the photo policy', async () => {
+    const odd = await kit.scanTemplate('Odd photo role', {
+      actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in' }],
+      display: { v: 1, photo: { minRole: 'wizard' }, header: {} },
+    });
+    const pass = await kit.scanPass(odd);
+    await putMemberPhoto(
+      kit.ctx,
+      { type: 'system', id: null },
+      pass.id,
+      { png, includeInPass: false },
+      null,
+    );
+    const scanner = await kit.scanner({ templateIds: [odd] });
+    const actor = await assetActorFor(kit, scanner);
+    const candidate = await candidateById(kit.env.DB, kit.org.id, pass.id);
+    if (!candidate) throw new Error('Missing pass fixture.');
+    const warn = vi.spyOn(kit.ctx.log, 'warn');
+    expect(await photoPolicyAllowed(kit.ctx, actor, candidate)).toBe(false);
+    expect(await scanPhotoUrl(kit.ctx, actor, pass.id)).toBeNull();
+    expect(warn).toHaveBeenCalledWith(
+      'scan.display_unreadable',
+      expect.objectContaining({ code: 'SCAN_DISPLAY_TRIMMED' }),
+    );
+    expect(
+      warn.mock.calls.filter((c) => c[0] === 'scan.display_unreadable').length,
+    ).toBeGreaterThan(1);
+    warn.mockRestore();
   });
 
   it('requires valid wallet state and an exact connection-generation shape', async () => {
