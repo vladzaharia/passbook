@@ -48,6 +48,8 @@ const attachmentSchema = z
     mode: ModeSchema,
     scannerId: IdSchema,
     role: z.enum(['customer', 'monitor', 'device']),
+    /** The customer view level the screen said in its hello; absent is 1. */
+    level: z.number().int().min(1).max(9).optional(),
     tokenHash: z.union([z.literal(''), hex]),
     scannerCsrfProof: proof.nullable(),
     credentialKeysetCommitment: hex,

@@ -34,6 +34,8 @@ export interface LiveAttachment extends LiveAttachmentTenant {
   scannerId: string;
   /** `device`: the control socket of a scan-role device, which carries no rows. */
   role: 'customer' | 'monitor' | 'device';
+  /** The customer view level the screen said in its hello (`LiveHelloQuerySchema`); absent is 1. */
+  level?: number;
   tokenHash: string;
   /** The original scanner proof; null is an explicit unpaired-admin credential. */
   scannerCsrfProof: string | null;

@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-06",
+  "changes": [
+    {
+      "key": "GET /api/v1/scan/live optional parameter query:level added",
+      "class": "additive",
+      "operationId": "scan.getScanLive",
+      "op": "GET /api/v1/scan/live",
+      "change": "optional parameter query:level added",
+      "note": "The customer view level the screen draws; level 2 adds hold, partial, direction, progress, until and the LiveCode cue."
+    }
+  ]
+}

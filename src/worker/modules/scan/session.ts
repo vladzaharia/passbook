@@ -38,6 +38,7 @@ import {
   cloneObservedScanActor,
   observedScanningSession,
 } from './scanning-workspace-observation.ts';
+import { screenInfoOf } from './screen-info.ts';
 import { FORMATS, templatesOf } from './session-templates.ts';
 import { assuranceOf, cameraDefaultOf } from './staff-binding.ts';
 
@@ -152,7 +153,7 @@ async function sessionFor(
     typeOf(actor.scanner.deviceRole, observedScanningSession(actor)?.device.surface) === 'operator'
       ? linkedScannersStmt(db, actor.orgId, actor.mode, actor.scanner.id)
       : null;
-  const [results, undoWindow, nfcOn] = await Promise.all([
+  const [results, undoWindow, nfcOn, screenInfo] = await Promise.all([
     db.batch([
       scanAuthorizedStmt(db, countAuthority.at(now)),
       orgNameStmt(db, actor.orgId),
@@ -164,6 +165,8 @@ async function sessionFor(
     ]),
     undoWindowMinutes(ctx),
     entitledIn(ctx, actor.orgId, 'nfc', actor.mode, 'basic'),
+    // Screens only: a staff device's read keeps its two trips.
+    screen && scopedTemplates !== null ? screenInfoOf(ctx, sourceActor) : undefined,
   ]);
   if ((results[0]?.results?.[0] as { authorized?: number } | undefined)?.authorized !== 1)
     throw await authorityLost(ctx, sourceActor);
@@ -278,6 +281,7 @@ async function sessionFor(
         }
       : null,
     templates,
+    ...(screenInfo ? { screenInfo } : {}),
     formats,
     staff: actor.staff
       ? {

@@ -71,6 +71,22 @@ describe('KioskConfig.screen', () => {
     expect(config.screen?.passes).toHaveLength(1);
   });
 
+  it('marks LiveCode only when a rolling template accepts the live kind', async () => {
+    const rolling = await kit.scanTemplate('Rolling', { ...SCAN, rolling: { interval: 300 } });
+    const typedOnly = await kit.scanTemplate('Typed only', {
+      ...SCAN,
+      rolling: { interval: 300 },
+      acceptedCodes: ['typed'],
+    });
+    const mark = async (id: string) => {
+      const k = await pairKiosk(kit, id);
+      return (await configOf(k.headers)).config.screen?.liveCodeMark;
+    };
+    expect(await mark(rolling)).toBe(true);
+    expect(await mark(typedOnly)).toBe(false);
+    expect(await mark(templateId)).toBe(false);
+  });
+
   it('leads with the forms and carries the pass looks, with no template id', async () => {
     const k = await pairKiosk(kit, templateId);
     await beat(k.headers);

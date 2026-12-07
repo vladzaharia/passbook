@@ -33,6 +33,8 @@ register(
     summary: 'Live screen connection or catch-up',
     query: z.object({
       after: z.string().max(64).optional(),
+      /** The customer view level the screen draws (`CUSTOMER_VIEW_LEVEL`); absent is 1. */
+      level: z.coerce.number().int().min(1).max(9).optional(),
       /** `device`: a scan-role device's control socket (tag requests, overrides); no rows. */
       as: z.enum(['screen', 'device']).optional(),
     }),
@@ -49,8 +51,8 @@ register(
     )
       throw new ForbiddenError('The scanner credential changed.', 'SCAN_CREDENTIAL_CHANGED');
     actor.credentialKeysetCommitment = keyset;
-    const { after, as } = c.req.valid('query');
-    const attachment = liveAttachment(ctx, actor, as ?? 'screen');
+    const { after, as, level } = c.req.valid('query');
+    const attachment = liveAttachment(ctx, actor, as ?? 'screen', level);
     const hub = scanHub(ctx, actor.orgId, actor.mode);
     if (c.req.header('upgrade')?.toLowerCase() === 'websocket') {
       if (c.req.header('origin') !== new URL(c.req.url).origin)

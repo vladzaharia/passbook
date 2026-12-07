@@ -13,6 +13,21 @@ import { foundOf } from './resolve.ts';
 
 const ROLES: readonly ScanRole[] = ['door', 'desk', 'manager'];
 
+/** The template's own words, set apart from their glyphs and subs; absent when it sets none. */
+function verdictWordsOf(
+  verdict:
+    | { in?: { word?: string }; out?: { word?: string }; value?: { word?: string } }
+    | undefined,
+): LiveRingRow['verdict'] {
+  if (!verdict) return undefined;
+  const words = {
+    ...(verdict.in?.word ? { in: verdict.in.word } : {}),
+    ...(verdict.out?.word ? { out: verdict.out.word } : {}),
+    ...(verdict.value?.word ? { value: verdict.value.word } : {}),
+  };
+  return Object.keys(words).length ? words : undefined;
+}
+
 /**
  * The pass facts a live row discloses, taken from the candidate the scan evaluated: the holder name
  * (as the source screen showed it), the roles that would read the same name, the roles a photo is
@@ -27,7 +42,7 @@ export async function passDetail(
 ): Promise<
   | (Pick<
       LiveRingRow,
-      'templateId' | 'gen' | 'release' | 'validUntil' | 'holderRoles' | 'photoRoles'
+      'templateId' | 'gen' | 'release' | 'validUntil' | 'holderRoles' | 'photoRoles' | 'verdict'
     > & {
       holder: string | null;
       actions: readonly ResolvedScanAction[];
@@ -73,6 +88,7 @@ export async function passDetail(
     holder: title ? title.slice(0, 40) : null,
     holderRoles,
     photoRoles,
+    verdict: verdictWordsOf(found.scan.display?.customer?.verdict),
     actions: found.scan.actions,
     stampsInput: found.template.manifest.stamps?.input ?? null,
   };

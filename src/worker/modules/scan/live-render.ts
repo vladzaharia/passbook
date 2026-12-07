@@ -1,6 +1,5 @@
 import {
   type CustomerViewOptions,
-  okHeadline,
   renderCustomerView,
 } from '../../../passkit/template/scan-display/customer.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
@@ -13,6 +12,7 @@ import { isCustomerRole } from '../../../shared/scan-roles.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { LiveRecipient } from './live-auth.ts';
 import { initialsOf } from './live-initials.ts';
+import { bandWord, forLevel, isHold, levelTwoOf } from './live-level2.ts';
 import { identityOf, isPublicMonitor, publicMonitorRow } from './live-render-audience.ts';
 import { type LiveRingRow, livePhotoUrl, redactedRow } from './live-ring.ts';
 import { liveRowsStmt } from './repo-live-render.ts';
@@ -71,11 +71,12 @@ function customerView(
   recipient: LiveRecipient,
   entry: LiveRingRow,
   visible: boolean,
-  screen: { screen: 'ok' | 'review'; say: CustomerSay } | { screen: 'ready' | 'see_desk' },
+  screen: { screen: 'ok' | 'review'; say: CustomerSay } | { screen: 'ready' | 'see_desk' | 'hold' },
 ): ScanCustomerView {
   const { row } = entry;
   const settings = recipient.customer;
-  const named = visible && screen.screen !== 'see_desk' && row.holder ? row.holder : null;
+  const refusal = screen.screen === 'see_desk' || screen.screen === 'hold';
+  const named = visible && !refusal && row.holder ? row.holder : null;
   const common = {
     ref: row.id,
     at: row.at,
@@ -85,7 +86,7 @@ function customerView(
     timeZone: recipient.actor.timeZone,
     now: row.at,
     ...(settings.greet === undefined ? {} : { greet: settings.greet }),
-    ...(settings.refusedLine === undefined ? {} : { refusedLine: settings.refusedLine }),
+    refusedLine: bandWord(recipient, entry, visible, 'desk'),
   };
   const options: CustomerViewOptions =
     'say' in screen
@@ -96,19 +97,29 @@ function customerView(
           sub: screen.say.sub,
           ...(screen.say.figure ? { figure: screen.say.figure } : {}),
         }
-      : { ...common, screen: screen.screen };
-  const view = renderCustomerView(
+      : { ...common, screen: screen.screen === 'hold' ? 'see_desk' : screen.screen };
+  const drawn = renderCustomerView(
     named ? { v: 1, header: {}, holder: '{{pass.title}}' } : null,
     named ? { pass: { title: named, templateName: '' } } : {},
     options,
   );
-  const extras = visible && entry.customer && screen.screen !== 'see_desk' ? entry.customer : null;
+  // A hold is the refusal's body with its own word: the desk decides, nothing else shows.
+  const view: ScanCustomerView =
+    screen.screen === 'hold'
+      ? {
+          ...drawn,
+          screen: 'hold',
+          band: { headline: bandWord(recipient, entry, visible, 'hold'), sub: null },
+        }
+      : drawn;
+  const extras = visible && entry.customer && !refusal ? entry.customer : null;
   const checked = ScanCustomerViewSchema.safeParse({
     ...view,
     ...extras,
+    ...levelTwoOf(recipient, entry, visible, screen.screen),
     ...(settings.welcome ? { welcome: settings.welcome } : {}),
   });
-  return checked.success ? checked.data : view;
+  return forLevel(recipient, checked.success ? checked.data : view);
 }
 
 /** The receipt as this screen may show it: the headline always, the balance line only while the session shows amounts. */
@@ -134,12 +145,12 @@ function customerRow(
           screen: 'ok',
           // The receipt names the value, so it rides a visible pass like the doc-named panel.
           say: receiptSay(recipient, visible ? entry.receipt : null) ?? {
-            headline: okHeadline({ direction: row.direction }),
+            headline: bandWord(recipient, entry, visible, row.direction === 'out' ? 'out' : 'in'),
             sub: null,
           },
         })
       : customerView(recipient, entry, visible, {
-          screen: row.kind === 'ready' ? 'ready' : 'see_desk',
+          screen: row.kind === 'ready' ? 'ready' : isHold(recipient, row) ? 'hold' : 'see_desk',
         });
   return { ...base, ...(row.replaces ? { replaces: row.replaces } : {}), customer: view };
 }
