@@ -2402,6 +2402,11 @@ export type ScanZonesRestoreResult = ScanZonesRestoreResponse;
 /** Request body of `terminal.act`. */
 export type TerminalActBody = TerminalActParams;
 
+/** Query of `terminal.act`. */
+export type TerminalActQuery = {
+  level?: number;
+};
+
 /** Response of `terminal.act`. */
 export type TerminalActResult = ScanOutcome;
 

@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { first, run } from '../../platform/db.ts';
 import { liveRecipient } from './live-auth.ts';
 import { liveCodeCue, untilOf } from './live-level2.ts';
-import { liveRowFor } from './live-render.ts';
+import { liveRowFor, liveRowsFor } from './live-render.ts';
 import { type SessionLiveFixtures, sessionLiveFixtures } from './session-live-test-fixtures.ts';
 
 let fixtures: SessionLiveFixtures;
@@ -121,6 +121,31 @@ describe('customer view level 2 on the live path', () => {
       (await liveRowFor(kit.ctx, s.at(2), await s.entry({ kind: 'refused' })))?.customer?.band
         .headline,
     ).toBe('Ask us');
+  });
+});
+
+describe('a catch-up replay of a customer verdict', () => {
+  it('sends a row older than the longest hold without its customer body, and a fresh one with it', async () => {
+    const { kit } = fixtures;
+    const pass = await livePass('Replay stale');
+    const s = await screenIn('Replay stale');
+    const base = await s.entry({ passId: pass.id });
+    const now = kit.clock.now();
+    const aged = (ms: number) => ({ ...base, row: { ...base.row, at: now - ms } });
+    const stale = aged(9_000);
+    const fresh = aged(1_000);
+    const recipient = s.at(2);
+
+    const [replayedStale] = await liveRowsFor(kit.ctx, recipient, [stale], { replay: true });
+    expect(replayedStale).toBeDefined();
+    expect(replayedStale).not.toHaveProperty('customer');
+    expect(replayedStale?.holder).toBeNull();
+
+    const [replayedFresh] = await liveRowsFor(kit.ctx, recipient, [fresh], { replay: true });
+    expect(replayedFresh?.customer?.screen).toBe('ok');
+
+    const [live] = await liveRowsFor(kit.ctx, recipient, [stale]);
+    expect(live?.customer?.screen).toBe('ok');
   });
 });
 

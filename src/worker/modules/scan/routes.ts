@@ -18,6 +18,7 @@ import { scanActorOf } from './guard.ts';
 import { retryOnStaleGuard } from './guard-retry.ts';
 import { liveReadyId, publishScan } from './live.ts';
 import { withParentHint } from './occupancy/parent-hint.ts';
+import { ActLevelQuerySchema, outcomeCustomer } from './outcome-customer.ts';
 import { assertPickAllowed } from './pick-lookup.ts';
 import { forcedLiveCodeRefusal, livecodeCaseOf, withLiveCodeFact } from './practice-livecode.ts';
 import { resolveOutcome } from './resolve-outcome.ts';
@@ -158,6 +159,7 @@ register(
     method: 'post',
     path: '/actions',
     summary: 'Scan and act',
+    query: ActLevelQuerySchema,
     body: ScanActRequestSchema,
     response: ScanOutcomeSchema,
   },
@@ -190,12 +192,19 @@ register(
         );
       // The door asks which bundle only for a pass that is in one (read with the pass, no extra trip).
       const shown = evaluatedSnapshot?.inBundle ? { ...outcome, inBundle: true } : outcome;
-      return c.json(
-        withLiveCodeFact(
-          lc,
-          await withParentHint(ctx.env.DB, actor.orgId, personAct(c, req, shown)),
-        ),
+      const answer = withLiveCodeFact(
+        lc,
+        await withParentHint(ctx.env.DB, actor.orgId, personAct(c, req, shown)),
       );
+      // A staff device with a screen draws its own outer screen from this body (no extra read).
+      const customer = await outcomeCustomer(
+        ctx,
+        actor,
+        answer,
+        liveMethod(input) !== 'manual' || 'code' in input,
+        c.req.valid('query').level,
+      );
+      return c.json(customer ? { ...answer, customer } : answer);
     }),
 );
 

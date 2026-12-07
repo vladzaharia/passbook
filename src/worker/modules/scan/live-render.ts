@@ -12,7 +12,14 @@ import { isCustomerRole } from '../../../shared/scan-roles.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { LiveRecipient } from './live-auth.ts';
 import { initialsOf } from './live-initials.ts';
-import { bandWord, forLevel, isHold, levelTwoOf } from './live-level2.ts';
+import {
+  bandWord,
+  type CustomerAudience,
+  forLevel,
+  isHold,
+  levelTwoOf,
+  longestHoldMs,
+} from './live-level2.ts';
 import { identityOf, isPublicMonitor, publicMonitorRow } from './live-render-audience.ts';
 import { type LiveRingRow, livePhotoUrl, redactedRow } from './live-ring.ts';
 import { liveRowsStmt } from './repo-live-render.ts';
@@ -68,7 +75,7 @@ export interface CustomerSay {
  * only a visible pass. No reason, staff, photo, pass id, count or other holder.
  */
 function customerView(
-  recipient: LiveRecipient,
+  recipient: CustomerAudience,
   entry: LiveRingRow,
   visible: boolean,
   screen: { screen: 'ok' | 'review'; say: CustomerSay } | { screen: 'ready' | 'see_desk' | 'hold' },
@@ -123,15 +130,18 @@ function customerView(
 }
 
 /** The receipt as this screen may show it: the headline always, the balance line only while the session shows amounts. */
-function receiptSay(recipient: LiveRecipient, receipt: LiveRingRow['receipt']): CustomerSay | null {
+function receiptSay(
+  recipient: CustomerAudience,
+  receipt: LiveRingRow['receipt'],
+): CustomerSay | null {
   if (!receipt) return null;
   const hide = receipt.balance && recipient.customer.showDraft === false;
   return { headline: receipt.headline, sub: hide ? null : receipt.sub };
 }
 
 /** The body a customer screen draws for a ring row; null when the session hides it. */
-function customerRow(
-  recipient: LiveRecipient,
+export function customerRow(
+  recipient: CustomerAudience,
   entry: LiveRingRow,
   visible: boolean,
 ): ScanLiveRow | null {
@@ -243,6 +253,8 @@ export async function liveRowsFor(
   ctx: ServiceContext,
   recipient: LiveRecipient,
   inputs: readonly LiveRingRow[],
+  /** A catch-up replay: a customer verdict past its longest hold goes out as its redacted row, so no screen draws it. */
+  options: { replay?: boolean } = {},
 ): Promise<ScanLiveRow[]> {
   const actor = recipient.actor;
   const customer = isCustomerRole(actor.scanner?.deviceRole);
@@ -263,7 +275,11 @@ export async function liveRowsFor(
     if (!flag || (customer && now - entry.row.at > CUSTOMER_WINDOW_MS)) return;
     const live = isLive(entry, flag, now);
     if (customer) {
-      const body = customerRow(recipient, entry, live);
+      const stale =
+        options.replay &&
+        entry.row.kind !== 'ready' &&
+        now - entry.row.at > longestHoldMs(recipient);
+      const body = stale ? redactedRow(entry.row, true) : customerRow(recipient, entry, live);
       if (body) out.push(body);
       return;
     }

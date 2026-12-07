@@ -8,6 +8,14 @@
       "op": "GET /api/v1/scan/live",
       "change": "optional parameter query:level added",
       "note": "The customer view level the screen draws; level 2 adds hold, partial, direction, progress, until and the LiveCode cue."
+    },
+    {
+      "key": "POST /api/v1/scan/actions optional parameter query:level added",
+      "class": "additive",
+      "operationId": "scan.postScanActions",
+      "op": "POST /api/v1/scan/actions",
+      "change": "optional parameter query:level added",
+      "note": "The customer view level the device's own screen draws; a staff device with a screen gets the outcome's customer body at that level."
     }
   ]
 }

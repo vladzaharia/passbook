@@ -149,7 +149,7 @@ export class ScanHub extends DurableObject<AppEnv> {
       return { rows: [], cursor, welcome: recipient.customer.welcome };
     const index = after ? ring.findIndex((r) => r.row.id === after) : -1;
     const unseen = ring.slice(index + 1);
-    const rows = await liveRowsFor(ctx, recipient, unseen);
+    const rows = await liveRowsFor(ctx, recipient, unseen, { replay: true });
     const places = await livePlaces(
       ctx,
       recipient,

@@ -281970,6 +281970,20 @@
         "tags": [
           "scan"
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9,
+              "description": "The customer view level the device screen draws; absent is 1."
+            },
+            "required": false,
+            "description": "The customer view level the device screen draws; absent is 1.",
+            "name": "level",
+            "in": "query"
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {

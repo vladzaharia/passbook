@@ -29252,6 +29252,10 @@ type TerminalActParamsScope struct {
 	TimeZone    string   `json:"timeZone"`
 }
 
+type TerminalActQuery struct {
+	Level *int64 `json:"level,omitempty"`
+}
+
 type TerminalActResult = ScanOutcome
 
 type TerminalIdentifyBody = TerminalIdentifyParams

@@ -5,10 +5,16 @@ import {
   type ScanCustomerView,
 } from '../../../shared/contracts/scan-customer.ts';
 import { CUSTOMER_COPY } from '../../../shared/copy/scan-customer.ts';
+import { customerDisplayDefaults } from '../../../shared/scan-screen-defaults.ts';
 import { DEFAULT_TIME_ZONE } from '../../../shared/time-zone.ts';
 import type { LiveRecipient } from './live-auth.ts';
 import type { LiveRingRow } from './live-ring.ts';
 import { type BandSlot, resolveVerdict, type VerdictLayers } from './verdict-resolve.ts';
+
+/** What a customer view reads of its screen: the acting actor's settings, the session's words and the level the client draws. */
+export type CustomerAudience = Pick<LiveRecipient, 'actor' | 'customer'> & {
+  attachment: Pick<LiveRecipient['attachment'], 'level'>;
+};
 
 /** Heads-up reasons a staff member decides at the desk (already in, re-entry): they read as `hold`, not as a refusal. */
 const HOLD_REASONS: readonly string[] = ['already_done', 'still_inside'];
@@ -20,15 +26,22 @@ const HOLD_REASONS: readonly string[] = ['already_done', 'still_inside'];
 export const liveCodeCue = (liveCode: LiveCodeOutcome | undefined): { liveCode?: true } =>
   liveCode === 'verified' ? { liveCode: true } : {};
 
+/** The longest a verdict stays up on this screen: its `dwell` words over the defaults, whichever is longer. Past it a replayed row has nothing left to say. */
+export function longestHoldMs(recipient: CustomerAudience): number {
+  const { dwell } = customerDisplayDefaults();
+  const own = recipient.actor.settings.display?.customer?.dwell;
+  return Math.max(own?.okMs ?? dwell.okMs ?? 0, own?.seeDeskMs ?? dwell.seeDeskMs ?? 0);
+}
+
 /** A level 1 screen has no `hold`: it keeps the refusal's body and word, so no reason reaches an old client. */
-export const isHold = (recipient: LiveRecipient, row: LiveRingRow['row']): boolean =>
+export const isHold = (recipient: CustomerAudience, row: LiveRingRow['row']): boolean =>
   (recipient.attachment.level ?? 1) >= 2 &&
   row.kind === 'heads_up' &&
   row.reason != null &&
   HOLD_REASONS.includes(row.reason);
 
 /** The first name the band may greet, only for a pass the screen is still allowed to name. */
-function firstNameOf(recipient: LiveRecipient, entry: LiveRingRow, visible: boolean) {
+function firstNameOf(recipient: CustomerAudience, entry: LiveRingRow, visible: boolean) {
   const full = entry.row.holder;
   if (!visible || recipient.customer.greet === false || !full || !plausibleName(full, 3))
     return null;
@@ -37,7 +50,7 @@ function firstNameOf(recipient: LiveRecipient, entry: LiveRingRow, visible: bool
 
 /** The words this screen resolves from: the pass's template (only while visible), the device, the session. */
 export function verdictLayersOf(
-  recipient: LiveRecipient,
+  recipient: CustomerAudience,
   entry: LiveRingRow,
   visible: boolean,
 ): VerdictLayers {
@@ -50,7 +63,7 @@ export function verdictLayersOf(
 
 /** The word the band says for a state. */
 export function bandWord(
-  recipient: LiveRecipient,
+  recipient: CustomerAudience,
   entry: LiveRingRow,
   visible: boolean,
   slot: BandSlot,
@@ -85,7 +98,7 @@ export function untilOf(validUntil: number | null, at: number, timeZone: string)
  * a refusal carries none; `liveCode` is only a verified outcome's.
  */
 export function levelTwoOf(
-  recipient: LiveRecipient,
+  recipient: CustomerAudience,
   entry: LiveRingRow,
   visible: boolean,
   screen: ScanCustomerView['screen'],
@@ -104,6 +117,6 @@ export function levelTwoOf(
 }
 
 /** The body for the level the screen said in its hello: absent is 1, which drops every level-2 key. */
-export function forLevel(recipient: LiveRecipient, view: ScanCustomerView): ScanCustomerView {
+export function forLevel(recipient: CustomerAudience, view: ScanCustomerView): ScanCustomerView {
   return downgradeCustomerView(view, recipient.attachment.level);
 }
