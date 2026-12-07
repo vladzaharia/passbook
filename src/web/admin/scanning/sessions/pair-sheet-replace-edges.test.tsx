@@ -186,8 +186,7 @@ describe('Add scanner replacing: errors', () => {
 });
 
 describe('Add scanner: a code redeemed just before it is dropped', () => {
-  // Quarantined: fails under CI coverage load ('1 paired' never renders), #1362.
-  it.skip('keeps the device when a pick follows the redeem', async () => {
+  it('keeps the device when a pick follows the redeem', async () => {
     const srv = rig(paired());
     const sheet = await open(srv);
     // The code is on screen only once the sheet holds it; before that a pick or Close cannot drop it.
