@@ -138,7 +138,7 @@ export async function commitValue(i: ValueInput): Promise<ScanOutcome> {
         ),
         ...dailyLimit(),
       ],
-      tables: VALUE_TABLES,
+      tables: [...VALUE_TABLES, ...(req.onWinTables ?? [])],
       codes: CODES,
     });
   const planBatch = async (

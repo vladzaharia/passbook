@@ -30,6 +30,7 @@ import {
   reserveKioskBadgeReadBudget,
   reserveKioskPinStepBudget,
 } from '../scan/kiosk-badge-budget.ts';
+import { approvalGrantLive } from '../scan/repo-badge-approval.ts';
 import { auditApprovalRefused, limitBadgeReads } from '../scan/staff-badge-refusals.ts';
 import { challengeInvalid, commitOfChallenge } from '../scan/staff-badge-sign-in.ts';
 import { requireSignIn } from '../scan/staff-session.ts';
@@ -278,29 +279,28 @@ async function redeemStep(
       refusalScanId: refusal.id,
     },
   };
-  let admitted = false;
+  let admit: Awaited<ReturnType<typeof admitPass>> = { ok: false, reason: null };
   try {
-    admitted = await admitPass(
+    admit = await admitPass(
       ctx,
       approver,
       refusal.passId,
       refusal.id,
-      (g, _scanId, won) => {
-        // The refusal must still be the kiosk's newest scan when the admit commits.
-        // Newer is (at, id), the order lastRefusalOf reads the kiosk's newest scan in.
-        won.push(noNewerKioskScan(scanner.id, refusal));
-        // The grant is spent in this batch: a refused admit commits nothing and leaves it usable.
-        won.push(spendApprovalGrant(g, row, refusal, ctx.clock.now()));
+      (g, scanId, won) => {
+        // The grant is spent in this batch, only if this scan holds the gate: a loss leaves it usable.
+        won.push(spendApprovalGrant(g, row, refusal, ctx.clock.now(), scanId));
         grantedAudit(g, ctx, audit, won);
       },
       ['scan_badge_challenges'],
+      // The gate waits for the grant to be live and the refusal to be the kiosk's newest scan (at, id).
+      [approvalGrantLive(row, refusal, ctx.clock.now()), noNewerKioskScan(scanner.id, refusal)],
     );
   } finally {
-    if (!admitted) await refundKioskBudget(ctx, actor, scanner, refund);
+    if (!admit.ok) await refundKioskBudget(ctx, actor, scanner, refund);
   }
-  if (!admitted) {
+  if (!admit.ok) {
     await auditApprovalRefused(ctx, actor, {
-      code: 'KIOSK_OVERRIDE_ENTRY_RULE',
+      code: admit.reason ?? 'KIOSK_OVERRIDE_ENTRY_RULE',
       cause: 'admit_refused',
     });
     return SEE_DESK;

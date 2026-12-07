@@ -1,8 +1,7 @@
 import { BADGE_LIMITS } from '../../../shared/contracts/scan-badges.ts';
 import { LAST_REFUSAL_FRESH_MS } from '../../../shared/kiosk-refusal.ts';
 import type { Grant } from '../../platform/authority.ts';
-import { type GrantCond, tenantSql } from '../../platform/authority-cond.ts';
-import { writePart } from '../../platform/authority-include.ts';
+import type { GrantCond } from '../../platform/authority-cond.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { LastRefusal } from '../kiosk/repo-staff-menu.ts';
@@ -11,6 +10,7 @@ import type { ScanActor } from './actor.ts';
 import { type BadgeLevelPolicy, checkLevel, pinNeeded } from './badge-level.ts';
 import type { ResolvedBadge } from './badge-resolve.ts';
 import { kioskFloor } from './kiosk-badge-budget.ts';
+import { approvalGrantSpent, spendApprovalGrantPart } from './repo-badge-approval.ts';
 import {
   type BadgeChallengeRow,
   consumeBadgeChallenge,
@@ -132,23 +132,6 @@ const consume = (
     requestHash: row.requestHash,
   });
 
-/**
- * Takes the grant that admits, exactly once. `refusal` is the kiosk's newest refusal now: a grant made
- * for any other scan, pass, reason or kiosk no longer matches its hash and is refused, as is one that is
- * used or expired or whose person changed since it was issued. Every miss is one error.
- */
-export async function takeApprovalGrant(
-  ctx: ServiceContext,
-  actor: ScanActor,
-  grant: string,
-  refusal: LastRefusal,
-): Promise<BadgeChallengeRow> {
-  const { row, scannerId } = await openGrant(ctx, actor, grant, refusal, 'redeem');
-  const taken = await consume(ctx, actor, scannerId, row);
-  if (!taken) throw challengeInvalid();
-  return taken;
-}
-
 /** The live grant for this refusal, left unspent: the admit's own batch spends it (`spendApprovalGrant`). */
 export async function peekApprovalGrant(
   ctx: ServiceContext,
@@ -160,49 +143,19 @@ export async function peekApprovalGrant(
 }
 
 /**
- * Spends the grant in the admit's own batch, under the conditions `consumeBadgeChallenge` holds it to,
- * and only while the refusal is still open and the kiosk's newest scan. Returns the condition the admit
- * must also meet: the grant is spent. A refused admit commits nothing, so the grant stays usable.
+ * Spends the grant in the admit's own batch, only while it is live, the refusal is still the kiosk's
+ * newest scan, and this scan holds the gate. Returns the condition the admit must also meet: the grant
+ * is spent. A refused admit commits nothing, so the grant stays usable.
  */
 export function spendApprovalGrant(
   g: Grant,
   row: BadgeChallengeRow,
   refusal: { id: string; at: number },
   now: number,
+  scanId: string,
 ): GrantCond {
-  g.include(
-    writePart(
-      `UPDATE scan_badge_challenges SET consumed_at = ?
-       WHERE id = ? AND org_id = {org} AND scanner_id = ? AND purpose = 'override'
-         AND consumed_at IS NULL AND expires_at > ?
-         AND staff_id IS ? AND request_hash IS ?
-         AND (staff_auth_epoch IS NULL
-              OR staff_auth_epoch = (SELECT s.auth_epoch FROM scan_staff s
-                WHERE s.id = scan_badge_challenges.staff_id AND s.org_id = {org}))
-         AND NOT EXISTS (SELECT 1 FROM scans o WHERE o.org_id = {org} AND o.override_of = ? AND o.outcome = 'ok')
-         AND NOT EXISTS (SELECT 1 FROM scans x WHERE x.org_id = {org} AND x.mode = {mode}
-           AND x.actor_key = ? AND x.state = 'done'
-           AND (x.at > ? OR (x.at = ? AND x.id > ?)))
-         AND {grant}`,
-      [
-        now,
-        row.id,
-        row.scannerId,
-        now,
-        row.staffId,
-        row.requestHash,
-        refusal.id,
-        `s:${row.scannerId}`,
-        refusal.at,
-        refusal.at,
-        refusal.id,
-      ],
-    ),
-  );
-  return tenantSql(
-    `EXISTS (SELECT 1 FROM scan_badge_challenges c WHERE c.id = ? AND c.org_id = {org} AND c.consumed_at = ?)`,
-    [row.id, now],
-  );
+  g.include(spendApprovalGrantPart(row, refusal, now, scanId));
+  return approvalGrantSpent(row, now, scanId);
 }
 
 /**

@@ -40,8 +40,11 @@ test.beforeAll(async ({ browser }) => {
 });
 
 test.afterAll(async () => {
-  await setBadgesEnabled(api, orgId, false).catch(() => undefined);
-  await api?.dispose();
+  try {
+    await setBadgesEnabled(api, orgId, false);
+  } finally {
+    await api?.dispose();
+  }
 });
 
 // Each test pairs its own kiosk: a paired kiosk is not reloaded (see 99-kiosk-staff.spec.ts).
@@ -89,7 +92,9 @@ test('Cancel on the review sheet admits nobody', async () => {
 
 test('a grant that ended before the tap says to scan the badge again and admits nobody', async () => {
   await reviewSheet();
-  d1(`UPDATE scan_badge_challenges SET created_at = 1, expires_at = 2 WHERE org_id = '${orgId}'`);
+  d1(
+    `UPDATE scan_badge_challenges SET created_at = 1, expires_at = 2 WHERE org_id = '${orgId}' AND scanner_id = '${deviceId}'`,
+  );
   await page.getByTestId('kiosk-approve-admit').click();
   await expect(page.getByTestId('kiosk-approve')).toContainText(A.stale);
   await expect(page.getByTestId('kiosk-approve-admit')).toBeDisabled();

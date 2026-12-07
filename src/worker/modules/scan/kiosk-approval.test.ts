@@ -17,10 +17,12 @@ import {
   approvalPinNeeded,
   issueApprovalGrant,
   kioskApprovalRequestHash,
-  takeApprovalGrant,
+  peekApprovalGrant,
   takeApprovalPin,
 } from './kiosk-approval-grant.ts';
+import { consumeBadgeChallenge } from './repo-badge-challenges.ts';
 import { seedRolling } from './rolling-test-fixtures.ts';
+import { challengeInvalid } from './staff-badge-sign-in.ts';
 import { proofedScanActor } from './test-kit.ts';
 
 let f: FlowKit;
@@ -55,6 +57,25 @@ const rollingBadge = async () => {
 const staticBadge = async () => {
   const { read, staffId } = await f.person('482913');
   return { read: { code: read.code, method: 'camera' as const }, staffId };
+};
+/** Peeks the grant, then spends it on its own: what the admit's batch does in one commit. */
+const takeApprovalGrant = async (
+  ctx: typeof f.kit.ctx,
+  actor: ScanActor,
+  grant: string,
+  refusal: LastRefusal,
+) => {
+  const row = await peekApprovalGrant(ctx, actor, grant, refusal);
+  const taken = await consumeBadgeChallenge(ctx.env.DB, actor.orgId, {
+    id: row.id,
+    scannerId: row.scannerId,
+    purpose: 'override',
+    now: ctx.clock.now(),
+    staffId: row.staffId,
+    requestHash: row.requestHash,
+  });
+  if (!taken) throw challengeInvalid();
+  return taken;
 };
 const invalid = (p: Promise<unknown>) =>
   expect(p).rejects.toMatchObject({ code: 'BADGE_CHALLENGE_INVALID' });
