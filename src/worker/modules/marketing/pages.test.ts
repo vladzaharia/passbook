@@ -18,6 +18,10 @@ const PAGES: Record<string, string> = {
     '<!doctype html><title>Blueprints</title><script src="/assets/marketing-blueprints-x.js"></script>',
   '/marketing/build':
     '<!doctype html><title>Build</title><script src="/assets/marketing-build-x.js"></script>',
+  '/marketing/features':
+    '<!doctype html><title>Features</title><script src="/assets/marketing-features-x.js"></script>',
+  '/marketing/pricing':
+    '<!doctype html><title>Pricing</title><script src="/assets/marketing-pricing-x.js"></script>',
   '/marketing/access': ACCESS,
 };
 
@@ -46,9 +50,11 @@ const call = (path: string, init: RequestInit = {}, e = appEnv()) =>
 
 describe('marketing pages', () => {
   it.each([
+    ['/features', 'Features'],
     ['/door', 'Door'],
     ['/blueprints', 'Blueprints'],
     ['/build', 'Build'],
+    ['/pricing', 'Pricing'],
   ])('%s is public, indexable and under the marketing CSP', async (path, text) => {
     const res = await call(path);
     expect(res.status).toBe(200);
@@ -82,7 +88,15 @@ describe('marketing pages', () => {
   });
 
   it('a trailing slash is a 308 to the page, keeping the query', async () => {
-    for (const path of ['/door', '/blueprints', '/build', '/access', '/access/sent']) {
+    for (const path of [
+      '/features',
+      '/door',
+      '/blueprints',
+      '/build',
+      '/pricing',
+      '/access',
+      '/access/sent',
+    ]) {
       const res = await call(`${path}/?x=1`);
       expect(res.status, path).toBe(308);
       expect(res.headers.get('location'), path).toBe(`${path}?x=1`);
@@ -206,9 +220,17 @@ describe('sitemap', () => {
     const xml = await res.text();
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
     expect(locs).toEqual(
-      ['/', '/door', '/blueprints', '/build', '/pricing', '/access', '/terms', '/privacy'].map(
-        (p) => `${ORIGIN}${p}`,
-      ),
+      [
+        '/',
+        '/features',
+        '/door',
+        '/blueprints',
+        '/build',
+        '/pricing',
+        '/access',
+        '/terms',
+        '/privacy',
+      ].map((p) => `${ORIGIN}${p}`),
     );
   });
 });
