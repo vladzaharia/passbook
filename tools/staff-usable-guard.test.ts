@@ -49,6 +49,8 @@ const PRACTICE_ALLOWED: Record<string, string> = {
   'modules/billing/repo-plan-change.ts::*': 'a seat count',
   'modules/rehearsal/repo.ts::passCreator': 'comment text only, no SQL predicate',
   'modules/rehearsal/service.ts::markPractice': 'string text only, no SQL predicate',
+  'modules/scan/repo-practice-staff.ts::*':
+    'practice staff admin: owner lookups and the idle sweep, grant no authority',
   'modules/scan/repo-practice-sam.ts::practiceManagerRow':
     'finds the practice manager row, not authority',
   'modules/scan/repo-practice-sam.ts::isPracticeStaff':
