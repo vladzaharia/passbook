@@ -52,6 +52,8 @@ const SCANNER_ALLOWED = new Set([
   'src/worker/modules/scan/practice-kit.ts',
   // Reveals each practice pass's code through the seam for the "No printout" sheet; a pass with no readable seal is left out.
   'src/worker/modules/scan/practice-codes.ts',
+  // Reveals each rostered pass's code through quad-codes/pass-quad.ts to derive its QuadCode for the roster; only the QuadCode leaves.
+  'src/worker/modules/scan/roster-quad.ts',
 ]);
 
 /** The request contracts a scanner or tag reader posts to. A digest or roster hash is never a code input. */
