@@ -84,7 +84,7 @@ function fixture(options: FixtureOptions = {}) {
       authToken: 'AUTH-PRIVATE-111',
       downloadToken: 'DOWNLOAD-PRIVATE',
       webServiceUrl: 'https://private.example.test',
-      scanCode: 'SCAN-PRIVATE',
+      scanCodeDigest: 'SCAN-PRIVATE',
       externalId: null,
       holderEmail: null,
     },
