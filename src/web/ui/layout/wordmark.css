@@ -81,6 +81,9 @@
 .wl-lk[data-mono] .wl-lk-word {
   color: currentColor;
 }
+.wl-lk[data-mono] .wl-mark [data-p] {
+  fill: currentColor; /* the mark's cards go one colour too */
+}
 /* Stack: the mark at 2S above "PassBook", then a flat 2S foil bar and the word (splash, store, print).
    data-stack="start" is the header form: the mark left of both lines, the bar under the name's left edge. */
 .wl-lk[data-stack] {
