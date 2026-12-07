@@ -6,6 +6,7 @@ import {
   ClaimsViewSchema,
   GroupListSchema,
   GroupMemberListSchema,
+  type GrantRole,
   type OffboardPlan,
   OffboardStartedSchema,
   type UpdateClaims,
@@ -47,8 +48,7 @@ export function useAccessActions(userId: string, onStarted: (id: string) => void
   };
   return {
     grant: useMutation({
-      mutationFn: (v: { role: 'developer' | 'personal'; grant: boolean }) =>
-        api.post(`${userPath(userId)}/roles`, AccessViewSchema, v),
+      mutationFn: (v: GrantRole) => api.post(`${userPath(userId)}/roles`, AccessViewSchema, v),
       onSuccess: (data) => {
         client.setQueryData(accessKey(userId), data);
         void refresh();

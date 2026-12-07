@@ -106,6 +106,29 @@ describe('user Access card', () => {
     expect((await axe(container)).violations).toEqual([]);
   });
 
+  it('shows a Support row only while the user holds a support grant', async () => {
+    await open({ '/api/v1/users/u2/access': () => json(access()) });
+    await screen.findByText('Created by PassBook');
+    expect(screen.queryByText(IDP_COPY.role.support)).toBeNull();
+  });
+
+  it('keeps the Support row of a held grant so it can be revoked', async () => {
+    await open({
+      '/api/v1/users/u2/access': () =>
+        json(
+          access({
+            roles: [
+              role('console'),
+              role('developer'),
+              role('support', { grantedAt: NOW, present: true }),
+            ],
+          }),
+        ),
+    });
+    expect(await screen.findByText(IDP_COPY.role.support)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Revoke' })).toBeInTheDocument();
+  });
+
   it('hides every Polaris ID surface while the binding is absent', async () => {
     await open({ '/api/v1/users/u2/access': () => json(access({ connected: false })) });
     expect(await screen.findByRole('heading', { name: 'Ada Lovelace' })).toBeInTheDocument();

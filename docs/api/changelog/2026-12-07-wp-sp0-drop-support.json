@@ -7,7 +7,7 @@
       "operationId": "polaris-groups.postPlatformIdpGroupsEnsure",
       "op": "POST /api/v1/platform/idp/groups/ensure",
       "change": "body.role: enum value \"support\" removed",
-      "note": "Send console, developer or personal; support is refused with 400."
+      "note": "Send console, developer or personal; support is refused with 422."
     },
     {
       "key": "POST /api/v1/platform/invitations body.support: input field removed",
@@ -15,7 +15,7 @@
       "operationId": "platform-invitations.postPlatformInvitations",
       "op": "POST /api/v1/platform/invitations",
       "change": "body.support: input field removed",
-      "note": "Stop sending support; the field is refused with 400 and no Support grant is made."
+      "note": "Stop sending support; the field is refused with 422 and no Support grant is made."
     }
   ]
 }
