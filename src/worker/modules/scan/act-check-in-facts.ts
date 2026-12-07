@@ -69,7 +69,7 @@ export async function credentialFacts(
 export function heldReasons(
   admitted: ReturnType<typeof commitConditions>,
   capacity: GrantCond | null,
-  holds: { source: 'gate' | 'entry'; reason: ScanReason; outcome?: 'refused'; holds: GrantCond }[],
+  holds: { source?: 'entry'; reason: ScanReason; outcome?: 'refused'; holds: GrantCond }[],
 ): Omit<HeldVariant, 'variant'>[] {
   const { conds, source, reason } = admitted;
   return [
@@ -77,6 +77,10 @@ export function heldReasons(
     ...(capacity
       ? [{ source: 'gate' as const, reason: 'capacity_full' as const, when: [not(capacity)] }]
       : []),
-    ...holds.map(({ holds: hold, ...h }) => ({ ...h, when: [not(hold)] })),
+    ...holds.map(({ holds: hold, source: from = 'gate' as 'gate' | 'entry', ...h }) => ({
+      ...h,
+      source: from,
+      when: [not(hold)],
+    })),
   ];
 }
