@@ -222,6 +222,9 @@ export const PUBLIC: readonly Allowed[] = [
   meta('syncErrorCode', 'error code'),
   meta('reasonCode', 'help request reason code'),
   typed('pausedCode', ['enum'], 'why a rule paused'),
+  meta('passCodeDigitColor', 'brand colour for pass code digits (a pass-setup diff is an object)', {
+    types: ['object', 'string'],
+  }),
   meta('requestHash', 'digest of a request, not of a secret'),
   meta('candidateHash', 'template content digest'),
   meta('contentHash', 'template content digest'),
