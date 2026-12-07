@@ -15,6 +15,7 @@ import type { ScanState } from '../machine/types.ts';
 import { customerBrandingOf, customerSoundOf } from './customer-branding.ts';
 import { bindDeviceModeHint } from './device-mode-hint.ts';
 import { clearHapticSender, setHapticSender } from './haptics.ts';
+import { builtinKeyReady, usbKeyReader } from './key-runtime.ts';
 import { getNativeCapabilities, setNativeCapabilities } from './native-capabilities.ts';
 import { createDiagnosticsForwarder } from './native-shell-diagnostics.ts';
 import { clearStepUpBridge, registerStepUpBridge } from './step-up-native.ts';
@@ -104,6 +105,11 @@ export function createNativeRuntime(d: Deps) {
       setHapticSender(mine);
     },
     readers: d.readers,
+    keying: {
+      transportReady: (t) =>
+        t === 'usb' ? usbKeyReader(native?.readers?.readers() ?? []) !== null : builtinKeyReady(),
+      usbReader: () => usbKeyReader(native?.readers?.readers() ?? []),
+    },
     advertiseReaders: d.readers?.advertise,
     shell: {
       crashReports: (reports) => void forward(reports),

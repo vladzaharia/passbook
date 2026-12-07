@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
 import { NFC_READERS_FEATURE } from '../../../shared/contracts/reader-bridge.ts';
+import { createNativeKeyBridge, KEY_PAGE_FEATURES } from '../platform/native-key-bridge.ts';
 import type { NativeShellHooks } from '../platform/native-shell.ts';
 import {
   connectPageBridge,
@@ -42,6 +43,11 @@ export function connectNativeReader(
     readers?: Omit<NativeReadersDeps, 'send' | 'now'>;
     /** Whether this device may use a reader; asked at each hello. Default yes. */
     advertiseReaders?(): boolean;
+    keying?: {
+      transportReady(transport: 'builtin' | 'usb'): boolean;
+      /** The ready pass-through USB reader that keys, if any. */
+      usbReader?(): string | null;
+    };
   },
   bridge = (globalThis as { PassBookNative?: NativeBridge }).PassBookNative,
 ) {
@@ -53,6 +59,7 @@ export function connectNativeReader(
   /** The app named `scanSettle`: it plays no buzz of its own on `result`, so the page may send `haptic`. */
   let appSettles = false;
   let tagFormats = false;
+  let appFeatures: readonly string[] = [];
   let tagPending: string | null = null;
   /** Whether the page last asked this reader to `start`; the message is built when sent, from the current nfcOff and formats. */
   let wantStart = false;
@@ -66,6 +73,7 @@ export function connectNativeReader(
   const readers = options.readers
     ? createNativeReaders({ ...options.readers, send, now: Date.now })
     : null;
+  const keys = options.keying ? createNativeKeyBridge({ send, ...options.keying }) : null;
   const customer = createNativeCustomerDisplay(send);
   const sendResult = (id: string, outcome: ReaderOutcome) => {
     send({ op: 'result', id, outcome });
@@ -111,22 +119,32 @@ export function connectNativeReader(
    * haptic (feedback for those answers) and brightness (the page shell's, not a reader's).
    */
   const reader: PageBridgeReader = {
-    ...(readers
+    ...(readers || keys
       ? {
-          features: () => ((options.advertiseReaders?.() ?? true) ? [NFC_READERS_FEATURE] : []),
+          features: () => [
+            ...(readers && (options.advertiseReaders?.() ?? true) ? [NFC_READERS_FEATURE] : []),
+            ...(keys ? KEY_PAGE_FEATURES : []),
+          ],
         }
       : {}),
     /** The app drops the reads it was gating on hello and never answers them; settling them later would be wrong. */
     hello() {
       settle.clear();
       readers?.reset();
+      keys?.reset();
     },
     shell: options.shell,
     state(message, newSession) {
       const v2 = version() >= 2;
-      if (newSession) readers?.reset();
-      if (message.event === 'ready' || Array.isArray(message.features))
+      if (newSession) {
+        readers?.reset();
+        keys?.reset();
+      }
+      if (message.event === 'ready' || Array.isArray(message.features)) {
+        appFeatures = v2 && Array.isArray(message.features) ? message.features : [];
+        keys?.setFeatures(v2 ? message.features : []);
         readers?.setFeatures(v2 ? message.features : []);
+      }
       if (Array.isArray(message.features)) {
         appAcks = message.features.includes('scanAck');
         appSettles = message.features.includes('scanSettle');
@@ -160,6 +178,7 @@ export function connectNativeReader(
         }
         return true;
       }
+      if (keys?.handle(message)) return true;
       if (readers?.handle(message)) return true;
       if (!owner || message.event !== 'scan') return false;
       const parsed = Scan.safeParse(message);
@@ -193,6 +212,8 @@ export function connectNativeReader(
       return true;
     },
     yieldTag() {
+      // A key tap wait ends as `tagSessionEnd{op id}`: `tagCancel` closes only the `tagRead` one-shot.
+      keys?.reset();
       if (!tagPending) return;
       endTag();
       options.tagEnded?.('cancelled');
@@ -201,6 +222,7 @@ export function connectNativeReader(
     end(owner) {
       endTag();
       cancel();
+      keys?.reset();
       readers?.stop();
       readers?.reset();
       if (owner) send({ op: 'stop', ...formats() });
@@ -214,6 +236,9 @@ export function connectNativeReader(
     shell,
     /** External readers, when the page wired them. */
     readers,
+    /** The app's `features` from its last `ready` or `capabilities`. */
+    features: (): readonly string[] => appFeatures,
+    keyBridge: (transport: 'builtin' | 'usb') => keys?.bridge(transport) ?? null,
     /** Sends a new hello, so a changed `advertiseReaders` answer reaches the app. */
     rehello: page.rehello,
     /** The app speaks v2: tags can be read. */
