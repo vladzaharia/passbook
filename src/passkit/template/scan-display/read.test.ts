@@ -28,7 +28,7 @@ describe('readScanDisplay', () => {
   });
 
   it('an unknown key inside an item drops that item, not just the key', () => {
-    const dirty = doc();
+    const dirty = structuredClone(doc());
     (dirty.header.chips[0] as Record<string, unknown>).stray = 1;
     (dirty.panels[0]?.rows[0] as Record<string, unknown>).stray = 1;
     const out = readScanDisplayWith(dirty);
