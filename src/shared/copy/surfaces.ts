@@ -4,6 +4,7 @@ export const SURFACE_WORDS = {
   workbench: 'Workbench',
   developers: 'Developers',
   status: 'Status',
+  scanner: 'Scanner',
 } as const;
 
 /** The word a sign-in leads to, by the operator space of the page that asked for it. */

@@ -139,6 +139,7 @@ export const PassSetupBrandSchema = z.object({
   passColors: ownable(PassColorsSchema),
   logoHasName: valued(z.boolean()),
   accent: valued(HexColorSchema),
+  passCodeDigitColor: valued(HexColorSchema),
   mark: z.object({
     chosen: BrandMarkSchema,
     effective: BrandMarkSchema.describe(
@@ -194,6 +195,7 @@ export const PassSetupPatchSchema = z.strictObject({
       passColors: PassColorsSchema.nullable(),
       logoHasName: z.boolean(),
       accent: HexColorSchema.nullable(),
+      passCodeDigitColor: HexColorSchema.nullable(),
       mark: BrandMarkSchema,
       support: z
         .strictObject({
@@ -242,6 +244,7 @@ export const PASS_SETUP_FIELDS = [
   'brand.passColors',
   'brand.logoHasName',
   'brand.accent',
+  'brand.passCodeDigitColor',
   'brand.mark',
   'brand.support.email',
   'brand.support.url',

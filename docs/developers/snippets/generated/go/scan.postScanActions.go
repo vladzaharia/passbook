@@ -29,7 +29,7 @@ func main() {
 		panic(err)
 	}
 
-	result, err := pb.Terminal.Act(ctx, &body, passbook.WithHeader("x-passbook-device", "door-1"))
+	result, err := pb.Terminal.Act(ctx, &body, nil, passbook.WithHeader("x-passbook-device", "door-1"))
 	if err != nil {
 		panic(err)
 	}

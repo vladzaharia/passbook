@@ -3,6 +3,7 @@ import type { SessionResponse } from '../../../shared/contracts/index.ts';
 import { knownEmail } from '../../../shared/email.ts';
 import { isStrongAmr } from '../../../shared/sign-in.ts';
 import { SESSION_COOKIE } from '../../platform/auth.ts';
+import { allowOrgSsoSession } from '../../platform/auth-org-scope.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { csrfGuard } from '../../platform/csrf.ts';
 import { clientIp } from '../../platform/rate-limit.ts';
@@ -19,12 +20,13 @@ import { discover } from './oidc-client.ts';
 import { oidcConfig } from './oidc-handlers.ts';
 import { leavingPage } from './pages.ts';
 import { findUser } from './service.ts';
-import { revokeOne, revokeSessionsFor } from './sessions.ts';
+import { revokeOne, revokeOrgSsoSessions, revokeSessionsFor } from './sessions.ts';
 
 /** GET /api/v1/session. Never 401: signed-out callers get what the login page needs. */
 export async function getSession(c: Context<AppBindings>): Promise<SessionResponse> {
   const ctx = serviceContext(c);
   const cookie = readCookie(c, SESSION_COOKIE);
+  allowOrgSsoSession(c);
   const auth = cookie ? await c.var.stores.sessions.resolve(cookie) : null;
   const user = auth ? await findUser(ctx, auth.userId) : null;
   if (auth && user) {
@@ -78,14 +80,18 @@ async function endSessionUrl(c: Context<AppBindings>): Promise<string | null> {
 export async function logout(c: Context<AppBindings>) {
   const ctx = serviceContext(c);
   const cookie = readCookie(c, SESSION_COOKIE);
+  // An org sign-on session may sign out; `all=1` ends that person's access through its org only.
+  allowOrgSsoSession(c);
   const auth = cookie ? await c.var.stores.sessions.resolve(cookie) : null;
   let target = loginPath(c.req.query('next'));
   if (auth) {
     const everywhere = c.req.query('all') === '1';
     if (everywhere) await csrfGuard(c, auth);
-    const count = everywhere
-      ? await revokeSessionsFor(ctx, auth.userId, isStrongAmr(auth.amr))
-      : await revokeOne(ctx, auth.sessionId);
+    const count = !everywhere
+      ? await revokeOne(ctx, auth.sessionId)
+      : auth.scopeOrg
+        ? await revokeOrgSsoSessions(ctx, auth.userId, auth.scopeOrg)
+        : await revokeSessionsFor(ctx, auth.userId, isStrongAmr(auth.amr));
     // Signing out everywhere ends the person's CLI tokens too (a plain sign-out does not). They come from
     // Polaris ID sessions, so an email-only caller leaves them.
     if (everywhere && isStrongAmr(auth.amr))

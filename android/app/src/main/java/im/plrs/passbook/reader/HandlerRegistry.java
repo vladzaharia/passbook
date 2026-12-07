@@ -62,6 +62,7 @@ final class HandlerRegistry {
             new DiagnosticsHandler(ctx),
             deviceMode,
             deviceMode.lockTask,
+            new BrightnessHandler(ctx, deviceMode::allowsBrightness),
             new ScanEngineHandler(ctx, hardware),
             new ReadersHandler(ctx),
             new IgnoredOpsHandler());

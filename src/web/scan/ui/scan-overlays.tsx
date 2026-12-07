@@ -36,6 +36,7 @@ export function ScanOverlays({
   allowPeople,
   sessionTotals,
   onPass,
+  look = false,
 }: {
   sheet: boolean;
   panel: ScanPanel;
@@ -58,6 +59,8 @@ export function ScanOverlays({
   sessionTotals: boolean;
   /** Assign mode: Look up picks a pass for the tag instead of checking it in. */
   onPass?: ((passId: string) => void) | null;
+  /** Look up is on: a pick opens the record; it never checks anyone in. */
+  look?: boolean;
 }) {
   const { state } = useScanMachine();
   // The queue line's View must open with no connection: the sheet's chunk is fetched while there is one.
@@ -78,7 +81,8 @@ export function ScanOverlays({
             onClose={() => open(false)}
             onCheckIn={(card, actionId) => {
               open(false);
-              runtime.checkIn(card, actionId);
+              if (look) runtime.emit({ method: 'manual', passId: card.passId });
+              else runtime.checkIn(card, actionId);
             }}
             {...(onPass
               ? {
@@ -92,7 +96,7 @@ export function ScanOverlays({
               open(false);
               runtime.emit({ method: 'manual', code });
             }}
-            {...(state.posture === 'door'
+            {...(state.posture === 'door' || look
               ? {
                   onGo: (passId: string) => {
                     open(false);

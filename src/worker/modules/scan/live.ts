@@ -10,6 +10,7 @@ import { epochsMissing } from './authority-capture.ts';
 import type { CredentialTombstoneSnapshot } from './credential-input.ts';
 import { pinKeyset } from './keyset-pin.ts';
 import type { LiveAttachment } from './live-auth.ts';
+import { liveCodeCue } from './live-level2.ts';
 import { passDetail } from './live-pass-detail.ts';
 import { receiptOf } from './live-receipt.ts';
 import type { LiveRingRow } from './live-ring.ts';
@@ -43,6 +44,7 @@ export function liveAttachment(
   ctx: ServiceContext,
   actor: ScanActor,
   as: 'screen' | 'device' = 'screen',
+  level?: number,
 ): LiveAttachment {
   const row = actor.scanner;
   if (
@@ -112,6 +114,7 @@ export function liveAttachment(
     mode: actor.mode,
     scannerId: row.id,
     role,
+    ...(level !== undefined && role !== 'device' ? { level } : {}),
     tokenHash: row.tokenHash ?? '',
     scannerCsrfProof: actor.scannerCsrfProof,
     credentialKeysetCommitment: actor.credentialKeysetCommitment,
@@ -179,6 +182,8 @@ export async function liveRingRow(
     customer: detail ? (extra.customer ?? null) : null,
     receipt:
       detail && extra.outcome ? receiptOf(extra.outcome, detail.actions, detail.stampsInput) : null,
+    ...(detail?.verdict ? { verdict: detail.verdict } : {}),
+    ...(detail ? liveCodeCue(extra.outcome?.liveCode) : {}),
     ...(extra.overridable ? { overridable: true } : {}),
   };
 }

@@ -18,9 +18,9 @@ beforeAll(async () => {
   await tagsOn();
 });
 
-/** Outcomes compared without their per-call grant token. */
+/** Outcomes compared without their per-call grant token and `code`, which is how the door read it (a tag is a carrier kind). */
 const same = (o: ScanOutcome) => {
-  const masked = mask(o);
+  const { code: _code, ...masked } = mask(o);
   if (masked.card)
     masked.card = { ...masked.card, passView: { ...masked.card.passView, assetGrant: '' } };
   return masked;

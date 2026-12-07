@@ -1,4 +1,5 @@
 import { LIVE_CODE_COPY } from '../../../shared/copy/live-code.ts';
+import { PRINT_STOCK } from '../../../shared/copy/print-stock.ts';
 import { SCAN_REASON_COPY } from '../../../shared/copy/scan.ts';
 import { CUSTOMER_COPY, CUSTOMER_REASON_SUB } from '../../../shared/copy/scan-customer.ts';
 import { OPERATOR_COPY } from '../../../shared/copy/scan-operator.ts';
@@ -239,8 +240,8 @@ export const MEET_COPY = {
       wallet: 'In the wallet',
       email: 'In the email',
       page: 'On the pass page',
-      card: 'Printed card',
-      paper: 'Paper',
+      card: PRINT_STOCK.card,
+      paper: PRINT_STOCK.paper,
     },
   },
 } as const;

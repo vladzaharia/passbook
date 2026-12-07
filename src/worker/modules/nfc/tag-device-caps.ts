@@ -4,6 +4,7 @@ import type {
   TagJobKind,
   TagWriteSource,
 } from '../../../shared/contracts/nfc-tag-jobs.ts';
+import { transportAllows } from '../../../shared/contracts/reader-bridge.ts';
 import { grant } from '../../platform/authority.ts';
 import { lte } from '../../platform/authority-expr.ts';
 import { NotFoundError } from '../../platform/errors.ts';
@@ -13,6 +14,12 @@ import type { ScanActor } from '../scan/guard.ts';
 
 /** A report older than this is stale: the device may have left (§2.3). */
 export const TAG_CAPS_STALE_MS = 10 * 60_000;
+
+/** A source's transport as a key transport: the built-in reader, or a reader over USB. Bluetooth keys nothing. */
+export function keyTransportOf(s: Pick<TagWriteSource, 'source' | 'transport'>): string {
+  return s.source === 'builtin' ? 'builtin' : s.transport;
+}
+const keysOver = (s: TagWriteSource): boolean => transportAllows('key', keyTransportOf(s));
 
 type Lock = 'none' | 'password' | 'permanent';
 
@@ -26,6 +33,7 @@ export function sourceFits(
   lock: Lock | undefined,
 ): boolean {
   if (kind === 'rekey') return s.program && s.holdVerified;
+  if (kind === 'key') return s.program && s.holdVerified && s.keying === true && keysOver(s);
   if (kind && !s.tiers.some((t) => t === 'basic' || t === 'link')) return false;
   if (lock && lock !== 'none') return s.lockable && s.holdVerified;
   return true;

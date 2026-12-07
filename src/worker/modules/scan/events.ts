@@ -52,6 +52,7 @@ function toDto(row: ConsoleEventRow, now: number): ScanEventDto {
     capacity: row.capacity,
     reentry: row.reentry,
     hardLimit: row.hardLimit,
+    acceptedCodes: row.acceptedCodes,
     note: row.note,
     status: eventStatus(row, now),
     arrived: row.arrived,

@@ -1539,6 +1539,10 @@
     "sdk": false,
     "reason": "Invitee flow; needs the invited person's own session."
   },
+  "orgs.deleteOrgScimToken": {
+    "resource": "orgs.scimToken",
+    "method": "revoke"
+  },
   "orgs.deleteOrgsById": {
     "resource": "platform.orgs",
     "method": "delete"
@@ -1582,6 +1586,10 @@
   "orgs.patchOrgsById": {
     "resource": "orgs",
     "method": "update"
+  },
+  "orgs.postOrgScimToken": {
+    "resource": "orgs.scimToken",
+    "method": "create"
   },
   "orgs.postOrgs": {
     "resource": "platform.orgs",
@@ -1898,6 +1906,26 @@
   "passes.putPassesViews": {
     "resource": "passViews",
     "method": "replace"
+  },
+  "platform-access-requests.deletePlatformAccessRequestsById": {
+    "resource": "platform.accessRequests",
+    "method": "delete"
+  },
+  "platform-access-requests.getPlatformAccessRequests": {
+    "resource": "platform.accessRequests",
+    "method": "list"
+  },
+  "platform-access-requests.getPlatformAccessRequestsById": {
+    "resource": "platform.accessRequests",
+    "method": "retrieve"
+  },
+  "platform-access-requests.postPlatformAccessRequestsByIdDecline": {
+    "resource": "platform.accessRequests",
+    "method": "decline"
+  },
+  "platform-access-requests.postPlatformAccessRequestsByIdReopen": {
+    "resource": "platform.accessRequests",
+    "method": "reopen"
   },
   "platform-invitations.deletePlatformInvitationsById": {
     "resource": "platform.invitations",
@@ -3235,6 +3263,10 @@
     "resource": "platform.status",
     "method": "listIncidents"
   },
+  "status.getStatusIncidentsById": {
+    "resource": "platform.status",
+    "method": "retrieveIncident"
+  },
   "status.getStatusWorkflows": {
     "resource": "platform.status",
     "method": "listWorkflowRuns"
@@ -4285,6 +4317,30 @@
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
+  "status.patchStatusIncidentsById": {
+    "resource": "platform.status",
+    "method": "updateIncident"
+  },
+  "status.patchStatusIncidentsByIdUpdatesByUpdateId": {
+    "resource": "platform.status",
+    "method": "updateIncidentUpdate"
+  },
+  "status.postStatusIncidentsByIdUpdates": {
+    "resource": "platform.status",
+    "method": "addIncidentUpdate"
+  },
+  "status.postStatusIncidentsByIdWithdraw": {
+    "resource": "platform.status",
+    "method": "withdrawIncident"
+  },
+  "status.getOrgsByIdNotices": {
+    "resource": "orgs.notices",
+    "method": "list"
+  },
+  "status.putOrgsByIdNoticesByNoticeIdDismissal": {
+    "resource": "orgs.notices",
+    "method": "close"
+  },
   "scan.getScanMeAccess": {
     "resource": "terminal.staff",
     "method": "retrieveAccess",
@@ -4364,6 +4420,12 @@
   "scan.postScanTagJobsByIdCancel": {
     "resource": "terminal.tagJobs",
     "method": "cancel",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanTagJobsByIdKeyings": {
+    "resource": "terminal.tagJobs",
+    "method": "startKeying",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },

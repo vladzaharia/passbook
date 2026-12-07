@@ -13,7 +13,7 @@ export const MODULES_B: readonly TrainingModuleDef[] = [
   },
   {
     id: 'visitors',
-    autoOn: { signals: ['guest_template'], setupPresets: [] },
+    autoOn: { signals: ['guest_template', 'guest_codes'], setupPresets: [] },
     reasons: ['guest_expired', 'guest_visits_used', 'suspended'],
     actions: [],
     roundStep: 'scanner.m_visitors',
@@ -23,7 +23,7 @@ export const MODULES_B: readonly TrainingModuleDef[] = [
   },
   {
     id: 'tags',
-    autoOn: { signals: ['tags_on'], setupPresets: [] },
+    autoOn: { signals: ['tags_on', 'tags_linked'], setupPresets: [] },
     reasons: ['tag_lost', 'tag_not_allowed', 'tag_invalid', 'tag_expired'],
     actions: [],
     roundStep: 'scanner.m_tags',
@@ -70,5 +70,25 @@ export const MODULES_B: readonly TrainingModuleDef[] = [
     chapter: null,
     guideIcon: null,
     pocketRow: 'id_first',
+  },
+  {
+    id: 'livecode',
+    autoOn: { signals: ['livecode_in_use'], setupPresets: [] },
+    reasons: ['code_expired', 'rolling_static', 'code_not_accepted'],
+    actions: [],
+    roundStep: 'scanner.m_livecode',
+    chapter: null,
+    guideIcon: 'screenshot',
+    pocketRow: 'old_code',
+  },
+  {
+    id: 'marquee',
+    autoOn: { signals: ['marquee_paired'], setupPresets: [] },
+    reasons: [],
+    actions: [],
+    roundStep: 'scanner.m_marquee',
+    chapter: null,
+    guideIcon: 'monitor',
+    pocketRow: null,
   },
 ];

@@ -10,6 +10,18 @@ const err = (
 ) => new ScanApiError({ status, code, requestId: extra.requestId }, extra.retryAfterMs);
 
 describe('toFail (SA 2.8)', () => {
+  it('carries the Look up refusal codes with a forbidden error', () => {
+    expect(toFail(err(403, 'IDENTIFY_NOT_ALLOWED'))).toEqual({
+      error: 'forbidden',
+      code: 'IDENTIFY_NOT_ALLOWED',
+    });
+    expect(toFail(err(403, 'IDENTIFY_DEVICE'))).toEqual({
+      error: 'forbidden',
+      code: 'IDENTIFY_DEVICE',
+    });
+    expect(toFail(err(403, 'SOMETHING_ELSE'))).toEqual({ error: 'forbidden' });
+  });
+
   it('maps a network failure and an abort', () => {
     expect(toFail(new ApiError({ status: 0, code: 'network' }))).toEqual({ error: 'network' });
     expect(toFail(new DOMException('aborted', 'AbortError'))).toEqual({ error: 'timeout' });

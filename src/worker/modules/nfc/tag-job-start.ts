@@ -15,6 +15,7 @@ import { recogniseTag } from './systems/registry.ts';
 import { isLive, jobGuarded, ownJob, settle } from './tag-job-device.ts';
 import { linkJobTag } from './tag-job-link.ts';
 import { jobTagAuthority } from './tag-jobs-authority.ts';
+import { startKeyJob } from './tag-key-start.ts';
 import { tagRef } from './tag-ref.ts';
 import { startWrite } from './tag-writes.ts';
 
@@ -86,6 +87,7 @@ export function startRekeyJob(
 ): Promise<z.infer<typeof TagProgramStartedSchema>> {
   return jobGuarded(ctx, actor, async () => {
     const job = await liveJob(ctx, actor, req.jobId);
+    if (job.kind === 'key') return startKeyJob(ctx, actor, job, req);
     if (job.kind !== 'rekey' || !job.tagId) throw wrongKind('This job does not rekey a tag.');
     const a = await jobTagAuthority(ctx, actor, job, { live: true, transport: req.transport });
     const { ref } = await tagRef(ctx.env, a.orgId, a.mode, genuineUid(req));

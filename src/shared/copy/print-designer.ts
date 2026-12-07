@@ -1,3 +1,4 @@
+import { PRINT_STOCK } from './print-stock.ts';
 /** Words of the designer's print design picker and customiser. */
 export const PRINT_DESIGNER_COPY = {
   design: 'Design',
@@ -85,7 +86,8 @@ export const PRINT_DESIGNER_COPY = {
     cutout: 'Cut-out card',
     foot: 'Small print',
   },
-  blocksOf: (card: boolean) => (card ? 'Card blocks' : 'Paper blocks'),
+  blocksOf: (card: boolean) =>
+    card ? `${PRINT_STOCK.card} blocks` : `${PRINT_STOCK.paper} blocks`,
   faceLabel: 'Face',
   addBlock: 'Add block',
   addNamed: (kind: string) => `Add ${kind.toLowerCase()}`,

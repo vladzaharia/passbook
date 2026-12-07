@@ -44,6 +44,8 @@ export function Breadcrumbs({ items, className }: { items: readonly Crumb[]; cla
 
 export interface PageHeaderProps {
   title: string;
+  /** Replaces the h1's text (same words as `title`), e.g. a brand lockup. */
+  titleContent?: ReactNode;
   description?: ReactNode;
   breadcrumbs?: readonly Crumb[];
   /** Pills, then version or connector; sits under the title. */
@@ -82,6 +84,7 @@ function breakAfterAt(title: string) {
  */
 export function PageHeader({
   title,
+  titleContent,
   description,
   breadcrumbs,
   meta,
@@ -99,7 +102,7 @@ export function PageHeader({
           {avatar}
           <div className="min-w-0">
             <h1 tabIndex={-1} className="text-2xl font-semibold tracking-[-0.015em] text-fg-strong">
-              {breakAfterAt(title)}
+              {titleContent ?? breakAfterAt(title)}
             </h1>
             {description ? (
               <p className="mt-1 max-w-[65ch] text-sm text-fg-muted">{description}</p>

@@ -1,3 +1,4 @@
+import { acceptedCodesFor } from '../../../shared/accepted-codes.ts';
 import type { AcceptedCodes } from '../../../shared/contracts/accepted-codes.ts';
 import type { TagType } from '../../../shared/contracts/nfc-tag-admin.ts';
 import type { TagUse } from '../../../shared/contracts/nfc-tags.ts';
@@ -116,10 +117,11 @@ export function assertSessionLevel(
   kinds: AcceptedCodes | null | undefined,
   system: TagSystemId,
 ): void {
-  if (levelAllows(kinds, assuranceOfSystem(system))) return;
-  if (levelAllows(kinds, 'secure'))
+  const set = acceptedCodesFor({ scanner: kinds }).kinds;
+  if (levelAllows(set, assuranceOfSystem(system))) return;
+  if (levelAllows(set, 'secure'))
     throw new ConflictError('This site takes TrueTags only.', 'TAG_SECURE_REQUIRED');
-  if (levelAllows(kinds, 'basic'))
+  if (levelAllows(set, 'basic'))
     throw new ConflictError(ACCEPTED_CODES_REFUSAL.tagNotTaken, 'TAG_NOT_ACCEPTED');
   throw new ConflictError('Tags are off at this site.', 'TAGS_OFF');
 }

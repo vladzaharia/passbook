@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ACCESS_COPY } from '@/shared/copy/access.ts';
+import { ACCESS_COPY, SIZE_LABELS } from '@/shared/copy/access.ts';
 
 const html = readFileSync(join(process.cwd(), 'marketing/access.html'), 'utf8');
 const NOT_SENT = ACCESS_COPY.unavailable;
@@ -33,7 +33,11 @@ function fillValid() {
   set('a-email', 'alex@example.com');
   set('a-org', 'Northside Climbing');
   set('a-for', 'Memberships');
+  set('a-size', '500-5000');
 }
+/** The form's own post; the plan list's catalog read is not one. */
+const posts = (m: { mock: { calls: unknown[][] } }) =>
+  m.mock.calls.filter((c) => c[0] === '/access') as unknown as [string, RequestInit][];
 const submit = () =>
   document.getElementById('acc-form')?.dispatchEvent(new Event('submit', { cancelable: true }));
 const flush = () => new Promise((r) => setTimeout(r, 0));
@@ -56,7 +60,7 @@ describe('access page script', () => {
     expect((document.getElementById('acc-form') as HTMLFormElement).noValidate).toBe(true);
     submit();
     await flush();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(posts(fetchMock)).toHaveLength(0);
     expect(document.getElementById('a-name-e')?.textContent).toBe('Enter your name.');
     set('a-name', 'A');
     set('a-email', 'not an email');
@@ -71,7 +75,7 @@ describe('access page script', () => {
     fillValid();
     submit();
     await flush();
-    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    const [url, init] = posts(fetchMock)[0] as [string, RequestInit];
     expect(url).toBe('/access');
     expect((init.headers as Record<string, string>).Accept).toBe('application/json');
     expect(JSON.parse(init.body as string)).toMatchObject({
@@ -79,6 +83,11 @@ describe('access page script', () => {
       email: 'alex@example.com',
       org: 'Northside Climbing',
       purpose: 'Memberships',
+      size: '500-5000',
+      plan: 'unsure',
+      role: '',
+      orgUrl: '',
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       turnstileToken: 'tok',
     });
     expect(document.getElementById('acc-ticket')?.classList.contains('sent')).toBe(true);
@@ -131,7 +140,7 @@ describe('access page script', () => {
     submit();
     await vi.advanceTimersByTimeAsync(6000);
     vi.useRealTimers();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(posts(fetchMock)).toHaveLength(0);
     expect(document.getElementById('acc-send-e')?.textContent).toBe(ACCESS_COPY.verify);
   });
 
@@ -147,12 +156,11 @@ describe('access page script', () => {
     fillValid();
     submit();
     await flush();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(posts(fetchMock)).toHaveLength(0);
     deliver('late');
     await flush();
     expect(
-      JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string)
-        .turnstileToken,
+      JSON.parse((posts(fetchMock)[0] as [string, RequestInit])[1].body as string).turnstileToken,
     ).toBe('late');
   });
 
@@ -164,7 +172,9 @@ describe('access page script', () => {
     ];
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => answers.shift()),
+      vi.fn(async (url: string) =>
+        url === '/access' ? answers.shift() : new Response('{}', { status: 500 }),
+      ),
     );
     await load();
     fillValid();
@@ -187,5 +197,49 @@ describe('access page script', () => {
     expect(document.getElementById('acc-ticket')?.classList.contains('sent')).toBe(false);
     expect((document.getElementById('acc-form') as HTMLElement).hidden).toBe(false);
     window.location.hash = '';
+  });
+
+  it('requires a size', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    await load();
+    fillValid();
+    set('a-size', '');
+    submit();
+    expect(document.getElementById('a-size-e')?.textContent).toBe(ACCESS_COPY.size);
+    expect(posts(fetchMock)).toHaveLength(0);
+  });
+
+  it('lists the catalog plans in ladder order and preselects the linked one', async () => {
+    const pub = {
+      plans: [
+        { id: 'standard', name: 'Season Pass' },
+        { id: 'trial', name: 'Stub' },
+        { id: 'enterprise', name: 'Enterprise' },
+      ],
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify(pub), { status: 200 })),
+    );
+    window.history.replaceState(null, '', '/access?plan=season-pass');
+    await load();
+    await flush();
+    await flush();
+    const select = document.getElementById('a-plan') as HTMLSelectElement;
+    expect([...select.options].map((o) => o.textContent)).toEqual([
+      'Stub',
+      'Season Pass',
+      'Enterprise',
+      ACCESS_COPY.planUnsure,
+    ]);
+    expect(select.value).toBe('standard');
+    window.history.replaceState(null, '', '/access');
+  });
+
+  it('keeps the size labels in the markup in step with the copy', () => {
+    const body = html;
+    for (const [value, label] of Object.entries(SIZE_LABELS))
+      expect(body).toContain(`<option value="${value}">${label}</option>`);
   });
 });

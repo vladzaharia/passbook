@@ -1,0 +1,22 @@
+export const VERDICT_WORDS_COPY = {
+  title: 'Customer screen',
+  slots: { in: 'In', out: 'Out', value: 'Value' },
+  word: 'Word',
+  sub: 'Line',
+  icon: 'Icon',
+  defaultIcon: 'Default',
+  orgIcon: 'Org mark',
+  glyphs: {
+    check: 'Check',
+    'check-circle': 'Check circle',
+    arrow: 'Arrow',
+    'door-open': 'Open door',
+    walk: 'Walking',
+    ticket: 'Ticket',
+    wave: 'Wave',
+    star: 'Star',
+    sparkles: 'Sparkles',
+    gift: 'Gift',
+    none: 'None',
+  },
+} as const;

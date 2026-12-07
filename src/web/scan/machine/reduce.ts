@@ -5,6 +5,7 @@
 import { isAccessEvent, type MachineEvent } from './access-events.ts';
 import { isAssignEvent } from './assign-state.ts';
 import { bundleKnown, isBundleEvent } from './bundle-peek.ts';
+import { isIdentifyEvent, modeOf } from './identify-state.ts';
 import { pruneIgnore } from './ignore.ts';
 import type { Env, MachineState, Out } from './internal.ts';
 import { same } from './internal.ts';
@@ -27,6 +28,7 @@ import {
 } from './reduce-door.ts';
 import { openRequest } from './reduce-enroll.ts';
 import { camera, resume, setter, start, visible } from './reduce-env.ts';
+import { identifyEvent, identifyRead, resetOnBlock } from './reduce-identify.ts';
 import { read, readFate } from './reduce-read.ts';
 import { assignEvent } from './reduce-tags.ts';
 import { tick } from './reduce-tick.ts';
@@ -38,7 +40,7 @@ export function reduce(state: ScanState, event: MachineEvent, deps: ScanMachineD
   const env: Env = deps;
   const ignore = pruneIgnore(state.ignore, deps.now);
   const s: MachineState = ignore === state.ignore ? state : { ...state, ignore };
-  const result = step(s, event, env);
+  const result = resetOnBlock(s, step(s, event, env));
   // An admin's request opens the moment the scanner has nothing else on it.
   const next = openRequest(result.state, env);
   return next.cmds.length === 0 && next.state === result.state
@@ -48,6 +50,7 @@ export function reduce(state: ScanState, event: MachineEvent, deps: ScanMachineD
 
 function step(s: MachineState, event: MachineEvent, env: Env): Out {
   if (isAssignEvent(event)) return assignEvent(s, event, env);
+  if (isIdentifyEvent(event)) return identifyEvent(s, event, env);
   if (isBundleEvent(event)) return bundleKnown(s, event, env.now);
   if (isAccessEvent(event))
     return event.type === 'turn' ? turn(s, event, env) : resolved(s, event, env);
@@ -57,9 +60,10 @@ function step(s: MachineState, event: MachineEvent, env: Env): Out {
     case 'camera':
       return camera(s, event, env);
     case 'read':
-      return readFate(s, event.input, env.now) === 'assign'
-        ? assignRead(s, event.input, env)
-        : (tryPipe(s, event.input, env) ?? read(s, event.input, env));
+      if (readFate(s, event.input, env.now) === 'assign') return assignRead(s, event.input, env);
+      // Look up never reaches the act path.
+      if (modeOf(s) === 'identify') return identifyRead(s, event.input, env);
+      return tryPipe(s, event.input, env) ?? read(s, event.input, env);
     case 'answer':
       return s.pipe?.key === event.key ? pipeReply(s, event, env) : answer(s, event, env);
     case 'fail':

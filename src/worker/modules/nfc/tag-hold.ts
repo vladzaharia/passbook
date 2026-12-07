@@ -7,6 +7,7 @@ import {
 import { NotFoundError } from '../../platform/errors.ts';
 import { safeEqual } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { keyingById } from './repo-keying.ts';
 import { programById } from './repo-programs.ts';
 import { isLiveJob, jobExpiresAt, jobRow, tagRefOfTag } from './repo-tag-jobs.ts';
 import { writeById } from './repo-tag-writes.ts';
@@ -65,12 +66,14 @@ export async function tagHoldOf(
 ): Promise<TagHold> {
   const { orgId, mode } = viewer;
   const now = ctx.clock.now();
-  const [write, program, job, ref] = await Promise.all([
+  const [write, program, job, ref, keying] = await Promise.all([
     id ? writeById(ctx.env.DB, orgId, mode, id) : null,
     id ? programById(ctx.env.DB, orgId, mode, id) : null,
     jobRow(ctx.env.DB, orgId, mode, id ?? ''),
     tagRef(ctx.env, orgId, mode, uid ?? '00000000'),
+    id ? keyingById(ctx.env.DB, orgId, mode, id) : null,
   ]);
+  const keyJob = keying?.jobId ? await jobRow(ctx.env.DB, orgId, mode, keying.jobId) : null;
   // A `rekey` job's pre-hold: the id is the job's, served before part 1 starts the program row.
   // The read runs for every id, so its cost does not tell a rekey job from the rest.
   const tagOfJob = await tagRefOfTag(ctx.env.DB, orgId, mode, job?.tagId ?? '');
@@ -108,7 +111,18 @@ export async function tagHoldOf(
             chip: null,
             purpose: 'rekey' as const,
           }
-        : null;
+        : keying && keyJob?.kind === 'key' && keying.challenge && keying.part2Sha256
+          ? {
+              kind: 'program' as const,
+              live: keying.status === 'started' && isLiveJob(keyJob),
+              actorKey: `job:${keyJob.id}:scanner:${keyJob.scannerId}`,
+              tagRef: keying.tagRef,
+              expiresAt: keying.expiresAt,
+              lock: 'none' as TagLock,
+              chip: null,
+              purpose: 'blank' as const,
+            }
+          : null;
   const same = await safeEqual(ref.ref, row?.tagRef ?? '');
   const owned = await holdOwnedBy(
     ctx,
@@ -130,5 +144,8 @@ export async function tagHoldOf(
     expiresAt: Math.min(row.expiresAt, now + TAG_HOLD_MAX_WINDOW_MS),
     state: 'started',
     ...(row.purpose ? { purpose: row.purpose } : {}),
+    ...(row.purpose === 'blank' && keying?.challenge && keying.part2Sha256
+      ? { challenge: keying.challenge, part2Sha256: keying.part2Sha256 }
+      : {}),
   };
 }

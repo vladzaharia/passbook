@@ -56,7 +56,8 @@ export function boundOrigin(
 /** What the check-in grant takes from the binding: its checks after `checks`, the tables it writes, and a lost race as `IDENTIFY_ORIGIN`. */
 export function originOpts(req: ActRequest, checks: Check[]) {
   const o = req.identified;
-  if (!o) return { checks, tables: SCAN_COMMIT_TABLES };
+  const extra = req.onWinTables ?? [];
+  if (!o) return { checks, tables: [...SCAN_COMMIT_TABLES, ...extra] };
   return {
     checks: [
       ...checks,
@@ -68,7 +69,7 @@ export function originOpts(req: ActRequest, checks: Check[]) {
           ]
         : []),
     ],
-    tables: [...SCAN_COMMIT_TABLES, 'scan_identifies', 'pass_rolling_marks'],
+    tables: [...SCAN_COMMIT_TABLES, 'scan_identifies', 'pass_rolling_marks', ...extra],
     codes: { stale: 'IDENTIFY_ORIGIN' } as const,
   };
 }

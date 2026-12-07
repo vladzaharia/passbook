@@ -1,7 +1,8 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { SCAN_REASON_COPY } from '@/shared/copy/scan.ts';
-import { Button, FormField, Input, Select } from '@/web/ui/index.ts';
+import { Button, FormField, Input, SegmentedControl, Select } from '@/web/ui/index.ts';
+import { IDENTIFY_LABEL } from '../identify-copy.ts';
 import { useScannerPages } from '../queries.ts';
 import { useOrgTemplates, useScanEvents } from '../scanner-api.ts';
 import type { ScanningSearch } from '../search.ts';
@@ -27,7 +28,7 @@ export function ScanFilters({
   const set = (patch: Partial<ScanningSearch>) =>
     void navigate({ to: '.', search: (prev) => ({ ...prev, ...patch }), replace: true });
   return (
-    <div className="mb-4 flex flex-wrap items-end gap-3">
+    <div className="mb-4 flex flex-wrap items-end gap-3 max-sm:[&_:is(input,button)]:min-h-11">
       <form
         className="flex items-end gap-2"
         onSubmit={(e) => {
@@ -50,6 +51,22 @@ export function ScanFilters({
           Search
         </Button>
       </form>
+      <FormField label="Show">
+        {() => (
+          <SegmentedControl
+            label="Show"
+            value={search.kind ?? 'scan'}
+            onValueChange={(value) =>
+              set({ kind: value === 'scan' ? undefined : (value as 'identify' | 'all') })
+            }
+            options={[
+              { value: 'scan', label: 'Scans' },
+              { value: 'identify', label: `${IDENTIFY_LABEL}s` },
+              { value: 'all', label: 'All' },
+            ]}
+          />
+        )}
+      </FormField>
       <FormField label="Result">
         {(p) => (
           <Select
@@ -162,6 +179,7 @@ export function ScanFilters({
           set({
             q: undefined,
             outcome: undefined,
+            kind: undefined,
             scannerId: undefined,
             staffId: undefined,
             eventId: undefined,

@@ -2,6 +2,7 @@ import type { Hono } from 'hono';
 import { billingHookRoutes } from './modules/billing/routes-hooks.ts';
 import { hooksRoutes } from './modules/connections/routes.ts';
 import { scimRoutes } from './modules/idp/scim-routes.ts';
+import { orgScimRoutes } from './modules/org-scim/routes.ts';
 import type { AppBindings } from './platform/context.ts';
 
 type Mount = readonly [path: string, routes: Hono<AppBindings>];
@@ -15,5 +16,6 @@ export const hooksMounts: readonly (readonly Mount[])[] = [
     ['/hooks', hooksRoutes],
     ['/hooks/billing', billingHookRoutes],
     ['/scim/v2', scimRoutes],
+    ['/scim/orgs/:id/v2', orgScimRoutes],
   ],
 ];

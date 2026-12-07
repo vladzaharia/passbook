@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fixtures, makeOrg, makeSession, makeUser } from '../../../../test/helpers/index.ts';
 import type { OrgRole } from '../../../shared/contracts/org-membership.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
@@ -12,6 +12,12 @@ import { sessionAuthority } from '../scan/target-authority.ts';
 import { type BlueprintKit, blueprintKit } from '../templates/blueprint-test-fixtures.ts';
 import { defaultRegistry } from './registry.ts';
 import { discardPractice, makeKit } from './service.ts';
+
+// rehearsal-sample is held back in production; these tests run it, and only the quickstart marker stays on.
+vi.mock('../../../shared/blocked-markers.ts', async (orig) => ({
+  ...(await orig<typeof import('../../../shared/blocked-markers.ts')>()),
+  blockedNow: (until?: string) => until === 'marker:workbench-lesson-host',
+}));
 
 const LESSON = 'rehearsal-sample';
 const FULL = [
@@ -112,6 +118,20 @@ describe('practice kit pieces', () => {
     expect(sam?.d).toBeNull();
     // Discarding again changes nothing.
     expect((await discardPractice(ctx(), auth, org.id, LESSON, defaultRegistry)).discarded).toBe(0);
+  });
+
+  it('deletes an unused kit template on discard, keeping its releases', async () => {
+    const { org } = await orgs();
+    const auth = await person(org.id, 'org_admin');
+    const made = await kit(auth, org.id, ['template']);
+    const id = made.pieces.template?.id;
+    expect(id).toBeTruthy();
+    const out = await discardPractice(ctx(), auth, org.id, LESSON, defaultRegistry);
+    expect(out).toEqual({ discarded: 1, failed: [] });
+    const template = await k.env.DB.prepare('SELECT status FROM templates WHERE id = ?')
+      .bind(id)
+      .first<{ status: string }>();
+    expect(template?.status).toBe('deleted');
   });
 
   it('skips an archived session on discard', async () => {

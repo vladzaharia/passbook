@@ -42,7 +42,11 @@ describe('the customer receipt of a committed scan', () => {
     const stamps = value({ input: 'stamps', label: 'Stamps', format: 'number', goal: 10 });
     const at = (before: number, after: number, goal: number | null = 10) =>
       receiptOf(out('add', { ...stamps, before, after, goal }), [], 'stamps');
-    expect(at(7, 9)).toEqual({ headline: '+2 stamps', sub: '9 of 10' });
+    expect(at(7, 9)).toEqual({
+      headline: '+2 stamps',
+      sub: '9 of 10',
+      progress: { n: 9, goal: 10 },
+    });
     expect(at(8, 9)?.headline).toBe('+1 stamp');
     expect(at(9, 9)?.headline).toBe('+0 stamps');
     expect(at(7, 9, null)).toEqual({ headline: '+2 stamps', sub: null });

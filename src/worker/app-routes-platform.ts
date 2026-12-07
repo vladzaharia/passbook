@@ -1,4 +1,5 @@
 import type { Hono } from 'hono';
+import { accessRequestRoutes } from './modules/access-requests/routes.ts';
 import { assistantPlatformRoutes } from './modules/assistant/routes-platform.ts';
 import { platformBillingRoutes } from './modules/billing/routes-accounts.ts';
 import { catalogPlatformRoutes } from './modules/billing/routes-catalog.ts';
@@ -68,6 +69,7 @@ export const platformMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/platform', platformAdminMemberRoutes],
     ['/api/v1/platform', idpGroupsRoutes],
     ['/api/v1/platform', platformInvitationRoutes],
+    ['/api/v1/platform', accessRequestRoutes],
     ['/api/v1/platform', groupClaimsRoutes],
     // Person-only: a key gets PERSON_REQUIRED.
     ['/api/v1/platform/apple/identities', platformIdentityRoutes],

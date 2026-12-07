@@ -7,7 +7,7 @@
 .kpanel[data-fixed] .kpanel-body {
   min-height: 0;
   overflow: auto;
-  padding-block: 0.2em;
+  padding-block: 0;
   /* More below: a shade at the foot of the scroller shows until the end is reached. */
   background:
     linear-gradient(var(--pk-surface-raised) 30%, transparent) top / 100% 2em no-repeat local,
@@ -35,6 +35,7 @@
   flex: 1 0 auto;
 }
 .kwalk-step {
+  white-space: nowrap;
   color: var(--pk-text-muted);
   font-size: 1em;
   font-weight: 650;
@@ -77,7 +78,7 @@
   justify-content: space-between;
   gap: 0.6em;
   width: 100%;
-  min-height: max(56px, 2.9em);
+  min-height: var(--kbtn-h);
   padding: 0 0.8em;
   border: 1px solid var(--pk-border-strong);
   border-radius: 1em;
@@ -107,7 +108,7 @@
 }
 .kwalk-hosts .kpanel-row {
   width: 100%;
-  min-height: max(56px, 2.9em);
+  min-height: var(--kbtn-h);
   padding: 0 0.8em;
   border: 1px solid var(--pk-border-strong);
   border-radius: 1em;
@@ -141,7 +142,7 @@
   display: flex;
   align-items: center;
   gap: 0.8em;
-  min-height: max(56px, 2.9em);
+  min-height: var(--kbtn-h);
   color: var(--pk-text-strong);
   font-size: 1.25em;
   font-weight: 650;
@@ -179,7 +180,7 @@
 .kwalk-row .kpanel-link {
   grid-row: 1;
   grid-column: 2;
-  min-height: 56px;
+  min-height: var(--kbtn-h);
 }
 .kwalk-row-sub {
   grid-template-columns: minmax(0, 1fr);

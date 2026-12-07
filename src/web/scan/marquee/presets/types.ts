@@ -8,6 +8,8 @@ export type { MarqueeExtras, Route, VStyle } from '../content.ts';
 export interface PresetDef {
   cls: string;
   header: boolean;
+  /** The preset draws the modules slot beside the reader cue. */
+  modules?: boolean;
   Body: (props: { c: LayerContent }) => ReactNode;
   /** A preset that lays out the whole layer, brand and copy included (Split, Desk), instead of one body. */
   Layout?: (props: { c: LayerContent; live: boolean }) => ReactNode;
@@ -36,8 +38,8 @@ export interface Resolved {
   sub?: string | undefined;
   /** The line above a hold word that is not already "One moment". */
   kicker?: string | undefined;
-  /** V4: which half is lit; none when the hold is not a desk call and the desk is unstaffed. */
-  half?: 'l' | 'r' | undefined;
+  /** V3 rail: the edge that is lit, in the guest's frame; none with one lane or an empty desk. */
+  rail?: 'l' | 'r' | undefined;
 }
 
 /** The one thing a verdict style, Receipt or Frame changes on a layer; null where the Validator body stands. */
