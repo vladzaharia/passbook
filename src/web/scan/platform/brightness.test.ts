@@ -166,7 +166,10 @@ describe('createBrightness', () => {
     await flush();
     expect(layer()).toBeNull();
     expect(lock.requestQuiet).not.toHaveBeenCalled();
-    expect(calls).toEqual([[0.2, 0]]);
+    expect(calls).toEqual([
+      [0.2, 0],
+      [null, 0],
+    ]);
   });
 
   it('a switch to a staff type releases the overlay, wake lock and listener', () => {
