@@ -2,7 +2,6 @@
 
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import { ArrowRight } from 'lucide-react';
-import { SURFACE_WORDS } from '../../../shared/copy/surfaces.ts';
 import { INVITE_COPY } from '../../../shared/copy/invite.ts';
 import {
   AUTH_PAGE_COPY as COPY,
@@ -14,6 +13,7 @@ import {
   type SignInErrorCode,
 } from '../../../shared/copy/sign-in.ts';
 import { STATE_COPY } from '../../../shared/copy/states.ts';
+import { SURFACE_WORDS } from '../../../shared/copy/surfaces.ts';
 import { maskEmail } from '../../../shared/email.ts';
 import { backToSignIn } from '../../ssr/error-page.tsx';
 import type { PageTheme } from '../../ssr/head.ts';

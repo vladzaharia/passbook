@@ -37,7 +37,14 @@ export function StaticSurfaceLockup({
       </>
     );
   return (
-    <span ref={rootRef} className="wl-lk" data-motion={motion} style={style} data-mono={mono || undefined} data-stack={stack || undefined}>
+    <span
+      ref={rootRef}
+      className="wl-lk"
+      data-motion={motion}
+      style={style}
+      data-mono={mono || undefined}
+      data-stack={stack || undefined}
+    >
       <BrandMark ref={markRef} hello={hello} className={mono ? undefined : 'text-accent-fg'} />
       <span className={nameClassName ? `wl-lk-name ${nameClassName}` : 'wl-lk-name'}>PassBook</span>
       {tag && ' '}
