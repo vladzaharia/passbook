@@ -14,6 +14,7 @@ import {
   EMAIL_SCHEMES,
   markPath,
 } from '../src/shared/email-art.ts';
+import { ROW_BRAND } from '../src/shared/row-brands.ts';
 
 const SHOWN = 32;
 const root = resolve(import.meta.dirname, '..');
@@ -34,7 +35,9 @@ for (const [kind, icons] of [
 ] as const) {
   const dir = resolve(root, 'public/email', kind);
   mkdirSync(dir, { recursive: true });
-  for (const [id, icon] of Object.entries(icons)) await write(dir, id, icon.svg);
+  // A row that is a feature brand uses public/email/brands (rowIconPath), not a second copy here.
+  for (const [id, icon] of Object.entries(icons))
+    if (!(kind === 'rows' && id in ROW_BRAND)) await write(dir, id, icon.svg);
 }
 
 // Feature brands' ticket icons (assets/brands via src/generated/brand-marks), in their own foil.
