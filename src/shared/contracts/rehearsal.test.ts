@@ -97,6 +97,7 @@ describe('practice contract', () => {
       label: 'Alex Morgan',
       lessonId: 'issue-a-pass',
       piece: null,
+      startedAt: null,
     };
     expect(PracticeListSchema.parse({ items: [item] }).items).toHaveLength(1);
     expect(

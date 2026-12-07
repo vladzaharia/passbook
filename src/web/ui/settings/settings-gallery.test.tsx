@@ -3,7 +3,7 @@ import { StrictMode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../lib/test-utils.tsx';
 import { ArrangementGallery } from './arrangement-gallery.tsx';
-import { ARRANGEMENTS, PRESET_OUTCOMES, presetCards } from './fixtures.ts';
+import { ARRANGEMENTS, PRESET_OUTCOMES, presetCards } from './samples.ts';
 import { noop } from './kit-test-utils.tsx';
 import { PresetGallery } from './preset-gallery.tsx';
 import { PreviewFrame } from './preview-frame.tsx';

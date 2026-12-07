@@ -86,7 +86,7 @@ export const SCANNER_VIEW: SettingsView = {
       parentValue: null,
       parentSource: 'default',
       levels: ['org', 'device'],
-      gate: { key: 'scanning.staffDevice', included: false, includedFrom: 'standard' },
+      gate: { key: 'scanning.approvals', included: false, includedFrom: 'standard' },
     },
     {
       key: 'reader',

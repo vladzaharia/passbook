@@ -9,7 +9,7 @@ import {
 } from '@tanstack/react-router';
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { CUSTOMER_VIEW, GROUP_TITLES } from './fixtures.ts';
+import { CUSTOMER_VIEW, GROUP_TITLES } from './samples.ts';
 import { SettingsSheet, type SettingsSheetProps } from './settings-sheet.tsx';
 
 export const noop = () => {};

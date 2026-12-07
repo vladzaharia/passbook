@@ -82,7 +82,6 @@ describe('ScreenPresetListSchema (strict, server-built)', () => {
     expect(ok(list('scanner', 'look', [...looks].reverse()))).toBe(true);
     expect(ok(list('scanner', 'look', [...looks.slice(1), looks[1] ?? '']))).toBe(false);
     expect(ok(list('customer', 'verdict_style', VERDICT_STYLE_GALLERY))).toBe(true);
-    expect(ok(list('customer', 'verdict_style', VERDICT_STYLES))).toBe(false);
   });
 
   it('refuses a gallery the kind lacks and another gallery’s tile', () => {

@@ -5,7 +5,7 @@ import '../../lib/test-utils.tsx';
 import type { GroupSpec } from '../../../shared/contracts/scan-settings-view.ts';
 import { withGroupSpecs } from './adapter.ts';
 import { HowToScanEditor, ModulesEditor } from './editors.tsx';
-import { OPERATOR_VIEW, SCAN_TITLES, SCANNER_VIEW } from './fixtures-scan.ts';
+import { OPERATOR_VIEW, SCAN_TITLES, SCANNER_VIEW } from './samples-scan.ts';
 import { GroupGate } from './group-gate.tsx';
 import { noop, renderInRouter, renderSheet } from './kit-test-utils.tsx';
 import { SecurityCard } from './security-card.tsx';
@@ -106,7 +106,7 @@ describe('withGroupSpecs', () => {
           value,
           ...(effective === false ? { effective: undefined } : {}),
         })),
-      },
+      } as never,
       [spec({ key: 'network', security } as never)],
       SCAN_TITLES,
     ).groups[0];
@@ -132,7 +132,7 @@ describe('withGroupSpecs', () => {
   });
 
   it('copies presetable onto a plain group', () => {
-    const plain = withGroupSpecs(SCANNER_VIEW, [spec({ key: 'camera', presetable: true })]);
+    const plain = withGroupSpecs(SCANNER_VIEW as never, [spec({ key: 'camera', presetable: true })]);
     expect(plain.groups.find((g) => g.key === 'camera')?.presetable).toBe(true);
   });
 });

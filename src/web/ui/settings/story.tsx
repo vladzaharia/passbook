@@ -10,7 +10,7 @@ import {
   GROUP_TITLES,
   PRESET_OUTCOMES,
   presetCards,
-} from './fixtures.ts';
+} from './samples.ts';
 import { PresetGallery } from './preset-gallery.tsx';
 import { PreviewFrame } from './preview-frame.tsx';
 import { SecurityCard } from './security-card.tsx';
