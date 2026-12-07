@@ -332,6 +332,7 @@ describe('createScanApi', () => {
         'tagComplete',
         'tagDecline',
         'tagInspect',
+        'tagJobs',
         'tagPending',
         'tagUndo',
         'undo',
