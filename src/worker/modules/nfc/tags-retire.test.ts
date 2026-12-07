@@ -6,6 +6,7 @@ import { createAuthStores } from '../../stores.ts';
 import { grantKitMembership } from '../passes/apple-release-test-fixtures.ts';
 import { insertType } from '../scan/tags-policy-test-fixtures.ts';
 import { programFixture } from './program-test-fixtures.ts';
+import { keyedTagCount } from './repo-keying.ts';
 
 const DAY = 86_400_000;
 let f: Awaited<ReturnType<typeof programFixture>>;
@@ -174,6 +175,30 @@ describe('tags by keying device', () => {
     await run(db(), "UPDATE nfc_tag_keying SET status = 'replaced' WHERE tag_id = ?", [old]);
     const res = await call(await key(['nfc:read', 'nfc:keys']), 'GET', `/tags?keyedBy=${d.id}`);
     expect(res.body.items).toHaveLength(1);
+  });
+
+  it('lists current exposure only: not retired, not rekeyed away, equal to the revoke count', async () => {
+    const a = await f.kit.scanner();
+    const b = await f.kit.scanner();
+    const [live, gone, moved] = await keyedMany(f.kit.org.id, a.id, 3);
+    await run(db(), "UPDATE nfc_tags SET status = 'retired' WHERE id = ?", [gone]);
+    await run(db(), "UPDATE nfc_tag_keying SET status = 'replaced' WHERE tag_id = ?", [moved]);
+    await run(
+      db(),
+      `INSERT INTO nfc_tag_keying (id, org_id, mode, tag_ref, hint, tag_id, via, scanner_id, status,
+         started_at, expires_at, keyed_at)
+       SELECT 'rk-moved', org_id, mode, tag_ref, hint, tag_id, via, ?, 'keyed', started_at, expires_at, keyed_at
+       FROM nfc_tag_keying WHERE tag_id = ?`,
+      [b.id, moved],
+    );
+    const k = await key(['nfc:read', 'nfc:keys']);
+    const ids = async (s: string) =>
+      (await call(k, 'GET', `/tags?keyedBy=${s}`)).body.items.map((t: { id: string }) => t.id);
+    expect(await ids(a.id)).toEqual([live]);
+    expect(await ids(b.id)).toEqual([moved]);
+    for (const s of [a.id, b.id]) {
+      expect(await keyedTagCount(db(), f.kit.org.id, 'live', s)).toBe((await ids(s)).length);
+    }
   });
 });
 

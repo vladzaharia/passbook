@@ -570,6 +570,7 @@ const FIELD: Record<string, Maker> = {
   host: t('passbook.mobile'),
   overrideOf: id12,
   replaces: id12,
+  keyedBy: id12,
   skipped: t('no_email'),
   place: t('zone:main-hall'),
   door: t('in'),

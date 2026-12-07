@@ -6511,6 +6511,26 @@
   }
  },
  {
+  "id": "nfc-tags.postNfcTagsRetire",
+  "call": "nfc.tags.retire_many",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/nfc/tags/retire",
+  "pathParams": [],
+  "query": [],
+  "body": {
+   "keyedBy": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "retired": 0,
+   "remaining": 0
+  }
+ },
+ {
   "id": "nfc-tags.getNfcTagsById",
   "call": "nfc.tags.retrieve",
   "published": true,
@@ -20931,7 +20951,8 @@
     "name": "x"
    },
    "today": 0,
-   "createdAt": 0
+   "createdAt": 0,
+   "keyedTags": 0
   }
  },
  {
