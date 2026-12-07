@@ -119,16 +119,18 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
   const capacity = capacityOf(claim);
   // The admission or override that let this scan in, repeated in the gate write (another door wins).
   // At an event place the builder holds in and out; only a limit's own conditions repeat here.
-  const admitted = commitConditions(
+  const base = commitConditions(
     gate.passId,
     occupancy ? (eventIn.limit?.length ? presencePlan : undefined) : presencePlan,
     effect.presenceBefore,
     overrideOf,
   );
-  if (eventIn.limit?.length) Object.assign(admitted, { reason: 'already_done', source: 'entry' });
+  const admitted: typeof base = eventIn.limit?.length
+    ? { ...base, reason: 'already_done', source: 'entry' }
+    : base;
   // Each way a scan that did not get in closes, the first that applies: another scan admitted the
   // pass, the event is full, or a rule of its place failed (step 15's order). One ledger row per reason.
-  const why = heldWhy(admitted, capacity, occ);
+  const why = heldWhy(admitted, capacity, occ, event?.hardLimit ? 'entry' : 'gate');
   const { ok, lostVariant, held } = await signVariants(variant, lost, why);
 
   const finalized = checkInFinalizer({
@@ -241,6 +243,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
       read,
       display: null,
       now: finishAt,
+      ...(closed ? { source: closed.source } : {}),
       ...(place?.hard || (reason === 'capacity_full' && event?.hardLimit)
         ? { hardLimit: true }
         : {}),
@@ -250,7 +253,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
       ...(closed?.outcome === 'refused' ? { kind: 'refused' as const, overridable: false } : {}),
       ...(place ? { occupancy: place.view } : {}),
     };
-    return admitLost ? { ...answer, overridable: false } : answer;
+    return admitLost ? { ...answer, overridable: false, refusalOverridable: false } : answer;
   }
   const outcome = finishCheckInResult({
     ctx,

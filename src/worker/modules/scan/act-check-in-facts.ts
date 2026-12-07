@@ -70,12 +70,13 @@ export function heldReasons(
   admitted: ReturnType<typeof commitConditions>,
   capacity: GrantCond | null,
   holds: { source: 'gate' | 'entry'; reason: ScanReason; outcome?: 'refused'; holds: GrantCond }[],
+  capSource: 'gate' | 'entry',
 ): Omit<HeldVariant, 'variant'>[] {
   const { conds, source, reason } = admitted;
   return [
     ...(conds.length ? [{ source, reason, when: [not(allOf(conds))], admit: true }] : []),
     ...(capacity
-      ? [{ source: 'gate' as const, reason: 'capacity_full' as const, when: [not(capacity)] }]
+      ? [{ source: capSource, reason: 'capacity_full' as const, when: [not(capacity)] }]
       : []),
     ...holds.map(({ holds: hold, ...h }) => ({ ...h, when: [not(hold)] })),
   ];

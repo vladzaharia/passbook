@@ -86,6 +86,7 @@ export function heldWhy(
   admitted: ReturnType<typeof commitConditions>,
   capacity: ReturnType<typeof capacityOf>,
   occ: OccupancyCommit | null,
+  capSource: 'gate' | 'entry',
 ): Omit<HeldVariant, 'variant'>[] {
-  return heldReasons(admitted, capacity, occ?.holds ?? []);
+  return heldReasons(admitted, capacity, occ?.holds ?? [], capSource);
 }

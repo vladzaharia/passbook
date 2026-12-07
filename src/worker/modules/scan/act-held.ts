@@ -63,6 +63,8 @@ interface HeldOutcomeInput {
   now: number;
   /** The full place's Hard limit (an event or a zone): no one may override. */
   hardLimit?: boolean;
+  /** What closed the scan, when the commit says (its stored tag). */
+  source?: 'gate' | 'entry';
 }
 
 /** The truthful heads-up for a gate that someone else holds (or an event that is full). */
@@ -112,7 +114,7 @@ export function heldOutcome(i: HeldOutcomeInput): ScanOutcome {
       i.hardLimit === true && reason === 'capacity_full',
     ),
     refusalOverridable: refusalOverridableOf(
-      i.hardLimit === true && reason === 'capacity_full' ? 'entry' : 'gate',
+      i.source ?? (i.hardLimit === true && reason === 'capacity_full' ? 'entry' : 'gate'),
       reason,
     ),
     display: i.display,

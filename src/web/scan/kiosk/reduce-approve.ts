@@ -38,7 +38,7 @@ export function refusalAfter(
     (e.source === 'pass' && v.screen === 'see_desk' && v.staffNote)
   )
     return { lastRefusal: s.lastRefusal, lastRefusalId: s.lastRefusalId };
-  // A refusal no override lifts is not offered to staff; a server that does not say offers it as before.
+  // A refusal no override lifts is not offered to staff; absent means not offered.
   if (e.source === 'pass' && v.screen === 'see_desk' && v.overridable === true)
     return { lastRefusal: e.now, lastRefusalId: e.scanId ?? null };
   return { lastRefusal: null, lastRefusalId: null };
