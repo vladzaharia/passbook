@@ -74,7 +74,7 @@ No margin hacks (`mt-[…]`) to align controls; use the kit patterns below.
 - Text inputs, selects and textareas are 16 px under `pointer: coarse` (iOS zooms below that);
   14 px on fine pointers. Never `maximum-scale`.
 - Buttons use `min-height`, so a label can wrap to two lines at large text sizes.
-- Top bar: ghost icon buttons; search is a field at ≥1024 and an icon button below. The shortcut
+- Top bar: ghost icon buttons; search is a field at ≥1280 and an icon button below. The shortcut
   hint reads `⌘K` on Apple platforms, `Ctrl K` elsewhere, and hides when the only pointer is coarse.
 - SSR pages use the kit's classes, so they match the app: same heights (36, 44 on touch), 14 px
   text, `md` radius. Emails: a 44 px link block, the Button's 14/500 type and `md` radius; beside
