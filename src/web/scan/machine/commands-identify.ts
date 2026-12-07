@@ -5,12 +5,14 @@ import type { MachineEvent } from './access-events.ts';
 import { wireOf } from './commands-wire.ts';
 import type { IdentifyCmd } from './identify-state.ts';
 import type { ActBody, ScanDeps } from './ports.ts';
-import type { ScanEvent, ScanOutcome } from './types.ts';
+import type { Draft, ScanEvent, ScanOutcome } from './types.ts';
 
 export interface IdentifyCtx {
   deps: ScanDeps;
   host: { dispatch(event: MachineEvent): void };
   inflight: Set<string>;
+  /** What an unsure retry resends: the check-in's pass. */
+  bodies: Map<string, { wire: ReturnType<typeof wireOf>; draft: Draft }>;
   /** Check in now keeps the identify it came from, so a retry under the same key repeats the body. */
   origins: Map<string, { identifyId: string }>;
   send(
@@ -22,15 +24,14 @@ export interface IdentifyCtx {
   actBody(key: string, wire: ReturnType<typeof wireOf>, draft: 'auto'): ActBody;
 }
 
-/** A failed identify call: the code the server sent, when it sent one, tells "not allowed" from the rest. */
+/** A failed identify call: `toFail` carries the server's code, which tells "not allowed" from the rest. */
 function failed(c: IdentifyCtx, key: string, error: unknown): void {
   const info = c.deps.toFail(error);
-  const code = (error as { code?: unknown } | null)?.code;
   c.host.dispatch({
     type: 'identify.failed',
     key,
     error: info.error,
-    code: typeof code === 'string' ? code : null,
+    code: info.code ?? null,
     ...(info.retryAfterMs !== undefined ? { retryAfterMs: info.retryAfterMs } : {}),
   });
 }
@@ -91,7 +92,9 @@ export function runIdentify(cmd: IdentifyCmd, c: IdentifyCtx): void {
       return;
     case 'identify.checkin': {
       c.origins.set(cmd.key, { identifyId: cmd.identifyId });
-      const body = c.actBody(cmd.key, { passId: cmd.passId, method: 'manual' }, 'auto');
+      const wire = { passId: cmd.passId, method: 'manual' as const };
+      const body = c.actBody(cmd.key, wire, 'auto');
+      c.bodies.set(cmd.key, { wire, draft: { actionId: 'auto', amount: null } });
       deps.pin?.touch();
       c.send(
         cmd.key,

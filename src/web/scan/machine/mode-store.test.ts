@@ -21,3 +21,11 @@ describe('mode store', () => {
     expect(loadMode(modeKey('s2', null))).toBeNull();
   });
 });
+
+describe('mode store lifetime', () => {
+  it('survives a reload of the page (the key is in sessionStorage)', () => {
+    saveMode(modeKey('s1', 'a'), 'identify');
+    expect(sessionStorage.getItem(modeKey('s1', 'a'))).not.toBeNull();
+    expect(loadMode(modeKey('s1', 'a'))).toBe('identify');
+  });
+});

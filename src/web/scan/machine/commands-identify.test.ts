@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
+import { ScanApiError } from '../api/errors.ts';
+import { toFail } from '../api/to-fail.ts';
 import { createRunner } from './commands.ts';
 import { fixtureState } from './fixtures.test-support.ts';
 import { fakeClock, fakeDeps, flush } from './store.test-support.ts';
@@ -7,10 +9,10 @@ function setup() {
   const { deps, api } = fakeDeps(fakeClock());
   const events: unknown[] = [];
   const identify = vi.fn(async (_b: unknown, _o: { signal: AbortSignal }) => {
-    throw Object.assign(new Error('no'), { code: 'IDENTIFY_NOT_ALLOWED' });
+    throw new ScanApiError({ status: 403, code: 'IDENTIFY_NOT_ALLOWED' });
   });
   const persist = vi.fn();
-  const full = { ...deps, api: { ...api, identify }, mode: { persist } };
+  const full = { ...deps, toFail, api: { ...api, identify }, mode: { persist } };
   const host = {
     state: () => fixtureState(),
     dispatch: (e: unknown) => void events.push(e),
