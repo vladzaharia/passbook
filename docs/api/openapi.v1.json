@@ -5271,6 +5271,35 @@
                   "source"
                 ]
               },
+              "passCodeDigitColor": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "The value in force; null when there is none."
+                  },
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "passbook",
+                      "plan",
+                      "org",
+                      "brand",
+                      "template",
+                      "pass"
+                    ],
+                    "description": "Who set it: passbook (default), org, brand, template or pass."
+                  }
+                },
+                "required": [
+                  "value",
+                  "source"
+                ]
+              },
               "mark": {
                 "type": "object",
                 "properties": {
@@ -5423,6 +5452,7 @@
               "passColors",
               "logoHasName",
               "accent",
+              "passCodeDigitColor",
               "mark",
               "support",
               "email"
@@ -7661,6 +7691,7 @@
                     "brand.passColors",
                     "brand.logoHasName",
                     "brand.accent",
+                    "brand.passCodeDigitColor",
                     "brand.mark",
                     "brand.support.email",
                     "brand.support.url",
@@ -7796,6 +7827,10 @@
         "type": "object",
         "properties": {
           "accent": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "passCodeDigitColor": {
             "type": "string",
             "pattern": "^#[0-9a-fA-F]{6}$"
           },
@@ -44413,6 +44448,13 @@
                 ],
                 "pattern": "^#[0-9a-fA-F]{6}$"
               },
+              "passCodeDigitColor": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
               "mark": {
                 "type": "string",
                 "enum": [
@@ -46754,6 +46796,13 @@
             ],
             "pattern": "^#[0-9a-fA-F]{6}$"
           },
+          "passCodeDigitColor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
           "webLogo": {
             "type": [
               "object",
@@ -46823,6 +46872,7 @@
           "orgId",
           "name",
           "accent",
+          "passCodeDigitColor",
           "webLogo",
           "supportEmail",
           "supportUrl",
@@ -46836,6 +46886,13 @@
         "type": "object",
         "properties": {
           "accent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "passCodeDigitColor": {
             "type": [
               "string",
               "null"
@@ -180761,6 +180818,10 @@
                       "value": "#ffc400",
                       "source": "passbook"
                     },
+                    "passCodeDigitColor": {
+                      "value": "#112a4a",
+                      "source": "passbook"
+                    },
                     "mark": {
                       "chosen": "full",
                       "effective": "full",
@@ -181279,6 +181340,10 @@
                       },
                       "accent": {
                         "value": "#ffc400",
+                        "source": "passbook"
+                      },
+                      "passCodeDigitColor": {
+                        "value": "#112a4a",
                         "source": "passbook"
                       },
                       "mark": {
@@ -181875,6 +181940,7 @@
                       "name": "Northwind Cafe",
                       "branding": {
                         "accent": "#ffc400",
+                        "passCodeDigitColor": "#112a4a",
                         "supportEmail": "help@example.com",
                         "supportUrl": "https://northwind.example.com/help",
                         "passColors": {
@@ -182023,6 +182089,7 @@
                   "name": "Northwind Kids",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -182182,6 +182249,7 @@
                   "name": "Northwind Kids",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -182332,6 +182400,7 @@
                   "name": "Northwind Kids",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -182470,6 +182539,7 @@
                   "name": "Northwind Kids",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -182632,6 +182702,7 @@
                   "name": "Northwind Kids",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -182782,6 +182853,7 @@
                   "name": "Northwind Kids",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -184397,7 +184469,7 @@
                 "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
                 "branding": {
                   "accent": "#ffc400",
-                  "supportEmail": "help@example.com"
+                  "passCodeDigitColor": "#112a4a"
                 },
                 "preset": "standard"
               }
@@ -184422,6 +184494,7 @@
                   "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -184709,6 +184782,7 @@
                   "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -185034,6 +185108,7 @@
                   "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -185175,6 +185250,7 @@
                   "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -185297,6 +185373,7 @@
                   "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -185600,6 +185677,7 @@
                   "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
                   "name": "Northwind Kids",
                   "accent": "#ffc400",
+                  "passCodeDigitColor": "#112a4a",
                   "webLogo": {
                     "url": "/brand/0193a1b2-7c00-7000-8000-0000000000a1/9f2c4e1a7b3d.png",
                     "w": 480,
@@ -185689,8 +185767,8 @@
               },
               "example": {
                 "accent": "#ffc400",
-                "mark": "full",
-                "configRevision": 3
+                "passCodeDigitColor": "#112a4a",
+                "mark": "full"
               }
             }
           }
@@ -185713,6 +185791,7 @@
                   "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -185846,6 +185925,7 @@
                   "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -185974,6 +186054,7 @@
                   "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {

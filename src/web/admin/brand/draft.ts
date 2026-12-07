@@ -28,6 +28,7 @@ export interface Draft {
   label?: string;
   logoHasName?: boolean;
   accent?: string;
+  passCodeDigitColor?: string;
   mark?: BrandMark;
   supportEmail?: string;
   supportUrl?: string;
@@ -44,6 +45,7 @@ export interface Values {
   label: string;
   logoHasName: boolean;
   accent: string;
+  passCodeDigitColor: string;
   mark: BrandMark;
   supportEmail: string;
   supportUrl: string;
@@ -62,6 +64,8 @@ export function valuesOf(view: PassSetup): Values {
     label: c?.label ?? '',
     logoHasName: b.logoHasName.value ?? false,
     accent: b.accent.source === 'org' ? (b.accent.value ?? '') : '',
+    passCodeDigitColor:
+      b.passCodeDigitColor.source === 'org' ? (b.passCodeDigitColor.value ?? '') : '',
     mark: b.mark.allowed.includes(b.mark.chosen) ? b.mark.chosen : b.mark.effective,
     supportEmail: b.support.email.source === 'org' ? (b.support.email.value ?? '') : '',
     supportUrl: b.support.url.source === 'org' ? (b.support.url.value ?? '') : '',
@@ -94,6 +98,8 @@ export function draftErrors(view: PassSetup, draft: Draft): Record<string, strin
   const errors: Record<string, string> = { ...colorErrors(v) };
   if (!v.name.trim()) errors.name = 'Required.';
   if (v.accent && !HEX.test(v.accent)) errors.accent = PASS_SETUP_COPY.brand.colourError;
+  if (v.passCodeDigitColor && !HEX.test(v.passCodeDigitColor))
+    errors.passCodeDigitColor = PASS_SETUP_COPY.brand.colourError;
   return errors;
 }
 
@@ -119,6 +125,11 @@ export function draftPatch(view: PassSetup, draft: Draft): PassSetupPatch | null
   if (v.logoHasName !== base.logoHasName) brand.logoHasName = v.logoHasName;
   if (v.accent !== base.accent && (v.accent === '' || HEX.test(v.accent)))
     brand.accent = orNull(v.accent);
+  if (
+    v.passCodeDigitColor !== base.passCodeDigitColor &&
+    (v.passCodeDigitColor === '' || HEX.test(v.passCodeDigitColor))
+  )
+    brand.passCodeDigitColor = orNull(v.passCodeDigitColor);
   if (v.mark !== base.mark) brand.mark = v.mark;
   const support: NonNullable<PassSetupPatch['brand']>['support'] = {};
   if (v.supportEmail !== base.supportEmail) support.email = orNull(v.supportEmail);
@@ -189,6 +200,10 @@ export function facts(view: PassSetup, draft: Draft): SetupFacts {
   brand.accent =
     v.accent && HEX.test(v.accent)
       ? { value: v.accent, source: 'org' }
+      : { value: null, source: 'passbook' };
+  brand.passCodeDigitColor =
+    v.passCodeDigitColor && HEX.test(v.passCodeDigitColor)
+      ? { value: v.passCodeDigitColor, source: 'org' }
       : { value: null, source: 'passbook' };
   brand.mark = { ...b.mark, chosen: v.mark };
   brand.support = {

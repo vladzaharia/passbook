@@ -90,6 +90,7 @@ export async function orgBrandOf(
       ? { path: brandOwnLogoPath(orgId, brand.id, logo.sha), w: logo.w, h: logo.h }
       : org.logo,
     accent: own.accent ?? org.accent,
+    passCodeDigitColor: own.passCodeDigitColor ?? org.passCodeDigitColor,
     supportEmail: safeMail(own.supportEmail) ?? org.supportEmail,
     supportUrl: safeUrl(own.supportUrl) ?? org.supportUrl,
   };
@@ -124,6 +125,7 @@ async function orgOnlyBrandOf(ctx: ServiceContext, orgId: string): Promise<OrgBr
     orgId,
     name: row.name,
     accent: stored.accent ?? settings['branding.accent'] ?? null,
+    passCodeDigitColor: stored.passCodeDigitColor ?? null,
     logo: shownLogo(orgId, stored, webSameAsLogo(settings['branding.webLogoSameAsLogo'], stored)),
     supportEmail: safeMail(settings['support.email'] ?? stored.supportEmail),
     supportUrl: safeUrl(settings['support.url'] ?? stored.supportUrl),
@@ -165,6 +167,7 @@ export async function brandKitOf(ctx: ServiceContext, orgId: string): Promise<Br
     orgId,
     name: brand.name,
     accent: brand.accent,
+    passCodeDigitColor: brand.passCodeDigitColor,
     webLogo: brand.logo ? { url: brand.logo.path, w: brand.logo.w, h: brand.logo.h } : null,
     supportEmail: brand.supportEmail,
     supportUrl: brand.supportUrl,

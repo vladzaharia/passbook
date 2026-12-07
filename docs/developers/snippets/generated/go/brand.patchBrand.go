@@ -19,8 +19,8 @@ func main() {
 	var body passbook.BrandUpdateBody
 	if err := json.Unmarshal([]byte(`{
   "accent": "#ffc400",
-  "mark": "full",
-  "configRevision": 3
+  "passCodeDigitColor": "#112a4a",
+  "mark": "full"
 }`), &body); err != nil {
 		panic(err)
 	}

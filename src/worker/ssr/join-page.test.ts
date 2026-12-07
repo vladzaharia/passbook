@@ -37,6 +37,7 @@ const orgBrand: OrgBrand = {
   orgId: 'org-1',
   name: 'Dos Olas',
   accent: '#0a7a5c',
+  passCodeDigitColor: null,
   logo: { path: `/brand/org-1/${SHA}.png`, w: 400, h: 100 },
   supportEmail: null,
   supportUrl: null,
