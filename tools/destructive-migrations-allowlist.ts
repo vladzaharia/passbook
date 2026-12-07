@@ -14,7 +14,7 @@ export interface DestructiveAllowance {
 
 export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
   {
-    file: '0574_status_incident_updates.sql',
+    file: '0592_status_incident_updates.sql',
     kind: 'table-rebuild',
     table: 'status_incidents',
     reason:
