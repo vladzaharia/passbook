@@ -65,7 +65,7 @@ try {
             }),
           );
           await page.setContent(
-            `<html data-theme="${scheme}"><head><style>${TOKENS}${ART_CSS}html,body{margin:0;background:transparent}body{padding-bottom:${legs}px}.wl-art{width:${width}px;height:${height}px}</style></head><body>${svg}</body></html>`,
+            `<html data-theme="${scheme}"><head><style>${TOKENS}${ART_CSS}html,body{margin:0;background:transparent}body{padding-bottom:${legs}px}.wl-art{width:${width}px;height:${height}px;--art-h:${height}px}</style></head><body>${svg}</body></html>`,
           );
           for (const slice of BUDDY_SLICES) {
             const shot = await page.screenshot({
