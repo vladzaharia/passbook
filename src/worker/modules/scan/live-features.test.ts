@@ -120,6 +120,27 @@ describe('Go live for a kiosk reads its own settings', () => {
   });
 });
 
+describe('Go live for a leaving kiosk needs in/out tracking', () => {
+  const kiosk = async (checkIn: string) => {
+    const { body } = await create({ name: 'Lobby' }, admin('test'));
+    await run(
+      env.DB,
+      `UPDATE scanners SET device_role = 'kiosk', settings = json_set(json_set(settings, '$.kiosk', json('{"direction":"both","entries":{}}')), '$.checkIn', json(?)) WHERE id = ?`,
+      [checkIn, body.id],
+    );
+    return body.id;
+  };
+
+  it('refuses a both-ways kiosk without Track in / out', async () => {
+    const res = await goLive(await kiosk('{}'));
+    await expectProblem(res, 422, 'KIOSK_DIRECTION_NEEDS_TRACKING');
+  });
+
+  it('moves it with Track in / out on', async () => {
+    expect((await goLive(await kiosk('{"mode":"in_out"}'))).status).toBe(200);
+  });
+});
+
 describe('Go live with a custom scan screen the plan lacks', () => {
   it('names the template and the fix', async () => {
     await run(

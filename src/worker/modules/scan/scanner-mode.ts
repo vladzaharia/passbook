@@ -49,6 +49,16 @@ function liveSettingsOf(row: { deviceRole: string; settings: string }): unknown 
     : settings;
 }
 
+const tracksInOut = (raw: string | null | undefined): boolean => {
+  try {
+    const v: unknown = JSON.parse(raw ?? 'null');
+    const c = v && typeof v === 'object' && 'checkIn' in v ? v.checkIn : null;
+    return !!c && typeof c === 'object' && 'mode' in c && c.mode === 'in_out';
+  } catch {
+    return false;
+  }
+};
+
 /** Go live / Move to Test mode. The token stays; the credential epoch moves with the mode. */
 export async function changeMode(
   ctx: ServiceContext,
@@ -128,6 +138,20 @@ export async function changeMode(
           throw error;
         })
       : [];
+  // A leaving kiosk records its exits only where the door tracks in/out.
+  if (input.mode === 'live' && isKioskRole(row.deviceRole)) {
+    const dir = (liveSettingsOf(row) as { direction?: unknown } | null)?.direction;
+    if (
+      (dir === 'out' || dir === 'both') &&
+      !tracksInOut(row.settings) &&
+      !tracksInOut(parent?.settings)
+    )
+      throw new ValidationError(
+        'Turn on Track in / out for this Lobby before it goes live.',
+        [],
+        'KIOSK_DIRECTION_NEEDS_TRACKING',
+      );
+  }
   const now = ctx.clock.now();
   const g = adminGrant(
     ctx,
