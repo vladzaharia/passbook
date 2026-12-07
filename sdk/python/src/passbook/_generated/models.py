@@ -3421,6 +3421,8 @@ __all__ = [
     "ScanningSessionsDevicesBulkSetTypeBody",
     "ScanningSessionsDevicesBulkSetTypeParams",
     "ScanningSessionsDevicesBulkSetTypeParamsKiosk",
+    "ScanningSessionsDevicesBulkSetTypeParamsKioskBrightness",
+    "ScanningSessionsDevicesBulkSetTypeParamsKioskBrightnessSleepItem",
     "ScanningSessionsDevicesBulkSetTypeParamsKioskEntries",
     "ScanningSessionsDevicesBulkSetTypeParamsKioskHelp",
     "ScanningSessionsDevicesBulkSetTypeParamsKioskIdle",
@@ -3443,6 +3445,8 @@ __all__ = [
     "ScanningSessionsDevicesCreateBody",
     "ScanningSessionsDevicesCreateParams",
     "ScanningSessionsDevicesCreateParamsKiosk",
+    "ScanningSessionsDevicesCreateParamsKioskBrightness",
+    "ScanningSessionsDevicesCreateParamsKioskBrightnessSleepItem",
     "ScanningSessionsDevicesCreateParamsKioskEntries",
     "ScanningSessionsDevicesCreateParamsKioskHelp",
     "ScanningSessionsDevicesCreateParamsKioskIdle",
@@ -3502,6 +3506,8 @@ __all__ = [
     "ScanningSessionsDevicesSetTypeBody",
     "ScanningSessionsDevicesSetTypeParams",
     "ScanningSessionsDevicesSetTypeParamsKiosk",
+    "ScanningSessionsDevicesSetTypeParamsKioskBrightness",
+    "ScanningSessionsDevicesSetTypeParamsKioskBrightnessSleepItem",
     "ScanningSessionsDevicesSetTypeParamsKioskEntries",
     "ScanningSessionsDevicesSetTypeParamsKioskHelp",
     "ScanningSessionsDevicesSetTypeParamsKioskIdle",
@@ -3521,6 +3527,8 @@ __all__ = [
     "ScanningSessionsDevicesUpdateBody",
     "ScanningSessionsDevicesUpdateParams",
     "ScanningSessionsDevicesUpdateParamsKiosk",
+    "ScanningSessionsDevicesUpdateParamsKioskBrightness",
+    "ScanningSessionsDevicesUpdateParamsKioskBrightnessSleepItem",
     "ScanningSessionsDevicesUpdateParamsKioskEntries",
     "ScanningSessionsDevicesUpdateParamsKioskHelp",
     "ScanningSessionsDevicesUpdateParamsKioskIdle",
@@ -3580,6 +3588,8 @@ __all__ = [
     "ScanningSessionsKioskPresetsResponse",
     "ScanningSessionsKioskPresetsResponseItemsItem",
     "ScanningSessionsKioskPresetsResponseItemsItemSettings",
+    "ScanningSessionsKioskPresetsResponseItemsItemSettingsBrightness",
+    "ScanningSessionsKioskPresetsResponseItemsItemSettingsBrightnessSleepItem",
     "ScanningSessionsKioskPresetsResponseItemsItemSettingsEntries",
     "ScanningSessionsKioskPresetsResponseItemsItemSettingsHelp",
     "ScanningSessionsKioskPresetsResponseItemsItemSettingsIdle",
@@ -25580,6 +25590,20 @@ class ScanningSessionsDevicesBulkSetTypeParamsKiosk(_Model):
     presetId: _Literal["gym_front_door", "office_lobby", "event_entry", "museum", "coworking", "clinic", "club", "campus", "box_office", None] | str
     nfcReader: NfcReaderSettings | None = None
     sound: bool | None = None
+    brightness: ScanningSessionsDevicesBulkSetTypeParamsKioskBrightness | None = None
+
+class ScanningSessionsDevicesBulkSetTypeParamsKioskBrightness(_Model):
+    mode: _Literal["auto", "fixed", "system"] | str | None = None
+    ready: int | None = None
+    idle: int | None = None
+    fixed: int | None = None
+    idleAfterMin: int | None = None
+    sleep: _List[ScanningSessionsDevicesBulkSetTypeParamsKioskBrightnessSleepItem] | None = None
+
+class ScanningSessionsDevicesBulkSetTypeParamsKioskBrightnessSleepItem(_Model):
+    days: _List[int]
+    from_: str = _Field(alias="from")
+    to: str
 
 class ScanningSessionsDevicesBulkSetTypeParamsKioskEntries(_Model):
     pass_: bool = _Field(alias="pass")
@@ -25762,6 +25786,20 @@ class ScanningSessionsDevicesCreateParamsKiosk(_Model):
     presetId: _Literal["gym_front_door", "office_lobby", "event_entry", "museum", "coworking", "clinic", "club", "campus", "box_office", None] | str
     nfcReader: NfcReaderSettings | None = None
     sound: bool | None = None
+    brightness: ScanningSessionsDevicesCreateParamsKioskBrightness | None = None
+
+class ScanningSessionsDevicesCreateParamsKioskBrightness(_Model):
+    mode: _Literal["auto", "fixed", "system"] | str | None = None
+    ready: int | None = None
+    idle: int | None = None
+    fixed: int | None = None
+    idleAfterMin: int | None = None
+    sleep: _List[ScanningSessionsDevicesCreateParamsKioskBrightnessSleepItem] | None = None
+
+class ScanningSessionsDevicesCreateParamsKioskBrightnessSleepItem(_Model):
+    days: _List[int]
+    from_: str = _Field(alias="from")
+    to: str
 
 class ScanningSessionsDevicesCreateParamsKioskEntries(_Model):
     pass_: bool = _Field(alias="pass")
@@ -26041,6 +26079,20 @@ class ScanningSessionsDevicesSetTypeParamsKiosk(_Model):
     presetId: _Literal["gym_front_door", "office_lobby", "event_entry", "museum", "coworking", "clinic", "club", "campus", "box_office", None] | str
     nfcReader: NfcReaderSettings | None = None
     sound: bool | None = None
+    brightness: ScanningSessionsDevicesSetTypeParamsKioskBrightness | None = None
+
+class ScanningSessionsDevicesSetTypeParamsKioskBrightness(_Model):
+    mode: _Literal["auto", "fixed", "system"] | str | None = None
+    ready: int | None = None
+    idle: int | None = None
+    fixed: int | None = None
+    idleAfterMin: int | None = None
+    sleep: _List[ScanningSessionsDevicesSetTypeParamsKioskBrightnessSleepItem] | None = None
+
+class ScanningSessionsDevicesSetTypeParamsKioskBrightnessSleepItem(_Model):
+    days: _List[int]
+    from_: str = _Field(alias="from")
+    to: str
 
 class ScanningSessionsDevicesSetTypeParamsKioskEntries(_Model):
     pass_: bool = _Field(alias="pass")
@@ -26212,8 +26264,22 @@ class ScanningSessionsDevicesUpdateParamsKiosk(_Model):
     network: ScanningSessionsDevicesUpdateParamsKioskNetwork | None = None
     signatureRetentionDays: int | None = None
     presetId: _Literal["gym_front_door", "office_lobby", "event_entry", "museum", "coworking", "clinic", "club", "campus", "box_office", None] | str = None
+    brightness: ScanningSessionsDevicesUpdateParamsKioskBrightness | None = None
     nfcReader: NfcReaderSettings | None = None
     sound: bool | None = None
+
+class ScanningSessionsDevicesUpdateParamsKioskBrightness(_Model):
+    mode: _Literal["auto", "fixed", "system"] | str | None = None
+    ready: int | None = None
+    idle: int | None = None
+    fixed: int | None = None
+    idleAfterMin: int | None = None
+    sleep: _List[ScanningSessionsDevicesUpdateParamsKioskBrightnessSleepItem] | None = None
+
+class ScanningSessionsDevicesUpdateParamsKioskBrightnessSleepItem(_Model):
+    days: _List[int]
+    from_: str = _Field(alias="from")
+    to: str
 
 class ScanningSessionsDevicesUpdateParamsKioskEntries(_Model):
     pass_: bool = _Field(alias="pass")
@@ -26558,7 +26624,21 @@ class ScanningSessionsKioskPresetsResponseItemsItemSettings(_Model):
     signatureRetentionDays: int | None
     nfcReader: NfcReaderSettings | None = None
     sound: bool | None = None
+    brightness: ScanningSessionsKioskPresetsResponseItemsItemSettingsBrightness | None = None
     walkIn: _Dict[str, _Any] | None
+
+class ScanningSessionsKioskPresetsResponseItemsItemSettingsBrightness(_Model):
+    mode: _Literal["auto", "fixed", "system"] | str | None = None
+    ready: int | None = None
+    idle: int | None = None
+    fixed: int | None = None
+    idleAfterMin: int | None = None
+    sleep: _List[ScanningSessionsKioskPresetsResponseItemsItemSettingsBrightnessSleepItem] | None = None
+
+class ScanningSessionsKioskPresetsResponseItemsItemSettingsBrightnessSleepItem(_Model):
+    days: _List[int]
+    from_: str = _Field(alias="from")
+    to: str
 
 class ScanningSessionsKioskPresetsResponseItemsItemSettingsEntries(_Model):
     pass_: bool = _Field(alias="pass")
