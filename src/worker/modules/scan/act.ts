@@ -32,7 +32,6 @@ import { FastClaimDenied, finalRefusal, GRANT_DENIED } from './act-fast-denial.t
 import { readInitial } from './act-initial-reads.ts';
 import { boundOrigin, readOrigin } from './act-origin.ts';
 import { overrideEvidenceStmt, StaleScanAuthority } from './act-override.ts';
-import { planClaimSettings } from './act-settings-read.ts';
 import { planSpecReads } from './act-spec-reads.ts';
 import { passRaced, ScanAttemptRaced, staleActorRefusal } from './act-stale-refusal.ts';
 import { recordTagStop } from './act-tag-stop.ts';
@@ -48,6 +47,7 @@ import { refuseKeyApproval } from './guard-api-key.ts';
 import { notAcceptedOutcome, unknownOutcome } from './outcome.ts';
 import { isOverrideOnceViolation } from './override-scope.ts';
 import { replayScanByKeyStmt, replayScanFromResult } from './repo-act-authority.ts';
+import { planClaimSettings } from './repo-claim-settings.ts';
 import { approverForRequest } from './repo-staff.ts';
 import { findCandidates, planCandidateReads } from './resolve-candidates.ts';
 import { verifyDoorRolling } from './rolling-door.ts';
