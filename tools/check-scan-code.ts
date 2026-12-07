@@ -50,6 +50,8 @@ const SCANNER_ALLOWED = new Set([
   'src/worker/modules/scan/jobs.ts',
   // Reveals a practice pass's code through the seam to compute the kit's salted digest; the code goes no further.
   'src/worker/modules/scan/practice-kit.ts',
+  // Reveals each practice pass's code through the seam for the "No printout" sheet; a pass with no readable seal is left out.
+  'src/worker/modules/scan/practice-codes.ts',
 ]);
 
 /** The request contracts a scanner or tag reader posts to. A digest or roster hash is never a code input. */
@@ -131,6 +133,37 @@ const SCAN_CODE_COMPARERS = new Set([
   'src/worker/modules/public/repo.ts',
   'src/worker/modules/wallet-providers/repo-offers.ts',
 ]);
+
+/** A SELECT list that names the `scan_code` column. */
+const SCAN_CODE_SELECT =
+  /\bSELECT\b(?:(?!\bFROM\b)[^;`])*?\bscan_code\b(?:(?!\bFROM\b)[^;`])*?\bFROM\b/is;
+/** Files whose SELECT reads the column, each reviewed: the value is a digest and goes no further than the stated use. */
+const SCAN_CODE_READERS = new Set([
+  // Row mapping: the value becomes `Pass.scanCodeDigest`.
+  'src/worker/modules/me/repo.ts',
+  // Digest in, revealed through the seam with the seal.
+  'src/worker/modules/passes/repo-rolling-emit.ts',
+  // The conversion reads the plaintext of an unconverted row to seal it.
+  'src/worker/modules/passes/repo-scan-code-at-rest.ts',
+  // Hashed to a roster or code hash on the server; never returned.
+  'src/worker/modules/scan/repo-approvals.ts',
+  'src/worker/modules/scan/repo-override.ts',
+  'src/worker/modules/scan/repo-roster.ts',
+  // A kit row's digest: salted for the kit, or revealed through the seam by `practice-codes.ts` and `practice-kit.ts`.
+  'src/worker/modules/scan/repo-practice.ts',
+  'src/worker/modules/scan/repo-practice-codes.ts',
+  // The history's private-values list scrubs the digest from what a history shows.
+  'src/worker/modules/scan/repo-pending-display-history.ts',
+]);
+
+/** A non-test module file that selects the `scan_code` column and is not on the reviewed list. */
+export function unreviewedScanCodeRead(rel: string, text: string): string[] {
+  if (PASS_JSON_TEST_FILE.test(rel) || !rel.startsWith('src/worker/modules/')) return [];
+  if (SCAN_CODE_READERS.has(rel)) return [];
+  return SCAN_CODE_SELECT.test(stripComments(text).text)
+    ? [`${rel}: selects scan_code, a digest; review it and add it to SCAN_CODE_READERS`]
+    : [];
+}
 
 /** Violations in one file: `file: reason`. Comments are not code, so they are not searched. */
 export function scanCodeViolations(rel: string, text: string): string[] {
@@ -215,6 +248,7 @@ if (import.meta.main) {
         ...scanCodeViolations(rel, text),
         ...unclassifiedPassJson(rel, text),
         ...unreviewedScanCodeCompare(rel, text),
+        ...unreviewedScanCodeRead(rel, text),
         ...contractCodeFields(rel, text),
       );
     }

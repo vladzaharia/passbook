@@ -4,6 +4,7 @@ import {
   scanCodeViolations,
   unclassifiedPassJson,
   unreviewedScanCodeCompare,
+  unreviewedScanCodeRead,
 } from './check-scan-code.ts';
 
 const OUTSIDE = 'src/worker/modules/me/service.ts';
@@ -182,6 +183,23 @@ describe('check-scan-code', () => {
     expect(contractCodeFields('src/shared/contracts/billing.ts', field)).toHaveLength(0);
     expect(
       contractCodeFields('src/shared/contracts/scan-act.ts', '// codeHash: removed'),
+    ).toHaveLength(0);
+  });
+
+  it('fails a new SELECT of the scan_code column and passes a reviewed one', () => {
+    const sql = 'SELECT pp.persona_id, p.scan_code FROM passes p';
+    const file = 'src/worker/modules/foo/repo-new.ts';
+    expect(unreviewedScanCodeRead(file, sql)).toHaveLength(1);
+    expect(unreviewedScanCodeRead(file, 'SELECT p.scan_code AS c\nFROM passes p')).toHaveLength(1);
+    expect(
+      unreviewedScanCodeRead('src/worker/modules/scan/repo-practice-codes.ts', sql),
+    ).toHaveLength(0);
+    expect(unreviewedScanCodeRead('src/worker/modules/foo/repo-new.test.ts', sql)).toHaveLength(0);
+    expect(unreviewedScanCodeRead(file, 'SELECT id FROM passes WHERE scan_code = ?')).toHaveLength(
+      0,
+    );
+    expect(
+      unreviewedScanCodeRead(file, 'SELECT 1 FROM x WHERE EXISTS (SELECT 1 FROM passes WHERE scan_code = ?)'),
     ).toHaveLength(0);
   });
 });
