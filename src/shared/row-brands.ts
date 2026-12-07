@@ -9,7 +9,6 @@ export const ROW_BRAND: Readonly<Record<string, BrandId>> = {
   'live-code': 'livecode',
   'live-code-door': 'livecode',
   'copy-proof-nfc-tags': 'truetag',
-  'paper-tickets-and-print-sheets': 'passprint',
   'customer-facing-screen': 'marquee',
   'self-check-in-kiosk': 'lobby',
   'kiosk-walk-ins-and-waivers': 'lobby',
