@@ -162,7 +162,7 @@ export async function planPrintQuad(
 /** `XXXX XXXX` of a pass, recomputed from its scan code; null when the pass has no live row yet. */
 export async function quadCodeOfPass(
   ctx: ServiceContext,
-  pass: { id: string; orgId: string; mode: Mode; scanCode: string | null },
+  pass: { id: string; orgId: string; mode: Mode; scanCodeDigest: string | null },
 ): Promise<string | null> {
   const row = await liveQuadRow(ctx.env.DB, pass.orgId, pass.id, 'pass');
   if (!row) return null;

@@ -150,7 +150,7 @@ describe('guest code at emit', () => {
 
 describe('guest code at emit: switches and publishes', () => {
   it('stores it nowhere with both at-rest switches on', async () => {
-    setAtRest({ column: true, redact: true });
+    setAtRest({ redact: true });
     const pass = await kit.scanPass(tpl, { plan: 'guest' });
     const text = (await guestTextOfPass(kit.ctx, pass)) as string;
     expect(await pkpassJson(pass.id)).toContain(text);

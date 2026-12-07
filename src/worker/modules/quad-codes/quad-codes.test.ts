@@ -68,7 +68,7 @@ describe(`QuadCode storage (${MIGRATION_QUAD})`, () => {
     const code = await scanCodeOf(jobCtxOf(kit), {
       id: pass.id,
       orgId: pass.orgId,
-      scanCode: column?.scan_code ?? null,
+      scanCodeDigest: column?.scan_code ?? null,
     });
     expect(body.quadCode).not.toContain(code ?? '-');
   });
@@ -141,7 +141,7 @@ describe(`QuadCode storage (${MIGRATION_QUAD})`, () => {
       scanCode: await scanCodeOf(ctx, {
         id: pass.id,
         orgId: pass.orgId,
-        scanCode: stored?.scan_code ?? null,
+        scanCodeDigest: stored?.scan_code ?? null,
       }),
     });
     expect(after).toBe(before);

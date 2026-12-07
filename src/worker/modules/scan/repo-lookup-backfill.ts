@@ -5,9 +5,9 @@ import { coalesceTo } from '../../platform/authority-expr.ts';
 import { all, first } from '../../platform/db.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { insertQuadRow, type QuadPlan } from '../quad-codes/repo.ts';
 import { insertScanCodeSeal } from '../passes/repo-scan-code-seal.ts';
 import type { ScanCodeSeal } from '../passes/scan-code-seal.ts';
+import { insertQuadRow, type QuadPlan } from '../quad-codes/repo.ts';
 import {
   RACE_BACKFILL_CANDIDATES,
   RACE_BACKFILL_DONE_WRITE,

@@ -1,7 +1,8 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
-import { exists, notExists } from '../../platform/authority-cond.ts';
+import { notExists } from '../../platform/authority-cond.ts';
 import { all, first } from '../../platform/db.ts';
+import { passCarriesDigest } from '../passes/repo-scan-code-seal.ts';
 import type { QuadSource } from './derive.ts';
 
 /** A row ready to insert: planned before the grant, since planning is async and grant methods are not. */
@@ -52,7 +53,7 @@ export function insertQuadRow(
   digest?: string,
 ): GrantedStatement {
   const when = [
-    ...(digest ? [exists('passes', { id: plan.passId, scan_code: digest })] : []),
+    ...(digest ? [passCarriesDigest(plan.passId, digest)] : []),
     ...(plan.source === 'pass'
       ? [
           notExists('pass_rolling', { pass_id: plan.passId }),
@@ -112,7 +113,7 @@ export function rotateQuadRow(
   g.update('pass_quad_codes', {
     set: { retired_at: now },
     where: { pass_id: plan.passId, source: 'pass', retired_at: null },
-    when: [exists('passes', { id: plan.passId, scan_code: digest, version })],
+    when: [passCarriesDigest(plan.passId, digest, version)],
   });
   if (!('retireOnly' in plan)) insertQuadRow(g, plan, now, digest);
 }
@@ -211,10 +212,10 @@ export async function passesWithoutQuad(
   orgId: string,
   after: string,
   limit: number,
-): Promise<{ id: string; mode: Mode; scanCode: string | null }[]> {
-  const rows = await all<{ id: string; mode: Mode; scan_code: string | null }>(
+): Promise<{ id: string; mode: Mode }[]> {
+  const rows = await all<{ id: string; mode: Mode }>(
     db,
-    `SELECT p.id, p.mode, p.scan_code FROM passes p
+    `SELECT p.id, p.mode FROM passes p
      WHERE p.org_id = ? AND p.id > ? AND p.scan_code IS NOT NULL
        AND NOT EXISTS (SELECT 1 FROM pass_rolling r WHERE r.pass_id = p.id)
        AND NOT EXISTS (SELECT 1 FROM pass_quad_codes g WHERE g.pass_id = p.id AND g.source = 'guest')
@@ -222,7 +223,7 @@ export async function passesWithoutQuad(
      ORDER BY p.id LIMIT ?`,
     [orgId, after, limit],
   );
-  return rows.map((r) => ({ id: r.id, mode: r.mode, scanCode: r.scan_code }));
+  return rows.map((r) => ({ id: r.id, mode: r.mode }));
 }
 
 /** Active prints of an org with no live print row, in id order. A row written drops out of the next read. */
