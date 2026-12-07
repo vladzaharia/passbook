@@ -14,7 +14,8 @@ export const SCANNER_TARGETS = [
   'stage-inputs',
   'stage-recent',
   'scan-count',
+  'scan-call-manager',
 ] as const;
 
-/** Ids named for work that has not landed: Call manager (#1349), the LiveCode pill (CF6). */
-export const PENDING_SCANNER_TARGETS = ['call-manager', 'live-code-pill'] as const;
+/** Ids named for work that has not landed: the LiveCode pill (CF6). */
+export const PENDING_SCANNER_TARGETS = ['live-code-pill'] as const;

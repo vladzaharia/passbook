@@ -131,7 +131,7 @@ export const lesson = defineLesson({
           kind: 'do',
           title: c.help.callTitle,
           body: c.help.callBody,
-          target: 'call-manager',
+          target: 'scan-call-manager',
           check: { entity: 'scan-result', where: { reason: 'needs_approval' } },
         }),
       ],
