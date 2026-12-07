@@ -72,6 +72,15 @@ describe('stored device reports', () => {
     });
   });
 
+  it('keeps a row whose Marquee preset is one this Worker does not know', () => {
+    const read = (marqueePreset: string) =>
+      readStoredCapabilities(JSON.stringify({ ...old, marqueePreset, future: 1 }));
+    expect(read('strip')?.marqueePreset).toBe('strip');
+    const future = read('hologram');
+    expect(future).not.toBeNull();
+    expect(future && 'marqueePreset' in future).toBe(false);
+  });
+
   it('returns null for a row that is not a report, and says why', () => {
     const why = vi.fn();
     expect(readStoredCapabilities('{', why)).toBeNull();
