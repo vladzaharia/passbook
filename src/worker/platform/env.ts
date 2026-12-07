@@ -113,6 +113,7 @@ export const RATE_LIMITS = [
   'RL_AI_RUN',
   'RL_PRINT_CLAIM',
   'RL_IDP_OPS',
+  'RL_SCREEN_ART_UPLOAD',
 ] as const satisfies readonly RateLimitName[];
 
 /**

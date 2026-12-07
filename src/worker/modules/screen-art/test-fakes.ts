@@ -1,10 +1,17 @@
 import type { ScreenArt, ScreenArtKind } from '../../../shared/contracts/screen-art.ts';
-import type { NewScreenArtRow, ScreenArtImages, ScreenArtStore } from './ports.ts';
+import type {
+  NewScreenArtRow,
+  ScreenArtImages,
+  ScreenArtStore,
+  ScreenArtUploadHooks,
+  ScreenArtUploadRecord,
+} from './ports.ts';
 
 /** In-memory `ScreenArtStore`: what SA1's repo and R2 adapter must do, for tests. */
 export class FakeScreenArtStore implements ScreenArtStore {
   rows: (NewScreenArtRow & { status: 'active' | 'quarantined' })[] = [];
   objects = new Map<string, Uint8Array>();
+  /** `orgId:sha` pairs blocked in that org. */
   blocked = new Set<string>();
   marked: string[] = [];
   insertFails: Error | null = null;
@@ -24,8 +31,8 @@ export class FakeScreenArtStore implements ScreenArtStore {
     const row = this.rows.find((r) => r.orgId === orgId && r.kind === kind && r.sha === sha);
     return row ? artOf(row) : null;
   }
-  async isBlocked(sha: string) {
-    return this.blocked.has(sha);
+  async isBlocked(orgId: string, sha: string) {
+    return this.blocked.has(`${orgId}:${sha}`);
   }
   async markReconcile(orgId: string) {
     this.marked.push(orgId);
@@ -94,6 +101,23 @@ function artOf(row: NewScreenArtRow & { status: 'active' | 'quarantined' }): Scr
   };
 }
 
+/** Records what the audit and the key mail adapters would receive. */
+export function fakeHooks(options: { auditFails?: Error; noticeFails?: Error } = {}) {
+  const audit: ScreenArtUploadRecord[] = [];
+  const mail: ScreenArtUploadRecord[] = [];
+  const hooks: ScreenArtUploadHooks = {
+    async recordUpload(record) {
+      if (options.auditFails) throw options.auditFails;
+      audit.push(record);
+    },
+    async noticeKeyUpload(record) {
+      if (options.noticeFails) throw options.noticeFails;
+      mail.push(record);
+    },
+  };
+  return { hooks, audit, mail };
+}
+
 /** Records calls; `info` and `toWebp` answer as set. */
 export function fakeImages(options: {
   info?: Awaited<ReturnType<ScreenArtImages['info']>> | Error;
@@ -150,13 +174,21 @@ export function webp(options: {
 
 const PNG_SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
 const be32 = (n: number) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
-const pngChunk = (type: string) => [...be32(0), ...ascii(type), 0, 0, 0, 0];
+const pngChunk = (type: string, body: number[] = []) => [
+  ...be32(body.length),
+  ...ascii(type),
+  ...body,
+  0,
+  0,
+  0,
+  0,
+];
 
-/** The chunk layout of a PNG, enough for the animation scan (no CRCs). */
-export function pngLike(animated: boolean): Uint8Array {
+/** The chunk layout of a PNG with a real IHDR, enough for the animation and size reads (no CRCs). */
+export function pngLike(animated: boolean, width = 1920, height = 1080): Uint8Array {
   return new Uint8Array([
     ...PNG_SIGNATURE,
-    ...pngChunk('IHDR'),
+    ...pngChunk('IHDR', [...be32(width), ...be32(height), 8, 2, 0, 0, 0]),
     ...(animated ? pngChunk('acTL') : []),
     ...pngChunk('IDAT'),
     ...pngChunk('IEND'),

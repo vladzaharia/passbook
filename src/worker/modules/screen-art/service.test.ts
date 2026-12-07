@@ -3,7 +3,7 @@ import { sha256Hex } from '../../platform/ids.ts';
 import { createLogger } from '../../platform/log.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { uploadPoster } from './service.ts';
-import { FakeScreenArtStore, fakeImages, jpegLike, webp } from './test-fakes.ts';
+import { FakeScreenArtStore, fakeHooks, fakeImages, jpegLike, webp } from './test-fakes.ts';
 
 const OUT = webp({ width: 2560, height: 1440 });
 const ORG = 'org-1';
@@ -17,7 +17,14 @@ const ctx = {
   log: createLogger({}, { sink: () => {} }),
 } as unknown as ServiceContext;
 
-const upload = (orgId = ORG) => ({ orgId, actor, query, bytes: jpegLike() });
+const { hooks } = fakeHooks();
+const keyActor = { type: 'api_key' as const, id: 'key-1', keyName: 'Signage sync' };
+const upload = (orgId = ORG, who: typeof actor | typeof keyActor = actor) => ({
+  orgId,
+  actor: who,
+  query,
+  bytes: jpegLike(),
+});
 async function error(promise: Promise<unknown>): Promise<{ code?: string; status?: number }> {
   return promise.then(
     () => ({}),
@@ -29,7 +36,7 @@ describe('uploadPoster', () => {
   it('stores the re-encoded bytes under the org key and returns 201 material', async () => {
     const store = new FakeScreenArtStore();
     const { images } = fakeImages({ out: OUT });
-    const { art, created } = await uploadPoster(ctx, { store, images }, upload());
+    const { art, created } = await uploadPoster(ctx, { store, images, hooks }, upload());
     expect(created).toBe(true);
     expect(art).toMatchObject({
       kind: 'poster',
@@ -44,15 +51,17 @@ describe('uploadPoster', () => {
   it('returns the stored row for the same bytes again', async () => {
     const store = new FakeScreenArtStore();
     const { images } = fakeImages({ out: OUT });
-    const first = await uploadPoster(ctx, { store, images }, upload());
-    const second = await uploadPoster(ctx, { store, images }, upload());
+    const first = await uploadPoster(ctx, { store, images, hooks }, upload());
+    const second = await uploadPoster(ctx, { store, images, hooks }, upload());
     expect(second).toMatchObject({ created: false, art: { id: first.art.id } });
     expect(store.rows).toHaveLength(1);
   });
 
   it('is 503 without the binding, before any store call', async () => {
     const store = new FakeScreenArtStore();
-    expect(await error(uploadPoster(ctx, { store, images: undefined }, upload()))).toMatchObject({
+    expect(
+      await error(uploadPoster(ctx, { store, images: undefined, hooks }, upload())),
+    ).toMatchObject({
       code: 'SCREEN_ART_UNAVAILABLE',
       status: 503,
     });
@@ -63,7 +72,7 @@ describe('uploadPoster', () => {
     const store = new FakeScreenArtStore();
     for (let i = 0; i < 30; i++) store.seed(ORG, 'poster', `${i}`.padStart(64, '0'));
     const { images, calls } = fakeImages({ out: OUT });
-    expect(await error(uploadPoster(ctx, { store, images }, upload()))).toMatchObject({
+    expect(await error(uploadPoster(ctx, { store, images, hooks }, upload()))).toMatchObject({
       code: 'SCREEN_ART_QUOTA',
       status: 409,
     });
@@ -75,33 +84,44 @@ describe('uploadPoster', () => {
     const sha = await sha256Hex(OUT);
     const { images } = fakeImages({ out: OUT });
     const blocked = new FakeScreenArtStore();
-    blocked.blocked.add(sha);
-    expect(await error(uploadPoster(ctx, { store: blocked, images }, upload()))).toMatchObject({
+    blocked.blocked.add(`${ORG}:${sha}`);
+    expect(
+      await error(uploadPoster(ctx, { store: blocked, images, hooks }, upload())),
+    ).toMatchObject({
       code: 'SCREEN_ART_BLOCKED',
+      status: 409,
     });
     expect(blocked.objects.size).toBe(0);
     const held = new FakeScreenArtStore();
     held.seed(ORG, 'poster', sha, 'quarantined');
-    expect(await error(uploadPoster(ctx, { store: held, images }, upload()))).toMatchObject({
+    expect(await error(uploadPoster(ctx, { store: held, images, hooks }, upload()))).toMatchObject({
       code: 'SCREEN_ART_BLOCKED',
     });
+  });
+
+  it('does not carry a block from another org', async () => {
+    const sha = await sha256Hex(OUT);
+    const store = new FakeScreenArtStore();
+    store.blocked.add(`org-other:${sha}`);
+    const { images } = fakeImages({ out: OUT });
+    expect((await uploadPoster(ctx, { store, images, hooks }, upload())).created).toBe(true);
   });
 
   it('removes the object when the grant was lost, keeps it after an unknown failure', async () => {
     const { images } = fakeImages({ out: OUT });
     const lost = new FakeScreenArtStore();
     lost.loseInsert = true;
-    expect(await error(uploadPoster(ctx, { store: lost, images }, upload()))).toMatchObject({
+    expect(await error(uploadPoster(ctx, { store: lost, images, hooks }, upload()))).toMatchObject({
       status: 403,
     });
     expect(lost.objects.size).toBe(0);
     const definite = new FakeScreenArtStore();
     definite.insertFails = new Error('FOREIGN KEY constraint failed');
-    await error(uploadPoster(ctx, { store: definite, images }, upload()));
+    await error(uploadPoster(ctx, { store: definite, images, hooks }, upload()));
     expect(definite.objects.size).toBe(0);
     const unknown = new FakeScreenArtStore();
     unknown.insertFails = new Error('network lost');
-    await error(uploadPoster(ctx, { store: unknown, images }, upload()));
+    await error(uploadPoster(ctx, { store: unknown, images, hooks }, upload()));
     expect(unknown.objects.size).toBe(1);
   });
 
@@ -112,7 +132,7 @@ describe('uploadPoster', () => {
     store.raceRow = (s) => {
       s.seed(ORG, 'poster', sha);
     };
-    const result = await uploadPoster(ctx, { store, images }, upload());
+    const result = await uploadPoster(ctx, { store, images, hooks }, upload());
     expect(result).toMatchObject({ created: false, art: { sha } });
     expect(store.rows).toHaveLength(1);
     expect(store.objects.size).toBe(0);
@@ -124,7 +144,7 @@ describe('uploadPoster', () => {
     store.raceRow = (s) => {
       for (let i = 0; i < 30; i++) s.seed(ORG, 'poster', `${i}`.padStart(64, '0'));
     };
-    expect(await error(uploadPoster(ctx, { store, images }, upload()))).toMatchObject({
+    expect(await error(uploadPoster(ctx, { store, images, hooks }, upload()))).toMatchObject({
       code: 'SCREEN_ART_QUOTA',
       status: 409,
     });
@@ -138,7 +158,7 @@ describe('uploadPoster', () => {
     store.deleteObject = async () => {
       throw new Error('r2 down');
     };
-    expect(await error(uploadPoster(ctx, { store, images }, upload()))).toMatchObject({
+    expect(await error(uploadPoster(ctx, { store, images, hooks }, upload()))).toMatchObject({
       status: 403,
     });
   });
@@ -146,8 +166,81 @@ describe('uploadPoster', () => {
   it('keeps one org out of another: the same bytes in two orgs are two rows', async () => {
     const store = new FakeScreenArtStore();
     const { images } = fakeImages({ out: OUT });
-    await uploadPoster(ctx, { store, images }, upload('org-a'));
-    const other = await uploadPoster(ctx, { store, images }, upload('org-b'));
+    await uploadPoster(ctx, { store, images, hooks }, upload('org-a'));
+    const other = await uploadPoster(ctx, { store, images, hooks }, upload('org-b'));
     expect(other.created).toBe(true);
+  });
+
+  describe('audit and key notice', () => {
+    it('a session upload records the audit and sends no mail', async () => {
+      const store = new FakeScreenArtStore();
+      const { images } = fakeImages({ out: OUT });
+      const { hooks, audit, mail } = fakeHooks();
+      await uploadPoster(ctx, { store, images, hooks }, upload());
+      expect(audit).toEqual([
+        {
+          orgId: ORG,
+          actor,
+          kind: 'poster',
+          sha: await sha256Hex(OUT),
+          width: 2560,
+          height: 1440,
+          bytes: OUT.length,
+        },
+      ]);
+      expect(mail).toEqual([]);
+    });
+
+    it('a key upload records the audit and sends the mail', async () => {
+      const store = new FakeScreenArtStore();
+      const { images } = fakeImages({ out: OUT });
+      const { hooks, audit, mail } = fakeHooks();
+      await uploadPoster(ctx, { store, images, hooks }, upload(ORG, keyActor));
+      expect(audit).toHaveLength(1);
+      expect(audit[0]?.actor).toEqual(keyActor);
+      expect(mail).toEqual(audit);
+    });
+
+    it('a refusal, a dedupe and a lost race write neither', async () => {
+      const { images } = fakeImages({ out: OUT });
+      const { hooks, audit, mail } = fakeHooks();
+      const full = new FakeScreenArtStore();
+      for (let i = 0; i < 30; i++) full.seed(ORG, 'poster', `${i}`.padStart(64, '0'));
+      await error(uploadPoster(ctx, { store: full, images, hooks }, upload(ORG, keyActor)));
+      const lost = new FakeScreenArtStore();
+      lost.loseInsert = true;
+      await error(uploadPoster(ctx, { store: lost, images, hooks }, upload(ORG, keyActor)));
+      const blocked = new FakeScreenArtStore();
+      blocked.blocked.add(`${ORG}:${await sha256Hex(OUT)}`);
+      await error(uploadPoster(ctx, { store: blocked, images, hooks }, upload(ORG, keyActor)));
+      const bad = fakeImages({ info: new Error('down') });
+      await error(
+        uploadPoster(ctx, { store: new FakeScreenArtStore(), images: bad.images, hooks }, upload()),
+      );
+      const store = new FakeScreenArtStore();
+      await uploadPoster(ctx, { store, images, hooks }, upload(ORG, keyActor));
+      await uploadPoster(ctx, { store, images, hooks }, upload(ORG, keyActor));
+      expect(audit).toHaveLength(1);
+      expect(mail).toHaveLength(1);
+    });
+
+    it('a failed mail never undoes the upload; a failed audit surfaces and keeps the row', async () => {
+      const { images } = fakeImages({ out: OUT });
+      const noMail = fakeHooks({ noticeFails: new Error('smtp') });
+      const store = new FakeScreenArtStore();
+      const result = await uploadPoster(
+        ctx,
+        { store, images, hooks: noMail.hooks },
+        upload(ORG, keyActor),
+      );
+      expect(result.created).toBe(true);
+      expect(noMail.audit).toHaveLength(1);
+
+      const noAudit = fakeHooks({ auditFails: new Error('FOREIGN KEY constraint failed') });
+      const held = new FakeScreenArtStore();
+      await error(uploadPoster(ctx, { store: held, images, hooks: noAudit.hooks }, upload()));
+      expect(held.rows).toHaveLength(1);
+      expect(held.objects.size).toBe(1);
+    });
   });
 });

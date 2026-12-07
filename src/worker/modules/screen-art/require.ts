@@ -1,7 +1,10 @@
-import type { ScreenArtKind } from '../../../shared/contracts/screen-art.ts';
+import { SCREEN_ART_LIMITS, type ScreenArtKind } from '../../../shared/contracts/screen-art.ts';
 import { ValidationError } from '../../platform/errors.ts';
 import { POSTER_MESSAGES } from './messages.ts';
 import type { ScreenArtStore } from './ports.ts';
+
+/** Most shas one reference write may name: the marks and the posters a screen can hold. */
+const MAX_REFS = SCREEN_ART_LIMITS.mark.perOrg + SCREEN_ART_LIMITS.poster.perOrg;
 
 /**
  * Reference writes (scanner settings, session overrides, template saves) name art by sha. Each sha
@@ -20,6 +23,7 @@ export async function requireScreenArt(
     want.set(sha, 'poster');
   }
   if (want.size === 0) return;
+  if (want.size > MAX_REFS) throw unknown();
   const have = await store.activeBySha(orgId, [...want.keys()]);
   const kinds = new Map(have.map((row) => [row.sha, row.kind]));
   for (const [sha, kind] of want) if (kinds.get(sha) !== kind) throw unknown();

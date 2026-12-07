@@ -41,4 +41,9 @@ describe('requireScreenArt', () => {
     expect(await refused({ posters: [sha(3)] })).toMatchObject({ code: 'SCREEN_ART_UNKNOWN' });
     expect(await refused({ posters: [sha(4)] })).toMatchObject({ code: 'SCREEN_ART_UNKNOWN' });
   });
+
+  it('refuses more references than a screen can hold, before the store', async () => {
+    const posters = Array.from({ length: 55 }, (_, n) => sha(100 + n));
+    expect(await refused({ posters })).toMatchObject({ code: 'SCREEN_ART_UNKNOWN' });
+  });
 });

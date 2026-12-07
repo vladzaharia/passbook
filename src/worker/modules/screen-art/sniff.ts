@@ -32,3 +32,15 @@ export function isAnimatedImage(bytes: Uint8Array, mime: SniffedMime): boolean {
   if (mime === 'image/webp') return readWebp(bytes)?.animated ?? false;
   return false;
 }
+
+/** Width and height from the file's own header (PNG IHDR, WebP); null for JPEG or anything unreadable. */
+export function declaredSize(
+  bytes: Uint8Array,
+  mime: SniffedMime,
+): { width: number; height: number } | null {
+  if (mime === 'image/webp') return readWebp(bytes);
+  if (mime !== 'image/png' || bytes.length < 24) return null;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const isIhdr = String.fromCharCode(...bytes.subarray(12, 16)) === 'IHDR';
+  return isIhdr ? { width: view.getUint32(16), height: view.getUint32(20) } : null;
+}

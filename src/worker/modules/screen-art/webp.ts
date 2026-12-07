@@ -6,7 +6,12 @@ export interface WebpInfo {
   animated: boolean;
   /** An EXIF or XMP chunk, or the matching VP8X flag. */
   metadata: boolean;
+  /** A chunk outside the still-image set (VP8X, VP8, VP8L, ALPH, ICCP, and the ones above). */
+  unknownChunk: boolean;
 }
+
+/** Chunks a stored still image may hold; metadata and animation chunks are named separately. */
+const STILL_CHUNKS = new Set(['VP8X', 'VP8 ', 'VP8L', 'ALPH', 'ICCP']);
 
 const VP8X_ANIMATION = 0x02;
 const VP8X_XMP = 0x04;
@@ -61,6 +66,7 @@ export function readWebp(bytes: Uint8Array): WebpInfo | null {
   if (u32le(bytes, 4) + 8 !== bytes.length) return null;
   let animated = false;
   let metadata = false;
+  let unknownChunk = false;
   let size: [number, number] | null = null;
   let canvas: [number, number] | null = null;
   let at = 12;
@@ -69,6 +75,8 @@ export function readWebp(bytes: Uint8Array): WebpInfo | null {
     const length = u32le(bytes, at + 4);
     const body = at + 8;
     if (body + length > bytes.length) return null;
+    if (!STILL_CHUNKS.has(type) && !['ANIM', 'ANMF', 'EXIF', 'XMP '].includes(type))
+      unknownChunk = true;
     if (type === 'VP8X') {
       if (length < 10) return null;
       const flags = bytes[body] as number;
@@ -82,5 +90,5 @@ export function readWebp(bytes: Uint8Array): WebpInfo | null {
   }
   const dims = canvas ?? size;
   if (!dims || dims[0] < 1 || dims[1] < 1) return null;
-  return { width: dims[0], height: dims[1], animated, metadata };
+  return { width: dims[0], height: dims[1], animated, metadata, unknownChunk };
 }

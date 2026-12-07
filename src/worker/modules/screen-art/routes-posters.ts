@@ -14,7 +14,12 @@ import { register } from '../../platform/openapi.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { POSTER_MESSAGES } from './messages.ts';
-import type { ScreenArtActor, ScreenArtImages, ScreenArtStore } from './ports.ts';
+import type {
+  ScreenArtActor,
+  ScreenArtImages,
+  ScreenArtStore,
+  ScreenArtUploadHooks,
+} from './ports.ts';
 import { assertImages, assertPosterQuota, uploadPoster } from './service.ts';
 
 /** What the store's router (SA1) supplies: the principal checks, the store and the Images binding. */
@@ -28,6 +33,22 @@ export interface PosterRouteDeps {
   principal(c: Context<AppBindings>): { orgId: string; actor: ScreenArtActor };
   store(c: Context<AppBindings>): ScreenArtStore;
   images(c: Context<AppBindings>): ScreenArtImages | undefined;
+  hooks(c: Context<AppBindings>): ScreenArtUploadHooks;
+}
+
+/** The mount cannot weaken the guard: a scope route on `scanning:manage`, gated by `scanning.display`. */
+function assertWriteGuard(auth: RouteAuth): void {
+  const feature = 'platform' in auth ? undefined : auth.feature;
+  const gated = typeof feature === 'object' && feature.key === 'scanning.display';
+  if (
+    !('scope' in auth) ||
+    auth.capability !== 'scanning:manage' ||
+    !gated ||
+    feature.testWaived !== true
+  )
+    throw new Error(
+      'screen-art upload needs a scanning:manage scope route gated by scanning.display',
+    );
 }
 
 /**
@@ -38,6 +59,7 @@ export function registerPosterUpload(
   router: ReturnType<typeof createRouter>,
   deps: PosterRouteDeps,
 ): void {
+  assertWriteGuard(deps.auth);
   router.use(
     '/posters',
     bodyLimit({
@@ -62,6 +84,7 @@ export function registerPosterUpload(
         'SCREEN_ART_QUOTA',
         'SCREEN_ART_UNAVAILABLE',
         'SCREEN_ART_BLOCKED',
+        'SCREEN_ART_LIVE_ONLY',
         'IMAGE_FORMAT',
         'IMAGE_INVALID',
         'IMAGE_ANIMATED',
@@ -74,7 +97,7 @@ export function registerPosterUpload(
       const ctx = serviceContext(c);
       const { orgId, actor } = deps.principal(c);
       await requireEntitled(ctx, orgId, 'scanning.display');
-      await enforceRateLimit(c.env, 'RL_TEMPLATE_UPLOAD', `screen-art:${orgId}`);
+      await enforceRateLimit(c.env, 'RL_SCREEN_ART_UPLOAD', `screen-art:${orgId}`);
       const store = deps.store(c);
       const images = deps.images(c);
       assertImages(images);
@@ -82,7 +105,7 @@ export function registerPosterUpload(
       const bytes = new Uint8Array(await c.req.arrayBuffer());
       const { art, created } = await uploadPoster(
         ctx,
-        { store, images },
+        { store, images, hooks: deps.hooks(c) },
         { orgId, actor, query: c.req.valid('query'), bytes },
       );
       return c.json(art, created ? 201 : 200);

@@ -45,8 +45,8 @@ export interface ScreenArtStore {
   countActive(orgId: string, kind: ScreenArtKind): Promise<number>;
   /** The org's row with this sha and kind, whatever its status. */
   findBySha(orgId: string, kind: ScreenArtKind, sha: string): Promise<ScreenArt | null>;
-  /** Platform block on a sha (quarantine of the same bytes anywhere). */
-  isBlocked(sha: string): Promise<boolean>;
+  /** The sha is blocked in this org (exact bytes quarantined there); never across orgs. */
+  isBlocked(orgId: string, sha: string): Promise<boolean>;
   /** The object key of a row; the one place the key shape lives. */
   artKey(orgId: string, id: string): string;
   /** Upserts the reconcile marker; always before an R2 put. */
@@ -67,4 +67,26 @@ export interface ScreenArtStore {
     orgId: string,
     shas: readonly string[],
   ): Promise<{ sha: string; kind: ScreenArtKind }[]>;
+}
+
+/** What an upload leaves behind: the audit record's fields. No name, no key name, no address. */
+export interface ScreenArtUploadRecord {
+  orgId: string;
+  actor: ScreenArtActor;
+  kind: 'poster';
+  sha: string;
+  width: number;
+  height: number;
+  bytes: number;
+}
+
+/**
+ * Side effects of a stored upload, wired by SA1. Both run only after the row is stored (never for a
+ * refusal, a dedupe or a lost race).
+ */
+export interface ScreenArtUploadHooks {
+  /** `recordAudit` action `screen_art.upload`: actorType and actorId from the actor, detail from the record. A failure propagates. */
+  recordUpload(record: ScreenArtUploadRecord): Promise<void>;
+  /** API-key uploads only: the admins' mail, at most once per key per org per day (`claim`). Best effort. */
+  noticeKeyUpload(record: ScreenArtUploadRecord): Promise<void>;
 }

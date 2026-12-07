@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { describe, expect, it, vi } from 'vitest';
-import { FakeScreenArtStore, fakeImages, jpegLike, webp } from './test-fakes.ts';
+import { FakeScreenArtStore, fakeHooks, fakeImages, jpegLike, webp } from './test-fakes.ts';
 
 const order: string[] = [];
 
@@ -34,19 +34,30 @@ vi.mock('../../platform/service-context.ts', async (original) => ({
 
 const OUT = webp({ width: 2560, height: 1440 });
 
-async function harness(options: { store?: FakeScreenArtStore; bound?: boolean } = {}) {
+// SA1 declares the key scope `screen-art:write` with its opt-in; any scope that exercises the capability registers here.
+const guard = {
+  scope: 'scanning:write',
+  capability: 'scanning:manage',
+  feature: { key: 'scanning.display', testWaived: true },
+} as never;
+
+async function harness(
+  options: { store?: FakeScreenArtStore; bound?: boolean; auth?: never } = {},
+) {
   // Setup files load the platform modules first; a fresh graph picks up the mocks above.
   vi.resetModules();
   const { createRouter } = await import('../../platform/openapi.ts');
   const { registerPosterUpload } = await import('./routes-posters.ts');
   const store = options.store ?? new FakeScreenArtStore();
   const { images, calls } = fakeImages({ out: OUT });
+  const { hooks, audit, mail } = fakeHooks();
   const router = createRouter({ bodyLimit: false });
   registerPosterUpload(router, {
-    auth: { human: true } as never,
+    auth: options.auth ?? guard,
     principal: () => ({ orgId: 'org-1', actor: { type: 'user', id: 'u1' } }),
     store: () => store,
     images: () => (options.bound === false ? undefined : images),
+    hooks: () => hooks,
   });
   const app = new Hono();
   // Errors cross the module reset above, so the test reads their own status and code.
@@ -57,7 +68,7 @@ async function harness(options: { store?: FakeScreenArtStore; bound?: boolean } 
   app.route('/', router);
   const post = (body: BodyInit) =>
     app.request('/posters?name=Lobby&fx=50&fy=50', { method: 'POST', body });
-  return { post, store, calls };
+  return { post, store, calls, audit, mail };
 }
 
 describe('POST /posters', () => {
@@ -89,5 +100,26 @@ describe('POST /posters', () => {
     const { post } = await harness();
     const response = await post(new Uint8Array(9 * 1024 * 1024));
     expect(response.status).toBe(413);
+  });
+
+  it('records the audit on a stored upload and not on a repeat', async () => {
+    const { post, audit } = await harness();
+    await post(jpegLike());
+    await post(jpegLike());
+    expect(audit).toHaveLength(1);
+  });
+
+  it('refuses to register a weaker guard', async () => {
+    for (const auth of [
+      { human: true },
+      { scope: 'scanning:write', capability: 'scanning:manage' },
+      { scope: 'scanning:write', feature: { key: 'scanning.display', testWaived: true } },
+      {
+        scope: 'scanning:write',
+        capability: 'scanning:manage',
+        feature: { key: 'scanning.display' },
+      },
+    ])
+      await expect(harness({ auth: auth as never })).rejects.toThrow('scanning:manage');
   });
 });

@@ -6,7 +6,7 @@ import { UnavailableError, ValidationError } from '../../platform/errors.ts';
 import type { Logger } from '../../platform/log.ts';
 import { POSTER_MESSAGES } from './messages.ts';
 import type { ScreenArtImages } from './ports.ts';
-import { isAnimatedImage, sniffMime } from './sniff.ts';
+import { declaredSize, isAnimatedImage, sniffMime } from './sniff.ts';
 import { readWebp } from './webp.ts';
 
 const LIMITS = SCREEN_ART_LIMITS.poster;
@@ -45,7 +45,10 @@ function checkFacts(facts: {
   throw refuse(ORDER.find((code) => codes.has(code)) ?? 'IMAGE_INVALID');
 }
 
-/** Binding errors: 9412 and 9520 are the image's fault; anything else is an outage, never a 500. */
+/**
+ * Binding errors: 9412 and 9520 are the image's fault; anything else is an outage, never a 500.
+ * Other input-caused codes are not documented for this binding: add them to INVALID_IMAGE when seen.
+ */
 function bindingError(log: Logger, op: string, error: unknown): never {
   const code = (error as { code?: unknown } | null)?.code;
   if (typeof code === 'number' && INVALID_IMAGE.has(code)) throw refuse('IMAGE_INVALID');
@@ -60,7 +63,7 @@ function bindingError(log: Logger, op: string, error: unknown): never {
 /** The output is the only thing stored, so it is read again here and never assumed clean. */
 function verifyOutput(out: Uint8Array): ProcessedPoster {
   const info = readWebp(out);
-  if (!info || info.animated || info.metadata) throw refuse('IMAGE_INVALID');
+  if (!info || info.animated || info.metadata || info.unknownChunk) throw refuse('IMAGE_INVALID');
   if (info.width > LIMITS.storedMaxSide || info.height > LIMITS.storedMaxSide)
     throw refuse('IMAGE_INVALID');
   return { bytes: out, width: info.width, height: info.height };
@@ -85,6 +88,10 @@ export async function processPoster(
   const info = await images.info(input).catch((error) => bindingError(log, 'info', error));
   if (info.animated) throw refuse('IMAGE_ANIMATED');
   if (info.format !== mime) throw refuse('IMAGE_INVALID');
+  // The binding's header read must agree with ours, so the pixel guard does not rest on one parser.
+  const own = declaredSize(input, mime);
+  if (own && (own.width !== info.width || own.height !== info.height))
+    throw refuse('IMAGE_INVALID');
   checkFacts({ contentType: mime, bytes: input.length, width: info.width, height: info.height });
 
   const encode = (quality: number) =>

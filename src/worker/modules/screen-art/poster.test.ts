@@ -112,6 +112,32 @@ describe('processPoster', () => {
     }
   });
 
+  it('refuses output with a chunk outside the still-image set', async () => {
+    const { images } = fakeImages({ out: webp({ flags: 0, extra: ['JUNK'] }) });
+    expect(await code(processPoster(jpegLike(), images, log))).toBe('IMAGE_INVALID');
+    const ok = fakeImages({ out: webp({ flags: 0, extra: ['ICCP'] }) });
+    expect((await processPoster(jpegLike(), ok.images, log)).width).toBe(1920);
+  });
+
+  it('refuses when the file header and the binding disagree on the sides', async () => {
+    const png = fakeImages({
+      info: { width: 3000, height: 2000, format: 'image/png' },
+      out: CLEAN,
+    });
+    expect(await code(processPoster(pngLike(false), png.images, log))).toBe('IMAGE_INVALID');
+    expect(png.calls.toWebp).toEqual([]);
+    const web = fakeImages({
+      info: { width: 3000, height: 2000, format: 'image/webp' },
+      out: CLEAN,
+    });
+    expect(await code(processPoster(webp({}), web.images, log))).toBe('IMAGE_INVALID');
+    const same = fakeImages({
+      info: { width: 4000, height: 3000, format: 'image/png' },
+      out: CLEAN,
+    });
+    expect((await processPoster(pngLike(false, 4000, 3000), same.images, log)).width).toBe(2560);
+  });
+
   it('refuses output that is not a WebP, or is larger than the stored side', async () => {
     for (const out of [
       jpegLike(),
