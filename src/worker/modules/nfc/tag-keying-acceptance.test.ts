@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { SCAN_TAG_PROGRAM_COPY } from '../../../shared/copy/scan-tag-program.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { programTag } from './ntag424/sim/program.ts';
@@ -53,7 +54,7 @@ const endJob = (id: string) =>
   );
 
 describe('finishing a torn key', () => {
-  it("is refused to another scanner's key job [FINISH_ON_ORIGINAL]", async () => {
+  it("is refused to another scanner's key job [FAILED]", async () => {
     const d = await keyingDevice(h);
     const other = await keyingDevice(h);
     const jobId = await keyJob(h, d.scanner.id);
@@ -105,5 +106,37 @@ describe('finishing a torn key', () => {
     expect(await codeOf(fresh)).toBe('KEYSET_NOT_PROGRAMMABLE');
     const again = await h.call(station.headers, '/tag-programs', await h.hello(sim, 'usb'));
     expect(again.status).toBeGreaterThanOrEqual(400);
+  });
+
+  it('answers the device finish-on-original once a station released the row and tore', async () => {
+    const d = await keyingDevice(h);
+    const jobId = await keyJob(h, d.scanner.id);
+    const sim = h.sim();
+    await expect(keyTag(h, d, jobId, sim, 'builtin', 7)).rejects.toMatchObject({
+      name: 'TagLostError',
+    });
+    sim.reattach();
+    h.f.kit.clock.advance(61_000);
+    const station = await h.key();
+    const port = httpPort((p, b) => h.call(station.headers, p, b), { transport: 'usb' });
+    sim.tearAt(sim.commands + 12, 'after');
+    await expect(programTag(h.f.sendOf(sim), port, 'blank')).rejects.toMatchObject({
+      name: 'TagLostError',
+    });
+    sim.reattach();
+    h.f.kit.clock.advance(61_000);
+    await endJob(jobId);
+    const second = await keyJob(h, d.scanner.id);
+    const k = await startKeying(h, d.scanner.headers, second, sim);
+    let r = k;
+    if (k.ok) {
+      const { holdId } = (await k.json()) as { holdId: string };
+      const body = { ...(await h.hello(sim, 'builtin', 'blank', second)), keyingId: holdId };
+      r = await h.f.kit.post(d.scanner.headers, '/tag-programs', body);
+    }
+    expect(r.status).toBe(409);
+    const body = await r.json();
+    expect((body as { code?: string }).code).toBe('TAG_PROGRAM_FAILED');
+    expect(JSON.stringify(body)).toContain(SCAN_TAG_PROGRAM_COPY.finishOnOriginal);
   });
 });
