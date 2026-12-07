@@ -267078,6 +267078,60 @@
                                 "method"
                               ],
                               "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "sealed": {
+                                  "type": "object",
+                                  "properties": {
+                                    "kid": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64,
+                                      "description": "Id of the seal key the code was sealed to."
+                                    },
+                                    "epk": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 128,
+                                      "description": "The door's ephemeral P-256 public key, raw uncompressed (65 bytes)."
+                                    },
+                                    "iv": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 32,
+                                      "description": "AES-GCM iv (12 bytes)."
+                                    },
+                                    "ct": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 5600,
+                                      "description": "AES-GCM ciphertext of the code, with its tag."
+                                    }
+                                  },
+                                  "required": [
+                                    "kid",
+                                    "epk",
+                                    "iv",
+                                    "ct"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "camera",
+                                    "wedge",
+                                    "nfc",
+                                    "manual"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "sealed",
+                                "method"
+                              ],
+                              "additionalProperties": false
                             }
                           ]
                         },
@@ -267218,7 +267272,8 @@
                                   "NOTE_HOLDER_CHANGED",
                                   "PASS_NOT_FOUND",
                                   "NOTE_CAP",
-                                  "NOTE_DEVICE_CAP"
+                                  "NOTE_DEVICE_CAP",
+                                  "NOTE_SEAL"
                                 ]
                               }
                             },

@@ -8,6 +8,7 @@ import { createServiceContext } from '../../platform/service-context.ts';
 import { act, kit, setupActionFixture } from './act-test-fixtures.ts';
 import type { ScanActor } from './actor.ts';
 import { openSealed } from './offline-seal.ts';
+import { seal } from './offline-seal-test-support.ts';
 import { batch, batchOf, item, LIST, ticketTemplate } from './offline-test-fixtures.ts';
 import { insertSealKey } from './repo-offline-seal.ts';
 import { seedRolling } from './rolling-test-fixtures.ts';
@@ -15,51 +16,6 @@ import { key } from './test-kit.ts';
 
 beforeAll(setupActionFixture);
 afterEach(() => kit.clock.set(TEST_NOW));
-
-const ECDH = { name: 'ECDH', namedCurve: 'P-256' } as const;
-const enc = new TextEncoder();
-
-/** What a door does: an ephemeral pair, ECDH to the session's key, HKDF, one AES-GCM seal. */
-async function seal(spki: string, kid: string, code: string, aad: string) {
-  const eph = await crypto.subtle.generateKey(ECDH, true, ['deriveBits']);
-  const server = await crypto.subtle.importKey(
-    'spki',
-    fromBase64(spki) as BufferSource,
-    ECDH,
-    false,
-    [],
-  );
-  const secret = await crypto.subtle.deriveBits(
-    { name: 'ECDH', public: server } as unknown as SubtleCryptoDeriveKeyAlgorithm,
-    (eph as CryptoKeyPair).privateKey,
-    256,
-  );
-  const base = await crypto.subtle.importKey('raw', secret, 'HKDF', false, ['deriveKey']);
-  const aes = await crypto.subtle.deriveKey(
-    {
-      name: 'HKDF',
-      hash: 'SHA-256',
-      salt: new Uint8Array(0),
-      info: enc.encode(`scan-offline-seal.v1|${kid}`),
-    },
-    base,
-    { name: 'AES-GCM', length: 256 },
-    false,
-    ['encrypt'],
-  );
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = new Uint8Array(
-    await crypto.subtle.encrypt(
-      { name: 'AES-GCM', iv, additionalData: enc.encode(aad) },
-      aes,
-      enc.encode(code),
-    ),
-  );
-  const epk = new Uint8Array(
-    (await crypto.subtle.exportKey('raw', (eph as CryptoKeyPair).publicKey)) as ArrayBuffer,
-  );
-  return { kid, epk: toBase64(epk), iv: toBase64(iv), ct: toBase64(ct) };
-}
 
 const sessionSeal = async (headers: Record<string, string>) => {
   const body = (await (await kit.get(headers, '/session')).json()) as {

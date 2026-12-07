@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { IdSchema, PlainLineSchema, TimestampSchema } from './common.ts';
 import { ScanAdminScopeSchema, ScanMethodSchema, ScanReasonSchema } from './scan.ts';
+import { ScanBatchSealSchema } from './scan-batch-seal.ts';
 
 /** How far back a person's history reads. */
 export const HISTORY_DAYS = 30;
@@ -92,6 +93,8 @@ export const PassNoteTargetSchema = z.union([
   z.strictObject({ passId: IdSchema }),
   /** `method` is how the code was read, so the server resolves it as the door would. */
   z.strictObject({ code: z.string().min(1).max(1024), method: ScanMethodSchema }),
+  /** The code sealed to the device's key as a batch item's is (AAD `<scannerId>|<idempotencyKey>`): nothing persisted holds it in plain text. */
+  z.strictObject({ sealed: ScanBatchSealSchema, method: ScanMethodSchema }),
 ]);
 /** A note the device queued; sent on reconnect. A `code` target resolves under the door's rules. */
 export const PassNoteSyncItemSchema = z.strictObject({
@@ -136,6 +139,7 @@ export const NOTE_SYNC_DROP_CODES = [
   'PASS_NOT_FOUND',
   'NOTE_CAP',
   'NOTE_DEVICE_CAP',
+  'NOTE_SEAL',
 ] as const;
 /** One answer per sent item, in order: saved (or already saved under its key), dropped with a code, or limited (resend). */
 export const PassNoteSyncResultSchema = z.object({
