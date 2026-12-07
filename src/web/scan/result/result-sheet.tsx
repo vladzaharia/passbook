@@ -1,5 +1,6 @@
 import { type CSSProperties, type ReactNode, useRef, useState } from 'react';
 import { CueSlotContext } from './cue-slot.tsx';
+import { useScrollCue } from './use-scroll-cue.ts';
 import { useSheetDetent } from './use-sheet-detent.ts';
 import './result-sheet.css';
 
@@ -25,6 +26,8 @@ export function ResultSheet({
   onRetract?: (() => void) | undefined;
 }) {
   const { detent, drag, handlers, setDetent } = useSheetDetent(Boolean(onRetract), onRetract);
+  const body = useRef<HTMLDivElement>(null);
+  useScrollCue(body);
   const seen = useRef(resetKey);
   if (seen.current !== resetKey) {
     seen.current = resetKey;
@@ -71,7 +74,9 @@ export function ResultSheet({
         >
           <i />
         </button>
-        <div className="scan-sheet-body">{children}</div>
+        <div ref={body} className="scan-sheet-body">
+          {children}
+        </div>
         <div className="scan-sheet-actions scan-dock-row" data-testid="scan-sheet-actions">
           {actions}
         </div>

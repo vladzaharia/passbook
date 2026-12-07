@@ -1,0 +1,164 @@
+/* Call manager in the status bar (call-manager.tsx). Borders carry the state, not colour alone. */
+.op-status-call {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+  flex: none;
+}
+.op-status-call + .op-status-keys {
+  margin-inline-start: 0;
+}
+.op-call-btn,
+.op-call-pill {
+  height: 24px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 12px;
+}
+.op-call-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 7px;
+  border: 1.5px solid var(--op-line);
+  background: transparent;
+  color: var(--pk-text-default);
+  cursor: pointer;
+  transition:
+    border-color 0.18s,
+    background-color 0.18s;
+}
+.op-call-btn:hover {
+  background: var(--op-hover);
+}
+.op-call-btn[data-state="waiting"],
+.op-call-btn[data-state="none"] {
+  border-style: dashed;
+  border-color: var(--pk-warning-border);
+}
+.op-call-btn[data-state="claimed"] {
+  border-style: solid;
+  border-color: var(--pk-success-border);
+}
+.op-call-btn[data-state]:not([data-state="idle"]) {
+  cursor: default;
+}
+.op-call-mark {
+  position: relative;
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+}
+.op-call-fill {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  clip-path: circle(0% at 50% 50%);
+  opacity: 0;
+}
+.op-status-call:not([data-state="idle"]) .op-call-fill,
+.op-call-btn[aria-busy] .op-call-fill {
+  clip-path: circle(100% at 50% 50%);
+  opacity: 1;
+}
+.op-call-pill {
+  display: inline-flex;
+  align-items: stretch;
+  flex: none;
+  border: 1px solid var(--op-line);
+  background: var(--op-inset);
+  color: var(--pk-text-default);
+}
+.op-call-pill[data-state="claimed"] {
+  background: var(--pk-success-subtle);
+}
+.op-call-pill[data-state="waiting"],
+.op-call-pill[data-state="none"] {
+  background: var(--pk-warning-subtle);
+}
+.op-call-line,
+.op-call-cancel {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.op-call-line {
+  border-radius: 11px 0 0 11px;
+}
+.op-call-cancel {
+  border-inline-start: 1px solid var(--op-line);
+  border-radius: 0 11px 11px 0;
+  color: var(--op-muted);
+  font-weight: 600;
+}
+.op-call-line:hover,
+.op-call-cancel:hover {
+  background: var(--op-hover);
+}
+.op-call-btn:focus-visible,
+.op-call-line:focus-visible,
+.op-call-cancel:focus-visible {
+  outline: 2px solid var(--pk-focus);
+  outline-offset: 1px;
+}
+.op-call-popover {
+  width: 260px;
+}
+.op-call-pop {
+  display: grid;
+  gap: 8px;
+}
+.op-call-elapsed,
+.op-call-sent {
+  margin: 0;
+  color: var(--pk-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.op-call-note {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+@media (pointer: coarse) {
+  .op-call-btn,
+  .op-call-pill {
+    height: 36px;
+    border-radius: 18px;
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .op-call-fill {
+    transition:
+      clip-path 0.3s ease-out,
+      opacity 0.1s linear;
+  }
+  .op-call-pill {
+    animation: op-call-in 0.2s ease-out 0.28s backwards;
+  }
+  @keyframes op-call-in {
+    from {
+      opacity: 0;
+      transform: translateX(-6px);
+    }
+  }
+}
+
+.op-call-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.op-call-popover {
+  z-index: 60;
+}

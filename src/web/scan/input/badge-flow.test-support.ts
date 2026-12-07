@@ -30,6 +30,8 @@ export interface SetupOptions {
   uiThrows?: boolean;
   /** The sheet keeps the flow open on a wrong PIN. */
   retryPin?: boolean;
+  /** Server clock minus device clock. */
+  serverOffset?: number;
   scope?: ScanApiDeps['scope'];
   refreshConfig?: () => Promise<void>;
 }
@@ -88,18 +90,22 @@ export function setup(
     throw new Error('screen failed');
   };
   const open = (purpose: BadgePurpose) =>
-    openBadgeFlow({ api, claims, clock }, purpose, {
-      step: opts.uiThrows
-        ? boom
-        : (s, _summary, until) => {
-            steps.push(s);
-            if (_summary) summaryUntils.push(until);
-            if (until !== undefined) untils.push(until);
-          },
-      result: opts.uiThrows ? boom : (r) => void results.push(r),
-      notice: opts.uiThrows ? boom : (n) => void notices.push(n),
-      ...(opts.retryPin ? { retryPin: true } : {}),
-    });
+    openBadgeFlow(
+      { api, claims, clock, serverNow: () => clock.now() + (opts.serverOffset ?? 0) },
+      purpose,
+      {
+        step: opts.uiThrows
+          ? boom
+          : (s, _summary, until) => {
+              steps.push(s);
+              if (_summary) summaryUntils.push(until);
+              if (until !== undefined) untils.push(until);
+            },
+        result: opts.uiThrows ? boom : (r) => void results.push(r),
+        notice: opts.uiThrows ? boom : (n) => void notices.push(n),
+        ...(opts.retryPin ? { retryPin: true } : {}),
+      },
+    );
   const present = (code = CODE) => claims.route({ method: 'wedge', code });
   const flush = () => new Promise<void>((r) => setTimeout(r, 0));
   /** Fires the live timer with this delay, the way the clock would. */

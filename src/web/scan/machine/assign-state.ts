@@ -56,6 +56,7 @@ export type AssignErrorKind =
   | 'no_account'
   | 'limit'
   | 'off'
+  | 'not_accepted'
   | 'already_here'
   | 'holder_changed';
 

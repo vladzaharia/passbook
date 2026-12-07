@@ -22217,7 +22217,7 @@ type ScanEventsCreateParams struct {
 	Reentry       *bool          `json:"reentry,omitempty"`
 	HardLimit     *bool          `json:"hardLimit,omitempty"`
 	Note          *string        `json:"note,omitempty"`
-	AcceptedCodes []string       `json:"acceptedCodes,omitempty"`
+	AcceptedCodes any            `json:"acceptedCodes,omitempty"`
 }
 
 type ScanEventsCreateResult = ScanEvent
@@ -22286,7 +22286,7 @@ type ScanEventsUpdateParams struct {
 	Reentry       *bool          `json:"reentry,omitempty"`
 	HardLimit     *bool          `json:"hardLimit,omitempty"`
 	Note          *string        `json:"note,omitempty"`
-	AcceptedCodes []string       `json:"acceptedCodes,omitempty"`
+	AcceptedCodes any            `json:"acceptedCodes,omitempty"`
 	Archived      *bool          `json:"archived,omitempty"`
 }
 
@@ -22710,6 +22710,7 @@ type ScanSession struct {
 	NoteSuggestions   []string                   `json:"noteSuggestions,omitempty"`
 	ResultFrame       *bool                      `json:"resultFrame,omitempty"`
 	Inputs            *ScanSessionInputs         `json:"inputs,omitempty"`
+	Linked            []ScanSessionLinkedItem    `json:"linked,omitempty"`
 }
 
 type ScanSessionIdentify struct {
@@ -22725,6 +22726,20 @@ type ScanSessionInputs struct {
 type ScanSessionLevels struct {
 	SignIn  string `json:"signIn"`
 	Approve string `json:"approve"`
+}
+
+type ScanSessionLinkedItem struct {
+	ID       string                         `json:"id"`
+	Name     string                         `json:"name"`
+	Role     string                         `json:"role"`
+	Online   bool                           `json:"online"`
+	LastScan *ScanSessionLinkedItemLastScan `json:"lastScan,omitempty"`
+}
+
+type ScanSessionLinkedItemLastScan struct {
+	Verdict string  `json:"verdict"`
+	Reason  *string `json:"reason"`
+	At      int64   `json:"at"`
 }
 
 type ScanSessionOfflineSeal struct {
@@ -23013,6 +23028,8 @@ type ScanSetupAnswer2SessionsItemSettingsTags struct {
 	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
 	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
 	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
+	Level               any      `json:"level,omitempty"`
+	Min                 any      `json:"min,omitempty"`
 }
 
 type ScanSetupAnswer2SessionsItemZonesItem1 struct {
@@ -23119,6 +23136,8 @@ type ScanSetupsCreateParamsSettingsTags struct {
 	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
 	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
 	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
+	Level               any      `json:"level,omitempty"`
+	Min                 any      `json:"min,omitempty"`
 }
 
 type ScanSetupsCreateResponse struct {
@@ -23366,6 +23385,8 @@ type ScanSetupsUpdateParamsSettingsTags struct {
 	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
 	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
 	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
+	Level               any      `json:"level,omitempty"`
+	Min                 any      `json:"min,omitempty"`
 }
 
 type ScanSetupsUpdateResponse struct {
@@ -24412,6 +24433,8 @@ type ScannersCreateParamsSettingsTags struct {
 	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
 	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
 	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
+	Level               any      `json:"level,omitempty"`
+	Min                 any      `json:"min,omitempty"`
 }
 
 type ScannersCreateResult = CreatedScanner
@@ -24548,6 +24571,8 @@ type ScannersUpdateParamsSettingsTags struct {
 	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
 	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
 	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
+	Level               any      `json:"level,omitempty"`
+	Min                 any      `json:"min,omitempty"`
 }
 
 type ScannersUpdateResult = Scanner
@@ -24972,6 +24997,8 @@ type ScanningSessionsCreateParamsSettingsTags struct {
 	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
 	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
 	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
+	Level               any      `json:"level,omitempty"`
+	Min                 any      `json:"min,omitempty"`
 }
 
 type ScanningSessionsDevicesBulkSetTypeBody = ScanningSessionsDevicesBulkSetTypeParams
@@ -25901,6 +25928,8 @@ type ScanningSessionsSetupParamsDoorsItemMoreTags struct {
 	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
 	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
 	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
+	Level               any      `json:"level,omitempty"`
+	Min                 any      `json:"min,omitempty"`
 }
 
 type ScanningSessionsSetupParamsDoorsItemScanners1 struct {
@@ -26039,6 +26068,8 @@ type ScanningSessionsUpdateParamsSettingsTags struct {
 	ConfirmBasic        *string  `json:"confirmBasic,omitempty"`
 	ChooseSeconds       *int64   `json:"chooseSeconds,omitempty"`
 	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
+	Level               any      `json:"level,omitempty"`
+	Min                 any      `json:"min,omitempty"`
 }
 
 type ScanningSessionsUpdateResult = ScanningSessionDetail

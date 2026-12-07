@@ -1,4 +1,5 @@
 /** The words of an assign error or banner, filled with what the card knows. */
+import { ACCEPTED_CODES_REFUSAL } from '../../../shared/copy/accepted-codes.ts';
 import { SCAN_TAG_COPY } from '../../../shared/copy/scan-tags.ts';
 import { formatShortDate } from '../../lib/format.ts';
 import type { AssignBanner, AssignError } from '../machine/assign-state.ts';
@@ -56,6 +57,8 @@ export function errorLine(e: AssignError, ctx: { org: string; wait?: number | nu
       return { ...c.holderChanged };
     case 'needs_connection':
       return { headline: SCAN_TAG_COPY.needsConnection, sub: '' };
+    case 'not_accepted':
+      return { headline: ACCEPTED_CODES_REFUSAL.tagNotTaken, sub: '' };
     case 'off':
       return { ...TAG_EXTRA_COPY.off };
     case 'limit':

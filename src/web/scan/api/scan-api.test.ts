@@ -269,7 +269,10 @@ describe('createScanApi', () => {
       [
         'acceptedPasses',
         'act',
+        'approvalNotMe',
+        'approvalReceipts',
         'activity',
+        'addHelpNote',
         'appDiagnostics',
         'addNote',
         'addPhoto',

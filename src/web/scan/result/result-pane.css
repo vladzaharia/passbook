@@ -46,9 +46,24 @@
   background: var(--pk-surface-page);
   pointer-events: auto;
 }
-.scan-shell[data-wide] .scan-dock {
+.scan-shell[data-wide] > .scan-card-layer[data-mode="result"][data-more]::after {
+  content: "";
+  position: sticky;
+  bottom: -16px;
+  z-index: 1;
+  flex: none;
+  height: 40px;
+  margin-top: -52px;
+  margin-bottom: -16px;
+  background: linear-gradient(transparent, var(--pk-surface-page));
+  pointer-events: none;
+}
+.scan-shell[data-wide] .scan-actions-tray {
   inset-inline-end: var(--pane-w);
-  border-radius: 0;
+}
+/* Actions sit where the buddy stands: it steps out, as for a desk card. */
+.scan-shell[data-wide]:has(.scan-actions-tray .scan-dock-btn) > .scan-buddy-seat {
+  opacity: 0;
 }
 .scan-shell[data-wide] .scan-capsule {
   inset-inline-end: var(--pane-w);

@@ -60,7 +60,7 @@ function staffFieldsOf(d: ScanningDevice) {
   };
 }
 
-function sessionOps(session: ScanningSession, device: ScanningDevice): ReplaceOps {
+export function sessionOps(session: ScanningSession, device: ScanningDevice): ReplaceOps {
   return {
     create: (tempName) =>
       createNamed(tempName, async (name) => {

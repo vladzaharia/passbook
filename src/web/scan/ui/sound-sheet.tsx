@@ -51,6 +51,7 @@ export function SoundSheet({
             max={100}
             value={Math.round(volume * 100)}
             disabled={!on}
+            aria-valuetext={`${Math.round(volume * 100)}%`}
             onChange={(e) => {
               const next = Number(e.target.value) / 100;
               saveVolume(next);

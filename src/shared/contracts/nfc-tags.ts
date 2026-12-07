@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { refusedField } from './accepted-codes.ts';
 import { IdSchema, ModeSchema, PlainLineSchema, pageOf, TimestampSchema } from './common.ts';
 import { TagAssuranceSchema, TagReadSchema } from './nfc-tag-read.ts';
 import { UuidV7Schema } from './scan-base.ts';
@@ -79,8 +80,15 @@ export const ScannerTagsSettingsSchema = z.object({
   /** Minutes a roster may age before the door stops using records offline; absent is 120. */
   offlineRecordMaxAge: TagRecordMaxAgeSchema.optional(),
 });
+const LEGACY_TIER_REFUSED = 'Tag tiers are set in acceptedCodes.';
+/** What a write accepts: the retired `level` and `min` are refused, not dropped. */
+export const ScannerTagsWriteSchema = ScannerTagsSettingsSchema.extend({
+  level: refusedField(LEGACY_TIER_REFUSED),
+  min: refusedField(LEGACY_TIER_REFUSED),
+});
 /** The session's tag rules are the scanner's. */
 export const SessionTagRulesSchema = ScannerTagsSettingsSchema;
+export const SessionTagRulesWriteSchema = ScannerTagsWriteSchema;
 
 /**
  * One of a user-bound tag's passes, for **Why this pass** / **Why not?** (Desk and up). `used`: the pass the

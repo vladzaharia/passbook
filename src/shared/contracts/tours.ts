@@ -37,7 +37,7 @@ export const LESSON_CONTEXT_BYTES = 256;
 /** What a lesson was launched with, for example `{ deviceId }`: at most three allowlisted keys with UUID values, 256 bytes as JSON. */
 const ContextId = z
   .string()
-  .regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+  .regex(/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/);
 
 /** The ids a lesson may be launched with. The service checks each belongs to the current org (RH2). */
 export const LessonContextSchema = z

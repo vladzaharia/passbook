@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { type CSSProperties, type ReactNode, useRef } from 'react';
 import type { ScanBranding } from '../../../shared/contracts/scan-session.ts';
 import type { NativeScannerCapabilities } from '../../../shared/contracts/scanning-sessions.ts';
 import { scanBrandStyle } from '../platform/scan-branding.tsx';
@@ -22,6 +22,7 @@ import { ResultFrame, type Tint, useResultFrameSetting } from '../result/result-
 import { ResultPane } from '../result/result-pane.tsx';
 import { ResultSheet } from '../result/result-sheet.tsx';
 import { ThermalCard, type ThermalLevel } from '../result/thermal-card.tsx';
+import { useScrollCue } from '../result/use-scroll-cue.ts';
 import { SCAN_TIMING } from '../timing.ts';
 import { type Announcement, LiveAnnouncer } from './live-announcer.tsx';
 
@@ -79,8 +80,15 @@ export interface ScanShellProps {
   announcement?: Announcement | null;
   /** Wide screens: Recent, under the verdict in the result pane. */
   recent?: ReactNode;
-  /** The phone is hot: a card in the pane, and the camera dims at `off`. Preview and gallery wiring only: no real heat signal exists yet, so the shipped scan path never sets it. */
-  thermal?: { level: ThermalLevel; onCameraOff?: () => void; onType?: () => void } | undefined;
+  /** The phone is hot: a card in the pane, and the camera dims at `off`. Set from the shell's `thermalState` (never without a shell) or the gallery's `?thermal=`. */
+  thermal?:
+    | {
+        level: ThermalLevel;
+        onCameraOff?: () => void;
+        onCameraOn?: () => void;
+        onType?: () => void;
+      }
+    | undefined;
 }
 
 /**
@@ -112,11 +120,13 @@ export function ScanShell({
   thermal,
 }: ScanShellProps) {
   const frameOn = useResultFrameSetting();
+  const layer = useRef<HTMLDivElement>(null);
+  useScrollCue(layer);
   // The thick frame is for scanner devices (handheld and tablet) only; desk and operator get a light wash.
   const phone = surface === 'phone';
   // From the console floor a scanner device shows the result in a side pane; desk, operator and duo keep their own layouts.
   const wide = useWideLayout() && phone && cardMode === 'result';
-  const inSheet = phone && cardMode === 'result' && sheet && Boolean(card);
+  const inSheet = !wide && phone && cardMode === 'result' && sheet && Boolean(card);
   const style = {
     '--sheet-in': `${SCAN_TIMING.CARD_RISE}ms`,
     '--sheet-out': `${SCAN_TIMING.CARD_TUCK}ms`,
@@ -141,7 +151,7 @@ export function ScanShell({
         {camera}
       </div>
       <ResultFrame tint={tint} windowed={phone} frame={phone && frameOn} restartKey={tintKey} />
-      <div className="scan-layer scan-card-layer" data-mode={cardMode}>
+      <div ref={layer} className="scan-layer scan-card-layer" data-mode={cardMode}>
         {wide ? (
           <ResultPane
             recent={recent}
@@ -150,6 +160,7 @@ export function ScanShell({
                 <ThermalCard
                   level={thermal.level}
                   onCameraOff={thermal.onCameraOff}
+                  onCameraOn={thermal.onCameraOn}
                   onType={thermal.onType}
                 />
               ) : null

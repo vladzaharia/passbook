@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-06",
+  "changes": [
+    {
+      "key": "POST /api/v1/scan/screen/act new operation",
+      "class": "additive",
+      "operationId": "scan.postScanScreenAct",
+      "op": "POST /api/v1/scan/screen/act",
+      "change": "new operation",
+      "note": "Redeems the grant for one screen act; nothing is kept on the device."
+    },
+    {
+      "key": "POST /api/v1/scan/screen/act/pin new operation",
+      "class": "additive",
+      "operationId": "scan.postScanScreenActPin",
+      "op": "POST /api/v1/scan/screen/act/pin",
+      "change": "new operation",
+      "note": "Personal PIN for a screen act grant that asked for it."
+    },
+    {
+      "key": "POST /api/v1/scan/screen/act/read new operation",
+      "class": "additive",
+      "operationId": "scan.postScanScreenActRead",
+      "op": "POST /api/v1/scan/screen/act/read",
+      "change": "new operation",
+      "note": "Badge read for one screen act (pause, sound or reload); returns a 20 s single-use grant."
+    }
+  ]
+}

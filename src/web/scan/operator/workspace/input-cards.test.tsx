@@ -87,3 +87,58 @@ describe('op-cam', () => {
     expect(document.querySelector('.op-dock')).toBeNull();
   });
 });
+
+describe('op-linked', () => {
+  const linked = [
+    { id: 'sc1', name: 'Front door scanner', role: 'scanner' as const, online: true },
+  ];
+  const scan = (deviceId: string) => ({
+    ...wedge('camera')[0],
+    deviceId,
+    deviceName: 'Front door scanner',
+    title: 'Priya Shah',
+  });
+
+  it('shows the last scan of each linked Scanner, beside the Search card', async () => {
+    setup({ items: [scan('sc1'), scan('other')], linked });
+    const strip = await screen.findByTestId('op-linked');
+    expect(strip.textContent).toContain('Front door scanner');
+    expect(strip.textContent).toContain('Priya Shah');
+    expect(strip.querySelectorAll('.op-linked-row')).toHaveLength(1);
+    expect(document.querySelectorAll('.op-command .op-card')).toHaveLength(1);
+  });
+
+  it('names a linked Scanner that has not scanned yet', () => {
+    setup({ items: [], linked });
+    expect(screen.getByTestId('op-linked').textContent).toContain('No scans yet');
+  });
+
+  it('shows a last scan older than the newest feed items', () => {
+    const others = Array.from({ length: 20 }, (_, i) => ({
+      ...scan('other'),
+      id: `o${i}`,
+      at: 9000 + i,
+    }));
+    setup({
+      items: others,
+      linked: [
+        {
+          id: 'sc1',
+          name: 'Front door scanner',
+          role: 'scanner' as const,
+          online: true,
+          lastScan: { verdict: 'refused' as const, reason: null, at: 1000 },
+        },
+      ],
+    });
+    const strip = screen.getByTestId('op-linked');
+    expect(strip.textContent).toContain('Not accepted');
+    expect(strip.textContent).not.toContain('No scans yet');
+    expect(strip.querySelector('.op-linked-dot')?.getAttribute('data-online')).toBe('true');
+  });
+
+  it('is absent with no link', () => {
+    setup({ items: [scan('sc1')] });
+    expect(screen.queryByTestId('op-linked')).toBeNull();
+  });
+});

@@ -1,10 +1,8 @@
-import * as Primitive from '@radix-ui/react-dropdown-menu';
 import {
   Activity,
   ArrowLeftRight,
   BellRing,
   BookOpen,
-  Check,
   ChevronRight,
   GraduationCap,
   Hand,
@@ -22,7 +20,6 @@ import {
   Volume2,
   Wallet,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { SCAN_HANDHELD_COPY } from '../../../shared/copy/scan-handheld.ts';
 import { SCAN_TAG_COPY } from '../../../shared/copy/scan-tags.ts';
@@ -35,12 +32,12 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  useIgnoreOpeningGesture,
 } from '../../ui/dropdown-menu.tsx';
 import { PUSH_COPY } from '../push/copy.ts';
 import type { PushControl } from '../push/use-push.ts';
 import { MenuTrigger } from './capsule.tsx';
 import { UI_COPY } from './copy.ts';
+import { CheckItem } from './menu-check-item.tsx';
 
 const PRACTICE_MENU = { label: 'Practice', approval: 'Greenlight practice' } as const;
 
@@ -52,41 +49,6 @@ export const READER_TIPS = [
   'Still nothing? Scan the barcode instead.',
   'Or enter a code, name or full email.',
 ] as const;
-
-const CHECK_ITEM =
-  'relative flex min-h-11 cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-base text-fg outline-hidden max-sm:min-h-11 pointer-coarse:min-h-11 data-highlighted:bg-state-hover-tint data-highlighted:text-fg-strong [&_svg]:size-4 [&_svg]:shrink-0';
-
-function CheckItem({
-  icon,
-  checked,
-  onCheckedChange,
-  disabled,
-  children,
-}: {
-  icon: ReactNode;
-  checked: boolean;
-  onCheckedChange: (v: boolean) => void;
-  disabled?: boolean;
-  children: ReactNode;
-}) {
-  const opening = useIgnoreOpeningGesture();
-  return (
-    <Primitive.CheckboxItem
-      checked={checked}
-      disabled={disabled}
-      onCheckedChange={onCheckedChange}
-      onSelect={(e) => e.preventDefault()}
-      {...opening}
-      className={CHECK_ITEM}
-    >
-      <span className="text-fg-muted">{icon}</span>
-      <span className="flex-1">{children}</span>
-      <Primitive.ItemIndicator>
-        <Check aria-hidden className="text-accent-fg" />
-      </Primitive.ItemIndicator>
-    </Primitive.CheckboxItem>
-  );
-}
 
 export interface ScanMenuProps {
   sound: boolean;

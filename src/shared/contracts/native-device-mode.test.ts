@@ -83,6 +83,21 @@ describe('device mode contract', () => {
     }
   });
 
+  it('accepts power without a battery reading', () => {
+    expect(NativeShellEventSchema.safeParse({ event: 'power', thermalState: 'off' }).success).toBe(
+      true,
+    );
+    expect(NativeShellEventSchema.safeParse({ event: 'power' }).success).toBe(true);
+  });
+
+  it('accepts an optional thermal state on power', () => {
+    const p = { event: 'power', pct: 50, charging: false };
+    for (const thermalState of ['nominal', 'slow', 'off']) {
+      expect(NativeShellEventSchema.safeParse({ ...p, thermalState }).success).toBe(true);
+    }
+    expect(NativeShellEventSchema.safeParse({ ...p, thermalState: 'hot' }).success).toBe(false);
+  });
+
   it('maps every lock onto the report lock', () => {
     const out = (['none', 'guided', 'asam', 'pinned', 'lockTask'] as const).map(reportedLock);
     expect(out).toEqual(['none', 'manual', 'managed', 'pinned', 'managed']);
