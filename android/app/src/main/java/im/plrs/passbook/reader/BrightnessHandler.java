@@ -20,7 +20,7 @@ import org.json.JSONObject;
  * 30 times a second, linearly in page scale, and the latest op wins: it cancels the ramp and starts from where it is.
  * {@code level: null} ramps toward the system level read from {@code Settings.System.SCREEN_BRIGHTNESS} (page scale
  * through the inverse curve), then sets NONE; with no override it answers ok and does nothing. The only refusal this
- * handler sends is {@code UNSUPPORTED} (a bad op, or a page that is not {@code /scan}); {@code NOT_PERMITTED} is the
+ * handler sends is {@code UNSUPPORTED} (a bad op); a page that is not {@code /scan} gets no reply at all; {@code NOT_PERMITTED} is the
  * router gate's, and the profile is read again on every op and every tick.
  */
 final class BrightnessHandler implements BridgeHandler {
@@ -114,8 +114,9 @@ final class BrightnessHandler implements BridgeHandler {
     @Override public void handle(JSONObject message, BridgeEmitter reply) {
         String id = message.optString("id", "");
         if (!ShellPolicy.validId(id)) return;
+        if (!pageOpen.getAsBoolean()) return;
         Request request = parse(message);
-        if (request == null || !pageOpen.getAsBoolean()) { result(reply, id, "UNSUPPORTED"); return; }
+        if (request == null) { result(reply, id, "UNSUPPORTED"); return; }
         if (!allowed.getAsBoolean()) { restoreBrightness(); requested = null; return; }
         if (!foreground.getAsBoolean()) {
             requested = request.level() == null ? null : request;
@@ -205,8 +206,10 @@ final class BrightnessHandler implements BridgeHandler {
     @Override public void onPause() {
         platform.cancelFrame();
         running = false;
-        release();
+        if (overriding) release();
     }
+
+    @Override public void onPageStarted() { requested = null; restoreBrightness(); }
 
     @Override public void onResume() {
         Request held = requested;
@@ -230,7 +233,11 @@ final class BrightnessHandler implements BridgeHandler {
         }
 
         @Override public float system() {
-            try { return Settings.System.getInt(ctx.activity.getContentResolver(), Settings.System.SCREEN_BRIGHTNESS) / 255f; }
+            try {
+                android.content.ContentResolver resolver = ctx.activity.getContentResolver();
+                if (Settings.System.getInt(resolver, Settings.System.SCREEN_BRIGHTNESS_MODE, 0) == Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC) return -1f;
+                return Math.min(1f, Math.max(0f, Settings.System.getInt(resolver, Settings.System.SCREEN_BRIGHTNESS) / 255f));
+            }
             catch (Settings.SettingNotFoundException | RuntimeException unreadable) { return -1f; }
         }
 

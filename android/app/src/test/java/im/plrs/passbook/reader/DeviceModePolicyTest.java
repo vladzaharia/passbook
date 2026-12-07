@@ -47,9 +47,15 @@ public class DeviceModePolicyTest {
             // N2b: the profile's own `brightness:` value, not only its lock, decides who may set the backlight.
             Matcher backlight = Pattern.compile("\\b" + type + ": (LOCKED|\\{[^}]*?brightness: '(\\w+)')", Pattern.DOTALL).matcher(policy);
             assertTrue(type + " brightness", backlight.find());
-            String owner = "LOCKED".equals(backlight.group(1)) ? "page" : backlight.group(2);
+            String owner = "LOCKED".equals(backlight.group(1)) ? lockedBrightness(policy) : backlight.group(2);
             assertEquals(type + " brightness owner", "page".equals(owner), DeviceModePolicy.of(type).allows("brightness", null));
         }
+    }
+
+    private static String lockedBrightness(String policy) {
+        Matcher locked = Pattern.compile("const LOCKED: DeviceModeProfile = \\{[^}]*?brightness: '(\\w+)'", Pattern.DOTALL).matcher(policy);
+        assertTrue("LOCKED brightness", locked.find());
+        return locked.group(1);
     }
 
     @Test public void noStoredTypeIsUnmanaged() {

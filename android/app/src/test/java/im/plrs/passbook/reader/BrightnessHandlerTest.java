@@ -202,7 +202,9 @@ public class BrightnessHandlerTest {
         Rig rig = new Rig();
         rig.open = false;
         rig.send("{level:0.5}");
-        assertEquals("UNSUPPORTED", rig.code());
+        assertTrue("no reply: the page times out and does not latch", rig.out.sent.isEmpty());
+        rig.send("{level:'NaN'}");
+        assertTrue(rig.out.sent.isEmpty());
         assertNull(rig.fake.pending);
     }
 
@@ -274,16 +276,76 @@ public class BrightnessHandlerTest {
         assertEquals(BrightnessHandler.windowLevel(0.6f), rig.fake.last(), 1e-6f);
     }
 
-    @Test public void inTheBackgroundTheLevelIsKeptAndAnsweredOk() throws Exception {
+    @Test public void inTheBackgroundTheLevelIsKeptAndAnsweredOkThroughTheRouter() throws Exception {
         Rig rig = new Rig();
         rig.foreground = false;
-        rig.send("{level:0.4}");
+        BridgeRouter router = new BridgeRouter(List.of(rig.handler), () -> rig.foreground, name -> { });
+        router.dispatch(new JSONObject("{op:'brightness',id:'b1',level:0.4}"), rig.out);
         assertTrue(rig.ok());
+        assertEquals("b1", rig.out.sent.get(0).getString("id"));
         assertTrue(rig.fake.writes.isEmpty());
+        // every other op stays dropped while inactive
+        router.dispatch(new JSONObject("{op:'other',id:'x1'}"), rig.out);
+        assertEquals(1, rig.out.sent.size());
         rig.foreground = true;
-        rig.handler.onResume();
+        router.resume();
         rig.fake.step(0);
         assertEquals(BrightnessHandler.windowLevel(0.4f), rig.fake.last(), 1e-6f);
+    }
+
+    @Test public void aLevelSentWhilePausedReplacesTheOneBeforeIt() throws Exception {
+        Rig rig = new Rig();
+        BridgeRouter router = new BridgeRouter(List.of(rig.handler), () -> rig.foreground, name -> { });
+        router.dispatch(new JSONObject("{op:'brightness',id:'b1',level:0.9}"), rig.out);
+        rig.fake.step(0);
+        rig.foreground = false;
+        router.pause();
+        router.dispatch(new JSONObject("{op:'brightness',id:'b2',level:0.1}"), rig.out);
+        rig.foreground = true;
+        router.resume();
+        rig.fake.step(0);
+        assertEquals(BrightnessHandler.windowLevel(0.1f), rig.fake.last(), 1e-6f);
+    }
+
+    @Test public void pageStartRestoresAndForgetsTheLevel() throws Exception {
+        Rig rig = new Rig();
+        BridgeRouter router = new BridgeRouter(List.of(rig.handler), () -> rig.foreground, name -> { });
+        router.dispatch(new JSONObject("{op:'brightness',id:'b1',level:0.05}"), rig.out);
+        rig.fake.step(0);
+        router.pageStarted();
+        assertEquals(NONE, rig.fake.last(), 0f);
+        assertNull(rig.fake.pending);
+        int writes = rig.fake.writes.size();
+        router.resume();
+        rig.fake.step(0);
+        assertEquals("nothing reapplied for the new document", writes, rig.fake.writes.size());
+    }
+
+    @Test public void pauseWritesNothingWhenNoOverrideIsSet() {
+        Rig rig = new Rig();
+        rig.handler.onPause();
+        assertTrue(rig.fake.writes.isEmpty());
+    }
+
+    @Test public void routerTeardownReachesTheHandler() throws Exception {
+        Rig rig = new Rig();
+        BridgeRouter router = new BridgeRouter(List.of(rig.handler), () -> rig.foreground, name -> { });
+        router.dispatch(new JSONObject("{op:'brightness',id:'b1',level:0.7,rampMs:2000}"), rig.out);
+        rig.fake.step(0);
+        router.reset();
+        assertEquals(NONE, rig.fake.last(), 0f);
+        assertNull(rig.fake.pending);
+    }
+
+    @Test public void unreadableSystemLevelStartsAtTheTargetAndNullReleasesAtOnce() throws Exception {
+        Rig rig = new Rig();
+        rig.fake.system = -1f;
+        rig.send("{level:0.8,rampMs:1000}");
+        rig.fake.step(0);
+        assertEquals(BrightnessHandler.windowLevel(0.8f), rig.fake.last(), 1e-6f);
+        rig.send("{level:null,rampMs:1000}");
+        assertEquals(NONE, rig.fake.last(), 0f);
+        assertNull(rig.fake.pending);
     }
 
     @Test public void advertisedOnlyOnTrustedOrigin() {
