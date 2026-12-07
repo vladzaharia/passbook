@@ -28,6 +28,7 @@ import { customerBrandingOf, customerSoundOf } from './customer-branding.ts';
 import { draftPortOf } from './draft-port.ts';
 import { focusTarget } from './focus-target.ts';
 import { scanId } from './id.ts';
+import { connectIdentify } from './identify-runtime.ts';
 import { initialRuntimeState } from './initial-runtime-state.ts';
 import { createLiveSealer } from './live-sealer.ts';
 import { openLocalStores } from './local-stores.ts';
@@ -59,6 +60,7 @@ export async function createRuntime(
   }).catch(() => notice('Local storage unavailable. Keep this page open.'));
   const state = initialRuntimeState(session, scanner, clock.now(), cameraDisabled());
   let offline: OfflineController | null = null;
+  let identify: ReturnType<typeof connectIdentify> | null = null;
   if (scanner) state.unsure = await hydrateUnsure(unsure, scanner.id, clock.now());
   const fields = new WedgeFields();
   const webNfc = createWebNfcSource();
@@ -90,7 +92,11 @@ export async function createRuntime(
       ids: { id: scanId },
       pin,
       unsure,
-      offline: { decide: (key, input, unverified) => void offline?.decide(key, input, unverified) },
+      offline: {
+        decide: (...args) => void offline?.decide(...args),
+        identify: (...args) => void offline?.identify(...args),
+      },
+      mode: { persist: (mode) => identify?.deps.mode.persist(mode) },
       scannerId: () => scanner?.id ?? null,
       base: () => ({}),
       audio: { unlock: sound.unlock },
@@ -115,6 +121,7 @@ export async function createRuntime(
     sealer,
     session: () => session,
   });
+  identify = connectIdentify({ store, api, meta: localStores.meta, clock, session: () => session });
   const readers = createReaderRuntime({
     clock,
     notice,
@@ -180,6 +187,7 @@ export async function createRuntime(
   const onOnline = () => {
     store.dispatch({ type: 'online', online: navigator.onLine });
     if (navigator.onLine) offline?.kick();
+    identify?.online();
   };
   const onVisible = () => {
     store.dispatch({ type: 'visible', visible: !document.hidden });
@@ -229,6 +237,8 @@ export async function createRuntime(
     /** What is saved on the device and waiting to sync, for the shift sheet. */
     queueRows: (): Promise<QueueView[]> => offline?.queueRows() ?? Promise.resolve([]),
     rollCallQueue: localStores.meta,
+    /** A person note written offline; it goes up on the next contact. */
+    notes: identify.notes,
     fields,
     emit,
     /** A held claim owns the screen: a tap cannot check anyone in behind the sheet. */
@@ -276,6 +286,7 @@ export async function createRuntime(
       if (nextKey !== key) claims.reset();
       key = nextKey;
       native?.customerBranding(customerBrandingOf(next), customerSoundOf(next));
+      identify?.update(next);
       pending = next;
       void sealer.refresh(next);
       applyPending();
