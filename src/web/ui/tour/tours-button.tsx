@@ -144,6 +144,7 @@ export function ToursMenuItem() {
   return (
     <DropdownMenuItem
       className="sm:hidden"
+      data-tour="tours-button"
       onSelect={() => {
         tours.clearPointer();
         toursPick.current = true;
