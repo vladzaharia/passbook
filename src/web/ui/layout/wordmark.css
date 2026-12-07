@@ -19,14 +19,14 @@
 .wl-lk-name {
   margin-left: 0.5em;
 }
-/* Compact: the name "PassBook" drops when the lockup has under 13.125rem (210 px) to itself. A parent
+/* Compact: the name "PassBook" drops when the lockup has under 12rem (192 px) to itself; the full lockup measures 182.7 px at 16 px. A parent
    with a width of its own (the sidebar row) is a container (.wl-lk-box) and decides by that width.
    Where there is none (the phone bar, the Developers header) a lockup marked .wl-lk-tight falls
    back to the viewport, under 26rem. The mark, bar and surface word stay. */
 .wl-lk-box {
   container: wl-lk / inline-size;
 }
-@container wl-lk (max-width: 13.125rem) {
+@container wl-lk (max-width: 12rem) {
   .wl-lk-name {
     position: absolute;
     width: 1px;

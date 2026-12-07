@@ -76,7 +76,7 @@ export function IncludedFromView({
             {addOn ? upgrade : null}
             {autoUpEligible ? (
               <Button variant="ghost" onClick={onAutoUp}>
-                <BrandMark brand={AUTOUP} size={20} className="[&_svg]:size-full" />
+                <BrandMark brand={AUTOUP} size={16} />
                 Turn on AutoUp
               </Button>
             ) : null}

@@ -145,7 +145,7 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
                   side="left"
                   title="Navigation"
                   header={
-                    <div className="wl-lk-box">
+                    <div className="wl-lk-box min-w-0 flex-1">
                       <Wordmark to={home} hello={false} surface={SURFACE_WORDS.console} />
                     </div>
                   }
