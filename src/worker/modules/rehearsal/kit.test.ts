@@ -55,7 +55,7 @@ describe('practice kit pieces', () => {
     const again = await kit(a, org.id, ['template']);
     expect(again.pieces.template?.id).toBeTruthy();
     expect(again.pieces.template?.id).not.toBe(first.pieces.template?.id);
-    const names = await k.env.DB.prepare(
+    const names = await h.k.env.DB.prepare(
       "SELECT name FROM templates WHERE org_id = ? AND name LIKE 'Corner Coffee card%'",
     )
       .bind(org.id)
@@ -78,10 +78,10 @@ describe('practice kit pieces', () => {
     const { org } = await orgs();
     const auth = await person(org.id, 'org_admin');
     const first = await kit(auth, org.id, ['template']);
-    await run(k.env.DB, 'DELETE FROM rehearsal_practice WHERE org_id = ?', [org.id]);
+    await run(h.k.env.DB, 'DELETE FROM rehearsal_practice WHERE org_id = ?', [org.id]);
     const again = await kit(auth, org.id, ['template']);
     expect(again.pieces.template?.id).not.toBe(first.pieces.template?.id);
-    const status = await k.env.DB.prepare('SELECT status FROM templates WHERE id = ?')
+    const status = await h.k.env.DB.prepare('SELECT status FROM templates WHERE id = ?')
       .bind(first.pieces.template?.id)
       .first<{ status: string }>();
     expect(status?.status).toBe('active');
