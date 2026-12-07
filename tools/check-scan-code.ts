@@ -122,6 +122,8 @@ const SCAN_CODE_COMPARERS = new Set([
   'src/worker/modules/scan/repo-badge-reads.ts',
   'src/worker/modules/scan/repo-search.ts',
   'src/worker/modules/scan/repo-lookup-code.ts',
+  // Matches the stored digest of a code key, computed by the service.
+  'src/worker/modules/scan/repo-practice-livecode.ts',
   // These match or set the column through a builder object, each with the stored spelling.
   'src/worker/modules/passes/repo-scan-code-seal.ts',
   'src/worker/modules/passes/repo-credential-transfer-finish.ts',
@@ -155,6 +157,8 @@ const SCAN_CODE_READERS = new Set([
   // The history's private-values list scrubs the digest from what a history shows.
   'src/worker/modules/scan/repo-pending-display-history.ts',
   'src/worker/modules/scan/repo-history-row-flags.ts',
+  // The identify policy projection scrubs the digest from what it shows, as the history does.
+  'src/worker/modules/scan/repo-identifies.ts',
 ]);
 
 /** A non-test module file that selects the `scan_code` column and is not on the reviewed list. */
