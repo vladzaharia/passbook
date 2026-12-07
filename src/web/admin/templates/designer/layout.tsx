@@ -16,6 +16,7 @@ export function DesignerLayout({
   readOnly = false,
   previewOnPhone = true,
   wideStage = false,
+  empty = false,
 }: {
   templateId: string;
   structure: ReactNode;
@@ -28,6 +29,8 @@ export function DesignerLayout({
   previewOnPhone?: boolean;
   /** The card takes the width left beside the inspector, sticky while it scrolls (print blocks). */
   wideStage?: boolean;
+  /** Nothing to preview yet: the phone notice is left out. */
+  empty?: boolean;
 }) {
   const phone = useMediaQuery(PHONE);
   const { Link, extras } = useDesignerHost();
@@ -35,7 +38,9 @@ export function DesignerLayout({
   if (phone) {
     return (
       <div className="grid gap-4">
-        <Callout tone="info" title={previewOnPhone ? 'Preview only' : 'Use a larger screen'} />
+        {empty ? null : (
+          <Callout tone="info" title={previewOnPhone ? 'Preview only' : 'Use a larger screen'} />
+        )}
         {Link ? (
           <Button asChild variant="outline" className="justify-self-center">
             <Link place={{ to: 'template', templateId }}>Back to template</Link>

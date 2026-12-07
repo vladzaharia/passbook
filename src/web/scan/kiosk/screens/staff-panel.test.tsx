@@ -254,7 +254,7 @@ describe('exit with unsent check-ins', () => {
   it('asks first with the count; Cancel keeps the session', async () => {
     const { staff } = show({}, {}, 3);
     await act(async () => fireEvent.click(screen.getByTestId('kiosk-staff-exit')));
-    expect(screen.getByText('3 check-ins not sent. Exit anyway?')).toBeTruthy();
+    expect(screen.getByText('3 check-ins not sent. Exiting deletes them.')).toBeTruthy();
     fireEvent.click(screen.getByTestId('kiosk-staff-unsent-keep'));
     expect(screen.getByTestId('kiosk-staff-menu')).toBeTruthy();
     expect(staff.exit).not.toHaveBeenCalled();
@@ -263,7 +263,7 @@ describe('exit with unsent check-ins', () => {
   it('Exit anyway goes on to the PIN', async () => {
     const { staff } = show({}, {}, 1);
     await act(async () => fireEvent.click(screen.getByTestId('kiosk-staff-exit')));
-    expect(screen.getByText('1 check-in not sent. Exit anyway?')).toBeTruthy();
+    expect(screen.getByText('1 check-in not sent. Exiting deletes it.')).toBeTruthy();
     fireEvent.click(screen.getByTestId('kiosk-staff-unsent-exit'));
     await act(async () => press('246135'));
     expect(staff.exit).toHaveBeenCalledWith('246135');
