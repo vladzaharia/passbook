@@ -17,6 +17,7 @@ import {
   useFormErrors,
 } from '@/web/ui/index.ts';
 import { useOrgTimeZone } from '../../settings/use-org-time-zone.ts';
+import { CustomerSheetButton } from '../customer/customer-sheet-button.tsx';
 import { useSwitchDeviceType, useUpdateSessionDevice } from './api.ts';
 import { DeviceCapabilities } from './device-capabilities.tsx';
 import { DeviceFollows, followable } from './device-follows.tsx';
@@ -233,11 +234,19 @@ export function DeviceSheet({
                   ) : null}
                 </section>
               ) : (
-                <DeviceFollows
-                  value={overrides}
-                  onChange={setOverrides}
-                  scanners={followable(session.devices)}
-                />
+                <>
+                  {canManage && device.paired ? (
+                    <CustomerSheetButton
+                      at={{ level: 'device', sessionId: session.id, deviceId: device.id }}
+                      name={device.name}
+                    />
+                  ) : null}
+                  <DeviceFollows
+                    value={overrides}
+                    onChange={setOverrides}
+                    scanners={followable(session.devices)}
+                  />
+                </>
               )}
             </fieldset>
           </Form>

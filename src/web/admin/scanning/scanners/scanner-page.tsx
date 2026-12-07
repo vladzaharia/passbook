@@ -24,6 +24,7 @@ import {
 } from '@/web/ui/index.ts';
 import { ModePill } from '@/web/ui/layout/mode-pill.tsx';
 import { RelTime, useNow } from '../../../ui/rel-time.tsx';
+import { CustomerSheetButton } from '../customer/customer-sheet-button.tsx';
 import { SCANNERS_POLL_MS, scannerQuery } from '../queries.ts';
 import { useScanEvents } from '../scanner-api.ts';
 import { acceptsText, scannerStatus } from './labels.ts';
@@ -154,6 +155,9 @@ function ScannerDetail({ scanner: s, canManage }: { scanner: ScannerSetup; canMa
         actions={
           canManage ? (
             <>
+              {s.deviceRole === 'customer' && !revoked ? (
+                <CustomerSheetButton at={{ level: 'setup', deviceId: s.id }} name={s.name} />
+              ) : null}
               {revoked || !movable ? null : pair}
               {revoked && movable ? (
                 <Button

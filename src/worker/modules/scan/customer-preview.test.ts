@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { ScanCustomerViewSchema } from '../../../shared/contracts/scan-customer.ts';
 import {
   CUSTOMER_PREVIEW_STATES,
   ScreenPreviewSchema,
 } from '../../../shared/contracts/scan-settings-view.ts';
-import { ScanCustomerViewSchema } from '../../../shared/contracts/scan-customer.ts';
 import { customerScreenPreview } from './customer-preview.ts';
 
 const req = (state: (typeof CUSTOMER_PREVIEW_STATES)[number], groups = {}, partial?: true) => ({

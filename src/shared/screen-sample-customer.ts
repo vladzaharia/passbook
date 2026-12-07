@@ -17,9 +17,9 @@ const BASE = {
   ref: 'sample',
   at: SCREEN_SAMPLE.at,
   where: SCREEN_SAMPLE.where,
-  chips: [],
+  chips: [] as ScanCustomerView['chips'],
   panel: null,
-  lines: [],
+  lines: [] as ScanCustomerView['lines'],
   milestone: null,
   test: false,
 } as const;
