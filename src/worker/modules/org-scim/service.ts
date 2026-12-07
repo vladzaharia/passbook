@@ -51,9 +51,16 @@ async function ensureInvited(ctx: ServiceContext, caller: ScimCaller, email: str
   const db = ctx.env.DB;
   const user = await repo.userByEmail(db, email);
   const member = user ? await repo.activeMembershipOf(db, caller.orgId, user.id) : null;
-  if (!member && !(await repo.pendingInvitationId(db, caller.orgId, email, ctx.clock.now())))
-    await invite(ctx, caller, email);
-  return user?.id ?? null;
+  const pending = member
+    ? []
+    : await repo.pendingInvitationIds(db, caller.orgId, email, ctx.clock.now());
+  if (!member && pending.length === 0) await invite(ctx, caller, email);
+  const existing = member
+    ? { type: 'org_membership', id: member.id }
+    : pending[0]
+      ? { type: 'org_invitation', id: pending[0].id }
+      : null;
+  return { userId: user?.id ?? null, existing };
 }
 
 /**
@@ -65,6 +72,7 @@ async function removePerson(ctx: ServiceContext, caller: ScimCaller, email: stri
   const db = ctx.env.DB;
   const member = await repo.memberByEmail(db, caller.orgId, email);
   if (member) {
+    // The grant repeats this check, so a promotion after this read still stops the revoke.
     if ((JSON.parse(member.roles) as string[]).includes('org_admin')) {
       await recordAudit(
         ctx,
@@ -82,8 +90,7 @@ async function removePerson(ctx: ServiceContext, caller: ScimCaller, email: stri
       audit(caller, 'org_membership.revoke', 'org_membership', member.id),
     );
   }
-  const pending = await repo.pendingInvitationId(db, caller.orgId, email, ctx.clock.now());
-  if (pending)
+  for (const pending of await repo.pendingInvitationIds(db, caller.orgId, email, ctx.clock.now()))
     await uninvite(
       ctx,
       caller,
@@ -126,7 +133,9 @@ export async function createUser(
     throw new ConflictError('A user with this userName exists.', 'SCIM_UNIQUENESS');
   if (!body.active) return link;
   try {
-    const userId = await ensureInvited(ctx, caller, email);
+    const { userId, existing } = await ensureInvited(ctx, caller, email);
+    if (existing)
+      await recordAudit(ctx, audit(caller, 'org_scim_link.match', existing.type, existing.id));
     if (userId)
       await repo.updateLink(ctx.env.DB, caller.orgId, link.scim_id, { user_id: userId }, now);
     return { ...link, user_id: userId };

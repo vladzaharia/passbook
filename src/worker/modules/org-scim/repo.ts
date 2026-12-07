@@ -112,13 +112,6 @@ export const linkById = (db: D1Database, orgId: string, kind: string, scimId: st
     scimId,
   ]);
 
-export const userLinkByEmail = (db: D1Database, orgId: string, email: string) =>
-  first<LinkRow>(
-    db,
-    "SELECT * FROM org_scim_links WHERE org_id = ? AND kind = 'user' AND email = ?",
-    [orgId, email],
-  );
-
 export function listLinks(
   db: D1Database,
   orgId: string,
@@ -199,8 +192,8 @@ export const memberByEmail = (db: D1Database, orgId: string, email: string) =>
     `SELECT m.id, m.user_id, m.roles FROM org_memberships m
      WHERE m.org_id = ? AND m.revoked_at IS NULL
        AND (EXISTS (SELECT 1 FROM user_emails e WHERE e.user_id = m.user_id AND e.email = ?)
-         OR EXISTS (SELECT 1 FROM users u WHERE u.id = m.user_id AND u.primary_email = ?))`,
-    [orgId, email, email],
+         OR EXISTS (SELECT 1 FROM users u WHERE u.id = m.user_id AND lower(u.primary_email) = ?))`,
+    [orgId, email, email.toLowerCase()],
   );
 
 export const activeMembershipOf = (db: D1Database, orgId: string, userId: string) =>
@@ -210,8 +203,8 @@ export const activeMembershipOf = (db: D1Database, orgId: string, userId: string
     [orgId, userId],
   );
 
-export const pendingInvitationId = (db: D1Database, orgId: string, email: string, now: number) =>
-  first<{ id: string }>(
+export const pendingInvitationIds = (db: D1Database, orgId: string, email: string, now: number) =>
+  all<{ id: string }>(
     db,
     `SELECT id FROM org_invitations WHERE org_id = ? AND email = ? AND revoked_at IS NULL
        AND accepted_at IS NULL AND expires_at > ?`,

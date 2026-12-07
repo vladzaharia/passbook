@@ -42,7 +42,7 @@ export async function mintOrgScimToken(
     { id, orgId, hash: await sha256Hex(token), envelope, by: actor.id ?? 'system', now },
     entry(actor, orgId, 'org_scim_token.mint', id),
   );
-  await mailScimTokenChange(ctx, orgId, 'made');
+  ctx.waitUntil(mailScimTokenChange(ctx, orgId, 'made'));
   return { token, baseUrl: `${origin}/scim/orgs/${orgId}/v2`, createdAt: now };
 }
 
@@ -59,6 +59,6 @@ export async function revokeOrgScimToken(
     ctx.clock.now(),
     entry(actor, orgId, 'org_scim_token.revoke', orgId, live ?? orgId),
   );
-  if (revoked) await mailScimTokenChange(ctx, orgId, 'revoked');
+  if (revoked) ctx.waitUntil(mailScimTokenChange(ctx, orgId, 'revoked'));
   return revoked;
 }

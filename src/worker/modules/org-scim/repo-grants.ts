@@ -1,9 +1,10 @@
 import { type ScimCaller, scimGrant } from '../../jobs/scim-ingress.ts';
+import type { Check } from '../../platform/authority-checks.ts';
 import { exists } from '../../platform/authority-cond.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { AuditEntry } from '../audit/types.ts';
-import { membersLimit, notLastOrgAdmin } from '../orgs/repo-member-writes.ts';
+import { membersLimit } from '../orgs/repo-member-writes.ts';
 
 /** An invitation nobody mailed: the person signs in through the org's sign-on and the link finds it. */
 export async function inviteUnmailed(
@@ -47,7 +48,15 @@ export async function uninvite(
   return (result?.results.length ?? 0) > 0;
 }
 
-/** True when this call revoked an active membership. The last org admin stays (`LAST_ORG_ADMIN`). */
+/** Passes only while the target membership holds no `org_admin` role; evaluated inside the grant, so a promotion after the caller's read still stops the revoke. */
+const notOrgAdmin = (membershipId: string): Check => ({
+  reason: 'config',
+  ok: (b) =>
+    `NOT EXISTS (SELECT 1 FROM org_memberships t WHERE t.id = ${b.bind(membershipId)} AND t.org_id = a.org_id
+      AND EXISTS (SELECT 1 FROM json_each(t.roles) r WHERE r.type = 'text' AND r.value = 'org_admin'))`,
+});
+
+/** True when this call revoked an active membership. An org admin stays (`SCIM_PROTECTED_MEMBER`), which also keeps the last one. */
 export async function endMembership(
   ctx: ServiceContext,
   caller: ScimCaller,
@@ -55,9 +64,9 @@ export async function endMembership(
   audit: AuditEntry,
 ): Promise<boolean> {
   const g = scimGrant(ctx, caller, 'revoke', {
-    checks: [notLastOrgAdmin(id)],
+    checks: [notOrgAdmin(id)],
     target: id,
-    codes: { config: 'LAST_ORG_ADMIN' },
+    codes: { config: 'SCIM_PROTECTED_MEMBER' },
   });
   g.add(grantedAudit(g, ctx, audit, [exists('org_memberships', { id, revoked_at: null })]));
   g.update('org_memberships', {

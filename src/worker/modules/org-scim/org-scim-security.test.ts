@@ -89,8 +89,12 @@ describe('org SCIM token routes', () => {
     expect((await call(t.org.id, headers, 'DELETE')).status).toBe(403);
   });
 
-  async function orgAdmin(t: Awaited<ReturnType<typeof team>>, authTime: number) {
-    const user = await makeUser(t.f);
+  async function orgAdmin(
+    t: Awaited<ReturnType<typeof team>>,
+    authTime: number,
+    existing?: Awaited<ReturnType<typeof makeUser>>,
+  ) {
+    const user = existing ?? (await makeUser(t.f));
     const invitation = t.f.ids.id();
     const now = clock.now();
     await run(
@@ -152,19 +156,30 @@ describe('org SCIM token routes', () => {
     send.mockClear();
     const res = await call(t.org.id, admin);
     const { token } = (await res.json()) as { token: string };
-    expect(send).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(1));
     expect(JSON.stringify(send.mock.calls[0])).not.toContain(token);
     expect((await call(t.org.id, admin, 'DELETE')).status).toBe(200);
-    expect(send).toHaveBeenCalledTimes(2);
+    await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(2));
   });
 
   it('refuses a personal org with SCIM_PERSONAL_ORG', async () => {
     const t = await team();
     const owner = await makeUser(t.f);
     const personal = await makeOrg(t.f, { personalUserId: owner.id });
-    const session = fake.session({ userId: owner.id, roles: ['user'], authTime: clock.now() });
+    const session = await orgAdmin({ ...t, org: personal }, clock.now(), owner);
     const res = await call(personal.id, session);
     expect(res.status, await res.clone().text()).toBe(403);
     expect(((await res.json()) as { code: string }).code).toBe('SCIM_PERSONAL_ORG');
+  });
+
+  it('answers a caller without authority the same for personal and other orgs', async () => {
+    const t = await team();
+    const owner = await makeUser(t.f);
+    const personal = await makeOrg(t.f, { personalUserId: owner.id });
+    const stranger = await makeUser(t.f);
+    const session = fake.session({ userId: stranger.id, roles: ['user'], authTime: clock.now() });
+    const res = await call(personal.id, session);
+    expect(res.status).toBe(403);
+    expect(((await res.json()) as { code: string }).code).not.toBe('SCIM_PERSONAL_ORG');
   });
 });
