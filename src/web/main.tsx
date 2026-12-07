@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { z } from 'zod';
 import type { SessionResponse } from '@/shared/contracts/session.ts';
 import './pass-card/barcode-loader.ts';
+import { observeWrites } from './lib/api.ts';
 import { installChunkReload } from './lib/chunk-reload.ts';
 import { isAdminPath } from './lib/guards.ts';
 import { installInputModality } from './lib/input-modality.ts';
@@ -13,6 +14,7 @@ import { AppProviders } from './lib/providers.tsx';
 import { createQueryClient } from './lib/query-client.ts';
 import { sessionQuery } from './lib/session.ts';
 import { setStepUpSession } from './lib/step-up.ts';
+import { noteWebBuild } from './lib/web-build.ts';
 import { createAppRouter } from './router.tsx';
 import { BuddyMotionProvider } from './ui/buddy-motion-provider.tsx';
 import './styles/app.css';
@@ -23,6 +25,7 @@ z.config({ jitless: true });
 installInputModality();
 
 installChunkReload();
+observeWrites((headers) => noteWebBuild(headers));
 // The Console shows no stage; everywhere else the offline card is warmed at idle (its own chunk).
 if (!isAdminPath(location.pathname))
   void import('./ui/error-stage/prefetch.ts').then((m) => m.prefetchOfflineCard());
