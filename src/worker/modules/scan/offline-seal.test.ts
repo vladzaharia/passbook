@@ -399,7 +399,7 @@ describe('offline seal', () => {
       orgId: kit.org.id,
       scanner: { id: vector.scannerId, orgId: kit.org.id },
     } as unknown as ScanActor;
-    expect(await openSealed(ctx, actor, vector.idempotencyKey, vector)).toBe(vector.code);
-    expect(await openSealed(ctx, actor, key(), vector)).toBeNull();
+    expect(await openSealed(ctx, actor, 'scan', vector.idempotencyKey, vector)).toBe(vector.code);
+    expect(await openSealed(ctx, actor, 'scan', key(), vector)).toBeNull();
   });
 });

@@ -93,7 +93,7 @@ export const PassNoteTargetSchema = z.union([
   z.strictObject({ passId: IdSchema }),
   /** `method` is how the code was read, so the server resolves it as the door would. */
   z.strictObject({ code: z.string().min(1).max(1024), method: ScanMethodSchema }),
-  /** The code sealed to the device's key as a batch item's is (AAD `<scannerId>|<idempotencyKey>`): nothing persisted holds it in plain text. */
+  /** The code sealed to the device's key like a batch item's, but with AAD `note|<scannerId>|<idempotencyKey>` so neither kind of seal opens as the other: nothing persisted holds it in plain text. */
   z.strictObject({ sealed: ScanBatchSealSchema, method: ScanMethodSchema }),
 ]);
 /** A note the device queued; sent on reconnect. A `code` target resolves under the door's rules. */
