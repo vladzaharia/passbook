@@ -122,9 +122,9 @@ async function codeTarget(
     }
     return { factor: 'static', passId: facts.id, facts, sun: null };
   }
-  // A QuadCode is typed: only a keyboard wedge, and never on a kiosk, reads one as a badge.
+  // A QuadCode is typed: only a keyboard wedge, and never on a kiosk or a device of unproven role, reads one as a badge.
   const quadRefs =
-    method === 'wedge' && !isKioskRole(scope.deviceRole)
+    method === 'wedge' && scope.deviceRole != null && !isKioskRole(scope.deviceRole)
       ? await typedQuadRefs(ctx.env, scope.orgId, scope.mode, { method: 'manual', code: raw })
       : [];
   if (quadRefs.length > 0) {

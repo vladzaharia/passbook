@@ -31,7 +31,13 @@ import {
 } from './resolve-candidates.ts';
 import { countNotFound, inputMatch } from './resolve-passless-read.ts';
 import { ROLE_RANK } from './rules.ts';
-import { assertReadMatches, identifyRead, type ReadIdentity, refusedRead } from './tags-sun.ts';
+import {
+  assertReadMatches,
+  identifyRead,
+  type ReadIdentity,
+  refusedRead,
+  sunWhoOf,
+} from './tags-sun.ts';
 
 type Inspect = z.infer<typeof ScanTagInspectResponseSchema>;
 type TagAssignRole = z.infer<typeof TagAssignRoleSchema>;
@@ -83,7 +89,7 @@ export async function inspectTag(
   await ensureCredentialRefKeyset(db, ctx.env);
   let identity: ReadIdentity;
   try {
-    identity = await identifyRead(ctx, actor, read, actor);
+    identity = await identifyRead(ctx, sunWhoOf(actor), read, actor);
   } catch (error) {
     // An unreadable tag, or a Secure read that failed its check, is `invalid`; nothing says which.
     if (refusedRead(error)) return { ...BLANK, state: 'invalid' };

@@ -96,6 +96,15 @@ export async function guestInputOf(
   return (await openGuest(ctx, pass, input)) as unknown as Personalization;
 }
 
+/** `guestInputOf`, except a test pass keeps its guest code out: the test inbox stores the result in plain text. */
+export async function subjectInputOf(
+  ctx: Pick<ServiceContext, 'env'>,
+  pass: { id: string; orgId: string; mode: string; personalization: Personalization },
+): Promise<Personalization> {
+  if (pass.mode !== 'test') return guestInputOf(ctx, pass);
+  return stripGuestJson(pass.personalization as unknown as PassJson) as unknown as Personalization;
+}
+
 /** `openStored` for a raw stored string. */
 export async function openStoredPassJson(
   ctx: Pick<ServiceContext, 'env'>,

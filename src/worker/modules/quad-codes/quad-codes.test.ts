@@ -9,6 +9,7 @@ import { kit as scanKit, setupActionFixture, tpl } from '../scan/act-test-fixtur
 import { clearSettingsCache } from '../settings/service.ts';
 import { seedRolling } from '../wallet-providers/rolling-google-test-fixtures.ts';
 import { handleQuadBackfill } from './jobs.ts';
+import { passQuadText } from './pass-text.ts';
 import { swapGuestRow } from './repo-guest.ts';
 import {
   planGuestQuad,
@@ -300,6 +301,23 @@ describe('QuadCode rotation', () => {
     const after = await rows();
     expect(after).toHaveLength(2);
     expect(after.filter((r) => r.retired_at === null)).toMatchObject([{ gen: 1 }]);
+  });
+
+  it('the top-level code equals the field code across a rotation window', async () => {
+    const pass = await scanKit.scanPass(tpl, {}, { holderEmail: 'holder@example.com' });
+    const ctx = jobCtxOf({ ctx: scanKit.ctx });
+    const ref = { id: pass.id, orgId: pass.orgId, mode: 'live' as const };
+    const oldKey = await scanKit.codeOf(pass.id);
+    const before = await quadCodeOfPass(ctx, { ...ref, scanCode: oldKey });
+    await newPassCode(ctx, { type: 'system', id: null }, pass.id, null);
+    const fullKey = await scanKit.codeOf(pass.id);
+    const top = { ...ref, scanCode: fullKey };
+    const field = await passQuadText(ctx, ref, fullKey);
+    expect(field).toMatch(TEXT);
+    expect(await quadCodeOfPass(ctx, top)).toBe(field);
+    expect(field).not.toBe(before);
+    // The retired scan code no longer derives the live row's code.
+    expect(await passQuadText(ctx, ref, oldKey)).toBeNull();
   });
 
   const liveStatic = (id: string) =>

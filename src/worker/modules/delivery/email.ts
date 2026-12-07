@@ -23,10 +23,10 @@ import { getOrg } from '../passes/repo-read-issuance.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { holderPassJson } from '../passes/rolling-holder.ts';
 import {
-  guestInputOf,
   openGuest,
   readStoredPassJson,
   stripStored,
+  subjectInputOf,
 } from '../passes/stored-pass-json.ts';
 import { passImages } from '../public/service.ts';
 import { captureEmail } from '../sandbox/capture.ts';
@@ -203,7 +203,7 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
     ...support,
     subject: renderEmailSubject(
       manifestJson && !joined ? JSON.parse(manifestJson) : null,
-      await guestInputOf(ctx, pass),
+      await subjectInputOf(ctx, pass),
       `Your ${orgName} pass`,
     ),
     fromName,
