@@ -15,7 +15,7 @@ import type { AppBindings } from '../../platform/context.ts';
 import { createSessionStore, hashSessionCookie } from '../auth/sessions.ts';
 import { approveAppleRelease } from '../passes/apple-release-test-fixtures.ts';
 import { ICON_PNG } from '../passes/pass-test-fixtures.ts';
-import type { Pass } from '../passes/repo.ts';
+import type { IssuedPass } from '../passes/repo-map.ts';
 import { buildKey as templateBuildKey } from '../templates/package/hash.ts';
 import { createScannerStore } from './auth-store.ts';
 import {
@@ -167,7 +167,7 @@ export async function privatePass() {
   return pass;
 }
 
-export function expectNoSecrets(value: unknown, pass: Pass, allowManager = false) {
+export function expectNoSecrets(value: unknown, pass: IssuedPass, allowManager = false) {
   const text = typeof value === 'string' ? value : JSON.stringify(value);
   if (!pass.scanCode) throw new Error('The issued pass must have a scan code.');
   for (const secret of [

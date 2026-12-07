@@ -59,11 +59,15 @@ export function shapeIssues(error: z.ZodError): ValidationIssue[] {
     } else if (raw.code === 'custom' && /expression|interpolations/.test(raw.message)) {
       code = 'EXPR';
       message = raw.message;
+    } else if (raw.code === 'custom' && raw.message && /^customer\.verdict\./.test(path)) {
+      code = 'WORDS';
+      message = raw.message;
     } else if (last === 'when' || (raw.code === 'invalid_union' && raw.path.includes('when'))) {
       code = 'CONDITION';
       message = 'This condition is not valid.';
     }
-    const key = `${code}|${path}`;
+    // A word is linted by its own schema and again by the verdict's: one issue per slot and message.
+    const key = `${code}|${code === 'WORDS' ? path.split('.').slice(0, 3).join('.') : path}|${code === 'WORDS' ? message : ''}`;
     if (seen.has(key)) continue;
     seen.add(key);
     out.push(issueOf('error', code, path, message));

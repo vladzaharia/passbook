@@ -20,5 +20,6 @@ describe('kioskPatch', () => {
     });
     const entries = { ...base.entries, code: true };
     expect(kioskPatch({ ...base, entries }, base, settings)).toEqual({ entries });
+    expect(kioskPatch({ ...base, sound: true }, base, settings)).toEqual({ sound: true });
   });
 });

@@ -1156,7 +1156,8 @@ verdict word in the literal part, or a name token while `holder` is `pass.title`
 input with `enum`), `SCAN_DISPLAY_ACTION` (unknown action id in `actions` or
 `pending`), `SCAN_DISPLAY_HISTORY_INPUT` (`source: 'value'`
 or a `history.ledger.<input>` path on an input no action changes), `SCAN_DISPLAY_GOAL` (no goal and no `take`
-action), `SCAN_DISPLAY_CONDITION` (shape, depth), `SCAN_DISPLAY_CURRENCY` (a literal that isn't ISO 4217).
+action), `SCAN_DISPLAY_CONDITION` (shape, depth), `SCAN_DISPLAY_CURRENCY` (a literal that isn't ISO 4217),
+`SCAN_DISPLAY_WORDS` (a word or line under `customer.verdict` that the verdict word rules refuse; carries the rule's message).
 
 Warnings: `SCAN_DISPLAY_PATH` (unknown root, input or field key), `SCAN_DISPLAY_SHADOWED`, `SCAN_DISPLAY_CUT`
 (`heads_up` or `ready` can exceed its capacity, so trailing rows are cut there), `SCAN_DISPLAY_ROLE_CONDITION` (a

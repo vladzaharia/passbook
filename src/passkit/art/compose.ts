@@ -22,6 +22,8 @@ export interface ArtInput {
   focus?: Focus | null;
   layer: PhotoLayer;
   scrim: boolean;
+  /** The scrim's header band at full weight across the width, under a TrueTag on the left. */
+  evenHead?: boolean;
   colors: ArtColors;
   /** The fallback's letters; empty draws a silhouette. */
   initials: string;
@@ -81,6 +83,6 @@ export function composeArtwork(input: ArtInput): Rgba {
         blend(out.data, i, markInk, mark(px + 0.5, py + 0.5) * cover * opacity);
       }
     }
-  if (input.scrim) drawScrim(out, s, colors.background);
+  if (input.scrim) drawScrim(out, s, colors.background, { evenHead: input.evenHead === true });
   return out;
 }

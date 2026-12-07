@@ -3,6 +3,7 @@ import { exists } from '../../platform/authority-cond.ts';
 import { inList, lt, lte } from '../../platform/authority-expr.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
+import { lapsedKeyings, moveKeying } from './repo-keying.ts';
 import { lapsedPrograms, purgeableProgramTenants } from './repo-programs-sweep.ts';
 
 const DAY = 86_400_000;
@@ -17,7 +18,7 @@ const grantFor = (ctx: ServiceContext, orgId: string, mode: 'live' | 'test') =>
     job: JOB,
     orgId,
     mode,
-    tables: ['nfc_tag_programs'],
+    tables: ['nfc_tag_programs', 'nfc_tag_keying'],
   });
 
 /**
@@ -60,6 +61,12 @@ export async function sweepPrograms(ctx: ServiceContext): Promise<void> {
     );
     await g.commit();
     closed++;
+  }
+  // A keying row that never got its program: its window passed, so it can no longer start one.
+  for (const k of await lapsedKeyings(ctx.env.DB, now, SWEEP_BATCH)) {
+    const g = grantFor(ctx, k.orgId, k.mode);
+    moveKeying(g, k.id, { status: 'failed' });
+    await g.commit();
   }
   const before = now - PROGRAM_RETENTION_DAYS * DAY;
   const tenants = await purgeableProgramTenants(ctx.env.DB, before);

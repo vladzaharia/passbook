@@ -20,11 +20,10 @@ import type { ScanActor } from './actor.ts';
 import { mayReadNotes } from './history-scope.ts';
 import { classify, holderOf, passOf } from './identify-project.ts';
 import { mayIdentify } from './identify-scope.ts';
-import { grantReadMiss } from './misses.ts';
+import { countRollingMiss } from './misses.ts';
 import { noteOf } from './notes.ts';
 import { assertPickAllowed } from './pick-lookup.ts';
 import { identifyByKey, recordIdentify } from './repo-identify.ts';
-import { missWindow } from './repo-miss-authority.ts';
 import { readNotes } from './repo-notes.ts';
 import { scanReadAuthority } from './repo-read-authority.ts';
 import { HISTORY_READ } from './repo-scan-history.ts';
@@ -69,10 +68,6 @@ async function liveRolling(
     };
   return { kind: 'failed', known: verdict.ok || verdict.reason !== 'not_found' };
 }
-
-/** The miss counter a `not_found` read counts in; no credential ref or pass is observed here. */
-const countRollingMiss = (ctx: ServiceContext, actor: ScanActor) =>
-  grantReadMiss(ctx, actor, { refs: [], unchanged: missWindow('{org} IS NOT NULL', []) });
 
 /** What a retry of a key must repeat: the same code, pass or tag, and the same start. A hash, never the code. */
 const inputHash = (

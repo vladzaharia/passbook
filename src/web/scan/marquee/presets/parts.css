@@ -87,6 +87,8 @@
 .cstage .layer:is([data-preset="split"], [data-preset="desk"]) .mq-bfoot > .mq-slot-cue {
   justify-content: flex-start;
   flex: 1;
+  min-width: 0;
+  padding-inline-start: var(--s2);
 }
 /* The amount label reads on dark: the accent lightened toward the text colour. */
 @media (prefers-color-scheme: dark) {

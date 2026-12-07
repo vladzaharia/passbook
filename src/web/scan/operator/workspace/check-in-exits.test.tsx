@@ -56,7 +56,9 @@ describe('a pending one-tap check in is freed on every exit', () => {
   it('after the read fails', async () => {
     const h = await held('fail');
     chord();
-    await waitFor(() => expect(document.querySelector('.op-rec-fail')).not.toBeNull());
+    await waitFor(() =>
+      expect(document.querySelector('.op-rec [data-audience="staff"]')).not.toBeNull(),
+    );
     close();
     await frames();
     field().focus();

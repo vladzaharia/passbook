@@ -1,0 +1,16 @@
+/* The scanner's lockup: full-colour stack (mono and muted in the staff sheet head), sized from the kit's type scale. The gap keeps it off the card's top edge. */
+.scan-lockup {
+  display: inline-flex;
+  min-inline-size: 0;
+  align-self: flex-end;
+  margin-block-end: var(--pk-space-2);
+  font-size: var(--pk-font-size-sm);
+}
+.scan-lockup[data-mono] {
+  color: var(--pk-text-muted);
+}
+.ssheet-head .scan-lockup {
+  align-self: auto;
+  margin-block-end: 0;
+  font-size: var(--pk-font-size-xs);
+}

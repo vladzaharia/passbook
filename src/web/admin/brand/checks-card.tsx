@@ -49,7 +49,7 @@ export function ChecksCard({
           canFix={canFix}
           empty={
             <div className="flex flex-col items-center gap-2 py-2">
-              <BuddyFace scene="cheer" size="md" className="h-16 w-20" />
+              <BuddyFace scene="cheer" size="md" className="h-16 w-20 [--art-h:64px]!" />
               <p className="text-sm font-medium text-fg-strong">{PASS_SETUP_COPY.page.allSet}</p>
             </div>
           }

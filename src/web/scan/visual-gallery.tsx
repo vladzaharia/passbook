@@ -21,6 +21,7 @@ import { DOOR_CASES, DoorVisual } from './visual-door.tsx';
 import { lookFromUrl, recentRows, TINT, withCard, withGroup, withKind } from './visual-handheld.ts';
 import { BarVisual, barCase, pick } from './visual-input-bar.tsx';
 import { KioskVisual } from './visual-kiosk.tsx';
+import { LOOK_CASES, LookVisual } from './visual-look.tsx';
 import { VisualLookup } from './visual-lookup.tsx';
 import { MarqueeVisual } from './visual-marquee.tsx';
 import { OFFLINE_SCENARIOS, OfflineVisual } from './visual-offline.tsx';
@@ -278,6 +279,8 @@ export function ScanVisualGallery() {
     return <OverrideVisual name={OVERRIDE_CASES.find((c) => c === params.get('case')) ?? 'dock'} />;
   if (surface === 'tray')
     return <TrayVisual tray={pick(TRAY_CASES, params.get('case'), 'enter')} />;
+  if (surface === 'look')
+    return <LookVisual scenario={LOOK_CASES.find((c) => c === params.get('case')) ?? 'found'} />;
   if (surface === 'accepted')
     return (
       <AcceptedVisual scenario={ACCEPTED_CASES.find((c) => c === params.get('case')) ?? 'start'} />
@@ -298,11 +301,7 @@ export function ScanVisualGallery() {
   if (surface === 'callmanager') return <CallManagerVisual scenario={callCase(params)} />;
   if (surface === 'bar') return <BarVisual scenario={barCase(params.get('case'))} />;
   if (surface === 'offline')
-    return (
-      <OfflineVisual
-        scenario={OFFLINE_SCENARIOS.find((c) => c === params.get('case')) ?? 'queued'}
-      />
-    );
+    return <OfflineVisual scenario={pick(OFFLINE_SCENARIOS, params.get('case'), 'queued')} />;
   if (surface === 'tags')
     return (
       <TagVisual

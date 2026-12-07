@@ -19,7 +19,7 @@ function Body({ c }: { c: LayerContent }) {
         </div>
       ) : (
         <>
-          <SlotMark w={w} />
+          <SlotMark w={w} partial={c.partial} />
           {w.slot.kind === 'reading' || w.slot.kind === 'review' ? word(' late') : word()}
         </>
       )}

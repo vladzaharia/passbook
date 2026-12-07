@@ -1,4 +1,5 @@
 import { Camera } from 'lucide-react';
+import { BRAND as REHEARSAL } from '../../../generated/brand-marks/rehearsal.ts';
 import {
   COACH_COPY,
   OTHER_STEP_COPY,
@@ -6,6 +7,7 @@ import {
   SCANNER_STEP_COPY,
 } from '../../../shared/copy/scan-practice.ts';
 import { PHONE, useMediaQuery } from '../../lib/media.ts';
+import { BrandLockup } from '../../ui/brand-mark.tsx';
 import { Button } from '../../ui/button.tsx';
 import { fill } from '../ui/copy.ts';
 import { SheetFrame } from '../ui/sheet-frame.tsx';
@@ -44,6 +46,7 @@ export function Intro({ round = 'scanner', stepIds, onStart, onClose, onNoPrinto
       }
     >
       <div className="scan-practice-card">
+        <BrandLockup brand={REHEARSAL} size={24} mono className="scan-practice-brand" />
         <p className="scan-practice-sub">
           {fill(COACH_EXTRA_COPY.summary, {
             n: String(stepIds.length),

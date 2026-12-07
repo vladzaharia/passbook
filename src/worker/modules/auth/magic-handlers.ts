@@ -35,7 +35,6 @@ import {
 } from './magic-service.ts';
 import { safeNext } from './next.ts';
 import { confirmPage, expiredPage, signInErrorPage, signInToConfirm, verifyPage } from './pages.ts';
-import { resolveSession } from './sessions.ts';
 import { verifyTurnstile } from './turnstile.ts';
 
 /** POST /auth/magic/request. The body never depends on whether the address is known. */
@@ -74,7 +73,7 @@ export async function requestMagic(c: Context<AppBindings>) {
 /** The session this browser presents, if any. */
 async function currentSession(c: Context<AppBindings>) {
   const cookie = readCookie(c, SESSION_COOKIE);
-  const session = cookie ? await resolveSession(c.env, serviceContext(c).clock, cookie) : null;
+  const session = cookie ? await c.var.stores.sessions.resolve(cookie) : null;
   return { cookie, session };
 }
 

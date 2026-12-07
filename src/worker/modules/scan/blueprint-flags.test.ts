@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bakedTemplates } from '../../../generated/baked-templates.ts';
 import { createDisplayFixture } from './display-split-fixture.ts';
-import { activeFlags } from './resolve.ts';
+import { activeFlags } from './resolve-active-flags.ts';
 
 const { fixture } = createDisplayFixture();
 

@@ -39,7 +39,6 @@ async function photoFixture() {
   const actor = await assetActorFor(kit, device);
   const pass = await kit.scanPass(templateId, { memberName: 'Provenance Person' });
   await putMemberPhoto(kit.ctx, system, pass.id, { png: encodedPhoto, includeInPass: false }, null);
-  if (!pass.scanCode) throw new Error('Pass scan code missing');
   const keys = await scanCredentialKeys(kit.env, kit.org.id, 'live', pass.scanCode, false);
   const current = await candidateById(kit.env.DB, kit.org.id, pass.id);
   if (!current?.assetPhoto) throw new Error('Photo fixture missing');
@@ -87,7 +86,11 @@ describe('stateless asset capability', () => {
     expect(Object.isFrozen(plan)).toBe(true);
     const cloned = JSON.stringify(structuredClone(plan));
     expect(cloned).not.toMatch(/token|passJsonSnapshot|personalization/i);
-    for (const secret of [f.device.token, f.candidate.pass.authToken, f.candidate.pass.scanCode])
+    for (const secret of [
+      f.device.token,
+      f.candidate.pass.authToken,
+      f.candidate.pass.scanCodeDigest,
+    ])
       if (secret) expect(cloned).not.toContain(secret);
     // Positive control, then every other recipient or pass.
     expect(takePhotoGrantToken(f.actor, f.pass.id, plan)).toMatch(/^[A-Za-z0-9_-]+$/);

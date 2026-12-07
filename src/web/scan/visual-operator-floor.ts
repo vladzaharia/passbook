@@ -2,9 +2,16 @@
 import type { RollCall, RollCallPerson } from '../../shared/contracts/scan-roll-call.ts';
 import type { ScanApi } from './api/scan-api.ts';
 import type { InsideRow } from './inside/inside-types.ts';
+import { CALL_CASES, callApi } from './visual-operator-call.ts';
 import { GALLERY_NOW } from './visual-operator-record.ts';
 
-export const FLOOR_CASES = ['floor', 'inside', 'rollcall', 'rollcall-record'] as const;
+export const FLOOR_CASES = [
+  'floor',
+  'inside',
+  'rollcall',
+  'rollcall-record',
+  ...CALL_CASES,
+] as const;
 
 const NOW = GALLERY_NOW;
 const MIN = 60_000;
@@ -115,6 +122,7 @@ function call(): RollCall {
 /** The reads the floor and its views make, over the gallery's one clock. */
 export function floorApi(scenario: string): Partial<ScanApi> {
   return {
+    ...callApi(scenario),
     inside: async () => ({
       places: PLACES,
       items: insideRows(),

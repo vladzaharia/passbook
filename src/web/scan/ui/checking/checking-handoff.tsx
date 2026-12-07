@@ -11,12 +11,25 @@ const boxOf = (el: Element): Box => {
   return { left: r.left, top: r.top, width: r.width, height: r.height };
 };
 
+export const STAFF_FROM = '.scan-checking-slot .chk-mark';
+export const STAFF_TO = '[data-testid="scan-sheet"], .scan-result';
+
 /**
  * The verdict takes over from the indicator at frame 0: the result is already on screen, and a ghost outline
  * grows from the ticket's rect to the result's rect while it fades. Reduced motion: no ghost, the result
  * simply replaces the indicator. Mount once next to the loop; `active` is true while the check runs.
  */
-export function CheckingHandoff({ active }: { active: boolean }) {
+export function CheckingHandoff({
+  active,
+  from: fromSelector = STAFF_FROM,
+  to: toSelector = STAFF_TO,
+}: {
+  active: boolean;
+  /** The ticket's mark; defaults to the staff slot's. */
+  from?: string;
+  /** The result that takes over; defaults to the staff result. */
+  to?: string;
+}) {
   const last = useRef<Box | null>(null);
   const was = useRef(false);
   const ghost = useRef<HTMLSpanElement>(null);
@@ -25,7 +38,7 @@ export function CheckingHandoff({ active }: { active: boolean }) {
   // Every commit: while checking, remember the ticket's rect; on the commit that ends it, measure the result.
   useLayoutEffect(() => {
     if (active) {
-      const mark = document.querySelector('.scan-checking-slot .chk-mark');
+      const mark = document.querySelector(fromSelector);
       if (mark) last.current = boxOf(mark);
       was.current = true;
       return;
@@ -34,7 +47,7 @@ export function CheckingHandoff({ active }: { active: boolean }) {
     was.current = false;
     const from = last.current;
     last.current = null;
-    const target = document.querySelector('[data-testid="scan-sheet"], .scan-result');
+    const target = document.querySelector(toSelector);
     if (!from || !target || prefersReducedMotion()) return;
     if (typeof Element.prototype.animate !== 'function') return;
     setRun({ from, to: boxOf(target) });

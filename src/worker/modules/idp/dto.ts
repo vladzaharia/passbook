@@ -1,5 +1,4 @@
 import type { AccessView } from '../../../shared/contracts/idp-access.ts';
-import { GRANTABLE_ROLES } from '../../../shared/contracts/idp-access.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { liveSponsorsOfUser } from '../dev-access/repo-sponsors.ts';
 import { requireUser } from '../users/service.ts';
@@ -54,9 +53,7 @@ export async function accessView(ctx: ServiceContext, userId: string): Promise<A
     ...sponsorships.map((s) => s.org_id),
   ]);
   const org = (id: string) => ({ org: { id, name: names.get(id)?.name ?? '' } });
-  const roles = WRITABLE_ROLES.filter(
-    (r) => r === 'console' || r === 'beta' || (GRANTABLE_ROLES as readonly string[]).includes(r),
-  ).map((role) => {
+  const roles = WRITABLE_ROLES.filter((r) => r !== 'staff').map((role) => {
     const mine = states.filter((s) => s.target === role);
     const grant = grants.find((g) => g.role === role);
     const memberOf = role === 'console' ? memberships.map((m) => org(m.org_id)) : [];

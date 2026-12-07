@@ -21,8 +21,7 @@ export const platformHasOrg = (invite: PlatformInvite) => rowHasConsole(invite.r
 
 /**
  * The roles that let the person into PassBook (and that Polaris ID must have ready), claimed once the address is proven: developer, and console for an org
- * (the membership that explains it is written at the signed-in accept). Support is never claimed: it is a platform
- * grant written only at that accept, so an invitation with support always carries one of these too. Empty for a
+ * (the membership that explains it is written at the signed-in accept). Empty for a
  * groups-only invitation, which is accepted without a PassBook sign-in.
  */
 export const platformNeeds = (invite: PlatformInvite): IdpNeed[] => [

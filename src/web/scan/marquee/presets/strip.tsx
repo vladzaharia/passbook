@@ -17,7 +17,7 @@ function Body({ c }: { c: LayerContent }) {
         <Draft draft={c.draft} leaving={c.leaving} />
       ) : (
         <>
-          <SlotMark w={w} />
+          <SlotMark w={w} partial={c.partial} />
           <div className="tx">
             <h1 className={`hl${late ? ' late' : ''}`}>{w.words}</h1>
           </div>

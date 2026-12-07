@@ -144,7 +144,7 @@ describe('login page', () => {
     const { container } = await renderApp('/login?next=/workbench', { session: 'anon' });
     await screen.findByLabelText('Email');
     const brand = container.querySelector('.wl-login-brand') as HTMLElement;
-    expect(brand.querySelector('.wl-lk-name')).toHaveClass('max-[26rem]:sr-only');
+    expect(brand.querySelector('.wl-lk-name')).toHaveClass('wl-lk-tight');
     expect(brand.querySelector('.wl-lk-word')).toHaveTextContent('Workbench');
   });
 

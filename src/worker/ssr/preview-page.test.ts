@@ -27,7 +27,7 @@ vi.mock('../modules/prints/pdf-spec-brand.ts', () => ({
   orgSiteOf: async () => 'https://harbour.test',
 }));
 vi.mock('../modules/prints/pdf-spec-secrets.ts', () => ({
-  doorSecrets: async () => ({ barcodeMessages: ['MSG-12345678'] }),
+  doorSecrets: async () => ({ scanCode: 'SCAN-9F3K-77Q', barcodeMessages: ['MSG-12345678'] }),
 }));
 
 const view = normalize(EVENT_PASS, {

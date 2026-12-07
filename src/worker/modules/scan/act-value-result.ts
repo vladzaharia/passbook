@@ -13,7 +13,8 @@ import { currencyField, type ValueEffect } from './effects-value.ts';
 import type { ScanActor } from './guard.ts';
 import { recordResult } from './ledger.ts';
 import { blankOutcome, safeOutcomeDetails } from './outcome.ts';
-import { activeFlags, type Found } from './resolve.ts';
+import type { Found } from './resolve.ts';
+import { activeFlags } from './resolve-active-flags.ts';
 import type { FinalizedDisplayHistory } from './scan-display-history.ts';
 
 type ScanValue = NonNullable<ScanOutcome['value']>;

@@ -1234,6 +1234,21 @@ export const SEEDS: Record<string, unknown> = {
     expectedRevision: '4',
     brand: { accent: '#ffc400', mark: 'full' },
   },
+  'brand.patchBrand request': {
+    accent: '#ffc400',
+    passCodeDigitColor: '#112a4a',
+    mark: 'full',
+    configRevision: 3,
+  },
+  'orgs.postOrgs request': {
+    slug: 'northwind-climbing',
+    name: 'Northwind Climbing',
+    branding: {
+      accent: '#ffc400',
+      passCodeDigitColor: '#112a4a',
+      supportEmail: 'help@example.com',
+    },
+  },
   'message-rules.getMessageRulesByIdRuns response': { items: [RULE_RUN], nextCursor: null },
   'scan.postScanKioskWalkIn request': {
     details: {
