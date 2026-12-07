@@ -9,6 +9,7 @@ import {
 } from '../platform/native-shell.ts';
 import { retryHello } from '../platform/native-shell-hello.ts';
 import { logNativeCode } from '../platform/native-shell-log.ts';
+import { registerPageShell } from '../platform/page-shell.ts';
 import { CustomerBranding, CustomerDisplay, Scan } from './native-reader-schemas.ts';
 import { createNativeReaders, type NativeReadersDeps } from './native-readers.ts';
 import {
@@ -73,7 +74,14 @@ export function connectNativeReader(
   let tagPending: string | null = null;
   const send = (message: object) => bridge.postMessage(JSON.stringify({ version, ...message }));
   const haptic = (pattern: number[]) => send({ op: 'haptic', pattern });
-  const shell = createNativeShell(send, options.shell);
+  const shell = createNativeShell(send, {
+    ...options.shell,
+    featuresChanged() {
+      options.shell?.featuresChanged?.();
+      page.featuresChanged();
+    },
+  });
+  const page = registerPageShell(shell, bridge);
   const readers = options.readers
     ? createNativeReaders({ ...options.readers, send, now: Date.now })
     : null;
@@ -308,7 +316,7 @@ export function connectNativeReader(
     },
     dispose: () => {
       if (bridge.onmessage !== onMessage) return;
-      shell.clear();
+      page.release(); // clears the shell's waiting ops
       cancel();
       readers?.stop();
       readers?.reset();
