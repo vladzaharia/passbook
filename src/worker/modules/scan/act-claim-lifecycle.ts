@@ -1,6 +1,6 @@
 import { AppError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { attempt } from './act-attempt.ts';
+import { attemptWithFacts } from './act-attempt-facts.ts';
 import { type ActRequest, claimOf, rememberHistoryCapacities } from './act-claim.ts';
 import { claimGrant, keysetOnGrant, sunSeenOnGrant } from './act-claim-grant.ts';
 import {
@@ -85,7 +85,7 @@ export async function executeClaimedAction(
   let failureCommitted = false;
   try {
     const capturedOverride = req.overrideOf ? await overrideFromResult(ctx, overrideResult) : null;
-    return await attempt(
+    return await attemptWithFacts(
       ctx,
       actor,
       req,

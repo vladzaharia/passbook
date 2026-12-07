@@ -1,10 +1,10 @@
 import type { ScanReason } from '../../../shared/contracts/scan.ts';
 import type { ResolvedScanAction } from '../../../shared/scan-defaults.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { type SeenRead, withCodeFacts } from './accepted.ts';
+import type { SeenRead } from './accepted.ts';
 import { accessGateStop, waiveOf } from './access.ts';
 import { executeApprovedAction } from './act-approval.ts';
-import { stoppedAuditPass, stoppedPassFence } from './act-attempt-audit.ts';
+import { countsAsMiss, stoppedAuditPass, stoppedPassFence } from './act-attempt-audit.ts';
 import { chooseAction } from './act-choose.ts';
 import { type ActRequest, claimOf } from './act-claim.ts';
 import {
@@ -42,45 +42,6 @@ const stale = () => new StaleScanAuthority();
 const raced = () => new ScanAttemptRaced();
 
 export async function attempt(
-  ctx: ServiceContext,
-  actor: ScanActor,
-  req: ActRequest,
-  scanId: string,
-  claimAt: number,
-  requestHash: string,
-  credentials: CredentialTombstoneSnapshot,
-  candidates: Candidate[] | null,
-  undoWindow: number,
-  capturedOverride: Override | null,
-  approver: readonly PinStaffSnapshot[],
-  onFailureCommitted: () => void,
-  spec: SpecReads | null = null,
-  live?: 'verified' | 'stale',
-): Promise<ScanEvaluation> {
-  const seen: SeenRead = {};
-  return withCodeFacts(
-    await attemptRead(
-      ctx,
-      actor,
-      req,
-      scanId,
-      claimAt,
-      requestHash,
-      credentials,
-      candidates,
-      undoWindow,
-      capturedOverride,
-      approver,
-      onFailureCommitted,
-      spec,
-      live,
-      seen,
-    ),
-    seen,
-  );
-}
-
-async function attemptRead(
   ctx: ServiceContext,
   actor: ScanActor,
   req: ActRequest,
@@ -236,10 +197,7 @@ async function attemptRead(
       outcome: await finishStop(
         {
           ...stopFor(action),
-          countMiss:
-            evaluated.reason === 'not_found' ||
-            evaluated.reason === 'code_replaced' ||
-            evaluated.reason === 'code_expired',
+          countMiss: countsAsMiss(evaluated.reason),
         },
         evaluated,
         {

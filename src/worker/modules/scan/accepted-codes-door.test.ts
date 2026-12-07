@@ -70,7 +70,7 @@ async function expectBare(o: Awaited<ReturnType<typeof out>>, pass: Pass, reason
   expect(JSON.stringify(o)).not.toContain(pass.id);
   expect(o.card ?? null).toBeNull();
   expect(o.template ?? null).toBeNull();
-  expect((await scanRow(o.scanId))?.pass_id ?? null).toBeNull();
+  expect((await scanRow(o.scanId ?? ''))?.pass_id ?? null).toBeNull();
 }
 
 describe('defaults: no set stored anywhere', () => {
