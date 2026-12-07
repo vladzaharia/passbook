@@ -5,10 +5,10 @@ import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { GUEST_CODE_SENTINEL, QUAD_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
 import { quadCodeOfPass } from '../quad-codes/service.ts';
-import { paperTicket } from './paper.ts';
-import { doorSecrets } from './pdf-spec-secrets.ts';
 import { printPageModel } from './page.ts';
+import { paperTicket } from './paper.ts';
 import { pdfText } from './pdf-read.ts';
+import { doorSecrets } from './pdf-spec-secrets.ts';
 import { setup } from './prints-page-test-fixtures.ts';
 
 const QUAD_PASS = {
