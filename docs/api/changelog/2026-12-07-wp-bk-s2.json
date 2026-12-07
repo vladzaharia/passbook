@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-07",
+  "changes": [
+    {
+      "key": "GET /api/v1/me/passes 200.items[].tags[].tier: field removed",
+      "class": "breaking",
+      "operationId": "me.getMePasses",
+      "op": "GET /api/v1/me/passes",
+      "change": "200.items[].tags[].tier: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/me/passes/{id} 200.tags[].tier: field removed",
+      "class": "breaking",
+      "operationId": "me.getMePassesById",
+      "op": "GET /api/v1/me/passes/{id}",
+      "change": "200.tags[].tier: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/nfc/tags/retire new operation",
+      "class": "additive",
+      "operationId": "nfc-tags.postNfcTagsRetire",
+      "op": "POST /api/v1/nfc/tags/retire",
+      "change": "new operation",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/scanners/{id}/pairing 200.keyedTags: field added",
+      "class": "additive",
+      "operationId": "scanners.postScannersByIdPairing",
+      "op": "POST /api/v1/scanners/{id}/pairing",
+      "change": "200.keyedTags: field added",
+      "note": "A replacing pairing code reports how many tags the replaced device keyed."
+    },
+    {
+      "key": "POST /api/v1/scanners/{id}/revoke 200.keyedTags: field added",
+      "class": "additive",
+      "operationId": "scanners.postScannersByIdRevoke",
+      "op": "POST /api/v1/scanners/{id}/revoke",
+      "change": "200.keyedTags: field added",
+      "note": "Revoking a device reports how many tags it keyed."
+    }
+  ]
+}
