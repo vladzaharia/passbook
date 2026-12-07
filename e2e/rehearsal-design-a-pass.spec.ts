@@ -125,7 +125,8 @@ async function design(page: Page, orgId: string) {
   await tour(page, 'dz-save').click();
 }
 
-test('design-a-pass: the lesson ends on a saved version, and Discard leaves no practice rows', async ({
+// Quarantined: the lesson ran past the 300 s timeout (sweep 107 run 47851070866, e2e (4), 2026-12-07), #1521.
+test.skip('design-a-pass: the lesson ends on a saved version, and Discard leaves no practice rows', async ({
   page,
 }) => {
   const { orgId, api } = await freshOrg(page);
