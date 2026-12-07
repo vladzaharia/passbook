@@ -1,14 +1,14 @@
-import { SCANNER_TOKEN } from '../../platform/auth.ts';
 import { grant } from '../../platform/authority.ts';
 import { grantedBatchWith } from '../../platform/authority-batch.ts';
 import { epochIs } from '../../platform/authority-checks.ts';
 import { bump, read } from '../../platform/counters.ts';
 import { derivedHmacKey } from '../../platform/crypto.ts';
 import { AppError, RateLimitedError } from '../../platform/errors.ts';
-import { safeEqual, sha256Hex, toHex } from '../../platform/ids.ts';
+import { toHex } from '../../platform/ids.ts';
 import type { Settle } from '../../platform/repo-idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
+import { keyedTagCount } from '../nfc/repo-keying.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import {
   type CancelledJob,
@@ -28,13 +28,11 @@ import {
   withCredential,
 } from './pairing-token.ts';
 import { adminActorOf, adminGrant, audited, createdByOf } from './repo-admin-grant.ts';
-import { credentialEpochOf, getScannerByPrefix } from './repo-device.ts';
 import { clearDeviceDayPart } from './repo-pin-tag.ts';
 import { type ConsoleScannerRow, scannerSlot } from './repo-scanners.ts';
 import {
   addCodeCredential,
   addPairCode,
-  addTokenClear,
   findByPairCode,
   requireCredentialAuthority,
 } from './repo-scanners-pair.ts';
@@ -87,6 +85,8 @@ export interface Pairing {
   code: string;
   url: string;
   expiresAt: number;
+  /** Replace only: the active tags the replaced device keyed. */
+  keyedTags?: number;
 }
 
 /** A fresh code replaces any live one. The code is returned here and nowhere else. */
@@ -157,7 +157,14 @@ export async function createPairing(
   );
   if (restored) addRestoreAudit(g, ctx, userId, scanner, authority, ip);
   // A restore makes the name active again; another scanner may have taken it meanwhile.
-  const made = { code, url: `${origin}/scan#pair=${code}`, expiresAt };
+  const made: Pairing = {
+    code,
+    url: `${origin}/scan#pair=${code}`,
+    expiresAt,
+    ...(replaced
+      ? { keyedTags: await keyedTagCount(ctx.env.DB, replaced.orgId, replaced.mode, replaced.id) }
+      : {}),
+  };
   await grantedBatchWith(ctx.env.DB, [g], [], settle ? [settle(made)] : []).catch(nameTaken);
   committed();
   return made;
@@ -296,35 +303,4 @@ export async function completePairing(
     csrfSecret: done.csrfSecret,
     expiresAt: done.expiresAt,
   };
-}
-
-/** Clears the presented token when it is the scanner's current one. Always safe to call. */
-export async function unpair(ctx: ServiceContext, token: string | undefined): Promise<void> {
-  if (!token || !SCANNER_TOKEN.test(token)) return;
-  const row = await getScannerByPrefix(ctx.env.DB, token.slice(4, 12));
-  const hash = await sha256Hex(token);
-  if (!row?.tokenHash || row.kind === 'terminal' || !(await safeEqual(hash, row.tokenHash))) return;
-  const g = grant(ctx, {
-    purpose: 'org_mode.scan.pairing.unpair',
-    principal: { kind: 'scanner', scannerId: row.id, credentialEpoch: credentialEpochOf(row) },
-    target: row.id,
-  });
-  addTokenClear(g, row.id, hash, ctx.clock.now());
-  g.add(
-    audited(g, ctx, {
-      orgId: row.orgId,
-      actorType: 'scanner',
-      actorId: row.id,
-      action: 'scanner.unpair',
-      targetType: 'scanner',
-      targetId: row.id,
-    }),
-  );
-  try {
-    await g.commit();
-  } catch (error) {
-    // Always safe to call: an expired, revoked or re-paired scanner has nothing left to clear.
-    if (!(error instanceof AppError) || error.status >= 500) throw error;
-    ctx.log.info('scan.unpair_refused', { scannerId: row.id, code: error.code });
-  }
 }

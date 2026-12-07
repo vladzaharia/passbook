@@ -8,7 +8,7 @@ beforeAll(setupActionFixture);
 
 describe('a transition read in time and written after the request lapsed', () => {
   it('does not land from open or claimed, only the expiry itself does', async () => {
-    const s = await makeHelpSession({ staffRole: 'door' });
+    const s = await makeHelpSession({ staffRole: 'desk' });
     const r = await raised(s.first.headers);
     const row = await first<{
       org_id: string;

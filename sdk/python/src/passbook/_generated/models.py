@@ -2996,6 +2996,7 @@ __all__ = [
     "ScanRosterSubjectsItem",
     "ScanRosterSubjectsItemPItem",
     "ScanSession",
+    "ScanSessionHelp",
     "ScanSessionIdentify",
     "ScanSessionInputs",
     "ScanSessionLevels",
@@ -3631,6 +3632,13 @@ __all__ = [
     "ScansListResponse6",
     "ScansListResponse6ItemsItem1",
     "ScansListResult",
+    "ScansNotesCreateBody",
+    "ScansNotesCreateParams",
+    "ScansNotesCreateResponse",
+    "ScansNotesCreateResult",
+    "ScansNotesListResponse",
+    "ScansNotesListResponseItemsItem",
+    "ScansNotesListResult",
     "ScansRetrieveIdentifyResponse",
     "ScansRetrieveIdentifyResponse1",
     "ScansRetrieveIdentifyResponse2",
@@ -22837,6 +22845,10 @@ class ScanSession(_Model):
     inputs: ScanSessionInputs | None = None
     screenInfo: _Dict[str, _Any] | None = None
     linked: _List[ScanSessionLinkedItem] | None = None
+    help: ScanSessionHelp | None = None
+
+class ScanSessionHelp(_Model):
+    available: bool
 
 class ScanSessionIdentify(_Model):
     allowed: bool
@@ -26865,6 +26877,29 @@ class ScansListResponse6ItemsItem1(_Model):
     scannerName: str | None
     usedScanId: str | None
 
+class ScansNotesCreateParams(_Model):
+    body: str
+    idempotencyKey: str
+
+class ScansNotesCreateResponse(_Model):
+    id: str
+    at: int
+    body: str
+    by: str
+    own: bool
+    edited: bool
+
+class ScansNotesListResponse(_Model):
+    items: _List[ScansNotesListResponseItemsItem]
+
+class ScansNotesListResponseItemsItem(_Model):
+    id: str
+    at: int
+    body: str
+    by: str
+    own: bool
+    edited: bool
+
 class ScansRetrieveIdentifyResponse1(_Model):
     id: str
     at: int
@@ -30718,6 +30753,12 @@ ScanningSessionsUpdateResult = ScanningSessionDetail
 ScansListResponse = ScansListResponse1 | ScansListResponse2 | ScansListResponse3 | ScansListResponse4 | ScansListResponse5 | ScansListResponse6
 
 ScansListResult = ScansListResponse
+
+ScansNotesCreateBody = ScansNotesCreateParams
+
+ScansNotesCreateResult = ScansNotesCreateResponse
+
+ScansNotesListResult = ScansNotesListResponse
 
 ScansRetrieveIdentifyResponse = ScansRetrieveIdentifyResponse1 | ScansRetrieveIdentifyResponse2
 

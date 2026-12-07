@@ -85,7 +85,7 @@ function keyedByOf(r: ViewRow): Tag['keyedBy'] {
   };
 }
 
-function toTag(r: ViewRow): Tag {
+function toTag(r: ViewRow, withKeying: boolean): Tag {
   const binding: TagBinding | null =
     r.b_id && r.b_scope && r.b_pass_id && r.b_source && r.b_bound_at !== null
       ? {
@@ -135,7 +135,7 @@ function toTag(r: ViewRow): Tag {
     lastSeenAt: r.last_seen_at,
     keysetId: null,
     binding,
-    keyedBy: keyedByOf(r),
+    ...(withKeying ? { keyedBy: keyedByOf(r) } : {}),
   };
 }
 
@@ -156,6 +156,8 @@ export interface TagListFilter {
   q?: string | undefined;
   /** Only tags whose current keying record is this device (`scanner` id). */
   keyedBy?: string | undefined;
+  /** Include `keyedBy` on each tag: for a caller who may read keying facts. */
+  withKeying?: boolean | undefined;
   /** The last id of the previous page. */
   cursor?: string | undefined;
   limit: number;
@@ -190,18 +192,24 @@ export async function listTags(
   );
   const page = rows.slice(0, f.limit);
   return {
-    items: page.map(toTag),
+    items: page.map((r) => toTag(r, f.withKeying === true)),
     nextCursor: rows.length > f.limit ? (page.at(-1)?.id ?? null) : null,
   };
 }
 
-export async function tagView(db: Db, orgId: string, mode: Mode, id: string): Promise<Tag | null> {
+export async function tagView(
+  db: Db,
+  orgId: string,
+  mode: Mode,
+  id: string,
+  withKeying = false,
+): Promise<Tag | null> {
   const row = await first<ViewRow>(db, `${VIEW} WHERE t.id = ? AND t.org_id = ? AND t.mode = ?`, [
     id,
     orgId,
     mode,
   ]);
-  return row ? toTag(row) : null;
+  return row ? toTag(row, withKeying) : null;
 }
 
 /** The tags that open this pass now: bound to it, and bound to its owner as a person. */
@@ -249,7 +257,7 @@ export async function tagViewsByIds(
      ORDER BY b.bound_at DESC, t.id DESC`,
     [JSON.stringify(ids), orgId, mode],
   );
-  return rows.map(toTag);
+  return rows.map((r) => toTag(r, false));
 }
 
 interface TagRaw {

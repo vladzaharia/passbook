@@ -31,6 +31,16 @@ describe('keys mode renders what it always did', () => {
   });
 });
 
+describe('Call manager availability', () => {
+  it('is not drawn when the server says help is unavailable', async () => {
+    pointer(true);
+    setup({ help: false });
+    await screen.findByTestId('op-activity-row');
+    expect(statusBar()).toBeNull();
+    expect(screen.queryByText('Call manager')).toBeNull();
+  });
+});
+
 describe('touch mode', () => {
   it('keeps only Call manager in the status bar, drops the idle keys card, and focuses nothing on load', async () => {
     pointer(true);

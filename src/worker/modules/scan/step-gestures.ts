@@ -22,6 +22,7 @@ export const GESTURES: readonly (readonly [string, string])[] = [
   ['POST', '/tags/bindings/:bindingId/undo'],
   ['POST', '/passes/:passId/photo'],
   ['POST', '/passes/:passId/notes'],
+  ['POST', '/notes/sync'],
   ['PATCH', '/passes/:passId/notes/:noteId'],
   ['DELETE', '/passes/:passId/notes/:noteId'],
   ['POST', '/staff/pin'],

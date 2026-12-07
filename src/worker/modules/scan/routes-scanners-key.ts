@@ -1,7 +1,7 @@
 import { IdParamSchema } from '../../../shared/contracts/common.ts';
 import {
-  ScannerModeSchema,
   RevokedScannerSchema,
+  ScannerModeSchema,
   ScannerSchema,
   UpdateScannerSchema,
 } from '../../../shared/contracts/scanners.ts';

@@ -155,6 +155,9 @@ CREATE UNIQUE INDEX nfc_tag_keying_tag ON nfc_tag_keying (tag_id) WHERE status =
 CREATE INDEX nfc_tag_keying_ref ON nfc_tag_keying (org_id, mode, tag_ref);
 CREATE INDEX nfc_tag_keying_scanner ON nfc_tag_keying (org_id, mode, scanner_id) WHERE status = 'keyed';
 CREATE INDEX nfc_tag_keying_job ON nfc_tag_keying (job_id) WHERE job_id IS NOT NULL;
+CREATE INDEX nfc_tag_jobs_keyset ON nfc_tag_jobs (keyset_id) WHERE keyset_id IS NOT NULL;
+CREATE INDEX nfc_tag_keying_keyset ON nfc_tag_keying (keyset_id) WHERE keyset_id IS NOT NULL;
+CREATE INDEX nfc_tag_keying_scanner_id ON nfc_tag_keying (scanner_id) WHERE scanner_id IS NOT NULL;
 
 CREATE TRIGGER nfc_tag_keying_insert BEFORE INSERT ON nfc_tag_keying
 BEGIN

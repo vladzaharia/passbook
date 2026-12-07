@@ -51,7 +51,7 @@ export function useCallManager(o: {
     enabled: o.enabled,
   });
   const [busy, setBusy] = useState(false);
-  // No help-off field reaches the client: a raise the server refuses as unavailable hides the button for the session.
+  // Backstop: `session.help.available` hides it up front; a raise refused as unavailable still hides it.
   const [off, setOff] = useState(false);
   const help = snapshot.scannerHelp;
   const state: CallState =

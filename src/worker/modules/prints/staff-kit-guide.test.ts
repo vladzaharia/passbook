@@ -76,8 +76,9 @@ describe('edition and tokens', () => {
     expect(editionOf({ a: 1, logo: undefined })).toBe(editionOf({ a: 1 }));
   });
 
-  it('uses the verdict green and the printed amber border', () => {
-    expect(VERDICT_COLORS.green).toBe('#1f9d4d');
+  it('uses the scan green and the printed green and amber borders', () => {
+    expect(VERDICT_COLORS.green).toBe('#22c55e');
+    expect(TAG_BORDER.green).toBe('#1f9d4d');
     expect(TAG_BORDER.yellow).toBe('#c27c05');
   });
 });

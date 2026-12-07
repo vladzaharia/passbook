@@ -38,8 +38,13 @@ export async function retireTags(
   const { orgId, mode } = authority;
   const sel: RetireSelection =
     'keyedBy' in input ? { keyedBy: input.keyedBy } : { tagIds: [...new Set(input.tagIds)] };
-  if ('tagIds' in sel && (await tagsKnown(ctx.env.DB, orgId, mode, sel.tagIds)) === 0)
-    throw new NotFoundError('Tag not found.', 'TAG_NOT_FOUND');
+  // Ids that are not this org's tags in this mode are not found; they retire nothing.
+  let notFound: number | undefined;
+  if ('tagIds' in sel) {
+    const known = await tagsKnown(ctx.env.DB, orgId, mode, sel.tagIds);
+    if (known === 0) throw new NotFoundError('Tag not found.', 'TAG_NOT_FOUND');
+    notFound = sel.tagIds.length - known;
+  }
   const ids = await activeToRetire(ctx.env.DB, orgId, mode, sel, RETIRE_CHUNK);
   if (ids.length > 0) {
     const g = grant(ctx, {
@@ -70,9 +75,17 @@ export async function retireTags(
       action: 'tag.bulk_retired',
       targetType: 'org',
       targetId: orgId,
-      detail: { ...('keyedBy' in sel ? { keyedBy: sel.keyedBy } : {}), count: ids.length },
+      detail: {
+        ...('keyedBy' in sel ? { keyedBy: sel.keyedBy } : {}),
+        count: ids.length,
+        tagIds: ids,
+      },
     });
     await commitTag(g);
   }
-  return { retired: ids.length, remaining: await activeRemaining(ctx.env.DB, orgId, mode, sel) };
+  return {
+    retired: ids.length,
+    remaining: await activeRemaining(ctx.env.DB, orgId, mode, sel),
+    ...(notFound ? { notFound } : {}),
+  };
 }

@@ -16576,6 +16576,17 @@
                 "online"
               ]
             }
+          },
+          "help": {
+            "type": "object",
+            "properties": {
+              "available": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "available"
+            ]
           }
         },
         "required": [
@@ -127921,6 +127932,230 @@
           }
         }
       },
+      "ScannersRevokeResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "device",
+              "terminal",
+              "display"
+            ]
+          },
+          "deviceRole": {
+            "type": "string",
+            "enum": [
+              "scan",
+              "customer",
+              "monitor",
+              "kiosk"
+            ]
+          },
+          "ownership": {
+            "type": "string",
+            "enum": [
+              "shared",
+              "personal"
+            ]
+          },
+          "personalStaffId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "name": {
+            "type": "string"
+          },
+          "accepts": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "templateIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "maxItems": 100
+                  },
+                  "eventIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "maxItems": 10
+                  }
+                },
+                "required": [
+                  "templateIds",
+                  "eventIds"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "eventId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "eventId"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "templateIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  }
+                },
+                "required": [
+                  "templateIds"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "settings": {
+            "$ref": "#/components/schemas/ScannerSettings"
+          },
+          "settingsInvalid": {
+            "type": "boolean"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "not_paired",
+              "paired",
+              "revoked"
+            ]
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "pairedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "pairedLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastSeenAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "expiresAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "staff": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          },
+          "today": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "keyedTags": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "orgId",
+          "mode",
+          "kind",
+          "deviceRole",
+          "name",
+          "accepts",
+          "settings",
+          "timeZone",
+          "status",
+          "online",
+          "pairedAt",
+          "pairedLabel",
+          "lastSeenAt",
+          "expiresAt",
+          "staff",
+          "today",
+          "createdAt",
+          "keyedTags"
+        ]
+      },
       "ScannersSetModeParams": {
         "type": "object",
         "properties": {
@@ -149426,6 +149661,110 @@
           "idempotencyKey"
         ],
         "additionalProperties": false
+      },
+      "ScansNotesListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "at": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "body": {
+                  "type": "string",
+                  "maxLength": 280
+                },
+                "by": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "own": {
+                  "type": "boolean"
+                },
+                "edited": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "at",
+                "body",
+                "by",
+                "own",
+                "edited"
+              ]
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "ScansNotesCreateParams": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 280
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "body",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false
+      },
+      "ScansNotesCreateResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "at": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 280
+          },
+          "by": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "own": {
+            "type": "boolean"
+          },
+          "edited": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "body",
+          "by",
+          "own",
+          "edited"
+        ]
       },
       "RollCallsRetrieveOpenResponse": {
         "type": "object",
@@ -260190,6 +260529,7 @@
           "MISSING_SCOPE",
           "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
+          "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
           "NOTE_NOT_FOUND",
@@ -260670,6 +261010,7 @@
           "MISSING_SCOPE",
           "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
+          "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
           "NOTE_NOT_FOUND",
@@ -261071,6 +261412,7 @@
           "MISSING_SCOPE",
           "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
+          "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
           "NOTE_NOT_FOUND",
@@ -261918,6 +262260,7 @@
           "MISSING_SCOPE",
           "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
+          "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
           "NOTE_NOT_FOUND",
@@ -262326,6 +262669,7 @@
           "MISSING_SCOPE",
           "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
+          "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
           "NOTE_NOT_FOUND",
@@ -266765,6 +267109,7 @@
         "x-codes": [
           "FORBIDDEN",
           "NOTE_CAP",
+          "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_ROLE",
           "NOT_FOUND",
@@ -267053,6 +267398,318 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/scan/notes/sync": {
+      "post": {
+        "summary": "Send notes queued offline",
+        "tags": [
+          "scan"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "target": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "passId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                }
+                              },
+                              "required": [
+                                "passId"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "code": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1024
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "camera",
+                                    "wedge",
+                                    "nfc",
+                                    "manual"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "method"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "body": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 280
+                        },
+                        "idempotencyKey": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "clientTs": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "target",
+                        "body",
+                        "idempotencyKey",
+                        "clientTs"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 50
+                  }
+                },
+                "required": [
+                  "items"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "items": [
+                  {
+                    "target": {
+                      "passId": "0193a1b2-7c00-7000-8000-0000000000c1"
+                    },
+                    "body": "Waiver signed on paper; scan it to the file.",
+                    "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+                    "clientTs": 18
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "saved"
+                                ]
+                              },
+                              "idempotencyKey": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "note": {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 64
+                                  },
+                                  "at": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "body": {
+                                    "type": "string",
+                                    "maxLength": 280
+                                  },
+                                  "by": {
+                                    "type": "string",
+                                    "maxLength": 120
+                                  },
+                                  "own": {
+                                    "type": "boolean"
+                                  },
+                                  "edited": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "at",
+                                  "body",
+                                  "by",
+                                  "own",
+                                  "edited"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "idempotencyKey",
+                              "note"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "dropped"
+                                ]
+                              },
+                              "idempotencyKey": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "code": {
+                                "type": "string",
+                                "enum": [
+                                  "NOTE_TARGET",
+                                  "NOTE_HOLDER_CHANGED",
+                                  "PASS_NOT_FOUND",
+                                  "NOTE_CAP",
+                                  "NOTE_DEVICE_CAP"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "idempotencyKey",
+                              "code"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "limited"
+                                ]
+                              },
+                              "idempotencyKey": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "idempotencyKey"
+                            ]
+                          }
+                        ]
+                      },
+                      "maxItems": 50
+                    },
+                    "retryAfterMs": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                },
+                "example": {
+                  "items": [
+                    {
+                      "status": "saved",
+                      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+                      "note": {
+                        "id": "0193a1b2-7c00-7000-8000-7f99b59e680a",
+                        "at": 1795570500000,
+                        "body": "Waiver signed on paper; scan it to the file.",
+                        "by": "Sam Rivera",
+                        "own": false,
+                        "edited": false
+                      }
+                    }
+                  ],
+                  "retryAfterMs": 1771
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanNotesSync",
+        "x-sdk": {
+          "resource": "terminal.notes",
+          "method": "sync",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "ASSET_SLOT",
+          "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "INVALID_API_KEY",
+          "NOTE_CAP",
+          "NOTE_DEVICE",
+          "NOTE_DEVICE_CAP",
+          "NOTE_ROLE",
+          "PASS_NOT_FOUND",
+          "RATE_LIMITED",
+          "SCANNER_REPAIR",
+          "SCANNER_UNAUTHENTICATED",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_IN_PROGRESS",
+          "SCAN_PASS_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "SCAN_TOO_MANY_MISSES",
+          "TEMPLATE_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -279418,6 +280075,7 @@
           "MISSING_SCOPE",
           "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
+          "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
           "NOTE_NOT_FOUND",
@@ -279778,6 +280436,7 @@
           "MISSING_SCOPE",
           "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
+          "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
           "NOTE_NOT_FOUND",
@@ -285785,7 +286444,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Scanner"
+                  "$ref": "#/components/schemas/ScannersRevokeResponse"
                 },
                 "example": {
                   "id": "0193a1b2-7c00-7000-8000-000000000031",
@@ -292318,6 +292977,7 @@
           "MISSING_SCOPE",
           "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
+          "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
           "NOTE_NOT_FOUND",
@@ -292660,6 +293320,7 @@
           "MISSING_SCOPE",
           "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
+          "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
           "NOTE_NOT_FOUND",
@@ -293002,6 +293663,7 @@
           "MISSING_SCOPE",
           "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
+          "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
           "NOTE_NOT_FOUND",
@@ -293952,6 +294614,7 @@
           "MISSING_SCOPE",
           "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
+          "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
           "NOTE_NOT_FOUND",
@@ -294325,6 +294988,7 @@
           "MISSING_SCOPE",
           "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
+          "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
           "NOTE_NOT_FOUND",
@@ -294698,6 +295362,7 @@
           "MISSING_SCOPE",
           "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
+          "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
           "NOTE_NOT_FOUND",
@@ -298225,6 +298890,12 @@
                                   "see_desk"
                                 ]
                               },
+                              "liveCode": {
+                                "type": "boolean",
+                                "enum": [
+                                  true
+                                ]
+                              },
                               "partial": {
                                 "type": "boolean",
                                 "enum": [
@@ -298493,6 +299164,7 @@
                         "figure": "$12.00",
                         "welcome": "Welcome to Northwind",
                         "screen": "ok",
+                        "liveCode": true,
                         "partial": true,
                         "direction": "in",
                         "progress": {
@@ -299854,6 +300526,7 @@
           "MISSING_SCOPE",
           "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
+          "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
           "NOTE_NOT_FOUND",
@@ -300177,6 +300850,7 @@
           "MISSING_SCOPE",
           "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
+          "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
           "NOTE_NOT_FOUND",
@@ -303281,6 +303955,7 @@
           "MISSING_SCOPE",
           "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
+          "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
           "NOTE_NOT_FOUND",
@@ -303672,6 +304347,7 @@
           "MISSING_SCOPE",
           "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
+          "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
           "NOTE_NOT_FOUND",
@@ -304063,6 +304739,7 @@
           "MISSING_SCOPE",
           "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
+          "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
           "NOTE_NOT_FOUND",
@@ -305319,6 +305996,7 @@
           "MISSING_SCOPE",
           "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
+          "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
           "NOTE_NOT_FOUND",
@@ -305642,6 +306320,7 @@
           "MISSING_SCOPE",
           "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
+          "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
           "NOTE_NOT_FOUND",
@@ -308328,7 +309007,7 @@
           "resource": "scans",
           "method": "retrieveIdentify"
         },
-        "description": "Returns one Look up record. A key with `scans:read` gets ids and outcomes, without names.",
+        "description": "Gets one identify. A key with `scans:read` gets ids only; a Console session gets the full row.",
         "security": [
           {
             "apiKey": [
@@ -308806,6 +309485,192 @@
           "SCAN_MODE_MISMATCH",
           "SCAN_NOT_FOUND",
           "SCAN_UNDO_EXPIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scans/passes/{passId}/notes": {
+      "get": {
+        "summary": "A person's staff notes (API keys)",
+        "tags": [
+          "scans"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "passId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScansNotesListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-8223d6295c46",
+                      "at": 1795570500000,
+                      "body": "Waiver signed on paper; scan it to the file.",
+                      "by": "Sam Rivera",
+                      "own": false,
+                      "edited": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scans.getScansPassesByPassIdNotes",
+        "x-sdk": {
+          "resource": "scans.notes",
+          "method": "list"
+        },
+        "description": "Lists the staff notes on a pass, newest first, for a key with `scans:read`. Notes are free text about a person.",
+        "security": [
+          {
+            "apiKey": [
+              "scans:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_REQUIRED",
+          "PASS_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      },
+      "post": {
+        "summary": "Add a staff note (API keys)",
+        "tags": [
+          "scans"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "passId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScansNotesCreateParams"
+              },
+              "example": {
+                "body": "Waiver signed on paper; scan it to the file.",
+                "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScansNotesCreateResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-000000000043",
+                  "at": 1795570500000,
+                  "body": "Waiver signed on paper; scan it to the file.",
+                  "by": "Sam Rivera",
+                  "own": false,
+                  "edited": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scans.postScansPassesByPassIdNotes",
+        "x-sdk": {
+          "resource": "scans.notes",
+          "method": "create"
+        },
+        "description": "Adds a staff note to a pass for a key with `scans:write`. Send an `idempotencyKey`; a retry returns the first note.",
+        "security": [
+          {
+            "apiKey": [
+              "scans:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOTE_CAP",
+          "NOTE_ROLE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_REQUIRED",
+          "PASS_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -312991,6 +313856,206 @@
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/nfc/tags/retire": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "nfc:keys"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Retire tags in bulk",
+        "tags": [
+          "nfc-tags"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "keyedBy": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      }
+                    },
+                    "required": [
+                      "keyedBy"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tagIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "minItems": 1,
+                        "maxItems": 500
+                      }
+                    },
+                    "required": [
+                      "tagIds"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "retired": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "remaining": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "retired",
+                    "remaining"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "nfc-tags.postNfcTagsRetire",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "ENROLLMENT_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "IMPORT_EMPTY",
+          "IMPORT_HEADER",
+          "IMPORT_TOO_MANY",
+          "INVALID_API_KEY",
+          "KEYSET_CHANGED",
+          "KEYSET_KEY_INVALID",
+          "KEYSET_KEY_NOT_FOUND",
+          "KEYSET_KEY_REUSED",
+          "KEYSET_KEY_WEAK",
+          "KEYSET_NOT_FOUND",
+          "MISSING_SCOPE",
+          "ORG_NOT_FOUND",
+          "PASS_NOT_FOUND",
+          "PERSON_REQUIRED",
+          "RATE_LIMITED",
+          "SCANNER_NOT_FOUND",
+          "SCANNER_NO_TAGS",
+          "SCANNER_OFFLINE",
+          "SCANNER_REQUESTS_OFF",
+          "TAGS_OFF",
+          "TAG_ALREADY_ASSIGNED",
+          "TAG_ASSIGN_FORBIDDEN",
+          "TAG_ASSURANCE_LOW",
+          "TAG_DEVICE_BUSY",
+          "TAG_DEVICE_CANNOT_KEY",
+          "TAG_DEVICE_UNREACHABLE",
+          "TAG_HOLDER_CHANGED",
+          "TAG_ID_INVALID",
+          "TAG_JOB_ENDED",
+          "TAG_JOB_MISMATCH",
+          "TAG_JOB_NOT_FOUND",
+          "TAG_JOB_REQUIRED",
+          "TAG_JOB_TAG_RETRIES",
+          "TAG_KEYSET_REQUIRED",
+          "TAG_KEY_CAP_REACHED",
+          "TAG_KEY_LIMITED",
+          "TAG_KEY_LIVE_ONLY",
+          "TAG_KEY_UNREADABLE",
+          "TAG_LIMIT",
+          "TAG_LOCK_FORBIDDEN",
+          "TAG_MISMATCH",
+          "TAG_NOT_ACCEPTED",
+          "TAG_NOT_ASSIGNED",
+          "TAG_NOT_FOUND",
+          "TAG_NO_ACCOUNT",
+          "TAG_PASSWORD_LOCKED",
+          "TAG_PASS_EXPIRED",
+          "TAG_POOL_UNSUPPORTED",
+          "TAG_PROGRAM_FAILED",
+          "TAG_READBACK_MISMATCH",
+          "TAG_READ_ONLY",
+          "TAG_REKEY_LIVE_ONLY",
+          "TAG_REQUEST_BUSY",
+          "TAG_SCANNER_ONLY",
+          "TAG_SECURE_NEEDS_TAP",
+          "TAG_SECURE_REQUIRED",
+          "TAG_SYSTEM_DISABLED",
+          "TAG_TOO_SMALL",
+          "TAG_TYPED_OFF",
+          "TAG_TYPE_ARCHIVED",
+          "TAG_TYPE_CHANGED",
+          "TAG_TYPE_CHOOSE",
+          "TAG_TYPE_LIMIT",
+          "TAG_TYPE_LOANER_SCOPE",
+          "TAG_TYPE_MISMATCH",
+          "TAG_TYPE_NAME_TAKEN",
+          "TAG_TYPE_NOT_FOUND",
+          "TAG_TYPE_SCOPE",
+          "TAG_TYPE_SET",
+          "TAG_TYPE_SYSTEM",
+          "TAG_UID_RANDOM",
+          "TAG_UNDO_EXPIRED",
+          "TAG_UNREADABLE",
+          "TAG_UNSUPPORTED",
+          "TAG_USE_MISMATCH",
+          "TAG_WRITE_BUSY",
+          "TAG_WRITE_EXPIRED",
+          "TEMPLATE_IN_TAG_TYPE",
+          "UNAUTHENTICATED",
+          "UNKNOWN_TEMPLATE",
+          "VALIDATION"
         ]
       }
     },

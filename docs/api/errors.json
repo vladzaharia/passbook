@@ -399,6 +399,15 @@
       ]
     },
     {
+      "code": "API_KEY_KEYSET_PAGE_KEYING",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
       "code": "API_KEY_KEYSET_REQUIRED",
       "statuses": [
         422
@@ -5487,6 +5496,15 @@
       "code": "NOTE_CAP",
       "statuses": [
         409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "NOTE_DEVICE",
+      "statuses": [
+        403
       ],
       "modules": [
         "scan"
