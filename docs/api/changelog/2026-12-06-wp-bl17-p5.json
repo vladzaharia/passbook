@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-06",
+  "changes": [
+    {
+      "key": "POST /api/v1/scan/help/{id}/notes new operation",
+      "class": "additive",
+      "operationId": "scan.postScanHelpByIdNotes",
+      "op": "POST /api/v1/scan/help/{id}/notes",
+      "change": "new operation",
+      "note": "New: the requester device adds a note to its open or claimed help request, with an idempotency key."
+    }
+  ]
+}

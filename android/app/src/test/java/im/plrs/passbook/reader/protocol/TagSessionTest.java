@@ -155,12 +155,12 @@ public class TagSessionTest {
     }
 
     @Test public void clsFFFramesNeverReachTheCard() {
-        hold("read", 60_000);
         for (String frame : List.of("FFCA000000", "FFB0000410", "FFD600040401020304")) {
+            hold("read", 60_000);
             session.apdus("a1", "minted-1", List.of(frame));
             assertTrue(sent.isEmpty());
             assertTrue(refusals.get(refusals.size() - 1));
-            assertEquals(TagSession.State.HELD, session.state());
+            assertEquals("a refusal ends a read session", TagSession.State.IDLE, session.state());
         }
     }
 

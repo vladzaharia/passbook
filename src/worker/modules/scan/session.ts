@@ -1,8 +1,9 @@
 import { OrgBrandingSchema } from '../../../shared/contracts/orgs.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
+import { omitRoutingSettings } from '../../../shared/contracts/scan-customer-display.ts';
 import { ScanBrandingSchema, type ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { knownEmail } from '../../../shared/email.ts';
-import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
+import { isStaffDeviceRole, typeOf } from '../../../shared/scan-roles.ts';
 import {
   type AppError,
   ConflictError,
@@ -29,10 +30,14 @@ import {
   staffListStmt,
   userNameStmt,
 } from './repo-session.ts';
+import { linkedScannersOf, linkedScannersStmt } from './repo-session-linked.ts';
 import { scannerCredentialLost } from './scanner-credential-lost.ts';
 import type { SessionReadAuthority } from './scanning-session-dto.ts';
 import { scanSessionCountAuthority, scanWorkspace } from './scanning-workspace.ts';
-import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
+import {
+  cloneObservedScanActor,
+  observedScanningSession,
+} from './scanning-workspace-observation.ts';
 import { FORMATS, templatesOf } from './session-templates.ts';
 import { assuranceOf, cameraDefaultOf } from './staff-binding.ts';
 
@@ -141,6 +146,12 @@ async function sessionFor(
     actor.scanner?.kind === 'device' && actor.principal === 'scanner' && !actor.apiKeyId
       ? sealKeyStmt(db, actor.scanner.id)
       : null;
+  const linkedStmt =
+    actor.scanner &&
+    actor.principal === 'scanner' &&
+    typeOf(actor.scanner.deviceRole, observedScanningSession(actor)?.device.surface) === 'operator'
+      ? linkedScannersStmt(db, actor.orgId, actor.mode, actor.scanner.id)
+      : null;
   const [results, undoWindow, nfcOn] = await Promise.all([
     db.batch([
       scanAuthorizedStmt(db, countAuthority.at(now)),
@@ -149,6 +160,7 @@ async function sessionFor(
       ...(sealStmt ? [sealStmt] : []),
       ...(peopleStmt ? [peopleStmt] : []),
       ...(counts?.stmts ?? []),
+      ...(linkedStmt ? [linkedStmt] : []),
     ]),
     undoWindowMinutes(ctx),
     entitledIn(ctx, actor.orgId, 'nfc', actor.mode, 'basic'),
@@ -169,7 +181,8 @@ async function sessionFor(
     ? ((results[sealAt]?.results?.[0] as { kid: string; spki: string } | undefined) ?? null)
     : null;
   const peopleRows = peopleStmt ? (results[peopleAt]?.results ?? []) : [];
-  const countResults = results.slice(peopleAt + (peopleStmt ? 1 : 0));
+  const countsAt = peopleAt + (peopleStmt ? 1 : 0);
+  const countResults = results.slice(countsAt, countsAt + (counts?.stmts.length ?? 0));
   if (counts) {
     const today = (countResults[0]?.results?.[0] as { n?: unknown } | undefined)?.n;
     const managers = (countResults[1]?.results?.[0] as { has?: unknown } | undefined)?.has;
@@ -221,6 +234,9 @@ async function sessionFor(
         )
       : null;
   const user = peopleRows[0] as { name: string | null; primary_email: string } | undefined;
+  const linked = linkedStmt
+    ? linkedScannersOf(results[countsAt + (counts?.stmts.length ?? 0)]?.results ?? [], now)
+    : [];
   const workspace =
     scopedTemplates === null ? null : await scanWorkspace(ctx, actor, countAuthority);
   return {
@@ -240,7 +256,7 @@ async function sessionFor(
           orgId: actor.orgId,
           orgName,
           timeZone: actor.timeZone,
-          settings: actor.settings,
+          settings: screen ? omitRoutingSettings(actor.settings) : actor.settings,
         }
       : null,
     admin:
@@ -281,5 +297,6 @@ async function sessionFor(
     undoWindowMinutes: undoWindow,
     counts: read.counts,
     inputs: { nfc: nfcOn, externalReaders: nfcOn },
+    ...(linked.length ? { linked: linked.map((d) => ({ ...d, role: 'scanner' as const })) } : {}),
   };
 }

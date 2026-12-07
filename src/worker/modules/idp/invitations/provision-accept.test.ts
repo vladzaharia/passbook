@@ -16,7 +16,7 @@ import {
   teardown,
 } from './invitations-test-fixtures.ts';
 import { admin } from './platform-test-fixtures.ts';
-import { assertEntitlementColumns, ENTITLEMENT_COLUMNS } from './repo-provision-accept.ts';
+import { assertEntitlementColumns, ENTITLEMENT_COLUMNS } from './repo-provision-columns.ts';
 
 let r: Rig;
 beforeEach(async () => {

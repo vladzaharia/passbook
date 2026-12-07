@@ -19,7 +19,6 @@ const STORED: Record<string, unknown> = {
   'scan.badges.enabled': true,
   'scan.levels.signIn': 'medium',
   'scan.levels.approve': 'high',
-  'scan.levels.access': 'low',
   'scan.overrideFactor': 'dynamic',
   'scan.overrideBudgetPerHour': 20,
 };

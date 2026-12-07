@@ -41,6 +41,9 @@ export const SLOT: Record<ScreenTone, Slot> = {
   offline: { kind: 'offline', tone: 'off', bg: 'offline', frame: false, glyph: 'dots' },
 };
 
+/** Already in: a calm card on a verdict, never framed. Reached with `hold`, until MQ10 gives it a tone. */
+export const HOLD: Slot = { kind: 'hold', tone: 'neu', bg: 'sheet', frame: false, glyph: 'bell' };
+
 const VERDICT = new Set<SlotKind>(['in', 'out', 'desk', 'undone']);
 export const isVerdict = (tone: ScreenTone): boolean => VERDICT.has(SLOT[tone].kind);
 

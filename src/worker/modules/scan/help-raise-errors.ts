@@ -16,7 +16,10 @@ export async function ringHelp(
   ctx: ServiceContext,
   actor: Pick<ScanActor, 'orgId' | 'mode'>,
   to: { scannerId: string } | { sessionId: string },
-  help: { id: string; expiresAt: number; level: string } | { id: string; state: string },
+  help:
+    | { id: string; expiresAt: number; level: string }
+    | { id: string; state: string }
+    | { id: string; noteId: string },
 ): Promise<number> {
   try {
     return await scanHub(ctx, actor.orgId, actor.mode).toDevice(

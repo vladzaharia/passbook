@@ -73,11 +73,13 @@ describe('the end of a job against a started write (L8)', () => {
     const jobId = await k.jobFor(mgr, p.pass.id);
     const uid = k.uidOf();
     const a = await k.j(await post(jobId, { idem: k.idem(), read: k.ntag(uid) }));
-    const u2 = k.uidOf();
-    const b = await k.j(await post(jobId, { idem: k.idem(), read: k.ntag(u2) }));
     await end(jobId);
     const done = await k.complete(mgr, a.id, k.ntag(uid, { ndef: a.payload }));
     expect(done.status, await done.clone().text()).toBe(200);
+    const pb = await k.f.pass();
+    const jb = await k.jobFor(mgr, pb.pass.id);
+    const b = await k.j(await post(jb, { idem: k.idem(), read: k.ntag(k.uidOf()) }));
+    await end(jb);
     expect(await k.j(await k.abort(mgr, b.id))).toMatchObject({ state: 'aborted' });
     const u3 = k.uidOf();
     const p2 = await k.f.pass();

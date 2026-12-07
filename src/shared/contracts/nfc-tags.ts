@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { refusedField } from './accepted-codes.ts';
 import { IdSchema, ModeSchema, PlainLineSchema, pageOf, TimestampSchema } from './common.ts';
 import { TagAssuranceSchema, TagReadSchema } from './nfc-tag-read.ts';
 import { UuidV7Schema } from './scan-base.ts';
@@ -63,18 +64,15 @@ export const TagEndCauseSchema = z.enum([
 ]);
 /** Who may assign tags on a scanner. */
 export const TagAssignRoleSchema = z.enum(['desk', 'manager', 'never']);
-/** A session's tag level; absent means the org's. */
-export const TagLevelSchema = z.enum(['off', 'basic', 'secure']);
-const TYPES_EMPTY = 'Name at least one tag type, or set the level to off.';
+const TYPES_EMPTY = 'Name at least one tag type, or leave tags out of the accepted codes.';
 /**
  * `assign` binds a tag to the scanned pass, `assignAll` to the person. The rest is the door's tag policy: the
- * weakest tag it takes (`secure` refuses a Basic tag, `off` every tag; absent: any), the tag types it takes
- * (`standard` is a tag with no type; absent: all; never empty, `level: off` takes none) and what a Basic tag needs besides.
+ * tag types it takes (`standard` is a tag with no type; absent: all; never empty) and what a Basic tag needs
+ * besides. Which tag tiers it takes is `checkIn.acceptedCodes` (`accepted-codes.ts`).
  */
 export const ScannerTagsSettingsSchema = z.object({
   assign: TagAssignRoleSchema.default('desk'),
   assignAll: TagAssignRoleSchema.default('manager'),
-  level: TagLevelSchema.optional(),
   types: z.array(TagTypeKeySchema).min(1, TYPES_EMPTY).max(12).optional(),
   confirmBasic: TagConfirmSchema.optional(),
   /** Seconds before the chooser commits its first row; absent is 5, `0` picks the first with no chooser. */
@@ -82,8 +80,15 @@ export const ScannerTagsSettingsSchema = z.object({
   /** Minutes a roster may age before the door stops using records offline; absent is 120. */
   offlineRecordMaxAge: TagRecordMaxAgeSchema.optional(),
 });
+const LEGACY_TIER_REFUSED = 'Tag tiers are set in acceptedCodes.';
+/** What a write accepts: the retired `level` and `min` are refused, not dropped. */
+export const ScannerTagsWriteSchema = ScannerTagsSettingsSchema.extend({
+  level: refusedField(LEGACY_TIER_REFUSED),
+  min: refusedField(LEGACY_TIER_REFUSED),
+});
 /** The session's tag rules are the scanner's. */
 export const SessionTagRulesSchema = ScannerTagsSettingsSchema;
+export const SessionTagRulesWriteSchema = ScannerTagsWriteSchema;
 
 /**
  * One of a user-bound tag's passes, for **Why this pass** / **Why not?** (Desk and up). `used`: the pass the

@@ -145,7 +145,10 @@ function DemoSteps({ tray }: { tray: TrayCase }) {
     if (['pin', 'pin-picker', 'pin-one', 'pin-code'].includes(tray))
       timers.push(
         setTimeout(
-          () => document.querySelector<HTMLElement>('.scan-dock [aria-haspopup="dialog"]')?.click(),
+          () =>
+            document
+              .querySelector<HTMLElement>('.scan-input-bar [aria-haspopup="dialog"]')
+              ?.click(),
           400,
         ),
       );
