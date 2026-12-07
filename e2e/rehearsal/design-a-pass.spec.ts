@@ -105,6 +105,14 @@ async function design(page: Page, orgId: string) {
   await tour(page, 'dz-stamps-fewer').click();
   await step(page, 'More stamps');
   await tour(page, 'dz-stamps-more').click();
+  await step(page, 'Stamp art');
+  await page
+    .locator('[data-target="stamps:filled"] input[type="file"]')
+    .setInputFiles('public/rehearsal/corner-coffee-stamp.png');
+  await step(page, 'Barcode');
+  await tour(page, 'dz-section-barcode').click();
+  await step(page, 'Alt text');
+  await tour(page, 'dz-barcode-alt').click();
   await step(page, 'Relevance');
   await tour(page, 'dz-section-relevance').click();
   await step(page, 'Expiry');

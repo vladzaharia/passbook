@@ -103,6 +103,11 @@ describe('design-a-pass anchors', () => {
     await user.click(await find('dz-section-stamps'));
     await find('dz-stamps-fewer');
     await find('dz-stamps-more');
+    await find('dz-stamp-art');
+
+    await user.click(await find('dz-section-barcode'));
+    await find('dz-barcode-alt');
+    await user.click(await find('dz-section-stamps'));
 
     await user.click(await find('dz-section-relevance'));
     await find('dz-expiry');

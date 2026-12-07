@@ -65,7 +65,16 @@ function ArtDrop({ slot }: { slot: (typeof ART_SLOTS)[number] }) {
           />
         ) : null
       }
-    />
+    >
+      {slot.slot === 'filled' ? (
+        <input
+          type="hidden"
+          data-tour="dz-stamp-art"
+          value={current?.upload ? current.name : ''}
+          readOnly
+        />
+      ) : null}
+    </ImageSlotRow>
   );
 }
 

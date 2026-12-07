@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { placeStampArt } from '../../../../web/admin/templates/designer/stamp-art.ts';
 import { evaluate, type Snapshot } from '../../../../web/ui/lesson/evaluate.ts';
+import { placeImage } from '../../../designer-ops/images.ts';
 import { lesson } from './lesson.ts';
 
 const steps = lesson.chapters.flatMap((c) => c.steps);
@@ -82,5 +85,29 @@ describe('design-a-pass', () => {
     const date = (v: string) => snap({ fields: { 'dz-expiry': { value: v, checked: false } } });
     expect(evaluate(c, date('')).ok).toBe(false);
     expect(evaluate(c, date('2027-01-31T09:00')).ok).toBe(true);
+  });
+
+  it('ships practice images the designer accepts', () => {
+    const read = (f: string) => new Uint8Array(readFileSync(`public/rehearsal/${f}`));
+    const logo = placeImage('logo', read('corner-coffee-logo.png'));
+    expect(logo).toMatchObject({ ok: true });
+    if (logo.ok) expect(logo.warning).toBeUndefined();
+    const art = placeStampArt('stamps/filled.png', read('corner-coffee-stamp.png'));
+    expect(art).toMatchObject({ ok: true });
+    if (art.ok) expect(art.warning).toBeUndefined();
+  });
+
+  it('ticks Stamp art on a replaced image and the barcode steps on clicks', () => {
+    const by = (title: string) => {
+      const c = steps.find((s) => s.title === title)?.check;
+      if (!c) throw new Error(title);
+      return c;
+    };
+    const art = (v: string) => snap({ fields: { 'dz-stamp-art': { value: v, checked: false } } });
+    expect(evaluate(by('Stamp art'), art('')).ok).toBe(false);
+    expect(evaluate(by('Stamp art'), art('stamps/filled.png')).ok).toBe(true);
+    expect(steps.map((s) => s.target)).toEqual(
+      expect.arrayContaining(['dz-section-barcode', 'dz-barcode-alt']),
+    );
   });
 });

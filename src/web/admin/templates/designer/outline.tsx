@@ -129,7 +129,7 @@ export function Outline() {
             <InputsSection />
           </Panel>
         </Disclosure>
-        <Disclosure section="barcode" index={next()}>
+        <Disclosure section="barcode" index={next()} data-tour="dz-section-barcode">
           <Panel>
             <BarcodeSection />
           </Panel>
