@@ -130,11 +130,15 @@ export async function lessonStartedAt(
 }
 
 /** Who made a pass; null when the pass is gone or made by no signed-in person. */
-export async function passCreator(db: D1Database, passId: string): Promise<string | null> {
+export async function passCreator(
+  db: D1Database,
+  orgId: string,
+  passId: string,
+): Promise<string | null> {
   const row = await first<{ created_by: string | null }>(
     db,
-    'SELECT created_by FROM passes WHERE id = ?',
-    [passId],
+    'SELECT created_by FROM passes WHERE id = ? AND org_id = ?',
+    [passId, orgId],
   );
   return row?.created_by ?? null;
 }
