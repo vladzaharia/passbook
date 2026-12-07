@@ -607,6 +607,24 @@
       ]
     },
     {
+      "code": "API_KEY_SCOPE_LIVE_ONLY",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
+      "code": "API_KEY_SCOPE_SERVICE_ONLY",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
       "code": "API_KEY_TERMINALS_REQUIRED",
       "statuses": [
         422

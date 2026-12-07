@@ -170720,6 +170720,8 @@
           "API_KEY_SCOPE_CONNECTION_BOUND",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
           "API_KEY_SCOPE_EXCEEDS_SANDBOX",
+          "API_KEY_SCOPE_LIVE_ONLY",
+          "API_KEY_SCOPE_SERVICE_ONLY",
           "API_KEY_TERMINALS_REQUIRED",
           "API_KEY_TERMINALS_UNUSED",
           "CONSOLE_ACCESS_REQUIRED",
@@ -174181,6 +174183,8 @@
           "API_KEY_SCOPE_CONNECTION_BOUND",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
           "API_KEY_SCOPE_EXCEEDS_SANDBOX",
+          "API_KEY_SCOPE_LIVE_ONLY",
+          "API_KEY_SCOPE_SERVICE_ONLY",
           "API_KEY_TERMINALS_REQUIRED",
           "API_KEY_TERMINALS_UNUSED",
           "CONSOLE_ACCESS_REQUIRED",
@@ -174979,6 +174983,8 @@
           "API_KEY_SCOPE_CONNECTION_BOUND",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
           "API_KEY_SCOPE_EXCEEDS_SANDBOX",
+          "API_KEY_SCOPE_LIVE_ONLY",
+          "API_KEY_SCOPE_SERVICE_ONLY",
           "API_KEY_TERMINALS_REQUIRED",
           "API_KEY_TERMINALS_UNUSED",
           "CLI_ACCOUNT_MISMATCH",
@@ -212732,11 +212738,6 @@
           },
           {
             "apiKey": [
-              "nfc:read"
-            ]
-          },
-          {
-            "apiKey": [
               "wallet:read"
             ]
           },
@@ -212763,11 +212764,6 @@
           {
             "apiKey": [
               "billing:read"
-            ]
-          },
-          {
-            "apiKey": [
-              "data-requests:read"
             ]
           },
           {
@@ -212942,11 +212938,6 @@
           },
           {
             "apiKey": [
-              "nfc:read"
-            ]
-          },
-          {
-            "apiKey": [
               "wallet:read"
             ]
           },
@@ -212973,11 +212964,6 @@
           {
             "apiKey": [
               "billing:read"
-            ]
-          },
-          {
-            "apiKey": [
-              "data-requests:read"
             ]
           },
           {
@@ -230268,6 +230254,10 @@
         },
         "description": "Moves the due date out by up to 60 days, once, with a message to the person.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
@@ -230283,6 +230273,7 @@
           "ORG_REQUIRED",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -230382,6 +230373,10 @@
         },
         "description": "Withdraws an open request.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
@@ -230396,6 +230391,7 @@
           "ORG_REQUIRED",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -246666,6 +246662,7 @@
           "API_KEY_REQUIRED",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
           "API_KEY_SCOPE_EXCEEDS_SANDBOX",
+          "API_KEY_SCOPE_SERVICE_ONLY",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
@@ -246829,6 +246826,7 @@
           "API_KEY_NOT_ROTATABLE",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
           "API_KEY_SCOPE_EXCEEDS_SANDBOX",
+          "API_KEY_SCOPE_SERVICE_ONLY",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
@@ -247513,6 +247511,8 @@
           "API_KEY_SCOPE_CONNECTION_BOUND",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
           "API_KEY_SCOPE_EXCEEDS_SANDBOX",
+          "API_KEY_SCOPE_LIVE_ONLY",
+          "API_KEY_SCOPE_SERVICE_ONLY",
           "API_KEY_TERMINALS_REQUIRED",
           "API_KEY_TERMINALS_UNUSED",
           "CONSOLE_ACCESS_REQUIRED",
