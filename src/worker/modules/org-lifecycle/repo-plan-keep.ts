@@ -86,7 +86,6 @@ export const PURGE_NOT_TENANT: Readonly<Record<string, string>> = {
   retired_api_key_ids: 'retired ids, never reused',
   retired_scanner_ids: 'retired ids, never reused',
   retired_session_ids: 'retired ids, never reused',
-  sessions: 'user sessions, not org data',
   signing_identity_revision_sequence: 'platform sequence',
   status_incident_updates: 'platform incident note updates, no org',
   status_incidents: 'platform incident notes for the public status page',

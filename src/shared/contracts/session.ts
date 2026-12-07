@@ -13,7 +13,7 @@ export const SessionResponseSchema = z.discriminatedUnion('authenticated', [
     user: SessionUserSchema,
     roles: z.array(RoleSchema),
     csrfToken: z.string(),
-    amr: z.enum(['oidc', 'magic_link', 'breakglass']),
+    amr: z.enum(['oidc', 'magic_link', 'breakglass', 'org_sso']),
     /** An email session still inside the console grace window: when it ends (ms). Null otherwise. */
     consoleUntil: TimestampSchema.nullable().optional(),
     /** When the sign-in was last proven (ms); null for an email link or a provider that sent none. */
