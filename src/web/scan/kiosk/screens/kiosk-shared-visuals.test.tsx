@@ -27,7 +27,7 @@ describe('the Lobby uses the shared visuals', () => {
     );
     expect(container.querySelector('.kstage-check .chk')).not.toBeNull();
     expect(container.querySelector('.chk')?.getAttribute('data-glyph')).toBe('pass');
-    expect(container.querySelector('h1')).toBeNull();
+    expect(container.querySelector('h1')).not.toBeNull();
     const offline: KioskState = { ...state, net: { ...state.net, online: false } };
     cleanup();
     const again = render(<KioskStage state={offline} controller={controller} brand={brand} />);
