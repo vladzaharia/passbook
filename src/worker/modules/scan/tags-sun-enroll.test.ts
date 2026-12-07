@@ -197,7 +197,7 @@ describe('enrolling a Secure tag at a scanner', () => {
   it('takes a Secure tag on a pass whose template needs one, and opens the door with it', async () => {
     const secure = await f.kit.scanTemplate('Staff badge', {
       actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in' }],
-      tags: { min: 'secure' },
+      acceptedCodes: ['live', 'secure-nfc'],
     });
     const desk = await f.desk({ templateIds: [f.tpl, secure] });
     const { card } = await f.pass({ template: secure });

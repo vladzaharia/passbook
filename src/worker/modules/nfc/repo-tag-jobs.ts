@@ -172,6 +172,27 @@ export async function liveJobOf(
   return r ? toRow(r) : null;
 }
 
+/** The live job of each device, read once (D1 caps the parameters, so ids go in chunks of 50). */
+export async function liveJobsOf(
+  db: Db,
+  orgId: string,
+  mode: Mode,
+  scannerIds: readonly string[],
+): Promise<JobRow[]> {
+  const rows: JobRow[] = [];
+  for (let i = 0; i < scannerIds.length; i += 50) {
+    const ids = scannerIds.slice(i, i + 50);
+    const found = await all<Raw>(
+      db,
+      `${SELECT} WHERE j.org_id = ? AND j.mode = ? AND j.state IN ('pending', 'active')
+        AND j.scanner_id IN (${ids.map(() => '?').join(', ')})`,
+      [orgId, mode, ...ids],
+    );
+    rows.push(...found.map(toRow));
+  }
+  return rows;
+}
+
 /** When a live job lapses: 90 s unshown, then 120 s without the device, never past 15 min. */
 export function jobExpiresAt(job: Pick<JobRow, 'createdAt' | 'shownAt' | 'lastDeviceAt'>): number {
   const cap = job.createdAt + TAG_JOB_MAX_MS;

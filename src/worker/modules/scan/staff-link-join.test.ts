@@ -8,7 +8,8 @@ import {
 } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
-import { createSessionStore } from '../auth/sessions.ts';
+import { createServiceContext } from '../../platform/service-context.ts';
+import { createSessionStore, revokeAllForUser } from '../auth/sessions.ts';
 import { createScannerStore } from './auth-store.ts';
 import { STAFF_JOIN_PER_USER } from './staff-link-join.ts';
 import { ORIGIN, type ScanKit, setupScanKit } from './test-kit.ts';
@@ -113,6 +114,53 @@ describe('joining as linked staff', () => {
     const b = await read();
     expect(b?.id).toBe(a?.id);
     expect(b?.token_hash).not.toBe(a?.token_hash);
+  });
+
+  async function jobOnPersonDevice(): Promise<string> {
+    expect((await join()).status).toBe(200);
+    const dev = await first<{ id: string }>(
+      kit.env.DB,
+      `SELECT s.id FROM scanners s JOIN scanning_devices d ON d.scanner_id = s.id
+       WHERE d.session_id = ? AND s.revoked_at IS NULL`,
+      [sessionId],
+    );
+    const id = `tj-d15-staff-${crypto.randomUUID()}`;
+    await run(
+      kit.env.DB,
+      `INSERT INTO nfc_tag_jobs (id, org_id, mode, kind, state, scanner_id, created_by_type, created_by_id, created_by_name,
+         creator_epoch, binding, lock, target_count, created_at)
+       SELECT ?, org_id, mode, 'spares', 'pending', id, 'user', 'u', '', '{}', NULL, 'none', 1, 0 FROM scanners WHERE id = ?`,
+      [id, dev?.id],
+    );
+    return id;
+  }
+  const jobRow = (id: string) =>
+    first<{ state: string; error_code: string | null }>(
+      kit.env.DB,
+      'SELECT state, error_code FROM nfc_tag_jobs WHERE id = ?',
+      [id],
+    );
+  const cancelAudits = async (id: string) =>
+    (
+      await all(
+        kit.env.DB,
+        `SELECT 1 FROM audit_log WHERE action = 'tag.job.cancelled' AND target_id = ?`,
+        [id],
+      )
+    ).length;
+
+  it('a rejoin that gives the device a new credential cancels its tag job', async () => {
+    const job = await jobOnPersonDevice();
+    expect((await join()).status).toBe(200);
+    expect(await jobRow(job)).toEqual({ state: 'cancelled', error_code: 'DEVICE_REPAIRED' });
+    expect(await cancelAudits(job)).toBe(1);
+  });
+
+  it('ending the person sessions cancels the tag job of their linked device', async () => {
+    const job = await jobOnPersonDevice();
+    await revokeAllForUser(createServiceContext(kit.env), user.id);
+    expect(await jobRow(job)).toEqual({ state: 'cancelled', error_code: 'DEVICE_REVOKED' });
+    expect(await cancelAudits(job)).toBe(1);
   });
 
   it('answers the same 404 for no link, an unknown session and another org', async () => {

@@ -5,6 +5,7 @@ import { ScanRoleSchema } from './scan.ts';
 import { ZoneIdsSchema } from './scan-access.ts';
 import { ReportedArrangementSchema, ReportedDisplaySchema } from './scan-displays.ts';
 import { NativeHardwareEntrySchema, ReportedHardwareSchema } from './scan-hardware.ts';
+import { ScreenWaySchema } from './scan-screen.ts';
 
 /**
  * A Staff device's layout: Handheld (`phone`) or Console (`operator`). Only `deviceRole: 'scan'`
@@ -118,6 +119,8 @@ const ReportedLayoutSchema = z.enum([...ScanSurfaceSchema.options, ...LEGACY_REP
 export const ReportedScanDeviceCapabilitiesSchema = ScanDeviceCapabilitiesSchema.extend({
   surfaces: z.array(ReportedLayoutSchema).min(1).max(2),
   preferred: ReportedLayoutSchema,
+  /** The ways a guest can present a pass here, from the staff client's input selector. Report input only: never echoed, and the strict capabilities schema refuses it. */
+  ways: z.array(ScreenWaySchema).max(4).optional(),
 });
 export type ReportedScanDeviceCapabilities = z.infer<typeof ReportedScanDeviceCapabilitiesSchema>;
 

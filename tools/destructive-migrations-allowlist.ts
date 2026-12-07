@@ -97,6 +97,12 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
     reason: 'Rebuild keeps rows via _keep_ copies: a platform invitation may carry personal alone.',
   },
   {
+    file: '0567_platform_invitation_staff_alone.sql',
+    kind: 'table-rebuild',
+    table: 'platform_invitations',
+    reason: 'Rebuild keeps rows via _keep_ copies: a platform invitation may grant Staff alone.',
+  },
+  {
     file: '0421_identities_brands.sql',
     kind: 'table-rebuild',
     table: 'identity_runs',
@@ -145,10 +151,17 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
       'Rebuild copies every row and column into pass_bulk_runs_new and recreates both indexes and the developer trigger: widens the action CHECK to unvoid.',
   },
   {
-    file: '0564_nfc_tag_keying.sql',
+    file: '0569_nfc_tag_keying.sql',
     kind: 'table-rebuild',
     table: 'nfc_tag_jobs',
     reason:
       'Rebuild copies every row and column into nfc_tag_jobs_new and recreates the triggers that name it: widens the kind CHECK to key and adds keyset_id.',
+  },
+  {
+    file: '0565_identify_input_hash.sql',
+    kind: 'table-rebuild',
+    table: 'scan_identifies',
+    reason:
+      'Rebuild copies every row into scan_identifies_new and recreates the indexes and developer trigger: scopes the key unique by org and mode.',
   },
 ];

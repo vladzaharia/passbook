@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-plugin';
 import { defineConfig } from 'vitest/config';
 import { createFixtureIdentity } from './src/passkit/testing/fixture-identity.ts';
@@ -38,6 +39,16 @@ export default defineConfig({
       {
         extends: true,
         plugins: [
+          // workerd's module fallback caps a message; openapi.v1.json pretty-printed (~9.6 MB) passed
+          // it and crashed the pool. Minified it is ~4 MB.
+          {
+            name: 'json-minified',
+            enforce: 'pre',
+            load: (id) =>
+              id.endsWith('.json') && !id.includes('/node_modules/')
+                ? JSON.stringify(JSON.parse(readFileSync(id.split('?')[0] ?? id, 'utf8')))
+                : null,
+          },
           cloudflareTest(async () => {
             const migrations = await readD1Migrations('./migrations');
             // Workflows started through a real binding run in workerd with these bindings, not makeEnv's.

@@ -25,6 +25,8 @@ export interface FrameData {
   pager?: PagerLinks;
   /** The page's sections for "On this page"; the column shows from two entries. */
   toc?: readonly TocItem[];
+  /** The surface word in the header lockup; Developers when unset. */
+  surface?: string;
 }
 
 export const Frame = createContext<FrameData>({ guides: [], path: '' });

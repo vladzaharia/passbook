@@ -193,15 +193,21 @@ describe('what a type allows on a pass', () => {
 
 describe('the scanner session at bind', () => {
   it('a Secure-only session refuses to bind a Basic tag, a session with tags off any', async () => {
-    const secure = await f.desk({ tags: { level: 'secure' } });
-    const off = await f.desk({ tags: { level: 'off' } });
+    const secure = await f.desk({
+      settings: { checkIn: { acceptedCodes: ['live', 'secure-nfc', 'typed', 'print'] } },
+    });
+    const off = await f.desk({
+      settings: { checkIn: { acceptedCodes: ['live', 'typed', 'print'] } },
+    });
     const { card, pass } = await f.pass();
     for (const preview of [false, true]) {
       await refusal(await f.bind(secure, { card, preview }), 409, 'TAG_SECURE_REQUIRED');
       await refusal(await f.bind(off, { card, preview }), 409, 'TAGS_OFF');
     }
     expect(await onPass(pass.id)).toBe(0);
-    const basic = await f.desk({ tags: { level: 'basic' } });
+    const basic = await f.desk({
+      settings: { checkIn: { acceptedCodes: ['basic-nfc', 'secure-nfc'] } },
+    });
     await bound(await f.bind(basic, { card }));
   });
 });

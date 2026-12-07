@@ -340,6 +340,7 @@ describe('failures', () => {
     ['TAG_UNREADABLE', 422, 'unreadable'],
     ['TAG_CHECK_FAILED', 409, 'failed_check'],
     ['TAGS_OFF', 409, 'off'],
+    ['TAG_NOT_ACCEPTED', 409, 'not_accepted'],
     ['TAG_LIMIT', 409, 'limit'],
     ['SOMETHING_ELSE', 500, 'went_wrong'],
   ] as const)('%s becomes %s', (code, status, kind) => {

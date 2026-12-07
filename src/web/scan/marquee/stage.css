@@ -45,6 +45,9 @@
 .cstage .layer[data-tone] {
   --ink2: var(--wv-on);
 }
+.cstage .layer[data-brand="system"] {
+  --org: var(--wv-on);
+}
 .cstage .layer[data-bg="brand"] {
   --surf: var(--brand-bg);
 }

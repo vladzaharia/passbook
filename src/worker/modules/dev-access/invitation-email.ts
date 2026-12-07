@@ -1,4 +1,5 @@
 import { DEVELOPER_INVITE_EMAIL as copy } from '../../../shared/copy/developer-invite.ts';
+import { SURFACE_WORDS } from '../../../shared/copy/surfaces.ts';
 import { safeUrl } from '../../email/safe.ts';
 import {
   buttonHtml,
@@ -37,6 +38,7 @@ ${buttonHtml(input.link, copy.button, true)}
       lang: 'en',
       title: subject,
       header: 'PassBook',
+      surface: SURFACE_WORDS.developers,
       ...(images
         ? {
             headerMark: `${input.base}/apple-touch-icon.png`,

@@ -8,11 +8,12 @@ afterEach(cleanup);
 
 const menu = (over: Partial<Parameters<typeof StaffMenu>[0]> = {}) => {
   const props = {
-    who: 'Dana',
     device: 'Door 1 · Online · Web',
     paused: false,
     soundAvailable: true,
+    soundOn: false,
     onPauseToggle: vi.fn(),
+    onSoundToggle: vi.fn(),
     onReload: vi.fn(),
     onDone: vi.fn(),
     ...over,
@@ -37,12 +38,18 @@ describe('Marquee staff menu', () => {
     menu({ paused: true });
     expect(screen.getByTestId('mq-staff-pause').textContent).toBe(STAFF_SHEET_COPY.resume);
   });
-  it('flips Sound between On and Off', () => {
-    menu();
-    const row = screen.getByTestId('mq-staff-sound');
-    const before = row.textContent;
-    fireEvent.click(row);
+  it('asks for Sound and shows its state', () => {
+    const p = menu();
+    const before = screen.getByTestId('mq-staff-sound').textContent;
+    fireEvent.click(screen.getByTestId('mq-staff-sound'));
+    expect(p.onSoundToggle).toHaveBeenCalledTimes(1);
+    cleanup();
+    menu({ soundOn: true });
     expect(screen.getByTestId('mq-staff-sound').textContent).not.toBe(before);
+  });
+  it('shows the refusal line', () => {
+    menu({ error: 'Scan your badge again.' });
+    expect(screen.getByText('Scan your badge again.')).toBeTruthy();
   });
   it('hides Sound when the scanner has none, and Reload calls through', () => {
     const p = menu({ soundAvailable: false });

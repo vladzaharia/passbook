@@ -19,8 +19,6 @@ import { LevelRow } from './level-row.tsx';
 import { SCAN_SETTINGS_COPY as C } from './scan-settings-copy.ts';
 import { useBadgeSettings } from './use-badge-settings.ts';
 
-const ACCESS_LEVELS = ['low', 'medium'] as const;
-
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Card>
@@ -101,16 +99,6 @@ export function ScanSettingsTab({ orgId }: { orgId: string }) {
           disabled={off}
           error={s.refusedFields['scan.levels.approve']}
           onChange={(v) => s.edit('scan.levels.approve', v)}
-        />
-        <LevelRow
-          label={C.access}
-          levels={ACCESS_LEVELS}
-          value={draft['scan.levels.access']}
-          stored={stored['scan.levels.access']}
-          badgesEnabled={enabled}
-          staffPin={false}
-          disabled={off}
-          onChange={(v) => s.edit('scan.levels.access', v)}
         />
       </Section>
       <Section title={C.overrides}>
