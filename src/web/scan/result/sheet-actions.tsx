@@ -133,6 +133,7 @@ export function SheetActions({
         primary={!unknown}
         variant={unknown ? 'gray' : 'filled'}
         shape={more ? 'fixed' : undefined}
+        {...(unknown ? { 'data-testid': 'dock-done' } : {})}
         onClick={() => dispatch({ type: 'dismiss' })}
       >
         Done
