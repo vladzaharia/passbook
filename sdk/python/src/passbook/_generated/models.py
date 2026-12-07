@@ -2825,6 +2825,10 @@ __all__ = [
     "PushFailedEventData",
     "PushFailedEventHelpRequest",
     "PushFailedEventLinksItem",
+    "QuadCodesResetResponse",
+    "QuadCodesResetResult",
+    "QuadCodesRetrieveResetResponse",
+    "QuadCodesRetrieveResetResult",
     "ReleaseResponse",
     "ReleaseResponse1",
     "ReleaseResponse1Modes",
@@ -21429,6 +21433,17 @@ class PushFailedEventLinksItem(_Model):
     externalId: str
     role: _Literal["primary", "secondary"] | str
 
+class QuadCodesResetResponse(_Model):
+    id: str
+    mode: _Literal["live", "test"] | str
+    total: int
+    done: int
+    startedAt: int
+    finishedAt: int | None
+
+class QuadCodesRetrieveResetResponse(_Model):
+    reset: _Dict[str, _Any] | None
+
 class ReleaseResponse1(_Model):
     version: str
     modes: ReleaseResponse1Modes
@@ -28872,6 +28887,10 @@ PrintJobsCreateBody = PrintJobsCreateParams
 PrintJobsCreateResult = PrintJobsCreateResponse
 
 PrintJobsRetrieveResult = PrintJobsRetrieveResponse
+
+QuadCodesResetResult = QuadCodesResetResponse
+
+QuadCodesRetrieveResetResult = QuadCodesRetrieveResetResponse
 
 ReleaseResponse = ReleaseResponse1 | ReleaseResponse2
 

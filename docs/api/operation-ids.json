@@ -554,6 +554,8 @@
   "public.getWIByFile",
   "public.postHByToken",
   "public.postPublicPrintClaims",
+  "quad-codes.getQuadCodesReset",
+  "quad-codes.resetQuadCodes",
   "retention.getOrgsByOrgIdRetentionHolds",
   "retention.getOrgsByOrgIdRetentionReceipts",
   "retention.getOrgsByOrgIdRetentionReceiptsByReceiptIdDownload",

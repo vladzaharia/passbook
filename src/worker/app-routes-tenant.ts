@@ -12,6 +12,7 @@ import { orgOverageRoutes } from './modules/billing/routes-overage.ts';
 import { orgPlanChangeRoutes } from './modules/billing/routes-plan-change.ts';
 import { orgPurchaseRoutes } from './modules/billing/routes-purchase.ts';
 import { brandsRoutes } from './modules/brands/routes.ts';
+import { quadCodesRoutes } from './modules/quad-codes/routes.ts';
 import { broadcastsRoutes } from './modules/broadcasts/routes.ts';
 import { bundlesRoutes } from './modules/bundles/routes.ts';
 import { connectionsRoutes, connectorsRoutes } from './modules/connections/routes.ts';
@@ -128,6 +129,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/orgs', passSetupRoutes],
     ['/api/v1/orgs', passSetupWriteRoutes],
     ['/api/v1/orgs', brandsRoutes],
+    ['/api/v1/orgs', quadCodesRoutes],
     ['/api/v1/orgs', orgsRoutes],
     ['/api/v1/brand', brandRoutes],
     ['/api/v1/orgs', walletCredentialRoutes],

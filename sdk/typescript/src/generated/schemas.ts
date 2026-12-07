@@ -17746,6 +17746,26 @@ export type PushFailedEvent = {
   simulated?: true;
 };
 
+export type QuadCodesResetResponse = {
+  id: string;
+  mode: "live" | "test";
+  total: number;
+  done: number;
+  startedAt: number;
+  finishedAt: number | null;
+};
+
+export type QuadCodesRetrieveResetResponse = {
+  reset: {
+    id: string;
+    mode: "live" | "test";
+    total: number;
+    done: number;
+    startedAt: number;
+    finishedAt: number | null;
+  } | null;
+};
+
 export type ReleaseResponse = {
   version: string;
   modes: {

@@ -474,6 +474,13 @@ GET /api/v1/orgs/:orgId/brands/:brandId/branding/:slot/:scale
 GET /api/v1/orgs/:orgId/brands/:brandId/branding/:slot/:scale
 GET /api/v1/orgs/:orgId/brands/:brandId/branding/:slot/:scale
 ALL /api/v1/orgs/*
+POST /api/v1/orgs/:orgId/quad-codes/reset
+POST /api/v1/orgs/:orgId/quad-codes/reset
+POST /api/v1/orgs/:orgId/quad-codes/reset
+GET /api/v1/orgs/:orgId/quad-codes/reset
+GET /api/v1/orgs/:orgId/quad-codes/reset
+GET /api/v1/orgs/:orgId/quad-codes/reset
+ALL /api/v1/orgs/*
 ALL /api/v1/orgs/invitations/accept
 ALL /api/v1/orgs/memberships/me
 ALL /api/v1/orgs/:id/*

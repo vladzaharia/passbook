@@ -10,13 +10,14 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { loadMany } from '../channels/service.ts';
 import { rosterHashOfColumn } from '../passes/scan-code-at-rest.ts';
 import { livePrintKeyVersions } from '../prints/codes.ts';
+import { resetEpoch } from '../quad-codes/repo-reset.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
 import { type AdmitsPass, matchesEvent } from './admits.ts';
 import { localDay } from './counts.ts';
 import { requireOfflineList } from './offline-policy.ts';
 import { type RosterRow, rosterPage, rotatedCodesSince, voidedPrintsSince } from './repo-roster.ts';
-import { rollingRosterHashes } from './roster-rolling.ts';
 import { rosterQuads } from './roster-quad.ts';
+import { rollingRosterHashes } from './roster-rolling.ts';
 import { configEpochOf, credentialEpochOfActor } from './scan-epochs.ts';
 
 type Roster = z.infer<typeof ScanRosterSchema>;
@@ -190,7 +191,8 @@ export async function rosterFor(
     : await rosterQuads(
         ctx,
         actor,
-        scopeKeyOf(actor),
+        // A QuadCode reset moves the count, so every device of the org and mode gets a new key.
+        `${scopeKeyOf(actor)}:${await resetEpoch(ctx.env.DB, actor.orgId, actor.mode)}`,
         inScope.filter((r) => !rolling.has(r.id)),
       );
   let ordinal = 0;

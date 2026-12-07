@@ -116,4 +116,19 @@ describe('the offline roster quad tags', () => {
     expect(text).not.toContain('quadKey');
     expect(text).not.toContain('"q"');
   });
+
+  it('derives a different quadKey after a QuadCode reset', async () => {
+    const tpl = await ticketTemplate();
+    const door = await kit.scanner({ templateIds: [tpl], settings: LIST });
+    const before = ((await rosterOf(door.headers)) as Body).quadKey;
+    await run(
+      kit.env.DB,
+      "INSERT INTO quad_resets (id, org_id, mode, started_at, finished_at, total, done) VALUES (?, ?, 'live', 1, 2, 0, 0)",
+      [`reset-${kit.org.id}`, kit.org.id],
+    );
+    const after = ((await rosterOf(door.headers)) as Body).quadKey;
+    expect(before).toBeTruthy();
+    expect(after).toBeTruthy();
+    expect(after).not.toBe(before);
+  });
 });

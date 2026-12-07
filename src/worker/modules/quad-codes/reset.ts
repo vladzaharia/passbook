@@ -1,0 +1,90 @@
+import type { Mode } from '../../../shared/contracts/common.ts';
+import type { QuadResetStatus } from '../../../shared/contracts/quad-code.ts';
+import { grant } from '../../platform/authority.ts';
+import type { Actor } from '../../platform/context.ts';
+import { classifyD1Error } from '../../platform/db.ts';
+import { ConflictError } from '../../platform/errors.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { recordAudit } from '../audit/service.ts';
+import type { TenantPassWrite } from '../passes/http.ts';
+import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
+import { countResetPasses, insertReset, latestReset, type QuadReset } from './repo-reset.ts';
+
+/** A run is open for this org and mode: it must end before another starts. */
+export class QuadResetRunningError extends ConflictError {
+  constructor() {
+    super('QuadCodes are being reset. Wait for it to finish.', 'QUAD_RESET_RUNNING');
+  }
+}
+
+export const toResetStatus = (r: QuadReset): QuadResetStatus => ({
+  id: r.id,
+  mode: r.mode,
+  total: r.total,
+  done: r.done,
+  startedAt: r.startedAt,
+  finishedAt: r.finishedAt,
+});
+
+/**
+ * Opens a run for the org and mode of the authority and queues its first page. One run is open at a time:
+ * the unique index refuses a second. The audit entry carries counts only.
+ */
+export async function startQuadReset(
+  ctx: ServiceContext,
+  actor: Actor,
+  authority: TenantPassWrite,
+  mode: Mode,
+): Promise<QuadResetStatus> {
+  const orgId = authority.orgId;
+  const now = ctx.clock.now();
+  const open = await latestReset(ctx.env.DB, orgId, mode);
+  if (open && open.finishedAt === null) throw new QuadResetRunningError();
+  const row: QuadReset = {
+    id: ctx.ids.id(),
+    orgId,
+    mode,
+    startedAt: now,
+    finishedAt: null,
+    total: await countResetPasses(ctx.env.DB, orgId, mode, now),
+    done: 0,
+  };
+  const g = grant(ctx, {
+    purpose: 'org_mode.quad.reset_start',
+    principal: tenantPrincipal(authority),
+    target: orgId,
+    checks: capabilityChecks(authority),
+    tables: ['quad_resets'],
+  });
+  insertReset(g, row);
+  try {
+    await g.commit();
+  } catch (error) {
+    const info = classifyD1Error(error);
+    if (info?.kind === 'unique' && info.detail.startsWith('quad_resets'))
+      throw new QuadResetRunningError();
+    throw error;
+  }
+  await ctx.env.JOBS.send({ kind: 'quad.reset', orgId, resetId: row.id, after: '' });
+  await recordAudit(ctx, {
+    orgId,
+    actorType: actor.type,
+    actorId: actor.id,
+    action: 'quad.reset_started',
+    targetType: 'org',
+    targetId: orgId,
+    detail: { resetId: row.id, mode, passes: row.total },
+  });
+  ctx.log.info('quad.reset_started', { orgId, resetId: row.id, passes: row.total });
+  return toResetStatus(row);
+}
+
+/** The newest run of the org and mode; null before the first. */
+export async function readQuadReset(
+  ctx: ServiceContext,
+  orgId: string,
+  mode: Mode,
+): Promise<QuadResetStatus | null> {
+  const row = await latestReset(ctx.env.DB, orgId, mode);
+  return row ? toResetStatus(row) : null;
+}

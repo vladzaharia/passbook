@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { normaliseQuadCode, QUAD_LENGTH, quadText } from '../quad-code.ts';
+import { IdSchema, ModeSchema } from './common.ts';
 
 /** Output: `XXXX XXXX`. */
 export const QuadCodeSchema = z
@@ -22,3 +23,18 @@ export const QuadCodeInputSchema = z
 
 /** An offline roster entry's tag: HMAC(quadKey, QuadCode), 6 hex. About 1,500 codes share a tag, so a tag cannot recover a code. */
 export const QuadRosterTagSchema = z.string().regex(/^[0-9a-f]{6}$/);
+
+/** One run of Reset QuadCodes for the organization and the mode of the caller. */
+export const QuadResetStatusSchema = z.object({
+  id: IdSchema,
+  mode: ModeSchema,
+  total: z.number().int().min(0),
+  done: z.number().int().min(0),
+  startedAt: z.number().int(),
+  finishedAt: z.number().int().nullable(),
+});
+export type QuadResetStatus = z.infer<typeof QuadResetStatusSchema>;
+
+/** The newest run, or null when the mode has never had one. */
+export const QuadResetReadSchema = z.object({ reset: QuadResetStatusSchema.nullable() });
+export type QuadResetRead = z.infer<typeof QuadResetReadSchema>;

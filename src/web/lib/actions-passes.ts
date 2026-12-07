@@ -8,4 +8,5 @@ const a = (label: string, icon: LucideIcon, tone: Tone) => ({ label, icon, tone 
 export const PASS_RUN_ACTIONS = {
   'pass.bulk_run': a('Bulk run started', ACTION_ICON.updateDevices, 'info'),
   'pass.rolling_enabled': a('LiveCode started', ACTION_ICON.updateDevices, 'info'),
+  'quad.reset_started': a('QuadCodes reset', ACTION_ICON.updateDevices, 'info'),
 };
