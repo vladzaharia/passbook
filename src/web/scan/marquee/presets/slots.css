@@ -27,11 +27,22 @@
   top: 50%;
   translate: 0 -50%;
 }
+/* Landscape Greeting keeps the Buddy at the right: the modules sit under the headline, at the left. */
+@media (min-aspect-ratio: 5 / 4) {
+  .cstage .p3 .mq-slot-modules {
+    top: auto;
+    right: auto;
+    bottom: 0;
+    left: 0;
+    translate: none;
+    justify-content: flex-start;
+  }
+}
 @media (max-aspect-ratio: 5 / 4) {
   .cstage .p3 .mq-slot-modules {
     top: auto;
     right: 0;
-    bottom: calc(var(--u) * 12);
+    bottom: 0;
     left: 0;
     translate: 0;
   }

@@ -16,7 +16,14 @@ export interface EventProps {
 }
 
 /** M4. Event name, start and doors in the org zone. A blank name renders nothing. */
-export function EventInfo({ name, startsAt, doorsAt, timeZone, size = 'M', className }: EventProps) {
+export function EventInfo({
+  name,
+  startsAt,
+  doorsAt,
+  timeZone,
+  size = 'M',
+  className,
+}: EventProps) {
   const title = name.trim();
   if (!title) return null;
   const tail = [

@@ -34,6 +34,7 @@
 }
 .sm-info .sm-t {
   min-width: 0;
+  text-align: start;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -45,8 +46,11 @@
   font-weight: 500;
   color: color-mix(in srgb, var(--sm-ink) 72%, transparent);
 }
-.sm-info .sm-t > em::before {
-  content: "\00b7\00a0";
+.sm-info .sm-t > em {
+  display: block;
+}
+.sm-info .sm-t > em.sm-pw::before {
+  content: none;
 }
 .sm-wifi .sm-pw {
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
@@ -69,8 +73,25 @@
   width: 100%;
   height: 100%;
 }
+.sm-help {
+  position: relative;
+}
+/* Buddy sits on the tile's top edge, toward the end, as everywhere else. */
 .sm-help-buddy {
+  position: absolute;
+  inset-inline-end: calc(var(--u) * 1.2);
+  top: 0;
+  width: 0;
+  height: 0;
+}
+.sm-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6rem;
+  width: min(100%, 26rem);
+  min-width: 0;
+}
+.sm-stack > .sm-info {
   flex: none;
-  display: grid;
-  place-items: center;
 }
