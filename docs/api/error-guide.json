@@ -2987,6 +2987,12 @@
     "fix": "Set an end after the start, or fix the template's dates.",
     "retryable": false
   },
+  "SCREEN_ACT_NOT_ALLOWED": {
+    "title": "Not allowed on this device",
+    "when": "The device is not a customer screen, or the action is not one a screen can take.",
+    "fix": "Use a customer screen device, or take the action on a scanner.",
+    "retryable": false
+  },
   "SCREEN_ONLY": {
     "title": "Device is a screen",
     "when": "A screen device tried to scan or act.",

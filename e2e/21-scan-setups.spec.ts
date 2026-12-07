@@ -174,7 +174,9 @@ test('paired customer and legacy desk views follow real check-ins, exits and rev
     );
     await expect(desk.page.getByTestId('scan-live')).toHaveAttribute('data-view', 'monitor');
     await expect(desk.page.getByTestId('scan-start')).toHaveCount(0);
-    await expect(desk.page.getByRole('button', { name: 'Look up', exact: true })).toHaveCount(0);
+    await expect(
+      desk.page.getByRole('button', { name: 'Search or type a code', exact: true }),
+    ).toHaveCount(0);
     await expect(desk.page.getByRole('button', { name: 'Check in', exact: true })).toHaveCount(0);
     await expect(desk.page.getByRole('status').filter({ hasText: 'Live' })).toHaveText('Live');
     await scanner.page.getByTestId('scan-start').click();
@@ -253,7 +255,7 @@ test('Scan as Admin is optional and reuses this browser’s device in a shared s
     expect(setup.adminSession).toBe(true);
     const member = await createPass(api, org.id, { holder: 'Admin Action Guest' });
     await page.getByTestId('scan-start').click();
-    await page.getByRole('button', { name: 'Look up', exact: true }).click();
+    await page.getByRole('button', { name: 'Search or type a code', exact: true }).click();
     await page.getByRole('textbox', { name: 'Name, email or code' }).fill('Admin Action');
     const asset = page.waitForResponse((r) =>
       r.url().includes(`/scan/passes/${member.id}/assets/`),

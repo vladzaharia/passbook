@@ -254,7 +254,7 @@ export function SessionDetail({
         />
       ) : null}
       {canManage && dialog === 'pair' ? (
-        <PairSheet sessionId={s.id} onClose={() => setDialog(undefined)} />
+        <PairSheet sessionId={s.id} session={s} onClose={() => setDialog(undefined)} />
       ) : null}
       {canManage && dialog === 'end' ? (
         <EndSessionDialog session={s} onClose={() => setDialog(undefined)} />

@@ -18,3 +18,7 @@
     object-position: center top;
   }
 }
+/* The scene tucking out after the page is gone: over the next page for 280 ms, then removed. */
+.ec-stage.ec-stage-leaving {
+  z-index: 20; /* above the next page, below tours (40), lessons (80), dialogs and toasts */
+}

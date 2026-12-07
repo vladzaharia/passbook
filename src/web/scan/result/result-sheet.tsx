@@ -1,26 +1,32 @@
 import { type CSSProperties, type ReactNode, useRef, useState } from 'react';
+import { useScrollCue } from './use-scroll-cue.ts';
 import { useSheetDetent } from './use-sheet-detent.ts';
 import './result-sheet.css';
 
 type SheetStyle = CSSProperties & { '--sheet-drag'?: string };
 
 /**
- * The verdict card as a bottom sheet joined to the input bar. Compact (248 px max) is the door's
+ * The verdict card as a bottom sheet joined to the input bar, with its actions under the verdict. Compact (248 px max) is the door's
  * glance; the grabber pulls it to expanded, or down to retract it. The card inside is unchanged and
  * paints at frame 0: only the sheet's own slide animates, never the verdict text.
  */
 export function ResultSheet({
   children,
+  actions,
   onRetract,
   resetKey,
 }: {
   children: ReactNode;
+  /** The action row under the verdict: Done, Let in, approval, Undo. Empty draws nothing. */
+  actions?: ReactNode;
   /** Changes with each scan: a new card swaps in at the compact detent. */
   resetKey?: string | number | undefined;
   /** Present when the verdict may be dismissed by a swipe down. */
   onRetract?: (() => void) | undefined;
 }) {
   const { detent, drag, handlers, setDetent } = useSheetDetent(Boolean(onRetract), onRetract);
+  const body = useRef<HTMLDivElement>(null);
+  useScrollCue(body);
   const seen = useRef(resetKey);
   if (seen.current !== resetKey) {
     seen.current = resetKey;
@@ -64,7 +70,12 @@ export function ResultSheet({
       >
         <i />
       </button>
-      {children}
+      <div ref={body} className="scan-sheet-body">
+        {children}
+      </div>
+      <div className="scan-sheet-actions scan-dock-row" data-testid="scan-sheet-actions">
+        {actions}
+      </div>
     </div>
   );
 }
