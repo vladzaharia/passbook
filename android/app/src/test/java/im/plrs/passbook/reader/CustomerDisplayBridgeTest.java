@@ -146,24 +146,71 @@ public final class CustomerDisplayBridgeTest {
         assertNull(CustomerDisplayBridge.helloLevel(head + "x".repeat(room + 1) + "\"}"));
     }
 
-    @Test public void aHelloFromTheOldPageDoesNotLeakIntoTheNewOne() {
-        CustomerDisplayBridge.HelloState state = new CustomerDisplayBridge.HelloState();
-        state.hello("{\"level\":2}");
-        assertNull("no hello before the page commits", state.level());
-        state.didCommit();
-        state.hello("{\"level\":2}");
-        assertEquals(Integer.valueOf(2), state.level());
-        int old = state.generation();
-        state.started();
-        assertNull(state.level());
-        assertTrue(old != state.generation());
-        state.hello("{\"level\":2}");
-        assertNull("a late hello from the document being left", state.level());
-        state.didCommit();
-        assertNull("forgotten again when the new document commits", state.level());
-        assertTrue(state.committed());
-        state.hello("{\"level\":1}");
-        assertEquals(Integer.valueOf(1), state.level());
+    @Test public void theHelloIsReadAndTheMessageChosenInOneScript() throws Exception {
+        String raw = msg(ok());
+        String script = CustomerDisplayBridge.deliverScript(raw);
+        assertNotNull(script);
+        assertEquals("one read, one delivery", 1, script.split("d\\.onmessage\\(", -1).length - 1);
+        assertTrue(script.contains("d.hello"));
+        assertTrue("level 2 and up gets the raw text", script.contains("l>=2?" + JSONObject.quote(raw) + ":"));
+        assertTrue("below gets the downgraded text", script.endsWith(":" + JSONObject.quote(CustomerDisplayBridge.message(raw, null)) + "});"));
+        assertNull(CustomerDisplayBridge.deliverScript("{\"status\":\"nope\",\"revision\":1}"));
+    }
+
+    @Test public void displayMustBeAnObjectWhenPresent() throws Exception {
+        String base = "\"status\":\"ready\",\"revision\":1";
+        assertNotNull(CustomerDisplayBridge.message("{" + base + "}", 2));
+        assertNotNull(CustomerDisplayBridge.message("{" + base + ",\"display\":{\"preset\":\"bogus\",\"x\":1}}", 1));
+        for (String bad : new String[] {"null", "\"x\"", "[]", "[{}]", "1", "true"}) {
+            assertNull(bad, CustomerDisplayBridge.message("{" + base + ",\"display\":" + bad + "}", 2));
+            assertNull(bad, CustomerDisplayBridge.message("{" + base + ",\"display\":" + bad + "}", 1));
+        }
+    }
+
+    @Test public void onlyStrictJsonIsAccepted() {
+        String ok = "\"status\":\"ready\",\"revision\":1";
+        assertNotNull(CustomerDisplayBridge.message(" {" + ok + "} ", 1));
+        for (String bad : new String[] {"{'status':'ready','revision':1}", "{status:\"ready\",\"revision\":1}", "{" + ok + "} /* x */",
+            "/* x */ {" + ok + "}", "{" + ok + ",}", "{" + ok + "}\u000b", "{\"status\":\"ready\",\"revision\":01}", "{\"status\":\"ready\",\"revision\":0x1}",
+            "{\"status\":\"ready\",\"revision\":1,\"a\":\"\t\"}", "{" + ok + "} {}", "{" + ok + ";}", "{\"status\":\"ready\" \"revision\":1}"}) {
+            assertNull(bad, CustomerDisplayBridge.message(bad, 2));
+            assertNull(bad, CustomerDisplayBridge.message(bad, 1));
+        }
+        assertNull(CustomerDisplayBridge.helloLevel("{'level':2}"));
+    }
+
+    @Test public void trimMatchesJavaScript() {
+        assertEquals("a", CustomerDisplayBridge.jsTrim("\u00a0\ufeff a \u2028\u3000"));
+        assertEquals("\u001ca\u001c", CustomerDisplayBridge.jsTrim("\u001ca\u001c"));
+        assertEquals("\u200ba", CustomerDisplayBridge.jsTrim("\u200ba"));
+        String branding = ",\"branding\":{\"name\":\"\u00a0\",\"accent\":null,\"logoSha\":null}";
+        assertNull("a name of only JS white space is empty", CustomerDisplayBridge.message("{\"status\":\"ready\",\"revision\":1" + branding + "}", 2));
+        assertNotNull(CustomerDisplayBridge.message("{\"status\":\"ready\",\"revision\":1,\"branding\":{\"name\":\"\\u001c\",\"accent\":null,\"logoSha\":null}}", 2));
+    }
+
+    @Test public void laneIsNormalizedToNfcBeforeItsLengthIsCounted() throws Exception {
+        String decomposed = "e\u0301".repeat(10);
+        assertEquals(20, decomposed.length());
+        assertNotNull("ten composed characters", CustomerDisplayBridge.message(msg(ok().put("lane", decomposed)), null));
+        assertTrue(CustomerDisplayBridge.message(msg(ok().put("lane", decomposed)), null).contains("\"view\""));
+        assertFalse(CustomerDisplayBridge.message(msg(ok().put("lane", "e\u0301".repeat(11))), null).contains("\"view\""));
+    }
+
+    @Test public void aLoneSurrogateCountsAsThreeBytes() {
+        assertEquals(3, CustomerDisplayBridge.utf8Length("\ud800"));
+        assertEquals(3, CustomerDisplayBridge.utf8Length("\udc00"));
+        assertEquals(4, CustomerDisplayBridge.utf8Length("\ud83d\ude00"));
+        assertEquals(6, CustomerDisplayBridge.utf8Length("\ud83d\ud83d"));
+        String head = "{\"status\":\"ready\",\"revision\":1,\"x\":\"";
+        String tail = "\"}";
+        int room = CustomerDisplayBridge.MAX_BYTES - head.length() - tail.length();
+        assertNotNull(CustomerDisplayBridge.message(head + "a".repeat(room - 3) + "\ud800" + tail, 2));
+        assertNull(CustomerDisplayBridge.message(head + "a".repeat(room - 2) + "\ud800" + tail, 2));
+    }
+
+    @Test public void integersGoUpToTwoToTheFiftyThirdMinusOne() {
+        assertNotNull(CustomerDisplayBridge.message("{\"status\":\"ready\",\"revision\":9007199254740991}", 2));
+        assertNull(CustomerDisplayBridge.message("{\"status\":\"ready\",\"revision\":9007199254740992}", 2));
     }
 
     @Test public void theSharedVectorsAgree() throws Exception {

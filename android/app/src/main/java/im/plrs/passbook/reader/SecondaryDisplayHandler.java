@@ -51,8 +51,6 @@ final class SecondaryDisplayHandler implements BridgeHandler {
         WebView web;
         Presentation presentation;
         WindowAreaSessionPresenter session;
-        /** The level the page on screen said in its hello; forgotten on every navigation. */
-        final CustomerDisplayBridge.HelloState hello = new CustomerDisplayBridge.HelloState();
     }
 
     private final ReaderContext ctx;
@@ -324,12 +322,6 @@ final class SecondaryDisplayHandler implements BridgeHandler {
             }
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
                 model.loaded(region, false);
-                Slot slot = slots.get(region);
-                if (slot != null) slot.hello.started();
-            }
-            @Override public void onPageCommitVisible(WebView view, String url) {
-                Slot slot = slots.get(region);
-                if (slot != null) slot.hello.didCommit();
             }
             @Override public void onPageFinished(WebView view, String url) {
                 if (!origin.equals(ReaderConfig.originOf(url == null ? "" : url)) || !model.loaded(region, true)) return;
@@ -359,27 +351,10 @@ final class SecondaryDisplayHandler implements BridgeHandler {
         slot.web.evaluateJavascript("(function(){var d=window.PassBookCustomerDisplay;if(!d)return;" + body + "})();", null);
     }
 
-    /**
-     * Reads the page's hello ({@code d.hello}), then hands it the message shaped to its level. A read that began on a document
-     * since replaced is dropped: a hello from the old page must not set the level of the new one.
-     */
+    /** Hands the page the message for the level its hello gives, read and chosen inside the page in one script. */
     private void post(Slot slot, String text) {
-        if (slot.web == null) return;
-        String origin = ctx.config.origin();
-        String url = slot.web.getUrl();
-        if (url == null || !origin.equals(ReaderConfig.originOf(url))) return;
-        int generation = slot.hello.generation();
-        slot.web.evaluateJavascript("(function(){var d=window.PassBookCustomerDisplay;return d&&d.hello?JSON.stringify(d.hello):null;})();", value -> {
-            if (generation != slot.hello.generation() || !slot.hello.committed()) return;
-            // evaluateJavascript hands back a JSON value: here a string holding the hello's JSON, or null.
-            String json = null;
-            try {
-                if (value != null && value.startsWith("\"")) json = (String) new org.json.JSONTokener(value).nextValue();
-            } catch (org.json.JSONException ignored) { /* an unreadable hello is no hello */ }
-            slot.hello.hello(json);
-            String shaped = CustomerDisplayBridge.message(text, slot.hello.level());
-            if (shaped != null) run(slot, "if(typeof d.onmessage==='function')d.onmessage({data:" + JSONObject.quote(shaped) + "});");
-        });
+        String script = CustomerDisplayBridge.deliverScript(text);
+        if (script != null) run(slot, script);
     }
 
     private void setStatus(String next) {

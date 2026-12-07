@@ -1,6 +1,6 @@
 package im.plrs.passbook.reader;
 
-import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
@@ -46,7 +46,7 @@ final class CustomerDisplayBridge {
 
     /** The level in a page's hello ({@code DisplayPageHelloSchema}): an integer 1 to 9, else absent (null). Unknown keys are ignored. */
     static Integer helloLevel(String json) {
-        if (json == null || json.getBytes(StandardCharsets.UTF_8).length > MAX_HELLO_BYTES) return null;
+        if (json == null || utf8Length(json) > MAX_HELLO_BYTES) return null;
         JSONObject hello = parseObject(json);
         if (hello == null) return null;
         Long level = integer(hello.opt("level"));
@@ -60,13 +60,15 @@ final class CustomerDisplayBridge {
      * a valid view is removed. Other keys, known or not, stay.
      */
     static String message(String raw, Integer level) {
-        if (raw == null || raw.getBytes(StandardCharsets.UTF_8).length > MAX_BYTES) return null;
+        if (raw == null || utf8Length(raw) > MAX_BYTES) return null;
         JSONObject in = parseObject(raw);
         if (in == null) return null;
         if (!(in.opt("status") instanceof String status) || !STATUSES.contains(status)) return null;
         Long revision = integer(in.opt("revision"));
         if (revision == null || revision < 0 || !validBranding(in.opt("branding"))) return null;
         if (in.has("sound") && !(in.opt("sound") instanceof Boolean)) return null;
+        // `display` has no .catch in the schema: present, it must be an object (its own fields read tolerantly).
+        if (in.has("display") && !(in.opt("display") instanceof JSONObject)) return null;
         if (level != null && level >= LEVEL) return raw;
         JSONObject out = copy(in);
         out.remove("level");
@@ -87,21 +89,21 @@ final class CustomerDisplayBridge {
     }
 
     /**
-     * The level a role page's hello gave, for the document that is on screen. A hello from the document being left, which can
-     * arrive after the next navigation started, is ignored; the level is forgotten again when the new document commits.
-     * {@link #generation()} changes on each navigation so a read begun on the old document can be told from a current one.
+     * One script, run in the page, that reads {@code d.hello} and delivers {@code raw} (level 2 and up) or {@code downgraded}
+     * (below) in the same turn, so a navigation cannot slip in between the read and the delivery. The level rule is
+     * {@link #helloLevel}: a plain object of at most {@link #MAX_HELLO_BYTES} UTF-8 bytes with an integer {@code level} 1 to 9.
+     * {@code d} is the page's {@code PassBookCustomerDisplay}.
      */
-    static final class HelloState {
-        private Integer level;
-        private boolean committed;
-        private int generation;
+    static String deliverScript(String raw, String downgraded) {
+        return "var h=d.hello,l=1;if(h&&typeof h==='object'&&!Array.isArray(h)){var j=JSON.stringify(h);"
+            + "if(typeof j==='string'&&new TextEncoder().encode(j).length<=" + MAX_HELLO_BYTES + "&&Number.isInteger(h.level)&&h.level>=1&&h.level<=9)l=h.level;}"
+            + "if(typeof d.onmessage==='function')d.onmessage({data:l>=" + LEVEL + "?" + JSONObject.quote(raw) + ":" + JSONObject.quote(downgraded) + "});";
+    }
 
-        void started() { level = null; committed = false; generation++; }
-        void didCommit() { level = null; committed = true; generation++; }
-        void hello(String json) { if (committed) level = helloLevel(json); }
-        Integer level() { return level; }
-        int generation() { return generation; }
-        boolean committed() { return committed; }
+    /** The script for {@code raw}, or null when it is dropped. A message valid at level 2 is valid below it. */
+    static String deliverScript(String raw) {
+        String downgraded = message(raw, null);
+        return downgraded == null ? null : deliverScript(raw, downgraded);
     }
 
     /** {@code ScanCustomerViewSchema}: strict keys, scalar limits and the screen matrix. Text lengths count UTF-16 units, as zod does. */
@@ -252,7 +254,7 @@ final class CustomerDisplayBridge {
     /** {@code PlainLineSchema(10)}: trimmed, 1 to 10 characters, no controls, line separators or bidi marks. */
     private static boolean validLane(Object value) {
         if (!(value instanceof String raw)) return false;
-        String lane = raw.strip();
+        String lane = Normalizer.normalize(jsTrim(raw), Normalizer.Form.NFC);
         if (lane.length() < 1 || lane.length() > 10) return false;
         for (int i = 0; i < lane.length(); i++) {
             char c = lane.charAt(i);
@@ -265,7 +267,7 @@ final class CustomerDisplayBridge {
     private static boolean validBranding(Object value) {
         if (value == null || value == JSONObject.NULL) return true;
         if (!(value instanceof JSONObject branding) || branding.length() != 3 || !(branding.opt("name") instanceof String name)) return false;
-        String trimmed = name.strip();
+        String trimmed = jsTrim(name);
         if (trimmed.length() < 1 || trimmed.length() > 120) return false;
         return nullOrMatches(branding, "accent", "#[0-9a-fA-F]{6}") && nullOrMatches(branding, "logoSha", "[0-9a-f]{64}");
     }
@@ -283,26 +285,50 @@ final class CustomerDisplayBridge {
         return value == JSONObject.NULL || text(value, 0, max) != null;
     }
 
-    /** A JSON integer: not a boolean, and no fraction ({@code 2.0} is 2, as in JavaScript; {@code 2.5} is not one). */
+    /** A JSON integer, safe as in JavaScript (up to 2^53-1): not a boolean, and no fraction ({@code 2.0} is 2, as in JavaScript; {@code 2.5} is not one). */
     private static Long integer(Object value) {
         if (!(value instanceof Number number)) return null;
         double d = number.doubleValue();
-        if (d != Math.rint(d) || Math.abs(d) >= 1e15) return null;
+        if (d != Math.rint(d) || Math.abs(d) > 9007199254740991.0) return null;
         return (long) d;
     }
 
-    /** One JSON object and nothing after it, or null. */
+    /** One strict-JSON object and nothing after it, or null. org.json alone also takes single quotes, bare keys and comments. */
     private static JSONObject parseObject(String text) {
-        String trimmed = text.trim();
-        if (!trimmed.startsWith("{")) return null;
+        if (!StrictJson.isStrict(text) || !text.stripLeading().startsWith("{")) return null;
         try {
-            JSONTokener tokener = new JSONTokener(trimmed);
+            JSONTokener tokener = new JSONTokener(text);
             Object value = tokener.nextValue();
-            if (!(value instanceof JSONObject object) || tokener.nextClean() != 0) return null;
-            return object;
+            return value instanceof JSONObject object ? object : null;
         } catch (JSONException e) {
             return null;
         }
+    }
+
+    /** UTF-8 length as {@code TextEncoder} counts it: a lone surrogate is U+FFFD, 3 bytes. */
+    static int utf8Length(String text) {
+        int n = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c < 0x80) n += 1;
+            else if (c < 0x800) n += 2;
+            else if (Character.isHighSurrogate(c) && i + 1 < text.length() && Character.isLowSurrogate(text.charAt(i + 1))) { n += 4; i++; }
+            else n += 3;
+        }
+        return n;
+    }
+
+    /** JavaScript {@code String.prototype.trim}: white space and line terminators, which is not what {@code String.strip} removes. */
+    static String jsTrim(String text) {
+        int start = 0, end = text.length();
+        while (start < end && jsSpace(text.charAt(start))) start++;
+        while (end > start && jsSpace(text.charAt(end - 1))) end--;
+        return text.substring(start, end);
+    }
+
+    private static boolean jsSpace(char c) {
+        return (c >= 0x09 && c <= 0x0d) || c == 0x20 || c == 0xa0 || c == 0x1680 || (c >= 0x2000 && c <= 0x200a)
+            || c == 0x2028 || c == 0x2029 || c == 0x202f || c == 0x205f || c == 0x3000 || c == 0xfeff;
     }
 
     private static JSONObject copy(JSONObject in) {
