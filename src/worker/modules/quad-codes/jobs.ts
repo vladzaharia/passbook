@@ -272,7 +272,7 @@ async function bumpPassQuad(
   row: ResetPassRow,
   startedAt: number,
 ): Promise<boolean> {
-  const pass = { id: row.id, orgId, mode };
+  const pass = { id: row.id, orgId, mode, scanCodeDigest: row.digest };
   const code = await scanCodeOf(ctx, pass);
   if (code === null || row.digest === null) {
     await retireOldQuad(ctx, orgId, mode, row, startedAt);

@@ -5,7 +5,6 @@ import { AppError } from '../../platform/errors.ts';
 import { createLogger } from '../../platform/log.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { ruleKit } from '../message-rules/test-kit.ts';
-import { scanCodeOf } from '../passes/stored-pass-json.ts';
 import { seedRolling } from '../wallet-providers/rolling-google-test-fixtures.ts';
 import { handleQuadReset } from './jobs.ts';
 import { insertQuadRow } from './repo.ts';
@@ -64,7 +63,7 @@ async function setup() {
       id: passId,
       orgId,
       mode: row?.mode ?? 'live',
-      scanCode: await scanCodeOf(ctx, { id: passId, orgId, scanCode: row?.scan_code ?? null }),
+      scanCodeDigest: row?.scan_code ?? null,
     });
   };
   /** Runs queued pages to the end. */

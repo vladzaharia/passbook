@@ -16,8 +16,8 @@ import {
   SwitchRow,
 } from '@/web/ui/index.ts';
 import { LevelRow } from './level-row.tsx';
-import { QuadResetSection } from './quad-reset-section.tsx';
 import { NoteSuggestions } from './note-suggestions.tsx';
+import { QuadResetSection } from './quad-reset-section.tsx';
 import { SCAN_SETTINGS_COPY as C } from './scan-settings-copy.ts';
 import { useBadgeSettings } from './use-badge-settings.ts';
 
