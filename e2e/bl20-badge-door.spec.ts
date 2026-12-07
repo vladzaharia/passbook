@@ -4,6 +4,7 @@ import { setBadgesEnabled } from './helpers/badge-setup.ts';
 import {
   deviceCall,
   doorTemplate,
+  grantFeatures,
   makeSession,
   makeStaffMember,
   onboardedBadge,
@@ -38,6 +39,7 @@ test.beforeAll(async ({ browser }) => {
     scope: `org:${orgId}`,
     values: { 'scan.levels.signIn': 'low' },
   });
+  await grantFeatures(api, orgId, ['scanning.approvals']);
   const template = await doorTemplate(api, orgId);
   const pass = await createPass(api, orgId, {
     templateId: template.id,
@@ -54,7 +56,7 @@ test.afterAll(async () => {
   for (const context of contexts) await context.close();
   await api?.send('PUT', '/api/v1/settings', {
     scope: `org:${orgId}`,
-    values: { 'scan.levels.signIn': 'medium' },
+    values: { 'scan.levels.signIn': null },
   });
   await setBadgesEnabled(api, orgId, false).catch(() => undefined);
   await api?.dispose();
@@ -116,7 +118,11 @@ test('a manager approves a door override with the badge and PIN, and the grant w
   expect(granted.status, JSON.stringify(granted.body)).toBe(200);
 
   const approval = { overrideId: granted.body.overrideId };
-  const first = await deviceCall(page, 'POST', '/actions', { ...act, approval });
+  const first = await deviceCall(page, 'POST', '/actions', {
+    ...act,
+    idempotencyKey: uuidv7(),
+    approval,
+  });
   expect(first.status, JSON.stringify(first.body)).toBe(200);
   const second = await deviceCall<{ code?: string }>(page, 'POST', '/actions', {
     ...act,

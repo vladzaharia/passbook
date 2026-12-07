@@ -3,6 +3,7 @@ import { createPass, recentAdminApi, uid } from './helpers/api.ts';
 import {
   deviceCall,
   doorTemplate,
+  grantFeatures,
   makeSession,
   makeStaffMember,
   pairedHandheld,
@@ -18,13 +19,14 @@ test('a holder LiveCode admits at the door and the static code of the same pass 
 }) => {
   const api = await recentAdminApi();
   const orgId = readSeed().org.id;
-  const template = await doorTemplate(api, orgId, { rolling: 300 });
+  await grantFeatures(api, orgId, ['passes.rolling']);
+  const template = await doorTemplate(api, orgId, { rolling: 300, actions: 'check_in' });
   const pass = await createPass(api, orgId, {
     templateId: template.id,
     release: template.release,
     holder: uid('Live Holder'),
   });
-  const session = await makeSession(api, orgId, [template.id]);
+  const session = await makeSession(api, orgId, [template.id], 'auto');
   const door = await makeStaffMember(api, orgId, 'door');
   const { context, page } = await pairedHandheld(api, browser, session.id);
   try {

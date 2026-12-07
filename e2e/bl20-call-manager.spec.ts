@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { recentAdminApi } from './helpers/api.ts';
 import {
   deviceCall,
+  grantFeatures,
   makeSession,
   makeStaffMember,
   pairedHandheld,
@@ -17,6 +18,7 @@ test('Call manager: raised by a door, claimed by a manager on another device, th
   const orgId = readSeed().org.id;
   const contexts: { close(): Promise<void> }[] = [];
   try {
+    await grantFeatures(api, orgId, ['scanning.approvals']);
     const template = await memberTemplate(api, orgId);
     const session = await makeSession(api, orgId, [template.id]);
     const door = await makeStaffMember(api, orgId, 'door');
@@ -28,6 +30,8 @@ test('Call manager: raised by a door, claimed by a manager on another device, th
     contexts.push(responder.context);
     await signInAs(requester.page, door);
     await signInAs(responder.page, manager);
+    await requester.page.getByTestId('scan-start').click();
+    await responder.page.getByTestId('scan-start').click();
 
     const button = requester.page.getByTestId('scan-call-manager');
     await expect(button).toHaveAttribute('data-status', 'idle');
@@ -47,7 +51,7 @@ test('Call manager: raised by a door, claimed by a manager on another device, th
     expect(claimed.status).toBe(200);
     await expect(button).toHaveAttribute('data-status', 'claimed');
 
-    await requester.page.locator('.scan-cm-cancel').click();
+    await requester.page.getByRole('button', { name: 'Cancel', exact: true }).click();
     await expect(button).toHaveAttribute('data-status', 'idle');
   } finally {
     for (const c of contexts) await c.close();

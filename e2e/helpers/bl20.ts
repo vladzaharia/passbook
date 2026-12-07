@@ -8,15 +8,39 @@ import { pairScanner } from './pair.ts';
 import { d1 } from './platform-root.ts';
 
 /** A scanning session accepting these templates, with staff sign-in on. */
-export async function makeSession(api: Api, orgId: string, templateIds: string[]) {
+export async function makeSession(
+  api: Api,
+  orgId: string,
+  templateIds: string[],
+  flow: 'choose' | 'auto' = 'choose',
+) {
   const session = await api.send('POST', '/api/v1/scanning-sessions', {
     orgId,
     name: uid('BL20 session'),
     timeZone: 'UTC',
     accepts: { templateIds },
-    settings: { staffSignIn: true, flow: 'choose', reader: 'barcode' },
+    settings: { staffSignIn: true, flow, reader: 'barcode' },
   });
   return session as { id: string };
+}
+
+/** Turns features on for the org as overrides, keeping its preset and the overrides it has. */
+export async function grantFeatures(api: Api, orgId: string, keys: string[]) {
+  const path = `/api/v1/platform/orgs/${orgId}/entitlements`;
+  const current = await api.get<{
+    preset: string;
+    revision: number;
+    items: { key: string; value: unknown; source: string }[];
+  }>(path);
+  const overrides: Record<string, { value: unknown }> = {};
+  for (const item of current.items)
+    if (item.source === 'override') overrides[item.key] = { value: item.value };
+  for (const key of keys) overrides[key] = { value: true };
+  await api.send('PUT', path, {
+    expectedRevision: current.revision,
+    preset: current.preset,
+    overrides,
+  });
 }
 
 /** A handheld scanner device in the session, paired in a fresh phone-size browser context. */
@@ -29,6 +53,9 @@ export async function pairedHandheld(api: Api, browser: Browser, sessionId: stri
     viewport: { width: 390, height: 844 },
   });
   const page = await context.newPage();
+  await page.addInitScript(() => {
+    Object.assign(window, { PassBookNative: { onmessage: null, postMessage() {} } });
+  });
   await pairScanner(page, device.pairing.code);
   return { context, page };
 }
@@ -42,6 +69,11 @@ export async function makeStaffMember(api: Api, orgId: string, role: 'door' | 'd
 
 /** Signs a staff member in by name and PIN (the PIN alone is off in an org with many staff) and waits for the scanning screen. */
 export async function signInAs(page: Page, staff: { name: string; pin: string }) {
+  // With badge sign-in on, the boot sheet offers the badge or the name and PIN first.
+  const pinRow = page.getByTestId('scan-badge-pin-row');
+  const pick = page.getByRole('button', { name: 'Not you? Pick your name' });
+  await expect(pinRow.or(pick)).toBeVisible();
+  if (await pinRow.isVisible()) await pinRow.click();
   await page.getByRole('button', { name: 'Not you? Pick your name' }).click();
   await page.getByRole('combobox', { name: 'Staff member' }).click();
   await page.getByRole('option', { name: staff.name }).click();
@@ -89,14 +121,21 @@ export function uuidv7(): string {
 }
 
 /** The generic blueprint with the scan code in the barcode and a Set tier action that needs a manager. */
-export function doorTemplate(api: Api, orgId: string, options: { rolling?: number } = {}) {
+export function doorTemplate(
+  api: Api,
+  orgId: string,
+  options: { rolling?: number; actions?: 'tier' | 'check_in' } = {},
+) {
   return cloneEdited(api, orgId, GENERIC_BLUEPRINT, uid('BL20 door'), (m) => {
     for (const b of m.bindings)
       if (b.to?.barcode !== undefined && b.to.prop === 'message') b.value = '{{pass.scanCode}}';
     m.inputs.properties.tier = { type: 'string', 'x-label': 'Tier', maxLength: 20 };
     m.scan = {
       ...m.scan,
-      actions: [{ id: 'tier', label: 'Set tier', kind: 'set', input: 'tier', minRole: 'desk' }],
+      actions:
+        options.actions === 'check_in'
+          ? [{ id: 'check_in', label: 'Check in', kind: 'check_in', minRole: 'door' }]
+          : [{ id: 'tier', label: 'Set tier', kind: 'set', input: 'tier', minRole: 'desk' }],
       ...(options.rolling ? { rolling: { interval: options.rolling } } : {}),
     };
   });
