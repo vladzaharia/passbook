@@ -14,7 +14,7 @@ import {
 } from './scan-code-at-rest.ts';
 import { revealScanCode, sealMissing } from './scan-code-seal.ts';
 
-type PassRef = { id: string; orgId: string; scanCode: string | null };
+type PassRef = { id: string; orgId: string; scanCodeDigest: string | null };
 
 /** The stored pass.json carries the device auth token; it never leaves the server. */
 export function readStoredPassJson(raw: string | null): StoredPassJson {
@@ -23,15 +23,11 @@ export function readStoredPassJson(raw: string | null): StoredPassJson {
   return json as StoredPassJson;
 }
 
-/** `readStoredPassJson` under its older name, for readers outside this module. */
-export const parseStoredPassJson = readStoredPassJson;
-
-/** The pass's scan code for a surface that shows it: the column while it holds the code, else opened from the seal. */
+/** The pass's scan code for a surface that shows it: opened from the seal (the column while an unconverted row still holds the code). */
 export async function scanCodeOf(
   ctx: Pick<ServiceContext, 'env'>,
   pass: PassRef,
 ): Promise<string | null> {
-  if (!atRest.column && !atRest.redact) return pass.scanCode;
   return revealScanCode(ctx.env, pass, await readScanCodeSeal(ctx.env.DB, pass.orgId, pass.id));
 }
 

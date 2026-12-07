@@ -5,7 +5,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { depsOf, overrideDeps } from '../passes/deps.ts';
 import { paperOff, printRefusal } from '../prints/door.ts';
 import { accessStop, joinReads, planAccessReads } from './access.ts';
-import { passRulesOf, planAdmission } from './admission.ts';
+import { hasAdmissionRules, passRulesOf, planAdmission } from './admission.ts';
 import { candidateAudit } from './candidate-audit.ts';
 import {
   type CredentialTombstoneSnapshot,
@@ -148,7 +148,7 @@ async function evaluateObserved(
     actor.tag &&
     !(
       candidateTakesTag(ctx, one, actor.tag.assurance) &&
-      levelAllows(actor.settings.tags?.level, actor.tag.assurance) &&
+      levelAllows(actor.settings.checkIn?.acceptedCodes, actor.tag.assurance) &&
       tagTypeHolds(actor, one)
     )
   )
@@ -161,7 +161,7 @@ async function evaluateObserved(
     (matchedBy === 'scan_code' || matchedBy === 'barcode') &&
     'code' in input &&
     classifyRollingRead(input.code).kind !== 'rolling' &&
-    (await passHoldsCode(one.pass.scanCode, input.code)) &&
+    (await passHoldsCode(one.pass.scanCodeDigest, input.code)) &&
     // A void or removal is the stronger refusal: it shows its own reason.
     one.pass.status === 'active' &&
     one.pass.removedAt === null &&
@@ -203,8 +203,8 @@ async function evaluateObserved(
     return stop('refused', 'channel_off', { ...candidateAudit(one), channel: channel.channel });
   const configured =
     options.admits?.(found) !== false &&
-    (Object.keys(passRulesOf(found)).length > 0 ||
-      Object.keys(actor.settings.checkIn ?? {}).length > 0 ||
+    (hasAdmissionRules(passRulesOf(found)) ||
+      hasAdmissionRules(actor.settings.checkIn) ||
       actor.settings.direction === 'out' ||
       actor.settings.direction === 'both');
   const prepared = await options.prepareReads?.(found);

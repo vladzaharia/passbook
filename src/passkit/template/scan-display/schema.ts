@@ -4,6 +4,7 @@
  * import this file directly; `/scan` never does (it imports `icons.ts` and the rendered contract).
  */
 import { z } from 'zod';
+import { TemplateVerdictSchema } from '../../../shared/contracts/scan-customer-display.ts';
 import { checkExpr } from '../expr.ts';
 import { SCAN_ICONS } from './icons.ts';
 
@@ -274,6 +275,8 @@ export const ScanDisplayDocSchema = z.strictObject({
       greet: z.boolean().optional(),
       chips: z.array(IdSchema).max(18).optional(),
       panel: IdSchema.nullable().optional(),
+      /** This pass's own check-in, check-out and value words and glyphs. Never desk or hold. */
+      verdict: TemplateVerdictSchema.optional(),
     })
     .optional(),
   notes: z

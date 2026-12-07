@@ -11,7 +11,7 @@ export async function revealedCode(kit: Kit, passId: string, orgId = kit.org.id)
   const seal = await readScanCodeSeal(kit.env.DB, orgId, passId);
   const code = await revealScanCode(
     kit.env,
-    { id: passId, orgId, scanCode: row?.scan_code ?? null },
+    { id: passId, orgId, scanCodeDigest: row?.scan_code ?? null },
     seal,
   );
   return code ?? '';
@@ -21,7 +21,7 @@ export async function revealedCode(kit: Kit, passId: string, orgId = kit.org.id)
 export const setPass = (kit: Kit, id: string, set: string, params: (string | number | null)[]) =>
   run(kit.env.DB, `UPDATE passes SET ${set} WHERE id = ?`, [...params, id]);
 
-/** A camera read of a pass's code, for a pass whose `scanCode` holds the code (the column switch off, or just issued). */
+/** A camera read of a pass's code, for an issued pass. */
 export const codeOf = (pass: { scanCode: string | null }) => ({
   code: pass.scanCode ?? '',
   method: 'camera' as const,

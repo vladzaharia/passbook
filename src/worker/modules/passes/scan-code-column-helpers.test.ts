@@ -6,8 +6,8 @@ import { codeHashOfColumn, rosterHashOfColumn } from './scan-code-at-rest.ts';
 
 const CODE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.slice(0, 26);
 const STATES = [
-  ['switches off', { column: false, redact: false }],
-  ['switches on', { column: true, redact: true }],
+  ['redact off', { redact: false }],
+  ['switches on', { redact: true }],
 ] as const;
 
 afterEach(() => setAtRest());
@@ -22,14 +22,14 @@ describe.each(STATES)('column helpers with %s', (_name, state) => {
 
 describe('column helpers on a converted column', () => {
   it('take the digest as the code hash when the switch is on', async () => {
-    setAtRest({ column: true, redact: true });
+    setAtRest({ redact: true });
     const digest = await sha256Hex(CODE);
     expect(await codeHashOfColumn(digest)).toBe(digest);
     expect(await rosterHashOfColumn(digest)).toBe(await rosterHash(CODE));
   });
 
-  it('hash a digest-shaped value as a code when the switch is off', async () => {
-    const digest = await sha256Hex(CODE);
-    expect(await codeHashOfColumn(digest)).toBe(await sha256Hex(digest));
+  it('hash an unconverted code column as the code', async () => {
+    expect(await codeHashOfColumn(CODE)).toBe(await sha256Hex(CODE));
+    expect(await rosterHashOfColumn(CODE)).toBe(await rosterHash(CODE));
   });
 });

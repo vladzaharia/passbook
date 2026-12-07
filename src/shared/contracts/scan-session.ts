@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { RosterRefuseSchema } from './accepted-codes.ts';
 import { SessionLevelsSchema, StaffAssuranceSchema } from './assurance.ts';
 import { IdSchema, ModeSchema, pageOf, TimestampSchema } from './common.ts';
 import { BrandingImageSchema, OrgBrandingSchema } from './orgs.ts';
@@ -23,6 +24,8 @@ import * as seal from './scan-batch-seal.ts';
 import { DeviceTypeStateSchema } from './scan-device-type.ts';
 import { NOTE_SUGGESTION_CAP, NoteSchema } from './scan-history.ts';
 import { ScanIdentifyAccessSchema } from './scan-identify.ts';
+import { ScanSessionHelpShape } from './scan-session-help.ts';
+import { ScanSessionScreenShape } from './scan-session-screen.ts';
 import { DeviceRoleSchema, ScannerKindSchema } from './scanners.ts';
 import { ScanWorkspaceSchema } from './scanning-sessions.ts';
 import { ScanRosterTagShape } from './tag-records.ts';
@@ -130,6 +133,8 @@ export const ScanSessionSchema = z.object({
   resultFrame: z.boolean().optional(),
   /** What the org's plan allows as input; an absent field means allowed. `false` hides the control. */
   inputs: ScanInputFactsSchema.optional(),
+  ...ScanSessionScreenShape,
+  ...ScanSessionHelpShape,
 });
 export type ScanSession = z.infer<typeof ScanSessionSchema>;
 
@@ -139,14 +144,12 @@ export const ScanDeviceSignOutSchema = z.object({
   endedAt: TimestampSchema,
   claimsReopened: z.number().int().nonnegative(),
 });
-
 /** `POST /scan/devices/{id}/pause` and `/resume`: the kiosk's state after the call, and when it changed. */
 export const ScanDevicePauseSchema = z.object({
   scannerId: IdSchema,
   paused: z.boolean(),
   at: TimestampSchema,
 });
-
 export const ScanPairRequestSchema = z.object({ code: z.string().min(10).max(16) });
 export const ScanPairPreviewSchema = z.object({
   scannerName: z.string(),
@@ -289,6 +292,8 @@ export const ScanRosterSchema = z.object({
       day: z.boolean().optional(),
       /** A delta only: the pass left the session's scope, so the device deletes the hash instead of storing it. */
       gone: z.boolean().optional(),
+      /** The kinds this entry refuses on this device (`accepted-codes.ts`); absent: all accepted. */
+      refuse: RosterRefuseSchema.optional(),
       /** Ordinal within this response, shared by the entries of one pass (phone code, paper code): a door admits them as one. */
       g: z
         .string()

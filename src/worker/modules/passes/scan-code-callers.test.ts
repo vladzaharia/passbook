@@ -34,11 +34,11 @@ async function holders(kit: Kit) {
   );
 }
 
-describe('a caller-chosen scan code, switches off and on', () => {
-  for (const column of [false, true]) {
-    describe(column ? 'column on' : 'column off', () => {
+describe('a caller-chosen scan code, redact off and on', () => {
+  for (const redact of [false, true]) {
+    describe(redact ? 'redact on' : 'redact off', () => {
       it('is ignored in a personalization field named scanCode', async () => {
-        setAtRest({ column });
+        setAtRest({ redact });
         const { kit, make } = code;
         const pass = await make({ scanCode: PLANTED });
         expect(pass.scanCode).toMatch(/^[A-Z2-7]{26}$/);
@@ -47,14 +47,14 @@ describe('a caller-chosen scan code, switches off and on', () => {
       });
 
       it('is ignored in a connector field mapped to scanCode', async () => {
-        setAtRest({ column });
+        setAtRest({ redact });
         const { kit } = code;
         const mapped = applyMapping(
           { memberName: { from: 'name' }, scanCode: { from: 'code' } },
           { name: 'Synced', code: PLANTED },
         );
         const connectionId = kit.fx.ids.id();
-        const externalRef = `sync-ref-planted-${column}`;
+        const externalRef = `sync-ref-planted-${redact}`;
         await run(
           kit.env.DB,
           `INSERT INTO connections (id, org_id, connector_type, name, generation, created_at, updated_at)
@@ -96,7 +96,7 @@ describe('a caller-chosen scan code, switches off and on', () => {
       });
 
       it('is refused in a bulk import column mapped to scanCode', async () => {
-        setAtRest({ column });
+        setAtRest({ redact });
         const h = imports;
         const csv = `Name,Points,Email,Id,Code\nAda,1,ada@example.test,r1,${PLANTED}\n`;
         await expect(
@@ -109,7 +109,7 @@ describe('a caller-chosen scan code, switches off and on', () => {
       });
 
       it('is ignored in a credential transfer request carrying a scanCode', async () => {
-        setAtRest({ column });
+        setAtRest({ redact });
         const { kit } = code;
         const pass = await kit.pass();
         const expected = await getHolderPass(kit.env.DB, pass.id, null);

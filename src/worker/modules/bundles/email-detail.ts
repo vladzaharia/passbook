@@ -9,7 +9,7 @@ interface DetailPass {
   orgId: string;
   version: number;
   displayTitle: string | null;
-  scanCode: string | null;
+  scanCodeDigest: string | null;
 }
 
 /**

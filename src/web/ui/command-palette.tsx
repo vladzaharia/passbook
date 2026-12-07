@@ -13,6 +13,7 @@ import {
 import { ActiveIndicator } from './active-indicator.tsx';
 import { Buddy } from './art/buddy.tsx';
 import { Kbd } from './kbd.tsx';
+import { LessonHost } from './lesson/host.ts';
 import { DialogOverlay, restoreOpener, useOpener } from './overlay.tsx';
 
 export interface CommandItem {
@@ -272,6 +273,7 @@ export function CommandPalette({
               {hint ? <span className="ml-auto">{hint}</span> : null}
             </div>
           </Command>
+          <LessonHost />
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

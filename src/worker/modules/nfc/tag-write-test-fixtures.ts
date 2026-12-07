@@ -123,7 +123,12 @@ export async function writeKit() {
   const abort = (s: Scanner, id: string) =>
     f.kit.post(s.headers, `/tags/writes/${id}/abort`, { reason: 'cancelled' });
   /** A write job on `s` for `passId` made by a person holding `role` (the creator's rights, not the device staff's). */
-  const personJob = async (s: Scanner, passId: string, role: 'manager' | 'pass_operator') => {
+  const personJob = async (
+    s: Scanner,
+    passId: string,
+    role: 'manager' | 'pass_operator',
+    kind: 'write' | 'spares' = 'write',
+  ) => {
     const live = await first<{ id: string }>(
       db(),
       "SELECT id FROM nfc_tag_jobs WHERE scanner_id = ? AND state IN ('pending', 'active')",
@@ -172,10 +177,11 @@ export async function writeKit() {
       db(),
       `INSERT INTO nfc_tag_jobs (id, org_id, mode, kind, state, scanner_id, created_by_type, created_by_id,
        created_by_name, creator_epoch, pass_id, binding, lock, target_count, created_at)
-     VALUES (?, ?, 'live', 'write', 'pending', ?, 'user', ?, 'Sam', ?, ?, 'pass', 'password', 1, ?)`,
+     VALUES (?, ?, 'live', ?, 'pending', ?, 'user', ?, 'Sam', ?, ?, ?, 'password', ?, ?)`,
       [
         id,
         org.id,
+        kind,
         s.id,
         userId,
         JSON.stringify({
@@ -187,7 +193,9 @@ export async function writeKit() {
           orgAccessRevision: o?.access_revision ?? 1,
           userAccessRevision: u?.access_revision ?? 0,
         }),
-        passId,
+        kind === 'write' ? passId : null,
+        kind === 'write' ? 'pass' : null,
+        kind === 'write' ? 1 : 5,
         now,
       ],
     );

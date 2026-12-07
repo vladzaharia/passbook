@@ -9,7 +9,8 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import type { PrintPageModel } from './page.ts';
 import type { SceneDrawing } from './pdf-scene-code.ts';
-import { type SpecSheet, specDesignOf } from './pdf-spec.ts';
+import { specDesignOf } from './pdf-spec-design.ts';
+import type { SpecSheet } from './pdf-spec-input.ts';
 import { sampleCodeRefusal } from './pdf-spec-sample.ts';
 import { specScene } from './pdf-spec-scene.ts';
 import { logSpecFallback, specSheetFor } from './pdf-spec-sheet.ts';
@@ -42,7 +43,7 @@ export async function pageScene(
       ...(files.photo ? { photo: present } : {}),
       print: Object.fromEntries(Object.keys(files.print ?? {}).map((s) => [s, present])),
     });
-    const sample = preview ? undefined : sampleCodeRefusal(pass, full.code);
+    const sample = preview ? undefined : sampleCodeRefusal(full);
     if (sample) return refuse(sample);
     const made = specScene(pass, full, spec, zone);
     return 'refused' in made ? refuse(made.refused) : made.scene;

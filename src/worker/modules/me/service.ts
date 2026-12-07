@@ -110,7 +110,7 @@ async function toPass(
   const stored = parsePassJson(ctx, row) as StoredPassJson;
   const passJson = (await holderViewJson(
     ctx,
-    { id: row.id, orgId: row.org_id, scanCode: row.scan_code },
+    { id: row.id, orgId: row.org_id, scanCodeDigest: row.scan_code },
     stored,
     row.rolling === 1,
   ).catch((error: unknown) => {

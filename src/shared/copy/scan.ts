@@ -1,5 +1,6 @@
 import type { ScanReason } from '../contracts/scan.ts';
 import { QUAD_COPY } from './quad.ts';
+import { ACCEPTED_CODES_REFUSAL } from './accepted-codes.ts';
 import { BADGE_REASON_COPY } from './scan-badges.ts';
 import { CUSTOMER_COPY } from './scan-customer.ts';
 import { SESSION_ENDED_COPY, TRY_AGAIN_COPY } from './scan-ended.ts';
@@ -34,6 +35,7 @@ export interface ScanLine {
 export const SCAN_REASON_COPY: Record<ScanReason | ClientScanReason, ScanLine> = {
   not_found: { headline: 'Not found', sub: "This code isn't a pass here." },
   ...BADGE_REASON_COPY,
+  code_not_accepted: ACCEPTED_CODES_REFUSAL.codeNotAccepted,
   code_replaced: { headline: 'Replaced code', sub: 'Check ID.' },
   ambiguous: { headline: 'More than one match', sub: 'Enter the code or name.' },
   test_pass: {
@@ -130,6 +132,7 @@ export const TYPED_NUMBER_FLAG = 'Typed number';
 
 /** Refusal sub-lines for a reason whose plan has nothing to say. They never ride a grant. */
 export const SCAN_REASON_VARIANTS = {
+  code_not_accepted: { noKind: ACCEPTED_CODES_REFUSAL.codeNotAccepted.subNoKind },
   outside_hours: { noHours: '{plan} has no hours this week. Ask a manager.' },
   zone_not_included: { noZone: '{plan} opens no zone here. Ask a manager.' },
   needs_approval: {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import type { ScanApi } from '../api/scan-api.ts';
+import { serverNow } from '../api/server-clock.ts';
 import type { Hub } from '../operator/floor/use-hub.ts';
 import { scanId } from '../platform/id.ts';
 import type { RedeemResult } from './auto-redeem.ts';
@@ -18,20 +19,22 @@ export interface UseHelpOptions {
   onRedeemed?(id: string, result: RedeemResult): void;
 }
 
+export interface UseHelp {
+  store: HelpStore;
+  snapshot: ReturnType<HelpStore['getSnapshot']>;
+}
+
 /**
  * The help requests of this device (SDA §12): the hub doorbell, a poll while the hub is away, and
  * auto-redeem of an approved request. Reuses the operator's one hub socket; opens no second one.
  */
-export function useHelp(o: UseHelpOptions): {
-  store: HelpStore;
-  snapshot: ReturnType<HelpStore['getSnapshot']>;
-} {
+export function useHelp(o: UseHelpOptions): UseHelp {
   const handlers = useRef(o);
   handlers.current = o;
   const storeRef = useRef<HelpStore | null>(null);
   storeRef.current ??= createHelpStore({
     api: o.api,
-    now: () => Date.now(),
+    now: serverNow,
     newKey: scanId,
     onRing: (ring) => handlers.current.onRing?.(ring),
     onRedeemed: (id, result) => handlers.current.onRedeemed?.(id, result),
@@ -61,6 +64,8 @@ export function useHelp(o: UseHelpOptions): {
         if (nudge.kind === 'helpRing' && handlers.current.responder)
           void store.doorbell(nudge.id, nudge.level, ac.signal);
         else if (nudge.kind === 'helpState') void store.stateChanged(nudge.id, ac.signal);
+        else if (nudge.kind === 'helpNote') void store.stateChanged(nudge.id, ac.signal);
+        else if (nudge.kind === 'approval') void store.refreshReceipts(ac.signal);
       },
     });
     window.addEventListener('online', read);
@@ -89,6 +94,8 @@ export function useHelp(o: UseHelpOptions): {
       clearTimeout(timer);
     };
   }, [enabled, store]);
+
+  useEffect(() => () => store.dispose(), [store]);
 
   return { store, snapshot };
 }

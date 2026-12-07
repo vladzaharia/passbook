@@ -1034,6 +1034,10 @@
         403,
         409
       ],
+      "primary": [
+        403,
+        409
+      ],
       "modules": [
         "scan"
       ]
@@ -3388,6 +3392,42 @@
       ]
     },
     {
+      "code": "IDENTIFY_DEVICE",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "IDENTIFY_KEY_REUSED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "IDENTIFY_NOT_ALLOWED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "IDENTIFY_ORIGIN",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "IDENTITY_ALREADY_PROVISIONED",
       "statuses": [
         409
@@ -5089,6 +5129,15 @@
       ]
     },
     {
+      "code": "LESSON_CONTEXT_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "tours"
+      ]
+    },
+    {
       "code": "LEVEL_TOO_LOW",
       "statuses": [
         403
@@ -5429,6 +5478,15 @@
       "code": "NOTE_CAP",
       "statuses": [
         409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "NOTE_DEVICE",
+      "statuses": [
+        403
       ],
       "modules": [
         "scan"
@@ -6583,12 +6641,48 @@
       ]
     },
     {
+      "code": "PRACTICE_LESSON_NOT_STAMPED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "rehearsal"
+      ]
+    },
+    {
+      "code": "PRACTICE_LIVE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "rehearsal"
+      ]
+    },
+    {
       "code": "PRACTICE_MANAGER_UNAVAILABLE",
       "statuses": [
         409
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "PRACTICE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "rehearsal"
+      ]
+    },
+    {
+      "code": "PRACTICE_PIECE_UNKNOWN",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "rehearsal"
       ]
     },
     {
@@ -6625,6 +6719,24 @@
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "PRACTICE_TEST_ONLY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "rehearsal"
+      ]
+    },
+    {
+      "code": "PRACTICE_TOO_OLD",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "rehearsal"
       ]
     },
     {
@@ -6911,6 +7023,24 @@
     },
     {
       "code": "PROVISION_SLUG_TAKEN",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "PROVISION_STAFF_FULL",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "PROVISION_STAFF_UNAVAILABLE",
       "statuses": [
         409
       ],
@@ -8604,6 +8734,15 @@
       ]
     },
     {
+      "code": "SCREEN_ACT_NOT_ALLOWED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "SCREEN_NETWORK",
       "statuses": [
         403
@@ -9321,6 +9460,15 @@
     },
     {
       "code": "TAG_MISMATCH",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_NOT_ACCEPTED",
       "statuses": [
         409
       ],

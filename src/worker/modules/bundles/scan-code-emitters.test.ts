@@ -15,9 +15,9 @@ beforeAll(async () => {
 });
 afterEach(() => setAtRest());
 
-describe.each(AT_REST_STATES)('the bundle mail details, $name', ({ column, redact }) => {
+describe.each(AT_REST_STATES)('the bundle mail details, $name', ({ redact }) => {
   const made = async () => {
-    setAtRest({ column, redact });
+    setAtRest({ redact });
     const { id } = await make();
     return { id, code: await tools.realCode(id) };
   };
@@ -40,12 +40,12 @@ describe.each(AT_REST_STATES)('the bundle mail details, $name', ({ column, redac
 
 describe('a mismatched seal', () => {
   it('answers SCAN_CODE_SEAL_MISSING for a rolling pass, never the placeholder', async () => {
-    setAtRest({ column: true, redact: true });
+    setAtRest({ redact: true });
     const { id } = await make();
     await startRolling(kit, await tools.passOf(id));
     const pass = await tools.passOf(id);
     await expect(
-      passDetails(kit.ctx, [{ ...pass, scanCode: 'sha256:other' }]),
+      passDetails(kit.ctx, [{ ...pass, scanCodeDigest: 'sha256:other' }]),
     ).rejects.toMatchObject({ code: 'SCAN_CODE_SEAL_MISSING', status: 503 });
   });
 });

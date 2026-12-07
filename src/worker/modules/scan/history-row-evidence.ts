@@ -121,7 +121,7 @@ export function privateValues(
   }
 }
 
-function manifestOf(
+export function manifestOf(
   cache: ManifestCache,
   org: string,
   template: string | null,

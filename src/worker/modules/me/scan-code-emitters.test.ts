@@ -22,9 +22,9 @@ const own = (id: string, userId: string) =>
     await run(kit.env.DB, 'UPDATE passes SET owner_user_id = ? WHERE id = ?', [userId, id]);
   });
 
-describe.each(AT_REST_STATES)('the holder pass, $name', ({ column, redact }) => {
+describe.each(AT_REST_STATES)('the holder pass, $name', ({ redact }) => {
   const owned = async () => {
-    setAtRest({ column, redact });
+    setAtRest({ redact });
     const user = await makeUser(kit.fx);
     const { id } = await make();
     await own(id, user.id);
@@ -55,7 +55,7 @@ describe.each(AT_REST_STATES)('the holder pass, $name', ({ column, redact }) => 
 
 describe('a null column with the placeholder stored', () => {
   it('withholds that pass barcode only, and the list still answers', async () => {
-    setAtRest({ column: true, redact: true });
+    setAtRest({ redact: true });
     const user = await makeUser(kit.fx);
     const bad = (await make()).id;
     const good = (await make()).id;

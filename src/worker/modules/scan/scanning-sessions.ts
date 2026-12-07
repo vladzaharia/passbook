@@ -2,7 +2,7 @@ import type { z } from 'zod';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import {
   type CreateScanningSessionSchema,
-  ScanningSessionSettingsSchema,
+  ScanningSessionSettingsReadSchema,
 } from '../../../shared/contracts/scanning-sessions.ts';
 import type { UpdateScanningSessionSchema } from '../../../shared/contracts/scanning-sessions-lifecycle.ts';
 import { rowIs } from '../../platform/authority-checks.ts';
@@ -12,6 +12,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { tenantScanRole } from './actor.ts';
 import { admitsJson } from './admits.ts';
+import { ringCancelledJobs, TAG_JOB_TABLE } from './device-job-cancel.ts';
 import { sessionDeviceViews } from './device-view.ts';
 import { kickScreen } from './live.ts';
 import { savedOfflineSettings } from './offline-policy.ts';
@@ -20,6 +21,7 @@ import {
   adminGrant,
   audited,
   eventsOpen,
+  SCAN_ADMIN_TABLES,
   scannerEpoch,
   scopeTemplatesUsable,
   sessionEpoch,
@@ -185,7 +187,7 @@ export async function applyScanningSessionUpdate(
     : (await sessionZoneIds(ctx.env.DB, row.org_id, id)).length;
   const settings = settingsChanged
     ? savedOfflineSettings(
-        ScanningSessionSettingsSchema.parse({
+        ScanningSessionSettingsReadSchema.parse({
           ...storedCustomer(row.settings),
           ...previousSettings,
           ...input.settings,
@@ -236,6 +238,7 @@ export async function applyScanningSessionUpdate(
     ],
     SESSION_CODES,
     id,
+    [...SCAN_ADMIN_TABLES, TAG_JOB_TABLE],
   );
   const timing = timingPatch(row, input, now);
   addScanningSessionUpdate(
@@ -255,15 +258,16 @@ export async function applyScanningSessionUpdate(
     now,
   );
   if (input.zoneIds) addSessionZones(g, id, input.zoneIds, true);
-  if (input.removeDevices)
-    addDeviceRevokes(
-      g,
-      ctx,
-      row.org_id,
-      actorId,
-      authority,
-      devices.filter((d) => d.revoked_at === null).map((d) => d.scanner_id),
-    );
+  const cancelled = input.removeDevices
+    ? await addDeviceRevokes(
+        g,
+        ctx,
+        row.org_id,
+        actorId,
+        authority,
+        devices.filter((d) => d.revoked_at === null).map((d) => d.scanner_id),
+      )
+    : [];
   addSessionPropagation(
     g,
     next,
@@ -299,6 +303,7 @@ export async function applyScanningSessionUpdate(
       );
     throw error;
   }
+  await ringCancelledJobs(ctx, cancelled);
   await Promise.all(devices.map((d) => kickScreen(ctx, row.org_id, row.mode, d.scanner_id)));
   return row;
 }

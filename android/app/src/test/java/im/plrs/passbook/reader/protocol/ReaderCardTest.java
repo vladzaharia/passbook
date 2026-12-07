@@ -184,14 +184,14 @@ public final class ReaderCardTest {
         rig.card.poll(true);
         rig.send("a1", "9071000000");
         assertTrue("program frames are refused under read", rig.out.lastRefused);
+        assertFalse("a refusal ends a read session", rig.card.open());
+        rig.card.poll(false);
         rig.arm(Intent.PROGRAM);
-        rig.send("a1b", "9071000000");
-        assertTrue("an arm no verified hold backs is read", rig.out.lastRefused);
-        rig.card.checkHold("s1");
+        rig.card.poll(true);
         rig.send("a2", "9071000000");
         assertFalse(rig.out.lastRefused);
-        assertEquals(List.of("FFCA000000", "FFCA000000", "9071000000"), rig.slot.sent);
-        rig.card.done("s1");
+        assertEquals("9071000000", rig.slot.sent.get(rig.slot.sent.size() - 1));
+        rig.card.done("s2");
         assertEquals(Intent.READ, rig.arms.intent(READER, rig.mono));
     }
 

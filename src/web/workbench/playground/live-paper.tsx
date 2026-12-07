@@ -28,7 +28,7 @@ const DesignFailed = lazy(() =>
 
 const SAMPLE_CODE = DEMO_PRINT_CODE;
 const NO_SECRETS = {
-  scanCode: '',
+  scanCodeDigest: null,
   serial: '',
   authToken: '',
   downloadToken: '',

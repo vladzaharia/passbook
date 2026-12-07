@@ -7,7 +7,7 @@ import type { ScanActor } from './actor.ts';
 import { archivePracticePasses, resetDeviceKit, syncDeviceKit } from './practice-device.ts';
 import { practicePrintCodes } from './practice-kit.ts';
 import { headers, liveSession, staffMember, sync } from './practice-test-fixtures.ts';
-import { byScanCodeStmt } from './repo-lookup.ts';
+import { byScanCodeStmt } from './repo-lookup-code.ts';
 import {
   kit,
   request,

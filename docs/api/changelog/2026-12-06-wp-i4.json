@@ -1,0 +1,157 @@
+{
+  "date": "2026-12-06",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/scan/staff 200|0.counts.identified: field added",
+      "class": "additive",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200|0.counts.identified: field added",
+      "note": "Look ups counted today."
+    },
+    {
+      "key": "GET /api/v1/scan/session 200.counts.identified: field added",
+      "class": "additive",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.counts.identified: field added",
+      "note": "Look ups counted today."
+    },
+    {
+      "key": "GET /api/v1/scan/stats 200.identified: field added",
+      "class": "additive",
+      "operationId": "scan.getScanStats",
+      "op": "GET /api/v1/scan/stats",
+      "change": "200.identified: field added",
+      "note": "Look ups counted today."
+    },
+    {
+      "key": "GET /api/v1/scans/identifies/{id} new operation",
+      "class": "additive",
+      "operationId": "scans.getScansIdentifiesById",
+      "op": "GET /api/v1/scans/identifies/{id}",
+      "change": "new operation",
+      "note": "Look up record: who looked up which pass, where, and any check-in it led to."
+    },
+    {
+      "key": "POST /api/v1/scan/actions 200.counts.identified: field added",
+      "class": "additive",
+      "operationId": "scan.postScanActions",
+      "op": "POST /api/v1/scan/actions",
+      "change": "200.counts.identified: field added",
+      "note": "Look ups counted today."
+    },
+    {
+      "key": "POST /api/v1/scan/batch 200.items[].outcome.counts.identified: field added",
+      "class": "additive",
+      "operationId": "scan.postScanBatch",
+      "op": "POST /api/v1/scan/batch",
+      "change": "200.items[].outcome.counts.identified: field added",
+      "note": "Look ups counted today."
+    },
+    {
+      "key": "POST /api/v1/scan/mark-out 200.counts.identified: field added",
+      "class": "additive",
+      "operationId": "scan.postScanMarkOut",
+      "op": "POST /api/v1/scan/mark-out",
+      "change": "200.counts.identified: field added",
+      "note": "Look ups counted today."
+    },
+    {
+      "key": "POST /api/v1/scan/overrides 200.counts.identified: field added",
+      "class": "additive",
+      "operationId": "scan.postScanOverrides",
+      "op": "POST /api/v1/scan/overrides",
+      "change": "200.counts.identified: field added",
+      "note": "Look ups counted today."
+    },
+    {
+      "key": "POST /api/v1/scan/pair 200.counts.identified: field added",
+      "class": "additive",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.counts.identified: field added",
+      "note": "Look ups counted today."
+    },
+    {
+      "key": "POST /api/v1/scan/resolve 200.counts.identified: field added",
+      "class": "additive",
+      "operationId": "scan.postScanResolve",
+      "op": "POST /api/v1/scan/resolve",
+      "change": "200.counts.identified: field added",
+      "note": "Look ups counted today."
+    },
+    {
+      "key": "POST /api/v1/scan/scans/{scanId}/undo 200.counts.identified: field added",
+      "class": "additive",
+      "operationId": "scan.postScanScansByScanIdUndo",
+      "op": "POST /api/v1/scan/scans/{scanId}/undo",
+      "change": "200.counts.identified: field added",
+      "note": "Look ups counted today."
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200|0.counts.identified: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200|0.counts.identified: field added",
+      "note": "Look ups counted today."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200|0.counts.identified: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200|0.counts.identified: field added",
+      "note": "Look ups counted today."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200|0.counts.identified: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200|0.counts.identified: field added",
+      "note": "Look ups counted today."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/extend 200.counts.identified: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffExtend",
+      "op": "POST /api/v1/scan/staff/extend",
+      "change": "200.counts.identified: field added",
+      "note": "Look ups counted today."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/pin 200.session.counts.identified: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.counts.identified: field added",
+      "note": "Look ups counted today."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/step-up 200.counts.identified: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffStepUp",
+      "op": "POST /api/v1/scan/staff/step-up",
+      "change": "200.counts.identified: field added",
+      "note": "Look ups counted today."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/join-staff 200.counts.identified: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsJoinStaff",
+      "op": "POST /api/v1/scanning-sessions/join-staff",
+      "change": "200.counts.identified: field added",
+      "note": "Look ups counted today."
+    },
+    {
+      "key": "POST /api/v1/scans/{id}/undo 200.counts.identified: field added",
+      "class": "additive",
+      "operationId": "scans.postScansByIdUndo",
+      "op": "POST /api/v1/scans/{id}/undo",
+      "change": "200.counts.identified: field added",
+      "note": "Look ups counted today."
+    }
+  ]
+}

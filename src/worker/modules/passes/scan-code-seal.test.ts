@@ -12,24 +12,26 @@ describe('scan code seal', async () => {
 
   it('opens to the sealed code when the column holds its digest', async () => {
     const seal = await sealScanCode(env, CODE, 'p1', 'o1');
-    expect(await revealScanCode(env, { id: 'p1', orgId: 'o1', scanCode: await digest }, seal)).toBe(
-      CODE,
-    );
+    expect(
+      await revealScanCode(env, { id: 'p1', orgId: 'o1', scanCodeDigest: await digest }, seal),
+    ).toBe(CODE);
   });
 
   it('opens to the sealed code when the column holds the code', async () => {
     const seal = await sealScanCode(env, CODE, 'p1', 'o1');
-    expect(await revealScanCode(env, { id: 'p1', orgId: 'o1', scanCode: CODE }, seal)).toBe(CODE);
+    expect(await revealScanCode(env, { id: 'p1', orgId: 'o1', scanCodeDigest: CODE }, seal)).toBe(
+      CODE,
+    );
   });
 
   it('fails closed for another pass or org', async () => {
     const seal = await sealScanCode(env, CODE, 'p1', 'o1');
     const column = await digest;
     await expect(
-      revealScanCode(env, { id: 'p2', orgId: 'o1', scanCode: column }, seal),
+      revealScanCode(env, { id: 'p2', orgId: 'o1', scanCodeDigest: column }, seal),
     ).rejects.toMatchObject({ code: 'SCAN_CODE_SEAL_MISSING', status: 503 });
     await expect(
-      revealScanCode(env, { id: 'p1', orgId: 'o2', scanCode: column }, seal),
+      revealScanCode(env, { id: 'p1', orgId: 'o2', scanCodeDigest: column }, seal),
     ).rejects.toMatchObject({ code: 'SCAN_CODE_SEAL_MISSING' });
   });
 
@@ -37,21 +39,29 @@ describe('scan code seal', async () => {
     const seal = await sealScanCode(env, CODE, 'p1', 'o1');
     const other = await sha256Hex('ZYXWVUTSRQPONMLKJIHGFEDCBA');
     await expect(
-      revealScanCode(env, { id: 'p1', orgId: 'o1', scanCode: other }, seal),
+      revealScanCode(env, { id: 'p1', orgId: 'o1', scanCodeDigest: other }, seal),
     ).rejects.toMatchObject({ code: 'SCAN_CODE_SEAL_MISSING' });
     await expect(
-      revealScanCode(env, { id: 'p1', orgId: 'o1', scanCode: 'ZYXWVUTSRQPONMLKJIHGFEDCBA' }, seal),
+      revealScanCode(
+        env,
+        { id: 'p1', orgId: 'o1', scanCodeDigest: 'ZYXWVUTSRQPONMLKJIHGFEDCBA' },
+        seal,
+      ),
     ).rejects.toMatchObject({ code: 'SCAN_CODE_SEAL_MISSING' });
   });
 
   it('fails closed for a digest column with no seal', async () => {
     await expect(
-      revealScanCode(env, { id: 'p1', orgId: 'o1', scanCode: await digest }, null),
+      revealScanCode(env, { id: 'p1', orgId: 'o1', scanCodeDigest: await digest }, null),
     ).rejects.toMatchObject({ code: 'SCAN_CODE_SEAL_MISSING', status: 503 });
   });
 
   it('reads the column when it holds the code and there is no seal', async () => {
-    expect(await revealScanCode(env, { id: 'p1', orgId: 'o1', scanCode: CODE }, null)).toBe(CODE);
-    expect(await revealScanCode(env, { id: 'p1', orgId: 'o1', scanCode: null }, null)).toBeNull();
+    expect(await revealScanCode(env, { id: 'p1', orgId: 'o1', scanCodeDigest: CODE }, null)).toBe(
+      CODE,
+    );
+    expect(
+      await revealScanCode(env, { id: 'p1', orgId: 'o1', scanCodeDigest: null }, null),
+    ).toBeNull();
   });
 });

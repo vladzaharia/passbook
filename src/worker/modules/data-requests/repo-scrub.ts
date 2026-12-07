@@ -127,6 +127,12 @@ export function passStatements(
     one('DELETE FROM connection_field_locks WHERE org_id = ? AND pass_id = ?', orgId, passId),
     one('DELETE FROM scan_offline_reads WHERE org_id = ? AND pass_id = ?', orgId, passId),
     one(
+      'DELETE FROM scan_help_notes WHERE org_id = ? AND request_id IN (SELECT id FROM scan_help_requests WHERE org_id = ? AND pass_id = ?)',
+      orgId,
+      orgId,
+      passId,
+    ),
+    one(
       'UPDATE scan_help_requests SET pass_id = NULL WHERE org_id = ? AND pass_id = ?',
       orgId,
       passId,

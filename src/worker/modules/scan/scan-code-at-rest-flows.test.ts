@@ -16,8 +16,8 @@ import { passSecretSpellings } from './projection-privacy.ts';
 import { tagScanFixture } from './tags-scan-test-fixtures.ts';
 
 const STATES = [
-  ['switches off', { column: false, redact: false }],
-  ['switches on', { column: true, redact: true }],
+  ['redact off', { redact: false }],
+  ['switches on', { redact: true }],
 ] as const;
 
 const display = createDisplayFixture();
@@ -99,7 +99,10 @@ describe.each(STATES)('scanner flows with %s', (_name, state) => {
             panels: [
               {
                 id: 'p',
-                rows: [{ id: 'r', type: 'field', label: 'Ref', value: '{{fields.ref}}' }],
+                rows: [
+                  { id: 'r', type: 'field', label: 'Ref', value: '{{fields.ref}}' },
+                  { id: 'k', type: 'field', label: 'Tag', value: '{{fields.tag}}' },
+                ],
               },
             ],
           } as never,
@@ -110,6 +113,7 @@ describe.each(STATES)('scanner flows with %s', (_name, state) => {
               ...base.generic,
               backFields: [
                 { key: 'ref', label: 'Ref', value: '' },
+                { key: 'tag', label: 'Tag', value: 'visible' },
                 { key: 'bal', label: 'Balance', value: '' },
               ],
             },
@@ -130,7 +134,13 @@ describe.each(STATES)('scanner flows with %s', (_name, state) => {
       for (let i = 0; i < 2; i++) {
         const result = await out(await act(door.headers, input, { actionId: 'add' }));
         expect(result).toMatchObject({ kind: 'ok', value: { input: 'balance' } });
-        expect(result.display).toBeTruthy();
+        // The Tag row proves the bound fields render; the Ref row carries the code and is scrubbed.
+        const rows = (result.display?.panels ?? []).flatMap((panel) => panel.rows);
+        expect(rows.find((row) => row.id === 'k')).toMatchObject({
+          label: 'Tag',
+          value: 'visible',
+        });
+        expect(JSON.stringify(rows.find((row) => row.id === 'r') ?? {})).not.toContain(code);
         const text = JSON.stringify(result);
         expect(text).not.toContain(SCAN_CODE_SENTINEL);
         expect(text).not.toContain(await sha256Hex(code));
@@ -143,7 +153,6 @@ describe.each(STATES)('scanner flows with %s', (_name, state) => {
     setAtRest(state);
     const found = display.fixture();
     const digest = `d${'0'.repeat(63)}`;
-    found.pass.scanCode = state.column ? digest : SCAN_CODE;
     const json = found.passJson as unknown as {
       barcodes: { message: string }[];
       generic: { backFields: { key: string; value: unknown }[] };
@@ -155,14 +164,14 @@ describe.each(STATES)('scanner flows with %s', (_name, state) => {
       const text = JSON.stringify([scopeOf(ctx, input, found), buildDisplay(ctx, input)]);
       expect(text).not.toContain(SCAN_CODE_SENTINEL);
       expect(text).not.toContain(digest);
-      if (!state.column) expect(text).not.toContain(SCAN_CODE);
+      expect(text).not.toContain(SCAN_CODE);
     }
   });
 
   it('lists the placeholder and the column value among the pass secrets', () => {
     setAtRest(state);
     const found = display.fixture();
-    found.pass.scanCode = 'column-value';
+    found.pass.scanCodeDigest = 'column-value';
     const spellings = passSecretSpellings(found);
     expect(spellings).toContain(SCAN_CODE_SENTINEL);
     expect(spellings).toContain('column-value');

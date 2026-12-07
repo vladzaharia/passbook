@@ -27,7 +27,8 @@ import {
 import { settleActFailure } from './act-failure.ts';
 import { FastClaimDenied, GRANT_DENIED } from './act-fast-denial.ts';
 import { readInitial } from './act-initial-reads.ts';
-import { overrideEvidenceStmt } from './act-override.ts';
+import { boundOrigin, readOrigin } from './act-origin.ts';
+import { overrideEvidenceStmt, StaleScanAuthority } from './act-override.ts';
 import { planSpecReads } from './act-spec-reads.ts';
 import { staleActorRefusal } from './act-stale-refusal.ts';
 import { recordTagStop } from './act-tag-stop.ts';
@@ -96,10 +97,12 @@ async function actOnce(
   // Once the read or the claim grant held, a later refusal is a real race, not a stale guard cache.
   let held = false;
   try {
-    const [hash, derived] = await Promise.all([
+    const [hash, derived, originRow] = await Promise.all([
       requestHashOf(request, tag?.ref),
       credentialTombstoneRefsForInput(ctx, actor.orgId, actor.mode, request.input, true, 'defer'),
+      readOrigin(ctx, actor, request),
     ]);
+    const identified = boundOrigin(ctx, actor, request, originRow);
     const captured = captureCredentialTombstoneSnapshot(derived);
     credentials = captured;
     // A device with no role or an invalid scope accepts nothing; the rest of the actor is read now.
@@ -113,7 +116,7 @@ async function actOnce(
     // The actor as the guard saw it: a tag refusal is recorded without the tag the read chose.
     const unchosen = actor;
     let undoWindow = 0;
-    if (fast) req = { ...request, input: direct };
+    if (fast) req = { ...request, input: direct, identified };
     else {
       initial = await readInitial(ctx, actor, request, captured, tag);
       const settings = initial[1];
@@ -146,8 +149,8 @@ async function actOnce(
             ? unknownOutcome(captured)
             : await recordTagStop(ctx, actor, request, hash, captured, chosen);
         actor = chosen.actor;
-        req = { ...request, input: chosen.input };
-      } else req = { ...request, input: request.input };
+        req = { ...request, input: chosen.input, identified };
+      } else req = { ...request, input: request.input, identified };
     }
     actor = { ...actor, credentialKeysetCommitment: captured.credentialKeysetCommitment };
     if (!credentialInputValid(req.input, captured)) return unknownOutcome(captured);

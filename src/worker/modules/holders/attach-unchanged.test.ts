@@ -39,7 +39,7 @@ describe('verified attach of a pass whose credential cannot change', () => {
       linkGeneration: pass.linkGeneration,
       downloadToken: pass.downloadToken,
       serial: pass.serial,
-      scanCode: pass.scanCode,
+      scanCodeDigest: pass.scanCodeDigest,
       authToken: pass.authToken,
       version: pass.version,
     });

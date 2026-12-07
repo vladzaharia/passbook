@@ -53,7 +53,6 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   // The mark a new scan code needs (0099); written with the pass update, in the publish grant.
   scan_code_rotations: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   pass_rolling: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
-  // The sealed copy of a pass's scan code; written with the pass row (create) or the rotation's update.
   pass_scan_code_seals: { org: 'org_id', mode: 'mode', pass: 'pass_id', conflict: ['pass_id'] },
   // The QuadCode row of a pass or print: written with the create, rotation, print mint and void, and the backfill job.
   pass_quad_codes: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
@@ -97,7 +96,11 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   scans: { org: 'org_id', mode: 'mode', conflict: ['actor_key', 'idempotency_key'] },
   scan_gates: { org: 'org_id', mode: 'mode', conflict: ['pass_id', 'action_id', 'scope'] },
   // Identify ledger (0559): read-only lookups; a check-in made from one stamps `scans.identify_id` and sets `used_scan_id`.
-  scan_identifies: { org: 'org_id', mode: 'mode', conflict: ['actor_key', 'idempotency_key'] },
+  scan_identifies: {
+    org: 'org_id',
+    mode: 'mode',
+    conflict: ['org_id', 'mode', 'actor_key', 'idempotency_key'],
+  },
   // `mode` from 0074: the pass decides it (insert triggers). No holder writes, so no `pass` pin.
   scan_presence: { org: 'org_id', mode: 'mode', conflict: ['pass_id', 'scope'] },
   scan_staff: { org: 'org_id' },

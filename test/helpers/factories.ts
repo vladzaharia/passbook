@@ -24,6 +24,7 @@ import { ConflictError } from '../../src/worker/platform/errors.ts';
 import { createIds, type Ids, sha256Hex } from '../../src/worker/platform/ids.ts';
 import { nullLogger } from '../../src/worker/platform/log.ts';
 import { createServiceContext } from '../../src/worker/platform/service-context.ts';
+import { stageLegacyScanCode } from './legacy-scan-code.ts';
 import { fixtureToken } from './tokens.ts';
 import { withoutTrigger } from './triggers.ts';
 
@@ -346,7 +347,7 @@ const canonicalOf = async (code: string) => {
     return false;
   }
 };
-const columnOf = async (code: string) => ((await canonicalOf(code)) ? scanCodeDigest(code) : code);
+const columnOf = async (code: string) => ((await canonicalOf(code)) ? scanCodeDigest(code) : null);
 
 /** Inserts a pass through SQL (the passes repo replaces this once it exists). */
 export async function makePass(
@@ -369,6 +370,7 @@ export async function makePass(
     personalization?: object;
     /** False when the template version is already stored (a synced baked one) and must not be compared. */
     persist?: boolean;
+    createdBy?: string | null;
   },
 ): Promise<PassRow> {
   await ensurePlatformIdentity(f.env, f.clock.now(), nullLogger);
@@ -395,8 +397,8 @@ export async function makePass(
     f.env.DB,
     `INSERT INTO passes (id, org_id, identity_id, serial, template_id, template_version, auth_token, download_token,
        web_service_url, personalization, holder_email, owner_user_id, mode, scan_code,
-       object_key, modified_at, created_at, pending_cause)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'create')`,
+       object_key, modified_at, created_at, created_by, pending_cause)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'create')`,
     [
       row.id,
       row.orgId,
@@ -415,10 +417,17 @@ export async function makePass(
       row.objectKey,
       now,
       now,
+      options.createdBy ?? null,
     ],
   );
   await link.seal();
   await auth.seal();
+  if (options.scanCode && !(await canonicalOf(options.scanCode))) {
+    await stageLegacyScanCode(f.env.DB, 'UPDATE passes SET scan_code = ? WHERE id = ?', [
+      options.scanCode,
+      id,
+    ]);
+  }
   if (options.scanCode && (await canonicalOf(options.scanCode))) {
     const { envelope } = await sealScanCode(
       f.env,

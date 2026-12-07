@@ -153,6 +153,10 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   scan_overrides: 'short-lived single-use override grants: the decision is in the audit log',
   scan_help_requests:
     'short-lived approval and help requests: the decision is in the audit log, the scan in scans',
+  scan_help_notes:
+    'staff notes on short-lived help requests, removed with them: the decision is in the audit log',
+  pass_guest_codes:
+    'digests of short-lived guest codes: the pass and its expiry are in the archive',
   scan_kiosk_handoffs: 'single-use hashed pass hand-off links that expire within minutes',
   kiosk_walk_in_checks:
     'kiosk walk-in check bookkeeping: ids, counts and a close reason; the scans are in the archive',

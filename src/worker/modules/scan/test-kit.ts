@@ -54,7 +54,6 @@ export interface ScanKit extends Kit {
       passStyle?: Record<string, unknown>;
       assets?: Record<string, Uint8Array>;
       releaseModes?: readonly ('live' | 'test')[];
-      /** The barcode message binding; the scan code by default. */
       barcode?: string;
       paper?: Record<string, unknown>;
       /** Extra bindings after the base ones. */
@@ -78,6 +77,7 @@ export interface ScanKit extends Kit {
   post(headers: Hdrs, path: string, body: unknown, ec?: ExecutionContext): Promise<Response>;
   get(headers: Record<string, string>, path: string): Promise<Response>;
   admin(userId?: string): Record<string, string>;
+  fake: ReturnType<typeof fakeAuth>;
 }
 let sequence = 0;
 /** Capture scanner and credential-keyset authority without retaining the raw CSRF secret. */
@@ -193,7 +193,6 @@ export async function makeLegacyScanPass(
 export async function setupScanKit(options: Parameters<typeof setupKit>[0] = {}): Promise<ScanKit> {
   const kit = await setupKit({ ...options, clockStart: options.clockStart ?? TEST_NOW });
   await pinOrgClock(kit.env.DB, kit.org.id);
-  // Storage is per file, and kits are often built in beforeEach.
   const adminId = 'admin-1';
   if (!(await first(kit.env.DB, 'SELECT 1 FROM users WHERE id=?', [adminId])))
     await makeUser(kit.fx, { id: adminId });
@@ -297,6 +296,7 @@ export async function setupScanKit(options: Parameters<typeof setupKit>[0] = {})
     get: (headers, path) =>
       Promise.resolve(app.request(`${ORIGIN}/api/v1/scan${path}`, { headers }, kit.env)),
     admin: (userId) => (userId ? fake.session({ userId, roles: ['user'] }) : fake.admin()),
+    fake,
   };
 }
 

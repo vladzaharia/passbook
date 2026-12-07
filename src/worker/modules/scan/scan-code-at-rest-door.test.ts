@@ -9,8 +9,8 @@ import { batch, batchOf, item, LIST, rosterOf, ticketTemplate } from './offline-
 import { key } from './test-kit.ts';
 
 const STATES = [
-  ['switches off', { column: false, redact: false }],
-  ['switches on', { column: true, redact: true }],
+  ['redact off', { redact: false }],
+  ['switches on', { redact: true }],
 ] as const;
 
 beforeAll(setupActionFixture);
@@ -97,6 +97,6 @@ describe.each(STATES)('the door with %s', (_name, state) => {
     const text = JSON.stringify([first, second, await lookup(door.headers, code)]);
     expect(text).not.toContain(SCAN_CODE_SENTINEL);
     expect(text).not.toContain(await sha256Hex(code));
-    if (!state.column) expect(text).not.toContain(code);
+    expect(text).not.toContain(code);
   });
 });

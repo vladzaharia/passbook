@@ -6,7 +6,7 @@ import { createApp } from '../../app.ts';
 import { denyAllStores } from '../../platform/auth.ts';
 import { first, run } from '../../platform/db.ts';
 import { createSessionStore, hashSessionCookie } from '../auth/sessions.ts';
-import type { Pass } from '../passes/repo.ts';
+import type { IssuedPass } from '../passes/repo-map.ts';
 import {
   accepted,
   atCommit,
@@ -93,7 +93,7 @@ export function registerCommitFenceActions() {
       stores: { ...denyAllStores, sessions: createSessionStore(kit.env, kit.clock) },
       clock: kit.clock,
     });
-    const send = (pass: Pass, idempotencyKey: string) =>
+    const send = (pass: IssuedPass, idempotencyKey: string) =>
       Promise.resolve(
         app.request(
           `${ORIGIN}/api/v1/scan/actions`,

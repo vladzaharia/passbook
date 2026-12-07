@@ -38,7 +38,9 @@ test('change passes from the list: select, change, preview, run, undo', async ({
   // Review is the server's dry run.
   await expect(page.getByText('Will change')).toBeVisible();
   await page.getByRole('button', { name: 'Change 2 passes' }).click();
-  await expect(page.getByText('2 passes changed')).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('#main').getByText('2 passes changed')).toBeVisible({
+    timeout: 60_000,
+  });
   expect(await tierOf(passes[0].id)).toBe('Pro');
   expect(await tierOf(passes[1].id)).toBe('Pro');
 
