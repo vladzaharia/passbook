@@ -70,7 +70,6 @@ export interface RegionPlan {
 }
 export interface ArrangementPreset {
   key: string;
-  name: string;
   main: MainPlan;
   /** Cover display while unfolded. */
   outer: RegionPlan;
@@ -89,7 +88,6 @@ const REQUIRED_CUSTOMER: RegionPlan = { role: 'customer', required: true };
 export const PRESETS = [
   {
     key: 'auto',
-    name: 'Automatic',
     main: { panes: ['scanner', 'operator'], when: 'division', else: 'auto' },
     outer: OPTIONAL_CUSTOMER,
     external: OPTIONAL_CUSTOMER,
@@ -98,7 +96,6 @@ export const PRESETS = [
   },
   {
     key: 'split',
-    name: 'Scanner and Operator',
     main: { panes: ['scanner', 'operator'], when: 'always', else: 'scanner' },
     outer: OFF,
     external: OPTIONAL_CUSTOMER,
@@ -106,7 +103,6 @@ export const PRESETS = [
   },
   {
     key: 'operator-customer',
-    name: 'Operator, customer outside',
     main: { role: 'operator', span: OPERATOR_SPAN },
     outer: REQUIRED_CUSTOMER,
     external: OPTIONAL_CUSTOMER,
@@ -114,7 +110,6 @@ export const PRESETS = [
   },
   {
     key: 'scanner-customer',
-    name: 'Scanner, customer outside',
     main: { role: 'scanner' },
     outer: REQUIRED_CUSTOMER,
     external: OPTIONAL_CUSTOMER,
@@ -123,7 +118,6 @@ export const PRESETS = [
   {
     // `inside` and `outside` are one row in §9.2 and differ in where the shell starts the app; only `inside` spans a hinged main.
     key: 'inside',
-    name: 'Inside only',
     main: { role: 'auto', span: OPERATOR_SPAN },
     outer: OFF,
     external: OFF,
@@ -131,7 +125,6 @@ export const PRESETS = [
   },
   {
     key: 'outside',
-    name: 'Outside only',
     main: { role: 'auto' },
     outer: OFF,
     external: OFF,
@@ -139,8 +132,21 @@ export const PRESETS = [
   },
   {
     key: 'main-external',
-    name: 'Customer on external display',
     main: { role: 'auto' },
+    outer: OFF,
+    external: REQUIRED_CUSTOMER,
+    folded: 'scanner',
+  },
+  {
+    key: 'operator-external',
+    main: { role: 'operator', span: OPERATOR_SPAN },
+    outer: OFF,
+    external: REQUIRED_CUSTOMER,
+    folded: 'scanner',
+  },
+  {
+    key: 'scanner-external',
+    main: { role: 'scanner' },
     outer: OFF,
     external: REQUIRED_CUSTOMER,
     folded: 'scanner',

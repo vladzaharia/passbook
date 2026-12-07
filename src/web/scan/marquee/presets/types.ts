@@ -8,6 +8,8 @@ export type { MarqueeExtras, Route, VStyle } from '../content.ts';
 export interface PresetDef {
   cls: string;
   header: boolean;
+  /** The preset draws the modules slot beside the reader cue. */
+  modules?: boolean;
   Body: (props: { c: LayerContent }) => ReactNode;
   /** A preset that lays out the whole layer, brand and copy included (Split, Desk), instead of one body. */
   Layout?: (props: { c: LayerContent; live: boolean }) => ReactNode;

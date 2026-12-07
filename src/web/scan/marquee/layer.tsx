@@ -45,10 +45,23 @@ export function Layer({
   const edge = c.edge ?? DEFAULT_READER_EDGE;
   const nfc = c.nfc ?? false;
   // The cue is the content the preset's cue slot waits for; every preset draws it there.
-  const content: LayerContent =
-    idle && !paused
-      ? { ...c, title: welcomeOf(nfc, c.title), cue: c.cue ?? <Cue edge={edge} nfc={nfc} /> }
-      : c;
+  // The seal draws only on a verified entry, in the verdict group (Extras), never on a hold or pause.
+  const sealed =
+    c.seal === true &&
+    !paused &&
+    (slot.kind === 'in' || slot.kind === 'out' || slot.kind === 'review');
+  // The cue drops its words only where the preset draws the modules slot beside it.
+  const bare = c.howto === true && !!(c.preset && PRESETS[c.preset]?.modules);
+  const content: LayerContent = {
+    ...(idle && !paused
+      ? {
+          ...c,
+          title: welcomeOf(nfc, c.title),
+          cue: c.cue ?? <Cue edge={edge} nfc={nfc} bare={bare} />,
+        }
+      : c),
+    seal: sealed,
+  };
   const preset = c.preset ? PRESETS[c.preset] : undefined;
   // Receipt, Frame and the verdict styles (MQ4) hang on the layer as hooks, not as a PRESETS entry.
   const h = paused ? null : layerHooks(c);

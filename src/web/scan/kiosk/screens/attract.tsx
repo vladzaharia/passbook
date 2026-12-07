@@ -9,6 +9,7 @@ import { Checkpoint } from './checkpoint.tsx';
 import { Finder } from './finder.tsx';
 import { type Brand, type Dispatch, KioskBrand } from './kiosk-chrome.tsx';
 import { KioskPictogram } from './kiosk-pictogram.tsx';
+import { LiveCodeIdle } from './live-code-seal.tsx';
 import { LobbyAccepted, LobbyHowTo, lobbyScreen } from './lobby-modules.tsx';
 import { actionsOf, type KioskPanels } from './panels.ts';
 import './kiosk-check.css';
@@ -115,6 +116,7 @@ export function Attract({
     >
       <div className="kstage-top">
         <KioskBrand brand={brand} />
+        <LiveCodeIdle on={Boolean(cfg?.screen?.liveCodeMark)} />
         {offline ? (
           <p className="kiosk-chip" role="status" title={KIOSK_COPY.failure.reconnecting}>
             <WifiOff aria-hidden />
