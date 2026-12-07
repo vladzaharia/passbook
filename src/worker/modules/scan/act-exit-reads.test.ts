@@ -2,7 +2,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { TEST_NOW } from '../../../../test/helpers/index.ts';
 import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
 import { first, run } from '../../platform/db.ts';
-import type { Pass } from '../passes/repo-map.ts';
+import type { IssuedPass } from '../passes/repo-map.ts';
 import { accessTemplate } from './access-test-fixtures.ts';
 import { act, kit, out, setupActionFixture } from './act-test-fixtures.ts';
 import { placeRow, scanAt, trackedZone, zoneDoor } from './occupancy-scan-test-fixtures.ts';
@@ -22,9 +22,9 @@ const door = async (settings: Record<string, unknown> = {}) => {
     templateIds: [tpl],
     settings: { checkIn: { mode: 'in_out' }, direction: 'both', ...settings },
   });
-  const at = async (pass: Pass, over: Record<string, unknown> = {}) =>
+  const at = async (pass: IssuedPass, over: Record<string, unknown> = {}) =>
     out(await act(scanner.headers, codeOf(pass), { actionId: 'enter', ...over }));
-  const resolve = async (pass: Pass) =>
+  const resolve = async (pass: IssuedPass) =>
     (await (
       await kit.post(scanner.headers, '/resolve', {
         idempotencyKey: key(),
@@ -35,9 +35,9 @@ const door = async (settings: Record<string, unknown> = {}) => {
   return { tpl, at, resolve, scanner };
 };
 
-const void_ = (pass: Pass) =>
+const void_ = (pass: IssuedPass) =>
   run(kit.env.DB, "UPDATE passes SET status='voided' WHERE id=?", [pass.id]);
-const presence = (pass: Pass) =>
+const presence = (pass: IssuedPass) =>
   first<{ state: string }>(kit.env.DB, 'SELECT state FROM scan_presence WHERE pass_id = ?', [
     pass.id,
   ]);

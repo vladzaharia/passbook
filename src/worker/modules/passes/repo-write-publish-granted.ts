@@ -16,8 +16,10 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from './http.ts';
 import { capabilityChecks, tenantPrincipal } from './repo-authority.ts';
 import type { PassReleaseSnapshot } from './repo-release.ts';
+import { upsertScanCodeSeal } from './repo-scan-code-seal.ts';
 import { addRotationMark, type ScanCodeRotation } from './repo-write-publish-rotation.ts';
 import type { PublishPassSnapshot } from './repo-write-publish-snapshot.ts';
+import type { ScanCodeSeal } from './scan-code-seal.ts';
 
 /**
  * A scanner's rows that commit with the pass write (the scan row, its gate and ledger event): the
@@ -59,6 +61,9 @@ export interface GrantedPublish {
   alsoCommit?: ((g: Grant, version: number) => void) | undefined;
   /** A new scan code: its mark is written before the update, in the same batch. */
   rotation?: ScanCodeRotation | undefined;
+  /** The sealed copy of a newly minted code and the column value it matches: written after the update, in the same batch. */
+  scanCodeSeal?: ScanCodeSeal | null | undefined;
+  scanCodeDigest?: string | undefined;
 }
 
 /**
@@ -128,6 +133,9 @@ export async function casGranted(ctx: ServiceContext, w: GrantedPublish): Promis
     returning: ['version'],
     tag: RACE_PASS_PUBLISH,
   });
+  // After the update: the seal lands only if the update stored this code at the new version.
+  if (w.scanCodeSeal && w.scanCodeDigest)
+    upsertScanCodeSeal(g, w.id, w.scanCodeDigest, w.expectedVersion + 1, w.scanCodeSeal);
   try {
     if (w.commit) {
       const done = await w.commit.add(g, {
