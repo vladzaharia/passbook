@@ -148,6 +148,8 @@ describe('sound', () => {
       refused: 160,
       undo: 60,
       read: 25,
+      identify: 80,
+      mode: 20,
     };
     for (const [name, total] of Object.entries(totals))
       expect(Math.max(...TONES[name as keyof typeof TONES].map((n) => n[3] + n[4]))).toBe(total);
@@ -165,6 +167,11 @@ describe('sound', () => {
     expect(HAPTIC.heads_up).toHaveLength(3);
     expect(HAPTIC.refused).toHaveLength(1);
     expect((HAPTIC.refused?.[0] ?? 0) > (HAPTIC.ok?.[0] ?? 0)).toBe(true);
+    expect(TONES.identify).toHaveLength(1);
+    expect(TONES.mode).toHaveLength(1);
+    expect(hz('identify')).not.toBe(hz('ok'));
+    expect(hz('identify')).not.toBe(hz('refused'));
+    expect(HAPTIC.identify?.[0] ?? 99).toBeLessThan(HAPTIC.ok?.[0] ?? 0);
     expect(HAPTIC.system).toBeUndefined();
   });
 
