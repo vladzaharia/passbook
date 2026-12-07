@@ -298,4 +298,12 @@ describe('holder text size', () => {
     );
     expect(THEME_CSS.match(/-apple-system-body/g)).toHaveLength(2);
   });
+
+  it('break-glass wears the Console lockup, with no inline style', () => {
+    const html = breakglassPage(NONCE, {});
+    expect(html).toContain('aria-label="PassBook Console"');
+    expect(html).toContain('wl-lk-bar');
+    expect(html).not.toMatch(/\sstyle="/);
+    expect(signInErrorPage(NONCE, 'NO_ACCESS').html).not.toContain('wl-lk-bar');
+  });
 });

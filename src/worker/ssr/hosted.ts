@@ -16,7 +16,14 @@ import { iconHtml } from './icon.ts';
 import { orgLogoHtml, orgMarkHtml } from './org-bar.tsx';
 import { brandCss, ORG_SHELL_CSS } from './org-brand-css.ts';
 import { type HostedArt, REPLAY_SCRIPT, STATE_VIEW_CSS, stateArtHtml } from './state-view.tsx';
-import { escapeHtml, THEME_CSS, WORDMARK_CSS, wordmarkHtml } from './theme.ts';
+import {
+  escapeHtml,
+  LOCKUP_CSS,
+  surfaceLockupHtml,
+  THEME_CSS,
+  WORDMARK_CSS,
+  wordmarkHtml,
+} from './theme.ts';
 
 /** Layout only: the controls' look comes from the kit (THEME_CSS), the card's from login-card.tsx. */
 export const HOSTED_CSS = `${THEME_CSS}
@@ -61,6 +68,8 @@ export interface HostedPageInput {
   replay?: boolean;
   /** The org this page is about: its logo or name leads the band, its accent colours the page, and the mark level sets the foot. */
   brand?: OrgBrand;
+  /** A PassBook place for staff (Console): the Rule lockup, not the bare wordmark. Never with `brand`. */
+  surface?: string;
   /** Moves on to this URL at once (meta refresh), as a page rather than a redirect. */
   refresh?: string;
 }
@@ -100,13 +109,17 @@ export function hostedPage(input: HostedPageInput): string {
     ? `<meta http-equiv="refresh" content="0;url=${escapeHtml(input.refresh)}">`
     : '';
   const { brand } = input;
-  const sheet = brand ? `${ORG_SHELL_CSS}\n${brandCss(brand)}` : ORG_SHELL_CSS;
+  const sheet = `${brand ? `${ORG_SHELL_CSS}\n${brandCss(brand)}` : ORG_SHELL_CSS}${input.surface && !brand ? `\n${LOCKUP_CSS}` : ''}`;
   const suffix = brand ? brand.name : 'PassBook';
   const card = hostedCardHtml({
     wide: input.wide,
     state: input.art,
     title: escapeHtml(input.title),
-    brand: brand ? orgLogoHtml(brand) : wordmarkHtml(),
+    brand: brand
+      ? orgLogoHtml(brand)
+      : input.surface
+        ? surfaceLockupHtml(input.surface)
+        : wordmarkHtml(),
     scene: art,
     lede: input.lede,
     error,

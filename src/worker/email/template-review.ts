@@ -1,3 +1,4 @@
+import { SURFACE_WORDS } from '../../shared/copy/surfaces.ts';
 import { TEMPLATE_REVIEW_COPY as COPY } from '../../shared/copy/template-review.ts';
 import { safeUrl } from './safe.ts';
 import { buttonHtml, EMAIL_LIGHT as c, emailShell, escapeHtml, titleHtml, type } from './shell.ts';
@@ -23,6 +24,7 @@ ${buttonHtml(input.link, COPY.action, true, 0)}`;
       lang: 'en',
       title: subject,
       header: 'PassBook',
+      surface: SURFACE_WORDS.console,
       ...(images
         ? {
             headerMark: `${input.base}/apple-touch-icon.png`,
