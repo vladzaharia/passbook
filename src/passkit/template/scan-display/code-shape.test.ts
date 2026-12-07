@@ -26,6 +26,26 @@ describe('hasScanCodeShape', () => {
     expect(hasScanCodeShape(`[${grouped(CODE, '-')}]`)).toBe(true);
   });
 
+  it('matches a code glued to a prefix or suffix digit, and the extra separators', () => {
+    expect(hasScanCodeShape(`]Q1${CODE}`)).toBe(true);
+    expect(hasScanCodeShape(`${CODE}0`)).toBe(true);
+    for (const sep of ['\u00a0', '\u2013', '_', '.'])
+      expect(hasScanCodeShape(grouped(CODE, sep)), sep).toBe(true);
+    expect(hasScanCodeShape(grouped(CODE, '%20'))).toBe(true);
+  });
+
+  it('keeps words, slugs and prose visible', () => {
+    for (const text of [
+      'springfieldcommunitycenter',
+      'membershipExpirationNotice',
+      'https://example.org/springfieldcommunitycenter',
+      'come back next week with this ID',
+      'ABCD EFGH JKLM NPQR STUV WX',
+      'abcd-efgh-jklm-npqr-stuv-wx',
+    ])
+      expect(hasScanCodeShape(text), text).toBe(false);
+  });
+
   it('leaves near-misses and ordinary text visible', () => {
     for (const text of [
       CODE.slice(0, 25),
@@ -41,7 +61,6 @@ describe('hasScanCodeShape', () => {
       '0190c6b2-7f3a-7c11-9a4e-5b2d8e1f3a60',
       'K7M4Q2WX',
       grouped(CODE, '-').replace('-', ' '),
-      CODE.replace(/(.{4})/g, '$1_'),
     ])
       expect(hasScanCodeShape(text), text).toBe(false);
   });
