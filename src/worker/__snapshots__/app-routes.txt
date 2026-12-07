@@ -3745,12 +3745,13 @@ GET /api/v1/nfc/users/:userId/tags
 GET /api/v1/nfc/users/:userId/tags
 GET /api/v1/nfc/users/:userId/tags
 GET /api/v1/nfc/users/:userId/tags
-POST /api/v1/nfc/tags/retire
-POST /api/v1/nfc/tags/retire
-POST /api/v1/nfc/tags/retire
-POST /api/v1/nfc/tags/retire
-POST /api/v1/nfc/tags/retire
 GET /api/v1/nfc/users/:userId/tags orgSso:undecided
+POST /api/v1/nfc/tags/retire
+POST /api/v1/nfc/tags/retire
+POST /api/v1/nfc/tags/retire
+POST /api/v1/nfc/tags/retire
+POST /api/v1/nfc/tags/retire
+POST /api/v1/nfc/tags/retire orgSso:undecided
 GET /api/v1/nfc/tag-types
 GET /api/v1/nfc/tag-types
 GET /api/v1/nfc/tag-types
