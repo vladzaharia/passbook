@@ -183,6 +183,7 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
             case .dismissAuthSheet: kit.signIn.teardown()
             case .closeSecondaryWebViews: customerDisplay.setStatus(.ready)
             case .dropKeepAwake: scan.keepsAwake = false
+            case .restoreBrightness: break // SEAM: B2 restores the captured brightness here.
             }
         }
         effects.wipe = { [weak self] step in

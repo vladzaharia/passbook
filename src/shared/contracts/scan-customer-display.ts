@@ -9,6 +9,7 @@ import {
 } from './scan-customer.ts';
 import { lintSubLines, lintVerdictWords } from './scan-customer-display-lint.ts';
 import { ScreenShaSchema } from './scan-screen.ts';
+import { BrightnessSettingsReadSchema, BrightnessSettingsSchema } from './screen-brightness.ts';
 
 /**
  * What a customer or monitor screen is set up to show (Marquee G7, G8, G14; verdict styles 05 §5).
@@ -261,6 +262,8 @@ export const CustomerDisplaySettingsSchema = z
       .refine(uniqueKinds, 'Use each module once.'),
     posters: PostersSchema.refine((value) => value === undefined, 'Posters are not available yet.'),
     verdict: VerdictSettingsSchema,
+    /** Backlight levels and sleep hours (G15). Console only; the shell never reads it. */
+    brightness: BrightnessSettingsSchema,
   })
   .partial();
 export type CustomerDisplaySettings = z.infer<typeof CustomerDisplaySettingsSchema>;
@@ -281,6 +284,7 @@ export const CustomerDisplaySettingsReadSchema = z
       .optional()
       .catch(undefined),
     verdict: VerdictSettingsReadSchema.optional().catch(undefined),
+    brightness: BrightnessSettingsReadSchema.optional().catch(undefined),
   })
   .meta({
     // The OpenAPI generator cannot describe `.catch`; the write schema documents each field.

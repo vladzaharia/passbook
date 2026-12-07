@@ -23,10 +23,23 @@ enum ContractOps {
         "readerArm:read",
         "tagSession:read",
         "tagSessionEnd",
+        "brightness",
+    ]
+    /// DEVICE_MODE_TEARDOWN, in contract order.
+    static let teardown: [String] = [
+        "disarmScan",
+        "endNfcSession",
+        "stopReaders",
+        "dismissHelpAlert",
+        "dismissAuthSheet",
+        "closeSecondaryWebViews",
+        "dropKeepAwake",
+        "restoreBrightness",
     ]
     /// Every op literal the native contracts declare.
     static let declared: [String] = [
         "apdu",
+        "brightness",
         "crashReportsAck",
         "deviceMode",
         "lockTask",

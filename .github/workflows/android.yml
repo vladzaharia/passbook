@@ -2,10 +2,10 @@ name: Android Reader
 on:
   push:
     branches: [main]
-    paths: ['android/**', '.github/workflows/android.yml']
+    paths: ['android/**', 'src/shared/contracts/native-*.ts', 'src/shared/scan-roles.ts', '.github/workflows/android.yml']
     tags: ['android-v*']
   pull_request:
-    paths: ['android/**', '.github/workflows/android.yml']
+    paths: ['android/**', 'src/shared/contracts/native-*.ts', 'src/shared/scan-roles.ts', '.github/workflows/android.yml']
   workflow_dispatch:
 
 permissions:

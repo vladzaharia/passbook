@@ -37,6 +37,7 @@ const lockedAllowed = new Set([
   'readerCardDone',
   'tagSession',
   'tagSessionEnd',
+  'brightness',
 ]);
 
 describe('device mode op policy', () => {
@@ -61,7 +62,10 @@ describe('device mode op policy', () => {
     for (const type of DEVICE_TYPES) {
       const profile = DEVICE_MODE_PROFILES[type];
       for (const op of contractOps) {
-        const want = profile.ops === 'any' ? true : lockedAllowed.has(op);
+        const want =
+          op === 'brightness' && profile.brightness !== 'page'
+            ? false
+            : profile.ops === 'any' || lockedAllowed.has(op);
         expect(isOpAllowed(profile, { op }), `${type} ${op}`).toBe(want);
       }
     }
@@ -155,5 +159,85 @@ describe('device mode op policy', () => {
     for (const w of DEVICE_MODE_RELEASE_WIPE) {
       expect(DEVICE_MODE_TEARDOWN as readonly string[]).not.toContain(w);
     }
+  });
+});
+
+describe('brightness in the policy', () => {
+  it('is in the locked list, once, and nowhere else', () => {
+    expect(LOCKED_PROFILE_ALLOWED_OPS.filter((e) => e === 'brightness')).toHaveLength(1);
+    for (const type of ['kiosk', 'customer', 'monitor'] as const) {
+      expect(isOpAllowed(DEVICE_MODE_PROFILES[type], { op: 'brightness' }), type).toBe(true);
+    }
+    // The staff profiles take every op (`ops: 'any'`), so the list cannot refuse there: the
+    // `brightness` capability does (below), and the shells mirror it.
+    for (const type of ['scanner', 'operator'] as const) {
+      expect(DEVICE_MODE_PROFILES[type].ops, type).toBe('any');
+      expect(isOpAllowed(DEVICE_MODE_PROFILES[type], { op: 'brightness' }), type).toBe(false);
+      expect(isOpAllowed(DEVICE_MODE_PROFILES[type], { op: 'haptic' }), type).toBe(true);
+    }
+    const lists = Object.values(DEVICE_MODE_PROFILES)
+      .map((profile) => profile.ops)
+      .filter((ops): ops is readonly string[] => ops !== 'any');
+    for (const ops of lists) expect(ops).toBe(LOCKED_PROFILE_ALLOWED_OPS);
+  });
+
+  it('widens the locked allow-list by brightness and nothing else', () => {
+    expect(LOCKED_PROFILE_ALLOWED_OPS.filter((e) => e !== 'brightness')).toEqual([
+      'hello',
+      'start',
+      'stop',
+      'result',
+      'haptic',
+      'scanAck',
+      'revise',
+      'dropped',
+      'nfcRead',
+      'tagRead',
+      'tagCancel',
+      'crashReportsAck',
+      'deviceMode',
+      'readerDiscover',
+      'readerPair',
+      'readerForget',
+      'readerMode',
+      'readerCardDone',
+      'readerArm:read',
+      'tagSession:read',
+      'tagSessionEnd',
+    ]);
+  });
+
+  it('restores the backlight in the teardown, and not in the wipe', () => {
+    expect(DEVICE_MODE_TEARDOWN).toContain('restoreBrightness');
+    expect(DEVICE_MODE_RELEASE_WIPE as readonly string[]).not.toContain('restoreBrightness');
+  });
+
+  it('refuses a brightness op carrying an intent in a locking profile', () => {
+    expect(isOpAllowed(DEVICE_MODE_PROFILES.kiosk, { op: 'brightness', intent: 'x' })).toBe(false);
+  });
+
+  it('pins who owns the backlight per device type, for the shells to mirror', () => {
+    const owners = Object.fromEntries(
+      Object.entries(DEVICE_MODE_PROFILES).map(([type, profile]) => [type, profile.brightness]),
+    );
+    expect(owners).toEqual({
+      scanner: 'system',
+      operator: 'system',
+      customer: 'page',
+      monitor: 'page',
+      kiosk: 'page',
+    });
+  });
+
+  it('gives the backlight to the page exactly on the locking types', () => {
+    for (const [type, profile] of Object.entries(DEVICE_MODE_PROFILES)) {
+      expect(profile.brightness === 'page', type).toBe(profile.lock === 'enter');
+    }
+  });
+
+  it('refuses brightness for a profile that leaves the backlight to the system', () => {
+    const profile = { ...DEVICE_MODE_PROFILES.kiosk, brightness: 'system' as const };
+    expect(isOpAllowed(profile, { op: 'brightness' })).toBe(false);
+    expect(isOpAllowed(profile, { op: 'haptic' })).toBe(true);
   });
 });

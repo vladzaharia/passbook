@@ -20125,6 +20125,18 @@ export type ScanSetupsCreateParams = {
           deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
           holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
         };
+        brightness?: {
+          mode?: "auto" | "fixed" | "system";
+          ready?: number;
+          idle?: number;
+          fixed?: number;
+          idleAfterMin?: number;
+          sleep?: Array<{
+            days: Array<number>;
+            from: string;
+            to: string;
+          }>;
+        };
       };
     };
     identify?: "off" | "allowed" | "default";
@@ -20463,6 +20475,18 @@ export type ScanSetupsUpdateParams = {
           }>;
           deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
           holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+        };
+        brightness?: {
+          mode?: "auto" | "fixed" | "system";
+          ready?: number;
+          idle?: number;
+          fixed?: number;
+          idleAfterMin?: number;
+          sleep?: Array<{
+            days: Array<number>;
+            from: string;
+            to: string;
+          }>;
         };
       };
     };
@@ -21587,6 +21611,18 @@ export type ScannersCreateParams = {
           deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
           holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
         };
+        brightness?: {
+          mode?: "auto" | "fixed" | "system";
+          ready?: number;
+          idle?: number;
+          fixed?: number;
+          idleAfterMin?: number;
+          sleep?: Array<{
+            days: Array<number>;
+            from: string;
+            to: string;
+          }>;
+        };
       };
     };
     identify?: "off" | "allowed" | "default";
@@ -21815,6 +21851,18 @@ export type ScannersUpdateParams = {
           }>;
           deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
           holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+        };
+        brightness?: {
+          mode?: "auto" | "fixed" | "system";
+          ready?: number;
+          idle?: number;
+          fixed?: number;
+          idleAfterMin?: number;
+          sleep?: Array<{
+            days: Array<number>;
+            from: string;
+            to: string;
+          }>;
         };
       };
     };
@@ -22595,6 +22643,18 @@ export type ScanningSessionsDevicesCreateParams = {
           deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
           holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
         };
+        brightness?: {
+          mode?: "auto" | "fixed" | "system";
+          ready?: number;
+          idle?: number;
+          fixed?: number;
+          idleAfterMin?: number;
+          sleep?: Array<{
+            days: Array<number>;
+            from: string;
+            to: string;
+          }>;
+        };
       };
     };
     follows?: Array<string>;
@@ -23050,6 +23110,18 @@ export type ScanningSessionsDevicesUpdateParams = {
           }>;
           deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
           holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+        };
+        brightness?: {
+          mode?: "auto" | "fixed" | "system";
+          ready?: number;
+          idle?: number;
+          fixed?: number;
+          idleAfterMin?: number;
+          sleep?: Array<{
+            days: Array<number>;
+            from: string;
+            to: string;
+          }>;
         };
       };
     };
