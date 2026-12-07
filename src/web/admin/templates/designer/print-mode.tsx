@@ -186,15 +186,18 @@ export function PrintMode({
   const pageFace = card && face === 'back' ? 1 : 0;
   if (designId && detail.isError)
     return detailError(detail, { entity: 'template', noun: 'Design', to: '/admin/templates' });
-  const editable = !designId || (detail.data && Object.keys(detail.data.regionFaces).length === 0);
+  const bare = !designId || (detail.data && Object.keys(detail.data.regionFaces).length === 0);
   return (
     <DesignerLayout
       templateId={templateId}
       readOnly={readOnly}
       wideStage
       structure={
-        editable ? (
-          <Callout tone="info">{COPY.noRegion}</Callout>
+        bare ? (
+          <div className="grid gap-3">
+            {parts.top}
+            {designId ? <Callout tone="info">{COPY.noRegion}</Callout> : null}
+          </div>
         ) : (
           // biome-ignore lint/a11y/noStaticElementInteractions: delegates the rows' own hover and focus; it adds no control
           <div
