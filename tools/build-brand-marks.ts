@@ -1,11 +1,13 @@
 // Part of `npm run gen`: reads the designer's brand mark manifest from assets/brands into
 // - src/generated/brand-marks.ts: BRAND_MARKS (by id; TrueTag's pair is its own `tag` entry), BRAND_IDS.
+// - src/generated/brand-marks/wallet-nodes.ts: the marks pass art draws, as shape nodes (brand-marks-wallet.ts).
 // - src/generated/brand-marks.css: --brand-<id>-f1..f3, -fa, -pill per theme, and [data-brand] hooks that
 //   set the --f1..--fa the marks paint with. Dark follows data-theme, else the system scheme.
 // A redrawn mark is a data-only change: copy the new brands.json (and svg/), run `npm run gen`.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { readPill, withPill } from './brand-marks-pill.ts';
+import { walletNodesFile } from './brand-marks-wallet.ts';
 import { assertColour, assertSafeSvg } from './svg-guard.ts';
 
 interface Foil {
@@ -263,6 +265,7 @@ import type { BrandMarkData } from './types.ts';
 
 export const BRAND: BrandMarkData = ${JSON.stringify(marks[id], null, 2)};
 `;
+  files['brand-marks/wallet-nodes.ts'] = walletNodesFile(HEADER, marks);
   for (const id of Object.keys(modes))
     files[`brand-marks/${id}.ts`] = `${HEADER}
 import type { ModeMarkData } from './types.ts';
