@@ -7,7 +7,6 @@ import {
   type ScanLiveSnapshotSchema,
   ScanLiveTagJobSchema,
 } from '../../../shared/contracts/scan-setups.ts';
-import { isMonitorRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { createDetachedContext, type ServiceContext } from '../../platform/service-context.ts';
 import { openLiveAttachment } from './live-attachment.ts';
@@ -18,12 +17,13 @@ import {
   liveRecipient,
 } from './live-auth.ts';
 import { livePlaces } from './live-places.ts';
-import { liveRowFor, liveRowsFor, watches } from './live-render.ts';
+import { liveRowFor } from './live-render.ts';
 import { LIVE_ROW_TTL_MS, type LiveRingRow } from './live-ring.ts';
-import { getScanner } from './repo-device.ts';
 import { type DraftInput, draftToScreens } from './scan-hub-draft.ts';
 import { pulseDevices } from './scan-hub-pulse.ts';
 import { scrubRing } from './scan-hub-scrub.ts';
+import { publishingSource, snapshotOf } from './scan-hub-snapshot.ts';
+import { closeStaleSockets } from './scan-hub-sockets.ts';
 import {
   DEVICE_TAG,
   deviceTag,
@@ -82,28 +82,18 @@ export class ScanHub extends DurableObject<AppEnv> {
     const { orgId, mode, row: entry } = input;
     const { row } = entry;
     if (!(await this.tenant(orgId, mode))) return false;
-    const source = await getScanner(ctx.env.DB, row.scannerId);
-    if (
-      !source ||
-      source.orgId !== orgId ||
-      source.mode !== mode ||
-      (!isStaffDeviceRole(source.deviceRole) && !isMonitorRole(source.deviceRole)) ||
-      source.revokedAt !== null
-    )
-      return false;
+    if (!(await publishingSource(ctx, orgId, mode, row.scannerId))) return false;
     const now = ctx.clock.now();
     const previous = await this.scrub(ctx, await readRing(this.ctx.storage, now));
     if (previous.some((r) => r.row.id === row.id)) return true;
     const rows = [...previous, entry]
-      // Random event IDs have no chronological order. Stable sorting preserves arrival
-      // order for same-millisecond events so reconnect cursors cannot skip them.
+      // Random ids have no order: a stable sort keeps same-millisecond arrivals so cursors skip none.
       .sort((a, b) => a.row.at - b.row.at)
       .slice(-100);
     await this.ctx.storage.put(RING, rows);
     await this.schedule(now + LIVE_ROW_TTL_MS);
     await Promise.all(
       this.ctx.getWebSockets().map(async (socket) => {
-        // Device sockets get no rows.
         if (this.isDevice(socket)) return;
         const attachment = await socketAttachment(ctx, socket);
         const recipient = attachment ? await liveRecipient(ctx, attachment) : null;
@@ -143,20 +133,7 @@ export class ScanHub extends DurableObject<AppEnv> {
     if (!recipient || captured.role === 'device') return { rows: [], cursor: null };
     if (!(await this.tenant(captured.orgId, captured.mode))) return { rows: [], cursor: null };
     const ring = await readRing(this.ctx.storage, ctx.clock.now());
-    // A customer reconnect never replays a previous person's result.
-    const cursor = ring.at(-1)?.row.id ?? null;
-    if (captured.role === 'customer')
-      return { rows: [], cursor, welcome: recipient.customer.welcome };
-    const index = after ? ring.findIndex((r) => r.row.id === after) : -1;
-    const unseen = ring.slice(index + 1);
-    const rows = await liveRowsFor(ctx, recipient, unseen, { replay: true });
-    const places = await livePlaces(
-      ctx,
-      recipient,
-      unseen.filter((entry) => watches(recipient, entry)),
-      at,
-    );
-    return { rows, cursor, ...(places.length ? { places } : {}) };
+    return snapshotOf(ctx, captured, recipient, ring, after, at);
   }
 
   /** Server-side only: the retained, unexpired ring entry of a live event, for its photo. */
@@ -282,16 +259,8 @@ export class ScanHub extends DurableObject<AppEnv> {
     const rows = await this.scrub(ctx, await readRing(this.ctx.storage, now));
     if (rows.length) await this.ctx.storage.put(RING, rows);
     else await this.ctx.storage.delete(RING);
-    for (const socket of this.ctx.getWebSockets()) {
-      const attachment = await socketAttachment(ctx, socket);
-      if (
-        !attachment ||
-        attachment.expiresAt <= ctx.clock.now() ||
-        !(await liveRecipient(ctx, attachment))
-      )
-        socket.close(4401, 'Reconnect');
-      else await this.schedule(attachment.expiresAt);
-    }
+    for (const expiry of await closeStaleSockets(ctx, this.ctx.getWebSockets()))
+      await this.schedule(expiry);
     if (rows.length) await this.schedule((rows[0]?.row.at ?? now) + LIVE_ROW_TTL_MS);
   }
 

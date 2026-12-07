@@ -60,7 +60,9 @@ export async function outcomeCustomer(
       .active !== true
   )
     return undefined;
-  const words = foundWordsOf(evaluated);
+  // The words belong to the pass the outcome names, as the live publish requires.
+  const words =
+    evaluated && out.card?.passId === evaluated.pass.id ? foundWordsOf(evaluated) : undefined;
   const at = ctx.clock.now();
   const card = out.card;
   const entry: LiveRingRow = {
@@ -94,7 +96,7 @@ export async function outcomeCustomer(
   };
   const audience = {
     actor,
-    customer: parseCustomer(observed?.parent.settings),
+    customer: parseCustomer(ctx, actor.orgId, observed?.parent.settings),
     attachment: { level },
   };
   return customerRow(audience, entry, out.template !== null && presented)?.customer ?? undefined;

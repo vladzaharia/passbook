@@ -263,7 +263,7 @@ export async function liveRecipient(
     if (!watch || (attachment.role === 'customer' && watch.allOrg)) return null;
     return {
       actor: cloneObservedScanActor(actor),
-      customer: parseCustomer(row.session_settings),
+      customer: parseCustomer(ctx, actor.orgId, row.session_settings),
       watch,
       attachment,
     };

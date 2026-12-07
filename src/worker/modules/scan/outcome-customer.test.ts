@@ -10,7 +10,10 @@ import type { LiveRingRow } from './live-ring.ts';
 import * as customerModule from './outcome-customer.ts';
 import { outcomeCustomer } from './outcome-customer.ts';
 import type { Candidate } from './repo-lookup.ts';
-import { recordObservedScanningSession } from './scanning-workspace-observation.ts';
+import {
+  observedScanningSession,
+  recordObservedScanningSession,
+} from './scanning-workspace-observation.ts';
 import { codeOf, key } from './test-kit.ts';
 
 beforeAll(setupActionFixture);
@@ -64,6 +67,10 @@ const actorOf = (
   );
   return actor;
 };
+
+/** The capabilities the guard recorded for this actor's device. */
+const observedCaps = (actor: ScanActor) =>
+  observedScanningSession(actor)?.device.capabilities ?? null;
 
 const moneyOutcome = () =>
   outcomeOf({
@@ -181,19 +188,74 @@ describe('the customer body on an act outcome', () => {
 
   it('applies the session welcome line and the refused line', async () => {
     const ctx = kit.ctx;
-    const welcomed = await outcomeCustomer(
+    const customer = { welcome: 'Hello from the desk', refusedLine: 'See the desk' };
+    const welcomed = await outcomeCustomer(ctx, actorOf({}, { customer }), outcomeOf(), true, 2);
+    expect(JSON.stringify(welcomed)).toContain('Hello from the desk');
+    const refused = await outcomeCustomer(
       ctx,
-      actorOf({}, { customer: { welcome: 'Hello from the desk' } }),
-      outcomeOf(),
+      actorOf({}, { customer }),
+      outcomeOf({ kind: 'refused', reason: 'expired' } as never),
       true,
       2,
     );
-    expect(JSON.stringify(welcomed)).toContain('Hello from the desk');
+    expect(JSON.stringify(refused)).toContain('See the desk');
+  });
+
+  it('shows no name and no balance when the session settings cannot be read', async () => {
+    const warn = vi.spyOn(kit.ctx.log, 'warn');
+    for (const raw of [
+      '{not json',
+      JSON.stringify({ hours: 'broken', customer: { greet: 'x' } }),
+    ]) {
+      const actor = actorOf();
+      recordObservedScanningSession(
+        actor.scanningSession as never,
+        {
+          parent: { settings: raw },
+          device: { capabilities: observedCaps(actor) },
+          accepts: '',
+        } as never,
+      );
+      const body = JSON.stringify(await outcomeCustomer(kit.ctx, actor, moneyOutcome(), true, 2));
+      expect(body).not.toContain('Ada');
+      expect(body).not.toContain('12.00');
+    }
+    expect(warn).toHaveBeenCalledWith(
+      'scan.customer_settings_unreadable',
+      expect.objectContaining({ code: 'SCAN_CUSTOMER_SETTINGS_UNREADABLE' }),
+    );
+  });
+
+  it('keeps the customer block when another setting is unreadable', async () => {
+    const actor = actorOf();
+    recordObservedScanningSession(
+      actor.scanningSession as never,
+      {
+        parent: { settings: JSON.stringify({ hours: 'broken', customer: { greet: false } }) },
+        device: { capabilities: observedCaps(actor) },
+        accepts: '',
+      } as never,
+    );
+    const body = JSON.stringify(await outcomeCustomer(kit.ctx, actor, outcomeOf(), true, 2));
+    expect(body).not.toContain('Ada');
+  });
+
+  it('ignores found words that belong to another pass', async () => {
+    const candidate = { pass: { id: 'other' } } as Candidate;
+    rememberFoundWords(candidate, {
+      scan: {
+        display: { customer: { verdict: { in: { word: 'Step right in' } } } },
+        actions: [],
+      },
+      template: { manifest: {} },
+    } as never);
+    const body = await outcomeCustomer(kit.ctx, actorOf(), outcomeOf(), true, 2, candidate);
+    expect(JSON.stringify(body)).not.toContain('Step right in');
   });
 
   it('carries the template reward and stamp progress, and the template and device words', async () => {
     const ctx = kit.ctx;
-    const candidate = {} as Candidate;
+    const candidate = { pass: { id: 'pass-1' } } as Candidate;
     rememberFoundWords(candidate, {
       scan: {
         display: { customer: { verdict: { in: { word: 'Step right in' } } } },
@@ -245,7 +307,7 @@ describe('the customer body on an act outcome', () => {
 
   it('renders as the live ring does for the same scan', async () => {
     const ctx = kit.ctx;
-    const candidate = {} as Candidate;
+    const candidate = { pass: { id: 'pass-1' } } as Candidate;
     const found = {
       scan: {
         display: { customer: { verdict: { in: { word: 'Step right in' } } } },

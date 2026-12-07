@@ -21,7 +21,8 @@ import { pinKindOf, presentedOf } from './ledger-presented.ts';
 import type { PreparedPhotoGrant } from './member-photo.ts';
 import type * as gates from './repo-gates.ts';
 import * as snapshots from './repo-scan-effect.ts';
-import { activeFlags, type Found } from './resolve.ts';
+import type { Found } from './resolve.ts';
+import { activeFlags } from './resolve-active-flags.ts';
 import type { PinReservation } from './staff-pin.ts';
 
 interface CommitInput extends ApprovedInput {
