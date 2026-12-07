@@ -214,9 +214,11 @@ export function ChangeSheet({
               <ChangeHistory template={template} orgId={orgId} timeZone={timeZone} />
             </TabsContent>
           </Tabs>
-          <div className="p-4 pt-0">
-            <HideAskBuddy onClose={() => onOpenChange(false)} />
-          </div>
+          {runId ? null : (
+            <div className="p-4 pt-0">
+              <HideAskBuddy onClose={() => onOpenChange(false)} />
+            </div>
+          )}
         </SheetContent>
       </Sheet>
       <ConfirmDialog

@@ -1,12 +1,9 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { json, renderApp } from '../../lib/test-utils.tsx';
 import { templateSummary } from '../passes/test-fixtures.ts';
 import { member, ORG_ID, previewsHandler, statusFixture, statusHandler } from './test-fixtures.ts';
-
-const sayGoodbye = vi.hoisted(() => vi.fn(() => Promise.resolve()));
-vi.mock('../../ui/brand-exit.ts', () => ({ sayGoodbye }));
 
 const handlers = {
   '/api/v1/templates': () => json({ items: [templateSummary()], nextCursor: null }),
@@ -16,7 +13,6 @@ const handlers = {
 
 beforeEach(() => {
   sessionStorage.clear();
-  sayGoodbye.mockClear();
 });
 
 const openMenu = async (user: ReturnType<typeof userEvent.setup>) => {
@@ -28,7 +24,7 @@ const openMenu = async (user: ReturnType<typeof userEvent.setup>) => {
 };
 
 describe('Hide Ask Buddy for now', () => {
-  it('plays the exit once, hides the entry, keeps it hidden across routes, and Show restores it', async () => {
+  it('hides the entry, keeps it hidden across routes, and Show restores it', async () => {
     const user = userEvent.setup();
     await renderApp(`/admin/o/${ORG_ID}/templates/describe`, {
       session: 'admin',
@@ -37,10 +33,9 @@ describe('Hide Ask Buddy for now', () => {
     });
     await screen.findByRole('heading', { name: 'Describe the pass' });
     await user.click(screen.getByRole('button', { name: 'Hide for now' }));
-    await waitFor(() => expect(sayGoodbye).toHaveBeenCalledTimes(1));
-    expect(sayGoodbye).toHaveBeenCalledWith('ask-buddy');
     await screen.findByRole('link', { name: 'Copper card' });
     await waitFor(() => expect(screen.queryByRole('link', { name: 'Ask Buddy' })).toBeNull());
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
     expect(sessionStorage.getItem('wallet-ask-buddy-hidden')).toBe('1');
 
     await openMenu(user);

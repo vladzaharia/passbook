@@ -69,12 +69,7 @@ export function SignedInUserMenu({
       spaces={spaces}
       link={SpaLink}
       defaultOpen={defaultOpen}
-      onSignOut={() =>
-        void sayGoodbye('sign-out').then(() => {
-          showAskBuddy();
-          return signOut(authed.csrfToken);
-        })
-      }
+      onSignOut={() => void sayGoodbye('sign-out').then(() => signOut(authed.csrfToken))}
       extra={
         <>
           {scope.isError ? (
