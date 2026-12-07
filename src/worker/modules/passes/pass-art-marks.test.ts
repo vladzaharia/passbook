@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ArtBudgetError, TRUE_TAG_DROPPED } from '../../../passkit/art/render.ts';
+import { TRUE_TAG_DROPPED } from '../../../passkit/art/render.ts';
 import { encodePng } from '../../../passkit/stamps/png.ts';
 import type { ResolvedTemplate } from '../../../passkit/template/registry.ts';
 import type { PassJson, TemplateManifest } from '../../../passkit/types.ts';
@@ -21,6 +21,7 @@ vi.mock('../../../passkit/art/render.ts', async (orig) => {
 });
 vi.mock('../../../passkit/art/marks.ts', async (orig) => {
   const real = await orig<typeof import('../../../passkit/art/marks.ts')>();
+  const { ArtBudgetError } = await import('../../../passkit/art/render.ts');
   return {
     ...real,
     renderMarkedArtwork: (...a: Parameters<typeof real.renderMarkedArtwork>) => {
@@ -226,5 +227,22 @@ describe('passArt with the TrueTag mark', () => {
       orgId: 'o1',
     });
     expect(t.bucket.put).not.toHaveBeenCalled();
+  });
+
+  it('defers a marked pass that does not roll when its art-block render is refused', async () => {
+    const t = setup();
+    const c = t.ctx();
+    const shade = (v: number) =>
+      ({
+        ...tpl(POSTER, manifestOf(SECURE, true)),
+        passJson: { ...passJson, backgroundColor: `rgb(${v},${v},${v})` },
+      }) as ResolvedTemplate;
+    await t.run(c, shade(20), false, 'p1');
+    await t.run(c, shade(60), false, 'p1');
+    expect(await t.run(c, shade(240), false, 'p2')).toEqual([]);
+    expect(t.send).toHaveBeenCalledExactlyOnceWith(
+      { kind: 'channel.apple_bump', passId: 'p2', version: 5 },
+      undefined,
+    );
   });
 });

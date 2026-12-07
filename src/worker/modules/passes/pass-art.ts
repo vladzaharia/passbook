@@ -3,7 +3,9 @@ import {
   artKey,
   artScales,
   decodeArtPhoto,
+  LIVE_CODE_DROPPED,
   renderArt,
+  TRUE_TAG_DROPPED,
 } from '../../../passkit/art/render.ts';
 import { PngError } from '../../../passkit/stamps/png.ts';
 import type { ResolvedTemplate, TemplateRegistry } from '../../../passkit/template/registry.ts';
@@ -119,7 +121,12 @@ export async function passArt(
       stage = 'render';
       const pic = decodeArtPhoto(render);
       files = keys.map((k) =>
-        renderArt(render, k.scale, pic, (code) => logMarkDropped(ctx, who.orgId, code)),
+        renderArt(render, k.scale, pic, (code) => {
+          // The compositor drops every mark at once and reports LiveCode first.
+          logMarkDropped(ctx, who.orgId, code);
+          if (code === LIVE_CODE_DROPPED && marked)
+            logMarkDropped(ctx, who.orgId, TRUE_TAG_DROPPED);
+        }),
       );
       stage = 'store';
       await Promise.all(

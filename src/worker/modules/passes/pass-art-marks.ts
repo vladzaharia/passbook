@@ -18,14 +18,16 @@ import { PngError } from '../../../passkit/stamps/png.ts';
 import type { ResolvedTemplate, TemplateRegistry } from '../../../passkit/template/registry.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { parseAssetName } from './assets.ts';
-import { liveCodeArtOf, liveCodeVariant, variantRows } from './pass-art-live-code.ts';
+import {
+  liveCodeArtOf,
+  liveCodeVariant,
+  THUMBNAIL_NAME,
+  VARIANTS,
+  variantRows,
+} from './pass-art-live-code.ts';
 import { passArtPrefix } from './pass-art-prefix.ts';
 import { bytesOf, colorsOf } from './pass-art-rows.ts';
 import type { AssetRow } from './repo-history-assets.ts';
-
-/** Same shared prefix as the LiveCode variants: content-keyed, so the keys never meet. */
-const VARIANTS = '_variants';
-const THUMBNAIL_NAME = /^thumbnail(@[23]x)?\.png$/;
 
 /** The paint a marked template's passes carry, from the pass's own colours. */
 export const trueTagArtOf = (template: ResolvedTemplate) => trueTagArt(colorsOf(template.passJson));

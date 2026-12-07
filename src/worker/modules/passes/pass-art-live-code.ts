@@ -34,8 +34,8 @@ export function liveCodeArtOf(template: ResolvedTemplate, ground: 'dark' | 'ligh
 }
 
 /** The shared variants live under the org's pass-art prefix, which org purge already covers; no pass has this id. */
-const VARIANTS = '_variants';
-const THUMBNAIL_NAME = /^thumbnail(@[23]x)?\.png$/;
+export const VARIANTS = '_variants';
+export const THUMBNAIL_NAME = /^thumbnail(@[23]x)?\.png$/;
 
 const FIRST_BUILD_DELAY_S = 60;
 
