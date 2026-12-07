@@ -24,6 +24,7 @@ import { ChangeCompare } from './change-compare.tsx';
 import { ChangeHistory } from './change-history.tsx';
 import { Asked, ChangeOutcome, ChangeRunning, GateNote } from './change-parts.tsx';
 import { creditsLeft, gateOf } from './credits.ts';
+import { HideAskBuddy } from './hide-ask-buddy.tsx';
 import { PrivacyNote } from './privacy-note.tsx';
 
 type Template = z.infer<typeof TemplateDetailSchema>;
@@ -213,6 +214,11 @@ export function ChangeSheet({
               <ChangeHistory template={template} orgId={orgId} timeZone={timeZone} />
             </TabsContent>
           </Tabs>
+          {runId ? null : (
+            <div className="p-4 pt-0">
+              <HideAskBuddy onClose={() => onOpenChange(false)} />
+            </div>
+          )}
         </SheetContent>
       </Sheet>
       <ConfirmDialog

@@ -5,12 +5,14 @@ import {
   checkBundle,
   DEV_BUDGET_BYTES,
   DEV_FORBIDDEN,
+  ERROR_RIG_MARKER,
   FORBIDDEN,
   initialAssets,
   islandAssets,
   MARKETING_FORBIDDEN,
   SCAN_BUDGET_BYTES,
   SCAN_FORBIDDEN,
+  scanLazyErrors,
   toolAssets,
   WB_BENCH_BUDGET_BYTES,
   WB_DESIGN_BUDGET_BYTES,
@@ -104,6 +106,15 @@ describe('check-bundle', () => {
     const css = Array.from({ length: 80_000 }, () => Math.random().toString(36)).join('');
     const over = checkBundle(() => css, html, DEV_BUDGET_BYTES, DEV_FORBIDDEN, true);
     expect(over.errors.some((e) => e.includes('exceeds budget 60000 B'))).toBe(true);
+  });
+
+  it('the scan and portal runs refuse the error stage, and every entry refuses the motion engine', () => {
+    for (const list of [SCAN_FORBIDDEN, DEV_FORBIDDEN]) {
+      expect(list).toContain(ERROR_RIG_MARKER);
+      expect(list).toContain(BRAND_MOTION_MARKER);
+    }
+    const { errors } = checkBundle(() => ERROR_RIG_MARKER, html, 0, DEV_FORBIDDEN);
+    expect(errors).toContain(`/assets/index.js contains ${ERROR_RIG_MARKER}`);
   });
 
   it('finds the playground island from the portal script and keeps the initial load out of it', () => {
@@ -283,5 +294,17 @@ describe('check-bundle', () => {
     const files: Record<string, string> = { '/assets/index.js': `"${BRAND_MOTION_MARKER} has"` };
     const { errors } = checkBundle((url) => files[url] ?? '', html, 0);
     expect(errors).toEqual([`/assets/index.js contains ${BRAND_MOTION_MARKER}`]);
+  });
+
+  it('fails a scan lazy entry whose chunk is absent, and one carrying a forbidden marker', () => {
+    const read = (url: string) =>
+      url === '/assets/index.js' ? 'import("./kiosk-boot-ab12.js")' : 'ok';
+    const missing = scanLazyErrors(read, ['/assets/index.js'], 'customer-display');
+    expect(missing.count).toBe(0);
+    expect(missing.errors).toEqual(['scan customer-display: no chunk found, nothing checked']);
+    expect(scanLazyErrors(read, ['/assets/index.js'], 'kiosk-boot').errors).toEqual([]);
+    const dirty = (url: string) =>
+      url === '/assets/kiosk-boot-ab12.js' ? `x${SCAN_FORBIDDEN[0]}` : read(url);
+    expect(scanLazyErrors(dirty, ['/assets/index.js'], 'kiosk-boot').errors).toHaveLength(1);
   });
 });

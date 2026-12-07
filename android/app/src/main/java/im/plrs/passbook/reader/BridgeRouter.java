@@ -58,7 +58,8 @@ final class BridgeRouter {
         String op = message.optString("op");
         boolean hello = op.equals("hello");
         if (hello) each("onHello", BridgeHandler::onHello);
-        if (!hello && !active.getAsBoolean()) return;
+        // brightness passes while inactive: its handler keeps the level for resume.
+        if (!hello && !active.getAsBoolean() && !op.equals("brightness")) return;
         if (!hello && !gate.test(message)) {
             String id = message.optString("id", "");
             if (!id.isEmpty()) {

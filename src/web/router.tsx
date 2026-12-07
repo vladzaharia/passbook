@@ -5,14 +5,17 @@ import { trackCurrentPath } from './lib/current-path.ts';
 import { viewTransitionOption } from './lib/motion.ts';
 import { guardOfflineChunks } from './lib/offline-routes.ts';
 import { parseSearch, stringifySearch } from './lib/search-codec.ts';
+import { useStaleShown, watchStaleNavigation } from './lib/web-build.ts';
 import { routeTree } from './routeTree.gen.ts';
-import { NotFoundPage, RouteError } from './ui/layout/lazy-error-pages.tsx';
+import { NotFoundPage, RouteError, StaleApp } from './ui/layout/lazy-error-pages.tsx';
 import { SessionEnded } from './ui/session-ended.tsx';
 
 function InnerWrap({ children }: { children: ReactNode }) {
+  // A newer web build was seen on a write and a route navigation began: one card, one action.
+  const stale = useStaleShown();
   return (
     <>
-      {children}
+      {stale ? <StaleApp /> : children}
       <SessionEnded />
     </>
   );
@@ -33,6 +36,7 @@ export function createAppRouter(options: { queryClient: QueryClient; history?: R
     // Inside the router, so its Sign in can pass the unsaved-changes blocker.
     InnerWrap,
   });
+  watchStaleNavigation(router);
   guardOfflineChunks(Object.values(router.routesById));
   trackCurrentPath(() => router.state.location.pathname);
   return router;

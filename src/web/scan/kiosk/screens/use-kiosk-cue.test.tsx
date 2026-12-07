@@ -50,7 +50,7 @@ describe('Lobby verdict cue', () => {
 
   const on = (state: KioskState): KioskState => ({
     ...state,
-    config: { ...state.config, sound: true } as unknown as KioskState['config'],
+    config: { ...state.config, sound: true } as KioskState['config'],
   });
 
   it('station off: silent whatever the device flag says', () => {

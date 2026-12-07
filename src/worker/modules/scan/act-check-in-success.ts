@@ -1,10 +1,11 @@
 import type { ScanOutcome, ScanReason } from '../../../shared/contracts/scan.ts';
 import type { ResolvedScanAction } from '../../../shared/scan-defaults.ts';
-import { not, notExists } from '../../platform/authority-cond.ts';
+import { notExists } from '../../platform/authority-cond.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scanAccessOf, waiveOf } from './access.ts';
-import { commitConditions, credentialFacts, lostReason } from './act-check-in-facts.ts';
+import { commitConditions, lostReason } from './act-check-in-facts.ts';
 import { checkInFinalizer, planCheckInDisplay } from './act-check-in-finalize.ts';
+import { capacityOf, heldWhy, openCheckInGrant } from './act-check-in-grant.ts';
 import {
   eventPlaceInputs,
   occupancyAfter,
@@ -12,12 +13,12 @@ import {
   planOccupancyCommit,
 } from './act-check-in-occupancy.ts';
 import { finishCheckInResult } from './act-check-in-result.ts';
-import { addCheckInStatements, type HeldVariant } from './act-check-in-statements.ts';
+import { addCheckInStatements } from './act-check-in-statements.ts';
 import { checkInVariants, signVariants } from './act-check-in-variants.ts';
 import type { ActRequest } from './act-claim.ts';
 import { heldOutcome } from './act-held.ts';
 import type { HeldHolder } from './act-held-holder.ts';
-import { originOnWin, originOpts } from './act-origin.ts';
+import { originOnWin } from './act-origin.ts';
 import { StaleScanAuthority } from './act-override.ts';
 import type { ActionHistoryPreflight } from './act-preflight.ts';
 import { deferTermStart } from './act-term-stamp.ts';
@@ -26,16 +27,15 @@ import { planCommitCounts } from './counts.ts';
 import type { LedgerFacts } from './ledger.ts';
 import type { PreparedPhotoGrant } from './member-photo.ts';
 import { viaName } from './occupancy/admission.ts';
-import { ACCESS_GATE, accessCountStmt, accessInputPin, accessZoneChecks } from './repo-access.ts';
-import * as gates from './repo-gates.ts';
+import { ACCESS_GATE, accessCountStmt } from './repo-access.ts';
+import type * as gates from './repo-gates.ts';
 import type { Candidate } from './repo-lookup.ts';
-import { doneOkPredicate, effectiveReleaseCheck, type SpecHold } from './repo-scan-checks.ts';
+import { doneOkPredicate, type SpecHold } from './repo-scan-checks.ts';
 import type { Found } from './resolve.ts';
 import { afterReads } from './scan-capture.ts';
 import type { StopAuthority } from './scan-stop-authority.ts';
 import type { ScanApprover } from './scan-write-grant.ts';
-import { capacityOpen, scanWriteGrant } from './scan-write-grant.ts';
-import { allOf, overrideOpen } from './scan-write-statements.ts';
+import { overrideOpen } from './scan-write-statements.ts';
 import type { PinReservation } from './staff-pin.ts';
 
 interface CheckInSuccessInput {
@@ -89,7 +89,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
         now: claim.now,
         access,
         override: claim.authority.override?.reason ?? null,
-        open: overrideOf ? [overrideOpen(overrideOf)] : [],
+        open: [...(overrideOf ? [overrideOpen(overrideOf)] : []), ...(req.gateConds ?? [])],
         // A re-entry event keeps the admission's single or daily limit as a condition of the entry.
         ...eventIn,
         // A first exit inserts its gate (insert or nothing): no other gate row may appear first.
@@ -116,36 +116,21 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
     accessGate: !!access,
   });
   const lost = lostReason(claim.gate);
-  const capacity = claim.capacity
-    ? capacityOpen(
-        gates.capacityFullPredicate(
-          claim.orgId,
-          claim.mode,
-          claim.capacity.eventId,
-          claim.capacity.max,
-          claim.capacity.reentry,
-          claim.passId,
-        ),
-      )
-    : null;
+  const capacity = capacityOf(claim);
   // The admission or override that let this scan in, repeated in the gate write (another door wins).
   // At an event place the builder holds in and out; only a limit's own conditions repeat here.
-  const admitted = commitConditions(
+  const base = commitConditions(
     gate.passId,
     occupancy ? (eventIn.limit?.length ? presencePlan : undefined) : presencePlan,
     effect.presenceBefore,
     overrideOf,
   );
-  if (eventIn.limit?.length) admitted.reason = 'already_done';
+  const admitted: typeof base = eventIn.limit?.length
+    ? { ...base, reason: 'already_done', source: 'entry' }
+    : base;
   // Each way a scan that did not get in closes, the first that applies: another scan admitted the
   // pass, the event is full, or a rule of its place failed (step 15's order). One ledger row per reason.
-  const why: Omit<HeldVariant, 'variant'>[] = [
-    ...(admitted.conds.length
-      ? [{ reason: admitted.reason, when: [not(allOf(admitted.conds))], admit: true }]
-      : []),
-    ...(capacity ? [{ reason: 'capacity_full' as const, when: [not(capacity)] }] : []),
-    ...(occ?.holds.map(({ holds, ...h }) => ({ ...h, when: [not(holds)] })) ?? []),
-  ];
+  const why = heldWhy(admitted, capacity, occ, event?.hardLimit ? 'entry' : 'gate');
   const { ok, lostVariant, held } = await signVariants(variant, lost, why);
 
   const finalized = checkInFinalizer({
@@ -168,33 +153,15 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
     access,
     now,
   });
-  const g = scanWriteGrant(ctx, authorityActor, {
-    purpose: 'org_mode.scan.check_in',
+  const g = await openCheckInGrant(ctx, authorityActor, {
     now,
     event: event ?? null,
-    pass: {
-      id: found.pass.id,
-      facts: {
-        pass: found.pass,
-        credential:
-          'code' in req.input
-            ? await credentialFacts(found.pass, originalCandidate, req.input.code)
-            : {},
-      },
-    },
+    found,
+    req,
     approver,
-    // The release the answer was evaluated under still stands (the pre-commit read cannot hold it).
-    ...originOpts(req, [
-      effectiveReleaseCheck(found.pass.id, found.liveCandidate?.templateSnapshot?.raw, specHold),
-      // The zone that let the pass in is still live and still the session's (C6).
-      ...(access
-        ? [
-            ...accessZoneChecks(access.chain, access.sessionId),
-            accessInputPin(found.pass.id, found.pass.version),
-          ]
-        : []),
-    ]),
-    // Another pass's transfer can retire the presented credential after resolve (shared hash).
+    specHold,
+    access,
+    originalCandidate,
     credentialRefs: claim.credentialTombstoneRefs,
   });
   const statements = addCheckInStatements(g, {
@@ -207,6 +174,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
     admitted,
     lost,
     finalized,
+    gateConds: req.gateConds,
     onWin: originOnWin(req),
     occupancy: occ,
     access: access
@@ -275,6 +243,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
       read,
       display: null,
       now: finishAt,
+      ...(closed ? { source: closed.source } : {}),
       ...(place?.hard || (reason === 'capacity_full' && event?.hardLimit)
         ? { hardLimit: true }
         : {}),
@@ -284,7 +253,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
       ...(closed?.outcome === 'refused' ? { kind: 'refused' as const, overridable: false } : {}),
       ...(place ? { occupancy: place.view } : {}),
     };
-    return admitLost ? { ...answer, overridable: false } : answer;
+    return admitLost ? { ...answer, overridable: false, refusalOverridable: false } : answer;
   }
   const outcome = finishCheckInResult({
     ctx,

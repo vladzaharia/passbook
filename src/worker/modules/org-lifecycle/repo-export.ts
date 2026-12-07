@@ -130,6 +130,11 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
     'nfc_tag_types',
     'id, name, system, use, scopes, per_pass, binding_days, confirm, typed, version, created_at, created_by, updated_at, archived_at',
   ),
+  // Who keyed which tag: the audit-like record is exported; `tag_ref`, the auth1 challenge and the part-2 hash are not.
+  inOrg(
+    'nfc_tag_keying',
+    'id, mode, hint, tag_id, via, scanner_id, transport, job_id, keyset_id, attempts, status, started_at, keyed_at',
+  ),
   inOrg(
     'nfc_tag_keysets',
     'id, mode, name, slug, diversify, type_id, created_at, created_by, disabled_at',

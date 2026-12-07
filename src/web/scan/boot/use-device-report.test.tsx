@@ -8,6 +8,7 @@ import type {
   ScanDeviceCapabilities,
 } from '../../../shared/contracts/scanning-sessions.ts';
 import type { ScanApi } from '../api/scan-api.ts';
+import { resolvedPreset } from '../marquee/resolved-preset.ts';
 import { clearNativeCapabilities, setNativeCapabilities } from '../platform/native-capabilities.ts';
 import { sessionFixture } from './session.test-support.ts';
 import { deviceCapabilities, useDeviceReport } from './use-device-report.ts';
@@ -35,6 +36,14 @@ afterEach(() => {
 });
 
 describe('scanner device capabilities', () => {
+  it('reports the Marquee preset only while a Marquee screen is drawn', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    expect(deviceCapabilities().marqueePreset).toBeUndefined();
+    resolvedPreset.set('validator');
+    expect(deviceCapabilities().marqueePreset).toBe('validator');
+    resolvedPreset.set(null);
+    expect('marqueePreset' in deviceCapabilities()).toBe(false);
+  });
   it('distinguishes iOS camera decoding from native barcode input', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
     const capabilities = deviceCapabilities(iosCapabilities);

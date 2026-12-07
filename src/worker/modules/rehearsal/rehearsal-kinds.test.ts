@@ -12,6 +12,12 @@ import {
 import { run } from '../../platform/db.ts';
 import { harness, type TestHarness } from '../auth/test-support.ts';
 
+// rehearsal-sample is held back in production; these tests run it, and only the quickstart marker stays on.
+vi.mock('../../../shared/blocked-markers.ts', async (orig) => ({
+  ...(await orig<typeof import('../../../shared/blocked-markers.ts')>()),
+  blockedNow: (until?: string) => until === 'marker:workbench-lesson-host',
+}));
+
 // A fixture pass has no buildable template, so the passes service's own void-and-delete is stood in for;
 // it removes the row, which is what the kind relies on. The real path is covered by the passes suite.
 vi.mock('../passes/service.ts', async (original) => ({
@@ -160,7 +166,7 @@ describe('practice pass kind', () => {
 });
 
 describe('practice template kind', () => {
-  it('marks, archives on discard, and discards again as a no-op', async () => {
+  it('marks, deletes on discard, and discards again as a no-op', async () => {
     const c = await setup();
     const t = await testTemplate(c);
     expect((await mark(c, 'template', t.id)).status).toBe(200);
@@ -168,8 +174,20 @@ describe('practice template kind', () => {
     const row = await h.env.DB.prepare('SELECT status FROM templates WHERE id = ?')
       .bind(t.id)
       .first<{ status: string }>();
-    expect(row?.status).toBe('archived');
+    expect(row).toBeNull();
     expect(await discard(c)).toEqual({ discarded: 0, failed: [] });
+  });
+
+  it('archives instead when a pass uses the template', async () => {
+    const c = await setup();
+    const t = await testTemplate(c);
+    await makePass(f(), { orgId: c.org.id, template: t, mode: 'test', persist: false });
+    expect((await mark(c, 'template', t.id)).status).toBe(200);
+    expect(await discard(c)).toEqual({ discarded: 1, failed: [] });
+    const row = await h.env.DB.prepare('SELECT status FROM templates WHERE id = ?')
+      .bind(t.id)
+      .first<{ status: string }>();
+    expect(row?.status).toBe('archived');
   });
 
   it("does not find a colleague's template or one made before the lesson", async () => {

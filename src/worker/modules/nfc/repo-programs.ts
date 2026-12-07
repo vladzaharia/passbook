@@ -38,6 +38,10 @@ export interface ProgramAuthority {
   manager: boolean;
   /** The tag job this call runs under; every scanner call has one. */
   jobId?: string;
+  /** The job's kind: a `key` job may start a blank on a page-keying keyset, and no other call may. */
+  jobKind?: 'write' | 'spares' | 'rekey' | 'key';
+  /** A `key` job's keying row and the transport it started with. */
+  keying?: { id: string; transport: string; programId: string | null };
   /** The job's creator: the audit principal of a job's events, the device riding in the detail. */
   creator?: { type: 'user' | 'api_key'; id: string };
   /** What the actor may assign: to a pass, and to a person. The bind checks them. */
@@ -216,6 +220,8 @@ export interface ProgramKeyset {
   perTag: boolean;
   programmable: boolean;
   disabled: boolean;
+  /** Keyed by a job from a blank tag, never at a station. */
+  pageKeying: boolean;
 }
 
 export async function programKeyset(
@@ -231,9 +237,10 @@ export async function programKeyset(
     per_tag: number;
     programmable: number;
     disabled_at: number | null;
+    page_keying: number;
   }>(
     db,
-    `SELECT id, slug, type_id, per_tag, programmable, disabled_at FROM nfc_tag_keysets
+    `SELECT id, slug, type_id, per_tag, programmable, disabled_at, page_keying FROM nfc_tag_keysets
       WHERE id = ? AND org_id = ? AND mode = ?`,
     [id, orgId, mode],
   );
@@ -245,6 +252,7 @@ export async function programKeyset(
       perTag: r.per_tag === 1,
       programmable: r.programmable === 1,
       disabled: r.disabled_at !== null,
+      pageKeying: r.page_keying === 1,
     }
   );
 }
@@ -258,7 +266,7 @@ export async function onlyProgrammableKeyset(
   const rows = await all<{ id: string }>(
     db,
     `SELECT id FROM nfc_tag_keysets WHERE org_id = ? AND mode = ? AND programmable = 1 AND per_tag = 1
-       AND disabled_at IS NULL LIMIT 2`,
+       AND page_keying = 0 AND disabled_at IS NULL LIMIT 2`,
     [orgId, mode],
   );
   return rows.length === 1 ? (rows[0]?.id ?? null) : null;

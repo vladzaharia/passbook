@@ -9,6 +9,8 @@ import {
 import {
   ScanTagJobStartResponseSchema,
   ScanTagJobStartSchema,
+  TagJobKeyingSchema,
+  TagJobKeyingStartSchema,
 } from '../../../shared/contracts/nfc-tag-jobs-device.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { register } from '../../platform/openapi.ts';
@@ -17,6 +19,7 @@ import { requireScanActor, scanActorOf } from '../scan/guard.ts';
 import { reportTagDevice } from './tag-device-caps.ts';
 import { cancelTagJobOnDevice, currentTagJob, jobGuarded, shownTagJob } from './tag-job-device.ts';
 import { startJobTag } from './tag-job-start.ts';
+import { startKeying } from './tag-keying.ts';
 
 const IdParam = z.object({ id: IdSchema });
 const Done = z.object({ status: z.literal('ok') });
@@ -36,6 +39,11 @@ export function registerScanTagJobRoutes(scanRoutes: OpenAPIHono<AppBindings>): 
   scanRoutes.use('/tag-jobs/current', polling);
   scanRoutes.use('/tag-jobs/:id/shown', acting);
   scanRoutes.use('/tag-jobs/:id/tags', acting);
+  // A key job hands out key material: the same bar as the program routes it leads to (`scanning:manage`).
+  scanRoutes.use(
+    '/tag-jobs/:id/keyings',
+    requireScanActor({ capability: 'scanning:manage', staffOptional: true }),
+  );
   scanRoutes.use('/tag-jobs/:id/cancel', acting);
 
   register(
@@ -115,6 +123,28 @@ export function registerScanTagJobRoutes(scanRoutes: OpenAPIHono<AppBindings>): 
     async (c) =>
       c.json(
         await startJobTag(
+          serviceContext(c),
+          scanActorOf(c),
+          c.req.valid('param').id,
+          c.req.valid('json'),
+        ),
+      ),
+  );
+
+  register(
+    scanRoutes,
+    'scan',
+    {
+      method: 'post',
+      path: '/tag-jobs/{id}/keyings',
+      summary: 'Start keying a blank tag for the tag job',
+      params: IdParam,
+      body: TagJobKeyingStartSchema,
+      response: TagJobKeyingSchema,
+    },
+    async (c) =>
+      c.json(
+        await startKeying(
           serviceContext(c),
           scanActorOf(c),
           c.req.valid('param').id,

@@ -780,6 +780,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -997,6 +998,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -1218,6 +1220,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -1378,6 +1381,7 @@
           "key": "tier",
           "source": "device"
         },
+        "marqueePreset": "validator",
         "draftFailures": 1,
         "surfaces": ["phone"],
         "preferred": "phone"
@@ -1537,6 +1541,7 @@
           "key": "tier",
           "source": "device"
         },
+        "marqueePreset": "validator",
         "draftFailures": 1,
         "surfaces": ["phone"],
         "preferred": "phone"
@@ -2065,6 +2070,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -3282,6 +3288,7 @@
           "key": "tier",
           "source": "device"
         },
+        "marqueePreset": "validator",
         "draftFailures": 1,
         "surfaces": ["phone"],
         "preferred": "phone"
@@ -3505,6 +3512,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -3719,6 +3727,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -4055,6 +4064,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"

@@ -58,6 +58,13 @@ async function readBody(res: Response): Promise<unknown> {
   }
 }
 
+let writeObserver: ((headers: Headers) => void) | undefined;
+
+/** The SPA entry watches the headers of successful writes (lib/web-build.ts); /scan installs none. */
+export function observeWrites(fn: (headers: Headers) => void): void {
+  writeObserver = fn;
+}
+
 export function createApiClient(deps: ApiClientDeps) {
   async function send(
     method: Method,
@@ -140,6 +147,17 @@ export function createApiClient(deps: ApiClientDeps) {
         deps.onUnauthorized?.(error);
       }
       throw error;
+    }
+    // A microtask, guarded: an observer's fault cannot make a committed write look failed.
+    if (isWrite && writeObserver) {
+      queueMicrotask(() => {
+        try {
+          writeObserver?.(res.headers);
+        } catch (error) {
+          // biome-ignore lint/suspicious/noConsole: the web has no client log; this is the one stable code
+          console.warn('api.write_observer_failed', error);
+        }
+      });
     }
     onHeaders?.(res.headers);
     return data;

@@ -18,11 +18,11 @@ import { isOrgActive } from '../orgs/active.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
 import { holderOrgName } from '../passes/brand-layer.ts';
 import { depsOf } from '../passes/deps.ts';
-import { parseStoredPassJson } from '../passes/detail.ts';
 import { passLinkToken } from '../passes/pass-links.ts';
 import { getOrg } from '../passes/repo-read-issuance.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { holderPassJson } from '../passes/rolling-holder.ts';
+import { readStoredPassJson, stripStored } from '../passes/stored-pass-json.ts';
 import { passImages } from '../public/service.ts';
 import { captureEmail } from '../sandbox/capture.ts';
 import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
@@ -144,7 +144,10 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
     return;
   }
   // A rolling pass's mail never carries the static scan code (D11).
-  const passJson = await holderPassJson(db, pass, parseStoredPassJson(artifact.pass_json), ctx.log);
+  // The mail holds neither the code nor its stored placeholder.
+  const passJson = stripStored(
+    await holderPassJson(ctx, pass, readStoredPassJson(artifact.pass_json)),
+  );
   let plainToken: string | null;
   try {
     // A linked badge pass's link goes out only in the stepped-up admin resend.

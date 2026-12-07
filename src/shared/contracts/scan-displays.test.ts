@@ -47,6 +47,15 @@ describe('display arrangement contract', () => {
     ).toBe(false);
   });
 
+  it('takes an optional resolved Marquee preset and only a known one', () => {
+    const parse = (marqueePreset: unknown) =>
+      ScanDeviceCapabilitiesSchema.safeParse({ ...caps, marqueePreset }).success;
+    expect(parse('validator')).toBe(true);
+    expect(parse('desk')).toBe(true);
+    expect(parse('auto')).toBe(false);
+    expect(parse('hologram')).toBe(false);
+  });
+
   it('validates settings writes against the registry and accepts a newer key on reads', () => {
     const write = (arrangement: string) =>
       ScannerSettingsWriteSchema.partial().safeParse({ display: { arrangement } }).success;

@@ -6,6 +6,7 @@ import { StateView } from '../../ui/state-view.tsx';
 import { ScanTextField } from '../input/wedge-field.tsx';
 import { fill } from '../ui/copy.ts';
 import { ACCESS_COPY } from '../ui/copy-access.ts';
+import { ScanErrorCard } from '../ui/scan-error-card.tsx';
 import { sessionTime } from '../ui/session-time.ts';
 import { InsidePlaces } from './inside-places.tsx';
 import { InsideRowView, MarkOutButton } from './inside-row.tsx';
@@ -87,21 +88,11 @@ export function InsidePanel({
       ) : null}
       <div className="scan-in-body" aria-busy={online && state.loading}>
         {!online && state.rows.length === 0 ? (
-          <StateView
-            size="inline"
-            state="failed"
-            title={ACCESS_COPY.inside.offline}
-            onRetry={() => inside.retry()}
-          />
+          <ScanErrorCard slug="offline" onRetry={() => inside.retry()} />
         ) : state.loading && state.rows.length === 0 && !state.error ? (
           <SkeletonRows rows={5} />
         ) : state.error && state.rows.length === 0 ? (
-          <StateView
-            size="inline"
-            state="failed"
-            title={ACCESS_COPY.inside.failed}
-            onRetry={() => inside.retry()}
-          />
+          <ScanErrorCard slug="back-soon" onRetry={() => inside.retry()} />
         ) : state.rows.length === 0 ? (
           searching ? (
             <StateView

@@ -90,7 +90,17 @@ it('sends salted digests, never a scan code; the print pack reads the codes serv
   expect(JSON.stringify(body)).not.toMatch(/"scanCode"/);
   expect(body.codeSalt.length).toBeGreaterThanOrEqual(32);
   const codes = await practicePrintCodes(kit.ctx, kit.org.id, sessionId, staffId);
-  expect(codes.map((c) => c.passId).sort()).toEqual(body.passes.map((p) => p.passId).sort());
+  // The kit also carries the shared print passes (no person) of p1 and p9, by digest.
+  const shared = body.passes.filter(
+    (p) => p.staffId === null && ['p1', 'p9'].includes(p.personaId),
+  );
+  expect(shared.map((p) => p.personaId).sort()).toEqual(['p1', 'p9']);
+  expect(codes.map((c) => c.passId).sort()).toEqual(
+    body.passes
+      .filter((p) => p.staffId !== null || !['p1', 'p9'].includes(p.personaId))
+      .map((p) => p.passId)
+      .sort(),
+  );
   for (const c of codes) {
     const digest = await practiceCodeDigest(body.codeSalt, c.scanCode);
     expect(body.passes.find((p) => p.passId === c.passId)?.codeDigest).toBe(digest);
@@ -113,7 +123,7 @@ it('creates a labelled Test mirror with every scanned persona and leaves Live un
   expect(body.notFoundCode).toBeTruthy();
   expect(body.refill).toBe(false);
   expect(body.passes.map((p) => p.personaId).sort()).toEqual(
-    [...SHARED, 'forms', 'p1', 'p9'].sort(),
+    [...SHARED, 'forms', 'p1', 'p1', 'p9', 'p9'].sort(),
   );
   expect(body.passes.every((p) => p.mark === 'Practice' && p.codeDigest)).toBe(true);
   expect(

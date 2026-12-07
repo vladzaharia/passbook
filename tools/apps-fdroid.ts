@@ -1,4 +1,4 @@
-// F-Droid repo inputs for PassBook Reader: the app's metadata file and per-version changelogs.
+// F-Droid repo inputs for PassBook: the app's metadata file and per-version changelogs.
 //   node tools/apps-fdroid.ts metadata <out.yml>
 //   node tools/apps-fdroid.ts changelog <RELEASE-NOTES.md> <out.txt>
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -29,7 +29,7 @@ export function metadataYml(): string {
     'AntiFeatures:',
     '  NonFreeNet:',
     `    en-US: ${quote('Needs a PassBook server (passbook.mobile or your own) to check passes in.')}`,
-    `Name: ${quote('PassBook Reader')}`,
+    `Name: ${quote('PassBook')}`,
     `Summary: ${quote('Scan Apple Wallet passes at the door')}`,
     `Description: ${quote(description)}`,
     'AutoUpdateMode: None',

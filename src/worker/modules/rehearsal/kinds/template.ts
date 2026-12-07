@@ -1,5 +1,6 @@
 import { ConflictError, NotFoundError } from '../../../platform/errors.ts';
 import { tenantAuthorityOf } from '../../passes/http.ts';
+import { deleteTemplateIfUnused } from '../../templates/delete-unused.ts';
 import { archiveTemplate, authorizeTemplateMutation } from '../../templates/mutations.ts';
 import { loadTemplate } from '../../templates/service-access.ts';
 import { templateIsLive } from '../repo.ts';
@@ -9,9 +10,8 @@ const notFound = () => new NotFoundError('Practice item not found.', 'PRACTICE_N
 const live = () => new ConflictError('Practice item is live.', 'PRACTICE_LIVE');
 
 /**
- * A practice template is archived, not deleted: saved versions and releases cannot be removed, and
- * a release reaches Test and Live. The finish card says Archived. RH0's `deleteTemplateIfUnused`
- * replaces the archive.
+ * Discard deletes a practice template that nothing uses (`deleteTemplateIfUnused`: removed outright, or
+ * marked deleted where releases keep history). One that something points at is archived instead.
  */
 export const practiceKind: PracticeKind = {
   label: 'Practice template',
@@ -27,6 +27,8 @@ export const practiceKind: PracticeKind = {
     if (row.orgId !== orgId) throw notFound();
     if (row.status === 'archived') return;
     if (await templateIsLive(ctx.env.DB, id)) throw live();
+    const removed = await deleteTemplateIfUnused(ctx, auth, orgId, id);
+    if (removed.deleted) return;
     const authority = await authorizeTemplateMutation(ctx, auth, row, 'templates:publish');
     await archiveTemplate(ctx, auth, row, authority);
   },

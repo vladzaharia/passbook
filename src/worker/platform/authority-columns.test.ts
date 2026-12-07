@@ -191,10 +191,10 @@ describe('epochs move with their bump set only', () => {
       await run(
         db,
         'UPDATE passes SET barcode_hash = ?, lookup_hash = ?, scan_code = ? WHERE id = ?',
-        [hash, hash, 'c0de-1', pass.id],
+        [hash, hash, 'b'.repeat(64), pass.id],
       );
       expect(await rv(), 'first set is a backfill').toBe(base);
-      await run(db, "UPDATE passes SET scan_code = 'c0de-2' WHERE id = ?", [pass.id]);
+      await run(db, 'UPDATE passes SET scan_code = ? WHERE id = ?', ['c'.repeat(64), pass.id]);
       expect(await rv(), 'a replaced code bumps').toBeGreaterThan(base);
     } finally {
       for (const t of saved) await db.prepare(t.sql).run();

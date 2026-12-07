@@ -3,7 +3,7 @@ import type { ScannerFixture } from '../../../../test/helpers/index.ts';
 import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
 import { all, first } from '../../platform/db.ts';
 import type { EventRow } from '../events/repo.ts';
-import type { Pass } from '../passes/repo-map.ts';
+import type { IssuedPass } from '../passes/repo-map.ts';
 import { RACE_GATE_WRITE } from './race-tags.ts';
 import type { GateKey } from './repo-gates.ts';
 import {
@@ -27,7 +27,7 @@ export async function setupGatePreflight() {
 }
 
 interface Scenario {
-  pass: Pass;
+  pass: IssuedPass;
   scanner: ScannerFixture;
   gate: GateKey;
 }
@@ -59,7 +59,7 @@ export async function action(s: Scenario, idempotencyKey = key()): Promise<ScanO
   return (await response.json()) as ScanOutcome;
 }
 
-export async function state(pass: Pass): Promise<CapturedState> {
+export async function state(pass: IssuedPass): Promise<CapturedState> {
   return {
     gate: await all(
       kit.env.DB,

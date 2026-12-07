@@ -6,12 +6,7 @@ import { DEFAULT_TIME_ZONE } from '../../../../shared/time-zone.ts';
 import type { Actor } from '../../../platform/actor.ts';
 import { bump } from '../../../platform/counters.ts';
 import { entitlementsOf } from '../../../platform/entitlements.ts';
-import {
-  AppError,
-  ConflictError,
-  NotFoundError,
-  ValidationError,
-} from '../../../platform/errors.ts';
+import { AppError, ConflictError, NotFoundError } from '../../../platform/errors.ts';
 import { sha256Hex } from '../../../platform/ids.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { assertNotPreviewOnly } from '../../developer/fence.ts';
@@ -75,20 +70,6 @@ export async function checkProvisionRate(
       headers: { 'retry-after': '3600' },
     });
   }
-}
-
-/** Support is a platform grant written at the signed-in accept: alone, nothing would let the person sign in. */
-export function assertSupportSignsIn(input: {
-  support: boolean;
-  developer: boolean;
-  org?: unknown;
-}) {
-  if (input.support && !input.developer && input.org === undefined)
-    throw new ValidationError(
-      'Support needs developer access or an organization.',
-      [{ path: 'support', message: 'Add developer access or an organization.' }],
-      'PROVISION_SUPPORT_ALONE',
-    );
 }
 
 /** An existing org row that links staff and grants no Console Access: no membership, no seat, no console group. */

@@ -65,6 +65,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'bundle_token_seals',
   'connection_file_keys',
   'join_link_seals',
+  'org_scim_tokens',
+  'org_scim_links',
   'org_reply_to',
   // Usage counters (0250, 0251): every row names its org; none has a mode. connection_links (0249) is
   // guarded in authority-tables.ts, so it is not listed here.
@@ -126,6 +128,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_hosts',
   // Kiosk walk-in checks (0506): per org and mode, written by the kiosk module only.
   'kiosk_walk_in_checks',
+  // Kiosk pause history (0572): written by triggers on `scanners`.
+  'scan_kiosk_pauses',
   // Practice kit (0540): per org, written by the practice kit service only.
   'scan_practice_kits',
   'scan_practice_passes',
@@ -190,6 +194,7 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
   'pass_guest_codes',
   'scan_hosts',
   'kiosk_walk_in_checks',
+  'scan_kiosk_pauses',
 ]);
 
 export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([

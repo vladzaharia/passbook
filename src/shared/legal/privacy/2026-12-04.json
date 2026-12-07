@@ -192,7 +192,7 @@
         },
         {
           "t": "p",
-          "text": "**Scanner apps.** The PassBook Scanner and PassBook Reader apps ask for the camera, to read barcodes, and for NFC, to read tags. Barcodes are read on the device; camera images aren't uploaded. The apps contain no third-party analytics, advertising or tracking code."
+          "text": "**Scanner apps.** The PassBook apps ask for the camera, to read barcodes, and for NFC, to read tags. Barcodes are read on the device; camera images aren't uploaded. The apps contain no third-party analytics, advertising or tracking code."
         }
       ]
     },

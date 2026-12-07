@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
 import type { ScanSession } from '../../shared/contracts/scan-session.ts';
+import type { ErrorSlug } from '../../shared/errors/slugs.ts';
 import { Button } from '../ui/button.tsx';
 import type { ScanApi } from './api/scan-api.ts';
 import type { ScanOutcome } from './machine/types.ts';
@@ -10,9 +11,23 @@ import type { PassInspection } from './result/pass-inspector.tsx';
 import { VerdictCard } from './result/verdict-card.tsx';
 import { CheckingSlot } from './ui/checking/checking-slot.tsx';
 import { UI_COPY } from './ui/copy.ts';
+import { ScanErrorCard } from './ui/scan-error-card.tsx';
 import { Stage } from './ui/stage.tsx';
 
 type Machine = ReturnType<typeof useScanMachine>;
+
+/**
+ * A staff error (no answer, server fault, rate limit, not allowed) is the error card. Unconfirmed,
+ * still_unconfirmed, saved_offline and offline_decide stay verdicts: they are answers, not faults.
+ */
+function errorSlugOf(o: ScanOutcome | null): ErrorSlug | null {
+  if (!o) return null;
+  if (o.kind === 'system' && (o.reason === 'network' || o.reason === 'timeout')) return 'offline';
+  if (o.kind === 'system' && o.reason === 'server') return 'our-fault';
+  if (o.kind === 'system' && o.reason === 'rate_limited') return 'too-many';
+  if (o.kind === 'refused' && o.reason === 'forbidden') return 'not-allowed';
+  return null;
+}
 
 /** What the loop shows in the card slot: the block, a tag card, the verdict, or the pause. */
 export function loopCard({
@@ -27,6 +42,7 @@ export function loopCard({
   approvedBy,
   leave,
   setPass,
+  lookCard,
 }: {
   m: Machine;
   session: ScanSession;
@@ -39,6 +55,8 @@ export function loopCard({
   approvedBy: ComponentProps<typeof VerdictCard>['approvedBy'];
   leave: () => void;
   setPass: (pass: PassInspection) => void;
+  /** Look up's card (the record, no match, offline status or a failed look). */
+  lookCard?: ReactNode;
 }): ReactNode {
   const { state: s, dispatch, now } = m;
   const l = s.loop;
@@ -53,6 +71,21 @@ export function loopCard({
       />
     );
   if (tagCard) return tagCard;
+  const slug = errorSlugOf(result);
+  if (result && slug)
+    return (
+      <ScanErrorCard
+        key={l.s === 'verdict' ? l.since : result.requestId}
+        slug={slug}
+        requestId={result.requestId}
+        device={session.scanner?.name}
+        onAction={(id) => {
+          if (id !== 'scan') return false;
+          dispatch({ type: 'dismiss' });
+          return true;
+        }}
+      />
+    );
   if (result && s.card)
     return (
       <VerdictCard
@@ -75,6 +108,7 @@ export function loopCard({
         tagRead={'input' in l && Boolean(l.input.tag)}
       />
     );
+  if (lookCard) return lookCard;
   if (l.s === 'checking') return <CheckingSlot since={l.since} input={l.input} />;
   if (l.s === 'paused')
     return (

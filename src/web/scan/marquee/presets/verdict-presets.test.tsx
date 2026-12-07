@@ -6,34 +6,74 @@ const base = { replay: 0, brandName: 'Henry', logoUrl: null } as const;
 const show = (p: Partial<MarqueeScreenProps> & Pick<MarqueeScreenProps, 'tone'>) =>
   render(<MarqueeScreen {...base} {...p} />).container;
 
-describe('V4 split lanes', () => {
-  it.each(['ready', 'checking', 'accepted', 'checkedOut', 'rejected'] as const)(
-    '%s draws two panes and one divider',
-    (tone) => {
-      const c = show({ tone, vstyle: 'v4' });
-      expect(c.querySelectorAll('.dv')).toHaveLength(1);
-      expect(c.querySelectorAll('.hf')).toHaveLength(2);
-    },
-  );
-  it('lights the entry pane for a go and the desk pane for a desk call', () => {
-    expect(
-      show({ tone: 'accepted', vstyle: 'v4' })
-        .querySelector('.hf[data-on]')
-        ?.getAttribute('data-side'),
-    ).toBe('l');
-    expect(
-      show({ tone: 'rejected', vstyle: 'v4' })
-        .querySelector('.hf[data-on]')
-        ?.getAttribute('data-side'),
-    ).toBe('r');
+const SIDES = [
+  { route: 'l', word: 'Go left', arrow: 'rt-l', rail: 'l' },
+  { route: 'r', word: 'Go right', arrow: 'rt-r', rail: 'r' },
+  { route: 'a', word: 'Go ahead', arrow: 'rt-a', rail: null },
+] as const;
+
+describe('V3 route, arrow mode', () => {
+  it.each(SIDES)('go $route: the word and the arrow agree', ({ route, word, arrow }) => {
+    const c = show({ tone: 'accepted', vstyle: 'v3', route, lane: 'Lane 2' });
+    expect(c.querySelector('h1')?.textContent).toBe(word);
+    expect(c.querySelector(`.gl.${arrow}`)).not.toBeNull();
+    expect(c.querySelector('.sb')?.textContent).toBe('Lane 2');
+    expect(c.querySelector('.rail')).toBeNull();
+    expect(c.querySelector('[data-rail]')).toBeNull();
   });
-  it('draws the frame only when a pane is lit', () => {
-    expect(show({ tone: 'ready', vstyle: 'v4' }).querySelector('.fr')).toBeNull();
-    expect(show({ tone: 'accepted', vstyle: 'v4' }).querySelector('.fr')).not.toBeNull();
+  it.each([
+    { deskRoute: 'l', word: 'Desk on your left', arrow: 'rt-l' },
+    { deskRoute: 'r', word: 'Desk on your right', arrow: 'rt-r' },
+  ] as const)('desk $deskRoute: the word and the arrow agree', ({ deskRoute, word, arrow }) => {
+    const c = show({ tone: 'rejected', vstyle: 'v3', deskRoute });
+    expect(c.querySelector('h1')?.textContent).toBe(word);
+    expect(c.querySelector(`.gl.${arrow}`)).not.toBeNull();
   });
-  it('keeps the system words on offline', () => {
-    const c = show({ tone: 'offline', vstyle: 'v4' });
-    expect(c.querySelector('.dv')).toBeNull();
+  it('a desk with no route names no place and draws no arrow', () => {
+    const c = show({ tone: 'rejected', vstyle: 'v3' });
+    expect(c.querySelector('h1')?.textContent).toBe('Please see the desk');
+    expect(c.querySelector('[class*="rt-"]')).toBeNull();
+  });
+  it('an empty desk says one moment please with no arrow', () => {
+    const c = show({ tone: 'rejected', vstyle: 'v3', deskRoute: 'l', staffed: false });
+    expect(c.querySelector('h1')?.textContent).toBe('One moment please');
+    expect(c.querySelector('[class*="rt-"]')).toBeNull();
+  });
+});
+
+describe('V3 route, rail mode', () => {
+  it.each(SIDES)('go $route: the lit edge matches the route', ({ route, rail }) => {
+    const c = show({ tone: 'accepted', vstyle: 'v3', routeStyle: 'rail', route });
+    expect(c.querySelector('h1')?.textContent).toBe('Go ahead');
+    expect(c.querySelector('.rail')?.getAttribute('data-side') ?? null).toBe(rail);
+    expect(c.querySelector('.layer')?.getAttribute('data-rail') ?? null).toBe(rail);
+    expect(c.querySelector('[class*="rt-"]')).toBeNull();
+  });
+  it.each([
+    { deskRoute: 'l', rail: 'l' },
+    { deskRoute: 'r', rail: 'r' },
+    { deskRoute: undefined, rail: null },
+  ] as const)('desk $deskRoute: the lit edge is the desk side', ({ deskRoute, rail }) => {
+    const c = show({ tone: 'rejected', vstyle: 'v3', routeStyle: 'rail', deskRoute });
+    expect(c.querySelector('h1')?.textContent).toBe('Please see the desk');
+    expect(c.querySelector('.rail')?.getAttribute('data-side') ?? null).toBe(rail);
+  });
+  it('an empty desk shows no rail', () => {
+    const c = show({
+      tone: 'rejected',
+      vstyle: 'v3',
+      routeStyle: 'rail',
+      deskRoute: 'r',
+      staffed: false,
+    });
+    expect(c.querySelector('h1')?.textContent).toBe('One moment please');
+    expect(c.querySelector('.rail')).toBeNull();
+  });
+  it('idle and a checkout show no rail', () => {
+    for (const tone of ['ready', 'checkedOut'] as const) {
+      const c = show({ tone, vstyle: 'v3', routeStyle: 'rail', route: 'l', deskRoute: 'r' });
+      expect(c.querySelector('.rail')).toBeNull();
+    }
   });
 });
 
@@ -60,12 +100,6 @@ describe('verdict styles on the stage', () => {
     const c = show({ tone: 'rejected', vstyle: 'v3', deskRoute: 'l', staffed: false });
     expect(c.textContent).toContain('One moment please');
     expect(c.textContent).not.toMatch(/Desk on your/);
-  });
-  it('V4 hold with nobody at the desk lights neither pane and names no desk', () => {
-    const c = show({ tone: 'attention', hold: true, vstyle: 'v4', staffed: false });
-    expect(c.querySelector('.hf')).toBeNull();
-    expect(c.textContent).toContain('One moment');
-    expect(c.textContent).not.toMatch(/Desk/);
   });
   it('V5 greets by first name only', () => {
     show({ tone: 'accepted', vstyle: 'v5', person: 'Priya Nair' });
@@ -141,15 +175,6 @@ describe('the full-display frame', () => {
       expect(show({ tone: 'offline', preset, vstyle: 'v1' }).querySelector('.fr')).toBeNull();
     },
   );
-  it('V4 points the arrow with the route', () => {
-    const c = show({ tone: 'accepted', vstyle: 'v4', route: 'r' });
-    expect(c.querySelector('.hf[data-on] h1')?.textContent).toBe('Go right');
-    expect(c.querySelector('.hf[data-on] .rt-r')).not.toBeNull();
-  });
-  it('V4 lights the desk pane on a hold', () => {
-    const c = show({ tone: 'attention', hold: true, vstyle: 'v4' });
-    expect(c.querySelector('.hf[data-on]')?.getAttribute('data-side')).toBe('r');
-  });
   it('P5 shows the greeting and the note', () => {
     const c = show({
       tone: 'accepted',
@@ -160,5 +185,23 @@ describe('the full-display frame', () => {
     });
     expect(c.textContent).toContain('Welcome, Priya');
     expect(c.textContent).toContain('Good until 10 PM');
+  });
+});
+
+describe('partial on every preset', () => {
+  it.each(['validator', 'greeting', 'line', 'strip', 'split', 'desk', 'receipt', 'frame'] as const)(
+    '%s carries the warn tone and the dot',
+    (preset) => {
+      const c = show({ tone: 'accepted', preset, partial: true, note: 'Paid $8.00 of $12.00' });
+      expect(c.querySelector('.layer')?.getAttribute('data-tone')).toBe('warn');
+      expect(c.querySelector('[data-partial]')).not.toBeNull();
+    },
+  );
+  it('a plain ok is not warn', () => {
+    expect(
+      show({ tone: 'accepted', preset: 'strip' })
+        .querySelector('.layer')
+        ?.getAttribute('data-tone'),
+    ).not.toBe('warn');
   });
 });

@@ -102,14 +102,15 @@ function Details({ m, close }: { m: CallManager; close: () => void }) {
 }
 
 /**
- * Call manager in the status bar: the Greenlight mark fills with its colour on the tap, the button
- * takes a dashed amber border while it waits and a solid green one once someone is coming, and a
- * pill carries the words, Cancel and a popover. No motion chunk: the fill is CSS.
+ * Call manager in the status bar: the Greenlight mark lights (pb-gl-on) on the tap, the button
+ * stays one shape in every state, and a
+ * pill carries the words, Cancel and a popover. No motion chunk: the entrance is CSS.
  */
 export function CallManagerControl({ m }: { m: CallManager }) {
   const [open, setOpen] = useState(false);
   if (!m.visible) return null;
   const active = m.state !== 'idle';
+  const lit = active || m.busy;
   const label = SCAN_HELP_COPY.requester.callManager;
   return (
     <span className="op-status-call" data-state={m.state}>
@@ -118,7 +119,7 @@ export function CallManagerControl({ m }: { m: CallManager }) {
       </span>
       <button
         type="button"
-        className="op-call-btn"
+        className={lit ? 'op-call-btn pb-gl-on' : 'op-call-btn'}
         data-state={m.state}
         aria-busy={m.busy || undefined}
         onClick={() => {
@@ -126,10 +127,7 @@ export function CallManagerControl({ m }: { m: CallManager }) {
         }}
       >
         <span className="op-call-mark" aria-hidden>
-          <BrandMark brand={BRAND} mono size={16} />
-          <span className="op-call-fill">
-            <BrandMark brand={BRAND} size={16} />
-          </span>
+          <BrandMark brand={BRAND} mono={!lit} size={16} />
         </span>
         {label}
       </button>

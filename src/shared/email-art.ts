@@ -4,6 +4,7 @@
  */
 
 import type { BrandId } from '../generated/brand-marks/types.ts';
+import { ROW_BRAND } from './row-brands.ts';
 
 /** The moods the emails use: happy for a link sent, curious for "is this you?". */
 export const EMAIL_MOODS = ['happy', 'curious'] as const;
@@ -60,6 +61,12 @@ export const EMAIL_BRAND_ICON = { size: 32 } as const;
 export const EMAIL_BRAND_EXCLUDED: readonly string[] = ['greenlight'];
 
 export const brandIconPath = (id: BrandId, density: 2 | 3) => `/email/brands/${id}-${density}x.png`;
+
+/** A pricing row's icon file for email: the brand ticket when the row is a feature brand, else the row icon. */
+export const rowIconPath = (key: string, density: 2 | 3) => {
+  const brand = ROW_BRAND[key];
+  return brand ? brandIconPath(brand, density) : `/email/rows/${key}-${density}x.png`;
+};
 
 export const sliceHeight = (tier: BuddyTier, slice: BuddySlice) =>
   slice === 'top' ? EMAIL_BUDDY[tier].seam : EMAIL_BUDDY[tier].legs;

@@ -109,7 +109,7 @@ describe('the widest resolve and lookup reads', () => {
     const actor = wide(f.actor);
     const auth = scanReadAuthority(actor, { now: kit.clock.now() });
     const match = {
-      scanCode: 'S'.repeat(26),
+      scanCodeDigest: 'S'.repeat(26),
       barcodeHash: HEX('d'),
       lookupHash: HEX('e'),
       serial: 'x'.repeat(40),
@@ -163,7 +163,7 @@ describe('the widest resolve and lookup reads', () => {
     const f = await fixture();
     const actor = wide(f.actor);
     const keys = {
-      scanCode: 'S'.repeat(26),
+      scanCodeDigest: 'S'.repeat(26),
       barcodeHash: HEX('d'),
       lookupHash: HEX('e'),
     };

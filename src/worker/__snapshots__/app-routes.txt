@@ -94,12 +94,14 @@ POST /api/v1/me/approvals/:id/not-me
 POST /api/v1/me/approvals/:id/not-me
 GET /api/v1/me/tours
 GET /api/v1/me/tours
+GET /api/v1/me/tours orgSso:undecided
 PUT /api/v1/me/tours/:tourId
 PUT /api/v1/me/tours/:tourId
 PUT /api/v1/me/tours/:tourId
 PUT /api/v1/me/tours/:tourId
 PUT /api/v1/me/tours/:tourId
 PUT /api/v1/me/tours/:tourId
+PUT /api/v1/me/tours/:tourId orgSso:undecided
 GET /api/v1/me/pass-removals/:id
 GET /api/v1/me/pass-removals/:id
 POST /api/v1/me/tags/:id/lost
@@ -134,26 +136,31 @@ ALL /api/v1/practice/*
 GET /api/v1/practice
 GET /api/v1/practice
 GET /api/v1/practice
+GET /api/v1/practice orgSso:undecided
 POST /api/v1/practice/kit
 POST /api/v1/practice/kit
 POST /api/v1/practice/kit
 POST /api/v1/practice/kit
 POST /api/v1/practice/kit
+POST /api/v1/practice/kit orgSso:undecided
 POST /api/v1/practice/items
 POST /api/v1/practice/items
 POST /api/v1/practice/items
 POST /api/v1/practice/items
 POST /api/v1/practice/items
+POST /api/v1/practice/items orgSso:undecided
 POST /api/v1/practice/keep
 POST /api/v1/practice/keep
 POST /api/v1/practice/keep
 POST /api/v1/practice/keep
 POST /api/v1/practice/keep
+POST /api/v1/practice/keep orgSso:undecided
 POST /api/v1/practice/discard
 POST /api/v1/practice/discard
 POST /api/v1/practice/discard
 POST /api/v1/practice/discard
 POST /api/v1/practice/discard
+POST /api/v1/practice/discard orgSso:undecided
 ALL /api/v1/scanner-apps/*
 ALL /api/v1/scanner-apps/*
 GET /api/v1/scanner-apps
@@ -176,58 +183,77 @@ POST /api/v1/developer/sandbox
 POST /api/v1/developer/sandbox
 POST /api/v1/developer/sandbox
 POST /api/v1/developer/sandbox
+POST /api/v1/developer/sandbox orgSso:undecided
 POST /api/v1/developer/sandbox/key
 POST /api/v1/developer/sandbox/key
+POST /api/v1/developer/sandbox/key orgSso:undecided
 DELETE /api/v1/developer/sandbox
 DELETE /api/v1/developer/sandbox
+DELETE /api/v1/developer/sandbox orgSso:undecided
 POST /api/v1/developer/sandbox/recreate
 POST /api/v1/developer/sandbox/recreate
 POST /api/v1/developer/sandbox/recreate
 POST /api/v1/developer/sandbox/recreate
+POST /api/v1/developer/sandbox/recreate orgSso:undecided
 POST /api/v1/developer/sandbox/reset
 POST /api/v1/developer/sandbox/reset
 POST /api/v1/developer/sandbox/reset
 POST /api/v1/developer/sandbox/reset
+POST /api/v1/developer/sandbox/reset orgSso:undecided
 ALL /api/v1/developer/device-passes/*
 ALL /api/v1/developer/device-passes/*
 POST /api/v1/developer/device-passes
 POST /api/v1/developer/device-passes
 POST /api/v1/developer/device-passes
 POST /api/v1/developer/device-passes
+POST /api/v1/developer/device-passes orgSso:undecided
 GET /api/v1/developer/device-passes
 GET /api/v1/developer/device-passes
+GET /api/v1/developer/device-passes orgSso:undecided
 POST /api/v1/developer/device-passes/:id/code
 POST /api/v1/developer/device-passes/:id/code
 POST /api/v1/developer/device-passes/:id/code
+POST /api/v1/developer/device-passes/:id/code orgSso:undecided
 POST /api/v1/developer/device-passes/:id/again
 POST /api/v1/developer/device-passes/:id/again
 POST /api/v1/developer/device-passes/:id/again
+POST /api/v1/developer/device-passes/:id/again orgSso:undecided
 DELETE /api/v1/developer/device-passes/:id
 DELETE /api/v1/developer/device-passes/:id
 DELETE /api/v1/developer/device-passes/:id
+DELETE /api/v1/developer/device-passes/:id orgSso:undecided
 GET /api/v1/developer/access
 GET /api/v1/developer/access
+GET /api/v1/developer/access orgSso:undecided
 GET /api/v1/developer/home
 GET /api/v1/developer/home
+GET /api/v1/developer/home orgSso:undecided
 GET /api/v1/developer/sandbox
 GET /api/v1/developer/sandbox
+GET /api/v1/developer/sandbox orgSso:undecided
 POST /api/v1/developer/sandbox/close
 POST /api/v1/developer/sandbox/close
+POST /api/v1/developer/sandbox/close orgSso:undecided
 POST /api/v1/developer/sandbox/reopen
 POST /api/v1/developer/sandbox/reopen
+POST /api/v1/developer/sandbox/reopen orgSso:undecided
 POST /api/v1/developer/try-token
 POST /api/v1/developer/try-token
+POST /api/v1/developer/try-token orgSso:undecided
 DELETE /api/v1/developer/try-token
 DELETE /api/v1/developer/try-token
+DELETE /api/v1/developer/try-token orgSso:undecided
 ALL /api/v1/workbench/*
 ALL /api/v1/workbench/*
 POST /api/v1/workbench/token
 POST /api/v1/workbench/token
 POST /api/v1/workbench/token
 POST /api/v1/workbench/token
+POST /api/v1/workbench/token orgSso:undecided
 DELETE /api/v1/workbench/token
 DELETE /api/v1/workbench/token
 DELETE /api/v1/workbench/token
+DELETE /api/v1/workbench/token orgSso:undecided
 ALL /api/v1/cli/*
 ALL /api/v1/cli/*
 ALL /api/v1/cli/sessions/lookup
@@ -240,22 +266,27 @@ POST /api/v1/cli/sessions/lookup
 POST /api/v1/cli/sessions/lookup
 POST /api/v1/cli/sessions/lookup
 POST /api/v1/cli/sessions/lookup
+POST /api/v1/cli/sessions/lookup orgSso:undecided
 POST /api/v1/cli/sessions/:id/approve
 POST /api/v1/cli/sessions/:id/approve
 POST /api/v1/cli/sessions/:id/approve
 POST /api/v1/cli/sessions/:id/approve
 POST /api/v1/cli/sessions/:id/approve
+POST /api/v1/cli/sessions/:id/approve orgSso:undecided
 POST /api/v1/cli/sessions/:id/deny
 POST /api/v1/cli/sessions/:id/deny
 POST /api/v1/cli/sessions/:id/deny
+POST /api/v1/cli/sessions/:id/deny orgSso:undecided
 POST /api/v1/cli/sessions/token
 POST /api/v1/cli/sessions/token
 POST /api/v1/cli/sessions/token
 DELETE /api/v1/cli/tokens/:id
 DELETE /api/v1/cli/tokens/:id
 DELETE /api/v1/cli/tokens/:id
+DELETE /api/v1/cli/tokens/:id orgSso:undecided
 ALL /api/v1/platform/*
 ALL /api/v1/platform/*
+POST /api/v1/platform/cli-tokens/revoke
 POST /api/v1/platform/cli-tokens/revoke
 POST /api/v1/platform/cli-tokens/revoke
 POST /api/v1/platform/cli-tokens/revoke
@@ -265,112 +296,136 @@ GET /api/v1/resolve
 GET /api/v1/resolve
 ALL /api/v1/workbench/*
 ALL /api/v1/workbench/summary
-ALL /api/v1/workbench/contexts
 GET /api/v1/workbench/summary
 GET /api/v1/workbench/summary
 GET /api/v1/workbench/contexts
+GET /api/v1/workbench/contexts
+GET /api/v1/workbench/contexts orgSso:undecided
 ALL /api/v1/request-logs/*
 ALL /api/v1/request-logs/*
 GET /api/v1/request-logs
 GET /api/v1/request-logs
 GET /api/v1/request-logs
+GET /api/v1/request-logs orgSso:scoped
 GET /api/v1/request-logs/:id
 GET /api/v1/request-logs/:id
 GET /api/v1/request-logs/:id
 GET /api/v1/request-logs/:id
+GET /api/v1/request-logs/:id orgSso:scoped
 ALL /api/v1/orgs/*
 ALL /api/v1/orgs/:id/entitlements
 ALL /api/v1/orgs/:id/plan
 GET /api/v1/orgs/:id/entitlements
 GET /api/v1/orgs/:id/entitlements
 GET /api/v1/orgs/:id/entitlements
+GET /api/v1/orgs/:id/entitlements orgSso:scoped
 GET /api/v1/orgs/:id/plan
 GET /api/v1/orgs/:id/plan
 GET /api/v1/orgs/:id/plan
+GET /api/v1/orgs/:id/plan orgSso:scoped
 ALL /api/v1/orgs/*
 ALL /api/v1/orgs/:id/roles
 GET /api/v1/orgs/:id/roles
 GET /api/v1/orgs/:id/roles
 GET /api/v1/orgs/:id/roles
+GET /api/v1/orgs/:id/roles orgSso:scoped
 ALL /api/v1/orgs/*
 ALL /api/v1/orgs/:id/billing
 GET /api/v1/orgs/:id/billing
 GET /api/v1/orgs/:id/billing
 GET /api/v1/orgs/:id/billing
+GET /api/v1/orgs/:id/billing orgSso:scoped
 ALL /api/v1/orgs/*
 ALL /api/v1/orgs/:id/billing/*
 GET /api/v1/orgs/:id/billing/plan-change/preview
 GET /api/v1/orgs/:id/billing/plan-change/preview
 GET /api/v1/orgs/:id/billing/plan-change/preview
 GET /api/v1/orgs/:id/billing/plan-change/preview
+GET /api/v1/orgs/:id/billing/plan-change/preview orgSso:scoped
 POST /api/v1/orgs/:id/billing/plan-change
 POST /api/v1/orgs/:id/billing/plan-change
 POST /api/v1/orgs/:id/billing/plan-change
 POST /api/v1/orgs/:id/billing/plan-change
 POST /api/v1/orgs/:id/billing/plan-change
+POST /api/v1/orgs/:id/billing/plan-change orgSso:scoped
 POST /api/v1/orgs/:id/billing/plan-change/undo
 POST /api/v1/orgs/:id/billing/plan-change/undo
 POST /api/v1/orgs/:id/billing/plan-change/undo
+POST /api/v1/orgs/:id/billing/plan-change/undo orgSso:scoped
 DELETE /api/v1/orgs/:id/billing/scheduled-change
 DELETE /api/v1/orgs/:id/billing/scheduled-change
 DELETE /api/v1/orgs/:id/billing/scheduled-change
+DELETE /api/v1/orgs/:id/billing/scheduled-change orgSso:scoped
 POST /api/v1/orgs/:id/billing/close
 POST /api/v1/orgs/:id/billing/close
 POST /api/v1/orgs/:id/billing/close
+POST /api/v1/orgs/:id/billing/close orgSso:scoped
 ALL /api/v1/orgs/*
 ALL /api/v1/orgs/:id/billing/*
 GET /api/v1/orgs/:id/billing/addons
 GET /api/v1/orgs/:id/billing/addons
 GET /api/v1/orgs/:id/billing/addons
+GET /api/v1/orgs/:id/billing/addons orgSso:scoped
 POST /api/v1/orgs/:id/billing/purchases/preview
 POST /api/v1/orgs/:id/billing/purchases/preview
 POST /api/v1/orgs/:id/billing/purchases/preview
 POST /api/v1/orgs/:id/billing/purchases/preview
 POST /api/v1/orgs/:id/billing/purchases/preview
+POST /api/v1/orgs/:id/billing/purchases/preview orgSso:scoped
 POST /api/v1/orgs/:id/billing/purchases
 POST /api/v1/orgs/:id/billing/purchases
 POST /api/v1/orgs/:id/billing/purchases
 POST /api/v1/orgs/:id/billing/purchases
 POST /api/v1/orgs/:id/billing/purchases
+POST /api/v1/orgs/:id/billing/purchases orgSso:scoped
 GET /api/v1/orgs/:id/billing/purchases
 GET /api/v1/orgs/:id/billing/purchases
 GET /api/v1/orgs/:id/billing/purchases
+GET /api/v1/orgs/:id/billing/purchases orgSso:scoped
 DELETE /api/v1/orgs/:id/billing/purchases/:pid
 DELETE /api/v1/orgs/:id/billing/purchases/:pid
 DELETE /api/v1/orgs/:id/billing/purchases/:pid
 DELETE /api/v1/orgs/:id/billing/purchases/:pid
+DELETE /api/v1/orgs/:id/billing/purchases/:pid orgSso:scoped
 ALL /api/v1/orgs/*
 POST /api/v1/orgs/:id/billing/event-passes
 POST /api/v1/orgs/:id/billing/event-passes
 POST /api/v1/orgs/:id/billing/event-passes
 POST /api/v1/orgs/:id/billing/event-passes
 POST /api/v1/orgs/:id/billing/event-passes
+POST /api/v1/orgs/:id/billing/event-passes orgSso:scoped
 GET /api/v1/orgs/:id/billing/event-passes/:pid
 GET /api/v1/orgs/:id/billing/event-passes/:pid
 GET /api/v1/orgs/:id/billing/event-passes/:pid
+GET /api/v1/orgs/:id/billing/event-passes/:pid orgSso:scoped
 ALL /api/v1/orgs/*
 ALL /api/v1/orgs/:id/billing/projection
 ALL /api/v1/orgs/:id/billing/overage-cap
 GET /api/v1/orgs/:id/billing/projection
 GET /api/v1/orgs/:id/billing/projection
 GET /api/v1/orgs/:id/billing/projection
+GET /api/v1/orgs/:id/billing/projection orgSso:scoped
 GET /api/v1/orgs/:id/billing/overage-cap
 GET /api/v1/orgs/:id/billing/overage-cap
 GET /api/v1/orgs/:id/billing/overage-cap
+GET /api/v1/orgs/:id/billing/overage-cap orgSso:scoped
 PUT /api/v1/orgs/:id/billing/overage-cap
 PUT /api/v1/orgs/:id/billing/overage-cap
 PUT /api/v1/orgs/:id/billing/overage-cap
 PUT /api/v1/orgs/:id/billing/overage-cap
 PUT /api/v1/orgs/:id/billing/overage-cap
+PUT /api/v1/orgs/:id/billing/overage-cap orgSso:scoped
 ALL /api/v1/orgs/*
 ALL /api/v1/orgs/:orgId/wallet-health
 ALL /api/v1/orgs/:orgId/wallet-health/*
 GET /api/v1/orgs/:orgId/wallet-health
 GET /api/v1/orgs/:orgId/wallet-health
 GET /api/v1/orgs/:orgId/wallet-health
+GET /api/v1/orgs/:orgId/wallet-health orgSso:scoped
 POST /api/v1/orgs/:orgId/wallet-health/:provider/recheck
 POST /api/v1/orgs/:orgId/wallet-health/:provider/recheck
 POST /api/v1/orgs/:orgId/wallet-health/:provider/recheck
+POST /api/v1/orgs/:orgId/wallet-health/:provider/recheck orgSso:scoped
 ALL /api/v1/orgs/*
 ALL /api/v1/orgs/:id/usage
 ALL /api/v1/orgs/:id/usage/daily
@@ -378,33 +433,52 @@ GET /api/v1/orgs/:id/usage
 GET /api/v1/orgs/:id/usage
 GET /api/v1/orgs/:id/usage
 GET /api/v1/orgs/:id/usage
+GET /api/v1/orgs/:id/usage orgSso:scoped
 GET /api/v1/orgs/:id/usage/daily
 GET /api/v1/orgs/:id/usage/daily
 GET /api/v1/orgs/:id/usage/daily
 GET /api/v1/orgs/:id/usage/daily
+GET /api/v1/orgs/:id/usage/daily orgSso:scoped
+ALL /api/v1/orgs/*
+ALL /api/v1/orgs/:id/notices
+GET /api/v1/orgs/:id/notices
+GET /api/v1/orgs/:id/notices
+GET /api/v1/orgs/:id/notices
+GET /api/v1/orgs/:id/notices orgSso:scoped
+PUT /api/v1/orgs/:id/notices/:noticeId/dismissal
+PUT /api/v1/orgs/:id/notices/:noticeId/dismissal
+PUT /api/v1/orgs/:id/notices/:noticeId/dismissal
+PUT /api/v1/orgs/:id/notices/:noticeId/dismissal
+PUT /api/v1/orgs/:id/notices/:noticeId/dismissal
+PUT /api/v1/orgs/:id/notices/:noticeId/dismissal orgSso:scoped
 ALL /api/v1/orgs/*
 GET /api/v1/orgs/:orgId/print-designs/calibration.pdf
 GET /api/v1/orgs/:orgId/print-designs/calibration.pdf
 GET /api/v1/orgs/:orgId/print-designs/calibration.pdf
 GET /api/v1/orgs/:orgId/print-designs/calibration.pdf
+GET /api/v1/orgs/:orgId/print-designs/calibration.pdf orgSso:scoped
 GET /api/v1/orgs/:orgId/print-designs
 GET /api/v1/orgs/:orgId/print-designs
 GET /api/v1/orgs/:orgId/print-designs
 GET /api/v1/orgs/:orgId/print-designs
+GET /api/v1/orgs/:orgId/print-designs orgSso:undecided
 POST /api/v1/orgs/:orgId/print-designs/preview
 POST /api/v1/orgs/:orgId/print-designs/preview
 POST /api/v1/orgs/:orgId/print-designs/preview
 POST /api/v1/orgs/:orgId/print-designs/preview
 POST /api/v1/orgs/:orgId/print-designs/preview
+POST /api/v1/orgs/:orgId/print-designs/preview orgSso:undecided
 POST /api/v1/orgs/:orgId/print-designs/fit
 POST /api/v1/orgs/:orgId/print-designs/fit
 POST /api/v1/orgs/:orgId/print-designs/fit
 POST /api/v1/orgs/:orgId/print-designs/fit
 POST /api/v1/orgs/:orgId/print-designs/fit
+POST /api/v1/orgs/:orgId/print-designs/fit orgSso:undecided
 GET /api/v1/orgs/:orgId/print-designs/:id
 GET /api/v1/orgs/:orgId/print-designs/:id
 GET /api/v1/orgs/:orgId/print-designs/:id
 GET /api/v1/orgs/:orgId/print-designs/:id
+GET /api/v1/orgs/:orgId/print-designs/:id orgSso:undecided
 ALL /api/v1/orgs/*
 ALL /api/v1/orgs/:id/developer-invitations
 ALL /api/v1/orgs/:id/developer-invitations/*
@@ -415,20 +489,25 @@ POST /api/v1/orgs/:id/developer-invitations
 POST /api/v1/orgs/:id/developer-invitations
 POST /api/v1/orgs/:id/developer-invitations
 POST /api/v1/orgs/:id/developer-invitations
+POST /api/v1/orgs/:id/developer-invitations orgSso:scoped
 GET /api/v1/orgs/:id/developer-invitations
 GET /api/v1/orgs/:id/developer-invitations
 GET /api/v1/orgs/:id/developer-invitations
 GET /api/v1/orgs/:id/developer-invitations
+GET /api/v1/orgs/:id/developer-invitations orgSso:scoped
 DELETE /api/v1/orgs/:id/developer-invitations/:invitationId
 DELETE /api/v1/orgs/:id/developer-invitations/:invitationId
 DELETE /api/v1/orgs/:id/developer-invitations/:invitationId
+DELETE /api/v1/orgs/:id/developer-invitations/:invitationId orgSso:scoped
 GET /api/v1/orgs/:id/developers
 GET /api/v1/orgs/:id/developers
 GET /api/v1/orgs/:id/developers
 GET /api/v1/orgs/:id/developers
+GET /api/v1/orgs/:id/developers orgSso:scoped
 DELETE /api/v1/orgs/:id/developers/:userId
 DELETE /api/v1/orgs/:id/developers/:userId
 DELETE /api/v1/orgs/:id/developers/:userId
+DELETE /api/v1/orgs/:id/developers/:userId orgSso:scoped
 ALL /api/v1/invitations/*
 ALL /api/v1/invitations/*
 POST /api/v1/invitations/preview
@@ -444,6 +523,7 @@ POST /api/v1/invitations/accept
 POST /api/v1/invitations/accept
 POST /api/v1/invitations/accept
 POST /api/v1/invitations/accept
+POST /api/v1/invitations/accept orgSso:undecided
 POST /api/v1/invitations/confirm
 POST /api/v1/invitations/confirm
 POST /api/v1/invitations/confirm
@@ -453,6 +533,7 @@ GET /api/v1/orgs/:orgId/pass-setup
 GET /api/v1/orgs/:orgId/pass-setup
 GET /api/v1/orgs/:orgId/pass-setup
 GET /api/v1/orgs/:orgId/pass-setup
+GET /api/v1/orgs/:orgId/pass-setup orgSso:scoped
 ALL /api/v1/orgs/:orgId/pass-setup
 ALL /api/v1/orgs/:orgId/brand-assets
 PATCH /api/v1/orgs/:orgId/pass-setup
@@ -461,46 +542,64 @@ PATCH /api/v1/orgs/:orgId/pass-setup
 PATCH /api/v1/orgs/:orgId/pass-setup
 PATCH /api/v1/orgs/:orgId/pass-setup
 PATCH /api/v1/orgs/:orgId/pass-setup
+PATCH /api/v1/orgs/:orgId/pass-setup orgSso:undecided
 POST /api/v1/orgs/:orgId/brand-assets
 POST /api/v1/orgs/:orgId/brand-assets
 POST /api/v1/orgs/:orgId/brand-assets
 POST /api/v1/orgs/:orgId/brand-assets
 POST /api/v1/orgs/:orgId/brand-assets
+POST /api/v1/orgs/:orgId/brand-assets orgSso:scoped
 ALL /api/v1/orgs/*
 GET /api/v1/orgs/:orgId/brands
 GET /api/v1/orgs/:orgId/brands
 GET /api/v1/orgs/:orgId/brands
 GET /api/v1/orgs/:orgId/brands
+GET /api/v1/orgs/:orgId/brands orgSso:scoped
 POST /api/v1/orgs/:orgId/brands
 POST /api/v1/orgs/:orgId/brands
 POST /api/v1/orgs/:orgId/brands
 POST /api/v1/orgs/:orgId/brands
 POST /api/v1/orgs/:orgId/brands
+POST /api/v1/orgs/:orgId/brands orgSso:scoped
 GET /api/v1/orgs/:orgId/brands/:brandId
 GET /api/v1/orgs/:orgId/brands/:brandId
 GET /api/v1/orgs/:orgId/brands/:brandId
+GET /api/v1/orgs/:orgId/brands/:brandId orgSso:scoped
 PATCH /api/v1/orgs/:orgId/brands/:brandId
 PATCH /api/v1/orgs/:orgId/brands/:brandId
 PATCH /api/v1/orgs/:orgId/brands/:brandId
 PATCH /api/v1/orgs/:orgId/brands/:brandId
 PATCH /api/v1/orgs/:orgId/brands/:brandId
+PATCH /api/v1/orgs/:orgId/brands/:brandId orgSso:scoped
 DELETE /api/v1/orgs/:orgId/brands/:brandId
 DELETE /api/v1/orgs/:orgId/brands/:brandId
 DELETE /api/v1/orgs/:orgId/brands/:brandId
+DELETE /api/v1/orgs/:orgId/brands/:brandId orgSso:scoped
 PUT /api/v1/orgs/:orgId/brands/:brandId/branding/:slot
 PUT /api/v1/orgs/:orgId/brands/:brandId/branding/:slot
 PUT /api/v1/orgs/:orgId/brands/:brandId/branding/:slot
 PUT /api/v1/orgs/:orgId/brands/:brandId/branding/:slot
 PUT /api/v1/orgs/:orgId/brands/:brandId/branding/:slot
+PUT /api/v1/orgs/:orgId/brands/:brandId/branding/:slot orgSso:scoped
 DELETE /api/v1/orgs/:orgId/brands/:brandId/branding/:slot
 DELETE /api/v1/orgs/:orgId/brands/:brandId/branding/:slot
 DELETE /api/v1/orgs/:orgId/brands/:brandId/branding/:slot
+DELETE /api/v1/orgs/:orgId/brands/:brandId/branding/:slot orgSso:scoped
 GET /api/v1/orgs/:orgId/brands/:brandId/branding/:slot/:scale
 GET /api/v1/orgs/:orgId/brands/:brandId/branding/:slot/:scale
 GET /api/v1/orgs/:orgId/brands/:brandId/branding/:slot/:scale
+GET /api/v1/orgs/:orgId/brands/:brandId/branding/:slot/:scale orgSso:scoped
+ALL /api/v1/orgs/*
+POST /api/v1/orgs/:id/scim-token
+POST /api/v1/orgs/:id/scim-token
+POST /api/v1/orgs/:id/scim-token
+POST /api/v1/orgs/:id/scim-token orgSso:scoped
+DELETE /api/v1/orgs/:id/scim-token
+DELETE /api/v1/orgs/:id/scim-token
+DELETE /api/v1/orgs/:id/scim-token
+DELETE /api/v1/orgs/:id/scim-token orgSso:scoped
 ALL /api/v1/orgs/*
 ALL /api/v1/orgs/invitations/accept
-ALL /api/v1/orgs/memberships/me
 ALL /api/v1/orgs/:id/*
 GET /api/v1/orgs/invitations/accept
 POST /api/v1/orgs/invitations/accept
@@ -511,37 +610,48 @@ POST /api/v1/orgs/invitations/preview
 POST /api/v1/orgs/invitations/preview
 GET /api/v1/orgs/memberships/me
 GET /api/v1/orgs/memberships/me
+GET /api/v1/orgs/memberships/me
+GET /api/v1/orgs/memberships/me orgSso:open
 GET /api/v1/orgs/:id/memberships
 GET /api/v1/orgs/:id/memberships
 GET /api/v1/orgs/:id/memberships
 GET /api/v1/orgs/:id/memberships
+GET /api/v1/orgs/:id/memberships orgSso:scoped
 GET /api/v1/orgs/:id/invitations
 GET /api/v1/orgs/:id/invitations
 GET /api/v1/orgs/:id/invitations
 GET /api/v1/orgs/:id/invitations
+GET /api/v1/orgs/:id/invitations orgSso:scoped
 POST /api/v1/orgs/:id/invitations
 POST /api/v1/orgs/:id/invitations
 POST /api/v1/orgs/:id/invitations
 POST /api/v1/orgs/:id/invitations
 POST /api/v1/orgs/:id/invitations
+POST /api/v1/orgs/:id/invitations orgSso:scoped
 DELETE /api/v1/orgs/:id/invitations/:invitationId
 DELETE /api/v1/orgs/:id/invitations/:invitationId
 DELETE /api/v1/orgs/:id/invitations/:invitationId
+DELETE /api/v1/orgs/:id/invitations/:invitationId orgSso:scoped
 DELETE /api/v1/orgs/:id/memberships/:membershipId
 DELETE /api/v1/orgs/:id/memberships/:membershipId
 DELETE /api/v1/orgs/:id/memberships/:membershipId
+DELETE /api/v1/orgs/:id/memberships/:membershipId orgSso:scoped
 PATCH /api/v1/orgs/:id/memberships/:membershipId
 PATCH /api/v1/orgs/:id/memberships/:membershipId
 PATCH /api/v1/orgs/:id/memberships/:membershipId
 PATCH /api/v1/orgs/:id/memberships/:membershipId
 PATCH /api/v1/orgs/:id/memberships/:membershipId
+PATCH /api/v1/orgs/:id/memberships/:membershipId orgSso:scoped
 POST /api/v1/orgs/:id/invitations/:invitationId/resend
 POST /api/v1/orgs/:id/invitations/:invitationId/resend
 POST /api/v1/orgs/:id/invitations/:invitationId/resend
+POST /api/v1/orgs/:id/invitations/:invitationId/resend orgSso:scoped
 ALL /api/v1/orgs/*
 GET /api/v1/orgs
 GET /api/v1/orgs
 GET /api/v1/orgs
+GET /api/v1/orgs
+POST /api/v1/orgs
 POST /api/v1/orgs
 POST /api/v1/orgs
 POST /api/v1/orgs
@@ -549,15 +659,19 @@ POST /api/v1/orgs
 GET /api/v1/orgs/:id
 GET /api/v1/orgs/:id
 GET /api/v1/orgs/:id
+GET /api/v1/orgs/:id
 POST /api/v1/orgs/:id/status
 POST /api/v1/orgs/:id/status
 POST /api/v1/orgs/:id/status
 POST /api/v1/orgs/:id/status
 POST /api/v1/orgs/:id/status
+POST /api/v1/orgs/:id/status
+DELETE /api/v1/orgs/:id
 DELETE /api/v1/orgs/:id
 DELETE /api/v1/orgs/:id
 DELETE /api/v1/orgs/:id
 ALL /api/v1/orgs/*
+POST /api/v1/orgs/:id/credentials/revoke
 POST /api/v1/orgs/:id/credentials/revoke
 POST /api/v1/orgs/:id/credentials/revoke
 POST /api/v1/orgs/:id/credentials/revoke
@@ -630,9 +744,11 @@ POST /api/v1/orgs/:orgId/wallet-accounts/google/managed
 POST /api/v1/orgs/:orgId/wallet-accounts/google/managed
 POST /api/v1/orgs/:orgId/wallet-accounts/google/managed
 POST /api/v1/orgs/:orgId/wallet-accounts/google/managed
+POST /api/v1/orgs/:orgId/wallet-accounts/google/managed orgSso:scoped
 POST /api/v1/orgs/:orgId/wallet-accounts/google/:credentialId/retire
 POST /api/v1/orgs/:orgId/wallet-accounts/google/:credentialId/retire
 POST /api/v1/orgs/:orgId/wallet-accounts/google/:credentialId/retire
+POST /api/v1/orgs/:orgId/wallet-accounts/google/:credentialId/retire orgSso:scoped
 ALL /api/v1/orgs/*
 ALL /api/v1/orgs/*
 ALL /api/v1/orgs/*
@@ -644,6 +760,7 @@ PUT /api/v1/orgs/:orgId/wallet-enrolments/:provider
 PUT /api/v1/orgs/:orgId/wallet-enrolments/:provider
 PUT /api/v1/orgs/:orgId/wallet-enrolments/:provider
 PUT /api/v1/orgs/:orgId/wallet-enrolments/:provider
+PUT /api/v1/orgs/:orgId/wallet-enrolments/:provider orgSso:undecided
 POST /api/v1/orgs/:orgId/wallet-enrolments/:provider/enable
 POST /api/v1/orgs/:orgId/wallet-enrolments/:provider/enable
 POST /api/v1/orgs/:orgId/wallet-enrolments/:provider/enable
@@ -657,6 +774,7 @@ POST /api/v1/orgs/:orgId/wallet-enrolments/:provider/revoke
 POST /api/v1/orgs/:orgId/wallet-enrolments/:provider/revoke
 POST /api/v1/orgs/:orgId/wallet-enrolments/:provider/revoke
 POST /api/v1/orgs/:orgId/wallet-enrolments/:provider/revoke
+POST /api/v1/orgs/:orgId/wallet-enrolments/:provider/revoke orgSso:undecided
 ALL /api/v1/orgs/*
 ALL /api/v1/orgs/*
 ALL /api/v1/orgs/*
@@ -670,6 +788,7 @@ POST /api/v1/orgs/:orgId/retention/holds
 POST /api/v1/orgs/:orgId/retention/holds/:holdId/release
 POST /api/v1/orgs/:orgId/retention/holds/:holdId/release
 POST /api/v1/orgs/:orgId/retention/holds/:holdId/release
+POST /api/v1/orgs/:orgId/retention/holds/:holdId/release orgSso:undecided
 GET /api/v1/orgs/:orgId/retention/receipts
 GET /api/v1/orgs/:orgId/retention/receipts
 GET /api/v1/orgs/:orgId/retention/receipts
@@ -708,6 +827,8 @@ GET /api/v1/org-exports/:exportId/download
 ALL /api/v1/platform/*
 GET /api/v1/platform/settings
 GET /api/v1/platform/settings
+GET /api/v1/platform/settings
+PUT /api/v1/platform/settings
 PUT /api/v1/platform/settings
 PUT /api/v1/platform/settings
 PUT /api/v1/platform/settings
@@ -716,12 +837,16 @@ ALL /api/v1/platform/catalog/*
 GET /api/v1/platform/catalog/versions
 GET /api/v1/platform/catalog/versions
 GET /api/v1/platform/catalog/versions
+GET /api/v1/platform/catalog/versions
+GET /api/v1/platform/catalog/versions/:id
 GET /api/v1/platform/catalog/versions/:id
 GET /api/v1/platform/catalog/versions/:id
 GET /api/v1/platform/catalog/versions/:id
 ALL /api/v1/platform/catalog/*
 POST /api/v1/platform/catalog/versions
 POST /api/v1/platform/catalog/versions
+POST /api/v1/platform/catalog/versions
+PATCH /api/v1/platform/catalog/versions/:id
 PATCH /api/v1/platform/catalog/versions/:id
 PATCH /api/v1/platform/catalog/versions/:id
 PATCH /api/v1/platform/catalog/versions/:id
@@ -730,6 +855,8 @@ PATCH /api/v1/platform/catalog/versions/:id
 POST /api/v1/platform/catalog/versions/:id/validate
 POST /api/v1/platform/catalog/versions/:id/validate
 POST /api/v1/platform/catalog/versions/:id/validate
+POST /api/v1/platform/catalog/versions/:id/validate
+GET /api/v1/platform/catalog/versions/:id/diff
 GET /api/v1/platform/catalog/versions/:id/diff
 GET /api/v1/platform/catalog/versions/:id/diff
 GET /api/v1/platform/catalog/versions/:id/diff
@@ -740,18 +867,24 @@ POST /api/v1/platform/catalog/versions/:id/publish
 POST /api/v1/platform/catalog/versions/:id/publish
 POST /api/v1/platform/catalog/versions/:id/publish
 POST /api/v1/platform/catalog/versions/:id/publish
+POST /api/v1/platform/catalog/versions/:id/publish
+POST /api/v1/platform/catalog/versions/:id/retire
 POST /api/v1/platform/catalog/versions/:id/retire
 POST /api/v1/platform/catalog/versions/:id/retire
 POST /api/v1/platform/catalog/versions/:id/retire
 GET /api/v1/platform/catalog/versions/:id/publish-status
 GET /api/v1/platform/catalog/versions/:id/publish-status
 GET /api/v1/platform/catalog/versions/:id/publish-status
+GET /api/v1/platform/catalog/versions/:id/publish-status
+POST /api/v1/platform/catalog/versions/:id/publish/cancel
 POST /api/v1/platform/catalog/versions/:id/publish/cancel
 POST /api/v1/platform/catalog/versions/:id/publish/cancel
 POST /api/v1/platform/catalog/versions/:id/publish/cancel
 GET /api/v1/platform/catalog/versions/:id/publish-hold
 GET /api/v1/platform/catalog/versions/:id/publish-hold
 GET /api/v1/platform/catalog/versions/:id/publish-hold
+GET /api/v1/platform/catalog/versions/:id/publish-hold
+GET /api/v1/platform/catalog/versions/:id/impact
 GET /api/v1/platform/catalog/versions/:id/impact
 GET /api/v1/platform/catalog/versions/:id/impact
 GET /api/v1/platform/catalog/versions/:id/impact
@@ -761,16 +894,20 @@ POST /api/v1/platform/orgs/:id/billing/plan
 POST /api/v1/platform/orgs/:id/billing/plan
 POST /api/v1/platform/orgs/:id/billing/plan
 POST /api/v1/platform/orgs/:id/billing/plan
+POST /api/v1/platform/orgs/:id/billing/plan
 ALL /api/v1/platform/*
 POST /api/v1/platform/orgs/:id/billing/credits
 POST /api/v1/platform/orgs/:id/billing/credits
 POST /api/v1/platform/orgs/:id/billing/credits
 POST /api/v1/platform/orgs/:id/billing/credits
 POST /api/v1/platform/orgs/:id/billing/credits
+POST /api/v1/platform/orgs/:id/billing/credits
 GET /api/v1/platform/orgs/:id/billing/credits
 GET /api/v1/platform/orgs/:id/billing/credits
 GET /api/v1/platform/orgs/:id/billing/credits
 GET /api/v1/platform/orgs/:id/billing/credits
+GET /api/v1/platform/orgs/:id/billing/credits
+POST /api/v1/platform/orgs/:id/billing/credits/:creditId/revoke
 POST /api/v1/platform/orgs/:id/billing/credits/:creditId/revoke
 POST /api/v1/platform/orgs/:id/billing/credits/:creditId/revoke
 POST /api/v1/platform/orgs/:id/billing/credits/:creditId/revoke
@@ -780,9 +917,12 @@ ALL /api/v1/platform/*
 GET /api/v1/platform/billing/statements
 GET /api/v1/platform/billing/statements
 GET /api/v1/platform/billing/statements
+GET /api/v1/platform/billing/statements
 GET /api/v1/platform/billing/statements/:sid
 GET /api/v1/platform/billing/statements/:sid
 GET /api/v1/platform/billing/statements/:sid
+GET /api/v1/platform/billing/statements/:sid
+POST /api/v1/platform/billing/statements/:sid/approve
 POST /api/v1/platform/billing/statements/:sid/approve
 POST /api/v1/platform/billing/statements/:sid/approve
 POST /api/v1/platform/billing/statements/:sid/approve
@@ -793,6 +933,8 @@ POST /api/v1/platform/billing/statements/:sid/rerate
 POST /api/v1/platform/billing/statements/:sid/rerate
 POST /api/v1/platform/billing/statements/:sid/rerate
 POST /api/v1/platform/billing/statements/:sid/rerate
+POST /api/v1/platform/billing/statements/:sid/rerate
+POST /api/v1/platform/billing/statements/:sid/issue
 POST /api/v1/platform/billing/statements/:sid/issue
 POST /api/v1/platform/billing/statements/:sid/issue
 POST /api/v1/platform/billing/statements/:sid/issue
@@ -804,6 +946,8 @@ POST /api/v1/platform/billing/statements/:sid/void
 POST /api/v1/platform/billing/statements/:sid/void
 POST /api/v1/platform/billing/statements/:sid/void
 POST /api/v1/platform/billing/statements/:sid/void
+POST /api/v1/platform/billing/statements/:sid/void
+POST /api/v1/platform/billing/statements/:sid/reissue
 POST /api/v1/platform/billing/statements/:sid/reissue
 POST /api/v1/platform/billing/statements/:sid/reissue
 POST /api/v1/platform/billing/statements/:sid/reissue
@@ -815,6 +959,8 @@ POST /api/v1/platform/billing/statements/:sid/mark-invoiced
 POST /api/v1/platform/billing/statements/:sid/mark-invoiced
 POST /api/v1/platform/billing/statements/:sid/mark-invoiced
 POST /api/v1/platform/billing/statements/:sid/mark-invoiced
+POST /api/v1/platform/billing/statements/:sid/mark-invoiced
+POST /api/v1/platform/billing/statements/:sid/mark-paid
 POST /api/v1/platform/billing/statements/:sid/mark-paid
 POST /api/v1/platform/billing/statements/:sid/mark-paid
 POST /api/v1/platform/billing/statements/:sid/mark-paid
@@ -825,11 +971,14 @@ POST /api/v1/platform/billing/statements/:sid/mark-failed
 POST /api/v1/platform/billing/statements/:sid/mark-failed
 POST /api/v1/platform/billing/statements/:sid/mark-failed
 POST /api/v1/platform/billing/statements/:sid/mark-failed
+POST /api/v1/platform/billing/statements/:sid/mark-failed
 POST /api/v1/platform/billing/statements/:sid/write-off
 POST /api/v1/platform/billing/statements/:sid/write-off
 POST /api/v1/platform/billing/statements/:sid/write-off
 POST /api/v1/platform/billing/statements/:sid/write-off
 POST /api/v1/platform/billing/statements/:sid/write-off
+POST /api/v1/platform/billing/statements/:sid/write-off
+POST /api/v1/platform/billing/statements/:sid/refund
 POST /api/v1/platform/billing/statements/:sid/refund
 POST /api/v1/platform/billing/statements/:sid/refund
 POST /api/v1/platform/billing/statements/:sid/refund
@@ -839,10 +988,13 @@ ALL /api/v1/platform/*
 POST /api/v1/platform/orgs/:id/billing/event-passes/:pid/start
 POST /api/v1/platform/orgs/:id/billing/event-passes/:pid/start
 POST /api/v1/platform/orgs/:id/billing/event-passes/:pid/start
+POST /api/v1/platform/orgs/:id/billing/event-passes/:pid/start
 ALL /api/v1/platform/*
 GET /api/v1/platform/billing/linkage
 GET /api/v1/platform/billing/linkage
 GET /api/v1/platform/billing/linkage
+GET /api/v1/platform/billing/linkage
+POST /api/v1/platform/billing/linkage/:id/combine
 POST /api/v1/platform/billing/linkage/:id/combine
 POST /api/v1/platform/billing/linkage/:id/combine
 POST /api/v1/platform/billing/linkage/:id/combine
@@ -851,10 +1003,13 @@ POST /api/v1/platform/billing/linkage/:id/combine
 POST /api/v1/platform/billing/linkage/:id/dismiss
 POST /api/v1/platform/billing/linkage/:id/dismiss
 POST /api/v1/platform/billing/linkage/:id/dismiss
+POST /api/v1/platform/billing/linkage/:id/dismiss
 ALL /api/v1/platform/*
 GET /api/v1/platform/orgs/:id/billing/overlay
 GET /api/v1/platform/orgs/:id/billing/overlay
 GET /api/v1/platform/orgs/:id/billing/overlay
+GET /api/v1/platform/orgs/:id/billing/overlay
+POST /api/v1/platform/orgs/:id/billing/overlay
 POST /api/v1/platform/orgs/:id/billing/overlay
 POST /api/v1/platform/orgs/:id/billing/overlay
 POST /api/v1/platform/orgs/:id/billing/overlay
@@ -865,6 +1020,8 @@ POST /api/v1/platform/billing/quotes/estimate
 POST /api/v1/platform/billing/quotes/estimate
 POST /api/v1/platform/billing/quotes/estimate
 POST /api/v1/platform/billing/quotes/estimate
+POST /api/v1/platform/billing/quotes/estimate
+POST /api/v1/platform/billing/quotes
 POST /api/v1/platform/billing/quotes
 POST /api/v1/platform/billing/quotes
 POST /api/v1/platform/billing/quotes
@@ -872,9 +1029,12 @@ POST /api/v1/platform/billing/quotes
 GET /api/v1/platform/billing/quotes
 GET /api/v1/platform/billing/quotes
 GET /api/v1/platform/billing/quotes
+GET /api/v1/platform/billing/quotes
 GET /api/v1/platform/billing/quotes/:id
 GET /api/v1/platform/billing/quotes/:id
 GET /api/v1/platform/billing/quotes/:id
+GET /api/v1/platform/billing/quotes/:id
+PATCH /api/v1/platform/billing/quotes/:id
 PATCH /api/v1/platform/billing/quotes/:id
 PATCH /api/v1/platform/billing/quotes/:id
 PATCH /api/v1/platform/billing/quotes/:id
@@ -885,11 +1045,14 @@ POST /api/v1/platform/billing/quotes/:id/send
 POST /api/v1/platform/billing/quotes/:id/send
 POST /api/v1/platform/billing/quotes/:id/send
 POST /api/v1/platform/billing/quotes/:id/send
+POST /api/v1/platform/billing/quotes/:id/send
 POST /api/v1/platform/billing/quotes/:id/expire
 POST /api/v1/platform/billing/quotes/:id/expire
 POST /api/v1/platform/billing/quotes/:id/expire
 POST /api/v1/platform/billing/quotes/:id/expire
 POST /api/v1/platform/billing/quotes/:id/expire
+POST /api/v1/platform/billing/quotes/:id/expire
+POST /api/v1/platform/billing/quotes/:id/accept
 POST /api/v1/platform/billing/quotes/:id/accept
 POST /api/v1/platform/billing/quotes/:id/accept
 POST /api/v1/platform/billing/quotes/:id/accept
@@ -898,55 +1061,70 @@ POST /api/v1/platform/billing/quotes/:id/accept
 ALL /api/v1/platform/*
 GET /api/v1/platform/assistant/budget
 GET /api/v1/platform/assistant/budget
+GET /api/v1/platform/assistant/budget
 ALL /api/v1/platform/*
 POST /api/v1/platform/device-passes/void
 POST /api/v1/platform/device-passes/void
 POST /api/v1/platform/device-passes/void
 POST /api/v1/platform/device-passes/void
+POST /api/v1/platform/device-passes/void
+POST /api/v1/platform/device-passes/unblock
 POST /api/v1/platform/device-passes/unblock
 POST /api/v1/platform/device-passes/unblock
 POST /api/v1/platform/device-passes/unblock
 POST /api/v1/platform/device-passes/unblock
 ALL /api/v1/platform/*
 ALL /api/v1/platform/*
+POST /api/v1/platform/orgs/:orgId/retention/holds/:holdId/release
 POST /api/v1/platform/orgs/:orgId/retention/holds/:holdId/release
 POST /api/v1/platform/orgs/:orgId/retention/holds/:holdId/release
 POST /api/v1/platform/orgs/:orgId/retention/holds/:holdId/release
 ALL /api/v1/platform/*
 POST /api/v1/platform/alerts/test
 POST /api/v1/platform/alerts/test
+POST /api/v1/platform/alerts/test
 ALL /api/v1/platform/*
 ALL /api/v1/platform/*
+POST /api/v1/platform/idp/reconcile
 POST /api/v1/platform/idp/reconcile
 POST /api/v1/platform/idp/reconcile
 POST /api/v1/platform/idp/reconcile
 POST /api/v1/platform/idp/reconcile
 POST /api/v1/platform/idp/scim-breaker/clear
 POST /api/v1/platform/idp/scim-breaker/clear
+POST /api/v1/platform/idp/scim-breaker/clear
 ALL /api/v1/platform/*
 ALL /api/v1/platform/*
 GET /api/v1/platform/idp/setup
 GET /api/v1/platform/idp/setup
+GET /api/v1/platform/idp/setup
 POST /api/v1/platform/idp/setup
 POST /api/v1/platform/idp/setup
 POST /api/v1/platform/idp/setup
 POST /api/v1/platform/idp/setup
+POST /api/v1/platform/idp/setup
+POST /api/v1/platform/idp/scim-token/rotate
 POST /api/v1/platform/idp/scim-token/rotate
 POST /api/v1/platform/idp/scim-token/rotate
 POST /api/v1/platform/idp/scim-token/rotate
 POST /api/v1/platform/idp/scim-token/rotate
 POST /api/v1/platform/idp/scim-token/revoke
 POST /api/v1/platform/idp/scim-token/revoke
+POST /api/v1/platform/idp/scim-token/revoke
 ALL /api/v1/platform/*
 ALL /api/v1/platform/*
 GET /api/v1/platform/idp
 GET /api/v1/platform/idp
+GET /api/v1/platform/idp
 GET /api/v1/platform/idp/drift
 GET /api/v1/platform/idp/drift
+GET /api/v1/platform/idp/drift
 POST /api/v1/platform/idp/freeze
 POST /api/v1/platform/idp/freeze
 POST /api/v1/platform/idp/freeze
 POST /api/v1/platform/idp/freeze
+POST /api/v1/platform/idp/freeze
+GET /api/v1/platform/idp/calls
 GET /api/v1/platform/idp/calls
 GET /api/v1/platform/idp/calls
 GET /api/v1/platform/idp/calls
@@ -956,10 +1134,13 @@ ALL /api/v1/platform/*
 GET /api/v1/platform/idp/groups/platform_admin/members
 GET /api/v1/platform/idp/groups/platform_admin/members
 GET /api/v1/platform/idp/groups/platform_admin/members
+GET /api/v1/platform/idp/groups/platform_admin/members
 POST /api/v1/platform/idp/groups/platform_admin/members
 POST /api/v1/platform/idp/groups/platform_admin/members
 POST /api/v1/platform/idp/groups/platform_admin/members
 POST /api/v1/platform/idp/groups/platform_admin/members
+POST /api/v1/platform/idp/groups/platform_admin/members
+DELETE /api/v1/platform/idp/groups/platform_admin/members/:id
 DELETE /api/v1/platform/idp/groups/platform_admin/members/:id
 DELETE /api/v1/platform/idp/groups/platform_admin/members/:id
 DELETE /api/v1/platform/idp/groups/platform_admin/members/:id
@@ -968,6 +1149,8 @@ ALL /api/v1/platform/*
 GET /api/v1/platform/idp/groups
 GET /api/v1/platform/idp/groups
 GET /api/v1/platform/idp/groups
+GET /api/v1/platform/idp/groups
+POST /api/v1/platform/idp/groups
 POST /api/v1/platform/idp/groups
 POST /api/v1/platform/idp/groups
 POST /api/v1/platform/idp/groups
@@ -976,6 +1159,8 @@ POST /api/v1/platform/idp/groups/ensure
 POST /api/v1/platform/idp/groups/ensure
 POST /api/v1/platform/idp/groups/ensure
 POST /api/v1/platform/idp/groups/ensure
+POST /api/v1/platform/idp/groups/ensure
+PATCH /api/v1/platform/idp/groups/:key
 PATCH /api/v1/platform/idp/groups/:key
 PATCH /api/v1/platform/idp/groups/:key
 PATCH /api/v1/platform/idp/groups/:key
@@ -984,10 +1169,13 @@ PATCH /api/v1/platform/idp/groups/:key
 DELETE /api/v1/platform/idp/groups/:key
 DELETE /api/v1/platform/idp/groups/:key
 DELETE /api/v1/platform/idp/groups/:key
+DELETE /api/v1/platform/idp/groups/:key
 GET /api/v1/platform/idp/groups/:key/rules
 GET /api/v1/platform/idp/groups/:key/rules
 GET /api/v1/platform/idp/groups/:key/rules
 GET /api/v1/platform/idp/groups/:key/rules
+GET /api/v1/platform/idp/groups/:key/rules
+POST /api/v1/platform/idp/groups/:key/rules
 POST /api/v1/platform/idp/groups/:key/rules
 POST /api/v1/platform/idp/groups/:key/rules
 POST /api/v1/platform/idp/groups/:key/rules
@@ -996,15 +1184,19 @@ POST /api/v1/platform/idp/groups/:key/rules
 DELETE /api/v1/platform/idp/groups/:key/rules/:id
 DELETE /api/v1/platform/idp/groups/:key/rules/:id
 DELETE /api/v1/platform/idp/groups/:key/rules/:id
+DELETE /api/v1/platform/idp/groups/:key/rules/:id
 GET /api/v1/platform/idp/groups/:key/members
 GET /api/v1/platform/idp/groups/:key/members
 GET /api/v1/platform/idp/groups/:key/members
 GET /api/v1/platform/idp/groups/:key/members
+GET /api/v1/platform/idp/groups/:key/members
 POST /api/v1/platform/idp/groups/:key/members
 POST /api/v1/platform/idp/groups/:key/members
 POST /api/v1/platform/idp/groups/:key/members
 POST /api/v1/platform/idp/groups/:key/members
 POST /api/v1/platform/idp/groups/:key/members
+POST /api/v1/platform/idp/groups/:key/members
+DELETE /api/v1/platform/idp/groups/:key/members/:id
 DELETE /api/v1/platform/idp/groups/:key/members/:id
 DELETE /api/v1/platform/idp/groups/:key/members/:id
 DELETE /api/v1/platform/idp/groups/:key/members/:id
@@ -1014,21 +1206,51 @@ POST /api/v1/platform/invitations
 POST /api/v1/platform/invitations
 POST /api/v1/platform/invitations
 POST /api/v1/platform/invitations
+POST /api/v1/platform/invitations
+GET /api/v1/platform/invitations
 GET /api/v1/platform/invitations
 GET /api/v1/platform/invitations
 GET /api/v1/platform/invitations
 DELETE /api/v1/platform/invitations/:id
 DELETE /api/v1/platform/invitations/:id
 DELETE /api/v1/platform/invitations/:id
+DELETE /api/v1/platform/invitations/:id
 POST /api/v1/platform/invitations/:id/resend
 POST /api/v1/platform/invitations/:id/resend
 POST /api/v1/platform/invitations/:id/resend
+POST /api/v1/platform/invitations/:id/resend
+ALL /api/v1/platform/*
+ALL /api/v1/platform/access-requests/*
+GET /api/v1/platform/access-requests
+GET /api/v1/platform/access-requests
+GET /api/v1/platform/access-requests
+GET /api/v1/platform/access-requests
+GET /api/v1/platform/access-requests/:id
+GET /api/v1/platform/access-requests/:id
+GET /api/v1/platform/access-requests/:id
+GET /api/v1/platform/access-requests/:id
+POST /api/v1/platform/access-requests/:id/decline
+POST /api/v1/platform/access-requests/:id/decline
+POST /api/v1/platform/access-requests/:id/decline
+POST /api/v1/platform/access-requests/:id/decline
+POST /api/v1/platform/access-requests/:id/decline
+POST /api/v1/platform/access-requests/:id/decline
+POST /api/v1/platform/access-requests/:id/reopen
+POST /api/v1/platform/access-requests/:id/reopen
+POST /api/v1/platform/access-requests/:id/reopen
+POST /api/v1/platform/access-requests/:id/reopen
+DELETE /api/v1/platform/access-requests/:id
+DELETE /api/v1/platform/access-requests/:id
+DELETE /api/v1/platform/access-requests/:id
+DELETE /api/v1/platform/access-requests/:id
 ALL /api/v1/platform/*
 ALL /api/v1/platform/*
 ALL /api/v1/platform/*
 GET /api/v1/platform/idp/groups/:key/claims
 GET /api/v1/platform/idp/groups/:key/claims
 GET /api/v1/platform/idp/groups/:key/claims
+GET /api/v1/platform/idp/groups/:key/claims
+PATCH /api/v1/platform/idp/groups/:key/claims
 PATCH /api/v1/platform/idp/groups/:key/claims
 PATCH /api/v1/platform/idp/groups/:key/claims
 PATCH /api/v1/platform/idp/groups/:key/claims
@@ -1037,10 +1259,13 @@ PATCH /api/v1/platform/idp/groups/:key/claims
 ALL /api/v1/platform/apple/identities/*
 GET /api/v1/platform/apple/identities
 GET /api/v1/platform/apple/identities
+GET /api/v1/platform/apple/identities
 POST /api/v1/platform/apple/identities
 POST /api/v1/platform/apple/identities
 POST /api/v1/platform/apple/identities
 POST /api/v1/platform/apple/identities
+POST /api/v1/platform/apple/identities
+POST /api/v1/platform/apple/identities/:id/default
 POST /api/v1/platform/apple/identities/:id/default
 POST /api/v1/platform/apple/identities/:id/default
 POST /api/v1/platform/apple/identities/:id/default
@@ -1048,13 +1273,17 @@ ALL /api/v1/platform/apple/identity-moves/*
 GET /api/v1/platform/apple/identity-moves/preview
 GET /api/v1/platform/apple/identity-moves/preview
 GET /api/v1/platform/apple/identity-moves/preview
+GET /api/v1/platform/apple/identity-moves/preview
 GET /api/v1/platform/apple/identity-moves
 GET /api/v1/platform/apple/identity-moves
 GET /api/v1/platform/apple/identity-moves
+GET /api/v1/platform/apple/identity-moves
 POST /api/v1/platform/apple/identity-moves
 POST /api/v1/platform/apple/identity-moves
 POST /api/v1/platform/apple/identity-moves
 POST /api/v1/platform/apple/identity-moves
+POST /api/v1/platform/apple/identity-moves
+POST /api/v1/platform/apple/identity-moves/:moveId/arm
 POST /api/v1/platform/apple/identity-moves/:moveId/arm
 POST /api/v1/platform/apple/identity-moves/:moveId/arm
 POST /api/v1/platform/apple/identity-moves/:moveId/arm
@@ -1063,6 +1292,8 @@ ALL /api/v1/platform/*
 ALL /api/v1/platform/*
 GET /api/v1/platform/wallet-release
 GET /api/v1/platform/wallet-release
+GET /api/v1/platform/wallet-release
+POST /api/v1/platform/wallet-release/:provider/:mode/enable-ready
 POST /api/v1/platform/wallet-release/:provider/:mode/enable-ready
 POST /api/v1/platform/wallet-release/:provider/:mode/enable-ready
 POST /api/v1/platform/wallet-release/:provider/:mode/enable-ready
@@ -1075,6 +1306,8 @@ POST /api/v1/platform/orgs/:orgId/wallet-accounts/google/managed
 POST /api/v1/platform/orgs/:orgId/wallet-accounts/google/managed
 POST /api/v1/platform/orgs/:orgId/wallet-accounts/google/managed
 POST /api/v1/platform/orgs/:orgId/wallet-accounts/google/managed
+POST /api/v1/platform/orgs/:orgId/wallet-accounts/google/managed
+POST /api/v1/platform/orgs/:orgId/wallet-accounts/google/managed/complete
 POST /api/v1/platform/orgs/:orgId/wallet-accounts/google/managed/complete
 POST /api/v1/platform/orgs/:orgId/wallet-accounts/google/managed/complete
 POST /api/v1/platform/orgs/:orgId/wallet-accounts/google/managed/complete
@@ -1083,18 +1316,23 @@ POST /api/v1/platform/orgs/:orgId/wallet-accounts/google/managed/complete
 POST /api/v1/platform/wallet-credentials/:id/rotate-key
 POST /api/v1/platform/wallet-credentials/:id/rotate-key
 POST /api/v1/platform/wallet-credentials/:id/rotate-key
+POST /api/v1/platform/wallet-credentials/:id/rotate-key
 GET /api/v1/platform/wallet-credentials
 GET /api/v1/platform/wallet-credentials
 GET /api/v1/platform/wallet-credentials
+GET /api/v1/platform/wallet-credentials
 PUT /api/v1/platform/wallet-credentials
 PUT /api/v1/platform/wallet-credentials
 PUT /api/v1/platform/wallet-credentials
 PUT /api/v1/platform/wallet-credentials
+PUT /api/v1/platform/wallet-credentials
 PUT /api/v1/platform/wallet-credentials/:id/cards
 PUT /api/v1/platform/wallet-credentials/:id/cards
 PUT /api/v1/platform/wallet-credentials/:id/cards
 PUT /api/v1/platform/wallet-credentials/:id/cards
 PUT /api/v1/platform/wallet-credentials/:id/cards
+PUT /api/v1/platform/wallet-credentials/:id/cards
+POST /api/v1/platform/wallet-credentials/:id/revoke
 POST /api/v1/platform/wallet-credentials/:id/revoke
 POST /api/v1/platform/wallet-credentials/:id/revoke
 POST /api/v1/platform/wallet-credentials/:id/revoke
@@ -1103,9 +1341,12 @@ POST /api/v1/platform/wallet-credentials/:id/revoke
 POST /api/v1/platform/wallet-credentials/:id/check
 POST /api/v1/platform/wallet-credentials/:id/check
 POST /api/v1/platform/wallet-credentials/:id/check
+POST /api/v1/platform/wallet-credentials/:id/check
 GET /api/v1/platform/wallet-credentials/:id/checks/:checkId
 GET /api/v1/platform/wallet-credentials/:id/checks/:checkId
 GET /api/v1/platform/wallet-credentials/:id/checks/:checkId
+GET /api/v1/platform/wallet-credentials/:id/checks/:checkId
+POST /api/v1/platform/orgs/:orgId/wallet-enrolments/:mode/:provider/hold
 POST /api/v1/platform/orgs/:orgId/wallet-enrolments/:mode/:provider/hold
 POST /api/v1/platform/orgs/:orgId/wallet-enrolments/:mode/:provider/hold
 POST /api/v1/platform/orgs/:orgId/wallet-enrolments/:mode/:provider/hold
@@ -1114,14 +1355,19 @@ POST /api/v1/platform/orgs/:orgId/wallet-enrolments/:mode/:provider/hold
 POST /api/v1/platform/orgs/:orgId/wallet-enrolments/:mode/:provider/release
 POST /api/v1/platform/orgs/:orgId/wallet-enrolments/:mode/:provider/release
 POST /api/v1/platform/orgs/:orgId/wallet-enrolments/:mode/:provider/release
+POST /api/v1/platform/orgs/:orgId/wallet-enrolments/:mode/:provider/release
 GET /api/v1/platform/wallet-enrolments
 GET /api/v1/platform/wallet-enrolments
 GET /api/v1/platform/wallet-enrolments
+GET /api/v1/platform/wallet-enrolments
+GET /api/v1/platform/wallet-credentials/migrate
 GET /api/v1/platform/wallet-credentials/migrate
 GET /api/v1/platform/wallet-credentials/migrate
 GET /api/v1/platform/wallet-credentials/migrate
 POST /api/v1/platform/wallet-credentials/migrate
 POST /api/v1/platform/wallet-credentials/migrate
+POST /api/v1/platform/wallet-credentials/migrate
+POST /api/v1/platform/wallet-credentials/migrate/resolve
 POST /api/v1/platform/wallet-credentials/migrate/resolve
 POST /api/v1/platform/wallet-credentials/migrate/resolve
 POST /api/v1/platform/wallet-credentials/migrate/resolve
@@ -1133,9 +1379,12 @@ ALL /api/v1/platform/entitlement-presets
 GET /api/v1/platform/orgs/:id/entitlements
 GET /api/v1/platform/orgs/:id/entitlements
 GET /api/v1/platform/orgs/:id/entitlements
+GET /api/v1/platform/orgs/:id/entitlements
 GET /api/v1/platform/orgs/:id/plan
 GET /api/v1/platform/orgs/:id/plan
 GET /api/v1/platform/orgs/:id/plan
+GET /api/v1/platform/orgs/:id/plan
+PUT /api/v1/platform/orgs/:id/entitlements
 PUT /api/v1/platform/orgs/:id/entitlements
 PUT /api/v1/platform/orgs/:id/entitlements
 PUT /api/v1/platform/orgs/:id/entitlements
@@ -1143,6 +1392,8 @@ PUT /api/v1/platform/orgs/:id/entitlements
 PUT /api/v1/platform/orgs/:id/entitlements
 GET /api/v1/platform/entitlement-presets
 GET /api/v1/platform/entitlement-presets
+GET /api/v1/platform/entitlement-presets
+PUT /api/v1/platform/entitlement-presets
 PUT /api/v1/platform/entitlement-presets
 PUT /api/v1/platform/entitlement-presets
 PUT /api/v1/platform/entitlement-presets
@@ -1154,6 +1405,8 @@ GET /api/v1/platform/orgs/:id/usage
 GET /api/v1/platform/orgs/:id/usage
 GET /api/v1/platform/orgs/:id/usage
 GET /api/v1/platform/orgs/:id/usage
+GET /api/v1/platform/orgs/:id/usage
+GET /api/v1/platform/orgs/:id/usage/daily
 GET /api/v1/platform/orgs/:id/usage/daily
 GET /api/v1/platform/orgs/:id/usage/daily
 GET /api/v1/platform/orgs/:id/usage/daily
@@ -1162,23 +1415,28 @@ ALL /api/v1/platform/*
 GET /api/v1/platform/personal-org-labels
 GET /api/v1/platform/personal-org-labels
 GET /api/v1/platform/personal-org-labels
+GET /api/v1/platform/personal-org-labels
 ALL /api/v1/platform/*
 POST /api/v1/platform/orgs/:id/security-notice
 POST /api/v1/platform/orgs/:id/security-notice
 POST /api/v1/platform/orgs/:id/security-notice
 POST /api/v1/platform/orgs/:id/security-notice
 POST /api/v1/platform/orgs/:id/security-notice
+POST /api/v1/platform/orgs/:id/security-notice
 ALL /api/v1/platform/*
 ALL /api/v1/platform/*
 GET /api/v1/platform/orgs/:orgId/retention/holds
 GET /api/v1/platform/orgs/:orgId/retention/holds
 GET /api/v1/platform/orgs/:orgId/retention/holds
 GET /api/v1/platform/orgs/:orgId/retention/holds
+GET /api/v1/platform/orgs/:orgId/retention/holds
 POST /api/v1/platform/orgs/:orgId/retention/holds
 POST /api/v1/platform/orgs/:orgId/retention/holds
 POST /api/v1/platform/orgs/:orgId/retention/holds
 POST /api/v1/platform/orgs/:orgId/retention/holds
 POST /api/v1/platform/orgs/:orgId/retention/holds
+POST /api/v1/platform/orgs/:orgId/retention/holds
+GET /api/v1/platform/orgs/:orgId/retention/receipts
 GET /api/v1/platform/orgs/:orgId/retention/receipts
 GET /api/v1/platform/orgs/:orgId/retention/receipts
 GET /api/v1/platform/orgs/:orgId/retention/receipts
@@ -1186,13 +1444,17 @@ GET /api/v1/platform/orgs/:orgId/retention/receipts
 GET /api/v1/platform/orgs/:orgId/retention/receipts/:receiptId/download
 GET /api/v1/platform/orgs/:orgId/retention/receipts/:receiptId/download
 GET /api/v1/platform/orgs/:orgId/retention/receipts/:receiptId/download
+GET /api/v1/platform/orgs/:orgId/retention/receipts/:receiptId/download
 GET /api/v1/platform/retention/receipts
 GET /api/v1/platform/retention/receipts
 GET /api/v1/platform/retention/receipts
+GET /api/v1/platform/retention/receipts
+GET /api/v1/platform/retention/receipts/:receiptId/download
 GET /api/v1/platform/retention/receipts/:receiptId/download
 GET /api/v1/platform/retention/receipts/:receiptId/download
 GET /api/v1/platform/retention/receipts/:receiptId/download
 ALL /api/v1/platform/*
+GET /api/v1/platform/closed-orgs
 GET /api/v1/platform/closed-orgs
 GET /api/v1/platform/closed-orgs
 GET /api/v1/platform/closed-orgs
@@ -1205,6 +1467,7 @@ GET /api/v1/templates
 POST /api/v1/templates/uploads
 POST /api/v1/templates/uploads
 POST /api/v1/templates/uploads
+POST /api/v1/templates/uploads orgSso:undecided
 GET /api/v1/templates/uploads/:id
 GET /api/v1/templates/uploads/:id
 GET /api/v1/templates/uploads/:id
@@ -1219,10 +1482,12 @@ PUT /api/v1/templates/:id/brand
 PUT /api/v1/templates/:id/brand
 PUT /api/v1/templates/:id/brand
 PUT /api/v1/templates/:id/brand
+PUT /api/v1/templates/:id/brand orgSso:scoped
 GET /api/v1/templates/:id/brand/preview
 GET /api/v1/templates/:id/brand/preview
 GET /api/v1/templates/:id/brand/preview
 GET /api/v1/templates/:id/brand/preview
+GET /api/v1/templates/:id/brand/preview orgSso:undecided
 GET /api/v1/templates/previews
 GET /api/v1/templates/previews
 GET /api/v1/templates/eligible
@@ -1250,14 +1515,17 @@ POST /api/v1/templates/:id/preview
 POST /api/v1/templates/:id/preview
 POST /api/v1/templates/:id/preview
 POST /api/v1/templates/:id/preview
+POST /api/v1/templates/:id/preview orgSso:undecided
 GET /api/v1/templates/:id/input-schema
 GET /api/v1/templates/:id/input-schema
 GET /api/v1/templates/:id/input-schema
 GET /api/v1/templates/:id/input-schema
+GET /api/v1/templates/:id/input-schema orgSso:undecided
 GET /api/v1/templates/:id/sample.csv
 GET /api/v1/templates/:id/sample.csv
 GET /api/v1/templates/:id/sample.csv
 GET /api/v1/templates/:id/sample.csv
+GET /api/v1/templates/:id/sample.csv orgSso:undecided
 GET /api/v1/templates/:id/versions/:version
 GET /api/v1/templates/:id/versions/:version
 GET /api/v1/templates/:id/versions/:version
@@ -1291,6 +1559,7 @@ POST /api/v1/templates/:id/ops
 POST /api/v1/templates/:id/ops
 POST /api/v1/templates/:id/ops
 POST /api/v1/templates/:id/ops
+POST /api/v1/templates/:id/ops orgSso:scoped
 GET /api/v1/templates/:id/stamps-impact
 GET /api/v1/templates/:id/stamps-impact
 GET /api/v1/templates/:id/stamps-impact
@@ -1301,6 +1570,7 @@ POST /api/v1/templates/:id/use
 POST /api/v1/templates/:id/use
 POST /api/v1/templates/:id/use
 POST /api/v1/templates/:id/use
+POST /api/v1/templates/:id/use orgSso:scoped
 POST /api/v1/templates/:id/use/check
 POST /api/v1/templates/:id/use/check
 POST /api/v1/templates/:id/use/check
@@ -1310,6 +1580,7 @@ POST /api/v1/templates/:id/scan-setup
 POST /api/v1/templates/:id/scan-setup
 POST /api/v1/templates/:id/scan-setup
 POST /api/v1/templates/:id/scan-setup
+POST /api/v1/templates/:id/scan-setup orgSso:scoped
 POST /api/v1/templates/:id/archive
 POST /api/v1/templates/:id/archive
 POST /api/v1/templates/:id/restore
@@ -1325,6 +1596,7 @@ POST /api/v1/templates/:id/candidates
 POST /api/v1/templates/:id/candidates
 POST /api/v1/templates/:id/candidates
 POST /api/v1/templates/:id/candidates
+POST /api/v1/templates/:id/candidates orgSso:scoped
 POST /api/v1/templates/:id/candidates/promote
 POST /api/v1/templates/:id/candidates/promote
 POST /api/v1/templates/:id/candidates/promote
@@ -1334,6 +1606,7 @@ POST /api/v1/templates/:id/candidates/:candidateId/approve
 POST /api/v1/templates/:id/candidates/:candidateId/approve
 POST /api/v1/templates/:id/candidates/:candidateId/approve
 POST /api/v1/templates/:id/candidates/:candidateId/approve
+POST /api/v1/templates/:id/candidates/:candidateId/approve orgSso:scoped
 GET /api/v1/templates/:id/releases
 GET /api/v1/templates/:id/releases
 GET /api/v1/templates/:id/releases
@@ -1356,23 +1629,27 @@ POST /api/v1/templates/:id/releases
 POST /api/v1/templates/:id/releases
 POST /api/v1/templates/:id/releases
 POST /api/v1/templates/:id/releases
+POST /api/v1/templates/:id/releases orgSso:scoped
 POST /api/v1/templates/:id/release
 POST /api/v1/templates/:id/release
 POST /api/v1/templates/:id/release
 POST /api/v1/templates/:id/release
 POST /api/v1/templates/:id/release
 POST /api/v1/templates/:id/release
+POST /api/v1/templates/:id/release orgSso:scoped
 POST /api/v1/templates/:id/review-requests
 POST /api/v1/templates/:id/review-requests
 POST /api/v1/templates/:id/review-requests
 POST /api/v1/templates/:id/review-requests
 POST /api/v1/templates/:id/review-requests
 POST /api/v1/templates/:id/review-requests
+POST /api/v1/templates/:id/review-requests orgSso:scoped
 POST /api/v1/templates/:id/review
 POST /api/v1/templates/:id/review
 POST /api/v1/templates/:id/review
 POST /api/v1/templates/:id/review
 POST /api/v1/templates/:id/review
+POST /api/v1/templates/:id/review orgSso:scoped
 ALL /api/v1/template-reviews/*
 ALL /api/v1/template-reviews/*
 GET /api/v1/template-reviews
@@ -1381,15 +1658,19 @@ ALL /api/v1/operations/*
 GET /api/v1/operations/:id
 GET /api/v1/operations/:id
 GET /api/v1/operations/:id
+GET /api/v1/operations/:id orgSso:undecided
 GET /api/v1/operations
 GET /api/v1/operations
 GET /api/v1/operations
+GET /api/v1/operations orgSso:undecided
 POST /api/v1/operations/:id/cancel
 POST /api/v1/operations/:id/cancel
 POST /api/v1/operations/:id/cancel
+POST /api/v1/operations/:id/cancel orgSso:undecided
 POST /api/v1/operations/:id/retry
 POST /api/v1/operations/:id/retry
 POST /api/v1/operations/:id/retry
+POST /api/v1/operations/:id/retry orgSso:undecided
 ALL /api/v1/passes/*
 ALL /api/v1/passes/*
 GET /api/v1/passes
@@ -1445,6 +1726,7 @@ POST /api/v1/passes/:id/personalization/reset
 POST /api/v1/passes/:id/personalization/reset
 POST /api/v1/passes/:id/personalization/reset
 POST /api/v1/passes/:id/personalization/reset
+POST /api/v1/passes/:id/personalization/reset orgSso:undecided
 POST /api/v1/passes/:id/new-code
 POST /api/v1/passes/:id/new-code
 POST /api/v1/passes/:id/rolling
@@ -1488,12 +1770,15 @@ PUT /api/v1/passes/:id/check-in
 POST /api/v1/passes/:id/guest-code
 POST /api/v1/passes/:id/guest-code
 POST /api/v1/passes/:id/guest-code
+POST /api/v1/passes/:id/guest-code orgSso:scoped
 GET /api/v1/passes/:id/agreements
 GET /api/v1/passes/:id/agreements
 GET /api/v1/passes/:id/agreements
+GET /api/v1/passes/:id/agreements orgSso:scoped
 GET /api/v1/passes/:id/agreements/:aid/signature
 GET /api/v1/passes/:id/agreements/:aid/signature
 GET /api/v1/passes/:id/agreements/:aid/signature
+GET /api/v1/passes/:id/agreements/:aid/signature orgSso:scoped
 POST /api/v1/passes/:id/stamps
 POST /api/v1/passes/:id/stamps
 POST /api/v1/passes/:id/stamps
@@ -1525,10 +1810,12 @@ GET /api/v1/passes/bulk-print/:jobId
 GET /api/v1/passes/bulk-print/:jobId
 GET /api/v1/passes/bulk-print/:jobId
 GET /api/v1/passes/bulk-print/:jobId
+GET /api/v1/passes/bulk-print/:jobId orgSso:scoped
 GET /api/v1/passes/bulk-print/:jobId/pdf
 GET /api/v1/passes/bulk-print/:jobId/pdf
 GET /api/v1/passes/bulk-print/:jobId/pdf
 GET /api/v1/passes/bulk-print/:jobId/pdf
+GET /api/v1/passes/bulk-print/:jobId/pdf orgSso:scoped
 POST /api/v1/passes/:id/prints
 POST /api/v1/passes/:id/prints
 GET /api/v1/passes/:id/prints
@@ -1606,6 +1893,7 @@ GET /api/v1/pass-imports/:id/results.csv
 GET /api/v1/pass-imports/:id/results.csv
 GET /api/v1/pass-imports/:id/results.csv
 GET /api/v1/pass-imports/:id/results.csv
+GET /api/v1/pass-imports/:id/results.csv orgSso:scoped
 POST /api/v1/pass-imports/:id/remove-created
 POST /api/v1/pass-imports/:id/remove-created
 POST /api/v1/pass-imports/:id/remove-created
@@ -1758,41 +2046,49 @@ ALL /api/v1/data-requests/*
 GET /api/v1/data-requests
 GET /api/v1/data-requests
 GET /api/v1/data-requests
+GET /api/v1/data-requests orgSso:scoped
 POST /api/v1/data-requests
 POST /api/v1/data-requests
 POST /api/v1/data-requests
 POST /api/v1/data-requests
 POST /api/v1/data-requests
+POST /api/v1/data-requests orgSso:scoped
 GET /api/v1/data-requests/:id
 GET /api/v1/data-requests/:id
 GET /api/v1/data-requests/:id
 GET /api/v1/data-requests/:id
+GET /api/v1/data-requests/:id orgSso:scoped
 POST /api/v1/data-requests/:id/approve
 POST /api/v1/data-requests/:id/approve
 POST /api/v1/data-requests/:id/approve
 POST /api/v1/data-requests/:id/approve
 POST /api/v1/data-requests/:id/approve
 POST /api/v1/data-requests/:id/approve
+POST /api/v1/data-requests/:id/approve orgSso:scoped
 POST /api/v1/data-requests/:id/decline
 POST /api/v1/data-requests/:id/decline
 POST /api/v1/data-requests/:id/decline
 POST /api/v1/data-requests/:id/decline
 POST /api/v1/data-requests/:id/decline
 POST /api/v1/data-requests/:id/decline
+POST /api/v1/data-requests/:id/decline orgSso:scoped
 POST /api/v1/data-requests/:id/extend
 POST /api/v1/data-requests/:id/extend
 POST /api/v1/data-requests/:id/extend
 POST /api/v1/data-requests/:id/extend
 POST /api/v1/data-requests/:id/extend
 POST /api/v1/data-requests/:id/extend
+POST /api/v1/data-requests/:id/extend orgSso:scoped
 POST /api/v1/data-requests/:id/withdraw
 POST /api/v1/data-requests/:id/withdraw
 POST /api/v1/data-requests/:id/withdraw
 POST /api/v1/data-requests/:id/withdraw
+POST /api/v1/data-requests/:id/withdraw orgSso:scoped
 GET /api/v1/data-requests/:id/receipt
 GET /api/v1/data-requests/:id/receipt
 GET /api/v1/data-requests/:id/receipt
 GET /api/v1/data-requests/:id/receipt
+GET /api/v1/data-requests/:id/receipt orgSso:scoped
 ALL /api/v1/delivery/*
 ALL /api/v1/delivery/*
 GET /api/v1/delivery
@@ -1802,38 +2098,47 @@ ALL /api/v1/assistant/images
 GET /api/v1/assistant/status
 GET /api/v1/assistant/status
 GET /api/v1/assistant/status
+GET /api/v1/assistant/status orgSso:scoped
 GET /api/v1/assistant/templates/:id/history
 GET /api/v1/assistant/templates/:id/history
 GET /api/v1/assistant/templates/:id/history
 GET /api/v1/assistant/templates/:id/history
+GET /api/v1/assistant/templates/:id/history orgSso:scoped
 POST /api/v1/assistant/images
 POST /api/v1/assistant/images
 POST /api/v1/assistant/images
 POST /api/v1/assistant/images
+POST /api/v1/assistant/images orgSso:undecided
 POST /api/v1/assistant/runs
 POST /api/v1/assistant/runs
 POST /api/v1/assistant/runs
 POST /api/v1/assistant/runs
+POST /api/v1/assistant/runs orgSso:undecided
 GET /api/v1/assistant/runs/:id
 GET /api/v1/assistant/runs/:id
 GET /api/v1/assistant/runs/:id
 GET /api/v1/assistant/runs/:id
+GET /api/v1/assistant/runs/:id orgSso:undecided
 POST /api/v1/assistant/runs/:id/cancel
 POST /api/v1/assistant/runs/:id/cancel
 POST /api/v1/assistant/runs/:id/cancel
 POST /api/v1/assistant/runs/:id/cancel
+POST /api/v1/assistant/runs/:id/cancel orgSso:undecided
 POST /api/v1/assistant/runs/:id/apply
 POST /api/v1/assistant/runs/:id/apply
 POST /api/v1/assistant/runs/:id/apply
 POST /api/v1/assistant/runs/:id/apply
+POST /api/v1/assistant/runs/:id/apply orgSso:undecided
 GET /api/v1/assistant/threads/:id
 GET /api/v1/assistant/threads/:id
 GET /api/v1/assistant/threads/:id
 GET /api/v1/assistant/threads/:id
+GET /api/v1/assistant/threads/:id orgSso:scoped
 DELETE /api/v1/assistant/threads/:id
 DELETE /api/v1/assistant/threads/:id
 DELETE /api/v1/assistant/threads/:id
 DELETE /api/v1/assistant/threads/:id
+DELETE /api/v1/assistant/threads/:id orgSso:scoped
 ALL /api/v1/connections/*
 ALL /api/v1/connections/uploads
 ALL /api/v1/connections/:id/files
@@ -2081,6 +2386,7 @@ POST /api/v1/identities/:id/revoke-certificate
 POST /api/v1/identities/:id/revoke-certificate
 POST /api/v1/identities/:id/revoke-certificate
 POST /api/v1/identities/:id/revoke-certificate
+POST /api/v1/identities/:id/revoke-certificate
 ALL /api/v1/identities/*
 GET /api/v1/identities
 GET /api/v1/identities/:id/certificates
@@ -2090,9 +2396,12 @@ POST /api/v1/identities
 POST /api/v1/identities
 POST /api/v1/identities
 POST /api/v1/identities
+POST /api/v1/identities
 GET /api/v1/identities/:id
 GET /api/v1/identities/:id
 GET /api/v1/identities/:id
+GET /api/v1/identities/:id
+PATCH /api/v1/identities/:id
 PATCH /api/v1/identities/:id
 PATCH /api/v1/identities/:id
 PATCH /api/v1/identities/:id
@@ -2101,6 +2410,8 @@ PATCH /api/v1/identities/:id
 DELETE /api/v1/identities/:id
 DELETE /api/v1/identities/:id
 DELETE /api/v1/identities/:id
+DELETE /api/v1/identities/:id
+POST /api/v1/identities/:id/rotate
 POST /api/v1/identities/:id/rotate
 POST /api/v1/identities/:id/rotate
 POST /api/v1/identities/:id/rotate
@@ -2109,6 +2420,8 @@ POST /api/v1/identities/:id/rotate
 POST /api/v1/identities/:id/apns-check
 POST /api/v1/identities/:id/apns-check
 POST /api/v1/identities/:id/apns-check
+POST /api/v1/identities/:id/apns-check
+PUT /api/v1/identities/:id/push-key
 PUT /api/v1/identities/:id/push-key
 PUT /api/v1/identities/:id/push-key
 PUT /api/v1/identities/:id/push-key
@@ -2117,43 +2430,53 @@ PUT /api/v1/identities/:id/push-key
 DELETE /api/v1/identities/:id/push-key
 DELETE /api/v1/identities/:id/push-key
 DELETE /api/v1/identities/:id/push-key
+DELETE /api/v1/identities/:id/push-key
 POST /api/v1/identities/:id/renew
 POST /api/v1/identities/:id/renew
 POST /api/v1/identities/:id/renew
+POST /api/v1/identities/:id/renew
 POST /api/v1/identities/:id/retire
 POST /api/v1/identities/:id/retire
 POST /api/v1/identities/:id/retire
 POST /api/v1/identities/:id/retire
 POST /api/v1/identities/:id/retire
+POST /api/v1/identities/:id/retire orgSso:scoped
 GET /api/v1/identities/:id/certificates
 GET /api/v1/identities/:id/certificates
 ALL /api/v1/identity-runs/*
 GET /api/v1/identity-runs
 GET /api/v1/identity-runs
 GET /api/v1/identity-runs
+GET /api/v1/identity-runs orgSso:undecided
 GET /api/v1/identity-runs/:id
 GET /api/v1/identity-runs/:id
 GET /api/v1/identity-runs/:id
+GET /api/v1/identity-runs/:id orgSso:undecided
 POST /api/v1/identity-runs/:id/retry
 POST /api/v1/identity-runs/:id/retry
 POST /api/v1/identity-runs/:id/retry
+POST /api/v1/identity-runs/:id/retry orgSso:undecided
 POST /api/v1/identity-runs/:id/cancel
 POST /api/v1/identity-runs/:id/cancel
 POST /api/v1/identity-runs/:id/cancel
+POST /api/v1/identity-runs/:id/cancel orgSso:undecided
 ALL /api/v1/wallet-identities/*
 GET /api/v1/wallet-identities
 GET /api/v1/wallet-identities
 GET /api/v1/wallet-identities
+GET /api/v1/wallet-identities orgSso:undecided
 ALL /api/v1/orgs/*
 POST /api/v1/orgs/:orgId/identities/apple
 POST /api/v1/orgs/:orgId/identities/apple
 POST /api/v1/orgs/:orgId/identities/apple
 POST /api/v1/orgs/:orgId/identities/apple
 POST /api/v1/orgs/:orgId/identities/apple
+POST /api/v1/orgs/:orgId/identities/apple orgSso:scoped
 ALL /api/v1/platform/*
 GET /api/v1/platform/apple-calls
 GET /api/v1/platform/apple-calls
 GET /api/v1/platform/apple-calls
+GET /api/v1/platform/apple-calls
 ALL /api/v1/wallet-providers/accounts/*
 ALL /api/v1/wallet-providers/accounts/*
 ALL /api/v1/wallet-providers/accounts/*
@@ -2188,6 +2511,8 @@ ALL /api/v1/users/*
 GET /api/v1/users/:id/claims
 GET /api/v1/users/:id/claims
 GET /api/v1/users/:id/claims
+GET /api/v1/users/:id/claims
+PATCH /api/v1/users/:id/claims
 PATCH /api/v1/users/:id/claims
 PATCH /api/v1/users/:id/claims
 PATCH /api/v1/users/:id/claims
@@ -2198,12 +2523,15 @@ ALL /api/v1/users/*
 DELETE /api/v1/users/:id/holds/:role
 DELETE /api/v1/users/:id/holds/:role
 DELETE /api/v1/users/:id/holds/:role
+DELETE /api/v1/users/:id/holds/:role
 ALL /api/v1/users/*
 ALL /api/v1/users/*
 ALL /api/v1/users/*
 GET /api/v1/users/:id/access
 GET /api/v1/users/:id/access
 GET /api/v1/users/:id/access
+GET /api/v1/users/:id/access
+POST /api/v1/users/:id/roles
 POST /api/v1/users/:id/roles
 POST /api/v1/users/:id/roles
 POST /api/v1/users/:id/roles
@@ -2212,6 +2540,8 @@ POST /api/v1/users/:id/roles
 POST /api/v1/users/:id/roles/:role/remove-external
 POST /api/v1/users/:id/roles/:role/remove-external
 POST /api/v1/users/:id/roles/:role/remove-external
+POST /api/v1/users/:id/roles/:role/remove-external
+POST /api/v1/users/:id/offboard
 POST /api/v1/users/:id/offboard
 POST /api/v1/users/:id/offboard
 POST /api/v1/users/:id/offboard
@@ -2223,6 +2553,8 @@ ALL /api/v1/users/*
 POST /api/v1/users/:id/platform-admin
 POST /api/v1/users/:id/platform-admin
 POST /api/v1/users/:id/platform-admin
+POST /api/v1/users/:id/platform-admin
+DELETE /api/v1/users/:id/platform-admin
 DELETE /api/v1/users/:id/platform-admin
 DELETE /api/v1/users/:id/platform-admin
 DELETE /api/v1/users/:id/platform-admin
@@ -2232,18 +2564,23 @@ ALL /api/v1/users/*
 GET /api/v1/users
 GET /api/v1/users
 GET /api/v1/users
+GET /api/v1/users
 GET /api/v1/users/:id
 GET /api/v1/users/:id
 GET /api/v1/users/:id
+GET /api/v1/users/:id
 GET /api/v1/users/:id/passes
 GET /api/v1/users/:id/passes
 GET /api/v1/users/:id/passes
 GET /api/v1/users/:id/passes
+GET /api/v1/users/:id/passes
 PATCH /api/v1/users/:id
 PATCH /api/v1/users/:id
 PATCH /api/v1/users/:id
 PATCH /api/v1/users/:id
 PATCH /api/v1/users/:id
+PATCH /api/v1/users/:id
+POST /api/v1/users/:id/emails
 POST /api/v1/users/:id/emails
 POST /api/v1/users/:id/emails
 POST /api/v1/users/:id/emails
@@ -2252,12 +2589,16 @@ POST /api/v1/users/:id/emails
 DELETE /api/v1/users/:id/emails/:email
 DELETE /api/v1/users/:id/emails/:email
 DELETE /api/v1/users/:id/emails/:email
+DELETE /api/v1/users/:id/emails/:email
+POST /api/v1/users/:id/emails/:email/primary
 POST /api/v1/users/:id/emails/:email/primary
 POST /api/v1/users/:id/emails/:email/primary
 POST /api/v1/users/:id/emails/:email/primary
 POST /api/v1/users/:id/sessions/revoke
 POST /api/v1/users/:id/sessions/revoke
 POST /api/v1/users/:id/sessions/revoke
+POST /api/v1/users/:id/sessions/revoke
+DELETE /api/v1/users/:id/sessions/:sessionId
 DELETE /api/v1/users/:id/sessions/:sessionId
 DELETE /api/v1/users/:id/sessions/:sessionId
 DELETE /api/v1/users/:id/sessions/:sessionId
@@ -2321,12 +2662,16 @@ ALL /api/v1/audit/*
 GET /api/v1/audit
 GET /api/v1/audit
 GET /api/v1/audit
+GET /api/v1/audit orgSso:scoped
+GET /api/v1/audit/platform
 GET /api/v1/audit/platform
 GET /api/v1/audit/platform
 GET /api/v1/audit/platform
 GET /api/v1/audit/export
 GET /api/v1/audit/export
 GET /api/v1/audit/export
+GET /api/v1/audit/export orgSso:scoped
+GET /api/v1/audit/platform/export
 GET /api/v1/audit/platform/export
 GET /api/v1/audit/platform/export
 GET /api/v1/audit/platform/export
@@ -2334,33 +2679,74 @@ ALL /api/v1/status/*
 GET /api/v1/status
 GET /api/v1/status
 GET /api/v1/status
+GET /api/v1/status
 GET /api/v1/status/workflows
 GET /api/v1/status/workflows
 GET /api/v1/status/workflows
+GET /api/v1/status/workflows
+ALL /api/v1/status/*
+ALL /api/v1/status/incidents/:id/resolve
 GET /api/v1/status/incidents
 GET /api/v1/status/incidents
 GET /api/v1/status/incidents
+GET /api/v1/status/incidents
+GET /api/v1/status/incidents/:id
+GET /api/v1/status/incidents/:id
+GET /api/v1/status/incidents/:id
+GET /api/v1/status/incidents/:id
 POST /api/v1/status/incidents
 POST /api/v1/status/incidents
 POST /api/v1/status/incidents
 POST /api/v1/status/incidents
+POST /api/v1/status/incidents
+POST /api/v1/status/incidents/:id/updates
+POST /api/v1/status/incidents/:id/updates
+POST /api/v1/status/incidents/:id/updates
+POST /api/v1/status/incidents/:id/updates
+POST /api/v1/status/incidents/:id/updates
+POST /api/v1/status/incidents/:id/updates
 POST /api/v1/status/incidents/:id/resolve
 POST /api/v1/status/incidents/:id/resolve
 POST /api/v1/status/incidents/:id/resolve
+POST /api/v1/status/incidents/:id/resolve
+POST /api/v1/status/incidents/:id/resolve
+POST /api/v1/status/incidents/:id/resolve
+PATCH /api/v1/status/incidents/:id
+PATCH /api/v1/status/incidents/:id
+PATCH /api/v1/status/incidents/:id
+PATCH /api/v1/status/incidents/:id
+PATCH /api/v1/status/incidents/:id
+PATCH /api/v1/status/incidents/:id
+PATCH /api/v1/status/incidents/:id/updates/:updateId
+PATCH /api/v1/status/incidents/:id/updates/:updateId
+PATCH /api/v1/status/incidents/:id/updates/:updateId
+PATCH /api/v1/status/incidents/:id/updates/:updateId
+PATCH /api/v1/status/incidents/:id/updates/:updateId
+PATCH /api/v1/status/incidents/:id/updates/:updateId
+POST /api/v1/status/incidents/:id/withdraw
+POST /api/v1/status/incidents/:id/withdraw
+POST /api/v1/status/incidents/:id/withdraw
+POST /api/v1/status/incidents/:id/withdraw
 ALL /api/v1/catalog/*
 GET /api/v1/catalog
 ALL /api/v1/metrics/*
 GET /api/v1/metrics/platform/overview
 GET /api/v1/metrics/platform/overview
 GET /api/v1/metrics/platform/overview
+GET /api/v1/metrics/platform/overview
+GET /api/v1/metrics/platform/developer
 GET /api/v1/metrics/platform/developer
 GET /api/v1/metrics/platform/developer
 ALL /api/v1/metrics/*
 ALL /api/v1/metrics/*
 GET /api/v1/metrics/overview
 GET /api/v1/metrics/overview
+GET /api/v1/metrics/overview
+GET /api/v1/metrics/overview orgSso:scoped
 GET /api/v1/metrics/activity
 GET /api/v1/metrics/activity
+GET /api/v1/metrics/activity
+GET /api/v1/metrics/activity orgSso:scoped
 ALL /api/v1/scan/*
 ALL /api/v1/scan/*
 ALL /api/v1/scan/pair/*
@@ -2498,6 +2884,7 @@ ALL /api/v1/scan/tag-devices/me
 ALL /api/v1/scan/tag-jobs/current
 ALL /api/v1/scan/tag-jobs/:id/shown
 ALL /api/v1/scan/tag-jobs/:id/tags
+ALL /api/v1/scan/tag-jobs/:id/keyings
 ALL /api/v1/scan/tag-jobs/:id/cancel
 PUT /api/v1/scan/tag-devices/me
 PUT /api/v1/scan/tag-devices/me
@@ -2511,6 +2898,10 @@ POST /api/v1/scan/tag-jobs/:id/tags
 POST /api/v1/scan/tag-jobs/:id/tags
 POST /api/v1/scan/tag-jobs/:id/tags
 POST /api/v1/scan/tag-jobs/:id/tags
+POST /api/v1/scan/tag-jobs/:id/keyings
+POST /api/v1/scan/tag-jobs/:id/keyings
+POST /api/v1/scan/tag-jobs/:id/keyings
+POST /api/v1/scan/tag-jobs/:id/keyings
 POST /api/v1/scan/tags/writes/:id/complete
 POST /api/v1/scan/tags/writes/:id/complete
 POST /api/v1/scan/tags/writes/:id/complete
@@ -2740,6 +3131,7 @@ POST /api/v1/scan/resolve
 POST /api/v1/scan/actions
 POST /api/v1/scan/actions
 POST /api/v1/scan/actions
+POST /api/v1/scan/actions
 GET /api/v1/scan/scans
 GET /api/v1/scan/scans
 GET /api/v1/scan/summary
@@ -2762,6 +3154,7 @@ POST /api/v1/scan/scans/:scanId/undo
 ALL /api/v1/scan/*
 GET /api/v1/scan/me/access
 GET /api/v1/scan/me/access
+GET /api/v1/scan/me/access orgSso:undecided
 ALL /api/v1/scan/*
 ALL /api/v1/scan/kiosk/hosts
 GET /api/v1/scan/kiosk/hosts
@@ -2771,16 +3164,19 @@ ALL /api/v1/scan-hosts/*
 GET /api/v1/scan-hosts
 GET /api/v1/scan-hosts
 GET /api/v1/scan-hosts
+GET /api/v1/scan-hosts orgSso:undecided
 POST /api/v1/scan-hosts
 POST /api/v1/scan-hosts
 POST /api/v1/scan-hosts
 POST /api/v1/scan-hosts
 POST /api/v1/scan-hosts
+POST /api/v1/scan-hosts orgSso:scoped
 PATCH /api/v1/scan-hosts/:id
 PATCH /api/v1/scan-hosts/:id
 PATCH /api/v1/scan-hosts/:id
 PATCH /api/v1/scan-hosts/:id
 PATCH /api/v1/scan-hosts/:id
+PATCH /api/v1/scan-hosts/:id orgSso:scoped
 ALL /api/v1/scanners/*
 ALL /api/v1/scanners/*
 PATCH /api/v1/scanners/:id
@@ -2788,18 +3184,22 @@ PATCH /api/v1/scanners/:id
 PATCH /api/v1/scanners/:id
 PATCH /api/v1/scanners/:id
 PATCH /api/v1/scanners/:id
+PATCH /api/v1/scanners/:id orgSso:scoped
 POST /api/v1/scanners/:id/revoke
 POST /api/v1/scanners/:id/revoke
 POST /api/v1/scanners/:id/revoke
+POST /api/v1/scanners/:id/revoke orgSso:scoped
 POST /api/v1/scanners/:id/mode
 POST /api/v1/scanners/:id/mode
 POST /api/v1/scanners/:id/mode
 POST /api/v1/scanners/:id/mode
 POST /api/v1/scanners/:id/mode
+POST /api/v1/scanners/:id/mode orgSso:scoped
 POST /api/v1/scanners
 POST /api/v1/scanners
 POST /api/v1/scanners
 POST /api/v1/scanners
+POST /api/v1/scanners orgSso:scoped
 POST /api/v1/scanners/:id/pairing
 POST /api/v1/scanners/:id/pairing
 POST /api/v1/scanners/:id/pairing
@@ -2807,13 +3207,16 @@ POST /api/v1/scanners/:id/pairing
 POST /api/v1/scanners/:id/pairing
 POST /api/v1/scanners/:id/pairing
 POST /api/v1/scanners/:id/pairing
+POST /api/v1/scanners/:id/pairing orgSso:scoped
 GET /api/v1/scanners/:id/pairing
 GET /api/v1/scanners/:id/pairing
 GET /api/v1/scanners/:id/pairing
+GET /api/v1/scanners/:id/pairing orgSso:scoped
 POST /api/v1/scanners/:id/token
 POST /api/v1/scanners/:id/token
 POST /api/v1/scanners/:id/token
 POST /api/v1/scanners/:id/token
+POST /api/v1/scanners/:id/token orgSso:scoped
 ALL /api/v1/scanners/*
 ALL /api/v1/scanners/*
 GET /api/v1/scanners
@@ -2824,6 +3227,7 @@ POST /api/v1/scanners/:id/pair-here
 POST /api/v1/scanners/:id/pair-here
 POST /api/v1/scanners/:id/pair-here
 POST /api/v1/scanners/:id/pair-here
+POST /api/v1/scanners/:id/pair-here orgSso:undecided
 POST /api/v1/scanners/:id/sample-pass
 POST /api/v1/scanners/:id/sample-pass
 POST /api/v1/scanners/:id/sign-out
@@ -2838,10 +3242,12 @@ POST /api/v1/scan-setups
 POST /api/v1/scan-setups
 POST /api/v1/scan-setups
 POST /api/v1/scan-setups
+POST /api/v1/scan-setups orgSso:undecided
 POST /api/v1/scan-setups/admin-session
 POST /api/v1/scan-setups/admin-session
 POST /api/v1/scan-setups/admin-session
 POST /api/v1/scan-setups/admin-session
+POST /api/v1/scan-setups/admin-session orgSso:undecided
 GET /api/v1/scan-setups/:id
 GET /api/v1/scan-setups/:id
 PATCH /api/v1/scan-setups/:id
@@ -2849,87 +3255,108 @@ PATCH /api/v1/scan-setups/:id
 PATCH /api/v1/scan-setups/:id
 PATCH /api/v1/scan-setups/:id
 PATCH /api/v1/scan-setups/:id
+PATCH /api/v1/scan-setups/:id orgSso:undecided
 ALL /api/v1/scanning-sessions/*
 POST /api/v1/scanning-sessions/setup
 POST /api/v1/scanning-sessions/setup
 POST /api/v1/scanning-sessions/setup
 POST /api/v1/scanning-sessions/setup
 POST /api/v1/scanning-sessions/setup
+POST /api/v1/scanning-sessions/setup orgSso:scoped
 POST /api/v1/scanning-sessions/join-staff
 POST /api/v1/scanning-sessions/join-staff
 POST /api/v1/scanning-sessions/join-staff
 POST /api/v1/scanning-sessions/join-staff
+POST /api/v1/scanning-sessions/join-staff orgSso:undecided
 GET /api/v1/scanning-sessions
 GET /api/v1/scanning-sessions
 GET /api/v1/scanning-sessions
+GET /api/v1/scanning-sessions orgSso:undecided
 GET /api/v1/scanning-sessions/:id
 GET /api/v1/scanning-sessions/:id
 GET /api/v1/scanning-sessions/:id
+GET /api/v1/scanning-sessions/:id orgSso:undecided
 PATCH /api/v1/scanning-sessions/:id
 PATCH /api/v1/scanning-sessions/:id
 PATCH /api/v1/scanning-sessions/:id
 PATCH /api/v1/scanning-sessions/:id
 PATCH /api/v1/scanning-sessions/:id
+PATCH /api/v1/scanning-sessions/:id orgSso:scoped
 POST /api/v1/scanning-sessions/:id/hold
 POST /api/v1/scanning-sessions/:id/hold
 POST /api/v1/scanning-sessions/:id/hold
 POST /api/v1/scanning-sessions/:id/hold
 POST /api/v1/scanning-sessions/:id/hold
+POST /api/v1/scanning-sessions/:id/hold orgSso:scoped
 PATCH /api/v1/scanning-sessions/:id/devices/:deviceId
 PATCH /api/v1/scanning-sessions/:id/devices/:deviceId
 PATCH /api/v1/scanning-sessions/:id/devices/:deviceId
 PATCH /api/v1/scanning-sessions/:id/devices/:deviceId
 PATCH /api/v1/scanning-sessions/:id/devices/:deviceId
+PATCH /api/v1/scanning-sessions/:id/devices/:deviceId orgSso:scoped
 POST /api/v1/scanning-sessions/:id/devices/:deviceId/type
 POST /api/v1/scanning-sessions/:id/devices/:deviceId/type
 POST /api/v1/scanning-sessions/:id/devices/:deviceId/type
 POST /api/v1/scanning-sessions/:id/devices/:deviceId/type
 POST /api/v1/scanning-sessions/:id/devices/:deviceId/type
+POST /api/v1/scanning-sessions/:id/devices/:deviceId/type orgSso:scoped
 PUT /api/v1/scanning-sessions/:id/devices/:deviceId/network
 PUT /api/v1/scanning-sessions/:id/devices/:deviceId/network
 PUT /api/v1/scanning-sessions/:id/devices/:deviceId/network
 PUT /api/v1/scanning-sessions/:id/devices/:deviceId/network
 PUT /api/v1/scanning-sessions/:id/devices/:deviceId/network
+PUT /api/v1/scanning-sessions/:id/devices/:deviceId/network orgSso:scoped
 POST /api/v1/scanning-sessions/:id/archive
 POST /api/v1/scanning-sessions/:id/archive
 POST /api/v1/scanning-sessions/:id/archive
+POST /api/v1/scanning-sessions/:id/archive orgSso:scoped
 POST /api/v1/scanning-sessions/:id/restore
 POST /api/v1/scanning-sessions/:id/restore
 POST /api/v1/scanning-sessions/:id/restore
+POST /api/v1/scanning-sessions/:id/restore orgSso:scoped
 PUT /api/v1/scanning-sessions/:id/require-practice
 PUT /api/v1/scanning-sessions/:id/require-practice
 PUT /api/v1/scanning-sessions/:id/require-practice
 PUT /api/v1/scanning-sessions/:id/require-practice
 PUT /api/v1/scanning-sessions/:id/require-practice
+PUT /api/v1/scanning-sessions/:id/require-practice orgSso:undecided
 POST /api/v1/scanning-sessions/:id/devices/type
 POST /api/v1/scanning-sessions/:id/devices/type
 POST /api/v1/scanning-sessions/:id/devices/type
 POST /api/v1/scanning-sessions/:id/devices/type
 POST /api/v1/scanning-sessions/:id/devices/type
+POST /api/v1/scanning-sessions/:id/devices/type orgSso:scoped
 ALL /api/v1/scanning-sessions/:id/devices
 POST /api/v1/scanning-sessions/:id/devices
 POST /api/v1/scanning-sessions/:id/devices
 POST /api/v1/scanning-sessions/:id/devices
 POST /api/v1/scanning-sessions/:id/devices
 POST /api/v1/scanning-sessions/:id/devices
+POST /api/v1/scanning-sessions/:id/devices orgSso:scoped
 POST /api/v1/scanning-sessions/:id/devices/:deviceId/nfc-reader/forget
 POST /api/v1/scanning-sessions/:id/devices/:deviceId/nfc-reader/forget
 POST /api/v1/scanning-sessions/:id/devices/:deviceId/nfc-reader/forget
+POST /api/v1/scanning-sessions/:id/devices/:deviceId/nfc-reader/forget orgSso:scoped
 POST /api/v1/scanning-sessions/:id/devices/:deviceId/pause
 POST /api/v1/scanning-sessions/:id/devices/:deviceId/pause
 POST /api/v1/scanning-sessions/:id/devices/:deviceId/pause
+POST /api/v1/scanning-sessions/:id/devices/:deviceId/pause orgSso:scoped
 POST /api/v1/scanning-sessions/:id/devices/:deviceId/resume
 POST /api/v1/scanning-sessions/:id/devices/:deviceId/resume
 POST /api/v1/scanning-sessions/:id/devices/:deviceId/resume
+POST /api/v1/scanning-sessions/:id/devices/:deviceId/resume orgSso:scoped
 POST /api/v1/scanning-sessions/:id/devices/:deviceId/reload
 POST /api/v1/scanning-sessions/:id/devices/:deviceId/reload
 POST /api/v1/scanning-sessions/:id/devices/:deviceId/reload
+POST /api/v1/scanning-sessions/:id/devices/:deviceId/reload orgSso:scoped
 POST /api/v1/scanning-sessions/:id/devices/:deviceId/clear-pin-lock
 POST /api/v1/scanning-sessions/:id/devices/:deviceId/clear-pin-lock
 POST /api/v1/scanning-sessions/:id/devices/:deviceId/clear-pin-lock
+POST /api/v1/scanning-sessions/:id/devices/:deviceId/clear-pin-lock orgSso:scoped
 GET /api/v1/scanning-sessions/:id/devices/:deviceId/kiosk-status
 GET /api/v1/scanning-sessions/:id/devices/:deviceId/kiosk-status
 GET /api/v1/scanning-sessions/:id/devices/:deviceId/kiosk-status
+GET /api/v1/scanning-sessions/:id/devices/:deviceId/kiosk-status orgSso:scoped
 ALL /api/v1/scanning-sessions/*
 POST /api/v1/scanning-sessions
 POST /api/v1/scanning-sessions
@@ -2964,31 +3391,38 @@ ALL /api/v1/scan-help/*
 GET /api/v1/scan-help
 GET /api/v1/scan-help
 GET /api/v1/scan-help
+GET /api/v1/scan-help orgSso:undecided
 GET /api/v1/scan-help/:id
 GET /api/v1/scan-help/:id
 GET /api/v1/scan-help/:id
+GET /api/v1/scan-help/:id orgSso:undecided
 POST /api/v1/scan-help/:id/resolve
 POST /api/v1/scan-help/:id/resolve
 POST /api/v1/scan-help/:id/resolve
 POST /api/v1/scan-help/:id/resolve
 POST /api/v1/scan-help/:id/resolve
+POST /api/v1/scan-help/:id/resolve orgSso:undecided
 ALL /api/v1/scan-practice/*
 POST /api/v1/scan-practice/kits
 POST /api/v1/scan-practice/kits
 POST /api/v1/scan-practice/kits
 POST /api/v1/scan-practice/kits
+POST /api/v1/scan-practice/kits orgSso:undecided
 GET /api/v1/scan-practice/kits/:sessionId
 GET /api/v1/scan-practice/kits/:sessionId
 GET /api/v1/scan-practice/kits/:sessionId
 GET /api/v1/scan-practice/kits/:sessionId
+GET /api/v1/scan-practice/kits/:sessionId orgSso:undecided
 POST /api/v1/scan-practice/kits/:sessionId/staff/:staffId/reset
 POST /api/v1/scan-practice/kits/:sessionId/staff/:staffId/reset
 POST /api/v1/scan-practice/kits/:sessionId/staff/:staffId/reset
 POST /api/v1/scan-practice/kits/:sessionId/staff/:staffId/reset
 POST /api/v1/scan-practice/kits/:sessionId/staff/:staffId/reset
+POST /api/v1/scan-practice/kits/:sessionId/staff/:staffId/reset orgSso:undecided
 GET /api/v1/scan-practice/kits/:sessionId/staff/:staffId/history
 GET /api/v1/scan-practice/kits/:sessionId/staff/:staffId/history
 GET /api/v1/scan-practice/kits/:sessionId/staff/:staffId/history
+GET /api/v1/scan-practice/kits/:sessionId/staff/:staffId/history orgSso:undecided
 ALL /api/v1/scan/live/*
 ALL /api/v1/scan/live/*
 GET /api/v1/scan/live
@@ -3004,26 +3438,32 @@ ALL /api/v1/scan-events/*
 GET /api/v1/scan-events
 GET /api/v1/scan-events
 GET /api/v1/scan-events
+GET /api/v1/scan-events orgSso:undecided
 GET /api/v1/scan-events/:id
 GET /api/v1/scan-events/:id
 GET /api/v1/scan-events/:id
+GET /api/v1/scan-events/:id orgSso:undecided
 POST /api/v1/scan-events
 POST /api/v1/scan-events
 POST /api/v1/scan-events
 POST /api/v1/scan-events
+POST /api/v1/scan-events orgSso:scoped
 PATCH /api/v1/scan-events/:id
 PATCH /api/v1/scan-events/:id
 PATCH /api/v1/scan-events/:id
 PATCH /api/v1/scan-events/:id
 PATCH /api/v1/scan-events/:id
+PATCH /api/v1/scan-events/:id orgSso:scoped
 POST /api/v1/scan-events/:id/archive
 POST /api/v1/scan-events/:id/archive
 POST /api/v1/scan-events/:id/archive
+POST /api/v1/scan-events/:id/archive orgSso:scoped
 POST /api/v1/scan-events/:id/scanners
 POST /api/v1/scan-events/:id/scanners
 POST /api/v1/scan-events/:id/scanners
 POST /api/v1/scan-events/:id/scanners
 POST /api/v1/scan-events/:id/scanners
+POST /api/v1/scan-events/:id/scanners orgSso:scoped
 ALL /api/v1/scan-events/*
 ALL /api/v1/scan-events/*
 GET /api/v1/scan-events/:id/inside
@@ -3039,57 +3479,69 @@ ALL /api/v1/scan-staff/*
 GET /api/v1/scan-staff
 GET /api/v1/scan-staff
 GET /api/v1/scan-staff
+GET /api/v1/scan-staff orgSso:undecided
 POST /api/v1/scan-staff
 POST /api/v1/scan-staff
 POST /api/v1/scan-staff
 POST /api/v1/scan-staff
+POST /api/v1/scan-staff orgSso:scoped
 PATCH /api/v1/scan-staff/:id
 PATCH /api/v1/scan-staff/:id
 PATCH /api/v1/scan-staff/:id
 PATCH /api/v1/scan-staff/:id
 PATCH /api/v1/scan-staff/:id
 PATCH /api/v1/scan-staff/:id
+PATCH /api/v1/scan-staff/:id orgSso:scoped
 POST /api/v1/scan-staff/:id/reset-pin
 POST /api/v1/scan-staff/:id/reset-pin
 POST /api/v1/scan-staff/:id/reset-pin
 POST /api/v1/scan-staff/:id/reset-pin
+POST /api/v1/scan-staff/:id/reset-pin orgSso:scoped
 ALL /api/v1/scan-staff/training
 ALL /api/v1/scan-staff/training
 GET /api/v1/scan-staff/training
 GET /api/v1/scan-staff/training
 GET /api/v1/scan-staff/training
+GET /api/v1/scan-staff/training orgSso:undecided
 GET /api/v1/scan-staff/:id
 GET /api/v1/scan-staff/:id
 GET /api/v1/scan-staff/:id
 GET /api/v1/scan-staff/:id
+GET /api/v1/scan-staff/:id orgSso:undecided
 POST /api/v1/scan-staff/:id/badges
 POST /api/v1/scan-staff/:id/badges
 POST /api/v1/scan-staff/:id/badges
 POST /api/v1/scan-staff/:id/badges
 POST /api/v1/scan-staff/:id/badges
 POST /api/v1/scan-staff/:id/badges
+POST /api/v1/scan-staff/:id/badges orgSso:undecided
 DELETE /api/v1/scan-staff/:id/badges/:badgeId
 DELETE /api/v1/scan-staff/:id/badges/:badgeId
 DELETE /api/v1/scan-staff/:id/badges/:badgeId
 DELETE /api/v1/scan-staff/:id/badges/:badgeId
+DELETE /api/v1/scan-staff/:id/badges/:badgeId orgSso:undecided
 POST /api/v1/scan-staff/:id/badge-pin/reset
 POST /api/v1/scan-staff/:id/badge-pin/reset
 POST /api/v1/scan-staff/:id/badge-pin/reset
 POST /api/v1/scan-staff/:id/badge-pin/reset
 POST /api/v1/scan-staff/:id/badge-pin/reset
 POST /api/v1/scan-staff/:id/badge-pin/reset
+POST /api/v1/scan-staff/:id/badge-pin/reset orgSso:undecided
 POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code
 POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code
 POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code
 POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code
+POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code orgSso:undecided
 POST /api/v1/scan-staff/:id/badges/:badgeId/invite
 POST /api/v1/scan-staff/:id/badges/:badgeId/invite
 POST /api/v1/scan-staff/:id/badges/:badgeId/invite
 POST /api/v1/scan-staff/:id/badges/:badgeId/invite
+POST /api/v1/scan-staff/:id/badges/:badgeId/invite orgSso:scoped
 POST /api/v1/scan-staff/:id/badges/:badgeId/review/dismiss
 POST /api/v1/scan-staff/:id/badges/:badgeId/review/dismiss
 POST /api/v1/scan-staff/:id/badges/:badgeId/review/dismiss
 POST /api/v1/scan-staff/:id/badges/:badgeId/review/dismiss
+POST /api/v1/scan-staff/:id/badges/:badgeId/review/dismiss orgSso:undecided
 ALL /api/v1/scan-staff/*
 ALL /api/v1/scan-staff/*
 GET /api/v1/scan-staff/:id/badges
@@ -3113,54 +3565,66 @@ GET /api/v1/scan-staff/:id/training
 GET /api/v1/scan-staff/:id/training
 GET /api/v1/scan-staff/:id/training
 GET /api/v1/scan-staff/:id/training
+GET /api/v1/scan-staff/:id/training orgSso:undecided
 POST /api/v1/scan-staff/:id/training/sign-off
 POST /api/v1/scan-staff/:id/training/sign-off
 POST /api/v1/scan-staff/:id/training/sign-off
 POST /api/v1/scan-staff/:id/training/sign-off
 POST /api/v1/scan-staff/:id/training/sign-off
 POST /api/v1/scan-staff/:id/training/sign-off
+POST /api/v1/scan-staff/:id/training/sign-off orgSso:undecided
 POST /api/v1/scan-staff/:id/training/undo-sign-off
 POST /api/v1/scan-staff/:id/training/undo-sign-off
 POST /api/v1/scan-staff/:id/training/undo-sign-off
 POST /api/v1/scan-staff/:id/training/undo-sign-off
 POST /api/v1/scan-staff/:id/training/undo-sign-off
 POST /api/v1/scan-staff/:id/training/undo-sign-off
+POST /api/v1/scan-staff/:id/training/undo-sign-off orgSso:undecided
 POST /api/v1/scan-staff/:id/training/reset-practice
 POST /api/v1/scan-staff/:id/training/reset-practice
 POST /api/v1/scan-staff/:id/training/reset-practice
 POST /api/v1/scan-staff/:id/training/reset-practice
 POST /api/v1/scan-staff/:id/training/reset-practice
 POST /api/v1/scan-staff/:id/training/reset-practice
+POST /api/v1/scan-staff/:id/training/reset-practice orgSso:undecided
 POST /api/v1/scan-staff/:id/unlock-pin
 POST /api/v1/scan-staff/:id/unlock-pin
 POST /api/v1/scan-staff/:id/unlock-pin
 POST /api/v1/scan-staff/:id/unlock-pin
+POST /api/v1/scan-staff/:id/unlock-pin orgSso:undecided
 POST /api/v1/scan-staff/reset-untagged
 POST /api/v1/scan-staff/reset-untagged
 POST /api/v1/scan-staff/reset-untagged
+POST /api/v1/scan-staff/reset-untagged orgSso:undecided
 ALL /api/v1/scan-zones/*
 ALL /api/v1/scan-zones/*
 GET /api/v1/scan-zones
 GET /api/v1/scan-zones
 GET /api/v1/scan-zones
+GET /api/v1/scan-zones orgSso:undecided
 POST /api/v1/scan-zones
 POST /api/v1/scan-zones
 POST /api/v1/scan-zones
 POST /api/v1/scan-zones
+POST /api/v1/scan-zones orgSso:scoped
 PATCH /api/v1/scan-zones/:id
 PATCH /api/v1/scan-zones/:id
 PATCH /api/v1/scan-zones/:id
 PATCH /api/v1/scan-zones/:id
 PATCH /api/v1/scan-zones/:id
+PATCH /api/v1/scan-zones/:id orgSso:scoped
 POST /api/v1/scan-zones/:id/archive
 POST /api/v1/scan-zones/:id/archive
 POST /api/v1/scan-zones/:id/archive
+POST /api/v1/scan-zones/:id/archive orgSso:scoped
 POST /api/v1/scan-zones/:id/restore
 POST /api/v1/scan-zones/:id/restore
 POST /api/v1/scan-zones/:id/restore
+POST /api/v1/scan-zones/:id/restore orgSso:scoped
 POST /api/v1/scan-zones/visits/:id/reset
 POST /api/v1/scan-zones/visits/:id/reset
 POST /api/v1/scan-zones/visits/:id/reset
+POST /api/v1/scan-zones/visits/:id/reset orgSso:scoped
 ALL /api/v1/scan-zones/*
 ALL /api/v1/scan-zones/*
 GET /api/v1/scan-zones/:id/inside
@@ -3175,40 +3639,49 @@ ALL /api/v1/scan-agreements/*
 GET /api/v1/scan-agreements
 GET /api/v1/scan-agreements
 GET /api/v1/scan-agreements
+GET /api/v1/scan-agreements orgSso:undecided
 POST /api/v1/scan-agreements
 POST /api/v1/scan-agreements
 POST /api/v1/scan-agreements
 POST /api/v1/scan-agreements
 POST /api/v1/scan-agreements
+POST /api/v1/scan-agreements orgSso:scoped
 GET /api/v1/scan-agreements/:id
 GET /api/v1/scan-agreements/:id
 GET /api/v1/scan-agreements/:id
+GET /api/v1/scan-agreements/:id orgSso:undecided
 PATCH /api/v1/scan-agreements/:id
 PATCH /api/v1/scan-agreements/:id
 PATCH /api/v1/scan-agreements/:id
 PATCH /api/v1/scan-agreements/:id
 PATCH /api/v1/scan-agreements/:id
+PATCH /api/v1/scan-agreements/:id orgSso:scoped
 GET /api/v1/scan-agreements/:id/versions
 GET /api/v1/scan-agreements/:id/versions
 GET /api/v1/scan-agreements/:id/versions
 GET /api/v1/scan-agreements/:id/versions
+GET /api/v1/scan-agreements/:id/versions orgSso:undecided
 POST /api/v1/scan-agreements/:id/versions
 POST /api/v1/scan-agreements/:id/versions
 POST /api/v1/scan-agreements/:id/versions
 POST /api/v1/scan-agreements/:id/versions
 POST /api/v1/scan-agreements/:id/versions
+POST /api/v1/scan-agreements/:id/versions orgSso:scoped
 PATCH /api/v1/scan-agreements/:id/versions/:v
 PATCH /api/v1/scan-agreements/:id/versions/:v
 PATCH /api/v1/scan-agreements/:id/versions/:v
 PATCH /api/v1/scan-agreements/:id/versions/:v
 PATCH /api/v1/scan-agreements/:id/versions/:v
+PATCH /api/v1/scan-agreements/:id/versions/:v orgSso:scoped
 POST /api/v1/scan-agreements/:id/versions/:v/publish
 POST /api/v1/scan-agreements/:id/versions/:v/publish
 POST /api/v1/scan-agreements/:id/versions/:v/publish
+POST /api/v1/scan-agreements/:id/versions/:v/publish orgSso:scoped
 ALL /api/v1/scan-agreements/*
 ALL /api/v1/kiosk-presets/*
 GET /api/v1/kiosk-presets
 GET /api/v1/kiosk-presets
+GET /api/v1/kiosk-presets orgSso:undecided
 ALL /api/v1/scans/*
 ALL /api/v1/scans/*
 ALL /api/v1/scans/*
@@ -3258,162 +3731,202 @@ GET /api/v1/nfc/passes/:passId/tags
 GET /api/v1/nfc/passes/:passId/tags
 GET /api/v1/nfc/passes/:passId/tags
 GET /api/v1/nfc/passes/:passId/tags
+GET /api/v1/nfc/passes/:passId/tags orgSso:scoped
 DELETE /api/v1/nfc/bindings/:bindingId
 DELETE /api/v1/nfc/bindings/:bindingId
 DELETE /api/v1/nfc/bindings/:bindingId
+DELETE /api/v1/nfc/bindings/:bindingId orgSso:scoped
 GET /api/v1/nfc/tags
 GET /api/v1/nfc/tags
 GET /api/v1/nfc/tags
+GET /api/v1/nfc/tags orgSso:scoped
 GET /api/v1/nfc/tags/:id
 GET /api/v1/nfc/tags/:id
 GET /api/v1/nfc/tags/:id
+GET /api/v1/nfc/tags/:id orgSso:scoped
 PATCH /api/v1/nfc/tags/:id
 PATCH /api/v1/nfc/tags/:id
 PATCH /api/v1/nfc/tags/:id
 PATCH /api/v1/nfc/tags/:id
 PATCH /api/v1/nfc/tags/:id
+PATCH /api/v1/nfc/tags/:id orgSso:undecided
 POST /api/v1/nfc/tags/:id/retire
 POST /api/v1/nfc/tags/:id/retire
 POST /api/v1/nfc/tags/:id/retire
+POST /api/v1/nfc/tags/:id/retire orgSso:undecided
 POST /api/v1/nfc/tags/:id/restore
 POST /api/v1/nfc/tags/:id/restore
 POST /api/v1/nfc/tags/:id/restore
+POST /api/v1/nfc/tags/:id/restore orgSso:scoped
 POST /api/v1/nfc/tags/:id/lost
 POST /api/v1/nfc/tags/:id/lost
 POST /api/v1/nfc/tags/:id/lost
+POST /api/v1/nfc/tags/:id/lost orgSso:scoped
 GET /api/v1/nfc/scanners
 GET /api/v1/nfc/scanners
 GET /api/v1/nfc/scanners
+GET /api/v1/nfc/scanners orgSso:undecided
 POST /api/v1/nfc/passes/:passId/enrollments
 POST /api/v1/nfc/passes/:passId/enrollments
 POST /api/v1/nfc/passes/:passId/enrollments
 POST /api/v1/nfc/passes/:passId/enrollments
 POST /api/v1/nfc/passes/:passId/enrollments
+POST /api/v1/nfc/passes/:passId/enrollments orgSso:undecided
 GET /api/v1/nfc/passes/:passId/enrollments/:id
 GET /api/v1/nfc/passes/:passId/enrollments/:id
 GET /api/v1/nfc/passes/:passId/enrollments/:id
+GET /api/v1/nfc/passes/:passId/enrollments/:id orgSso:undecided
 DELETE /api/v1/nfc/passes/:passId/enrollments/:id
 DELETE /api/v1/nfc/passes/:passId/enrollments/:id
 DELETE /api/v1/nfc/passes/:passId/enrollments/:id
+DELETE /api/v1/nfc/passes/:passId/enrollments/:id orgSso:undecided
 GET /api/v1/nfc/tag-devices
 GET /api/v1/nfc/tag-devices
 GET /api/v1/nfc/tag-devices
+GET /api/v1/nfc/tag-devices orgSso:undecided
 POST /api/v1/nfc/tag-jobs
 POST /api/v1/nfc/tag-jobs
 POST /api/v1/nfc/tag-jobs
 POST /api/v1/nfc/tag-jobs
 POST /api/v1/nfc/tag-jobs
+POST /api/v1/nfc/tag-jobs orgSso:undecided
 GET /api/v1/nfc/tag-jobs/:id
 GET /api/v1/nfc/tag-jobs/:id
 GET /api/v1/nfc/tag-jobs/:id
+GET /api/v1/nfc/tag-jobs/:id orgSso:undecided
 POST /api/v1/nfc/tag-jobs/:id/cancel
 POST /api/v1/nfc/tag-jobs/:id/cancel
 POST /api/v1/nfc/tag-jobs/:id/cancel
+POST /api/v1/nfc/tag-jobs/:id/cancel orgSso:undecided
 POST /api/v1/nfc/tag-jobs/:id/take-over
 POST /api/v1/nfc/tag-jobs/:id/take-over
 POST /api/v1/nfc/tag-jobs/:id/take-over
+POST /api/v1/nfc/tag-jobs/:id/take-over orgSso:undecided
 PATCH /api/v1/nfc/bindings/:bindingId
 PATCH /api/v1/nfc/bindings/:bindingId
 PATCH /api/v1/nfc/bindings/:bindingId
 PATCH /api/v1/nfc/bindings/:bindingId
 PATCH /api/v1/nfc/bindings/:bindingId
+PATCH /api/v1/nfc/bindings/:bindingId orgSso:undecided
 POST /api/v1/nfc/passes/:passId/tags
 POST /api/v1/nfc/passes/:passId/tags
 POST /api/v1/nfc/passes/:passId/tags
 POST /api/v1/nfc/passes/:passId/tags
 POST /api/v1/nfc/passes/:passId/tags
+POST /api/v1/nfc/passes/:passId/tags orgSso:undecided
 POST /api/v1/nfc/passes/:passId/tags/assign
 POST /api/v1/nfc/passes/:passId/tags/assign
 POST /api/v1/nfc/passes/:passId/tags/assign
 POST /api/v1/nfc/passes/:passId/tags/assign
 POST /api/v1/nfc/passes/:passId/tags/assign
+POST /api/v1/nfc/passes/:passId/tags/assign orgSso:scoped
 GET /api/v1/nfc/tags/:id/history
 GET /api/v1/nfc/tags/:id/history
 GET /api/v1/nfc/tags/:id/history
 GET /api/v1/nfc/tags/:id/history
+GET /api/v1/nfc/tags/:id/history orgSso:scoped
 GET /api/v1/nfc/users/:userId/tags
 GET /api/v1/nfc/users/:userId/tags
 GET /api/v1/nfc/users/:userId/tags
 GET /api/v1/nfc/users/:userId/tags
+GET /api/v1/nfc/users/:userId/tags orgSso:undecided
 GET /api/v1/nfc/tag-types
 GET /api/v1/nfc/tag-types
 GET /api/v1/nfc/tag-types
+GET /api/v1/nfc/tag-types orgSso:scoped
 POST /api/v1/nfc/tag-types
 POST /api/v1/nfc/tag-types
 POST /api/v1/nfc/tag-types
 POST /api/v1/nfc/tag-types
 POST /api/v1/nfc/tag-types
+POST /api/v1/nfc/tag-types orgSso:scoped
 PATCH /api/v1/nfc/tag-types/:id
 PATCH /api/v1/nfc/tag-types/:id
 PATCH /api/v1/nfc/tag-types/:id
 PATCH /api/v1/nfc/tag-types/:id
 PATCH /api/v1/nfc/tag-types/:id
+PATCH /api/v1/nfc/tag-types/:id orgSso:scoped
 POST /api/v1/nfc/tag-types/:id/archive
 POST /api/v1/nfc/tag-types/:id/archive
 POST /api/v1/nfc/tag-types/:id/archive
 POST /api/v1/nfc/tag-types/:id/archive
 POST /api/v1/nfc/tag-types/:id/archive
+POST /api/v1/nfc/tag-types/:id/archive orgSso:scoped
 GET /api/v1/nfc/keysets
 GET /api/v1/nfc/keysets
 GET /api/v1/nfc/keysets
+GET /api/v1/nfc/keysets orgSso:undecided
 POST /api/v1/nfc/keysets
 POST /api/v1/nfc/keysets
 POST /api/v1/nfc/keysets
 POST /api/v1/nfc/keysets
 POST /api/v1/nfc/keysets
+POST /api/v1/nfc/keysets orgSso:scoped
 POST /api/v1/nfc/keysets/:id/rotate
 POST /api/v1/nfc/keysets/:id/rotate
 POST /api/v1/nfc/keysets/:id/rotate
 POST /api/v1/nfc/keysets/:id/rotate
 POST /api/v1/nfc/keysets/:id/rotate
+POST /api/v1/nfc/keysets/:id/rotate orgSso:scoped
 POST /api/v1/nfc/keysets/:id/keys/:version/retire
 POST /api/v1/nfc/keysets/:id/keys/:version/retire
 POST /api/v1/nfc/keysets/:id/keys/:version/retire
+POST /api/v1/nfc/keysets/:id/keys/:version/retire orgSso:scoped
 POST /api/v1/nfc/keysets/:id/keys/:version/revoke
 POST /api/v1/nfc/keysets/:id/keys/:version/revoke
 POST /api/v1/nfc/keysets/:id/keys/:version/revoke
+POST /api/v1/nfc/keysets/:id/keys/:version/revoke orgSso:scoped
 POST /api/v1/nfc/keysets/:id/reenrol
 POST /api/v1/nfc/keysets/:id/reenrol
 POST /api/v1/nfc/keysets/:id/reenrol
 POST /api/v1/nfc/keysets/:id/reenrol
 POST /api/v1/nfc/keysets/:id/reenrol
+POST /api/v1/nfc/keysets/:id/reenrol orgSso:scoped
 POST /api/v1/nfc/keysets/:id/import
 POST /api/v1/nfc/keysets/:id/import
 POST /api/v1/nfc/keysets/:id/import
 POST /api/v1/nfc/keysets/:id/import
 POST /api/v1/nfc/keysets/:id/import
+POST /api/v1/nfc/keysets/:id/import orgSso:scoped
 POST /api/v1/nfc/keysets/:id/disable
 POST /api/v1/nfc/keysets/:id/disable
 POST /api/v1/nfc/keysets/:id/disable
+POST /api/v1/nfc/keysets/:id/disable orgSso:scoped
 POST /api/v1/nfc/tag-programs
 POST /api/v1/nfc/tag-programs
 POST /api/v1/nfc/tag-programs
 POST /api/v1/nfc/tag-programs
+POST /api/v1/nfc/tag-programs orgSso:scoped
 POST /api/v1/nfc/tag-programs/:id/auth
 POST /api/v1/nfc/tag-programs/:id/auth
 POST /api/v1/nfc/tag-programs/:id/auth
 POST /api/v1/nfc/tag-programs/:id/auth
 POST /api/v1/nfc/tag-programs/:id/auth
+POST /api/v1/nfc/tag-programs/:id/auth orgSso:scoped
 POST /api/v1/nfc/tag-programs/:id/probe
 POST /api/v1/nfc/tag-programs/:id/probe
 POST /api/v1/nfc/tag-programs/:id/probe
 POST /api/v1/nfc/tag-programs/:id/probe
 POST /api/v1/nfc/tag-programs/:id/probe
+POST /api/v1/nfc/tag-programs/:id/probe orgSso:scoped
 POST /api/v1/nfc/tag-programs/:id/reauth
 POST /api/v1/nfc/tag-programs/:id/reauth
 POST /api/v1/nfc/tag-programs/:id/reauth
 POST /api/v1/nfc/tag-programs/:id/reauth
 POST /api/v1/nfc/tag-programs/:id/reauth
+POST /api/v1/nfc/tag-programs/:id/reauth orgSso:scoped
 POST /api/v1/nfc/tag-programs/:id/result
 POST /api/v1/nfc/tag-programs/:id/result
 POST /api/v1/nfc/tag-programs/:id/result
 POST /api/v1/nfc/tag-programs/:id/result
 POST /api/v1/nfc/tag-programs/:id/result
+POST /api/v1/nfc/tag-programs/:id/result orgSso:scoped
 POST /api/v1/nfc/tag-programs/:id/abort
 POST /api/v1/nfc/tag-programs/:id/abort
 POST /api/v1/nfc/tag-programs/:id/abort
 POST /api/v1/nfc/tag-programs/:id/abort
 POST /api/v1/nfc/tag-programs/:id/abort
+POST /api/v1/nfc/tag-programs/:id/abort orgSso:scoped
 ALL /t/*
 GET /t/:slug
 GET /t/:slug
@@ -3637,6 +4150,20 @@ GET /scim/v2/Groups/:id
 POST /scim/v2/Groups
 PUT /scim/v2/Groups/:id
 DELETE /scim/v2/Groups/:id
+ALL /scim/orgs/:id/v2/*
+ALL /scim/orgs/:id/v2/*
+GET /scim/orgs/:id/v2/Users
+GET /scim/orgs/:id/v2/Groups
+POST /scim/orgs/:id/v2/Users
+GET /scim/orgs/:id/v2/Users/:rid
+PUT /scim/orgs/:id/v2/Users/:rid
+PATCH /scim/orgs/:id/v2/Users/:rid
+DELETE /scim/orgs/:id/v2/Users/:rid
+POST /scim/orgs/:id/v2/Groups
+GET /scim/orgs/:id/v2/Groups/:rid
+PUT /scim/orgs/:id/v2/Groups/:rid
+PATCH /scim/orgs/:id/v2/Groups/:rid
+DELETE /scim/orgs/:id/v2/Groups/:rid
 ALL /developers/*
 ALL /developers/beacon
 ALL /developers/beacon
@@ -3644,6 +4171,7 @@ POST /developers/beacon
 POST /developers/beacon
 POST /developers/beacon
 POST /developers/beacon
+POST /developers/beacon orgSso:undecided
 POST /developers/search-miss
 POST /developers/search-miss
 POST /developers/search-miss
@@ -3652,18 +4180,22 @@ GET /developers/*
 POST /access
 POST /access
 GET /
+GET /features
 GET /door
 GET /blueprints
 GET /build
+GET /pricing
 GET /access
 GET /access/sent
 GET /terms
 GET /terms/:date
 GET /privacy
 GET /privacy/:date
+GET /features/
 GET /door/
 GET /blueprints/
 GET /build/
+GET /pricing/
 GET /access/
 GET /access/sent/
 GET /terms/

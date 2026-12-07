@@ -124,6 +124,7 @@ export async function openScannerAsset(
     if (
       (photo &&
         !photoPolicyForResolved(
+          pinned,
           capturedActor,
           candidate,
           templates.pinned,
@@ -156,6 +157,7 @@ export async function openScannerAsset(
       !assetWalletActive(candidate, pinned.clock.now()) ||
       (photo &&
         !photoPolicyForResolved(
+          pinned,
           capturedActor,
           candidate,
           templates.pinned,

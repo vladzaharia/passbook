@@ -24,13 +24,14 @@ export async function setup() {
   );
   const codes = new Map<string, { id: string; code: string }>();
   for (const persona of LIVECODE_PERSONA_IDS) {
-    const row = await first<{ id: string; scan_code: string }>(
+    const row = await first<{ id: string }>(
       kit.env.DB,
-      `SELECT p.id, p.scan_code FROM passes p JOIN scan_practice_passes sp ON sp.pass_id=p.id
+      `SELECT p.id FROM passes p JOIN scan_practice_passes sp ON sp.pass_id=p.id
        WHERE sp.live_session_id=? AND sp.persona_id=?`,
       [live, persona],
     );
-    codes.set(persona, { id: row?.id ?? '', code: row?.scan_code ?? '' });
+    const id = row?.id ?? '';
+    codes.set(persona, { id, code: id ? await kit.codeOf(id) : '' });
   }
   return { device, codes, testSessionId: kitBody.testSessionId as string, live };
 }

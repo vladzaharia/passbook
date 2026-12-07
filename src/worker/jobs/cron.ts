@@ -1,3 +1,4 @@
+import { dailyAccessRequests } from '../modules/access-requests/retention.ts';
 import { dailyApple } from '../modules/apple/jobs.ts';
 import { sweepAssistantBudget } from '../modules/assistant/budget.ts';
 import { dailyAssistantRetention } from '../modules/assistant/retention.ts';
@@ -57,6 +58,7 @@ import { dailyPasses } from '../modules/passes/jobs.ts';
 import { sweepPassObjects } from '../modules/passes/orphan-gc.ts';
 import { refreshRollingApple } from '../modules/passes/rolling-refresh.ts';
 import { startRollingReseed } from '../modules/passes/rolling-reseed-job.ts';
+import { convertScanCodesAtRest } from '../modules/passes/scan-code-at-rest-job.ts';
 import { reissueStalePasses } from '../modules/passes/stale-reissue.ts';
 import { remacCapabilityTokens } from '../modules/passes/token-remac.ts';
 import { sweepTransferAssetGc } from '../modules/passes/transfer-asset-gc.ts';
@@ -134,6 +136,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'billing.inbound_sweep', run: sweepInbound },
     { name: 'message_rules.tick', run: tickMessageRules },
     { name: 'scan.reconcile', run: reconcileScans },
+    { name: 'passes.scan_code_at_rest', run: convertScanCodesAtRest },
     { name: 'scan.backfill', run: backfillScanLookups },
     { name: 'scan.occupancy', run: autoTapOut },
     { name: 'scan.session_hours', run: sweepSessionHours },
@@ -184,6 +187,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'billing.inbound_retention', run: inboundRetention },
     { name: 'billing.money_retention', run: dailyMoneyRetention },
     { name: 'ai.retention', run: dailyAssistantRetention },
+    { name: 'access_requests.retention', run: dailyAccessRequests },
     { name: 'authority.sweep', run: async (ctx) => void (await sweepLeakedGrants(ctx)) },
     { name: 'cli.unclaimed_tokens', run: async (ctx) => void (await endUnclaimedCliTokens(ctx)) },
     { name: 'authority.retired_ids', run: async (ctx) => void (await purgeRetiredIds(ctx)) },

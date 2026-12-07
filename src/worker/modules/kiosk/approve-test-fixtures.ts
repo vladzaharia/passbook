@@ -6,13 +6,13 @@ import { kioskSettings } from './lookup-test-fixtures.ts';
 export type Kiosk = Awaited<ReturnType<FlowKit['device']>>;
 
 export const approveHelpers = (fk: () => FlowKit) => {
-  const kiosk = async (staffSignIn = true) => {
+  const kiosk = async (staffSignIn = true, extra: Record<string, unknown> = {}) => {
     const s = await fk().kit.scanner({
       mode: 'live',
       eventId: fk().event.id,
       deviceRole: 'kiosk',
       templateIds: [fk().templateId],
-      settings: { staffSignIn, kiosk: kioskSettings() },
+      settings: { staffSignIn, kiosk: kioskSettings(), ...extra },
     });
     return { id: s.id, headers: s.headers };
   };

@@ -139,12 +139,11 @@ async function issue(
   w: PassWriter,
   place: KitPlace,
   release: Release,
+  manifest: Awaited<ReturnType<typeof resolveTemplate>>['manifest'],
   personaId: string,
   slot: number,
 ) {
   if (await slotHeld(ctx.env.DB, { ...place, personaId, slot })) return null;
-  const manifest = (await resolveTemplate(ctx, place.orgId, place.templateId, release.version))
-    .manifest;
   const passId = ctx.ids.id();
   await createPassRow(ctx, {
     orgId: place.orgId,
@@ -191,18 +190,20 @@ export async function stockPasses(
   const db = ctx.env.DB;
   const have = await currentPasses(db, place.orgId, place.liveSessionId, place.templateId, null);
   const spares = spareTarget(await activeStaffCount(db, place.orgId));
+  const manifest = (await resolveTemplate(ctx, place.orgId, place.templateId, release.version))
+    .manifest;
   for (const persona of PRACTICE_PASS_PERSONAS) {
     if (persona.perStaff) {
       const slots = new Set(
         await spareSlots(db, place.orgId, place.liveSessionId, place.templateId, persona.id),
       );
       for (let slot = 1; slot <= spares; slot++)
-        if (!slots.has(slot)) await issue(ctx, w, place, release, persona.id, slot);
-      await issue(ctx, w, place, release, persona.id, PRINT_SLOT);
+        if (!slots.has(slot)) await issue(ctx, w, place, release, manifest, persona.id, slot);
+      await issue(ctx, w, place, release, manifest, persona.id, PRINT_SLOT);
       continue;
     }
     const row = have.find((p) => p.persona_id === persona.id);
-    const passId = row?.pass_id ?? (await issue(ctx, w, place, release, persona.id, 0));
+    const passId = row?.pass_id ?? (await issue(ctx, w, place, release, manifest, persona.id, 0));
     if (passId && persona.state) await keepState(ctx, w, place.orgId, passId, persona.state, row);
   }
   for (const passId of await retiredUnvoided(db, place.orgId, place.liveSessionId, VOID_BATCH)) {
@@ -274,5 +275,8 @@ export async function stockFormsPass(
   const held = (await formsPasses(ctx.env.DB, place.orgId, place.liveSessionId)).some(
     (p) => p.template_id === place.templateId,
   );
-  if (!held) await issue(ctx, w, place, release, FORMS_PERSONA, 0);
+  if (held) return;
+  const manifest = (await resolveTemplate(ctx, place.orgId, place.templateId, release.version))
+    .manifest;
+  await issue(ctx, w, place, release, manifest, FORMS_PERSONA, 0);
 }
