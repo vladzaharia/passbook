@@ -24478,6 +24478,7 @@ class ScanningSessionsDevicesBulkSetTypeParamsKiosk(_Model):
     signatureRetentionDays: int | None
     presetId: _Literal["gym_front_door", "office_lobby", "event_entry", "museum", "coworking", "clinic", "club", "campus", "box_office", None] | str
     nfcReader: NfcReaderSettings | None = None
+    sound: bool | None = None
 
 class ScanningSessionsDevicesBulkSetTypeParamsKioskEntries(_Model):
     pass_: bool = _Field(alias="pass")
@@ -24658,6 +24659,7 @@ class ScanningSessionsDevicesCreateParamsKiosk(_Model):
     signatureRetentionDays: int | None
     presetId: _Literal["gym_front_door", "office_lobby", "event_entry", "museum", "coworking", "clinic", "club", "campus", "box_office", None] | str
     nfcReader: NfcReaderSettings | None = None
+    sound: bool | None = None
 
 class ScanningSessionsDevicesCreateParamsKioskEntries(_Model):
     pass_: bool = _Field(alias="pass")
@@ -24765,6 +24767,7 @@ class ScanningSessionsDevicesSetTypeParamsKiosk(_Model):
     signatureRetentionDays: int | None
     presetId: _Literal["gym_front_door", "office_lobby", "event_entry", "museum", "coworking", "clinic", "club", "campus", "box_office", None] | str
     nfcReader: NfcReaderSettings | None = None
+    sound: bool | None = None
 
 class ScanningSessionsDevicesSetTypeParamsKioskEntries(_Model):
     pass_: bool = _Field(alias="pass")
@@ -24936,6 +24939,7 @@ class ScanningSessionsDevicesUpdateParamsKiosk(_Model):
     signatureRetentionDays: int | None = None
     presetId: _Literal["gym_front_door", "office_lobby", "event_entry", "museum", "coworking", "clinic", "club", "campus", "box_office", None] | str = None
     nfcReader: NfcReaderSettings | None = None
+    sound: bool | None = None
 
 class ScanningSessionsDevicesUpdateParamsKioskEntries(_Model):
     pass_: bool = _Field(alias="pass")
@@ -25108,6 +25112,7 @@ class ScanningSessionsKioskPresetsResponseItemsItemSettings(_Model):
     network: ScanningSessionsKioskPresetsResponseItemsItemSettingsNetwork
     signatureRetentionDays: int | None
     nfcReader: NfcReaderSettings | None = None
+    sound: bool | None = None
     walkIn: _Dict[str, _Any] | None
 
 class ScanningSessionsKioskPresetsResponseItemsItemSettingsEntries(_Model):

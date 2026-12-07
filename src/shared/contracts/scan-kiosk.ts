@@ -99,6 +99,8 @@ export const KioskDeviceSettingsSchema = z.strictObject({
   presetId: KioskPresetIdSchema.nullable(),
   /** The external NFC reader (NR0): off for a kiosk unless the admin turns it on. */
   nfcReader: NfcReaderSettingsSchema.default(defaultNfcReaderSettings('kiosk')),
+  /** The verdict cue plays on the Lobby; off unless the admin turns it on. */
+  sound: z.boolean().default(false),
 });
 export type KioskDeviceSettings = z.infer<typeof KioskDeviceSettingsSchema>;
 export const KioskCreateSchema = z.strictObject({
@@ -106,11 +108,11 @@ export const KioskCreateSchema = z.strictObject({
   name: PlainLineSchema(80).optional(),
   kiosk: KioskDeviceSettingsSchema,
 });
-/** `.partial()` would apply the `nfcReader` default and turn the reader off on every PATCH. */
+/** `.partial()` would apply the `nfcReader` and `sound` defaults and reset them on every PATCH. */
 export const KioskPatchSchema = z.strictObject({
-  kiosk: KioskDeviceSettingsSchema.omit({ nfcReader: true })
+  kiosk: KioskDeviceSettingsSchema.omit({ nfcReader: true, sound: true })
     .partial()
-    .extend({ nfcReader: NfcReaderSettingsSchema.optional() }),
+    .extend({ nfcReader: NfcReaderSettingsSchema.optional(), sound: z.boolean().optional() }),
 });
 
 export const KioskScreenSchema = z.enum([
@@ -209,6 +211,8 @@ export const KioskConfigSchema = z.strictObject({
   /** Help requests can be answered: the plan includes approvals, or the org is in test mode (K-D20). */
   helpConnected: z.boolean(),
   nfcReader: NfcReaderSettingsSchema,
+  /** The Lobby plays the verdict cue. */
+  sound: z.boolean(),
   /** Higher than the device's stored one: forget the pinned reader. */
   readerEpoch: z.number().int().min(0),
   ...DeviceTypeStateSchema.shape,

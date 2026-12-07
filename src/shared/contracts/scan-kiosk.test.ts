@@ -88,6 +88,7 @@ const config = {
   hostPicker: true,
   helpConnected: false,
   nfcReader: { use: false, model: 'any', connection: 'auto' },
+  sound: false,
   readerEpoch: 0,
   type: 'kiosk',
   view: { type: 'kiosk', suspended: { key: 'scanning.selfCheckIn', includedFrom: 'standard' } },
@@ -137,6 +138,7 @@ const ALLOWED = new Set([
   'nfcReader.use',
   'nfcReader.model',
   'nfcReader.connection',
+  'sound',
   'readerEpoch',
   // The device type and what it shows (device type switch, T1): a type name and a plan key, no person.
   'type',
@@ -374,6 +376,7 @@ describe('kiosk shape snapshots', () => {
       'name',
       'nfcReader',
       'readerEpoch',
+      'sound',
       'staffedHours',
       'timeZone',
       'type',
@@ -519,6 +522,17 @@ describe('kiosk reader default', () => {
   it('is off until the admin turns it on', () => {
     const parsed = KioskDeviceSettingsSchema.parse({ ...settings });
     expect(parsed.nfcReader.use).toBe(false);
+  });
+});
+
+describe('kiosk sound', () => {
+  it('is off until the admin turns it on', () => {
+    expect(KioskDeviceSettingsSchema.parse({ ...settings }).sound).toBe(false);
+  });
+  it('is left alone when the PATCH omits it, and validated when sent', () => {
+    expect('sound' in KioskPatchSchema.parse({ kiosk: { direction: 'both' } }).kiosk).toBe(false);
+    expect(KioskPatchSchema.parse({ kiosk: { sound: true } }).kiosk.sound).toBe(true);
+    expect(KioskPatchSchema.safeParse({ kiosk: { sound: 'yes' } }).success).toBe(false);
   });
 });
 

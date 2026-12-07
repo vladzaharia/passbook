@@ -24987,6 +24987,7 @@ type ScanningSessionsDevicesBulkSetTypeParamsKiosk struct {
 	SignatureRetentionDays *int64                                               `json:"signatureRetentionDays"`
 	PresetID               *string                                              `json:"presetId"`
 	NFCReader              *NfcReaderSettings                                   `json:"nfcReader,omitempty"`
+	Sound                  *bool                                                `json:"sound,omitempty"`
 }
 
 type ScanningSessionsDevicesBulkSetTypeParamsKioskEntries struct {
@@ -25192,6 +25193,7 @@ type ScanningSessionsDevicesCreateParamsKiosk struct {
 	SignatureRetentionDays *int64                                          `json:"signatureRetentionDays"`
 	PresetID               *string                                         `json:"presetId"`
 	NFCReader              *NfcReaderSettings                              `json:"nfcReader,omitempty"`
+	Sound                  *bool                                           `json:"sound,omitempty"`
 }
 
 type ScanningSessionsDevicesCreateParamsKioskEntries struct {
@@ -25332,6 +25334,7 @@ type ScanningSessionsDevicesSetTypeParamsKiosk struct {
 	SignatureRetentionDays *int64                                           `json:"signatureRetentionDays"`
 	PresetID               *string                                          `json:"presetId"`
 	NFCReader              *NfcReaderSettings                               `json:"nfcReader,omitempty"`
+	Sound                  *bool                                            `json:"sound,omitempty"`
 }
 
 type ScanningSessionsDevicesSetTypeParamsKioskEntries struct {
@@ -25524,6 +25527,7 @@ type ScanningSessionsDevicesUpdateParamsKiosk struct {
 	SignatureRetentionDays *int64                                           `json:"signatureRetentionDays,omitempty"`
 	PresetID               *string                                          `json:"presetId,omitempty"`
 	NFCReader              *NfcReaderSettings                               `json:"nfcReader,omitempty"`
+	Sound                  *bool                                            `json:"sound,omitempty"`
 }
 
 type ScanningSessionsDevicesUpdateParamsKioskEntries struct {
@@ -25722,6 +25726,7 @@ type ScanningSessionsKioskPresetsResponseItemsItemSettings struct {
 	Network                ScanningSessionsKioskPresetsResponseItemsItemSettingsNetwork `json:"network"`
 	SignatureRetentionDays *int64                                                       `json:"signatureRetentionDays"`
 	NFCReader              *NfcReaderSettings                                           `json:"nfcReader,omitempty"`
+	Sound                  *bool                                                        `json:"sound,omitempty"`
 	WalkIn                 map[string]any                                               `json:"walkIn"`
 }
 

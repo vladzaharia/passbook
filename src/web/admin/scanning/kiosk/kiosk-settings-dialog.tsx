@@ -190,6 +190,13 @@ export function KioskSettingsDialog({
             </div>
           </div>
         </FieldGroup>
+        <FieldGroup title="Sound">
+          <SwitchRow
+            label="Sound"
+            checked={draft.sound}
+            onCheckedChange={(sound) => set({ sound })}
+          />
+        </FieldGroup>
       </div>
     </FormDialog>
   );
