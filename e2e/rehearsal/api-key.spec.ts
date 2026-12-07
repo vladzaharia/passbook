@@ -2,6 +2,8 @@ import { expect, type Page, test } from '@playwright/test';
 import { type Api, apiAs, uid } from '../helpers/api.ts';
 
 test.use({ storageState: 'e2e/.auth/admin.json' });
+// A failure trace would keep the create response, which holds a Test secret.
+test.use({ trace: 'off' });
 test.setTimeout(240_000);
 
 const TEST = { 'x-passbook-mode': 'test' };
@@ -104,12 +106,22 @@ test('create-an-api-key: the lesson ends on a revoked Test key, and Discard keep
   page,
 }) => {
   const { orgId, api } = await freshOrg(page);
-  await makeTheKey(page, orgId);
-  await expect(panel(page).getByText('Lesson done')).toBeVisible({ timeout: 30_000 });
-  await panel(page).getByRole('button', { name: 'Discard' }).click();
-  await expect.poll(async () => (await keys(api, orgId, 'live')).length).toBe(0);
-  const revoked = await keys(api, orgId, 'revoked');
-  expect(revoked).toHaveLength(1);
-  expect(revoked[0]?.revokedAt).not.toBeNull();
-  await api.dispose();
+  try {
+    await makeTheKey(page, orgId);
+    await expect(panel(page).getByText('Lesson done')).toBeVisible({ timeout: 30_000 });
+    await panel(page).getByRole('button', { name: 'Discard' }).click();
+    await expect.poll(async () => (await keys(api, orgId, 'live')).length).toBe(0);
+    const revoked = await keys(api, orgId, 'revoked');
+    expect(revoked).toHaveLength(1);
+    expect(revoked[0]?.revokedAt).not.toBeNull();
+  } finally {
+    // A failed run leaves its Test key and lesson row behind; discarding is a no-op after a pass.
+    await api.send(
+      'POST',
+      `/api/v1/practice/discard?orgId=${orgId}`,
+      { lessonId: 'create-an-api-key' },
+      TEST,
+    );
+    await api.dispose();
+  }
 });

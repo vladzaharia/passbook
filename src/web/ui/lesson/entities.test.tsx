@@ -66,7 +66,7 @@ const keyRow = (id: string, name: string) => ({
   name,
   prefix: 'abc',
   scopes: [],
-  createdBy: null,
+  createdBy: 'u1',
   createdAt: 1,
   lastUsedAt: null,
   expiresAt: null,
@@ -94,6 +94,7 @@ beforeEach(() => {
   server.passes = [passRow('p1', 'Alex')];
   server.keys = [keyRow('k1', 'Build')];
   qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  qc.setQueryData(['session'], { authenticated: true, user: { id: 'u1' } });
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: RequestInfo | URL) => {
@@ -191,6 +192,19 @@ describe('api-key adapter', () => {
       items: [{ ...keyRow('k6', 'Other org list'), orgId: 'o2' }],
     });
     expect(apiKey.read(qc, scope).map((r) => r.name)).toEqual(['Build']);
+  });
+
+  it("keeps only the signed-in person's keys, newest first", () => {
+    qc.setQueryData(['api-keys', 'context', 'u1', 'o1', 'live'], {
+      items: [
+        { ...keyRow('k1', 'Practice key'), createdAt: 1 },
+        { ...keyRow('k2', 'Practice key'), createdBy: 'u2', createdAt: 9 },
+        { ...keyRow('k3', 'Practice key'), createdAt: 5 },
+      ],
+    });
+    expect(apiKey.read(qc, scope).map((r) => r.id)).toEqual(['k3', 'k1']);
+    qc.setQueryData(['session'], { authenticated: false });
+    expect(apiKey.read(qc, scope)).toEqual([]);
   });
 
   it('counts a row held by two caches once', async () => {

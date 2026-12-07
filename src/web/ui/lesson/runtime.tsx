@@ -168,7 +168,11 @@ export function LessonRuntime({
         onMade: (id, mark) => {
           const org = latest.current.orgId;
           if (org)
-            markMade(org, id, mark.kind, mark.id).catch((err) => warn('lessons.mark_failed', err));
+            markMade(org, id, mark.kind, mark.id).catch((err) => {
+              warn('lessons.mark_failed', err);
+              // Never go on with an item Discard cannot find.
+              fail(err, REHEARSAL_COPY.markFailed);
+            });
         },
         onKeep: (id) => {
           const org = latest.current.orgId;

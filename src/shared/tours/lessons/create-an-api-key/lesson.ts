@@ -74,7 +74,13 @@ export const lesson = defineLesson({
           target: 'ak-ips',
           in: 'wizard',
           hint: make.createHint,
-          check: { entity: 'api-key', where: { name: COPY.key, mode: 'test' }, mark: 'key' },
+          // The secret panel shows only after this wizard made a key; the adapter lists the person's own keys, newest first.
+          check: {
+            all: [
+              { open: 'dialog', target: 'ak-secret' },
+              { entity: 'api-key', where: { name: COPY.key, mode: 'test' }, mark: 'key' },
+            ],
+          },
         },
         {
           kind: 'do',

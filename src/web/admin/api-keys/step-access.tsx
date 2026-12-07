@@ -99,48 +99,47 @@ export function StepAccess({
   return (
     <>
       {switcher}
-      <div data-tour="ak-access">
-        <ChoiceGroup
-          idPrefix="key-access"
-          label="Access"
-          hideLabel
-          layout="tiles"
-          value={current}
-          onChange={pick}
-          error={errors.roles}
-          sections={[
-            {
-              label: 'Presets',
-              options: [
-                ...presets.map((p) => {
-                  const bare = p.label.replace(NO_SECRETS, '');
-                  return {
-                    value: p.id,
-                    label: bare,
-                    line: `${PRESET_FACT[p.id] ?? ''}${bare === p.label ? '' : ' No secrets.'}`,
-                  };
-                }),
+      <ChoiceGroup
+        data-tour="ak-access"
+        idPrefix="key-access"
+        label="Access"
+        hideLabel
+        layout="tiles"
+        value={current}
+        onChange={pick}
+        error={errors.roles}
+        sections={[
+          {
+            label: 'Presets',
+            options: [
+              ...presets.map((p) => {
+                const bare = p.label.replace(NO_SECRETS, '');
+                return {
+                  value: p.id,
+                  label: bare,
+                  line: `${PRESET_FACT[p.id] ?? ''}${bare === p.label ? '' : ' No secrets.'}`,
+                };
+              }),
+              {
+                value: 'custom',
+                label: 'Custom',
+                line: 'Pick scopes one by one.',
+                ...(form.scopes.length && current === 'custom'
+                  ? { tag: { text: `${form.scopes.length} picked` } }
+                  : {}),
+              },
+            ],
+          },
+          ...(platform || form.cap
+            ? []
+            : [
                 {
-                  value: 'custom',
-                  label: 'Custom',
-                  line: 'Pick scopes one by one.',
-                  ...(form.scopes.length && current === 'custom'
-                    ? { tag: { text: `${form.scopes.length} picked` } }
-                    : {}),
+                  label: 'Or a role',
+                  options: roleOptions,
                 },
-              ],
-            },
-            ...(platform || form.cap
-              ? []
-              : [
-                  {
-                    label: 'Or a role',
-                    options: roleOptions,
-                  },
-                ]),
-          ]}
-        />
-      </div>
+              ]),
+        ]}
+      />
       {current !== 'custom' ? null : (
         <SectionHead icon={ListChecks} title="Scopes" id="key-scopes">
           <ScopePicker

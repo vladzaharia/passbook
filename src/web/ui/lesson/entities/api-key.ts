@@ -1,10 +1,14 @@
+import type { QueryClient } from '@tanstack/react-query';
 import { ApiKeyListSchema } from '../../../../shared/contracts/api-keys.ts';
+import type { SessionResponse } from '../../../../shared/contracts/session.ts';
 import { API_KEYS_ROOT } from '../../../admin/api-keys/queries.ts';
 import { api } from '../../../lib/api.ts';
+import type { EntityAdapter } from '../adapter.ts';
 import { createAdapter } from '../adapter.ts';
+import type { Row } from '../evaluate.ts';
 
 /** API keys: the cached key lists, and a fresh list of the organization's live keys. */
-export const adapter = createAdapter({
+const base = createAdapter({
   kind: 'api-key',
   roots: [API_KEYS_ROOT],
   // The key lists end in their state; only the live one holds usable keys, and a platform key is not the org's.
@@ -16,3 +20,19 @@ export const adapter = createAdapter({
       signal,
     }),
 });
+
+/** Only the signed-in person's own keys, newest first: a colleague's key is never the lesson's. */
+function own(qc: QueryClient, rows: readonly Row[]): readonly Row[] {
+  const session = qc.getQueryData<SessionResponse>(['session']);
+  if (!session?.authenticated) return [];
+  const me = session.user.id;
+  return rows
+    .filter((r) => r.createdBy === me)
+    .sort((a, b) => Number(b.createdAt ?? 0) - Number(a.createdAt ?? 0));
+}
+
+export const adapter: EntityAdapter = {
+  roots: base.roots,
+  read: (qc, scope) => own(qc, base.read(qc, scope)),
+  refresh: async (qc, scope) => own(qc, await base.refresh(qc, scope)),
+};
