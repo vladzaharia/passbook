@@ -81,10 +81,6 @@ export const AMR_SITES: Record<string, { class: AmrSiteClass; why: string }> = {
     class: 'refuse',
     why: 'account claim by the owner',
   },
-  'src/worker/modules/auth/repo-sessions-org.ts': {
-    class: 'refuse',
-    why: 'the org revoke names org_sso with the org scope and touches no other method',
-  },
   'src/worker/modules/auth/repo-sessions.ts': {
     class: 'refuse',
     why: 'per-method revocation never touches org_sso; the org revoke names it with the scope',

@@ -8,7 +8,6 @@ import { ringCancelledJobs } from '../scan/device-job-cancel.ts';
 import { endCliTokensOf } from '../workbench/cli-revoke.ts';
 import { breakglassSessionLive } from './breakglass-live.ts';
 import * as repo from './repo-sessions.ts';
-import { revokeOrgSsoSessionRows } from './repo-sessions-org.ts';
 import { auditSessionRefusal } from './session-refusal.ts';
 
 const MINUTE = 60_000;
@@ -208,7 +207,7 @@ export async function revokeOrgSsoSessions(
   userId: string,
   orgId: string,
 ): Promise<number> {
-  const { count, jobs } = await revokeOrgSsoSessionRows(ctx, userId, orgId, ctx.clock.now());
+  const { count, jobs } = await repo.revokeOrgSsoSessionRows(ctx, userId, orgId, ctx.clock.now());
   await endCliTokensOf(ctx, { userId, orgId }, 'org_access_ended');
   await ringCancelledJobs(
     ctx,
