@@ -347,12 +347,12 @@ describe('Change plan', () => {
     expect(screen.queryByRole('button', { name: /Retry|Try again/ })).toBeNull();
   });
 
-  it('shows the catalog failure with Retry in place of Change plan, and Retry re-enables it', async () => {
+  it('shows the catalog failure with Retry beside a disabled Change plan, and Retry re-enables it', async () => {
     const user = userEvent.setup();
     const mode = { fail: true };
     open({ catalog: mode });
     const retry = await screen.findByRole('button', { name: /Retry|Try again/ });
-    expect(screen.queryByRole('button', { name: 'Change plan' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Change plan' })).toBeDisabled();
     mode.fail = false;
     await user.click(retry);
     expect(await screen.findByRole('button', { name: 'Change plan' })).toBeEnabled();
