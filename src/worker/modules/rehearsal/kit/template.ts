@@ -2,7 +2,7 @@ import { NotFoundError } from '../../../platform/errors.ts';
 import { tenantAuthorityOf } from '../../passes/http.ts';
 import { releaseTemplate } from '../../templates/release-flow.ts';
 import { useBlueprint as forkBlueprint } from '../../templates/use-blueprint.ts';
-import { requireTest } from '../kit-support.ts';
+import { learnerName, requireTest } from '../kit-support.ts';
 import type { KitBuilder } from '../types.ts';
 
 /** `template` is the Corner Coffee stamp card; `template:door` is a Day pass with a check-in action, for the scanner lessons. */
@@ -20,7 +20,10 @@ export const kitBuilder: KitBuilder = {
     const { ctx, auth, orgId } = scope;
     await tenantAuthorityOf(ctx, auth, orgId, 'templates:author');
     await tenantAuthorityOf(ctx, auth, orgId, 'templates:publish');
-    const made = await forkBlueprint(ctx, auth, template.blueprint, { orgId, name: template.name });
+    const made = await forkBlueprint(ctx, auth, template.blueprint, {
+      orgId,
+      name: piece === 'template:door' ? learnerName(scope, template.name) : template.name,
+    });
     if (!('id' in made) || !made.headVersion)
       throw new Error('The forked template has no version.');
     await releaseTemplate(

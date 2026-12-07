@@ -38,6 +38,10 @@ const RETIRED = [/\bLearn\b/, /kiosk/i, /Ask a manager/, /QuadCode/];
 /** What the lint needs to know about the repo. */
 export interface LessonEnv {
   declared: ReadonlySet<string>;
+  /** The scanner's own test ids: only an `in: 'outside'` step may point at one. */
+  scanner?: ReadonlySet<string>;
+  /** Scanner ids for work not landed: only a chapter with `blockedUntil` may point at one. */
+  pending?: ReadonlySet<string>;
   /** Web entity adapters (`ui/lesson/entities/<kind>.ts`). */
   adapters: ReadonlySet<string>;
   /** Worker practice kinds (`modules/rehearsal/kinds/<kind>.ts`). */
@@ -127,8 +131,13 @@ export function lintLesson(lesson: LessonDefinition, source: string, env: Lesson
       kinds.push(step.kind);
       const where = `${at} ${ci + 1}.${si + 1}`;
       const c = step.check ? inspect(step.check) : null;
-      for (const id of [step.target, ...(c?.targets ?? [])])
-        if (!env.declared.has(id)) out.push(`${where}: data-tour="${id}" is declared nowhere`);
+      for (const id of [step.target, ...(c?.targets ?? [])]) {
+        const ok =
+          env.declared.has(id) ||
+          (step.in === 'outside' && env.scanner?.has(id)) ||
+          (chapter.blockedUntil !== undefined && env.pending?.has(id));
+        if (!ok) out.push(`${where}: data-tour="${id}" is declared nowhere`);
+      }
       if (c?.hasNext && step.kind !== 'point')
         out.push(`${where}: \`next\` is only for point steps`);
       for (const e of c?.entities ?? []) {
@@ -151,8 +160,6 @@ export function lintLesson(lesson: LessonDefinition, source: string, env: Lesson
 if (import.meta.main) {
   const declared = new Set([
     ...walk(resolve(root, 'src/web')).flatMap((f) => declaredIds(readFileSync(f, 'utf8'))),
-    ...SCANNER_TARGETS,
-    ...PENDING_SCANNER_TARGETS,
   ]);
   const missing = new Set<string>();
   const tours = await loadTours();
@@ -174,6 +181,8 @@ if (import.meta.main) {
   const found = discover();
   const env: LessonEnv = {
     declared,
+    scanner: new Set<string>(SCANNER_TARGETS),
+    pending: new Set<string>(PENDING_SCANNER_TARGETS),
     adapters: new Set(found.adapters),
     kinds: new Set(found.kinds),
     kit: new Set(found.kit),

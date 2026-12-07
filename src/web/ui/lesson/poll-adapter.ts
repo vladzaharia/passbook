@@ -19,7 +19,7 @@ export function polled(base: EntityAdapter, ms = POLL_MS): EntityAdapter {
           scope.orgId,
           setTimeout(() => {
             timers.delete(scope.orgId);
-            void base.refresh(qc, scope).catch(() => undefined);
+            void base.refresh(qc, scope).catch((err: unknown) => console.warn('lessons.poll_failed', err));
           }, ms),
         );
       }

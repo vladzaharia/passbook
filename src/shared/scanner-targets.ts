@@ -9,13 +9,12 @@ export const SCANNER_TARGETS = [
   'scan-sheet',
   'scan-result',
   'scan-verdict',
-  'scan-action-done',
-  'scan-action-letIn',
-  'scan-action-undo',
+  'scan-strip-undo',
+  'dock-let-in',
   'stage-inputs',
   'stage-recent',
   'scan-count',
 ] as const;
 
-/** Ids the open-a-door lesson names for work that has not landed: Call manager (#1349), the LiveCode pill (CF6). */
+/** Ids named for work that has not landed: Call manager (#1349), the LiveCode pill (CF6). */
 export const PENDING_SCANNER_TARGETS = ['call-manager', 'live-code-pill'] as const;

@@ -81,6 +81,7 @@ export function buildSnapshot(
     made: readonly Made[];
     clicked: ReadonlySet<string>;
     next: boolean;
+    startedAt?: number;
   },
 ): Snapshot {
   const scope = deps.scope();
@@ -101,6 +102,7 @@ export function buildSnapshot(
       made: Object.fromEntries(from.made.map((m) => [m.name, m.id])),
     },
     next: from.next,
+    startedAt: from.startedAt,
   };
 }
 

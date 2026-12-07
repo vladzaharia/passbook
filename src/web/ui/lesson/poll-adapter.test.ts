@@ -21,4 +21,20 @@ describe('polled', () => {
     await vi.advanceTimersByTimeAsync(1000);
     expect(refresh).toHaveBeenCalledTimes(2);
   });
+
+  it('logs a failed fetch and polls again', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const refresh = vi.fn(async () => {
+      throw new Error('offline');
+    });
+    const adapter = polled({ roots: [['x']], read: () => [], refresh }, 1000);
+    const qc = new QueryClient();
+    adapter.read(qc, { orgId: 'o' });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(warn).toHaveBeenCalledWith('lessons.poll_failed', expect.any(Error));
+    adapter.read(qc, { orgId: 'o' });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(refresh).toHaveBeenCalledTimes(2);
+    warn.mockRestore();
+  });
 });

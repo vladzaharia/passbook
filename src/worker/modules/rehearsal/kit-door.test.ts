@@ -24,7 +24,13 @@ describe('door kit pieces', () => {
     const tpl = await h.k.env.DB.prepare('SELECT name, status FROM templates WHERE id = ?')
       .bind(first.pieces['template:door']?.id)
       .first<{ name: string; status: string }>();
-    expect(tpl?.name).toBe('Front door day pass');
+    expect(tpl?.name).toBe(`Front door day pass ${auth.userId.slice(-4)}`);
+    const version = await h.k.env.DB.prepare(
+      'SELECT manifest, pass_json FROM template_versions WHERE template_id = ?',
+    )
+      .bind(first.pieces['template:door']?.id)
+      .first<{ manifest: string; pass_json: string }>();
+    expect(`${version?.manifest}${version?.pass_json}`).toContain('"enter"');
     const pass = await h.k.env.DB.prepare('SELECT holder_email AS e FROM passes WHERE id = ?')
       .bind(first.pieces['pass:door-alex']?.id)
       .first<{ e: string }>();
@@ -38,14 +44,46 @@ describe('door kit pieces', () => {
       .bind(first.pieces['template:door']?.id)
       .first<{ status: string }>();
     expect(archived?.status).toBe('archived');
+    const ended = await h.k.env.DB.prepare(
+      'SELECT status, archived_at AS a FROM scanning_sessions WHERE id = ?',
+    )
+      .bind(first.pieces['session:door']?.id)
+      .first<{ status: string; a: number | null }>();
+    expect(ended?.status).toBe('ended');
+    expect(ended?.a).not.toBeNull();
   });
 
   it('gives a second learner their own door kit', async () => {
-    const { org, other } = await orgs();
+    const { org } = await orgs();
     const a = await kit(await person(org.id, 'org_admin'), org.id);
-    const b = await kit(await person(other.id, 'org_admin'), other.id);
+    const b = await kit(await person(org.id, 'org_admin'), org.id);
+    const names = await h.k.env.DB.prepare('SELECT name FROM scanning_sessions WHERE org_id = ?')
+      .bind(org.id)
+      .all<{ name: string }>();
+    expect(new Set(names.results.map((r) => r.name)).size).toBe(2);
     expect(b.pieces['pass:door-alex']?.id).not.toBe(a.pieces['pass:door-alex']?.id);
     expect(b.pieces['template:door']?.id).not.toBe(a.pieces['template:door']?.id);
+  });
+
+  it('builds one door kit when two calls race', async () => {
+    const { org } = await orgs();
+    const auth = await person(org.id, 'org_admin');
+    const raced = await Promise.allSettled([kit(auth, org.id), kit(auth, org.id)]);
+    expect(raced.some((r) => r.status === 'fulfilled')).toBe(true);
+    for (const r of raced)
+      if (r.status === 'rejected') expect(r.reason).toMatchObject({ status: 409 });
+    await kit(auth, org.id);
+    expect(await count('templates', org.id, "AND status != 'archived'")).toBe(1);
+    expect(await count('passes', org.id, 'AND deleted_at IS NULL')).toBe(3);
+    expect(await count('scanning_sessions', org.id, 'AND archived_at IS NULL')).toBe(1);
+  });
+
+  it('refuses an unknown session key', async () => {
+    const { org } = await orgs();
+    const auth = await person(org.id, 'org_admin');
+    await expect(kit(auth, org.id, ['session:nope'])).rejects.toMatchObject({
+      code: 'PRACTICE_NOT_FOUND',
+    });
   });
 
   it('refuses a caller who lacks the capability', async () => {
@@ -84,7 +122,7 @@ describe('door kit pieces', () => {
     )
       .bind(made.pieces['session:door']?.id)
       .first<{ name: string; z: string }>();
-    expect(session).toEqual({ name: 'Front door', z: 'America/New_York' });
+    expect(session).toEqual({ name: `Front door ${auth.userId.slice(-4)}`, z: 'America/New_York' });
   });
 
   it('needs the door template before the pieces that use it', async () => {

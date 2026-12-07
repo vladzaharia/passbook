@@ -2,9 +2,11 @@ import { OPEN_A_DOOR_COPY as c } from '../../../copy/rehearsal-open-a-door.ts';
 import { defineLesson, type LessonStep } from '../../lesson-types.ts';
 
 const alex = { kit: 'pass:door-alex' };
+/** A live check-in since the lesson began: an undo row is not one, and an undone check-in no longer counts. */
 const checkedIn = (pass: { kit: string }) => ({
   entity: 'scan-result',
-  where: { passId: pass, outcome: 'ok' },
+  where: { passId: pass, kind: 'check_in', outcome: 'ok', undoneAt: null },
+  since: 'at',
 });
 
 /** A scan step: the scanner is another page, so the step is outside the Console and ticks from the server. */
@@ -19,7 +21,9 @@ export const lesson = defineLesson({
   scope: 'org',
   paths: ['design-the-scan-screen', 'run-a-door', 'set-up-a-lobby'],
   routes: ['/admin/scanning'],
-  needs: { caps: ['scanning:read'] },
+  needs: {
+    caps: ['templates:author', 'templates:publish', 'passes:operate', 'scanning:manage', 'scanning:read'],
+  },
   chapters: [
     {
       title: c.open.chapter,
@@ -28,13 +32,6 @@ export const lesson = defineLesson({
       needs: ['template:door', 'session:door', 'staff:sam', 'device', 'pass:door-alex'],
       steps: [
         outside({
-          kind: 'point',
-          title: c.open.readerTitle,
-          body: c.open.readerBody,
-          target: 'bar-nfc',
-          check: { next: true },
-        }),
-        outside({
           kind: 'do',
           title: c.open.openTitle,
           body: c.open.openBody,
@@ -42,7 +39,7 @@ export const lesson = defineLesson({
           target: 'stage-inputs',
           check: {
             entity: 'scanning-session',
-            where: { id: { kit: 'session:door' }, onlineCount: 1 },
+            where: { id: { kit: 'session:door' } },
           },
         }),
         outside({
@@ -72,15 +69,15 @@ export const lesson = defineLesson({
           title: c.result.undoTitle,
           body: c.result.undoBody,
           hint: c.result.undoHint,
-          target: 'scan-action-undo',
-          check: { entity: 'scan-result', where: { kind: 'undo', passId: alex } },
+          target: 'scan-strip-undo',
+          check: { entity: 'scan-result', where: { kind: 'undo', passId: alex }, since: 'at' },
         }),
         outside({
           kind: 'do',
           title: c.result.againTitle,
           body: c.result.againBody,
           target: 'stage-inputs',
-          check: { entity: 'scan-result', where: { passId: alex, outcome: 'ok' }, min: 2 },
+          check: checkedIn(alex),
         }),
       ],
     },
@@ -119,13 +116,6 @@ export const lesson = defineLesson({
       minutes: 2,
       blockedUntil: 'marker:call-manager-1349',
       steps: [
-        outside({
-          kind: 'point',
-          title: c.more.letInTitle,
-          body: c.more.letInBody,
-          target: 'scan-action-letIn',
-          check: { next: true },
-        }),
         outside({
           kind: 'do',
           title: c.help.callTitle,

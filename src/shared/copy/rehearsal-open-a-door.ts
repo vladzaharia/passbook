@@ -1,14 +1,11 @@
-import { SCAN_COPY, SCAN_REASON_COPY } from './scan.ts';
+import { SCAN_COPY } from './scan.ts';
 import { SCAN_HELP_COPY } from './scan-help.ts';
-import { SCAN_IDENTIFY_COPY } from './scan-identify.ts';
 import { SCAN_BAR_COPY } from './scan-input-bar.ts';
 import { SCAN_TRAY_COPY } from './scan-tray.ts';
 
 const type = SCAN_BAR_COPY.type;
-const done = SCAN_IDENTIFY_COPY.result.done;
 const undo = SCAN_COPY.actions.undo;
 const letIn = SCAN_COPY.actions.letIn;
-const greenlight = SCAN_REASON_COPY.needs_approval.headline;
 
 /** Words of the open-a-door lesson. The scanner's own labels come from its copy files. */
 export const OPEN_A_DOOR_COPY = {
@@ -18,13 +15,11 @@ export const OPEN_A_DOOR_COPY = {
     chapter: 'Open the scanner',
     result: 'Alex is checked in.',
     openTitle: 'Open the scanner',
-    openBody: 'Press Scan as Admin on Front door. It opens in a new tab.',
-    openHint: 'Find Front door under Sessions.',
-    readerTitle: 'Reader chip',
-    readerBody: 'A device with NFC shows this chip. No reader or camera? Type the code.',
+    openBody: 'In the scanner, join Front door and press Start.',
+    openHint: 'Not open yet? Press Scan as Admin on the newest Front door under Sessions.',
     alexTitle: 'Check in Alex',
     alexBody: `Press ${SCAN_BAR_COPY.type}, type the email alex@example.com, then ${letIn}.`,
-    alexHint: `${type} works on any device.`,
+    alexHint: `No reader or camera? ${type} works on any device.`,
   },
   result: {
     chapter: 'Read the result',
@@ -44,8 +39,6 @@ export const OPEN_A_DOOR_COPY = {
     result: 'Maya and Leo are checked in.',
     mayaTitle: 'Check in Maya',
     mayaBody: `Type the email maya@example.com in ${type}.`,
-    letInTitle: 'Needs a Greenlight',
-    letInBody: `${greenlight}: ${letIn} waits for a manager. ${done} closes a result.`,
     leoTitle: 'Check in Leo',
     leoBody: `Type the email leo@example.com in ${type}.`,
   },

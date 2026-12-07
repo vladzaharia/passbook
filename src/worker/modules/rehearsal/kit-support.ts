@@ -5,6 +5,10 @@ import type { PracticeScope } from './types.ts';
 
 export const KIT_TEMPLATE_PIECE = 'template';
 
+/** A name the learner's own: two learners in one org each get their own door template and session. */
+export const learnerName = (scope: PracticeScope, name: string) =>
+  `${name} ${scope.auth.userId.slice(-4)}`;
+
 /** Each builder re-checks Test itself: it never trusts the caller of `build`. */
 export function requireTest({ auth }: PracticeScope): void {
   if (auth.mode !== 'test')

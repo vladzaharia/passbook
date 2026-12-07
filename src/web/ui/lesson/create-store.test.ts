@@ -133,7 +133,7 @@ describe('start and the view', () => {
     store.stop();
   });
 
-  it('does not seek a control for an outside step', () => {
+  it('does not seek a control for an outside step, and holds it until its check passes', async () => {
     const outsideDef: LessonDefinition = {
       ...def,
       chapters: [
@@ -141,13 +141,35 @@ describe('start and the view', () => {
           title: 'Out',
           result: 'r',
           minutes: 1,
-          steps: [{ kind: 'do', in: 'outside', title: 'Scan', body: 'Scan.', target: 'scan-pad' }],
+          steps: [
+            {
+              kind: 'do',
+              in: 'outside',
+              title: 'Scan',
+              body: 'Scan.',
+              target: 'scan-pad',
+              check: { entity: 'template', where: { name: 'Scanned' } },
+            },
+            { kind: 'do', in: 'outside', title: 'Again', body: 'Again.', target: 'scan-pad' },
+            { kind: 'do', in: 'outside', title: 'Last', body: 'Last.', target: 'scan-pad' },
+          ],
         },
       ],
     };
     const store = createLessonStore(deps);
     store.start(outsideDef);
-    expect(store.getSnapshot()?.phase).not.toBe('seeking');
+    expect(store.getSnapshot()?.phase).toBe('step');
+    expect(store.getSnapshot()?.step?.title).toBe('Scan');
+    await tick(10_000);
+    expect(store.getSnapshot()?.phase).toBe('step');
+    expect(store.getSnapshot()?.step?.title).toBe('Scan');
+    rows = [{ id: 't', name: 'Scanned' }];
+    await qc
+      .getMutationCache()
+      .build(qc, { mutationFn: async () => 'ok' })
+      .execute(undefined);
+    await tick(130);
+    expect(store.getSnapshot()?.phase).toBe('passed');
     store.stop();
   });
 
