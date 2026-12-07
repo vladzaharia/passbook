@@ -57,7 +57,11 @@ export function readFields(root: ParentNode = document): Record<TargetId, FieldS
       // A group of native radios reads as the picked tile's label.
       const picked = el.querySelector<HTMLInputElement>('input[type="radio"]:checked');
       const label = (picked?.closest('label')?.textContent ?? '').trim();
-      out[tourId(el)] = { value: picked ? label || picked.value : '', checked: !!picked };
+      out[tourId(el)] = {
+        value: picked ? label || picked.value : '',
+        checked: !!picked,
+        raw: picked?.value ?? '',
+      };
       continue;
     }
     if (control) {

@@ -16,7 +16,6 @@ import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
-import { buildOrAdopt } from './kit-support.ts';
 import { builderOf, defaultRegistry, kindOf, type PracticeRegistry } from './registry.ts';
 import {
   deletePractice,
@@ -132,11 +131,7 @@ export async function makeKit(
       limited = true;
     }
     if (have) await deletePractice(ctx.env.DB, orgId, have.entityKind, have.entityId);
-    const { entity, adopted } = await buildOrAdopt(scope, builder, piece);
-    if (adopted) {
-      made[piece] = { kind: entity.kind, id: entity.id };
-      continue;
-    }
+    const entity = await builder.build(scope, piece);
     const row: PracticeRow = {
       orgId,
       userId: auth.userId,

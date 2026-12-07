@@ -1,8 +1,6 @@
 import { ConflictError } from '../../../platform/errors.ts';
 import { tenantAuthorityOf } from '../../passes/http.ts';
-import { slugify } from '../../templates/persist.ts';
 import { releaseTemplate } from '../../templates/release-flow.ts';
-import { findTemplateBySlug } from '../../templates/repo.ts';
 import { useBlueprint as forkBlueprint } from '../../templates/use-blueprint.ts';
 import { requireTest } from '../kit-support.ts';
 import type { KitBuilder, PracticeScope } from '../types.ts';
@@ -10,12 +8,14 @@ import type { KitBuilder, PracticeScope } from '../types.ts';
 const BLUEPRINT = 'baked:starter-stamp-card';
 /** Not the name the lessons ask the learner to type: slugs are unique per org and Discard only archives. */
 const KIT_TEMPLATE_NAME = 'Corner Coffee kit';
-const NAME_TRIES = 6;
+/** A concurrent fork of the same name loses on the slug index instead. */
+const NAME_TAKEN = new Set(['TEMPLATE_EXISTS', 'TEMPLATE_SLUG_CONFLICT']);
 
 /**
  * Corner Coffee kit: the Stamp card blueprint, forked into the org and released to Test only. The
- * name carries the person, so two learners never share a slug; an archived one from an earlier run
- * takes a number. A live one is a concurrent build, so its conflict goes up for the caller to adopt.
+ * name carries the person, so two learners never share a slug; any name already taken (an archived
+ * kit from an earlier run, a kept one, a half-built one) takes the next number, with no cap.
+ * Concurrent builds of one piece are settled by the unique practice row, not by the name.
  */
 export const kitBuilder: KitBuilder = {
   async build(scope) {
@@ -50,9 +50,7 @@ async function forkFree({ ctx, auth, orgId }: PracticeScope) {
     try {
       return await forkBlueprint(ctx, auth, BLUEPRINT, { orgId, name });
     } catch (error) {
-      if (!(error instanceof ConflictError) || error.code !== 'TEMPLATE_EXISTS') throw error;
-      const taken = await findTemplateBySlug(ctx.env.DB, orgId, slugify(name));
-      if (taken?.status === 'active' || i >= NAME_TRIES) throw error;
+      if (!(error instanceof ConflictError) || !NAME_TAKEN.has(error.code)) throw error;
     }
   }
 }

@@ -247,6 +247,8 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
       reset();
       def = next;
       context = opts.context ?? opts.resume?.context ?? null;
+      // A resumed lesson has no cut-off (the server's start time arrives with RH11), and the 60 s skew
+      // can admit an item the server then refuses. The server's mark is the guard in both cases.
       startedAt = opts.resume ? undefined : Date.now() - START_SKEW_MS;
       const plan = planOf(next, deps.isBlocked);
       const at = resumeAt(plan, next.version, opts.resume);

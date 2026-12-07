@@ -25,7 +25,15 @@ export type Ref = { kit: string } | { context: string } | { made: string } | { p
 export type Check =
   | { route: string; params?: Record<string, string | Ref> }
   | { clicked: TargetId }
-  | { field: TargetId; equals?: string; matches?: string; filled?: true; checked?: boolean }
+  | {
+      field: TargetId;
+      equals?: string;
+      matches?: string;
+      /** A radio group whose picked value is this ref (a tile's id), so another learner's tile never ticks it. */
+      picks?: Ref;
+      filled?: true;
+      checked?: boolean;
+    }
   /**
    * `wizardStep` is 1-based and counts every step the wizard rail shows, skipped ones included. The
    * narrow step picker numbers without skipped steps, and reads as no wizard while it is closed.

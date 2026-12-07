@@ -44,9 +44,9 @@ describe('readFields on native radios', () => {
 
   it('reads a group as the picked tile label, empty when none is picked', () => {
     html(group('B'));
-    expect(readFields().g).toEqual({ value: 'Card B', checked: true });
+    expect(readFields().g).toEqual({ value: 'Card B', checked: true, raw: 'id1' });
     html(group(''));
-    expect(readFields().g).toEqual({ value: '', checked: false });
+    expect(readFields().g).toEqual({ value: '', checked: false, raw: '' });
   });
 });
 

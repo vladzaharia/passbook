@@ -38,7 +38,7 @@ export const lesson = defineLesson({
           body: fill.templateBody,
           target: 'np-template',
           in: 'wizard',
-          check: { field: 'np-template', matches: 'Corner Coffee kit' },
+          check: { field: 'np-template', picks: { kit: 'template' } },
         },
         {
           kind: 'do',

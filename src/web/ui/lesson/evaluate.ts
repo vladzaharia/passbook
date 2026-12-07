@@ -4,6 +4,8 @@ import type { Check, EntityKind, Ref, TargetId } from '../../../shared/tours/les
 export interface FieldState {
   value: string;
   checked: boolean;
+  /** A radio group's picked value (a tile's id), apart from the label `value` reads. */
+  raw?: string;
 }
 
 /** One open dialog, sheet or menu, with the lesson target inside it and the wizard step shown. */
@@ -74,6 +76,10 @@ function checkField(c: Extract<Check, { field: TargetId }>, snap: Snapshot): boo
   const f = snap.fields[c.field];
   if (!f) return false;
   if (c.equals !== undefined && f.value !== c.equals) return false;
+  if (c.picks !== undefined) {
+    const want = resolveRef(c.picks, snap);
+    if (want === undefined || f.raw !== want) return false;
+  }
   if (c.matches !== undefined && !new RegExp(c.matches).test(f.value)) return false;
   if (c.filled && f.value.trim() === '') return false;
   if (c.checked !== undefined && f.checked !== c.checked) return false;

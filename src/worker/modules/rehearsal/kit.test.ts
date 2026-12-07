@@ -3,17 +3,15 @@ import { fixtures, makeOrg, makeSession, makeUser } from '../../../../test/helpe
 import type { OrgRole } from '../../../shared/contracts/org-membership.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
 import { run } from '../../platform/db.ts';
-import { ConflictError } from '../../platform/errors.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { createSessionStore } from '../auth/sessions.ts';
 import { archiveScanningSession } from '../scan/scanning-session-archive.ts';
 import { captureConsoleSessionCountAuthority } from '../scan/scanning-session-dto.ts';
 import { updateScanningSession } from '../scan/scanning-sessions.ts';
 import { sessionAuthority } from '../scan/target-authority.ts';
-import { type BlueprintKit, blueprintKit } from '../templates/blueprint-test-fixtures.ts';
-import { buildOrAdopt } from './kit-support.ts';
+import { bakedEnv } from '../templates/blueprint-env-fixtures.ts';
 import { defaultRegistry } from './registry.ts';
-import { discardPractice, makeKit } from './service.ts';
+import { discardPractice, keepPractice, makeKit } from './service.ts';
 
 const LESSON = 'rehearsal-sample';
 const FULL = [
@@ -27,9 +25,10 @@ const FULL = [
 ];
 const SHARED = ['staff:sam', 'device:scan-as-admin'];
 
-let k: BlueprintKit;
+let k: Awaited<ReturnType<typeof bakedEnv>>;
 beforeAll(async () => {
-  k = await blueprintKit();
+  k = await bakedEnv();
+  await k.sync();
 });
 
 /** A fresh pair of orgs per test: the kit env is built once. */
@@ -106,51 +105,40 @@ describe('practice kit pieces', () => {
     expect(names.results).toEqual([]);
   });
 
-  it('adopts only a name conflict, and rethrows any other error at once', async () => {
+  it('builds again after Keep leaves the kit active with no practice row', async () => {
     const { org } = await orgs();
     const auth = await person(org.id, 'org_admin');
-    const scope = { ctx: ctx(), auth, orgId: org.id };
-    const other = new ConflictError('The resource changed.', 'CONFLICT');
-    const started = Date.now();
-    await expect(
-      buildOrAdopt(
-        scope,
-        {
-          build: async () => {
-            throw other;
-          },
-        },
-        'template',
-      ),
-    ).rejects.toBe(other);
-    const plain = new Error('boom');
-    await expect(
-      buildOrAdopt(
-        scope,
-        {
-          build: async () => {
-            throw plain;
-          },
-        },
-        'template',
-      ),
-    ).rejects.toBe(plain);
-    expect(Date.now() - started).toBeLessThan(1000);
-    const exists = new ConflictError('Taken.', 'TEMPLATE_EXISTS');
-    const built = await kit(auth, org.id, ['template']);
-    const got = await buildOrAdopt(
-      scope,
-      {
-        build: async () => {
-          throw exists;
-        },
-      },
-      'template',
-    );
-    expect(got).toEqual({
-      entity: { kind: 'template', id: built.pieces.template?.id },
-      adopted: true,
-    });
+    const first = await kit(auth, org.id, ['template']);
+    await keepPractice(ctx(), auth, org.id, LESSON);
+    const again = await kit(auth, org.id, ['template']);
+    expect(again.pieces.template?.id).toBeTruthy();
+    expect(again.pieces.template?.id).not.toBe(first.pieces.template?.id);
+    expect(await count('rehearsal_practice', org.id)).toBe(1);
+  });
+
+  it('builds again after a failed build left an active template and no row', async () => {
+    const { org } = await orgs();
+    const auth = await person(org.id, 'org_admin');
+    const first = await kit(auth, org.id, ['template']);
+    await run(k.env.DB, 'DELETE FROM rehearsal_practice WHERE org_id = ?', [org.id]);
+    const again = await kit(auth, org.id, ['template']);
+    expect(again.pieces.template?.id).not.toBe(first.pieces.template?.id);
+    const status = await k.env.DB.prepare('SELECT status FROM templates WHERE id = ?')
+      .bind(first.pieces.template?.id)
+      .first<{ status: string }>();
+    expect(status?.status).toBe('active');
+  });
+
+  it('keeps building kits past six repeats', async () => {
+    const { org } = await orgs();
+    const auth = await person(org.id, 'org_admin');
+    const ids = new Set<string>();
+    for (let i = 0; i < 8; i++) {
+      const made = await kit(auth, org.id, ['template']);
+      ids.add(made.pieces.template?.id ?? '');
+      await discardPractice(ctx(), auth, org.id, LESSON, defaultRegistry);
+    }
+    expect(ids.size).toBe(8);
   });
 
   it('builds a full kit, builds nothing twice, and discards it in reverse', async () => {
