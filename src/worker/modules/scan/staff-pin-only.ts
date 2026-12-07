@@ -169,7 +169,7 @@ export async function checkPinOnly(
   const { orgId } = scanner;
   const scannerId = scanner.id;
   const [lock, setting, total, zone] = await db.batch([
-    ...pinOnlyGateStatements(db, orgId),
+    ...pinOnlyGateStatements(db, orgId, scanner.mode),
     orgTimeZoneStmt(db, orgId),
   ]);
   const staff = countOf(total) ?? 0;
@@ -211,7 +211,7 @@ export async function checkPinOnly(
   try {
     const tag = await pinTag(ctx.env, orgId, pin);
     const results = await db.batch([
-      pinOnlyCandidatesStatement(db, orgId, tag),
+      pinOnlyCandidatesStatement(db, orgId, tag, scanner.mode),
       ...reservation.stmts,
     ]);
     const keyEnv = captureCredentialKeyEnv(ctx.env);

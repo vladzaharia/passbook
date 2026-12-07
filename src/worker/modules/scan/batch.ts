@@ -44,7 +44,7 @@ async function claimedStaffOf(
   if (!id) return null;
   let known = seen.get(id);
   if (known === undefined) {
-    known = (await getStaff(ctx.env.DB, actor.orgId, id)) !== null;
+    known = (await getStaff(ctx.env.DB, actor.orgId, id, actor.mode)) !== null;
     seen.set(id, known);
     if (!known)
       ctx.log.info('scan.batch.claim_unknown', { orgId: actor.orgId, code: 'CLAIM_UNKNOWN' });

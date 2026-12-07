@@ -8,6 +8,7 @@ import type {
   ScanHelpTopic,
 } from '../../../shared/contracts/scan-help.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { staffUsableSql } from './staff-usable.ts';
 
 export interface HelpRow {
   id: string;
@@ -270,10 +271,10 @@ export async function remoteApprovalsOn(
 }
 
 /** The approver's current epoch, and whether they are still enabled. */
-export function helpStaff(db: D1Database, orgId: string, staffId: string) {
+export function helpStaff(db: D1Database, orgId: string, staffId: string, mode: Mode) {
   return first<{ auth_epoch: number; role: ScanRole; name: string }>(
     db,
-    'SELECT auth_epoch, role, name FROM scan_staff WHERE id=? AND org_id=? AND disabled_at IS NULL',
+    `SELECT auth_epoch, role, name FROM scan_staff WHERE id=? AND org_id=? AND disabled_at IS NULL AND ${staffUsableSql(mode)}`,
     [staffId, orgId],
   );
 }

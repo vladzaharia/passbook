@@ -65,6 +65,7 @@ export async function readUndo(
   actorKey: string,
   key: string,
   scanId: string,
+  mode: unknown,
   approverId?: string,
 ): Promise<UndoRead> {
   const [existing, target, gate, presence, event, approver, group] = await db.batch([
@@ -104,7 +105,7 @@ export async function readUndo(
       [scanId, orgId],
     ),
     // Without an approval this reads no row (`id` is never NULL).
-    staffStatement(db, orgId, approverId ?? '', `${RACE_APPROVAL_READ} `),
+    staffStatement(db, orgId, approverId ?? '', mode, `${RACE_APPROVAL_READ} `),
     undoGroupStmt(db, orgId, scanId),
   ]);
   const row = <T>(r: D1Result | undefined) => (r?.results?.[0] ?? null) as T | null;

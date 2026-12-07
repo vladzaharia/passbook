@@ -199,6 +199,7 @@ export async function replayOrReopenClaim(
                 ctx.env.DB,
                 actor.orgId,
                 req.approval,
+                actor.mode,
                 actor.settings.approvals === 'desk',
               ),
             ]
