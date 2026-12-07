@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { ScannerFixture } from '../../../../test/helpers/index.ts';
 import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
 import { first, run } from '../../platform/db.ts';
-import type { Pass } from '../passes/repo-map.ts';
+import type { IssuedPass } from '../passes/repo-map.ts';
 import {
   clearScanRetentionDeleteStmt,
   stageScanRetentionDeleteStmt,
@@ -23,8 +23,8 @@ beforeAll(async () => {
 interface Scenario {
   eventId: string;
   scanner: ScannerFixture;
-  first: Pass;
-  next: Pass;
+  first: IssuedPass;
+  next: IssuedPass;
 }
 
 async function scenario(reentry: boolean): Promise<Scenario> {
@@ -42,7 +42,7 @@ async function scenario(reentry: boolean): Promise<Scenario> {
   return { eventId: event.id, scanner, first: firstPass, next };
 }
 
-async function action(scanner: ScannerFixture, pass: Pass): Promise<ScanOutcome> {
+async function action(scanner: ScannerFixture, pass: IssuedPass): Promise<ScanOutcome> {
   const response = await kit.post(scanner.headers, '/actions', {
     input: codeOf(pass),
     idempotencyKey: key(),

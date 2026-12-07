@@ -49,7 +49,7 @@ it('finishes with poison rows present and still keys the healthy ones', async ()
       'SELECT scan_code FROM passes WHERE id = ?',
       [pass.id],
     );
-    expect(row?.scan_code).toMatch(/^[A-Z2-7]{26}$/);
+    expect(row?.scan_code).toMatch(/^[0-9a-f]{64}$/);
   }
   expect(
     (

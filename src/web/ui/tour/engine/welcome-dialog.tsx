@@ -7,9 +7,11 @@ import { WelcomeView } from './welcome-view.tsx';
 export function WelcomeDialog({
   onPick,
   onLater,
+  onLook,
 }: {
   onPick: (lessonId: string) => void;
   onLater: () => void;
+  onLook: () => void;
 }) {
   const viewer = useViewer();
   const { all } = usePageLessons();
@@ -22,6 +24,7 @@ export function WelcomeDialog({
       viewer={viewer}
       onPick={onPick}
       onLater={onLater}
+      onLook={onLook}
     />
   );
 }

@@ -2,7 +2,7 @@ import { expect } from 'vitest';
 import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
 import { first, run, stmt } from '../../platform/db.ts';
 import type { EventRow } from '../events/repo.ts';
-import type { Pass } from '../passes/repo-map.ts';
+import type { IssuedPass } from '../passes/repo-map.ts';
 import {
   clearScanRetentionDeleteStmt,
   retainedEventCountSql,
@@ -59,7 +59,7 @@ export async function scopedCount(orgId: string, eventId: string, inside = false
   return result?.n ?? 0;
 }
 
-export async function hardDelete(pass: Pass, matches = true) {
+export async function hardDelete(pass: IssuedPass, matches = true) {
   const prepared = await prepareScanRetentionDelete(kit.env, pass);
   return kit.env.DB.batch([
     stageScanRetentionDeleteStmt(kit.env.DB, pass.id, prepared),
@@ -72,7 +72,7 @@ export async function hardDelete(pass: Pass, matches = true) {
 
 export async function transition(
   headers: Record<string, string>,
-  pass: Pass,
+  pass: IssuedPass,
 ): Promise<ScanOutcome> {
   const response = await kit.post(headers, '/actions', {
     idempotencyKey: key(),

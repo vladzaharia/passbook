@@ -18,7 +18,7 @@ vi.mock('../../../generated/print-designs.ts', async (original) => {
 });
 
 const spec = () => specDesignOf(paper()) as PrintDesign;
-const SCAN = pass.scanCode;
+const SCAN = pass.scanCodeDigest;
 const SLOTS = [{ id: 'terms' }, { id: 'details' }];
 
 /** paperContent -> specInput -> layoutScene, with nothing injected into `bound`. */

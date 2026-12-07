@@ -4,10 +4,11 @@ import {
 } from '../../../shared/contracts/scan-practice-kit.ts';
 import type { Admits } from '../../../shared/contracts/scanners.ts';
 import { batch } from '../../platform/db.ts';
-import { NotFoundError, ValidationError } from '../../platform/errors.ts';
+import { AppError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmt } from '../audit/repo.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
+import { scanCodeOf } from '../passes/stored-pass-json.ts';
 import { activeRelease } from '../templates/releases.ts';
 import { storedAdmits } from './admits.ts';
 import { ensurePracticeManagerRow } from './practice-manager-make.ts';
@@ -19,6 +20,7 @@ import {
   formsPasses,
   kitRow,
   type PracticeKitRow,
+  type PracticePassRow,
   practiceScans,
   resetCount,
   staffExists,
@@ -51,6 +53,31 @@ export interface KitExtras {
   held?: boolean;
 }
 
+/**
+ * The rows with each pass's real scan code. A pass whose sealed code cannot be read has no code, like a
+ * pass without one: it is logged and the rest of the kit still shows.
+ */
+async function withCodes(ctx: ServiceContext, orgId: string, rows: PracticePassRow[]) {
+  return Promise.all(
+    rows.map(async (r) => {
+      const code = await scanCodeOf(ctx, {
+        id: r.pass_id,
+        orgId,
+        scanCodeDigest: r.scan_code,
+      }).catch((error: unknown) => {
+        if (!(error instanceof AppError) || error.code !== 'SCAN_CODE_SEAL_MISSING') throw error;
+        ctx.log.error('scan.practice_code_unreadable', {
+          orgId,
+          passId: r.pass_id,
+          code: error.code,
+        });
+        return null;
+      });
+      return { ...r, code };
+    }),
+  );
+}
+
 /** What a kit shows: its template's shared passes, and the person's own when a staff id is given. */
 export async function kitView(
   ctx: ServiceContext,
@@ -75,14 +102,13 @@ export async function kitView(
     edition: kit.edition,
     syncedAt: kit.synced_at,
     passes: await Promise.all(
-      rows.map(async (r) => ({
+      (await withCodes(ctx, kit.org_id, rows)).map(async (r) => ({
         passId: r.pass_id,
         personaId: r.persona_id,
         templateId: r.template_id,
         staffId: r.staff_id,
         generation: r.generation,
-        codeDigest:
-          r.scan_code === null ? null : await practiceCodeDigest(kit.code_salt, r.scan_code),
+        codeDigest: r.code === null ? null : await practiceCodeDigest(kit.code_salt, r.code),
         mark: 'Practice' as const,
       })),
     ),
@@ -216,15 +242,15 @@ export async function practicePrintCodes(
       ? await printPasses(ctx.env.DB, orgId, liveSessionId, kit.template_id)
       : []),
   ];
-  return rows.flatMap((r) =>
-    r.scan_code === null
+  return (await withCodes(ctx, orgId, rows)).flatMap((r) =>
+    r.code === null
       ? []
       : [
           {
             passId: r.pass_id,
             personaId: r.persona_id,
             staffId: r.staff_id,
-            scanCode: r.scan_code,
+            scanCode: r.code,
           },
         ],
   );

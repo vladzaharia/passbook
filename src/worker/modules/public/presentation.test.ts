@@ -34,6 +34,8 @@ import { rotateLink } from '../passes/pass-service-delivery.ts';
 import { ICON_PNG } from '../passes/pass-test-fixtures.ts';
 import type { Pass } from '../passes/repo.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
+import { scanCodeDigest } from '../passes/scan-code-at-rest.ts';
+import { sealScanCode } from '../passes/scan-code-seal.ts';
 import { key, ORIGIN as SCAN_ORIGIN, setupScanKit } from '../scan/test-kit.ts';
 import { presentationForPass } from './presentation.ts';
 import { assertPassSnapshot, capturePassSnapshot } from './snapshot.ts';
@@ -61,7 +63,9 @@ beforeEach(async () => {
     { clock: new ManualClock(NOW) },
   );
   f = fixtures(h.env, h.clock);
-  SCAN_CODE = `S${f.ids.id().replaceAll('-', '').toUpperCase()}`.slice(0, 26);
+  SCAN_CODE = `S${f.ids.id().replaceAll('-', '').toUpperCase()}`
+    .replace(/[0189]/g, (c) => 'ABCD'['0189'.indexOf(c)] as string)
+    .slice(0, 26);
   ctx = createServiceContext(h.env, { clock: h.clock });
   org = await makeOrg(f, { name: 'Cedar Gate' });
   user = await makeUser(f);
@@ -91,6 +95,7 @@ async function passWith(
   await h.env.BUCKET.put(objectKey, new Uint8Array([1, 2, 3]));
   const link = await fixtureToken(h.env, id, org.id, f.ids.token());
   const auth = await fixtureToken(h.env, id, org.id, f.ids.token(), 'apple-auth');
+  const stored = options.scanCode === undefined ? SCAN_CODE : options.scanCode;
   await run(
     h.env.DB,
     `INSERT INTO passes
@@ -111,7 +116,7 @@ async function passWith(
       JSON.stringify({ memberName: 'Alex Morgan' }),
       options.holderEmail ?? null,
       options.ownerId ?? user.id,
-      options.scanCode === undefined ? SCAN_CODE : options.scanCode,
+      stored ? await scanCodeDigest(stored) : null,
       options.title ?? 'Guest admission',
       options.mode ?? 'live',
       objectKey,
@@ -121,6 +126,23 @@ async function passWith(
   );
   await link.seal();
   await auth.seal();
+  if (stored) {
+    const { envelope } = await sealScanCode(h.env, stored, id, org.id);
+    await run(
+      h.env.DB,
+      `INSERT INTO pass_scan_code_seals (pass_id, org_id, mode, kek_version, iv, wrapped_dek, ciphertext)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id,
+        org.id,
+        options.mode ?? 'live',
+        envelope.kekVersion,
+        envelope.iv,
+        envelope.wrappedDek,
+        envelope.ciphertext,
+      ],
+    );
+  }
   // The pass_created trigger inserts the current version.
   const version = await run(h.env.DB, 'UPDATE pass_versions SET pass_json = ? WHERE pass_id = ?', [
     JSON.stringify({
