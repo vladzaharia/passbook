@@ -1,0 +1,43 @@
+/* look="inline": the same content as information, not buttons: flat, small, quiet. */
+.sm-acc-inline {
+  gap: 6px;
+}
+.sm-acc-inline .sm-title {
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pk-text-muted, var(--muted, var(--sm-ink)));
+  opacity: 0.8;
+}
+.sm-acc-inline .sm-tiles {
+  gap: 0 1.6em;
+  grid-template-columns: repeat(var(--t), auto);
+}
+.sm-acc-inline .sm-tile {
+  height: auto;
+  padding: 0;
+  gap: 4px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  cursor: default;
+}
+.sm-acc-inline .sm-tile svg {
+  height: 30px;
+}
+.sm-acc-inline .sm-tile b {
+  font-size: 0.72rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+.sm-acc-inline .sm-names {
+  font-size: 0.75rem;
+  font-weight: 500;
+  opacity: 0.8;
+}
+@media (max-aspect-ratio: 1 / 1) and (max-height: 899px) {
+  .sm-acc-inline .sm-names {
+    display: none;
+  }
+}

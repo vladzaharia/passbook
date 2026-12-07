@@ -195,3 +195,65 @@ export const autoUp: Signature = (svg) => {
     }
   });
 };
+
+/** Greenlight, on 460 ms: the lamp lights and the core pops (0-200), then each ray slides out from the
+ * lamp on its own, inner first (160-300, 240-380, 320-460). Off, 420 ms, runs it back: rays 0-120,
+ * 80-200, 160-280, then lamp and core 240-420. Parts are found by data-gl; a form without them rests. */
+const GL_OFF = {
+  lamp: { o: 0.35 },
+  core: { o: 0, s: 0.4 },
+  ray1: { o: 0, x: -1.6, y: 0.8 },
+  ray2: { o: 0, x: -2, y: 0 },
+  ray3: { o: 0, x: -1.6, y: -0.8 },
+} as const;
+type GlPart = keyof typeof GL_OFF;
+const GL_ON: Record<'in' | 'out', readonly (readonly [GlPart, number, number])[]> = {
+  in: [
+    ['lamp', 0, 200],
+    ['core', 0, 200],
+    ['ray1', 160, 300],
+    ['ray2', 240, 380],
+    ['ray3', 320, 460],
+  ],
+  out: [
+    ['ray3', 0, 120],
+    ['ray2', 80, 200],
+    ['ray1', 160, 280],
+    ['core', 240, 420],
+    ['lamp', 240, 420],
+  ],
+};
+/** k: 0 off, 1 lit (the core may overshoot above 1). */
+function glPose(el: Element, part: GlPart, k: number) {
+  const f: { o: number; s?: number; x?: number; y?: number } = GL_OFF[part];
+  const o = pivot(el, [9, 12]);
+  const c = clamp(k);
+  op(el, mix(f.o, 1, c));
+  if (f.s != null) xf(el, { s: k <= 1 ? mix(f.s, 1, k) : k, o });
+  else if (f.x != null) xf(el, { x: f.x * (1 - c), y: (f.y ?? 0) * (1 - c), o });
+}
+const greenlight =
+  (dir: 'in' | 'out'): Signature =>
+  (svg) => {
+    const parts = GL_ON[dir].flatMap(([p, a, b]) => {
+      const el = svg.querySelector(`[data-gl=${p}]`);
+      return el ? [[el, p, a, b] as const] : [];
+    });
+    if (!parts.length) return null;
+    return run(svg, dir === 'in' ? 460 : 420, (t) => {
+      for (const [el, p, a, b] of parts) {
+        if (dir === 'out') glPose(el, p, 1 - seg(t, a, b, 'exit'));
+        else if (p !== 'core') glPose(el, p, seg(t, a, b, 'enter'));
+        else {
+          const r = clamp((t - a) / (b - a)); // 0.4 -> 1.15 at 70% -> 1
+          const s =
+            r < 0.7 ? mix(0.4, 1.15, E.enter(r / 0.7)) : mix(1.15, 1, E.standard((r - 0.7) / 0.3));
+          op(el, clamp(r * 3));
+          xf(el, { s, o: pivot(el, [9, 12]) });
+        }
+      }
+    });
+  };
+export const greenlightOn = greenlight('in');
+/** Ends on the off pose; the caller unmounts or stops it. */
+export const greenlightOff = greenlight('out');

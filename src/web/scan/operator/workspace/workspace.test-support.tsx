@@ -40,6 +40,7 @@ export function setup(
     card?: Record<string, unknown>;
     /** The device acts as a desk: notes and mark-out are open. */
     desk?: boolean;
+    linked?: NonNullable<ScanSession['linked']>;
   } = {},
 ) {
   const lookup = vi.fn(
@@ -118,6 +119,7 @@ export function setup(
           actions: [],
         })),
     counts: fixtureCounts(),
+    ...(over.linked ? { linked: over.linked } : {}),
     scanner: base.scanner && {
       ...base.scanner,
       settings: {
