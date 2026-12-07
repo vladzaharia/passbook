@@ -75,7 +75,8 @@ describe('Marquee staff acts', () => {
   it('applies Reload after the PIN step', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const seen = stub({
-      [`${PATH}/read`]: () => json({ grant: GRANT, expiresAt: 1, needsPin: true }),
+      [`${PATH}/read`]: () =>
+        json({ grant: GRANT, expiresAt: Date.now() + 20_000, needsPin: true }),
       [`${PATH}/pin`]: () => json({ grant: GRANT, expiresAt: Date.now() + 20_000 }),
       [PATH]: () => json({ ok: true, act: 'reload' }),
     });
@@ -102,6 +103,22 @@ describe('Marquee staff acts', () => {
     await waitFor(() => expect(screen.getByText(STAFF_ACT_COPY.again)).toBeTruthy());
     expect(t.onPauseToggle).not.toHaveBeenCalled();
     expect(screen.getByTestId('mq-staff-menu')).toBeTruthy();
+  });
+
+  it('cancels an act asked for after a busy refusal', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    stub({});
+    await mount();
+    const other = held.claims?.acquire('badge', { read: () => undefined, reset: () => undefined });
+    fireEvent.click(screen.getByTestId('mq-staff-pause'));
+    expect(screen.getByTestId('mq-staff-menu')).toBeTruthy();
+    other?.();
+    fireEvent.click(screen.getByTestId('mq-staff-pause'));
+    expect(screen.getByTestId('mq-staff-pin')).toBeTruthy();
+    expect(held.claims?.held()).toBe(true);
+    fireEvent.click(screen.getByTestId('mq-staff-cancel'));
+    expect(screen.getByTestId('mq-staff-menu')).toBeTruthy();
+    expect(held.claims?.held()).toBe(false);
   });
 
   it('closes after 20 s without a touch', async () => {

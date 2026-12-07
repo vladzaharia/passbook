@@ -13,7 +13,8 @@ export type ActResult =
   | { kind: 'cancelled' };
 
 export interface ActUi {
-  step(step: ActStep): void;
+  /** `expiresAt` is the server's end of the grant, given with the PIN step. */
+  step(step: ActStep, expiresAt?: number): void;
   /** A wrong PIN: the flow stays on the same grant. */
   wrongPin(): void;
   /** The one end. The read, the grant and the PIN are gone before it is called. */
@@ -57,9 +58,9 @@ export function openScreenAct(
     kind: 'refused',
     code: e instanceof ScanApiError ? e.code : 'network',
   });
-  const go = (next: ActStep) => {
+  const go = (next: ActStep, expiresAt?: number) => {
     step = next;
-    ui.step(next);
+    ui.step(next, expiresAt);
   };
   const redeem = async (id: string) => {
     try {
@@ -71,7 +72,7 @@ export function openScreenAct(
   };
   const granted = (out: { grant: string; expiresAt: number; needsPin?: true }) => {
     grant = out.grant;
-    if (out.needsPin) return go('pin');
+    if (out.needsPin) return go('pin', out.expiresAt);
     grant = undefined;
     void redeem(out.grant);
   };

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SCREEN_ACT_TTL_MS, type ScreenAct } from '../../../shared/contracts/scan-screen-act.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
+import { SCAN_BADGE_COPY } from '../../../shared/copy/scan-badges.ts';
 import { KIOSK_COPY } from '../../../shared/copy/scan-kiosk.ts';
 import { staffActLine } from '../../../shared/copy/staff-sheet.ts';
 import type { ScanApi } from '../api/scan-api.ts';
@@ -69,9 +70,14 @@ export function StaffEntry({
   const claims = useSignInClaims();
   const acts = useMemo(() => createScreenActApi(api), [api]);
   const video = useRef<HTMLVideoElement | null>(null);
-  const onCamera = useCallback((_status: CameraStatus) => undefined, []);
+  const nfcLive = useRef(false);
+  const onCamera = useCallback((status: CameraStatus) => {
+    if ((status === 'blocked' || status === 'unavailable') && !nfcLive.current)
+      setError(SCAN_BADGE_COPY.cantSignIn);
+  }, []);
   const listening = phase === 'badge' && !busy;
   const input = useBadgeInput(claims, session, video, listening, onCamera);
+  nfcLive.current = input.nfc;
   const ways = {
     camera: !cameraDisabledFor(session, session.scanner),
     hid: true,
@@ -109,11 +115,12 @@ export function StaffEntry({
     setError(null);
     setBusy(false);
     setPhase('badge');
-    flow.current = openScreenAct({ api: acts, claims, clock: badgeClock }, next, {
-      step: (step: ActStep) => {
+    let ended = false;
+    const opened = openScreenAct({ api: acts, claims, clock: badgeClock }, next, {
+      step: (step: ActStep, expiresAt?: number) => {
         setBusy(step === 'checking');
         if (step === 'pin') {
-          setUntil(Date.now() + SCREEN_ACT_TTL_MS);
+          setUntil(expiresAt ?? Date.now() + SCREEN_ACT_TTL_MS);
           setPhase('pin');
         }
       },
@@ -122,6 +129,7 @@ export function StaffEntry({
         setShake((n) => n + 1);
       },
       result: (result) => {
+        ended = true;
         flow.current = null;
         setBusy(false);
         if (result.kind === 'done') return apply(result.act);
@@ -129,6 +137,7 @@ export function StaffEntry({
         setPhase('menu');
       },
     });
+    if (!ended) flow.current = opened;
   };
 
   const open = () => {
