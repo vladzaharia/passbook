@@ -36,9 +36,7 @@ describe('rendered snapshots', () => {
     const frames = [EMAIL_FRAME, pageFrame(undefined), pageFrame('light'), pageFrame('dark')];
     expect(new Set(frames.map((f) => f.replace('/forms-preview/', '')))).toEqual(new Set(files));
     const written = [...workerSrc.matchAll(/['/]([a-z-]+\.html)['`]/g)].map((m) => m[1]);
-    expect(new Set(written.filter((f) => f !== 'email.html'))).toEqual(
-      new Set(files.filter((f) => f !== 'email.html')),
-    );
+    expect(new Set(written)).toEqual(new Set(files));
   });
 
   it('are served as documents, not srcdoc, so the embedder policy cannot block their styles', async () => {

@@ -99,4 +99,5 @@
   width: 100%;
   border: 0;
   background: transparent;
+  pointer-events: none;
 }

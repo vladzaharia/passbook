@@ -201,6 +201,9 @@ describe('the scanner document and its decoder worker', () => {
     expect(csp).toContain("style-src 'self' 'unsafe-inline'");
     expect(csp).toContain("default-src 'none'");
     expect(csp).toContain("frame-ancestors 'self'");
+    expect(csp).not.toContain('script-src');
+    expect(frame.get('x-content-type-options')).toEqual(['nosniff']);
+    expect(frame.get('strict-transport-security')).toHaveLength(1);
     expect(frame.get('x-frame-options')).toEqual(['SAMEORIGIN']);
     for (const path of ['/scan', '/admin', '/admin/orgs']) {
       const own = headersFor(path).get('content-security-policy')?.[0] ?? '';
