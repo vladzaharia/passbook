@@ -167,3 +167,47 @@ describe('Check in now', () => {
     expect(hasCmd(go.cmds, 'identify.checkin' as never)).toBe(false);
   });
 });
+
+describe('Look up review fixes', () => {
+  it('a mode switch is ignored while a check-in is out, so its verdict opens in the same mode', () => {
+    const { done } = opened();
+    const go = step(done.state, ev({ type: 'identify.checkin', passId: 'P1' }));
+    const sw = step(go.state, ev({ type: 'identify.mode', mode: 'check_in' }));
+    expect(idOf(sw.state)?.mode).toBe('identify');
+    expect(hasCmd(sw.cmds, 'identify.persist' as never)).toBe(false);
+  });
+
+  it('a staff switch reset lets the next access load that staff member stored mode', () => {
+    const reset = step(look(), ev({ type: 'identify.reset' }));
+    const next = step(
+      reset.state,
+      ev({ type: 'identify.access', access: ACCESS, stored: 'identify' }),
+    );
+    expect(idOf(next.state)?.mode).toBe('identify');
+  });
+
+  it('IDENTIFY_DEVICE drops the mode like IDENTIFY_NOT_ALLOWED', () => {
+    const read = step(look(), readOf('AAAA1111'));
+    const key = (cmdsOf(read.cmds, 'identify' as never)[0] as unknown as { key: string }).key;
+    const out = step(
+      read.state,
+      ev({ type: 'identify.failed', key, error: 'forbidden', code: 'IDENTIFY_DEVICE' }),
+    );
+    expect(idOf(out.state)).toMatchObject({ mode: 'check_in', dropped: true });
+    expect(cmdsOf(out.cmds, 'identify.persist' as never)).toEqual([
+      { c: 'identify.persist', mode: null },
+    ]);
+  });
+
+  it('an online identify that times out falls back to the offline status read', () => {
+    const s = { ...look(), offline: { mode: 'list', listAt: 1, syncing: false } } as ScanState;
+    const read = step(s, readOf('AAAA1111'));
+    const key = (cmdsOf(read.cmds, 'identify' as never)[0] as unknown as { key: string }).key;
+    const out = step(
+      read.state,
+      ev({ type: 'identify.failed', key, error: 'timeout', code: null }),
+    );
+    expect(hasCmd(out.cmds, 'identify.look' as never)).toBe(true);
+    expect(idOf(out.state)?.view?.s).toBe('checking');
+  });
+});
