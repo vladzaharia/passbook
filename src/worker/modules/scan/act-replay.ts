@@ -11,7 +11,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ActRequest } from './act-claim.ts';
 import { StaleScanAuthority } from './act-override.ts';
 import { hasAdmissionRules, passRulesOf, planAdmission } from './admission.ts';
-import type { CredentialTombstoneSnapshot } from './credential-input.ts';
+import { type CredentialTombstoneSnapshot, presentedCodeOf } from './credential-input.ts';
 import { policyActor } from './dto.ts';
 import { verifyEventActionLabelHash } from './event-safe-projection.ts';
 import type { ScanActor } from './guard.ts';
@@ -109,6 +109,7 @@ export async function replayOutcome(
     { verifiedTemplates: templates },
   );
   if (!found) return finishReceipt();
+  found.presentedCode = presentedCodeOf(req.input);
   const available =
     found.pass.orgId === actor.orgId &&
     found.pass.mode === actor.mode &&

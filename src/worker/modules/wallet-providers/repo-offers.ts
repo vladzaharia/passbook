@@ -141,7 +141,7 @@ export async function walletOfferSnapshotCurrent(
     pass.holderEmail,
     pass.objectKey,
     pass.objectSha256,
-    pass.scanCode,
+    pass.scanCodeDigest,
     pass.barcodeHash,
     rawPassJson,
     ...(offer ? [offer.refHash, offer.instanceId, offer.version, offer.now] : []),

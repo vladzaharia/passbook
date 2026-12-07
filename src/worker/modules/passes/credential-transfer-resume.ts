@@ -5,7 +5,7 @@ import {
   saveTransferResumeCursor,
   transferResumeCursor,
   transferSweepUpper,
-} from './repo-credential-transfer-read.ts';
+} from './repo-credential-transfer-sweep.ts';
 
 /** Bounded round-robin: a permanently blocked transfer cannot starve later pending transfers. */
 export async function resumePendingCredentialTransfers(ctx: ServiceContext): Promise<void> {

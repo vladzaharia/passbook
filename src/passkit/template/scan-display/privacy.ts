@@ -6,6 +6,7 @@
  * shorter strings collide with ordinary text, and a leaf that is not a secret has a source that
  * provenance already judged.
  */
+import { hasScanCodeShape } from './code-shape.ts';
 import { nameSegments } from './scope.ts';
 
 export const SECRET_MIN_LENGTH = 6;
@@ -95,9 +96,21 @@ export function secretSpellings(...parts: unknown[]): string[] {
   return [...out];
 }
 
-/** Whether a leaf discloses a secret: text contains one; a number or boolean is one. */
-export function leaksSecret(value: unknown, spellings: readonly string[]): boolean {
-  if (typeof value === 'string') return spellings.some((secret) => value.includes(secret));
+/**
+ * Whether a leaf discloses a secret: text contains one or is shaped like a scan code (any pass's);
+ * a number is one. `onShapeOnly` is told when only the shape matched, never with the value.
+ */
+export function leaksSecret(
+  value: unknown,
+  spellings: readonly string[],
+  onShapeOnly?: () => void,
+): boolean {
+  if (typeof value === 'string') {
+    if (spellings.some((secret) => value.includes(secret))) return true;
+    if (!hasScanCodeShape(value)) return false;
+    onShapeOnly?.();
+    return true;
+  }
   if (typeof value === 'number') return spellings.includes(String(value));
   return false;
 }
