@@ -27,7 +27,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   bundle_remac_marks: BOOKKEEPING,
   bundle_token_seals: SEALED,
   cli_sessions: 'credential material; not org data',
-  sessions: 'credential material: a person\'s sign-ins, not org data',
+  sessions: "credential material: a person's sign-ins, not org data",
   captured_emails: 'Test mode mail capture, not org data',
   channel_apply_marks: BOOKKEEPING,
   channel_apply_runs: BOOKKEEPING,
