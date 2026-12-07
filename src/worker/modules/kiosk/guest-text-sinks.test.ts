@@ -101,3 +101,26 @@ describe('the test inbox keeps no code at rest', () => {
     expect(stored).not.toContain(QUAD_CODE_SENTINEL.toLowerCase());
   });
 });
+
+describe('no placeholder reaches an email body', () => {
+  it.each([
+    ['a guest pass', { plan: 'guest' }],
+    ['a member pass', { plan: 'gold', memberName: 'Bo' }],
+  ])('%s: html and text hold neither placeholder', async (_name, input) => {
+    const issued = await kit.scanPass(tpl, input);
+    const pass = await getPass(kit.env.DB, issued.id);
+    if (!pass) throw new Error('pass missing');
+    const { outboxId } = await enqueuePassEmail(jobCtxOf(kit), {
+      passId: pass.id,
+      to: 'holder@example.com',
+      attach: false,
+      expected: pass,
+    });
+    await handleEmailSend({ kind: 'email.send', outboxId }, jobCtxOf(kit));
+    const sent = kit.mailer.sent.at(-1);
+    if (!sent) throw new Error('nothing sent');
+    for (const body of [sent.html, sent.text])
+      for (const placeholder of ['[[pb-quad-code]]', '[[pb-guest-code]]'])
+        expect(body).not.toContain(placeholder);
+  });
+});
