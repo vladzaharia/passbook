@@ -17,7 +17,7 @@ export interface DoorRolling {
 /**
  * A door read of a rolling code (`access` purpose, any channel): its pass verified against the sealed row read
  * in the claim's own batch, or no candidate. A verified read raises the channel's mark in one fenced
- * statement, so the same step no longer signs a badge in or approves anything (D12).
+ * statement, so the same step no longer signs a badge in or approves anything (D12). `mark: false` (preview) skips it.
  */
 export async function verifyDoorRolling(
   ctx: ServiceContext,
@@ -25,6 +25,7 @@ export async function verifyDoorRolling(
   door: RollingDoorRead,
   results: readonly D1Result[],
   candidates: Candidate[] | null,
+  options: { mark?: boolean } = {},
 ): Promise<DoorRolling> {
   if (!candidates) return { candidates, live: 'verified' };
   const row = rollingRowOf(results[door.rowIndex], actor.orgId);
@@ -40,6 +41,9 @@ export async function verifyDoorRolling(
   );
   // The handle has a row but the value does not hold: the door says expired, never which pass it was.
   if (!verdict.ok) return { candidates, live: 'stale' };
+  // The preview (`/resolve`) verifies the same row but changes nothing: no mark is raised.
+  if (options.mark === false)
+    return { candidates: candidates.filter((c) => c.pass.id === verdict.passId), live: 'verified' };
   try {
     const g = scanWriteGrant(ctx, actor, {
       purpose: 'org_mode.scan.rolling_mark',

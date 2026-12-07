@@ -116,14 +116,13 @@ export function readKindOf(
   else if ('code' in input) {
     // `method` is the client's word: print and typed are both static, never a security boundary (D2).
     if (matchedBy === 'print') read = { kind: 'print', method: input.method };
+    // A rolling LiveCode in any carrier (plain, portal channel, embedded) is `live`: the carrier decides only
+    // whether it may also act as a credential, never how the door judges it.
     else if (
       matchedBy !== 'lookup' &&
       matchedBy !== 'serial' &&
       matchedBy !== 'barcode' &&
-      (() => {
-        const rolled = classifyRollingRead(input.code);
-        return rolled.kind === 'rolling' && rolled.credentialAllowed;
-      })()
+      classifyRollingRead(input.code).kind === 'rolling'
     )
       read = { kind: 'rolling' };
   }
