@@ -176,7 +176,11 @@ describe('Add scanner replacing: errors', () => {
     await waitFor(() => expect(srv.calls.some((c) => c.includes('(new)'))).toBe(true));
     const before = srv.state.sessionGets;
     srv.state.redeemed = 'c2';
-    await waitFor(() => expect(srv.calls).toContain('PATCH c2'), { timeout: 4000 });
+    // Close checks the code once and settles it, so the test does not wait for the 2 s poll.
+    await sheet.findByText(/K7QH/);
+    const user = userEvent.setup();
+    await user.click(sheet.getAllByRole('button', { name: 'Close' }).at(-1) as HTMLElement);
+    await waitFor(() => expect(srv.calls).toContain('PATCH c2'));
     await waitFor(() => expect(srv.state.sessionGets).toBeGreaterThan(before));
   });
 });
