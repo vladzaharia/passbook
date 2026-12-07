@@ -133,7 +133,7 @@ export function LookVisual({ scenario }: { scenario: LookCase }) {
           local={[]}
           onCheckIn={noop}
         />,
-        <LookActions onNote={noop} onDone={noop} />,
+        <LookActions rowCheckIn onNote={noop} onDone={noop} />,
       );
     case 'notes':
       return frame(
