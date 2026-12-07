@@ -8,9 +8,9 @@ import {
   setupPath,
   typeCode,
 } from './badge-setup.ts';
+import { walletBarcode } from './bl20.ts';
 import { signInHolder } from './holder.ts';
 import { issue } from './kiosk.ts';
-import { d1 } from './platform-root.ts';
 import { hardwareCode } from './scan-input.ts';
 
 export interface PinnedBadge extends LinkedBadge {
@@ -40,10 +40,7 @@ export async function pinnedBadge(
   } finally {
     await holder.close();
   }
-  const scanCode = d1<{ scan_code: string }>(
-    `SELECT scan_code FROM passes WHERE id = '${badge.passId}'`,
-  )[0]?.scan_code;
-  if (!scanCode) throw new Error('the badge pass has no scan code');
+  const scanCode = await walletBarcode(api, badge.passId);
   return { ...badge, scanCode, pin };
 }
 
@@ -62,10 +59,7 @@ export async function refuseAtDesk(
   const memberId = uid('REF').toUpperCase();
   // No pass-level entry rule: the action's own once-only repeat refuses the second read, and that refusal can be lifted.
   const pass = await issue(api, orgId, template, { holder, memberId }, undefined, 'live', null);
-  const scanCode = d1<{ scan_code: string }>(
-    `SELECT scan_code FROM passes WHERE id = '${pass.id}'`,
-  )[0]?.scan_code;
-  if (!scanCode) throw new Error('the member pass has no scan code');
+  const scanCode = await walletBarcode(api, pass.id);
   await hardwareCode(page, memberId);
   await page.getByTestId('kiosk-done').click();
   await hardwareCode(page, scanCode);
