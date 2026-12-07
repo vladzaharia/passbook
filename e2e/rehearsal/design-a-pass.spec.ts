@@ -7,6 +7,7 @@ test.setTimeout(300_000);
 
 const TEST = { 'x-passbook-mode': 'test' };
 const KIT = 'Corner Coffee card';
+const LOGO = 'public/rehearsal/corner-coffee-logo.png';
 
 /** Tour rows are per person and shared by every spec, so each test reads its own in-memory copy. */
 async function ownTours(page: Page) {
@@ -69,6 +70,15 @@ async function design(page: Page, orgId: string) {
   await step(page, 'Fix it');
   await tour(page, 'dz-color-text').fill('#2b1d0e');
 
+  await step(page, 'Images');
+  await tour(page, 'dz-section-images').click();
+  await step(page, 'Logo');
+  await page.locator('[data-target="images:logo"] input[type="file"]').setInputFiles(LOGO);
+  await step(page, 'Undo');
+  await tour(page, 'dz-undo').click();
+  await step(page, 'Redo');
+  await tour(page, 'dz-redo').click();
+
   await step(page, 'Inputs');
   await tour(page, 'dz-section-inputs').click();
   await step(page, 'Add input');
@@ -93,7 +103,13 @@ async function design(page: Page, orgId: string) {
   await tour(page, 'dz-section-stamps').click();
   await step(page, 'Fewer stamps');
   await tour(page, 'dz-stamps-fewer').click();
-  await tour(page, 'dz-stamps-fewer').click();
+  await step(page, 'More stamps');
+  await tour(page, 'dz-stamps-more').click();
+  await step(page, 'Relevance');
+  await tour(page, 'dz-section-relevance').click();
+  await step(page, 'Expiry');
+  await page.getByRole('checkbox', { name: 'Never expires' }).uncheck();
+  await tour(page, 'dz-expiry').locator('input[type="datetime-local"]').fill('2027-12-31T09:00');
 
   await step(page, 'Issues');
   await panel(page).getByRole('button', { name: 'Next' }).click();

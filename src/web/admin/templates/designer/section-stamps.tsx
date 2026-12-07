@@ -93,6 +93,7 @@ function GoalStepper({ goal }: { goal: number }) {
         </output>
         <IconButton
           label="More stamps"
+          data-tour="dz-stamps-more"
           icon={<Plus aria-hidden />}
           variant="outline"
           disabled={goal >= GOAL_MAX}

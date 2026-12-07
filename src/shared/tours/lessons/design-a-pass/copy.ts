@@ -17,6 +17,16 @@ export const COPY = {
     lowBody: 'Type #fff0d0 in Text. Issues warns the text is too light.',
     fixTitle: 'Fix it',
     fixBody: 'Type #2b1d0e in Text. The warning clears.',
+    imagesTitle: 'Images',
+    imagesBody: 'Open Images.',
+    logoTitle: 'Logo',
+    logoBody: 'Add the practice logo (corner-coffee-logo.png) to Logo.',
+    logoHint:
+      'Save /rehearsal/corner-coffee-logo.png first. If Logo shows organization art, press Override.',
+    undoTitle: 'Undo',
+    undoBody: 'Press Undo. The logo goes back.',
+    redoTitle: 'Redo',
+    redoBody: 'Press Redo. The logo returns.',
   },
   inputs: {
     chapter: 'Inputs',
@@ -46,11 +56,19 @@ export const COPY = {
   },
   stamps: {
     chapter: 'Stamps',
-    result: 'The card holds 8 stamps.',
+    result: 'The card holds 10 stamps and expires.',
     sectionTitle: 'Stamps',
     sectionBody: 'Open Stamps.',
     fewerTitle: 'Fewer stamps',
-    fewerBody: 'Press Fewer stamps twice. Goal drops from 10 to 8.',
+    fewerBody: 'Press Fewer stamps. Goal drops to 9.',
+    moreTitle: 'More stamps',
+    moreBody: 'Press More stamps. Goal is 10 again.',
+    relevanceTitle: 'Relevance',
+    relevanceBody: 'Open Relevance.',
+    expiryTitle: 'Expiry',
+    expiryBody:
+      'Clear Never expires and pick a date in Expires. It shows in your organization time zone.',
+    expiryHint: 'Never expires must be off to show the date.',
   },
   save: {
     chapter: 'Save',

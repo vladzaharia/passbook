@@ -33,14 +33,14 @@ describe('design-a-pass', () => {
     tier: true,
     tierBound: true,
     memberTier: true,
-    goal: 8,
+    goal: 10,
   };
   const ok = (rows: Record<string, unknown>[]) => {
     if (!save) throw new Error('no save step');
     return evaluate(save, snap({ entities: { 'template-version': rows } })).ok;
   };
 
-  it('ticks Save on a version with the Tier field, the bound input and goal 8', () => {
+  it('ticks Save on a version with the Tier field, the bound input and goal 10', () => {
     expect(ok([row])).toBe(true);
   });
 
@@ -49,7 +49,7 @@ describe('design-a-pass', () => {
     expect(ok([{ ...row, tier: false }])).toBe(false);
     expect(ok([{ ...row, tierBound: false }])).toBe(false);
     expect(ok([{ ...row, memberTier: false }])).toBe(false);
-    expect(ok([{ ...row, goal: 10 }])).toBe(false);
+    expect(ok([{ ...row, goal: 9 }])).toBe(false);
     expect(ok([{ ...row, templateId: 'other' }])).toBe(false);
   });
 
@@ -59,5 +59,28 @@ describe('design-a-pass', () => {
     const fields = (v: string) => ({ 'dz-color-text': { value: v, checked: false } });
     expect(evaluate(fix, snap({ fields: fields('#fff0d0') })).ok).toBe(false);
     expect(evaluate(fix, snap({ fields: fields('#2b1d0e') })).ok).toBe(true);
+  });
+
+  it('reads the logo draft: added, undone, redone', () => {
+    const by = (title: string) => {
+      const c = steps.find((s) => s.title === title)?.check;
+      if (!c) throw new Error(title);
+      return c;
+    };
+    const logo = (v: string) => snap({ fields: { 'dz-image-logo': { value: v, checked: false } } });
+    expect(evaluate(by('Logo'), logo('')).ok).toBe(false);
+    expect(evaluate(by('Logo'), logo('logo@3x.png')).ok).toBe(true);
+    expect(evaluate(by('Undo'), logo('logo@3x.png')).ok).toBe(false);
+    expect(evaluate(by('Undo'), logo('')).ok).toBe(true);
+    expect(evaluate(by('Redo'), logo('')).ok).toBe(false);
+    expect(evaluate(by('Redo'), logo('logo@3x.png')).ok).toBe(true);
+  });
+
+  it('ticks Expiry only on a filled date', () => {
+    const c = steps.find((s) => s.title === 'Expiry')?.check;
+    if (!c) throw new Error('no expiry step');
+    const date = (v: string) => snap({ fields: { 'dz-expiry': { value: v, checked: false } } });
+    expect(evaluate(c, date('')).ok).toBe(false);
+    expect(evaluate(c, date('2027-01-31T09:00')).ok).toBe(true);
   });
 });

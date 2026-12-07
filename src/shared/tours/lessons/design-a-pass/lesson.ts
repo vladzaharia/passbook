@@ -19,7 +19,7 @@ export const lesson = defineLesson({
     {
       title: colors.chapter,
       result: colors.result,
-      minutes: 4,
+      minutes: 5,
       needs: ['template'],
       steps: [
         {
@@ -64,12 +64,45 @@ export const lesson = defineLesson({
           in: 'page',
           check: { field: 'dz-color-text', equals: '#2b1d0e' },
         },
+        {
+          kind: 'do',
+          title: colors.imagesTitle,
+          body: colors.imagesBody,
+          target: 'dz-section-images',
+          in: 'page',
+          check: { clicked: 'dz-section-images' },
+        },
+        {
+          kind: 'do',
+          title: colors.logoTitle,
+          body: colors.logoBody,
+          target: 'dz-image-logo',
+          in: 'page',
+          check: { field: 'dz-image-logo', filled: true },
+          hint: colors.logoHint,
+        },
+        {
+          kind: 'do',
+          title: colors.undoTitle,
+          body: colors.undoBody,
+          target: 'dz-undo',
+          in: 'page',
+          check: { field: 'dz-image-logo', equals: '' },
+        },
+        {
+          kind: 'do',
+          title: colors.redoTitle,
+          body: colors.redoBody,
+          target: 'dz-redo',
+          in: 'page',
+          check: { field: 'dz-image-logo', filled: true },
+        },
       ],
     },
     {
       title: inputs.chapter,
       result: inputs.result,
-      minutes: 5,
+      minutes: 4,
       steps: [
         {
           kind: 'do',
@@ -155,7 +188,7 @@ export const lesson = defineLesson({
     {
       title: stamps.chapter,
       result: stamps.result,
-      minutes: 3,
+      minutes: 4,
       steps: [
         {
           kind: 'do',
@@ -173,12 +206,37 @@ export const lesson = defineLesson({
           in: 'page',
           check: { clicked: 'dz-stamps-fewer' },
         },
+        {
+          kind: 'do',
+          title: stamps.moreTitle,
+          body: stamps.moreBody,
+          target: 'dz-stamps-more',
+          in: 'page',
+          check: { clicked: 'dz-stamps-more' },
+        },
+        {
+          kind: 'do',
+          title: stamps.relevanceTitle,
+          body: stamps.relevanceBody,
+          target: 'dz-section-relevance',
+          in: 'page',
+          check: { clicked: 'dz-section-relevance' },
+        },
+        {
+          kind: 'do',
+          title: stamps.expiryTitle,
+          body: stamps.expiryBody,
+          target: 'dz-expiry',
+          in: 'page',
+          check: { field: 'dz-expiry', filled: true },
+          hint: stamps.expiryHint,
+        },
       ],
     },
     {
       title: save.chapter,
       result: save.result,
-      minutes: 4,
+      minutes: 3,
       steps: [
         {
           kind: 'point',
@@ -201,7 +259,7 @@ export const lesson = defineLesson({
               tier: true,
               tierBound: true,
               memberTier: true,
-              goal: 8,
+              goal: 10,
             },
             min: 1,
           },

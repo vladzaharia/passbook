@@ -84,7 +84,12 @@ export function Outline() {
             <ColorsSection />
           </Panel>
         </Disclosure>
-        <Disclosure section="images" index={next()} count={filledSlots(doc.assets)}>
+        <Disclosure
+          section="images"
+          index={next()}
+          count={filledSlots(doc.assets)}
+          data-tour="dz-section-images"
+        >
           <Panel>
             <ImagesSection />
           </Panel>
@@ -139,7 +144,12 @@ export function Outline() {
             <ActionsSection />
           </Panel>
         </Disclosure>
-        <Disclosure section="relevance" index={next()} count={listCount(doc)}>
+        <Disclosure
+          section="relevance"
+          index={next()}
+          count={listCount(doc)}
+          data-tour="dz-section-relevance"
+        >
           <Panel>
             <RelevanceSection />
           </Panel>

@@ -51,7 +51,7 @@ function handlers(doc: DesignDoc) {
 const anchor = (id: string) => document.querySelector(`[data-tour="${id}"]`);
 const seen = new Set<string>();
 const find = async (id: string) => {
-  await waitFor(() => expect(anchor(id)).not.toBeNull(), { timeout: 45_000 });
+  await waitFor(() => expect(anchor(id), id).not.toBeNull(), { timeout: 45_000 });
   seen.add(id);
   return anchor(id) as HTMLElement;
 };
@@ -95,8 +95,17 @@ describe('design-a-pass anchors', () => {
     await find('dz-field-label');
     await find('dz-field-source');
 
+    await user.click(await find('dz-section-images'));
+    await find('dz-image-logo');
+    await find('dz-undo');
+    await find('dz-redo');
+
     await user.click(await find('dz-section-stamps'));
     await find('dz-stamps-fewer');
+    await find('dz-stamps-more');
+
+    await user.click(await find('dz-section-relevance'));
+    await find('dz-expiry');
 
     const targets = lesson.chapters
       .flatMap((c) => c.steps)
