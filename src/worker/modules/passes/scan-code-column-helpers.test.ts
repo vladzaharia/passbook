@@ -28,8 +28,8 @@ describe('column helpers on a converted column', () => {
     expect(await rosterHashOfColumn(digest)).toBe(await rosterHash(CODE));
   });
 
-  it('hash a digest-shaped value as a code when the switch is off', async () => {
-    const digest = await sha256Hex(CODE);
-    expect(await codeHashOfColumn(digest)).toBe(await sha256Hex(digest));
+  it('hash an unconverted code column as the code', async () => {
+    expect(await codeHashOfColumn(CODE)).toBe(await sha256Hex(CODE));
+    expect(await rosterHashOfColumn(CODE)).toBe(await rosterHash(CODE));
   });
 });
