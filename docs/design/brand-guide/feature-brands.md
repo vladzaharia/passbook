@@ -11,7 +11,7 @@ Data: `assets/brands/brands.json`. Kinds: mechanism (how something works), place
 | `livecode` | LiveCode | mechanism | Passes (mono), holder page, Scanner, Operator, Console | Marquee, Lobby |
 | `truetag` | TrueTag | mechanism | Passes with NFC (mono), Scanner, Operator, tag lists in Console | Marquee, Lobby; a mark on the holder page (name only) |
 | `tag` | Basic tag | mechanism (TrueTag's pair) | Scanner, Operator, Console tag lists | Passes, holder page |
-| `quadcode` | pass code (name open) | mechanism | Console door policy; name only in typed entry | A mark beside a code, on a pass or on the holder page |
+| `quadcode` | QuadCode (copy says "pass code") | mechanism | Console door policy; name only in typed entry | A mark beside a code, on a pass or on the holder page |
 | `passprint` | PassPrint | mechanism | Scanner, Operator, Console print designer | Passes, holder page |
 | `badgein` | BadgeIn | mechanism | Staff sign-in, badge PIN setup, Console Staff | Passes |
 | `greenlight` | Greenlight | mechanism | Staff surfaces only (below) | Holder page, Console (plain words) |
@@ -19,7 +19,7 @@ Data: `assets/brands/brands.json`. Kinds: mechanism (how something works), place
 | `montage` | Montage | place | Console, on its toggle | On the poster itself: the poster is the brand |
 | `marquee` | Marquee | place | Console device lists | The Marquee screen itself (the org's brand leads) |
 | `lobby` | Lobby | place | Console device lists; name only on the Lobby About screen | The Lobby screen otherwise |
-| `rehearsal` | Rehearsal | place | Console home and nav; Scanner practice start | Operator, holder page |
+| `rehearsal` | Rehearsal | place | Rehearsal home, guide bar; Scanner practice start | Operator, holder page |
 | `askbuddy` | Ask Buddy | assistant | Console, as the Buddy itself | A logo; two Buddies in one view |
 
 The brand id for the pass code stays `quadcode` in data and code. Copy says "pass code".
@@ -45,7 +45,7 @@ Components: `src/web/ui/brand-mark.tsx`. Pass one brand's data, imported from `@
 
 | Need | Component | Default size | Use |
 | --- | --- | --- | --- |
-| Glyph alone | `BrandMark` | 24 px | Lists, toggles, nav, dense rows |
+| Glyph alone | `BrandMark` | 24 px | Lists, toggles, dense rows (never the sidebar) |
 | Mark and name | `BrandLockup` | 24 px | Page and card headers, where the name is not already shown |
 | Small mark and name on a tint | `BrandPill` | 24 px | Inline in lists and sleeves |
 | Upright ticket icon | `BrandTicket` | 32 px | Plan inclusion rows, sleeves |
@@ -141,10 +141,11 @@ The table is the target. Shipped on main (from imports of `src/generated/brand-m
 
 The other brands have data and a gallery (`src/web/ui/brand-mark-story-main.tsx`) but no product placement yet.
 
-## Not decided
+## Settled
 
-- The pass code's name. Never rename it in code or copy until it is picked.
-- A Greenlight border variant for colour-blind users (the documented option is not adopted).
-- The Ask Buddy dock form (resting state is the "Ask Buddy" bubble).
+- The pass code's brand name is QuadCode; copy says "pass code".
+- The Greenlight border is solid lime. The mark and the words carry the meaning, never colour alone.
+- The Ask Buddy resting state is the "Ask Buddy" bubble.
+- No feature icons in the sidebar.
 
 No trademark clearance has been done on any name.
