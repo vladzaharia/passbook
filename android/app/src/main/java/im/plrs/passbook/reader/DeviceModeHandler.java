@@ -91,6 +91,9 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         return DeviceModePolicy.isOpAllowed(controller.profile(), message.optString("op"), message.opt("intent"));
     }
 
+    /** The active profile lets the page own the backlight; asked on every brightness op and ramp tick. */
+    boolean allowsBrightness() { return DeviceModePolicy.isOpAllowed(controller.profile(), "brightness", null); }
+
     /** Cold start, before the first page load: the persisted lock applies from the stored type. */
     void coldStart() {
         migrateOrigin();
@@ -243,6 +246,7 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         secondary.setSecondariesOff(profile.secondariesOff());
         refreshBars();
         ctx.awakeChanged.run();
+        ctx.profileApplied.run();
         homeAlias(profile.locks() && ManagedConfig.dedicated(ctx.activity));
         lockTask.policy().profileApplied(profile);
         lockTask.readvertise();
