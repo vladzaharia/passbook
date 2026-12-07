@@ -246,7 +246,7 @@ export function ScannerFields({ draft, onChange, errors, mode }: ScannerFieldsPr
                 )}
               </FormField>
               <SwitchRow
-                label="Look up people by name or email"
+                label="Name search"
                 checked={draft.lookup}
                 onCheckedChange={(lookup) => onChange({ lookup })}
               />

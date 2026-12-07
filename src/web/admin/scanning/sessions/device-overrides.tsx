@@ -81,7 +81,7 @@ export function DeviceOverrides({
       {(['lookup', 'showPhoto'] as const).map((key) => (
         <InheritSelect
           key={key}
-          label={key === 'lookup' ? 'Look up people' : 'Member photos'}
+          label={key === 'lookup' ? 'Name search' : 'Member photos'}
           value={value[key] === undefined ? 'inherit' : value[key] ? 'on' : 'off'}
           sessionLabel={(session.settings[key] ?? true) ? 'On' : 'Off'}
           options={[

@@ -51,18 +51,22 @@ export function ScanFilters({
           Search
         </Button>
       </form>
-      <SegmentedControl
-        label="Show"
-        value={search.kind ?? 'scan'}
-        onValueChange={(value) =>
-          set({ kind: value === 'scan' ? undefined : (value as 'identify' | 'all') })
-        }
-        options={[
-          { value: 'scan', label: 'Scans' },
-          { value: 'identify', label: `${IDENTIFY_LABEL}s` },
-          { value: 'all', label: 'All' },
-        ]}
-      />
+      <FormField label="Show">
+        {() => (
+          <SegmentedControl
+            label="Show"
+            value={search.kind ?? 'scan'}
+            onValueChange={(value) =>
+              set({ kind: value === 'scan' ? undefined : (value as 'identify' | 'all') })
+            }
+            options={[
+              { value: 'scan', label: 'Scans' },
+              { value: 'identify', label: `${IDENTIFY_LABEL}s` },
+              { value: 'all', label: 'All' },
+            ]}
+          />
+        )}
+      </FormField>
       <FormField label="Result">
         {(p) => (
           <Select

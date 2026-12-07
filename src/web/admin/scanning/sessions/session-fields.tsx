@@ -107,7 +107,7 @@ function SessionDefaults({
         )}
       </FormField>
       <SwitchRow
-        label="Look up people"
+        label="Name search"
         checked={draft.lookup}
         onCheckedChange={(lookup) => set({ lookup })}
       />
