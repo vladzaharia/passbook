@@ -111,16 +111,16 @@ describe('CustomerDisplaySettingsReadSchema', () => {
 });
 
 describe('verdict settings', () => {
-  it('takes a full style with slots, routes and split lanes', () => {
+  it('takes a full style with slots, routes and the screen lane', () => {
     expect(
       ok(VerdictSettingsSchema, {
-        style: 'v4',
-        layout: 'split',
+        style: 'v3',
+        layout: 'arrow-hero',
         arrows: 'chevrons',
         fill: 'wash',
         glyphSize: 'hero',
         caps: true,
-        split: { go: 'left', desk: 'right', words: ['Go in', 'Desk'] },
+        route: { arrow: 'right', lane: 'Lane 2' },
         slots: {
           in: { word: 'Welcome, {name}', icon: 'check', sub: { kind: 'greet' } },
           out: { word: 'Goodbye', sub: { kind: 'text', text: 'Come again' } },
@@ -152,18 +152,64 @@ describe('verdict settings', () => {
     ).toBe(false);
     expect(ok(VerdictSettingsSchema, { slots: { in: { word: 'x'.repeat(21) } } })).toBe(false);
   });
-  it('needs different sides for go and desk, and lints the lane words', () => {
+  it('lints the screen lane and refuses a reason-shaped one', () => {
+    expect(ok(VerdictSettingsSchema, { route: { arrow: 'left' } })).toBe(true);
+    expect(ok(VerdictSettingsSchema, { route: { arrow: 'sideways' } })).toBe(false);
+    expect(ok(VerdictSettingsSchema, { route: { arrow: 'left', lane: 'Denied' } })).toBe(false);
+    expect(ok(VerdictSettingsSchema, { route: { arrow: 'left', lane: 'x'.repeat(11) } })).toBe(
+      false,
+    );
+  });
+  it('refuses the retired V4 style, layout and split sides on write', () => {
+    expect(ok(VerdictSettingsSchema, { style: 'v4' })).toBe(false);
+    expect(ok(VerdictSettingsSchema, { layout: 'split' })).toBe(false);
     expect(
-      ok(VerdictSettingsSchema, { split: { go: 'left', desk: 'left', words: ['a', 'b'] } }),
+      ok(VerdictSettingsSchema, { split: { go: 'left', desk: 'right', words: ['a', 'b'] } }),
     ).toBe(false);
-    expect(
-      ok(VerdictSettingsSchema, { split: { go: 'left', desk: 'right', words: ['Denied', 'b'] } }),
-    ).toBe(false);
-    expect(
-      ok(VerdictSettingsSchema, {
-        split: { go: 'left', desk: 'right', words: ['x'.repeat(13), 'b'] },
-      }),
-    ).toBe(false);
+  });
+  it('takes a route style and defaults a missing one to the arrow', () => {
+    expect(ok(VerdictSettingsSchema, { routeStyle: 'rail' })).toBe(true);
+    expect(ok(VerdictSettingsSchema, { routeStyle: 'edge' })).toBe(false);
+    expect(VerdictSettingsSchema.parse({}).routeStyle).toBe('arrow');
+    expect(VerdictSettingsReadSchema.parse({ style: 'v3' }).routeStyle).toBe('arrow');
+    expect(VerdictSettingsReadSchema.parse({ routeStyle: 'rail' }).routeStyle).toBe('rail');
+  });
+  it('reads a saved V4 as V3 and keeps its route', () => {
+    const parsed = VerdictSettingsReadSchema.parse({
+      style: 'v4',
+      layout: 'split',
+      fill: 'sheet',
+      split: { go: 'right', desk: 'left', words: ['Entry', 'Desk'] },
+    });
+    expect(parsed).toEqual({
+      style: 'v3',
+      layout: 'arrow-hero',
+      fill: 'sheet',
+      route: { arrow: 'right' },
+      routeStyle: 'rail',
+      deskRoute: 'left',
+    });
+  });
+  it('keeps a route already set when it reads a saved V4', () => {
+    const parsed = VerdictSettingsReadSchema.parse({
+      style: 'v4',
+      route: { arrow: 'ahead', lane: 'Lane 2' },
+      split: { go: 'left', desk: 'right', words: ['a', 'b'] },
+    });
+    expect(parsed.route).toEqual({ arrow: 'ahead', lane: 'Lane 2' });
+    expect(parsed.style).toBe('v3');
+    expect(parsed.routeStyle).toBe('rail');
+  });
+  it('reads a saved V4 through the customer display settings', () => {
+    const parsed = CustomerDisplaySettingsReadSchema.parse({
+      preset: 'validator',
+      verdict: { style: 'v4', split: { go: 'left', desk: 'right', words: ['a', 'b'] } },
+    });
+    expect(parsed.verdict).toMatchObject({
+      style: 'v3',
+      routeStyle: 'rail',
+      route: { arrow: 'left' },
+    });
   });
   it('caps routes at eight and refuses a reason-shaped rule', () => {
     const rule = { when: {}, route: 'ahead' };

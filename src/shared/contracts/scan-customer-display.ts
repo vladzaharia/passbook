@@ -91,15 +91,10 @@ export const VerdictWordSchema = StoredWordSchema.superRefine((word, ctx) => {
   const issue = verdictWordIssue(word);
   if (issue) ctx.addIssue({ code: 'custom', message: issue });
 });
-export const VERDICT_STYLES = ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9'] as const;
-export const VERDICT_LAYOUTS = [
-  'stack',
-  'arrow-hero',
-  'arrow-edge',
-  'inline',
-  'split',
-  'text',
-] as const;
+export const ROUTE_STYLES = ['arrow', 'rail'] as const;
+/** V4 Split lanes is retired: a write refuses it and a read turns it into V3 with its route. */
+export const VERDICT_STYLES = ['v1', 'v2', 'v3', 'v5', 'v6', 'v7', 'v8', 'v9'] as const;
+export const VERDICT_LAYOUTS = ['stack', 'arrow-hero', 'arrow-edge', 'inline', 'text'] as const;
 export const VERDICT_ARROWS = [
   'shaft',
   'chevron',
@@ -109,7 +104,6 @@ export const VERDICT_ARROWS = [
   'block',
   'none',
 ] as const;
-const SideSchema = z.enum(['left', 'right', 'top', 'bottom']);
 /** An org mask, by sha; served by the screen art route. */
 const maskOf = (write: boolean) => object(write, { mark: ScreenShaSchema });
 /** What sits under the word. `text` is the org's own line, linted per slot. */
@@ -158,12 +152,10 @@ function verdictSettings(write: boolean) {
     fill: z.enum(['wash', 'sheet']),
     glyphSize: z.enum(['normal', 'hero']),
     caps: z.boolean(),
-    /** Split lanes (V4): which side is Go and which is the desk, and the idle lane words (at most 12). */
-    split: object(write, {
-      go: SideSchema,
-      desk: SideSchema,
-      words: z.tuple([PlainLineSchema(12), PlainLineSchema(12)]),
-    }),
+    /** This screen's lane, in the guest's frame: the arrow V3 shows on a go and the lane name under it. */
+    route: object(write, { arrow: RouteSchema, lane: LaneSchema.optional() }),
+    /** How a route shows: `arrow` is one arrow in the glyph seat; `rail` lights the route's edge and keeps one message. */
+    routeStyle: z.enum(ROUTE_STYLES).default('arrow'),
     slots: slotsOf(write, word),
     /** First match wins, at most 8. Resolved server-side; the screen gets only `route` and `lane`. */
     routes: z.array(routeRuleOf(write)).max(8),
@@ -179,18 +171,9 @@ function verdictSettings(write: boolean) {
     }
     lintVerdictWords(words, ctx, ['slots']);
     lintSubLines(verdict.slots, ctx, ['slots']);
-    const { split } = verdict;
-    if (split?.go && split.go === split.desk) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['split'],
-        message: 'Go and desk need different sides.',
-      });
-    }
-    for (const [index, lane] of (split?.words ?? []).entries()) {
-      const issue = verdictWordIssue(lane);
-      if (issue) ctx.addIssue({ code: 'custom', path: ['split', 'words', index], message: issue });
-    }
+    const screenLane = verdict.route?.lane;
+    const laneIssue = screenLane === undefined ? null : verdictWordIssue(screenLane);
+    if (laneIssue) ctx.addIssue({ code: 'custom', path: ['route', 'lane'], message: laneIssue });
     for (const [index, rule] of (verdict.routes ?? []).entries()) {
       const issue = rule.lane === undefined ? null : verdictWordIssue(rule.lane);
       if (issue) ctx.addIssue({ code: 'custom', path: ['routes', index, 'lane'], message: issue });
@@ -198,8 +181,36 @@ function verdictSettings(write: boolean) {
   });
 }
 export const VerdictSettingsSchema = verdictSettings(true);
+
+const SIDE_ROUTE: Record<string, z.infer<typeof RouteSchema>> = {
+  left: 'left',
+  right: 'right',
+  top: 'ahead',
+  bottom: 'back',
+};
+const asRecord = (value: unknown): Record<string, unknown> | null =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+/** A saved V4 (style `v4`, layout `split`, `split` sides) reads as V3 with the rail, the closest to its lit side: its go side becomes the route. */
+function migrateRetiredV4(value: unknown): unknown {
+  const stored = asRecord(value);
+  if (!stored) return value;
+  const { split, ...rest } = stored;
+  const wasV4 = stored.style === 'v4' || stored.layout === 'split' || split !== undefined;
+  if (!wasV4) return value;
+  if (rest.style === 'v4') rest.style = 'v3';
+  if (rest.layout === 'split') rest.layout = 'arrow-hero';
+  if (rest.routeStyle === undefined) rest.routeStyle = 'rail';
+  const sides = asRecord(split);
+  const go = typeof sides?.go === 'string' ? SIDE_ROUTE[sides.go] : undefined;
+  const desk = typeof sides?.desk === 'string' ? SIDE_ROUTE[sides.desk] : undefined;
+  if (go && rest.route === undefined) rest.route = { arrow: go };
+  if (desk && rest.deskRoute === undefined) rest.deskRoute = desk;
+  return rest;
+}
 /** What a stored row or a client reads: the same fields, unlinted, so a later-banned word is kept. */
-export const VerdictSettingsReadSchema = verdictSettings(false);
+export const VerdictSettingsReadSchema = z.preprocess(migrateRetiredV4, verdictSettings(false));
 export type VerdictSettings = z.infer<typeof VerdictSettingsSchema>;
 
 /** The template doc's own words: in, out and value only, never desk or hold (`scan-display/schema.ts`). */
