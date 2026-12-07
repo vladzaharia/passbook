@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { loadMode, modeKey, saveMode } from '../machine/mode-store.ts';
 import { createMemoryUnsureStore } from '../offline/unsure-store.ts';
 import { createMemoryKeyValue } from '../offline/wipe.ts';
 import { wipeForType } from './wipe-type.ts';
@@ -44,5 +45,13 @@ describe('wipeForType', () => {
     await wipeForType('operator', seeded(), localStorage);
     expect(Object.keys(localStorage)).toEqual(['passbook-admin-scope']);
     localStorage.clear();
+  });
+
+  it('forgets the remembered Look up mode of every staff member', async () => {
+    saveMode(modeKey('s1', 'a'), 'identify');
+    saveMode(modeKey('s1', null), 'identify');
+    await wipeForType('operator', seeded(), localStorage);
+    expect(loadMode(modeKey('s1', 'a'))).toBeNull();
+    expect(loadMode(modeKey('s1', null))).toBeNull();
   });
 });
