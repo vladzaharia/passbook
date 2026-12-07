@@ -2,22 +2,6 @@
   "date": "2026-12-07",
   "changes": [
     {
-      "key": "GET /api/v1/me/passes 200.items[].tags[].tier: field removed",
-      "class": "breaking",
-      "operationId": "me.getMePasses",
-      "op": "GET /api/v1/me/passes",
-      "change": "200.items[].tags[].tier: field removed",
-      "note": ""
-    },
-    {
-      "key": "GET /api/v1/me/passes/{id} 200.tags[].tier: field removed",
-      "class": "breaking",
-      "operationId": "me.getMePassesById",
-      "op": "GET /api/v1/me/passes/{id}",
-      "change": "200.tags[].tier: field removed",
-      "note": ""
-    },
-    {
       "key": "POST /api/v1/nfc/tags/retire new operation",
       "class": "additive",
       "operationId": "nfc-tags.postNfcTagsRetire",
