@@ -3548,6 +3548,27 @@ class OrgsRolesResource:
         return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/roles", result=m.OrgsRolesListResult, **opts)
 
 
+class OrgsScimTokenResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def create(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.OrgsScimTokenCreateResult:
+        """Make the organization's team sync token, shown once. It replaces the previous one. Needs the Team sync feature. `POST /api/v1/orgs/{id}/scim-token`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/scim-token", result=m.OrgsScimTokenCreateResult, **opts)
+
+    def revoke(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.OrgsScimTokenRevokeResult:
+        """Revoke the organization's team sync token. The directory's next call is refused. `DELETE /api/v1/orgs/{id}/scim-token`"""
+        return self._core.request("DELETE", f"/api/v1/orgs/{_p(id)}/scim-token", result=m.OrgsScimTokenRevokeResult, **opts)
+
+
 class OrgsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -3555,6 +3576,7 @@ class OrgsResource:
         self.notices = OrgsNoticesResource(core)
         self.plan = OrgsPlanResource(core)
         self.roles = OrgsRolesResource(core)
+        self.scim_token = OrgsScimTokenResource(core)
 
     def retrieve_pass_setup(
         self,
