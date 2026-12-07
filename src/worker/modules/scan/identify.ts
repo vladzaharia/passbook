@@ -160,8 +160,7 @@ export async function identify(
       'IDENTIFY_NOT_ALLOWED',
     );
   const { via, helpRequestId, ...base } = req;
-  if (helpRequestId !== undefined)
-    throw new ValidationError('helpRequestId is not accepted yet.');
+  if (helpRequestId !== undefined) throw new ValidationError('helpRequestId is not accepted yet.');
   const input = base.input;
   assertPickAllowed(actor, input);
   await enforceRateLimit(ctx.env, 'RL_SCAN_LOOKUP', `identify:${actor.actorKey}`);

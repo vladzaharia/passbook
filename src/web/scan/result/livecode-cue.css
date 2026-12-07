@@ -121,7 +121,7 @@
     grid-template-columns: 1fr;
     opacity: 1;
   }
-  }
+}
 .lcr[data-lc="offline"] .lcr-words b,
 .lcr[data-lc="unverified"] .lcr-words b {
   font-weight: 400;

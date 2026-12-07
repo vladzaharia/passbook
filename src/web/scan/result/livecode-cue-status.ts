@@ -8,7 +8,11 @@ export type CueOutcome = {
 };
 
 /** Reasons that mean the door had no server: only these earn the offline wording. */
-const OFFLINE_REASONS: ReadonlySet<string> = new Set(['saved_offline', 'offline_decide', 'network']);
+const OFFLINE_REASONS: ReadonlySet<string> = new Set([
+  'saved_offline',
+  'offline_decide',
+  'network',
+]);
 
 /**
  * What the cue shows, from `outcome.liveCode` and the reason code only (never `credential`).
@@ -20,7 +24,8 @@ export function cueStatus(o: CueOutcome): LiveCodeCueStatus | null {
   if (o.reason === 'rolling_static') return 'expected';
   if (o.reason === 'rolling_failed') return 'refused';
   if (o.liveCode === 'verified') return 'verified';
-  if (o.liveCode === 'unverified') return OFFLINE_REASONS.has(o.reason ?? '') ? 'offline' : 'unverified';
+  if (o.liveCode === 'unverified')
+    return OFFLINE_REASONS.has(o.reason ?? '') ? 'offline' : 'unverified';
   return 'other';
 }
 
