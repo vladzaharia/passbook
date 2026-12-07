@@ -19,7 +19,10 @@ export function polled(base: EntityAdapter, ms = POLL_MS): EntityAdapter {
           scope.orgId,
           setTimeout(() => {
             timers.delete(scope.orgId);
-            void base.refresh(qc, scope).catch((err: unknown) => console.warn('lessons.poll_failed', err));
+            void base
+              .refresh(qc, scope)
+              // biome-ignore lint/suspicious/noConsole: the web has no client log; this is the one stable code
+              .catch((err: unknown) => console.warn('lessons.poll_failed', err));
           }, ms),
         );
       }

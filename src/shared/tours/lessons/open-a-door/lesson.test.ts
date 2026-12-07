@@ -1,10 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { OPEN_A_DOOR_COPY as c } from '../../../copy/rehearsal-open-a-door.ts';
-import { BLOCKED_MARKERS } from '../../../blocked-markers.ts';
-import { PENDING_SCANNER_TARGETS, SCANNER_TARGETS } from '../../../scanner-targets.ts';
 import { evaluate, type Snapshot } from '../../../../web/ui/lesson/evaluate.ts';
+import { BLOCKED_MARKERS } from '../../../blocked-markers.ts';
+import { OPEN_A_DOOR_COPY as c } from '../../../copy/rehearsal-open-a-door.ts';
+import { PENDING_SCANNER_TARGETS, SCANNER_TARGETS } from '../../../scanner-targets.ts';
 import { lesson } from './lesson.ts';
 
 const scan = resolve(import.meta.dirname, '../../../../web/scan');
@@ -95,13 +95,14 @@ describe('open-a-door', () => {
       expect(evaluate(alexStep, snap([row({ kind: 'undo' })])).ok).toBe(false);
     });
 
-    it('ticks the undo step on an undo row only', () => {
+    it('ticks the undo step on a check-in undone since the start', () => {
       expect(evaluate(undoStep, snap([row({})])).ok).toBe(false);
-      expect(evaluate(undoStep, snap([row({ kind: 'undo' })])).ok).toBe(true);
+      expect(evaluate(undoStep, snap([row({ undoneAt: NOW - 1 })])).ok).toBe(false);
+      expect(evaluate(undoStep, snap([row({ undoneAt: NOW + 20 })])).ok).toBe(true);
     });
 
     it('does not tick "again" after the undo without a second check-in', () => {
-      const undone = [row({ undoneAt: NOW + 20 }), row({ kind: 'undo', at: NOW + 20 })];
+      const undone = [row({ undoneAt: NOW + 20 })];
       expect(evaluate(againStep, snap(undone)).ok).toBe(false);
       expect(evaluate(againStep, snap([...undone, row({ at: NOW + 30 })])).ok).toBe(true);
     });

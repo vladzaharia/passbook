@@ -22,7 +22,13 @@ export const lesson = defineLesson({
   paths: ['design-the-scan-screen', 'run-a-door', 'set-up-a-lobby'],
   routes: ['/admin/scanning'],
   needs: {
-    caps: ['templates:author', 'templates:publish', 'passes:operate', 'scanning:manage', 'scanning:read'],
+    caps: [
+      'templates:author',
+      'templates:publish',
+      'passes:operate',
+      'scanning:manage',
+      'scanning:read',
+    ],
   },
   chapters: [
     {
@@ -70,7 +76,12 @@ export const lesson = defineLesson({
           body: c.result.undoBody,
           hint: c.result.undoHint,
           target: 'scan-strip-undo',
-          check: { entity: 'scan-result', where: { kind: 'undo', passId: alex }, since: 'at' },
+          // An undo marks the check-in it reverses: undone after the lesson began.
+          check: {
+            entity: 'scan-result',
+            where: { kind: 'check_in', passId: alex },
+            since: 'undoneAt',
+          },
         }),
         outside({
           kind: 'do',

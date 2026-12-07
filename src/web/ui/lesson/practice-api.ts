@@ -8,8 +8,10 @@ import { api } from '../../lib/api.ts';
 const BASE = '/api/v1/practice';
 const at = (path: string, orgId: string) => `${BASE}${path}?orgId=${encodeURIComponent(orgId)}`;
 
-/** The kit pieces a chapter needs, as `{ key: id }`. At most 12 per call, so a long list goes in parts. */
-export async function makeKit(
+/** One kit call at a time: two chapters, or a remounted panel, naming one piece must not build it twice. */
+let kitQueue: Promise<unknown> = Promise.resolve();
+
+async function postKit(
   orgId: string,
   lessonId: string,
   pieces: readonly string[],
@@ -23,6 +25,18 @@ export async function makeKit(
     for (const [key, v] of Object.entries(res.pieces)) out[key] = v.id;
   }
   return out;
+}
+
+/** The kit pieces a chapter needs, as `{ key: id }`. At most 12 per call, so a long list goes in parts. */
+export function makeKit(
+  orgId: string,
+  lessonId: string,
+  pieces: readonly string[],
+): Promise<Record<string, string>> {
+  const made = kitQueue.then(() => postKit(orgId, lessonId, pieces));
+  // The caller sees this call's failure; the next call starts regardless.
+  kitQueue = made.catch(() => undefined);
+  return made;
 }
 
 export const markMade = (orgId: string, lessonId: string, kind: string, id: string) =>
