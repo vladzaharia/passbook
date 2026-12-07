@@ -229,6 +229,12 @@ describe('brightness in the policy', () => {
     });
   });
 
+  it('gives the backlight to the page exactly on the locking types', () => {
+    for (const [type, profile] of Object.entries(DEVICE_MODE_PROFILES)) {
+      expect(profile.brightness === 'page', type).toBe(profile.lock === 'enter');
+    }
+  });
+
   it('refuses brightness for a profile that leaves the backlight to the system', () => {
     const profile = { ...DEVICE_MODE_PROFILES.kiosk, brightness: 'system' as const };
     expect(isOpAllowed(profile, { op: 'brightness' })).toBe(false);

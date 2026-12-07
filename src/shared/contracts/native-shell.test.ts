@@ -203,11 +203,8 @@ describe('brightness is additive', () => {
 });
 
 describe('feature list cap', () => {
-  /** What Android advertises today, with the new one: the worst case a page has to read. */
-  const android = [
-    'shell',
-    'nativeSignIn',
-    'lockTask',
+  /** Android's names outside `NATIVE_SHELL_FEATURES` (tag, reader and display bridges). */
+  const androidOnly = [
     'nfcReaders',
     'readerHold',
     'tagBlankLift',
@@ -217,19 +214,17 @@ describe('feature list cap', () => {
     'tagWriteRecord',
     'scanAck',
     'scanSettle',
-    'insets',
     'displays',
-    'crashReports',
-    'deviceMode',
-    'power',
-    'brightness',
   ];
+  /** The worst case a page has to read: every shell feature plus those. */
+  const android = [...NATIVE_SHELL_FEATURES, ...androidOnly];
 
   it('holds the cap at 32, past the 17 names Android already lists', () => {
     expect(MAX_BRIDGE_FEATURES).toBe(32);
     expect(android.length).toBeGreaterThan(16);
     expect(BridgeFeaturesSchema.safeParse(android).success).toBe(true);
-    expect(android.length + NATIVE_SHELL_FEATURES.length).toBeLessThanOrEqual(MAX_BRIDGE_FEATURES);
+    expect(android.length).toBeLessThanOrEqual(MAX_BRIDGE_FEATURES);
+    expect(new Set(android).size).toBe(android.length);
   });
 
   it('refuses a list one past the cap and a name past the length limit', () => {

@@ -1,4 +1,4 @@
-import type { BrightnessMode } from '../contracts/screen-brightness.ts';
+import { BRIGHTNESS_ERRORS, type BrightnessMode } from '../contracts/screen-brightness.ts';
 import type { BrightnessState } from '../screen-brightness.ts';
 
 /** Console labels for the screen brightness settings (`contracts/screen-brightness.ts`). Short and plain. */
@@ -19,10 +19,7 @@ export const BRIGHTNESS_COPY = {
   sleepFrom: 'From',
   sleepTo: 'To',
   sleepDays: 'Days',
-  errors: {
-    idleAboveReady: 'Idle cannot be brighter than ready.',
-    sleepSameTime: 'Start and end need different times.',
-  },
+  errors: BRIGHTNESS_ERRORS,
 } as const;
 
 /** Where each automatic state sits, for a summary line. A verdict is always full in Auto. */
