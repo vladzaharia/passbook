@@ -76,9 +76,16 @@ describe('tags a device keyed, on revoke and replace', () => {
     const fresh = await create();
     const mint = await consoleCall('POST', `/${fresh.body.id}/pairing`, { replaces: old }, admin());
     expect(mint.status).toBe(200);
-    const code = ((await mint.json()) as { code: string }).code;
+    const minted = (await mint.json()) as { code: string; keyedTags?: number };
+    expect(minted.keyedTags).toBe(1);
+    const code = minted.code;
     const paired = await pairCall('', code);
     expect(paired.status, await paired.clone().text()).toBe(200);
     expect((await detailOf('scanner.replaced', old)).keyedTags).toBe(1);
+  });
+
+  it('a plain pairing code carries no count', async () => {
+    const fresh = await create();
+    expect(fresh.body.pairing?.keyedTags).toBeUndefined();
   });
 });

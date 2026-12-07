@@ -105,3 +105,23 @@ describe('a station key on a page keying keyset', () => {
     expect(res.status, await res.clone().text()).toBe(201);
   });
 });
+
+describe('a child of a station key bound to a page keying keyset', () => {
+  it('is refused', async () => {
+    const plain = await sunKeyset({ env: h.env, fx: f(), clock: h.clock }, org.id);
+    const page = await sunKeyset({ env: h.env, fx: f(), clock: h.clock }, org.id, {
+      perTag: true,
+      pageKeying: true,
+    });
+    const parent = await unboundStation(plain.id);
+    await run(h.env.DB, 'INSERT INTO api_key_keysets (key_id, keyset_id) VALUES (?, ?)', [
+      parent.id,
+      page.id,
+    ]);
+    const authority = { kind: 'api_key', keyId: parent.id } as ApiKeyAuthority;
+    const input = { scopes: ['nfc:program'], roles: [], keysetId: page.id } as never;
+    await expect(
+      assertStationKeyset(createServiceContext(h.env), authority, input, 'live', org.id),
+    ).rejects.toMatchObject({ code: 'API_KEY_KEYSET_PAGE_KEYING' });
+  });
+});
