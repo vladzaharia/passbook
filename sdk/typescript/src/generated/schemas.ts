@@ -23619,6 +23619,31 @@ export type ScansRetrieveIdentifyResponse = {
   usedScanId: string | null;
 };
 
+export type ScansNotesCreateParams = {
+  body: string;
+  idempotencyKey: string;
+};
+
+export type ScansNotesCreateResponse = {
+  id: string;
+  at: number;
+  body: string;
+  by: string;
+  own: boolean;
+  edited: boolean;
+};
+
+export type ScansNotesListResponse = {
+  items: Array<{
+    id: string;
+    at: number;
+    body: string;
+    by: string;
+    own: boolean;
+    edited: boolean;
+  }>;
+};
+
 export type ScansUndoParams = {
   idempotencyKey: string;
 };

@@ -140,6 +140,18 @@ async function project(
         templateId: snapshot.templateId,
         generation: snapshot.credentialGeneration,
         limit: PASS_NOTE_CAP,
+        also: rest.flatMap((ev) => {
+          const pass = ev.evaluatedSnapshot?.pass;
+          return pass
+            ? [
+                {
+                  passId: pass.id,
+                  templateId: pass.templateId,
+                  generation: pass.credentialGeneration,
+                },
+              ]
+            : [];
+        }),
       },
     );
     if (!read.authorized) throw await staleScanRead(ctx, actor);

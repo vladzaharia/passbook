@@ -2991,7 +2991,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"platform.invitations.list", "GET", "/api/v1/platform/invitations", false,
-		"", `{"items":[{"id":"x","email":"x","name":"x","groups":["x"],"developer":false,"support":false,"personal":false,"platformAdmin":false,"org":{"mode":"existing","id":"x","name":"x","roles":["org_admin"],"staff":false},"orgs":[{"mode":"existing","id":"x","name":"x","roles":["org_admin"],"staff":false}],"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}],"nextCursor":null}`,
+		"", `{"items":[{"id":"x","email":"x","name":"x","groups":["x"],"developer":false,"support":false,"personal":false,"platformAdmin":false,"org":{"mode":"existing","id":"x","name":"x","roles":["org_admin"]},"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Invitations.List(ctx, nil).All(ctx)
 		},
@@ -3897,10 +3897,21 @@ var generatedOps = []opCase{
 		},
 	},
 	{
-		"scans.retrieveIdentify", "GET", "/api/v1/scans/identifies/id1", false,
-		"", `{"id":"x","at":0,"kind":"identify","outcome":"identified","reason":"not_found","via":"scan","method":"camera","passId":"x","templateId":"x","scannerId":"x","scannerName":"x","usedScanId":"x","passTitle":"x","templateName":"x","staffId":"x","staffName":"x","apiKeyId":"x","helpRequestId":"x"}`,
+		"scans.notes.list", "GET", "/api/v1/scans/passes/id1/notes", false,
+		"", `{"items":[{"id":"x","at":0,"body":"x","by":"x","own":false,"edited":false}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Scans.RetrieveIdentify(ctx, "id1")
+			return c.Scans.Notes.List(ctx, "id1")
+		},
+	},
+	{
+		"scans.notes.create", "POST", "/api/v1/scans/passes/id1/notes", false,
+		`{"body":"x","idempotencyKey":"x"}`, `{"id":"x","at":0,"body":"x","by":"x","own":false,"edited":false}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ScansNotesCreateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Scans.Notes.Create(ctx, "id1", &b)
 		},
 	},
 	{

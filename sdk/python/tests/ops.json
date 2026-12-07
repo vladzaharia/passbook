@@ -16687,20 +16687,8 @@
       "name": "x",
       "roles": [
        "org_admin"
-      ],
-      "staff": false
+      ]
      },
-     "orgs": [
-      {
-       "mode": "existing",
-       "id": "x",
-       "name": "x",
-       "roles": [
-        "org_admin"
-       ],
-       "staff": false
-      }
-     ],
      "state": "pending",
      "createdAt": 0,
      "expiresAt": 0,
@@ -22215,15 +22203,15 @@
   }
  },
  {
-  "id": "scans.getScansIdentifiesById",
-  "call": "scans.retrieve_identify",
+  "id": "scans.getScansPassesByPassIdNotes",
+  "call": "scans.notes.list",
   "published": true,
   "http": "GET",
-  "path": "/api/v1/scans/identifies/{id}",
+  "path": "/api/v1/scans/passes/{passId}/notes",
   "pathParams": [
    {
-    "name": "id",
-    "py": "id",
+    "name": "passId",
+    "py": "pass_id",
     "integer": false
    }
   ],
@@ -22233,24 +22221,47 @@
   "raw": false,
   "cursor": null,
   "result": {
+   "items": [
+    {
+     "id": "x",
+     "at": 0,
+     "body": "x",
+     "by": "x",
+     "own": false,
+     "edited": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "scans.postScansPassesByPassIdNotes",
+  "call": "scans.notes.create",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scans/passes/{passId}/notes",
+  "pathParams": [
+   {
+    "name": "passId",
+    "py": "pass_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "body": "x",
+   "idempotencyKey": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
    "id": "x",
    "at": 0,
-   "kind": "identify",
-   "outcome": "identified",
-   "reason": "not_found",
-   "via": "scan",
-   "method": "camera",
-   "passId": "x",
-   "templateId": "x",
-   "scannerId": "x",
-   "scannerName": "x",
-   "usedScanId": "x",
-   "passTitle": "x",
-   "templateName": "x",
-   "staffId": "x",
-   "staffName": "x",
-   "apiKeyId": "x",
-   "helpRequestId": "x"
+   "body": "x",
+   "by": "x",
+   "own": false,
+   "edited": false
   }
  },
  {
