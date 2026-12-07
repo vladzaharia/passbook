@@ -28,6 +28,7 @@ export interface NativeReadersDeps {
   /** A card that reads can not be given to a write or program flow: it gets the session instead. */
   armedCard?(reader: string, intent: 'write' | 'program', card: CardSession): void;
   onReaders?(readers: ReaderState[]): void;
+  /** Every attached reader hears every reader error: filter by your own op id. */
   onError?(e: { id?: string; reader?: string; code: ReaderErrorCode }): void;
   onFound?(e: { id: string; handle: string; name: string }): void;
   onPaired?(e: { id: string; reader: ReaderState }): void;

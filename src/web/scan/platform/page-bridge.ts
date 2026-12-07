@@ -195,15 +195,10 @@ function create(initial: NativeBridge, initialTimer?: (fn: () => void, ms: numbe
   /** A new connection to the app (bfcache restore, or another native object): the readers start over on it. */
   function reconnect(next: NativeBridge) {
     if (live) {
-      // Via the registry: the old native gets `level: null`, and the shell re-registers below.
+      // Via the registry: the old native gets `level: null`, teardown ends the readers, and the shell re-registers below.
       suspending = true;
       unregister();
       suspending = false;
-    }
-    if (live) {
-      for (const r of [...readers].reverse()) r.end(r === readers.at(-1));
-      shell.clear();
-      if (native.onmessage === onMessage) native.onmessage = null;
     }
     shell.setFeatures([]);
     if (suspended) unregister = registerPageShell(shell, teardown);
