@@ -25,7 +25,7 @@ import { deepFreeze } from './freeze.ts';
 import { requireOfflineQueue } from './offline-policy.ts';
 import { sealOpener } from './offline-seal.ts';
 import { bare, unknownOutcome } from './outcome.ts';
-import { markScanOffline } from './repo-act-claim.ts';
+import { markScanOffline, markScanOfflineIdentify } from './repo-act-claim.ts';
 import { contactFloorOf } from './repo-device.ts';
 import { offlineReadOf, recordOfflineRead, rosterAtOf, sessionChanges } from './repo-roster.ts';
 import { scanByKey } from './repo-scans.ts';
@@ -251,6 +251,13 @@ export async function syncBatch(
           { id: scanId, orgId: actor.orgId, mode: actor.mode },
           door,
         );
+      // The read came from a Look up record; the identify row stayed on the device, so the scan says so.
+      if (scanId && item.origin === 'identify' && !resent)
+        await markScanOfflineIdentify(ctx.env.DB, {
+          id: scanId,
+          orgId: actor.orgId,
+          mode: actor.mode,
+        });
     }
     if (late && !resent)
       ctx.log.info('scan.batch.read_before_contact', {

@@ -51,3 +51,17 @@ export const markScanOffline = (
     "UPDATE scans SET offline = ? WHERE id = ? AND org_id = ? AND mode = ? AND state = 'done' AND offline = 0",
     [door === 'unverified' ? 2 : 1, scan.id, scan.orgId, scan.mode],
   );
+
+/** What `scans.identify_id` holds for a read queued offline: no ledger row exists to name. */
+const OFFLINE_IDENTIFY = 'offline';
+
+/** An offline read from a Look up record: the scan it made says so; the door had no row to name. */
+export const markScanOfflineIdentify = (
+  db: D1Database,
+  scan: { id: string; orgId: string; mode: string },
+) =>
+  run(
+    db,
+    "UPDATE scans SET identify_id = ? WHERE id = ? AND org_id = ? AND mode = ? AND state = 'done' AND identify_id IS NULL",
+    [OFFLINE_IDENTIFY, scan.id, scan.orgId, scan.mode],
+  );

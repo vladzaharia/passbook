@@ -1,5 +1,6 @@
 import type { IdentifyOutcome, IdentifyVia } from '../../../shared/contracts/scan-identify.ts';
 import { SCAN_IDENTIFY_COPY } from '../../../shared/copy/scan-identify.ts';
+import type { RollingChannel } from '../../../shared/rolling-code.ts';
 import { lt } from '../../platform/authority-expr.ts';
 import { classifyD1Error, first } from '../../platform/db.ts';
 import { ConflictError } from '../../platform/errors.ts';
@@ -18,6 +19,7 @@ export interface IdentifyLedgerRow {
   method: string | null;
   via: IdentifyVia;
   rollingStep: number | null;
+  rollingChannel: RollingChannel | null;
   notesShown: number;
   recentShown: number;
   idempotencyKey: string;
@@ -88,6 +90,7 @@ export async function recordIdentify(
     'method',
     'via',
     'rolling_step',
+    'rolling_channel',
     'notes_shown',
     'recent_shown',
     'idempotency_key',
@@ -108,6 +111,7 @@ export async function recordIdentify(
     row.method,
     row.via,
     row.rollingStep,
+    row.rollingChannel,
     row.notesShown,
     row.recentShown,
     row.idempotencyKey,
@@ -132,3 +136,35 @@ export async function recordIdentify(
   }
   return { id: row.id, at: row.at };
 }
+
+export interface OriginRow {
+  id: string;
+  pass_id: string | null;
+  outcome: string;
+  at: number;
+  actor_key: string;
+  used_scan_id: string | null;
+  rolling_step: number | null;
+  rolling_channel: RollingChannel | null;
+  handle_ref: string | null;
+  own: number;
+}
+
+/**
+ * The ledger row an act names, in one read. `own` marks a row this very key already used, so a retry of a
+ * finished check-in still replays its first answer.
+ */
+export const readOriginRow = (
+  db: D1Database,
+  actor: ScanActor,
+  idempotencyKey: string,
+  identifyId: string,
+) =>
+  first<OriginRow>(
+    db,
+    `SELECT i.id, i.pass_id, i.outcome, i.at, i.actor_key, i.used_scan_id, i.rolling_step, i.rolling_channel,
+       (SELECT r.handle_ref FROM pass_rolling r WHERE r.pass_id = i.pass_id AND r.org_id = i.org_id AND r.mode = i.mode) AS handle_ref,
+       EXISTS (SELECT 1 FROM scans s WHERE s.id = i.used_scan_id AND s.actor_key = ? AND s.idempotency_key = ?) AS own
+     FROM scan_identifies i WHERE i.id = ? AND i.org_id = ? AND i.mode = ?`,
+    [actor.actorKey, idempotencyKey, identifyId, actor.orgId, actor.mode],
+  );

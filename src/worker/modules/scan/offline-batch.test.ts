@@ -39,6 +39,25 @@ describe('syncing queued reads', () => {
     });
   });
 
+  it('stamps a read queued from a Look up record, and leaves a plain one unstamped', async () => {
+    const { tpl, headers } = await door();
+    const [a, b] = [await kit.scanPass(tpl), await kit.scanPass(tpl)];
+    const roster = await rosterOf(headers);
+    const res = await batch(
+      headers,
+      [
+        item(a.scanCode ?? '', { door: 'listed', origin: 'identify' }),
+        item(b.scanCode ?? '', { door: 'listed' }),
+      ],
+      roster,
+    );
+    const items = (await batchOf(res)).items;
+    const stamp = (i: number) =>
+      rowsOf('SELECT identify_id FROM scans WHERE id = ?', [items[i]?.outcome.scanId ?? '']);
+    expect(await stamp(0)).toEqual([{ identify_id: 'offline' }]);
+    expect(await stamp(1)).toEqual([{ identify_id: null }]);
+  });
+
   it('records a pass voided online after the door queued it as a conflict', async () => {
     const { tpl, headers } = await door();
     const pass = await kit.scanPass(tpl);
