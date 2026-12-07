@@ -2707,6 +2707,22 @@
       }
     },
     {
+      "name": "duplicate keys: the last value wins, as JSON.parse does",
+      "level": 1,
+      "input": "{\"status\":\"nope\",\"revision\":-5,\"status\":\"accepted\",\"revision\":1,\"revision\":4,\"sound\":false,\"sound\":true}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "sound": true
+      }
+    },
+    {
+      "name": "duplicate keys: a later invalid value fails the message",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"revision\":-1}",
+      "expected": null
+    },
+    {
       "name": "valid display passes at level 1",
       "level": 1,
       "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"display\":{\"preset\":\"greeting\",\"dwell\":{\"okMs\":3000},\"future\":1}}",
