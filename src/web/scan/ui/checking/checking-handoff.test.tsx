@@ -1,6 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CheckingHandoff } from './checking-handoff.tsx';
+import { CheckingHandoff, STAFF_FROM, STAFF_TO } from './checking-handoff.tsx';
 import { CheckingSlot, checkingGlyphOf } from './checking-slot.tsx';
 
 function frame(active: boolean) {
@@ -50,6 +51,39 @@ describe('the hand-off', () => {
     rerender(frame(false));
     act(() => void vi.advanceTimersByTime(200));
     expect(screen.queryByTestId('checking-ghost')).toBeNull();
+  });
+});
+
+describe('the hand-off selectors', () => {
+  it('defaults to the staff slot and result', () => {
+    const src = readFileSync('src/web/scan/ui/checking/checking-handoff.tsx', 'utf8');
+    expect(STAFF_FROM).toBe('.scan-checking-slot .chk-mark');
+    expect(STAFF_TO).toBe('[data-testid="scan-sheet"], .scan-result');
+    expect(src).toContain('from: fromSelector = STAFF_FROM');
+    expect(src).toContain('to: toSelector = STAFF_TO');
+  });
+  it('follows custom selectors', () => {
+    vi.useFakeTimers();
+    const animate = vi.fn(() => ({ addEventListener: vi.fn(), cancel: vi.fn() }));
+    Element.prototype.animate = animate as unknown as Element['animate'];
+    document.body.innerHTML = '';
+    const view = (active: boolean) => (
+      <>
+        <CheckingHandoff active={active} from=".mq-ticket .chk-mark" to=".mq-out" />
+        {active ? (
+          <div className="mq-ticket">
+            <span className="chk-mark" />
+          </div>
+        ) : (
+          <div className="mq-out" />
+        )}
+      </>
+    );
+    const { rerender } = render(view(true));
+    rerender(view(false));
+    expect(screen.getByTestId('checking-ghost')).toBeInTheDocument();
+    vi.useRealTimers();
+    delete (Element.prototype as { animate?: unknown }).animate;
   });
 });
 

@@ -17,6 +17,7 @@ export const MARQUEE_CASES = [
   'staff-pin-step',
   'staff-error',
   'reading',
+  'reading-long',
   'in',
   'out',
   'desk',
@@ -45,6 +46,7 @@ const FIXTURE: Record<
   'staff-pin-step': { tone: 'ready' },
   'staff-error': { tone: 'ready' },
   reading: { tone: 'checking' },
+  'reading-long': { tone: 'checking' },
   in: {
     tone: 'accepted',
     eyebrow: CUSTOMER_COPY.greet.replace('{name}', 'Priya'),
@@ -86,6 +88,12 @@ function extrasFromUrl(): MarqueeExtras {
 
 /** The gallery never drifts or dims: a frame is the same on every shot. */
 const frozenClock = { setTimeout: () => 0, clearTimeout: () => undefined };
+/** A frame's reading clock: 400 ms in shows "Checking pass", 2 s in shows "Still checking…". */
+const READING_NOW = 100_000;
+const readingClockFor = (scenario: MarqueeCase) => ({
+  since: READING_NOW - (scenario === 'reading-long' ? 2000 : 400),
+  now: () => READING_NOW,
+});
 const noop = () => undefined;
 
 function staffFor(scenario: MarqueeCase) {
@@ -146,6 +154,7 @@ export function MarqueeVisual({ params }: { params: URLSearchParams }) {
       {...FIXTURE[scenario]}
       rows={ROWS}
       replay={1}
+      readingClock={readingClockFor(scenario)}
       clock={frozenClock}
       brandName="Rain City Fit"
       logoUrl={null}
