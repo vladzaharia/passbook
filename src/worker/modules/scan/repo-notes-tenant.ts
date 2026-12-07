@@ -14,3 +14,12 @@ export function listPassNotes(
     [q.orgId, q.mode, q.passId, q.generation, q.limit],
   );
 }
+
+/** Whether the key is bound to terminals: a till's key, which section 8 keeps from writing notes. */
+export async function keyHasTerminals(db: D1Database, keyId: string): Promise<boolean> {
+  const row = await db
+    .prepare('SELECT 1 AS n FROM api_key_terminals WHERE key_id = ? LIMIT 1')
+    .bind(keyId)
+    .first();
+  return row !== null;
+}

@@ -9,7 +9,7 @@ import type { AuthContext } from '../../platform/auth.ts';
 import { grant } from '../../platform/authority.ts';
 import { exists } from '../../platform/authority-cond.ts';
 import { classifyD1Error } from '../../platform/db.ts';
-import { ConflictError, NotFoundError } from '../../platform/errors.ts';
+import { ConflictError, ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
@@ -17,8 +17,9 @@ import { tenantAuthorityOf } from '../passes/http.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { passIs } from './notes.ts';
+import { auditPassRead } from './repo-read-audit.ts';
 import { type NoteRow, noteById, noteByKey, underCap } from './repo-notes.ts';
-import { listPassNotes } from './repo-notes-tenant.ts';
+import { keyHasTerminals, listPassNotes } from './repo-notes-tenant.ts';
 
 type KeyAuth = Extract<AuthContext, { kind: 'api_key' }>;
 
@@ -53,6 +54,7 @@ export async function keyNotes(
   orgId: string,
   passId: string,
 ): Promise<PassNotes> {
+  await enforceRateLimit(ctx.env, 'RL_SCAN_LOOKUP', `note:key:read:${auth.keyId}`);
   const authority = await tenantAuthorityOf(ctx, auth, orgId, 'scanning:read');
   const pass = await passOfKey(ctx, orgId, authority.mode, passId);
   const rows = await listPassNotes(ctx.env.DB, {
@@ -62,6 +64,13 @@ export async function keyNotes(
     generation: pass.credentialGeneration,
     limit: PASS_NOTE_CAP,
   });
+  await auditPassRead(
+    ctx,
+    { orgId, actor: { type: 'api_key', id: auth.keyId } },
+    passId,
+    'scan.note.read',
+    rows.length,
+  );
   return { items: rows.map(keyNote) };
 }
 
@@ -74,6 +83,9 @@ export async function keyAddNote(
   input: z.infer<typeof PassNoteRequestSchema>,
 ): Promise<PassNote> {
   await enforceRateLimit(ctx.env, 'RL_SCAN_LOOKUP', `note:key:${auth.keyId}`);
+  // `scans:write` is the terminal scope, so only an org key (no terminals) passes, and only then as a desk-level caller.
+  if (await keyHasTerminals(ctx.env.DB, auth.keyId))
+    throw new ForbiddenError('A terminal key cannot add notes.', 'NOTE_ROLE');
   const authority = await tenantAuthorityOf(ctx, auth, orgId, 'passes:operate', { tillKey: true });
   const pass = await passOfKey(ctx, orgId, authority.mode, passId);
   const scope = { orgId, mode: authority.mode, passId, generation: pass.credentialGeneration };

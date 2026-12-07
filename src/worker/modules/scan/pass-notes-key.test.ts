@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { all } from '../../platform/db.ts';
+import { makeOrg, withoutTrigger } from '../../../../test/helpers/index.ts';
+import { all, run } from '../../platform/db.ts';
 import { key, ORIGIN, setupTillKit } from './guard-api-key-test-fixtures.ts';
 
 let t: Awaited<ReturnType<typeof setupTillKit>>;
@@ -69,5 +70,62 @@ describe('notes for API keys', () => {
     expect((await call(testKey.headers, test.id, note())).status).toBe(200);
     const liveKey = await t.mintKey({ scopes: ['scans:read'], terminals: [] });
     expect((await call(liveKey.headers, test.id)).status).toBe(404);
+  });
+
+  it('refuses a till key: its terminal scope never writes notes', async () => {
+    const pass = await t.kit.scanPass(t.templateId);
+    const till = await t.till({ scopes: ['scans:write'] });
+    expect((await call(till.headers, pass.id, note())).status).toBe(403);
+    expect((await call(till.apiKey.headers, pass.id, note())).status).toBe(403);
+  });
+
+  it('follows the api plan level', async () => {
+    const pass = await t.kit.scanPass(t.templateId);
+    const writer = await t.mintKey({ scopes: ['scans:write'], terminals: [] });
+    const reader = await t.mintKey({ scopes: ['scans:read'], terminals: [] });
+    await run(
+      t.kit.env.DB,
+      `INSERT INTO org_entitlement_overrides (org_id, key, value, updated_at) VALUES (?, 'api', '"off"', 1)`,
+      [t.kit.org.id],
+    );
+    try {
+      const refused = await call(writer.headers, pass.id, note());
+      expect(refused.status).toBe(403);
+      expect(await refused.json()).toMatchObject({ code: 'FEATURE_NOT_INCLUDED' });
+      expect((await call(reader.headers, pass.id)).status).toBe(403);
+    } finally {
+      await run(t.kit.env.DB, 'DELETE FROM org_entitlement_overrides WHERE org_id = ?', [
+        t.kit.org.id,
+      ]);
+    }
+    expect((await call(writer.headers, pass.id, note())).status).toBe(200);
+  });
+
+  it('answers 404 for another org pass, on read and write', async () => {
+    const pass = await t.kit.scanPass(t.templateId);
+    const other = await makeOrg(t.kit.fx);
+    await withoutTrigger(t.kit.env.DB, 'pass_credential_transfer_required', () =>
+      run(t.kit.env.DB, 'UPDATE passes SET org_id = ? WHERE id = ?', [other.id, pass.id]),
+    );
+    const writer = await t.mintKey({ scopes: ['scans:write'], terminals: [] });
+    const reader = await t.mintKey({ scopes: ['scans:read'], terminals: [] });
+    expect((await call(reader.headers, pass.id)).status).toBe(404);
+    expect((await call(writer.headers, pass.id, note())).status).toBe(404);
+  });
+
+  it('audits a read with ids only', async () => {
+    const pass = await t.kit.scanPass(t.templateId);
+    const writer = await t.mintKey({ scopes: ['scans:write'], terminals: [] });
+    const reader = await t.mintKey({ scopes: ['scans:read'], terminals: [] });
+    await call(writer.headers, pass.id, note('Door code 7731'));
+    await call(reader.headers, pass.id);
+    const rows = await all<{ actor_type: string; actor_id: string; detail: string }>(
+      t.kit.env.DB,
+      "SELECT actor_type, actor_id, detail FROM audit_log WHERE target_id = ? AND action = 'scan.note.read'",
+      [pass.id],
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ actor_type: 'api_key', actor_id: reader.id });
+    expect(rows[0]?.detail).not.toContain('7731');
   });
 });

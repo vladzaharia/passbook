@@ -299777,6 +299777,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOTE_CAP",
+          "NOTE_ROLE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",

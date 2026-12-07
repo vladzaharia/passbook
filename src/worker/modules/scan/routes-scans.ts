@@ -76,7 +76,7 @@ export function createScansRoutes(deps: { undo: ConsoleUndo }) {
   const routes = createRouter();
   const keyOrSession = requireTenantSessionOrApiKey('scans:read');
   const noteRead = requireTenantSessionOrApiKey(['scans:read']);
-  const noteWrite = requireTenantSessionOrApiKey(['scans:write'], { tillKey: true });
+  const noteWrite = requireTenantSessionOrApiKey(['scans:write']);
   routes.use(
     '*',
     declareKeyAccess(

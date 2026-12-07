@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { fakeRateLimiter } from '../../../../test/helpers/index.ts';
 import { all } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { getHolderPass } from '../holders/repo.ts';
@@ -64,6 +65,28 @@ describe('POST /scan/notes/sync', () => {
     };
     expect(again.items[0]?.note.id).toBe(first.items[0]?.note.id);
     expect(await noteCount(pass.id)).toBe(1);
+  });
+
+  it('charges per item and refuses the rest once the limit is spent', async () => {
+    const passes = [
+      await kit.scanPass(templateId),
+      await kit.scanPass(templateId),
+      await kit.scanPass(templateId),
+    ];
+    const { headers } = await desk();
+    const real = kit.env.RL_SCAN_LOOKUP;
+    kit.env.RL_SCAN_LOOKUP = fakeRateLimiter({ limit: 2 });
+    try {
+      const res = await sync(
+        headers,
+        passes.map((p) => item({ code: p.scanCode ?? '', method: 'camera' })),
+      );
+      expect(res.status).toBe(429);
+    } finally {
+      kit.env.RL_SCAN_LOOKUP = real;
+    }
+    expect(await noteCount(passes[2]?.id ?? '')).toBe(0);
+    expect(await noteCount(passes[0]?.id ?? '')).toBe(1);
   });
 
   it('drops a code that names no pass, and a static code of a rolling pass', async () => {

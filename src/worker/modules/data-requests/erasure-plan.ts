@@ -102,6 +102,7 @@ export const ERASURE_PLAN: Readonly<Record<string, ErasureClass>> = {
   'scan_events.match_input': 'not-holder',
   'scan_events.name': 'not-holder',
   'scan_events.note': 'not-holder',
+  'scan_identifies.input_hash': 'not-holder',
   'scan_identifies.notes_shown': 'not-holder',
   'scan_help_requests.coming_name': 'kept:the name of the staff member coming, not a holder',
   'scan_hosts.display_name': 'kept:a host label set by staff',

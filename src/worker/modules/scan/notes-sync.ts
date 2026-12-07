@@ -26,6 +26,8 @@ async function targetPass(
   item: PassNoteSyncItem,
 ): Promise<string | null> {
   if ('passId' in item.target) return item.target.passId;
+  // A spent limit throws out of the batch: the rest is refused with it, never answered saved or dropped.
+  await enforceRateLimit(ctx.env, 'RL_SCAN_LOOKUP', actor.actorKey);
   const ev = await resolveOutcome(ctx, actor, {
     idempotencyKey: ctx.ids.ordered(ctx.clock.now()),
     clientTs: ctx.clock.now(),
@@ -45,12 +47,12 @@ async function syncOne(
   const passId = await targetPass(ctx, actor, item);
   if (!passId) return drop('NOTE_TARGET');
   try {
-    // Only an earlier client time is trusted: a later one is clamped to now.
+    // Only a transfer (a holder change after the note was written) can make a queued note wrong, so only that is checked against the client's time; a later time is clamped to now.
     const since = Math.min(item.clientTs, ctx.clock.now());
     const pass = await passFor(ctx, actor, passId);
     if (await holderChangedSince(ctx.env.DB, actor.orgId, pass.id, since))
       return drop('NOTE_HOLDER_CHANGED');
-    const note = await addNote(ctx, actor, passId, { body: item.body, idempotencyKey: key }, false);
+    const note = await addNote(ctx, actor, passId, { body: item.body, idempotencyKey: key });
     return { status: 'saved', idempotencyKey: key, note };
   } catch (error) {
     const code = (error as { code?: string }).code;
@@ -69,10 +71,8 @@ export async function syncNotes(
   req: z.infer<typeof PassNoteSyncRequestSchema>,
 ): Promise<PassNoteSyncResult> {
   assertNoteDevice(actor);
-  const scanner = actor.scanner;
-  if (!scanner || !mayWriteNotes(actor, ctx.clock.now(), false))
+  if (!actor.scanner || !mayWriteNotes(actor, ctx.clock.now(), false))
     throw new ForbiddenError('Only Desk staff can add notes.', 'NOTE_ROLE');
-  await enforceRateLimit(ctx.env, 'RL_SCAN_LOOKUP', `note:${scanner.id}`);
   const items: Item[] = [];
   for (const item of req.items) items.push(await syncOne(ctx, actor, item));
   return { items };
