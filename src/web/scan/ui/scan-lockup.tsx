@@ -20,7 +20,7 @@ export function ScanLockup({ mono = false }: { mono?: boolean }) {
         surface={SURFACE_WORDS.scanner}
         mono={mono}
         stack
-        nameClassName={mono ? undefined : 'font-semibold text-fg-strong'}
+        nameClassName="font-semibold text-fg-strong"
       />
     </span>
   );
