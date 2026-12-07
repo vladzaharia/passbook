@@ -80,6 +80,7 @@ npx wrangler secret delete ROLLING_RESEED
   3. Reset the staff PINs on root 1.
 
   Evidence made under root 1 stays open to offline guessing of its inputs. Rekeying it is deferred (`docs/design/authority-epochs.md`, 7.2).
+- **Scan codes in a copy.** Each pass's scan code sits in a `pass_scan_code_seals` row, sealed with the KEK; the reseal moves the live rows to V2, but a database copy taken before it, with `KEK_V1`, opens every code in that copy. Rotate the codes of the affected passes with New code (`POST /api/v1/passes/{id}/new-code`; in the Console, the pass's New code action). The old code stops scanning and the pass is republished with the new one. There is no bulk form: it is one pass at a time, limited to 3 per pass per hour, and only for active passes. Start with the passes that are in use.
 - **Tokens outside the database.** The reseal skips console cursors (`sc1.`) and live attachments, which are sealed with the KEK and never stored. Ones sealed with V1 stay valid and forgeable until V1 is removed.
 - **NFC programming sessions.** It skips the session envelopes (`nfc_tag_programs.sess_*`), which expire within minutes.
 - **Copies outside the database.** It does not touch backups, exports or logs taken before it finished.
