@@ -49,6 +49,8 @@ export const ACCEPTED_CODES_REFUSAL = {
   codeNotAccepted: {
     headline: 'Code not accepted',
     sub: '{kind} not accepted here. Ask for another code.',
+    /** The read's kind is unknown: no marker to fill. */
+    subNoKind: 'This code is not accepted here. Ask for another code.',
   },
   /** A door that takes some tags but not this one (a Basic-only door shown a TrueTag). */
   tagNotTaken: "This door doesn't take this tag.",

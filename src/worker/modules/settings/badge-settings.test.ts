@@ -230,9 +230,9 @@ describe('scan.levels', () => {
     const a = await orgAdmin(false);
     expect((await put(a.stale, a.org.id, { 'scan.overrideFactor': 'dynamic' })).status).toBe(200);
     expect((await put(a.stale, a.org.id, { 'scan.overrideBudgetPerHour': 5 })).status).toBe(200);
-    expect((await put(a.stale, a.org.id, { 'scan.acceptedCodes': ['live', 'secure-nfc'] })).status).toBe(
-      200,
-    );
+    expect(
+      (await put(a.stale, a.org.id, { 'scan.acceptedCodes': ['live', 'secure-nfc'] })).status,
+    ).toBe(200);
     for (const values of [
       { 'scan.overrideFactor': 'any' },
       { 'scan.overrideBudgetPerHour': 30 },

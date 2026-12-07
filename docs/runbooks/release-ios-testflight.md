@@ -6,7 +6,7 @@ confirm: true
 
 Owner only. Agents never deploy (AGENTS.md); this starts a workflow that uploads to App Store Connect.
 
-Use to push a signed build to TestFlight. Dispatch `iOS TestFlight` from `main` with the marketing version. It runs `npm run check` and the E2E suite, archives with cloud-managed signing, checks the archive, uploads, waits for processing, sets What to Test and adds the build to the group. The build number is the run number plus an offset (`.N` on re-runs); a re-run after a completed upload skips the upload. Internal testers see the build after processing. External testers need Beta App Review.
+Use to push a signed build to TestFlight. Dispatch `iOS TestFlight` from `main` with the marketing version. It waits for a green `ci` run on the commit (up to 90 minutes), archives with cloud-managed signing, checks the archive, uploads, waits for processing, sets What to Test and adds the build to the group. The build number is the run number plus an offset (`.N` on re-runs); a re-run after a completed upload skips the upload. Internal testers see the build after processing. External testers need Beta App Review.
 
 ## Prerequisites
 

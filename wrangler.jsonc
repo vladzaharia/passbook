@@ -43,6 +43,7 @@
       "!/manifest.webmanifest",
       "!/og-image.png",
       "!/pass-tilt.js",
+      "!/rehearsal/*",
       "!/robots.txt",
       "!/templates/*",
       "!/theme-init.js",

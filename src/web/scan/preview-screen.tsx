@@ -93,6 +93,8 @@ export interface ScanPreviewScreenProps {
   approvedBy?: string;
   /** The input bar's left controls. */
   controls?: ReactNode;
+  /** The Call manager button and tab. */
+  callManager?: ReactNode;
   /** Rendered inside the scan store: sheets that read it. */
   children?: ReactNode;
 }
@@ -196,6 +198,7 @@ export function ScanPreviewScreen({
   approvedBy,
   look,
   controls,
+  callManager,
   thermal,
   children,
 }: ScanPreviewScreenProps) {
@@ -221,6 +224,7 @@ export function ScanPreviewScreen({
         look={look}
         controls={controls ?? <DefaultControls />}
         extras={<BarExtras canTorch />}
+        callManager={callManager}
         thermal={thermal}
         paneRecent={<RecentList onPick={() => undefined} />}
         {...(onRetract ? { onRetract } : {})}

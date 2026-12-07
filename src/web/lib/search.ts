@@ -96,7 +96,8 @@ export function usePlatformOrgOptions(enabled = true, term = '') {
     queryKey: ['orgs', 'list', 'picker', term],
     queryFn: ({ signal }) =>
       api.get('/api/v1/orgs', PlatformOrgListSchema, {
-        query: { limit: 200, q: term || undefined },
+        // Sandboxes are test-only: never offered, whatever the server default becomes.
+        query: { limit: 200, q: term || undefined, sandboxes: 'hide' },
         signal,
       }),
     enabled: enabled && isAdmin,

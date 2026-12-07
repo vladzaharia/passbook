@@ -5,8 +5,8 @@ import {
   type ScreenAcceptedPass,
   type ScreenInfo,
 } from '../../../shared/contracts/scan-screen.ts';
-import { kioskWaysOf } from '../../../shared/scan-screen-defaults.ts';
 import { PassStyleSchema } from '../../../shared/contracts/templates.ts';
+import { kioskWaysOf } from '../../../shared/scan-screen-defaults.ts';
 import { keyedDigest } from '../../platform/crypto.ts';
 import { entitledIn } from '../../platform/feature-guard.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';

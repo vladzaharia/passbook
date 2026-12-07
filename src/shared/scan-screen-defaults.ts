@@ -1,5 +1,5 @@
-import type { CustomerDisplaySettings } from './contracts/scan-customer-display.ts';
 import type { NfcReaderStatus } from './contracts/nfc-reader.ts';
+import type { CustomerDisplaySettings } from './contracts/scan-customer-display.ts';
 import type { ReportedHardware } from './contracts/scan-hardware.ts';
 import { SCREEN_WAYS, type ScreenWay } from './contracts/scan-screen.ts';
 

@@ -28,6 +28,7 @@ const SCREEN_REACHABLE = [
   'POST /help/x/release',
   'POST /help/x/resolve',
   'POST /help/x/cancel',
+  'POST /help/x/notes',
   'GET /kiosk/config',
   'POST /kiosk/heartbeat',
   'POST /kiosk/handoff/x/revoke',
