@@ -13,6 +13,8 @@ export const KEY_ICON: Partial<Record<EntitlementKey, string>> = {
   'wallet.google': 'google-wallet',
   'wallet.samsung': 'samsung-wallet',
   print: 'paper-tickets-and-print-sheets',
+  'passes.rolling': 'live-code-door',
+  'ai.credits': 'ask-buddy',
   nfc: 'nfc-tags-cards-fobs-stickers-wristbands',
   'nfc.lending': 'lent-tags-with-a-return-time',
   'nfc.wallet': 'tap-with-the-phone-s-wallet',
