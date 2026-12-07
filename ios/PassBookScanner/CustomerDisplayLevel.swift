@@ -1,3 +1,4 @@
+import JavaScriptCore
 import Foundation
 
 /// The customer display bridge's wire level (src/shared/contracts/customer-display-bridge.ts and scan-customer.ts).
@@ -17,8 +18,22 @@ enum CustomerDisplayLevel {
     /// The level in a page's hello (`DisplayPageHelloSchema`): an integer 1 to 9, else absent. Unknown keys are ignored.
     static func level(fromHello json: String) -> Int? {
         guard json.utf8.count <= maxHelloBytes,
-              let object = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any] else { return nil }
+              let object = parseObject(json) else { return nil }
         return integer(object["level"]).flatMap { (1...9).contains($0) ? $0 : nil }
+    }
+
+    nonisolated(unsafe) private static let jsParser = JSContext()
+    private static let jsParserLock = NSLock()
+
+    /// A JSON object as `JSON.parse` reads it: the last of a repeated key wins, which `JSONSerialization` does not do.
+    /// The text goes through `JSON.parse` and `JSON.stringify` in JavaScriptCore, then the usual parser.
+    static func parseObject(_ json: String) -> [String: Any]? {
+        jsParserLock.lock()
+        defer { jsParserLock.unlock() }
+        guard let context = jsParser,
+              let normalize = context.evaluateScript("(s) => { try { const v = JSON.parse(s); return v !== null && typeof v === 'object' && !Array.isArray(v) ? JSON.stringify(v) : null; } catch (e) { return null; } }"),
+              let text = normalize.call(withArguments: [json]), text.isString else { return nil }
+        return (try? JSONSerialization.jsonObject(with: Data(text.toString().utf8))) as? [String: Any]
     }
 
     /// What a page at `level` (nil: 1) gets for `raw`, or nil when the message is dropped (`downgradeDisplayMessage`):
@@ -27,7 +42,7 @@ enum CustomerDisplayLevel {
     /// valid view (`ScanCustomerViewSchema`) is removed. Other keys stay.
     static func message(_ raw: String, level: Int?) -> String? {
         guard raw.utf8.count <= maxBytes,
-              var object = try? JSONSerialization.jsonObject(with: Data(raw.utf8)) as? [String: Any],
+              var object = parseObject(raw),
               let status = object["status"] as? String, statuses.contains(status),
               let revision = integer(object["revision"]), revision >= 0,
               validBranding(object["branding"]),
@@ -216,9 +231,9 @@ enum CustomerDisplayLevel {
     }
 
     /// `String.prototype.trim`: WhiteSpace and LineTerminator, so U+FEFF goes and U+0085 stays.
-    private static let jsWhitespace: Set<UInt32> = [
+    private static let jsWhitespace: Set<UInt32> = Set([
         0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x20, 0xa0, 0x1680, 0x2028, 0x2029, 0x202f, 0x205f, 0x3000, 0xfeff
-    ].union(0x2000...0x200a)
+    ] as [UInt32] + Array(0x2000...0x200a))
 
     static func jsTrim(_ string: String) -> String {
         var scalars = Substring(string).unicodeScalars

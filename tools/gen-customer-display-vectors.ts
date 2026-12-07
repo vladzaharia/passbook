@@ -302,6 +302,16 @@ add('lane of 11 decomposed letters is over 10 and removes the view', 1, withLane
 add('lane of only U+FEFF is trimmed away and removes the view', 1, withLane('\uFEFF'));
 add('lane of U+0085 is a control and removes the view', 1, withLane('\u0085'));
 
+add(
+  'duplicate keys: the last value wins, as JSON.parse does',
+  1,
+  '{"status":"nope","revision":-5,"status":"accepted","revision":1,"revision":4,"sound":false,"sound":true}',
+);
+add(
+  'duplicate keys: a later invalid value fails the message',
+  1,
+  '{"status":"accepted","revision":4,"revision":-1}',
+);
 const display = { preset: 'greeting', dwell: { okMs: 3000 }, future: 1 };
 add('valid display passes at level 1', 1, { ...status, display });
 add('display with unreadable fields passes at level 1', 1, {
