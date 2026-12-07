@@ -12,6 +12,7 @@ import {
   MARKETING_FORBIDDEN,
   SCAN_BUDGET_BYTES,
   SCAN_FORBIDDEN,
+  scanLazyErrors,
   toolAssets,
   WB_BENCH_BUDGET_BYTES,
   WB_DESIGN_BUDGET_BYTES,
@@ -293,5 +294,17 @@ describe('check-bundle', () => {
     const files: Record<string, string> = { '/assets/index.js': `"${BRAND_MOTION_MARKER} has"` };
     const { errors } = checkBundle((url) => files[url] ?? '', html, 0);
     expect(errors).toEqual([`/assets/index.js contains ${BRAND_MOTION_MARKER}`]);
+  });
+
+  it('fails a scan lazy entry whose chunk is absent, and one carrying a forbidden marker', () => {
+    const read = (url: string) =>
+      url === '/assets/index.js' ? 'import("./kiosk-boot-ab12.js")' : 'ok';
+    const missing = scanLazyErrors(read, ['/assets/index.js'], 'customer-display');
+    expect(missing.count).toBe(0);
+    expect(missing.errors).toEqual(['scan customer-display: no chunk found, nothing checked']);
+    expect(scanLazyErrors(read, ['/assets/index.js'], 'kiosk-boot').errors).toEqual([]);
+    const dirty = (url: string) =>
+      url === '/assets/kiosk-boot-ab12.js' ? `x${SCAN_FORBIDDEN[0]}` : read(url);
+    expect(scanLazyErrors(dirty, ['/assets/index.js'], 'kiosk-boot').errors).toHaveLength(1);
   });
 });

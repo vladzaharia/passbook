@@ -263,6 +263,21 @@ export const MARKETING_FORBIDDEN = [
   '@tanstack',
 ] as const;
 
+/** A scan lazy entry's chunks must exist (a rename must not pass unchecked) and carry no SCAN_FORBIDDEN marker. */
+export function scanLazyErrors(
+  read: (url: string) => string,
+  initial: string[],
+  name: string,
+): { count: number; errors: string[] } {
+  const files = staticIslandAssets(read, initial, name);
+  const errors: string[] = [];
+  if (files.length === 0) errors.push(`scan ${name}: no chunk found, nothing checked`);
+  for (const url of files)
+    for (const marker of SCAN_FORBIDDEN)
+      if (read(url).includes(marker)) errors.push(`${url} (scan ${name}) contains ${marker}`);
+  return { count: files.length, errors };
+}
+
 export function initialAssets(html: string, stylesheets = false): string[] {
   const urls = [
     ...html.matchAll(/<script[^>]*type="module"[^>]*src="([^"]+)"/g),
@@ -419,15 +434,12 @@ if (import.meta.main) {
   const read = (url: string) => readFileSync(join(dist, url.replace(/^\//, '')), 'utf8');
   const scanInitial = initialAssets(readFileSync(join(dist, 'scan.html'), 'utf8'));
   for (const name of SCAN_LAZY_ENTRIES) {
-    const files = staticIslandAssets(read, scanInitial, name);
-    process.stdout.write(`scan ${name} (${files.length} files)\n`);
-    if (files.length === 0) process.stderr.write(`scan ${name}: no chunk found, nothing checked\n`);
-    for (const url of files)
-      for (const marker of SCAN_FORBIDDEN)
-        if (read(url).includes(marker)) {
-          process.stderr.write(`${url} (scan ${name}) contains ${marker}\n`);
-          failed = true;
-        }
+    const { count, errors } = scanLazyErrors(read, scanInitial, name);
+    process.stdout.write(`scan ${name} (${count} files)\n`);
+    if (errors.length > 0) {
+      process.stderr.write(`${errors.join('\n')}\n`);
+      failed = true;
+    }
   }
   const initial = initialAssets(readFileSync(join(dist, 'developers.html'), 'utf8'), true);
   const islands: {
