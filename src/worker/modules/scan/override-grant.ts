@@ -93,7 +93,7 @@ async function confirmRead(
       mode: actor.mode,
       actorKey: `scanner:${scannerId}`,
       burnAs: actor,
-      deviceRole: actor.scanner?.deviceRole,
+      deviceRole: actor.scanner?.deviceRole ?? null,
     },
     read,
     policyRead,

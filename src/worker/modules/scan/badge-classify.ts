@@ -23,7 +23,7 @@ export async function classifyBadgeCode(
       orgId: actor.orgId,
       mode: actor.mode,
       actorKey: `scanner:${actor.scanner?.id ?? ''}`,
-      deviceRole: actor.scanner?.deviceRole,
+      deviceRole: actor.scanner?.deviceRole ?? null,
     },
     { code, method },
     policy,

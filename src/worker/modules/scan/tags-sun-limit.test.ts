@@ -18,6 +18,7 @@ const device = () => ({
   mode: 'live' as const,
   actorKey: `k-${key()}`,
   scanner: null as { id: string } | null,
+  deviceRole: null,
 });
 const fail = async (who: ReturnType<typeof device>, times: number) => {
   for (let i = 0; i < times; i++) await noteSunFailure(f.kit.ctx, who, 'TAG_SUN_VERIFY');

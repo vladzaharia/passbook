@@ -241,6 +241,7 @@ describe('SUN failures', () => {
       mode: 'live' as const,
       actorKey: `k-${key()}`,
       scanner: null,
+      deviceRole: null,
     };
     await noteSunFailure(ctx, who, 'TAG_SUN_VERIFY');
     await noteSunFailure(ctx, who, 'TAG_SUN_KEYSET');
@@ -271,6 +272,7 @@ describe('SUN failures', () => {
       mode: 'live' as const,
       actorKey: `k-${key()}`,
       scanner: null,
+      deviceRole: null,
     };
     await noteSunFailure(ctx, who, 'TAG_SUN_UID_MISMATCH');
     expect(logs).toHaveLength(1);
