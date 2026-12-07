@@ -166,9 +166,13 @@ describe('brightness op', () => {
 
 describe('brightness is additive', () => {
   /** The shell as it was before G15: the same union without the new op. */
+  type ShellOp = (typeof NativeShellOpSchema.options)[number];
   const before = z.discriminatedUnion(
     'op',
-    NativeShellOpSchema.options.filter((o) => o.shape.op.value !== 'brightness') as never,
+    NativeShellOpSchema.options.filter((o) => o.shape.op.value !== 'brightness') as [
+      ShellOp,
+      ...ShellOp[],
+    ],
   );
   /** A shell reads each message, runs the ones it knows and ignores the rest. */
   const run = (stream: object[]) =>

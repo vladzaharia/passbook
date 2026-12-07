@@ -25,7 +25,7 @@ const at = (state: BrightnessState, now = NOON, zone = LA) => ({ state, now, zon
 const level = (
   state: BrightnessState,
   settings?: BrightnessSettings,
-  power?: BrightnessPower,
+  power?: BrightnessPower | null,
   now = NOON,
 ) => resolveBrightness(at(state, now), settings, power).level;
 
