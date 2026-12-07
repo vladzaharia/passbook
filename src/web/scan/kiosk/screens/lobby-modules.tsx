@@ -18,7 +18,7 @@ const pass = (p: ScreenAcceptedPass): AcceptedPass => ({
  * accepts (Accepted here), cut to the forms this device can still read. No `screen` (old server): device only.
  */
 export function lobbyScreen(
-  screen: Pick<ScreenInfo, 'media' | 'passes' | 'more'> | undefined,
+  screen: (Pick<ScreenInfo, 'media' | 'passes' | 'more'> & Partial<ScreenInfo>) | undefined,
   camera: boolean,
   nfc: boolean,
 ): {

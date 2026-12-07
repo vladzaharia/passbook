@@ -65,7 +65,7 @@ describe('KioskConfig.screen', () => {
       media: ['wallet', 'print'],
       ways: [],
       more: 0,
-      liveCodeMark: false,
+      marks: [],
     });
     expect(config.screen?.passes).toHaveLength(1);
   });

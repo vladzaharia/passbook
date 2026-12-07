@@ -194,7 +194,8 @@ const ALLOWED = new Set([
   'screen.more',
   'screen.ways',
   'screen.ways[]',
-  'screen.liveCodeMark',
+  'screen.marks',
+  'screen.marks[]',
 ]);
 
 function paths(value: unknown, prefix = ''): string[] {
