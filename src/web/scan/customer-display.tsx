@@ -132,6 +132,9 @@ export function CustomerDisplayPage() {
       note={view?.band.sub ?? undefined}
       nfc={cueNfc(display.screenInfo, false)}
       modules={screenModules(settings, display.screenInfo, look.edge)}
+      brightness={settings?.brightness}
+      deviceType="customer"
+      roleOverlay
       seal={sealOf(view, display.screenInfo)}
       howto={howtoOn(settings, display.screenInfo)}
       style={scanBrandStyle({ accent: display.branding?.accent ?? null, logo: null })}

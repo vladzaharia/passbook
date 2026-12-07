@@ -4,7 +4,7 @@ import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import type { ScanLiveRow } from '../../../shared/contracts/scan-setups.ts';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { CUSTOMER_COPY } from '../../../shared/copy/scan-customer.ts';
-import { isCustomerRole } from '../../../shared/scan-roles.ts';
+import { isCustomerRole, typeOf } from '../../../shared/scan-roles.ts';
 import { DEFAULT_TIME_ZONE } from '../../../shared/time-zone.ts';
 import { Button } from '../../ui/button.tsx';
 import { ScanOrgLogo, scanBrandLogoUrl, scanBrandStyle } from '../platform/scan-branding.tsx';
@@ -68,6 +68,7 @@ export function LiveScreen({
   api?: ScanApi;
 }) {
   const [paused, setPaused] = useState(false);
+  const [staffOpen, setStaffOpen] = useState(false);
   const { rows, places, drafts, welcome, connected, now, setNow } = useLiveFeed(
     session,
     refetch,
@@ -161,6 +162,9 @@ export function LiveScreen({
         eyebrow={view?.greet ?? undefined}
         note={view?.band.sub ?? (connected ? undefined : CUSTOMER_COPY.reconnecting)}
         paused={paused}
+        brightness={display?.brightness}
+        deviceType={session.scanner?.type ?? typeOf(session.scanner?.deviceRole, undefined)}
+        staffOpen={staffOpen}
         nfc={cueNfc(session.screenInfo, getNativeCapabilities()?.nfc?.available === true)}
         modules={screenModules(display, session.screenInfo, look.edge)}
         seal={sealOf(view, session.screenInfo)}
@@ -173,6 +177,7 @@ export function LiveScreen({
               paused={paused}
               online={connected}
               onPauseToggle={() => setPaused((p) => !p)}
+              onOpenChange={setStaffOpen}
             />
           ) : undefined
         }

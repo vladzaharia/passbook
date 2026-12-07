@@ -1,4 +1,11 @@
+import { useState } from 'react';
+import {
+  BRIGHTNESS_DEFAULTS,
+  type BrightnessSettingsRead,
+} from '../../../shared/contracts/screen-brightness.ts';
 import type { CustomerSub } from '../../../shared/copy/scan-customer.ts';
+import type { BrightnessState } from '../../../shared/screen-brightness.ts';
+import { DEFAULT_TIME_ZONE } from '../../../shared/time-zone.ts';
 import { SCREEN, type ScreenTone } from '../result/screen-look.ts';
 import type { LayerContent, PresetId } from './content.ts';
 import { usePreset } from './defaults.ts';
@@ -17,6 +24,8 @@ import './presets/presets.css';
 import './styles/styles.css';
 import { CheckingHandoff } from '../ui/checking/checking-handoff.tsx';
 import { ReadingClockContext, useReadSince } from './reading-clock.ts';
+import { SleepPage } from './sleep-page.tsx';
+import { useBrightness } from './use-brightness.ts';
 import { useHandoff } from './use-handoff.ts';
 
 /**
@@ -68,7 +77,40 @@ export interface MarqueeScreenProps extends MarqueeExtras {
   /** The screen itself has lost its live connection: the reading ticket asks for staff at once. */
   /** A gallery or test pins the reading clock instead of the screen's own. */
   readingClock?: { since: number; now: () => number } | undefined;
+  /** The customer display's `brightness` settings (G15); absent fields take the shared defaults. */
+  brightness?: BrightnessSettingsRead | undefined;
+  /** The device type, from the session. Only a type that owns its backlight (customer, monitor, kiosk) is dimmed. */
+  deviceType?: unknown;
+  /** The staff sheet is open or an act is running. */
+  staffOpen?: boolean | undefined;
+  /** A role page on a secondary display: the overlay only, never the shell. */
+  roleOverlay?: boolean | undefined;
+  /** Time seam for sleep hours. */
+  now?: (() => number) | undefined;
   style?: React.CSSProperties | undefined;
+}
+
+/** What the screen is doing, for the brightness table (highest priority first). */
+function brightnessState(
+  tone: ScreenTone,
+  paused: boolean,
+  staffOpen: boolean,
+  attract: boolean,
+): BrightnessState {
+  switch (tone) {
+    case 'accepted':
+    case 'checkedOut':
+    case 'rejected':
+    case 'failed':
+    case 'attention':
+    case 'undone':
+      return 'verdict';
+    default:
+  }
+  if (staffOpen || tone === 'checking' || tone === 'review') return 'active';
+  if (tone === 'offline') return 'offline';
+  if (paused) return 'paused';
+  return attract ? 'idle' : 'ready';
 }
 
 /**
@@ -83,6 +125,11 @@ export function MarqueeScreen({
   preset: chosen,
   readId,
   readingClock,
+  brightness,
+  deviceType,
+  staffOpen = false,
+  roleOverlay = false,
+  now,
   ...rest
 }: MarqueeScreenProps) {
   // A verdict style is drawn on the Validator, not on the size's preset, unless one was picked.
@@ -96,7 +143,19 @@ export function MarqueeScreen({
   const readClock = reading ? reading : null;
   const look = SCREEN[content.tone];
   const resting = content.paused || content.tone === 'ready';
-  const phase = useIdlePhase(resting && !content.paused, clock);
+  const [taps, setTaps] = useState(0);
+  const dwellMs = (brightness?.idleAfterMin ?? BRIGHTNESS_DEFAULTS.idleAfterMin) * 60_000;
+  const phase = useIdlePhase(resting && !content.paused, clock, dwellMs, taps);
+  const target = useBrightness({
+    state: brightnessState(content.tone, !!content.paused, staffOpen, phase === 'attract'),
+    deviceType,
+    settings: brightness,
+    zone: content.timeZone ?? DEFAULT_TIME_ZONE,
+    overlayOnly: roleOverlay,
+    clock,
+    ...(now ? { now } : {}),
+  });
+  const asleep = target?.state === 'sleep';
   const shift = useBurnIn(resting, clock);
   const vars = {
     ...style,
@@ -118,8 +177,9 @@ export function MarqueeScreen({
         from=".mq-ticket .chk-mark"
         to=".mq-layers > .layer:last-child"
       />
+      {asleep ? <SleepPage shift={shift} onWake={() => setTaps((n) => n + 1)} /> : null}
       <ReadingClockContext.Provider value={readClock}>
-        <div className="mq-layers">
+        <div className="mq-layers" {...(asleep ? { 'aria-hidden': true } : {})}>
           {handoff.old ? (
             <Layer
               key="old"

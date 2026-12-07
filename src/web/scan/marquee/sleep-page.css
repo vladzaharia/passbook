@@ -1,0 +1,23 @@
+.mq-sleep {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background: #000;
+  cursor: default;
+}
+.mq-sleep-seat {
+  width: min(28vmin, 220px);
+  aspect-ratio: 96 / 72;
+  transform: translate(var(--mq-dx, 0), var(--mq-dy, 0));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mq-sleep-seat {
+    transition: transform 2s var(--e-in, ease);
+  }
+}
+.mq-sleep-seat > svg {
+  width: 100%;
+  height: 100%;
+}

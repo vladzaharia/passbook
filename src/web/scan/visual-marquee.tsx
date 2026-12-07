@@ -124,6 +124,12 @@ const readingClockFor = (scenario: MarqueeCase) => ({
   now: () => READING_NOW,
 });
 const noop = () => undefined;
+/** `?bright=attract|sleep`: the dwell (one minute) elapses at once; sleep reads a clock inside the sleep hours. */
+const brightClock = {
+  setTimeout: (fn: () => void, ms: number) => (ms === 60_000 ? window.setTimeout(fn, 0) : 0),
+  clearTimeout: (h: unknown) => window.clearTimeout(h as number),
+};
+const BRIGHT_NOW = { attract: Date.UTC(2026, 11, 8, 18), sleep: Date.UTC(2026, 11, 8, 10) };
 
 function staffFor(scenario: MarqueeCase) {
   if (scenario === 'staff' || scenario === 'staff-error')
@@ -249,14 +255,28 @@ export function MarqueeVisual({ params }: { params: URLSearchParams }) {
   // The validity is one line: a sent `until` replaces the fixture's own note about it.
   const fixture =
     extras.until && scenario === 'in' ? { ...FIXTURE.in, note: undefined } : FIXTURE[scenario];
+  const bright = pick(params.get('bright'), ['attract', 'sleep'] as const);
+  const brightProps = bright
+    ? {
+        brightness: {
+          idleAfterMin: 1,
+          sleep: [{ days: [1, 2, 3, 4, 5, 6, 7], from: '22:00', to: '06:00' }],
+        },
+        deviceType: 'customer',
+        roleOverlay: true,
+        timeZone: 'America/Chicago',
+        now: () => BRIGHT_NOW[bright],
+      }
+    : {};
   return (
     <MarqueeScreen
       {...extras}
       {...fixture}
+      {...brightProps}
       rows={ROWS}
       replay={1}
       readingClock={readingClockFor(scenario)}
-      clock={scenario === 'idle-asleep' ? dwelledClock : frozenClock}
+      clock={bright ? brightClock : scenario === 'idle-asleep' ? dwelledClock : frozenClock}
       brandName="Rain City Fit"
       logoUrl={null}
       staff={staffFor(scenario)}
