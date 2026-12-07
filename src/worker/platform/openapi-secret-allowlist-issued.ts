@@ -212,9 +212,11 @@ export const ISSUED: readonly Allowed[] = [
       'passes.postPassesByIdStamps',
       'passes.putPassesByIdConnection',
       'passes.getPassesByIdPrints',
+      'me.getMePasses',
+      'me.getMePassesById',
     ],
     'short typed code for staff, derived on read from the stored key and never stored itself; it is the wallet pass code, not a login secret',
-    { at: ['', 'prints'] },
+    { at: ['', 'prints', 'items'] },
   ),
   once('notFoundCode', PRACTICE_KIT_OPS, 'a practice scan code no pass holds', { at: [''] }),
   // Not secrets: a scan code never leaves; the scanner hashes what it reads and compares.

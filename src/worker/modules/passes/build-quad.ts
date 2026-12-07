@@ -1,11 +1,10 @@
 import type { TemplateManifest } from '../../../passkit/types.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { quadText } from '../../../shared/quad-code.ts';
-import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { quadOf } from '../quad-codes/derive.ts';
 import { passQuadText } from '../quad-codes/pass-text.ts';
-import { staticQuadEligible } from '../quad-codes/repo.ts';
+import { passModeOf, staticQuadEligible } from '../quad-codes/repo.ts';
 import { planPassQuad } from '../quad-codes/service.ts';
 
 /** True when the manifest reads `{{pass.quadCode}}`. */
@@ -33,11 +32,7 @@ export async function quadTextForBuild(
 ): Promise<string | null> {
   if (!req.scanCode) return null;
   const pass = { id: req.passId, orgId: req.orgId };
-  const stored = await first<{ mode: Mode }>(
-    ctx.env.DB,
-    'SELECT mode FROM passes WHERE org_id = ? AND id = ?',
-    [req.orgId, req.passId],
-  );
+  const stored = await passModeOf(ctx.env.DB, req.orgId, req.passId);
   // A written pass that rolls or holds a guest code has no static code; a pass not yet written is the caller's word.
   if (stored && !(await staticQuadEligible(ctx.env.DB, req.orgId, req.passId))) return null;
   const live = await passQuadText(ctx, pass, req.scanCode);

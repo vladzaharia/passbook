@@ -281,3 +281,38 @@ export async function orgIds(db: D1Database): Promise<string[]> {
   const rows = await all<{ id: string }>(db, 'SELECT id FROM orgs ORDER BY id');
   return rows.map((r) => r.id);
 }
+
+export interface LivePassQuadRow {
+  gen: number;
+  salt: number;
+  key_version: number;
+  ref: string;
+  mode: Mode;
+}
+
+/** The live static row of a pass with the pass's mode; null when it has none. */
+export async function livePassQuadRow(
+  db: D1Database,
+  orgId: string,
+  passId: string,
+): Promise<LivePassQuadRow | null> {
+  return first<LivePassQuadRow>(
+    db,
+    `SELECT q.gen, q.salt, q.key_version, q.quad_ref AS ref, p.mode FROM pass_quad_codes q
+     JOIN passes p ON p.id = q.pass_id AND p.org_id = q.org_id
+     WHERE q.org_id = ? AND q.pass_id = ? AND q.source = 'pass' AND q.retired_at IS NULL`,
+    [orgId, passId],
+  );
+}
+
+/** The mode of a written pass; null when the pass is not written yet. */
+export async function passModeOf(
+  db: D1Database,
+  orgId: string,
+  passId: string,
+): Promise<{ mode: Mode } | null> {
+  return first<{ mode: Mode }>(db, 'SELECT mode FROM passes WHERE org_id = ? AND id = ?', [
+    orgId,
+    passId,
+  ]);
+}
