@@ -40,6 +40,60 @@ final class CustomerDisplayLevelTests: XCTestCase {
         }
     }
 
+    func testTheIconListEqualsTheVectors() throws {
+        let icons = try XCTUnwrap(try vectors()["icons"] as? [String])
+        XCTAssertGreaterThan(icons.count, 30)
+        XCTAssertEqual(Set(icons), CustomerDisplayLevel.icons)
+        XCTAssertEqual(icons.count, CustomerDisplayLevel.icons.count)
+    }
+
+    private func vector(_ name: String) throws -> (input: String, level: Int?, expected: Any) {
+        let cases = try XCTUnwrap(try vectors()["messages"] as? [[String: Any]])
+        let c = try XCTUnwrap(cases.first { $0["name"] as? String == name }, name)
+        return (try XCTUnwrap(c["input"] as? String), c["level"] as? Int, c["expected"] as Any)
+    }
+
+    func testAnIconOrShapeThatFailsRemovesTheViewAtLevel1() throws {
+        let cases = try XCTUnwrap(try vectors()["messages"] as? [[String: Any]])
+        let names = cases.compactMap { $0["name"] as? String }.filter { $0.hasSuffix("level 1 drops the view") }
+        XCTAssertGreaterThanOrEqual(names.count, 15)
+        for name in names {
+            let v = try vector(name)
+            let out = try XCTUnwrap(try object(CustomerDisplayLevel.message(v.input, level: v.level)), name)
+            XCTAssertNil(out["view"], name)
+            XCTAssertEqual(out["status"] as? String, "accepted", name)
+        }
+        let valid = try vector("valid chips, panel rows and lines pass at level 1")
+        XCTAssertNotNil(try object(CustomerDisplayLevel.message(valid.input, level: 1))?["view"])
+    }
+
+    func testAnUnknownScreenIsRemovedAtLevel1AndPassedAtLevel2() throws {
+        let one = try vector("unknown screen drops the view at level 1")
+        XCTAssertNil(try object(CustomerDisplayLevel.message(one.input, level: 1))?["view"])
+        let two = try vector("unknown screen passes through at level 2")
+        XCTAssertEqual(CustomerDisplayLevel.message(two.input, level: 2), two.input)
+    }
+
+    func testLiveCodeOnHoldPassesAtLevel2() throws {
+        let v = try vector("liveCode on hold passes through at level 2")
+        XCTAssertEqual(CustomerDisplayLevel.message(v.input, level: 2), v.input)
+        let down = try vector("liveCode on hold is an invalid view at level 1")
+        XCTAssertNil(try object(CustomerDisplayLevel.message(down.input, level: 1))?["view"])
+    }
+
+    func testANullViewIsKeptAtLevel1() throws {
+        let v = try vector("null view is idle")
+        let out = try XCTUnwrap(try object(CustomerDisplayLevel.message(v.input, level: 1)))
+        XCTAssertTrue(out["view"] is NSNull)
+    }
+
+    func testAHelloWithNoLevelIsLevel1() throws {
+        XCTAssertNil(CustomerDisplayLevel.level(fromHello: "{\"features\":[\"customerView\"]}"))
+        XCTAssertNil(CustomerDisplayLevel.level(fromHello: "{}"))
+        let v = try vector("ok, no level downgrades")
+        XCTAssertNil(try object(CustomerDisplayLevel.message(v.input, level: nil))?["level"])
+    }
+
     private let base: [String: Any] = [
         "v": 1, "ref": "r", "at": 1, "where": "Door", "band": ["headline": "Hi", "sub": NSNull()], "greet": NSNull(),
         "chips": [], "panel": NSNull(), "lines": [], "milestone": NSNull(), "test": false, "screen": "ok",

@@ -55,12 +55,12 @@ enum CustomerDisplayLevel {
     private static let baseKeys: Set<String> = ["v", "ref", "at", "where", "band", "greet", "chips", "panel", "lines", "milestone", "test", "figure", "welcome", "screen"]
 
     /// `ScanCustomerViewSchema`: strict keys, scalar limits and the screen matrix. Text lengths count UTF-16 units, as zod does.
-    /// The inside of `chips`, `panel` and `lines` items is checked only by shape (the icon names live in the passkit).
+    /// Chips, the panel with its rows and lines are checked to the strict schema, icons included (`icons`).
     static func validView(_ view: [String: Any]) -> Bool {
         guard Set(view.keys).isSubset(of: baseKeys.union(level2Keys)),
               integer(view["v"]) == 1, text(view["ref"], 1...64) != nil, let at = integer(view["at"]), at >= 0,
               text(view["where"], 0...40) != nil, let screen = view["screen"] as? String, screens.contains(screen),
-              validBand(view["band"]), nullableText(view["greet"], 24), validChips(view["chips"]), view["panel"] is NSNull || view["panel"] is [String: Any],
+              validBand(view["band"]), nullableText(view["greet"], 24), validChips(view["chips"]), validPanel(view["panel"]),
               validLines(view["lines"]), view["milestone"] is NSNull || ["count", "all_in", "reward"].contains(view["milestone"] as? String ?? ""),
               bool(view["test"]) != nil,
               view["figure"] == nil || text(view["figure"], 0...24) != nil,
@@ -93,16 +93,104 @@ enum CustomerDisplayLevel {
         return text(band["headline"], 0...40) != nil && nullableText(band["sub"], 40)
     }
 
+    /// `SCAN_ICONS` (src/passkit/template/scan-display/icons.ts); the vectors carry the list and a test compares it.
+    static let icons: Set<String> = [
+        "user", "users", "child", "accessible", "id-card", "crown", "star", "gem",
+        "award", "medal", "trophy", "sparkles", "ticket", "door-open", "armchair", "map-pin",
+        "mic", "music", "parking", "key", "cloakroom", "coffee", "utensils", "wine",
+        "cake", "vegetarian", "gluten-free", "gift", "stamp", "coins", "wallet", "card",
+        "percent", "tag", "dumbbell", "pool", "health", "info", "hand", "calendar",
+        "infinity", "clock", "plane"
+    ]
+    private static let tones: Set<String> = ["neutral", "teal", "violet", "gold"]
+    private static let kinds: Set<String> = ["membership", "loyalty", "balance", "ticket", "offer", "access", "details", "note", "custom"]
+
+    private static func icon(_ value: Any?, nullable: Bool = true) -> Bool {
+        if value is NSNull { return nullable }
+        return (value as? String).map(icons.contains) ?? false
+    }
+
+    private static func number(_ value: Any?) -> Bool {
+        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID() else { return false }
+        return number.doubleValue.isFinite
+    }
+
+    private static func tone(_ value: Any?, _ allowed: Set<String>) -> Bool {
+        (value as? String).map(allowed.contains) ?? false
+    }
+
     private static func validChips(_ value: Any?) -> Bool {
         guard let chips = value as? [Any] else { return false }
-        return chips.count <= 2 && chips.allSatisfy { $0 is [String: Any] }
+        return chips.count <= 2 && chips.allSatisfy(validChip)
+    }
+
+    /// `ScanChipSchema`.
+    private static func validChip(_ value: Any) -> Bool {
+        guard let chip = value as? [String: Any] else { return false }
+        return chip["id"] is String && text(chip["text"], 1...16) != nil && tone(chip["tone"], tones) && icon(chip["icon"])
+    }
+
+    /// `ScanDisplayPanelSchema`, or null.
+    private static func validPanel(_ value: Any?) -> Bool {
+        if value is NSNull { return true }
+        guard let panel = value as? [String: Any], panel["id"] is String, tone(panel["kind"], kinds),
+              nullableText(panel["title"], 24), icon(panel["icon"]), panel["tone"] is NSNull || tone(panel["tone"], tones),
+              let rows = panel["rows"] as? [Any], (1...6).contains(rows.count) else { return false }
+        return rows.allSatisfy { ($0 as? [String: Any]).map(validRow) ?? false }
+    }
+
+    /// `ScanDisplayRowSchema`, by `type`. Text limits count UTF-16 units, as zod does.
+    private static func validRow(_ row: [String: Any]) -> Bool {
+        guard row["id"] is String, let type = row["type"] as? String else { return false }
+        func items(_ range: ClosedRange<Int>, _ check: ([String: Any]) -> Bool) -> Bool {
+            guard let list = row["items"] as? [Any], range.contains(list.count) else { return false }
+            return list.allSatisfy { ($0 as? [String: Any]).map(check) ?? false }
+        }
+        switch type {
+        case "heading": return text(row["text"], 0...24) != nil && nullableText(row["detail"], 24)
+        case "field": return text(row["label"], 0...20) != nil && text(row["value"], 0...48) != nil && icon(row["icon"]) && bool(row["strong"]) != nil
+        case "big":
+            return nullableText(row["label"], 20) && text(row["value"], 0...12) != nil && nullableText(row["unit"], 12)
+                && (row["tone"] is NSNull || tone(row["tone"], tones))
+        case "columns":
+            guard tone(row["size"], ["big", "normal"]), bool(row["oneLine"]) != nil else { return false }
+            let big = row["size"] as? String == "big"
+            return items(2...4) { text($0["label"], 0...12) != nil && text($0["value"], 0...16) != nil && (!big || ($0["value"] as? String ?? "").unicodeScalars.count <= 8) }
+        case "progress":
+            guard number(row["value"]), let goal = integer(row["goal"]), (1...1000).contains(goal), row["before"] is NSNull || number(row["before"]),
+                  tone(row["style"], ["stamps", "bar"]), icon(row["icon"]), let rewards = integer(row["rewards"]), rewards >= 0 else { return false }
+            return text(row["caption"], 0...48) != nil
+        case "money":
+            guard nullableText(row["label"], 20), number(row["amount"]), text(row["text"], 0...16) != nil, bool(row["low"]) != nil,
+                  row["before"] is NSNull || number(row["before"]), row["change"] is NSNull || number(row["change"]),
+                  row["currency"] is NSNull || (row["currency"] as? String)?.range(of: "^[A-Z]{3}$", options: .regularExpression) != nil,
+                  let pending = row["pending"] as? [Any], pending.count <= 6 else { return false }
+            return pending.allSatisfy { $0 is String }
+        case "history":
+            guard row["empty"] is NSNull || row["empty"] is String else { return false }
+            return items(0...6) { item in
+                (item["at"] is NSNull || integer(item["at"]) != nil) && ["when", "amount", "where", "label"].allSatisfy { item[$0] is NSNull || item[$0] is String }
+                    && (item["delta"] is NSNull || number(item["delta"])) && bool(item["elsewhere"]) != nil
+            }
+        case "image":
+            return tone(row["source"], ["thumbnail", "strip"]) && (row["url"] is NSNull || row["url"] is String) && row["alt"] is String
+                && nullableText(row["title"], 32) && nullableText(row["detail"], 40)
+        case "chips": return items(1...4) { validChip($0) }
+        case "list":
+            return bool(row["pair"]) != nil && bool(row["oneLine"]) != nil && items(1...4) { item in
+                item["id"] is String && icon(item["icon"], nullable: false) && text(item["text"], 0...32) != nil && nullableText(item["detail"], 24)
+            }
+        case "note": return text(row["text"], 0...140) != nil && tone(row["tone"], ["neutral", "info", "attention"]) && icon(row["icon"])
+        case "divider": return true
+        default: return false
+        }
     }
 
     private static func validLines(_ value: Any?) -> Bool {
         guard let lines = value as? [Any], lines.count <= 2 else { return false }
         return lines.allSatisfy { line in
             guard let line = line as? [String: Any], Set(line.keys) == ["icon", "text"] else { return false }
-            return text(line["icon"], 1...64) != nil && text(line["text"], 0...40) != nil
+            return icon(line["icon"], nullable: false) && text(line["text"], 0...40) != nil
         }
     }
 
