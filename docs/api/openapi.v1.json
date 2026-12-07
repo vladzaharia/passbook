@@ -118838,7 +118838,8 @@
                     "enum": [
                       "oidc",
                       "magic_link",
-                      "breakglass"
+                      "breakglass",
+                      "org_sso"
                     ]
                   },
                   "default": []
@@ -118926,7 +118927,8 @@
               "enum": [
                 "oidc",
                 "magic_link",
-                "breakglass"
+                "breakglass",
+                "org_sso"
               ]
             }
           },
@@ -119017,7 +119019,8 @@
                   "enum": [
                     "oidc",
                     "magic_link",
-                    "breakglass"
+                    "breakglass",
+                    "org_sso"
                   ]
                 },
                 "roles": {
@@ -119419,7 +119422,8 @@
               "enum": [
                 "oidc",
                 "magic_link",
-                "breakglass"
+                "breakglass",
+                "org_sso"
               ]
             }
           },
@@ -119510,7 +119514,8 @@
                   "enum": [
                     "oidc",
                     "magic_link",
-                    "breakglass"
+                    "breakglass",
+                    "org_sso"
                   ]
                 },
                 "roles": {
@@ -119724,7 +119729,8 @@
               "enum": [
                 "oidc",
                 "magic_link",
-                "breakglass"
+                "breakglass",
+                "org_sso"
               ]
             }
           },
@@ -119815,7 +119821,8 @@
                   "enum": [
                     "oidc",
                     "magic_link",
-                    "breakglass"
+                    "breakglass",
+                    "org_sso"
                   ]
                 },
                 "roles": {
@@ -120029,7 +120036,8 @@
               "enum": [
                 "oidc",
                 "magic_link",
-                "breakglass"
+                "breakglass",
+                "org_sso"
               ]
             }
           },
@@ -120120,7 +120128,8 @@
                   "enum": [
                     "oidc",
                     "magic_link",
-                    "breakglass"
+                    "breakglass",
+                    "org_sso"
                   ]
                 },
                 "roles": {
@@ -161170,7 +161179,8 @@
                           "enum": [
                             "oidc",
                             "magic_link",
-                            "breakglass"
+                            "breakglass",
+                            "org_sso"
                           ]
                         },
                         "consoleUntil": {

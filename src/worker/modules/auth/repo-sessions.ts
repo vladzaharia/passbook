@@ -27,6 +27,8 @@ export interface SessionRow {
   user_status: 'active' | 'disabled';
   /** `auth.consoleEmailUntil` for an email session of a user in `console_email_grace`; null otherwise. */
   console_until: number | null;
+  /** `org_sso` only: the one org the session acts in. */
+  scope_org_id: string | null;
 }
 
 export const getSession = (db: Db, idHash: string) =>
@@ -46,7 +48,7 @@ export async function insertSession(
   s: {
     idHash: string;
     userId: string;
-    amr: Amr;
+    amr: Exclude<Amr, 'org_sso'>;
     authTime?: number | null;
     roles: string[];
     csrfSecret: string;
