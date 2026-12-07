@@ -453,3 +453,14 @@ it('an idempotent retry after a chapter reset replays, not a key reuse conflict'
   expect(retry.status).toBe(200);
   expect(((await retry.json()) as { kind: string }).kind).toBe(firstOutcome.kind);
 });
+
+it('a resolve then an act on the printed code claim the spare once', async () => {
+  const { live, testSessionId } = await prepared();
+  const code = await printCode(live, 'p1');
+  const t = await trainee(testSessionId, 'Once');
+  expect((await scan(t.device.headers, code, '/resolve')).kind).toBe('ready');
+  const claimed = await rowsOf(live, 'p1', `staff_id='${t.staffId}'`);
+  expect(claimed).toHaveLength(1);
+  expect((await scan(t.device.headers, code)).kind).toBe('ok');
+  expect(await rowsOf(live, 'p1', `staff_id='${t.staffId}'`)).toEqual(claimed);
+});
