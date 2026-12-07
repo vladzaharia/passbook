@@ -1,5 +1,6 @@
 import { CircleAlert, Hand, Loader2, Nfc } from 'lucide-react';
 import { type ReactNode, useEffect, useRef } from 'react';
+import { ActionButton } from '../../ui/action-button.tsx';
 import type { RunnerState } from '../runner-types.ts';
 import {
   KEY_ACTION_LABEL,
@@ -68,17 +69,16 @@ export function KeyOverlay({
         </div>
       </div>
       {view.actions.length ? (
-        <div className="scan-key-actions" ref={actionsRef}>
+        <div className="scan-dock-row" ref={actionsRef}>
           {view.actions.map((a, i) => (
-            <button
+            <ActionButton
               key={a}
-              type="button"
-              data-primary={i === 0 && a !== 'cancel' ? '' : undefined}
+              variant={i === 0 && a !== 'cancel' ? 'filled' : 'gray'}
               aria-label={KEY_ACTION_LABEL[a]}
               onClick={press[a]}
             >
               {KEY_ACTION_LABEL[a]}
-            </button>
+            </ActionButton>
           ))}
         </div>
       ) : null}

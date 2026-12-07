@@ -4,7 +4,6 @@ import { PHONE, useMediaQuery } from '../lib/media.ts';
 import { getMode } from '../lib/mode.ts';
 import type { ScanApi } from './api/scan-api.ts';
 import { ScanAppView } from './app.tsx';
-import { useTagUi } from './assign/use-tag-ui.tsx';
 import { CallManagerHost } from './help/call-manager-host.tsx';
 import { useHoldHelp } from './help/use-hold-help.ts';
 import { LoopActions } from './loop-actions.tsx';
@@ -15,7 +14,9 @@ import { LoopChips } from './loop-chips.tsx';
 import { useEscapeKey, useLoopFlags, useOverlayReset, useSessionRefetch } from './loop-flags.ts';
 import { useLoopLayers } from './loop-layers.ts';
 import { LoopMenu } from './loop-menu.tsx';
-import { loopScreen, tagExtraActions, tintDismisses } from './loop-screen.tsx';
+import { LoopOverlays } from './loop-overlays.tsx';
+import { useLoopPanel } from './loop-panel.ts';
+import { loopScreen, tintDismisses } from './loop-screen.tsx';
 import { stripActions } from './loop-strip.ts';
 import type { ScanOutcome } from './machine/types.ts';
 import { useScanMachine } from './machine/use-scan-machine.ts';
@@ -30,14 +31,13 @@ import { DeskPracticeProvider } from './practice-ui/desk-signal.tsx';
 import { deskOf, resultOf, useApprovedBy } from './result/desk.ts';
 import type { PassInspection } from './result/pass-inspector.tsx';
 import { useHoldBadge } from './result/use-hold-badge.ts';
-import { useDeviceKeyJob } from './tag-job/use-device-key-job.tsx';
+import { useLoopTags } from './tag-job/use-loop-tags.ts';
 import { CameraLayer } from './ui/camera-layer.tsx';
 import { TestChip } from './ui/chips.tsx';
 import type { Announcement } from './ui/live-announcer.tsx';
 import { LoopBarExtras } from './ui/loop-bar-extras.tsx';
 import { modeLabel } from './ui/mode-label.ts';
 import type { CameraChoice } from './ui/scan-menu.tsx';
-import { ScanOverlays, type ScanPanel } from './ui/scan-overlays.tsx';
 import { setSessionZone } from './ui/session-time.ts';
 import { dockStrip, stripOf } from './ui/strip-of.ts';
 import { useAccessUi } from './ui/use-access-ui.tsx';
@@ -67,18 +67,11 @@ export function ScanLoop({
   const phone = useMediaQuery(PHONE);
   setSessionZone(session.scanner?.timeZone ?? session.event?.timeZone);
   const [sheet, setSheet] = useState(false);
-  const [panel, setPanel] = useState<ScanPanel>(null);
   const [pass, setPass] = useState<PassInspection | null>(null);
   const [cameraError, setCameraError] = useState('');
   const [shiftStart, setShiftStart] = useState(Date.now);
   const offlineSince = useOfflineSince(s.online);
-  const showPanel = (value: typeof panel) => {
-    setPanel(value);
-    dispatch({
-      type: 'overlay',
-      open: value === 'tips' ? 'settings' : value === 'end' || value === 'queue' ? 'shift' : value,
-    });
-  };
+  const { panel, setPanel, showPanel } = useLoopPanel(dispatch);
   useEscapeKey(s, dispatch);
   const [cameraChoice, setCameraChoice] = useState<CameraChoice>('back');
   useOverlayReset(s.overlay, [setSheet, setPanel, setPass]);
@@ -126,12 +119,12 @@ export function ScanLoop({
     hosts: !workspace,
   });
   const thermal = useScanThermal(runtime, dispatch, open);
-  const tags = useTagUi({ runtime, session, api, state: s, result, open, dispatch });
-  const keyJob = useDeviceKeyJob({
-    ...{ runtime, session, api, hub },
-    busy: l.s === 'checking' || l.s === 'applying' || Boolean(result) || Boolean(tags.card),
-  });
-  const tagCard = keyJob.card ?? tags.card;
+  const { tags, keyJob, tagCard } = useLoopTags(
+    { runtime, session, api, state: s, result, open, dispatch },
+    hub,
+    l.s === 'checking' || l.s === 'applying',
+    result,
+  );
   const bar = useBarState({ runtime, session, badge, camera: s.camera, reader: tags.reader });
   const { practice, acc } = useLoopLayers({
     ...{ api, session, s, runtime, workspace },
@@ -199,7 +192,7 @@ export function ScanLoop({
         keying: keyJob.keying,
         chips: (
           <>
-            <TestChip mode={scanner?.mode ?? getMode()} />
+            {testChip}
             {chipsNode}
           </>
         ),
@@ -290,24 +283,9 @@ export function ScanLoop({
       {practice.layer}
       {acc.layer}
       {tags.layer}
-      <ScanOverlays
-        allowPeople={scanner?.settings.lookup ?? true}
-        onPass={tags.lookupPass}
-        sessionTotals={session.staff?.role === 'manager' && Boolean(session.workspace)}
-        orgId={session.principal === 'admin' ? session.admin?.orgs[0]?.id : undefined}
-        timeZone={session.event?.timeZone}
-        where={scanner?.name ?? ''}
-        extraActions={tagExtraActions(tags.addTag)}
-        eventNote={session.event?.note}
-        reentry={session.event?.reentry ?? false}
-        {...{ sheet, panel, pass, api, runtime, open, showPanel }}
-        closePass={() => {
-          setPass(null);
-          dispatch({ type: 'overlay', open: null });
-        }}
-        shiftStart={shiftStart}
-        cameraError={cameraError}
-        clearError={() => setCameraError('')}
+      <LoopOverlays
+        {...{ session, api, runtime, tags, sheet, panel, pass, open, showPanel }}
+        {...{ shiftStart, cameraError, setCameraError, setPass, dispatch }}
       />
     </DeskPracticeProvider>
   );
