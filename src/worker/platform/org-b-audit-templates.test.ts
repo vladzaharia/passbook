@@ -1,12 +1,13 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { makeTemplate, persistTemplate } from '../../../test/helpers/index.ts';
+import { templateRows } from './org-b-audit-rows-templates-test-fixtures.ts';
 import {
-  type AuditCase,
   type AuditWorld,
   asSso,
   auditWorld,
   expectRefusedInOrgB,
 } from './org-b-audit-test-fixtures.ts';
+import { expectTwins } from './org-b-audit-twin-test-fixtures.ts';
 
 // Layer 3 by route, templates group: a template owned by org B, named with org B and with org A as the
 // body's org. Org A's sign-on session gets 404 and no write either way.
@@ -27,49 +28,17 @@ beforeAll(async () => {
   });
 }, 60_000);
 
-const ID = '019b76da-0000-7000-8000-000000000001';
-
-const cases = (orgId: string): AuditCase[] => {
-  const p = `/api/v1/templates/${tplB}`;
-  const scope = { orgId, mode: 'live', provider: 'apple' };
-  const release = { orgId, version: '1', modes: ['live'], expected: { live: 0 } };
-  const q = `?orgId=${orgId}`;
-  return [
-    { method: 'PUT', path: `${p}/brand`, body: { brandId: w.b.brandId } },
-    { method: 'PUT', path: `${p}/brand${q}`, body: { brandId: null } },
-    { method: 'POST', path: `${p}/ops`, body: { baseVersion: '1', ops: [{ op: 'noop' }] } },
-    { method: 'POST', path: `${p}/use`, body: { orgId, name: 'Copy' } },
-    { method: 'POST', path: `${p}/scan-setup`, body: { orgId } },
-    { method: 'POST', path: `${p}/candidates`, body: { ...scope, version: '1' } },
-    {
-      method: 'POST',
-      path: `${p}/candidates/${ID}/approve`,
-      body: { ...scope, candidateHash: 'h' },
-    },
-    {
-      method: 'POST',
-      path: `${p}/releases`,
-      body: {
-        ...scope,
-        candidateId: ID,
-        approvalId: ID,
-        candidateHash: 'h',
-        expectedGeneration: 0,
-      },
-    },
-    { method: 'POST', path: `${p}/release`, body: release },
-    { method: 'POST', path: `${p}/review-requests`, body: release },
-    { method: 'POST', path: `${p}/review`, body: { orgId, version: '1' } },
-  ];
-};
-
 describe('templates refuse org B', () => {
   it('org B named in the body: 404, no write', async () => {
-    for (const c of cases(w.orgB)) await expectRefusedInOrgB(w, c);
+    for (const c of templateRows(w.orgB, tplB, w.b.brandId)) await expectRefusedInOrgB(w, c);
   });
 
   it("org B's template under org A: 404, no write", async () => {
-    for (const c of cases(w.orgA)) await expectRefusedInOrgB(w, c);
+    for (const c of templateRows(w.orgA, tplB, w.b.brandId)) await expectRefusedInOrgB(w, c);
+  });
+
+  it('org A twins: the same rows for org A and its template are not 404', async () => {
+    await expectTwins(w, templateRows(w.orgA, tplA, w.a.brandId));
   });
 
   it('org A sets its own template brand', async () => {

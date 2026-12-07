@@ -1,11 +1,11 @@
 import { expect } from 'vitest';
 import {
+  type Fixtures,
   fakeAuth,
   fixtures,
   makeEnv,
   makeOrg,
   makeUser,
-  type Fixtures,
 } from '../../../test/helpers/index.ts';
 import { createApp } from '../app.ts';
 import { ManualClock } from './clock.ts';
@@ -19,6 +19,8 @@ export interface AuditCase {
   body?: unknown;
   /** The route is refused by the sign-on scope layer (403) before any org lookup, for org A too. */
   scopeRefused?: boolean;
+  /** The org A twin is a 404 with this code: the handler ran and found no row (a made-up id, no plan). */
+  ownRowMissing?: string;
 }
 
 export interface AuditWorld {
@@ -28,27 +30,45 @@ export interface AuditWorld {
   orgB: string;
   userId: string;
   app: ReturnType<typeof createApp>;
+  fake: ReturnType<typeof fakeAuth>;
   /** An org sign-on session for org A. */
   sso: Record<string, string>;
   /** Rows that exist in org B, so a refusal cannot be a plain missing row. */
-  b: { membershipId: string; invitationId: string; brandId: string };
+  b: OrgRows;
+  /** The same rows in org A (the membership is another user's, so a twin can delete it). */
+  a: OrgRows;
+}
+
+export interface OrgRows {
+  membershipId: string;
+  invitationId: string;
+  brandId: string;
 }
 
 /** Org A and org B; the sign-on user is org_admin in both, so only the fence keeps it out of B. */
-export async function auditWorld(): Promise<AuditWorld> {
+export async function auditWorld(overrides: Partial<AppEnv> = {}): Promise<AuditWorld> {
   const fake = fakeAuth();
   const clock = new ManualClock();
-  const env = await makeEnv();
+  const env = await makeEnv(overrides);
   const f = fixtures(env, clock);
   const orgA = (await makeOrg(f)).id;
   const orgB = (await makeOrg(f)).id;
   const userId = (await makeUser(f)).id;
   const now = clock.now();
-  const b = { membershipId: '', invitationId: '', brandId: crypto.randomUUID() };
-  for (const orgId of [orgA, orgB]) {
+  const rows = (): OrgRows => ({
+    membershipId: crypto.randomUUID(),
+    invitationId: crypto.randomUUID(),
+    brandId: crypto.randomUUID(),
+  });
+  const a = rows();
+  const b = rows();
+  const otherUser = (await makeUser(f)).id;
+  for (const [orgId, r] of [
+    [orgA, a],
+    [orgB, b],
+  ] as const) {
     const id = crypto.randomUUID();
     const membershipId = crypto.randomUUID();
-    if (orgId === orgB) Object.assign(b, { membershipId, invitationId: id });
     await run(
       env.DB,
       `INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at, accepted_at)
@@ -60,18 +80,35 @@ export async function auditWorld(): Promise<AuditWorld> {
       'INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at) VALUES (?, ?, ?, ?, ?, ?)',
       [membershipId, orgId, userId, id, '["org_admin"]', now],
     );
+    // The row under test: org B's is the sign-on user's own; org A's is another user's.
+    const open = crypto.randomUUID();
+    if (orgId === orgB) Object.assign(r, { membershipId, invitationId: id });
+    else {
+      await run(
+        env.DB,
+        `INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at, accepted_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [open, orgId, `${open}@x.test`, '["read_only"]', open, now, now + 3_600_000, now],
+      );
+      await run(
+        env.DB,
+        'INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+        [r.membershipId, orgId, otherUser, open, '["read_only"]', now],
+      );
+      r.invitationId = open;
+    }
+    await run(
+      env.DB,
+      'INSERT INTO brands (id, org_id, name, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
+      [r.brandId, orgId, `${orgId === orgB ? 'B' : 'A'} brand`, now, now],
+    );
   }
-  await run(
-    env.DB,
-    'INSERT INTO brands (id, org_id, name, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
-    [b.brandId, orgB, 'B brand', now, now],
-  );
   fake.bindSessions(env.DB, clock);
   const app = createApp({ stores: fake.stores, clock });
   const sso = fake.orgSso({ scopeOrg: orgA, userId });
   // The first request seeds the session and user rows; later digests then compare like with like.
   await app.request(`/api/v1/orgs/${orgA}/roles`, { headers: sso }, env);
-  return { env, f, orgA, orgB, userId, app, sso, b };
+  return { env, f, orgA, orgB, userId, app, fake, sso, a, b };
 }
 
 /** Every table's rows as one string, to prove a refused request wrote nothing. */
