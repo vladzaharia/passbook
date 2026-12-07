@@ -17,7 +17,7 @@ import { requireHost } from './hosts.ts';
 import { withFloor } from './lookup-floor.ts';
 import { kioskSettingsOf, requireSelfCheckIn } from './lookup-gate.ts';
 import { orgTemplateIds } from './repo-refs.ts';
-import { acceptanceStmts, hasAcceptances } from './repo-walk-in.ts';
+import { acceptanceStmts, hasAcceptances, hasWalkInCheckIn } from './repo-walk-in.ts';
 import { closeCompleteStmt, insertCheck } from './repo-walk-in-checks.ts';
 import { refundWalkIn, reserveWalkIn } from './walk-in-caps.ts';
 import { committedWalkInPass } from './walk-in-committed.ts';
@@ -237,7 +237,11 @@ async function walkIn(
     }
     keys.length = 0;
     // Only a failed check-in is the desk's: once it succeeded the guest is in, whatever threw after the pass.
-    if (!(await actFor(ctx, actor, pass.id, false, 'kiosk_walk_in'))) return SEE_DESK;
+    if (
+      !(await actFor(ctx, actor, pass.id, false, 'kiosk_walk_in')) &&
+      !(await hasWalkInCheckIn(ctx.env.DB, actor.orgId, pass.id))
+    )
+      return SEE_DESK;
   } catch (error) {
     ctx.log.error('kiosk.walk_in.post_commit_failed', {
       orgId: actor.orgId,

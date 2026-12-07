@@ -2,22 +2,6 @@
   "date": "2026-12-07",
   "changes": [
     {
-      "key": "GET /api/v1/me/passes 200.items[].tags[].tier: field removed",
-      "class": "breaking",
-      "operationId": "me.getMePasses",
-      "op": "GET /api/v1/me/passes",
-      "change": "200.items[].tags[].tier: field removed",
-      "note": "Pass tag objects no longer carry tier."
-    },
-    {
-      "key": "GET /api/v1/me/passes/{id} 200.tags[].tier: field removed",
-      "class": "breaking",
-      "operationId": "me.getMePassesById",
-      "op": "GET /api/v1/me/passes/{id}",
-      "change": "200.tags[].tier: field removed",
-      "note": "Pass tag objects no longer carry tier."
-    },
-    {
       "key": "PATCH /api/v1/scan-agreements/{id}/versions/{v} body.requiresReaccept: default removed (was false)",
       "class": "notable",
       "operationId": "scan-agreements.patchScanAgreementsByIdVersionsByV",
