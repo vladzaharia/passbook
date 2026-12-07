@@ -11,6 +11,7 @@ import { e2eKeepAlive } from './tools/lib/e2e-keep-alive.ts';
 import { e2eReleaseDefine, e2eReleaseOn } from './tools/lib/e2e-release.ts';
 import { DEV_MOCK_WALLETS_URL, mockWallets } from './tools/lib/mock-wallets-dev.ts';
 import { publicBaseUrl, withOrigin } from './tools/lib/site-origin.ts';
+import { webBuildId } from './tools/lib/web-build-id.ts';
 
 /** sonner injects an inline <style> at import time, which the strict CSP blocks. Its CSS ships in app.css. */
 function sonnerNoInlineCss(): Plugin {
@@ -60,6 +61,26 @@ function siteOrigin(): Plugin {
   return {
     name: 'site-origin',
     transformIndexHtml: { order: 'pre', handler: (html) => withOrigin(html, base) },
+  };
+}
+
+/**
+ * The SPA shell carries the id of the web build (hash of the emitted file names). The Worker reads
+ * it back from the shell for API responses; the page compares it with them (src/web/lib/web-build.ts).
+ * Build only, and only index.html: the scanner's document never carries it.
+ */
+function webBuildMeta(): Plugin {
+  return {
+    name: 'web-build-meta',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(_html, ctx) {
+        if (!ctx.bundle || ctx.path !== '/index.html') return undefined;
+        const content = webBuildId(Object.keys(ctx.bundle));
+        return [{ tag: 'meta', attrs: { name: 'passbook-web', content }, injectTo: 'head' }];
+      },
+    },
   };
 }
 
@@ -319,6 +340,7 @@ export default defineConfig(({ command }) => ({
     react(),
     tailwindcss(),
     siteOrigin(),
+    webBuildMeta(),
     // Local dev never opens remote binding sessions (ANALYTICS_SQL is remote-only; charts use D1 locally).
     cloudflare({
       remoteBindings: false,

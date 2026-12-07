@@ -56,6 +56,13 @@ async function readBody(res: Response): Promise<unknown> {
   }
 }
 
+let writeObserver: ((headers: Headers) => void) | undefined;
+
+/** The SPA entry watches the headers of successful writes (lib/web-build.ts); /scan installs none. */
+export function observeWrites(fn: (headers: Headers) => void): void {
+  writeObserver = fn;
+}
+
 export function createApiClient(deps: ApiClientDeps) {
   async function send(
     method: Method,
@@ -135,6 +142,7 @@ export function createApiClient(deps: ApiClientDeps) {
       }
       throw error;
     }
+    if (isWrite) writeObserver?.(res.headers);
     onHeaders?.(res.headers);
     return data;
   }

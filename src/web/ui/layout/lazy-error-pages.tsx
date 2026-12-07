@@ -5,6 +5,7 @@ import { ChunkBoundary } from './chunk-boundary.tsx';
 const Pages = {
   NotFound: lazy(() => import('./error-pages.tsx').then((m) => ({ default: m.NotFoundPage }))),
   Route: lazy(() => import('./error-pages.tsx').then((m) => ({ default: m.RouteError }))),
+  Stale: lazy(() => import('./error-pages.tsx').then((m) => ({ default: m.StaleAppPage }))),
   Standalone: lazy(() => import('./error-pages.tsx').then((m) => ({ default: m.StandaloneError }))),
 };
 
@@ -29,6 +30,15 @@ export function StandaloneError(props: ErrorComponentProps) {
   return (
     <ChunkBoundary>
       <Pages.Standalone {...props} />
+    </ChunkBoundary>
+  );
+}
+
+/** The stale-app card, alone: a newer web build is live and the next navigation would run old code. */
+export function StaleApp() {
+  return (
+    <ChunkBoundary>
+      <Pages.Stale />
     </ChunkBoundary>
   );
 }

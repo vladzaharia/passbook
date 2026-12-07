@@ -7,6 +7,7 @@ import type { AppEnv } from './env.ts';
 import { createIds, type Ids } from './ids.ts';
 import { createLogger, type Logger } from './log.ts';
 import { isTimedRoute, type RequestTiming, startTiming } from './request-timing.ts';
+import { carriesWebBuild, WEB_BUILD_HEADER, webBuildId } from './web-build.ts';
 
 export type Actor =
   | { type: 'user'; id: string }
@@ -81,6 +82,13 @@ export function requestContext(options: ContextOptions) {
       // Copied: a static-asset response has immutable headers.
       c.res = new Response(c.res.body, c.res);
       c.res.headers.set('x-passbook-build', build);
+    }
+    if (carriesWebBuild(c.req.path, c.res)) {
+      const web = await webBuildId(c.env, new URL(c.req.url).origin, c.var.log);
+      if (web) {
+        c.res = new Response(c.res.body, c.res);
+        c.res.headers.set(WEB_BUILD_HEADER, web);
+      }
     }
     if (timing) {
       const { header, ...numbers } = timing.finish();
