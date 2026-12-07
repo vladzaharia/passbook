@@ -1,9 +1,7 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
-import type { TagWriteSource } from '../../../shared/contracts/nfc-tag-jobs.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { tenantSql } from '../../platform/authority-cond.ts';
 import { all, first } from '../../platform/db.ts';
-import { parseCaps } from './repo-tag-devices.ts';
 
 export const KEYING_STATUS = ['started', 'keyed', 'failed', 'replaced'] as const;
 /** Device keyings one scanner may start in 24 hours; the 201st is refused. */
@@ -316,20 +314,4 @@ export function bindKeying(
     where: { id, status: 'started', program_id: from },
     returning: ['id'],
   });
-}
-
-/** The tag sources this scanner reported, fresh within `staleMs`, or none. */
-export async function reportedSources(
-  db: D1Database,
-  orgId: string,
-  mode: Mode,
-  scannerId: string,
-  since: number,
-): Promise<TagWriteSource[]> {
-  const r = await first<{ caps_json: string | null }>(
-    db,
-    'SELECT caps_json FROM nfc_tag_device_caps WHERE scanner_id = ? AND org_id = ? AND mode = ? AND reported_at > ?',
-    [scannerId, orgId, mode, since],
-  );
-  return parseCaps(r?.caps_json ?? null)?.sources ?? [];
 }

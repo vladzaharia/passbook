@@ -1,7 +1,10 @@
 import type { OpenAPIHono } from '@hono/zod-openapi';
 import { z } from 'zod';
 import { IdSchema } from '../../../shared/contracts/common.ts';
-import { TagJobProgramStartSchema } from '../../../shared/contracts/nfc-tag-jobs-device.ts';
+import {
+  TagJobProgramResultSchema,
+  TagJobProgramStartSchema,
+} from '../../../shared/contracts/nfc-tag-jobs-device.ts';
 import {
   TagProgramAbortedSchema,
   TagProgramAbortSchema,
@@ -24,6 +27,7 @@ import { requireScanActor, scanActorOf } from '../scan/guard.ts';
 import { startProgram } from './program.ts';
 import { authProgram } from './program-auth.ts';
 import { resultProgram } from './program-commit.ts';
+import { resultKeyProgram } from './program-key-result.ts';
 import { keyProgramAuthority, refuseRelay } from './program-relay.ts';
 import { abortProgram, probeProgram, reauthProgram } from './program-resume.ts';
 import { keyingOfProgram } from './repo-keying.ts';
@@ -154,13 +158,18 @@ function registerProgramRoutes(
       path: '/tag-programs/{id}/result',
       summary: 'Finish setting up a TrueTag',
       params: IdParam,
-      body: TagProgramResultSchema,
+      body: z.union([TagJobProgramResultSchema, TagProgramResultSchema]),
       response: TagProgramResultAnswerSchema,
     },
     async (c) => {
       const a = await authorityOf(c, null, { id: c.req.valid('param').id });
+      const body = c.req.valid('json');
+      const ctx = serviceContext(c);
+      const id = c.req.valid('param').id;
       return c.json(
-        await resultProgram(serviceContext(c), a, c.req.valid('param').id, c.req.valid('json')),
+        'jobId' in body
+          ? await resultKeyProgram(ctx, a, id, body)
+          : await resultProgram(ctx, a, id, body),
       );
     },
   );

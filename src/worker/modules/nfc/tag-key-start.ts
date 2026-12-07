@@ -24,8 +24,7 @@ export async function startKeyJob(
   if (!req.keyingId || !job.keysetId) throw mismatch('Start this from a keying.');
   const keying = await keyingById(ctx.env.DB, actor.orgId, actor.mode, req.keyingId);
   if (
-    !keying ||
-    keying.status !== 'started' ||
+    keying?.status !== 'started' ||
     keying.jobId !== job.id ||
     keying.scannerId !== job.scannerId ||
     keying.keysetId !== job.keysetId ||

@@ -7,8 +7,10 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { KeyScope } from './keyset-seal.ts';
 import { Ntag424Error } from './ntag424/bytes.ts';
+import { programTables } from './program-keying.ts';
 import { programError } from './program-recover.ts';
 import { openSession, type SessionState } from './program-seal.ts';
+import { moveKeying } from './repo-keying.ts';
 import {
   type ProgramAuthority,
   type ProgramRow,
@@ -73,7 +75,9 @@ export async function endHold(
   options: { to?: 'failed' | 'interrupted'; audit?: string } = {},
 ): Promise<never> {
   const to = options.to ?? (row.intended ? 'interrupted' : 'failed');
-  const g = programGrant(ctx, a);
+  const keyed = a.keying && to === 'failed' ? a.keying : null;
+  const g = programGrant(ctx, a, undefined, keyed ? programTables(a) : undefined);
+  if (keyed) moveKeying(g, keyed.id, { status: 'failed' });
   moveProgram(g, row.id, {
     from: ['started', 'scripted', 'interrupted'],
     to,

@@ -1,7 +1,7 @@
 import { KEY_TRANSPORTS, transportAllows } from '../../../shared/contracts/reader-bridge.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { refuseRelay } from './program-relay.ts';
-import { reportedSources } from './repo-keying.ts';
+import { reportedSources } from './repo-keying-sources.ts';
 import { keyTransportOf, TAG_CAPS_STALE_MS } from './tag-device-caps.ts';
 import { blankKeyingOn } from './tag-keying-create.ts';
 
