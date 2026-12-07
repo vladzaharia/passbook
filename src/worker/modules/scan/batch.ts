@@ -17,6 +17,7 @@ import { checkRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { act } from './act.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
+import { loadPauseWindow, recordedReason } from './batch-pause-window.ts';
 import { finishedRead, isResent } from './batch-resend.ts';
 import { ONLINE_SLACK_MS, sessionAcceptsAt } from './batch-session-window.ts';
 import { drainAdmitted, loadTypeWindow } from './batch-type-window.ts';
@@ -140,6 +141,11 @@ export async function syncBatch(
     ONLINE_SLACK_MS,
     floor,
   );
+  // A kiosk's read dated inside a pause window was made while it was held, whenever it syncs.
+  const pausedAt =
+    via === 'kiosk_scan'
+      ? await loadPauseWindow(ctx.env.DB, actor, order[0]?.item.clientTs ?? now, now)
+      : () => false;
   // A kiosk reaching `/batch` (not its own `/kiosk/batch`) is a door's queue drained after a switch: it is judged like a screen's.
   const screen =
     !!actor.scanner &&
@@ -212,6 +218,7 @@ export async function syncBatch(
       door !== 'refused' &&
       !replayed &&
       (!screenRole || !fromDoor || !drainAdmitted(covering, now));
+    const heldRead = door !== 'refused' && !replayed && pausedAt(item.clientTs);
     const crossed = byWindow ?? (barred ? covering : null);
     const taken =
       !barred && (door === 'refused' || sessionAcceptsAt(actor, clientTs, changes) || replayed);
@@ -226,7 +233,14 @@ export async function syncBatch(
     )
       // The value does not hold at the time it was read: recorded, never acted on.
       outcome = { ...bare(unknownOutcome().outcome), reason: 'rolling_failed', at: clientTs };
-    else if (crossed || barred || expired || !taken || now - item.clientTs > CLIENT_TS_MAX_AGE_MS)
+    else if (
+      crossed ||
+      barred ||
+      heldRead ||
+      expired ||
+      !taken ||
+      now - item.clientTs > CLIENT_TS_MAX_AGE_MS
+    )
       outcome = endedOutcome(item.clientTs);
     else {
       // A queued paper print code maps to the person's own pass, as a live scan does.
@@ -281,7 +295,7 @@ export async function syncBatch(
       door,
       scanId,
       outcome: outcome.kind === 'ok' || outcome.kind === 'heads_up' ? outcome.kind : 'refused',
-      reason: unreadable ? 'unreadable' : crossed ? 'DEVICE_TYPE_CHANGED' : outcome.reason,
+      reason: recordedReason({ unreadable, crossed: !!crossed, heldRead }, outcome.reason),
       conflict,
       late,
       clientTs: item.clientTs,

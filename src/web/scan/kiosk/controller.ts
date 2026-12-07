@@ -272,7 +272,17 @@ export function createKioskController(deps: KioskDeps) {
         if (state.epoch === epoch) dispatch({ type: 'done' });
       },
       async unsent() {
-        await offline.syncNow();
+        // One bounded try: a dead network must not hold the exit sheet.
+        await new Promise<void>((done) => {
+          const t = clock.setTimeout(done, 5000);
+          void offline
+            .syncNow()
+            .catch(() => undefined)
+            .finally(() => {
+              clock.clearTimeout(t);
+              done();
+            });
+        });
         return (await offline.queueRows()).length;
       },
       async exit(pin: string) {
