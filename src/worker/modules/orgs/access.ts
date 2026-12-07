@@ -66,8 +66,8 @@ export async function getOrgAccess(
 ): Promise<OrgMembership | null> {
   if (ctx.scope) {
     // Org sign-on: the session's other memberships do not exist for it.
-    ctx.scope.check.done = true;
     if (ctx.scope.orgId !== orgId) return null;
+    ctx.scope.check.done = true;
   }
   const row = await activeMembership(ctx.env.DB, userId, orgId);
   return row ? membershipDto(row, true) : null;
