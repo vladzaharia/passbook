@@ -99,7 +99,7 @@ done; [ "$REMAINING" = "0" ]
 {"retired":50,"remaining":0}
 ```
 
-To retire named tags, send `{"tagIds":[...]}` (1 to 500 ids). The answer then also carries `notFound`, the number of ids that are not tags of this organization and mode; they are left alone. If none of the ids is found: 404 `TAG_NOT_FOUND`.
+To retire named tags, send `{"tagIds":[...]}` (1 to 500 ids). It is all or nothing: if any id is not a tag of this organization and mode, the call is refused with 404 `TAG_NOT_FOUND` and nothing is retired. An already retired tag of the organization counts as found.
 
 ## 5. Verify
 
