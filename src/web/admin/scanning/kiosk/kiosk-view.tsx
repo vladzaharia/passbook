@@ -8,6 +8,7 @@ import type {
 import { SCAN_REPLACE_COPY as COPY } from '@/shared/copy/scan-replace.ts';
 import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { Button, PageHeader, TwoPane } from '@/web/ui/index.ts';
+import { LessonButton } from '@/web/ui/lesson/index.ts';
 import { useEntitled } from '../plan-gate.ts';
 import { canReplace, canRestore, useDeviceMove } from '../sessions/device-replace.tsx';
 import { KioskActions } from './kiosk-actions.tsx';
@@ -120,6 +121,7 @@ export function KioskView({
         }
         actions={
           <>
+            <LessonButton lessonId="open-the-lobby" context={{ deviceId: device.id }} />
             <KioskActions
               sessionId={session.id}
               deviceId={device.id}

@@ -8,6 +8,7 @@ export const TOUR_INDEX = [
 export type TourId = (typeof TOUR_INDEX)[number]['id'];
 
 export const LESSON_META = [
+  {"id":"open-the-lobby","kind":"lesson","version":1,"title":"Opening the Lobby","area":"Scanning","minutes":6,"scope":"org","paths":[],"routes":["/admin/o/$orgId/scanning/sessions/$sessionId_/devices/$deviceId"],"needs":{"caps":["scanning:manage"],"features":["scanning.selfCheckIn"]},"chapters":[{"title":"Read the page","minutes":2,"steps":2},{"title":"Pause and resume","minutes":3,"steps":2},{"title":"What guests see","minutes":1,"steps":2,"blockedUntil":"marker:lobby-accepted-1327"}]},
   {"id":"rehearsal-sample","kind":"lesson","version":1,"title":"Rehearsal sample","area":"Rehearsal","minutes":1,"scope":"org","paths":[],"routes":[],"needs":{"caps":["org:read"]},"blockedUntil":"marker:rehearsal-sample","chapters":[{"title":"Find the button","minutes":1,"steps":2}]},
 ] as const satisfies readonly LessonMeta[];
 
