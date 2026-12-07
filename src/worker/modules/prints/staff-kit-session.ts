@@ -1,5 +1,6 @@
 import { ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
 import type { KitPrintRequest } from '../../../shared/contracts/scan-practice.ts';
+import type { Admits } from '../../../shared/contracts/scanners.ts';
 import { SessionHoursSchema } from '../../../shared/contracts/scanning-sessions.ts';
 import { KIT_COPY } from '../../../shared/copy/scan-practice.ts';
 import { parseColor, type Rgb } from '../../../shared/pass-view/color.ts';
@@ -9,7 +10,6 @@ import { ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
 import { storedAdmits } from '../scan/admits.ts';
-import type { Admits } from '../../../shared/contracts/scanners.ts';
 import { undoWindowMinutes } from '../scan/outcome.ts';
 import type { ScanningSessionRow } from '../scan/repo-scanning-sessions.ts';
 import { readValidEventScopes } from '../scan/repo-scope-events.ts';
