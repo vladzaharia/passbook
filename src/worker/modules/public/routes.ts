@@ -33,6 +33,7 @@ import { listWalletOffers } from '../wallet-providers/offers.ts';
 import { walletIssuanceByProvider } from '../wallet-providers/provider-policy.ts';
 import { downloadPass } from './download-pass.ts';
 import { holderZone } from './holder-zone.ts';
+import { assertPresentable } from './presentable.ts';
 import { canPresent, presentationForPass } from './presentation.ts';
 import { registerPublicCode } from './routes-code.ts';
 import { holderMailProps, resendRoutes } from './routes-resend.ts';
@@ -238,6 +239,7 @@ register(
     // Gate before the snapshot: a flip landing between them serves one live copy, and the version
     // bump it causes trips the snapshot check in downloadPass.
     await appleFileGate(ctx, pass);
+    await assertPresentable(ctx, pass);
     return (await linkedConfirmPage(ctx, c, pass, 'Add to Wallet')) ?? downloadPass(c, pass);
   },
 );
@@ -246,6 +248,7 @@ publicRoutes.post('/:token/pass.pkpass', sameOriginOnly, async (c) => {
   const ctx = svc(c);
   const pass = await passForToken(ctx, c.req.param('token') ?? '');
   await appleFileGate(ctx, pass);
+  await assertPresentable(ctx, pass);
   return downloadPass(c, pass);
 });
 
