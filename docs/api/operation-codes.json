@@ -12231,6 +12231,7 @@
     "TEMPLATE_ARCHIVED",
     "TEMPLATE_NOT_FOUND",
     "UNAUTHENTICATED",
+    "VALIDATION",
     "WORKBENCH_TEST_ONLY"
   ],
   "scan-events post /{id}/archive": [

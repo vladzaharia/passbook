@@ -22443,7 +22443,7 @@ class ScanEventsCreateParams(_Model):
     reentry: bool | None = None
     hardLimit: bool | None = None
     note: str | None = None
-    acceptedCodes: _Any | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
 
 class ScanEventsListInsideResponse(_Model):
     items: _List[ScanEventsListInsideResponseItemsItem]
@@ -22493,7 +22493,7 @@ class ScanEventsUpdateParams(_Model):
     reentry: bool | None = None
     hardLimit: bool | None = None
     note: str | None = None
-    acceptedCodes: _Any | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
     archived: bool | None = None
 
 class ScanFeedRow(_Model):

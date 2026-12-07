@@ -18941,7 +18941,7 @@ export type ScanEventsCreateParams = {
   reentry?: boolean;
   hardLimit?: boolean;
   note?: string | null;
-  acceptedCodes?: unknown;
+  acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print"> | null;
 };
 
 export type ScanEventsListInsideResponse = {
@@ -18996,7 +18996,7 @@ export type ScanEventsUpdateParams = {
   reentry?: boolean;
   hardLimit?: boolean;
   note?: string | null;
-  acceptedCodes?: unknown;
+  acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print"> | null;
   archived?: boolean;
 };
 
