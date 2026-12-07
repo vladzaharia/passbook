@@ -29,6 +29,8 @@ export interface AppVariables {
   timing?: RequestTiming;
   /** Why the route gate refused a key; `request.done` carries it. */
   refusal?: Record<string, string | null>;
+  /** The route's org sign-on declaration, stamped by `register` before its guard runs (`auth-org-scope.ts`). */
+  orgSso?: 'scoped' | 'open';
 }
 
 export interface AppBindings {

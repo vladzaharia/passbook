@@ -1,10 +1,11 @@
 import type { Context } from 'hono';
 import type { OrgCapability } from '../../shared/contracts/org-membership.ts';
 import { capabilityState } from './auth-capability.ts';
+import { assertOrgSsoRoute, assertScopeOrg } from './auth-org-scope.ts';
 import type { ApiKeyAuth, AuthContext, SessionAuth, WorkbenchPin } from './auth-types.ts';
 import { type KeyCaller, TRY_TOKEN_PREFIX } from './browser-signals.ts';
 import type { AppBindings } from './context.ts';
-import { ForbiddenError, NotFoundError } from './errors.ts';
+import { ForbiddenError, NotFoundError, UnauthenticatedError } from './errors.ts';
 import { workbenchTestOnly } from './errors-denial.ts';
 import { enforceFeatures, type FeatureRule, trackFeatures } from './feature-guard.ts';
 import { ownPersonalOrgId } from './repo-own-personal.ts';
@@ -27,6 +28,7 @@ export const viaToken = (auth: AuthContext | undefined): boolean =>
  * member token names (query, body, path) and every tenant authority it asks for passes here.
  */
 export function assertWorkbenchOrg(auth: AuthContext | undefined, orgId: string | null): void {
+  assertScopeOrg(auth, orgId);
   const pin = workbenchPinOf(auth);
   if (pin && orgId !== pin.orgId) throw new NotFoundError();
   const own = auth?.kind === 'session' ? auth.ownPersonalOrg : undefined;
@@ -47,7 +49,8 @@ export async function ownPersonalOrgFor(
   session: SessionAuth,
   named: readonly (string | undefined)[],
 ): Promise<string | null> {
-  if (session.amr !== 'oidc' || !session.roles.includes('personal')) return null;
+  if (session.scopeOrg || session.amr !== 'oidc' || !session.roles.includes('personal'))
+    return null;
   const own = await ownPersonalOrgId(c.env.DB, session.userId);
   return own !== null && named.includes(own) ? own : null;
 }
@@ -60,6 +63,8 @@ export async function consoleOf(
   sessionKind: string,
 ): Promise<{ consoleAccess: boolean; ownPersonalOrg?: string }> {
   const orgId = c.req.param('orgId') ?? c.req.param('id') ?? c.req.query('orgId');
+  // An org sign-on session names its own org or none: a path or query id of another org is not found.
+  if (session.scopeOrg && orgId !== undefined) assertScopeOrg(session, orgId);
   const ownPersonal = await ownPersonalOrgFor(c, session, [orgId]);
   const open = !ownOnlyAdmitted || ownPersonal !== null || hasConsoleAccess(c, session);
   if (sessionKind === 'tenant' && open)
@@ -91,6 +96,7 @@ export async function admitTokenSession(
   decl: Decl,
 ): Promise<void> {
   if (decl.sessionKind === 'admin') throw workbenchTestOnly();
+  assertOrgSsoRoute(c, session);
   // As `sessionOrThrow` does: a step-up's `when` may read the principal.
   c.set('auth', session);
   const ownPersonal = await ownPersonalOrgFor(c, session, [session.workbench?.orgId]);
@@ -132,4 +138,16 @@ export function resolveBearer(
   return workbench && token.startsWith(TRY_TOKEN_PREFIX)
     ? workbench.resolve(token, caller, limited)
     : c.var.stores.apiKeys.resolve(token, caller, limited);
+}
+
+/** Org-scoped API keys may only touch their own org; platform keys and admins may touch any. */
+export function assertOrgAccess(auth: AuthContext | undefined, orgId: string): void {
+  if (!auth) throw new UnauthenticatedError();
+  assertWorkbenchOrg(auth, orgId);
+  if (auth.kind === 'api_key' && auth.orgId !== null && auth.orgId !== orgId) {
+    throw new ForbiddenError('The API key cannot access this organization.', 'ORG_FORBIDDEN');
+  }
+  if (auth.kind === 'scanner' && auth.orgId !== orgId) {
+    throw new ForbiddenError('The scanner cannot access this organization.', 'ORG_FORBIDDEN');
+  }
 }

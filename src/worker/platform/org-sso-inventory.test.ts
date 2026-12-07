@@ -1,0 +1,74 @@
+import type { RouterRoute } from 'hono/types';
+import { expect, it } from 'vitest';
+import { fakeAuth } from '../../../test/helpers/fake-auth.ts';
+import { createApp } from '../app.ts';
+import { orgSsoStatusOfHandler } from './openapi.ts';
+import { ORG_SSO_UNDECIDED } from './org-sso-undecided.ts';
+import { signInLevelOf } from './sign-in-guard.ts';
+
+const routes = createApp({ stores: fakeAuth().stores }).routes;
+
+const toRegex = (path: string) =>
+  new RegExp(
+    `^${path
+      .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+      .replace(/\/\*$/, '(?:/.*)?')
+      .replace(/\*/g, '.*')
+      .replace(/:[A-Za-z0-9_]+/g, '[^/]+')}/?$`,
+  );
+
+const own = (route: RouterRoute) =>
+  routes.filter((r) => r.method === route.method && r.path === route.path);
+
+/** Session guards mounted over a route's path (`router.use`), not its own `register` chain. */
+function routerGuards(route: RouterRoute): RouterRoute[] {
+  const last = Math.max(...own(route).map((r) => routes.indexOf(r)));
+  const sample = route.path.replace(/:[A-Za-z0-9_]+/g, 'x');
+  return routes.filter(
+    (r, i) =>
+      i < last &&
+      !(r.method === route.method && r.path === route.path) &&
+      (r.method === 'ALL' || r.method === route.method) &&
+      toRegex(r.path).test(sample) &&
+      signInLevelOf(r.handler) !== undefined,
+  );
+}
+
+const statuses = routes
+  .filter((r) => r.method !== 'ALL')
+  .map((route) => ({
+    key: `${route.method} ${route.path}`,
+    route,
+    status: orgSsoStatusOfHandler(route.handler),
+  }));
+
+it('declares a route that an org sign-on session may reach', () => {
+  const declared = statuses.filter((s) => s.status === 'scoped' || s.status === 'open');
+  // `open` is an org-less route that shows scopeOrg only; each one is named here.
+  expect(
+    declared
+      .filter((s) => s.status === 'open')
+      .map((s) => s.key)
+      .sort(),
+  ).toEqual(['GET /api/v1/orgs/memberships/me']);
+  expect(declared.length).toBeGreaterThan(100);
+});
+
+it('lists every session route that declares nothing, and only those', () => {
+  const found = [
+    ...new Set(statuses.filter((s) => s.status === 'undecided').map((s) => s.key)),
+  ].sort();
+  console.log('UNDECIDED_LIST', JSON.stringify(found));
+  expect(found).toEqual([...ORG_SSO_UNDECIDED].sort());
+});
+
+it('puts no scoped or open route behind a router-level session guard', () => {
+  // A guard mounted with `router.use` runs before `register` states the declaration and so refuses an org sign-on
+  // session: such a route must move its guard into `spec.auth` before it declares anything.
+  const behind = statuses
+    .filter((s) => s.status === 'scoped' || s.status === 'open')
+    .filter((s) => routerGuards(s.route).length > 0)
+    .map((s) => s.key)
+    .sort();
+  expect(behind).toEqual([]);
+});

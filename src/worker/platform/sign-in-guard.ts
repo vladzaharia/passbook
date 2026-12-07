@@ -299,6 +299,8 @@ export function assertConsoleGroup(
 
 /** The console group rule: not required, not a Polaris ID session, or the group is held. */
 const consoleGroupOk = (c: Context<AppBindings>, session: SessionAuth): boolean =>
+  // Org sign-on: access is the membership in `scopeOrg`, which every org check proves; no group is held.
+  !!session.scopeOrg ||
   c.env.OIDC_CONSOLE_GROUP_REQUIRED !== 'true' ||
   session.amr !== 'oidc' ||
   hasConsoleGroup(session.roles);

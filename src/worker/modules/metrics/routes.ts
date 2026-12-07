@@ -4,10 +4,10 @@ import {
   MetricsQuerySchema,
   OrgActivitySchema,
 } from '../../../shared/contracts/index.ts';
-import { type AuthContext, modeFromRequest, requireConsoleSession } from '../../platform/auth.ts';
+import { type AuthContext, modeFromRequest } from '../../platform/auth.ts';
 import { requireEntitled } from '../../platform/entitlements.ts';
 import { ForbiddenError, NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
-import { createRouter, guard, register } from '../../platform/openapi.ts';
+import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { getOrgAccess } from '../orgs/access.ts';
 import { getOrgActivity } from './activity.ts';
@@ -36,13 +36,13 @@ async function requireMetricsReader(
 }
 
 export const metricsRoutes = createRouter();
-guard(metricsRoutes, requireConsoleSession);
 register(
   metricsRoutes,
   'metrics',
   {
     method: 'get',
     path: '/overview',
+    auth: { human: true, requestMode: true, orgSso: 'scoped' },
     summary: 'Organization overview metrics',
     query: TenantMetricsQuerySchema,
     response: MetricsOverviewSchema,
@@ -78,6 +78,7 @@ register(
   {
     method: 'get',
     path: '/activity',
+    auth: { human: true, requestMode: true, orgSso: 'scoped' },
     summary: 'Organization activity by template',
     query: MetricsQuerySchema.extend({ orgId: IdSchema }).omit({ templateId: true }),
     response: OrgActivitySchema,
