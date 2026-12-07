@@ -32,7 +32,7 @@ import { skippedTitles } from './tag-assurance.ts';
 import { approve, replay, requestHash, TAG_UNDO_MS } from './tags-bind-replay.ts';
 import { opensDefault, tagCardPhoto } from './tags-card.ts';
 import { cardPass, tagRights } from './tags-inspect.ts';
-import { assertReadMatches, identifyRead, sunUsedMeanwhile } from './tags-sun.ts';
+import { assertReadMatches, identifyRead, sunUsedMeanwhile, sunWhoOf } from './tags-sun.ts';
 
 type BindRequest = z.infer<typeof ScanTagBindRequestSchema>;
 type BindResult = z.infer<typeof ScanTagBindResultSchema>;
@@ -79,7 +79,7 @@ async function run(ctx: ServiceContext, actor: ScanActor, req: BindRequest): Pro
   if (off) throw off;
   await bumpTagCap(db, req.preview ? 'preview' : 'bind', scannerId, ctx.clock.now());
   await ensureCredentialRefKeyset(db, ctx.env);
-  const identity = await identifyRead(ctx, actor, req.tag, actor);
+  const identity = await identifyRead(ctx, sunWhoOf(actor), req.tag, actor);
   const { ref, hint } = identity;
   const replayed = await replay(ctx, scannerId, req, ref);
   if (replayed) return replayed;
