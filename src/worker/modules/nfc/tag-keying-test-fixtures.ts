@@ -67,7 +67,7 @@ export async function startKeying(
   sim: Ntag424Sim,
   transport = 'builtin',
 ) {
-  const { idem, uid, version, sig } = (await h.hello(sim, transport)) as Record<string, string>;
+  const { idem, uid, version, sig } = await h.hello(sim, transport);
   return h.f.kit.post(headers, `/tag-jobs/${jobId}/keyings`, {
     idem,
     uid,
