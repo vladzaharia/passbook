@@ -297,8 +297,16 @@ add('branding name U+FEFF around a letter is trimmed and kept', 1, named('\uFEFF
 add('branding name of only U+0085 is not trimmed and passes', 1, named('\u0085'));
 const decomposed = 'e\u0301';
 const withLane = (lane: string) => withView({ lane });
-add('lane of 10 decomposed letters is 10 after NFC and keeps the view', 1, withLane(decomposed.repeat(10)));
-add('lane of 11 decomposed letters is over 10 and removes the view', 1, withLane(decomposed.repeat(11)));
+add(
+  'lane of 10 decomposed letters is 10 after NFC and keeps the view',
+  1,
+  withLane(decomposed.repeat(10)),
+);
+add(
+  'lane of 11 decomposed letters is over 10 and removes the view',
+  1,
+  withLane(decomposed.repeat(11)),
+);
 add('lane of only U+FEFF is trimmed away and removes the view', 1, withLane('\uFEFF'));
 add('lane of U+0085 is a control and removes the view', 1, withLane('\u0085'));
 
@@ -315,10 +323,15 @@ add(
 // A lone surrogate survives JSON.parse and JSON.stringify as an escape, but a Swift string cannot hold one: the shells
 // read it as U+FFFD, and the rest of the message must still pass. `expected` is the contract's answer made well formed.
 const wellFormed = (value: unknown) =>
-  JSON.parse(JSON.stringify(value).replace(/\\\\|\\u(d[89a-f][0-9a-f]{2})/g, (m, hex) => (hex ? '\uFFFD' : m)));
+  JSON.parse(
+    JSON.stringify(value).replace(/\\\\|\\u(d[89a-f][0-9a-f]{2})/g, (m, hex) =>
+      hex ? '\uFFFD' : m,
+    ),
+  );
 const addLone = (name: string, level: number, message: unknown) => {
   add(name, level, message);
-  const last = messages[messages.length - 1];
+  const last = messages.at(-1);
+  if (!last) throw new Error(`no vector to amend for ${name}`);
   last.expected = wellFormed(last.expected);
 };
 addLone('branding name of a lone high surrogate reads as U+FFFD and passes', 1, named('\uD800'));
