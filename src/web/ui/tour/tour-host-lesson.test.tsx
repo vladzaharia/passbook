@@ -7,7 +7,6 @@ const m = vi.hoisted(() => ({
   caps: ['org:read'] as string[],
   lessons: {} as Record<string, unknown>,
   settled: false,
-  scope: { kind: 'org', orgId: 'o1' } as { kind: string; orgId?: string },
   setMode: vi.fn(),
   request: null as null | { lessonId: string; context: unknown; nonce: number },
   control: { pauseForTour: vi.fn(() => true), resume: vi.fn() },
