@@ -47,3 +47,28 @@ export function Extras({ c, shown, from = 3 }: { c: LayerContent; shown?: string
     </>
   );
 }
+
+/** A level-2 value on a styled or greeting body: the label, the figure, then the note. */
+export function ValueLines({
+  r,
+  from = 2,
+}: {
+  r: NonNullable<LayerContent['receipt']>;
+  from?: number;
+}) {
+  return (
+    <>
+      <p className="ln stg" style={stg(from)}>
+        {r.label}
+      </p>
+      <p className="fg stg" style={stg(from + 1)}>
+        {r.value}
+      </p>
+      {r.note ? (
+        <p className="ln stg" style={stg(from + 2)}>
+          {r.note}
+        </p>
+      ) : null}
+    </>
+  );
+}

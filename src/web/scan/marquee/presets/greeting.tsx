@@ -1,7 +1,7 @@
 import { CustomerBuddy, type CustomerBuddyStatus } from '../../live/customer-buddy.tsx';
 import type { LayerContent } from '../content.ts';
 import { Draft } from '../draft.tsx';
-import { Extras } from '../extras.tsx';
+import { Extras, ValueLines } from '../extras.tsx';
 import { ClockIcon, Glyph } from '../glyphs.tsx';
 import { ReadingTicket } from '../reading-ticket.tsx';
 import type { SlotKind } from '../slots.ts';
@@ -79,7 +79,8 @@ function Body({ c }: { c: LayerContent }) {
             {w.line}
           </p>
         ) : null}
-        {kind === 'in' ? <Extras c={c} shown={w.line} /> : null}
+        {kind === 'in' && c.receipt ? <ValueLines r={c.receipt} from={3} /> : null}
+        {kind === 'in' ? <Extras c={c} shown={w.line} from={c.receipt ? 6 : 3} /> : null}
       </>
     );
   return (

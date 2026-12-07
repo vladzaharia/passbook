@@ -1,6 +1,6 @@
 import { CUSTOMER_REASON_SUB } from '../../../../shared/copy/scan-customer.ts';
 import { SCREEN_ANONYMOUS } from '../../result/screen-look.ts';
-import { Extras } from '../extras.tsx';
+import { Extras, ValueLines } from '../extras.tsx';
 import { ClockIcon } from '../glyphs.tsx';
 import type { LayerContent, LayerHooks } from '../presets/types.ts';
 import { VerdictGlyph } from './verdict-glyphs.tsx';
@@ -62,21 +62,7 @@ export function VerdictBody({ c, h }: { c: LayerContent; h: LayerHooks }) {
             {line}
           </p>
         ) : null}
-        {v.slot === 'value' && c.receipt ? (
-          <>
-            <p className="ln stg" style={stg(2)}>
-              {c.receipt.label}
-            </p>
-            <p className="fg stg" style={stg(3)}>
-              {c.receipt.value}
-            </p>
-            {c.receipt.note ? (
-              <p className="ln stg" style={stg(4)}>
-                {c.receipt.note}
-              </p>
-            ) : null}
-          </>
-        ) : null}
+        {v.slot === 'value' && c.receipt ? <ValueLines r={c.receipt} /> : null}
         {v.slot === 'in' || v.slot === 'partial' || v.slot === 'value' ? (
           <Extras c={c} shown={v.slot === 'value' ? c.receipt?.note : line} />
         ) : null}

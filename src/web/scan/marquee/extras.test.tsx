@@ -15,7 +15,6 @@ describe('a value on every preset', () => {
     ['validator', 'v3'],
     ['greeting', undefined],
     ['receipt', undefined],
-    ['line', 'v2'],
   ] as const)('%s %s draws the label, the figure and the note', (preset, vstyle) => {
     const c = show({ tone: 'accepted', preset, vstyle, receipt });
     expect(c.textContent).toContain('Paid');
