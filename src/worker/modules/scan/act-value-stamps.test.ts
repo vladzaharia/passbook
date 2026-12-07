@@ -13,8 +13,9 @@ async function setup(stamps: number, goal = 10) {
   const release = await releaseStamps(kit, id, 'v1');
   const pass = await stampCard(kit, release, stamps);
   const s = await kit.scanner({ templateIds: [id], settings: { roleWithoutSignIn: 'desk' } });
+  const code = await kit.codeOf(pass.id);
   const scan = (actionId: string, over: Record<string, unknown> = {}) =>
-    act(s.headers, { code: pass.scanCode ?? '', method: 'camera' }, { actionId, ...over });
+    act(s.headers, { code, method: 'camera' }, { actionId, ...over });
   return { pass, scan };
 }
 const stampsOf = async (passId: string) =>
@@ -86,7 +87,7 @@ describe('stamp card scans', () => {
     const over = await out(
       await act(
         s.headers,
-        { code: pass.scanCode ?? '', method: 'camera' },
+        { code: await kit.codeOf(pass.id), method: 'camera' },
         { actionId: 'stamp', amount: 2 },
       ),
     );
@@ -101,7 +102,11 @@ describe('stamp card scans', () => {
       settings: { flow: 'choose', roleWithoutSignIn: 'desk' },
     });
     const o = await out(
-      await act(s.headers, { code: pass.scanCode ?? '', method: 'camera' }, { actionId: 'auto' }),
+      await act(
+        s.headers,
+        { code: await kit.codeOf(pass.id), method: 'camera' },
+        { actionId: 'auto' },
+      ),
     );
     expect(o.card?.actions.map((a) => a.label)).toEqual(['Add stamp', 'Redeem reward']);
   });

@@ -31,7 +31,7 @@ describe('live scanner display privacy', () => {
   it('drops one bad row, not the whole display', () => {
     const found = fixture();
     const code = 'code-secret-91';
-    found.pass.scanCode = code;
+    found.pass.scanCodeDigest = code;
     found.scan.display = {
       v: 1,
       holder: '{{inputs.memberName}}',
@@ -130,7 +130,7 @@ describe('live scanner display privacy', () => {
 
   it('retains ordinary timestamps but redacts a timestamp that is a secret', () => {
     const found = fixture();
-    found.pass.scanCode = String(NOW);
+    found.pass.scanCodeDigest = String(NOW);
     const input = inputOf(found, 'door');
     input.actor.event = {
       name: 'Conference',
@@ -146,7 +146,7 @@ describe('live scanner display privacy', () => {
   it('checks a complete literal before rendering can truncate a protected value', () => {
     const found = fixture();
     const hidden = 'confidential-long-customer-marker-938476492';
-    found.pass.scanCode = hidden;
+    found.pass.scanCodeDigest = hidden;
     found.scan.display = {
       v: 1,
       holder: '{{inputs.memberName}}',
@@ -162,7 +162,7 @@ describe('live scanner display privacy', () => {
   it('checks original default-field labels before their first truncation, including the error fallback', () => {
     const found = fixture();
     const hidden = 'confidential-fallback-marker-983746295';
-    found.pass.scanCode = hidden;
+    found.pass.scanCodeDigest = hidden;
     const pass = found.passJson as unknown as {
       generic: { secondaryFields: { key: string; label?: string }[] };
     };
@@ -194,7 +194,7 @@ describe('live scanner display privacy', () => {
 
   it('checks numeric authored values, not only strings', () => {
     const found = fixture();
-    found.pass.scanCode = '918273';
+    found.pass.scanCodeDigest = '918273';
     const doc = (lowBelow: number): ScanDisplayDoc => ({
       v: 1,
       holder: '{{inputs.memberName}}',

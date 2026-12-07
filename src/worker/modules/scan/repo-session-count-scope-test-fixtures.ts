@@ -12,7 +12,7 @@ import type { SessionAuth } from '../../platform/auth.ts';
 import { first, run, stmt } from '../../platform/db.ts';
 import { createSessionStore } from '../auth/sessions.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
-import type { Pass } from '../passes/repo-map.ts';
+import type { IssuedPass } from '../passes/repo-map.ts';
 import {
   clearScanRetentionDeleteStmt,
   stageScanRetentionDeleteStmt,
@@ -191,7 +191,7 @@ export function sessionCountScopeFixture() {
     return row.release_id;
   }
 
-  async function checkedIn(scanner: ScannerFixture, pass: Pass) {
+  async function checkedIn(scanner: ScannerFixture, pass: IssuedPass) {
     const response = await kit.post(scanner.headers, '/actions', {
       idempotencyKey: key(),
       input: codeOf(pass),
@@ -205,7 +205,7 @@ export function sessionCountScopeFixture() {
     return outcome.scanId;
   }
 
-  async function hardDelete(pass: Pass) {
+  async function hardDelete(pass: IssuedPass) {
     const prepared = await prepareScanRetentionDelete(kit.env, pass);
     const results = await kit.env.DB.batch([
       stageScanRetentionDeleteStmt(kit.env.DB, pass.id, prepared),

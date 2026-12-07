@@ -1,14 +1,15 @@
 import type { Personalization } from '../../../passkit/types.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { ConnectionMode } from '../../../shared/contracts/connections.ts';
-import { all, first } from '../../platform/db.ts';
+import { first } from '../../platform/db.ts';
 import type { AuditEntry } from '../audit/types.ts';
 import type { HolderConnectionFence, HolderPass } from '../holders/repo.ts';
-import { writeSystemValue } from '../settings/repo.ts';
 import { providerRetirementCompleteSql } from '../wallet-providers/repo-sync-retention.ts';
 import type { TenantPassWrite } from './http.ts';
 import type { ConnectionPassContext } from './repo.ts';
 import { type FieldSources, mapPass, type Pass, type PassDbRow } from './repo-map.ts';
+import { sealOfRow } from './repo-scan-code-seal.ts';
+import type { ScanCodeSeal } from './scan-code-seal.ts';
 
 export type CredentialTransferSource = Pick<
   HolderPass,
@@ -93,6 +94,10 @@ interface SourceRow extends PassDbRow {
   lookup_input: string | null;
   joined: number;
   prior_pass_json: string | null;
+  seal_kek_version: number | null;
+  seal_iv: unknown;
+  seal_wrapped_dek: unknown;
+  seal_ciphertext: unknown;
   identity_revision: number | null;
   assets_snapshot: string;
   photo_snapshot: string;
@@ -110,6 +115,8 @@ export interface TransferPass {
   /** Made from a public join link: its address was typed into a form nobody verified. */
   joined: boolean;
   priorPassJson: string | null;
+  /** The pre-transfer code's sealed copy: opens the prior version's barcode and gives the retired refs. */
+  scanCodeSeal: ScanCodeSeal | null;
   rawPersonalization: string;
   rawFieldSources: string;
   identityRevision: number;
@@ -135,6 +142,10 @@ export async function readTransferPass(
     EXISTS (SELECT 1 FROM join_marks j WHERE j.pass_id = p.id) AS joined,
     (SELECT v.pass_json FROM pass_versions v WHERE v.pass_id = p.id AND v.pass_json IS NOT NULL
       ORDER BY v.version DESC LIMIT 1) AS prior_pass_json,
+    (SELECT s.kek_version FROM pass_scan_code_seals s WHERE s.pass_id = p.id AND s.org_id = p.org_id) AS seal_kek_version,
+    (SELECT s.iv FROM pass_scan_code_seals s WHERE s.pass_id = p.id AND s.org_id = p.org_id) AS seal_iv,
+    (SELECT s.wrapped_dek FROM pass_scan_code_seals s WHERE s.pass_id = p.id AND s.org_id = p.org_id) AS seal_wrapped_dek,
+    (SELECT s.ciphertext FROM pass_scan_code_seals s WHERE s.pass_id = p.id AND s.org_id = p.org_id) AS seal_ciphertext,
     (SELECT si.revision FROM signing_identities si WHERE si.id = p.identity_id
       AND (si.org_id IS NULL OR si.org_id = p.org_id)) AS identity_revision,
     ${assetsSql} AS assets_snapshot, ${photoSql} AS photo_snapshot
@@ -154,6 +165,15 @@ export async function readTransferPass(
     lookupInput: row.lookup_input,
     joined: row.joined === 1,
     priorPassJson: row.prior_pass_json,
+    scanCodeSeal:
+      row.seal_kek_version === null
+        ? null
+        : sealOfRow({
+            kek_version: row.seal_kek_version,
+            iv: row.seal_iv,
+            wrapped_dek: row.seal_wrapped_dek,
+            ciphertext: row.seal_ciphertext,
+          }),
     rawPersonalization: row.personalization,
     rawFieldSources: row.field_sources,
     identityRevision: row.identity_revision,
@@ -253,64 +273,5 @@ export async function retirementComplete(db: D1Database, transfer: TransferRow):
     AND p.credential_generation = ? AND ${providerRetirementCompleteSql('p.id', 'p.credential_generation')}`,
       [transfer.pass_id, transfer.org_id, transfer.mode, transfer.target_generation],
     )) !== null
-  );
-}
-
-export type TransferSweepKind = 'pending' | 'attach';
-export interface TransferSweepCursor {
-  after: string | null;
-  upper: string | null;
-}
-export async function transferResumeCursor(
-  db: D1Database,
-  kind: TransferSweepKind,
-): Promise<TransferSweepCursor> {
-  const row = await first<{ value: string }>(
-    db,
-    `SELECT value FROM settings WHERE scope = 'system' AND key = ?`,
-    [`pass.credentialTransferCursor.${kind}`],
-  );
-  try {
-    const value: unknown = row ? JSON.parse(row.value) : null;
-    if (
-      value &&
-      typeof value === 'object' &&
-      'after' in value &&
-      'upper' in value &&
-      typeof value.after === 'string' &&
-      typeof value.upper === 'string'
-    )
-      return { after: value.after, upper: value.upper };
-  } catch {
-    /* A malformed cursor starts a new bounded cycle. */
-  }
-  return { after: null, upper: null };
-}
-export async function saveTransferResumeCursor(
-  db: D1Database,
-  cursor: TransferSweepCursor,
-  now: number,
-  kind: TransferSweepKind,
-): Promise<void> {
-  await writeSystemValue(db, `pass.credentialTransferCursor.${kind}`, cursor, now);
-}
-/** Freeze a cycle's high-water mark, so a continuous stream of newer IDs cannot starve retries. */
-export async function transferSweepUpper(db: D1Database): Promise<string | null> {
-  const row = await first<{ id: string | null }>(
-    db,
-    "SELECT MAX(id) AS id FROM pass_credential_transfers WHERE state = 'pending'",
-  );
-  return row?.id ?? null;
-}
-export function listPendingCredentialTransfers(
-  db: D1Database,
-  cursor: TransferSweepCursor,
-  limit: number,
-) {
-  return all<{ id: string }>(
-    db,
-    `SELECT id FROM pass_credential_transfers
-    WHERE state = 'pending' ${cursor.after === null ? '' : 'AND id > ?'} AND id <= ? ORDER BY id LIMIT ?`,
-    [...(cursor.after === null ? [] : [cursor.after]), cursor.upper, limit],
   );
 }
