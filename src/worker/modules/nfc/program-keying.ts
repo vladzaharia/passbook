@@ -41,12 +41,21 @@ export function keyingChecks(a: ProgramAuthority, bind = false): Check[] {
   ];
 }
 
-/** The grant of a start or a resume: the bind's refusals answer their own codes. */
-export const bindGrant = (ctx: ServiceContext, a: ProgramAuthority, base: Check[]): Grant =>
-  programGrant(ctx, a, [...base, ...keyingChecks(a, true)], programTables(a), {
-    limit: 'TAG_JOB_TAG_RETRIES',
-    config: 'KEYSET_NOT_PROGRAMMABLE',
-  });
+/**
+ * The grant of a start or a resume. The keying bind's refusals answer their own codes, and only on a key job's call:
+ * a refusal is translated by its reason alone, so the codes are set only where the bind checks run. No check in
+ * `a.checks` or `base` may use `limit` or `config` while they are, or it would answer with these codes.
+ */
+export function bindGrant(ctx: ServiceContext, a: ProgramAuthority, base: Check[]): Grant {
+  const keyed = keyingChecks(a, true);
+  return programGrant(
+    ctx,
+    a,
+    [...base, ...keyed],
+    programTables(a),
+    keyed.length > 0 ? { limit: 'TAG_JOB_TAG_RETRIES', config: 'KEYSET_NOT_PROGRAMMABLE' } : {},
+  );
+}
 
 /** A blank on a page-keying keyset is for a `key` job alone; that job keys on its own keyset and nothing else. */
 export function refuseKeyFence(a: ProgramAuthority, rekey: boolean, keyset: ProgramKeyset): void {

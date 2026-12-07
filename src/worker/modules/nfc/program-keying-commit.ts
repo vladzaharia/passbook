@@ -45,6 +45,10 @@ export async function keyedEffects(
     const torn = await keyingByProgram(ctx.env.DB, a.orgId, a.mode, row.id);
     if (torn) {
       moveKeying(g, torn.id, { status: 'keyed', tagId, at: now });
+      // The row lapsed in a race: the tag does not commit without its record.
+      g.assert('stale', [
+        exists('nfc_tag_keying', { id: torn.id, status: 'keyed', tag_id: tagId }),
+      ]);
       return;
     }
     insertRecord(g, {
