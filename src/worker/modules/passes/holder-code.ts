@@ -6,7 +6,7 @@ import type { AppBindings } from '../../platform/context.ts';
 import { AppError, ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { presentationCodeSvg } from '../../ssr/presentation-code.tsx';
-import { channelGate } from '../channels/gate.ts';
+import { channelGate, type HolderChannels } from '../channels/gate.ts';
 import { canPresent, type PresentationBarcode } from '../public/presentation.ts';
 import { passJsonAtVersion } from '../public/repo.ts';
 import { parseStoredPassJson } from './detail.ts';
@@ -78,9 +78,13 @@ function codeBarcode(json: Record<string, unknown>, scanCode: string, message: s
 export async function holderCodeAccess(
   ctx: ServiceContext,
   pass: Pass,
-  req: { withholdLinked: boolean },
+  req: { withholdLinked: boolean; channels?: HolderChannels },
 ): Promise<Record<string, unknown>> {
-  await channelGate(ctx, pass, 'mobile');
+  // A caller that already read the channels passes them, so one read decides everything it shows.
+  if (req.channels) {
+    if (!req.channels.effective.mobile.on)
+      throw new NotFoundError('This is not available.', 'CHANNEL_OFF');
+  } else await channelGate(ctx, pass, 'mobile');
   if ((await getOrg(ctx.env.DB, pass.orgId))?.status !== 'active') throw holderCodeNotFound();
   const raw = await passJsonAtVersion(ctx.env.DB, pass.id, pass.version);
   const json = raw ? (parseStoredPassJson(raw) as Record<string, unknown>) : null;
@@ -97,7 +101,7 @@ export async function holderCodeAccess(
 export async function holderQuadShown(
   ctx: ServiceContext,
   pass: Pass,
-  req: { withholdLinked: boolean },
+  req: { withholdLinked: boolean; channels?: HolderChannels },
 ): Promise<boolean> {
   try {
     await holderCodeAccess(ctx, pass, req);

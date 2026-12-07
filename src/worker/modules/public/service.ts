@@ -158,7 +158,7 @@ export async function pageModel(ctx: ServiceContext, pass: Pass): Promise<Public
   const assets = Object.fromEntries(images.map((i) => [i.name, i.path]));
   const stored = readStoredPassJson(raw);
   // One decision for the barcode and Q (JSON and top-level quadCode): decided before Q is opened.
-  const quadShown = await holderQuadShown(ctx, pass, { withholdLinked: true });
+  const quadShown = await holderQuadShown(ctx, pass, { withholdLinked: true, channels });
   if (!channels.effective.mobile.on || !canPresent(pass, stored, ctx.clock.now()) || !quadShown) {
     delete stored.barcode;
     delete stored.barcodes;

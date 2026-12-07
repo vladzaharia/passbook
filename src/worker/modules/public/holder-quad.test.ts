@@ -18,6 +18,7 @@ import { voidPass } from '../passes/service.ts';
 import { clearSettingsCache } from '../settings/service.ts';
 
 const ORIGIN = 'https://wallet.test';
+const SENTINEL = '[[pb-quad-code]]';
 const TEXT = /^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$/;
 const actor = { type: 'user', id: 'admin-1' } as const;
 let kit: Kit;
@@ -174,6 +175,7 @@ describe('Q is in no response body where the barcode is withheld', () => {
     for (const body of [one, list]) expect(q.some((v) => body.includes(v))).toBe(true);
     expect(q.some((v) => page.includes(v))).toBe(true);
     expect(page).toContain('wl-quad-card');
+    for (const body of [page, one, list]) expect(body).not.toContain(SENTINEL);
   });
 
   const states: Array<
@@ -265,6 +267,7 @@ describe('Q is in no response body where the barcode is withheld', () => {
     try {
       // The portal keeps the barcode of a linked outlet, so Q follows it there: only /p is checked.
       const all = await bodies(user.id, pass);
+      for (const body of all) expect(body).not.toContain(SENTINEL);
       for (const body of linked === true ? all.slice(0, 1) : all) {
         for (const v of q) expect(body).not.toContain(v);
       }
