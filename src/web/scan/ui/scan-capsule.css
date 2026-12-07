@@ -106,6 +106,7 @@
 .scan-capsule-state[data-state="offline"] .scan-dot {
   background: var(--scan-heads);
 }
+.scan-capsule-state[data-state="keying"] .scan-dot,
 .scan-capsule-state[data-state="checking"] .scan-dot {
   background: var(--sd-accent);
 }

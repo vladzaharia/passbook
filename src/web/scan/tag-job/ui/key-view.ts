@@ -3,8 +3,10 @@ import { SCAN_TAG_PROGRAM_COPY } from '../../../../shared/copy/scan-tag-program.
 import { SCAN_TAG_COPY } from '../../../../shared/copy/scan-tags.ts';
 import {
   KEY_COUNT_MISMATCH_COPY,
+  KEY_HOLD_EXPIRED_COPY,
   KEY_HOLD_LABEL,
   KEY_HOLD_REFUSED_COPY,
+  KEY_HOLD_UID_MISMATCH_COPY,
   KEY_LIFT_LABEL,
   keyErrorCopy,
   keyProgressLabel,
@@ -35,10 +37,12 @@ export type DeviceCode = Exclude<RunnerCode, ErrorCode>;
 /** Exhaustive: a new `HoldCode` fails typecheck here until it has a label. */
 export function deviceCodeLabel(code: DeviceCode): string {
   switch (code) {
-    case 'HOLD_UNVERIFIED':
     case 'HOLD_UID_MISMATCH':
-    case 'HOLD_INTENT_MISMATCH':
+      return KEY_HOLD_UID_MISMATCH_COPY;
     case 'HOLD_EXPIRED':
+      return KEY_HOLD_EXPIRED_COPY;
+    case 'HOLD_UNVERIFIED':
+    case 'HOLD_INTENT_MISMATCH':
     case 'SESSION_NOT_READ':
       return KEY_HOLD_REFUSED_COPY;
     case COUNT_MISMATCH:

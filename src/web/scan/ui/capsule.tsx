@@ -1,8 +1,9 @@
 import { Ellipsis } from 'lucide-react';
 import type { ReactNode, Ref } from 'react';
+import { KEY_DEVICE_STATE } from '../../../shared/copy/tag-job-errors.ts';
 import { ScanOrgLogo } from '../platform/scan-branding.tsx';
 
-export type CapsuleState = 'scanning' | 'checking' | 'offline' | 'paused' | 'ready';
+export type CapsuleState = 'scanning' | 'checking' | 'offline' | 'paused' | 'ready' | 'keying';
 
 const STATE_TEXT: Record<CapsuleState, string> = {
   scanning: 'Scanning',
@@ -10,6 +11,7 @@ const STATE_TEXT: Record<CapsuleState, string> = {
   offline: 'Offline',
   paused: 'Paused',
   ready: 'Ready',
+  keying: KEY_DEVICE_STATE,
 };
 
 /**

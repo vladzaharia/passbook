@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   KEY_COUNT_MISMATCH_COPY,
+  KEY_HOLD_EXPIRED_COPY,
   KEY_HOLD_LABEL,
   KEY_HOLD_REFUSED_COPY,
+  KEY_HOLD_UID_MISMATCH_COPY,
   keyProgressLabel,
 } from '../../../../shared/copy/tag-job-errors.ts';
 import { keyStates } from '../../visual-key.tsx';
@@ -18,10 +20,17 @@ const HOLDS = [
 ] as const;
 
 describe('key overlay labels', () => {
+  const WORDS: Record<(typeof HOLDS)[number], string> = {
+    HOLD_UNVERIFIED: KEY_HOLD_REFUSED_COPY,
+    HOLD_UID_MISMATCH: KEY_HOLD_UID_MISMATCH_COPY,
+    HOLD_INTENT_MISMATCH: KEY_HOLD_REFUSED_COPY,
+    HOLD_EXPIRED: KEY_HOLD_EXPIRED_COPY,
+    SESSION_NOT_READ: KEY_HOLD_REFUSED_COPY,
+  };
   it.each(HOLDS)('%s is a refusal, not a lost tag', (code) => {
-    expect(deviceCodeLabel(code)).toBe(KEY_HOLD_REFUSED_COPY);
+    expect(deviceCodeLabel(code)).toBe(WORDS[code]);
     const v = keyView({ ...keyStates.keying, phase: 'failed', code, reason: 'failed' });
-    expect(v).toMatchObject({ tone: 'refused', label: "Couldn't check this write. Try again." });
+    expect(v).toMatchObject({ tone: 'refused', label: WORDS[code] });
   });
 
   it('count mismatch has its own words and no retry', () => {
