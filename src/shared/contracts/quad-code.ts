@@ -25,6 +25,9 @@ export const QuadCodeInputSchema = z
 export const QuadRosterTagSchema = z.string().regex(/^[0-9a-f]{6}$/);
 
 /** One run of Reset QuadCodes for the organization and the mode of the caller. */
+/** A new run may start this long after the last one began. */
+export const QUAD_RESET_COOLDOWN_MS = 60 * 60 * 1000;
+
 export const QuadResetStatusSchema = z.object({
   id: IdSchema,
   mode: ModeSchema,

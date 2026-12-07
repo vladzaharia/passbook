@@ -1,5 +1,8 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
-import type { QuadResetStatus } from '../../../shared/contracts/quad-code.ts';
+import {
+  QUAD_RESET_COOLDOWN_MS,
+  type QuadResetStatus,
+} from '../../../shared/contracts/quad-code.ts';
 import { grant } from '../../platform/authority.ts';
 import type { Actor } from '../../platform/context.ts';
 import { classifyD1Error } from '../../platform/db.ts';
@@ -19,8 +22,7 @@ import {
 /** An open run no page has touched for this long is taken for stopped, and a start resumes it. */
 export const RESET_STALE_MS = 15 * 60 * 1000;
 
-/** A new run may start this long after the last one began. */
-export const RESET_COOLDOWN_MS = 60 * 60 * 1000;
+export const RESET_COOLDOWN_MS = QUAD_RESET_COOLDOWN_MS;
 
 /** 429 `QUAD_RESET_COOLDOWN`: the last reset began less than an hour ago; Retry-After says when it opens. */
 export class QuadResetCooldownError extends AppError {

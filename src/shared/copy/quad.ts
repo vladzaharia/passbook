@@ -20,7 +20,7 @@ export const QUAD_COPY = {
     running: (done: number, total: number) => `Resetting QuadCodes: ${done} of ${total}`,
     cooldown: (opens: string) => `QuadCodes were reset recently. Reset again after ${opens}.`,
     kept: (n: number) =>
-      `${n} ${n === 1 ? 'pass' : 'passes'} kept their old code. Reset again or give them a new code.`,
+      `${n} ${n === 1 ? 'pass has' : 'passes have'} no QuadCode or kept the old one. Give them a new code.`,
     done: (total: number) => `QuadCodes reset for ${total} ${total === 1 ? 'pass' : 'passes'}`,
   },
   liveHint: 'This code changes every few seconds.',

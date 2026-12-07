@@ -79,7 +79,35 @@ describe('reset QuadCodes', () => {
     });
     await userEvent.click(await screen.findByRole('button', { name: C.action }));
     await userEvent.click(await screen.findByRole('button', { name: C.confirm }));
-    await waitFor(() => expect(screen.getByText(C.kept(2))).toBeInTheDocument(), { timeout: 4000 });
+    await waitFor(() => expect(screen.getAllByText(C.kept(2)).length).toBeGreaterThan(0), {
+      timeout: 4000,
+    });
+  });
+
+  it('shows progress of a run already in flight on load', async () => {
+    open(() => json(status(0, null)), [northwind], { ...status(1, null), state: 'running' });
+    expect(await screen.findByText(C.running(1, 3))).toBeInTheDocument();
+  });
+
+  it('keeps the failed count on screen after a finished run', async () => {
+    open(() => json(status(0, null)), [northwind], {
+      ...status(3, 2),
+      failed: 2,
+      state: 'finished_with_failures',
+    });
+    expect(await screen.findByText(C.kept(2))).toBeInTheDocument();
+  });
+
+  it('shows the cooldown when the section opens after a recent run', async () => {
+    const now = Date.now();
+    open(() => json(status(0, null)), [northwind], {
+      ...status(3, now),
+      startedAt: now - 60_000,
+      state: 'done',
+    });
+    expect(
+      await screen.findByText(/QuadCodes were reset recently\. Reset again after/),
+    ).toBeInTheDocument();
   });
 
   it('disables the action without the manage capability', async () => {
