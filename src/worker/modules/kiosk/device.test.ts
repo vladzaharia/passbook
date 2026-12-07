@@ -88,6 +88,15 @@ describe('GET /scan/kiosk/config', () => {
     expect((await get(on.headers)).sound).toBe(true);
   });
 
+  it('carries the Brightness setting only when the admin set one', async () => {
+    const none = await pairKiosk(kit, templateId);
+    const set = await pairKiosk(kit, templateId, { brightness: { mode: 'fixed', fixed: 50 } });
+    const get = async (h: Record<string, string>) =>
+      KioskConfigSchema.parse(await (await send('GET', '/kiosk/config', h)).json());
+    expect((await get(none.headers)).brightness).toBeUndefined();
+    expect((await get(set.headers)).brightness).toEqual({ mode: 'fixed', fixed: 50 });
+  });
+
   it('helpConnected follows scanning.approvals, and Test mode waives it', async () => {
     const live = await pairKiosk(kit, templateId);
     await setLimit(kit.env.DB, kit.org.id, 'scanning.approvals', 0);

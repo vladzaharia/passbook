@@ -110,6 +110,7 @@ export async function kioskConfig(ctx: ServiceContext, actor: ScanActor): Promis
     helpConnected: mode === 'test' || approvals,
     nfcReader: settings.nfcReader,
     sound: settings.sound,
+    ...(settings.brightness ? { brightness: settings.brightness } : {}),
     readerEpoch: await readerEpochOf(ctx.env.DB, actor.orgId, scanner.id),
     type: 'kiosk',
     view: typeView('kiosk', entitlements, mode),
