@@ -144,4 +144,11 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
     reason:
       'Rebuild copies every row and column into pass_bulk_runs_new and recreates both indexes and the developer trigger: widens the action CHECK to unvoid.',
   },
+  {
+    file: '0565_identify_input_hash.sql',
+    kind: 'table-rebuild',
+    table: 'scan_identifies',
+    reason:
+      'Rebuild copies every row into scan_identifies_new and recreates the indexes and developer trigger: scopes the key unique by org and mode.',
+  },
 ];

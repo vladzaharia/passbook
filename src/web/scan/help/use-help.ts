@@ -19,14 +19,16 @@ export interface UseHelpOptions {
   onRedeemed?(id: string, result: RedeemResult): void;
 }
 
+export interface UseHelp {
+  store: HelpStore;
+  snapshot: ReturnType<HelpStore['getSnapshot']>;
+}
+
 /**
  * The help requests of this device (SDA §12): the hub doorbell, a poll while the hub is away, and
  * auto-redeem of an approved request. Reuses the operator's one hub socket; opens no second one.
  */
-export function useHelp(o: UseHelpOptions): {
-  store: HelpStore;
-  snapshot: ReturnType<HelpStore['getSnapshot']>;
-} {
+export function useHelp(o: UseHelpOptions): UseHelp {
   const handlers = useRef(o);
   handlers.current = o;
   const storeRef = useRef<HelpStore | null>(null);

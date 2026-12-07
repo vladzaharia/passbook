@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { RosterRefuseSchema } from './accepted-codes.ts';
 import { SessionLevelsSchema, StaffAssuranceSchema } from './assurance.ts';
 import { IdSchema, ModeSchema, pageOf, TimestampSchema } from './common.ts';
 import { BrandingImageSchema, OrgBrandingSchema } from './orgs.ts';
@@ -141,14 +142,12 @@ export const ScanDeviceSignOutSchema = z.object({
   endedAt: TimestampSchema,
   claimsReopened: z.number().int().nonnegative(),
 });
-
 /** `POST /scan/devices/{id}/pause` and `/resume`: the kiosk's state after the call, and when it changed. */
 export const ScanDevicePauseSchema = z.object({
   scannerId: IdSchema,
   paused: z.boolean(),
   at: TimestampSchema,
 });
-
 export const ScanPairRequestSchema = z.object({ code: z.string().min(10).max(16) });
 export const ScanPairPreviewSchema = z.object({
   scannerName: z.string(),
@@ -291,6 +290,8 @@ export const ScanRosterSchema = z.object({
       day: z.boolean().optional(),
       /** A delta only: the pass left the session's scope, so the device deletes the hash instead of storing it. */
       gone: z.boolean().optional(),
+      /** The kinds this entry refuses on this device (`accepted-codes.ts`); absent: all accepted. */
+      refuse: RosterRefuseSchema.optional(),
       /** Ordinal within this response, shared by the entries of one pass (phone code, paper code): a door admits them as one. */
       g: z
         .string()

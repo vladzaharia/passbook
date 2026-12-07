@@ -690,6 +690,7 @@
   "scan.postScanHelpByIdNotes",
   "scan.postScanHelpByIdRelease",
   "scan.postScanHelpByIdResolve",
+  "scan.postScanIdentify",
   "scan.postScanKioskApprove",
   "scan.postScanKioskApprovePin",
   "scan.postScanKioskBatch",

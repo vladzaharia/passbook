@@ -16345,19 +16345,11 @@
                   "high",
                   "top"
                 ]
-              },
-              "access": {
-                "type": "string",
-                "enum": [
-                  "low",
-                  "medium"
-                ]
               }
             },
             "required": [
               "signIn",
-              "approve",
-              "access"
+              "approve"
             ]
           },
           "badges": {
@@ -16545,6 +16537,7 @@
                         "level_too_low",
                         "rolling_failed",
                         "rolling_static",
+                        "code_not_accepted",
                         "already_done",
                         "cooldown",
                         "not_yet_valid",
@@ -17045,6 +17038,21 @@
                         ],
                         "minimum": 1,
                         "maximum": 366
+                      },
+                      "acceptedCodes": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "live",
+                            "secure-nfc",
+                            "basic-nfc",
+                            "typed",
+                            "print"
+                          ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 5
                       }
                     },
                     "additionalProperties": false
@@ -17156,14 +17164,6 @@
                           "never"
                         ],
                         "default": "manager"
-                      },
-                      "level": {
-                        "type": "string",
-                        "enum": [
-                          "off",
-                          "basic",
-                          "secure"
-                        ]
                       },
                       "types": {
                         "type": "array",
@@ -17566,6 +17566,21 @@
                     ],
                     "minimum": 1,
                     "maximum": 366
+                  },
+                  "acceptedCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "secure-nfc",
+                        "basic-nfc",
+                        "typed",
+                        "print"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
                   }
                 },
                 "additionalProperties": false
@@ -17677,14 +17692,6 @@
                       "never"
                     ],
                     "default": "manager"
-                  },
-                  "level": {
-                    "type": "string",
-                    "enum": [
-                      "off",
-                      "basic",
-                      "secure"
-                    ]
                   },
                   "types": {
                     "type": "array",
@@ -18925,6 +18932,21 @@
                 ],
                 "minimum": 1,
                 "maximum": 366
+              },
+              "acceptedCodes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "secure-nfc",
+                    "basic-nfc",
+                    "typed",
+                    "print"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 5
               }
             },
             "additionalProperties": false
@@ -19036,14 +19058,6 @@
                   "never"
                 ],
                 "default": "manager"
-              },
-              "level": {
-                "type": "string",
-                "enum": [
-                  "off",
-                  "basic",
-                  "secure"
-                ]
               },
               "types": {
                 "type": "array",
@@ -19466,6 +19480,7 @@
               "level_too_low",
               "rolling_failed",
               "rolling_static",
+              "code_not_accepted",
               "already_done",
               "cooldown",
               "not_yet_valid",
@@ -19583,6 +19598,25 @@
               "level"
             ],
             "additionalProperties": false
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "live",
+              "secure-nfc",
+              "basic-nfc",
+              "typed",
+              "print",
+              "static"
+            ]
+          },
+          "liveCode": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "unverified",
+              "other"
+            ]
           },
           "template": {
             "$ref": "#/components/schemas/ScanTemplateRef"
@@ -23608,6 +23642,7 @@
               "level_too_low",
               "rolling_failed",
               "rolling_static",
+              "code_not_accepted",
               "already_done",
               "cooldown",
               "not_yet_valid",
@@ -23855,6 +23890,20 @@
                 },
                 "gone": {
                   "type": "boolean"
+                },
+                "refuse": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "live",
+                      "secure-nfc",
+                      "basic-nfc",
+                      "typed",
+                      "print"
+                    ]
+                  },
+                  "maxItems": 5
                 },
                 "g": {
                   "type": "string",
@@ -24128,6 +24177,7 @@
                     "level_too_low",
                     "rolling_failed",
                     "rolling_static",
+                    "code_not_accepted",
                     "already_done",
                     "cooldown",
                     "not_yet_valid",
@@ -24311,6 +24361,7 @@
                     "level_too_low",
                     "rolling_failed",
                     "rolling_static",
+                    "code_not_accepted",
                     "already_done",
                     "cooldown",
                     "not_yet_valid",
@@ -26170,6 +26221,21 @@
                               ],
                               "minimum": 1,
                               "maximum": 366
+                            },
+                            "acceptedCodes": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "live",
+                                  "secure-nfc",
+                                  "basic-nfc",
+                                  "typed",
+                                  "print"
+                                ]
+                              },
+                              "minItems": 1,
+                              "maxItems": 5
                             }
                           },
                           "additionalProperties": false
@@ -26282,14 +26348,6 @@
                               ],
                               "default": "manager"
                             },
-                            "level": {
-                              "type": "string",
-                              "enum": [
-                                "off",
-                                "basic",
-                                "secure"
-                              ]
-                            },
                             "types": {
                               "type": "array",
                               "items": {
@@ -26373,6 +26431,14 @@
                                   ]
                                 }
                               ]
+                            },
+                            "level": {
+                              "deprecated": true,
+                              "description": "Tag tiers are set in acceptedCodes."
+                            },
+                            "min": {
+                              "deprecated": true,
+                              "description": "Tag tiers are set in acceptedCodes."
                             }
                           }
                         },
@@ -26970,6 +27036,21 @@
                     ],
                     "minimum": 1,
                     "maximum": 366
+                  },
+                  "acceptedCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "secure-nfc",
+                        "basic-nfc",
+                        "typed",
+                        "print"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
                   }
                 },
                 "additionalProperties": false
@@ -27081,14 +27162,6 @@
                       "never"
                     ],
                     "default": "manager"
-                  },
-                  "level": {
-                    "type": "string",
-                    "enum": [
-                      "off",
-                      "basic",
-                      "secure"
-                    ]
                   },
                   "types": {
                     "type": "array",
@@ -27570,6 +27643,7 @@
                     "level_too_low",
                     "rolling_failed",
                     "rolling_static",
+                    "code_not_accepted",
                     "already_done",
                     "cooldown",
                     "not_yet_valid",
@@ -28105,6 +28179,21 @@
                     ],
                     "minimum": 1,
                     "maximum": 366
+                  },
+                  "acceptedCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "secure-nfc",
+                        "basic-nfc",
+                        "typed",
+                        "print"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
                   }
                 },
                 "additionalProperties": false
@@ -28216,14 +28305,6 @@
                       "never"
                     ],
                     "default": "manager"
-                  },
-                  "level": {
-                    "type": "string",
-                    "enum": [
-                      "off",
-                      "basic",
-                      "secure"
-                    ]
                   },
                   "types": {
                     "type": "array",
@@ -28909,6 +28990,21 @@
                     ],
                     "minimum": 1,
                     "maximum": 366
+                  },
+                  "acceptedCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "secure-nfc",
+                        "basic-nfc",
+                        "typed",
+                        "print"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
                   }
                 },
                 "additionalProperties": false
@@ -29020,14 +29116,6 @@
                       "never"
                     ],
                     "default": "manager"
-                  },
-                  "level": {
-                    "type": "string",
-                    "enum": [
-                      "off",
-                      "basic",
-                      "secure"
-                    ]
                   },
                   "types": {
                     "type": "array",
@@ -29377,6 +29465,24 @@
             "minLength": 1,
             "maxLength": 140
           },
+          "acceptedCodes": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "live",
+                "secure-nfc",
+                "basic-nfc",
+                "typed",
+                "print"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 5
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -29636,6 +29742,7 @@
               "level_too_low",
               "rolling_failed",
               "rolling_static",
+              "code_not_accepted",
               "already_done",
               "cooldown",
               "not_yet_valid",
@@ -30026,6 +30133,7 @@
               "level_too_low",
               "rolling_failed",
               "rolling_static",
+              "code_not_accepted",
               "already_done",
               "cooldown",
               "not_yet_valid",
@@ -85366,6 +85474,21 @@
                 ],
                 "minimum": 1,
                 "maximum": 366
+              },
+              "acceptedCodes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "secure-nfc",
+                    "basic-nfc",
+                    "typed",
+                    "print"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 5
               }
             },
             "additionalProperties": false
@@ -85426,6 +85549,21 @@
                 ],
                 "minimum": 1,
                 "maximum": 366
+              },
+              "acceptedCodes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "secure-nfc",
+                    "basic-nfc",
+                    "typed",
+                    "print"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 5
               }
             },
             "additionalProperties": false
@@ -85486,6 +85624,21 @@
                 ],
                 "minimum": 1,
                 "maximum": 366
+              },
+              "acceptedCodes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "secure-nfc",
+                    "basic-nfc",
+                    "typed",
+                    "print"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 5
               }
             },
             "additionalProperties": false
@@ -85566,6 +85719,21 @@
                 ],
                 "minimum": 1,
                 "maximum": 366
+              },
+              "acceptedCodes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "secure-nfc",
+                    "basic-nfc",
+                    "typed",
+                    "print"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 5
               }
             },
             "additionalProperties": false
@@ -85644,6 +85812,21 @@
                 ],
                 "minimum": 1,
                 "maximum": 366
+              },
+              "acceptedCodes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "secure-nfc",
+                    "basic-nfc",
+                    "typed",
+                    "print"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 5
               }
             },
             "additionalProperties": false
@@ -85704,6 +85887,21 @@
                 ],
                 "minimum": 1,
                 "maximum": 366
+              },
+              "acceptedCodes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "secure-nfc",
+                    "basic-nfc",
+                    "typed",
+                    "print"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 5
               }
             },
             "additionalProperties": false
@@ -85764,6 +85962,21 @@
                 ],
                 "minimum": 1,
                 "maximum": 366
+              },
+              "acceptedCodes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "secure-nfc",
+                    "basic-nfc",
+                    "typed",
+                    "print"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 5
               }
             },
             "additionalProperties": false
@@ -120632,15 +120845,13 @@
               "access": {
                 "type": "string",
                 "enum": [
-                  "low",
-                  "medium"
+                  "low"
                 ]
               }
             },
             "required": [
               "signIn",
-              "approve",
-              "access"
+              "approve"
             ],
             "additionalProperties": false
           },
@@ -123862,6 +124073,1862 @@
         ],
         "additionalProperties": false
       },
+      "TerminalIdentifyParams": {
+        "type": "object",
+        "properties": {
+          "idempotencyKey": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+          },
+          "input": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "camera",
+                      "wedge",
+                      "nfc",
+                      "manual"
+                    ]
+                  }
+                },
+                "required": [
+                  "code",
+                  "method"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "passId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "manual"
+                    ]
+                  }
+                },
+                "required": [
+                  "passId",
+                  "method"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "tag": {
+                    "type": "object",
+                    "properties": {
+                      "uid": {
+                        "type": "string",
+                        "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{16}|[0-9a-fA-F]{20})$"
+                      },
+                      "uidRandom": {
+                        "type": "boolean"
+                      },
+                      "tech": {
+                        "type": "string",
+                        "enum": [
+                          "a",
+                          "b",
+                          "isodep",
+                          "v",
+                          "f",
+                          "unknown"
+                        ]
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "type2",
+                          "type3",
+                          "type4",
+                          "type5",
+                          "classic",
+                          "unknown"
+                        ]
+                      },
+                      "chip": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "pattern": "^[\\x20-\\x7E]*$"
+                      },
+                      "ndefWritable": {
+                        "type": "boolean"
+                      },
+                      "capacity": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 65535
+                      },
+                      "locked": {
+                        "type": "boolean"
+                      },
+                      "ndef": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "U",
+                              "T"
+                            ]
+                          },
+                          "value": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "incomplete": {
+                        "type": "boolean"
+                      },
+                      "record": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200,
+                        "pattern": "^[A-Za-z0-9_-]+$"
+                      },
+                      "source": {
+                        "type": "string",
+                        "enum": [
+                          "native",
+                          "webnfc",
+                          "reader",
+                          "keyboard"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "tech",
+                      "source"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "nfc"
+                    ]
+                  },
+                  "passId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "chooseOf": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "choice": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 7
+                  }
+                },
+                "required": [
+                  "tag",
+                  "method"
+                ]
+              }
+            ]
+          },
+          "clientTs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dayStart": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "setupId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "orgId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "eventId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "templateIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "maxItems": 100
+              },
+              "timeZone": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "orgId",
+              "timeZone"
+            ]
+          },
+          "via": {
+            "type": "string",
+            "enum": [
+              "scan",
+              "lookup",
+              "help"
+            ]
+          },
+          "helpRequestId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "idempotencyKey",
+          "input",
+          "clientTs",
+          "via"
+        ],
+        "additionalProperties": false
+      },
+      "TerminalIdentifyResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "at": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "identified",
+              "not_found",
+              "refused"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "not_found",
+              "code_replaced",
+              "ambiguous",
+              "test_pass",
+              "live_pass",
+              "not_accepted",
+              "wrong_event",
+              "removed",
+              "voided",
+              "expired",
+              "no_balance",
+              "card_full",
+              "managed_elsewhere",
+              "limit_reached",
+              "zone_not_included",
+              "outside_hours",
+              "guest_expired",
+              "guest_visits_used",
+              "suspended",
+              "tag_lost",
+              "tag_not_allowed",
+              "tag_invalid",
+              "tag_expired",
+              "channel_off",
+              "print_replaced",
+              "print_voided",
+              "code_expired",
+              "code_used",
+              "level_too_low",
+              "rolling_failed",
+              "rolling_static",
+              "code_not_accepted",
+              "already_done",
+              "cooldown",
+              "not_yet_valid",
+              "ended",
+              "capacity_full",
+              "check_required",
+              "needs_approval",
+              "stale",
+              "in_progress",
+              "still_inside",
+              "not_inside",
+              "choose"
+            ]
+          },
+          "record": {
+            "type": "object",
+            "properties": {
+              "holder": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "subtitle": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "photoUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "display": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "v": {
+                        "type": "number",
+                        "enum": [
+                          1
+                        ]
+                      },
+                      "screen": {
+                        "type": "string",
+                        "enum": [
+                          "ready",
+                          "ok",
+                          "heads_up",
+                          "refused"
+                        ]
+                      },
+                      "templateVersion": {
+                        "type": "string"
+                      },
+                      "variant": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "identity": {
+                        "type": "object",
+                        "properties": {
+                          "holder": {
+                            "type": "string",
+                            "maxLength": 40
+                          },
+                          "initials": {
+                            "type": "string",
+                            "maxLength": 2
+                          },
+                          "photo": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "url": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "alt": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "url",
+                              "alt"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "holder",
+                          "initials",
+                          "photo"
+                        ]
+                      },
+                      "header": {
+                        "type": "object",
+                        "properties": {
+                          "icon": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "user",
+                              "users",
+                              "child",
+                              "accessible",
+                              "id-card",
+                              "crown",
+                              "star",
+                              "gem",
+                              "award",
+                              "medal",
+                              "trophy",
+                              "sparkles",
+                              "ticket",
+                              "door-open",
+                              "armchair",
+                              "map-pin",
+                              "mic",
+                              "music",
+                              "parking",
+                              "key",
+                              "cloakroom",
+                              "coffee",
+                              "utensils",
+                              "wine",
+                              "cake",
+                              "vegetarian",
+                              "gluten-free",
+                              "gift",
+                              "stamp",
+                              "coins",
+                              "wallet",
+                              "card",
+                              "percent",
+                              "tag",
+                              "dumbbell",
+                              "pool",
+                              "health",
+                              "info",
+                              "hand",
+                              "calendar",
+                              "infinity",
+                              "clock",
+                              "plane",
+                              null
+                            ]
+                          },
+                          "title": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "maxLength": 28
+                          },
+                          "titleLines": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "enum": [
+                                  1
+                                ]
+                              },
+                              {
+                                "type": "number",
+                                "enum": [
+                                  2
+                                ]
+                              }
+                            ]
+                          },
+                          "meta": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "maxLength": 60
+                          },
+                          "chips": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "text": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 16
+                                },
+                                "tone": {
+                                  "type": "string",
+                                  "enum": [
+                                    "neutral",
+                                    "teal",
+                                    "violet",
+                                    "gold"
+                                  ]
+                                },
+                                "icon": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "enum": [
+                                    "user",
+                                    "users",
+                                    "child",
+                                    "accessible",
+                                    "id-card",
+                                    "crown",
+                                    "star",
+                                    "gem",
+                                    "award",
+                                    "medal",
+                                    "trophy",
+                                    "sparkles",
+                                    "ticket",
+                                    "door-open",
+                                    "armchair",
+                                    "map-pin",
+                                    "mic",
+                                    "music",
+                                    "parking",
+                                    "key",
+                                    "cloakroom",
+                                    "coffee",
+                                    "utensils",
+                                    "wine",
+                                    "cake",
+                                    "vegetarian",
+                                    "gluten-free",
+                                    "gift",
+                                    "stamp",
+                                    "coins",
+                                    "wallet",
+                                    "card",
+                                    "percent",
+                                    "tag",
+                                    "dumbbell",
+                                    "pool",
+                                    "health",
+                                    "info",
+                                    "hand",
+                                    "calendar",
+                                    "infinity",
+                                    "clock",
+                                    "plane",
+                                    null
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "text",
+                                "tone"
+                              ]
+                            },
+                            "maxItems": 2
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "titleLines",
+                          "meta",
+                          "chips"
+                        ]
+                      },
+                      "panels": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "membership",
+                                "loyalty",
+                                "balance",
+                                "ticket",
+                                "offer",
+                                "access",
+                                "details",
+                                "note",
+                                "custom"
+                              ]
+                            },
+                            "title": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "maxLength": 24
+                            },
+                            "icon": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "user",
+                                "users",
+                                "child",
+                                "accessible",
+                                "id-card",
+                                "crown",
+                                "star",
+                                "gem",
+                                "award",
+                                "medal",
+                                "trophy",
+                                "sparkles",
+                                "ticket",
+                                "door-open",
+                                "armchair",
+                                "map-pin",
+                                "mic",
+                                "music",
+                                "parking",
+                                "key",
+                                "cloakroom",
+                                "coffee",
+                                "utensils",
+                                "wine",
+                                "cake",
+                                "vegetarian",
+                                "gluten-free",
+                                "gift",
+                                "stamp",
+                                "coins",
+                                "wallet",
+                                "card",
+                                "percent",
+                                "tag",
+                                "dumbbell",
+                                "pool",
+                                "health",
+                                "info",
+                                "hand",
+                                "calendar",
+                                "infinity",
+                                "clock",
+                                "plane",
+                                null
+                              ]
+                            },
+                            "tone": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "neutral",
+                                "teal",
+                                "violet",
+                                "gold",
+                                null
+                              ]
+                            },
+                            "rows": {
+                              "type": "array",
+                              "items": {
+                                "oneOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "heading"
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "text": {
+                                        "type": "string",
+                                        "maxLength": 24
+                                      },
+                                      "detail": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ],
+                                        "maxLength": 24
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "id",
+                                      "text",
+                                      "detail"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "field"
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "label": {
+                                        "type": "string",
+                                        "maxLength": 20
+                                      },
+                                      "value": {
+                                        "type": "string",
+                                        "maxLength": 48
+                                      },
+                                      "icon": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ],
+                                        "enum": [
+                                          "user",
+                                          "users",
+                                          "child",
+                                          "accessible",
+                                          "id-card",
+                                          "crown",
+                                          "star",
+                                          "gem",
+                                          "award",
+                                          "medal",
+                                          "trophy",
+                                          "sparkles",
+                                          "ticket",
+                                          "door-open",
+                                          "armchair",
+                                          "map-pin",
+                                          "mic",
+                                          "music",
+                                          "parking",
+                                          "key",
+                                          "cloakroom",
+                                          "coffee",
+                                          "utensils",
+                                          "wine",
+                                          "cake",
+                                          "vegetarian",
+                                          "gluten-free",
+                                          "gift",
+                                          "stamp",
+                                          "coins",
+                                          "wallet",
+                                          "card",
+                                          "percent",
+                                          "tag",
+                                          "dumbbell",
+                                          "pool",
+                                          "health",
+                                          "info",
+                                          "hand",
+                                          "calendar",
+                                          "infinity",
+                                          "clock",
+                                          "plane",
+                                          null
+                                        ]
+                                      },
+                                      "strong": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "id",
+                                      "label",
+                                      "value",
+                                      "strong"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "big"
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "label": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ],
+                                        "maxLength": 20
+                                      },
+                                      "value": {
+                                        "type": "string",
+                                        "maxLength": 12
+                                      },
+                                      "unit": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ],
+                                        "maxLength": 12
+                                      },
+                                      "tone": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ],
+                                        "enum": [
+                                          "neutral",
+                                          "teal",
+                                          "violet",
+                                          "gold",
+                                          null
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "id",
+                                      "label",
+                                      "value",
+                                      "unit",
+                                      "tone"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "columns"
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "size": {
+                                        "type": "string",
+                                        "enum": [
+                                          "big",
+                                          "normal"
+                                        ]
+                                      },
+                                      "oneLine": {
+                                        "type": "boolean"
+                                      },
+                                      "items": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "label": {
+                                              "type": "string",
+                                              "maxLength": 12
+                                            },
+                                            "value": {
+                                              "type": "string",
+                                              "maxLength": 16
+                                            }
+                                          },
+                                          "required": [
+                                            "label",
+                                            "value"
+                                          ]
+                                        },
+                                        "minItems": 2,
+                                        "maxItems": 4
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "id",
+                                      "size",
+                                      "oneLine",
+                                      "items"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "progress"
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "value": {
+                                        "type": "number"
+                                      },
+                                      "goal": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 1000
+                                      },
+                                      "before": {
+                                        "type": [
+                                          "number",
+                                          "null"
+                                        ]
+                                      },
+                                      "style": {
+                                        "type": "string",
+                                        "enum": [
+                                          "stamps",
+                                          "bar"
+                                        ]
+                                      },
+                                      "icon": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ],
+                                        "enum": [
+                                          "user",
+                                          "users",
+                                          "child",
+                                          "accessible",
+                                          "id-card",
+                                          "crown",
+                                          "star",
+                                          "gem",
+                                          "award",
+                                          "medal",
+                                          "trophy",
+                                          "sparkles",
+                                          "ticket",
+                                          "door-open",
+                                          "armchair",
+                                          "map-pin",
+                                          "mic",
+                                          "music",
+                                          "parking",
+                                          "key",
+                                          "cloakroom",
+                                          "coffee",
+                                          "utensils",
+                                          "wine",
+                                          "cake",
+                                          "vegetarian",
+                                          "gluten-free",
+                                          "gift",
+                                          "stamp",
+                                          "coins",
+                                          "wallet",
+                                          "card",
+                                          "percent",
+                                          "tag",
+                                          "dumbbell",
+                                          "pool",
+                                          "health",
+                                          "info",
+                                          "hand",
+                                          "calendar",
+                                          "infinity",
+                                          "clock",
+                                          "plane",
+                                          null
+                                        ]
+                                      },
+                                      "rewards": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                      },
+                                      "caption": {
+                                        "type": "string",
+                                        "maxLength": 48
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "id",
+                                      "value",
+                                      "goal",
+                                      "before",
+                                      "style",
+                                      "rewards",
+                                      "caption"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "money"
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "label": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ],
+                                        "maxLength": 20
+                                      },
+                                      "amount": {
+                                        "type": "number"
+                                      },
+                                      "currency": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ],
+                                        "pattern": "^[A-Z]{3}$"
+                                      },
+                                      "text": {
+                                        "type": "string",
+                                        "maxLength": 16
+                                      },
+                                      "before": {
+                                        "type": [
+                                          "number",
+                                          "null"
+                                        ]
+                                      },
+                                      "change": {
+                                        "type": [
+                                          "number",
+                                          "null"
+                                        ]
+                                      },
+                                      "low": {
+                                        "type": "boolean"
+                                      },
+                                      "pending": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        },
+                                        "maxItems": 6
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "id",
+                                      "label",
+                                      "amount",
+                                      "currency",
+                                      "text",
+                                      "before",
+                                      "change",
+                                      "low",
+                                      "pending"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "history"
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "items": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "at": {
+                                              "type": [
+                                                "integer",
+                                                "null"
+                                              ]
+                                            },
+                                            "when": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ]
+                                            },
+                                            "amount": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ]
+                                            },
+                                            "delta": {
+                                              "type": [
+                                                "number",
+                                                "null"
+                                              ]
+                                            },
+                                            "where": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ]
+                                            },
+                                            "label": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ]
+                                            },
+                                            "elsewhere": {
+                                              "type": "boolean"
+                                            }
+                                          },
+                                          "required": [
+                                            "at",
+                                            "when",
+                                            "amount",
+                                            "delta",
+                                            "where",
+                                            "label",
+                                            "elsewhere"
+                                          ]
+                                        },
+                                        "maxItems": 6
+                                      },
+                                      "empty": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "id",
+                                      "items",
+                                      "empty"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "image"
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "source": {
+                                        "type": "string",
+                                        "enum": [
+                                          "thumbnail",
+                                          "strip"
+                                        ]
+                                      },
+                                      "url": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
+                                      },
+                                      "alt": {
+                                        "type": "string"
+                                      },
+                                      "title": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ],
+                                        "maxLength": 32
+                                      },
+                                      "detail": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ],
+                                        "maxLength": 40
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "id",
+                                      "source",
+                                      "url",
+                                      "alt",
+                                      "title",
+                                      "detail"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "chips"
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "items": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "id": {
+                                              "type": "string"
+                                            },
+                                            "text": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 16
+                                            },
+                                            "tone": {
+                                              "type": "string",
+                                              "enum": [
+                                                "neutral",
+                                                "teal",
+                                                "violet",
+                                                "gold"
+                                              ]
+                                            },
+                                            "icon": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ],
+                                              "enum": [
+                                                "user",
+                                                "users",
+                                                "child",
+                                                "accessible",
+                                                "id-card",
+                                                "crown",
+                                                "star",
+                                                "gem",
+                                                "award",
+                                                "medal",
+                                                "trophy",
+                                                "sparkles",
+                                                "ticket",
+                                                "door-open",
+                                                "armchair",
+                                                "map-pin",
+                                                "mic",
+                                                "music",
+                                                "parking",
+                                                "key",
+                                                "cloakroom",
+                                                "coffee",
+                                                "utensils",
+                                                "wine",
+                                                "cake",
+                                                "vegetarian",
+                                                "gluten-free",
+                                                "gift",
+                                                "stamp",
+                                                "coins",
+                                                "wallet",
+                                                "card",
+                                                "percent",
+                                                "tag",
+                                                "dumbbell",
+                                                "pool",
+                                                "health",
+                                                "info",
+                                                "hand",
+                                                "calendar",
+                                                "infinity",
+                                                "clock",
+                                                "plane",
+                                                null
+                                              ]
+                                            }
+                                          },
+                                          "required": [
+                                            "id",
+                                            "text",
+                                            "tone"
+                                          ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 4
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "id",
+                                      "items"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "list"
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "pair": {
+                                        "type": "boolean"
+                                      },
+                                      "oneLine": {
+                                        "type": "boolean"
+                                      },
+                                      "items": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "id": {
+                                              "type": "string"
+                                            },
+                                            "icon": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ],
+                                              "enum": [
+                                                "user",
+                                                "users",
+                                                "child",
+                                                "accessible",
+                                                "id-card",
+                                                "crown",
+                                                "star",
+                                                "gem",
+                                                "award",
+                                                "medal",
+                                                "trophy",
+                                                "sparkles",
+                                                "ticket",
+                                                "door-open",
+                                                "armchair",
+                                                "map-pin",
+                                                "mic",
+                                                "music",
+                                                "parking",
+                                                "key",
+                                                "cloakroom",
+                                                "coffee",
+                                                "utensils",
+                                                "wine",
+                                                "cake",
+                                                "vegetarian",
+                                                "gluten-free",
+                                                "gift",
+                                                "stamp",
+                                                "coins",
+                                                "wallet",
+                                                "card",
+                                                "percent",
+                                                "tag",
+                                                "dumbbell",
+                                                "pool",
+                                                "health",
+                                                "info",
+                                                "hand",
+                                                "calendar",
+                                                "infinity",
+                                                "clock",
+                                                "plane",
+                                                null
+                                              ]
+                                            },
+                                            "text": {
+                                              "type": "string",
+                                              "maxLength": 32
+                                            },
+                                            "detail": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ],
+                                              "maxLength": 24
+                                            }
+                                          },
+                                          "required": [
+                                            "id",
+                                            "text",
+                                            "detail"
+                                          ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 4
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "id",
+                                      "pair",
+                                      "oneLine",
+                                      "items"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "note"
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "text": {
+                                        "type": "string",
+                                        "maxLength": 140
+                                      },
+                                      "tone": {
+                                        "type": "string",
+                                        "enum": [
+                                          "neutral",
+                                          "info",
+                                          "attention"
+                                        ]
+                                      },
+                                      "icon": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ],
+                                        "enum": [
+                                          "user",
+                                          "users",
+                                          "child",
+                                          "accessible",
+                                          "id-card",
+                                          "crown",
+                                          "star",
+                                          "gem",
+                                          "award",
+                                          "medal",
+                                          "trophy",
+                                          "sparkles",
+                                          "ticket",
+                                          "door-open",
+                                          "armchair",
+                                          "map-pin",
+                                          "mic",
+                                          "music",
+                                          "parking",
+                                          "key",
+                                          "cloakroom",
+                                          "coffee",
+                                          "utensils",
+                                          "wine",
+                                          "cake",
+                                          "vegetarian",
+                                          "gluten-free",
+                                          "gift",
+                                          "stamp",
+                                          "coins",
+                                          "wallet",
+                                          "card",
+                                          "percent",
+                                          "tag",
+                                          "dumbbell",
+                                          "pool",
+                                          "health",
+                                          "info",
+                                          "hand",
+                                          "calendar",
+                                          "infinity",
+                                          "clock",
+                                          "plane",
+                                          null
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "id",
+                                      "text",
+                                      "tone"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "divider"
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "id"
+                                    ]
+                                  }
+                                ]
+                              },
+                              "minItems": 1,
+                              "maxItems": 6
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "kind",
+                            "title",
+                            "tone",
+                            "rows"
+                          ]
+                        },
+                        "maxItems": 2
+                      },
+                      "notes": {
+                        "type": "object",
+                        "properties": {
+                          "staff": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "maxLength": 140
+                          },
+                          "refused": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "maxLength": 100
+                          }
+                        },
+                        "required": [
+                          "staff",
+                          "refused"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "v",
+                      "screen",
+                      "templateVersion",
+                      "variant",
+                      "identity",
+                      "header",
+                      "panels",
+                      "notes"
+                    ]
+                  }
+                },
+                "required": [
+                  "title",
+                  "subtitle",
+                  "photoUrl",
+                  "display"
+                ]
+              },
+              "passes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "passId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "active",
+                        "voided",
+                        "expired",
+                        "removed"
+                      ]
+                    },
+                    "validity": {
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "until": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "until"
+                      ]
+                    },
+                    "inNow": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "since": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "since"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "secure-nfc",
+                        "basic-nfc",
+                        "typed",
+                        "print",
+                        "static"
+                      ]
+                    },
+                    "liveCode": {
+                      "type": "string",
+                      "enum": [
+                        "verified",
+                        "unverified",
+                        "other"
+                      ]
+                    },
+                    "actions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "enum": [
+                              "check_in"
+                            ]
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "allowed": {
+                            "type": "boolean"
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "not_found",
+                              "code_replaced",
+                              "ambiguous",
+                              "test_pass",
+                              "live_pass",
+                              "not_accepted",
+                              "wrong_event",
+                              "removed",
+                              "voided",
+                              "expired",
+                              "no_balance",
+                              "card_full",
+                              "managed_elsewhere",
+                              "limit_reached",
+                              "zone_not_included",
+                              "outside_hours",
+                              "guest_expired",
+                              "guest_visits_used",
+                              "suspended",
+                              "tag_lost",
+                              "tag_not_allowed",
+                              "tag_invalid",
+                              "tag_expired",
+                              "channel_off",
+                              "print_replaced",
+                              "print_voided",
+                              "code_expired",
+                              "code_used",
+                              "level_too_low",
+                              "rolling_failed",
+                              "rolling_static",
+                              "code_not_accepted",
+                              "already_done",
+                              "cooldown",
+                              "not_yet_valid",
+                              "ended",
+                              "capacity_full",
+                              "check_required",
+                              "needs_approval",
+                              "stale",
+                              "in_progress",
+                              "still_inside",
+                              "not_inside",
+                              "choose"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "label",
+                          "allowed"
+                        ]
+                      },
+                      "maxItems": 1
+                    }
+                  },
+                  "required": [
+                    "passId",
+                    "title",
+                    "status",
+                    "validity",
+                    "inNow",
+                    "actions"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 6
+              },
+              "recent": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "scanId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "at": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "actionLabel": {
+                      "type": "string"
+                    },
+                    "outcome": {
+                      "type": "string",
+                      "enum": [
+                        "ok",
+                        "heads_up",
+                        "refused",
+                        "ready"
+                      ]
+                    },
+                    "scannerName": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "scanId",
+                    "at",
+                    "actionLabel",
+                    "outcome",
+                    "scannerName"
+                  ]
+                },
+                "maxItems": 5
+              },
+              "notes": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "at": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "body": {
+                          "type": "string",
+                          "maxLength": 280
+                        },
+                        "by": {
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        "own": {
+                          "type": "boolean"
+                        },
+                        "edited": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "at",
+                        "body",
+                        "by",
+                        "own",
+                        "edited"
+                      ]
+                    },
+                    "maxItems": 5
+                  },
+                  "total": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "items",
+                  "total"
+                ]
+              }
+            },
+            "required": [
+              "holder",
+              "passes",
+              "recent"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "outcome"
+        ]
+      },
       "TerminalScansUndoParams": {
         "type": "object",
         "properties": {
@@ -124280,6 +126347,21 @@
                     ],
                     "minimum": 1,
                     "maximum": 366
+                  },
+                  "acceptedCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "secure-nfc",
+                        "basic-nfc",
+                        "typed",
+                        "print"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
                   }
                 },
                 "additionalProperties": false
@@ -124392,14 +126474,6 @@
                     ],
                     "default": "manager"
                   },
-                  "level": {
-                    "type": "string",
-                    "enum": [
-                      "off",
-                      "basic",
-                      "secure"
-                    ]
-                  },
                   "types": {
                     "type": "array",
                     "items": {
@@ -124483,6 +126557,14 @@
                         ]
                       }
                     ]
+                  },
+                  "level": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
+                  },
+                  "min": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
                   }
                 }
               },
@@ -124671,6 +126753,21 @@
                     ],
                     "minimum": 1,
                     "maximum": 366
+                  },
+                  "acceptedCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "secure-nfc",
+                        "basic-nfc",
+                        "typed",
+                        "print"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
                   }
                 },
                 "additionalProperties": false
@@ -124783,14 +126880,6 @@
                     ],
                     "default": "manager"
                   },
-                  "level": {
-                    "type": "string",
-                    "enum": [
-                      "off",
-                      "basic",
-                      "secure"
-                    ]
-                  },
                   "types": {
                     "type": "array",
                     "items": {
@@ -124874,6 +126963,14 @@
                         ]
                       }
                     ]
+                  },
+                  "level": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
+                  },
+                  "min": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
                   }
                 }
               },
@@ -125555,6 +127652,21 @@
                     ],
                     "minimum": 1,
                     "maximum": 366
+                  },
+                  "acceptedCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "secure-nfc",
+                        "basic-nfc",
+                        "typed",
+                        "print"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
                   }
                 },
                 "additionalProperties": false
@@ -125667,14 +127779,6 @@
                     ],
                     "default": "manager"
                   },
-                  "level": {
-                    "type": "string",
-                    "enum": [
-                      "off",
-                      "basic",
-                      "secure"
-                    ]
-                  },
                   "types": {
                     "type": "array",
                     "items": {
@@ -125758,6 +127862,14 @@
                         ]
                       }
                     ]
+                  },
+                  "level": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
+                  },
+                  "min": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
                   }
                 }
               },
@@ -126610,6 +128722,21 @@
                     ],
                     "minimum": 1,
                     "maximum": 366
+                  },
+                  "acceptedCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "secure-nfc",
+                        "basic-nfc",
+                        "typed",
+                        "print"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
                   }
                 },
                 "additionalProperties": false
@@ -126722,14 +128849,6 @@
                     ],
                     "default": "manager"
                   },
-                  "level": {
-                    "type": "string",
-                    "enum": [
-                      "off",
-                      "basic",
-                      "secure"
-                    ]
-                  },
                   "types": {
                     "type": "array",
                     "items": {
@@ -126813,6 +128932,14 @@
                         ]
                       }
                     ]
+                  },
+                  "level": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
+                  },
+                  "min": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
                   }
                 }
               },
@@ -127750,6 +129877,21 @@
                           ],
                           "minimum": 1,
                           "maximum": 366
+                        },
+                        "acceptedCodes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "live",
+                              "secure-nfc",
+                              "basic-nfc",
+                              "typed",
+                              "print"
+                            ]
+                          },
+                          "minItems": 1,
+                          "maxItems": 5
                         }
                       },
                       "additionalProperties": false
@@ -127862,14 +130004,6 @@
                           ],
                           "default": "manager"
                         },
-                        "level": {
-                          "type": "string",
-                          "enum": [
-                            "off",
-                            "basic",
-                            "secure"
-                          ]
-                        },
                         "types": {
                           "type": "array",
                           "items": {
@@ -127953,6 +130087,14 @@
                               ]
                             }
                           ]
+                        },
+                        "level": {
+                          "deprecated": true,
+                          "description": "Tag tiers are set in acceptedCodes."
+                        },
+                        "min": {
+                          "deprecated": true,
+                          "description": "Tag tiers are set in acceptedCodes."
                         }
                       }
                     },
@@ -128203,6 +130345,21 @@
                     ],
                     "minimum": 1,
                     "maximum": 366
+                  },
+                  "acceptedCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "secure-nfc",
+                        "basic-nfc",
+                        "typed",
+                        "print"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
                   }
                 },
                 "additionalProperties": false
@@ -128315,14 +130472,6 @@
                     ],
                     "default": "manager"
                   },
-                  "level": {
-                    "type": "string",
-                    "enum": [
-                      "off",
-                      "basic",
-                      "secure"
-                    ]
-                  },
                   "types": {
                     "type": "array",
                     "items": {
@@ -128406,6 +130555,14 @@
                         ]
                       }
                     ]
+                  },
+                  "level": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
+                  },
+                  "min": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
                   }
                 }
               },
@@ -128712,6 +130869,21 @@
                     ],
                     "minimum": 1,
                     "maximum": 366
+                  },
+                  "acceptedCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "secure-nfc",
+                        "basic-nfc",
+                        "typed",
+                        "print"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
                   }
                 },
                 "additionalProperties": false
@@ -128824,14 +130996,6 @@
                     ],
                     "default": "manager"
                   },
-                  "level": {
-                    "type": "string",
-                    "enum": [
-                      "off",
-                      "basic",
-                      "secure"
-                    ]
-                  },
                   "types": {
                     "type": "array",
                     "items": {
@@ -128915,6 +131079,14 @@
                         ]
                       }
                     ]
+                  },
+                  "level": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
+                  },
+                  "min": {
+                    "deprecated": true,
+                    "description": "Tag tiers are set in acceptedCodes."
                   }
                 }
               },
@@ -130595,6 +132767,21 @@
                     ],
                     "minimum": 1,
                     "maximum": 366
+                  },
+                  "acceptedCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "secure-nfc",
+                        "basic-nfc",
+                        "typed",
+                        "print"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
                   }
                 },
                 "additionalProperties": false
@@ -130706,14 +132893,6 @@
                       "never"
                     ],
                     "default": "manager"
-                  },
-                  "level": {
-                    "type": "string",
-                    "enum": [
-                      "off",
-                      "basic",
-                      "secure"
-                    ]
                   },
                   "types": {
                     "type": "array",
@@ -132017,6 +134196,21 @@
                           ],
                           "minimum": 1,
                           "maximum": 366
+                        },
+                        "acceptedCodes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "live",
+                              "secure-nfc",
+                              "basic-nfc",
+                              "typed",
+                              "print"
+                            ]
+                          },
+                          "minItems": 1,
+                          "maxItems": 5
                         }
                       },
                       "additionalProperties": false
@@ -132128,14 +134322,6 @@
                             "never"
                           ],
                           "default": "manager"
-                        },
-                        "level": {
-                          "type": "string",
-                          "enum": [
-                            "off",
-                            "basic",
-                            "secure"
-                          ]
                         },
                         "types": {
                           "type": "array",
@@ -135042,6 +137228,10 @@
             ],
             "minLength": 1,
             "maxLength": 140
+          },
+          "acceptedCodes": {
+            "deprecated": true,
+            "description": "Event accepted codes are not stored yet. Leave acceptedCodes out."
           }
         },
         "required": [
@@ -135131,6 +137321,10 @@
             ],
             "minLength": 1,
             "maxLength": 140
+          },
+          "acceptedCodes": {
+            "deprecated": true,
+            "description": "Event accepted codes are not stored yet. Leave acceptedCodes out."
           },
           "archived": {
             "type": "boolean"
@@ -144866,6 +147060,7 @@
             "enum": [
               "TAG_LOST",
               "TAG_SECURE_REQUIRED",
+              "TAG_NOT_ACCEPTED",
               "TAG_CHECK_FAILED",
               "TAG_ALREADY_ASSIGNED",
               "TAG_REQUEST_BUSY",
@@ -145121,6 +147316,7 @@
             "enum": [
               "TAG_LOST",
               "TAG_SECURE_REQUIRED",
+              "TAG_NOT_ACCEPTED",
               "TAG_CHECK_FAILED",
               "TAG_ALREADY_ASSIGNED",
               "TAG_REQUEST_BUSY",
@@ -145376,6 +147572,7 @@
             "enum": [
               "TAG_LOST",
               "TAG_SECURE_REQUIRED",
+              "TAG_NOT_ACCEPTED",
               "TAG_CHECK_FAILED",
               "TAG_ALREADY_ASSIGNED",
               "TAG_REQUEST_BUSY",
@@ -145679,6 +147876,7 @@
               "TAG_LOCK_FORBIDDEN",
               "TAG_LOST",
               "TAG_SECURE_REQUIRED",
+              "TAG_NOT_ACCEPTED",
               "TAG_CHECK_FAILED",
               "TAG_ALREADY_ASSIGNED",
               "TAG_REQUEST_BUSY",
@@ -145789,6 +147987,7 @@
                   "TAG_LOCK_FORBIDDEN",
                   "TAG_LOST",
                   "TAG_SECURE_REQUIRED",
+                  "TAG_NOT_ACCEPTED",
                   "TAG_CHECK_FAILED",
                   "TAG_ALREADY_ASSIGNED",
                   "TAG_REQUEST_BUSY",
@@ -146067,6 +148266,7 @@
               "TAG_LOCK_FORBIDDEN",
               "TAG_LOST",
               "TAG_SECURE_REQUIRED",
+              "TAG_NOT_ACCEPTED",
               "TAG_CHECK_FAILED",
               "TAG_ALREADY_ASSIGNED",
               "TAG_REQUEST_BUSY",
@@ -146177,6 +148377,7 @@
                   "TAG_LOCK_FORBIDDEN",
                   "TAG_LOST",
                   "TAG_SECURE_REQUIRED",
+                  "TAG_NOT_ACCEPTED",
                   "TAG_CHECK_FAILED",
                   "TAG_ALREADY_ASSIGNED",
                   "TAG_REQUEST_BUSY",
@@ -146455,6 +148656,7 @@
               "TAG_LOCK_FORBIDDEN",
               "TAG_LOST",
               "TAG_SECURE_REQUIRED",
+              "TAG_NOT_ACCEPTED",
               "TAG_CHECK_FAILED",
               "TAG_ALREADY_ASSIGNED",
               "TAG_REQUEST_BUSY",
@@ -146565,6 +148767,7 @@
                   "TAG_LOCK_FORBIDDEN",
                   "TAG_LOST",
                   "TAG_SECURE_REQUIRED",
+                  "TAG_NOT_ACCEPTED",
                   "TAG_CHECK_FAILED",
                   "TAG_ALREADY_ASSIGNED",
                   "TAG_REQUEST_BUSY",
@@ -146843,6 +149046,7 @@
               "TAG_LOCK_FORBIDDEN",
               "TAG_LOST",
               "TAG_SECURE_REQUIRED",
+              "TAG_NOT_ACCEPTED",
               "TAG_CHECK_FAILED",
               "TAG_ALREADY_ASSIGNED",
               "TAG_REQUEST_BUSY",
@@ -146953,6 +149157,7 @@
                   "TAG_LOCK_FORBIDDEN",
                   "TAG_LOST",
                   "TAG_SECURE_REQUIRED",
+                  "TAG_NOT_ACCEPTED",
                   "TAG_CHECK_FAILED",
                   "TAG_ALREADY_ASSIGNED",
                   "TAG_REQUEST_BUSY",
@@ -241216,7 +243421,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -241283,7 +243487,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -241451,7 +243654,6 @@
                       "tags": {
                         "assign": "desk",
                         "assignAll": "desk",
-                        "level": "off",
                         "types": [
                           "scan"
                         ],
@@ -241533,8 +243735,7 @@
                   },
                   "levels": {
                     "signIn": "low",
-                    "approve": "low",
-                    "access": "low"
+                    "approve": "low"
                   },
                   "badges": false,
                   "staffEnded": {
@@ -241770,7 +243971,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -241837,7 +244037,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -242005,7 +244204,6 @@
                       "tags": {
                         "assign": "desk",
                         "assignAll": "desk",
-                        "level": "off",
                         "types": [
                           "scan"
                         ],
@@ -242087,8 +244285,7 @@
                   },
                   "levels": {
                     "signIn": "low",
-                    "approve": "low",
-                    "access": "low"
+                    "approve": "low"
                   },
                   "badges": false,
                   "staffEnded": {
@@ -242413,7 +244610,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -242480,7 +244676,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -242648,7 +244843,6 @@
                       "tags": {
                         "assign": "desk",
                         "assignAll": "desk",
-                        "level": "off",
                         "types": [
                           "scan"
                         ],
@@ -242730,8 +244924,7 @@
                   },
                   "levels": {
                     "signIn": "low",
-                    "approve": "low",
-                    "access": "low"
+                    "approve": "low"
                   },
                   "badges": false,
                   "staffEnded": {
@@ -242946,7 +245139,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -243013,7 +245205,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -243181,7 +245372,6 @@
                       "tags": {
                         "assign": "desk",
                         "assignAll": "desk",
-                        "level": "off",
                         "types": [
                           "scan"
                         ],
@@ -243263,8 +245453,7 @@
                   },
                   "levels": {
                     "signIn": "low",
-                    "approve": "low",
-                    "access": "low"
+                    "approve": "low"
                   },
                   "badges": false,
                   "staffEnded": {
@@ -243641,7 +245830,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -243708,7 +245896,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -243876,7 +246063,6 @@
                       "tags": {
                         "assign": "desk",
                         "assignAll": "desk",
-                        "level": "off",
                         "types": [
                           "scan"
                         ],
@@ -243958,8 +246144,7 @@
                   },
                   "levels": {
                     "signIn": "low",
-                    "approve": "low",
-                    "access": "low"
+                    "approve": "low"
                   },
                   "badges": false,
                   "staffEnded": {
@@ -244300,7 +246485,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -244367,7 +246551,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -244535,7 +246718,6 @@
                       "tags": {
                         "assign": "desk",
                         "assignAll": "desk",
-                        "level": "off",
                         "types": [
                           "scan"
                         ],
@@ -244617,8 +246799,7 @@
                   },
                   "levels": {
                     "signIn": "low",
-                    "approve": "low",
-                    "access": "low"
+                    "approve": "low"
                   },
                   "badges": false,
                   "staffEnded": {
@@ -244796,7 +246977,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -244863,7 +247043,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -245031,7 +247210,6 @@
                       "tags": {
                         "assign": "desk",
                         "assignAll": "desk",
-                        "level": "off",
                         "types": [
                           "scan"
                         ],
@@ -245113,8 +247291,7 @@
                   },
                   "levels": {
                     "signIn": "low",
-                    "approve": "low",
-                    "access": "low"
+                    "approve": "low"
                   },
                   "badges": false,
                   "staffEnded": {
@@ -245301,7 +247478,6 @@
                           "tags": {
                             "assign": "desk",
                             "assignAll": "desk",
-                            "level": "off",
                             "types": [
                               "generic"
                             ],
@@ -245368,7 +247544,6 @@
                           "tags": {
                             "assign": "desk",
                             "assignAll": "desk",
-                            "level": "off",
                             "types": [
                               "generic"
                             ],
@@ -245536,7 +247711,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "scan"
                           ],
@@ -245618,8 +247792,7 @@
                     },
                     "levels": {
                       "signIn": "low",
-                      "approve": "low",
-                      "access": "low"
+                      "approve": "low"
                     },
                     "badges": false,
                     "staffEnded": {
@@ -245819,7 +247992,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -245886,7 +248058,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -246054,7 +248225,6 @@
                       "tags": {
                         "assign": "desk",
                         "assignAll": "desk",
-                        "level": "off",
                         "types": [
                           "scan"
                         ],
@@ -246136,8 +248306,7 @@
                   },
                   "levels": {
                     "signIn": "low",
-                    "approve": "low",
-                    "access": "low"
+                    "approve": "low"
                   },
                   "badges": false,
                   "staffEnded": {
@@ -250238,6 +252407,7 @@
           "TAG_CHECK_FAILED",
           "TAG_HOLDER_CHANGED",
           "TAG_LIMIT",
+          "TAG_NOT_ACCEPTED",
           "TAG_NOT_FOUND",
           "TAG_NO_ACCOUNT",
           "TAG_PASS_EXPIRED",
@@ -250889,6 +253059,9 @@
           "HELP_NOT_FOUND",
           "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTIFY_DEVICE",
+          "IDENTIFY_KEY_REUSED",
+          "IDENTIFY_NOT_ALLOWED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
@@ -251365,6 +253538,9 @@
           "HELP_NOT_FOUND",
           "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTIFY_DEVICE",
+          "IDENTIFY_KEY_REUSED",
+          "IDENTIFY_NOT_ALLOWED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
@@ -251762,6 +253938,9 @@
           "HELP_NOT_FOUND",
           "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTIFY_DEVICE",
+          "IDENTIFY_KEY_REUSED",
+          "IDENTIFY_NOT_ALLOWED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
@@ -252599,6 +254778,9 @@
           "HELP_NOT_FOUND",
           "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTIFY_DEVICE",
+          "IDENTIFY_KEY_REUSED",
+          "IDENTIFY_NOT_ALLOWED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
@@ -253003,6 +255185,9 @@
           "HELP_NOT_FOUND",
           "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTIFY_DEVICE",
+          "IDENTIFY_KEY_REUSED",
+          "IDENTIFY_NOT_ALLOWED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
@@ -254306,21 +256491,27 @@
           "RATE_LIMITED",
           "SCANNER_NOT_FOUND",
           "SCANNER_UNAUTHENTICATED",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_IN_PROGRESS",
+          "SCAN_PASS_CHANGED",
           "TAGS_OFF",
           "TAG_ALREADY_ASSIGNED",
           "TAG_ASSIGN_FORBIDDEN",
           "TAG_ASSURANCE_LOW",
+          "TAG_CHECK_FAILED",
           "TAG_JOB_ENDED",
           "TAG_JOB_MISMATCH",
           "TAG_JOB_NOT_FOUND",
           "TAG_KEY_LIMITED",
           "TAG_LIMIT",
           "TAG_LOCK_FORBIDDEN",
+          "TAG_NOT_FOUND",
           "TAG_NO_ACCOUNT",
           "TAG_PASSWORD_LOCKED",
           "TAG_PASS_EXPIRED",
           "TAG_READ_ONLY",
           "TAG_SECURE_NEEDS_TAP",
+          "TAG_SUN_RATE_LIMITED",
           "TAG_TOO_SMALL",
           "TAG_TYPED_OFF",
           "TAG_TYPE_ARCHIVED",
@@ -254760,6 +256951,7 @@
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
           "SCANNER_UNAUTHENTICATED",
+          "TAG_ALREADY_ASSIGNED",
           "TAG_ASSIGN_FORBIDDEN",
           "TAG_ASSURANCE_LOW",
           "TAG_LIMIT",
@@ -255767,6 +257959,7 @@
           "TAG_CHECK_FAILED",
           "TAG_HOLDER_CHANGED",
           "TAG_LIMIT",
+          "TAG_NOT_ACCEPTED",
           "TAG_PASS_EXPIRED",
           "TAG_REQUEST_EXPIRED",
           "TAG_SCANNER_ONLY",
@@ -255932,6 +258125,9 @@
                       "state": "in",
                       "day": false,
                       "gone": false,
+                      "refuse": [
+                        "live"
+                      ],
                       "g": "1"
                     }
                   ],
@@ -256928,6 +259124,7 @@
                               "level_too_low",
                               "rolling_failed",
                               "rolling_static",
+                              "code_not_accepted",
                               "already_done",
                               "cooldown",
                               "not_yet_valid",
@@ -266285,6 +268482,20 @@
                           },
                           "day": {
                             "type": "boolean"
+                          },
+                          "refuse": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "live",
+                                "secure-nfc",
+                                "basic-nfc",
+                                "typed",
+                                "print"
+                              ]
+                            },
+                            "maxItems": 5
                           }
                         },
                         "required": [
@@ -266330,7 +268541,10 @@
                       "h": "60b3de0c71978be13cc004e3fc023546",
                       "status": "active",
                       "state": "in",
-                      "day": false
+                      "day": false,
+                      "refuse": [
+                        "live"
+                      ]
                     }
                   ],
                   "cursor": "c1.4812",
@@ -270068,6 +272282,9 @@
           "HELP_NOT_FOUND",
           "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTIFY_DEVICE",
+          "IDENTIFY_KEY_REUSED",
+          "IDENTIFY_NOT_ALLOWED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
@@ -270424,6 +272641,9 @@
           "HELP_NOT_FOUND",
           "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTIFY_DEVICE",
+          "IDENTIFY_KEY_REUSED",
+          "IDENTIFY_NOT_ALLOWED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
           "INVALID_CURSOR",
@@ -272973,7 +275193,6 @@
                       "tags": {
                         "assign": "desk",
                         "assignAll": "desk",
-                        "level": "off",
                         "types": [
                           "generic"
                         ],
@@ -273040,7 +275259,6 @@
                       "tags": {
                         "assign": "desk",
                         "assignAll": "desk",
-                        "level": "off",
                         "types": [
                           "generic"
                         ],
@@ -274754,82 +276972,6 @@
         ]
       }
     },
-    "/api/v1/scan/passes/{passId}/assets/{name}": {
-      "get": {
-        "summary": "Pass image, with a grant",
-        "tags": [
-          "scan"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string"
-            },
-            "required": true,
-            "name": "passId",
-            "in": "path"
-          },
-          {
-            "schema": {
-              "type": "string"
-            },
-            "required": true,
-            "name": "name",
-            "in": "path"
-          },
-          {
-            "schema": {
-              "type": "string"
-            },
-            "required": false,
-            "name": "g",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          }
-        },
-        "operationId": "scan.getScanPassesByPassIdAssetsByName",
-        "x-sdk": {
-          "resource": "terminal",
-          "method": "downloadPassAsset",
-          "sdk": false,
-          "reason": "Scanner device protocol; needs a paired scanner session."
-        },
-        "security": [
-          {
-            "scanner": []
-          }
-        ],
-        "x-codes": [
-          "ASSET_NOT_FOUND",
-          "FORBIDDEN",
-          "IDENTITY_BRAND_MISMATCH",
-          "IDENTITY_EXPIRED",
-          "IDENTITY_NOT_CONFIGURED",
-          "IDENTITY_NOT_FOUND",
-          "IDENTITY_RETIRED",
-          "MEMBER_PHOTO_NOT_FOUND",
-          "NOT_FOUND",
-          "RATE_LIMITED",
-          "SCANNER_UNAUTHENTICATED",
-          "UNAUTHENTICATED",
-          "VALIDATION"
-        ]
-      }
-    },
     "/api/v1/scan/lookup": {
       "post": {
         "summary": "Find a pass",
@@ -274983,6 +277125,219 @@
           "SCAN_PASS_CHANGED",
           "SCAN_TOO_MANY_MISSES",
           "TEMPLATE_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/scan/identify": {
+      "post": {
+        "summary": "Look up a code",
+        "tags": [
+          "scan"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TerminalIdentifyParams"
+              },
+              "example": {
+                "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+                "input": {
+                  "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+                  "method": "camera"
+                },
+                "clientTs": 1795570500000,
+                "dayStart": 1795507200000,
+                "scope": {
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
+                  "timeZone": "America/Los_Angeles"
+                },
+                "via": "scan"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TerminalIdentifyResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-1b2a48fa8e08",
+                  "at": 1795572000000,
+                  "outcome": "identified",
+                  "record": {
+                    "holder": {
+                      "title": "Ada Example",
+                      "subtitle": null,
+                      "photoUrl": null,
+                      "display": null
+                    },
+                    "passes": [
+                      {
+                        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                        "title": "Day pass",
+                        "status": "active",
+                        "validity": {
+                          "from": null,
+                          "until": null
+                        },
+                        "inNow": null,
+                        "actions": [
+                          {
+                            "id": "check_in",
+                            "label": "Check in",
+                            "allowed": true
+                          }
+                        ]
+                      }
+                    ],
+                    "recent": []
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanIdentify",
+        "x-sdk": {
+          "resource": "terminal",
+          "method": "identify"
+        },
+        "description": "Reads a code or tag and returns who it is for the staff role, without checking anyone in.",
+        "security": [
+          {
+            "apiKey": [
+              "scans:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "API_KEY_MISSING",
+          "ASSET_SLOT",
+          "FORBIDDEN",
+          "IDENTIFY_DEVICE",
+          "IDENTIFY_KEY_REUSED",
+          "IDENTIFY_NOT_ALLOWED",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "RATE_LIMITED",
+          "SCANNER_REPAIR",
+          "SCANNER_UNAUTHENTICATED",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_IN_PROGRESS",
+          "SCAN_LOOKUP_DISABLED",
+          "SCAN_PASS_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "SCAN_TOO_MANY_MISSES",
+          "TAG_CHECK_FAILED",
+          "TAG_MISMATCH",
+          "TAG_SUN_RATE_LIMITED",
+          "TEMPLATE_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/scan/passes/{passId}/assets/{name}": {
+      "get": {
+        "summary": "Pass image, with a grant",
+        "tags": [
+          "scan"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "passId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "name",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "g",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.getScanPassesByPassIdAssetsByName",
+        "x-sdk": {
+          "resource": "terminal",
+          "method": "downloadPassAsset",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "ASSET_NOT_FOUND",
+          "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "MEMBER_PHOTO_NOT_FOUND",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -276038,7 +278393,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -276190,7 +278544,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -276336,7 +278689,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -276493,7 +278845,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -276653,7 +279004,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -276869,7 +279219,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -277332,7 +279681,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -277736,7 +280084,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -277914,7 +280261,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -278231,7 +280577,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -278413,7 +280758,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -278821,7 +281165,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -278888,7 +281231,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -279056,7 +281398,6 @@
                       "tags": {
                         "assign": "desk",
                         "assignAll": "desk",
-                        "level": "off",
                         "types": [
                           "scan"
                         ],
@@ -279138,8 +281479,7 @@
                   },
                   "levels": {
                     "signIn": "low",
-                    "approve": "low",
-                    "access": "low"
+                    "approve": "low"
                   },
                   "badges": false,
                   "staffEnded": {
@@ -279381,7 +281721,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -279540,7 +281879,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -279607,7 +281945,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -279870,7 +282207,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -279937,7 +282273,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -280188,7 +282523,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -280255,7 +282589,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -280529,7 +282862,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -280599,7 +282931,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -280871,7 +283202,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -281169,7 +283499,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -281544,7 +283873,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -281611,7 +283939,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -281852,7 +284179,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -281919,7 +284245,6 @@
                         "tags": {
                           "assign": "desk",
                           "assignAll": "desk",
-                          "level": "off",
                           "types": [
                             "generic"
                           ],
@@ -282414,7 +284739,6 @@
                     "tags": {
                       "assign": "desk",
                       "assignAll": "desk",
-                      "level": "off",
                       "types": [
                         "generic"
                       ],
@@ -282817,6 +285141,9 @@
           "HELP_NOT_FOUND",
           "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTIFY_DEVICE",
+          "IDENTIFY_KEY_REUSED",
+          "IDENTIFY_NOT_ALLOWED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -283155,6 +285482,9 @@
           "HELP_NOT_FOUND",
           "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTIFY_DEVICE",
+          "IDENTIFY_KEY_REUSED",
+          "IDENTIFY_NOT_ALLOWED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -283493,6 +285823,9 @@
           "HELP_NOT_FOUND",
           "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTIFY_DEVICE",
+          "IDENTIFY_KEY_REUSED",
+          "IDENTIFY_NOT_ALLOWED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -284438,6 +286771,9 @@
           "HELP_NOT_FOUND",
           "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTIFY_DEVICE",
+          "IDENTIFY_KEY_REUSED",
+          "IDENTIFY_NOT_ALLOWED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -284807,6 +287143,9 @@
           "HELP_NOT_FOUND",
           "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTIFY_DEVICE",
+          "IDENTIFY_KEY_REUSED",
+          "IDENTIFY_NOT_ALLOWED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -285176,6 +287515,9 @@
           "HELP_NOT_FOUND",
           "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTIFY_DEVICE",
+          "IDENTIFY_KEY_REUSED",
+          "IDENTIFY_NOT_ALLOWED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -287290,6 +289632,7 @@
                               "level_too_low",
                               "rolling_failed",
                               "rolling_static",
+                              "code_not_accepted",
                               "already_done",
                               "cooldown",
                               "not_yet_valid",
@@ -290224,6 +292567,9 @@
           "HELP_NOT_FOUND",
           "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTIFY_DEVICE",
+          "IDENTIFY_KEY_REUSED",
+          "IDENTIFY_NOT_ALLOWED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -290543,6 +292889,9 @@
           "HELP_NOT_FOUND",
           "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTIFY_DEVICE",
+          "IDENTIFY_KEY_REUSED",
+          "IDENTIFY_NOT_ALLOWED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -293643,6 +295992,9 @@
           "HELP_NOT_FOUND",
           "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTIFY_DEVICE",
+          "IDENTIFY_KEY_REUSED",
+          "IDENTIFY_NOT_ALLOWED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -294030,6 +296382,9 @@
           "HELP_NOT_FOUND",
           "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTIFY_DEVICE",
+          "IDENTIFY_KEY_REUSED",
+          "IDENTIFY_NOT_ALLOWED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -294417,6 +296772,9 @@
           "HELP_NOT_FOUND",
           "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTIFY_DEVICE",
+          "IDENTIFY_KEY_REUSED",
+          "IDENTIFY_NOT_ALLOWED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -295669,6 +298027,9 @@
           "HELP_NOT_FOUND",
           "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTIFY_DEVICE",
+          "IDENTIFY_KEY_REUSED",
+          "IDENTIFY_NOT_ALLOWED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -295988,6 +298349,9 @@
           "HELP_NOT_FOUND",
           "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDENTIFY_DEVICE",
+          "IDENTIFY_KEY_REUSED",
+          "IDENTIFY_NOT_ALLOWED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -298192,6 +300556,7 @@
                 "level_too_low",
                 "rolling_failed",
                 "rolling_static",
+                "code_not_accepted",
                 "already_done",
                 "cooldown",
                 "not_yet_valid",
@@ -298511,6 +300876,7 @@
                 "level_too_low",
                 "rolling_failed",
                 "rolling_static",
+                "code_not_accepted",
                 "already_done",
                 "cooldown",
                 "not_yet_valid",

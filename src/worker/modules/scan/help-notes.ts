@@ -4,6 +4,7 @@ import {
   type ScanHelpNote,
   type ScanHelpNoteRequestSchema,
 } from '../../../shared/contracts/scan-help-notes.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { isKioskDevice } from '../kiosk/help-view.ts';
 import type { ScanActor } from './guard.ts';
@@ -41,7 +42,12 @@ export async function addHelpNote(
   id: string,
   req: z.infer<typeof ScanHelpNoteRequestSchema>,
 ): Promise<ScanHelpNote> {
-  if (actor.principal !== 'scanner' || !actor.scanner || isKioskDevice(actor))
+  if (
+    actor.principal !== 'scanner' ||
+    !actor.scanner ||
+    isKioskDevice(actor) ||
+    !isStaffDeviceRole(actor.scanner.deviceRole)
+  )
     throw helpError('HELP_NOTE_DEVICE', 'This device cannot add a note.');
   const row = await helpInReach(ctx, actor, id);
   if (actor.scanner.id !== row.requester_scanner_id)

@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { isStaffDeviceRole } from '../scan-roles.ts';
 import { IdSchema, ModeSchema, PlainLineSchema, pageOf, TimestampSchema } from './common.ts';
 import { NfcReaderSettingsSchema, NfcReaderStatusSchema } from './nfc-reader.ts';
-import { SessionTagRulesSchema } from './nfc-tags.ts';
+import { SessionTagRulesSchema, SessionTagRulesWriteSchema } from './nfc-tags.ts';
 import {
   ScanApprovalSchema,
   ScannerSettingsSchema,
@@ -76,6 +76,9 @@ export const ScanningSessionSettingsSchema = ScannerSettingsSchema.omit({ displa
   customer: SessionCustomerSettingsSchema.optional(),
   /** The assign rights of every device, plus the session's tag level (absent: the org's). */
   tags: SessionTagRulesSchema.optional(),
+});
+export const ScanningSessionSettingsWriteSchema = ScanningSessionSettingsSchema.extend({
+  tags: SessionTagRulesWriteSchema.optional(),
 });
 export const ScanningSessionStatusSchema = z.enum(['active', 'paused', 'ended']);
 const DateKeySchema = z.string().refine((v) => {
@@ -177,7 +180,7 @@ export const CreateScanningSessionSchema = z.strictObject({
   name: PlainLineSchema(80),
   timeZone: TimeZoneSchema,
   accepts: AdmitsSchema.nullable().default(null),
-  settings: ScanningSessionSettingsSchema.partial().optional(),
+  settings: ScanningSessionSettingsWriteSchema.partial().optional(),
   zoneIds: ZoneIdsSchema.optional(),
   hours: SessionHoursSchema.nullable().optional(),
 });

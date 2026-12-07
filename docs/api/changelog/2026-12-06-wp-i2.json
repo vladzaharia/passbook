@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-06",
+  "changes": [
+    {
+      "key": "POST /api/v1/scan/identify new operation",
+      "class": "additive",
+      "operationId": "scan.postScanIdentify",
+      "op": "POST /api/v1/scan/identify",
+      "change": "new operation",
+      "note": "Look up a code or tag read-only: the holder record for the staff role, with no check-in."
+    }
+  ]
+}

@@ -1,10 +1,11 @@
 import { z } from 'zod';
 import { acceptsArrangementKey } from '../scan-arrangements.ts';
+import { LiveCodeOutcomeSchema, PresentedCodeSchema } from './accepted-codes.ts';
 import { ScanCredentialSchema } from './assurance.ts';
 import { ChannelSchema } from './channels.ts';
 import { CheckInPolicySchema, CheckInStateSchema, SetupDirectionSchema } from './check-in.ts';
 import { IdSchema, JsonSchema, ModeSchema, TimestampSchema } from './common.ts';
-import { ScannerTagsSettingsSchema, ScanTagSchema } from './nfc-tags.ts';
+import { ScannerTagsSettingsSchema, ScannerTagsWriteSchema, ScanTagSchema } from './nfc-tags.ts';
 import { ScanAccessSchema } from './scan-access.ts';
 import { ScanActionInputSchema } from './scan-action-input.ts';
 import { ScanAdmitSchema } from './scan-admit.ts';
@@ -109,6 +110,7 @@ export const ScannerSettingsSchema = z.object({
 export type ScannerSettings = z.infer<typeof ScannerSettingsSchema>;
 /** What a setup or scanner write accepts: the preset key must be in the registry. */
 export const ScannerSettingsWriteSchema = ScannerSettingsSchema.extend({
+  tags: ScannerTagsWriteSchema.optional(),
   display: z
     .object({
       arrangement: ArrangementKeyReadSchema.refine(
@@ -222,6 +224,10 @@ export const ScanOutcomeBaseSchema = z.object({
   event: z.object({ name: z.string(), startsAt: TimestampSchema }).nullable().optional(),
   /** What the server verified for a credential presentation; staff screens only, never a Customer screen. */
   credential: ScanCredentialSchema.nullable().optional(),
+  /** What was read (`accepted-codes.ts`), on every outcome with a read. */
+  code: PresentedCodeSchema.optional(),
+  /** Only when the pass has LiveCode; scanners read this, not `credential`. */
+  liveCode: LiveCodeOutcomeSchema.optional(),
   /** Set whenever a pass was found; on test_pass and live_pass it is the only identity. */
   template: ScanTemplateRefSchema.nullable(),
   at: TimestampSchema.nullable(),

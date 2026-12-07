@@ -6,6 +6,7 @@ import {
   ScanAdminScopeSchema,
   ScanCardSchema,
   ScannerSettingsSchema,
+  ScannerSettingsWriteSchema,
   ScanOccupancySchema,
   ScanOutcomeSchema,
   ScanReasonSchema,
@@ -23,6 +24,7 @@ import {
   ScanFeedRowSchema,
   ScannerSchema,
   ScanRecordSchema,
+  UpdateScanEventSchema,
 } from './scanners.ts';
 
 const id = '01900000-0000-7000-8000-000000000001';
@@ -196,6 +198,34 @@ describe('scan contracts', () => {
       false,
     );
     expect(CreateScanEventSchema.safeParse({ ...create, closesAt: 1 }).success).toBe(false);
+  });
+
+  it('refuses event accepted codes on create and update until they are stored', () => {
+    const create = {
+      orgId: id,
+      name: 'Gala',
+      templateIds: [id],
+      opensAt: 1,
+      closesAt: 2,
+      timeZone: 'UTC',
+    };
+    for (const acceptedCodes of [['live'], null]) {
+      expect(CreateScanEventSchema.safeParse({ ...create, acceptedCodes }).success).toBe(false);
+      expect(UpdateScanEventSchema.safeParse({ acceptedCodes }).success).toBe(false);
+    }
+    expect(CreateScanEventSchema.safeParse(create).success).toBe(true);
+    expect(UpdateScanEventSchema.safeParse({ name: 'Gala' }).success).toBe(true);
+  });
+
+  it('refuses the retired tag level and minimum on a settings write, naming acceptedCodes', () => {
+    for (const key of ['level', 'min']) {
+      const res = ScannerSettingsWriteSchema.partial().safeParse({ tags: { [key]: 'secure' } });
+      expect(res.success).toBe(false);
+      expect(JSON.stringify(res.error?.issues)).toContain('acceptedCodes');
+    }
+    expect(
+      ScannerSettingsWriteSchema.partial().safeParse({ tags: { assign: 'desk' } }).success,
+    ).toBe(true);
   });
 
   it('validates a scanner create body', () => {
