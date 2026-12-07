@@ -14,7 +14,8 @@ import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { scanActorOf } from './guard.ts';
 import { passHistory } from './history-pass.ts';
-import { addNote, deleteNote, editNote, notesFor } from './notes.ts';
+import { addNote, notesFor } from './notes.ts';
+import { deleteNote, editNote } from './notes-change.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
 
 const PassParam = z.object({ passId: z.string().min(1).max(64) });
