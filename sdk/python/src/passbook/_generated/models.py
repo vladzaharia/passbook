@@ -3671,6 +3671,20 @@ __all__ = [
     "ScanningSessionsOverrideHoursResult",
     "ScanningSessionsRestoreResult",
     "ScanningSessionsRetrieveResult",
+    "ScanningSessionsScreenPresetsResponse",
+    "ScanningSessionsScreenPresetsResponseItemsItem",
+    "ScanningSessionsScreenPresetsResult",
+    "ScanningSessionsScreenSettingsResponse",
+    "ScanningSessionsScreenSettingsResponseGroupsItem",
+    "ScanningSessionsScreenSettingsResponseGroupsItemEffectiveItem",
+    "ScanningSessionsScreenSettingsResponseGroupsItemFieldsItem",
+    "ScanningSessionsScreenSettingsResponseGroupsItemFieldsItemTemplate",
+    "ScanningSessionsScreenSettingsResponseGroupsItemGate",
+    "ScanningSessionsScreenSettingsResponseGroupsItemWarning",
+    "ScanningSessionsScreenSettingsResponsePresetsItem",
+    "ScanningSessionsScreenSettingsResponsePresetsItemAuto",
+    "ScanningSessionsScreenSettingsResponsePresetsItemAutoViewport",
+    "ScanningSessionsScreenSettingsResult",
     "ScanningSessionsSetupBody",
     "ScanningSessionsSetupParams",
     "ScanningSessionsSetupParamsDoorsItem",
@@ -27190,6 +27204,79 @@ class ScanningSessionsOverrideHoursParams3(_Model):
     action: _Literal["clear"] | str
     revision: int | None = None
 
+class ScanningSessionsScreenPresetsResponse(_Model):
+    kind: _Literal["scanner", "operator", "customer", "kiosk"] | str
+    gallery: _Literal["look", "arrangement", "verdict_style"] | str
+    items: _List[ScanningSessionsScreenPresetsResponseItemsItem]
+
+class ScanningSessionsScreenPresetsResponseItemsItem(_Model):
+    id: str
+    kind: _Literal["scanner", "operator", "customer", "kiosk"] | str
+    gallery: _Literal["look", "arrangement", "verdict_style"] | str
+    replaces: _List[str]
+    semantics: _Literal["live", "stamped"] | str
+
+class ScanningSessionsScreenSettingsResponse(_Model):
+    kind: _Literal["scanner", "operator", "customer", "kiosk"] | str
+    level: _Literal["org", "setup", "session", "device"] | str
+    revision: int
+    presets: _List[ScanningSessionsScreenSettingsResponsePresetsItem]
+    groups: _List[ScanningSessionsScreenSettingsResponseGroupsItem]
+
+class ScanningSessionsScreenSettingsResponseGroupsItem(_Model):
+    key: str
+    source: _Literal["org", "setup", "session", "device", "template"] | str | _Literal["default", "preset"] | str
+    value: _Any
+    parentValue: _Any
+    parentSource: _Literal["org", "setup", "session", "device", "template"] | str | _Literal["default", "preset"] | str
+    levels: _List[_Literal["org", "setup", "session", "device", "template"] | str]
+    gate: ScanningSessionsScreenSettingsResponseGroupsItemGate | None = None
+    hidden: _Literal["capability"] | str | None = None
+    effective: _List[ScanningSessionsScreenSettingsResponseGroupsItemEffectiveItem] | None = None
+    warning: ScanningSessionsScreenSettingsResponseGroupsItemWarning | None = None
+    fields: _List[ScanningSessionsScreenSettingsResponseGroupsItemFieldsItem] | None = None
+
+class ScanningSessionsScreenSettingsResponseGroupsItemEffectiveItem(_Model):
+    label: str
+    value: str
+    sources: _List[_Literal["org", "setup", "session", "device", "template"] | str | _Literal["default", "preset"] | str]
+    rule: _Literal["intersect", "strictest", "most_specific", "replace", "deny"] | str
+
+class ScanningSessionsScreenSettingsResponseGroupsItemFieldsItem(_Model):
+    key: str
+    source: _Literal["org", "setup", "session", "device", "template"] | str | _Literal["default", "preset"] | str
+    value: _Any
+    template: ScanningSessionsScreenSettingsResponseGroupsItemFieldsItemTemplate | None = None
+
+class ScanningSessionsScreenSettingsResponseGroupsItemFieldsItemTemplate(_Model):
+    name: str
+
+class ScanningSessionsScreenSettingsResponseGroupsItemGate(_Model):
+    key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "brand.liveCode", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "passes.rolling", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "members.sync", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
+    included: bool
+    includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", "personal", None] | str
+    addonId: str | None = None
+
+class ScanningSessionsScreenSettingsResponseGroupsItemWarning(_Model):
+    code: _Literal["resolve_fallback"] | str
+    from_: _Literal["org", "setup", "session", "device", "template"] | str | _Literal["default", "preset"] | str = _Field(alias="from")
+
+class ScanningSessionsScreenSettingsResponsePresetsItem(_Model):
+    gallery: _Literal["look", "arrangement", "verdict_style"] | str
+    id: str
+    source: _Literal["org", "setup", "session", "device", "template"] | str | _Literal["default", "preset"] | str
+    edited: bool
+    auto: ScanningSessionsScreenSettingsResponsePresetsItemAuto | None = None
+
+class ScanningSessionsScreenSettingsResponsePresetsItemAuto(_Model):
+    viewport: ScanningSessionsScreenSettingsResponsePresetsItemAutoViewport
+    orientation: _Literal["landscape", "portrait"] | str
+    resolved: str
+
+class ScanningSessionsScreenSettingsResponsePresetsItemAutoViewport(_Model):
+    width: int
+    height: int
+
 class ScanningSessionsSetupParams(_Model):
     orgId: str
     preset: _Literal["front_desk", "event_night", "venue", "club", "conference", "gates", "counter", "pickup", "capacity"] | str | None = None
@@ -31475,6 +31562,10 @@ ScanningSessionsOverrideHoursResult = ScanningSessionDetail
 ScanningSessionsRestoreResult = ScanningSessionDetail
 
 ScanningSessionsRetrieveResult = ScanningSessionDetail
+
+ScanningSessionsScreenPresetsResult = ScanningSessionsScreenPresetsResponse
+
+ScanningSessionsScreenSettingsResult = ScanningSessionsScreenSettingsResponse
 
 ScanningSessionsSetupBody = ScanningSessionsSetupParams
 
