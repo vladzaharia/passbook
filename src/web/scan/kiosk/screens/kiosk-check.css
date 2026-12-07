@@ -1,0 +1,8 @@
+/* The shared checking ticket stands where the headline is; the Lobby reads from across a room. */
+.kstage-check {
+  --chk-m: 2.4;
+  display: grid;
+  place-items: center;
+  min-height: 2.1em;
+  padding-block: 0.3em;
+}

@@ -25,7 +25,7 @@ const LOOK = {
   refused: { Icon: BellRing, buddy: 'needsStaff' },
   locked: { Icon: BellRing, buddy: 'needsStaff' },
   closed: { Icon: Moon, buddy: 'undone' },
-  paused: { Icon: Pause, buddy: 'undone' },
+  paused: { Icon: Pause, buddy: 'sleep' },
   offline: { Icon: Desk, buddy: 'needsStaff' },
 } as const;
 
