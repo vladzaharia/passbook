@@ -1,8 +1,10 @@
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { BRAND as REHEARSAL } from '../../generated/brand-marks/rehearsal.ts';
 import { practiceCount, REHEARSAL_PAGE } from '../../shared/copy/rehearsal-surfaces.ts';
 import { discardPracticeConfirm } from '../lib/confirms.ts';
 import { ConfirmDialog } from '../ui/alert-dialog.tsx';
+import { BrandMark } from '../ui/brand-mark.tsx';
 import { Button } from '../ui/button.tsx';
 import { toast } from '../ui/toaster.tsx';
 
@@ -20,7 +22,8 @@ export function PracticeBar({
   const copy = discardPracticeConfirm(count);
   return (
     <div data-rehearsal className="flex min-h-11 items-center justify-between gap-3">
-      <h2 className="m-0 text-sm font-semibold text-fg-strong tabular-nums">
+      <h2 className="m-0 flex items-center gap-2 text-sm font-semibold text-fg-strong tabular-nums">
+        <BrandMark brand={REHEARSAL} size={16} />
         {practiceCount(count)}
       </h2>
       <Button
