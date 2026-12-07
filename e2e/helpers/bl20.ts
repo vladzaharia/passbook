@@ -35,7 +35,8 @@ export async function grantFeatures(api: Api, orgId: string, keys: string[]) {
   const overrides: Record<string, { value: unknown }> = {};
   for (const item of current.items)
     if (item.source === 'override') overrides[item.key] = { value: item.value };
-  for (const key of keys) overrides[key] = { value: true };
+  // A flag's value is 0 or 1.
+  for (const key of keys) overrides[key] = { value: 1 };
   await api.send('PUT', path, {
     expectedRevision: current.revision,
     preset: current.preset,

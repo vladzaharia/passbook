@@ -121,6 +121,9 @@
     "e2e/bl20-livecode.spec.ts": 10.7,
     "e2e/connections-file.spec.ts": 16.3,
     "e2e/connections-rest-explorer.spec.ts": 9,
+    "e2e/rehearsal-api-key.spec.ts": 10.7,
+    "e2e/rehearsal-design-a-pass.spec.ts": 10.7,
+    "e2e/rehearsal-open-the-lobby.spec.ts": 10.7,
     "e2e/step-up.spec.ts": 16.9
   },
   "shards": [
@@ -153,7 +156,8 @@
       "e2e/91-workbench-keyboard-axe.spec.ts",
       "e2e/97-scan-audience.spec.ts",
       "e2e/99-kiosk-checkin.spec.ts",
-      "e2e/badge-onboarding.spec.ts"
+      "e2e/badge-onboarding.spec.ts",
+      "e2e/rehearsal-api-key.spec.ts"
     ],
     [
       "e2e/06-user-magic-link.spec.ts",
@@ -218,7 +222,8 @@
       "e2e/connections-rest-explorer.spec.ts",
       "e2e/step-up.spec.ts",
       "e2e/99-kiosk-staff.spec.ts",
-      "e2e/bl20-badge-door.spec.ts"
+      "e2e/bl20-badge-door.spec.ts",
+      "e2e/rehearsal-open-the-lobby.spec.ts"
     ],
     [
       "e2e/03-edit-conflict.spec.ts",
@@ -252,7 +257,8 @@
       "e2e/connections-file.spec.ts",
       "e2e/66-console-nav.spec.ts",
       "e2e/99-kiosk-walkin.spec.ts",
-      "e2e/bl20-call-manager.spec.ts"
+      "e2e/bl20-call-manager.spec.ts",
+      "e2e/rehearsal-design-a-pass.spec.ts"
     ]
   ]
 }
