@@ -3670,7 +3670,6 @@ __all__ = [
     "TerminalIdentifyResponseRecordNotesItemsItem",
     "TerminalIdentifyResponseRecordPassesItem",
     "TerminalIdentifyResponseRecordPassesItemActionsItem",
-    "TerminalIdentifyResponseRecordPassesItemRolling",
     "TerminalIdentifyResponseRecordPassesItemValidity",
     "TerminalIdentifyResponseRecordRecentItem",
     "TerminalIdentifyResult",
@@ -22580,7 +22579,7 @@ class ScanSessionLinkedItem(_Model):
 
 class ScanSessionLinkedItemLastScan(_Model):
     verdict: _Literal["ok", "out", "heads_up", "refused", "undone"] | str
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "code_not_accepted", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
     at: int
 
 class ScanSessionOfflineSeal(_Model):
@@ -26995,7 +26994,7 @@ class TerminalIdentifyResponse(_Model):
     id: str
     at: int
     outcome: _Literal["identified", "not_found", "refused"] | str
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose"] | str | None = None
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "code_not_accepted", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose"] | str | None = None
     record: TerminalIdentifyResponseRecord | None = None
 
 class TerminalIdentifyResponseRecord(_Model):
@@ -27028,17 +27027,15 @@ class TerminalIdentifyResponseRecordPassesItem(_Model):
     status: _Literal["active", "voided", "expired", "removed"] | str
     validity: TerminalIdentifyResponseRecordPassesItemValidity
     inNow: _Dict[str, _Any] | None
-    rolling: TerminalIdentifyResponseRecordPassesItemRolling | None = None
+    code: _Literal["live", "secure-nfc", "basic-nfc", "typed", "print", "static"] | str | None = None
+    liveCode: _Literal["verified", "unverified", "other"] | str | None = None
     actions: _List[TerminalIdentifyResponseRecordPassesItemActionsItem]
 
 class TerminalIdentifyResponseRecordPassesItemActionsItem(_Model):
     id: _Literal["check_in"] | str
     label: str
     allowed: bool
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose"] | str | None = None
-
-class TerminalIdentifyResponseRecordPassesItemRolling(_Model):
-    fresh: _Literal[True]
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "code_not_accepted", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose"] | str | None = None
 
 class TerminalIdentifyResponseRecordPassesItemValidity(_Model):
     from_: int | None = _Field(alias="from")

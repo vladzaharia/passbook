@@ -28080,7 +28080,8 @@ type TerminalIdentifyResponseRecordPassesItem struct {
 	Status   string                                                `json:"status"`
 	Validity TerminalIdentifyResponseRecordPassesItemValidity      `json:"validity"`
 	InNow    map[string]any                                        `json:"inNow"`
-	Rolling  *TerminalIdentifyResponseRecordPassesItemRolling      `json:"rolling,omitempty"`
+	Code     *string                                               `json:"code,omitempty"`
+	LiveCode *string                                               `json:"liveCode,omitempty"`
 	Actions  []TerminalIdentifyResponseRecordPassesItemActionsItem `json:"actions"`
 }
 
@@ -28089,10 +28090,6 @@ type TerminalIdentifyResponseRecordPassesItemActionsItem struct {
 	Label   string  `json:"label"`
 	Allowed bool    `json:"allowed"`
 	Reason  *string `json:"reason,omitempty"`
-}
-
-type TerminalIdentifyResponseRecordPassesItemRolling struct {
-	Fresh bool `json:"fresh"`
 }
 
 type TerminalIdentifyResponseRecordPassesItemValidity struct {

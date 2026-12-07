@@ -16537,6 +16537,7 @@
                         "level_too_low",
                         "rolling_failed",
                         "rolling_static",
+                        "code_not_accepted",
                         "already_done",
                         "cooldown",
                         "not_yet_valid",
@@ -124372,6 +124373,7 @@
               "level_too_low",
               "rolling_failed",
               "rolling_static",
+              "code_not_accepted",
               "already_done",
               "cooldown",
               "not_yet_valid",
@@ -125713,18 +125715,23 @@
                         "since"
                       ]
                     },
-                    "rolling": {
-                      "type": "object",
-                      "properties": {
-                        "fresh": {
-                          "type": "boolean",
-                          "enum": [
-                            true
-                          ]
-                        }
-                      },
-                      "required": [
-                        "fresh"
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "secure-nfc",
+                        "basic-nfc",
+                        "typed",
+                        "print",
+                        "static"
+                      ]
+                    },
+                    "liveCode": {
+                      "type": "string",
+                      "enum": [
+                        "verified",
+                        "unverified",
+                        "other"
                       ]
                     },
                     "actions": {
@@ -125778,6 +125785,7 @@
                               "level_too_low",
                               "rolling_failed",
                               "rolling_static",
+                              "code_not_accepted",
                               "already_done",
                               "cooldown",
                               "not_yet_valid",
