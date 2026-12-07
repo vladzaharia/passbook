@@ -1,4 +1,4 @@
-// Migration 0582 rebuilds `sessions`: rows seeded before it must come through with every column, and the
+// Migration 0597 rebuilds `sessions`: rows seeded before it must come through with every column, and the
 // recreated CHECKs and triggers must still act. Runs the real migration list on a database of its own.
 import { applyD1Migrations } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
@@ -8,7 +8,7 @@ type Migration = { name: string; queries: string[] };
 const migrations = (env as unknown as { TEST_MIGRATIONS: Migration[] }).TEST_MIGRATIONS;
 const db = (env as unknown as Record<string, D1Database>).KEYSET_TEST_DB_28 as D1Database;
 const number = (m: Migration) => Number.parseInt(m.name.slice(0, 4), 10);
-const MIGRATION = 582;
+const MIGRATION = 597;
 const sorted = [...migrations].sort((a, b) => number(a) - number(b));
 const previous = number(sorted.filter((m) => number(m) < MIGRATION).at(-1) as Migration);
 

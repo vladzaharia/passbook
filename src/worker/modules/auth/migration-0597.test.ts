@@ -1,4 +1,4 @@
-// Migration 0582: the scoped session row and the key's scope column, checked in the schema itself.
+// Migration 0597: the scoped session row and the key's scope column, checked in the schema itself.
 import { describe, expect, it } from 'vitest';
 import {
   fixtures,
@@ -10,7 +10,7 @@ import {
 import { all, first, run } from '../../platform/db.ts';
 import { harness } from './test-support.ts';
 
-const MIGRATION = 582;
+const MIGRATION = 597;
 
 describe(`migration ${MIGRATION} (org sign-on session row)`, () => {
   async function setup() {

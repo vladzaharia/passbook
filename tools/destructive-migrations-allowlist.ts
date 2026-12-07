@@ -172,7 +172,7 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
       'Rebuild copies every row into scan_identifies_new and recreates the indexes and developer trigger: scopes the key unique by org and mode.',
   },
   {
-    file: '0582_org_sso_sessions.sql',
+    file: '0597_org_sso_sessions.sql',
     kind: 'table-rebuild',
     table: 'sessions',
     reason:
