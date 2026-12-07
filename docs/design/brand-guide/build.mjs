@@ -25,6 +25,7 @@ const load = async (path) =>
     await runnerImport(resolve(root, path), {
       configFile: false,
       root,
+      resolve: { alias: { '@': resolve(root, 'src') } },
       logLevel: 'error',
       plugins: [noCss],
     })
@@ -122,13 +123,15 @@ try {
     ...Object.entries(emails).map(([name, html]) => [name, html, 'light', '.e-card', 512]),
   ];
   for (const [name, html, colorScheme, selector, width] of specimens) {
-    await page.setViewportSize({ width, height: 800 });
+    await page.setViewportSize({ width, height: selector === '.hosted' ? 460 : 800 });
     await page.emulateMedia({ colorScheme });
     await page.setContent(
       html
         .replace('<head>', `<head><base href="${origin}/">`)
         .replace(/<script[^>]*>.*?<\/script>/gs, ''),
     );
+    if (selector === '.hosted')
+      await page.addStyleTag({ content: '.hosted{min-height:0!important}' });
     await page.evaluate(async () => {
       await document.fonts.ready;
       await Promise.all([...document.images].map((img) => img.decode()));
