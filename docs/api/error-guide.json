@@ -5992,5 +5992,29 @@
     "when": "Apple's web service refused the request as unauthorized.",
     "fix": "Send the request again with the pass's current authentication token.",
     "retryable": false
+  },
+  "ACCESS_REQUEST_NOT_FOUND": {
+    "title": "Access request not found",
+    "when": "The access request does not exist or was deleted.",
+    "fix": "Reload the list and pick an existing request.",
+    "retryable": false
+  },
+  "ACCESS_REQUEST_NOT_PENDING": {
+    "title": "Access request not pending",
+    "when": "The request was declined, deleted, or already has a live or accepted invitation.",
+    "fix": "Reopen it, or revoke the open invitation, then try again.",
+    "retryable": false
+  },
+  "ACCESS_REQUEST_NOT_DECLINED": {
+    "title": "Access request not declined",
+    "when": "Only a declined request can be reopened.",
+    "fix": "Reload the request to see its state.",
+    "retryable": false
+  },
+  "ACCESS_REQUEST_EXISTS": {
+    "title": "Access request already exists",
+    "when": "This address already has a pending request.",
+    "fix": "Resolve the pending request first.",
+    "retryable": false
   }
 }

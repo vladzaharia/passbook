@@ -1595,7 +1595,7 @@ func newPlatformUsersRolesResource(c *core) *PlatformUsersRolesResource {
 	}
 }
 
-// Set Grant or revoke a platform role (developer or support). The sync adds or removes the Polaris ID group within a minute. `POST /api/v1/users/{id}/roles`
+// Set Grant or revoke a platform role (developer or personal; support can only be revoked). The sync adds or removes the Polaris ID group within a minute. `POST /api/v1/users/{id}/roles`
 func (r *PlatformUsersRolesResource) Set(ctx context.Context, id string, body *PlatformUsersRolesSetBody, opts ...RequestOption) (*PlatformUsersRolesSetResult, error) {
 	var out PlatformUsersRolesSetResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/users/" + pathEscape(id) + "/roles", body: body}, &out, opts); err != nil {

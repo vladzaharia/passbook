@@ -8007,6 +8007,7 @@
     "UNAUTHENTICATED"
   ],
   "platform invitations post /invitations": [
+    "ACCESS_REQUEST_NOT_PENDING",
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",
     "IDEMPOTENCY_KEY_INVALID",
@@ -8038,6 +8039,7 @@
     "VALIDATION"
   ],
   "platform invitations post /invitations/{id}/resend": [
+    "ACCESS_REQUEST_NOT_PENDING",
     "FORBIDDEN",
     "IDEMPOTENCY_IN_PROGRESS",
     "IDEMPOTENCY_KEY_INVALID",

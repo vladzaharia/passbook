@@ -10,22 +10,6 @@
       "note": "Platform admins delete a request to join PassBook in any state."
     },
     {
-      "key": "GET /api/v1/me/passes 200.items[].tags[].tier: field removed",
-      "class": "breaking",
-      "operationId": "me.getMePasses",
-      "op": "GET /api/v1/me/passes",
-      "change": "200.items[].tags[].tier: field removed",
-      "note": "Pass tags no longer carry a tier."
-    },
-    {
-      "key": "GET /api/v1/me/passes/{id} 200.tags[].tier: field removed",
-      "class": "breaking",
-      "operationId": "me.getMePassesById",
-      "op": "GET /api/v1/me/passes/{id}",
-      "change": "200.tags[].tier: field removed",
-      "note": "Pass tags no longer carry a tier."
-    },
-    {
       "key": "GET /api/v1/platform/access-requests new operation",
       "class": "additive",
       "operationId": "platform-access-requests.getPlatformAccessRequests",
