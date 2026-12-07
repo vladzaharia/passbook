@@ -88,7 +88,13 @@ async function confirmRead(
   const { policy } = policyRead;
   const resolved = await resolveBadgeRead(
     ctx,
-    { orgId: actor.orgId, mode: actor.mode, actorKey: `scanner:${scannerId}`, burnAs: actor },
+    {
+      orgId: actor.orgId,
+      mode: actor.mode,
+      actorKey: `scanner:${scannerId}`,
+      burnAs: actor,
+      deviceRole: actor.scanner?.deviceRole,
+    },
     read,
     policyRead,
   );

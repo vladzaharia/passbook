@@ -19,7 +19,12 @@ export async function classifyBadgeCode(
   // No `burnAs`: a read through this scope never consumes anything.
   const resolved = await resolveBadgeRead(
     ctx,
-    { orgId: actor.orgId, mode: actor.mode, actorKey: `scanner:${actor.scanner?.id ?? ''}` },
+    {
+      orgId: actor.orgId,
+      mode: actor.mode,
+      actorKey: `scanner:${actor.scanner?.id ?? ''}`,
+      deviceRole: actor.scanner?.deviceRole,
+    },
     { code, method },
     policy,
   );

@@ -46,7 +46,7 @@ export function candidateMatchPredicate(input: CandidateMatchInput): {
     }
     if (input.quadRefs?.length) {
       matches.push(
-        `p.id IN (SELECT pass_id FROM pass_quad_codes WHERE org_id=p.org_id AND mode=p.mode AND retired_at IS NULL${input.quadNow === undefined ? '' : ' AND (expires_at IS NULL OR expires_at > ?)'} AND quad_ref IN (${input.quadRefs.map(() => '?').join(',')}))`,
+        `p.id IN (SELECT pass_id FROM pass_quad_codes WHERE org_id=p.org_id AND mode=p.mode AND retired_at IS NULL${input.quadNow === undefined ? '' : ' AND (expires_at IS NULL OR expires_at > ?)'} AND quad_ref IN (${input.quadRefs.map(() => '?').join(',')}) AND NOT (source = 'pass' AND (EXISTS (SELECT 1 FROM pass_rolling r WHERE r.pass_id = pass_quad_codes.pass_id) OR EXISTS (SELECT 1 FROM pass_quad_codes gq WHERE gq.pass_id = pass_quad_codes.pass_id AND gq.source = 'guest'))))`,
       );
       if (input.quadNow !== undefined) params.push(input.quadNow);
       params.push(...input.quadRefs);

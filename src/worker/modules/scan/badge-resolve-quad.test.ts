@@ -5,6 +5,7 @@ import { QUAD_ORG_MISSES_PER_HOUR } from '../quad-codes/caps.ts';
 import { quadCodeOfPass } from '../quad-codes/service.ts';
 import { seedRolling } from '../wallet-providers/rolling-google-test-fixtures.ts';
 import { type ScanActor, scannerActor } from './actor.ts';
+import { classifyBadgeCode } from './badge-classify.ts';
 import { type ResolveKit, resolveKit } from './badge-resolve-test-fixtures.ts';
 import { getScanner } from './repo-device.ts';
 
@@ -67,11 +68,41 @@ describe('badge read of a QuadCode', () => {
         )
       )?.count ?? 0;
     const before = await count();
-    expect(await bk.resolve({ code, method: 'wedge' }, { burnAs: kiosk })).toMatchObject({
+    expect(
+      await bk.resolve({ code, method: 'wedge' }, { burnAs: kiosk, deviceRole: 'kiosk' }),
+    ).toMatchObject({
       ok: false,
     });
     const miss = `${code.slice(0, -1)}${code.endsWith('2') ? '3' : '2'}`;
-    await bk.resolve({ code: miss, method: 'wedge' }, { burnAs: kiosk });
+    await bk.resolve({ code: miss, method: 'wedge' }, { burnAs: kiosk, deviceRole: 'kiosk' });
+    expect(await count()).toBe(before);
+  });
+
+  it('classifying a quad-shaped read on a paired kiosk counts no miss and looks nothing up', async () => {
+    const { pass } = await bk.linked();
+    const code = await quadFor(pass);
+    const templateId = await bk.kit.scanTemplate('Kiosk', {
+      actions: [{ id: 'enter', label: 'Check in', kind: 'check_in' }],
+    });
+    const paired = await pairKiosk(bk.kit, templateId);
+    const row = await getScanner(bk.db, paired.id);
+    if (!row) throw new Error('no kiosk row');
+    const kiosk = scannerActor(bk.kit.ctx, row, 'live', 'bearer', {
+      event: null,
+      templateIds: [templateId],
+    });
+    const count = async () =>
+      (
+        await first<{ count: number }>(
+          bk.db,
+          'SELECT count FROM counters WHERE key = ? AND window_start = ?',
+          [hourKey(pass.orgId), hourAt()],
+        )
+      )?.count ?? 0;
+    const before = await count();
+    const miss = `${code.slice(0, -1)}${code.endsWith('2') ? '3' : '2'}`;
+    expect(await classifyBadgeCode(bk.kit.ctx, kiosk, miss, 'wedge')).toBe(false);
+    expect(await classifyBadgeCode(bk.kit.ctx, kiosk, code, 'wedge')).toBe(false);
     expect(await count()).toBe(before);
   });
 

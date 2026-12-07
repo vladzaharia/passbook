@@ -173,6 +173,17 @@ describe(`QuadCode storage (${MIGRATION_QUAD})`, () => {
     ).toBeNull();
   });
 
+  it('the backfill mints no static row for a rolling pass', async () => {
+    const { kit, pass, rows } = await setup();
+    await seedRolling(kit, pass.id);
+    await run(kit.env.DB, 'DELETE FROM pass_quad_codes WHERE pass_id = ?', [pass.id]);
+    await handleQuadBackfill(
+      { kind: 'quad.backfill', orgId: pass.orgId, after: '' },
+      jobCtxOf(kit),
+    );
+    expect(await rows(pass.id)).toEqual([]);
+  });
+
   it('plans one generation above the pass', async () => {
     const { kit, pass } = await setup();
     const plan = await planPassQuad(jobCtxOf(kit), pass, 'another-key');

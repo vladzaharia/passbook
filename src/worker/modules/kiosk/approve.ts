@@ -138,7 +138,13 @@ export async function issueApproval(
     const policy = await readBadgePolicy(ctx, actor.orgId);
     const resolved = await resolveBadgeRead(
       ctx,
-      { orgId: actor.orgId, mode: actor.mode, actorKey: `scanner:${scanner.id}`, burnAs: actor },
+      {
+        orgId: actor.orgId,
+        mode: actor.mode,
+        actorKey: `scanner:${scanner.id}`,
+        burnAs: actor,
+        deviceRole: scanner.deviceRole,
+      },
       read,
       policy,
     );
