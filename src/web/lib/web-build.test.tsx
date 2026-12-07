@@ -124,9 +124,10 @@ describe('navigation', () => {
     await router.load();
     const { result } = renderHook(useStaleShown);
     noteWebBuild(withId(other), page);
-    await router.preloadRoute({ to: '/b' });
+    // The test router's '/b' is not in the app's registered route tree.
+    await router.preloadRoute({ to: '/b' } as never);
     expect(result.current).toBe(false);
-    await act(() => router.navigate({ to: '/b' }));
+    await act(() => router.navigate({ to: '/b' } as never));
     expect(result.current).toBe(true);
   });
 });
