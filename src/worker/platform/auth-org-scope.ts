@@ -1,6 +1,6 @@
 import type { Context, MiddlewareHandler } from 'hono';
 import { createMiddleware } from 'hono/factory';
-import type { AuthContext, SessionAuth } from './auth-types.ts';
+import type { AuthContext, AuthStores, SessionAuth } from './auth-types.ts';
 import type { AppBindings } from './context.ts';
 import { AppError, ForbiddenError, NotFoundError } from './errors.ts';
 import type { OrgSsoDecl, RouteAuth } from './route-auth-spec.ts';
@@ -18,12 +18,19 @@ export function markOrgChecked(auth: AuthContext | undefined): void {
   if (auth?.kind === 'session' && auth.orgCheck) auth.orgCheck.done = true;
 }
 
-/** The fence for a named org: another org than the session's is not found. A session without a scope passes. */
-export function assertScopeOrg(auth: AuthContext | undefined, orgId: string | null): void {
+/**
+ * The fence for a named org: another org than the session's is not found. A session without a scope passes.
+ * `mark: false` only validates a hint the caller supplied (`?orgId`): it does not count as the org check.
+ */
+export function assertScopeOrg(
+  auth: AuthContext | undefined,
+  orgId: string | null,
+  mark = true,
+): void {
   const scope = scopeOrgOf(auth);
   if (scope === null) return;
   if (orgId !== scope) throw new NotFoundError();
-  markOrgChecked(auth);
+  if (mark) markOrgChecked(auth);
 }
 
 export const orgSsoScope = (): ForbiddenError =>
@@ -49,15 +56,42 @@ export const stampOrgSso = (decl: OrgSsoDecl | undefined): MiddlewareHandler<App
     await next();
   });
 
+/** Requests whose handler may resolve an org sign-on session without a route declaration (`GET /session`, sign-out). */
+const unfenced = new WeakSet<object>();
+export const allowOrgSsoSession = (c: Context<AppBindings>): void => {
+  unfenced.add(c);
+};
+
 /**
  * Called when a session is admitted. A router-level guard runs before `register` stamps the route, so it sees no
  * declaration and refuses: a route behind one cannot be `scoped` or `open`.
  */
 export function assertOrgSsoRoute(c: Context<AppBindings>, session: SessionAuth): void {
-  if (!session.scopeOrg) return;
-  if (!c.var.orgSso) throw orgSsoScope();
-  // Fresh per admission: a store may hand the same object to two requests.
-  session.orgCheck = { done: false };
+  if (session.scopeOrg && !c.var.orgSso) throw orgSsoScope();
+}
+
+/**
+ * The session store with layer 1 built in, as `scopeAppSessions` does for app sessions: every cookie-session
+ * resolution (a guard, a handler, the scanner's own credential path) refuses an org sign-on session unless the
+ * route declared it. The record of which org was checked is made here, per request, on a copy of the principal:
+ * a store may hand one object to many requests, and a caller-chosen `?orgId` never satisfies it.
+ * An org sign-on row holds the `user` role alone; any other is refused, so no admin bypass can apply to it.
+ */
+export function fenceOrgSessions(c: Context<AppBindings>, stores: AuthStores): AuthStores {
+  return {
+    ...stores,
+    sessions: {
+      resolve: async (cookieValue) => {
+        const session = await stores.sessions.resolve(cookieValue);
+        if (!session?.scopeOrg) return session;
+        if (!(c.var.orgSso || unfenced.has(c))) throw orgSsoScope();
+        if (session.roles.length !== 1 || session.roles[0] !== 'user') throw orgSsoScope();
+        const scope = { orgId: session.scopeOrg, check: { done: false } };
+        c.set('orgScope', scope);
+        return { ...session, orgCheck: scope.check };
+      },
+    },
+  };
 }
 
 /** The route finished for an org sign-on session on a `scoped` route and no org check ran. */

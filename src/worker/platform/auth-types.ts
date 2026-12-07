@@ -46,7 +46,7 @@ export interface SessionAuth {
    * absent for every other session. Loaded with the row, so it is set only by a store (or a test fake).
    */
   scopeOrg?: string | null;
-  /** Set with `scopeOrg` by the route gate: whether any org check ran. Shared by every copy of the principal. */
+  /** Set with `scopeOrg` when the request's session resolves (`fenceOrgSessions`): whether the acted-on org was checked. One per request, shared by its copies of the principal. */
   orgCheck?: { done: boolean };
 }
 

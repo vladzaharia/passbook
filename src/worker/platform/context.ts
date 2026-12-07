@@ -2,6 +2,7 @@ import { createMiddleware } from 'hono/factory';
 import { safeBuildId, supportCode } from '../../shared/support-code.ts';
 import { scopeAppSessions } from './app-session-scope.ts';
 import type { AuthContext, AuthStores } from './auth.ts';
+import { fenceOrgSessions } from './auth-org-scope.ts';
 import { type Clock, systemClock } from './clock.ts';
 import type { AppEnv } from './env.ts';
 import { createIds, type Ids } from './ids.ts';
@@ -32,6 +33,8 @@ export interface AppVariables {
   refusal?: Record<string, string | null>;
   /** The route's org sign-on declaration, stamped by `register` before its guard runs (`auth-org-scope.ts`). */
   orgSso?: 'scoped' | 'open';
+  /** An org sign-on session's fence for this request: set when the session resolves, never shared between requests. */
+  orgScope?: { orgId: string; check: { done: boolean } };
 }
 
 export interface AppBindings {
@@ -84,7 +87,7 @@ export function requestContext(options: ContextOptions) {
       c.set('timing', timing);
     }
     const stores = typeof options.stores === 'function' ? options.stores(c.env) : options.stores;
-    c.set('stores', scopeAppSessions(c, stores));
+    c.set('stores', fenceOrgSessions(c, scopeAppSessions(c, stores)));
     const build = safeBuildId(c.env.CF_VERSION?.id);
     const base = { requestId, supportCode: supportCode(requestId), build };
     c.set('log', options.logger ? options.logger(base) : createLogger(base));

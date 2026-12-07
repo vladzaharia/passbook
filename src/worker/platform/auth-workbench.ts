@@ -1,7 +1,7 @@
 import type { Context } from 'hono';
 import type { OrgCapability } from '../../shared/contracts/org-membership.ts';
 import { capabilityState } from './auth-capability.ts';
-import { assertOrgSsoRoute, assertScopeOrg } from './auth-org-scope.ts';
+import { assertScopeOrg, orgSsoScope } from './auth-org-scope.ts';
 import type { ApiKeyAuth, AuthContext, SessionAuth, WorkbenchPin } from './auth-types.ts';
 import { type KeyCaller, TRY_TOKEN_PREFIX } from './browser-signals.ts';
 import type { AppBindings } from './context.ts';
@@ -63,8 +63,10 @@ export async function consoleOf(
   sessionKind: string,
 ): Promise<{ consoleAccess: boolean; ownPersonalOrg?: string }> {
   const orgId = c.req.param('orgId') ?? c.req.param('id') ?? c.req.query('orgId');
-  // An org sign-on session names its own org or none: a path or query id of another org is not found.
-  if (session.scopeOrg && orgId !== undefined) assertScopeOrg(session, orgId);
+  // An org sign-on session names its own org or none: another org in `:orgId` or `?orgId` is not found. A bare
+  // `:id` is not read as an org here (most are not); a route whose `:id` is the org is fenced by its handler.
+  const named = c.req.param('orgId') ?? c.req.query('orgId');
+  if (session.scopeOrg && named !== undefined) assertScopeOrg(session, named, false);
   const ownPersonal = await ownPersonalOrgFor(c, session, [orgId]);
   const open = !ownOnlyAdmitted || ownPersonal !== null || hasConsoleAccess(c, session);
   if (sessionKind === 'tenant' && open)
@@ -96,7 +98,8 @@ export async function admitTokenSession(
   decl: Decl,
 ): Promise<void> {
   if (decl.sessionKind === 'admin') throw workbenchTestOnly();
-  assertOrgSsoRoute(c, session);
+  // A member token is a Test-mode pin to one org; it never carries an org sign-on fence.
+  if (session.scopeOrg) throw orgSsoScope();
   // As `sessionOrThrow` does: a step-up's `when` may read the principal.
   c.set('auth', session);
   const ownPersonal = await ownPersonalOrgFor(c, session, [session.workbench?.orgId]);

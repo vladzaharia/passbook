@@ -1,7 +1,9 @@
 import type { RouterRoute } from 'hono/types';
 import { expect, it } from 'vitest';
 import { fakeAuth } from '../../../test/helpers/fake-auth.ts';
+import { makeEnv } from '../../../test/helpers/index.ts';
 import { createApp } from '../app.ts';
+import { ManualClock } from './clock.ts';
 import { orgSsoStatusOfHandler } from './openapi.ts';
 import { ORG_SSO_UNDECIDED } from './org-sso-undecided.ts';
 import { scopedOwns } from './router-scope.ts';
@@ -74,3 +76,20 @@ it('puts no scoped or open route behind a router-level session guard', () => {
     .sort();
   expect(behind).toEqual([]);
 });
+
+it('refuses an org sign-on session on every GET behind a session guard that declares nothing', async () => {
+  // Routes with no `spec.auth` are invisible to the statuses above; the session store refuses them all the same.
+  const env = await makeEnv();
+  const fake = fakeAuth();
+  fake.bindSessions(env.DB, new ManualClock());
+  const app = createApp({ stores: fake.stores });
+  const headers = fake.orgSso({ scopeOrg: 'org-a' });
+  const bare = routes
+    .filter((r) => r.method === 'GET' && !r.path.includes(':') && !r.path.includes('*'))
+    .filter((r) => orgSsoStatusOfHandler(r.handler) === undefined && routerGuards(r).length > 0);
+  expect(bare.length).toBeGreaterThan(0);
+  for (const route of new Set(bare.map((r) => r.path))) {
+    const res = await app.request(route, { headers }, env);
+    expect(res.status, route).not.toBe(200);
+  }
+}, 60_000);
