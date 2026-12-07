@@ -1,0 +1,193 @@
+package im.plrs.passbook.reader;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.junit.Test;
+
+public final class CustomerDisplayBridgeTest {
+    private static final String[] LEVEL2 = {"liveCode", "partial", "direction", "progress", "until", "glyph", "mark", "route", "lane"};
+    private static final String STATUS = "\"status\":\"accepted\",\"revision\":4";
+
+    /** An ok view with every level-2 field a valid ok may carry. */
+    private static JSONObject ok() throws Exception {
+        return new JSONObject("{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"screen\":\"ok\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,"
+            + "\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"liveCode\":true,\"partial\":true,\"direction\":\"in\","
+            + "\"progress\":{\"n\":3,\"goal\":10},\"until\":\"Good until 1:07 PM\",\"glyph\":\"check-circle\",\"mark\":\"" + "a".repeat(64) + "\",\"route\":\"ahead\",\"lane\":\"Lane 2\"}");
+    }
+
+    private static String msg(JSONObject view) throws Exception {
+        return new JSONObject("{" + STATUS + "}").put("view", view).toString();
+    }
+
+    private static JSONObject view(String text) throws Exception { return new JSONObject(text).getJSONObject("view"); }
+
+    private static boolean same(Object a, Object b) { return canon(a).equals(canon(b)); }
+
+    /** Structural equality: the platform JSONObject has no similar(), and key order is not part of a message. */
+    private static String canon(Object value) {
+        if (value instanceof JSONObject o) {
+            java.util.TreeMap<String, String> sorted = new java.util.TreeMap<>();
+            for (java.util.Iterator<String> keys = o.keys(); keys.hasNext();) { String k = keys.next(); sorted.put(k, canon(o.opt(k))); }
+            return sorted.toString();
+        }
+        if (value instanceof JSONArray array) {
+            StringBuilder out = new StringBuilder("[");
+            for (int i = 0; i < array.length(); i++) out.append(canon(array.opt(i))).append(',');
+            return out.append(']').toString();
+        }
+        if (value instanceof Number n) return n.doubleValue() == Math.rint(n.doubleValue()) ? Long.toString(n.longValue()) : n.toString();
+        return String.valueOf(value instanceof String s ? JSONObject.quote(s) : value);
+    }
+
+    @Test public void levelTwoAndAboveReturnTheRawTextUnchanged() throws Exception {
+        String raw = msg(ok());
+        assertEquals(raw, CustomerDisplayBridge.message(raw, 2));
+        assertEquals(raw, CustomerDisplayBridge.message(raw, 9));
+        String hold = msg(new JSONObject(ok().toString()).put("screen", "hold").put("glyph", "bell"));
+        assertEquals(hold, CustomerDisplayBridge.message(hold, 2));
+    }
+
+    @Test public void olderPagesLoseEachLevelTwoFieldAndKeepTheRest() throws Exception {
+        for (String key : LEVEL2) {
+            JSONObject only = ok();
+            for (String other : LEVEL2) if (!other.equals(key)) only.remove(other);
+            if (key.equals("partial") || key.equals("glyph")) only.put("glyph", "check");
+            JSONObject out = view(CustomerDisplayBridge.message(msg(only), null));
+            assertFalse(key, out.has(key));
+            assertEquals("ok", out.getString("screen"));
+            assertEquals("r1", out.getString("ref"));
+        }
+        for (Integer level : new Integer[] {null, 1}) {
+            JSONObject out = view(CustomerDisplayBridge.message(msg(ok()), level));
+            for (String key : LEVEL2) assertFalse(key, out.has(key));
+            assertEquals(1, out.getInt("v"));
+        }
+        assertFalse(new JSONObject(CustomerDisplayBridge.message(msg(ok()).replace("}", ",\"level\":2}"), 1)).has("level"));
+    }
+
+    @Test public void holdBecomesSeeDeskForOlderPagesOnly() throws Exception {
+        JSONObject hold = new JSONObject(ok().toString()).put("screen", "hold").put("glyph", "bell");
+        for (String key : new String[] {"liveCode", "partial", "progress", "until"}) hold.remove(key);
+        assertEquals("see_desk", view(CustomerDisplayBridge.message(msg(hold), 1)).getString("screen"));
+        assertEquals("hold", view(CustomerDisplayBridge.message(msg(hold), 2)).getString("screen"));
+    }
+
+    @Test public void anInvalidViewIsDroppedBelowLevelTwoAndKeptFromIt() throws Exception {
+        for (JSONObject bad : new JSONObject[] {ok().put("future", "x"), ok().put("screen", "later"), ok().put("glyph", "desk"), ok().put("lane", "x".repeat(11)),
+            ok().put("liveCode", false), ok().put("v", 2), ok().put("progress", new JSONObject("{\"n\":5,\"goal\":2}"))}) {
+            assertFalse(bad.toString(), new JSONObject(CustomerDisplayBridge.message(msg(bad), 1)).has("view"));
+            assertTrue(bad.toString(), new JSONObject(CustomerDisplayBridge.message(msg(bad), 2)).has("view"));
+        }
+        assertFalse(new JSONObject(CustomerDisplayBridge.message("{" + STATUS + ",\"view\":\"junk\"}", 1)).has("view"));
+        assertTrue(new JSONObject(CustomerDisplayBridge.message("{" + STATUS + ",\"view\":null}", 1)).isNull("view"));
+    }
+
+    @Test public void downgradeDoesNotTouchItsInput() throws Exception {
+        JSONObject in = ok().put("screen", "hold");
+        CustomerDisplayBridge.downgrade(in);
+        assertEquals("hold", in.getString("screen"));
+        assertTrue(in.has("liveCode"));
+    }
+
+    @Test public void unknownMessageKeysStayAndNeverFailTheMessage() throws Exception {
+        JSONObject out = new JSONObject(CustomerDisplayBridge.message("{" + STATUS + ",\"future\":{\"a\":1},\"screenInfo\":{\"liveCodeMark\":true}}", 1));
+        assertEquals(1, out.getJSONObject("future").getInt("a"));
+        assertTrue(out.getJSONObject("screenInfo").getBoolean("liveCodeMark"));
+    }
+
+    @Test public void invalidStatusRevisionBrandingOrSoundDropTheMessage() {
+        String[] bad = {
+            "{\"status\":\"nope\",\"revision\":1}", "{\"status\":\"ready\",\"revision\":-1}", "{\"status\":\"ready\",\"revision\":1.5}", "{\"status\":\"ready\"}",
+            "{\"status\":\"ready\",\"revision\":1,\"sound\":\"yes\"}", "{\"status\":\"ready\",\"revision\":1,\"sound\":null}",
+            "{\"status\":\"ready\",\"revision\":1,\"branding\":{\"name\":\"\"}}",
+            "{\"status\":\"ready\",\"revision\":1,\"branding\":{\"name\":\"A\",\"accent\":null,\"logoSha\":null,\"extra\":1}}",
+            "{\"status\":\"ready\",\"revision\":1,\"branding\":{\"name\":\"A\",\"accent\":\"red\",\"logoSha\":null}}",
+            "[1]", "\"hi\"", "not json", "{\"status\":", "{\"status\":\"ready\",\"revision\":1} trailing"};
+        for (String raw : bad) for (Integer level : new Integer[] {null, 2}) assertNull(raw, CustomerDisplayBridge.message(raw, level));
+        assertNotNull(CustomerDisplayBridge.message("{\"status\":\"ready\",\"revision\":1,\"branding\":null,\"sound\":true}", 1));
+        assertNotNull(CustomerDisplayBridge.message("{\"status\":\"ready\",\"revision\":1,\"branding\":{\"name\":\" A \",\"accent\":\"#00ff00\",\"logoSha\":\"" + "b".repeat(64) + "\"}}", 2));
+    }
+
+    @Test public void capIsExactly16384Bytes() {
+        assertEquals(16384, CustomerDisplayBridge.MAX_BYTES);
+        String head = "{\"status\":\"ready\",\"revision\":1,\"future\":\"";
+        int room = CustomerDisplayBridge.MAX_BYTES - head.length() - 2;
+        for (Integer level : new Integer[] {null, 2}) {
+            assertNotNull(CustomerDisplayBridge.message(head + "x".repeat(room) + "\"}", level));
+            assertNull(CustomerDisplayBridge.message(head + "x".repeat(room + 1) + "\"}", level));
+            assertNull(CustomerDisplayBridge.message(head + "é".repeat(room / 2 + 1) + "\"}", level));
+        }
+        assertNotNull(CustomerDisplayBridge.message(head + "é".repeat(room / 2) + "\"}", 2));
+        assertNull(CustomerDisplayBridge.message(null, 2));
+    }
+
+    @Test public void helloLevelIsAnIntegerOneToNine() {
+        assertEquals(Integer.valueOf(2), CustomerDisplayBridge.helloLevel("{\"features\":[\"customerView\"],\"level\":2,\"more\":1}"));
+        assertEquals(Integer.valueOf(2), CustomerDisplayBridge.helloLevel("{\"level\":2.0}"));
+        assertEquals(Integer.valueOf(9), CustomerDisplayBridge.helloLevel("{\"level\":9}"));
+        for (String bad : new String[] {"{\"level\":2.5}", "{\"level\":\"2\"}", "{\"level\":0}", "{\"level\":10}", "{\"level\":null}", "{\"level\":true}", "{}", "[2]", "level", "{\"level\":"}) {
+            assertNull(bad, CustomerDisplayBridge.helloLevel(bad));
+        }
+    }
+
+    @Test public void helloOverMaxHelloBytesIsIgnored() {
+        String head = "{\"level\":2,\"pad\":\"";
+        int room = CustomerDisplayBridge.MAX_HELLO_BYTES - head.length() - 2;
+        assertEquals(Integer.valueOf(2), CustomerDisplayBridge.helloLevel(head + "x".repeat(room) + "\"}"));
+        assertNull(CustomerDisplayBridge.helloLevel(head + "x".repeat(room + 1) + "\"}"));
+    }
+
+    @Test public void aHelloFromTheOldPageDoesNotLeakIntoTheNewOne() {
+        CustomerDisplayBridge.HelloState state = new CustomerDisplayBridge.HelloState();
+        state.hello("{\"level\":2}");
+        assertNull("no hello before the page commits", state.level());
+        state.didCommit();
+        state.hello("{\"level\":2}");
+        assertEquals(Integer.valueOf(2), state.level());
+        int old = state.generation();
+        state.started();
+        assertNull(state.level());
+        assertTrue(old != state.generation());
+        state.hello("{\"level\":2}");
+        assertNull("a late hello from the document being left", state.level());
+        state.didCommit();
+        assertNull("forgotten again when the new document commits", state.level());
+        assertTrue(state.committed());
+        state.hello("{\"level\":1}");
+        assertEquals(Integer.valueOf(1), state.level());
+    }
+
+    @Test public void theSharedVectorsAgree() throws Exception {
+        Path dir = Path.of("").toAbsolutePath();
+        while (dir != null && !Files.exists(dir.resolve("test/vectors/customer-display-level2.json"))) dir = dir.getParent();
+        JSONObject file = new JSONObject(new String(Files.readAllBytes(dir.resolve("test/vectors/customer-display-level2.json")), StandardCharsets.UTF_8));
+        assertEquals(CustomerDisplayBridge.MAX_BYTES, file.getInt("maxBytes"));
+        JSONArray hellos = file.getJSONArray("hellos");
+        assertTrue(hellos.length() >= 10);
+        for (int i = 0; i < hellos.length(); i++) {
+            JSONObject h = hellos.getJSONObject(i);
+            Integer expected = h.isNull("level") ? null : h.getInt("level");
+            assertEquals(h.getString("input"), expected, CustomerDisplayBridge.helloLevel(h.getString("input")));
+        }
+        JSONArray messages = file.getJSONArray("messages");
+        assertTrue(messages.length() >= 50);
+        for (int i = 0; i < messages.length(); i++) {
+            JSONObject c = messages.getJSONObject(i);
+            String name = c.getString("name");
+            Integer level = c.isNull("level") ? null : c.getInt("level");
+            String out = CustomerDisplayBridge.message(c.getString("input"), level);
+            if (c.isNull("expected")) { assertNull(name, out); continue; }
+            assertNotNull(name, out);
+            assertTrue(name + "\nexpected " + c.get("expected") + "\nactual   " + out, same(c.get("expected"), new JSONObject(out)));
+        }
+    }
+}
