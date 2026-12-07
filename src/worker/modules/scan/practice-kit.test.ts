@@ -134,9 +134,9 @@ it('creates a labelled Test mirror with every scanned persona and leaves Live un
     'SELECT p.mode,p.status,p.id FROM passes p JOIN scan_practice_passes pp ON pp.pass_id=p.id WHERE pp.live_session_id=?',
     [sessionId],
   );
-  // Shared, plus a full set of spares for each per-staff persona (one of each now claimed).
+  // Shared, plus a full set of spares and one print pass for each per-staff persona (one of each now claimed).
   expect(rows).toHaveLength(
-    SHARED.length + 1 + 2 * spareTarget(await activeStaffCount(kit.env.DB, kit.org.id)),
+    SHARED.length + 1 + 2 + 2 * spareTarget(await activeStaffCount(kit.env.DB, kit.org.id)),
   );
   expect(rows.every((r) => r.mode === 'test')).toBe(true);
   const jordan = body.passes.find((p) => p.personaId === 'p2');
