@@ -46,6 +46,7 @@
 :where(.hosted) .scene .wl-art {
   width: 128px;
   height: 96px;
+  --art-h: 96px;
 }
 :where(.hosted) .scene > [data-replay] {
   display: block;
@@ -134,6 +135,9 @@
   :where(.hosted) .scene .wl-art {
     width: 112px;
     height: 84px;
+  }
+  :where(.hosted) .scene .wl-art {
+    --art-h: 84px;
   }
 }
 

@@ -298,5 +298,5 @@ body:has([role="dialog"][data-state="open"] .wl-buddy) .wl-buddy:not([role="dial
   visibility: hidden;
 }
 [data-art="wallet"] [data-part="nt"] {
-  stroke-width: calc(var(--art-w) * 4 / 3);
+  stroke-width: max(var(--art-min), calc(var(--art-u) * 5 / 3));
 }

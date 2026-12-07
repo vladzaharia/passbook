@@ -155,9 +155,9 @@
   font-weight: var(--pk-font-weight-semibold);
   white-space: nowrap;
 }
-/* The art is drawn 24px tall: its line follows that height (1.5px floor). */
+/* 18 px art in a 24 px chip: its line follows the art height (device-px floor). */
 .elevated-chip .wl-art[data-size] {
-  --art-h: 24px;
+  --art-h: 18px;
 }
 .elevated-chip[data-last] {
   border-color: var(--pk-warning-border);
