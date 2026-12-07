@@ -2,11 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeAuth, makeOrg } from '../../../../test/helpers/index.ts';
 import type { ScanManifest } from '../../../passkit/types.ts';
 import { KioskConfigSchema } from '../../../shared/contracts/scan-kiosk.ts';
-import {
-  KIOSK_ACCEPTED_PASS_CAP,
-  KioskScreenInfoSchema,
-} from '../../../shared/contracts/scan-kiosk-screen.ts';
+import { ACCEPTED_PASS_CAP, ScreenInfoSchema } from '../../../shared/contracts/scan-screen.ts';
 import { createApp } from '../../app.ts';
+import { keyedDigest } from '../../platform/crypto.ts';
 import { run } from '../../platform/db.ts';
 import * as builder from '../passes/builder.ts';
 import { createScannerStore } from '../scan/auth-store.ts';
@@ -68,6 +66,7 @@ describe('KioskConfig.screen', () => {
       media: ['wallet', 'print'],
       ways: [],
       more: 0,
+      marks: [],
       liveCodeMark: false,
     });
     expect(config.screen?.passes).toHaveLength(1);
@@ -77,7 +76,7 @@ describe('KioskConfig.screen', () => {
     const k = await pairKiosk(kit, templateId);
     await beat(k.headers);
     const { config, text } = await configOf(k.headers);
-    const screen = KioskScreenInfoSchema.parse(config.screen);
+    const screen = ScreenInfoSchema.parse(config.screen);
     expect(screen.ways).toEqual(['camera']);
     expect(screen.media).toEqual(['wallet', 'print']);
     expect(screen.passes[0]).toMatchObject({
@@ -101,13 +100,27 @@ describe('KioskConfig.screen', () => {
     expect(other?.rev).not.toBe(first1?.rev);
   });
 
+  it('hashes a body without LiveCode to the rev it had before the mark existed', async () => {
+    const k = await pairKiosk(kit, templateId);
+    await beat(k.headers);
+    const { text } = await configOf(k.headers);
+    const { rev, ...body } = JSON.parse(text).screen;
+    expect(body.liveCodeMark).toBe(false);
+    // The wire fills the default in; the rev is of the body as built, with no key when false.
+    delete body.liveCodeMark;
+    const expected = (
+      await keyedDigest(kit.env, 'kiosk.screen-rev.v1', JSON.stringify(body))
+    ).slice(0, 16);
+    expect(rev).toBe(expected);
+  });
+
   it('drops an archived template and caps the list at 12 with the rest in more', async () => {
     const ids = [templateId];
     for (let i = 0; i < 13; i++) ids.push(await kit.scanTemplate(`Pass ${i}`, SCAN));
     const k = await pairKiosk(kit, templateId, {}, { templateIds: ids });
     await beat(k.headers);
     let screen = (await configOf(k.headers)).config.screen;
-    expect(screen?.passes).toHaveLength(KIOSK_ACCEPTED_PASS_CAP);
+    expect(screen?.passes).toHaveLength(ACCEPTED_PASS_CAP);
     expect(screen?.more).toBe(2);
     await run(kit.env.DB, "UPDATE templates SET status = 'archived' WHERE id = ?", [ids[1] ?? '']);
     screen = (await configOf(k.headers)).config.screen;
@@ -145,7 +158,7 @@ describe('KioskConfig.screen', () => {
       );
     try {
       const screen = (await configOf(k.headers)).config.screen;
-      expect(screen?.passes).toHaveLength(KIOSK_ACCEPTED_PASS_CAP);
+      expect(screen?.passes).toHaveLength(ACCEPTED_PASS_CAP);
       expect(screen?.more).toBe(2);
     } finally {
       spy.mockRestore();

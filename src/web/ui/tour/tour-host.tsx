@@ -12,7 +12,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { LESSON_META, TOUR_INDEX } from '../../../generated/tour-index.ts';
+import { TOUR_INDEX } from '../../../generated/tour-index.ts';
 import type { LessonContext, SetTourProgress } from '../../../shared/contracts/tours.ts';
 import type { TourDefinition } from '../../../shared/tours/types.ts';
 import { getMode, setMode } from '../../lib/mode.ts';
@@ -22,6 +22,7 @@ import { scopePath } from '../../lib/scope.ts';
 import { useSession } from '../../lib/session.ts';
 import { availableLessons, REHEARSAL_ON } from '../lesson/catalog.ts';
 import { type LessonProgressMap, useLessonProgress } from '../lesson/progress.ts';
+import { useLessonResume } from '../lesson/resume.ts';
 import type { LessonControl, LessonRequest } from '../lesson/runtime.tsx';
 import { toast } from '../toaster.tsx';
 import { markPointerSeen, pointerSeen } from './pointer.ts';
@@ -56,6 +57,8 @@ export interface ToursApi {
   /** The lesson running now. */
   activeLesson: string | null;
   /** Starts a lesson (Test mode, kit, panel). One guidance at a time: it ends a running tour. */
+  /** Whether this person can run the lesson here (scope, capabilities, blocker). */
+  canStartLesson: (lessonId: string) => boolean;
   startLesson: (
     lessonId: string,
     opts?: { context?: LessonContext | null; resume?: boolean },
@@ -120,7 +123,6 @@ export function TourHost({ children }: { children: ReactNode }) {
   const lessonControl = useRef<LessonControl | null>(null);
   const pausedByTour = useRef(false);
   const lessonSeq = useRef(0);
-  const resumed = useRef(false);
   const { progress: lessons, settled: lessonsSettled } = useLessonProgress(
     Boolean(authed) && REHEARSAL_ON,
   );
@@ -151,9 +153,15 @@ export function TourHost({ children }: { children: ReactNode }) {
     return () => clearTimeout(t);
   }, [authed, inOrg, row, settled, request, lesson, pathname, save]);
 
+  const canStartLesson = useCallback(
+    (lessonId: string) =>
+      availableLessons(where, import.meta.env.DEV).some((l) => l.id === lessonId),
+    [where],
+  );
+
   const startLesson = useCallback(
     (lessonId: string, opts?: { context?: LessonContext | null; resume?: boolean }) => {
-      if (!REHEARSAL_ON || !LESSON_META.some((l) => l.id === lessonId)) return;
+      if (!REHEARSAL_ON || !canStartLesson(lessonId)) return;
       // Practice items are Test items: an org lesson runs in Test. Platform pages ignore the mode.
       if (orgId && getMode() !== 'test') setMode('test');
       setWelcome(false);
@@ -171,33 +179,11 @@ export function TourHost({ children }: { children: ReactNode }) {
         nonce: ++lessonSeq.current,
       });
     },
-    [orgId],
+    [orgId, canStartLesson],
   );
 
-  // A lesson begun before the page loaded comes back, when the person is still in Test.
-  useEffect(() => {
-    if (resumed.current || !lessonsSettled || !authed || lesson || request || welcome) return;
-    if (!orgId && !onPlatform) return;
-    resumed.current = true;
-    if (orgId && getMode() !== 'test') return;
-    const mine = availableLessons(where, import.meta.env.DEV);
-    const found = mine
-      .map((m) => ({ m, r: lessons[m.id] }))
-      .filter((x) => x.r?.kind === 'lesson' && x.r.status === 'started')
-      .sort((a, b) => (b.r?.updatedAt ?? 0) - (a.r?.updatedAt ?? 0))[0];
-    if (!found?.r) return;
-    setLesson({
-      lessonId: found.m.id,
-      context: orgId ? found.r.context : null,
-      resume: {
-        step: found.r.step,
-        chapter: found.r.chapter,
-        version: found.r.version,
-        context: orgId ? found.r.context : null,
-      },
-      nonce: ++lessonSeq.current,
-    });
-  }, [lessonsSettled, authed, lesson, request, welcome, orgId, onPlatform, where, lessons]);
+  const idle = !!lessonsSettled && !!authed && !lesson && !request && !welcome;
+  useLessonResume({ idle, orgId, onPlatform, where, lessons, startLesson });
 
   const raisePointer = useCallback(() => {
     if (pointerSeen()) return;
@@ -225,9 +211,10 @@ export function TourHost({ children }: { children: ReactNode }) {
       setMenuOpen,
       lessons,
       activeLesson: lesson?.lessonId ?? null,
+      canStartLesson,
       startLesson,
     }),
-    [progress, request, pointer, menuOpen, lessons, lesson, startLesson],
+    [progress, request, pointer, menuOpen, lessons, lesson, canStartLesson, startLesson],
   );
 
   const endGuidance = useCallback(() => {
@@ -289,6 +276,7 @@ export function TourHost({ children }: { children: ReactNode }) {
               where={where}
               control={lessonControl}
               startLesson={startLesson}
+              closeMenu={() => setMenuOpen(false)}
               onEnd={(nonce) => setLesson((cur) => (cur?.nonce === nonce ? null : cur))}
             />
           </Suspense>
@@ -298,7 +286,8 @@ export function TourHost({ children }: { children: ReactNode }) {
         <QuietBoundary onError={() => setWelcome(false)}>
           <Suspense fallback={null}>
             <Welcome
-              onStart={() => api.start(WELCOME_TOUR)}
+              onPick={startLesson}
+              onLook={() => api.start(WELCOME_TOUR)}
               onLater={() => {
                 setWelcome(false);
                 if (mayDismissWelcome(row)) {

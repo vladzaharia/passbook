@@ -30,7 +30,7 @@ export const DEVICE_HEADER = 'x-passbook-device';
 export const API_KEY_TOKEN = API_KEY_LABEL;
 
 /** A key opens only these calls: read a code, act on it, undo its own scan, sign a person out. */
-const KEY_ROUTE = /^\/api\/v1\/scan\/(?:resolve|actions|sign-out|scans\/[^/]+\/undo)$/;
+const KEY_ROUTE = /^\/api\/v1\/scan\/(?:resolve|identify|actions|sign-out|scans\/[^/]+\/undo)$/;
 
 /** A till's key acting as one named terminal of its own org and mode. */
 export interface KeyTerminal {

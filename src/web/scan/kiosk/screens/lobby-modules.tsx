@@ -1,14 +1,11 @@
 import './lobby-modules.css';
-import type {
-  KioskAcceptedPass,
-  KioskScreenInfo,
-} from '../../../../shared/contracts/scan-kiosk-screen.ts';
+import type { ScreenAcceptedPass, ScreenInfo } from '../../../../shared/contracts/scan-screen.ts';
 import { AcceptedHere, type AcceptedHereProps } from '../../screen-modules/accepted.tsx';
 import { HowToScan, type HowToScanProps } from '../../screen-modules/howto.tsx';
 import { mediaForWays } from '../../screen-modules/media.ts';
 import type { AcceptedPass, ScreenWay } from '../../screen-modules/types.ts';
 
-const pass = (p: KioskAcceptedPass): AcceptedPass => ({
+const pass = (p: ScreenAcceptedPass): AcceptedPass => ({
   key: p.key,
   name: p.name,
   style: p.style,
@@ -21,7 +18,7 @@ const pass = (p: KioskAcceptedPass): AcceptedPass => ({
  * accepts (Accepted here), cut to the forms this device can still read. No `screen` (old server): device only.
  */
 export function lobbyScreen(
-  screen: KioskScreenInfo | undefined,
+  screen: (Pick<ScreenInfo, 'media' | 'passes' | 'more'> & Partial<ScreenInfo>) | undefined,
   camera: boolean,
   nfc: boolean,
 ): {

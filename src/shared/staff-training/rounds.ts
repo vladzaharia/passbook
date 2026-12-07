@@ -88,9 +88,15 @@ export const MODULE_STEPS: Partial<Record<TrainingModuleId, PracticeStepDef>> = 
     'scan',
     'check_in_more',
   ]),
-  screenshots: step('scanner.m_screenshots', 'read', 'screenshot', 'next', [], DONE_ALREADY, [
+  screenshots: step(
+    'scanner.m_screenshots',
     'read',
-  ]),
+    'screenshot',
+    'next',
+    ['lc_verified', 'lc_old', 'lc_static', 'lc_kind'],
+    DONE_ALREADY,
+    ['read'],
+  ),
   printed: step('scanner.m_printed', 'guided', 'card', 'verdict', ['p1'], STILL_IN),
   capacity: step('scanner.m_capacity', 'read', 'full-room', 'next', [], verdict('capacity_full'), [
     'read',

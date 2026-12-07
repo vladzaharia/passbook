@@ -1,6 +1,7 @@
 import { useRouterState } from '@tanstack/react-router';
 import { Check, Play, RotateCcw } from 'lucide-react';
 import { useMemo } from 'react';
+import { REHEARSAL_COPY } from '../../../../shared/copy/rehearsal.ts';
 import type { LessonMeta } from '../../../../shared/tours/lesson-types.ts';
 import { cn } from '../../../lib/cn.ts';
 import { useAdminScope, useOrgScope } from '../../../lib/org-filter.tsx';
@@ -67,7 +68,7 @@ export function ToursMenu({ tours, onPick }: { tours: ToursApi; onPick: () => vo
     <div className="flex max-h-[min(32rem,70dvh)] flex-col overflow-y-auto">
       {resume ? (
         <section aria-label="Continue">
-          <Heading>Continue</Heading>
+          <Heading>{REHEARSAL_COPY.menuContinue}</Heading>
           <button
             type="button"
             className={ROW}
@@ -83,7 +84,7 @@ export function ToursMenu({ tours, onPick }: { tours: ToursApi; onPick: () => vo
       ) : null}
       {here.length > 0 ? (
         <section aria-label="This page">
-          <Heading>This page</Heading>
+          <Heading>{REHEARSAL_COPY.menuThisPage}</Heading>
           <ul className="m-0 list-none p-0">
             {here.map((l) => (
               <LessonRow key={l.id} lesson={l} tours={tours} onPick={onPick} />
@@ -93,7 +94,7 @@ export function ToursMenu({ tours, onPick }: { tours: ToursApi; onPick: () => vo
       ) : null}
       {all.length > 0 ? (
         <section aria-label="All lessons">
-          <Heading>All lessons</Heading>
+          <Heading>{REHEARSAL_COPY.menuAll}</Heading>
           <ul className="m-0 list-none p-0">
             {all.map((l) => (
               <LessonRow key={l.id} lesson={l} tours={tours} onPick={onPick} />
@@ -103,7 +104,9 @@ export function ToursMenu({ tours, onPick }: { tours: ToursApi; onPick: () => vo
       ) : null}
       <section aria-label="Tours" className={cn(all.length > 0 && 'mt-1 border-t border-border')}>
         <div className="flex items-baseline justify-between px-2 pt-2">
-          <h3 className="m-0 text-xs font-semibold tracking-wide text-fg-muted uppercase">Tours</h3>
+          <h3 className="m-0 text-xs font-semibold tracking-wide text-fg-muted uppercase">
+            {REHEARSAL_COPY.menuTours}
+          </h3>
           <span className="text-xs text-fg-muted tabular-nums">
             {toursDone} of {rows.length} done
           </span>

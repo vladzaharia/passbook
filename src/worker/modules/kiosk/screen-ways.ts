@@ -1,19 +1,11 @@
-import { NfcReaderStatusSchema } from '../../../shared/contracts/nfc-reader.ts';
-import type { KioskScreenInfo } from '../../../shared/contracts/scan-kiosk-screen.ts';
-
-type Way = KioskScreenInfo['ways'][number];
-type Media = KioskScreenInfo['media'][number];
-
-/** What a heartbeat reports of the device's inputs. */
-export interface KioskReport {
-  camera: string;
-  nfcReader: { state: string; transport: string | null } | null;
-}
-
-const RANK: readonly Way[] = ['reader', 'nfc', 'camera', 'typed'];
+import {
+  type NfcReaderStatus,
+  NfcReaderStatusSchema,
+} from '../../../shared/contracts/nfc-reader.ts';
+import type { ScreenMedia } from '../../../shared/contracts/scan-screen.ts';
 
 /** The stored `scan_kiosk_status.nfc_reader` JSON, or null when absent or unreadable. */
-export function readerOfStored(raw: string | null): KioskReport['nfcReader'] {
+export function readerOfStored(raw: string | null): NfcReaderStatus | null {
   if (raw === null) return null;
   try {
     const parsed = NfcReaderStatusSchema.safeParse(JSON.parse(raw));
@@ -25,27 +17,11 @@ export function readerOfStored(raw: string | null): KioskReport['nfcReader'] {
 }
 
 /**
- * The ways a guest can present a pass at this Lobby, from its last heartbeat: a camera that is available,
- * a connected reader the settings use (including keyboard mode), `reader` once a barcode wedge is reported. Never `typed`.
- */
-export function kioskWaysOf(report: KioskReport | null, readerInUse: boolean): Way[] {
-  if (!report) return [];
-  const out = new Set<Way>();
-  if (report.camera === 'available') out.add('camera');
-  const reader = report.nfcReader;
-  if (readerInUse && reader) {
-    // A keyboard-mode NFC reader still takes a tap; `reader` waits for a barcode wedge report.
-    if (reader.state === 'ready' || reader.state === 'keyboard') out.add('nfc');
-  }
-  return RANK.filter((w) => out.has(w));
-}
-
-/**
  * The tiles of Accepted here, leading with the forms; what the door accepts, not what the device reads
  * now (the Lobby filters by its live inputs). Provisional until LC0's `acceptedCodesFor` gives per-template
  * kinds: a wallet pass is assumed for every template. Never `code` on a Lobby.
  */
-export function kioskMediaOf(args: { hasPasses: boolean; nfcTags: boolean }): Media[] {
+export function kioskMediaOf(args: { hasPasses: boolean; nfcTags: boolean }): ScreenMedia[] {
   if (!args.hasPasses) return [];
   return args.nfcTags ? ['wallet', 'tag', 'print'] : ['wallet', 'print'];
 }

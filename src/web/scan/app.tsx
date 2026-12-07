@@ -50,6 +50,8 @@ export interface ScanAppViewProps {
   controls?: ReactNode;
   /** The input bar's right side: torch, direction, Accepted passes, Who's in. */
   extras?: ReactNode;
+  /** Call manager button and tab, handheld only. */
+  callManager?: ReactNode;
   camera?: ReactNode;
   surface?: 'phone' | 'operator' | 'duo';
   branding?: ScanBranding | null;
@@ -93,6 +95,7 @@ export function ScanAppView({
   actions,
   controls,
   extras,
+  callManager,
   camera,
   surface,
   layout,
@@ -159,7 +162,9 @@ export function ScanAppView({
       cardMode={screen.s === 'loop' ? 'result' : 'boot'}
       card={body}
       sheet={Boolean(card)}
-      dock={showDock ? <InputBar controls={controls} extras={extras} /> : null}
+      dock={
+        showDock ? <InputBar controls={controls} extras={extras} callManager={callManager} /> : null
+      }
       actions={showDock ? actions : null}
       tray={
         showDock && !card && (strip?.view || strip?.undoable) ? (

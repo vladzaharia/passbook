@@ -4,7 +4,7 @@ import { TimeZoneSchema } from './scan.ts';
 import { ZoneIdsSchema } from './scan-access.ts';
 import { AdmitsSchema } from './scanners.ts';
 import {
-  ScanningSessionSettingsSchema,
+  ScanningSessionSettingsWriteSchema,
   ScanningSessionStatusSchema,
   SessionHoursSchema,
 } from './scanning-sessions.ts';
@@ -23,7 +23,7 @@ export const UpdateScanningSessionSchema = z.strictObject({
   name: PlainLineSchema(80).optional(),
   timeZone: TimeZoneSchema.optional(),
   accepts: AdmitsSchema.nullable().optional(),
-  settings: ScanningSessionSettingsSchema.partial().optional(),
+  settings: ScanningSessionSettingsWriteSchema.partial().optional(),
   zoneIds: ZoneIdsSchema.optional(),
   hours: SessionHoursSchema.nullable().optional(),
   status: ScanningSessionStatusSchema.optional(),

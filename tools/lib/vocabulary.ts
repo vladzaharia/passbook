@@ -18,6 +18,7 @@ export const NOUN_PREFIXES: Readonly<Record<string, string>> = {
   current: 'a singleton read of the live one (bulkRuns.current)',
   kiosk:
     'kioskStatus and kioskPresets read the kiosk mirror and its starting points, as the paths say',
+  identify: 'terminal.identify reads who a code or tag is for, read-only',
   lookup: 'terminal.lookup reads a code without acting on it',
   make: 'passes.makePrimary: the path says make-primary',
   setup: 'one-shot setup of a whole area (scanSetups.setup)',
