@@ -18889,6 +18889,7 @@ export type ScanDeviceCapabilities = {
     key: string;
     source: "device" | "admin" | "setup" | "auto";
   };
+  marqueePreset?: "validator" | "split" | "greeting" | "receipt" | "frame" | "line" | "strip" | "desk";
   draftFailures?: number;
   surfaces: Array<"phone" | "operator">;
   preferred: "phone" | "operator";

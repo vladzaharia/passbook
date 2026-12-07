@@ -6,8 +6,15 @@ import { StaffMenu } from './marquee/staff-menu.tsx';
 import { VSTYLES } from './marquee/styles/index.ts';
 import { scanBrandStyle } from './platform/scan-branding.tsx';
 import { AcceptedHere } from './screen-modules/accepted.tsx';
+import { EventInfo } from './screen-modules/event.tsx';
+import { GetPass } from './screen-modules/get-pass.tsx';
+import { Help } from './screen-modules/help.tsx';
+import { Hours } from './screen-modules/hours.tsx';
 import { HowToScan } from './screen-modules/howto.tsx';
+import { InfoStack } from './screen-modules/info-stack.tsx';
+import { Message } from './screen-modules/message.tsx';
 import type { AcceptedPass } from './screen-modules/types.ts';
+import { Wifi } from './screen-modules/wifi.tsx';
 import { BadgeIn } from './staff-sheet/badge-in.tsx';
 
 /** One gallery frame per Marquee slot: `?visual=1&surface=marquee&case=<name>`. */
@@ -184,6 +191,28 @@ function modulesFromUrl(params: URLSearchParams) {
   );
 }
 
+/** `?mods=hours,event,getpass,message,wifi,help` fills the modules slot with the info modules. */
+function infoModules(params: URLSearchParams) {
+  const on = (params.get('mods') ?? '').split(',');
+  if (!on[0]) return undefined;
+  const zone = 'America/Los_Angeles';
+  const at = Date.UTC(2026, 11, 7, 6, 0);
+  return (
+    <InfoStack>
+      {on.includes('hours') ? (
+        <Hours kind="openUntil" at={at} now={at - 4 * 3_600_000} timeZone={zone} size="M" />
+      ) : null}
+      {on.includes('event') ? (
+        <EventInfo name="Winter Showcase" startsAt={at} doorsAt={at - 3_600_000} timeZone={zone} />
+      ) : null}
+      {on.includes('getpass') ? <GetPass url="https://passbook.mobile/join/rain-city-fit" /> : null}
+      {on.includes('message') ? <Message text="Bags are checked at the door" /> : null}
+      {on.includes('wifi') ? <Wifi network="RainCityGuest" password="stayfit2026" /> : null}
+      {on.includes('help') ? <Help /> : null}
+    </InfoStack>
+  );
+}
+
 export function MarqueeVisual({ params }: { params: URLSearchParams }) {
   const scenario = MARQUEE_CASES.find((c) => c === params.get('case')) ?? 'in';
   return (
@@ -197,7 +226,7 @@ export function MarqueeVisual({ params }: { params: URLSearchParams }) {
       brandName="Rain City Fit"
       logoUrl={null}
       staff={staffFor(scenario)}
-      modules={modulesFromUrl(params)}
+      modules={infoModules(params) ?? modulesFromUrl(params)}
       style={scanBrandStyle({ accent: '#0b7a6f', logo: null })}
     />
   );

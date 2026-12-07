@@ -1,6 +1,6 @@
 // Browser context options for a phone or tablet: user agent, touch and pixel ratio, sized by viewport.
 import { devices } from '@playwright/test';
-import { SIZES, type ViewportName } from './routes.ts';
+import { SCALES, SIZES, type ViewportName } from './routes.ts';
 
 const PHONE = devices['iPhone 14'];
 const TABLET = devices['iPad (gen 7)'];
@@ -8,13 +8,14 @@ const TABLET = devices['iPad (gen 7)'];
 /** A phone below 700 px wide, an iPad above; `tv` and `desktop` stay a plain desktop browser. */
 export function touchOptions(viewport: ViewportName) {
   const size = SIZES[viewport];
-  if (viewport === 'tv' || viewport === 'desktop') return { viewport: size };
+  if (viewport === 'tv' || viewport === 'desktop')
+    return { viewport: size, deviceScaleFactor: SCALES[viewport] };
   const base = size.width < 700 ? PHONE : TABLET;
   return {
     userAgent: base.userAgent,
     isMobile: size.width < 700,
     hasTouch: true,
-    deviceScaleFactor: 2,
+    deviceScaleFactor: SCALES[viewport],
     viewport: size,
   };
 }

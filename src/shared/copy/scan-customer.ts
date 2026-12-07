@@ -51,6 +51,18 @@ export const CUSTOMER_COPY = {
   wayCamera: 'Hold your code up to the camera',
   wayReader: 'Hold your code under the light',
   wayStaff: 'Show your pass to staff',
+  hours: 'Hours',
+  openUntil: 'Open until {time}',
+  opensAt: 'Opens {time}',
+  goodUntil: 'Good until {time}',
+  doorsAt: 'Doors {time}',
+  event: 'Event',
+  getPass: 'Scan to get a pass',
+  getPassCode: 'QR code to get a pass',
+  message: 'Message',
+  wifi: 'Wi-Fi',
+  wifiPassword: 'Password {password}',
+  help: 'Need help? Ask at the desk',
 } as const;
 
 /** Verdict style words, per style and slot. `{name}` is a first name, `{side}` left or right. Offline never uses these. */

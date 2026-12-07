@@ -27,11 +27,22 @@
   top: 50%;
   translate: 0 -50%;
 }
+/* Landscape Greeting keeps the Buddy at the right: the modules sit under the headline, at the left. */
+@media (min-aspect-ratio: 5 / 4) {
+  .cstage .p3 .mq-slot-modules {
+    top: auto;
+    right: auto;
+    bottom: 0;
+    left: 0;
+    translate: none;
+    justify-content: flex-start;
+  }
+}
 @media (max-aspect-ratio: 5 / 4) {
   .cstage .p3 .mq-slot-modules {
     top: auto;
     right: 0;
-    bottom: calc(var(--u) * 12);
+    bottom: 0;
     left: 0;
     translate: 0;
   }
@@ -39,4 +50,28 @@
 .cstage .p6 .lane,
 .cstage .p7 .st {
   position: relative;
+}
+/* Split and Desk idle: with a stack of info tiles the headline steps down so the cue and Buddy stay on the stage. */
+.cstage .layer:is([data-preset="split"], [data-preset="desk"]) .bdy.idle:has(.sm-stack) {
+  gap: var(--s4);
+}
+.cstage .layer:is([data-preset="split"], [data-preset="desk"]) .bdy.idle:has(.sm-stack) .hl {
+  font-size: calc(var(--mq-verdict) * 0.8);
+}
+@media (max-height: 900px) {
+  .cstage .layer:is([data-preset="split"], [data-preset="desk"]) .bdy.idle:has(.sm-stack) .hl {
+    font-size: calc(var(--mq-verdict) * 0.62);
+  }
+  .cstage .layer:is([data-preset="split"], [data-preset="desk"]) .bdy.idle:has(.sm-stack) {
+    gap: var(--s2);
+  }
+}
+.cstage .layer:is([data-preset="split"], [data-preset="desk"]) .mq-slot-modules {
+  justify-content: flex-start;
+}
+/* Split on a tall screen: the stack gets the larger share so the cue and Buddy stay on the stage. */
+@media (max-aspect-ratio: 1 / 1) {
+  .cstage .layer[data-preset="split"]:has(.sm-stack) {
+    grid-template-rows: auto minmax(0, 28fr) minmax(0, 72fr);
+  }
 }
