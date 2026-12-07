@@ -114,13 +114,19 @@ function fakeApi(over: Record<string, unknown> = {}) {
       if (!holdIds.has(body.uid)) holdIds.set(body.uid, `h${holdIds.size + 1}`);
       return { holdId: holdIds.get(body.uid), expiresAt: 9e12 };
     }),
-    startTagProgram: vi.fn(async () => ({
+    startTagProgram: vi.fn(async (_body: { keyingId?: string }) => ({
       id: 'p1',
       resume: false,
       apdus: [PART2],
       expiresAt: 9e12,
     })),
     tagProgramAuth: vi.fn(async () => ({ next: 'script', apdus: SCRIPT, stopOn: '9100' })),
+    tagProgramProbe: vi.fn(async (_id: string, _r: string[]) => ({
+      next: 'script',
+      apdus: SCRIPT,
+      stopOn: '9100',
+    })),
+    tagProgramReauth: vi.fn(async (_id: string, _r: string[]) => ({ apdus: [PART2] })),
     tagProgramResult: vi.fn(async () => {
       done++;
       return { state: 'done', tag: null, binding: null, refusal: null };
