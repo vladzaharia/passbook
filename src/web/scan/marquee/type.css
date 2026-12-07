@@ -16,6 +16,9 @@
   --mq-verdict: clamp(44px, calc(9 * var(--u)), 160px);
   --mq-figure: clamp(64px, calc(14 * var(--u)), 240px);
   --gl: calc(var(--mq-verdict) * 1.6);
+  /* Display type is tight, never so tight that the space closes: the space is tracked down with the letters, so it is opened back up. */
+  --mq-track: -0.012em;
+  --mq-word: 0.06em;
 }
 .cstage .hl {
   margin: 0;
@@ -23,7 +26,8 @@
   font-size: var(--mq-verdict);
   font-weight: 800;
   line-height: 1.05;
-  letter-spacing: -0.022em;
+  letter-spacing: var(--mq-track);
+  word-spacing: var(--mq-word);
   text-wrap: balance;
 }
 .cstage .gw {
@@ -32,7 +36,8 @@
   font-size: var(--mq-greet);
   font-weight: 700;
   line-height: 1.12;
-  letter-spacing: -0.012em;
+  letter-spacing: var(--mq-track);
+  word-spacing: var(--mq-word);
 }
 .cstage .eb,
 .cstage .sb,
@@ -69,7 +74,8 @@
   font-size: var(--mq-figure);
   font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--mq-track);
+  word-spacing: var(--mq-word);
   font-variant-numeric: tabular-nums;
 }
 

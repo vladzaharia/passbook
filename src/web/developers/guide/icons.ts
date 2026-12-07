@@ -1,6 +1,7 @@
 import {
   Archive,
   ArrowLeftRight,
+  BellRing,
   BookOpen,
   Building2,
   Cable,
@@ -18,6 +19,7 @@ import {
   Puzzle,
   Rocket,
   ScanLine,
+  Search,
   ShoppingCart,
   Sparkles,
   Wand2,
@@ -38,6 +40,7 @@ export const GUIDE_ICONS: Record<string, LucideIcon> = {
   'use-the-assistant': Sparkles,
   'scan-setup': ScanLine,
   'check-in-at-the-door': DoorOpen,
+  'look-up-and-notes': Search,
   nfc: Nfc,
   'tag-station': Cable,
   'react-to-events': Webhook,
@@ -47,6 +50,7 @@ export const GUIDE_ICONS: Record<string, LucideIcon> = {
   'links-and-external-ids': Link2,
   'partner-apps': Puzzle,
   'go-live': Rocket,
+  'status-notices': BellRing,
 };
 
 export const guideIcon = (id: string): LucideIcon => GUIDE_ICONS[id] ?? BookOpen;

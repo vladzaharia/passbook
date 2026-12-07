@@ -22,6 +22,19 @@ function hasCapability(membership: OrgMembership | undefined, capability: OrgCap
   return membership?.revokedAt === null && membership.capabilities.includes(capability);
 }
 
+/** A member whose only reach is money: org:read and billing capabilities, nothing else. */
+export function isBillingOnly(membership: OrgMembership | undefined): boolean {
+  return (
+    hasCapability(membership, 'billing:read') &&
+    (membership?.capabilities ?? []).every(
+      (capability) =>
+        capability === 'org:read' ||
+        capability === 'billing:read' ||
+        capability === 'billing:manage',
+    )
+  );
+}
+
 /** The organization overview reads what the metrics endpoint does: the org and its passes. */
 export function canSeeOrgOverview(membership: OrgMembership | undefined): boolean {
   return hasCapability(membership, 'org:read') && hasCapability(membership, 'passes:read');
@@ -31,8 +44,11 @@ export function canSeeOrgOverview(membership: OrgMembership | undefined): boolea
 export function canAccessOrgSection(rest: string, membership: OrgMembership | undefined): boolean {
   const path = rest.replace(/\/+$/, '');
   if (path === '') return canSeeOrgOverview(membership);
+  if (path === '/plan') return hasCapability(membership, 'org:read');
+  // Org settings, retention, privacy and brand are not a Billing member's to read.
+  if (isBillingOnly(membership)) return false;
   if (path === '/settings') return hasCapability(membership, 'org:read');
-  if (path === '/retention' || path === '/plan') return hasCapability(membership, 'org:read');
+  if (path === '/retention') return hasCapability(membership, 'org:read');
   if (within(path, '/privacy')) return hasCapability(membership, 'org:read');
   if (within(path, '/members')) return hasCapability(membership, 'members:manage');
   if (within(path, '/wallet-accounts') || within(path, '/brand'))

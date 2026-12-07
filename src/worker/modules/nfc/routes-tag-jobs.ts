@@ -102,7 +102,7 @@ export function registerTagJobRoutes(nfcRoutes: OpenAPIHono<AppBindings>): void 
       const { ctx, authority } = await acting(
         c,
         orgOf(c.var.auth, orgId),
-        kind === 'rekey' ? 'rekey' : 'other',
+        kind === 'rekey' || kind === 'key' ? 'rekey' : 'other',
         orgNotFound,
       );
       const items = await listTagDevices(ctx, {
@@ -137,10 +137,13 @@ export function registerTagJobRoutes(nfcRoutes: OpenAPIHono<AppBindings>): void 
       const { ctx, authority, limited } = await acting(
         c,
         orgId,
-        input.kind === 'rekey' ? 'rekey' : 'other',
+        input.kind === 'rekey' || input.kind === 'key' ? 'rekey' : 'other',
         pass ? passNotFound : orgNotFound,
       );
       if (limited) throw limitedJobRefusal();
+      // A key job bound to a pass also needs the right to operate on passes.
+      if (input.kind === 'key' && input.passId && c.var.auth?.kind === 'session')
+        await tenantAuthorityOf(ctx, c.var.auth, orgId, 'passes:operate');
       const job = await createTagJob(
         ctx,
         authority,
@@ -161,7 +164,7 @@ export function registerTagJobRoutes(nfcRoutes: OpenAPIHono<AppBindings>): void 
     const acted = await acting(
       c,
       scope.orgId,
-      scope.kind === 'rekey' ? 'rekey' : 'other',
+      scope.kind === 'rekey' || scope.kind === 'key' ? 'rekey' : 'other',
       jobNotFound,
     );
     if (

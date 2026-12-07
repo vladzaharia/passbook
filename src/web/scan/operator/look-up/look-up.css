@@ -1,0 +1,77 @@
+/* Look up: sky is the mode, never a verdict. Local tokens, light and dark. */
+.op-app {
+  --lk-id: #0369a1;
+  --lk-soft: #e4f3fb;
+  --lk-on: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .op-app {
+    --lk-id: #4cc3f5;
+    --lk-soft: #12303f;
+    --lk-on: #06202d;
+  }
+}
+:root[data-theme="dark"] .op-app {
+  --lk-id: #4cc3f5;
+  --lk-soft: #12303f;
+  --lk-on: #06202d;
+}
+.lk-hatch,
+.op-app[data-mode="identify"] .op-top::after {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--lk-id) 0 6px,
+    color-mix(in oklab, var(--lk-id) 55%, var(--op-raised, canvas)) 6px 12px
+  );
+}
+.op-app[data-mode="identify"] .op-top {
+  position: relative;
+}
+.op-app[data-mode="identify"] .op-top::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  block-size: 3px;
+  pointer-events: none;
+}
+
+.lk-switch {
+  display: inline-flex;
+  flex: none;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid var(--op-line);
+  border-radius: 8px;
+  background: var(--op-inset, transparent);
+}
+.lk-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--op-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.lk-switch button:hover {
+  color: var(--pk-text-strong);
+}
+.lk-switch button:focus-visible {
+  outline: 2px solid var(--pk-focus);
+  outline-offset: 1px;
+}
+.lk-switch button[data-on] {
+  background: var(--op-raised);
+  color: var(--pk-text-strong);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+}
+.op-app[data-mode="identify"] .lk-switch button[data-on] {
+  background: var(--lk-id);
+  color: var(--lk-on);
+}

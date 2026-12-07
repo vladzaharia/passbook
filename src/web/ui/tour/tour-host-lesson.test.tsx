@@ -59,6 +59,15 @@ function Starter() {
       >
         lesson
       </button>
+      <button type="button" onClick={() => tours?.startLesson('open-the-lobby')}>
+        lobby bare
+      </button>
+      <button
+        type="button"
+        onClick={() => tours?.startLesson('open-the-lobby', { context: { deviceId: 'd1' } })}
+      >
+        lobby device
+      </button>
       <button type="button" onClick={() => tours?.start('passes')}>
         tour
       </button>
@@ -96,6 +105,19 @@ describe('startLesson', () => {
     expect(m.request?.lessonId).toBe('rehearsal-sample');
     expect(m.request?.context).toEqual({ passId: 'p1' });
     expect(active()).toBe('rehearsal-sample');
+  });
+
+  it('does not start a lesson that needs a device without one, nor flip the mode', async () => {
+    m.caps = ['org:read', 'scanning:manage'];
+    mount();
+    act(() => screen.getByText('lobby bare').click());
+    await flush();
+    expect(m.setMode).not.toHaveBeenCalled();
+    expect(m.request).toBeNull();
+    expect(active()).toBe('none');
+    act(() => screen.getByText('lobby device').click());
+    await flush();
+    expect(m.request?.context).toEqual({ deviceId: 'd1' });
   });
 
   it('leaves Test mode alone when already in it', async () => {

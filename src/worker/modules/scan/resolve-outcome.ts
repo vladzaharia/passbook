@@ -18,6 +18,7 @@ import type { ScanActor } from './guard.ts';
 import { missCounterRead, refuseOverCap } from './misses.ts';
 import { planCandidateReads } from './resolve-candidates.ts';
 import { resolveObserved, unknown } from './resolve-outcome-observed.ts';
+import { verifyDoorRolling } from './rolling-door.ts';
 import type { ScanEvaluation } from './scan-evaluation.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
 
@@ -77,7 +78,15 @@ export async function resolveOutcome(
     platformSettingsStmt(ctx.env.DB),
     missCounterRead(ctx.env.DB, actor, plan.now),
   ]);
-  const candidateRead = { candidates: plan.finish(results.slice(0, plan.stmts.length)) };
+  const found = plan.finish(results.slice(0, plan.stmts.length));
+  // A LiveCode is verified the way the door does it (same row, same verifier), without raising a mark.
+  const door = plan.rolling
+    ? await verifyDoorRolling(ctx, actor, plan.rolling, results, found, { mark: false })
+    : { candidates: found, live: undefined };
+  const candidateRead = {
+    candidates: door.candidates,
+    ...(door.live ? { live: door.live } : {}),
+  };
   const countResults = results.slice(plan.stmts.length, plan.stmts.length + countPlan.stmts.length);
   const settingsResult = results[plan.stmts.length + countPlan.stmts.length];
   // Past its miss cap an actor reads nothing, a hit included: guessing is throttled, not just its misses.

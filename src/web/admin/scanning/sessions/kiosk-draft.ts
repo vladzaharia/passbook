@@ -154,6 +154,7 @@ export function kioskSettings(d: KioskDraft): KioskDeviceSettings {
     signatureRetentionDays: null,
     presetId: d.preset && d.preset !== 'custom' ? d.preset : null,
     nfcReader: defaultNfcReaderSettings('kiosk'),
+    sound: false,
   };
 }
 

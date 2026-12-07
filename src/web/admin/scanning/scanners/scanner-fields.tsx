@@ -13,6 +13,7 @@ import {
 import { CheckInFields } from '../check-in-fields.tsx';
 import { EligibleTemplatePicker } from '../eligible-template-picker.tsx';
 import { useScanEvents } from '../scanner-api.ts';
+import { IdentifyField } from './identify-field.tsx';
 import type { ScannerDraft } from './scanner-draft.ts';
 import { SetupFields, type SetupFieldsProps } from './setup-fields.tsx';
 
@@ -233,8 +234,12 @@ export function ScannerFields({ draft, onChange, errors, mode }: ScannerFieldsPr
                   />
                 )}
               </FormField>
+              <IdentifyField
+                value={draft.identify}
+                onChange={(identify) => onChange({ identify })}
+              />
               <SwitchRow
-                label="Look up people by name or email"
+                label="Name search"
                 checked={draft.lookup}
                 onCheckedChange={(lookup) => onChange({ lookup })}
               />

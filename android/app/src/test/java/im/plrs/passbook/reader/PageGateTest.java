@@ -143,4 +143,17 @@ public final class PageGateTest {
         url[0] = origin + "/scan/desk";
         assertTrue(gate.openFor(origin));
     }
+
+    @Test public void inboundCapCountsUtf8BytesNotChars() {
+        assertTrue(WebSurface.withinInboundCap("a".repeat(17408)));
+        assertFalse(WebSurface.withinInboundCap("a".repeat(17409)));
+        assertTrue(WebSurface.withinInboundCap("\u00e9".repeat(8704))); // 17408 bytes in 8704 chars
+        assertFalse(WebSurface.withinInboundCap("\u00e9".repeat(8705)));
+        assertTrue(WebSurface.withinInboundCap("\u20ac".repeat(5802) + "ab")); // 3 bytes each: 17406 + 2
+        assertFalse(WebSurface.withinInboundCap("\u20ac".repeat(5802) + "abc"));
+        assertTrue(WebSurface.withinInboundCap("\ud83d\ude00".repeat(4352))); // 4 bytes per pair: 17408
+        assertFalse(WebSurface.withinInboundCap("\ud83d\ude00".repeat(4353)));
+        assertTrue(WebSurface.withinInboundCap(""));
+        assertFalse(WebSurface.withinInboundCap(null));
+    }
 }

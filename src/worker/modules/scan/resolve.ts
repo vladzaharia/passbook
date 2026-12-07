@@ -1,5 +1,4 @@
 import type { ResolvedTemplate } from '../../../passkit/template/registry.ts';
-import { HIDDEN_STOP_LABEL } from '../../../passkit/template/scan-display/privacy.ts';
 import type { PassJson, PassStyle } from '../../../passkit/types.ts';
 import { PASS_STYLES } from '../../../passkit/types.ts';
 import type { Channel } from '../../../shared/contracts/channels.ts';
@@ -18,10 +17,10 @@ import type { Pass } from '../passes/repo-map.ts';
 import type { FoundAccess } from './access-types.ts';
 import { policyAction } from './admission.ts';
 import type { AdmissionPlan } from './admission-types.ts';
-import { visibleIdentity, visibleSource } from './card-semantics.ts';
+import { visibleIdentity } from './card-semantics.ts';
 import type { CredentialTombstoneSnapshot } from './credential-input.ts';
-import { cardPrivacy } from './dto-projection.ts';
 import type { ScanActor } from './guard.ts';
+import { rememberFoundWords } from './live-found-words.ts';
 import { scannerPassState } from './member-photo.ts';
 import type { FoundOccupancy } from './occupancy/admission.ts';
 import {
@@ -31,6 +30,7 @@ import {
   type WalletSnapshot,
 } from './repo-lookup.ts';
 import { candidateWallet, matchesEvent, type TemplateRef } from './resolve-candidates.ts';
+import { readDisplay } from './resolve-display.ts';
 import { currentActions } from './resolve-policy.ts';
 import { resolveCandidateReadTemplates } from './template-read-snapshot.ts';
 
@@ -80,6 +80,8 @@ export interface Stop
     Partial<WalletSnapshot>,
     Partial<CredentialTombstoneSnapshot> {
   stop: true;
+  /** The stop that refused: a gate an override lifts, or an entry rule it never does. */
+  source: 'gate' | 'entry';
   kind: 'refused' | 'heads_up';
   reason: ScanReason;
   pass: Pass | null;
@@ -229,7 +231,7 @@ export async function foundOf(
     const rules = c.checkInRules ?? {};
     const scan = scanOf(template.manifest);
     // A custom scan screen rides the plan in Live (Test is waived): without it the default screen shows.
-    const configured = scanOf(activeTemplate.manifest).display;
+    const configured = readDisplay(ctx, c.pass.orgId, scanOf(activeTemplate.manifest).display);
     const display =
       configured &&
       c.pass.mode === 'live' &&
@@ -293,36 +295,10 @@ export async function foundOf(
         displaySubtitle: identity.subtitle,
       };
     }
+    rememberFoundWords(c, found);
     return found;
   } catch (error) {
     if (isNotFound(error)) return null;
     throw error;
   }
-}
-
-/**
- * The flags that are on for this pass (SA 4.1); a stop flag holds the check-in until confirmed.
- * For a scanner, a flag whose source or label it may not read is left out, except a stop flag:
- * it still holds the door, so it shows as a generic one rather than as no reason at all.
- */
-export function activeFlags(found: Found, actor?: ScanActor): { label: string; stop: boolean }[] {
-  if (found.inactive) return [];
-  const privacy = actor ? cardPrivacy(found, actor) : null;
-  const flags: { label: string; stop: boolean }[] = [];
-  for (const f of found.scan.flags ?? []) {
-    const value = found.pass.personalization[f.input];
-    const on = f.equals
-      ? f.equals.includes(String(value))
-      : value !== undefined && value !== null && value !== '' && value !== false && value !== 0;
-    if (!on) continue;
-    const hidden =
-      actor &&
-      privacy &&
-      (!visibleSource(found, actor, f.input, privacy) || !privacy.safe(f.label));
-    const label = hidden ? HIDDEN_STOP_LABEL : f.label;
-    if (hidden && f.stop !== true) continue;
-    if (!flags.some((flag) => flag.label === label && flag.stop === (f.stop === true)))
-      flags.push({ label, stop: f.stop === true });
-  }
-  return flags;
 }

@@ -4,7 +4,7 @@
 # with a JWT from ios/scripts/asc-jwt.sh. No fastlane, no Ruby.
 #
 #   ios/scripts/asc-testflight.sh --bundle-id mobile.passbook.scanner --version 1.4.0 --build 1057 \
-#       [--group "PassBook Scanner testers"] [--notes-file notes.txt] [--locale en-US] [--timeout 3600] [--platform IOS]
+#       [--group "PassBook testers"] [--notes-file notes.txt] [--locale en-US] [--timeout 3600] [--platform IOS]
 #   ios/scripts/asc-testflight.sh --bundle-id mobile.passbook.scanner --version 1.4.0 \
 #       --find-build "1057 1057.2" [--uploaded-after 2026-10-24T20:11:08Z] [--platform IOS]
 #

@@ -7,8 +7,10 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { KeyScope } from './keyset-seal.ts';
 import { Ntag424Error } from './ntag424/bytes.ts';
+import { programTables } from './program-keying.ts';
 import { programError } from './program-recover.ts';
 import { openSession, type SessionState } from './program-seal.ts';
+import { moveKeying } from './repo-keying.ts';
 import {
   type ProgramAuthority,
   type ProgramRow,
@@ -73,7 +75,9 @@ export async function endHold(
   options: { to?: 'failed' | 'interrupted'; audit?: string } = {},
 ): Promise<never> {
   const to = options.to ?? (row.intended ? 'interrupted' : 'failed');
-  const g = programGrant(ctx, a);
+  const keyed = a.keying && to === 'failed' ? a.keying : null;
+  const g = programGrant(ctx, a, undefined, keyed ? programTables(a) : undefined);
+  if (keyed) moveKeying(g, keyed.id, { status: 'failed' });
   moveProgram(g, row.id, {
     from: ['started', 'scripted', 'interrupted'],
     to,
@@ -104,7 +108,8 @@ export function refuseScannerBlank(
   a: ProgramAuthority,
   purpose: string,
 ): void {
-  if (purpose !== 'blank' || a.relay?.platform === 'api') return;
+  // A key job's blank is the app's own keying of a page-keying keyset (BK-S1); its routes check the keying row.
+  if (purpose !== 'blank' || a.relay?.platform === 'api' || a.jobKind === 'key') return;
   ctx.log.warn('nfc.program.relay_refused', {
     orgId: a.orgId,
     code: 'TAG_PROGRAM_RELAY',

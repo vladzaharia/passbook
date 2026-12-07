@@ -4,7 +4,12 @@ export const TOUR_LOADERS = {
 } as const;
 
 export const LESSON_LOADERS = {
+  "create-an-api-key": () => import('../shared/tours/lessons/create-an-api-key/lesson.ts'),
+  "design-a-pass": () => import('../shared/tours/lessons/design-a-pass/lesson.ts'),
   "issue-a-pass": () => import('../shared/tours/lessons/issue-a-pass/lesson.ts'),
+  "open-a-door": () => import('../shared/tours/lessons/open-a-door/lesson.ts'),
+  "open-the-lobby": () => import('../shared/tours/lessons/open-the-lobby/lesson.ts'),
+  "quickstart": () => import('../shared/tours/lessons/quickstart/lesson.ts'),
   "rehearsal-sample": () => import('../shared/tours/lessons/rehearsal-sample/lesson.ts'),
   "start-from-blueprint": () => import('../shared/tours/lessons/start-from-blueprint/lesson.ts'),
 } as const;

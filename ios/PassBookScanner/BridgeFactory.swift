@@ -10,6 +10,7 @@ struct BridgeKit {
     let links: LinkRouter
     let tagMachine: TagSessionMachine
     let deviceMode: DeviceModeHandler?
+    let brightness: BrightnessHandler
 }
 
 /// One place that builds the handler list, for the view controller and for tests.
@@ -45,6 +46,9 @@ enum BridgeFactory {
         router.register(signIn)
         router.register(links)
         router.registerPlaceholders()
+        let brightness = BrightnessHandler(window: { [weak context] in context?.window },
+                                           allowed: { [weak router] in router?.profile().allows(op: "brightness", body: [:]) ?? false })
+        router.register(brightness)
         if let deviceMode { router.register(deviceMode) }
         router.register(capabilities)
         let ready = LoadReadyHandler()
@@ -52,6 +56,6 @@ enum BridgeFactory {
         let displays = SceneRoles(source: displaySource, state: state, emitter: context.emitter, legacy: customerDisplay.model)
         router.register(displays)
         return BridgeKit(router: router, scan: scan, customerDisplay: customerDisplay, displays: displays, capabilities: capabilities, ready: ready, signIn: signIn, links: links,
-                         tagMachine: tagMachine, deviceMode: deviceMode)
+                         tagMachine: tagMachine, deviceMode: deviceMode, brightness: brightness)
     }
 }

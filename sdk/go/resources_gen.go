@@ -569,6 +569,30 @@ func (r *PlatformOrgsResource) SetStatus(ctx context.Context, id string, body *P
 	return &out, nil
 }
 
+type PlatformAccessRequestsResource struct {
+	c *core
+}
+
+func newPlatformAccessRequestsResource(c *core) *PlatformAccessRequestsResource {
+	return &PlatformAccessRequestsResource{
+		c: c,
+	}
+}
+
+// List List requests to join PassBook `GET /api/v1/platform/access-requests`
+func (r *PlatformAccessRequestsResource) List(ctx context.Context, query *PlatformAccessRequestsListQuery, opts ...RequestOption) *Pager[PlatformAccessRequestsListItem] {
+	return newPager[PlatformAccessRequestsListItem](r.c, call{method: "GET", path: "/api/v1/platform/access-requests", query: queryValues(query)}, "cursor", opts)
+}
+
+// Retrieve Get one request to join PassBook `GET /api/v1/platform/access-requests/{id}`
+func (r *PlatformAccessRequestsResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*PlatformAccessRequestsRetrieveResult, error) {
+	var out PlatformAccessRequestsRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/access-requests/" + pathEscape(id)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type PlatformAppleCallsResource struct {
 	c *core
 }
@@ -1462,7 +1486,16 @@ func newPlatformStatusResource(c *core) *PlatformStatusResource {
 	}
 }
 
-// ListIncidents Incident notes on the public status page `GET /api/v1/status/incidents`
+// AddIncidentUpdate Post an update on an open incident note `POST /api/v1/status/incidents/{id}/updates`
+func (r *PlatformStatusResource) AddIncidentUpdate(ctx context.Context, id string, body *PlatformStatusAddIncidentUpdateBody, opts ...RequestOption) (*PlatformStatusAddIncidentUpdateResult, error) {
+	var out PlatformStatusAddIncidentUpdateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/status/incidents/" + pathEscape(id) + "/updates", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListIncidents Every incident note, filtered and paged, with updates and target orgs `GET /api/v1/status/incidents`
 func (r *PlatformStatusResource) ListIncidents(ctx context.Context, query *PlatformStatusListIncidentsQuery, opts ...RequestOption) *Pager[PlatformStatusListIncidentsItem] {
 	return newPager[PlatformStatusListIncidentsItem](r.c, call{method: "GET", path: "/api/v1/status/incidents", query: queryValues(query)}, "cursor", opts)
 }
@@ -1472,7 +1505,7 @@ func (r *PlatformStatusResource) ListWorkflowRuns(ctx context.Context, query *Pl
 	return newPager[PlatformStatusListWorkflowRunsItem](r.c, call{method: "GET", path: "/api/v1/status/workflows", query: queryValues(query)}, "cursor", opts)
 }
 
-// OpenIncident Open an incident note on the public status page `POST /api/v1/status/incidents`
+// OpenIncident Open an incident note: platform-wide, or for named organizations `POST /api/v1/status/incidents`
 func (r *PlatformStatusResource) OpenIncident(ctx context.Context, body *PlatformStatusOpenIncidentBody, opts ...RequestOption) (*PlatformStatusOpenIncidentResult, error) {
 	var out PlatformStatusOpenIncidentResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/status/incidents", body: body}, &out, opts); err != nil {
@@ -1482,9 +1515,9 @@ func (r *PlatformStatusResource) OpenIncident(ctx context.Context, body *Platfor
 }
 
 // ResolveIncident Resolve an incident note `POST /api/v1/status/incidents/{id}/resolve`
-func (r *PlatformStatusResource) ResolveIncident(ctx context.Context, id string, opts ...RequestOption) (*PlatformStatusResolveIncidentResult, error) {
+func (r *PlatformStatusResource) ResolveIncident(ctx context.Context, id string, body *PlatformStatusResolveIncidentBody, opts ...RequestOption) (*PlatformStatusResolveIncidentResult, error) {
 	var out PlatformStatusResolveIncidentResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/status/incidents/" + pathEscape(id) + "/resolve"}, &out, opts); err != nil {
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/status/incidents/" + pathEscape(id) + "/resolve", body: body}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -1494,6 +1527,42 @@ func (r *PlatformStatusResource) ResolveIncident(ctx context.Context, id string,
 func (r *PlatformStatusResource) Retrieve(ctx context.Context, query *PlatformStatusRetrieveQuery, opts ...RequestOption) (*PlatformStatusRetrieveResult, error) {
 	var out PlatformStatusRetrieveResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/status", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RetrieveIncident One incident note, with its updates and target orgs `GET /api/v1/status/incidents/{id}`
+func (r *PlatformStatusResource) RetrieveIncident(ctx context.Context, id string, opts ...RequestOption) (*PlatformStatusRetrieveIncidentResult, error) {
+	var out PlatformStatusRetrieveIncidentResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/status/incidents/" + pathEscape(id)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpdateIncident Edit an incident note: its title, or the organizations of an open targeted note `PATCH /api/v1/status/incidents/{id}`
+func (r *PlatformStatusResource) UpdateIncident(ctx context.Context, id string, body *PlatformStatusUpdateIncidentBody, opts ...RequestOption) (*PlatformStatusUpdateIncidentResult, error) {
+	var out PlatformStatusUpdateIncidentResult
+	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/status/incidents/" + pathEscape(id), body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpdateIncidentUpdate Edit the text of an update within a day of posting `PATCH /api/v1/status/incidents/{id}/updates/{updateId}`
+func (r *PlatformStatusResource) UpdateIncidentUpdate(ctx context.Context, id string, updateId string, body *PlatformStatusUpdateIncidentUpdateBody, opts ...RequestOption) (*PlatformStatusUpdateIncidentUpdateResult, error) {
+	var out PlatformStatusUpdateIncidentUpdateResult
+	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/status/incidents/" + pathEscape(id) + "/updates/" + pathEscape(updateId), body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// WithdrawIncident Withdraw an incident note from every surface. This cannot be undone `POST /api/v1/status/incidents/{id}/withdraw`
+func (r *PlatformStatusResource) WithdrawIncident(ctx context.Context, id string, opts ...RequestOption) (*PlatformStatusWithdrawIncidentResult, error) {
+	var out PlatformStatusWithdrawIncidentResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/status/incidents/" + pathEscape(id) + "/withdraw"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -1571,7 +1640,7 @@ func newPlatformUsersRolesResource(c *core) *PlatformUsersRolesResource {
 	}
 }
 
-// Set Grant or revoke a platform role (developer or support). The sync adds or removes the Polaris ID group within a minute. `POST /api/v1/users/{id}/roles`
+// Set Grant or revoke a platform role (developer or personal; support can only be revoked). The sync adds or removes the Polaris ID group within a minute. `POST /api/v1/users/{id}/roles`
 func (r *PlatformUsersRolesResource) Set(ctx context.Context, id string, body *PlatformUsersRolesSetBody, opts ...RequestOption) (*PlatformUsersRolesSetResult, error) {
 	var out PlatformUsersRolesSetResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/users/" + pathEscape(id) + "/roles", body: body}, &out, opts); err != nil {
@@ -1665,6 +1734,7 @@ type PlatformResource struct {
 	AuditEntries       *PlatformAuditEntriesResource
 	Metrics            *PlatformMetricsResource
 	Orgs               *PlatformOrgsResource
+	AccessRequests     *PlatformAccessRequestsResource
 	AppleCalls         *PlatformAppleCallsResource
 	AppleIdentities    *PlatformAppleIdentitiesResource
 	AppleIdentityMoves *PlatformAppleIdentityMovesResource
@@ -1691,6 +1761,7 @@ func newPlatformResource(c *core) *PlatformResource {
 		AuditEntries:       newPlatformAuditEntriesResource(c),
 		Metrics:            newPlatformMetricsResource(c),
 		Orgs:               newPlatformOrgsResource(c),
+		AccessRequests:     newPlatformAccessRequestsResource(c),
 		AppleCalls:         newPlatformAppleCallsResource(c),
 		AppleIdentities:    newPlatformAppleIdentitiesResource(c),
 		AppleIdentityMoves: newPlatformAppleIdentityMovesResource(c),
@@ -1761,7 +1832,7 @@ func (r *BrandResource) Retrieve(ctx context.Context, opts ...RequestOption) (*B
 	return &out, nil
 }
 
-// Update Set the accent color and mark level `PATCH /api/v1/brand`
+// Update Set the accent color, pass code digit color and mark level `PATCH /api/v1/brand`
 func (r *BrandResource) Update(ctx context.Context, body *BrandUpdateBody, opts ...RequestOption) (*BrandUpdateResult, error) {
 	var out BrandUpdateResult
 	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/brand", body: body}, &out, opts); err != nil {
@@ -3727,6 +3798,25 @@ func (r *OrgsEntitlementsResource) Retrieve(ctx context.Context, id string, opts
 	return &out, nil
 }
 
+type OrgsNoticesResource struct {
+	c *core
+}
+
+func newOrgsNoticesResource(c *core) *OrgsNoticesResource {
+	return &OrgsNoticesResource{
+		c: c,
+	}
+}
+
+// List Platform notices for an organization: platform-wide and aimed at it `GET /api/v1/orgs/{id}/notices`
+func (r *OrgsNoticesResource) List(ctx context.Context, id string, opts ...RequestOption) (*OrgsNoticesListResult, error) {
+	var out OrgsNoticesListResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/notices"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type OrgsPlanResource struct {
 	c *core
 }
@@ -3765,19 +3855,51 @@ func (r *OrgsRolesResource) List(ctx context.Context, id string, opts ...Request
 	return &out, nil
 }
 
+type OrgsScimTokenResource struct {
+	c *core
+}
+
+func newOrgsScimTokenResource(c *core) *OrgsScimTokenResource {
+	return &OrgsScimTokenResource{
+		c: c,
+	}
+}
+
+// Create Make the organization's team sync token, shown once. It replaces the previous one. Needs the Team sync feature. `POST /api/v1/orgs/{id}/scim-token`
+func (r *OrgsScimTokenResource) Create(ctx context.Context, id string, opts ...RequestOption) (*OrgsScimTokenCreateResult, error) {
+	var out OrgsScimTokenCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(id) + "/scim-token"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Revoke Revoke the organization's team sync token. The directory's next call is refused. `DELETE /api/v1/orgs/{id}/scim-token`
+func (r *OrgsScimTokenResource) Revoke(ctx context.Context, id string, opts ...RequestOption) (*OrgsScimTokenRevokeResult, error) {
+	var out OrgsScimTokenRevokeResult
+	if err := r.c.do(ctx, call{method: "DELETE", path: "/api/v1/orgs/" + pathEscape(id) + "/scim-token"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type OrgsResource struct {
 	c            *core
 	Entitlements *OrgsEntitlementsResource
+	Notices      *OrgsNoticesResource
 	Plan         *OrgsPlanResource
 	Roles        *OrgsRolesResource
+	ScimToken    *OrgsScimTokenResource
 }
 
 func newOrgsResource(c *core) *OrgsResource {
 	return &OrgsResource{
 		c:            c,
 		Entitlements: newOrgsEntitlementsResource(c),
+		Notices:      newOrgsNoticesResource(c),
 		Plan:         newOrgsPlanResource(c),
 		Roles:        newOrgsRolesResource(c),
+		ScimToken:    newOrgsScimTokenResource(c),
 	}
 }
 
@@ -5408,9 +5530,9 @@ func newTerminalResource(c *core) *TerminalResource {
 }
 
 // Act Scan and act `POST /api/v1/scan/actions`
-func (r *TerminalResource) Act(ctx context.Context, body *TerminalActBody, opts ...RequestOption) (*TerminalActResult, error) {
+func (r *TerminalResource) Act(ctx context.Context, body *TerminalActBody, query *TerminalActQuery, opts ...RequestOption) (*TerminalActResult, error) {
 	var out TerminalActResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scan/actions", body: body}, &out, opts); err != nil {
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scan/actions", query: queryValues(query), body: body}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil

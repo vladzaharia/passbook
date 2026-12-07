@@ -85,6 +85,8 @@ final class ReaderContext implements BridgeEmitter {
     DeviceModePolicy.Awake awake = DeviceModePolicy.Awake.ARMED;
     /** Re-applies the wake lock after {@link #awake} changed; set by the activity. */
     Runnable awakeChanged = () -> { };
+    /** A device profile was applied; set by the brightness handler so a profile that does not own the backlight takes it back. */
+    Runnable profileApplied = () -> { };
     /** Feature names the router advertises; set once the router exists. */
     Supplier<List<String>> features = List::of;
 

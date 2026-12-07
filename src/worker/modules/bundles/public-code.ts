@@ -24,7 +24,7 @@ export function registerBundleCode(router: ReturnType<typeof createRouter>) {
     {
       method: 'get',
       path: '/{token}/{passId}/code',
-      summary: 'The live code of one pass of the bundle',
+      summary: 'The LiveCode of one pass of the bundle',
       params: PublicBundlePassParamSchema,
       response: HolderCodeSchema,
     },

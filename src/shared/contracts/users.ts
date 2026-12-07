@@ -18,7 +18,7 @@ export const UserListQuerySchema = z.object({
   cursor: z.string().optional(),
   limit: z.coerce.number().int().min(1).max(200).default(50),
 });
-export const SignInMethodSchema = z.enum(['oidc', 'magic_link', 'breakglass']);
+export const SignInMethodSchema = z.enum(['oidc', 'magic_link', 'breakglass', 'org_sso']);
 export const UserSummarySchema = UserSchema.extend({
   /** Passes the user holds. */
   passCount: z.number().int().nonnegative().default(0),
@@ -49,7 +49,7 @@ export const UserDetailSchema = UserSchema.extend({
   sessions: z.array(
     z.object({
       id: IdSchema,
-      amr: z.enum(['oidc', 'magic_link', 'breakglass']),
+      amr: z.enum(['oidc', 'magic_link', 'breakglass', 'org_sso']),
       roles: z.array(RoleSchema),
       createdAt: TimestampSchema,
       lastSeenAt: TimestampSchema,

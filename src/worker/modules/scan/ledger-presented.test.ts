@@ -151,6 +151,7 @@ describe('how a scan was presented', () => {
     it('a Basic tag read is basic-nfc', async () => {
       expect(await presentedOf(ctx(), actorOf({ assurance: 'basic' }), {})).toEqual({
         factor: 'basic-nfc',
+        code: 'basic-nfc',
         pinKind: null,
         unverified: false,
       });
@@ -202,6 +203,7 @@ describe('how a scan was presented', () => {
           'notified',
           'factor',
           'pinKind',
+          'code',
         ].sort(),
       );
       const values = JSON.stringify(Object.values(data));

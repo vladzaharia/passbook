@@ -95,6 +95,10 @@ public final class HandlerRegistryTest {
         BridgeRouter.requireUniqueOps(all);
     }
 
+    @Test public void brightnessHandlerIsRegisteredSoTeardownReachesIt() {
+        assertTrue(registry.all().stream().anyMatch(handler -> handler instanceof BrightnessHandler));
+    }
+
     @Test public void featuresAreScanAckScanSettleNativeSignInDisplaysAndInsets() {
         assertEquals(List.of("scanAck", "scanSettle", "nativeSignIn", "shell", "displays", "insets", "crashReports", "deviceMode", "power"), router.features());
     }

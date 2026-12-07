@@ -9,6 +9,8 @@ type IdentifyPass = IdentifyRecord['passes'][number];
 /** Reasons that never show a record: another mode, a code that is not the credential, a channel that is off. */
 const NO_RECORD = new Set<ScanReason>([
   'rolling_static',
+  'code_not_accepted',
+  'code_expired',
   'not_accepted',
   'test_pass',
   'live_pass',

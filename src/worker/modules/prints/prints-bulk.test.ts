@@ -44,7 +44,11 @@ describe('bulk print', () => {
     const started = (await res.json()) as Started;
     expect(started.count).toBe(2);
     expect(started.skipped).toEqual([
-      { id: off.id, code: 'PRINTING_OFF', reason: expect.stringMatching(/^Paper is off for .+/) },
+      {
+        id: off.id,
+        code: 'PRINTING_OFF',
+        reason: expect.stringMatching(/^PassPrint · Paper is off for .+/),
+      },
     ]);
     // The existing print stays (not replaced), the new pass got one.
     const prints = await all<{ id: string }>(
