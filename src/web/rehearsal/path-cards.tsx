@@ -65,7 +65,9 @@ export function CurrentPath({ state, act }: { state: PathState; act: PathActions
                     n={i + 1}
                     size="md"
                   />
-                  <span className="min-w-0 flex-1 truncate">{l.title}</span>
+                  <span className="line-clamp-2 min-w-0 flex-1" title={l.title}>
+                    {l.title}
+                  </span>
                   <span className="text-xs text-fg-muted tabular-nums">{minutesOf(l.minutes)}</span>
                 </button>
               </li>

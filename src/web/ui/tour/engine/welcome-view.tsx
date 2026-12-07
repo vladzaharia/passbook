@@ -38,7 +38,11 @@ export function WelcomeView({ lessons, progress, viewer, onPick, onLater }: Welc
         data-rehearsal
         size="lg"
         title={REHEARSAL_WELCOME.title}
-        crest={<Buddy size="lg" scene="wave" />}
+        crest={
+          <div className="hidden sm:contents">
+            <Buddy size="lg" scene="wave" />
+          </div>
+        }
         footer={
           <>
             <Button variant="ghost" className="mr-auto" onClick={onLater}>

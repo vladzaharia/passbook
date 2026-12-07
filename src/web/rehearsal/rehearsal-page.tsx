@@ -1,4 +1,4 @@
-import { Compass, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { LessonProgress } from '../../shared/contracts/tours.ts';
 import { REHEARSAL_PAGE } from '../../shared/copy/rehearsal-surfaces.ts';
@@ -12,6 +12,7 @@ import { useDiscardAllPractice, usePracticeItems } from '../ui/lesson/practice-q
 import { usePageLessons } from '../ui/lesson/use-page-lessons.ts';
 import { PageHeader } from '../ui/page-header.tsx';
 import { Select } from '../ui/select.tsx';
+import { SkeletonRows } from '../ui/skeleton.tsx';
 import { StateView } from '../ui/state-view.tsx';
 import { useTours } from '../ui/tour/tour-host.tsx';
 import {
@@ -181,7 +182,7 @@ export function RehearsalPage() {
   const orgId = scope?.kind === 'org' ? scope.orgId : undefined;
   const practice = usePracticeItems(orgId);
   const discard = useDiscardAllPractice(orgId);
-  if (!viewer || !tours) return <Compass aria-hidden className="size-4" />;
+  if (!viewer || !tours) return <SkeletonRows />;
   return (
     <RehearsalView
       lessons={all}

@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { cn } from '../lib/cn.ts';
 import { useDocumentTitle } from '../lib/route-focus.tsx';
 import { useScopeCrumb } from '../lib/scope-context.ts';
-import { RehearsalChip } from './lesson/rehearsal-chip.tsx';
+import { ChipSlot } from './lesson/chip-slot.tsx';
 
 export interface Crumb {
   label: string;
@@ -113,7 +113,7 @@ export function PageHeader({
         </div>
         <div className="flex items-center gap-2 empty:hidden max-sm:w-full">
           {actions}
-          <RehearsalChip />
+          <ChipSlot />
         </div>
       </div>
     </header>
