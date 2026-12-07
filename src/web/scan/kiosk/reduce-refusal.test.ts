@@ -8,7 +8,15 @@ describe('the last refusal', () => {
   it('is remembered when a pass scan is sent to the desk, and cleared by the next answer', () => {
     const s1 = sent(fresh());
     const refused = run(s1, [
-      [T0 + 5, { type: 'view', epoch: s1.epoch, source: 'pass', view: { screen: 'see_desk' } }],
+      [
+        T0 + 5,
+        {
+          type: 'view',
+          epoch: s1.epoch,
+          source: 'pass',
+          view: { screen: 'see_desk', overridable: true },
+        },
+      ],
     ]).state;
     expect(refused.lastRefusal).toBe(T0 + 5);
     const s2 = sent(refused);

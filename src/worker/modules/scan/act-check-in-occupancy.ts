@@ -35,15 +35,20 @@ import { admissionConds, allOf } from './scan-write-statements.ts';
 
 /** One reason a scan that did not move its place is held, and the condition that held it back. */
 interface OccupancyHold {
-  /** A hard limit is an entry rule no override lifts; a hold without one is a gate. */
-  source?: 'entry';
+  /** A hard limit is an entry rule no override lifts; every other hold is a gate. */
+  source: 'gate' | 'entry';
   reason: ScanReason;
   outcome?: 'refused';
   /** True while this rule lets the entry through. */
   holds: GrantCond;
 }
 
-const capSource = (spec: PlaceSpec) => (hardLimited(spec) ? { source: 'entry' as const } : {});
+const gate = <R extends ScanReason>(reason: R, holds: GrantCond) => ({
+  source: 'gate' as const,
+  reason,
+  holds,
+});
+const capSource = (spec: PlaceSpec): 'gate' | 'entry' => (hardLimited(spec) ? 'entry' : 'gate');
 
 type EventRepeat = { kind: 'daily'; dayStart: number } | { kind: 'cooldown'; ms: number } | null;
 
@@ -93,7 +98,7 @@ export function planOccupancyCommit(
     const exit =
       spec.kind === 'zone' ? exitPlan(spec.zones, spec.zone.id) : eventExitPlan(spec.event);
     if (!exit) return null;
-    const holds = [{ reason: 'not_inside' as const, holds: insideOf(passId, exit.place, now) }];
+    const holds = [gate('not_inside', insideOf(passId, exit.place, now))];
     return {
       ...base,
       entry: null,
@@ -128,19 +133,14 @@ export function planOccupancyCommit(
     const r = i.repeat;
     const rule =
       r?.kind === 'daily' && i.override !== 'already_done'
-        ? {
-            reason: 'already_done' as const,
-            holds: waitedSince(passId, entry.place, r.dayStart - 1),
-          }
+        ? gate('already_done', waitedSince(passId, entry.place, r.dayStart - 1))
         : r?.kind === 'cooldown' && i.override !== 'cooldown'
-          ? { reason: 'cooldown' as const, holds: waitedSince(passId, entry.place, now - r.ms) }
+          ? gate('cooldown', waitedSince(passId, entry.place, now - r.ms))
           : null;
     const holds: OccupancyHold[] = [
-      ...(waivers.inside
-        ? []
-        : [{ reason: 'still_inside' as const, holds: not(insideOf(passId, entry.place, now)) }]),
-      ...(rule ? [{ reason: rule.reason, holds: rule.holds }] : []),
-      ...(full ? [{ ...capSource(spec), reason: 'capacity_full' as const, holds: full }] : []),
+      ...(waivers.inside ? [] : [gate('still_inside', not(insideOf(passId, entry.place, now)))]),
+      ...(rule ? [rule] : []),
+      ...(full ? [{ source: capSource(spec), reason: 'capacity_full' as const, holds: full }] : []),
     ];
     const when = [
       ...(i.cas ? [i.cas] : []),
@@ -168,18 +168,14 @@ export function planOccupancyCommit(
         p.capacity === null ? [] : [roomIn(passId, p.place, p.capacity, now)],
       );
   const holds: OccupancyHold[] = [
-    ...(entry.parent
-      ? [{ reason: 'not_inside' as const, holds: insideOf(passId, entry.parent, now) }]
-      : []),
+    ...(entry.parent ? [gate('not_inside', insideOf(passId, entry.parent, now))] : []),
     ...(entry.enforce && !waivers.inside
-      ? [{ reason: 'still_inside' as const, holds: not(insideOf(passId, entry.place, now)) }]
+      ? [gate('still_inside', not(insideOf(passId, entry.place, now)))]
       : []),
-    ...(wait !== null ? [{ reason: 'cooldown' as const, holds: quiet }] : []),
-    ...(visit
-      ? [{ reason: 'guest_visits_used' as const, outcome: 'refused' as const, holds: visit }]
-      : []),
+    ...(wait !== null ? [gate('cooldown', quiet)] : []),
+    ...(visit ? [{ ...gate('guest_visits_used', visit), outcome: 'refused' as const }] : []),
     ...(room.length
-      ? [{ ...capSource(spec), reason: 'capacity_full' as const, holds: allOf(room) }]
+      ? [{ source: capSource(spec), reason: 'capacity_full' as const, holds: allOf(room) }]
       : []),
   ];
   const when = [quiet, ...(visit ? [visit] : []), ...i.open];
