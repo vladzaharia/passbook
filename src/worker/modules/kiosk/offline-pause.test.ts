@@ -35,6 +35,8 @@ describe('POST /scan/kiosk/batch pause history', () => {
     );
     const held = await kit.scanPass(tpl);
     const free = await kit.scanPass(tpl);
+    const near1 = await kit.scanPass(tpl);
+    const near2 = await kit.scanPass(tpl);
     const r = (await (await kit.get(kiosk.headers, '/kiosk/roster')).json()) as {
       asOf: number;
       validUntil: number;
@@ -42,30 +44,38 @@ describe('POST /scan/kiosk/batch pause history', () => {
     };
     const roster = { asOf: r.asOf, validUntil: r.validUntil, sig: r.sig };
     const base = kit.clock.now();
-    kit.clock.set(base + 1_000);
-    await setPaused(kiosk.id, base + 1_000);
+    const pausedAt = base + 1_000;
+    const resumedAt = pausedAt + 20 * 60_000;
+    kit.clock.set(pausedAt);
+    await setPaused(kiosk.id, pausedAt);
     const read = (pass: typeof held, at: number) => ({
       idempotencyKey: key(),
       code: codeOf(pass).code,
       method: 'camera' as const,
       clientTs: at,
     });
-    const during = read(held, base + 2_000);
-    kit.clock.set(base + 5_000);
+    const during = read(held, pausedAt + 10 * 60_000);
+    const beforePause = read(near1, pausedAt - 2_000);
+    kit.clock.set(resumedAt);
     await setPaused(kiosk.id, null);
-    const after = read(free, base + 6_000);
+    const afterResume = read(near2, resumedAt + 2_000);
+    const after = read(free, resumedAt + 3_000);
     const windows = await all<{ paused_at: number; resumed_at: number | null }>(
       kit.env.DB,
       'SELECT paused_at, resumed_at FROM scan_kiosk_pauses WHERE scanner_id = ?',
       [kiosk.id],
     );
-    expect(windows).toEqual([{ paused_at: base + 1_000, resumed_at: base + 5_000 }]);
+    expect(windows).toEqual([{ paused_at: pausedAt, resumed_at: resumedAt }]);
 
-    kit.clock.set(base + 7_000);
-    const res = await kit.post(kiosk.headers, '/kiosk/batch', { items: [during, after], roster });
+    kit.clock.set(resumedAt + 4_000);
+    const res = await kit.post(kiosk.headers, '/kiosk/batch', {
+      items: [during, beforePause, afterResume, after],
+      roster,
+    });
     expect(res.status).toBe(200);
     expect(await scansOf(held.id)).toEqual([]);
-    expect(await scansOf(free.id)).toEqual([{ via: 'kiosk_scan' }]);
+    for (const p of [free, near1, near2])
+      expect(await scansOf(p.id)).toEqual([{ via: 'kiosk_scan' }]);
     const rows = await all<{
       idempotency_key: string;
       reason: string | null;

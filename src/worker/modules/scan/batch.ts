@@ -17,7 +17,7 @@ import { checkRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { act } from './act.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
-import { KIOSK_PAUSED, loadPauseWindow } from './batch-pause-window.ts';
+import { loadPauseWindow, recordedReason } from './batch-pause-window.ts';
 import { finishedRead, isResent } from './batch-resend.ts';
 import { ONLINE_SLACK_MS, sessionAcceptsAt } from './batch-session-window.ts';
 import { drainAdmitted, loadTypeWindow } from './batch-type-window.ts';
@@ -143,7 +143,7 @@ export async function syncBatch(
   // A kiosk's read dated inside a pause window was made while it was held, whenever it syncs.
   const pausedAt =
     via === 'kiosk_scan'
-      ? await loadPauseWindow(ctx.env.DB, actor, order[0]?.item.clientTs ?? now)
+      ? await loadPauseWindow(ctx.env.DB, actor, order[0]?.item.clientTs ?? now, now)
       : () => false;
   // A kiosk reaching `/batch` (not its own `/kiosk/batch`) is a door's queue drained after a switch: it is judged like a screen's.
   const screen =
@@ -290,13 +290,7 @@ export async function syncBatch(
       door,
       scanId,
       outcome: outcome.kind === 'ok' || outcome.kind === 'heads_up' ? outcome.kind : 'refused',
-      reason: unreadable
-        ? 'unreadable'
-        : crossed
-          ? 'DEVICE_TYPE_CHANGED'
-          : heldRead
-            ? KIOSK_PAUSED
-            : outcome.reason,
+      reason: recordedReason({ unreadable, crossed: !!crossed, heldRead }, outcome.reason),
       conflict,
       late,
       clientTs: item.clientTs,

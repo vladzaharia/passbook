@@ -12,6 +12,10 @@ CREATE TABLE scan_kiosk_pauses (
 );
 CREATE INDEX scan_kiosk_pauses_org ON scan_kiosk_pauses (org_id);
 
+-- A pause already open at migration time.
+INSERT INTO scan_kiosk_pauses (scanner_id, org_id, mode, paused_at)
+SELECT id, org_id, mode, paused_at FROM scanners WHERE paused_at IS NOT NULL;
+
 CREATE TRIGGER scan_kiosk_pauses_open AFTER UPDATE OF paused_at ON scanners
 WHEN OLD.paused_at IS NULL AND NEW.paused_at IS NOT NULL
 BEGIN
