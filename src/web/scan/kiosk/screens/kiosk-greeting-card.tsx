@@ -69,9 +69,9 @@ export function ResultCard({
                 {fill(KIOSK_COPY.code.guestOf, { host: view.hostName })}
               </small>
             ) : null}
+            <LiveCodeSeal on={liveCode} />
           </div>
         </div>
-        <LiveCodeSeal on={liveCode} />
         {view.handoff ? null : <KioskBuddy status={out ? 'checkedOut' : 'accepted'} />}
       </section>
       {view.handoff ? (
