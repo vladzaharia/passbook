@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fakeRateLimiter } from '../../../../test/helpers/index.ts';
-import { all } from '../../platform/db.ts';
+import { all, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { getHolderPass } from '../holders/repo.ts';
 import {
@@ -65,6 +65,34 @@ describe('POST /scan/notes/sync', () => {
     };
     expect(again.items[0]?.note.id).toBe(first.items[0]?.note.id);
     expect(await noteCount(pass.id)).toBe(1);
+  });
+
+  it('a key reused on another pass is not a replay', async () => {
+    const [a, b] = [await kit.scanPass(templateId), await kit.scanPass(templateId)];
+    const { headers } = await desk();
+    const queued = item({ passId: a.id });
+    await sync(headers, [queued]);
+    const res = (await (await sync(headers, [{ ...queued, target: { passId: b.id } }])).json()) as {
+      items: { status: string; note?: { id: string } }[];
+    };
+    expect(res.items[0]?.status).toBe('saved');
+    expect(await noteCount(a.id)).toBe(1);
+    expect(await noteCount(b.id)).toBe(1);
+  });
+
+  it('a replay on a pass that is gone is dropped like a new note', async () => {
+    const pass = await kit.scanPass(templateId);
+    const { headers } = await desk();
+    const queued = item({ passId: pass.id });
+    await sync(headers, [queued]);
+    await run(kit.env.DB, 'UPDATE passes SET deleted_at = ? WHERE id = ?', [
+      kit.clock.now(),
+      pass.id,
+    ]);
+    const res = (await (await sync(headers, [queued])).json()) as {
+      items: { status: string; code: string }[];
+    };
+    expect(res.items[0]).toMatchObject({ status: 'dropped', code: 'PASS_NOT_FOUND' });
   });
 
   it('finishes a long batch across retries, charging only unsaved notes', async () => {
