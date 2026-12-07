@@ -28,6 +28,34 @@ const scan = (id: string, over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
+/** A row as the API sends it, so the adapter's own fetch parses it. */
+const apiScan = (id: string) => ({
+  ...scan(id),
+  reason: null,
+  actionId: null,
+  actionLabel: null,
+  direction: null,
+  passTitle: null,
+  templateId: null,
+  templateName: null,
+  eventId: null,
+  eventName: null,
+  scannerId: null,
+  scannerName: null,
+  staffId: null,
+  staffName: null,
+  approvedBy: null,
+  method: 'manual',
+  amount: null,
+  before: null,
+  after: null,
+  passVersion: null,
+  override: false,
+  offline: false,
+  undoneBy: null,
+  undoes: null,
+});
+
 beforeEach(() => {
   qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   qc.setQueryData(['session'], { authenticated: true, user: { id: 'u1' } });
@@ -110,7 +138,7 @@ describe('scan-check-in adapter', () => {
     const fresh = { orgId: 'o9' };
     const fetchMock = vi.fn(
       async () =>
-        new Response(JSON.stringify({ items: [scan('fresh', { orgId: 'o9' })], nextCursor: null }), {
+        new Response(JSON.stringify({ items: [apiScan('fresh')], nextCursor: null }), {
           headers: { 'content-type': 'application/json' },
         }),
     );
