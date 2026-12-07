@@ -64,6 +64,8 @@ export async function kitView(
           await currentPasses(ctx.env.DB, kit.org_id, kit.live_session_id, kit.template_id, staffId)
         ).filter((r) => r.persona_id !== 'forms'),
         ...(await formsPasses(ctx.env.DB, kit.org_id, kit.live_session_id)),
+        // The paper's codes: a read of one is in the kit (the server maps it to the person's own pass).
+        ...(await printPasses(ctx.env.DB, kit.org_id, kit.live_session_id, kit.template_id)),
       ]
     : [];
   const own = new Set(rows.filter((r) => r.staff_id !== null).map((r) => r.persona_id));
