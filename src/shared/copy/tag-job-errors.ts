@@ -25,7 +25,7 @@ const KEY_JOB_COPY: Record<string, string> = {
   HOLD_INTENT_MISMATCH: HOLD_REFUSED,
   HOLD_EXPIRED: HOLD_REFUSED,
   SESSION_NOT_READ: HOLD_REFUSED,
-  TAG_JOB_MISMATCH: 'This is not the job’s tag.',
+  TAG_JOB_MISMATCH: "This is not the job's tag.",
 };
 
 /** The words for a code a `key` job stopped on; null for a code with none here. */

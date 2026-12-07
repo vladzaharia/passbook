@@ -42,6 +42,8 @@ function fakeBridge(
     refuseHold?: number;
     script?: string[];
     readBackLost?: boolean;
+    refuse?: string;
+    shortVersion?: boolean;
     partial?: string[];
     onApdu?: (frame: string) => void;
     auth?: (n: number) => string[];
@@ -71,12 +73,17 @@ function fakeBridge(
         if (!o.loseAlways) lose = undefined;
         return { type: 'lost', ...(o.partial ? { partial: o.partial } : {}) };
       }
+      if (o.refuse && f.startsWith(o.refuse)) return { type: 'refused', code: 'HOLD_EXPIRED' };
       if (f === '9060000000') return { type: 'ok', value: [`${'11'.repeat(7)}91AF`] };
       if (f === '90AF000000') {
         versionParts++;
         return {
           type: 'ok',
-          value: [versionParts % 2 ? `${'22'.repeat(7)}91AF` : `${'55'.repeat(14)}9100`],
+          value: [
+            versionParts % 2
+              ? `${'22'.repeat(7)}91AF`
+              : `${'55'.repeat(o.shortVersion ? 13 : 14)}9100`,
+          ],
         };
       }
       if (f === '903C0000010000') return { type: 'ok', value: [`${'33'.repeat(56)}9100`] };
@@ -187,6 +194,32 @@ describe('createKeyPerform', () => {
     expect(api.tagProgramResult).toHaveBeenCalledOnce();
   });
 
+  it('a bridge refusal of an APDU is refused, not lost', async () => {
+    const { bridge } = fakeBridge({ refuse: '9071' });
+    const api = fakeApi();
+    const r = await createKeyPerform(bridge)(job(), ctx(api));
+    expect(r).toEqual({ type: 'refused', code: 'HOLD_EXPIRED', tag: '04AABBCCDDEE80' });
+    expect(api.tagProgramResult).not.toHaveBeenCalled();
+  });
+
+  it('a refused script frame is refused with its session', async () => {
+    const { bridge } = fakeBridge({ refuse: 'cc' });
+    const r = await createKeyPerform(bridge)(job(), ctx(fakeApi()));
+    expect(r).toMatchObject({
+      type: 'refused',
+      code: 'HOLD_EXPIRED',
+      session: { kind: 'program', id: 'p1' },
+    });
+  });
+
+  it('a GetVersion answer of the wrong length is not genuine and keys nothing', async () => {
+    const { bridge } = fakeBridge({ shortVersion: true });
+    const api = fakeApi();
+    const r = await createKeyPerform(bridge)(job(), ctx(api));
+    expect(r).toMatchObject({ type: 'failed', code: 'TAG_NOT_GENUINE' });
+    expect(api.startTagJobKeying).not.toHaveBeenCalled();
+  });
+
   it('a tag lost at part 1 sends no /result', async () => {
     const { bridge } = fakeBridge({ lose: '9071' });
     const api = fakeApi();
@@ -244,11 +277,15 @@ describe('createKeyPerform', () => {
     expect(r).toMatchObject({ type: 'tagLost', responses: ['9100'] });
   });
 
-  it('a read-back lost after a clean script sends no /result', async () => {
+  it('a read-back lost after a clean script sends no /result and carries the responses', async () => {
     const { bridge } = fakeBridge({ readBackLost: true });
     const api = fakeApi();
     const r = await createKeyPerform(bridge)(job(), ctx(api));
-    expect(r).toMatchObject({ type: 'tagLost', session: { kind: 'program', id: 'p1' } });
+    expect(r).toMatchObject({
+      type: 'tagLost',
+      session: { kind: 'program', id: 'p1' },
+      responses: ['9100', '9100', '9100'],
+    });
     expect(api.tagProgramResult).not.toHaveBeenCalled();
   });
 
