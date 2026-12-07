@@ -3428,6 +3428,15 @@
       ]
     },
     {
+      "code": "IDENTIFY_ORIGIN",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "IDENTITY_ALREADY_PROVISIONED",
       "statuses": [
         409
