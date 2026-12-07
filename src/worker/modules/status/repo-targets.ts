@@ -1,4 +1,8 @@
-import { all, stmt } from '../../platform/db.ts';
+import type { Actor } from '../../platform/actor.ts';
+import { type Grant, grant } from '../../platform/authority.ts';
+import { tenantSql } from '../../platform/authority-cond.ts';
+import { all } from '../../platform/db.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
 
 export const existingOrgIds = async (
   db: D1Database,
@@ -30,26 +34,44 @@ export const targetIds = async (db: D1Database, incidentId: string): Promise<str
     )
   ).map((r) => r.org_id);
 
-export const insertTargetStmt = (db: D1Database, incidentId: string, orgId: string, at: number) =>
-  stmt(
-    db,
-    'INSERT OR IGNORE INTO status_incident_orgs (incident_id, org_id, added_at) VALUES (?, ?, ?)',
-    [incidentId, orgId, at],
-  );
+const TABLE = 'status_incident_orgs';
 
+/** The platform grant for opening or editing a note: its rows, first update and targets commit together. */
+export const incidentGrant = (
+  ctx: ServiceContext,
+  who: Actor,
+  purpose: 'platform.status.incident_open' | 'platform.status.incident_edit',
+  incidentId: string,
+): Grant =>
+  grant(ctx, {
+    purpose,
+    principal: who.principal,
+    checks: who.checks,
+    target: incidentId,
+    tables: [TABLE, 'status_incidents', 'status_incident_updates'],
+  });
+const COLUMNS = ['incident_id', 'org_id', 'added_at'];
+
+/** Binds `[id]`: the note is an open `orgs` note. */
 export const OPEN_ORGS_NOTE = `EXISTS (SELECT 1 FROM status_incidents WHERE id = ? AND audience = 'orgs'
   AND resolved_at IS NULL AND withdrawn_at IS NULL)`;
-/** The list of an open `orgs` note only; an `all` or closed note changes nothing. */
-export const addTargetStmt = (db: D1Database, incidentId: string, orgId: string, at: number) =>
-  stmt(
-    db,
-    `INSERT OR IGNORE INTO status_incident_orgs (incident_id, org_id, added_at)
-     SELECT ?, ?, ? WHERE ${OPEN_ORGS_NOTE}`,
-    [incidentId, orgId, at, incidentId],
-  );
-export const removeTargetStmt = (db: D1Database, incidentId: string, orgId: string) =>
-  stmt(
-    db,
-    `DELETE FROM status_incident_orgs WHERE incident_id = ? AND org_id = ? AND ${OPEN_ORGS_NOTE}`,
-    [incidentId, orgId, incidentId],
-  );
+export const openOrgsNote = (incidentId: string) => tenantSql(OPEN_ORGS_NOTE, [incidentId]);
+
+/** A new note's targets: written in the grant that writes the note, after its row. */
+export const insertTargets = (
+  g: Grant,
+  incidentId: string,
+  orgIds: readonly string[],
+  at: number,
+) => {
+  for (const orgId of orgIds) g.insertSelect(TABLE, COLUMNS, [incidentId, orgId, at]);
+};
+
+/** The list of an open `orgs` note only; an `all` or closed note changes nothing. The caller passes new orgs. */
+export const addTarget = (g: Grant, incidentId: string, orgId: string, at: number) =>
+  g.insertSelect(TABLE, COLUMNS, [incidentId, orgId, at], { when: [openOrgsNote(incidentId)] });
+export const removeTarget = (g: Grant, incidentId: string, orgId: string) =>
+  g.delete(TABLE, {
+    where: { incident_id: incidentId, org_id: orgId },
+    when: [openOrgsNote(incidentId)],
+  });

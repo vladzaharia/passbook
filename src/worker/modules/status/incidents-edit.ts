@@ -3,20 +3,24 @@ import type {
   EditIncidentSchema,
   EditIncidentUpdateSchema,
 } from '../../../shared/contracts/status.ts';
+import type { Actor as PlatformActor } from '../../platform/actor.ts';
+import { tenantSql } from '../../platform/authority-cond.ts';
 import type { Actor } from '../../platform/context.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmtWhere } from '../audit/repo.ts';
+import { grantedAudit } from '../audit/repo-granted.ts';
 import { auditActor } from '../audit/service.ts';
 import { assertNoOrgNames } from './incidents-guard.ts';
 import { type AdminIncident, requireAdmin } from './incidents-view.ts';
 import { clearPublicStatusMemo } from './public.ts';
-import { EDIT_WINDOW_MS, editTitleStmt, TITLE_EDITED_CONDITION } from './repo-incidents.ts';
+import { EDIT_WINDOW_MS, editTitlePart, TITLE_EDITED_CONDITION } from './repo-incidents.ts';
 import {
-  addTargetStmt,
+  addTarget,
   existingOrgIds,
-  OPEN_ORGS_NOTE,
-  removeTargetStmt,
+  incidentGrant,
+  openOrgsNote,
+  removeTarget,
   targetIds,
 } from './repo-targets.ts';
 import { editUpdateStmt, getUpdate, UPDATE_EDITED_CONDITION } from './repo-updates.ts';
@@ -34,6 +38,7 @@ export async function editIncident(
   actor: Actor,
   id: string,
   input: z.infer<typeof EditIncidentSchema>,
+  who: PlatformActor,
 ): Promise<AdminIncident> {
   const db = ctx.env.DB;
   const note = await requireAdmin(db, id);
@@ -75,42 +80,35 @@ export async function editIncident(
     note.audience === 'orgs' && finalOrgs.length === 1 ? (finalOrgs[0] ?? null) : null,
     actor.type === 'api_key',
   );
-  await db.batch([
-    ...(newTitle === null
-      ? []
-      : [
-          editTitleStmt(db, id, newTitle, at),
-          auditStmtWhere(
-            db,
-            ctx,
-            {
-              ...entryOf(actor, id),
-              action: 'status.incident.edit',
-              detail: { fields: ['title'], previousTitle: note.title },
-            },
-            TITLE_EDITED_CONDITION,
-            [id, at],
-          ),
-        ]),
-    ...removed.map((o) => removeTargetStmt(db, id, o)),
-    ...added.map((o) => addTargetStmt(db, id, o, at)),
-    ...(added.length + removed.length === 0
-      ? []
-      : [
-          // Only while the note is still open, like the statements it records.
-          auditStmtWhere(
-            db,
-            ctx,
-            {
-              ...entryOf(actor, id),
-              action: 'status.incident.targets',
-              detail: { added, removed },
-            },
-            OPEN_ORGS_NOTE,
-            [id],
-          ),
-        ]),
-  ]);
+  const g = incidentGrant(ctx, who, 'platform.status.incident_edit', id);
+  if (newTitle !== null) {
+    g.include(editTitlePart(id, newTitle, at));
+    grantedAudit(
+      g,
+      ctx,
+      {
+        ...entryOf(actor, id),
+        action: 'status.incident.edit',
+        detail: { fields: ['title'], previousTitle: note.title },
+      },
+      [tenantSql(TITLE_EDITED_CONDITION, [id, at])],
+    );
+  }
+  for (const o of removed) removeTarget(g, id, o);
+  for (const o of added) addTarget(g, id, o, at);
+  if (added.length + removed.length > 0)
+    // Only while the note is still open, like the statements it records.
+    grantedAudit(
+      g,
+      ctx,
+      {
+        ...entryOf(actor, id),
+        action: 'status.incident.targets',
+        detail: { added, removed },
+      },
+      [openOrgsNote(id)],
+    );
+  await g.commit();
   clearPublicStatusMemo(db);
   return requireAdmin(db, id);
 }

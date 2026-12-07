@@ -11,6 +11,7 @@ import {
 } from '../../../../test/helpers/index.ts';
 import { personalOrgLabel } from '../../../shared/copy/personal-org.ts';
 import { createApp } from '../../app.ts';
+import { systemClock } from '../../platform/clock.ts';
 import { run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { seedNote } from './incident-test-fixtures.ts';
@@ -21,6 +22,8 @@ let base: AppEnv;
 let f: ReturnType<typeof fixtures>;
 beforeAll(async () => {
   base = await makeEnv();
+  fake.bindSessions(env.DB, systemClock);
+  fake.bindApiKeys(base, systemClock);
   f = fixtures(base);
 });
 beforeEach(async () => {

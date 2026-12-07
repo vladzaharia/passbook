@@ -3,18 +3,19 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { fakeAuth, makeEnv } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
-import { ManualClock } from '../../platform/clock.ts';
+import { ManualClock, systemClock } from '../../platform/clock.ts';
 import { all, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { seedNote } from './incident-test-fixtures.ts';
-import { openIncident, resolveIncident } from './incidents.ts';
+import { resolveIncident } from './incidents.ts';
 
 const fake = fakeAuth();
 const app = createApp({ stores: fake.stores });
 let base: AppEnv;
 beforeAll(async () => {
   base = await makeEnv();
+  fake.bindSessions(env.DB, systemClock);
 });
 
 const send = (path: string, init: { method?: string; body?: unknown; user?: boolean } = {}) =>
@@ -146,14 +147,11 @@ describe('incident notes', () => {
     await run(env.DB, 'DELETE FROM status_incidents');
     const ctx = createServiceContext(base, { clock: new ManualClock(1_800_000_000_000) });
     const actor = { type: 'user', id: 'u1' } as const;
-    const note = await openIncident(ctx, actor, {
-      title: 'Same ms',
-      note: 'n',
-      component: null,
-      impact: 'notice',
-      status: 'investigating',
-      audience: { kind: 'all' },
+    const made = await send('', {
+      method: 'POST',
+      body: { title: 'Same ms', note: 'n', impact: 'notice' },
     });
+    const note = (await made.json()) as { id: string };
     await resolveIncident(ctx, actor, note.id);
     await resolveIncident(ctx, actor, note.id);
     expect(

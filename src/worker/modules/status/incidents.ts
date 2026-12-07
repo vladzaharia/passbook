@@ -3,10 +3,12 @@ import type {
   IncidentListQuerySchema,
   OpenIncidentSchema,
 } from '../../../shared/contracts/status.ts';
+import type { Actor as PlatformActor } from '../../platform/actor.ts';
 import type { Actor } from '../../platform/context.ts';
 import { NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { auditStmt, auditStmtWhere } from '../audit/repo.ts';
+import { auditStmtWhere } from '../audit/repo.ts';
+import { grantedAudit } from '../audit/repo-granted.ts';
 import { auditActor } from '../audit/service.ts';
 import { assertNoOrgNames } from './incidents-guard.ts';
 import { postUpdate } from './incidents-update.ts';
@@ -20,13 +22,13 @@ import {
 import { clearPublicStatusMemo } from './public.ts';
 import {
   getIncident as getIncidentRow,
-  insertIncidentStmt,
+  insertIncidentPart,
   WITHDRAWN_CONDITION,
   withdrawStmt,
 } from './repo-incidents.ts';
 import { type IncidentCursor, listIncidentRows } from './repo-incidents-list.ts';
-import { existingOrgIds, insertTargetStmt } from './repo-targets.ts';
-import { insertFirstUpdateStmt } from './repo-updates.ts';
+import { existingOrgIds, incidentGrant, insertTargets } from './repo-targets.ts';
+import { insertFirstUpdatePart } from './repo-updates.ts';
 
 const decodeCursor = (cursor: string | undefined): IncidentCursor | null => {
   if (!cursor) return null;
@@ -73,6 +75,7 @@ export async function openIncident(
   ctx: ServiceContext,
   actor: Actor,
   input: z.infer<typeof OpenIncidentSchema>,
+  who: PlatformActor,
 ): Promise<AdminIncident> {
   const db = ctx.env.DB;
   const orgIds = input.audience.kind === 'orgs' ? [...new Set(input.audience.orgIds)] : [];
@@ -98,9 +101,10 @@ export async function openIncident(
   const id = ctx.ids.id();
   const at = ctx.clock.now();
   const by = actor.id ?? null;
-  // One batch: a note never goes live without its first update, targets and audit row.
-  await db.batch([
-    insertIncidentStmt(db, {
+  // One grant: a note never goes live without its first update, targets and audit row.
+  const g = incidentGrant(ctx, who, 'platform.status.incident_open', id);
+  g.include(
+    insertIncidentPart({
       id,
       title: input.title,
       component: input.component,
@@ -110,7 +114,7 @@ export async function openIncident(
       at,
       createdBy: by,
     }),
-    insertFirstUpdateStmt(db, {
+    insertFirstUpdatePart({
       id: ctx.ids.id(),
       incidentId: id,
       status: input.status,
@@ -119,21 +123,22 @@ export async function openIncident(
       at,
       by,
     }),
-    ...orgIds.map((orgId) => insertTargetStmt(db, id, orgId, at)),
-    auditStmt(db, ctx, {
-      ...auditActor(actor),
-      action: 'status.incident.open',
-      targetType: 'status_incident',
-      targetId: id,
-      detail: {
-        component: input.component,
-        impact: input.impact,
-        status: input.status,
-        audience: input.audience.kind,
-        orgIds,
-      },
-    }),
-  ]);
+  );
+  insertTargets(g, id, orgIds, at);
+  grantedAudit(g, ctx, {
+    ...auditActor(actor),
+    action: 'status.incident.open',
+    targetType: 'status_incident',
+    targetId: id,
+    detail: {
+      component: input.component,
+      impact: input.impact,
+      status: input.status,
+      audience: input.audience.kind,
+      orgIds,
+    },
+  });
+  await g.commit();
   clearPublicStatusMemo(db);
   return requireAdmin(db, id);
 }

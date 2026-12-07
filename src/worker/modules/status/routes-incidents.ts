@@ -11,6 +11,7 @@ import {
   PostIncidentUpdateSchema,
   ResolveIncidentSchema,
 } from '../../../shared/contracts/index.ts';
+import { platformActorOf } from '../../platform/actor.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
@@ -97,7 +98,15 @@ register(
   },
   async (c) =>
     c.json(
-      await shown(c, await openIncident(serviceContext(c), requestActor(c), c.req.valid('json'))),
+      await shown(
+        c,
+        await openIncident(
+          serviceContext(c),
+          requestActor(c),
+          c.req.valid('json'),
+          platformActorOf(c, { scope: 'platform:status' }),
+        ),
+      ),
       201,
     ),
 );
@@ -172,6 +181,7 @@ register(
       requestActor(c),
       c.req.valid('param').id,
       c.req.valid('json'),
+      platformActorOf(c, { scope: 'platform:status' }),
     );
     await purgeIfPublic(c, note.audience);
     return c.json(await shown(c, note));

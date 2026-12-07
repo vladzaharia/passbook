@@ -1,3 +1,4 @@
+import { writePart } from '../../platform/authority-include.ts';
 import { first, stmt } from '../../platform/db.ts';
 
 export type IncidentComponent =
@@ -122,23 +123,20 @@ export const getIncident = (db: D1Database, id: string) =>
     id,
   ]);
 
-export const insertIncidentStmt = (
-  db: D1Database,
-  row: {
-    id: string;
-    title: string;
-    component: IncidentComponent | null;
-    audience: 'all' | 'orgs';
-    status: IncidentStatus;
-    impact: IncidentImpact;
-    at: number;
-    createdBy: string | null;
-  },
-) =>
-  stmt(
-    db,
+/** A grant part: the note row commits with the grant, with its first update and targets. */
+export const insertIncidentPart = (row: {
+  id: string;
+  title: string;
+  component: IncidentComponent | null;
+  audience: 'all' | 'orgs';
+  status: IncidentStatus;
+  impact: IncidentImpact;
+  at: number;
+  createdBy: string | null;
+}) =>
+  writePart(
     `INSERT INTO status_incidents (id, title, component, audience, status, impact, updated_at, started_at, created_by)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE {grant}`,
     [
       row.id,
       row.title,
@@ -154,11 +152,11 @@ export const insertIncidentStmt = (
 
 /** Titles change while the note is open and for a day after it resolves; never after a withdraw. */
 export const EDIT_WINDOW_MS = 86_400_000;
-export const editTitleStmt = (db: D1Database, id: string, title: string, at: number) =>
-  stmt(
-    db,
+export const editTitlePart = (id: string, title: string, at: number) =>
+  writePart(
     `UPDATE status_incidents SET title = ?, title_edited_at = ?
-     WHERE id = ? AND ${KNOWN} AND withdrawn_at IS NULL AND (resolved_at IS NULL OR resolved_at >= ?)`,
+     WHERE id = ? AND ${KNOWN} AND withdrawn_at IS NULL AND (resolved_at IS NULL OR resolved_at >= ?)
+       AND {grant}`,
     [title, at, id, at - EDIT_WINDOW_MS],
   );
 export const TITLE_EDITED_CONDITION = `EXISTS (SELECT 1 FROM status_incidents WHERE id = ? AND title_edited_at = ?)`;

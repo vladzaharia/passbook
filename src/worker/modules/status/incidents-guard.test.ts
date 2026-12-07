@@ -3,12 +3,10 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { fakeAuth, fixtures, makeEnv, makeOrg, makeUser } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
-import { ManualClock } from '../../platform/clock.ts';
+import { ManualClock, systemClock } from '../../platform/clock.ts';
 import { all, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
-import { openIncident } from './incidents.ts';
-import { editIncident, editUpdate } from './incidents-edit.ts';
 
 const fake = fakeAuth();
 const app = createApp({ stores: fake.stores });
@@ -16,6 +14,7 @@ let base: AppEnv;
 let f: ReturnType<typeof fixtures>;
 beforeAll(async () => {
   base = await makeEnv();
+  fake.bindSessions(env.DB, systemClock);
   f = fixtures(base);
 });
 beforeEach(async () => {
@@ -219,41 +218,53 @@ describe('the org-name guard', () => {
 
 describe('incident edits', () => {
   const clock = new ManualClock(1_800_000_000_000);
+  const manual = createApp({ stores: fake.stores, clock });
   const ctx = () => createServiceContext(base, { clock });
   const actor = { type: 'user', id: 'u1' } as const;
-  const input = {
-    title: 'Slow',
-    note: 'Slow.',
-    component: null,
-    impact: 'notice',
-    status: 'investigating',
-    audience: { kind: 'all' },
-  } as const;
+  const headers = () => ({
+    ...fake.session({ userId: 'admin-edit', roles: ['admin', 'user'] }),
+    'content-type': 'application/json',
+  });
+  const call = (path: string, method: string, body?: unknown) =>
+    manual.request(
+      `/api/v1/status/incidents${path}`,
+      { method, headers: headers(), ...(body === undefined ? {} : { body: JSON.stringify(body) }) },
+      base,
+    );
+  const rename = (id: string, title: string) => call(`/${id}`, 'PATCH', { title });
+  beforeAll(() => fake.bindSessions(env.DB, clock));
 
   it('edit the title while open and for a day after resolve, then close; bodies close a day after posting', async () => {
-    const note = await openIncident(ctx(), actor, input);
-    const renamed = await editIncident(ctx(), actor, note.id, { title: 'Slower' });
-    expect(renamed).toMatchObject({ title: 'Slower', titleEditedAt: clock.now() });
+    const made = await call('', 'POST', { title: 'Slow', note: 'Slow.', impact: 'notice' });
+    expect(made.status).toBe(201);
+    const note = (await made.json()) as { id: string; updates: { id: string }[] };
+    const renamed = await rename(note.id, 'Slower');
+    expect(renamed.status).toBe(200);
+    expect(await renamed.json()).toMatchObject({ title: 'Slower', titleEditedAt: clock.now() });
     const body = note.updates[0]?.id ?? '';
-    const edited = await editUpdate(ctx(), actor, note.id, body, { body: 'Slow, fixing.' });
-    expect(edited.updates[0]).toMatchObject({ body: 'Slow, fixing.', editedAt: clock.now() });
+    const edited = await call(`/${note.id}/updates/${body}`, 'PATCH', { body: 'Slow, fixing.' });
+    expect(edited.status).toBe(200);
+    expect(((await edited.json()) as { updates: object[] }).updates[0]).toMatchObject({
+      body: 'Slow, fixing.',
+      editedAt: clock.now(),
+    });
     expect(await audits(note.id)).toEqual([
       'status.incident.open',
       'status.incident.edit',
       'status.incident.update.edit',
     ]);
     clock.advance(25 * 3_600_000);
-    await expect(editUpdate(ctx(), actor, note.id, body, { body: 'Late.' })).rejects.toMatchObject({
-      code: 'INCIDENT_EDIT_CLOSED',
-    });
+    await expectProblem(
+      await call(`/${note.id}/updates/${body}`, 'PATCH', { body: 'Late.' }),
+      409,
+      'INCIDENT_EDIT_CLOSED',
+    );
     // Still open: the title can change.
-    await editIncident(ctx(), actor, note.id, { title: 'Still slow' });
+    expect((await rename(note.id, 'Still slow')).status).toBe(200);
     const { resolveIncident } = await import('./incidents.ts');
     await resolveIncident(ctx(), actor, note.id);
-    await editIncident(ctx(), actor, note.id, { title: 'Was slow' });
+    expect((await rename(note.id, 'Was slow')).status).toBe(200);
     clock.advance(25 * 3_600_000);
-    await expect(editIncident(ctx(), actor, note.id, { title: 'Too late' })).rejects.toMatchObject({
-      code: 'INCIDENT_EDIT_CLOSED',
-    });
+    await expectProblem(await rename(note.id, 'Too late'), 409, 'INCIDENT_EDIT_CLOSED');
   });
 });

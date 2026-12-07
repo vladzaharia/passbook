@@ -1,3 +1,4 @@
+import { writePart } from '../../platform/authority-include.ts';
 import { first, stmt } from '../../platform/db.ts';
 import { EDIT_WINDOW_MS, type IncidentImpact, type IncidentStatus } from './repo-incidents.ts';
 
@@ -44,22 +45,18 @@ export const insertUpdateStmt = (
   );
 
 /** The first update of a new note: the note row is already in the same batch. */
-export const insertFirstUpdateStmt = (
-  db: D1Database,
-  row: {
-    id: string;
-    incidentId: string;
-    status: IncidentStatus;
-    impact: IncidentImpact;
-    body: string;
-    at: number;
-    by: string | null;
-  },
-) =>
-  stmt(
-    db,
+export const insertFirstUpdatePart = (row: {
+  id: string;
+  incidentId: string;
+  status: IncidentStatus;
+  impact: IncidentImpact;
+  body: string;
+  at: number;
+  by: string | null;
+}) =>
+  writePart(
     `INSERT INTO status_incident_updates (id, incident_id, status, impact, body, posted_at, posted_by)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+     SELECT ?, ?, ?, ?, ?, ?, ? WHERE {grant}`,
     [row.id, row.incidentId, row.status, row.impact, row.body, row.at, row.by],
   );
 

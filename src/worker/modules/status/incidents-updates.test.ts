@@ -3,7 +3,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { fakeAuth, fixtures, makeEnv, makeOrg } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
-import { ManualClock } from '../../platform/clock.ts';
+import { ManualClock, systemClock } from '../../platform/clock.ts';
 import { all, first, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
@@ -16,6 +16,7 @@ let base: AppEnv;
 let f: ReturnType<typeof fixtures>;
 beforeAll(async () => {
   base = await makeEnv();
+  fake.bindSessions(env.DB, systemClock);
   f = fixtures(base);
 });
 beforeEach(async () => {
