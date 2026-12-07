@@ -46,7 +46,7 @@ export default defineConfig({
             enforce: 'pre',
             load: (id) =>
               id.endsWith('.json') && !id.includes('/node_modules/')
-                ? JSON.stringify(JSON.parse(readFileSync(id.split('?')[0], 'utf8')))
+                ? JSON.stringify(JSON.parse(readFileSync(id.split('?')[0] ?? id, 'utf8')))
                 : null,
           },
           cloudflareTest(async () => {
