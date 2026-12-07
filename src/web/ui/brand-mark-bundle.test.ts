@@ -116,19 +116,20 @@ const ENTRIES = {
   Developers: 'web/developers/main.tsx',
   Lobby: 'web/scan/boot/kiosk-boot.tsx',
   Marquee: 'web/scan/customer-display.tsx',
+  Live: 'web/scan/live/live-screen.tsx',
 } as const;
 
-describe('Developers, Lobby and Marquee never import motion, dust, scene or stage code', () => {
+describe('Developers, Lobby, Marquee and the live screen never import motion, dust, scene or stage code', () => {
   it.each(Object.entries(ENTRIES))('%s entry %s exists and is a real graph', (_name, entry) => {
     expect(existsSync(resolve(src, entry))).toBe(true);
     expect(staticGraph(resolve(src, entry)).size).toBeGreaterThan(5);
   });
 
-  it.each(['Developers', 'Lobby', 'Marquee'] as const)('%s: not statically', (name) => {
+  it.each(['Developers', 'Lobby', 'Marquee', 'Live'] as const)('%s: not statically', (name) => {
     expect(heavy(staticGraph(resolve(src, ENTRIES[name])))).toEqual([]);
   });
 
-  it.each(['Lobby', 'Marquee'] as const)('%s: not even lazily', (name) => {
+  it.each(['Lobby', 'Marquee', 'Live'] as const)('%s: not even lazily', (name) => {
     expect(heavy(staticGraph(resolve(src, ENTRIES[name]), true))).toEqual([]);
   });
 
