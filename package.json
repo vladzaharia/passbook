@@ -6,6 +6,7 @@
   "sideEffects": [
     "**/*.css",
     "./assets/error-scenes/**/*.js",
+    "./src/web/ui/error-stage/rig.ts",
     "./src/web/pass-card/sync-barcode.ts",
     "./src/web/pass-card/barcode-loader.ts",
     "./src/web/lib/setup-code-capture.ts"
