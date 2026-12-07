@@ -64,7 +64,7 @@ export const lesson = defineLesson({
         {
           kind: 'do',
           title: 'Pause',
-          body: 'Press Pause and confirm. Pause at close; revoke only a lost tablet.',
+          body: 'Press Pause and confirm. Pause at close; revoke only a lost tablet. Already paused? Resume it first.',
           target: 'lobby-pause',
           in: 'page',
           check: { all: [{ clicked: 'lobby-pause' }, screenIs('paused')] },

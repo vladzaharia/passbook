@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { recentAdminApi, recentAdminState, uid } from '../helpers/api.ts';
-import { entries, pairedKiosk } from '../helpers/kiosk.ts';
+import { entries, issue, memberTemplate, pairedKiosk } from '../helpers/kiosk.ts';
+import { hardwareCode } from '../helpers/scan-input.ts';
 import { readSeed } from '../helpers/seed.ts';
 
 // SK20_SHOTS=<dir> also writes the panel at three widths in both themes.
@@ -19,6 +20,7 @@ test('the lesson ticks on the learner pressing pause and resume, then Discard le
   const orgId = readSeed().org.id;
   // A lesson runs in Test mode, so the Lobby it opens on is a Test Lobby.
   const asTest = { 'x-passbook-mode': 'test' };
+  const template = await memberTemplate(api, orgId);
   const session = await api.send(
     'POST',
     '/api/v1/scanning-sessions',
@@ -26,6 +28,7 @@ test('the lesson ticks on the learner pressing pause and resume, then Discard le
       orgId,
       name: uid('Lobby session'),
       timeZone: 'UTC',
+      accepts: { templateIds: [template.id] },
       settings: { staffSignIn: true },
     },
     asTest,
@@ -55,7 +58,7 @@ test('the lesson ticks on the learner pressing pause and resume, then Discard le
     asTest,
   );
   const lobby = { session, device, code: device.pairing.code as string };
-  const { context } = await pairedKiosk(browser, lobby.code);
+  const { context, page: lobbyPage } = await pairedKiosk(browser, lobby.code);
   const admin = await browser.newContext({
     storageState: await recentAdminState(),
     reducedMotion: 'reduce',
@@ -113,13 +116,18 @@ test('the lesson ticks on the learner pressing pause and resume, then Discard le
     await main.getByRole('button', { name: 'Resume', exact: true }).click({ timeout: 15_000 });
     await expect(panel).toContainText(/2 of \d+ chapters done|Chapter 3 of/, { timeout: 45_000 });
 
-    // The guest chapter makes the practice kit; skip to the end, then Discard leaves nothing.
+    // Chapter 3 on the real Lobby screen: it shows both modules, then a guest is served.
     await expect(step('Accepted here')).toBeVisible({ timeout: 30_000 });
     expect((await practice()).items.length).toBeGreaterThan(0);
+    await expect(lobbyPage.getByTestId('kiosk-accepted')).toBeVisible();
+    await expect(lobbyPage.getByTestId('kiosk-howto')).toBeVisible();
     await panel.getByRole('button', { name: 'Next', exact: true }).click();
-    await panel.getByRole('button', { name: 'Skip step' }).click();
+    await expect(step('How to scan')).toBeVisible();
+    const memberId = uid('MEM').toUpperCase();
+    await issue(api, orgId, template, { holder: 'Mira Okafor', memberId });
+    await hardwareCode(lobbyPage, memberId);
     await expect(panel.getByRole('heading', { name: 'Lesson done' })).toBeVisible({
-      timeout: 15_000,
+      timeout: 60_000,
     });
     await panel.getByRole('button', { name: 'Discard' }).click();
     await expect.poll(async () => (await practice()).items.length, { timeout: 30_000 }).toBe(0);
