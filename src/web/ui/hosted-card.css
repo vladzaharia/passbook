@@ -155,11 +155,13 @@
 :where(.hosted) .scene .wl-buddy-prop .wl-art {
   width: 85.33px;
   height: 64px;
+  --art-h: 64px;
 }
 @media (max-width: 39.99rem) {
   :where(.hosted) .scene .wl-buddy-prop .wl-art {
     width: 74.67px;
     height: 56px;
+    --art-h: 56px;
   }
 }
 /* The break-glass key draws with the art's line, not the face's heavier ink. */
