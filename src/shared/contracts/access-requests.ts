@@ -37,7 +37,8 @@ export const AccessRequestListSchema = z.object({
 
 export const AccessRequestInvitationSchema = z.object({
   id: z.string(),
-  state: z.enum(['pending', 'accepted', 'expired', 'revoked']),
+  /** `ended`: no longer standing for another reason (replaced by a resend, or its sender lost the right to invite). */
+  state: z.enum(['pending', 'accepted', 'expired', 'revoked', 'ended']),
   createdAt: z.number().int(),
 });
 

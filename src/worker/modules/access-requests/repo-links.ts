@@ -85,7 +85,7 @@ export function linkedInvitations(db: D1Database, id: string, now: number) {
     db,
     `SELECT p.id, p.created_at,
        CASE WHEN p.accepted_at IS NOT NULL THEN 'accepted' WHEN p.revoked_at IS NOT NULL THEN 'revoked'
-         WHEN ${open.sql} THEN 'pending' WHEN p.claim_until <= ? THEN 'expired' ELSE 'revoked' END AS state
+         WHEN ${open.sql} THEN 'pending' WHEN p.claim_until <= ? THEN 'expired' ELSE 'ended' END AS state
      FROM platform_invitations p WHERE p.access_request_id = ? ORDER BY p.created_at DESC, p.id`,
     [...open.params, now, id],
   );

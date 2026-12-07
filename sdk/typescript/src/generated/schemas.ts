@@ -10306,7 +10306,7 @@ export type PlatformAccessRequestsDeclineResponse = {
   doneAt: number | null;
   invitations: Array<{
     id: string;
-    state: "pending" | "accepted" | "expired" | "revoked";
+    state: "pending" | "accepted" | "expired" | "revoked" | "ended";
     createdAt: number;
   }>;
   flags: {
@@ -10358,7 +10358,7 @@ export type PlatformAccessRequestsReopenResponse = {
   doneAt: number | null;
   invitations: Array<{
     id: string;
-    state: "pending" | "accepted" | "expired" | "revoked";
+    state: "pending" | "accepted" | "expired" | "revoked" | "ended";
     createdAt: number;
   }>;
   flags: {
@@ -10393,7 +10393,7 @@ export type PlatformAccessRequestsRetrieveResponse = {
   doneAt: number | null;
   invitations: Array<{
     id: string;
-    state: "pending" | "accepted" | "expired" | "revoked";
+    state: "pending" | "accepted" | "expired" | "revoked" | "ended";
     createdAt: number;
   }>;
   flags: {

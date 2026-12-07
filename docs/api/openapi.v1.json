@@ -72569,7 +72569,8 @@
                     "pending",
                     "accepted",
                     "expired",
-                    "revoked"
+                    "revoked",
+                    "ended"
                   ]
                 },
                 "createdAt": {
@@ -72772,7 +72773,8 @@
                     "pending",
                     "accepted",
                     "expired",
-                    "revoked"
+                    "revoked",
+                    "ended"
                   ]
                 },
                 "createdAt": {
@@ -72965,7 +72967,8 @@
                     "pending",
                     "accepted",
                     "expired",
-                    "revoked"
+                    "revoked",
+                    "ended"
                   ]
                 },
                 "createdAt": {

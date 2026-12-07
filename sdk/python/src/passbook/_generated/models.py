@@ -13858,7 +13858,7 @@ class PlatformAccessRequestsDeclineResponseFlagsOrgsItem(_Model):
 
 class PlatformAccessRequestsDeclineResponseInvitationsItem(_Model):
     id: str
-    state: _Literal["pending", "accepted", "expired", "revoked"] | str
+    state: _Literal["pending", "accepted", "expired", "revoked", "ended"] | str
     createdAt: int
 
 class PlatformAccessRequestsListItem(_Model):
@@ -13924,7 +13924,7 @@ class PlatformAccessRequestsReopenResponseFlagsOrgsItem(_Model):
 
 class PlatformAccessRequestsReopenResponseInvitationsItem(_Model):
     id: str
-    state: _Literal["pending", "accepted", "expired", "revoked"] | str
+    state: _Literal["pending", "accepted", "expired", "revoked", "ended"] | str
     createdAt: int
 
 class PlatformAccessRequestsRetrieveResponse(_Model):
@@ -13961,7 +13961,7 @@ class PlatformAccessRequestsRetrieveResponseFlagsOrgsItem(_Model):
 
 class PlatformAccessRequestsRetrieveResponseInvitationsItem(_Model):
     id: str
-    state: _Literal["pending", "accepted", "expired", "revoked"] | str
+    state: _Literal["pending", "accepted", "expired", "revoked", "ended"] | str
     createdAt: int
 
 class PlatformAdminsListItem(_Model):
