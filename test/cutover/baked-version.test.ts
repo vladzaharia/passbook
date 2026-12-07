@@ -104,6 +104,8 @@ describe('cutover: baked content changed in the new build', () => {
     });
     expect(upgraded.pass.templateVersion).toBe(c.legacy.bumpedVersion);
     // The fixture template binds no barcode, so the rebuilt pass is found by its new scan code.
-    expect(await scan(upgraded.pass.scanCode ?? '')).toMatchObject({ kind: 'ok' });
+    expect(await scan(await kit.codeOf(upgraded.pass.id, upgraded.pass.orgId))).toMatchObject({
+      kind: 'ok',
+    });
   });
 });

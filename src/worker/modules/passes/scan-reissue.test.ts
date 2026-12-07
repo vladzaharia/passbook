@@ -167,7 +167,7 @@ describe('a scan edit', () => {
     const after = await getPass(kit.env.DB, pass.id);
     expect(after?.templateVersion).toBe('v2');
     expect(after?.releaseId).toBe(nextRelease.id);
-    expect(after?.scanCode).toBe(pass.scanCode);
+    expect(after?.scanCodeDigest).toBe(pass.scanCodeDigest);
     expect(after?.objectKey).toBe(pass.objectKey);
     expect(
       await first(kit.env.DB, 'SELECT COUNT(*) AS n FROM pass_versions WHERE pass_id = ?', [
@@ -265,7 +265,7 @@ describe('a scan edit', () => {
       releaseId: initialRelease.id,
       version: pass.version,
       objectKey: pass.objectKey,
-      scanCode: pass.scanCode,
+      scanCodeDigest: pass.scanCodeDigest,
     });
     expect(
       await first(kit.env.DB, 'SELECT COUNT(*) AS n FROM pass_versions WHERE pass_id = ?', [

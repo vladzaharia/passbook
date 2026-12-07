@@ -5,7 +5,7 @@ import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { createSessionStore } from '../auth/sessions.ts';
 import { type TenantPassWrite, tenantAuthorityOf } from '../passes/http.ts';
-import type { Pass } from '../passes/repo.ts';
+import type { IssuedPass } from '../passes/repo-map.ts';
 import {
   captureConsoleSessionCountAuthority,
   type SessionReadAuthority,
@@ -72,7 +72,7 @@ export const maskedNotFound = {
 
 export async function action(
   scanner: Scanner,
-  pass: Pass,
+  pass: IssuedPass,
   idempotencyKey: string,
   extra: Record<string, unknown> = {},
 ) {
@@ -239,7 +239,7 @@ export async function expectRefusedWith(
  */
 export async function expectFencedAction(
   scanner: Scanner,
-  pass: Pass,
+  pass: IssuedPass,
   mutate: Mutation,
   options: {
     kind?: 'check-in' | 'stop' | 'gate-loser';
@@ -272,7 +272,11 @@ export async function undoResponse(scanner: Scanner, scanId: string, idempotency
   return kit.post(scanner.headers, `/scans/${scanId}/undo`, { idempotencyKey });
 }
 
-export async function accepted(scanner: Scanner, pass: Pass, extra: Record<string, unknown> = {}) {
+export async function accepted(
+  scanner: Scanner,
+  pass: IssuedPass,
+  extra: Record<string, unknown> = {},
+) {
   const response = await action(scanner, pass, key(), extra);
   expect(response.status).toBe(200);
   const outcome = (await response.json()) as ScanOutcome;
@@ -281,7 +285,7 @@ export async function accepted(scanner: Scanner, pass: Pass, extra: Record<strin
   return outcome.scanId;
 }
 
-export async function connect(pass: Pass) {
+export async function connect(pass: IssuedPass) {
   const connection = kit.fx.ids.id();
   await run(
     kit.env.DB,

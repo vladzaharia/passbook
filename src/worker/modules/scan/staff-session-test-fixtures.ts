@@ -3,7 +3,7 @@ import { type FakeAuth, fakeAuth, type StaffFixture } from '../../../../test/hel
 import { ProblemSchema } from '../../../shared/contracts/common.ts';
 import { ScanSessionSchema } from '../../../shared/contracts/scan-session.ts';
 import { createApp } from '../../app.ts';
-import type { Pass } from '../passes/repo.ts';
+import type { IssuedPass } from '../passes/repo-map.ts';
 import { createScannerStore } from './auth-store.ts';
 import { getScanner } from './repo-device.ts';
 import { staffPinHashRow } from './repo-staff-session-test-fixtures.ts';
@@ -60,7 +60,7 @@ export function staffSessionFixture() {
     call('POST', '/scan/staff', headers, { staffId: staff.id, pin });
   const signOut = (headers: Headers) => call('DELETE', '/scan/staff', headers);
   const getSession = (headers: Headers) => call('GET', '/scan/session', headers);
-  const action = (headers: Headers, pass: Pass, scope?: unknown) =>
+  const action = (headers: Headers, pass: IssuedPass, scope?: unknown) =>
     call('POST', '/scan/actions', headers, {
       idempotencyKey: key(),
       input: codeOf(pass),
