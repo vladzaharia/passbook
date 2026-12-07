@@ -12,6 +12,7 @@ import { E2E_KEK_V1 } from './lib/e2e-kek.ts';
 import { e2eKeysetCommitment } from './lib/e2e-keyset.ts';
 import { e2eOrigin, e2ePorts } from './lib/e2e-ports.ts';
 import { E2E_RELEASE_SQL } from './lib/e2e-release.ts';
+import { holdE2eStateLock } from './lib/e2e-state-lock.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const children: ChildProcess[] = [];
@@ -90,6 +91,7 @@ execFileSync('node', ['tools/build-templates.ts'], { cwd: root, stdio: 'inherit'
 // A fresh database every run: day-scoped caps (magic links per IP) would otherwise carry over
 // from earlier runs and refuse sign-in mail. vite.config.ts points the e2e Worker here too.
 const state = resolve(root, '.wrangler/e2e-state');
+holdE2eStateLock(resolve(root, '.wrangler/e2e-state.lock'));
 rmSync(state, { recursive: true, force: true });
 execFileSync(
   'npx',
