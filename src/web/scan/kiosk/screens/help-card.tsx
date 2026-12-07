@@ -1,8 +1,8 @@
 import { LifeBuoy } from 'lucide-react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import type { KioskScreen } from '../types.ts';
-import { sameLine } from './same-line.ts';
 import { type Brand, type Dispatch, KioskBrand, KioskBuddy, KioskButton } from './kiosk-chrome.tsx';
+import { sameLine } from './same-line.ts';
 
 type HelpScreen = Extract<KioskScreen, { s: 'help' }>;
 
@@ -31,7 +31,13 @@ export function HelpCard({
         : nobody
           ? KIOSK_COPY.failure.seeDesk
           : KIOSK_COPY.help.title;
-  const note = nobody ? (sameLine(unstaffedText, title) ? null : unstaffedText) : !admit && screen.onTheWay ? KIOSK_COPY.help.coming : null;
+  const note = nobody
+    ? sameLine(unstaffedText, title)
+      ? null
+      : unstaffedText
+    : !admit && screen.onTheWay
+      ? KIOSK_COPY.help.coming
+      : null;
   return (
     <main
       className="kview kiosk-slate"
