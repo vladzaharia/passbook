@@ -207,6 +207,7 @@ export async function commitCheckIn(input: CommitInput): Promise<ScanOutcome> {
   const presented = await presentedOf(ctx, actor, req.input, {
     unverified: req.unverified,
     pinKind: pinKindOf(req),
+    candidate: found.liveCandidate,
   });
   const facts = {
     presented,
