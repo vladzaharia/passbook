@@ -19,6 +19,7 @@ export const DELETE_ACTION = 'developer_sandbox.delete';
 const liveSession = (by: { userId: string; sessionIdHash: string }, now: number) =>
   rawCheck(
     'actor',
+    // STRONG only: an org sign-on session never holds a sandbox, so it proves none.
     `EXISTS (SELECT 1 FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.id_hash = ? AND s.user_id = ? AND u.status = 'active' AND s.revoked_at IS NULL
         AND s.expires_at > ? AND s.idle_expires_at > ? AND s.amr IN ${STRONG_AMR_SQL})`,
@@ -251,6 +252,7 @@ export async function deleteSandbox(
   const now = ctx.clock.now();
   const live = rawCheck(
     'actor',
+    // STRONG only: an org sign-on session never holds a sandbox, so it proves none.
     `EXISTS (SELECT 1 FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.id_hash = ? AND s.user_id = ? AND u.status = 'active' AND s.revoked_at IS NULL
         AND s.expires_at > ? AND s.idle_expires_at > ? AND s.amr IN ${STRONG_AMR_SQL})`,

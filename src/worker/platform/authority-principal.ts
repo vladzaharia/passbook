@@ -154,6 +154,7 @@ const adminSession = (
   /** `platform.org.personal` alone also takes a `personal` session. */
   personal: boolean,
 ) =>
+  // STRONG only: platform and personal-org actions need an admin role, which an org sign-on session never carries.
   `EXISTS (SELECT 1 FROM sessions s JOIN users u ON u.id = s.user_id
     WHERE s.id_hash = ${b.bind(idHash)} AND s.user_id = ${b.bind(userId)} AND u.status = 'active'
       AND s.revoked_at IS NULL AND s.expires_at > ${b.bind(now)} AND s.idle_expires_at > ${b.bind(now)}
@@ -176,9 +177,11 @@ const orgOk = (b: Binds, revision: number | undefined) =>
 function holderProof(proof: HolderProof, now: number, b: Binds): string {
   switch (proof.via) {
     case 'session':
+      // An org sign-on session (`scope_org_id`) never proves a holder's passes.
       return `p.owner_user_id = ${b.bind(proof.userId)} AND EXISTS (SELECT 1 FROM sessions s JOIN users u ON u.id = s.user_id
         WHERE s.id_hash = ${b.bind(proof.sessionIdHash)} AND s.user_id = p.owner_user_id AND u.status = 'active'
-          AND s.revoked_at IS NULL AND s.expires_at > ${b.bind(now)} AND s.idle_expires_at > ${b.bind(now)})`;
+          AND s.revoked_at IS NULL AND s.expires_at > ${b.bind(now)} AND s.idle_expires_at > ${b.bind(now)}
+          AND s.scope_org_id IS NULL)`;
     case 'verified_email':
       // The attach contract: a live pass only. Ended ones are listed read-only (me/repo-ended.ts).
       return `p.owner_user_id IS NULL AND p.status = 'active' AND p.removed_at IS NULL AND p.deleted_at IS NULL
@@ -217,7 +220,7 @@ export function actorSql(p: Principal, now: number, b: Binds, purpose?: string):
         p.via === 'session'
           ? ` AND EXISTS (SELECT 1 FROM sessions s WHERE s.id_hash = ${b.bind(p.sessionIdHash)}
             AND s.user_id = m.user_id AND s.revoked_at IS NULL AND s.expires_at > ${b.bind(now)}
-            AND s.idle_expires_at > ${b.bind(now)} AND ${consoleSessionSql('s', b.bind(now))})`
+            AND s.idle_expires_at > ${b.bind(now)} AND ${consoleSessionSql('s', b.bind(now), 'm.org_id')})`
           : '';
       const userEpoch =
         p.via === 'deferred' ? ` AND u.access_revision = ${b.bind(p.userAccessRevision)}` : '';

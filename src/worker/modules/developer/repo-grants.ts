@@ -31,6 +31,7 @@ export interface NewSandbox {
 export async function insertSandbox(ctx: ServiceContext, s: NewSandbox): Promise<void> {
   const live = rawCheck(
     'actor',
+    // STRONG only: an org sign-on session never holds a sandbox, so it proves none.
     `EXISTS (SELECT 1 FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.id_hash = ? AND s.user_id = ? AND u.status = 'active' AND s.revoked_at IS NULL
         AND s.expires_at > ? AND s.idle_expires_at > ? AND s.amr IN ${STRONG_AMR_SQL})`,
@@ -100,6 +101,7 @@ export async function closeSandbox(
     ? [
         rawCheck(
           'actor',
+          // STRONG only: an org sign-on session never holds a sandbox, so it proves none.
           `EXISTS (SELECT 1 FROM sessions s JOIN users u ON u.id = s.user_id
             WHERE s.id_hash = ? AND s.user_id = ? AND u.status = 'active' AND s.revoked_at IS NULL
               AND s.expires_at > ? AND s.idle_expires_at > ? AND s.amr IN ${STRONG_AMR_SQL})`,
@@ -155,6 +157,7 @@ export async function bumpTryGeneration(
   const now = ctx.clock.now();
   const live = rawCheck(
     'actor',
+    // STRONG only: an org sign-on session never holds a sandbox, so it proves none.
     `EXISTS (SELECT 1 FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.id_hash = ? AND s.user_id = ? AND u.status = 'active' AND s.revoked_at IS NULL
         AND s.expires_at > ? AND s.idle_expires_at > ? AND s.amr IN ${STRONG_AMR_SQL})`,
@@ -201,6 +204,7 @@ export async function stampFunnel(
   const now = ctx.clock.now();
   const live = rawCheck(
     'actor',
+    // STRONG only: an org sign-on session never holds a sandbox, so it proves none.
     `EXISTS (SELECT 1 FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.id_hash = ? AND s.user_id = ? AND u.status = 'active' AND s.revoked_at IS NULL
         AND s.expires_at > ? AND s.idle_expires_at > ? AND s.amr IN ${STRONG_AMR_SQL})`,
