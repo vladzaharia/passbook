@@ -1,13 +1,13 @@
 // The settings kit's view types. Names mirror C1's `src/shared/contracts/scan-settings-view.ts`
-// (wp/C1-settings-view @ c1c17be4b5, not final: F1 `fields[]` is a guess, re-align on its next sha); swap for imports once it is on main. Gaps: C1 groups also carry
-// `value`/`parentValue` (the kit never reads them), and `gate.plan` is a PlanId there.
+// (wp/C1-settings-view @ aebdb754f8, final; split across scan-settings-{base,spec,presets,view,read}.ts).
+// Swap for imports once it is on main. The kit reads the tolerant twin's output, so a source can be 'unknown'.
 
 /** A level a group can be written at. */
-export type Level = 'org' | 'session' | 'device' | 'template';
+export type Level = 'org' | 'setup' | 'session' | 'device' | 'template';
 /** The levels a sheet edits: a template is read-only here. */
 export type SheetLevel = Exclude<Level, 'template'>;
-/** Where a group's effective value comes from. */
-export type Source = Level | 'default' | 'preset' | 'setup';
+/** Where a group's effective value comes from; 'unknown' is what the read twin gives a source it cannot read. */
+export type Source = Level | 'default' | 'preset' | 'unknown';
 export type ScreenKind = 'scanner' | 'operator' | 'customer' | 'kiosk';
 
 /** One server-computed line: "Effective: QR, LiveCode · org ∩ session". The kit never merges. */
@@ -17,7 +17,7 @@ export interface EffectiveLine {
   value: string;
   /** The sources that produced it. */
   sources: readonly Source[];
-  rule: 'intersect' | 'strictest' | 'most_specific' | 'replace';
+  rule: 'intersect' | 'strictest' | 'most_specific' | 'replace' | 'deny' | 'unknown';
 }
 
 export interface ScreenResolution {
@@ -28,9 +28,21 @@ export interface ScreenResolution {
 export interface FieldView {
   key: string;
   source: Source;
+  value: unknown;
   /** A template-owned row carries its template's name. */
   template?: { name: string };
 }
+
+/** A plan gate: the key the org lacks, the first plan that includes it (null when only an add-on sells it), and that add-on. */
+export interface SettingsGate {
+  key: string;
+  included: boolean;
+  includedFrom: string | null;
+  addonId?: string;
+}
+
+/** How the server merges a security group. */
+export type SecurityRule = 'role_max' | 'min' | 'cidr_subset';
 
 export interface SettingsGroupView {
   key: string;
@@ -44,7 +56,7 @@ export interface SettingsGroupView {
   /** Optional per-row breakdown (C1 F1): a source chip per row when present, e.g. Words rows. */
   fields?: readonly FieldView[];
   /** A plan gate: the group stays visible as "Included from <plan>" when not included. */
-  gate?: { plan: string; included: boolean };
+  gate?: SettingsGate;
   /** Listed in the footer line. A platform-off group is absent from the view, never marked. */
   hidden?: 'capability';
   effective?: readonly EffectiveLine[];
@@ -56,14 +68,16 @@ export interface SettingsGroupView {
 export interface GroupExtras {
   /** A template-owned field: read-only, with the template's name. */
   templateName?: string;
-  /** Marks a security group. Never presetable, never in an apply diff. */
-  security?: boolean;
+  /** Marks a security group by its merge rule. Never presetable, never in an apply diff. */
+  security?: SecurityRule;
   presetable?: boolean;
 }
 
 export type GroupView = SettingsGroupView & GroupExtras;
 
 export interface SettingsPresetView {
+  /** The gallery this preset belongs to. */
+  gallery: string;
   id: string;
   source: Source;
   /** Diffed against the preset by the server, never stored. */
@@ -71,19 +85,21 @@ export interface SettingsPresetView {
   auto?: ScreenResolution & { resolved: string };
 }
 
-/** C1's SettingsView (scan-settings-view.ts @ c1c17be4b5) as the kit reads it. */
+/** C1's SettingsView (scan-settings-view.ts @ aebdb754f8) as the kit reads it. */
 export interface SettingsView {
   kind: ScreenKind;
   /** The level this sheet edits. */
   level: SheetLevel;
   revision: number;
-  preset: SettingsPresetView | null;
+  /** One per gallery the level sets; empty where it sets none. */
+  presets: readonly SettingsPresetView[];
   groups: readonly GroupView[];
 }
 
 export const SOURCE_LABEL: Record<Source, string> = {
   default: 'Default',
   preset: 'Preset',
+  unknown: 'Other',
   setup: 'Setup',
   org: 'Org',
   session: 'Session',

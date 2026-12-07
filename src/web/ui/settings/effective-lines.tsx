@@ -14,7 +14,7 @@ export function EffectiveLines({ lines }: { lines: readonly EffectiveLine[] | un
             ·{' '}
             {line.sources
               .map((s) => SOURCE_LABEL[s])
-              .join(line.rule === 'intersect' ? ' ∩ ' : ', ')}
+              .join(line.rule === 'intersect' || line.rule === 'deny' ? ' ∩ ' : ', ')}
           </span>
         </li>
       ))}

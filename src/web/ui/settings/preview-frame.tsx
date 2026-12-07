@@ -89,13 +89,16 @@ export function PreviewFrame({
           />
         </div>
       </header>
-      <SegmentedControl
-        label="Preview state"
-        options={tabs}
-        value={tab}
-        onValueChange={onTab}
-        block
-      />
+      <div className="min-w-0 overflow-x-auto">
+        <SegmentedControl
+          label="Preview state"
+          options={tabs}
+          value={tab}
+          onValueChange={onTab}
+          block
+          className="min-w-max"
+        />
+      </div>
       <div
         data-step={step}
         data-theme-preview={theme}

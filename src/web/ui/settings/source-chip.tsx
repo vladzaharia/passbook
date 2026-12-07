@@ -9,6 +9,7 @@ const TONE = {
   session: 'info',
   device: 'accent',
   template: 'neutral',
+  unknown: 'neutral',
 } as const;
 
 /** Where a value comes from. One chip per group, never colour alone: the word is always there. */

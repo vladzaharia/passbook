@@ -3,6 +3,7 @@ import { cn } from '../../lib/cn.ts';
 import { Button } from '../button.tsx';
 import { SegmentedControl } from '../segmented-control.tsx';
 import { SourceChip } from './source-chip.tsx';
+import type { SecurityRule } from './types.ts';
 
 export interface PresetCardSpec {
   id: string;
@@ -11,7 +12,7 @@ export interface PresetCardSpec {
   /** The kind's real exported preview, fed the fixed sample, in the chosen verdict state. */
   preview: (outcome: string) => ReactNode;
   /** The groups applying it replaces. Security groups are dropped by the kit. */
-  replaces: readonly { key: string; label: string; security?: boolean }[];
+  replaces: readonly { key: string; label: string; security?: SecurityRule }[];
 }
 
 export interface PresetGalleryProps {
@@ -50,7 +51,7 @@ export function PresetGallery({
   const [outcome, setOutcome] = useState(outcomes[0]?.value ?? '');
   const [picked, setPicked] = useState<string | null>(null);
   const groupId = useId();
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const refs = useRef<(HTMLDivElement | null)[]>([]);
   const pending = presets.find((p) => p.id === picked);
   const focusId = picked ?? current?.id ?? presets[0]?.id;
   const move = (event: KeyboardEvent, index: number) => {
@@ -75,19 +76,23 @@ export function PresetGallery({
         {presets.map((preset, index) => {
           const active = focusId === preset.id;
           return (
-            // biome-ignore lint/a11y/useSemanticElements: a card with a preview is a radio, not an input
-            <button
+            // biome-ignore lint/a11y/useSemanticElements: a card with a preview is a radio, not an input; a div because a live preview may hold buttons
+            <div
               key={preset.id}
               ref={(node) => {
                 refs.current[index] = node;
               }}
-              type="button"
               role="radio"
               aria-checked={picked ? picked === preset.id : current?.id === preset.id}
               tabIndex={active ? 0 : -1}
               id={`${groupId}-${preset.id}`}
               onClick={() => setPicked(preset.id)}
-              onKeyDown={(event) => move(event, index)}
+              onKeyDown={(event) => {
+                if (event.key === ' ' || event.key === 'Enter') {
+                  event.preventDefault();
+                  setPicked(preset.id);
+                } else move(event, index);
+              }}
               data-preset={preset.id}
               className={cn(
                 'flex min-w-0 cursor-pointer flex-col gap-2 rounded-lg border bg-surface-raised p-2 text-left',
@@ -97,7 +102,7 @@ export function PresetGallery({
                   : 'border-border-strong hover:border-fg-muted',
               )}
             >
-              <span className="pointer-events-none block aspect-[4/3] overflow-hidden rounded-md border border-border bg-surface-sunken">
+              <span className="pointer-events-none block aspect-video overflow-hidden rounded-md border border-border bg-surface-sunken">
                 {preset.preview(outcome)}
               </span>
               <span className="flex min-h-6 items-center justify-between gap-2 text-sm font-medium text-fg-strong">
@@ -109,7 +114,7 @@ export function PresetGallery({
                   />
                 ) : null}
               </span>
-            </button>
+            </div>
           );
         })}
       </div>

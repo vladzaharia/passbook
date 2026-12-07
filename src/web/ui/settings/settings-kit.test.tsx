@@ -48,6 +48,35 @@ describe('SettingsSheet', () => {
     expect(timing?.querySelectorAll('[data-field-sources] li')).toHaveLength(2);
   });
 
+  it('names setup, unknown and deny from the final contract', () => {
+    const view = {
+      ...CUSTOMER_VIEW,
+      groups: CUSTOMER_VIEW.groups.map((g) =>
+        g.key === 'timing'
+          ? {
+              ...g,
+              source: 'unknown' as const,
+              effective: [
+                {
+                  label: 'Network',
+                  value: 'none',
+                  sources: ['org', 'setup'] as const,
+                  rule: 'deny' as const,
+                },
+              ],
+            }
+          : g,
+      ),
+    };
+    sheet({ view });
+    const timing = document.querySelector('[data-group="timing"]');
+    expect(timing).toHaveTextContent('Network: none · Org ∩ Setup');
+    expect(timing?.querySelector('[data-source="unknown"]')).toHaveTextContent('Other');
+    expect(document.querySelector('[data-group="screen"] [data-source="setup"]')).toHaveTextContent(
+      'Setup',
+    );
+  });
+
   it('hides instead of disabling', () => {
     sheet();
     expect(document.querySelectorAll('[disabled],[aria-disabled="true"]')).toHaveLength(0);

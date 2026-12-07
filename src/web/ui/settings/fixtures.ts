@@ -21,16 +21,19 @@ export const CUSTOMER_VIEW: SettingsView = {
   kind: 'customer',
   level: 'device',
   revision: 7,
-  preset: {
-    id: 'validator',
-    source: 'preset',
-    edited: true,
-    auto: {
-      resolved: 'validator',
-      viewport: { width: 1920, height: 1080 },
-      orientation: 'landscape',
+  presets: [
+    {
+      gallery: 'look',
+      id: 'validator',
+      source: 'preset',
+      edited: true,
+      auto: {
+        resolved: 'validator',
+        viewport: { width: 1920, height: 1080 },
+        orientation: 'landscape',
+      },
     },
-  },
+  ],
   groups: [
     {
       key: 'modules',
@@ -59,13 +62,13 @@ export const CUSTOMER_VIEW: SettingsView = {
       source: 'default',
       parentSource: 'default',
       levels: ['device'],
-      gate: { plan: 'Backstage', included: false },
+      gate: { key: 'scan.routes', included: false, includedFrom: 'backstage' },
     },
     {
       key: 'timing',
       fields: [
-        { key: 'idle', source: 'org' },
-        { key: 'hold', source: 'device' },
+        { key: 'idle', source: 'org', value: 45 },
+        { key: 'hold', source: 'device', value: 8 },
       ],
       source: 'org',
       parentSource: 'default',
@@ -88,13 +91,6 @@ export const CUSTOMER_VIEW: SettingsView = {
       levels: ['device'],
       hidden: 'capability',
     },
-    {
-      key: 'hours',
-      source: 'default',
-      parentSource: 'default',
-      levels: ['device'],
-      hidden: 'platform',
-    },
   ],
 };
 
@@ -102,7 +98,7 @@ const REPLACES = [
   { key: 'modules', label: 'Modules' },
   { key: 'verdict', label: 'Verdict' },
   { key: 'words', label: 'Words' },
-  { key: 'accepted', label: 'Accepted codes', security: true },
+  { key: 'accepted', label: 'Accepted codes', security: 'role_max' },
 ];
 
 export const PRESET_NAMES = [
