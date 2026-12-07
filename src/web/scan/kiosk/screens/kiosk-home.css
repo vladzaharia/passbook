@@ -152,25 +152,8 @@
   background: var(--pk-surface-raised);
   color: var(--pk-text-strong);
 }
-.kiosk-lens {
-  position: absolute;
-  bottom: calc(100% + 0.6em);
-  left: 50%;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35em;
-  min-height: 2em;
-  padding: 0 0.9em;
-  translate: -50% 0;
-  border-radius: 999px;
-  background: var(--signal);
-  color: var(--signal-on);
-  font-size: 0.85em;
-  font-weight: 700;
-}
 .kiosk-chip svg,
-.kiosk-finder-chip svg,
-.kiosk-lens svg {
+.kiosk-finder-chip svg {
   width: 1.2em;
   height: 1.2em;
 }

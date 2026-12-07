@@ -38,7 +38,13 @@ export type EventName =
   // Console tour status changes; outcome is the tour id, value the step, no person.
   | 'tour.started'
   | 'tour.finished'
-  | 'tour.dismissed';
+  | 'tour.dismissed'
+  // Rehearsal lessons: outcome is the lesson id, value the chapter or a count, no person.
+  | 'lesson.started'
+  | 'lesson.chapter_done'
+  | 'lesson.finished'
+  | 'lesson.kit'
+  | 'lesson.discarded';
 
 export interface AnalyticsEvent {
   event: EventName;

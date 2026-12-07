@@ -37,6 +37,12 @@ export function offsetItems(items: readonly KitItem[], dx: number, dy: number): 
         return { ...it, x1: it.x1 + dx, y1: it.y1 + dy, x2: it.x2 + dx, y2: it.y2 + dy };
       case 'poly':
         return { ...it, pts: it.pts.map(([x, y]): [number, number] => [x + dx, y + dy]) };
+      case 'path':
+        return { ...it, at: { x: (it.at?.x ?? 0) + dx, y: (it.at?.y ?? 0) + dy } };
+      case 'code':
+      case 'image':
+      case 'buddy':
+        return { ...it, box: { ...it.box, x: it.box.x + dx, y: it.box.y + dy } };
       default:
         return { ...it, right: it.right + dx, baseline: it.baseline + dy };
     }

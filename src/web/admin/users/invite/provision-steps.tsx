@@ -3,7 +3,7 @@ import { PROVISION_COPY as COPY } from '@/shared/copy/platform-invite.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { Checkbox, FormField, Input } from '@/web/ui/index.ts';
 import type { ProvisionDraft } from './provision-draft.ts';
-import { ROLE_GROUPS, type RoleDef, type RoleKey } from './provision-roles.ts';
+import { ADMIN_SELECTS, ROLE_GROUPS, type RoleDef, type RoleKey } from './provision-roles.ts';
 
 export interface StepProps {
   d: ProvisionDraft;
@@ -64,11 +64,13 @@ function RoleRow({
   role,
   checked,
   invalid,
+  locked,
   onChange,
 }: {
   role: RoleDef;
   checked: boolean;
   invalid: boolean;
+  locked: boolean;
   onChange: (on: boolean) => void;
 }) {
   const id = `provision-role-${role.key}`;
@@ -112,6 +114,7 @@ function RoleRow({
         aria-labelledby={`${id}-name`}
         aria-describedby={`${id}-meaning`}
         aria-invalid={invalid || undefined}
+        disabled={locked}
         onCheckedChange={(value) => onChange(value === true)}
       />
     </label>
@@ -145,6 +148,7 @@ export function AccessStep({
                 role={role}
                 checked={d.roles[role.key]}
                 invalid={Boolean(error)}
+                locked={d.roles.platformAdmin && ADMIN_SELECTS.includes(role.key)}
                 onChange={(on) => onRole(role.key, on)}
               />
             ))}

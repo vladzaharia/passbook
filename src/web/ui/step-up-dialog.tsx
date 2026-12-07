@@ -18,6 +18,7 @@ import { Buddy } from './art/buddy.tsx';
 import { KeyArt } from './art/key.tsx';
 import { Button } from './button.tsx';
 import { HostedCard } from './hosted-card.tsx';
+import { LessonHost } from './lesson/host.ts';
 import { DIALOG_ACTIONS, DIALOG_PANEL, DialogOverlay } from './overlay.tsx';
 import { useNow } from './rel-time.tsx';
 import { StepUpBand, StepUpFacts } from './step-up-parts.tsx';
@@ -153,6 +154,7 @@ export function StepUpDialog({ size = 'auto' }: { size?: 'auto' | 'sheet' }) {
               </Button>
             </div>
           </HostedCard>
+          <LessonHost />
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

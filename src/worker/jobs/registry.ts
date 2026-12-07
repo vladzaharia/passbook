@@ -20,7 +20,6 @@ import { handleOperationRun } from '../modules/operations/jobs.ts';
 import { handleBoundaryRefresh } from '../modules/passes/event-boundaries.ts';
 import { handleRollingReseed } from '../modules/passes/rolling-reseed-job.ts';
 import { handleClaimedRotate } from '../modules/prints/claim-rotate.ts';
-import { handlePrintsBulk } from '../modules/prints/jobs.ts';
 import { handlePdfDrop } from '../modules/prints/pdf-drop.ts';
 import { handleRetentionNotice } from '../modules/retention/jobs.ts';
 import { handleScanRetentionAudit } from '../modules/scan/retention-audit.ts';
@@ -86,7 +85,9 @@ export const JOB_HANDLERS: { [K in JobKind]: JobHandler<K> } = {
   'channel.entitlement': handleEntitlementApply,
   'zapier.plan': handleZapierPlan,
   'channel.replace_code': handleReplaceCode,
-  'prints.bulk': handlePrintsBulk,
+  // Lazy: the PDF engine (pdf-lib, fonts, scenes) stays out of Worker startup.
+  'prints.bulk': async (job, ctx) =>
+    (await import('../modules/prints/jobs.ts')).handlePrintsBulk(job, ctx),
   'prints.claimed_rotate': handleClaimedRotate,
   'prints.pdf_drop': handlePdfDrop,
   'operation.run': handleOperationRun,

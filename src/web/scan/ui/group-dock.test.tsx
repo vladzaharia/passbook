@@ -11,12 +11,8 @@ import {
 import { fakeDeps } from '../machine/store.test-support.ts';
 import { createScanStore } from '../machine/store.ts';
 import { ScanStoreContext } from '../machine/use-scan-machine.ts';
-import type { ScanRuntime } from '../platform/runtime.ts';
-import { DoorDock } from './door-dock.tsx';
+import { SheetActions } from '../result/sheet-actions.tsx';
 
-const runtime = {
-  camera: { hasTorch: () => false, toggleTorch: vi.fn() },
-} as unknown as ScanRuntime;
 const bundle = { id: 'b1', name: 'Family pack', size: 4, checkedIn: 1 };
 const ok = fixtureOutcome('ok', null, {
   card: fixtureCard(),
@@ -24,23 +20,13 @@ const ok = fixtureOutcome('ok', null, {
   bundle,
 });
 
-function dock(props: Partial<Parameters<typeof DoorDock>[0]> = {}) {
+function dock(props: Partial<Parameters<typeof SheetActions>[0]> = {}) {
   const store = createScanStore(fakeDeps().deps, states.ready());
   const dispatch = vi.spyOn(store, 'dispatch');
   const wrap = ({ children }: { children: ReactNode }) => (
     <ScanStoreContext.Provider value={store}>{children}</ScanStoreContext.Provider>
   );
-  render(
-    <DoorDock
-      outcome={ok}
-      runtime={runtime}
-      open={vi.fn()}
-      onError={vi.fn()}
-      handheld
-      {...props}
-    />,
-    { wrapper: wrap },
-  );
+  render(<SheetActions outcome={ok} handheld {...props} />, { wrapper: wrap });
   return dispatch;
 }
 

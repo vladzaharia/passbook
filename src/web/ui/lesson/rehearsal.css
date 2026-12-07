@@ -1,0 +1,41 @@
+/*
+ * Rehearsal's pink on the surfaces that name it (the page, the chip, the welcome, the note): the
+ * same foil as the lesson panel (lesson.css), scoped by `data-rehearsal` so nothing else turns pink.
+ */
+[data-rehearsal] {
+  --rh-foil: #ff70d6;
+  --pk-accent: var(--rh-foil);
+  --pk-accent-fg: var(--rh-foil);
+  --pk-accent-on: #2b0a22;
+  --pk-accent-subtle: #3a1031;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) [data-rehearsal] {
+    --pk-accent: #c2188f;
+    --pk-accent-fg: #a3106f;
+    --pk-accent-subtle: #fde7f7;
+  }
+}
+[data-theme="light"] [data-rehearsal] {
+  --pk-accent: #c2188f;
+  --pk-accent-fg: #a3106f;
+  --pk-accent-subtle: #fde7f7;
+}
+
+/* The chip's ring pulses once, the first time a person sees it on a page. */
+@keyframes rh-chip-pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--pk-accent) 55%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+.rh-chip[data-pulse] {
+  animation: rh-chip-pulse 900ms var(--wl-ease-out, ease-out) 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rh-chip[data-pulse] {
+    animation: none;
+  }
+}

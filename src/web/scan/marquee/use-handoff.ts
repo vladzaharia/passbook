@@ -26,8 +26,16 @@ export function useHandoff(next: LayerContent): Handoff {
   useLayoutEffect(() => {
     const prev = last.current;
     last.current = next;
-    if (!prev || (prev.tone === next.tone && prev.replay === next.replay)) return;
-    const kind = reduced() ? 'cut' : transitionKind(prev.tone, next.tone);
+    if (
+      !prev ||
+      (prev.tone === next.tone && prev.replay === next.replay && !!prev.paused === !!next.paused)
+    )
+      return;
+    const kind = reduced()
+      ? 'cut'
+      : !!prev.paused !== !!next.paused
+        ? 'calm'
+        : transitionKind(prev.tone, next.tone);
     setState({ kind, old: DROP_MS[kind] > 0 ? prev : null, under: UNDER.has(kind) });
   }, [next]);
   const { old } = state;

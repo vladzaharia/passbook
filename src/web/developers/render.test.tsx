@@ -251,4 +251,13 @@ describe("the frame's current marks", () => {
       /<details class="navg" open="">(?:(?!<\/details>).)*API reference/s,
     );
   });
+
+  it('draws the Status lockup and tab title on the status page, Developers elsewhere', () => {
+    const status = page(PATHS.status);
+    expect(status).toContain('aria-label="PassBook Status"');
+    expect(status).toMatch(/<title>[^<]*· PassBook Status<\/title>/);
+    const home = page(PATHS.reference);
+    expect(home).toContain('aria-label="PassBook Developers"');
+    expect(home).toMatch(/<title>[^<]*· PassBook Developers<\/title>/);
+  });
 });

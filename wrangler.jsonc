@@ -43,6 +43,7 @@
       "!/manifest.webmanifest",
       "!/og-image.png",
       "!/pass-tilt.js",
+      "!/rehearsal/*",
       "!/robots.txt",
       "!/templates/*",
       "!/theme-init.js",
@@ -215,6 +216,7 @@
     { "name": "RL_SCAN_BATCH", "namespace_id": "1049", "simple": { "limit": 1200, "period": 60 } },
     // Sample images of the Accepted passes sheet count apart from RL_SCAN: browsing never 429s a live scan.
     { "name": "RL_SCAN_IMAGE", "namespace_id": "1051", "simple": { "limit": 1200, "period": 60 } },
+    { "name": "RL_PRACTICE_KIT", "namespace_id": "1052", "simple": { "limit": 20, "period": 60 } },
     // Customer-screen drafts (PUT /scan/draft) count apart from RL_SCAN: a burst of drafts never 429s a commit.
     { "name": "RL_SCAN_DRAFT", "namespace_id": "1026", "simple": { "limit": 300, "period": 60 } },
     {

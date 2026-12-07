@@ -1,5 +1,12 @@
+import {
+  LIVECODE_CASE_BY_PERSONA,
+  LIVECODE_PERSONA_IDS,
+  type LiveCodePersonaId,
+} from '../staff-training/livecode-cases.ts';
 import type { PersonaId } from '../staff-training/personas.ts';
 import type { RuleId } from '../staff-training/rule.ts';
+import { LIVE_CODE_COPY } from './live-code.ts';
+import { SCAN_REASON_COPY, type ScanLine } from './scan.ts';
 
 /** Staff training words (spec §1 to §4, §7). Verdict headlines and lines are the app's own: read `SCAN_REASON_COPY` by reason key. */
 
@@ -120,6 +127,10 @@ export const PERSONA_COPY: Record<PersonaId, string> = {
   p8: 'Quinn Practice',
   p9: 'Avery Practice',
   p10: 'Kai Practice',
+  lc_verified: 'Skyler Practice',
+  lc_old: 'Blair Practice',
+  lc_static: 'Reese Practice',
+  lc_kind: 'Jules Practice',
   drew: 'Drew Practice',
   morgan: 'Morgan Practice',
   sam: 'Sam Practice',
@@ -132,3 +143,14 @@ export const BRIEFING_SCRIPT = {
   practice: 'Everyone does the practice round before the doors open.',
   close: 'Ask a manager when you are not sure.',
 } as const;
+
+/**
+ * The LiveCode cases: each refusal reads the app's own line for its reason, so the answer (ask for the live
+ * pass, then scan again) is the one the scanner shows. The admitting case reads the LiveCode pill.
+ */
+export const LIVECODE_CASE_COPY = Object.fromEntries(
+  LIVECODE_PERSONA_IDS.map((id) => {
+    const reason = LIVECODE_CASE_BY_PERSONA[id].reason;
+    return [id, reason ? SCAN_REASON_COPY[reason] : { headline: LIVE_CODE_COPY.verified, sub: '' }];
+  }),
+) as Record<LiveCodePersonaId, ScanLine>;

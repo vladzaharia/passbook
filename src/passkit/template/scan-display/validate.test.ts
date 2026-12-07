@@ -254,6 +254,13 @@ describe('errors', () => {
     ).toEqual([]);
   });
 
+  it('TITLE: a title with a word only the customer verdict list bans still saves', () => {
+    const title = (t: string) =>
+      codes(doc({ holder: '{{inputs.attendee}}', header: { title: t } }), 'error');
+    expect(title('Issue 12')).toEqual([]);
+    expect(title('Wrong turn, {{holder.name}}')).toEqual([]);
+  });
+
   it('ACTION, HISTORY_INPUT, GOAL and CURRENCY', () => {
     expect(codes(doc({ panels: [panelOf([row({})], { actions: ['nope'] })] }))).toContain('ACTION');
     expect(
