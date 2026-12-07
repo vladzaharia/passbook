@@ -20,20 +20,44 @@ export type Route = {
   device?: 'touch';
 };
 
-export const VIEWPORTS = {
-  desktop: { width: 1440, height: 900 },
-  tablet: { width: 820, height: 1180 },
-  mobile: { width: 390, height: 844 },
+import { VIEWPORTS as REAL_DEVICES } from '../../visual/viewports.ts';
+
+/** Sweep names stay as aliases of real devices (tools/visual/viewports.ts). */
+const ALIASES = {
+  desktop: 'console-1440x900',
+  tablet: 'ipad-820x1180',
+  mobile: 'iphone-14-390x844',
+  tabletLandscape: 'ipad-landscape-1180x820',
+  tv: 'monitor-1920x1080',
 } as const;
+const real = (name: keyof typeof ALIASES) => {
+  const d = REAL_DEVICES.find((v) => v.id === ALIASES[name]);
+  if (!d) throw new Error(`Unknown viewport ${ALIASES[name]}`);
+  return d;
+};
+const size = (name: keyof typeof ALIASES) => ({
+  width: real(name).width,
+  height: real(name).height,
+});
+
+export const VIEWPORTS = {
+  desktop: size('desktop'),
+  tablet: size('tablet'),
+  mobile: size('mobile'),
+};
 /** Sizes a route can ask for beyond the default three (scanner tablets in landscape, a TV). */
 export const EXTRA_VIEWPORTS = {
-  tabletLandscape: { width: 1180, height: 820 },
-  tv: { width: 1920, height: 1080 },
-} as const;
+  tabletLandscape: size('tabletLandscape'),
+  tv: size('tv'),
+};
 export const SIZES = { ...VIEWPORTS, ...EXTRA_VIEWPORTS };
 export type ViewportName = keyof typeof SIZES;
 export const DEFAULT_VIEWPORTS = Object.keys(VIEWPORTS) as ViewportName[];
 export const ALL_VIEWPORTS = Object.keys(SIZES) as ViewportName[];
+/** The real device pixel ratio of each viewport. */
+export const SCALES = Object.fromEntries(
+  (Object.keys(ALIASES) as ViewportName[]).map((n) => [n, real(n).dpr]),
+) as Record<ViewportName, number>;
 
 const IPHONE_UA =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
@@ -43,13 +67,23 @@ const IPAD_UA =
 /** Phone and tablet are emulated as real devices (UA, touch), so device-led layouts show. */
 export const DEVICES: Record<
   ViewportName,
-  { userAgent?: string; isMobile?: boolean; hasTouch?: boolean }
+  { userAgent?: string; isMobile?: boolean; hasTouch?: boolean; deviceScaleFactor: number }
 > = {
-  desktop: {},
-  tablet: { userAgent: IPAD_UA, isMobile: true, hasTouch: true },
-  tabletLandscape: { userAgent: IPAD_UA, isMobile: true, hasTouch: true },
-  tv: {},
-  mobile: { userAgent: IPHONE_UA, isMobile: true, hasTouch: true },
+  desktop: { deviceScaleFactor: SCALES.desktop },
+  tablet: { userAgent: IPAD_UA, isMobile: true, hasTouch: true, deviceScaleFactor: SCALES.tablet },
+  tabletLandscape: {
+    userAgent: IPAD_UA,
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: SCALES.tabletLandscape,
+  },
+  tv: { deviceScaleFactor: SCALES.tv },
+  mobile: {
+    userAgent: IPHONE_UA,
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: SCALES.mobile,
+  },
 };
 export type Theme = 'light' | 'dark';
 

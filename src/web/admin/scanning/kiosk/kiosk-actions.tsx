@@ -51,6 +51,7 @@ export function KioskActions({
           iconStart={<Play aria-hidden />}
           disabled={off || control.isPending}
           onClick={() => void run('resume', `${name} resumed`)}
+          data-tour="lobby-resume"
         >
           Resume
         </Button>
@@ -60,6 +61,7 @@ export function KioskActions({
           iconStart={<Pause aria-hidden />}
           disabled={off || control.isPending || (gated && paused)}
           onClick={() => setAsking('pause')}
+          data-tour="lobby-pause"
         >
           Pause
         </Button>

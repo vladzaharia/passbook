@@ -4,6 +4,7 @@ import {
   fixtures,
   makeApiKey,
   makeOrg,
+  makeScanner,
   makeSession,
   makeUser,
 } from '../../../../test/helpers/index.ts';
@@ -178,6 +179,30 @@ describe('lessons', () => {
       ...base,
       context: { passId: '0191a000-0000-7000-8000-000000000001' },
     });
+    await expectProblem(res, 404, 'LESSON_CONTEXT_NOT_FOUND');
+  });
+
+  it('takes a Test device in the context and refuses a live one', async () => {
+    const s = await consoleUser();
+    const org = await makeOrg(f());
+    await grantMember(s.userId, org.id);
+    const test = await makeScanner(f(), { orgId: org.id, mode: 'test' });
+    const live = await makeScanner(f(), { orgId: org.id, mode: 'live' });
+    const ok = await lesson(s.headers, org.id, { ...base, context: { deviceId: test.id } });
+    expect(ok.status).toBe(200);
+    const res = await lesson(s.headers, org.id, { ...base, context: { deviceId: live.id } });
+    await expectProblem(res, 404, 'LESSON_CONTEXT_NOT_FOUND');
+  });
+
+  it('takes a Test Lobby device, and refuses an id from another table as the device', async () => {
+    const s = await consoleUser();
+    const org = await makeOrg(f());
+    await grantMember(s.userId, org.id);
+    const lobby = await makeScanner(f(), { orgId: org.id, mode: 'test', deviceRole: 'kiosk' });
+    expect(
+      (await lesson(s.headers, org.id, { ...base, context: { deviceId: lobby.id } })).status,
+    ).toBe(200);
+    const res = await lesson(s.headers, org.id, { ...base, context: { deviceId: org.id } });
     await expectProblem(res, 404, 'LESSON_CONTEXT_NOT_FOUND');
   });
 

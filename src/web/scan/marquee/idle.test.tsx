@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { act, cleanup, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CUSTOMER_COPY } from '../../../shared/copy/scan-customer.ts';
@@ -91,5 +92,58 @@ describe('idle screen', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(CUSTOMER_COPY.backSoon);
     expect(screen.queryByTestId('mq-cue')).toBeNull();
     expect(document.body.textContent).not.toMatch(/Dana|Gold/);
+  });
+});
+
+describe('sleeping Buddy', () => {
+  const asleep = () => document.querySelector('.layer:not([aria-hidden]) [data-pose="sleep"]');
+  const phased = (preset: 'validator' | 'greeting' | 'split' | 'desk') => ({
+    ...base,
+    preset,
+    clock: fakeClock(),
+  });
+  it.each(['validator', 'greeting', 'split', 'desk'] as const)(
+    '%s: awake at first, asleep after the dwell, gone on a verdict',
+    (preset) => {
+      const props = phased(preset);
+      const { rerender } = render(<MarqueeScreen {...props} tone="ready" />);
+      expect(asleep()).toBeNull();
+      expect(document.querySelector('.cstage-buddy-art, .dk-buddy')).not.toBeNull();
+      act(() => props.clock.advance(ATTRACT_MS));
+      expect(asleep()).not.toBeNull();
+      rerender(<MarqueeScreen {...props} tone="accepted" replay={1} />);
+      expect(asleep()).toBeNull();
+    },
+  );
+  it('is paused-asleep at once, and not on an offline screen', () => {
+    const { rerender } = render(
+      <MarqueeScreen {...base} tone="ready" paused clock={fakeClock()} />,
+    );
+    expect(asleep()).not.toBeNull();
+    rerender(<MarqueeScreen {...base} tone="offline" clock={fakeClock()} />);
+    expect(asleep()).toBeNull();
+  });
+  it.each([
+    'checking',
+    'review',
+    'accepted',
+    'rejected',
+    'attention',
+    'failed',
+    'checkedOut',
+    'undone',
+  ] as const)('never shows beside a %s state', (tone) => {
+    const props = phased('validator');
+    render(<MarqueeScreen {...props} tone={tone} />);
+    act(() => props.clock.advance(ATTRACT_MS));
+    expect(asleep()).toBeNull();
+  });
+  it('is still under reduced motion: the pose animates only inside no-preference', () => {
+    const css = readFileSync('src/web/scan/buddy/sleep.css', 'utf8');
+    const outside = css.replace(
+      /@media \(prefers-reduced-motion: no-preference\)\s*\{[\s\S]*$/,
+      '',
+    );
+    expect(outside).not.toMatch(/animation\s*:/);
   });
 });

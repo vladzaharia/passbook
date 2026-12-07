@@ -64,6 +64,8 @@ const UNFOLDED: Record<string, Cell[]> = {
     ['off', 'off', 'X'],
   ],
 };
+UNFOLDED['operator-external'] = UNFOLDED['main-external'] as Cell[];
+UNFOLDED['scanner-external'] = UNFOLDED['main-external'] as Cell[];
 // Folded: only the cover is in use, so `outer` is always off and silent.
 const COVER: Cell[] = [
   ['off', 'customer', 'none'],
@@ -79,6 +81,8 @@ const FOLDED: Record<string, Cell[]> = {
   inside: OFFS,
   outside: OFFS,
   'main-external': UNFOLDED['main-external'] as Cell[],
+  'operator-external': UNFOLDED['main-external'] as Cell[],
+  'scanner-external': UNFOLDED['main-external'] as Cell[],
 };
 // `main` on a 1000x1200 box, half-folded across a horizontal hinge at 600 (two 1000x600 panes):
 // whole:<role>, panes:<paneA>/<paneB> or span:<role>.
@@ -110,6 +114,16 @@ const MAIN: Record<string, Record<string, string>> = {
     folded: 'whole:scanner',
     unfolded: 'whole:auto',
     'half-folded': 'panes:operator/off',
+  },
+  'operator-external': {
+    folded: 'whole:scanner',
+    unfolded: 'whole:operator',
+    'half-folded': 'panes:operator/off',
+  },
+  'scanner-external': {
+    folded: 'whole:scanner',
+    unfolded: 'whole:scanner',
+    'half-folded': 'span:scanner',
   },
 };
 const mainOf = (r: ResolvedArrangement) =>
@@ -179,6 +193,8 @@ const BY_KIND: Record<'phone' | 'tablet', Record<string, [string, string]>> = {
     inside: ['whole:auto', 'span:scanner'],
     outside: ['whole:auto', 'span:scanner'],
     'main-external': ['whole:auto', 'span:scanner'],
+    'operator-external': ['whole:scanner', 'span:scanner'],
+    'scanner-external': ['whole:scanner', 'span:scanner'],
   },
   tablet: {
     auto: ['whole:auto', 'span:scanner'],
@@ -188,6 +204,8 @@ const BY_KIND: Record<'phone' | 'tablet', Record<string, [string, string]>> = {
     inside: ['whole:auto', 'span:scanner'],
     outside: ['whole:auto', 'span:scanner'],
     'main-external': ['whole:auto', 'span:scanner'],
+    'operator-external': ['whole:operator', 'span:scanner'],
+    'scanner-external': ['whole:scanner', 'span:scanner'],
   },
 };
 describe('resolveArrangement by device kind', () => {
@@ -310,7 +328,6 @@ describe('resolveArrangement fallbacks', () => {
 describe('a registered preset needs no resolver change', () => {
   const wall: ArrangementPreset = {
     key: 'wall',
-    name: 'Wall',
     main: { role: 'operator' },
     outer: { role: 'customer', required: true },
     external: { role: 'off' },

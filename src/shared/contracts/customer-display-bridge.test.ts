@@ -3,6 +3,7 @@ import {
   DISPLAY_MESSAGE_MAX_BYTES,
   DisplayMessageSchema,
   DisplayPageHelloSchema,
+  downgradeDisplayMessage,
   parseDisplayMessage,
 } from './customer-display-bridge.ts';
 
@@ -112,5 +113,28 @@ describe('DisplayPageHelloSchema', () => {
     const parsed = DisplayPageHelloSchema.parse({ level: 'two', future: true });
     expect(parsed.level).toBeUndefined();
     expect(parsed).not.toHaveProperty('future');
+  });
+});
+
+describe('downgradeDisplayMessage', () => {
+  const full = JSON.stringify({
+    ...old,
+    level: 2,
+    future: 1,
+    view: { ...view, screen: 'hold', glyph: 'hand-raised', route: 'back' },
+  });
+  it('is unchanged from level 2', () => {
+    expect(downgradeDisplayMessage(full, 2)).toEqual(JSON.parse(full));
+  });
+  it('downgrades the view and drops level below 2', () => {
+    const out = downgradeDisplayMessage(full) as Record<string, unknown>;
+    expect(out.level).toBeUndefined();
+    expect(out.future).toBe(1);
+    expect(out.view).toEqual({ ...view, screen: 'see_desk' });
+  });
+  it('removes a view that fails the strict schema, and drops a bad message', () => {
+    const bad = JSON.stringify({ ...old, view: { ...view, extra: 1 } });
+    expect(downgradeDisplayMessage(bad, 1)).toEqual(old);
+    expect(downgradeDisplayMessage(JSON.stringify({ ...old, sound: 'x' }), 1)).toBeNull();
   });
 });

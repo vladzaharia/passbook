@@ -17,6 +17,7 @@
       "!**/playwright-report",
       "!**/test-results",
       "!src/generated",
+      "!public/forms-preview",
       "!sdk/typescript/src/generated",
       "!sdk/typescript/dist",
       "!sdk/python/tests/ops.json",

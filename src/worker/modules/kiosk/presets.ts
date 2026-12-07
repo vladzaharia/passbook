@@ -44,6 +44,7 @@ function preset(
       network: { cidrs: [] },
       signatureRetentionDays: null,
       nfcReader: defaultNfcReaderSettings('kiosk'),
+      sound: false,
     },
   };
 }

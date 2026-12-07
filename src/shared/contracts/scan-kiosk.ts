@@ -100,6 +100,8 @@ export const KioskDeviceSettingsSchema = z.strictObject({
   presetId: KioskPresetIdSchema.nullable(),
   /** The external NFC reader (NR0): off for a kiosk unless the admin turns it on. */
   nfcReader: NfcReaderSettingsSchema.default(defaultNfcReaderSettings('kiosk')),
+  /** The verdict cue plays on the Lobby; off unless the admin turns it on. */
+  sound: z.boolean().default(false),
 });
 export type KioskDeviceSettings = z.infer<typeof KioskDeviceSettingsSchema>;
 export const KioskCreateSchema = z.strictObject({
@@ -107,11 +109,11 @@ export const KioskCreateSchema = z.strictObject({
   name: PlainLineSchema(80).optional(),
   kiosk: KioskDeviceSettingsSchema,
 });
-/** `.partial()` would apply the `nfcReader` default and turn the reader off on every PATCH. */
+/** `.partial()` would apply the `nfcReader` and `sound` defaults and reset them on every PATCH. */
 export const KioskPatchSchema = z.strictObject({
-  kiosk: KioskDeviceSettingsSchema.omit({ nfcReader: true })
+  kiosk: KioskDeviceSettingsSchema.omit({ nfcReader: true, sound: true })
     .partial()
-    .extend({ nfcReader: NfcReaderSettingsSchema.optional() }),
+    .extend({ nfcReader: NfcReaderSettingsSchema.optional(), sound: z.boolean().optional() }),
 });
 
 export const KioskScreenSchema = z.enum([
@@ -161,6 +163,8 @@ export const KioskViewSchema = z.strictObject({
   room: z.number().int().min(1).max(999).optional(),
   hostNotified: z.boolean().optional(),
   approval: KioskApprovalSchema.optional(),
+  /** On `see_desk` after a scan: an override can lift this refusal. Absent means no. */
+  overridable: z.boolean().optional(),
   /** On `see_desk` after a badge read that was not accepted. */
   staffNote: z.enum(['not_accepted', 'locked']).optional(),
   handoff: z
@@ -180,11 +184,7 @@ export const KioskViewSchema = z.strictObject({
 });
 export type KioskView = z.infer<typeof KioskViewSchema>;
 
-/**
- * `GET /scan/kiosk/config`: the privacy boundary. Settings the screen needs, the agreement words,
- * and nothing else. No staff name, role, reason, CIDR, retention or member data. No template id;
- * accepted passes only as `ScreenInfo`.
- */
+/** `GET /scan/kiosk/config`: the privacy boundary. Screen settings and agreement words only: no staff name, role, reason, CIDR, retention, member data or template id; accepted passes only as `ScreenInfo`. */
 export const KioskConfigSchema = z.strictObject({
   /** The device's name, such as "Kiosk 1", for the staff PIN card. */
   name: PlainLineSchema(80),
@@ -211,6 +211,8 @@ export const KioskConfigSchema = z.strictObject({
   /** Help requests can be answered: the plan includes approvals, or the org is in test mode (K-D20). */
   helpConnected: z.boolean(),
   nfcReader: NfcReaderSettingsSchema,
+  /** The Lobby plays the verdict cue. */
+  sound: z.boolean(),
   /** Higher than the device's stored one: forget the pinned reader. */
   readerEpoch: z.number().int().min(0),
   /** Accepted here and How to scan modules (`ways` is `kioskWaysOf`). Unreadable is absent. */
@@ -222,6 +224,8 @@ export type KioskConfig = z.infer<typeof KioskConfigSchema>;
 export const KioskConfigReadSchema = z.object({
   ...KioskConfigSchema.shape,
   walkIn: z.object(KioskConfigSchema.shape.walkIn.unwrap().shape).nullable(),
+  /** An older server sends none: silent. */
+  sound: z.boolean().catch(false),
 });
 
 /** `POST /scan/kiosk/heartbeat` every 30 s. The screen is the current one or `home`; never PII. */
@@ -276,10 +280,7 @@ export const KioskStaffAdmitSchema = z.union([
 ]);
 /** Exit needs a fresh PIN with the binding. */
 export const KioskStaffExitSchema = z.strictObject({ pin: ScanPinSchema });
-/**
- * What `POST|DELETE /scan/staff` and `POST /scan/device` answer a kiosk: who is signed in and when it
- * ends, never the staff list, the workspace or the session. `expiresAt` is the idle end, null when nobody is in.
- */
+/** `POST|DELETE /scan/staff` and `POST /scan/device` to a kiosk: who is in and until when (`expiresAt`, null when nobody), never the staff list, workspace or session. */
 export const KioskStaffSessionSchema = z.strictObject({
   staff: z.strictObject({ name: z.string().max(80), role: ScanRoleSchema }).nullable(),
   expiresAt: TimestampSchema.nullable(),

@@ -205,6 +205,7 @@ describe('robots.txt', () => {
     '/favicon.ico',
     '/og-image.png',
     '/icons/icon-192.png',
+    '/features',
     '/door',
     '/blueprints',
     '/build',
@@ -307,9 +308,10 @@ describe('_headers for the site files', () => {
 });
 
 describe('marketing page heads', () => {
-  const pages = ['index', 'door', 'blueprints', 'build', 'pricing', 'access', 'legal'];
+  const pages = ['index', 'features', 'door', 'blueprints', 'build', 'pricing', 'access', 'legal'];
   const paths: Record<string, string> = {
     index: '/',
+    features: '/features',
     door: '/door',
     blueprints: '/blueprints',
     build: '/build',

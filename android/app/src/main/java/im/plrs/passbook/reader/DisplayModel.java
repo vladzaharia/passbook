@@ -16,7 +16,7 @@ import org.json.JSONObject;
  * what the OS reports and carries out the {@link Action}s it returns.
  */
 final class DisplayModel {
-    static final int POST_MAX_BYTES = 8192;
+    static final int POST_MAX_BYTES = 16384;
     static final String OUTER = "outer";
     static final String EXTERNAL = "external";
     static final String CUSTOMER = "customer";

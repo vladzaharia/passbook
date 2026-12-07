@@ -25,6 +25,13 @@ import {
   refuseScannerBlank,
   scopeOf,
 } from './program-hold.ts';
+import {
+  bindGrant,
+  bindKeyingHold,
+  finishesTornKey,
+  programTransport,
+  refuseKeyFence,
+} from './program-keying.ts';
 import { activeVersion } from './program-keys.ts';
 import {
   ATTEMPT_CAP,
@@ -43,7 +50,6 @@ import {
   type ProgramAuthority,
   type ProgramRow,
   programByIdem,
-  programGrant,
   programKeyset,
   unresolvedByRef,
 } from './repo-programs.ts';
@@ -175,10 +181,12 @@ export async function startProgram(
     const keyset = keysetId ? await programKeyset(db, a.orgId, a.mode, keysetId) : null;
     if (!keyset?.perTag || (!rekey && !keyset.programmable) || keyset.disabled)
       throw programError(rekey ? 'TAG_NOT_REKEYABLE' : 'KEYSET_NOT_PROGRAMMABLE');
+    const torn = await finishesTornKey(ctx, a, open, keyset);
+    if (!torn) refuseKeyFence(a, rekey, keyset);
     if (open && req.keysetId && req.keysetId !== open.keysetId)
       throw programError('TAG_PROGRAM_FAILED');
     const started = open
-      ? await resume(ctx, a, ring, open, req)
+      ? await resume(ctx, a, ring, open, req, torn)
       : await begin(ctx, a, ring, { keysetId: keyset.id, ref, hint }, req);
     if (started) return started;
   }
@@ -213,7 +221,7 @@ async function begin(
   const id = ctx.ids.id();
   const now = ctx.clock.now();
   const hold = await newHold(actorKeyOf(a), req, a.relay, old?.keys[0]);
-  const g = programGrant(ctx, a, nfcChecks());
+  const g = bindGrant(ctx, a, nfcChecks());
   const row = {
     id,
     purpose: rekey ? ('rekey' as const) : ('blank' as const),
@@ -224,6 +232,7 @@ async function begin(
     actor: a.actor,
     idem: req.idem,
     jobId: a.jobId ?? null,
+    transport: programTransport(a.keying?.transport),
     session: await sealSession(
       ring,
       { orgId: a.orgId, mode: a.mode, keysetId: tag.keysetId },
@@ -234,6 +243,7 @@ async function begin(
     expiresAt: now + HOLD_TTL_MS,
   };
   insertProgram(g, row);
+  const bind = await bindKeyingHold(ctx, g, a, id, hold, row.expiresAt);
   grantedAudit(
     g,
     ctx,
@@ -241,7 +251,8 @@ async function begin(
     [exists('nfc_tag_programs', { id })],
   );
   try {
-    await g.commit();
+    const results = await g.commit();
+    if (bind && !changed(results, g, bind)) throw programError('TAG_PROGRAM_FAILED');
   } catch (error) {
     // Another start made the row first: read again and resume it.
     if (classifyD1Error(error)?.kind === 'unique') return null;
@@ -257,6 +268,7 @@ async function resume(
   ring: KekRing,
   open: ProgramRow,
   req: StartRequest,
+  torn = false,
 ): Promise<Started | null> {
   if (open.state === 'failed') throw programError('TAG_PROGRAM_FAILED');
   const now = ctx.clock.now();
@@ -276,11 +288,11 @@ async function resume(
   }
   // The keys go back to the device that first released them, or to a Manager.
   const original = open.releasedBy === null || open.releasedBy === by;
-  if (!original && !a.manager) throw finishOnOriginal();
+  if (!original && !a.manager && !torn) throw finishOnOriginal();
   const old = open.purpose === 'rekey' ? await loadRekey(ctx, open) : null;
   if (open.purpose === 'rekey' && !old) throw programError('TAG_NOT_REKEYABLE');
   const hold = await newHold(by, req, a.relay, old?.keys[0]);
-  const g = programGrant(ctx, a, nfcChecks());
+  const g = bindGrant(ctx, a, nfcChecks());
   const expiresAt = now + HOLD_TTL_MS;
   const move = moveProgram(g, open.id, {
     from: [open.state],
@@ -295,6 +307,7 @@ async function resume(
     // The row's own device only: 0556 refuses a job of another scanner.
     ...(a.jobId && open.actorKey === by ? { jobId: a.jobId } : {}),
   });
+  const bind = await bindKeyingHold(ctx, g, a, open.id, hold, expiresAt);
   grantedAudit(
     g,
     ctx,
@@ -306,6 +319,7 @@ async function resume(
   );
   const results = await g.commit();
   if (!changed(results, g, move)) return null;
+  if (bind && !changed(results, g, bind)) throw programError('TAG_PROGRAM_FAILED');
   ctx.log.info('nfc.program.resumed', { orgId: a.orgId, programId: open.id, hint: open.hint });
   return answer({ id: open.id, expiresAt }, hold, true);
 }

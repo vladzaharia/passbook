@@ -12,6 +12,7 @@ import {
   AgreementPatchSchema,
   AgreementSchema,
   AgreementVersionCreateSchema,
+  AgreementVersionPatchSchema,
   AgreementVersionSchema,
 } from '../../../shared/contracts/scan-agreements.ts';
 import type { ApiKeyAuth, SessionAuth } from '../../platform/auth.ts';
@@ -77,7 +78,8 @@ async function ofAgreement(c: C, id: string, capability: 'scanning:read' | 'scan
 
 /** /api/v1/scan-agreements: the agreements and waivers a kiosk asks a walk-in to sign. Per mode. */
 export const scanAgreementsRoutes = createRouter();
-scanAgreementsRoutes.use('*', limitBody(64 * 1024));
+// 20,000 characters of body, up to 6 bytes each once JSON-escaped, plus the rest of the request.
+scanAgreementsRoutes.use('*', limitBody(128 * 1024));
 
 register(
   scanAgreementsRoutes,
@@ -204,7 +206,7 @@ register(
     summary: 'Edit a draft version',
     auth: WRITE,
     params: VersionParamSchema,
-    body: AgreementVersionCreateSchema,
+    body: AgreementVersionPatchSchema,
     response: AgreementVersionSchema,
   },
   async (c) => {

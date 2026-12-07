@@ -101,6 +101,8 @@ export interface LessonDefinition {
   /** Console routes it teaches, for the page chip. */
   routes: readonly string[];
   needs: LessonNeeds;
+  /** Context keys the lesson cannot run without; it is not offered from the menu, only from its page. */
+  requiresContext?: readonly string[];
   /** The whole lesson is hidden from paths and chips but still linted. */
   blockedUntil?: BlockedUntil;
   chapters: readonly LessonChapter[];
@@ -131,6 +133,7 @@ export interface LessonMeta {
   paths: readonly string[];
   routes: readonly string[];
   needs: LessonNeeds;
+  requiresContext?: readonly string[];
   blockedUntil?: BlockedUntil;
   chapters: readonly LessonChapterMeta[];
 }

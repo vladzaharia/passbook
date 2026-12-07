@@ -71,28 +71,15 @@ export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> 
           });
         // A badge read is not the refused scan: it must not become the one staff are asked to admit.
         if (!fx.approves) env.scanSent(id);
-        let answer: KioskView;
-        let fellBack = false;
-        try {
-          answer = await send(fx.approves);
-        } catch (error) {
-          // The worker answers an unknown `approves` field with 422 VALIDATION: send the read once as a plain scan. Remove after one deploy.
-          const unknown =
-            error instanceof ScanApiError && error.status === 422 && error.code === 'VALIDATION';
-          if (!fx.approves || !unknown) throw error;
-          fellBack = true;
-          answer = await send();
-        }
+        const answer: KioskView = await send(fx.approves);
         // A pass read that was no badge is a scan like any other: it is what admit-last takes.
-        if (fx.approves && (fellBack || (answer.screen !== 'staff_approve' && !answer.staffNote)))
-          env.scanSent(id);
-        // After the fallback the server is old and cannot approve, and the badge read is now its newest scan: no id to keep.
+        if (fx.approves && answer.screen !== 'staff_approve' && !answer.staffNote) env.scanSent(id);
         dispatch({
           type: 'view',
           epoch: fx.epoch,
           source: 'pass',
           view: answer,
-          ...(fellBack ? {} : { scanId: id }),
+          scanId: id,
         });
       } catch (error) {
         const f = classify(error);
@@ -232,7 +219,10 @@ export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> 
         const code = error instanceof ScanApiError ? error.code : 'server_error';
         // A refusal (4xx) bound nothing. Any other failure may have: the server's binding must not outlive it.
         const refused = error instanceof ScanApiError && error.status >= 400 && error.status < 500;
-        if (!refused) await api.staffSignOut().catch(() => undefined);
+        if (!refused)
+          await api
+            .staffSignOut()
+            .catch((e: unknown) => env.report('kiosk.staff_sign_out_failed', e));
         dispatch({ type: 'staffFail', epoch: fx.epoch, error: code });
       }
       return;

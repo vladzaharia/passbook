@@ -266,3 +266,13 @@
   color: var(--muted, var(--sm-ink));
   opacity: 0.85;
 }
+
+.sm-title:has(.sm-title-mark) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+}
+.sm-title-mark {
+  flex: none;
+}

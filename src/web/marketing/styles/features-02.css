@@ -1,0 +1,48 @@
+.fx-fan {
+  --px: 267px;
+  --py: 305px;
+}
+.fx-fan-t.t0 {
+  --a: -50deg;
+  --k: 5;
+}
+.fx-fan-t.t1 {
+  --a: -40deg;
+  --k: 4;
+}
+.fx-fan-t.t2 {
+  --a: -30deg;
+  --k: 3;
+}
+.fx-fan-t.t3 {
+  --a: -20deg;
+  --k: 2;
+}
+.fx-fan-t.t4 {
+  --a: -10deg;
+  --k: 1;
+}
+.fx-fan-t.t5 {
+  --a: 0deg;
+  --k: 0;
+}
+.fx-fan-t.t6 {
+  --a: 10deg;
+  --k: 1;
+}
+.fx-fan-t.t7 {
+  --a: 20deg;
+  --k: 2;
+}
+.fx-fan-t.t8 {
+  --a: 30deg;
+  --k: 3;
+}
+.fx-fan-t.t9 {
+  --a: 40deg;
+  --k: 4;
+}
+.fx-fan-t.t10 {
+  --a: 50deg;
+  --k: 5;
+}

@@ -1,12 +1,15 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { PATHS } from '../../shared/tours/paths.ts';
 import { allPathLessons, lessonRow, viewerOf } from './fixtures.ts';
 import { RehearsalView } from './rehearsal-page.tsx';
 
 vi.mock('../ui/page-header.tsx', () => ({
-  PageHeader: ({ title }: { title: string }) => <h1>{title}</h1>,
+  PageHeader: ({ title, titleContent }: { title: string; titleContent?: ReactNode }) => (
+    <h1>{titleContent ?? title}</h1>
+  ),
 }));
 
 const CAPS = ['templates:author', 'passes:operate', 'scanning:manage', 'integrations:manage'];
@@ -32,6 +35,23 @@ function show(over: Partial<Parameters<typeof RehearsalView>[0]> = {}) {
 }
 
 describe('Rehearsal page', () => {
+  it('shows the Rehearsal lockup as the heading at 24 px, with one visible name', () => {
+    show();
+    const h1 = screen.getByRole('heading', { level: 1, name: 'Rehearsal' });
+    const lockup = h1.querySelector('[data-brand="rehearsal"][data-brand-shape="lockup"]');
+    expect(lockup).not.toBeNull();
+    expect((lockup as HTMLElement).style.getPropertyValue('--pb-size')).toBe('24px');
+    expect(screen.getAllByText('Rehearsal')).toHaveLength(1);
+  });
+
+  it('puts the 16 px labelled badge beside, not in, on the practice bar', () => {
+    show({ practiceCount: 3 });
+    const h2 = screen.getByText('Practice · 3');
+    const mark = screen.getByRole('img', { name: 'Rehearsal' }).closest('[data-brand="rehearsal"]');
+    expect(h2.contains(mark)).toBe(false);
+    expect((mark as HTMLElement).style.getPropertyValue('--pb-size')).toBe('16px');
+  });
+
   it('leads with the path in progress and continues at its next lesson', () => {
     const { onStart } = show({
       progress: {

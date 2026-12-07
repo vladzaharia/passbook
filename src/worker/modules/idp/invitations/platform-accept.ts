@@ -109,7 +109,7 @@ async function orgsOf(
  * Records the acceptance for a proven Polaris ID account, then takes back what nobody keeps: the invitation's unused
  * signup tokens are withdrawn, and the accounts its tokens made or that claimed it are marked dirty, so the drain
  * keeps the acceptor (a group row, grant or membership is the reason now) and removes the rest. `userId` is the
- * signed-in person, needed for developer, support and an org; null for the mailbox-only paths. A new org's slug taken
+ * signed-in person, needed for developer and an org; null for the mailbox-only paths. A new org's slug taken
  * since the choice moves to the next suffix.
  */
 export async function acceptPlatformSubject(
@@ -136,14 +136,12 @@ export async function acceptPlatformSubject(
         email: row.email,
         groups: invite.groups,
         developer: invite.developer,
-        support: row.support === 1,
         personal: invite.personal,
         platformAdmin: invite.platformAdmin,
         orgs,
         grantedBy: grantedBy ?? '',
         memberIds: invite.groups.map(() => ctx.ids.id()),
         grantId: ctx.ids.id(),
-        supportGrantId: ctx.ids.id(),
         personalGrantId: ctx.ids.id(),
         adminGrantId,
         now: ctx.clock.now(),

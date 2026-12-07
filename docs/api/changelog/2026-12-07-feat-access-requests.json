@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-07",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/platform/access-requests/{id} new operation",
+      "class": "additive",
+      "operationId": "platform-access-requests.deletePlatformAccessRequestsById",
+      "op": "DELETE /api/v1/platform/access-requests/{id}",
+      "change": "new operation",
+      "note": "Platform admins delete a request to join PassBook in any state."
+    },
+    {
+      "key": "GET /api/v1/platform/access-requests new operation",
+      "class": "additive",
+      "operationId": "platform-access-requests.getPlatformAccessRequests",
+      "op": "GET /api/v1/platform/access-requests",
+      "change": "new operation",
+      "note": "Platform admins list requests to join PassBook by state."
+    },
+    {
+      "key": "GET /api/v1/platform/access-requests/{id} new operation",
+      "class": "additive",
+      "operationId": "platform-access-requests.getPlatformAccessRequestsById",
+      "op": "GET /api/v1/platform/access-requests/{id}",
+      "change": "new operation",
+      "note": "Platform admins read one request to join PassBook."
+    },
+    {
+      "key": "POST /api/v1/platform/access-requests/{id}/decline new operation",
+      "class": "additive",
+      "operationId": "platform-access-requests.postPlatformAccessRequestsByIdDecline",
+      "op": "POST /api/v1/platform/access-requests/{id}/decline",
+      "change": "new operation",
+      "note": "Platform admins decline a request, with an optional notice mail."
+    },
+    {
+      "key": "POST /api/v1/platform/access-requests/{id}/reopen new operation",
+      "class": "additive",
+      "operationId": "platform-access-requests.postPlatformAccessRequestsByIdReopen",
+      "op": "POST /api/v1/platform/access-requests/{id}/reopen",
+      "change": "new operation",
+      "note": "Platform admins reopen a declined request."
+    },
+    {
+      "key": "POST /api/v1/platform/invitations body.accessRequestId: optional input field added",
+      "class": "additive",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "body.accessRequestId: optional input field added",
+      "note": "A platform invitation may link the request it answers with accessRequestId."
+    }
+  ]
+}

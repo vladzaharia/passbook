@@ -27,6 +27,7 @@ import { requireOfflineQueue } from './offline-policy.ts';
 import { sealOpener } from './offline-seal.ts';
 import { bare, unknownOutcome } from './outcome.ts';
 import { markScanOffline } from './repo-act-claim.ts';
+import { codesChangedAfter, codesChangedAt } from './repo-batch-codes.ts';
 import { contactFloorOf } from './repo-device.ts';
 import { offlineReadOf, recordOfflineRead, rosterAtOf, sessionChanges } from './repo-roster.ts';
 import { scanByKey } from './repo-scans.ts';
@@ -122,9 +123,10 @@ export async function syncBatch(
     .map((item, index) => ({ item, index }))
     .sort((a, b) => a.item.clientTs - b.item.clientTs || a.index - b.index);
   const results: Result[] = [];
-  const openSealed = sealOpener(ctx, actor);
+  const openSealed = sealOpener(ctx, actor, 'scan');
   const sessionId = scopeSessionId(actor);
   const changes = sessionId ? await sessionChanges(ctx.env.DB, sessionId) : [];
+  const codesAt = await codesChangedAt(ctx.env.DB, actor);
   // Both are kept by the server, none by the device: the last list it served, and the last contact (any
   // request but an upload) before this one, as read at the start of the request, or the contact before a
   // silence while the reconnect grace lasts (`contactFloorOf`). An upload, however many
@@ -242,6 +244,12 @@ export async function syncBatch(
     )
       outcome = endedOutcome(item.clientTs);
     else {
+      // Judged by the set in force now (fail closed); a set changed since the read is recorded.
+      if (codesChangedAfter(codesAt, item.clientTs))
+        ctx.log.info('scan.batch.codes_changed', {
+          orgId: actor.orgId,
+          code: 'CODES_CHANGED_AFTER_READ',
+        });
       // The daily gate is the day the door read the code, not the day it synced.
       const done = await act(
         ctx,

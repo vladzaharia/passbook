@@ -18,6 +18,7 @@ import { scanActorOf } from './guard.ts';
 import { retryOnStaleGuard } from './guard-retry.ts';
 import { liveReadyId, publishScan } from './live.ts';
 import { withParentHint } from './occupancy/parent-hint.ts';
+import { ActLevelQuerySchema, outcomeCustomer } from './outcome-customer.ts';
 import { assertPickAllowed } from './pick-lookup.ts';
 import { forcedLiveCodeRefusal, livecodeCaseOf, withLiveCodeFact } from './practice-livecode.ts';
 import { resolveOutcome } from './resolve-outcome.ts';
@@ -158,6 +159,7 @@ register(
     method: 'post',
     path: '/actions',
     summary: 'Scan and act',
+    query: ActLevelQuerySchema,
     body: ScanActRequestSchema,
     response: ScanOutcomeSchema,
   },
@@ -191,12 +193,30 @@ register(
         );
       // The door asks which bundle only for a pass that is in one (read with the pass, no extra trip).
       const shown = evaluatedSnapshot?.inBundle ? { ...outcome, inBundle: true } : outcome;
-      return c.json(
-        withLiveCodeFact(
-          lc,
-          await withParentHint(ctx.env.DB, actor.orgId, personAct(c, req, shown)),
-        ),
+      const answer = withLiveCodeFact(
+        lc,
+        await withParentHint(ctx.env.DB, actor.orgId, personAct(c, req, shown)),
       );
+      // A staff device with an active customer display draws it from this body (no extra read). The
+      // scan is committed: a render that throws is logged and the answer goes out without it.
+      let customer: Awaited<ReturnType<typeof outcomeCustomer>>;
+      try {
+        customer = await outcomeCustomer(
+          ctx,
+          actor,
+          answer,
+          liveMethod(input) !== 'manual' || 'code' in input,
+          c.req.valid('query').level,
+          evaluatedSnapshot,
+        );
+      } catch (error) {
+        ctx.log.error('scan.act_customer_failed', {
+          orgId: actor.orgId,
+          code: 'SCAN_ACT_CUSTOMER_FAILED',
+          error,
+        });
+      }
+      return c.json(customer ? { ...answer, customer } : answer);
     }),
 );
 

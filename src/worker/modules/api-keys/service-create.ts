@@ -23,6 +23,7 @@ import {
   assertAuditScope,
   assertLiveOnlyScopes,
   assertNoConnectionScope,
+  assertNoPersonalMoneyScopes,
   assertTestOnlyScopes,
   invalid,
 } from './scope-modes.ts';
@@ -257,6 +258,7 @@ export async function createApiKey(
   assertTestOnlyScopes(input.scopes, mode);
   assertNoConnectionScope(held);
   assertLiveOnlyScopes(held, mode);
+  assertNoPersonalMoneyScopes(held, kind);
   await assertAuditScope(ctx.env.DB, orgId, held, mode);
   assertCredentialKey(held, kind, mode, input.expiresAt, now);
   assertOrgBoundScopes(held, kind);
