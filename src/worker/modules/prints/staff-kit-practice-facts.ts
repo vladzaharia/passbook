@@ -62,11 +62,11 @@ export function factsOfSettings(raw: string): Partial<PracticeFacts> {
     parsed = null;
   }
   if (!parsed) return {};
-  const level = parsed.tags?.level;
+  const codes = parsed.checkIn?.acceptedCodes ?? [];
   return {
     pin: parsed.staffSignIn,
-    trueTag: level === 'secure',
-    basicTag: level === 'basic' || level === 'secure',
+    trueTag: codes.includes('secure-nfc'),
+    basicTag: codes.includes('basic-nfc') || codes.includes('secure-nfc'),
     monitor: parsed.monitorAudience !== undefined,
     capacity: parsed.hardLimit === true,
   };
