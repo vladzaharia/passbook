@@ -18,24 +18,18 @@ func main() {
 
 	var body passbook.TerminalIdentifyBody
 	if err := json.Unmarshal([]byte(`{
-  "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+  "idempotencyKey": "0193a1b2-7c00-7000-8000-000000000f03",
   "input": {
-    "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+    "code": "PB-4F7K-92QX",
     "method": "camera"
   },
-  "clientTs": 1795570500000,
-  "dayStart": 1795507200000,
-  "scope": {
-    "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
-    "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
-    "timeZone": "America/Los_Angeles"
-  },
-  "via": "scan"
+  "via": "scan",
+  "clientTs": 1764000000000
 }`), &body); err != nil {
 		panic(err)
 	}
 
-	result, err := pb.Terminal.Identify(ctx, &body)
+	result, err := pb.Terminal.Identify(ctx, &body, passbook.WithHeader("x-passbook-device", "door-1"))
 	if err != nil {
 		panic(err)
 	}
