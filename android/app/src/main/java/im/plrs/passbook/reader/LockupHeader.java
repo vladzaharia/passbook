@@ -6,7 +6,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** The PassBook | SCANNER stacked lockup above a dialog title; the drawable swaps with the night qualifier. */
+/** The PassBook / SCANNER left-aligned stacked lockup above a dialog title; the drawable swaps with the night qualifier. */
 final class LockupHeader {
     private LockupHeader() {}
 
@@ -17,10 +17,10 @@ final class LockupHeader {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(pad, pad, pad, (int) (8 * density));
         ImageView lockup = new ImageView(activity);
-        lockup.setImageResource(R.drawable.lockup_scanner_stack);
+        lockup.setImageResource(R.drawable.lockup_scanner_left);
         lockup.setAdjustViewBounds(true);
         lockup.setContentDescription("PassBook Scanner");
-        lockup.setLayoutParams(new LinearLayout.LayoutParams((int) (112 * density), (int) (127 * density)));
+        lockup.setLayoutParams(new LinearLayout.LayoutParams((int) (143.75f * density), (int) (49.4f * density)));
         box.addView(lockup);
         TextView heading = new TextView(activity);
         heading.setText(title);
