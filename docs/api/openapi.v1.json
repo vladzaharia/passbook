@@ -166646,7 +166646,7 @@
     },
     "/api/v1/me/passes/{id}/code": {
       "get": {
-        "summary": "The live code of one of my passes",
+        "summary": "The LiveCode of one of my passes",
         "tags": [
           "me"
         ],
@@ -316668,7 +316668,7 @@
     },
     "/p/{token}/code": {
       "get": {
-        "summary": "The live code of this pass",
+        "summary": "The LiveCode of this pass",
         "tags": [
           "public"
         ],
@@ -317617,7 +317617,7 @@
     },
     "/b/{token}/{passId}/code": {
       "get": {
-        "summary": "The live code of one pass of the bundle",
+        "summary": "The LiveCode of one pass of the bundle",
         "tags": [
           "public"
         ],
