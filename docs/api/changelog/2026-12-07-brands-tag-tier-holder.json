@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-07",
+  "changes": [
+    {
+      "key": "GET /api/v1/me/passes 200.items[].tags[].tier: field added",
+      "class": "additive",
+      "operationId": "me.getMePasses",
+      "op": "GET /api/v1/me/passes",
+      "change": "200.items[].tags[].tier: field added",
+      "note": "Tag carries tier: basic or secure (TrueTag); shown on the holder's tag row."
+    },
+    {
+      "key": "GET /api/v1/me/passes/{id} 200.tags[].tier: field added",
+      "class": "additive",
+      "operationId": "me.getMePassesById",
+      "op": "GET /api/v1/me/passes/{id}",
+      "change": "200.tags[].tier: field added",
+      "note": "Tag carries tier: basic or secure (TrueTag); shown on the holder's tag row."
+    }
+  ]
+}

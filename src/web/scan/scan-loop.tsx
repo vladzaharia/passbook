@@ -1,25 +1,30 @@
 import { useState } from 'react';
 import type { ScanSession } from '../../shared/contracts/scan-session.ts';
-import { SCAN_COPY } from '../../shared/copy/scan.ts';
 import { PHONE, useMediaQuery } from '../lib/media.ts';
 import { getMode } from '../lib/mode.ts';
-import { Buddy } from '../ui/art/buddy.tsx';
 import type { ScanApi } from './api/scan-api.ts';
 import { ScanAppView } from './app.tsx';
 import { useTagUi } from './assign/use-tag-ui.tsx';
-import { feelOf } from './help/requester.ts';
+import { CallManagerHost } from './help/call-manager-host.tsx';
 import { useHoldHelp } from './help/use-hold-help.ts';
+import { LoopActions } from './loop-actions.tsx';
+import { LoopBuddy } from './loop-buddy.tsx';
+import { capsuleOf } from './loop-capsule.ts';
 import { loopCard } from './loop-card.tsx';
+import { LoopChips } from './loop-chips.tsx';
 import { useEscapeKey, useLoopFlags, useOverlayReset, useSessionRefetch } from './loop-flags.ts';
 import { useLoopLayers } from './loop-layers.ts';
 import { LoopMenu } from './loop-menu.tsx';
-import { capsuleStateOf, loopScreen, tagExtraActions, tintDismisses } from './loop-screen.tsx';
-import { nextChecking } from './machine/derive.ts';
+import { LoopOverlays } from './loop-overlays.tsx';
+import { loopScreen, tintDismisses } from './loop-screen.tsx';
+import { stripActions } from './loop-strip.ts';
 import type { ScanOutcome } from './machine/types.ts';
 import { useScanMachine } from './machine/use-scan-machine.ts';
+import { useHub } from './operator/floor/use-hub.ts';
 import { LazyOperatorPanel, LazyOperatorWorkspace } from './operator/lazy-operator-panel.tsx';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
+import { useScanThermal } from './platform/use-scan-thermal.ts';
 import { useVerdictHaptic } from './platform/use-verdict-haptic.ts';
 import { canPractise } from './practice/live-guard.ts';
 import { DeskPracticeProvider } from './practice-ui/desk-signal.tsx';
@@ -27,19 +32,18 @@ import { deskOf, resultOf, useApprovedBy } from './result/desk.ts';
 import type { PassInspection } from './result/pass-inspector.tsx';
 import { useHoldBadge } from './result/use-hold-badge.ts';
 import { CameraLayer } from './ui/camera-layer.tsx';
-import { CheckingHandoff } from './ui/checking/checking-handoff.tsx';
-import { NextChip, SyncChip, syncChipOf, TestChip } from './ui/chips.tsx';
-import { DoorDock } from './ui/door-dock.tsx';
+import { TestChip } from './ui/chips.tsx';
 import type { Announcement } from './ui/live-announcer.tsx';
+import { LoopBarExtras } from './ui/loop-bar-extras.tsx';
 import { modeLabel } from './ui/mode-label.ts';
 import type { CameraChoice } from './ui/scan-menu.tsx';
-import { ScanOverlays, type ScanPanel } from './ui/scan-overlays.tsx';
+import type { ScanPanel } from './ui/scan-overlays.tsx';
 import { setSessionZone } from './ui/session-time.ts';
-import { StepUpPill } from './ui/step-up-pill.tsx';
 import { dockStrip, stripOf } from './ui/strip-of.ts';
 import { useAccessUi } from './ui/use-access-ui.tsx';
 import { BarControlsHost, useBarState } from './ui/use-bar-controls.tsx';
 import { useOfflineSince } from './ui/use-offline-since.ts';
+import { useLookUi } from './use-look-ui.tsx';
 import './buddy/beats.css';
 
 export function ScanLoop({
@@ -68,7 +72,6 @@ export function ScanLoop({
   const [pass, setPass] = useState<PassInspection | null>(null);
   const [cameraError, setCameraError] = useState('');
   const [shiftStart, setShiftStart] = useState(Date.now);
-  const sync = syncChipOf(s, now);
   const offlineSince = useOfflineSince(s.online);
   const showPanel = (value: typeof panel) => {
     setPanel(value);
@@ -91,7 +94,8 @@ export function ScanLoop({
   const last = s.recent[0];
   const approving = handheld && l.s === 'applying' ? (l.retry ?? null) : null;
   const result: ScanOutcome | null = resultOf(l, counts) ?? approving;
-  const asking = useHoldHelp(s, session, api, dispatch);
+  const hub = useHub(s.online && s.started);
+  const { asking, help } = useHoldHelp(s, session, api, dispatch, hub);
   const badge = useHoldBadge(s, session, api, runtime.claims, dispatch);
   const zone = scanner?.timeZone ?? session.event?.timeZone;
   const held = deskOf(l, session, dispatch, asking, badge, zone);
@@ -111,17 +115,11 @@ export function ScanLoop({
     setSheet(next);
   };
   const access = useAccessUi({
-    runtime,
-    session,
-    api,
-    counts,
-    online: s.online,
-    overlay: s.overlay,
-    dispatch,
-    handheld,
-    scopeDirection: s.scope.direction,
-    hosts: !workspace,
+    ...{ runtime, session, api, counts, dispatch, handheld, hosts: !workspace },
+    ...{ online: s.online, overlay: s.overlay, scopeDirection: s.scope.direction },
   });
+  const lk = useLookUi({ s, dispatch, runtime, api, session, result, search: () => open(true) });
+  const thermal = useScanThermal(runtime, dispatch, open);
   const tags = useTagUi({ runtime, session, api, state: s, result, open, dispatch });
   const bar = useBarState({ runtime, session, badge, camera: s.camera, reader: tags.reader });
   const { practice, acc } = useLoopLayers({
@@ -152,20 +150,27 @@ export function ScanLoop({
     m: machine,
     ...{ session, api, runtime, result, handheld, desk, approvedBy, leave },
     tagCard: tags.card,
+    lookCard: lk.card,
     setPass,
   });
   const testChip = <TestChip mode={scanner?.mode ?? getMode()} />;
   const chipsNode = (
-    <>
-      <CheckingHandoff active={l.s === 'checking'} />
-      {nextChecking(s) ? <NextChip /> : null}
-      {sync ? <SyncChip state={sync} /> : null}
+    <LoopChips
+      {...{ s, now }}
+      checking={l.s === 'checking'}
+      staff={session.staff}
+      after={practice.chip}
+    >
       {access.chips}
       {tags.chip}
-      <StepUpPill staff={session.staff} />
-      {practice.chip}
-    </>
+    </LoopChips>
   );
+  const on = stripActions({
+    last,
+    tag: tags,
+    ...{ dispatch, setPass, runtime, setShiftStart, showPanel },
+  });
+  const { openRecent, undo } = on;
   const screen = loopScreen(session, s.started || auto);
   const screenOf =
     screen.s === 'start' ? { ...screen, extra: practice.startExtra, ...acc.start } : screen;
@@ -178,108 +183,86 @@ export function ScanLoop({
         operatorPane ? <LazyOperatorPanel api={api} runtime={runtime} session={session} /> : null
       }
       screen={screenOf}
-      capsule={{
-        logoUrl,
-        orgName: scanner?.orgName ?? session.admin?.orgs[0]?.name ?? '',
-        name: scanner?.name ?? 'Scan as admin',
-        staff: session.staff?.name,
-        mode: modeLabel(session),
-        ...(handheld && access.direction && !access.direction.onCycle
-          ? { direction: SCAN_COPY.direction[access.direction.value] }
-          : {}),
-        state: capsuleStateOf(s.online, l.s, s.started || auto),
-        menu,
-        onTitle: () => showPanel('shift'),
+      capsule={capsuleOf({
+        ...{ session, logoUrl, menu, s, auto },
+        direction: handheld ? access.direction : null,
         chips: (
           <>
             {testChip}
             {chipsNode}
           </>
         ),
-      }}
+        onTitle: () => showPanel('shift'),
+      })}
       camera={
         operator && !duoLayout ? null : (
-          <CameraLayer
-            videoRef={videoRef}
-            status={s.camera}
-            checking={l.s === 'checking' || l.s === 'applying'}
-            result={Boolean(result) || l.s === 'paused' || Boolean(s.block) || tags.dim}
-            stage={{
-              controls: bar.controls,
-              nfcOn: bar.nfcOn,
-              recent: stripOf(last, false, now),
-              onAction: bar.onCamera,
-              desk: operator,
-            }}
-            out={handheld && access.direction?.value === 'out'}
-          />
+          <>
+            <CameraLayer
+              videoRef={videoRef}
+              status={s.camera}
+              checking={l.s === 'checking' || l.s === 'applying'}
+              result={Boolean(result) || l.s === 'paused' || Boolean(s.block) || tags.dim}
+              stage={{
+                controls: bar.controls,
+                nfcOn: bar.nfcOn,
+                recent: stripOf(last, false, now),
+                onAction: bar.onCamera,
+                desk: operator,
+              }}
+              out={handheld && access.direction?.value === 'out'}
+            />
+            {lk.stage}
+          </>
         )
       }
+      modeToggle={lk.modeToggle}
       card={cardNode}
       tint={tags.tint ?? view.tint}
       tintKey={result?.requestId}
       look={{ sun: s.prefs.sunlight, leftHand: s.prefs.leftHand }}
+      thermal={thermal}
       {...(tintDismisses(handheld, result, Boolean(s.overlay || tags.card))
         ? { onRetract: () => dispatch({ type: 'dismiss' }) }
         : {})}
-      buddy={
-        <Buddy
-          key={view.buddy.key}
-          scene="scan"
-          size="xl-scan"
-          mood={
-            (asking && feelOf(asking.stage)) ||
-            (view.buddy.mood === 'neutral' ? 'flat' : view.buddy.mood)
-          }
-          pose={tags.pose ?? view.buddy.pose}
-          {...(tags.prop ? { prop: tags.prop } : {})}
-          beat={view.buddy.beat ?? undefined}
-          card={view.buddy.card}
-          immediate
+      buddy={<LoopBuddy view={view} asking={asking} tags={tags} />}
+      actions={
+        <LoopActions
+          coach={practice.coach}
+          tagRow={tags.dock}
+          look={lk.actions}
+          onNote={lk.onVerdictNote}
+          outcome={result}
+          handheld={handheld}
+          direction={access.direction}
+          approval={handheld ? desk : undefined}
+          approving={approving !== null}
+          tags={tags}
+          onUndo={lastUndo ? undo : undefined}
+          onRecent={openRecent}
         />
       }
-      dockRow={
-        <>
-          {practice.coach}
-          {tags.dock ?? (
-            <DoorDock
-              outcome={result}
-              runtime={runtime}
-              open={open}
-              onError={setCameraError}
-              inside={access.inside}
-              tags={tags}
-              approval={handheld ? desk : undefined}
-              approving={approving !== null}
-              handheld={handheld}
-              direction={access.direction}
-              accepted={acc.button}
-            />
-          )}
-        </>
-      }
       controls={<BarControlsHost bar={bar} onType={() => open(true)} />}
+      extras={
+        <LoopBarExtras
+          runtime={runtime}
+          onError={setCameraError}
+          inside={access.inside}
+          handheld={handheld}
+          direction={access.direction}
+          accepted={acc.button}
+        />
+      }
+      callManager={
+        handheld && !workspace ? (
+          <CallManagerHost help={help} session={session} online={s.online && s.started} />
+        ) : null
+      }
       strip={
         tags.strip ??
         dockStrip(s, last, Boolean(lastUndo), now, handheld ? { since: offlineSince } : undefined)
       }
       announcement={announcement}
-      on={{
-        start: () => {
-          setShiftStart(Date.now());
-          runtime.start();
-        },
-        openRecent: () => {
-          const o = last?.outcome ?? null;
-          setPass({ outcome: o, card: o?.card ?? null, tab: o ? 'pass' : 'recent' });
-          dispatch({ type: 'overlay', open: 'recent' });
-        },
-        viewQueue: () => showPanel('queue'),
-        undo: () => {
-          if (tags.strip && tags.onUndo) tags.onUndo();
-          else if (last?.scanId) dispatch({ type: 'undo', scanId: last.scanId });
-        },
-      }}
+      on={on}
     />
   );
   return (
@@ -302,24 +285,10 @@ export function ScanLoop({
       {practice.layer}
       {acc.layer}
       {tags.layer}
-      <ScanOverlays
-        allowPeople={scanner?.settings.lookup ?? true}
-        onPass={tags.lookupPass}
-        sessionTotals={session.staff?.role === 'manager' && Boolean(session.workspace)}
-        orgId={session.principal === 'admin' ? session.admin?.orgs[0]?.id : undefined}
-        timeZone={session.event?.timeZone}
-        where={scanner?.name ?? ''}
-        extraActions={tagExtraActions(tags.addTag)}
-        eventNote={session.event?.note}
-        reentry={session.event?.reentry ?? false}
-        {...{ sheet, panel, pass, api, runtime, open, showPanel }}
-        closePass={() => {
-          setPass(null);
-          dispatch({ type: 'overlay', open: null });
-        }}
-        shiftStart={shiftStart}
-        cameraError={cameraError}
-        clearError={() => setCameraError('')}
+      {lk.layer}
+      <LoopOverlays
+        {...{ session, look: lk.look, tags, sheet, panel, pass, api, runtime, open, showPanel }}
+        {...{ shiftStart, cameraError, setPass, dispatch, setCameraError }}
       />
     </DeskPracticeProvider>
   );

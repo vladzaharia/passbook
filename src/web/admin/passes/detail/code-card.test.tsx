@@ -79,8 +79,8 @@ describe('Code card', () => {
     expect(screen.getByText('every 30 min · works up to 90 min')).toBeInTheDocument();
     expect(screen.queryByText('Samsung')).toBeNull();
     expect(screen.getAllByRole('img', { name: 'LiveCode' })).toHaveLength(2);
-    await waitFor(() => expect(screen.getByText('Card')).toBeInTheDocument());
-    const print = screen.getByText('Card').parentElement;
+    await waitFor(() => expect(screen.getByText('PassPrint')).toBeInTheDocument());
+    const print = screen.getByText('PassPrint').parentElement;
     if (!print) throw new Error('no print row');
     expect(within(print).getByTestId('cred-printed')).toHaveTextContent('Printed');
     expect(within(print).getByTestId('cred-static')).toHaveTextContent('Static');

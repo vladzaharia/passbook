@@ -4,10 +4,12 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { OrgCapability, OrgMembership } from '@/shared/contracts/org-membership.ts';
+import { ROLE_GRANTS } from '../../worker/platform/org-role-grants.ts';
 import { ApiError } from './errors.ts';
 import {
   canAccessAdminPath,
   isAdminPath,
+  isBillingOnly,
   isKnownPortalPath,
   isPublicPath,
   requireAdminConsole,
@@ -377,6 +379,58 @@ describe('memberships authority', () => {
   });
 });
 
+describe('Billing-only member', () => {
+  const o = (rest = '') => `/admin/o/org-a${rest}`;
+  const withRole = (role: keyof typeof ROLE_GRANTS) =>
+    membershipFixture('org-a', { roles: [role], capabilities: [...ROLE_GRANTS[role]] });
+  const billing = withRole('billing');
+
+  it('is pinned to the Billing role grants, and no other role matches', () => {
+    expect(ROLE_GRANTS.billing).toEqual(['org:read', 'billing:read', 'billing:manage']);
+    expect(isBillingOnly(billing)).toBe(true);
+    for (const role of Object.keys(ROLE_GRANTS) as (keyof typeof ROLE_GRANTS)[]) {
+      if (role !== 'billing') expect(isBillingOnly(withRole(role)), role).toBe(false);
+    }
+    expect(isBillingOnly(undefined)).toBe(false);
+    expect(isBillingOnly({ ...billing, revokedAt: 1 })).toBe(false);
+  });
+
+  it('reaches Plan and nothing else by direct URL', () => {
+    expect(canAccessAdminPath(o('/plan'), false, billing)).toBe(true);
+    expect(canAccessAdminPath(o('/plan/'), false, billing)).toBe(true);
+    for (const rest of [
+      '',
+      '/settings',
+      '/retention',
+      '/privacy',
+      '/privacy/x',
+      '/brand',
+      '/rehearsal',
+    ]) {
+      expect(canAccessAdminPath(o(rest), false, billing), rest).toBe(false);
+    }
+    expect(canAccessAdminPath('/admin/account', false, billing)).toBe(true);
+  });
+
+  it('keeps every other role on its pages', () => {
+    const roles = ['org_admin', 'manager', 'read_only', 'pass_operator'] as const;
+    for (const role of roles) {
+      const m = withRole(role);
+      for (const rest of ['/plan', '/settings', '/retention', '/privacy', '/brand']) {
+        expect(canAccessAdminPath(o(rest), false, m), `${role} ${rest}`).toBe(true);
+      }
+    }
+    const viewerBilling = membershipFixture('org-a', {
+      capabilities: [...ROLE_GRANTS.read_only, ...ROLE_GRANTS.billing],
+    });
+    expect(isBillingOnly(viewerBilling)).toBe(false);
+    for (const rest of ['', '/plan', '/settings', '/brand']) {
+      expect(canAccessAdminPath(o(rest), false, viewerBilling), rest).toBe(true);
+    }
+    expect(canAccessAdminPath('/admin/platform/orgs', true)).toBe(true);
+  });
+});
+
 describe('canAccessAdminPath', () => {
   const member = membershipFixture('org-a');
   const reader = membershipFixture('org-a', {
@@ -397,7 +451,7 @@ describe('canAccessAdminPath', () => {
       expect(canAccessAdminPath(path, true), path).toBe(true);
       expect(canAccessAdminPath(path, false, member), path).toBe(false);
     }
-    for (const rest of ['/wallet-accounts/i1', '/api-keys', '/settings']) {
+    for (const rest of ['/wallet-accounts/i1', '/api-keys', '/settings', '/rehearsal']) {
       expect(canAccessAdminPath(`/admin/platform${rest}`, true)).toBe(true);
     }
     expect(canAccessAdminPath('/admin/account', false)).toBe(true);
@@ -440,6 +494,7 @@ describe('canAccessAdminPath', () => {
     ['/connections', 'integrations:read'],
     ['/connections/c1', 'integrations:read'],
     ['/connections/new', 'integrations:manage'],
+    ['/rehearsal', 'org:read'],
     ['/scanning', 'scanning:read'],
     ['/scanning/events/e1', 'scanning:read'],
   ] as const)('requires the membership capability for %s', (rest, capability) => {

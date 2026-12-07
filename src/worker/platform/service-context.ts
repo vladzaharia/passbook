@@ -27,6 +27,12 @@ export interface ServiceContext {
   via?: 'try' | 'cli';
   /** The request's session was made by the native app: services refuse what an app session may not do. */
   client?: 'app';
+  /**
+   * The request's session is fenced to one org (org sign-on): `getOrgAccess` and its callers see that org alone.
+   * A request context reads it live from the request, so one built before the session resolved still carries it.
+   * Job and detached contexts hold no session: they are unscoped by construction.
+   */
+  scope?: { orgId: string; check: { done: boolean } } | undefined;
   /** A cron invocation's D1 queries so far (D1 allows 1,000); only the daily cron sets it. */
   queries?: () => number;
   waitUntil(promise: Promise<unknown>): void;
@@ -50,6 +56,9 @@ export function serviceContext(c: Context<AppBindings>): ServiceContext {
     ...(c.var.auth?.kind === 'session' && c.var.auth.client === 'app'
       ? { client: 'app' as const }
       : {}),
+    get scope() {
+      return c.var.orgScope;
+    },
     waitUntil: (promise) => {
       const reported = reportFailure(promise, c.var.log);
       try {

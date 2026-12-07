@@ -2,6 +2,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { TEST_NOW } from '../../../../test/helpers/index.ts';
 import { run } from '../../platform/db.ts';
 import { pairKiosk } from '../kiosk/lookup-test-fixtures.ts';
+import { scanCodeDigest } from '../passes/scan-code-at-rest.ts';
 import { quadCodeOfPass } from '../quad-codes/service.ts';
 import { kit, setupActionFixture } from './act-test-fixtures.ts';
 import {
@@ -38,7 +39,7 @@ async function quadOf(passId: string) {
     id: passId,
     orgId: kit.org.id,
     mode: 'live',
-    scanCode: await kit.codeOf(passId),
+    scanCodeDigest: await scanCodeDigest(await kit.codeOf(passId)),
   });
   if (!text) throw new Error('no quad');
   return text;

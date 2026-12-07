@@ -1,4 +1,5 @@
 import type { TAG_ERROR_CODES } from '../contracts/nfc-tags.ts';
+import { ACCEPTED_CODES_REFUSAL } from './accepted-codes.ts';
 
 /** Admin and portal words for NFC tags, shared with SSR and email. `{name}` marks a value. */
 export const TAG_COPY = {
@@ -12,6 +13,7 @@ export const TAG_COPY = {
   assignShort: { scanner: 'Scanner', type: 'Type ID', spare: 'Spare' },
   empty: 'No tags',
   kind: { secure: 'TrueTag', basic: 'Basic', lost: 'Lost', lent: 'Lent', spare: 'Spare' },
+  tier: { basic: 'Basic tag', secure: 'TrueTag' },
   basicTip: 'Can be copied. Fine for low-risk doors.',
   meta: '•• {hint} · Assigned {date} by {staff} with {scanner}',
   used: 'Last used {when} · {place}',
@@ -208,6 +210,7 @@ export const TAG_COPY = {
 export const TAG_ERROR_COPY: Record<(typeof TAG_ERROR_CODES)[number], string> = {
   TAG_LOST: 'This tag was reported lost.',
   TAG_SECURE_REQUIRED: 'This site takes TrueTags only.',
+  TAG_NOT_ACCEPTED: ACCEPTED_CODES_REFUSAL.tagNotTaken,
   TAG_CHECK_FAILED: 'The tag failed its check. Use another tag.',
   TAG_ALREADY_ASSIGNED: 'The tag is already on this pass.',
   TAG_REQUEST_BUSY: 'That scanner is busy with another tag request.',

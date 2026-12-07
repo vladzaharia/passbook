@@ -36,16 +36,8 @@ const authorityText = (name: string) =>
 export const EVENT_PINNED_KEY = authorityText('pinnedTemplateVersion');
 export const EVENT_ACTIVE_KEY = authorityText('activeTemplateVersion');
 
-export const HISTORY_FLAG_COLUMNS = `${flag(scanPasslessCandidateSql('s'))} AS passless_candidate,
-    ${flag(scanRetentionCandidateSql('s'))} AS retention_candidate,
-    ${flag('l.id IS NOT NULL')} AS has_ledger,
-    ${flag('recorded.version IS NOT NULL')} AS has_recorded,
-    ${flag('rtv.version IS NOT NULL')} AS has_recorded_template,
-    CASE WHEN json_valid(l.data) THEN json_extract(l.data,'$.authority.releaseClass') END AS release_class,
-    ${flag(`l.id IS NOT NULL AND (${scanCurrentCredentialLineageSql('p', 'l')})`)} AS lineage_ok,
-    ${flag(`l.id IS NOT NULL AND (${recordedScanProvenanceSql(provenance)})`)} AS approved_proof,
-    ${flag(`l.id IS NOT NULL AND (${legacyScanProvenanceSql(provenance)})`)} AS legacy_proof,
-    ${flag(`p.id IS NOT NULL AND t.id IS NOT NULL AND t.status != 'deleted'
+/** The pass-currency flags, with no ledger terms; one `?` binds now. Shared with the identify read. */
+export const PASS_CURRENCY_FLAG_COLUMNS = `${flag(`p.id IS NOT NULL AND t.id IS NOT NULL AND t.status != 'deleted'
       AND p.deleted_at IS NULL AND p.removed_at IS NULL AND p.status = 'active'
       AND p.test_data_quarantined = 0`)} AS pass_ok,
     ${flag(`cpv.version IS NOT NULL
@@ -57,7 +49,18 @@ export const HISTORY_FLAG_COLUMNS = `${flag(scanPasslessCandidateSql('s'))} AS p
         WHEN p.release_id IS NULL THEN 1 ELSE 0 END`)} AS policy_extra_ok,
     ${flag(`o.status = 'active' AND (p.connection_id IS NULL OR conn.id IS NOT NULL)
       AND (ar.id IS NOT NULL OR (cpv.version IS NOT NULL AND p.release_id IS NULL))`)} AS projection_extra_ok,
-    ${flag(walletSnapshotPredicateSql({ nowSql: '?' }))} AS wallet_ok,
+    ${flag(walletSnapshotPredicateSql({ nowSql: '?' }))} AS wallet_ok`;
+
+export const HISTORY_FLAG_COLUMNS = `${flag(scanPasslessCandidateSql('s'))} AS passless_candidate,
+    ${flag(scanRetentionCandidateSql('s'))} AS retention_candidate,
+    ${flag('l.id IS NOT NULL')} AS has_ledger,
+    ${flag('recorded.version IS NOT NULL')} AS has_recorded,
+    ${flag('rtv.version IS NOT NULL')} AS has_recorded_template,
+    CASE WHEN json_valid(l.data) THEN json_extract(l.data,'$.authority.releaseClass') END AS release_class,
+    ${flag(`l.id IS NOT NULL AND (${scanCurrentCredentialLineageSql('p', 'l')})`)} AS lineage_ok,
+    ${flag(`l.id IS NOT NULL AND (${recordedScanProvenanceSql(provenance)})`)} AS approved_proof,
+    ${flag(`l.id IS NOT NULL AND (${legacyScanProvenanceSql(provenance)})`)} AS legacy_proof,
+    ${PASS_CURRENCY_FLAG_COLUMNS},
     ${flag(`EXISTS (SELECT 1 FROM pass_credential_transfers transfer
       WHERE transfer.pass_id = p.id AND transfer.state = 'pending')`)} AS transfer_pending`;
 

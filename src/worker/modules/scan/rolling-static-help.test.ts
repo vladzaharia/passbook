@@ -17,7 +17,7 @@ beforeAll(setupActionFixture);
 describe('a refused static code of a rolling pass names no pass', () => {
   it('the scan row keeps the pass; the help request and what the device is sent carry no pass id', async () => {
     const tpl = await ticketTemplate();
-    const s = await makeHelpSession({ staffRole: 'door', templateIds: [tpl] });
+    const s = await makeHelpSession({ staffRole: 'desk', templateIds: [tpl] });
     const pass = await kit.scanPass(tpl);
     await seedRolling(kit, pass);
     const refused = await out(await act(s.first.headers, codeOf(pass)));

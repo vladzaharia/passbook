@@ -1,4 +1,4 @@
-# iOS scanner
+# PassBook for iOS
 
 Native iPhone/iPad shell for the shared `/scan` web application. Camera decoding remains in the web scanner; native code supplies camera permission/lifecycle handling, HID wedge input reporting, an NDEF tag-read bridge, Duo posture geometry, and an optional camera-capture customer display.
 
@@ -31,8 +31,8 @@ One-time setup, by the Account Holder (team `48H7CLBV8Y`):
    `PASSBOOK_TESTFLIGHT_GROUP`, `PASSBOOK_BUILD_NUMBER_OFFSET` (default 1000) and `PASSBOOK_RELEASE_XCODE_BUILD`.
 5. Create an internal TestFlight group on the app record.
 
-Run **Actions, iOS TestFlight** from `main` with the marketing version (X.Y.Z). It runs `npm run check` and the E2E
-suite, then archives with cloud-managed signing, checks the archive, uploads, waits for processing, sets What to Test
+Run **Actions, iOS TestFlight** from `main` with the marketing version (X.Y.Z). It waits for a green `ci` run on the
+commit, then archives with cloud-managed signing, checks the archive, uploads, waits for processing, sets What to Test
 and adds the build to the group. The build number is the run number plus the offset (`.N` on re-runs); a re-run after
 a completed upload skips the upload. External testers need Beta App Review.
 
@@ -122,7 +122,7 @@ Install page: <https://vladzaharia.github.io/passbook/>.
 
 Tag `ios-vX.Y.Z` on main, or run **Actions, iOS AltStore** from main with the version. It archives with `CODE_SIGNING_ALLOWED=NO`, checks the archive, zips `Payload/PassBookScanner.app` and attaches the IPA to the `ios-vX.Y.Z` release. The `Apps feeds` workflow then adds it to the source.
 
-Install: open the install page on the iPhone, tap **Add source** for AltStore or SideStore, then **Free** on PassBook Scanner. AltStore or SideStore signs the IPA with your Apple ID.
+Install: open the install page on the iPhone, tap **Add source** for AltStore or SideStore, then **Free** on PassBook. AltStore or SideStore signs the IPA with your Apple ID.
 
 Free Apple ID limits:
 

@@ -36,6 +36,8 @@ export interface JobRow {
   endedAt: number | null;
   endedBy: 'creator' | 'device' | 'system' | null;
   errorCode: string | null;
+  /** A `key` job's page keyset; null for the other kinds. */
+  keysetId: string | null;
   scannerName: string;
 }
 
@@ -63,12 +65,14 @@ interface Raw {
   ended_at: number | null;
   ended_by: 'creator' | 'device' | 'system' | null;
   error_code: string | null;
+  keyset_id: string | null;
   scanner_name: string;
 }
 
 const SELECT = `SELECT j.id, j.org_id, j.mode, j.kind, j.state, j.scanner_id, j.created_by_type, j.created_by_id,
     j.created_by_name, j.creator_epoch, j.pass_id, j.tag_id, j.binding, j.lock, j.target_count, j.done_count,
-    j.take_over, j.created_at, j.shown_at, j.last_device_at, j.ended_at, j.ended_by, j.error_code, s.name AS scanner_name
+    j.take_over, j.created_at, j.shown_at, j.last_device_at, j.ended_at, j.ended_by, j.error_code, j.keyset_id,
+    s.name AS scanner_name
   FROM nfc_tag_jobs j JOIN scanners s ON s.id = j.scanner_id`;
 
 const toRow = (r: Raw): JobRow => ({
@@ -95,6 +99,7 @@ const toRow = (r: Raw): JobRow => ({
   endedAt: r.ended_at,
   endedBy: r.ended_by,
   errorCode: r.error_code,
+  keysetId: r.keyset_id,
   scannerName: r.scanner_name,
 });
 
@@ -165,6 +170,27 @@ export async function liveJobOf(
     [orgId, mode, scannerId],
   );
   return r ? toRow(r) : null;
+}
+
+/** The live job of each device, read once (D1 caps the parameters, so ids go in chunks of 50). */
+export async function liveJobsOf(
+  db: Db,
+  orgId: string,
+  mode: Mode,
+  scannerIds: readonly string[],
+): Promise<JobRow[]> {
+  const rows: JobRow[] = [];
+  for (let i = 0; i < scannerIds.length; i += 50) {
+    const ids = scannerIds.slice(i, i + 50);
+    const found = await all<Raw>(
+      db,
+      `${SELECT} WHERE j.org_id = ? AND j.mode = ? AND j.state IN ('pending', 'active')
+        AND j.scanner_id IN (${ids.map(() => '?').join(', ')})`,
+      [orgId, mode, ...ids],
+    );
+    rows.push(...found.map(toRow));
+  }
+  return rows;
 }
 
 /** When a live job lapses: 90 s unshown, then 120 s without the device, never past 15 min. */

@@ -153,6 +153,7 @@ export interface NewStaff {
   /** The MAC root the hash was made under. */
   pinMacVersion: number;
   cameraDefault?: ScanCameraSetting | null | undefined;
+  identify?: boolean | undefined;
   createdBy: string | null;
   now: number;
 }
@@ -179,6 +180,7 @@ export const addStaffInsert = (g: Grant, row: NewStaff): GrantedStatement =>
       'pin_mac_version',
       'pin_set_at',
       'camera_default',
+      'identify',
       'created_by',
       'created_at',
       'updated_at',
@@ -192,6 +194,7 @@ export const addStaffInsert = (g: Grant, row: NewStaff): GrantedStatement =>
       row.pinMacVersion,
       row.now,
       row.cameraDefault ?? null,
+      row.identify ? 1 : 0,
       row.createdBy,
       row.now,
       row.now,
@@ -207,6 +210,7 @@ export function addStaffUpdate(
     role?: ScanRole | undefined;
     disabled?: boolean | undefined;
     cameraDefault?: ScanCameraSetting | null | undefined;
+    identify?: boolean | undefined;
   },
   now: number,
 ): GrantedStatement {
@@ -214,6 +218,7 @@ export function addStaffUpdate(
   if (input.name !== undefined) set.name = input.name;
   if (input.role !== undefined) set.role = input.role;
   if (input.cameraDefault !== undefined) set.camera_default = input.cameraDefault;
+  if (input.identify !== undefined) set.identify = input.identify ? 1 : 0;
   if (input.disabled === true) {
     set.disabled_at = coalesceTo(now);
     // A revoked person holds no link: re-enabling must not collide with a link made since.
@@ -264,26 +269,29 @@ export interface StaffBase {
   pinResetRequired: boolean;
   disabledAt: number | null;
   cameraDefault?: ScanCameraSetting;
+  identify: boolean;
 }
 
-/** Stored camera defaults by staff id: the activity read is at SQLite's column limit, so this runs on the zones trip. */
-export async function readStaffCameras(
+/** Stored camera defaults and identify flags by staff id: the activity read is at SQLite's column limit, so this runs on the zones trip. */
+export async function readStaffFlags(
   db: Db,
   orgId: string,
-): Promise<Map<string, ScanCameraSetting>> {
+): Promise<Map<string, { cameraDefault: ScanCameraSetting | null; identify: boolean }>> {
   const { results } = await stmt(
     db,
-    'SELECT id, camera_default FROM scan_staff WHERE org_id = ? AND camera_default IS NOT NULL',
+    'SELECT id, camera_default, identify FROM scan_staff WHERE org_id = ? AND (camera_default IS NOT NULL OR identify = 1)',
     [orgId],
-  ).all<{ id: string; camera_default: ScanCameraSetting }>();
-  return new Map(results.map((r) => [r.id, r.camera_default]));
+  ).all<{ id: string; camera_default: ScanCameraSetting | null; identify: number }>();
+  return new Map(
+    results.map((r) => [r.id, { cameraDefault: r.camera_default, identify: !!r.identify }]),
+  );
 }
 
 /** The account itself, with no activity: what a mutation answers when the activity read is unavailable. */
 export async function getStaffBase(db: Db, orgId: string, id: string): Promise<StaffBase | null> {
   const r = await stmt(
     db,
-    'SELECT id, org_id, name, role, pin_set_at, pin_reset_required, disabled_at, camera_default FROM scan_staff WHERE id = ? AND org_id = ?',
+    'SELECT id, org_id, name, role, pin_set_at, pin_reset_required, disabled_at, camera_default, identify FROM scan_staff WHERE id = ? AND org_id = ?',
     [id, orgId],
   ).first<{
     id: string;
@@ -294,6 +302,7 @@ export async function getStaffBase(db: Db, orgId: string, id: string): Promise<S
     pin_reset_required: number;
     disabled_at: number | null;
     camera_default: ScanCameraSetting | null;
+    identify: number;
   }>();
   return r
     ? {
@@ -304,6 +313,7 @@ export async function getStaffBase(db: Db, orgId: string, id: string): Promise<S
         pinSetAt: r.pin_set_at,
         pinResetRequired: r.pin_reset_required === 1,
         disabledAt: r.disabled_at,
+        identify: r.identify === 1,
         ...(r.camera_default ? { cameraDefault: r.camera_default } : {}),
       }
     : null;

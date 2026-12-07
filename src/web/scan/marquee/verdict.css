@@ -19,7 +19,7 @@
   font-size: var(--mq-figure);
   font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--mq-track);
   font-variant-numeric: tabular-nums;
 }
 .cstage-digit {
@@ -49,4 +49,12 @@
   .cstage-digit {
     animation: none;
   }
+}
+.cstage .p3 .cstage-draft-label,
+.cstage .p3 .cstage-draft-figure,
+.cstage .p6 .cstage-draft-label,
+.cstage .p6 .cstage-draft-figure,
+.cstage .p7 .cstage-draft-label,
+.cstage .p7 .cstage-draft-figure {
+  color: var(--ink);
 }

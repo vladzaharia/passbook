@@ -41,6 +41,13 @@ export interface SessionAuth {
   workbench?: WorkbenchPin;
   /** Presented as a Workbench token (`pbtry_`): its audit rows carry `via: 'try'`. */
   via?: 'try';
+  /**
+   * Org sign-on: the one org this session may act in; every other org is not found (`auth-org-scope.ts`). Null or
+   * absent for every other session. Loaded with the row, so it is set only by a store (or a test fake).
+   */
+  scopeOrg?: string | null;
+  /** Set with `scopeOrg` when the request's session resolves (`fenceOrgSessions`): whether the acted-on org was checked. One per request, shared by its copies of the principal. */
+  orgCheck?: { done: boolean };
 }
 
 /** The org and subject a Workbench token is bound to. Its mode is always Test. */

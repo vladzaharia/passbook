@@ -1,6 +1,6 @@
 import type { PracticeStepId, TrainingModuleId } from '../contracts/scan-practice.ts';
 import { type PracticeStepDef, step } from './round-types.ts';
-import { APPROVAL_STEPS, DESK_STEPS, KIOSK_STEPS } from './rounds-b.ts';
+import { APPROVAL_MODE_STEPS, APPROVAL_STEPS, DESK_STEPS, KIOSK_STEPS } from './rounds-b.ts';
 import { verdict } from './rule.ts';
 
 const G = { tone: 'green', word: 'checkedIn' } as const;
@@ -91,6 +91,15 @@ export const MODULE_STEPS: Partial<Record<TrainingModuleId, PracticeStepDef>> = 
   screenshots: step('scanner.m_screenshots', 'read', 'screenshot', 'next', [], DONE_ALREADY, [
     'read',
   ]),
+  livecode: step(
+    'scanner.m_livecode',
+    'read',
+    'screenshot',
+    'next',
+    ['lc_verified', 'lc_old', 'lc_static', 'lc_kind'],
+    DONE_ALREADY,
+    ['read'],
+  ),
   printed: step('scanner.m_printed', 'guided', 'card', 'verdict', ['p1'], STILL_IN),
   capacity: step('scanner.m_capacity', 'read', 'full-room', 'next', [], verdict('capacity_full'), [
     'read',
@@ -115,21 +124,31 @@ export const MODULE_STEPS: Partial<Record<TrainingModuleId, PracticeStepDef>> = 
   ),
   counter: step('scanner.m_counter', 'read', 'hash', 'next', [], verdict('no_balance'), ['read']),
   pickup: step('scanner.m_pickup', 'read', 'user-round-search', 'next', [], DONE_ALREADY, ['read']),
+  marquee: step('scanner.m_marquee', 'read', 'monitor', 'next', [], null, ['read']),
 };
 
 export const SCANNER_ROUND_BASE = 11;
 export const SCANNER_ROUND_MAX = 13;
 
-/** The steps of one Scanner round: the base, with the module steps of the modules on, in order, up to the cap. */
+/** Module steps that keep their place under the cap, highest priority first; the rest follow the module order, so the first modules in order are dropped last. */
+export const STEP_PRIORITY: readonly TrainingModuleId[] = ['livecode'];
+
+/** The steps of one Scanner round: the base, with the module steps of the modules on, in order. Over the cap, the lowest-priority step goes first. */
 export function scannerRoundSteps(modulesOn: readonly TrainingModuleId[]): PracticeStepDef[] {
   const base = [...SCANNER_BASE_BEFORE, ...SCANNER_BASE_AFTER];
   const withManager = modulesOn.includes('approval')
     ? base
     : base.filter((s) => s.id !== 'scanner.manager');
-  const extra = modulesOn
+  const room = SCANNER_ROUND_MAX - withManager.length;
+  const withStep = modulesOn.filter((m) => MODULE_STEPS[m] !== undefined);
+  const ranked = [
+    ...STEP_PRIORITY.filter((m) => withStep.includes(m)),
+    ...withStep.filter((m) => !STEP_PRIORITY.includes(m)),
+  ].slice(0, room);
+  const extra = withStep
+    .filter((m) => ranked.includes(m))
     .map((m) => MODULE_STEPS[m])
-    .filter((s): s is PracticeStepDef => s !== undefined)
-    .slice(0, SCANNER_ROUND_MAX - withManager.length);
+    .filter((s): s is PracticeStepDef => s !== undefined);
   const i = SCANNER_BASE_BEFORE.length;
   return [...withManager.slice(0, i), ...extra, ...withManager.slice(i)];
 }
@@ -145,6 +164,7 @@ export const ROUNDS: Record<'scanner' | 'desk' | 'approval' | 'kiosk', readonly 
 export const ALL_STEPS: readonly PracticeStepDef[] = [
   ...Object.values(MODULE_STEPS).filter((s): s is PracticeStepDef => s !== undefined),
   ...Object.values(ROUNDS).flat(),
+  ...Object.values(APPROVAL_MODE_STEPS),
 ];
 
 export const STEP_BY_ID = Object.fromEntries(ALL_STEPS.map((s) => [s.id, s])) as Record<

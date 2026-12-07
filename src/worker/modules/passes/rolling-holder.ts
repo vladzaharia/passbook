@@ -75,7 +75,7 @@ export function holderProjection<T extends BarcodeJson>(
 /** `holderProjection` for one pass, reading whether it rolls; the code is the revealed one, whatever the column holds. */
 export async function holderPassJson<T extends BarcodeJson>(
   ctx: Pick<ServiceContext, 'env' | 'log'>,
-  pass: { id: string; orgId: string; scanCode: string | null },
+  pass: { id: string; orgId: string; scanCodeDigest: string | null },
   json: T,
 ): Promise<T> {
   const rolling = (await isRollingPass(ctx.env.DB, [pass.id])).has(pass.id);
@@ -93,7 +93,7 @@ export async function holderPassJson<T extends BarcodeJson>(
  */
 export async function holderViewJson(
   ctx: Pick<ServiceContext, 'env' | 'log'>,
-  pass: { id: string; orgId: string; scanCode: string | null },
+  pass: { id: string; orgId: string; scanCodeDigest: string | null },
   stored: StoredPassJson,
   rolling: boolean,
   code?: string | null,

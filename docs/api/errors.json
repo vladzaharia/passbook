@@ -111,6 +111,15 @@
       ]
     },
     {
+      "code": "AGREEMENT_IN_USE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan-agreements"
+      ]
+    },
+    {
       "code": "AGREEMENT_NOT_FOUND",
       "statuses": [
         404
@@ -598,6 +607,24 @@
       ]
     },
     {
+      "code": "API_KEY_SCOPE_LIVE_ONLY",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
+      "code": "API_KEY_SCOPE_SERVICE_ONLY",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
       "code": "API_KEY_TERMINALS_REQUIRED",
       "statuses": [
         422
@@ -1031,6 +1058,10 @@
     {
       "code": "BADGE_NOT_ACCEPTED",
       "statuses": [
+        403,
+        409
+      ],
+      "primary": [
         403,
         409
       ],
@@ -3389,6 +3420,42 @@
       ]
     },
     {
+      "code": "IDENTIFY_DEVICE",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "IDENTIFY_KEY_REUSED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "IDENTIFY_NOT_ALLOWED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "IDENTIFY_ORIGIN",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "IDENTITY_ALREADY_PROVISIONED",
       "statuses": [
         409
@@ -4915,6 +4982,15 @@
       ]
     },
     {
+      "code": "KIOSK_DIRECTION_NEEDS_TRACKING",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "KIOSK_FIELDS_UNAVAILABLE",
       "statuses": [
         422
@@ -5087,6 +5163,15 @@
         "dev-access",
         "idp",
         "orgs"
+      ]
+    },
+    {
+      "code": "LESSON_CONTEXT_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "tours"
       ]
     },
     {
@@ -5436,6 +5521,15 @@
       ]
     },
     {
+      "code": "NOTE_DEVICE",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "NOTE_DEVICE_CAP",
       "statuses": [
         409
@@ -5446,6 +5540,15 @@
     },
     {
       "code": "NOTE_HELD",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "NOTE_HOLDER_CHANGED",
       "statuses": [
         409
       ],
@@ -5466,6 +5569,15 @@
       "code": "NOTE_ROLE",
       "statuses": [
         403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "NOTE_TARGET",
+      "statuses": [
+        409
       ],
       "modules": [
         "scan"
@@ -6008,6 +6120,24 @@
       ],
       "modules": [
         "orgs"
+      ]
+    },
+    {
+      "code": "ORG_SSO_SCOPE",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "platform"
+      ]
+    },
+    {
+      "code": "ORG_SSO_UNCHECKED",
+      "statuses": [
+        500
+      ],
+      "modules": [
+        "platform"
       ]
     },
     {
@@ -6584,12 +6714,48 @@
       ]
     },
     {
+      "code": "PRACTICE_LESSON_NOT_STAMPED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "rehearsal"
+      ]
+    },
+    {
+      "code": "PRACTICE_LIVE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "rehearsal"
+      ]
+    },
+    {
       "code": "PRACTICE_MANAGER_UNAVAILABLE",
       "statuses": [
         409
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "PRACTICE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "rehearsal"
+      ]
+    },
+    {
+      "code": "PRACTICE_PIECE_UNKNOWN",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "rehearsal"
       ]
     },
     {
@@ -6626,6 +6792,24 @@
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "PRACTICE_TEST_ONLY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "rehearsal"
+      ]
+    },
+    {
+      "code": "PRACTICE_TOO_OLD",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "rehearsal"
       ]
     },
     {
@@ -6920,9 +7104,18 @@
       ]
     },
     {
-      "code": "PROVISION_SUPPORT_ALONE",
+      "code": "PROVISION_STAFF_FULL",
       "statuses": [
-        422
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "PROVISION_STAFF_UNAVAILABLE",
+      "statuses": [
+        409
       ],
       "modules": [
         "idp"
@@ -8605,6 +8798,15 @@
       ]
     },
     {
+      "code": "SCREEN_ACT_NOT_ALLOWED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "SCREEN_NETWORK",
       "statuses": [
         403
@@ -9200,6 +9402,15 @@
       ]
     },
     {
+      "code": "TAG_DEVICE_CANNOT_KEY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
       "code": "TAG_DEVICE_UNREACHABLE",
       "statuses": [
         409
@@ -9274,9 +9485,45 @@
       ]
     },
     {
+      "code": "TAG_JOB_TAG_RETRIES",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_KEYSET_REQUIRED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_KEY_CAP_REACHED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
       "code": "TAG_KEY_LIMITED",
       "statuses": [
         403
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_KEY_LIVE_ONLY",
+      "statuses": [
+        409
       ],
       "modules": [
         "nfc"
@@ -9322,6 +9569,15 @@
     },
     {
       "code": "TAG_MISMATCH",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_NOT_ACCEPTED",
       "statuses": [
         409
       ],
@@ -9839,6 +10095,15 @@
     },
     {
       "code": "TEMPLATE_IS_BLUEPRINT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "templates"
+      ]
+    },
+    {
+      "code": "TEMPLATE_LIVE",
       "statuses": [
         409
       ],

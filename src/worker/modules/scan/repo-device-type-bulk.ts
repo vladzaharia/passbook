@@ -6,11 +6,12 @@ import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
+import { cancelJobsOnDeviceChange, ringCancelledJobs, TAG_JOB_TABLE } from './device-job-cancel.ts';
 import { adminActorOf, adminGrant, audited, sessionEpoch } from './repo-admin-grant.ts';
 import { addFencedTypeSwitch, type TypeSwitchWrite } from './repo-device-type.ts';
 
 const CODES = { config: 'SCANNING_DEVICE_CHANGED', lineage: 'SCANNING_DEVICE_CHANGED' } as const;
-const TABLES = ['scanners', 'scanning_devices', 'scanner_type_changes'] as const;
+const TABLES = ['scanners', 'scanning_devices', 'scanner_type_changes', TAG_JOB_TABLE] as const;
 
 export interface BulkDevicePlan {
   /** What the device row was when it was read: epoch, role, kind, name and layout. */
@@ -74,6 +75,15 @@ export async function commitTypeSwitchBatch(ctx: ServiceContext, p: TypeBulkPlan
     p.sessionId,
     TABLES,
   );
+  const cancelled = await cancelJobsOnDeviceChange(
+    ctx,
+    g,
+    p.orgId,
+    p.authority.mode,
+    p.devices.map((d) => d.write.scannerId),
+    'DEVICE_TYPE_CHANGED',
+    'lineage',
+  );
   for (const d of p.devices) {
     for (const statement of addFencedTypeSwitch(g, d.write)) g.add(statement);
     g.add(
@@ -94,4 +104,5 @@ export async function commitTypeSwitchBatch(ctx: ServiceContext, p: TypeBulkPlan
       throw new ConflictError('A device changed. Reload and try again.', 'SCANNING_DEVICE_CHANGED');
     throw error;
   }
+  await ringCancelledJobs(ctx, cancelled);
 }

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AcceptedCodesSchema } from './accepted-codes.ts';
 import {
   IdSchema,
   ModeSchema,
@@ -168,6 +169,8 @@ export const ScanEventSchema = z.object({
   hardLimit: z.boolean().optional(),
   /** The staff note. No other display field lives on an event (SA D21). */
   note: PlainLineSchema(140).nullable(),
+  /** The codes this event's doors accept (`accepted-codes.ts`); null or absent inherits. */
+  acceptedCodes: AcceptedCodesSchema.nullable().optional(),
   status: z.enum(['upcoming', 'live', 'ended', 'archived']),
   arrived: z.number().int(),
   expected: z.number().int(),
@@ -185,6 +188,8 @@ const eventFields = {
   reentry: z.boolean().optional(),
   hardLimit: z.boolean().optional(),
   note: PlainLineSchema(140).nullable().optional(),
+  /** The codes this event's doors accept; null clears to inherit. */
+  acceptedCodes: AcceptedCodesSchema.nullable().optional(),
 };
 const closesAfterOpens = (v: { opensAt?: number; closesAt?: number }) =>
   v.opensAt === undefined || v.closesAt === undefined || v.closesAt > v.opensAt;

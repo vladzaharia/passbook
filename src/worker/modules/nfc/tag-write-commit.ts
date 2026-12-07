@@ -4,12 +4,13 @@ import {
   type TagWriteDone,
 } from '../../../shared/contracts/nfc-tag-writes.ts';
 import { exists } from '../../platform/authority-cond.ts';
-import { gte, lt } from '../../platform/authority-expr.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { AppError, ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import { jobRow } from './repo-tag-jobs.ts';
+import { addJobItemDone } from './repo-tag-jobs-write.ts';
+import { spareCheck } from './repo-tag-write-cap.ts';
 import { endWrite, type WriteRow } from './repo-tag-writes.ts';
 import { tagByRef, tagView } from './repo-tags.ts';
 import { addBind, tagSlot } from './repo-tags-write.ts';
@@ -94,11 +95,19 @@ async function commitWrite(
   const now = ctx.clock.now();
   const chip = req.readback.chip ?? row.chip;
   const job = a.jobId ? await jobRow(ctx.env.DB, a.orgId, a.mode, a.jobId) : null;
+  const spares = job?.kind === 'spares';
   const g = writeGrant(
     ctx,
     a,
-    [...bind.checks, ...(bind.newTag && !bind.plan ? [tagSlot()] : [])],
+    [
+      ...bind.checks,
+      ...(bind.newTag && !bind.plan ? [tagSlot()] : []),
+      ...(job && spares ? [spareCheck(job.id, row.tagRef, row.id)] : []),
+    ],
     ['nfc_tag_writes', 'nfc_tags', 'tag_bindings', ...(job ? ['nfc_tag_jobs'] : [])],
+    spares
+      ? { lineage: 'TAG_HOLDER_CHANGED', stale: 'TAG_JOB_ENDED', release: 'TAG_ALREADY_ASSIGNED' }
+      : undefined,
   );
   if (bind.plan) addBind(g, ctx, bind.plan);
   else if (bind.newTag)
@@ -121,16 +130,13 @@ async function commitWrite(
   });
   if (req.lockApplied === 'password') clearOthers(g, row, now);
   // One item of the job is done; the last one ends it (partial counts stay on a job that is aborted).
-  if (job) {
+  if (job && job.kind === 'write' && refusal) {
+    // The pass got no tag: the job fails with the reason and counts nothing; the tag stays a spare.
     g.update('nfc_tag_jobs', {
-      inc: ['done_count'],
-      where: { id: job.id, ended_at: null, done_count: lt(job.targetCount) },
+      set: { state: 'failed', ended_at: now, ended_by: 'device', error_code: refusal },
+      where: { id: job.id, ended_at: null },
     });
-    g.update('nfc_tag_jobs', {
-      set: { state: 'done', ended_at: now, ended_by: 'device' },
-      where: { id: job.id, ended_at: null, done_count: gte(job.targetCount) },
-    });
-  }
+  } else if (job) addJobItemDone(g, job, now);
   grantedAudit(
     g,
     ctx,

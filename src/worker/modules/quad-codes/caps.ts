@@ -28,6 +28,17 @@ export async function typedQuadRefs(
   return quad ? quadRefsOf(env, orgId, mode, quad) : [];
 }
 
+/** A miss on a typed code that names a QuadCode listing: counted apart from plain misses. */
+export async function typedQuadMiss(
+  env: object,
+  actor: { orgId: string; mode: Mode },
+  input: { method?: string; code?: string },
+  reason: string | null | undefined,
+): Promise<boolean> {
+  if (reason !== 'not_found' && reason !== 'code_replaced') return false;
+  return (await typedQuadRefs(env, actor.orgId, actor.mode, input)).length > 0;
+}
+
 /** Typed quad entry is closed for the org: a 429 to refuse with while scans and name lookup keep working; null when open. */
 export async function quadCapError(
   ctx: ServiceContext,

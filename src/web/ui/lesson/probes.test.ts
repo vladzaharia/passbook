@@ -146,6 +146,15 @@ describe('labels and targets', () => {
   });
 });
 
+describe('labelOf words', () => {
+  it('keeps a name and its sub-line apart', () => {
+    html('<button data-tour="sw"><span>Acme</span><span>Organization</span></button>');
+    const el = document.querySelector<HTMLElement>('[data-tour="sw"]') as HTMLElement;
+    el.getBoundingClientRect = () => ({ width: 10, height: 10 }) as DOMRect;
+    expect(labelOf('sw')).toBe('Acme Organization');
+  });
+});
+
 describe('watchDom', () => {
   it('reports clicks on a target or inside one, and any input or change', () => {
     html(

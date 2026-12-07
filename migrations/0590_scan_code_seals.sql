@@ -19,3 +19,7 @@ BEGIN SELECT RAISE(ABORT, 'scan_code_seal_pass_org'); END;
 CREATE TRIGGER pass_scan_code_seals_fixed BEFORE UPDATE OF pass_id, org_id, mode ON pass_scan_code_seals
 WHEN NEW.pass_id IS NOT OLD.pass_id OR NEW.org_id IS NOT OLD.org_id OR NEW.mode IS NOT OLD.mode
 BEGIN SELECT RAISE(ABORT, 'pass_scan_code_seals identity is immutable'); END;
+
+CREATE TRIGGER pass_scan_code_seals_developer_no_live BEFORE INSERT ON pass_scan_code_seals
+WHEN NEW.mode = 'live' AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = NEW.org_id AND o.kind = 'developer')
+BEGIN SELECT RAISE(ABORT, 'a developer org holds no Live data'); END;

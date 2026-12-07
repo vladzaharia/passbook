@@ -27,6 +27,12 @@
   box-shadow: 0 -12px 40px rgb(0 0 0 / 0.35);
   outline: none;
 }
+@media (min-width: 640px) {
+  .scan-tray {
+    width: min(560px, 100%);
+    margin-inline: auto;
+  }
+}
 .scan-tray[data-fixed] {
   height: min(var(--tray-h), calc(var(--tray-room, 100dvh) - env(safe-area-inset-top, 0px) - 96px));
 }

@@ -170,8 +170,8 @@ describe('the push budget exemption of a fill', () => {
           [pass.id],
         )
       )[0]?.n ?? 0;
-    const stamp = () =>
-      act(s.headers, { code: pass.scanCode ?? '', method: 'camera' }, { actionId: 'stamp' });
+    const code = await kit.codeOf(pass.id);
+    const stamp = () => act(s.headers, { code, method: 'camera' }, { actionId: 'stamp' });
     const fill = await out(await stamp());
     expect(fill.milestone).toBe('reward');
     expect(await alerts()).toBe(1);

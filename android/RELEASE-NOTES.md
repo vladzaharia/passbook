@@ -1,4 +1,15 @@
-# PassBook Reader 0.2.4
+# PassBook 0.3.0
+
+- Device mode: a dedicated staff device can lock itself to scanning, and a locked device moves to its server-attested replacement without an unlock.
+- NFC: Basic tag writes, external USB readers (ACS CCID), a wider tag read (ISO 15693, FeliCa), and the tag session and APDU relay. Before any keyed frame it checks a server-issued hold for the tag (`/api/v1`, UID re-read), and every frame is checked against the shared APDU allow-list.
+- Integrated scan engines and vendor keys, with a settings toggle.
+- Secondary displays, posture, hinge and display regions for foldables and dual screens.
+- Native sign-in, App Links and managed configuration.
+- Crash and ANR reports go over the bridge.
+- Security: screenshots and recents thumbnails are blocked in release builds, the verifier origin is enforced on saved settings, downloads stay in app storage, and reader ops are gated to trusted `/scan` pages.
+- Target SDK 36, edge-to-edge, night theme.
+
+## 0.2.4
 
 - A scan no longer blocks the next one while staff review the first: the page acknowledges receipt (`scanAck`, additive, still bridge v2) and the reader frees its gate on that. An older page keeps the old behaviour. Update the reader and the web together.
 - Links off PassBook hosts open in the browser; the reader stays on the verifier.

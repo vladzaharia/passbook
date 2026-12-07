@@ -11,6 +11,7 @@ import {
   EMAIL_SCHEMES,
   sliceHeight,
 } from '../src/shared/email-art.ts';
+import { ROW_BRAND } from '../src/shared/row-brands.ts';
 import { decodePng } from './lib/png.ts';
 
 const root = resolve(import.meta.dirname, '..');
@@ -68,9 +69,9 @@ describe('public/email plan and row icon PNGs', () => {
       pngs(Object.keys(PLAN_ICONS)),
     );
   });
-  it('ships a 2x and a 3x PNG for every row icon, and nothing else', () => {
+  it('ships a 2x and a 3x PNG for every row icon but the feature-brand rows, and nothing else', () => {
     expect(new Set(readdirSync(resolve(root, 'public/email/rows')))).toEqual(
-      pngs(Object.keys(ROW_ICONS)),
+      pngs(Object.keys(ROW_ICONS).filter((k) => !(k in ROW_BRAND))),
     );
   });
 });

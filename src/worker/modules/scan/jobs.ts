@@ -6,7 +6,9 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { sweepEnrollments } from '../nfc/enrollment-retention.ts';
 import { ensureCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { credentialTombstoneRef } from '../passes/credential-tombstones.ts';
-import { newScanCode, primaryBarcodeMessage } from '../passes/scan-code.ts';
+import { primaryBarcodeMessage } from '../passes/scan-code.ts';
+import { codeHashOfColumn, SCAN_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
+import { mintScanCode } from '../passes/scan-code-seal.ts';
 import { isQuadCollision, planPassQuad } from '../quad-codes/service.ts';
 import { purgeTestScans } from '../retention/seal-purge.ts';
 import { sweepClass } from '../retention/sweep.ts';
@@ -99,7 +101,7 @@ export async function backfillScanLookups(ctx: ServiceContext): Promise<void> {
       skipped++;
       continue;
     }
-    const code = derived.keys.scanCode;
+    const code = derived.plain;
     const pass = { id: row.id, orgId: row.orgId, mode: row.mode };
     const quad = code === null ? null : await planPassQuad(ctx, pass, code);
     prepared.push({
@@ -131,7 +133,8 @@ export async function backfillScanLookups(ctx: ServiceContext): Promise<void> {
   ctx.log.info('scan.backfill', { passes: rows.length, skipped, failed });
 }
 
-type Derived = { keys: BackfillKeys; refs: string[] };
+/** `plain` is the freshly minted code from the seam, kept only to plan its quad row. */
+type Derived = { keys: BackfillKeys; refs: string[]; plain: string | null };
 type Prepared = {
   id: string;
   make: () => Grant | null;
@@ -163,20 +166,28 @@ async function deriveKeys(
     });
   }
   const typedValue = typeof typed === 'string' || typeof typed === 'number' ? String(typed) : null;
-  const scanCode = row.scanCode === null ? newScanCode(ctx) : null;
-  const [messageDigest, lookupHash, represented] = await Promise.all([
-    message ? sha256Hex(message) : Promise.resolve(null),
+  const minted =
+    row.scanCode === null ? await mintScanCode(ctx, { passId: row.id, orgId: row.orgId }) : null;
+  const scanCode = minted?.code ?? null;
+  // A stored placeholder carries no hash of its own: the code's digest stands in for it.
+  const columnHash = row.scanCode !== null ? await codeHashOfColumn(row.scanCode) : null;
+  const placeholder = message === SCAN_CODE_SENTINEL;
+  // A message that holds the placeholder keys nothing: its literal is not the barcode a holder shows.
+  const hashable = message?.includes(SCAN_CODE_SENTINEL) ? null : message;
+  const [rawDigest, lookupHash, represented] = await Promise.all([
+    hashable ? sha256Hex(hashable) : Promise.resolve(null),
     row.lookupHash === null && typedValue !== null
       ? lookupHashOf(typedValue)
       : Promise.resolve(null),
     Promise.all(
-      [row.serial, row.scanCode, scanCode, message, typedValue]
+      [row.serial, scanCode, hashable, typedValue]
         .filter((value): value is string => value !== null)
         .map((value) =>
           scanCredentialKeys(credentialEnv, row.orgId, row.mode, value, false, undefined, keyset),
         ),
     ),
   ]);
+  const messageDigest = placeholder ? columnHash : rawDigest;
   const barcodeHash = row.barcodeHash === null && row.removedAt === null ? messageDigest : null;
   if (scanCode === null && barcodeHash === null && lookupHash === null) {
     ctx.log.warn('scan.backfill_skip', { code: 'SCAN_BACKFILL_NOTHING_TO_WRITE', passId: row.id });
@@ -184,7 +195,7 @@ async function deriveKeys(
   }
   const digests = [
     ...new Set(
-      [row.barcodeHash, row.lookupHash, messageDigest, lookupHash].filter(
+      [row.barcodeHash, row.lookupHash, messageDigest, lookupHash, columnHash].filter(
         (value): value is string => value !== null,
       ),
     ),
@@ -195,7 +206,12 @@ async function deriveKeys(
   const refs = [
     ...new Set([...directRefs, ...represented.flatMap((entry) => entry.credentialTombstoneRefs)]),
   ];
-  return { keys: { scanCode, barcodeHash, lookupHash }, refs };
+  const seal = minted?.seal ?? null;
+  return {
+    keys: { scanCode: minted?.digest ?? null, barcodeHash, lookupHash, seal },
+    refs,
+    plain: scanCode,
+  };
 }
 
 const CHUNK = 25;

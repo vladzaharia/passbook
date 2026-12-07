@@ -36,6 +36,11 @@ vi.mock('./engine/engine.tsx', () => ({
   },
 }));
 vi.mock('./engine/welcome-dialog.tsx', () => ({ WelcomeDialog: () => null }));
+vi.mock('../lesson/progress.ts', () => ({
+  useLessonProgress: () => ({ progress: {}, settled: false }),
+  useSetLessonProgress: () => vi.fn(),
+}));
+vi.mock('../lesson/runtime.tsx', () => ({ LessonRuntime: () => null }));
 vi.mock('./engine/tours-menu.tsx', () => ({ ToursMenu: () => <div>menu</div> }));
 
 const TOUR = { id: 'passes', version: 1, offer: 'chip', steps: [] } as unknown as TourDefinition;
@@ -61,7 +66,7 @@ function host() {
 }
 
 const flush = () => act(async () => {});
-const pointers = () => screen.queryAllByText('Tours are here');
+const pointers = () => screen.queryAllByText('Rehearsal is here');
 
 /** Starts a tour, so the engine mounts, and ends it early. */
 async function endEarly(end: TourEnd = 'dismissed') {
@@ -89,7 +94,7 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe('Tours are here pointer', () => {
+describe('Rehearsal pointer', () => {
   it('shows after an early end, counts as seen at once and is a status', async () => {
     await endEarly();
     expect(pointers().length).toBeGreaterThan(0);
@@ -163,11 +168,11 @@ describe('Tours are here pointer', () => {
     expect(pointers()).toHaveLength(0);
   });
 
-  it('is cleared when the Tours menu opens', async () => {
+  it('is cleared when the Rehearsal menu opens', async () => {
     await endEarly();
     expect(pointers().length).toBeGreaterThan(0);
     act(() => {
-      screen.getByRole('button', { name: 'Tours' }).click();
+      screen.getByRole('button', { name: 'Rehearsal' }).click();
     });
     expect(pointers()).toHaveLength(0);
   });

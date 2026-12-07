@@ -6,6 +6,8 @@
 // Role icons (assets/icons/roles/roles.json) are plain 24 unit line icons in currentColor: ROLE_ICONS and ROLE_IDS.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { BRAND_ONLY_ROWS, ROW_BRAND } from '../src/shared/row-brands.ts';
+import { composeBrandMarks } from './build-brand-marks.ts';
 
 const INK = '#16132B';
 const BG = 'BG';
@@ -100,7 +102,7 @@ export function composeIcons(root: string) {
     Object.assign(glyphs, own as Record<string, string>);
     Object.assign(fits, $fit);
   }
-  const rowIcons: Record<string, { area: Area; svg: string; mono: string }> = {};
+  const rowIcons: Record<string, { area: Area; svg: string; mono: string; brand?: string }> = {};
   for (const r of rows) {
     const glyph = glyphs[r.key];
     if (!glyph) throw new Error(`assets/icons/rows has no glyph for "${r.key}"`);
@@ -111,6 +113,16 @@ export function composeIcons(root: string) {
       svg: rowColour(r.area, glyph, fit),
       mono: rowMono(r.key, glyph, fit),
     };
+  }
+  // A row that is a feature brand shows that brand's ticket (own foil; its one-colour form for mono).
+  const { marks } = composeBrandMarks(root);
+  for (const [key, id] of Object.entries(ROW_BRAND)) {
+    const mark = marks[id];
+    if (!mark?.ticket || !mark.ticketMono)
+      throw new Error(`brand "${id}" has no ticket icon for row "${key}"`);
+    const area = (rowIcons[key]?.area ?? BRAND_ONLY_ROWS[key]) as Area | undefined;
+    if (!area) throw new Error(`row "${key}" is not in assets/icons/rows and not brand-only`);
+    rowIcons[key] = { area, svg: mark.ticket, mono: mark.ticketMono, brand: id };
   }
   const roleSources = readJson<Record<string, string>>('assets/icons/roles/roles.json');
   const roleIcons: Record<string, string> = {};
@@ -138,6 +150,8 @@ export interface RowIcon {
   area: string;
   svg: string;
   mono: string;
+  /** Set when the row is a feature brand: svg is that brand's ticket icon. */
+  brand?: string;
 }
 
 export const AREA_ACCENTS: Record<string, string> = ${JSON.stringify(AREAS, null, 2)};

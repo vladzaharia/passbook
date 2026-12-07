@@ -4,6 +4,7 @@ import {
   scanCodeViolations,
   unclassifiedPassJson,
   unreviewedScanCodeCompare,
+  unreviewedScanCodeRead,
 } from './check-scan-code.ts';
 
 const OUTSIDE = 'src/worker/modules/me/service.ts';
@@ -43,6 +44,15 @@ describe('check-scan-code', () => {
     ).toEqual([]);
   });
 
+  it('refuses the practice mirror, which takes its not-found code from the seam helper', () => {
+    expect(
+      scanCodeViolations('src/worker/modules/scan/practice-mirror.ts', 'newScanCode(ctx);'),
+    ).toHaveLength(1);
+    expect(
+      scanCodeViolations('src/worker/modules/scan/practice-mirror.ts', 'absentScanCode(ctx);'),
+    ).toHaveLength(0);
+  });
+
   it('refuses the scanner side, except its test kit and the legacy mint in jobs', () => {
     const call = 'await revealScanCode(env, pass, seal);';
     expect(scanCodeViolations('src/worker/modules/scan/act.ts', call)).toHaveLength(1);
@@ -52,9 +62,24 @@ describe('check-scan-code', () => {
     );
   });
 
+  it('refuses the stored-pass-json openers on the scanner side, except the practice kit', () => {
+    for (const name of ['scanCodeOf', 'openStored', 'openStoredPassJson']) {
+      const call = `await ${name}(ctx, pass);`;
+      expect(scanCodeViolations('src/worker/modules/scan/lookup.ts', call), name).toHaveLength(1);
+      expect(
+        scanCodeViolations('src/worker/modules/scan/practice-kit.ts', call),
+        name,
+      ).toHaveLength(0);
+      expect(scanCodeViolations(OUTSIDE, call), name).toHaveLength(0);
+    }
+  });
+
   it('names the backfill, not a parameter, as the caller', () => {
     expect(
-      scanCodeViolations('src/worker/modules/passes/repo-write-backfill.ts', 'mintScanCode(c, o);'),
+      scanCodeViolations(
+        'src/worker/modules/passes/scan-code-at-rest-job.ts',
+        'sealScanCode(c, o);',
+      ),
     ).toHaveLength(0);
     expect(
       scanCodeViolations('src/worker/modules/passes/repo-other.ts', 'mintScanCode(c, o);'),
@@ -108,6 +133,18 @@ describe('check-scan-code', () => {
     ).toHaveLength(0);
   });
 
+  it('catches the other spellings of a scan_code compare', () => {
+    const file = 'src/worker/modules/foo/repo-new.ts';
+    for (const sql of [
+      'WHERE p.scan_code = ?1',
+      'WHERE ? = p.scan_code',
+      'WHERE ?2 = scan_code',
+      'exists("passes", { id, scan_code: digest })',
+    ])
+      expect(unreviewedScanCodeCompare(file, sql), sql).toHaveLength(1);
+    expect(unreviewedScanCodeCompare(file, 'row: { scan_code: string | null }')).toHaveLength(0);
+  });
+
   it('fails a new pass_json reader and passes a classified one', () => {
     const sql = 'SELECT pass_json FROM pass_versions WHERE pass_id = ?';
     expect(unclassifiedPassJson('src/worker/modules/foo/repo-new.ts', sql)).toHaveLength(1);
@@ -130,6 +167,9 @@ describe('check-scan-code', () => {
         'z.object({ entryHash: z.string(), requestHash: z.string() })',
       ),
     ).toHaveLength(0);
+    const digest = 'z.object({ codeDigest: z.string(), hash: z.string() })';
+    expect(contractCodeFields('src/shared/contracts/scan-practice-kit.ts', digest)).toHaveLength(0);
+    expect(contractCodeFields('src/shared/contracts/scan.ts', digest)).toHaveLength(2);
     for (const other of ['nfc-tags.ts', 'guest-codes.ts', 'scan-help.ts', 'scanners.ts'])
       expect(
         contractCodeFields(`src/shared/contracts/${other}`, 'a: { passHash: 1 }'),
@@ -143,6 +183,26 @@ describe('check-scan-code', () => {
     expect(contractCodeFields('src/shared/contracts/billing.ts', field)).toHaveLength(0);
     expect(
       contractCodeFields('src/shared/contracts/scan-act.ts', '// codeHash: removed'),
+    ).toHaveLength(0);
+  });
+
+  it('fails a new SELECT of the scan_code column and passes a reviewed one', () => {
+    const sql = 'SELECT pp.persona_id, p.scan_code FROM passes p';
+    const file = 'src/worker/modules/foo/repo-new.ts';
+    expect(unreviewedScanCodeRead(file, sql)).toHaveLength(1);
+    expect(unreviewedScanCodeRead(file, 'SELECT p.scan_code AS c\nFROM passes p')).toHaveLength(1);
+    expect(
+      unreviewedScanCodeRead('src/worker/modules/scan/repo-practice-codes.ts', sql),
+    ).toHaveLength(0);
+    expect(unreviewedScanCodeRead('src/worker/modules/foo/repo-new.test.ts', sql)).toHaveLength(0);
+    expect(unreviewedScanCodeRead(file, 'SELECT id FROM passes WHERE scan_code = ?')).toHaveLength(
+      0,
+    );
+    expect(
+      unreviewedScanCodeRead(
+        file,
+        'SELECT 1 FROM x WHERE EXISTS (SELECT 1 FROM passes WHERE scan_code = ?)',
+      ),
     ).toHaveLength(0);
   });
 });

@@ -20,6 +20,7 @@ const brand = (over: Partial<OrgBrand> = {}): OrgBrand => ({
   orgId: 'org-1',
   name: 'Northwind <b>',
   accent: '#b4232c',
+  passCodeDigitColor: null,
   logo: { path: `/brand/org-1/${SHA}.png`, w: 400, h: 100 },
   supportEmail: null,
   supportUrl: null,
@@ -165,12 +166,12 @@ describe('accent', () => {
     expect(css).toContain('--pk-accent:#10131c');
   });
 
-  it('sets the org accent as --quad-digit where it reads at 4.5:1, else falls back to ink', () => {
+  it('sets the org accent as --quad-digit where it reads at 4.5:1, else falls back to the theme ink', () => {
     const teal = brandCss({ accent: '#0b5f6e' });
     expect(teal).toMatch(/:root\[data-theme="light"\]\{[^}]*--quad-digit:#0b5f6e/);
-    expect(teal).toMatch(/:root\[data-theme="dark"\]\{[^}]*--quad-digit:var\(--pk-text-strong\)/);
+    expect(teal).toMatch(/:root\[data-theme="dark"\]\{[^}]*--quad-digit:#ffffff/);
     const pale = brandCss({ accent: '#7fd6e4' });
-    expect(pale).toMatch(/:root\[data-theme="light"\]\{[^}]*--quad-digit:var\(--pk-text-strong\)/);
+    expect(pale).toMatch(/:root\[data-theme="light"\]\{[^}]*--quad-digit:#060912/);
     expect(pale).toMatch(/:root\[data-theme="dark"\]\{[^}]*--quad-digit:#7fd6e4/);
     expect(brandCss(undefined)).not.toContain('--quad-digit');
   });

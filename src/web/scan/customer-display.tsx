@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { z } from 'zod';
+import { DisplayPageHelloSchema } from '../../shared/contracts/customer-display-bridge.ts';
 import { toneOfStatus } from './bridge-tone.ts';
 import { MarqueeScreen } from './marquee/marquee-screen.tsx';
 import { scanBrandStyle } from './platform/scan-branding.tsx';
@@ -32,7 +33,15 @@ interface CustomerDisplayBridge {
   branding?: NativeBranding;
   sound?: boolean;
   onmessage: ((event: { data: string }) => void) | null;
+  /** The shell's hello channel; absent on older shells. */
+  hello?: (value: unknown) => void;
 }
+
+/**
+ * What this page draws, told to the shell. The page still reads the status record only, so it asks for no
+ * `customerView` and speaks level 1; the level-2 view (MQ10a, PR 1399) moves this to `['customerView']` and 2.
+ */
+export const DISPLAY_PAGE_HELLO = DisplayPageHelloSchema.parse({ features: [], level: 1 });
 
 declare global {
   interface Window {
@@ -69,6 +78,14 @@ export function CustomerDisplayPage() {
       }
     };
     bridge.onmessage = receive;
+    const hello = () => {
+      try {
+        if (typeof bridge.hello === 'function') bridge.hello(DISPLAY_PAGE_HELLO);
+      } catch {
+        // An older shell has no hello channel; it keeps the status record.
+      }
+    };
+    hello();
     const initial = DisplayMessage.safeParse({
       status: bridge.status,
       revision: bridge.revision,

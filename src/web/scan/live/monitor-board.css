@@ -139,6 +139,7 @@
 .mon-buddy .wl-art {
   width: 100%;
   height: auto;
+  --art-h: clamp(54px, 6vw, 128px); /* the 4:3 box of .mon-buddy: 0.75 of its width */
 }
 .mon-recent h2 {
   margin-bottom: 12px;

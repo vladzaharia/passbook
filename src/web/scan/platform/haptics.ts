@@ -19,6 +19,27 @@ export function clearHapticSender(send: (pattern: number[]) => void) {
   if (sender === send) sender = null;
 }
 
+const VIBRATION_KEY = 'passbook-scan-vibration';
+let vibration: boolean | undefined;
+/** The device's own switch for verdict buzzes; on until it is turned off. */
+export function vibrationOn(): boolean {
+  if (vibration === undefined)
+    try {
+      vibration = localStorage.getItem(VIBRATION_KEY) !== '0';
+    } catch {
+      vibration = true;
+    }
+  return vibration;
+}
+export function setVibration(next: boolean) {
+  vibration = next;
+  try {
+    localStorage.setItem(VIBRATION_KEY, next ? '1' : '0');
+  } catch {
+    // Unsaved: the choice holds for this visit.
+  }
+}
+
 /** Whether this device can buzz at all: a native shell that plays the op, or the Vibration API (not iOS Safari). */
 export function canBuzz(
   bridge = (globalThis as { PassBookNative?: Bridge }).PassBookNative,
@@ -42,7 +63,7 @@ export function buzz(
     : navigator,
   native: boolean = getNativeCapabilities()?.haptics === true,
 ): boolean {
-  if (!Object.hasOwn(HAPTIC_PATTERNS, kind)) return false;
+  if (!vibrationOn() || !Object.hasOwn(HAPTIC_PATTERNS, kind)) return false;
   const pattern = [...(HAPTIC_PATTERNS[kind as keyof typeof HAPTIC_PATTERNS] ?? [])];
   if (!pattern.length) return false;
   if (sender) {

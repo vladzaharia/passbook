@@ -1,4 +1,6 @@
 /** The identity and header slots (DM 1.3): the holder line, the band title and its name check. */
+
+import { fold, REFUSAL_WORDS } from '../../../shared/verdict-words.ts';
 import { DENSITY } from './density.ts';
 import { graphemeLength, HAS_HIDDEN, plain, sanitized, truncate } from './format.ts';
 import type { ScanText } from './schema.ts';
@@ -8,11 +10,15 @@ import { hasVerdictWord } from './validate-rules.ts';
 const NAME = /^[\p{L}\p{M}]+([ '’.-][\p{L}\p{M}]+)*\.?$/u;
 const FALLBACK_HOLDER = 'Pass';
 
-/** 1-3 words of letters, no verdict word, nothing hidden: a name, not a message. */
+/**
+ * 1-3 words of letters, no verdict word, nothing hidden: a name, not a message. A name that is
+ * wholly a refusal word ("Wrong") is not a name; "Wrongway Smith" is.
+ */
 export function plausibleName(value: string, maxWords: number): boolean {
   if (value === '' || HAS_HIDDEN.test(value)) return false;
   if (value.split(' ').length > maxWords || !NAME.test(value)) return false;
-  return !hasVerdictWord(value);
+  if (hasVerdictWord(value)) return false;
+  return !(REFUSAL_WORDS as readonly string[]).includes(fold(value));
 }
 
 export interface Names {

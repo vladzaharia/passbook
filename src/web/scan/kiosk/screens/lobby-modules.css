@@ -1,0 +1,108 @@
+/* Accepted here and How to scan on the Lobby attract screen. The finder keeps its size: modules hide first. */
+.kstage-modules {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  color: var(--pk-text-strong);
+  --ink: var(--pk-text-strong);
+  --org: var(--signal);
+}
+.kstage-howto {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  color: var(--pk-text-strong);
+  --ink: var(--pk-text-strong);
+  --org: var(--signal);
+}
+.kstage-finder {
+  position: relative;
+}
+/* The frame leaves room above it for the cue. */
+.kstage-finder[data-howto] .kstage-frame {
+  width: min(82cqw, calc(100cqh - 7em));
+  translate: 0 3.5em;
+}
+.kstage-howto .sm-how {
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 4px 1.2em;
+}
+.kstage-howto .sm-way {
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+}
+.kstage-howto .sm-way {
+  max-width: 11em;
+}
+.kstage-howto .sm-way b {
+  font-size: 0.8em;
+  text-wrap: balance;
+}
+.kstage-howto .sm-arrow {
+  width: 20px;
+  height: 20px;
+}
+.kstage-howto svg.sm-hws {
+  width: 34px;
+  height: 34px;
+}
+
+/* Portrait: under the finder, as information not buttons: flat, small, quiet, apart from the actions. */
+@media (max-aspect-ratio: 1 / 1) {
+  .kstage-modules {
+    margin-block: 0.2em 0.9em;
+    --th: 52px;
+  }
+}
+@media (max-aspect-ratio: 1 / 1) and (max-height: 899px) {
+  .kstage-modules .sm-names {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 1 / 1) and (max-height: 640px) {
+  .kstage-modules {
+    display: none;
+  }
+}
+
+/* Landscape: a panel beside the finder; the actions run along the bottom. */
+@media (min-aspect-ratio: 1 / 1) {
+  .kstage-modules {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: center;
+    padding: 1.2em;
+    border-radius: 1.2em;
+    background: var(--pk-surface-raised);
+    box-shadow: 0 0 0 1px var(--pk-border-subtle);
+  }
+  .kstage[data-modules] .kstage-actions {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    flex-direction: row;
+    width: min(100%, 44em);
+  }
+  .kstage[data-modules] .kiosk-action {
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    padding-inline: 0.3em;
+    font-size: clamp(0.8em, 1.7vw, 1em);
+    text-align: center;
+    white-space: nowrap;
+  }
+}
+@media (min-aspect-ratio: 1 / 1) and (max-height: 520px) {
+  .kstage-modules .sm-names,
+  .kstage-modules .sm-fan,
+  .kstage-modules [role="img"] {
+    display: none;
+  }
+}

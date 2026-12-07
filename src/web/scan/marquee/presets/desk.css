@@ -1,0 +1,139 @@
+/* P8 Desk: one grid. Words pane left, poster card right, the Buddy on the words' bottom line. */
+.cstage .layer[data-preset="desk"] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: var(--s4);
+}
+.cstage [data-preset="desk"] > .mq-poster {
+  height: 100%;
+  aspect-ratio: 100 / 183;
+}
+.cstage [data-preset="desk"] .dk-words {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  row-gap: var(--s4);
+  min-width: 0;
+  min-height: 0;
+}
+.cstage [data-preset="desk"] .dk-copy {
+  min-height: 0;
+}
+.cstage [data-preset="desk"] .bdy {
+  align-items: flex-start;
+  text-align: left;
+}
+.cstage [data-preset="desk"] .bdy .tx {
+  align-items: flex-start;
+}
+.cstage [data-preset="desk"] .ln {
+  justify-content: flex-start;
+}
+.cstage [data-preset="desk"] .gl,
+.cstage [data-preset="desk"] .ld {
+  width: calc(var(--mq-verdict) * 1.3);
+  height: calc(var(--mq-verdict) * 1.3);
+}
+.cstage [data-preset="desk"] .dk-vd {
+  flex: 1;
+  justify-content: center;
+  gap: var(--s6);
+}
+.cstage [data-preset="desk"] .dk-vrow {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  gap: var(--s4);
+}
+.cstage [data-preset="desk"] .dk-vrow > .hl {
+  flex: 1;
+  min-width: 0;
+}
+.cstage [data-preset="desk"] .dk-cols {
+  display: grid;
+  align-self: stretch;
+  align-items: stretch;
+  min-height: 0;
+  gap: var(--s8);
+}
+.cstage [data-preset="desk"] .dk-cols.two {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.cstage [data-preset="desk"] .dk-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--s6);
+  min-width: 0;
+}
+.cstage [data-preset="desk"] .dk-plain {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.cstage [data-preset="desk"] .dk-plain > .bdy {
+  flex: 1;
+  justify-content: center;
+}
+.cstage [data-preset="desk"] .dk-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+}
+.cstage [data-preset="desk"] .dk-hd .clk {
+  color: var(--ink2);
+  font-size: var(--mq-meta);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.cstage [data-preset="desk"] .bdy.idle {
+  justify-content: space-between;
+  gap: var(--s6);
+}
+.cstage [data-preset="desk"] .dk-plain[data-kind="reading"] > .bdy {
+  align-items: center;
+  text-align: center;
+}
+.cstage [data-preset="desk"] .dk-buddy {
+  position: relative;
+  flex: none;
+  height: 0;
+  margin: auto 0 var(--s4);
+  pointer-events: none;
+}
+.cstage [data-preset="desk"] .dk-buddy .wl-buddy {
+  left: var(--s2);
+  translate: 0 -100%;
+}
+/* Rows sit flat on the wash, no card. */
+.cstage [data-preset="desk"] .mq-rows {
+  align-self: center;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+/* The figure shares its half with the details: a smaller figure keeps it clear of them. */
+.cstage [data-preset="desk"] .dk-col .fg {
+  font-size: calc(var(--mq-figure) * 0.62);
+}
+/* A tall screen has no room for the poster: the words take it all. */
+@media (max-aspect-ratio: 1 / 1) {
+  .cstage .layer[data-preset="desk"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cstage [data-preset="desk"] > .mq-poster {
+    display: none;
+  }
+  /* A figure needs the full width: the details go below the words, not beside them. */
+  .cstage [data-preset="desk"] .dk-cols.two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.cstage [data-preset="desk"] .mq-bfoot > .dk-buddy {
+  margin: 0;
+}
+.cstage [data-preset="desk"] .mq-bfoot > .dk-buddy .wl-buddy {
+  left: auto;
+  right: 0;
+}

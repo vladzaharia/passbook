@@ -10,6 +10,7 @@ import {
 } from './scan-help.ts';
 import { KioskHostResultSchema, ScanHostCreateSchema } from './scan-hosts.ts';
 import {
+  KioskConfigReadSchema,
   KioskConfigSchema,
   KioskDeviceSettingsSchema,
   KioskHeartbeatSchema,
@@ -88,6 +89,7 @@ const config = {
   hostPicker: true,
   helpConnected: false,
   nfcReader: { use: false, model: 'any', connection: 'auto' },
+  sound: false,
   readerEpoch: 0,
   type: 'kiosk',
   view: { type: 'kiosk', suspended: { key: 'scanning.selfCheckIn', includedFrom: 'standard' } },
@@ -137,7 +139,34 @@ const ALLOWED = new Set([
   'nfcReader.use',
   'nfcReader.model',
   'nfcReader.connection',
+  'sound',
   'readerEpoch',
+  // What the Accepted here and How to scan modules show: art by sha, never a template id.
+  'screen',
+  'screen.rev',
+  'screen.media',
+  'screen.passes',
+  'screen.passes[]',
+  'screen.passes[].key',
+  'screen.passes[].name',
+  'screen.passes[].style',
+  'screen.passes[].colors',
+  'screen.passes[].colors.bg',
+  'screen.passes[].colors.fg',
+  'screen.passes[].colors.label',
+  'screen.passes[].art',
+  'screen.passes[].art.logo',
+  'screen.passes[].art.strip',
+  'screen.passes[].art.background',
+  'screen.passes[].art.icon',
+  'screen.passes[].art.logoText',
+  'screen.liveCodeMark',
+  'screen.marks',
+  'screen.marks[]',
+  'screen.more',
+  'screen.ways',
+  'screen.media[]',
+  'screen.ways[]',
   // The device type and what it shows (device type switch, T1): a type name and a plan key, no person.
   'type',
   'view',
@@ -145,6 +174,32 @@ const ALLOWED = new Set([
   'view.suspended',
   'view.suspended.key',
   'view.suspended.includedFrom',
+  // The Lobby's Accepted here and How to scan: forms, pass looks and opaque per-session keys; no template id, count or person.
+  'screen',
+  'screen.rev',
+  'screen.media',
+  'screen.media[]',
+  'screen.passes',
+  'screen.passes[]',
+  'screen.passes[].key',
+  'screen.passes[].name',
+  'screen.passes[].style',
+  'screen.passes[].colors',
+  'screen.passes[].colors.bg',
+  'screen.passes[].colors.fg',
+  'screen.passes[].colors.label',
+  'screen.passes[].art',
+  'screen.passes[].art.logo',
+  'screen.passes[].art.strip',
+  'screen.passes[].art.background',
+  'screen.passes[].art.icon',
+  'screen.passes[].art.logoText',
+  'screen.more',
+  'screen.ways',
+  'screen.ways[]',
+  'screen.liveCodeMark',
+  'screen.marks',
+  'screen.marks[]',
 ]);
 
 function paths(value: unknown, prefix = ''): string[] {
@@ -159,6 +214,18 @@ function paths(value: unknown, prefix = ''): string[] {
   return [];
 }
 const strays = (c: unknown) => paths(c).filter((p) => !ALLOWED.has(p));
+
+describe('KioskConfigReadSchema', () => {
+  it('drops unknown keys, top level and in the walk-in block, where the strict form refuses', () => {
+    const extra = {
+      ...config,
+      future: 1,
+      ...(config.walkIn ? { walkIn: { ...config.walkIn, future: 1 } } : {}),
+    };
+    expect(KioskConfigSchema.safeParse(extra).success).toBe(false);
+    expect(KioskConfigReadSchema.parse(extra)).toEqual(KioskConfigSchema.parse(config));
+  });
+});
 
 describe('KioskConfigSchema, the privacy boundary', () => {
   it('parses a projection whose every path is on the allow-list', () => {
@@ -177,6 +244,34 @@ describe('KioskConfigSchema, the privacy boundary', () => {
   ])('refuses %s', (_label, extra) => {
     expect(KioskConfigSchema.safeParse({ ...config, ...extra }).success).toBe(false);
     expect(strays({ ...config, ...extra })).not.toEqual([]);
+  });
+  it('keeps no template id: accepted passes come only as ScreenInfo, with no id of any kind', () => {
+    const screen = {
+      rev: '0123456789abcdef',
+      media: ['wallet'],
+      passes: [
+        {
+          key: 'a1b2a1b2a1b2a1b2',
+          name: 'Day pass',
+          style: 'generic',
+          colors: { bg: '#112233', fg: '#ffffff', label: '#cccccc' },
+          art: { logo: null, strip: null, background: null, icon: null, logoText: null },
+        },
+      ],
+      more: 0,
+      ways: ['camera'],
+      marks: [],
+    };
+    const parsed = KioskConfigSchema.parse({ ...config, screen });
+    expect(strays(parsed)).toEqual([]);
+    // The client read form drops what it does not know, so a template id never survives a parse.
+    const withId = {
+      ...screen,
+      templateId: 't1',
+      passes: [{ ...screen.passes[0], templateId: 't1' }],
+    };
+    const dropped = KioskConfigSchema.parse({ ...config, screen: withId });
+    expect(JSON.stringify(dropped)).not.toContain('templateId');
   });
   it('refuses an extra field nested in the walk-in or an agreement', () => {
     const agreement = { ...config.walkIn.agreements[0], acceptedBy: 'Sam' };
@@ -374,6 +469,8 @@ describe('kiosk shape snapshots', () => {
       'name',
       'nfcReader',
       'readerEpoch',
+      'screen',
+      'sound',
       'staffedHours',
       'timeZone',
       'type',
@@ -518,6 +615,17 @@ describe('kiosk reader default', () => {
   it('is off until the admin turns it on', () => {
     const parsed = KioskDeviceSettingsSchema.parse({ ...settings });
     expect(parsed.nfcReader.use).toBe(false);
+  });
+});
+
+describe('kiosk sound', () => {
+  it('is off until the admin turns it on', () => {
+    expect(KioskDeviceSettingsSchema.parse({ ...settings }).sound).toBe(false);
+  });
+  it('is left alone when the PATCH omits it, and validated when sent', () => {
+    expect('sound' in KioskPatchSchema.parse({ kiosk: { direction: 'both' } }).kiosk).toBe(false);
+    expect(KioskPatchSchema.parse({ kiosk: { sound: true } }).kiosk.sound).toBe(true);
+    expect(KioskPatchSchema.safeParse({ kiosk: { sound: 'yes' } }).success).toBe(false);
   });
 });
 

@@ -34,6 +34,11 @@ export function freshScanCode(ctx: Pick<ServiceContext, 'ids'>): string {
   return toBase32(fromBase64Url(ctx.ids.token(16)));
 }
 
+/** A code that belongs to no pass and has no seal: a code to present that nothing resolves. */
+export function absentScanCode(ctx: Pick<ServiceContext, 'ids'>): string {
+  return freshScanCode(ctx);
+}
+
 /** A new scan code with its column digest and seal. The mint. */
 export async function mintScanCode(
   ctx: Pick<ServiceContext, 'env' | 'ids'>,
@@ -61,10 +66,10 @@ export const sealMissing = () =>
  */
 export async function revealScanCode(
   env: object,
-  pass: { id: string; orgId: string; scanCode: string | null },
+  pass: { id: string; orgId: string; scanCodeDigest: string | null },
   seal: ScanCodeSeal | null,
 ): Promise<string | null> {
-  const column = pass.scanCode;
+  const column = pass.scanCodeDigest;
   if (column === null) return null;
   const digested = DIGEST_SHAPE.test(column);
   if (!seal) {

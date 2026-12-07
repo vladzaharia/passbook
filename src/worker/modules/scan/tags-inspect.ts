@@ -6,6 +6,7 @@ import type {
 } from '../../../shared/contracts/nfc-tags.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import type { ScanCodeInput } from '../../../shared/contracts/scan-act.ts';
+import { LIVE_CODE_COPY } from '../../../shared/copy/live-code.ts';
 import { validityOf } from '../../../shared/pass-view/validity.ts';
 import { classifyRollingRead } from '../../../shared/rolling-code.ts';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../platform/errors.ts';
@@ -187,7 +188,7 @@ export async function cardPass(
       orgId: actor.orgId,
       code: 'ROLLING_STATIC_REFUSED',
     });
-    throw new ConflictError('Show the live code.', 'ROLLING_STATIC_REFUSED');
+    throw new ConflictError(`Show the ${LIVE_CODE_COPY.name}.`, 'ROLLING_STATIC_REFUSED');
   }
   const wallet = candidateWallet(one);
   if (!wallet) throw notFound();

@@ -27,6 +27,8 @@ export const KIOSK_ACTIONS = {
   'scan.kiosk.reload': a('Kiosk reloaded', RefreshCw, 'info'),
   'scan.kiosk.admit': a('Guest admitted from the kiosk', UserCheck, 'info'),
   'scan.kiosk.approval_refused': a('Kiosk approval refused', UserX, 'warning'),
+  'scan.screen.act': a('Screen act by staff', UserCheck, 'info'),
+  'scan.screen.act_refused': a('Screen act refused', UserX, 'warning'),
   'scan.kiosk.unpair': a('Kiosk unpaired at the device', Unplug, 'warning'),
   'scanning.session_archive': a('Scanning session archived', Archive, 'neutral'),
   'scanning.session_restore': a('Scanning session restored', ArchiveRestore, 'info'),

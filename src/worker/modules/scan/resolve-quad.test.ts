@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { makeOrg } from '../../../../test/helpers/index.ts';
 import { first, run } from '../../platform/db.ts';
+import { scanCodeDigest } from '../passes/scan-code-at-rest.ts';
 import { QUAD_ORG_MISSES_PER_HOUR } from '../quad-codes/caps.ts';
 import { quadCodeOfPass } from '../quad-codes/service.ts';
 import { door, kit, resolve, setupResolveFixture, tpl } from './resolve-test-fixtures.ts';
@@ -18,7 +19,7 @@ async function quadOf(passId: string) {
     id: passId,
     orgId: row.org_id,
     mode: row.mode,
-    scanCode: await kit.codeOf(passId),
+    scanCodeDigest: await scanCodeDigest(await kit.codeOf(passId, row.org_id)),
   });
   if (!text) throw new Error('no quad code');
   return text;

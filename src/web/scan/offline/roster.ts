@@ -15,6 +15,8 @@ export type RosterEntry = Pick<Page['entries'][number], 'status' | 'state' | 'da
   sib?: string[];
   /** The keyed tag of the pass's QuadCode: the entry is also reachable at `QUAD_KEY + q`. */
   q?: string;
+  /** The kinds the server refuses for this entry. Anything but a list of known kinds is refused offline. */
+  refuse?: unknown;
 };
 
 /** A row a typed QuadCode finds: it points at the pass's own entries, so status and state live in one place. A 6-hex tag is shared by about one pass in 1,500, so it can point at several. */
@@ -171,6 +173,7 @@ export function createRosterStore(
               state: e.state,
               ...(e.day ? { day: true } : {}),
               ...(e.state === 'in' ? { inDay: dayOf(page.asOf) } : {}),
+              ...(e.refuse !== undefined ? { refuse: e.refuse } : {}),
               ...(e.g ? { sib: (group.get(e.g) ?? []).filter((h) => h !== e.h) } : {}),
               ...(e.q ? { q: e.q } : {}),
             },

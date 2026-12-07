@@ -86,20 +86,39 @@ describe('the door policy matrix', () => {
     expect(doorConfirm(t, system, session, true)).toBe(unattended);
   });
 
+  const BOTH = ['basic-nfc', 'secure-nfc'] as const;
+  const SECURE = ['live', 'secure-nfc'] as const;
+  const NONE = ['live', 'typed'] as const;
   it.each([
     ['uid', undefined, true],
-    ['uid', 'basic', true],
-    ['uid', 'secure', false],
-    ['uid', 'off', false],
+    ['uid', BOTH, true],
+    ['uid', SECURE, false],
+    ['uid', NONE, false],
     ['sun', undefined, true],
-    ['sun', 'basic', true],
-    ['sun', 'secure', true],
-    ['sun', 'off', false],
-  ] as const)('a %s tag at session level %s binds: %s', (system, level, ok) => {
-    if (ok) expect(() => assertSessionLevel(level, system)).not.toThrow();
+    ['sun', BOTH, true],
+    ['sun', SECURE, true],
+    ['sun', NONE, false],
+    ['sun', ['live', 'basic-nfc'], false],
+  ] as const)('a %s tag where the door accepts %j binds: %s', (system, kinds, ok) => {
+    const set = kinds && [...kinds];
+    const names: readonly string[] = kinds ?? [];
+    if (ok) expect(() => assertSessionLevel(set, system)).not.toThrow();
     else
-      expect(() => assertSessionLevel(level, system)).toThrow(
-        expect.objectContaining({ code: level === 'off' ? 'TAGS_OFF' : 'TAG_SECURE_REQUIRED' }),
+      expect(() => assertSessionLevel(set, system)).toThrow(
+        expect.objectContaining({
+          code:
+            kinds === NONE
+              ? 'TAGS_OFF'
+              : names.includes('basic-nfc') && !names.includes('secure-nfc')
+                ? 'TAG_NOT_ACCEPTED'
+                : 'TAG_SECURE_REQUIRED',
+        }),
       );
+  });
+
+  it('a Basic-only door refusing a TrueTag does not say tags are off', () => {
+    expect(() => assertSessionLevel(['basic-nfc'], 'sun')).toThrow(
+      "This door doesn't take this tag.",
+    );
   });
 });

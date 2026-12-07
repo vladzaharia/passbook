@@ -280,7 +280,7 @@ describe('session configuration flows', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Configure Admin phone' });
     await user.click(within(dialog).getByRole('combobox', { name: 'Direction' }));
     await user.click(screen.getByRole('option', { name: 'Exit only' }));
-    await user.click(within(dialog).getByRole('combobox', { name: 'Look up people' }));
+    await user.click(within(dialog).getByRole('combobox', { name: 'Name search' }));
     await user.click(screen.getByRole('option', { name: 'Off' }));
     await user.click(within(dialog).getByRole('button', { name: 'Save device' }));
     await waitFor(() =>

@@ -900,7 +900,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -963,7 +962,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -1064,6 +1062,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -1125,7 +1124,6 @@
           "tags": {
             "assign": "desk",
             "assignAll": "desk",
-            "level": "off",
             "types": ["scan"],
             "confirmBasic": "staff",
             "chooseSeconds": 0,
@@ -1135,7 +1133,8 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "operator-customer"
+            "arrangement": "operator-customer",
+            "customer": {}
           },
           "identify": "off",
           "camera": "on"
@@ -1201,8 +1200,7 @@
       },
       "levels": {
         "signIn": "low",
-        "approve": "low",
-        "access": "low"
+        "approve": "low"
       },
       "badges": false,
       "staffEnded": {
@@ -1253,7 +1251,21 @@
       "inputs": {
         "nfc": false,
         "externalReaders": false
-      }
+      },
+      "screenInfo": {},
+      "linked": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-a7bf8d702faa",
+          "name": "Front door",
+          "role": "scanner",
+          "online": false,
+          "lastScan": {
+            "verdict": "ok",
+            "reason": null,
+            "at": 1795570500000
+          }
+        }
+      ]
     }
   },
   "scan.getScanSession": {
@@ -1292,7 +1304,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -1355,7 +1366,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -1456,6 +1466,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -1517,7 +1528,6 @@
           "tags": {
             "assign": "desk",
             "assignAll": "desk",
-            "level": "off",
             "types": ["scan"],
             "confirmBasic": "staff",
             "chooseSeconds": 0,
@@ -1527,7 +1537,8 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "operator-customer"
+            "arrangement": "operator-customer",
+            "customer": {}
           },
           "identify": "off",
           "camera": "on"
@@ -1593,8 +1604,7 @@
       },
       "levels": {
         "signIn": "low",
-        "approve": "low",
-        "access": "low"
+        "approve": "low"
       },
       "badges": false,
       "staffEnded": {
@@ -1645,7 +1655,21 @@
       "inputs": {
         "nfc": false,
         "externalReaders": false
-      }
+      },
+      "screenInfo": {},
+      "linked": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-8a8e8dff591f",
+          "name": "Front door",
+          "role": "scanner",
+          "online": false,
+          "lastScan": {
+            "verdict": "ok",
+            "reason": null,
+            "at": 1795570500000
+          }
+        }
+      ]
     }
   },
   "scan.getScanStaff": {
@@ -1705,7 +1729,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -1768,7 +1791,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -1869,6 +1891,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -1930,7 +1953,6 @@
           "tags": {
             "assign": "desk",
             "assignAll": "desk",
-            "level": "off",
             "types": ["scan"],
             "confirmBasic": "staff",
             "chooseSeconds": 0,
@@ -1940,7 +1962,8 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "operator-customer"
+            "arrangement": "operator-customer",
+            "customer": {}
           },
           "identify": "off",
           "camera": "on"
@@ -2006,8 +2029,7 @@
       },
       "levels": {
         "signIn": "low",
-        "approve": "low",
-        "access": "low"
+        "approve": "low"
       },
       "badges": false,
       "staffEnded": {
@@ -2058,7 +2080,21 @@
       "inputs": {
         "nfc": false,
         "externalReaders": false
-      }
+      },
+      "screenInfo": {},
+      "linked": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-108d25dad527",
+          "name": "Front door",
+          "role": "scanner",
+          "online": false,
+          "lastScan": {
+            "verdict": "ok",
+            "reason": null,
+            "at": 1795570500000
+          }
+        }
+      ]
     }
   },
   "scan.deleteScanStaff": {
@@ -2097,7 +2133,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -2160,7 +2195,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -2261,6 +2295,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -2322,7 +2357,6 @@
           "tags": {
             "assign": "desk",
             "assignAll": "desk",
-            "level": "off",
             "types": ["scan"],
             "confirmBasic": "staff",
             "chooseSeconds": 0,
@@ -2332,7 +2366,8 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "operator-customer"
+            "arrangement": "operator-customer",
+            "customer": {}
           },
           "identify": "off",
           "camera": "on"
@@ -2398,8 +2433,7 @@
       },
       "levels": {
         "signIn": "low",
-        "approve": "low",
-        "access": "low"
+        "approve": "low"
       },
       "badges": false,
       "staffEnded": {
@@ -2450,7 +2484,21 @@
       "inputs": {
         "nfc": false,
         "externalReaders": false
-      }
+      },
+      "screenInfo": {},
+      "linked": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-98524b531238",
+          "name": "Front door",
+          "role": "scanner",
+          "online": false,
+          "lastScan": {
+            "verdict": "ok",
+            "reason": null,
+            "at": 1795570500000
+          }
+        }
+      ]
     }
   },
   "scan.postScanStaffPin": {
@@ -2491,7 +2539,6 @@
               "tags": {
                 "assign": "desk",
                 "assignAll": "desk",
-                "level": "off",
                 "types": ["generic"],
                 "confirmBasic": "staff",
                 "chooseSeconds": 0,
@@ -2554,7 +2601,6 @@
               "tags": {
                 "assign": "desk",
                 "assignAll": "desk",
-                "level": "off",
                 "types": ["generic"],
                 "confirmBasic": "staff",
                 "chooseSeconds": 0,
@@ -2655,6 +2701,7 @@
                 "key": "tier",
                 "source": "device"
               },
+              "marqueePreset": "validator",
               "draftFailures": 1,
               "surfaces": ["phone"],
               "preferred": "phone"
@@ -2716,7 +2763,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["scan"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -2726,7 +2772,8 @@
             "monitorAudience": "public",
             "sound": false,
             "display": {
-              "arrangement": "operator-customer"
+              "arrangement": "operator-customer",
+              "customer": {}
             },
             "identify": "off",
             "camera": "on"
@@ -2792,8 +2839,7 @@
         },
         "levels": {
           "signIn": "low",
-          "approve": "low",
-          "access": "low"
+          "approve": "low"
         },
         "badges": false,
         "staffEnded": {
@@ -2844,7 +2890,21 @@
         "inputs": {
           "nfc": false,
           "externalReaders": false
-        }
+        },
+        "screenInfo": {},
+        "linked": [
+          {
+            "id": "0193a1b2-7c00-7000-8000-d0c946320afb",
+            "name": "Front door",
+            "role": "scanner",
+            "online": false,
+            "lastScan": {
+              "verdict": "ok",
+              "reason": null,
+              "at": 1795570500000
+            }
+          }
+        ]
       }
     }
   },
@@ -3763,15 +3823,14 @@
           "state": "in",
           "day": false,
           "gone": false,
-          "g": "1",
-          "q": "a1b2c3"
+          "refuse": ["live"],
+          "g": "1"
         }
       ],
       "cursor": "c1.4812",
       "asOf": 1795570500000,
       "validUntil": 1798790399999,
       "sig": "9db483c0e33113df3e1659edd78fb536e9be76096a47a85918fc853c98c31aa0",
-      "quadKey": "demoQuadKeydemoQuadKeydemoQuadKeydemoQuadKe",
       "keys": [
         {
           "kid": 33,
@@ -4288,7 +4347,6 @@
           "tags": {
             "assign": "desk",
             "assignAll": "desk",
-            "level": "off",
             "types": ["generic"],
             "confirmBasic": "staff",
             "chooseSeconds": 0,
@@ -4351,7 +4409,6 @@
           "tags": {
             "assign": "desk",
             "assignAll": "desk",
-            "level": "off",
             "types": ["generic"],
             "confirmBasic": "staff",
             "chooseSeconds": 0,
@@ -4452,6 +4509,7 @@
             "key": "tier",
             "source": "device"
           },
+          "marqueePreset": "validator",
           "draftFailures": 1,
           "surfaces": ["phone"],
           "preferred": "phone"
@@ -4711,7 +4769,6 @@
           "replaces": "0193a1b2-7c00-7000-8000-c7dd3bf79506",
           "customer": {
             "v": 1,
-            "screen": "ok",
             "ref": "booking_8841",
             "at": 1795570500000,
             "where": "passes",
@@ -4752,7 +4809,20 @@
             "milestone": null,
             "test": false,
             "figure": "$12.00",
-            "welcome": "Welcome to Northwind"
+            "welcome": "Welcome to Northwind",
+            "screen": "ok",
+            "liveCode": true,
+            "partial": true,
+            "direction": "in",
+            "progress": {
+              "n": 17,
+              "goal": 6
+            },
+            "until": "Good until 1:07 PM",
+            "glyph": "check",
+            "mark": "69d92ca1cee71266d968b6718fc36a595bd30661250b01cb0c3ec7c3ab84c656",
+            "route": "ahead",
+            "lane": "A"
           }
         }
       ],
@@ -5230,7 +5300,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -5293,7 +5362,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -5394,6 +5462,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -5455,7 +5524,6 @@
           "tags": {
             "assign": "desk",
             "assignAll": "desk",
-            "level": "off",
             "types": ["scan"],
             "confirmBasic": "staff",
             "chooseSeconds": 0,
@@ -5465,7 +5533,8 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "operator-customer"
+            "arrangement": "operator-customer",
+            "customer": {}
           },
           "identify": "off",
           "camera": "on"
@@ -5531,8 +5600,7 @@
       },
       "levels": {
         "signIn": "low",
-        "approve": "low",
-        "access": "low"
+        "approve": "low"
       },
       "badges": false,
       "staffEnded": {
@@ -5583,7 +5651,21 @@
       "inputs": {
         "nfc": false,
         "externalReaders": false
-      }
+      },
+      "screenInfo": {},
+      "linked": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-23173dd17fd8",
+          "name": "Front door",
+          "role": "scanner",
+          "online": false,
+          "lastScan": {
+            "verdict": "ok",
+            "reason": null,
+            "at": 1795570500000
+          }
+        }
+      ]
     }
   },
   "scan.postScanDevicesByIdSignOut": {
@@ -5841,6 +5923,7 @@
         "model": "any",
         "connection": "auto"
       },
+      "sound": false,
       "readerEpoch": 8
     }
   },
@@ -5958,7 +6041,8 @@
         "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
         "scope": "pass"
       },
-      "enrollmentId": "0193a1b2-7c00-7000-8000-d2eb0dbc7382"
+      "enrollmentId": "0193a1b2-7c00-7000-8000-d2eb0dbc7382",
+      "jobId": "0193a1b2-7c00-7000-8000-000000000063"
     },
     "response": {
       "state": "programmed",
@@ -6274,7 +6358,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -6337,7 +6420,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -6438,6 +6520,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -6499,7 +6582,6 @@
           "tags": {
             "assign": "desk",
             "assignAll": "desk",
-            "level": "off",
             "types": ["scan"],
             "confirmBasic": "staff",
             "chooseSeconds": 0,
@@ -6509,7 +6591,8 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "operator-customer"
+            "arrangement": "operator-customer",
+            "customer": {}
           },
           "identify": "off",
           "camera": "on"
@@ -6575,8 +6658,7 @@
       },
       "levels": {
         "signIn": "low",
-        "approve": "low",
-        "access": "low"
+        "approve": "low"
       },
       "badges": false,
       "staffEnded": {
@@ -6627,7 +6709,21 @@
       "inputs": {
         "nfc": false,
         "externalReaders": false
-      }
+      },
+      "screenInfo": {},
+      "linked": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-9ce8964dc90e",
+          "name": "Front door",
+          "role": "scanner",
+          "online": false,
+          "lastScan": {
+            "verdict": "ok",
+            "reason": null,
+            "at": 1795570500000
+          }
+        }
+      ]
     }
   },
   "scan.postScanStaffBadgePin": {
@@ -6670,7 +6766,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -6733,7 +6828,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -6834,6 +6928,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -6895,7 +6990,6 @@
           "tags": {
             "assign": "desk",
             "assignAll": "desk",
-            "level": "off",
             "types": ["scan"],
             "confirmBasic": "staff",
             "chooseSeconds": 0,
@@ -6905,7 +6999,8 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "operator-customer"
+            "arrangement": "operator-customer",
+            "customer": {}
           },
           "identify": "off",
           "camera": "on"
@@ -6971,8 +7066,7 @@
       },
       "levels": {
         "signIn": "low",
-        "approve": "low",
-        "access": "low"
+        "approve": "low"
       },
       "badges": false,
       "staffEnded": {
@@ -7023,7 +7117,21 @@
       "inputs": {
         "nfc": false,
         "externalReaders": false
-      }
+      },
+      "screenInfo": {},
+      "linked": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-7b43793b08e2",
+          "name": "Front door",
+          "role": "scanner",
+          "online": false,
+          "lastScan": {
+            "verdict": "ok",
+            "reason": null,
+            "at": 1795570500000
+          }
+        }
+      ]
     }
   },
   "scan.postScanStaffStepUp": {
@@ -7065,7 +7173,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -7128,7 +7235,6 @@
             "tags": {
               "assign": "desk",
               "assignAll": "desk",
-              "level": "off",
               "types": ["generic"],
               "confirmBasic": "staff",
               "chooseSeconds": 0,
@@ -7229,6 +7335,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -7290,7 +7397,6 @@
           "tags": {
             "assign": "desk",
             "assignAll": "desk",
-            "level": "off",
             "types": ["scan"],
             "confirmBasic": "staff",
             "chooseSeconds": 0,
@@ -7300,7 +7406,8 @@
           "monitorAudience": "public",
           "sound": false,
           "display": {
-            "arrangement": "operator-customer"
+            "arrangement": "operator-customer",
+            "customer": {}
           },
           "identify": "off",
           "camera": "on"
@@ -7366,8 +7473,7 @@
       },
       "levels": {
         "signIn": "low",
-        "approve": "low",
-        "access": "low"
+        "approve": "low"
       },
       "badges": false,
       "staffEnded": {
@@ -7418,7 +7524,21 @@
       "inputs": {
         "nfc": false,
         "externalReaders": false
-      }
+      },
+      "screenInfo": {},
+      "linked": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-3e16346e4b25",
+          "name": "Front door",
+          "role": "scanner",
+          "online": false,
+          "lastScan": {
+            "verdict": "ok",
+            "reason": null,
+            "at": 1795570500000
+          }
+        }
+      ]
     }
   },
   "scan.postScanApprovalsOverride": {
@@ -7504,7 +7624,8 @@
           "h": "60b3de0c71978be13cc004e3fc023546",
           "status": "active",
           "state": "in",
-          "day": false
+          "day": false,
+          "refuse": ["live"]
         }
       ],
       "cursor": "c1.4812",
@@ -8039,6 +8160,152 @@
           }
         }
       ]
+    }
+  },
+  "scan.postScanIdentify": {
+    "description": "Reads a code or tag and returns who it is for the staff role, without checking anyone in.",
+    "request": {
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+      "input": {
+        "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+        "method": "camera"
+      },
+      "clientTs": 1795570500000,
+      "dayStart": 1795507200000,
+      "scope": {
+        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
+        "timeZone": "America/Los_Angeles"
+      },
+      "via": "scan"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-1b2a48fa8e08",
+      "at": 1795572000000,
+      "outcome": "identified",
+      "record": {
+        "holder": {
+          "title": "Ada Example",
+          "subtitle": null,
+          "photoUrl": null,
+          "display": null
+        },
+        "passes": [
+          {
+            "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+            "title": "Day pass",
+            "status": "active",
+            "validity": {
+              "from": null,
+              "until": null
+            },
+            "inNow": null,
+            "actions": [
+              {
+                "id": "check_in",
+                "label": "Check in",
+                "allowed": true
+              }
+            ]
+          }
+        ],
+        "recent": []
+      }
+    }
+  },
+  "scan.postScanNotesSync": {
+    "description": "Sends up to 50 notes queued offline, oldest first. The call answers 200 with one result per item, in order: `saved`, `dropped` or `limited`. A dropped item carries `code`: `NOTE_TARGET` (the code names no pass here, or is a static code on a rolling pass), `NOTE_HOLDER_CHANGED` (the pass changed holder after `clientTs`), `PASS_NOT_FOUND`, `NOTE_CAP` or `NOTE_DEVICE_CAP`. These are per-item results, not HTTP errors. On `limited`, resend only those items after `retryAfterMs`.",
+    "request": {
+      "items": [
+        {
+          "target": {
+            "passId": "0193a1b2-7c00-7000-8000-0000000000c1"
+          },
+          "body": "Waiver signed on paper; scan it to the file.",
+          "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+          "clientTs": 18
+        }
+      ]
+    },
+    "response": {
+      "items": [
+        {
+          "status": "saved",
+          "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+          "note": {
+            "id": "0193a1b2-7c00-7000-8000-7f99b59e680a",
+            "at": 1795570500000,
+            "body": "Waiver signed on paper; scan it to the file.",
+            "by": "Sam Rivera",
+            "own": false,
+            "edited": false
+          }
+        }
+      ],
+      "retryAfterMs": 1771
+    }
+  },
+  "scan.postScanHelpByIdNotes": {
+    "request": {
+      "body": "Waiver signed on paper; scan it to the file.",
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000043",
+      "at": 1795570500000,
+      "body": "Waiver signed on paper; scan it to the file.",
+      "by": "Sam Rivera",
+      "side": "requester",
+      "inFlight": false
+    }
+  },
+  "scan.postScanScreenActRead": {
+    "request": {
+      "act": "pause",
+      "read": {
+        "code": "NW7K2Q",
+        "method": "camera"
+      }
+    },
+    "response": {
+      "grant": "0193a1b2-7c00-7000-8000-9bb709fe0687",
+      "expiresAt": 1798790399999,
+      "needsPin": true
+    }
+  },
+  "scan.postScanScreenActPin": {
+    "request": {
+      "grant": "0193a1b2-7c00-7000-8000-4fa5795aee86",
+      "pin": "393627",
+      "act": "pause"
+    },
+    "response": {
+      "grant": "0193a1b2-7c00-7000-8000-4fa5795aee86",
+      "expiresAt": 1798790399999,
+      "needsPin": true
+    }
+  },
+  "scan.postScanScreenAct": {
+    "request": {
+      "grant": "0193a1b2-7c00-7000-8000-6bf22975d6e3",
+      "act": "pause"
+    },
+    "response": {
+      "ok": true,
+      "act": "pause"
+    }
+  },
+  "scan.postScanTagJobsByIdKeyings": {
+    "request": {
+      "idem": "keying-0001",
+      "uid": "04A3B2C1D5E680",
+      "version": "04040404040404040404040404040404040404040404040404040404",
+      "sig": "abababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+      "transport": "builtin"
+    },
+    "response": {
+      "holdId": "0193a1b2-7c00-7000-8000-2174f056ff9f",
+      "expiresAt": 1798790399999
     }
   }
 }

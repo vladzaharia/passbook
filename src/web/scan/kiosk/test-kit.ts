@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 import type { z } from 'zod';
+import { KioskConfigReadSchema, KioskConfigSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import { KIOSK_ALLOWED_ENDPOINTS } from '../../../shared/contracts/scan-kiosk-api.ts';
 import type { ScanRequest } from '../api/scan-api-support.ts';
 import { fakeClock as baseClock } from '../machine/store.test-support.ts';
@@ -19,6 +20,9 @@ export interface Call {
   /** The call options the client passed: the abort signal and `retry`. */
   opts?: { signal?: AbortSignal; retry?: false };
 }
+
+/** Endpoints the client parses with a read form of the response schema (unknown keys dropped). */
+const READ_FORMS = new Map<unknown, z.ZodType>([[KioskConfigSchema, KioskConfigReadSchema]]);
 
 const full = (path: string) => `/scan${path}`;
 
@@ -47,7 +51,8 @@ export function fakeKioskServer(handlers: Record<string, Handler>) {
     if (!handler) throw new Error(`No fake for ${method} ${ep.path}`);
     const data = await handler(body);
     // The client must parse with the endpoint's own schema, and the answer is parsed by that one.
-    if ((schema ?? null) !== ep.response)
+    const read = READ_FORMS.get(ep.response);
+    if ((schema ?? null) !== ep.response && (schema ?? null) !== (read ?? null))
       throw new Error(`Client schema is not the endpoint's: ${method} ${url}`);
     return ep.response ? ep.response.parse(data) : undefined;
   }) as ScanRequest;

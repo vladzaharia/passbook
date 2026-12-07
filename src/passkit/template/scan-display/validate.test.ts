@@ -91,6 +91,16 @@ describe('errors', () => {
     ).toContain('SHAPE');
   });
 
+  it('WORDS keeps the lint message and reports a banned word once', () => {
+    const issues = scanDisplayIssues(
+      manifestFor(doc({ customer: { verdict: { in: { word: 'Denied' } } } })),
+    );
+    const words = issues.filter((issue) => issue.code === 'SCAN_DISPLAY_WORDS');
+    expect(words).toHaveLength(1);
+    expect(words[0]?.message).toBe('Say where to go, not that something was refused.');
+    expect(issues.map((issue) => issue.message)).not.toContain('This is not a valid scan screen.');
+  });
+
   it('VERSION, ICON, TONE, ID, TEXT_LENGTH, EXPR and CONDITION from the shape', () => {
     expect(codes({ v: 2, header: {} })).toEqual(['VERSION']);
     expect(codes(doc({ header: { icon: 'check' } }))).toEqual(['ICON']);
@@ -252,6 +262,13 @@ describe('errors', () => {
     expect(
       title({ count: '{{inputs.stamps}}', one: 'One', other: 'Many {{holder.name}}' }),
     ).toEqual([]);
+  });
+
+  it('TITLE: a title with a word only the customer verdict list bans still saves', () => {
+    const title = (t: string) =>
+      codes(doc({ holder: '{{inputs.attendee}}', header: { title: t } }), 'error');
+    expect(title('Issue 12')).toEqual([]);
+    expect(title('Wrong turn, {{holder.name}}')).toEqual([]);
   });
 
   it('ACTION, HISTORY_INPUT, GOAL and CURRENCY', () => {

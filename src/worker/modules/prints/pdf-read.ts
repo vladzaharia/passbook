@@ -107,9 +107,12 @@ export interface CodeShapes {
 }
 
 /** The marked block a code is drawn in: its polygons and the white box before it. */
-export function codeShapes(page: PdfPage): CodeShapes | undefined {
-  const at = page.content.indexOf(`/${CODE_TAG} BMC`);
-  if (at < 0) return undefined;
+export function codeShapes(page: PdfPage, nth = 0): CodeShapes | undefined {
+  let at = -1;
+  for (let i = 0; i <= nth; i++) {
+    at = page.content.indexOf(`/${CODE_TAG} BMC`, at + 1);
+    if (at < 0) return undefined;
+  }
   const block = page.content.slice(at, page.content.indexOf('EMC', at));
   const polygons: [number, number][][] = [];
   let open: [number, number][] = [];

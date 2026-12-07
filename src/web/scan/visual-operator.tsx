@@ -20,12 +20,13 @@ import {
   mara,
   PASS_VIEW,
   RECORD_CASES,
-  recordSession,
   recordState,
 } from './visual-operator-record.ts';
+import { recordSession } from './visual-operator-session.ts';
 
 export const OPERATOR_CASES = [
   'idle',
+  'linked',
   'search',
   'record',
   'problems',
@@ -40,6 +41,16 @@ export type OperatorCase = (typeof OPERATOR_CASES)[number];
 
 const ID = '01900000-0000-7000-8000-000000000001';
 const NOW = GALLERY_NOW;
+const LINKED = [
+  { id: `${ID}-a`, name: 'Turnstile A', role: 'scanner' as const, online: true },
+  {
+    id: `${ID}-b`,
+    name: 'Pool gate',
+    role: 'scanner' as const,
+    online: false,
+    lastScan: { verdict: 'refused' as const, reason: null, at: NOW - 2 * 60_000 },
+  },
+];
 const MIN = 60_000;
 type Row = {
   name: string | null;
@@ -79,7 +90,7 @@ const activity = (rows: Row[]) =>
   rows.map((r, i) => ({
     id: `01900000-0000-7000-8000-0000000001${i.toString().padStart(2, '0')}`,
     at: NOW - r.min * MIN,
-    deviceId: ID,
+    deviceId: LINKED.find((d) => d.name === r.where)?.id ?? ID,
     deviceName: r.where,
     passId: r.name
       ? `01900000-0000-7000-8000-0000000002${(r.pass ?? i).toString().padStart(2, '0')}`
@@ -165,7 +176,7 @@ const pinnedInput = () => new URLSearchParams(window.location.search).get('input
 
 const TEMPLATES = ['Members', 'Coffee card', 'Guests', 'Staff'];
 
-function sessionOf(): ScanSession {
+function sessionOf(scenario: string): ScanSession {
   const base = sessionFixture({
     staff: { id: ID, name: 'Theo B.', role: 'desk' },
     templates: TEMPLATES.map((name, i) => ({
@@ -184,6 +195,7 @@ function sessionOf(): ScanSession {
   const scanner = base.scanner;
   return {
     ...base,
+    ...(scenario === 'linked' ? { linked: LINKED } : {}),
     scanner: scanner
       ? {
           ...scanner,
@@ -221,7 +233,7 @@ export function OperatorVisual({
   scenario: OperatorCase;
   menu?: ReactNode;
 }) {
-  const session = useMemo(() => recordSession(sessionOf(), scenario), [scenario]);
+  const session = useMemo(() => recordSession(sessionOf(scenario), scenario), [scenario]);
   // Until the SK22 feed lands the app has no source: the gallery installs the fixture one.
   useState(() => installAccepted(TEMPLATES));
   const api = useMemo(() => apiFor(scenario === 'empty' ? [] : ROWS, scenario), [scenario]);

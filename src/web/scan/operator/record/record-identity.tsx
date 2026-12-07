@@ -5,6 +5,7 @@ import { memberPhotoPng } from '../../../admin/passes/member-photo-file.ts';
 import type { ScanApi } from '../../api/scan-api.ts';
 import { DisplayChip } from '../../display/chip.tsx';
 import { PersonAvatar } from '../lists/person-avatar.tsx';
+import { hasFeatureName, MarkedText } from '../marks/op-marks.tsx';
 import type { Identity, Presence } from './record-model.ts';
 
 const R = OPERATOR_COPY.record;
@@ -89,7 +90,12 @@ export function RecordIdentity({
         {who.chips.length ? (
           <div className="op-ident-chips">
             {who.chips.map((chip) => (
-              <DisplayChip key={chip.id} chip={chip} />
+              // A chip that names a feature carries that feature's mark in place of its icon.
+              <DisplayChip
+                key={chip.id}
+                chip={chip}
+                renderText={hasFeatureName(chip.text) ? (t) => <MarkedText text={t} /> : undefined}
+              />
             ))}
           </div>
         ) : null}

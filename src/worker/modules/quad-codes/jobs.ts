@@ -1,6 +1,7 @@
 import type { JobOf } from '../../jobs/types.ts';
 import { jobGrant } from '../../platform/authority.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { getPass } from '../passes/repo-read-pass.ts';
 import { scanCodeOf } from '../passes/stored-pass-json.ts';
 import { insertQuadRow, passesWithoutQuad, printsWithoutQuad } from './repo.ts';
 import { planPassQuad, planPrintQuad, withQuadRetry } from './service.ts';
@@ -18,9 +19,11 @@ export async function handleQuadBackfill(
   const rows = await passesWithoutQuad(ctx.env.DB, job.orgId, job.after, PAGE);
   let made = 0;
   for (const row of rows) {
-    const pass = { id: row.id, orgId: job.orgId, mode: row.mode, scanCode: row.scanCode };
-    const code = await scanCodeOf(ctx, pass);
-    if (code === null || row.scanCode === null) continue;
+    const stored = await getPass(ctx.env.DB, row.id, job.orgId);
+    if (!stored?.scanCodeDigest) continue;
+    const pass = { id: row.id, orgId: job.orgId, mode: row.mode };
+    const code = await scanCodeOf(ctx, stored);
+    if (code === null) continue;
     await withQuadRetry(
       () => planPassQuad(ctx, pass, code),
       async (plan) => {
@@ -32,7 +35,7 @@ export async function handleQuadBackfill(
           target: row.id,
           tables: ['pass_quad_codes'],
         });
-        insertQuadRow(g, plan, ctx.clock.now(), row.scanCode ?? undefined);
+        insertQuadRow(g, plan, ctx.clock.now(), stored.scanCodeDigest ?? undefined);
         await g.commit();
       },
     );

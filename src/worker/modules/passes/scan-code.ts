@@ -2,8 +2,6 @@ import type { PassJson } from '../../../passkit/types.ts';
 import { normalizeLookup } from '../../../shared/scan-lookup.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 
-export { freshScanCode as newScanCode } from './scan-code-seal.ts';
-
 /** The message of the primary barcode: `barcodes[0]`, else the legacy `barcode`. */
 export function primaryBarcodeMessage(pass: PassJson): string | null {
   const record = pass as { barcodes?: { message?: unknown }[]; barcode?: { message?: unknown } };

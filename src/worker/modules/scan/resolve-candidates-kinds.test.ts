@@ -136,6 +136,6 @@ it('plans the same statements and match kinds for every kind of read', async () 
 
 it('plans the same statements and match kinds with the switches on', async () => {
   const off = await plansOf();
-  setAtRest({ column: true, redact: true });
+  setAtRest({ redact: true });
   expect(await plansOf()).toEqual(off);
 });

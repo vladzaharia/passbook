@@ -10,12 +10,12 @@ const refused = (reason: 'removed' | 'voided' | 'expired') =>
   new ConflictError(`Can't assign a tag to a ${reason} pass.`, `TAG_PASS_${reason.toUpperCase()}`);
 
 /** A Basic tag cannot go to a pass whose template needs a secure one. */
-export function assertTakesTag(
+export async function assertTakesTag(
   ctx: ServiceContext,
   candidate: Candidate,
   assurance: TagAssurance = 'basic',
-): void {
-  const fit = tagFit(ctx, candidate, assurance);
+): Promise<void> {
+  const fit = await tagFit(ctx, candidate, assurance);
   if (fit === 'unreadable') throw new NotFoundError('Pass not found.', 'PASS_NOT_FOUND');
   if (fit === 'low') throw new ConflictError('This pass needs a TrueTag.', 'TAG_ASSURANCE_LOW');
 }
@@ -25,9 +25,10 @@ export async function assertPassTakesTag(
   ctx: ServiceContext,
   orgId: string,
   passId: string,
+  assurance: TagAssurance = 'basic',
 ): Promise<Candidate | null> {
   const candidate = await candidateById(ctx.env.DB, orgId, passId);
-  if (candidate) assertTakesTag(ctx, candidate);
+  if (candidate) await assertTakesTag(ctx, candidate, assurance);
   return candidate;
 }
 
@@ -48,7 +49,7 @@ export async function assertBindable(
   const validity = validityOf(wallet, ctx.clock.now());
   if (validity.status === 'voided') throw refused('voided');
   if (validity.status === 'expired') throw refused('expired');
-  assertTakesTag(ctx, candidate, assurance);
+  await assertTakesTag(ctx, candidate, assurance);
 }
 
 /** The state refusals of `assertBindable` for a pass that may have no scan release or wallet view: nothing to read, nothing to refuse. */

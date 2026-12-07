@@ -1,9 +1,9 @@
 import { ArrowLeftRight, LogIn, LogOut } from 'lucide-react';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import type { ShownDirection } from '../machine/direction-view.ts';
+import { ActionButton } from './action-button.tsx';
 import { fill } from './copy.ts';
 import { ACCESS_COPY } from './copy-access.ts';
-import { DockButton } from './dock.tsx';
 import './scan-direction.css';
 
 const GLYPH = { in: LogIn, out: LogOut, auto: ArrowLeftRight } as const;
@@ -22,7 +22,7 @@ export function DirectionButton({
   const Glyph = GLYPH[value];
   const label = SCAN_COPY.direction[value];
   return (
-    <DockButton
+    <ActionButton
       variant={value === 'out' ? 'filled' : 'gray'}
       className="scan-dir-btn"
       data-testid="dock-direction"
@@ -34,6 +34,6 @@ export function DirectionButton({
       <span key={value} className="scan-dir-word">
         {label}
       </span>
-    </DockButton>
+    </ActionButton>
   );
 }

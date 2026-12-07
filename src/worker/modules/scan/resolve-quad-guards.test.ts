@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { first, run } from '../../platform/db.ts';
+import { scanCodeDigest } from '../passes/scan-code-at-rest.ts';
 import { QUAD_ORG_MISSES_PER_HOUR } from '../quad-codes/caps.ts';
 import { quadCodeOfPass } from '../quad-codes/service.ts';
 import { seedRolling } from '../wallet-providers/rolling-google-test-fixtures.ts';
@@ -20,7 +21,7 @@ async function quadOf(passId: string) {
     id: passId,
     orgId: row.org_id,
     mode: row.mode,
-    scanCode: await kit.codeOf(passId),
+    scanCodeDigest: await scanCodeDigest(await kit.codeOf(passId)),
   });
   if (!text) throw new Error('no quad code');
   return { text, orgId: row.org_id };

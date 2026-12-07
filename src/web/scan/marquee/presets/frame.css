@@ -1,0 +1,50 @@
+/* P5 Frame idle: the poster alone, a small welcome chip with the reader cue at the bottom-left. */
+.cstage .fp-chip {
+  --v-sheet: var(--stage);
+  position: absolute;
+  left: calc(var(--fw) * 1.5);
+  bottom: calc(var(--fw) * 2.5);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  max-width: min(calc(100% - var(--fw) * 3), 30em);
+  padding: var(--s4) var(--s6) var(--s4) var(--s4);
+  background: var(--v-sheet);
+  color: var(--ink);
+  border-radius: var(--sheet-radius);
+}
+.cstage .fp-chip .fan {
+  width: calc(var(--mq-verdict) * 0.9);
+  height: calc(var(--mq-verdict) * 0.72);
+}
+.cstage .fp-chip .fan i {
+  background: var(--org);
+}
+.cstage .fp-ct {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-width: 0;
+}
+.cstage .fp-wel {
+  margin: 0;
+  font-size: calc(var(--mq-greet) * 0.7);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: var(--mq-track);
+  word-spacing: var(--mq-word);
+}
+.cstage.mq .fp-chip .cue[data-edge] {
+  position: static;
+  translate: none;
+  flex-direction: row;
+  max-width: 100%;
+  color: var(--ink2);
+}
+.cstage.mq .fp-chip .cue-ways {
+  justify-content: flex-start;
+}
+.cstage .fp-chip .cue-ar {
+  display: none;
+}

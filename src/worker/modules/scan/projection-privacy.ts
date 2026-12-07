@@ -17,6 +17,7 @@ import type { Json, Personalization } from '../../../passkit/types.ts';
 import { displayOf } from '../passes/builder.ts';
 import { SCAN_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
 import type { ScanActor } from './guard.ts';
+import { shapeDropNote } from './projection-shape-log.ts';
 import type { Found } from './resolve.ts';
 
 const objectOf = (value: unknown): Record<string, unknown> | null =>
@@ -89,7 +90,7 @@ export function passSecretSpellings(found: Found): string[] {
     pass.authToken,
     pass.downloadToken,
     pass.webServiceUrl,
-    pass.scanCode,
+    pass.scanCodeDigest,
     SCAN_CODE_SENTINEL,
     found.presentedCode,
     pass.holderEmail,
@@ -107,14 +108,16 @@ export function passSecretSpellings(found: Found): string[] {
   );
 }
 
-/** A leaf is display data unless it is a secret, a contact address or a link. Keys are checked by name. */
+/** A leaf is display data unless it is a secret, a scan-code-shaped token, a contact address or a link. Keys are checked by name. */
 export function scanValueSafe(
   found: Found,
   value: unknown,
   secrets: readonly string[] = passSecretSpellings(found),
 ): boolean {
+  const note = shapeDropNote(secrets, found.pass.orgId, 'scan-input');
   const safe = (part: unknown): boolean => {
-    if (typeof part === 'string') return !hasContactShape(part) && !leaksSecret(part, secrets);
+    if (typeof part === 'string')
+      return !hasContactShape(part) && !leaksSecret(part, secrets, note);
     if (typeof part === 'number') return !leaksSecret(part, secrets);
     if (Array.isArray(part)) return part.every(safe);
     if (part && typeof part === 'object')

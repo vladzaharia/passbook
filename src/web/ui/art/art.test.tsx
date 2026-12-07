@@ -11,7 +11,14 @@ import { ART } from './registry.ts';
 import type { WalletMood } from './wallet.tsx';
 
 const DIR = join(process.cwd(), 'src/web/ui/art');
-const css = ['art.css', 'art-records.css', 'art-details.css', 'art-wallet.css', 'wallet-states.css']
+const css = [
+  'art.css',
+  'art-motion.css',
+  'art-records.css',
+  'art-details.css',
+  'art-wallet.css',
+  'wallet-states.css',
+]
   .map((f) => readFileSync(join(DIR, f), 'utf8'))
   .join('\n');
 const STATES: WalletState[] = ['login', 'empty', 'lost', 'confirm', 'expired', 'break-glass'];
@@ -123,7 +130,7 @@ describe('entity art', () => {
     const ssr = readFileSync(join(DIR, 'css.ts'), 'utf8');
     const sheets = readdirSync(DIR).filter((f) => f.endsWith('.css'));
     for (const f of sheets) expect(ssr).toContain(`./${f}?raw`);
-    expect(ssr).toMatch(/\[base, records, details, wallet, states, rest, hello\]/);
+    expect(ssr).toMatch(/\[base, motion, records, details, wallet, states, rest, hello\]/);
   });
 
   it('draws each mood on the face and seats the wallet on a surface', () => {

@@ -16,10 +16,9 @@ import {
   SwitchRow,
 } from '@/web/ui/index.ts';
 import { LevelRow } from './level-row.tsx';
+import { NoteSuggestions } from './note-suggestions.tsx';
 import { SCAN_SETTINGS_COPY as C } from './scan-settings-copy.ts';
 import { useBadgeSettings } from './use-badge-settings.ts';
-
-const ACCESS_LEVELS = ['low', 'medium'] as const;
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -102,16 +101,6 @@ export function ScanSettingsTab({ orgId }: { orgId: string }) {
           error={s.refusedFields['scan.levels.approve']}
           onChange={(v) => s.edit('scan.levels.approve', v)}
         />
-        <LevelRow
-          label={C.access}
-          levels={ACCESS_LEVELS}
-          value={draft['scan.levels.access']}
-          stored={stored['scan.levels.access']}
-          badgesEnabled={enabled}
-          staffPin={false}
-          disabled={off}
-          onChange={(v) => s.edit('scan.levels.access', v)}
-        />
       </Section>
       <Section title={C.overrides}>
         <Row label={C.managerBadge}>
@@ -145,6 +134,7 @@ export function ScanSettingsTab({ orgId }: { orgId: string }) {
           </div>
         ) : null}
       </Section>
+      <NoteSuggestions orgId={orgId} canEdit={canEdit} />
       {canEdit ? (
         <SaveBar
           dirty={s.changed.length > 0}

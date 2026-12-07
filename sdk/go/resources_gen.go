@@ -1571,7 +1571,7 @@ func newPlatformUsersRolesResource(c *core) *PlatformUsersRolesResource {
 	}
 }
 
-// Set Grant or revoke a platform role (developer or support). The sync adds or removes the Polaris ID group within a minute. `POST /api/v1/users/{id}/roles`
+// Set Grant or revoke a platform role (developer or personal; support can only be revoked). The sync adds or removes the Polaris ID group within a minute. `POST /api/v1/users/{id}/roles`
 func (r *PlatformUsersRolesResource) Set(ctx context.Context, id string, body *PlatformUsersRolesSetBody, opts ...RequestOption) (*PlatformUsersRolesSetResult, error) {
 	var out PlatformUsersRolesSetResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/users/" + pathEscape(id) + "/roles", body: body}, &out, opts); err != nil {
@@ -1761,7 +1761,7 @@ func (r *BrandResource) Retrieve(ctx context.Context, opts ...RequestOption) (*B
 	return &out, nil
 }
 
-// Update Set the accent color and mark level `PATCH /api/v1/brand`
+// Update Set the accent color, pass code digit color and mark level `PATCH /api/v1/brand`
 func (r *BrandResource) Update(ctx context.Context, body *BrandUpdateBody, opts ...RequestOption) (*BrandUpdateResult, error) {
 	var out BrandUpdateResult
 	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/brand", body: body}, &out, opts); err != nil {
@@ -5408,9 +5408,18 @@ func newTerminalResource(c *core) *TerminalResource {
 }
 
 // Act Scan and act `POST /api/v1/scan/actions`
-func (r *TerminalResource) Act(ctx context.Context, body *TerminalActBody, opts ...RequestOption) (*TerminalActResult, error) {
+func (r *TerminalResource) Act(ctx context.Context, body *TerminalActBody, query *TerminalActQuery, opts ...RequestOption) (*TerminalActResult, error) {
 	var out TerminalActResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scan/actions", body: body}, &out, opts); err != nil {
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scan/actions", query: queryValues(query), body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Identify Look up a code `POST /api/v1/scan/identify`
+func (r *TerminalResource) Identify(ctx context.Context, body *TerminalIdentifyBody, opts ...RequestOption) (*TerminalIdentifyResult, error) {
+	var out TerminalIdentifyResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scan/identify", body: body}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -5519,19 +5528,56 @@ func (r *ScannersResource) Update(ctx context.Context, id string, body *Scanners
 	return &out, nil
 }
 
-type ScansResource struct {
+type ScansNotesResource struct {
 	c *core
 }
 
-func newScansResource(c *core) *ScansResource {
-	return &ScansResource{
+func newScansNotesResource(c *core) *ScansNotesResource {
+	return &ScansNotesResource{
 		c: c,
 	}
 }
 
-// List List scans (admins) or the scan feed (API keys with scans:read) `GET /api/v1/scans`
+// Create Add a staff note (API keys) `POST /api/v1/scans/passes/{passId}/notes`
+func (r *ScansNotesResource) Create(ctx context.Context, passId string, body *ScansNotesCreateBody, opts ...RequestOption) (*ScansNotesCreateResult, error) {
+	var out ScansNotesCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scans/passes/" + pathEscape(passId) + "/notes", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List A person's staff notes (API keys) `GET /api/v1/scans/passes/{passId}/notes`
+func (r *ScansNotesResource) List(ctx context.Context, passId string, opts ...RequestOption) (*ScansNotesListResult, error) {
+	var out ScansNotesListResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scans/passes/" + pathEscape(passId) + "/notes"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type ScansResource struct {
+	c     *core
+	Notes *ScansNotesResource
+}
+
+func newScansResource(c *core) *ScansResource {
+	return &ScansResource{
+		c:     c,
+		Notes: newScansNotesResource(c),
+	}
+}
+
+// List List scans (admins) or the scan feed (API keys with scans:read); `kind` adds identifies `GET /api/v1/scans`
 func (r *ScansResource) List(ctx context.Context, query *ScansListQuery, opts ...RequestOption) *Pager[any] {
 	return newPager[any](r.c, call{method: "GET", path: "/api/v1/scans", query: queryValues(query)}, "cursor", opts)
+}
+
+// RetrieveIdentify Get an identify (console sessions, or API keys with scans:read: ids only) `GET /api/v1/scans/identifies/{id}`
+func (r *ScansResource) RetrieveIdentify(ctx context.Context, id string, opts ...RequestOption) (ScansRetrieveIdentifyResult, error) {
+	var out ScansRetrieveIdentifyResult
+	err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scans/identifies/" + pathEscape(id)}, &out, opts)
+	return out, err
 }
 
 type TemplatesReviewsResource struct {

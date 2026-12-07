@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { accessCountLabel, MY_ACCESS_EMPTY } from '@/shared/copy/my-access.ts';
-import { Badge, Card, CardHeader, EmptyState, QueryFailed, SkeletonRows } from '../ui/index.ts';
+import { Badge, Card, CardHeader, QueryFailed, SkeletonRows } from '../ui/index.ts';
 import { AccessSummary, accessCount } from '../ui/roles/index.ts';
+import { StateView } from '../ui/state-view.tsx';
 import { myAccessQuery } from './api.ts';
 
 /** What the signed-in person can reach, platform and organizations. Own data only. */
@@ -40,7 +41,7 @@ export function AccessSection() {
         </div>
       ) : null}
       {query.data && !empty ? <AccessSummary access={query.data} /> : null}
-      {query.data && empty ? <EmptyState inline art="lock" title={MY_ACCESS_EMPTY} /> : null}
+      {query.data && empty ? <StateView size="inline" art="lock" title={MY_ACCESS_EMPTY} /> : null}
     </Card>
   );
 }

@@ -31,7 +31,7 @@ export { REAL_PRINT_CODE } from './pdf-render-fixtures.ts';
 export const pass = {
   id: 'p1',
   orgId: 'o1',
-  scanCode: 'SCAN-9F3K-77Q',
+  scanCodeDigest: 'SCAN-9F3K-77Q',
   serial: 'SER-1',
   authToken: 'a',
   downloadToken: 'd',
@@ -45,7 +45,7 @@ export const sheet = (title: string, over: Partial<Parameters<typeof renderSpecP
   mark: 'none' as const,
   mode: 'live' as const,
   images: {},
-  secrets: { scanCode: pass.scanCode, barcodeMessages: [] },
+  secrets: { scanCode: pass.scanCodeDigest, barcodeMessages: [] },
   ...over,
 });
 export const stub = () => {

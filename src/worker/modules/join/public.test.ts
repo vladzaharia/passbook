@@ -9,6 +9,7 @@ import { handleEmailSend, sweepDelivery } from '../delivery/jobs.ts';
 import { approveAppleRelease } from '../passes/apple-release-test-fixtures.ts';
 import { TINY_PNG } from '../passes/pass-test-fixtures.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
+import { revealedCode } from '../scan/scan-code-test-fixtures.ts';
 import { handleJoinResend } from './jobs.ts';
 import { joinTemplate } from './join-test-fixtures.ts';
 import {
@@ -122,22 +123,23 @@ describe('POST /j/:token: a new card', () => {
   it('builds the barcode from the scan code and takes nothing but the allowed inputs', async () => {
     const l = await t.link({ askEmail: false });
     const { passId } = await cardOf(await t.post(l, { name: 'Alex' }));
-    const stored = await first<{ pass_json: string; scan_code: string }>(
+    const code = await revealedCode(t.kit, passId);
+    const stored = await first<{ pass_json: string }>(
       db(),
-      'SELECT a.pass_json, p.scan_code FROM passes p JOIN pass_artifacts a ON a.pass_id = p.id AND a.version = p.version WHERE p.id = ?',
+      'SELECT a.pass_json FROM passes p JOIN pass_artifacts a ON a.pass_id = p.id AND a.version = p.version WHERE p.id = ?',
       [passId],
     ).catch(() => null);
     if (stored) {
       const pass = JSON.parse(stored.pass_json) as { barcodes?: { message: string }[] };
-      expect(pass.barcodes?.[0]?.message).toBe(stored.scan_code);
+      expect(pass.barcodes?.[0]?.message).toBe(code);
     }
-    const row = await first<{ scan_code: string; personalization: string }>(
+    const row = await first<{ personalization: string }>(
       db(),
-      'SELECT scan_code, personalization FROM passes WHERE id = ?',
+      'SELECT personalization FROM passes WHERE id = ?',
       [passId],
     );
     expect(Object.keys(JSON.parse(row?.personalization ?? '{}'))).toEqual(['memberName']);
-    expect(row?.scan_code).toMatch(/^[A-Z2-7]{26}$/);
+    expect(code).toMatch(/^[A-Z2-7]{26}$/);
   });
 
   it('refuses extra fields, repeated fields and fields the link does not ask for', async () => {

@@ -5,6 +5,7 @@ import { baseUrl } from '../../../platform/env.ts';
 import { AppError, ConflictError } from '../../../platform/errors.ts';
 import { sha256Hex } from '../../../platform/ids.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
+import { userName } from '../../orgs/repo-members.ts';
 import { mailAdmins } from '../admin-mail.ts';
 import { idpClient } from '../client.ts';
 import { idpCodeOf } from '../errors.ts';
@@ -21,8 +22,9 @@ import { ledgerOfPlatform, platformSignInRoles, platformTargets } from './platfo
 import type { PlatformInvite } from './platform-resolve.ts';
 import { INVITE_REASON } from './reasons.ts';
 import { freeSlugSuffix, keyOwner, widenPlatformWindow } from './repo-platform.ts';
-import type { NewOrgSpec } from './repo-platform-row.ts';
-import { type AcceptOrg, acceptPlatform, slugRaced } from './repo-provision-accept.ts';
+import { moreOrgsOf, type NewOrgSpec } from './repo-platform-row.ts';
+import { acceptPlatform } from './repo-provision-accept.ts';
+import { type AcceptOrg, slugRaced } from './repo-provision-open.ts';
 import { withdrawSetups } from './withdraw.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -45,38 +47,69 @@ async function grantedByOf(
 
 const SLUG_TRIES = 3;
 
-/** The org the accept joins or makes; a new org takes its slug, or the first free `slug-N` (N from 2). */
-async function orgOf(
+/** An unusable PIN hash: the staff row signs nobody in until a PIN is set. The name is never the address. */
+const staffLinkOf = (ctx: ServiceContext, name: string, staff: boolean) =>
+  staff ? { id: ctx.ids.id(), name, pinHash: `!${ctx.ids.token(16)}` } : null;
+
+const STAFF_NAME_FALLBACK = 'Staff';
+
+/** The orgs the accept joins or makes, the first first; a new org takes its slug, or the first free `slug-N` (N from 2). */
+async function orgsOf(
   ctx: ServiceContext,
   invite: PlatformInvite,
   from: number,
-): Promise<AcceptOrg | null> {
+  staffName: string,
+): Promise<AcceptOrg[]> {
   const { row } = invite;
+  const out: AcceptOrg[] = [];
+  const newOrg = async (spec: NewOrgSpec, staff: boolean): Promise<AcceptOrg> => {
+    const suffix = await freeSlugSuffix(ctx.env.DB, spec.slug, from);
+    if (suffix === null) throw new ConflictError(PROVISION_COPY.slugTaken, 'PROVISION_SLUG_TAKEN');
+    return {
+      mode: 'new',
+      orgId: ctx.ids.id(),
+      slug: suffix === 0 ? spec.slug : `${spec.slug}-${suffix}`,
+      name: spec.name,
+      preset: spec.preset,
+      invitationId: ctx.ids.id(),
+      tokenHash: await sha256Hex(`${INVITE_PREFIX.member}${ctx.ids.token(32)}`),
+      suffix,
+      membershipId: ctx.ids.id(),
+      staff: staffLinkOf(ctx, staffName, staff),
+    };
+  };
   if (row.org_invitation_id !== null) {
     if (!row.org_invitation_org) throw platformChanged();
-    return { mode: 'existing', orgId: row.org_invitation_org, invitationId: row.org_invitation_id };
+    out.push({
+      mode: 'existing',
+      orgId: row.org_invitation_org,
+      invitationId: row.org_invitation_id,
+      membershipId: ctx.ids.id(),
+      staff: staffLinkOf(ctx, staffName, row.org_staff === 1),
+    });
+  } else if (row.new_org !== null) {
+    out.push(await newOrg(JSON.parse(row.new_org) as NewOrgSpec, row.org_staff === 1));
   }
-  if (row.new_org === null) return null;
-  const spec = JSON.parse(row.new_org) as NewOrgSpec;
-  const suffix = await freeSlugSuffix(ctx.env.DB, spec.slug, from);
-  if (suffix === null) throw new ConflictError(PROVISION_COPY.slugTaken, 'PROVISION_SLUG_TAKEN');
-  return {
-    mode: 'new',
-    orgId: ctx.ids.id(),
-    slug: suffix === 0 ? spec.slug : `${spec.slug}-${suffix}`,
-    name: spec.name,
-    preset: spec.preset,
-    invitationId: ctx.ids.id(),
-    tokenHash: await sha256Hex(`${INVITE_PREFIX.member}${ctx.ids.token(32)}`),
-    suffix,
-  };
+  for (const o of moreOrgsOf(row))
+    out.push(
+      o.mode === 'existing'
+        ? {
+            mode: 'existing',
+            orgId: o.orgId,
+            invitationId: o.invitationId,
+            membershipId: o.invitationId === null ? null : ctx.ids.id(),
+            staff: staffLinkOf(ctx, staffName, o.staff),
+          }
+        : await newOrg(o, o.staff),
+    );
+  return out;
 }
 
 /**
  * Records the acceptance for a proven Polaris ID account, then takes back what nobody keeps: the invitation's unused
  * signup tokens are withdrawn, and the accounts its tokens made or that claimed it are marked dirty, so the drain
  * keeps the acceptor (a group row, grant or membership is the reason now) and removes the rest. `userId` is the
- * signed-in person, needed for developer, support and an org; null for the mailbox-only paths. A new org's slug taken
+ * signed-in person, needed for developer and an org; null for the mailbox-only paths. A new org's slug taken
  * since the choice moves to the next suffix.
  */
 export async function acceptPlatformSubject(
@@ -90,9 +123,11 @@ export async function acceptPlatformSubject(
   const grantedBy = await grantedByOf(ctx, invite, userId);
   if (platformSignInRoles(invite).length > 0 && !userId) throw platformChanged();
   const adminGrantId = ctx.ids.id();
+  const staffName =
+    (userId && (await userName(ctx.env.DB, userId))) || row.name || STAFF_NAME_FALLBACK;
   let landed = false;
   for (let attempt = 0, from = 0; attempt < SLUG_TRIES && !landed; attempt++) {
-    const org = await orgOf(ctx, invite, from);
+    const orgs = await orgsOf(ctx, invite, from, staffName);
     try {
       landed = await acceptPlatform(ctx, {
         id: row.id,
@@ -101,24 +136,22 @@ export async function acceptPlatformSubject(
         email: row.email,
         groups: invite.groups,
         developer: invite.developer,
-        support: row.support === 1,
         personal: invite.personal,
         platformAdmin: invite.platformAdmin,
-        org,
+        orgs,
         grantedBy: grantedBy ?? '',
         memberIds: invite.groups.map(() => ctx.ids.id()),
         grantId: ctx.ids.id(),
-        supportGrantId: ctx.ids.id(),
         personalGrantId: ctx.ids.id(),
         adminGrantId,
-        membershipId: ctx.ids.id(),
         now: ctx.clock.now(),
       });
       break;
     } catch (error) {
-      if (!(org?.mode === 'new' && slugRaced(error))) throw error;
+      const made = orgs.filter((o) => o.mode === 'new');
+      if (!(made.length > 0 && slugRaced(error))) throw error;
       ctx.log.warn('platform_invitation.slug_raced', { code: 'PROVISION_SLUG_TAKEN' });
-      from = org.suffix + 1;
+      from = Math.max(...made.map((o) => (o.mode === 'new' ? o.suffix : 0))) + 1;
     }
   }
   if (!landed) throw platformChanged();

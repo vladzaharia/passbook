@@ -1,11 +1,13 @@
 // Part of `npm run gen`: reads the designer's brand mark manifest from assets/brands into
 // - src/generated/brand-marks.ts: BRAND_MARKS (by id; TrueTag's pair is its own `tag` entry), BRAND_IDS.
+// - src/generated/brand-marks/wallet-nodes.ts: the marks pass art draws, as shape nodes (brand-marks-wallet.ts).
 // - src/generated/brand-marks.css: --brand-<id>-f1..f3, -fa, -pill per theme, and [data-brand] hooks that
 //   set the --f1..--fa the marks paint with. Dark follows data-theme, else the system scheme.
 // A redrawn mark is a data-only change: copy the new brands.json (and svg/), run `npm run gen`.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { readPill, withPill } from './brand-marks-pill.ts';
+import { walletNodesFile } from './brand-marks-wallet.ts';
 import { assertColour, assertSafeSvg } from './svg-guard.ts';
 
 interface Foil {
@@ -78,6 +80,8 @@ export interface BrandMarks {
   tokens: Record<'light' | 'dark', string[]>;
   /** id -> [light, dark] foil entries for the css. */
   foils: Record<string, { light: Theme; dark: Theme; tagFace?: string; paint?: Source['paint'] }>;
+  /** The pass-code digit colour default per theme (brands.json quadcode `digitDefault`). */
+  digit: { light: string; dark: string };
 }
 
 /** An element that repeats `style` (invalid; browsers keep the first) gets one merged declaration list. */
@@ -193,7 +197,8 @@ export function composeBrandMarks(root: string): BrandMarks {
       tokens[t].push(`  ${name}: ${hex};`);
     }
   }
-  return { marks, modes, foils, tokens };
+  if (!digit) throw new Error('brands.json: quadcode has no code.digitDefault');
+  return { marks, modes, foils, tokens, digit };
 }
 
 /** Every value written into the css must be a plain hex colour. */
@@ -260,6 +265,7 @@ import type { BrandMarkData } from './types.ts';
 
 export const BRAND: BrandMarkData = ${JSON.stringify(marks[id], null, 2)};
 `;
+  files['brand-marks/wallet-nodes.ts'] = walletNodesFile(HEADER, marks);
   for (const id of Object.keys(modes))
     files[`brand-marks/${id}.ts`] = `${HEADER}
 import type { ModeMarkData } from './types.ts';
@@ -267,6 +273,14 @@ import type { ModeMarkData } from './types.ts';
 export const MODE: ModeMarkData = ${JSON.stringify(modes[id], null, 2)};
 `;
   return files;
+}
+
+/** The digit colour defaults as a module, so shared code (Console, SSR, scanner) never hard-codes them. */
+export function passCodeDigitTs({ digit }: BrandMarks): string {
+  return `${HEADER}
+
+export const DIGIT_DEFAULT = ${JSON.stringify(digit)} as const;
+`;
 }
 
 const vars = (id: string, t: Theme, tagFace?: string, paint?: PaintTheme): string[] => [
@@ -316,4 +330,5 @@ if (import.meta.main) {
   for (const [file, text] of Object.entries(brandMarksFiles(brands)))
     writeFileSync(resolve(out, file), text);
   writeFileSync(resolve(root, 'src/generated/brand-marks.css'), brandMarksCss(brands));
+  writeFileSync(resolve(root, 'src/generated/pass-code-digit.ts'), passCodeDigitTs(brands));
 }

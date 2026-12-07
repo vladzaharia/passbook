@@ -10,7 +10,7 @@ export const ScanIconSchema = z.enum(SCAN_ICONS);
  * What a scanner client reads: an icon id this build does not know becomes the info glyph, so an
  * older bundle still parses an outcome that uses an icon added later. Authoring stays strict.
  */
-const ScanIconReadSchema = z.preprocess(
+export const ScanIconReadSchema = z.preprocess(
   (id) => (SCAN_ICONS.some((known) => known === id) ? id : 'info'),
   ScanIconSchema,
 );
@@ -201,7 +201,10 @@ const strict = displaySchemas(ScanIconSchema);
 export const { ScanChipSchema, ScanDisplayRowSchema, ScanDisplayPanelSchema, ScanDisplaySchema } =
   strict;
 /** The outcome's `display` as a scanner client parses it: tolerant of icon ids it does not know. */
-export const ScanDisplayReadSchema = displaySchemas(ScanIconReadSchema).ScanDisplaySchema;
+const read = displaySchemas(ScanIconReadSchema);
+export const ScanDisplayReadSchema = read.ScanDisplaySchema;
+export const ScanChipReadSchema = read.ScanChipSchema;
+export const ScanDisplayPanelReadSchema = read.ScanDisplayPanelSchema;
 export type ScanDisplayScreen = z.infer<typeof ScanDisplayScreenSchema>;
 export type ScanDisplay = z.infer<typeof ScanDisplaySchema>;
 export type ScanDisplayRow = z.infer<typeof ScanDisplayRowSchema>;

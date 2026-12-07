@@ -2,7 +2,8 @@ import { Nfc, Search } from 'lucide-react';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { SCAN_TAG_COPY } from '../../../shared/copy/scan-tags.ts';
 import type { AssignState } from '../machine/assign-state.ts';
-import { DockButton } from '../ui/dock.tsx';
+import { SheetRecent } from '../result/sheet-actions.tsx';
+import { ActionButton } from '../ui/action-button.tsx';
 import { TAG_EXTRA_COPY } from './copy.ts';
 import type { TagReader } from './tag-reader.ts';
 import { useRetryWait } from './use-retry-wait.ts';
@@ -18,6 +19,7 @@ export interface AssignDockHandlers {
   readTag(): void;
   startNfc(): void;
   lookUp(): void;
+  undo?: (() => void) | undefined;
 }
 
 /** The dock's pair for each step: Cancel (gray) and the step's primary. */
@@ -36,14 +38,14 @@ export function AssignDock({
 }) {
   const c = SCAN_TAG_COPY;
   const wait = useRetryWait(a.error);
-  const cancel = <DockButton onClick={on.cancel}>{SCAN_COPY.actions.cancel}</DockButton>;
+  const cancel = <ActionButton onClick={on.cancel}>{SCAN_COPY.actions.cancel}</ActionButton>;
   if (a.busy)
     return (
       <>
         {cancel}
-        <DockButton primary variant="filled" disabled>
+        <ActionButton primary variant="filled" disabled>
           {TAG_EXTRA_COPY.reading}
-        </DockButton>
+        </ActionButton>
       </>
     );
   switch (a.step) {
@@ -52,7 +54,7 @@ export function AssignDock({
         <>
           {cancel}
           {reader.kind === 'sheet' ? (
-            <DockButton
+            <ActionButton
               primary
               variant="filled"
               className="scan-dock-wide"
@@ -61,12 +63,12 @@ export function AssignDock({
             >
               <Nfc aria-hidden size={20} className="scan-dock-icon-extra" />
               {c.tag.readButton}
-            </DockButton>
+            </ActionButton>
           ) : reader.kind === 'webnfc' && webStatus !== 'on' ? (
-            <DockButton primary variant="filled" className="scan-dock-wide" onClick={on.startNfc}>
+            <ActionButton primary variant="filled" className="scan-dock-wide" onClick={on.startNfc}>
               <Nfc aria-hidden size={20} className="scan-dock-icon-extra" />
               {c.tag.allowNfc}
-            </DockButton>
+            </ActionButton>
           ) : null}
         </>
       );
@@ -75,10 +77,10 @@ export function AssignDock({
         <>
           {cancel}
           {a.banner === 'ambiguous' ? null : (
-            <DockButton primary variant="filled" onClick={on.lookUp}>
+            <ActionButton primary variant="filled" onClick={on.lookUp}>
               <Search aria-hidden size={20} />
               {TAG_EXTRA_COPY.look}
-            </DockButton>
+            </ActionButton>
           )}
         </>
       );
@@ -88,18 +90,18 @@ export function AssignDock({
       const move = held || w.includes('replaces_pass_tag') || w.includes('replaces_user_tag');
       return (
         <>
-          <DockButton onClick={on.back}>{TAG_EXTRA_COPY.back}</DockButton>
+          <ActionButton onClick={on.back}>{TAG_EXTRA_COPY.back}</ActionButton>
           {held && !manager ? (
             // The form is open on the card: its own Continue is the one primary.
             a.pin?.open ? null : (
-              <DockButton primary variant="filled" onClick={on.askManager}>
+              <ActionButton primary variant="filled" onClick={on.askManager}>
                 {TAG_EXTRA_COPY.askManager}
-              </DockButton>
+              </ActionButton>
             )
           ) : (
-            <DockButton primary variant="filled" onClick={() => on.bind(held)}>
+            <ActionButton primary variant="filled" onClick={() => on.bind(held)}>
               {move ? c.confirm.move : c.confirm.assign}
-            </DockButton>
+            </ActionButton>
           )}
         </>
       );
@@ -107,17 +109,18 @@ export function AssignDock({
     case 'done':
       return (
         <>
+          <SheetRecent onUndo={on.undo} />
           {a.source === 'request' ? null : (
-            <DockButton onClick={() => on.again(false)}>{c.dock.assignAnother}</DockButton>
+            <ActionButton onClick={() => on.again(false)}>{c.dock.assignAnother}</ActionButton>
           )}
-          <DockButton
+          <ActionButton
             primary
             variant="filled"
             shape={a.source === 'request' ? undefined : 'fixed'}
             onClick={on.done}
           >
             {TAG_EXTRA_COPY.done}
-          </DockButton>
+          </ActionButton>
         </>
       );
     case 'error': {
@@ -127,54 +130,54 @@ export function AssignDock({
         return (
           <>
             {cancel}
-            <DockButton primary variant="filled" disabled={wait !== 0} onClick={on.retry}>
+            <ActionButton primary variant="filled" disabled={wait !== 0} onClick={on.retry}>
               {c.dock.tryAgain}
-            </DockButton>
+            </ActionButton>
           </>
         );
       if (kind === 'holder_changed')
         return (
           <>
-            <DockButton onClick={on.done}>{TAG_EXTRA_COPY.done}</DockButton>
-            <DockButton primary variant="filled" onClick={() => on.again(false)}>
+            <ActionButton onClick={on.done}>{TAG_EXTRA_COPY.done}</ActionButton>
+            <ActionButton primary variant="filled" onClick={() => on.again(false)}>
               {c.dock.startAgain}
-            </DockButton>
+            </ActionButton>
           </>
         );
       if (kind === 'secure_needed')
         return (
-          <DockButton primary variant="filled" onClick={on.done}>
+          <ActionButton primary variant="filled" onClick={on.done}>
             {TAG_EXTRA_COPY.done}
-          </DockButton>
+          </ActionButton>
         );
       return (
         <>
           {retryable ? (
             <>
-              <DockButton primary variant="filled" onClick={on.retry}>
+              <ActionButton primary variant="filled" onClick={on.retry}>
                 {c.dock.tryAgain}
-              </DockButton>
+              </ActionButton>
               {cancel}
             </>
           ) : kind === 'already_here' ? (
             <>
-              <DockButton onClick={() => on.again(false)}>{c.dock.assignAnother}</DockButton>
-              <DockButton primary variant="filled" shape="fixed" onClick={on.done}>
+              <ActionButton onClick={() => on.again(false)}>{c.dock.assignAnother}</ActionButton>
+              <ActionButton primary variant="filled" shape="fixed" onClick={on.done}>
                 {TAG_EXTRA_COPY.done}
-              </DockButton>
+              </ActionButton>
             </>
           ) : (
             <>
-              <DockButton
+              <ActionButton
                 {...(kind === 'lost' ? { primary: true, variant: 'filled' as const } : {})}
                 onClick={on.done}
               >
                 {TAG_EXTRA_COPY.done}
-              </DockButton>
+              </ActionButton>
               {kind === 'lost' ? null : (
-                <DockButton primary variant="filled" onClick={() => on.again(true)}>
+                <ActionButton primary variant="filled" onClick={() => on.again(true)}>
                   {c.dock.tryAnother}
-                </DockButton>
+                </ActionButton>
               )}
             </>
           )}

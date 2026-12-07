@@ -44,7 +44,10 @@ export function setup() {
   const api = {
     act: vi.fn(async () => ({ kind: 'ok' }) as never),
     undo: vi.fn(async () => ({ kind: 'ok' }) as never),
-    raiseHelp: vi.fn(async () => ({ request: req(), responders: 2 })),
+    raiseHelp: vi.fn(async (_body?: { idempotencyKey: string }) => ({
+      request: req(),
+      responders: 2,
+    })),
     listHelp: vi.fn(async () => ({ items: [] as ScanHelpRequest[], nextCursor: null })),
     helpDetail: vi.fn(async () => ({
       request: req(),
@@ -54,17 +57,21 @@ export function setup() {
     releaseHelp: vi.fn(async () => req()),
     resolveHelp: vi.fn(async () => req({ state: 'approved', version: 2 })),
     cancelHelp: vi.fn(async () => req({ state: 'cancelled', version: 1 })),
+    addHelpNote: vi.fn(async () => ({}) as never),
+    approvalReceipts: vi.fn(async () => ({ items: [] as never[] })),
   };
   const onRing = vi.fn();
   const onRedeemed = vi.fn();
+  const stepUp = vi.fn(async () => null as never);
   const store = createHelpStore({
     api,
+    stepUp,
     now: () => now,
     newKey: () => `k${++keys}`,
     onRing,
     onRedeemed,
   });
-  return { api, store, onRing, onRedeemed, tick: (ms: number) => (now += ms) };
+  return { api, store, stepUp, onRing, onRedeemed, tick: (ms: number) => (now += ms) };
 }
 
 export const act = {

@@ -3,8 +3,10 @@ import { IdSchema } from './common.ts';
 import { NfcReaderStatusSchema } from './nfc-reader.ts';
 import { ScanRoleSchema } from './scan.ts';
 import { ZoneIdsSchema } from './scan-access.ts';
+import { MARQUEE_PRESETS } from './scan-customer-display.ts';
 import { ReportedArrangementSchema, ReportedDisplaySchema } from './scan-displays.ts';
 import { NativeHardwareEntrySchema, ReportedHardwareSchema } from './scan-hardware.ts';
+import { ScreenWaySchema } from './scan-screen.ts';
 
 /**
  * A Staff device's layout: Handheld (`phone`) or Console (`operator`). Only `deviceRole: 'scan'`
@@ -92,6 +94,14 @@ export const NativeScannerCapabilitiesSchema = z.strictObject({
   hardware: z.array(NativeHardwareEntrySchema).max(16).optional(),
 });
 export type NativeScannerCapabilities = z.infer<typeof NativeScannerCapabilitiesSchema>;
+type ResolvedPreset = Exclude<(typeof MARQUEE_PRESETS)[number], 'auto'>;
+/** The layout a Marquee screen drew, never `auto`: that is the choice, this is its result. */
+export const MarqueeResolvedPresetSchema = z.enum(
+  MARQUEE_PRESETS.filter((id): id is ResolvedPreset => id !== 'auto') as [
+    ResolvedPreset,
+    ...ResolvedPreset[],
+  ],
+);
 export const ScanDeviceCapabilitiesSchema = z.strictObject({
   width: z.number().int().min(1).max(32768),
   height: z.number().int().min(1).max(32768),
@@ -107,6 +117,8 @@ export const ScanDeviceCapabilitiesSchema = z.strictObject({
   /** Regions the shell reports (kinds and sizes), and the arrangement in force and where it came from. Absent from an older client. */
   displays: z.array(ReportedDisplaySchema).max(3).optional(),
   arrangement: ReportedArrangementSchema.optional(),
+  /** The preset a Marquee screen resolved to; the console shows it with the report's age. A stored row with an id this Worker does not know drops it on read. */
+  marqueePreset: MarqueeResolvedPresetSchema.optional(),
   draftFailures: z.number().int().min(1).max(1_000_000).optional(),
   surfaces: z.array(ScanSurfaceSchema).min(1).max(2),
   preferred: ScanSurfaceSchema,
@@ -118,6 +130,8 @@ const ReportedLayoutSchema = z.enum([...ScanSurfaceSchema.options, ...LEGACY_REP
 export const ReportedScanDeviceCapabilitiesSchema = ScanDeviceCapabilitiesSchema.extend({
   surfaces: z.array(ReportedLayoutSchema).min(1).max(2),
   preferred: ReportedLayoutSchema,
+  /** The ways a guest can present a pass here, from the staff client's input selector. Report input only: never echoed, and the strict capabilities schema refuses it. */
+  ways: z.array(ScreenWaySchema).max(4).optional(),
 });
 export type ReportedScanDeviceCapabilities = z.infer<typeof ReportedScanDeviceCapabilitiesSchema>;
 

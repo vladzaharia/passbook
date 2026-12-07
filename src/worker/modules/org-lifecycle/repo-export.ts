@@ -106,7 +106,7 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
   ),
   inOrg(
     'scans',
-    'id, mode, pass_id, template_id, scanner_id, event_id, actor_type, actor_id, staff_id, method, state, outcome, reason, action_kind, direction, amount, at, zone_id, session_id, identify_id',
+    'id, mode, pass_id, template_id, scanner_id, event_id, actor_type, actor_id, staff_id, method, state, outcome, reason, action_kind, direction, amount, at, zone_id, session_id, identify_id, identify_offline',
   ),
   inOrg('scan_group_members', 'group_scan_id, scan_id'),
   inOrg(
@@ -125,6 +125,11 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
   inOrg(
     'nfc_tag_types',
     'id, name, system, use, scopes, per_pass, binding_days, confirm, typed, version, created_at, created_by, updated_at, archived_at',
+  ),
+  // Who keyed which tag: the audit-like record is exported; `tag_ref`, the auth1 challenge and the part-2 hash are not.
+  inOrg(
+    'nfc_tag_keying',
+    'id, mode, hint, tag_id, via, scanner_id, transport, job_id, keyset_id, attempts, status, started_at, keyed_at',
   ),
   inOrg(
     'nfc_tag_keysets',
@@ -279,7 +284,7 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
   // Internal kinds (not in `EVENT_KINDS`) stay out, as in the events API and the feed.
   inOrg(
     'scan_identifies',
-    'id, mode, scanner_id, staff_id, api_key_id, user_id, pass_id, template_id, outcome, reason, method, via, rolling_step, notes_shown, recent_shown, used_scan_id, at',
+    'id, mode, scanner_id, staff_id, api_key_id, user_id, pass_id, template_id, outcome, reason, method, via, rolling_step, rolling_channel, notes_shown, recent_shown, used_scan_id, at',
   ),
   inOrg(
     'pass_events',

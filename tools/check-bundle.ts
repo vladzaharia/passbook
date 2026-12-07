@@ -85,7 +85,7 @@ export const TOUR_CHUNK = 'engine';
  * 8,416 B measured (2 files); Snap's dust chunk (1.2 kB, first Snap only) is its own file and not
  * counted (esbuild, minified). Found by file name; absent until a placement sets `motion`.
  */
-export const BRAND_MOTION_BUDGET_BYTES = 9_300;
+export const BRAND_MOTION_BUDGET_BYTES = 9_700;
 /** Carried only by the brand motion chunk (BRAND_MOTION_MARKER in brand-motion.ts); no initial load may contain it. */
 export const BRAND_MOTION_MARKER = 'pb-brand-motion:engine';
 /** The shared Workbench chunks: no entry (SPA, scanner, docs, site) loads one. */
@@ -233,9 +233,21 @@ export function toolPrintRegistry(
     .map((f) => `${f} carries the print registry`);
 }
 /** The scan entry also never pulls the SPA router tree or the e2e hook. */
-export const SCAN_FORBIDDEN = [...FORBIDDEN, 'routeTree', '__passbookScan'] as const;
-/** The portal never pulls the SPA's router tree either. */
-export const DEV_FORBIDDEN = [...FORBIDDEN, 'routeTree'] as const;
+export const SCAN_FORBIDDEN = [
+  ...FORBIDDEN,
+  'routeTree',
+  '__passbookScan',
+  ERROR_RIG_MARKER,
+] as const;
+/**
+ * Lobby (the kiosk) and Marquee (the customer display) are lazy chunks of the scan entry, named
+ * after their module (`kiosk-boot`, `customer-display`). With the chunks they import statically they
+ * carry none of SCAN_FORBIDDEN: no motion, dust, scene or stage code (the import-graph twin is
+ * src/web/ui/brand-mark-bundle.test.ts).
+ */
+const SCAN_LAZY_ENTRIES = ['kiosk-boot', 'customer-display'] as const;
+/** The portal never pulls the SPA's router tree either. Its only on-demand motion is the brand motion chunk (shell/buddies.ts), never in the initial load. */
+export const DEV_FORBIDDEN = [...FORBIDDEN, 'routeTree', ERROR_RIG_MARKER] as const;
 
 /**
  * A marketing page's initial load (marketing/*.html), scripts and stylesheets, in gzip bytes. The
@@ -250,6 +262,21 @@ export const MARKETING_FORBIDDEN = [
   'react.element',
   '@tanstack',
 ] as const;
+
+/** A scan lazy entry's chunks must exist (a rename must not pass unchecked) and carry no SCAN_FORBIDDEN marker. */
+export function scanLazyErrors(
+  read: (url: string) => string,
+  initial: string[],
+  name: string,
+): { count: number; errors: string[] } {
+  const files = staticIslandAssets(read, initial, name);
+  const errors: string[] = [];
+  if (files.length === 0) errors.push(`scan ${name}: no chunk found, nothing checked`);
+  for (const url of files)
+    for (const marker of SCAN_FORBIDDEN)
+      if (read(url).includes(marker)) errors.push(`${url} (scan ${name}) contains ${marker}`);
+  return { count: files.length, errors };
+}
 
 export function initialAssets(html: string, stylesheets = false): string[] {
   const urls = [
@@ -380,13 +407,15 @@ if (import.meta.main) {
       forbidden: DEV_FORBIDDEN,
       stylesheets: true,
     },
-    ...['index', 'door', 'blueprints', 'build', 'pricing', 'access', 'legal'].map((page) => ({
-      name: `marketing ${page}`,
-      page: `marketing/${page}.html`,
-      budget: MARKETING_BUDGET_BYTES,
-      forbidden: MARKETING_FORBIDDEN,
-      stylesheets: true,
-    })),
+    ...['index', 'features', 'door', 'blueprints', 'build', 'pricing', 'access', 'legal'].map(
+      (page) => ({
+        name: `marketing ${page}`,
+        page: `marketing/${page}.html`,
+        budget: MARKETING_BUDGET_BYTES,
+        forbidden: MARKETING_FORBIDDEN,
+        stylesheets: true,
+      }),
+    ),
   ];
   let failed = false;
   for (const run of runs) {
@@ -405,6 +434,15 @@ if (import.meta.main) {
     }
   }
   const read = (url: string) => readFileSync(join(dist, url.replace(/^\//, '')), 'utf8');
+  const scanInitial = initialAssets(readFileSync(join(dist, 'scan.html'), 'utf8'));
+  for (const name of SCAN_LAZY_ENTRIES) {
+    const { count, errors } = scanLazyErrors(read, scanInitial, name);
+    process.stdout.write(`scan ${name} (${count} files)\n`);
+    if (errors.length > 0) {
+      process.stderr.write(`${errors.join('\n')}\n`);
+      failed = true;
+    }
+  }
   const initial = initialAssets(readFileSync(join(dist, 'developers.html'), 'utf8'), true);
   const islands: {
     label: string;

@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-06",
+  "changes": [
+    {
+      "key": "GET /api/v1/scans/passes/{passId}/notes new operation",
+      "class": "additive",
+      "operationId": "scans.getScansPassesByPassIdNotes",
+      "op": "GET /api/v1/scans/passes/{passId}/notes",
+      "change": "new operation",
+      "note": "Staff notes on a pass for keys with scans:read."
+    },
+    {
+      "key": "POST /api/v1/scan/notes/sync new operation",
+      "class": "additive",
+      "operationId": "scan.postScanNotesSync",
+      "op": "POST /api/v1/scan/notes/sync",
+      "change": "new operation",
+      "note": "Save notes written offline, by code or pass, with a holder-change check."
+    },
+    {
+      "key": "POST /api/v1/scans/passes/{passId}/notes new operation",
+      "class": "additive",
+      "operationId": "scans.postScansPassesByPassIdNotes",
+      "op": "POST /api/v1/scans/passes/{passId}/notes",
+      "change": "new operation",
+      "note": "Add a staff note with a scans:write key."
+    }
+  ]
+}

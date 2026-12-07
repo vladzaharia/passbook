@@ -22,7 +22,7 @@ export const POCKET_ROW_COPY: Record<PocketRowId, Line> = {
   photo_not_them: { title: 'Photo not them', body: 'Undo. Ask a manager.' },
   screenshot: { title: 'Screenshot', body: 'Already in means a second person.' },
   offline: { title: 'Offline', body: '{mode}' },
-  printed_ticket: { title: 'Printed ticket', body: 'Scan the code. Reprinted: check ID.' },
+  printed_ticket: { title: 'PassPrint', body: 'Scan the code. Reprinted: check ID.' },
   full: { title: 'Full', body: 'Hold the line. Tell the manager.' },
   needs_manager: { title: SCAN_REASON_COPY.needs_approval.headline, body: 'Ask. Keep scanning.' },
   guest: { title: 'Guest', body: 'Ended: send to the desk.' },
@@ -30,6 +30,10 @@ export const POCKET_ROW_COPY: Record<PocketRowId, Line> = {
   balance: { title: 'Balance', body: 'Read the line.' },
   pickup: { title: 'Pickup', body: 'Check ID.' },
   id_first: { title: 'ID first', body: '{houseRule}' },
+  old_code: {
+    title: SCAN_REASON_COPY.rolling_static.headline,
+    body: SCAN_REASON_COPY.rolling_static.sub,
+  },
 };
 
 type RoleCardId = (typeof ROLE_CARD_ROW_IDS)[Exclude<TrainingRole, 'scanner'>][number];
@@ -52,7 +56,7 @@ export const ROLE_CARD_COPY: Record<RoleCardId, Line> = {
   lost_tablet: { title: 'Lost tablet', body: 'Tell an admin.' },
   far_away: { title: 'Far from the door', body: 'They keep scanning. You come.' },
   asked_pin: { title: 'Asked for your PIN', body: 'Never. Come to the device.' },
-  voided_paid: { title: 'Voided, "but I paid"', body: 'Issue a new pass in the console.' },
+  voided_paid: { title: 'Voided, “but I paid”', body: 'Issue a new pass in the Console.' },
   full: { title: 'Full means full', body: 'Nobody.' },
   too_late: { title: 'Too late to undo', body: 'An admin can fix it.' },
   before_doors: { title: 'Before doors', body: 'Run the briefing. Sign off.' },
@@ -106,7 +110,7 @@ export const GUIDE_SITUATION_COPY: Record<GuideSituationId, Line> = {
     title: "Another organisation's pass",
     body: 'Not accepted here. Send them to the desk.',
   },
-  voided: { title: 'Voided, "but I paid"', body: 'No entry. The desk can help.' },
+  voided: { title: 'Voided, “but I paid”', body: 'No entry. The desk can help.' },
   wrong_door: { title: 'Wrong door', body: 'Send them on. Say which door.' },
   lost_tag: { title: 'Lost tag', body: 'Keep it. Call security.' },
 };

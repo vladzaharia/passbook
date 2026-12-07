@@ -31,13 +31,24 @@ describe('keys mode renders what it always did', () => {
   });
 });
 
+describe('Call manager availability', () => {
+  it('is not drawn when the server says help is unavailable', async () => {
+    pointer(true);
+    setup({ help: false });
+    await screen.findByTestId('op-activity-row');
+    expect(statusBar()).toBeNull();
+    expect(screen.queryByText('Call manager')).toBeNull();
+  });
+});
+
 describe('touch mode', () => {
-  it('drops the status bar and the idle keys card, and focuses nothing on load', async () => {
+  it('keeps only Call manager in the status bar, drops the idle keys card, and focuses nothing on load', async () => {
     pointer(true);
     setup();
     await screen.findByTestId('op-activity-row');
     expect(app().dataset.input).toBe('touch');
-    expect(statusBar()).toBeNull();
+    expect(statusBar()).toHaveTextContent('Call manager');
+    expect(screen.queryByRole('button', { name: /Shortcuts/ })).toBeNull();
     expect(keysCard()).toBeNull();
     expect(document.activeElement).not.toBe(field());
   });

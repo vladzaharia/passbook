@@ -72,6 +72,8 @@ export interface LessonActions {
   keep(): void;
   discard(): void;
   startNext(): void;
+  /** Leaves the lesson; its progress is dismissed, so it does not come back on reload. */
+  end(): void;
 }
 
 export interface LessonPanelStore {

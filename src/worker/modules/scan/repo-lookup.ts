@@ -196,7 +196,7 @@ export const ELIGIBLE = `p.deleted_at IS NULL AND p.test_data_quarantined = 0
       },
     )}))`;
 
-const SELECT = `${PROJECTION} FROM passes p ${JOINS} WHERE p.org_id = ? AND ${ELIGIBLE}`;
+export const SELECT = `${PROJECTION} FROM passes p ${JOINS} WHERE p.org_id = ? AND ${ELIGIBLE}`;
 
 /** The pass behind a print code (`print_code_hash`, keyed), with the print's state beside it. */
 const printSelect = (refs: number) => `${PROJECTION.replace(
@@ -215,7 +215,7 @@ export const byPrintHashStmt = (
   mode: 'live' | 'test',
 ) => stmt(db, printSelect(hashes.length), [orgId, ...hashes, mode]);
 
-const LOOKUP_COLUMNS = ['scan_code', 'barcode_hash', 'lookup_hash', 'serial', 'id'] as const;
+const LOOKUP_COLUMNS = ['barcode_hash', 'lookup_hash', 'serial', 'id'] as const;
 
 /** Prefer the actor's mode before the bounded cap; the other mode is only for a warning. */
 const lookup = (
@@ -232,8 +232,6 @@ const lookup = (
     mode ? [orgId, value, mode] : [orgId, value],
   );
 
-export const byScanCodeStmt = (db: Db, orgId: string, code: string, mode: 'live' | 'test') =>
-  lookup(db, orgId, 'scan_code', code, 2, mode);
 export const byBarcodeHashStmt = (db: Db, orgId: string, hash: string, mode: 'live' | 'test') =>
   lookup(db, orgId, 'barcode_hash', hash, 5, mode);
 export const byLookupHashStmt = (db: Db, orgId: string, hash: string, mode: 'live' | 'test') =>

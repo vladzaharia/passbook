@@ -1,6 +1,7 @@
 import type { ScanHelpErrorCode } from '../contracts/scan-help.ts';
 import type { NoteErrorCode } from '../contracts/scan-history.ts';
 import type { IdentifyErrorCode } from '../contracts/scan-identify.ts';
+import { LIVE_CODE_COPY } from './live-code.ts';
 
 type HelpNoteErrorCode = Extract<ScanHelpErrorCode, 'HELP_NOTE_DEVICE' | 'HELP_CLOSED'>;
 
@@ -9,10 +10,8 @@ export const SCAN_IDENTIFY_COPY = {
   mode: { checkIn: 'Check in', identify: 'Look up' },
   status: '◆ Look up',
   stageTag: 'Look up',
-  hint: 'Scans show the record',
   flash: {
     on: 'Look up on',
-    onSub: "Scans won't check anyone in",
     off: 'Look up turned off',
   },
   result: {
@@ -28,7 +27,7 @@ export const SCAN_IDENTIFY_COPY = {
     inNow: 'In now · since {time}',
     notInToday: 'Not in today',
     codeNotUsed: 'Code not used',
-    liveCode: 'Live code',
+    liveCode: LIVE_CODE_COPY.name,
     passNotShared: 'Pass not shared',
   },
   notFound: {
@@ -65,6 +64,7 @@ export const SCAN_IDENTIFY_COPY = {
   errors: {
     IDENTIFY_NOT_ALLOWED: 'Look up is off for you here. Ask a manager to turn it on.',
     IDENTIFY_DEVICE: "This device can't look up. Use a scanner or operator device.",
+    IDENTIFY_KEY_REUSED: 'That request was already used for another read. Scan again.',
     IDENTIFY_ORIGIN: 'That record is out of date. Scan again, then check in.',
     NOTE_DEVICE: "This device can't add notes. Use a scanner or operator device.",
     NOTE_TARGET: 'Note not saved: the code is not a pass here.',

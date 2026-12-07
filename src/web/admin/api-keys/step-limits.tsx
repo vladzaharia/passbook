@@ -65,6 +65,7 @@ export function StepLimits({
         />
       ) : null}
       <SectionHead
+        data-tour="ak-ips"
         icon={Network}
         title="IP allowlist"
         id="key-ips"

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { IdSchema, PlainLineSchema, TimestampSchema } from './common.ts';
 import { ScanAdminScopeSchema, ScanMethodSchema, ScanReasonSchema } from './scan.ts';
+import { ScanBatchSealSchema } from './scan-batch-seal.ts';
 
 /** How far back a person's history reads. */
 export const HISTORY_DAYS = 30;
@@ -92,6 +93,8 @@ export const PassNoteTargetSchema = z.union([
   z.strictObject({ passId: IdSchema }),
   /** `method` is how the code was read, so the server resolves it as the door would. */
   z.strictObject({ code: z.string().min(1).max(1024), method: ScanMethodSchema }),
+  /** The code sealed to the device's key like a batch item's, but with AAD `note|<scannerId>|<idempotencyKey>` so neither kind of seal opens as the other: nothing persisted holds it in plain text. */
+  z.strictObject({ sealed: ScanBatchSealSchema, method: ScanMethodSchema }),
 ]);
 /** A note the device queued; sent on reconnect. A `code` target resolves under the door's rules. */
 export const PassNoteSyncItemSchema = z.strictObject({
@@ -101,6 +104,13 @@ export const PassNoteSyncItemSchema = z.strictObject({
   clientTs: TimestampSchema,
 });
 export type PassNoteSyncItem = z.infer<typeof PassNoteSyncItemSchema>;
+
+export const NOTE_SYNC_MAX = 50;
+/** `POST /scan/notes/sync`: the notes a device queued offline, oldest first. */
+export const PassNoteSyncRequestSchema = z.strictObject({
+  items: z.array(PassNoteSyncItemSchema).min(1).max(NOTE_SYNC_MAX),
+});
+export type PassNoteSyncRequest = z.infer<typeof PassNoteSyncRequestSchema>;
 
 /** `PATCH /scan/passes/{id}/notes/{noteId}`. An admin names the org in `scope`; a scanner never sends it. */
 export const PassNoteEditSchema = z.strictObject({
@@ -122,3 +132,31 @@ export type PassNote = z.infer<typeof PassNoteSchema>;
 /** `GET /scan/passes/{id}/notes`: newest first. Desk and above, or staff allowed to identify. */
 export const PassNotesSchema = z.object({ items: z.array(PassNoteSchema).max(PASS_NOTE_CAP) });
 export type PassNotes = z.infer<typeof PassNotesSchema>;
+
+export const NOTE_SYNC_DROP_CODES = [
+  'NOTE_TARGET',
+  'NOTE_HOLDER_CHANGED',
+  'PASS_NOT_FOUND',
+  'NOTE_CAP',
+  'NOTE_DEVICE_CAP',
+  'NOTE_SEAL',
+] as const;
+/** One answer per sent item, in order: saved (or already saved under its key), dropped with a code, or limited (resend). */
+export const PassNoteSyncResultSchema = z.object({
+  items: z
+    .array(
+      z.discriminatedUnion('status', [
+        z.object({ status: z.literal('saved'), idempotencyKey: IdSchema, note: PassNoteSchema }),
+        z.object({
+          status: z.literal('dropped'),
+          idempotencyKey: IdSchema,
+          code: z.enum(NOTE_SYNC_DROP_CODES),
+        }),
+        // The rate limit ran out before this item: nothing was decided, send it again after `retryAfterMs`.
+        z.object({ status: z.literal('limited'), idempotencyKey: IdSchema }),
+      ]),
+    )
+    .max(NOTE_SYNC_MAX),
+  retryAfterMs: z.number().int().positive().optional(),
+});
+export type PassNoteSyncResult = z.infer<typeof PassNoteSyncResultSchema>;

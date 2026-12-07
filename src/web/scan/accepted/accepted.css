@@ -55,7 +55,7 @@
   position: fixed;
   z-index: 20;
   inset-inline-end: 16px;
-  inset-block-end: calc(var(--scan-dock-h) + 12px);
+  inset-block-end: calc(var(--bar-h) + 12px);
   width: 220px;
   height: 56px;
   padding: 0;
@@ -143,7 +143,7 @@
 .scan-acc-sheet[data-side="right"] {
   inset-inline-end: 0;
   inset-block-start: 0;
-  inset-block-end: var(--scan-dock-h);
+  inset-block-end: var(--bar-h);
   width: 50vw;
   padding: 24px 16px 0;
   border-radius: 28px 0 0 28px;

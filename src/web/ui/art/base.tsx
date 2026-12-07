@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useId, useRef } from 'react';
 import { useBuddyInflate } from '../use-buddy-inflate.ts';
 import './art.css';
+import './art-motion.css';
 import './art-records.css';
 import './art-details.css';
 import './art-wallet.css';

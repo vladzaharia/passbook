@@ -701,7 +701,7 @@ describe('approved issuance over tenant HTTP', () => {
       downloadToken: initial.downloadToken,
       serial: initial.serial,
       authToken: initial.authToken,
-      scanCode: initial.scanCode,
+      scanCodeDigest: initial.scanCodeDigest,
       objectKey: initial.objectKey,
     });
     expect(
@@ -1274,7 +1274,7 @@ describe('approved issuance over tenant HTTP', () => {
     });
     expect(completed.serial).not.toBe(initial.serial);
     expect(completed.authToken).not.toBe(initial.authToken);
-    expect(completed.scanCode).not.toBe(initial.scanCode);
+    expect(completed.scanCodeDigest).not.toBe(initial.scanCodeDigest);
     expect(completed.downloadToken).not.toBe(initial.downloadToken);
     expect(completed.objectKey).not.toBe(initial.objectKey);
     const artifact = await kit.env.BUCKET.get(completed.objectKey);

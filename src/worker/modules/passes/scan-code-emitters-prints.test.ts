@@ -32,9 +32,9 @@ const zipText = (bytes: Uint8Array): string =>
     .map((b) => new TextDecoder().decode(b))
     .join('\n');
 
-describe.each(AT_REST_STATES)('prints, $name', ({ column, redact }) => {
+describe.each(AT_REST_STATES)('prints, $name', ({ redact }) => {
   it('deny the revealed code, and the ticket carries neither it nor the placeholder', async () => {
-    setAtRest({ column, redact });
+    setAtRest({ redact });
     const { id } = await make();
     const code = await tools.realCode(id);
     const pass = await tools.passOf(id);
@@ -51,9 +51,9 @@ describe.each(AT_REST_STATES)('prints, $name', ({ column, redact }) => {
   });
 });
 
-describe.each(AT_REST_STATES)('the Apple package, $name', ({ column, redact }) => {
+describe.each(AT_REST_STATES)('the Apple package, $name', ({ redact }) => {
   it('carries the rolling code and the static code nowhere', async () => {
-    setAtRest({ column, redact });
+    setAtRest({ redact });
     const { id } = await plain.make();
     const pass = await plainTools.passOf(id);
     const code = await plainTools.realCode(id);
@@ -70,7 +70,7 @@ describe.each(AT_REST_STATES)('the Apple package, $name', ({ column, redact }) =
 
 describe('a seal that does not match the column', () => {
   it('stops every emitter with 503 SCAN_CODE_SEAL_MISSING and emits nothing', async () => {
-    setAtRest({ column: true, redact: true });
+    setAtRest({ redact: true });
     const { id } = await make();
     const pass = await tools.passOf(id);
     await startRolling(kit, pass);

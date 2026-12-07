@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Scan } from '@/web/portal/add/scan.tsx';
 import { Buddy, Button, CopyButton, toast, useNow } from '@/web/ui/index.ts';
 import type { Pairing } from '../pairing-face.tsx';
-import { useNewPairing, usePairingState } from '../scanner-api.ts';
+import { type PairingMint, useNewPairing, usePairingState } from '../scanner-api.ts';
 import { formatCode, formatCountdown, pairingUrl } from '../scanners/labels.ts';
 import '../pairing.css';
 import './setup.css';
@@ -19,14 +19,17 @@ export function PairSlot({
   device,
   onPaired,
   pollMs,
+  mint,
 }: {
   device: PairDevice;
   onPaired: (id: string) => void;
   pollMs: number;
+  /** A replacement's new codes keep naming the device it replaces. */
+  mint?: PairingMint;
 }) {
   const [pairing, setPairing] = useState(device.pairing);
   const [spent, setSpent] = useState(false);
-  const newCode = useNewPairing(device.id);
+  const newCode = useNewPairing(device.id, mint);
   const now = useNow(1000, !spent);
   const state = usePairingState(device.id, !spent, pollMs);
   const left = pairing ? pairing.expiresAt - now : 0;
