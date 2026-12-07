@@ -64,9 +64,9 @@ export interface ScanShellProps {
   tintKey?: string | number | undefined;
   /** Boot cards and the result card, in the card layer. */
   card?: ReactNode;
-  /** `boot` centres the card; `result` pins it above the bar. */
   /** A boot card that docks at the bottom, in the check-in card's slot (errors on a scanner device). */
   cardDock?: boolean;
+  /** `boot` centres the card; `result` pins it above the bar. */
   cardMode?: 'boot' | 'result';
   /** A phone's result card is a sheet; false for the sr-only idle title. */
   sheet?: boolean;

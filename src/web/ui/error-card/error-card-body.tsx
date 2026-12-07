@@ -153,6 +153,7 @@ export function ErrorCardBody(props: ErrorCardBodyProps) {
       data-peek={peek ? '' : undefined}
       data-testid={testId}
       aria-labelledby={`${id}t`}
+      role={embedded && m.audience === 'staff' ? 'alert' : undefined}
     >
       <div className="ec-card">
         <div className="ec-face">
