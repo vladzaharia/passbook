@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { MINTABLE_SCOPES } from '../../shared/contracts/api-keys.ts';
+import { SANDBOX_KEY_SCOPES } from '../../shared/contracts/developer-home.ts';
 import {
   adminPresets,
+  fullAccess,
   holdableScopes,
+  KEY_PRESETS,
   MINTABLE_SCOPE_CAPABILITY,
 } from '../../shared/developers-keys.ts';
-import { delegableScopes } from '../modules/api-keys/access.ts';
-import { isPlatformScope, scopeCapability, type TenantScope } from './api-scopes.ts';
+import { CHILD_NEVER, delegableScopes } from '../modules/api-keys/access.ts';
+import { assertLiveOnlyScopes } from '../modules/api-keys/scope-modes.ts';
+import { isPlatformScope, ROLE_PRESETS, scopeCapability, scopeExercises, type TenantScope } from './api-scopes.ts';
 import { ROLE_GRANTS } from './org-role-grants.ts';
 
 describe('the admin key presets', () => {
@@ -38,5 +42,34 @@ describe('the admin key presets', () => {
     expect(ids('pass_operator')).toContain('issue');
     expect(ids('pass_operator')).not.toContain('webhooks');
     expect(ids('org_admin')).toContain('full');
+  });
+});
+
+describe('the screen art write scope', () => {
+  const scope = 'screen-art:write';
+
+  it('is mintable and offered only when ticked, on a Live key', () => {
+    expect(MINTABLE_SCOPES).toContain(scope);
+    expect(holdableScopes('service', null, 'live')).toContain(scope);
+    expect(holdableScopes('service', null, 'test')).not.toContain(scope);
+  });
+
+  it('is in no preset, no sandbox key and not in Full access', () => {
+    expect(fullAccess('live').scopes).not.toContain(scope);
+    expect(fullAccess('test').scopes).not.toContain(scope);
+    expect(SANDBOX_KEY_SCOPES).not.toContain(scope);
+    for (const preset of KEY_PRESETS) expect(preset.scopes as readonly string[]).not.toContain(scope);
+    for (const scopes of Object.values(ROLE_PRESETS)) expect(scopes).not.toContain(scope);
+  });
+
+  it('is not inherited by a child key and gives scanning:write nothing', () => {
+    expect(CHILD_NEVER).toContain(scope);
+    expect(scopeExercises(scope, 'scanning:manage')).toBe(false);
+    expect(scopeExercises('scanning:write', 'scanning:manage')).toBe(true);
+  });
+
+  it('cannot be minted on a Test key', () => {
+    expect(() => assertLiveOnlyScopes([scope], 'test')).toThrow();
+    expect(() => assertLiveOnlyScopes([scope], 'live')).not.toThrow();
   });
 });

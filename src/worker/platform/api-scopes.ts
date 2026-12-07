@@ -38,6 +38,8 @@ export const scopeCapability: Record<TenantScope, OrgCapability> = {
   'scans:read': 'scanning:read',
   'scans:write': 'passes:operate',
   'scanning:write': 'scanning:manage',
+  // Caps who may mint it; never evaluated as authority (`NOT_TENANT_AUTHORITY`).
+  'screen-art:write': 'scanning:manage',
   'scan-setup:read': 'scanning:read',
   'scan-setup:write': 'scanning:manage',
   // Credentials (PINs, pairing codes, tag keys): only an org admin names these on a key.
@@ -84,7 +86,12 @@ const ALSO_READS: Partial<Record<TenantScope, OrgCapability>> = {
  * `assistant:run` is named on a key and never carried by a role; it exercises nothing a route checks, only the pass assistant's own run proof.
  * `zapier:hooks` is the Zapier connection's key (bound by `api_key_connections`): only `/api/v1/zapier` reads it, and it stands for no capability.
  */
-const NOT_TENANT_AUTHORITY: readonly ApiScope[] = ['scans:write', 'assistant:run', 'zapier:hooks'];
+const NOT_TENANT_AUTHORITY: readonly ApiScope[] = [
+  'scans:write',
+  'assistant:run',
+  'zapier:hooks',
+  'screen-art:write',
+];
 
 /** Whether a key holding `scope` may exercise `capability` in the org it belongs to. */
 export function scopeExercises(scope: ApiScope, capability: OrgCapability): boolean {

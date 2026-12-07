@@ -5,7 +5,9 @@ import {
   canonicalScreenInfo,
   KioskScreenReadSchema,
   ScreenAcceptedPassSchema,
+  ScreenInfoReadObjectSchema,
   ScreenInfoReadSchema,
+  SCREEN_POSTER_CAP,
   ScreenInfoSchema,
 } from './scan-screen.ts';
 
@@ -154,5 +156,38 @@ describe('canonicalScreenInfo', () => {
     expect(canonicalScreenInfo({ ...(body as object), more: 4 } as never)).not.toBe(
       canonicalScreenInfo(body),
     );
+  });
+});
+
+describe('ScreenInfo.posters', () => {
+  const poster = { sha: 'a'.repeat(64), w: 1920, h: 1080, fx: 50, fy: 40 };
+  const withPosters = { ...info, posters: [poster] };
+
+  it('is optional: a pre-posters blob parses and reads as absent', () => {
+    expect(ScreenInfoSchema.safeParse(info).success).toBe(true);
+    const read = ScreenInfoReadSchema.parse(info);
+    expect(read?.posters).toBeUndefined();
+  });
+
+  it('is read by a new reader and dropped by a pre-posters reader', () => {
+    expect(ScreenInfoReadSchema.parse(withPosters)?.posters).toEqual([poster]);
+    const before = ScreenInfoReadObjectSchema.omit({ posters: true }).parse(withPosters);
+    expect(before).not.toHaveProperty('posters');
+    expect(before.rev).toBe(info.rev);
+  });
+
+  it('is capped at five', () => {
+    expect(SCREEN_POSTER_CAP).toBe(5);
+    const five = Array.from({ length: 5 }, () => poster);
+    expect(ScreenInfoSchema.safeParse({ ...info, posters: five }).success).toBe(true);
+    expect(ScreenInfoSchema.safeParse({ ...info, posters: [...five, poster] }).success).toBe(false);
+  });
+
+  it('keeps rev input unchanged when empty or absent, and changes it when set', () => {
+    const { rev: _rev, ...rest } = info;
+    const base = canonicalScreenInfo(rest as never);
+    expect(canonicalScreenInfo({ ...rest, posters: [] } as never)).toBe(base);
+    expect(canonicalScreenInfo({ ...rest, posters: [poster] } as never)).not.toBe(base);
+    expect(canonicalScreenInfo({ ...rest, posters: [poster] } as never)).toContain('"posters"');
   });
 });

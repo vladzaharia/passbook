@@ -280,6 +280,7 @@ export const CustomerDisplaySettingsReadSchema = z
       .transform((list) => list.filter((module) => module !== null))
       .optional()
       .catch(undefined),
+    posters: PostersSchema.optional().catch(undefined),
     verdict: VerdictSettingsReadSchema.optional().catch(undefined),
   })
   .meta({
