@@ -2,6 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { ScanRecordListSchema } from '@/shared/contracts/scanners.ts';
 import type { SessionResponse } from '../../../../shared/contracts/session.ts';
 import { api } from '../../../lib/api.ts';
+import { getMode } from '../../../lib/mode.ts';
 import type { EntityAdapter } from '../adapter.ts';
 import { createAdapter } from '../adapter.ts';
 import { polledAdapter } from '../entity-poll.ts';
@@ -18,10 +19,14 @@ const base = createAdapter({
 
 const actor = (r: Row) => (typeof r.actor === 'object' && r.actor !== null ? (r.actor as Row) : {});
 
-/** Check-ins the signed-in person made as Scan as Admin since the lesson started; undo rows and undone check-ins are not. */
+/**
+ * Check-ins the signed-in person made as Scan as Admin since the lesson started; undo rows and
+ * undone check-ins are not. Only Test mode counts: the practice kit never lives in Live. The
+ * lesson's `where` pins the row to the kit pass, which only the practice session admits.
+ */
 function own(qc: QueryClient, rows: readonly Row[]): readonly Row[] {
   const session = qc.getQueryData<SessionResponse>(['session']);
-  if (!session?.authenticated) return [];
+  if (!session?.authenticated || getMode() !== 'test') return [];
   const me = session.user.id;
   const since = lessonStart();
   return rows.filter(

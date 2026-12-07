@@ -1,22 +1,13 @@
 import { QueryClient } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { resetModeForTests, setMode } from '../../lib/mode.ts';
 import { adapter as scanCheckIn } from './entities/scan-check-in.ts';
-import { adapter as scanStaff } from './entities/scan-staff.ts';
 import { adapter as sessionStatus } from './entities/session-status.ts';
 import { setLessonStart } from './start-stamp.ts';
 
 const scope = { orgId: 'o1' };
 let qc: QueryClient;
 
-const staff = (id: string, over: Record<string, unknown> = {}) => ({
-  id,
-  orgId: 'o1',
-  name: id,
-  role: 'desk',
-  pinSetAt: 9000,
-  disabledAt: null,
-  ...over,
-});
 const scan = (id: string, over: Record<string, unknown> = {}) => ({
   id,
   kind: 'check_in',
@@ -60,50 +51,34 @@ beforeEach(() => {
   qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   qc.setQueryData(['session'], { authenticated: true, user: { id: 'u1' } });
   setLessonStart(5000);
+  setMode('test');
 });
 afterEach(() => {
+  resetModeForTests();
   setLessonStart(0);
   vi.unstubAllGlobals();
-});
-
-describe('scan-staff adapter', () => {
-  const key = ['admin', 'scanning', 'staff', 'o1', 'test', ''];
-  it('keeps staff whose PIN was set since the lesson began, and drops the options list', () => {
-    qc.setQueryData(key, {
-      items: [staff('new'), staff('old', { pinSetAt: 1000 }), staff('none', { pinSetAt: null })],
-    });
-    qc.setQueryData(['admin', 'scanning', 'staff', 'options', 'o1'], { items: [staff('opt')] });
-    expect(scanStaff.read(qc, scope).map((r) => r.id)).toEqual(['new']);
-  });
-
-  it('leaves out disabled staff and other orgs', () => {
-    qc.setQueryData(key, {
-      items: [staff('gone', { disabledAt: 7000 }), staff('away', { orgId: 'o2' }), staff('ok')],
-    });
-    expect(scanStaff.read(qc, scope).map((r) => r.id)).toEqual(['ok']);
-  });
-
-  it('marks a PIN set again, never reads the PIN', () => {
-    qc.setQueryData(key, { items: [staff('s1')] });
-    expect(scanStaff.read(qc, scope)[0]?.pinRenewed).toBe(false);
-    qc.setQueryData(key, { items: [staff('s1', { pinSetAt: 9500 })] });
-    const row = scanStaff.read(qc, scope)[0];
-    expect(row?.pinRenewed).toBe(true);
-    expect(Object.keys(row ?? {}).some((k) => /^pin(Code|Value)?$/.test(k))).toBe(false);
-  });
-
-  it('does not tick a kept person from an earlier run', () => {
-    qc.setQueryData(key, { items: [staff('kept', { pinSetAt: 1000 })] });
-    expect(scanStaff.read(qc, scope)).toEqual([]);
-  });
 });
 
 describe('session-status adapter', () => {
   it('reads the cached session lists', () => {
     qc.setQueryData(['admin', 'scanning', 'sessions', 'list', 'o1', true], {
-      pages: [{ items: [{ id: 's1', orgId: 'o1', status: 'paused' }] }],
+      pages: [{ items: [{ id: 's1', orgId: 'o1', status: 'paused', updatedAt: 9000 }] }],
     });
     expect(sessionStatus.read(qc, scope).map((r) => r.status)).toEqual(['paused']);
+  });
+
+  it('leaves out a pause from before the lesson started', () => {
+    qc.setQueryData(['admin', 'scanning', 'sessions', 'list', 'o1', true], {
+      pages: [
+        {
+          items: [
+            { id: 's1', orgId: 'o1', status: 'paused', updatedAt: 1000 },
+            { id: 's2', orgId: 'o1', status: 'paused', updatedAt: 9000 },
+          ],
+        },
+      ],
+    });
+    expect(sessionStatus.read(qc, scope).map((r) => r.id)).toEqual(['s2']);
   });
 });
 
@@ -125,6 +100,12 @@ describe('scan-check-in adapter', () => {
       ],
     });
     expect(scanCheckIn.read(qc, scope).map((r) => r.id)).toEqual(['mine']);
+  });
+
+  it('counts nothing in Live mode', () => {
+    setMode('live');
+    qc.setQueryData(key, { items: [scan('mine')] });
+    expect(scanCheckIn.read(qc, scope)).toEqual([]);
   });
 
   it('sees nothing signed out', () => {

@@ -121,7 +121,7 @@ export function SessionDetail({
           {canManage ? (
             <Button
               variant="outline"
-              data-tour="ss-resume"
+              data-tour={s.status === 'paused' ? 'ss-resume' : undefined}
               loading={update.isPending}
               onClick={() => void update.mutateAsync({ status: 'active', revision: s.updatedAt })}
             >
