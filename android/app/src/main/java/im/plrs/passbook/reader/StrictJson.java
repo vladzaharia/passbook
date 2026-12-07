@@ -81,7 +81,7 @@ final class StrictJson {
                 if (i >= s.length()) return false;
                 char e = s.charAt(i++);
                 if (e == 'u') {
-                    for (int k = 0; k < 4; k++) if (i >= s.length() || Character.digit(s.charAt(i++), 16) < 0) return false;
+                    for (int k = 0; k < 4; k++) if (i >= s.length() || "0123456789abcdefABCDEF".indexOf(s.charAt(i++)) < 0) return false;
                 } else if ("\"\\/bfnrt".indexOf(e) < 0) return false;
             }
         }

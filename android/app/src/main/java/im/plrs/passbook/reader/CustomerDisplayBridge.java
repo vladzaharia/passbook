@@ -89,13 +89,13 @@ final class CustomerDisplayBridge {
     }
 
     /**
-     * One script, run in the page, that reads {@code d.hello} and delivers {@code raw} (level 2 and up) or {@code downgraded}
+     * One script, run in the page, that reads {@code d.hello_} (stored by the page's {@code d.hello(value)} call) and delivers {@code raw} (level 2 and up) or {@code downgraded}
      * (below) in the same turn, so a navigation cannot slip in between the read and the delivery. The level rule is
      * {@link #helloLevel}: a plain object of at most {@link #MAX_HELLO_BYTES} UTF-8 bytes with an integer {@code level} 1 to 9.
      * {@code d} is the page's {@code PassBookCustomerDisplay}.
      */
     static String deliverScript(String raw, String downgraded) {
-        return "var h=d.hello,l=1;if(h&&typeof h==='object'&&!Array.isArray(h)){var j=JSON.stringify(h);"
+        return "var h=d.hello_,l=1;if(h&&typeof h==='object'&&!Array.isArray(h)){var j=JSON.stringify(h);"
             + "if(typeof j==='string'&&new TextEncoder().encode(j).length<=" + MAX_HELLO_BYTES + "&&Number.isInteger(h.level)&&h.level>=1&&h.level<=9)l=h.level;}"
             + "if(typeof d.onmessage==='function')d.onmessage({data:l>=" + LEVEL + "?" + JSONObject.quote(raw) + ":" + JSONObject.quote(downgraded) + "});";
     }

@@ -151,7 +151,8 @@ public final class CustomerDisplayBridgeTest {
         String script = CustomerDisplayBridge.deliverScript(raw);
         assertNotNull(script);
         assertEquals("one read, one delivery", 1, script.split("d\\.onmessage\\(", -1).length - 1);
-        assertTrue(script.contains("d.hello"));
+        assertTrue(script.contains("d.hello_"));
+        assertFalse(script.contains("d.hello,"));
         assertTrue("level 2 and up gets the raw text", script.contains("l>=2?" + JSONObject.quote(raw) + ":"));
         assertTrue("below gets the downgraded text", script.endsWith(":" + JSONObject.quote(CustomerDisplayBridge.message(raw, null)) + "});"));
         assertNull(CustomerDisplayBridge.deliverScript("{\"status\":\"nope\",\"revision\":1}"));

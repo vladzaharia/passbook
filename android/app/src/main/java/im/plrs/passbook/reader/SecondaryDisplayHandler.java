@@ -43,8 +43,10 @@ final class SecondaryDisplayHandler implements BridgeHandler {
     private static final String TAG = "PassBook";
     private static final long CHANGE_DEBOUNCE_MS = 250;
     private static final Set<String> STATUSES = Set.of("ready", "checking", "accepted", "checkedOut", "rejected", "failed");
-    private static final String OBJECT_SCRIPT =
-        "window.PassBookCustomerDisplay=window.PassBookCustomerDisplay||{status:'ready',branding:null,onmessage:null};";
+    /** {@code hello(value)} is a method, as on iOS; it stores the value in {@code hello_}, which {@link CustomerDisplayBridge#deliverScript} reads. */
+    static final String OBJECT_SCRIPT =
+        "(function(){if(window.PassBookCustomerDisplay)return;var o={status:'ready',branding:null,onmessage:null,hello_:null};"
+            + "o.hello=function(v){o.hello_=v;};window.PassBookCustomerDisplay=o;})();";
 
     /** One open secondary surface. */
     private static final class Slot {
