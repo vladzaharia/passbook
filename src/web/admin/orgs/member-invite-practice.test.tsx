@@ -2,15 +2,20 @@ import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { COPY } from '@/shared/tours/lessons/invite-a-member/copy.ts';
+import { resetModeForTests, setMode } from '@/web/lib/mode.ts';
 import { setDock } from '@/web/ui/lesson/dock-store.ts';
 import { handlers, renderMembers } from './org-access-fixtures.ts';
 
 afterEach(() => {
-  act(() => setDock({ active: null, step: null }));
+  act(() => {
+    setDock({ active: null, step: null });
+    resetModeForTests();
+  });
   vi.restoreAllMocks();
 });
 
-async function openPractice() {
+async function openPractice(mode: 'test' | 'live' = 'test') {
+  act(() => setMode(mode));
   act(() => setDock({ active: 'invite-a-member', step: { n: 1, of: 6, title: 'Open' } }));
   await renderMembers({ handlers: handlers() });
   const user = userEvent.setup();
@@ -49,6 +54,13 @@ describe('Invite wizard during the invite-a-member lesson', () => {
     await user.type(within(dialog).getByLabelText('Emails'), 'b@example.com{Enter}');
     await next(user, dialog);
     expect(await within(dialog).findByText(COPY.invite.onlyOne)).toBeInTheDocument();
+    expect(within(dialog).queryByRole('checkbox', { name: 'Designer' })).not.toBeInTheDocument();
+  });
+
+  it('refuses to send outside Test, with the reason', async () => {
+    const { user, dialog } = await openPractice('live');
+    await next(user, dialog);
+    expect(await within(dialog).findByText(COPY.invite.needsTest)).toBeInTheDocument();
     expect(within(dialog).queryByRole('checkbox', { name: 'Designer' })).not.toBeInTheDocument();
   });
 });

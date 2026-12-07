@@ -2,7 +2,7 @@ import { isExampleAddress } from '../../../../shared/email.ts';
 import { AppError, ConflictError, NotFoundError } from '../../../platform/errors.ts';
 import { revokeOrgInvitation } from '../../orgs/membership-service.ts';
 import { examplePendingBy, practiceInvitationOf } from '../../orgs/practice-invitations.ts';
-import { lessonStampAt } from '../repo.ts';
+import { lessonKeptAt, lessonStampAt } from '../repo.ts';
 import type { PracticeKind, PracticeScope } from '../types.ts';
 
 const notFound = () => new NotFoundError('Practice item not found.', 'PRACTICE_NOT_FOUND');
@@ -36,9 +36,11 @@ export const practiceKind: PracticeKind = {
     if (auth.mode !== 'test') return { discarded: 0, failed: 0 };
     const since = await lessonStampAt(ctx.env.DB, auth.userId, LESSON);
     if (since === null) return { discarded: 0, failed: 0 };
+    // What the learner chose to Keep is theirs now: only invitations made after that are swept.
+    const kept = (await lessonKeptAt(ctx.env.DB, orgId, auth.userId, LESSON)) ?? 0;
     let discarded = 0;
     let failed = 0;
-    for (const id of await examplePendingBy(ctx, orgId, auth.userId, since)) {
+    for (const id of await examplePendingBy(ctx, orgId, auth.userId, Math.max(since, kept + 1))) {
       try {
         await revokeOrgInvitation(ctx, auth, orgId, id);
         discarded += 1;

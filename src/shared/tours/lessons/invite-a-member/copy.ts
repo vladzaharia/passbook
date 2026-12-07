@@ -13,6 +13,7 @@ export const COPY = {
     emailTitle: 'Who',
     emailBody: 'colleague@example.com is filled in. Press Next.',
     emailHint: 'Practice invitations go only to colleague@example.com and send no email.',
+    needsTest: 'Practice sends only in Test. Switch to Test.',
     onlyOne: 'Practice sends only to colleague@example.com.',
     pending:
       'This address already has a pending invitation. Discard the earlier practice run, then try again.',

@@ -1,3 +1,4 @@
+import type { Mode } from '../../../../shared/contracts/common.ts';
 import { COPY } from '../../../../shared/tours/lessons/invite-a-member/copy.ts';
 import { ApiError } from '../../../lib/errors.ts';
 import type { EmailChip } from '../../orgs/invite-emails.ts';
@@ -9,7 +10,11 @@ export const PRACTICE_INVITE_LESSON = 'invite-a-member';
 export const practiceChips = (): EmailChip[] => [{ email: COPY.email, valid: true }];
 
 /** Why the people cannot be sent while practising: exactly the one practice address, nobody else. */
-export function practiceEmailError(chips: readonly EmailChip[]): string | undefined {
+export function practiceEmailError(
+  chips: readonly EmailChip[],
+  mode: Mode = 'test',
+): string | undefined {
+  if (mode !== 'test') return COPY.invite.needsTest;
   return chips.length === 1 && chips[0]?.email === COPY.email ? undefined : COPY.invite.onlyOne;
 }
 

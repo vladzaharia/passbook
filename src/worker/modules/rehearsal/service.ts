@@ -258,12 +258,12 @@ export async function discardPractice(
       failed.push({ kind: row.entityKind, id: row.entityId, reason: code });
     }
   }
-  // A mark that failed leaves an unmarked invitation: sweep what the lesson's kind made since it started.
-  if (lessonId) {
+  // A mark that failed leaves an unmarked invitation: sweep what the invite lesson made since it started.
+  if (lessonId === undefined || lessonId === INVITE_LESSON) {
     const swept = await sweepOf(scope, registry);
     discarded += swept.discarded;
     for (let i = 0; i < swept.failed; i += 1)
-      failed.push({ kind: 'invite', id: lessonId, reason: 'FAILED' });
+      failed.push({ kind: 'invite', id: lessonId ?? orgId, reason: 'FAILED' });
   }
   if (discarded > 0 || rows.length === 0) {
     await recordAudit(ctx, {
@@ -289,6 +289,8 @@ export async function discardPractice(
   }
   return { discarded, failed };
 }
+
+const INVITE_LESSON = 'invite-a-member';
 
 async function sweepOf(scope: PracticeScope, registry: PracticeRegistry) {
   const kind = await kindOf(registry, 'invite');

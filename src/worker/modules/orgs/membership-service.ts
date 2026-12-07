@@ -33,6 +33,7 @@ import { memberDto, parseRoles } from './access.ts';
 import { auditOf, keyGrantGuard, keyRoleGuard, orgActorOf } from './actor.ts';
 import { invitationEmail } from './invitation-email.ts';
 import { checkInviteAllowed } from './invitation-limits.ts';
+import { assertPracticeAddress } from './practice-guard.ts';
 import {
   insertInvitation,
   membersLimit,
@@ -201,6 +202,7 @@ export async function inviteOrgMember(
   if (!parsed.success) throw new ValidationError();
   keyGrantGuard(actor, parsed.data.roles);
   await assertRolesEntitled(ctx, orgId, parsed.data.roles);
+  await assertPracticeAddress(ctx, auth, parsed.data.email);
   await checkInviteAllowed(ctx, { actorId: actor.rateKey, orgId, email: parsed.data.email });
   const now = ctx.clock.now();
   const token = `${INVITE_PREFIX.member}${ctx.ids.token(32)}`;

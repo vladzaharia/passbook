@@ -1,6 +1,7 @@
 import { MailPlus } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import { errorMessage, UserMessageError } from '@/web/lib/errors.ts';
+import { useMode } from '@/web/lib/mode.ts';
 import {
   CopyButton,
   type KeyValueItem,
@@ -67,7 +68,9 @@ export function InviteWizard({
   const [draft, setDraft] = useState('');
   const [outcomes, setOutcomes] = useState<InviteOutcome[]>();
   const practice = useDockState().active === PRACTICE_INVITE_LESSON;
-  // The practice lesson sends to one fixed example.com address; the server refuses anything else.
+  const mode = useMode();
+  // The practice lesson sends to one fixed example.com address, in Test only; the server refuses
+  // any other address in Test while the lesson runs, and the lesson itself stops outside Test.
   useEffect(() => {
     if (open && practice) setChips((cur) => (cur.length === 0 ? practiceChips() : cur));
   }, [open, practice]);
@@ -78,7 +81,7 @@ export function InviteWizard({
       : all.some((chip) => !chip.valid)
         ? 'Enter valid email addresses.'
         : practice
-          ? practiceEmailError(all)
+          ? practiceEmailError(all, mode)
           : undefined;
   const w = useWizard({
     open,
@@ -93,7 +96,7 @@ export function InviteWizard({
       developer: 'access',
     },
     onFinish: async () => {
-      const refused = practice ? practiceEmailError(all) : undefined;
+      const refused = practice ? practiceEmailError(all, mode) : undefined;
       if (refused) throw new UserMessageError(refused);
       const done: InviteOutcome[] = [];
       for (const chip of all) {

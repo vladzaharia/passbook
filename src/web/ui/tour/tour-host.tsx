@@ -24,6 +24,7 @@ import { availableLessons, REHEARSAL_ON } from '../lesson/catalog.ts';
 import { type LessonProgressMap, useLessonProgress } from '../lesson/progress.ts';
 import { useLessonResume } from '../lesson/resume.ts';
 import type { LessonControl, LessonRequest } from '../lesson/runtime.tsx';
+import { useStopTestOnlyLesson } from '../lesson/test-only-stop.ts';
 import { toast } from '../toaster.tsx';
 import {
   mayDismissWelcome,
@@ -195,6 +196,10 @@ export function TourHost({ children }: { children: ReactNode }) {
 
   const idle = !!lessonsSettled && !!authed && !lesson && !request && !welcome;
   useLessonResume({ idle, orgId, onPlatform, where, lessons, startLesson });
+  useStopTestOnlyLesson(
+    lesson?.lessonId ?? null,
+    useCallback(() => setLesson(null), []),
+  );
 
   const raisePointer = useCallback(() => {
     if (pointerSeen()) return;

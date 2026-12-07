@@ -12,6 +12,7 @@ import { api } from '../../lib/api.ts';
 import { personKey } from '../../lib/person.ts';
 import { parseAdminPath } from '../../lib/scope.ts';
 import { mayWriteProgress } from '../tour/progress.ts';
+import { noteRefusedOutsideTest } from './test-only-stop.ts';
 
 /** A person's lesson progress by lesson id. */
 export type LessonProgressMap = Readonly<Record<string, LessonProgress>>;
@@ -136,8 +137,11 @@ export function useSetLessonProgress(): (lessonId: string, next: SetLessonProgre
       qc.setQueryData(LESSONS_KEY, map);
       writeLocal(map);
     },
-    // biome-ignore lint/suspicious/noConsole: the web has no client log; this is the one stable code
-    onError: (err) => console.warn('lessons.save_failed', err),
+    onError: (err) => {
+      if (noteRefusedOutsideTest(err)) return;
+      // biome-ignore lint/suspicious/noConsole: the web has no client log; this is the one stable code
+      console.warn('lessons.save_failed', err);
+    },
   });
   return useCallback(
     (lessonId, next) => {

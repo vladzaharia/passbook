@@ -58,14 +58,28 @@ async function setup() {
 type Ctx = Awaited<ReturnType<typeof setup>>;
 type Who = { test: Record<string, string> };
 
-const invite = async (c: Ctx, email: string, who: Who = c.admin) => {
+type Person = Who & { user: { id: string } };
+const lessonStatus = (who: Person, status: string) =>
+  run(h.env.DB, 'UPDATE user_tours SET status = ? WHERE user_id = ? AND tour_id = ?', [
+    status,
+    who.user.id,
+    LESSON,
+  ]);
+/** The practice address works while the lesson runs; any other needs the lesson out of the way (N2). */
+const invite = async (c: Ctx, email: string, who: Person = c.admin) => {
+  if (email !== PRACTICE) await lessonStatus(who, 'done');
+  const res = await invitePost(c, email, who);
+  if (email !== PRACTICE) await lessonStatus(who, 'started');
+  expect(res.status).toBe(201);
+  return ((await res.json()) as { id: string }).id;
+};
+const invitePost = async (c: Ctx, email: string, who: Person = c.admin) => {
   const res = await h.call(`/api/v1/orgs/${c.org.id}/invitations`, {
     method: 'POST',
     headers: who.test,
     json: { email, roles: ['read_only'] },
   });
-  expect(res.status).toBe(201);
-  return ((await res.json()) as { id: string }).id;
+  return res;
 };
 const post = (c: Ctx, path: string, json: object, who: Who = c.admin, mode = 'test') =>
   h.call(`/api/v1/practice${path}?orgId=${c.org.id}`, {
@@ -188,5 +202,44 @@ describe('practice invitation kind', () => {
     expect((await mark(c, next)).status).toBe(200);
     await post(c, '/discard', { lessonId: LESSON });
     expect(await revokedAt(next)).not.toBeNull();
+  });
+
+  it('takes only the practice address while the lesson runs in Test', async () => {
+    const c = await setup();
+    await expectProblem(await invitePost(c, 'real.person@corp.test'), 422, 'PRACTICE_ADDRESS_ONLY');
+    expect((await invitePost(c, PRACTICE)).status).toBe(201);
+    await lessonStatus(c.admin, 'done');
+    expect((await invitePost(c, 'real.person@corp.test')).status).toBe(201);
+  });
+
+  it('does not restrict Live invitations', async () => {
+    const c = await setup();
+    const res = await h.call(`/api/v1/orgs/${c.org.id}/invitations`, {
+      method: 'POST',
+      headers: { ...c.admin.test, 'x-passbook-mode': 'live' },
+      json: { email: 'real.person@corp.test', roles: ['read_only'] },
+    });
+    expect(res.status).toBe(201);
+  });
+
+  it('sweeps only on the invite lesson or discard-all, and never what was kept', async () => {
+    const c = await setup();
+    const unmarked = await invite(c, PRACTICE);
+    // Another lesson's Discard leaves the unmarked invitation alone.
+    await post(c, '/discard', { lessonId: 'import-a-spreadsheet' });
+    expect(await revokedAt(unmarked)).toBeNull();
+    // Keep it: a later Discard of the invite lesson does not revoke it.
+    expect((await post(c, '/keep', { lessonId: LESSON })).status).toBe(200);
+    h.clock.set(h.clock.now() + 1000);
+    const fresh = await invite(c, 'fresh@example.com');
+    await post(c, '/discard', { lessonId: LESSON });
+    expect(await revokedAt(unmarked)).toBeNull();
+    expect(await revokedAt(fresh)).not.toBeNull();
+    // Discard-all sweeps what is left from a later run.
+    h.clock.set(h.clock.now() + 1000);
+    const later = await invite(c, 'later@example.com');
+    await post(c, '/discard', {});
+    expect(await revokedAt(later)).not.toBeNull();
+    expect(await revokedAt(unmarked)).toBeNull();
   });
 });

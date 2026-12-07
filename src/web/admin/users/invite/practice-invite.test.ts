@@ -14,6 +14,10 @@ describe('practice invite', () => {
     expect(practiceEmailError([chip(COPY.email), chip('b@example.com')])).toBe(COPY.invite.onlyOne);
     expect(practiceEmailError([])).toBe(COPY.invite.onlyOne);
   });
+  it('refuses outside Test, even for the practice address', () => {
+    expect(practiceEmailError(practiceChips(), 'live')).toBe(COPY.invite.needsTest);
+    expect(practiceEmailError(practiceChips(), 'test')).toBeUndefined();
+  });
   it('explains a pending invitation left by an earlier run', () => {
     const e = new ApiError({ status: 409, code: 'INVITATION_PENDING' });
     expect(practiceSendError(e)).toBe(COPY.invite.pending);
