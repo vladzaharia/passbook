@@ -37,7 +37,7 @@ import { staleScanRead } from './stale-read.ts';
 type Kind = ReturnType<typeof classify>;
 type Live =
   | { kind: 'plain' }
-  | { kind: 'live'; step: number; channel: RollingChannel }
+  | { kind: 'live'; step: number; channel: RollingChannel; handleRef: string }
   | { kind: 'failed'; known: boolean };
 
 /**
@@ -61,7 +61,12 @@ async function liveRolling(
     ctx.clock.now(),
   );
   if (verdict.ok && passId !== null && verdict.passId === passId)
-    return { kind: 'live', step: verdict.step, channel: verdict.channel };
+    return {
+      kind: 'live',
+      step: verdict.step,
+      channel: verdict.channel,
+      handleRef: verdict.handleRef,
+    };
   return { kind: 'failed', known: verdict.ok || verdict.reason !== 'not_found' };
 }
 
@@ -192,6 +197,7 @@ export async function identify(
   const first = await read();
   let step: number | null = prior ? prior.rolling_step : null;
   let channel: RollingChannel | null = null;
+  let handleRef: string | null = null;
   let kind: Kind = classify(first);
   if (!prior && 'code' in input && classifyRollingRead(input.code).kind === 'rolling') {
     const live = await liveRolling(
@@ -203,6 +209,7 @@ export async function identify(
     if (live.kind === 'live') {
       step = live.step;
       channel = live.channel;
+      handleRef = live.handleRef;
     } else if (live.kind === 'failed' && kind.outcome !== 'refused') {
       const counted = kind.outcome === 'not_found';
       kind = live.known
@@ -234,6 +241,7 @@ export async function identify(
     via,
     rollingStep: step,
     rollingChannel: channel,
+    rollingHandleRef: handleRef,
     notesShown: shown?.notesShown ?? 0,
     recentShown: shown?.record.recent.length ?? 0,
     idempotencyKey: base.idempotencyKey,

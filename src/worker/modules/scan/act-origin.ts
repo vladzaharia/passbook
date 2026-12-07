@@ -23,7 +23,7 @@ export const identifyOriginRefused = () =>
 
 /**
  * An identify binds an act only when it is this org's, this mode's and this device's, identified this pass,
- * is under 120 s old and is not used. A code, a tag or another action never carries an origin.
+ * is under 120 s old and is not used. A code or a tag never carries an origin.
  */
 export function boundOrigin(
   ctx: ServiceContext,
@@ -33,12 +33,8 @@ export function boundOrigin(
 ): IdentifyOrigin | null {
   if (!request.origin) return null;
   const input = request.input;
-  if (
-    !('passId' in input) ||
-    'tag' in input ||
-    (request.actionId !== 'auto' && request.actionId !== 'check_in')
-  )
-    throw identifyOriginRefused();
+  // Any other action than a check-in is refused where the act resolves it (`act-check-in.ts`).
+  if (!('passId' in input) || 'tag' in input) throw identifyOriginRefused();
   if (
     !row ||
     row.actor_key !== actor.actorKey ||
@@ -51,8 +47,8 @@ export function boundOrigin(
   if (row.used_scan_id !== null || ctx.clock.now() - row.at > IDENTIFY_ORIGIN_WINDOW_MS)
     throw identifyOriginRefused();
   const rolling =
-    row.rolling_step !== null && row.rolling_channel !== null && row.handle_ref !== null
-      ? { channel: row.rolling_channel, step: row.rolling_step, handleRef: row.handle_ref }
+    row.rolling_step !== null && row.rolling_channel !== null && row.rolling_handle_ref !== null
+      ? { channel: row.rolling_channel, step: row.rolling_step, handleRef: row.rolling_handle_ref }
       : null;
   return { id: row.id, passId: row.pass_id, rolling };
 }
@@ -77,7 +73,7 @@ export function originOpts(req: ActRequest, checks: Check[]) {
   };
 }
 
-/** The act's own hook, then, only if the scan won: the identify is used, the scan names it, a rolling read raises its mark once. */
+/** The act's own hook, then, only while the scan won: the identify is used, the scan names it, a rolling read raises its mark once (a lost scan spends no step). */
 export function originOnWin(req: ActRequest): ActRequest['onWin'] {
   const o = req.identified;
   if (!o) return req.onWin;
@@ -89,7 +85,7 @@ export function originOnWin(req: ActRequest): ActRequest['onWin'] {
       when: won,
     });
     g.update('scans', { set: { identify_id: o.id }, where: { id: scanId }, when: won });
-    if (o.rolling) raiseMark(g, o.passId, o.rolling.channel, o.rolling.step);
+    if (o.rolling) raiseMark(g, o.passId, o.rolling.channel, o.rolling.step, won);
   };
 }
 

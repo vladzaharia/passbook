@@ -163,7 +163,8 @@ register(
         body = c.req.valid('json'),
         req = deepFreeze({ ...body, ...approvalOf(body.approval, { approveAs: true }) });
       const input = req.input;
-      assertPickAllowed(actor, input);
+      // A bound origin is its own permission: `act` refuses an invalid one, so only a bare pick needs the rule.
+      if (!req.origin) assertPickAllowed(actor, input);
       const { outcome, evaluatedSnapshot, credentialContext } =
         'tag' in input
           ? await actTag(ctx, actor, { ...req, input })

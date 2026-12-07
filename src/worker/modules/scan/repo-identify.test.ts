@@ -22,6 +22,7 @@ const rowOf = (idempotencyKey: string, inputHash: string): IdentifyLedgerRow => 
   via: 'scan',
   rollingStep: null,
   rollingChannel: null,
+  rollingHandleRef: null,
   notesShown: 0,
   recentShown: 0,
   idempotencyKey,

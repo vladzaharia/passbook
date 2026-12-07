@@ -20,6 +20,7 @@ export interface IdentifyLedgerRow {
   via: IdentifyVia;
   rollingStep: number | null;
   rollingChannel: RollingChannel | null;
+  rollingHandleRef: string | null;
   notesShown: number;
   recentShown: number;
   idempotencyKey: string;
@@ -91,6 +92,7 @@ export async function recordIdentify(
     'via',
     'rolling_step',
     'rolling_channel',
+    'rolling_handle_ref',
     'notes_shown',
     'recent_shown',
     'idempotency_key',
@@ -112,6 +114,7 @@ export async function recordIdentify(
     row.via,
     row.rollingStep,
     row.rollingChannel,
+    row.rollingHandleRef,
     row.notesShown,
     row.recentShown,
     row.idempotencyKey,
@@ -146,7 +149,7 @@ export interface OriginRow {
   used_scan_id: string | null;
   rolling_step: number | null;
   rolling_channel: RollingChannel | null;
-  handle_ref: string | null;
+  rolling_handle_ref: string | null;
   own: number;
 }
 
@@ -162,8 +165,7 @@ export const readOriginRow = (
 ) =>
   first<OriginRow>(
     db,
-    `SELECT i.id, i.pass_id, i.outcome, i.at, i.actor_key, i.used_scan_id, i.rolling_step, i.rolling_channel,
-       (SELECT r.handle_ref FROM pass_rolling r WHERE r.pass_id = i.pass_id AND r.org_id = i.org_id AND r.mode = i.mode) AS handle_ref,
+    `SELECT i.id, i.pass_id, i.outcome, i.at, i.actor_key, i.used_scan_id, i.rolling_step, i.rolling_channel, i.rolling_handle_ref,
        EXISTS (SELECT 1 FROM scans s WHERE s.id = i.used_scan_id AND s.actor_key = ? AND s.idempotency_key = ?) AS own
      FROM scan_identifies i WHERE i.id = ? AND i.org_id = ? AND i.mode = ?`,
     [actor.actorKey, idempotencyKey, identifyId, actor.orgId, actor.mode],
