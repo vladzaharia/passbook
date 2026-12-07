@@ -245,6 +245,7 @@ const SCANNER = [
   'POST /api/v1/scan/staff/pin',
   'POST /api/v1/scan/staff/step-up',
   'POST /api/v1/scan/tag-jobs/:id/cancel',
+  'POST /api/v1/scan/tag-jobs/:id/keyings',
   'POST /api/v1/scan/tag-jobs/:id/shown',
   'POST /api/v1/scan/tag-jobs/:id/tags',
   'POST /api/v1/scan/tag-enrollments/:id/complete',
