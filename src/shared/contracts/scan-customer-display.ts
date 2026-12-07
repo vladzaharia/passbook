@@ -249,7 +249,7 @@ export const SessionCustomerSettingsReadSchema = z
 
 const PostersSchema = z.array(ScreenShaSchema).max(5).nullable();
 
-/** A write. `posters` is reserved for the org's uploaded posters (G6): setting it is refused for now. */
+/** A write. `posters` names the org's uploaded posters by sha (screen art); the writer checks each with `requireScreenArt`. */
 export const CustomerDisplaySettingsSchema = z
   .strictObject({
     preset: MarqueePresetSchema,
@@ -259,7 +259,7 @@ export const CustomerDisplaySettingsSchema = z
       .array(ScreenModuleSchema)
       .max(MAX_SCREEN_MODULES)
       .refine(uniqueKinds, 'Use each module once.'),
-    posters: PostersSchema.refine((value) => value === undefined, 'Posters are not available yet.'),
+    posters: PostersSchema,
     verdict: VerdictSettingsSchema,
   })
   .partial();

@@ -87,9 +87,13 @@ describe('CustomerDisplaySettingsSchema', () => {
     const hours = { kind: 'hours', ...base };
     expect(ok(CustomerDisplaySettingsSchema, { modules: [hours, hours] })).toBe(false);
   });
-  it('refuses posters while they are reserved', () => {
-    expect(ok(CustomerDisplaySettingsSchema, { posters: null })).toBe(false);
-    expect(ok(CustomerDisplaySettingsSchema, { posters: ['a'.repeat(64)] })).toBe(false);
+  it('takes up to five poster shas, or null to clear them', () => {
+    expect(ok(CustomerDisplaySettingsSchema, { posters: null })).toBe(true);
+    expect(ok(CustomerDisplaySettingsSchema, { posters: ['a'.repeat(64)] })).toBe(true);
+    expect(ok(CustomerDisplaySettingsSchema, { posters: Array(6).fill('a'.repeat(64)) })).toBe(
+      false,
+    );
+    expect(ok(CustomerDisplaySettingsSchema, { posters: ['nope'] })).toBe(false);
     expect(ok(CustomerDisplaySettingsSchema, {})).toBe(true);
   });
   it('refuses an unknown key on a write', () => {

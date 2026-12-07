@@ -1,0 +1,34 @@
+import { isWebp, readWebp } from './webp.ts';
+
+export type SniffedMime = 'image/jpeg' | 'image/png' | 'image/webp';
+
+const PNG = [137, 80, 78, 71, 13, 10, 26, 10];
+
+/** Magic bytes only. SVG, HTML and every other vector or text format read as null. */
+export function sniffMime(bytes: Uint8Array): SniffedMime | null {
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff)
+    return 'image/jpeg';
+  if (bytes.length >= 8 && PNG.every((value, at) => bytes[at] === value)) return 'image/png';
+  if (isWebp(bytes)) return 'image/webp';
+  return null;
+}
+
+/** A PNG with an `acTL` chunk before its first IDAT (APNG). */
+function pngAnimated(bytes: Uint8Array): boolean {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let at = 8;
+  while (at + 12 <= bytes.length) {
+    const type = String.fromCharCode(...bytes.subarray(at + 4, at + 8));
+    if (type === 'acTL') return true;
+    if (type === 'IDAT' || type === 'IEND') return false;
+    at += 12 + view.getUint32(at);
+  }
+  return false;
+}
+
+/** Animation read in TS, before any binding call. A WebP that cannot be read counts as animated. */
+export function isAnimatedImage(bytes: Uint8Array, mime: SniffedMime): boolean {
+  if (mime === 'image/png') return pngAnimated(bytes);
+  if (mime === 'image/webp') return readWebp(bytes)?.animated ?? true;
+  return false;
+}
