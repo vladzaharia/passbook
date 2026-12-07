@@ -3,7 +3,6 @@ import { INVITE_EMAIL, invitedBy, rolesPhrase } from './invite.ts';
 /** What a platform invitation grants, for its email. */
 export interface PlatformInviteItems {
   developer: boolean;
-  support: boolean;
   personal: boolean;
   platformAdmin?: boolean;
   /** Polaris ID groups chosen. */
@@ -21,7 +20,6 @@ export const PLATFORM_INVITE_EMAIL = {
   line: (inviter?: string | null) => `${invitedBy(inviter)} to PassBook.`,
   items: (i: PlatformInviteItems): string[] => [
     ...(i.developer ? ['Developer access'] : []),
-    ...(i.support ? ['Support'] : []),
     ...(i.personal ? ['Your own organization'] : []),
     ...(i.platformAdmin ? ['Platform admin'] : []),
     ...(i.org
