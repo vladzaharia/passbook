@@ -6,6 +6,10 @@
   max-height: 100%;
   overflow-y: auto;
 }
+.scan-practice-brand {
+  --ink: var(--coach-ink);
+  justify-self: start;
+}
 .scan-practice-card h2 {
   margin: 0;
   font: 700 20px / 26px var(--pk-font-sans, inherit);
