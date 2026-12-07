@@ -103,23 +103,38 @@ describe('badge approval rules', () => {
       )
     )?.consumed_at;
 
-  it('a refused admit leaves the grant unspent and says why', async () => {
+  it('an entry-rule refusal is stored as not overridable and gets no sheet', async () => {
     await f.policy('low');
+    const { read } = await f.person('482913');
     const k = await kiosk(true, { checkIn: { mode: 'single' } });
-    const { sheet } = await sheetFor(k);
+    const r = await refused(k);
+    expect(
+      await f.countOf('scans', 'refusal_overridable = 0 AND reason = ? AND org_id = ?', [
+        'already_done',
+        f.kit.org.id,
+      ]),
+    ).toBeGreaterThan(0);
+    expect((await view(await scan(k, read.code, r.scanId))).staffNote).toBe('not_accepted');
+    expect(await approvedAdmits()).toBe(0);
+  });
+
+  it('a refusal that stopped being overridable is turned away with the grant unspent', async () => {
+    await f.policy('low');
+    const k = await kiosk();
+    const { sheet, scanId } = await sheetFor(k);
     const grant = sheet.approval?.grant;
+    await run(
+      f.db,
+      'UPDATE scans SET refusal_overridable = 0 WHERE org_id = ? AND idempotency_key = ?',
+      [f.kit.org.id, scanId],
+    );
     const tap = await f.post(k, '/kiosk/approve', { grant });
-    expect(tap.status).toBe(200);
-    expect(await view(tap)).toEqual({ screen: 'see_desk' });
+    expect([tap.status, ((await tap.json()) as { code: string }).code]).toEqual([
+      409,
+      'KIOSK_REFUSAL_NOT_OVERRIDABLE',
+    ]);
     expect(await spent(grant)).toBeNull();
     expect(await approvedAdmits()).toBe(0);
-    expect(
-      await f.countOf(
-        'audit_log',
-        "action = 'scan.kiosk.approval_refused' AND detail LIKE '%already_done%' AND org_id = ?",
-        [f.kit.org.id],
-      ),
-    ).toBe(1);
   });
 
   const gateState = () =>
@@ -188,7 +203,7 @@ describe('badge approval rules', () => {
     const r = await refused(k);
     await run(
       f.db,
-      "UPDATE scans SET reason = 'revoked' WHERE org_id = ? AND idempotency_key = ?",
+      "UPDATE scans SET reason = 'revoked', refusal_overridable = 0 WHERE org_id = ? AND idempotency_key = ?",
       [f.kit.org.id, r.scanId],
     );
     expect((await view(await scan(k, read.code, r.scanId))).staffNote).toBe('not_accepted');

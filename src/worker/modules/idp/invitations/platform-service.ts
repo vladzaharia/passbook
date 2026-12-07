@@ -3,6 +3,7 @@ import type {
   PlatformInvitationCreated,
 } from '../../../../shared/contracts/platform-invitations.ts';
 import { PROVISION_COPY } from '../../../../shared/copy/platform-invite.ts';
+import { normalizeEmail } from '../../../../shared/email.ts';
 import { INVITE_PATH, INVITE_PREFIX } from '../../../../shared/invitation-link.ts';
 import type { Actor } from '../../../platform/actor.ts';
 import { baseUrl } from '../../../platform/env.ts';
@@ -15,6 +16,14 @@ import {
 } from '../../../platform/errors.ts';
 import { sha256Hex } from '../../../platform/ids.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
+import { notPending } from '../../access-requests/errors.ts';
+import {
+  assertRequestPending,
+  guardFailed,
+  markInvitedStmts,
+  requestBlocked,
+  requestStatus,
+} from '../../access-requests/links.ts';
 import { recordAudit } from '../../audit/service.ts';
 import { createEmailBindingMailer } from '../../delivery/mailer.ts';
 import { userName } from '../../orgs/repo-members.ts';
@@ -41,6 +50,7 @@ import {
 import {
   groupNames,
   insertPlatform,
+  isGuardAbort,
   openPlatformFor,
   platformById,
   revokePlatform,
@@ -130,6 +140,7 @@ async function issue(
         now,
         expires: now + TTL,
         claimUntil: now + TTL + DAY,
+        accessRequestId: input.accessRequestId,
       },
       {
         ...auditActorOf(actor),
@@ -138,10 +149,26 @@ async function issue(
         targetId: id,
         detail: detailOf(op, input, prepared),
       },
+      input.accessRequestId
+        ? markInvitedStmts(ctx, {
+            requestId: input.accessRequestId,
+            invitationId: id,
+            email: input.email,
+            now,
+            actor: auditActorOf(actor),
+          })
+        : [],
     );
   } catch (error) {
     await undoAll();
-    throw (await secondOpen(db, input.email, now, error)) ? pending() : error;
+    if (await secondOpen(db, input.email, now, error)) throw pending();
+    if (
+      input.accessRequestId &&
+      isGuardAbort(error) &&
+      (await guardFailed(ctx, input.accessRequestId, input.email))
+    )
+      throw notPending();
+    throw error;
   }
   const shownAt = Math.max(headAt, 0);
   const shown = prepared[shownAt] ? { p: prepared[shownAt], o: input.orgs[shownAt] } : null;
@@ -215,6 +242,7 @@ export async function createPlatformInvitation(
   await assertGroupsKnown(ctx, input.groups);
   const orgNames: (string | null)[] = [];
   for (const [i, o] of input.orgs.entries()) orgNames.push(await checkOrgAt(ctx, actor, o, i));
+  if (input.accessRequestId) await assertRequestPending(ctx, input.accessRequestId, input.email);
   if (await openPlatformFor(ctx.env.DB, input.email, ctx.clock.now())) throw pending();
   await checkProvisionRate(ctx, actor, input.orgs.filter((o) => o.mode === 'new').length);
   return issue(ctx, actor, 'create', {
@@ -226,6 +254,7 @@ export async function createPlatformInvitation(
     platformAdmin: input.platformAdmin,
     orgs: input.orgs,
     orgNames,
+    accessRequestId: input.accessRequestId ?? null,
   });
 }
 
@@ -251,6 +280,18 @@ export async function resendPlatformInvitation(
   const orgNames: (string | null)[] = [];
   for (const [i, o] of orgs.entries()) orgNames.push(await checkOrgAt(ctx, actor, o, i, id));
   await checkProvisionRate(ctx, actor);
+  // A request that was deleted is no link; one that cannot take the invitation refuses before the old row ends.
+  let accessRequestId = old.access_request_id;
+  if (accessRequestId) {
+    if ((await requestStatus(ctx.env.DB, accessRequestId)) === null) accessRequestId = null;
+    else if (
+      await requestBlocked(ctx.env.DB, accessRequestId, ctx.clock.now(), {
+        except: old.id,
+        email: normalizeEmail(old.email),
+      })
+    )
+      throw notPending();
+  }
   if (!(await endRow(ctx, actor, old)))
     throw new ConflictError('This invitation has ended.', 'PLATFORM_INVITE_CONFLICT');
   return issue(ctx, actor, 'resend', {
@@ -262,6 +303,7 @@ export async function resendPlatformInvitation(
     platformAdmin: invite.platformAdmin,
     orgs,
     orgNames,
+    accessRequestId,
   });
 }
 

@@ -103,11 +103,11 @@ const systemEnd = (reason: string) => ({
   detail: { reason, by: 'system' },
 });
 
-/** A person signed out everywhere, or their sandbox was reset: their CLI tokens end with it. */
+/** A person signed out everywhere, their sandbox was reset, or their access to an org ended: their CLI tokens end with it. */
 export async function endCliTokensOf(
   ctx: ServiceContext,
-  where: { userId: string } | { orgId: string },
-  reason: 'sign_out_everywhere' | 'sandbox_reset',
+  where: { userId: string } | { orgId: string } | { userId: string; orgId: string },
+  reason: 'sign_out_everywhere' | 'sandbox_reset' | 'org_access_ended',
 ) {
   const ended = await repo.endCliTokensWhere(
     ctx.env.DB,

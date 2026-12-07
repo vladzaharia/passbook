@@ -2,6 +2,7 @@ import type { DeveloperList } from '../../../shared/contracts/developer-invitati
 import type { AuthContext } from '../../platform/auth.ts';
 import { AppError, ConflictError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { revokeOrgSsoSessions } from '../auth/sessions.ts';
 import { revokeActiveMembership } from '../orgs/repo-member-writes.ts';
 import { auditOf, devActorOf } from './authority.ts';
 import { developerLimit, idpReady } from './availability.ts';
@@ -69,4 +70,5 @@ export async function removeDeveloper(
       reason: 'removed',
     }),
   );
+  await revokeOrgSsoSessions(ctx, userId, orgId);
 }

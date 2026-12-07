@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-07",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/users/{id}/emails/{email} 200.sessions[].amr: enum value \"org_sso\" added",
+      "class": "notable",
+      "operationId": "users.deleteUsersByIdEmailsByEmail",
+      "op": "DELETE /api/v1/users/{id}/emails/{email}",
+      "change": "200.sessions[].amr: enum value \"org_sso\" added",
+      "note": "Sign-in method org_sso (Org sign-on) added to session and user sign-in method values."
+    },
+    {
+      "key": "DELETE /api/v1/users/{id}/emails/{email} 200.signInMethods[]: enum value \"org_sso\" added",
+      "class": "notable",
+      "operationId": "users.deleteUsersByIdEmailsByEmail",
+      "op": "DELETE /api/v1/users/{id}/emails/{email}",
+      "change": "200.signInMethods[]: enum value \"org_sso\" added",
+      "note": "Sign-in method org_sso (Org sign-on) added to session and user sign-in method values."
+    },
+    {
+      "key": "GET /api/v1/session 200|0.amr: enum value \"org_sso\" added",
+      "class": "notable",
+      "operationId": "session.getSession",
+      "op": "GET /api/v1/session",
+      "change": "200|0.amr: enum value \"org_sso\" added",
+      "note": "Sign-in method org_sso (Org sign-on) added to session and user sign-in method values."
+    },
+    {
+      "key": "GET /api/v1/users 200.items[].signInMethods[]: enum value \"org_sso\" added",
+      "class": "notable",
+      "operationId": "users.getUsers",
+      "op": "GET /api/v1/users",
+      "change": "200.items[].signInMethods[]: enum value \"org_sso\" added",
+      "note": "Sign-in method org_sso (Org sign-on) added to session and user sign-in method values."
+    },
+    {
+      "key": "GET /api/v1/users/{id} 200.sessions[].amr: enum value \"org_sso\" added",
+      "class": "notable",
+      "operationId": "users.getUsersById",
+      "op": "GET /api/v1/users/{id}",
+      "change": "200.sessions[].amr: enum value \"org_sso\" added",
+      "note": "Sign-in method org_sso (Org sign-on) added to session and user sign-in method values."
+    },
+    {
+      "key": "GET /api/v1/users/{id} 200.signInMethods[]: enum value \"org_sso\" added",
+      "class": "notable",
+      "operationId": "users.getUsersById",
+      "op": "GET /api/v1/users/{id}",
+      "change": "200.signInMethods[]: enum value \"org_sso\" added",
+      "note": "Sign-in method org_sso (Org sign-on) added to session and user sign-in method values."
+    },
+    {
+      "key": "POST /api/v1/users/{id}/emails 202.sessions[].amr: enum value \"org_sso\" added",
+      "class": "notable",
+      "operationId": "users.postUsersByIdEmails",
+      "op": "POST /api/v1/users/{id}/emails",
+      "change": "202.sessions[].amr: enum value \"org_sso\" added",
+      "note": "Sign-in method org_sso (Org sign-on) added to session and user sign-in method values."
+    },
+    {
+      "key": "POST /api/v1/users/{id}/emails 202.signInMethods[]: enum value \"org_sso\" added",
+      "class": "notable",
+      "operationId": "users.postUsersByIdEmails",
+      "op": "POST /api/v1/users/{id}/emails",
+      "change": "202.signInMethods[]: enum value \"org_sso\" added",
+      "note": "Sign-in method org_sso (Org sign-on) added to session and user sign-in method values."
+    },
+    {
+      "key": "POST /api/v1/users/{id}/emails/{email}/primary 200.sessions[].amr: enum value \"org_sso\" added",
+      "class": "notable",
+      "operationId": "users.postUsersByIdEmailsByEmailPrimary",
+      "op": "POST /api/v1/users/{id}/emails/{email}/primary",
+      "change": "200.sessions[].amr: enum value \"org_sso\" added",
+      "note": "Sign-in method org_sso (Org sign-on) added to session and user sign-in method values."
+    },
+    {
+      "key": "POST /api/v1/users/{id}/emails/{email}/primary 200.signInMethods[]: enum value \"org_sso\" added",
+      "class": "notable",
+      "operationId": "users.postUsersByIdEmailsByEmailPrimary",
+      "op": "POST /api/v1/users/{id}/emails/{email}/primary",
+      "change": "200.signInMethods[]: enum value \"org_sso\" added",
+      "note": "Sign-in method org_sso (Org sign-on) added to session and user sign-in method values."
+    }
+  ]
+}

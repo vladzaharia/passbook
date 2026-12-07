@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { scanCodeDigest } from '../passes/scan-code-at-rest.ts';
 import { quadCodeOfPass } from '../quad-codes/service.ts';
+import { run } from '../../platform/db.ts';
+import { seedNote } from '../status/incident-test-fixtures.ts';
 import { specStats } from './act-spec-reads.ts';
 import { resetGuardCache } from './guard-cache.ts';
 import { seedRolling } from './rolling-test-fixtures.ts';
@@ -175,5 +177,25 @@ describe('scan door budget', () => {
     // The rows above run in order, so these are the check-ins they measured: two cold, two warm and the two after a lookup.
     expect(specStats.miss).toBe(0);
     expect(specStats.hit).toBe(6);
+  });
+
+  it('polls the session in the same trips with and without an open scanner notice', async () => {
+    const poll = () => kit.get(f.freeHeaders, '/session');
+    await run(kit.env.DB, 'DELETE FROM status_incidents');
+    // Warm the guard cache first: the first poll pays its one-off reads, which would count against the cold measure.
+    await poll();
+    const without = await measure(poll);
+    await seedNote(kit.env.DB, {
+      id: 'budget-notice',
+      component: 'scanning',
+      startedAt: kit.clock.now(),
+    });
+    try {
+      const withNotice = await measure(poll);
+      expect(withNotice.trips).toBe(without.trips);
+      expect(withNotice.stmts).toBe(without.stmts);
+    } finally {
+      await run(kit.env.DB, 'DELETE FROM status_incidents');
+    }
   });
 });
