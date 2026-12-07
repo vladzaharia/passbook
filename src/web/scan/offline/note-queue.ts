@@ -85,6 +85,7 @@ export function createNoteQueue(d: NoteQueueDeps) {
         item: { target, body, idempotencyKey: d.ids.id(), clientTs: d.clock.now() },
         notBefore: 0,
       };
+      // A code note stays in memory until N1c adds a sealed target to the notes sync.
       if ('passId' in target) await saveKept([...(await kept()), row]);
       else memory.push(row);
       return row.item.idempotencyKey;
