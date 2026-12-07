@@ -275,10 +275,13 @@ export function createKioskController(deps: KioskDeps) {
         // One bounded try: a dead network must not hold the exit sheet.
         await new Promise<void>((done) => {
           const t = clock.setTimeout(done, 5000);
-          void offline.syncNow().finally(() => {
-            clock.clearTimeout(t);
-            done();
-          });
+          void offline
+            .syncNow()
+            .catch(() => undefined)
+            .finally(() => {
+              clock.clearTimeout(t);
+              done();
+            });
         });
         return (await offline.queueRows()).length;
       },

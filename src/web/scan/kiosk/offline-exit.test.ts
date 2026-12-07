@@ -52,7 +52,7 @@ describe('a malformed sealed row', () => {
   });
 });
 
-function boot(stores: ReturnType<typeof createMemoryKioskStores>, batchUp: boolean) {
+function boot(stores: ReturnType<typeof createMemoryKioskStores>, batchUp: boolean | 'hang') {
   const clock = fakeClock(T0);
   let revoked = false;
   const server = fakeKioskServer({
@@ -73,6 +73,7 @@ function boot(stores: ReturnType<typeof createMemoryKioskStores>, batchUp: boole
     'POST /scan/kiosk/batch': (b) => {
       if (revoked)
         throw new ScanApiError({ status: 401, code: 'SCANNER_REVOKED', detail: 'revoked' });
+      if (batchUp === 'hang') return new Promise(() => undefined);
       if (!batchUp) throw Object.assign(new Error('down'), { status: 0 });
       return {
         items: (b as { items: { idempotencyKey: string }[] }).items.map((i) => ({
@@ -121,6 +122,34 @@ describe('staff exit', () => {
     expect(k.report).toHaveBeenCalledWith('kiosk.exit_unsent_dropped', { count: 1 });
     expect(await stores.queue.all()).toHaveLength(0);
     expect(await stores.roster.all()).toHaveLength(0);
+    k.controller.stop();
+  });
+
+  it('has nothing unsent when the sync clears the queue', async () => {
+    const stores = createMemoryKioskStores();
+    const k = boot(stores, true);
+    await k.controller.start();
+    await vi.waitFor(async () => expect((await stores.roster.all()).length).toBeGreaterThan(0));
+    await stores.queue.set(ROW_ID, row);
+    expect(await k.controller.staff.unsent()).toBe(0);
+    expect(await stores.queue.all()).toHaveLength(0);
+    k.controller.stop();
+  });
+
+  it('stops waiting on a sync that never answers after 5 s', async () => {
+    const stores = createMemoryKioskStores();
+    const k = boot(stores, 'hang');
+    await k.controller.start();
+    await vi.waitFor(async () => expect((await stores.roster.all()).length).toBeGreaterThan(0));
+    await stores.queue.set(ROW_ID, row);
+    let count: number | null = null;
+    void k.controller.staff.unsent().then((n) => {
+      count = n;
+    });
+    await k.clock.advance(4_999);
+    expect(count).toBeNull();
+    await k.clock.advance(1);
+    await vi.waitFor(() => expect(count).toBe(1));
     k.controller.stop();
   });
 
