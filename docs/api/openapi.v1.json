@@ -128021,6 +128021,17 @@
                           }
                         },
                         "additionalProperties": false
+                      },
+                      "buddy": {
+                        "type": "boolean"
+                      },
+                      "scenes": {
+                        "type": "string",
+                        "enum": [
+                          "off",
+                          "idle",
+                          "lively"
+                        ]
                       }
                     },
                     "additionalProperties": false
@@ -129374,6 +129385,17 @@
                           }
                         },
                         "additionalProperties": false
+                      },
+                      "buddy": {
+                        "type": "boolean"
+                      },
+                      "scenes": {
+                        "type": "string",
+                        "enum": [
+                          "off",
+                          "idle",
+                          "lively"
+                        ]
                       }
                     },
                     "additionalProperties": false
@@ -131220,6 +131242,17 @@
                           }
                         },
                         "additionalProperties": false
+                      },
+                      "buddy": {
+                        "type": "boolean"
+                      },
+                      "scenes": {
+                        "type": "string",
+                        "enum": [
+                          "off",
+                          "idle",
+                          "lively"
+                        ]
                       }
                     },
                     "additionalProperties": false
@@ -133237,6 +133270,17 @@
                           }
                         },
                         "additionalProperties": false
+                      },
+                      "buddy": {
+                        "type": "boolean"
+                      },
+                      "scenes": {
+                        "type": "string",
+                        "enum": [
+                          "off",
+                          "idle",
+                          "lively"
+                        ]
                       }
                     },
                     "additionalProperties": false
@@ -136784,6 +136828,17 @@
                           }
                         },
                         "additionalProperties": false
+                      },
+                      "buddy": {
+                        "type": "boolean"
+                      },
+                      "scenes": {
+                        "type": "string",
+                        "enum": [
+                          "off",
+                          "idle",
+                          "lively"
+                        ]
                       }
                     },
                     "additionalProperties": false
@@ -141109,6 +141164,17 @@
                           }
                         },
                         "additionalProperties": false
+                      },
+                      "buddy": {
+                        "type": "boolean"
+                      },
+                      "scenes": {
+                        "type": "string",
+                        "enum": [
+                          "off",
+                          "idle",
+                          "lively"
+                        ]
                       }
                     },
                     "additionalProperties": false

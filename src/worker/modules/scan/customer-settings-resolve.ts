@@ -53,6 +53,7 @@ export function applyOrgDefaults(
   settings: ScannerSettings,
   own: Layer,
   org: Layer,
+  scenesKilled = false,
 ): ScannerSettings {
   const layers: Layers = { org, setup: own };
   const chain = chainFor('setup', true);
@@ -69,6 +70,11 @@ export function applyOrgDefaults(
     const r = resolveKey(key, chain, layers);
     if (r.source !== 'org') continue;
     out[key] = r.value;
+    changed = true;
+  }
+  // The platform kill switch turns scenes off wherever they were set, org or screen.
+  if (scenesKilled && display.scenes !== undefined && display.scenes !== 'off') {
+    display.scenes = 'off';
     changed = true;
   }
   if (!changed) return settings;

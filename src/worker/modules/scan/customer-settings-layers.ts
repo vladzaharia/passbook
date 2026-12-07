@@ -18,6 +18,8 @@ export const DISPLAY_KEYS = [
   'modules',
   'verdict',
   'brightness',
+  'buddy',
+  'scenes',
 ] as const;
 const READ = CustomerDisplaySettingsReadSchema.shape;
 

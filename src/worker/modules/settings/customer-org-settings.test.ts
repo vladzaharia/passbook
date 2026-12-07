@@ -13,6 +13,8 @@ import {
   type SessionFixture,
 } from '../../../../test/helpers/index.ts';
 import { editAuditLog } from '../../../../test/helpers/triggers.ts';
+import { ScreenPresetListSchema } from '../../../shared/contracts/scan-settings-presets.ts';
+import { SettingsViewSchema } from '../../../shared/contracts/scan-settings-view.ts';
 import { createApp } from '../../app.ts';
 import { denyAllStores } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
@@ -195,7 +197,7 @@ describe('org defaults reach the screen', () => {
       const view = await customerSettingsHandler.view(
         ctx,
         { orgId: org.id },
-        { kind: 'customer', level, deviceId: screen.id },
+        { orgId: org.id, kind: 'customer', level, deviceId: screen.id },
       );
       expect(group(view, 'preset')).toMatchObject({ value: 'split', source: 'org' });
     }
@@ -226,12 +228,67 @@ describe('org defaults reach the screen', () => {
       const view = await customerSettingsHandler.view(
         ctx,
         { orgId: org.id },
-        { kind: 'customer', level: 'org' },
+        { orgId: org.id, kind: 'customer', level: 'org' },
       );
       return group(view, 'scenes')?.value;
     };
     expect(await scenesWith(undefined)).toBe('lively');
     expect(await scenesWith('1')).toBe('lively');
     expect(await scenesWith('0')).toBe('off');
+  });
+
+  it('the kill switch turns scenes off on the screen the console serves', async () => {
+    const org = await makeOrg(fx);
+    const screen = await makeScanner(fx, {
+      orgId: org.id,
+      deviceRole: 'customer',
+      kind: 'display',
+    });
+    await put(org.id, { 'screen.customer.scenes': 'lively', 'screen.customer.buddy': true });
+    const scenes = async (flag: string | undefined) => {
+      const ctx = createServiceContext({ ...appEnv, SCREEN_SCENES_ENABLED: flag } as AppEnv);
+      const dto = await scannerView(ctx, screen.id);
+      return (dto.settings.display?.customer as Record<string, unknown> | undefined)?.scenes;
+    };
+    expect(await scenes(undefined)).toBe('lively');
+    expect(await scenes('1')).toBe('lively');
+    expect(await scenes('0')).toBe('off');
+  });
+
+  it('view() answers a SettingsView at each level and presets() a valid list', async () => {
+    const org = await makeOrg(fx);
+    const screen = await makeScanner(fx, {
+      orgId: org.id,
+      deviceRole: 'customer',
+      kind: 'display',
+    });
+    await run(
+      appEnv.DB,
+      `INSERT INTO scanning_sessions (id, org_id, mode, name, status, accepts, settings, time_zone,
+         created_at, updated_at)
+       VALUES ('view-session', ?, 'live', 'Door', 'active', '{"templateIds":[],"eventIds":[]}', '{}', 'UTC', 1, 1)`,
+      [org.id],
+    );
+    const ctx = createServiceContext(appEnv);
+    const queries = [
+      { level: 'org' },
+      { level: 'setup', deviceId: screen.id },
+      { level: 'session', sessionId: 'view-session' },
+      { level: 'device', deviceId: screen.id },
+    ] as const;
+    for (const query of queries) {
+      const view = await customerSettingsHandler.view(
+        ctx,
+        { orgId: org.id },
+        { orgId: org.id, kind: 'customer', ...query },
+      );
+      expect(SettingsViewSchema.safeParse(view).success).toBe(true);
+      expect(view.level).toBe(query.level);
+    }
+    for (const gallery of ['look', 'verdict_style', 'arrangement'] as const)
+      expect(
+        ScreenPresetListSchema.safeParse(customerSettingsHandler.presets(gallery)).success,
+      ).toBe(true);
+    expect(customerSettingsHandler.kind).toBe('customer');
   });
 });

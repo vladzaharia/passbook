@@ -138,13 +138,13 @@ describe('customer settings view fail-closed and scenes', () => {
 
 describe('customer presets', () => {
   it.each(['look', 'verdict_style', 'arrangement'] as const)('lists the %s gallery', (gallery) => {
-    const list = customerSettingsHandler.presets('customer', gallery);
+    const list = customerSettingsHandler.presets(gallery);
     expect(ScreenPresetListSchema.safeParse(list).success).toBe(true);
     for (const item of list.items) expect(checkPresetReplaces(CUSTOMER_GROUPS, item)).toEqual([]);
   });
 
-  it('defaults to the look gallery, and Automatic replaces nothing', () => {
-    const list = customerSettingsHandler.presets('customer');
+  it('Automatic replaces nothing', () => {
+    const list = customerSettingsHandler.presets('look');
     expect(list.gallery).toBe('look');
     expect(list.items.find((item) => item.id === 'auto')?.replaces).toEqual([]);
   });

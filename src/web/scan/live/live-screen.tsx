@@ -20,6 +20,7 @@ import { resolvedPreset } from '../marquee/resolved-preset.ts';
 import { StaffEntry } from '../marquee/staff-entry.tsx';
 import { viewExtras, viewTitle } from '../marquee/view-props.ts';
 import { getNativeCapabilities } from '../platform/native-capabilities.ts';
+import { BuddyShownContext } from './customer-buddy.tsx';
 import {
   DRAFT_HOLD_MS,
   reviewAmount,
@@ -138,36 +139,38 @@ export function LiveScreen({
 
   if (customer)
     return (
-      <MarqueeScreen
-        preset={drawn}
-        vstyle={look.vstyle}
-        edge={look.edge}
-        {...viewExtras(view, session.scanner?.timeZone ?? DEFAULT_TIME_ZONE)}
-        tone={!connected && wasUp.current ? 'offline' : shown ? 'review' : stageTone(latest)}
-        replay={replay}
-        readId={latestId}
-        brandName={orgName || 'PassBook'}
-        logoUrl={logoUrl}
-        title={view ? viewTitle(view) : latest ? latest.label : (welcome ?? undefined)}
-        draft={shown ? reviewAmount(shown) : undefined}
-        leaving={held.leaving}
-        eyebrow={view?.greet ?? undefined}
-        note={view?.band.sub ?? (connected ? undefined : CUSTOMER_COPY.reconnecting)}
-        paused={paused}
-        nfc={getNativeCapabilities()?.nfc?.available === true}
-        staff={
-          api ? (
-            <StaffEntry
-              session={session}
-              api={api}
-              paused={paused}
-              online={connected}
-              onPauseToggle={() => setPaused((p) => !p)}
-            />
-          ) : undefined
-        }
-        style={scanBrandStyle(branding)}
-      />
+      <BuddyShownContext.Provider value={look.buddy}>
+        <MarqueeScreen
+          preset={drawn}
+          vstyle={look.vstyle}
+          edge={look.edge}
+          {...viewExtras(view, session.scanner?.timeZone ?? DEFAULT_TIME_ZONE)}
+          tone={!connected && wasUp.current ? 'offline' : shown ? 'review' : stageTone(latest)}
+          replay={replay}
+          readId={latestId}
+          brandName={orgName || 'PassBook'}
+          logoUrl={logoUrl}
+          title={view ? viewTitle(view) : latest ? latest.label : (welcome ?? undefined)}
+          draft={shown ? reviewAmount(shown) : undefined}
+          leaving={held.leaving}
+          eyebrow={view?.greet ?? undefined}
+          note={view?.band.sub ?? (connected ? undefined : CUSTOMER_COPY.reconnecting)}
+          paused={paused}
+          nfc={getNativeCapabilities()?.nfc?.available === true}
+          staff={
+            api ? (
+              <StaffEntry
+                session={session}
+                api={api}
+                paused={paused}
+                online={connected}
+                onPauseToggle={() => setPaused((p) => !p)}
+              />
+            ) : undefined
+          }
+          style={scanBrandStyle(branding)}
+        />
+      </BuddyShownContext.Provider>
     );
   return (
     <main

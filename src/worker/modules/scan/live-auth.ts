@@ -270,6 +270,7 @@ export async function liveRecipient(
         live.settings,
         settingsLayer(ctx, actor.orgId, 'setup', scanner.settings),
         await orgLayer(ctx, actor.orgId),
+        ctx.env.SCREEN_SCENES_ENABLED === '0',
       );
     return {
       actor: live,

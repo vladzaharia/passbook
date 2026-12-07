@@ -6,7 +6,6 @@ import {
   ARRANGEMENT_IDS,
   type Level,
   type ScreenGallery,
-  type ScreenKind,
   type ScreenPresetList,
   type ScreenSettingsQuery,
   type SettingsGateSchema,
@@ -117,20 +116,16 @@ function gateOf(entitlements: Entitlements): Gate {
   return { key, included: isEntitled(entitlements, key), includedFrom: from ?? null };
 }
 
-/** Mirrors `settings-view-port.ts` (V1a); replace with that type when it lands. */
-export interface ScreenSettingsHandler {
-  view(
-    ctx: ServiceContext,
-    actor: { orgId: string },
-    query: ScreenSettingsQuery,
-  ): Promise<SettingsView>;
-  presets(kind: ScreenKind, gallery?: ScreenGallery): ScreenPresetList;
-}
+/**
+ * The shape of V1a's `ScreenSettingsHandler` (`settings-view-port.ts`, #1542), typed locally until
+ * both land: whichever lands second adds the map line with `satisfies ScreenSettingsHandler`.
+ */
+type ScreenSettingsRead = ScreenSettingsQuery & { orgId: string };
 
 async function view(
   ctx: ServiceContext,
   actor: { orgId: string },
-  query: ScreenSettingsQuery,
+  query: ScreenSettingsRead,
 ): Promise<SettingsView> {
   const orgId = actor.orgId;
   const db = ctx.env.DB;
@@ -184,7 +179,8 @@ const GALLERY: Record<ScreenGallery, readonly string[]> = {
 };
 
 /** A customer gallery: every id once. Names come from copy; Automatic fills nothing. */
-function presets(kind: ScreenKind, gallery: ScreenGallery = 'look'): ScreenPresetList {
+function presets(gallery: ScreenGallery): ScreenPresetList {
+  const kind = 'customer';
   return {
     kind,
     gallery,
@@ -198,7 +194,7 @@ function presets(kind: ScreenKind, gallery: ScreenGallery = 'look'): ScreenPrese
   };
 }
 
-export const customerSettingsHandler: ScreenSettingsHandler = { view, presets };
+export const customerSettingsHandler = { kind: 'customer', view, presets } as const;
 
 /**
  * After an org `screen.customer.*` write: every live screen of the org re-reads its settings. A screen

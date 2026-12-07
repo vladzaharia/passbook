@@ -43,7 +43,15 @@ async function withToday(ctx: ServiceContext, rows: ConsoleScannerRow[]) {
     const org = orgDefaults.get(row.orgId) ?? orgLayer(ctx, row.orgId);
     orgDefaults.set(row.orgId, org);
     const layer = settingsLayer(ctx, row.orgId, 'setup', own ? JSON.stringify(own) : row.settings);
-    return { ...out, settings: applyOrgDefaults(out.settings, layer, await org) };
+    return {
+      ...out,
+      settings: applyOrgDefaults(
+        out.settings,
+        layer,
+        await org,
+        ctx.env.SCREEN_SCENES_ENABLED === '0',
+      ),
+    };
   };
   return Promise.all(
     rows.map(async (row) => {
