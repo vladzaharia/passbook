@@ -2,6 +2,7 @@
 
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import { ArrowRight } from 'lucide-react';
+import { SURFACE_WORDS } from '../../../shared/copy/surfaces.ts';
 import { INVITE_COPY } from '../../../shared/copy/invite.ts';
 import {
   AUTH_PAGE_COPY as COPY,
@@ -299,6 +300,7 @@ export function breakglassPage(
     nonce,
     theme,
     title: COPY.breakglass,
+    surface: SURFACE_WORDS.console,
     art: 'break-glass',
     lede: escapeHtml(COPY.breakglassLede),
     ...(input.error ? { error: input.error } : {}),

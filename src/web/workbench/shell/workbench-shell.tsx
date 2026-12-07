@@ -17,6 +17,7 @@ import { WB_HOME, WB_TOOLS, type WbTool, wbPath } from '@/shared/workbench.ts';
 import { COARSE_ONLY, useMediaQuery } from '../../lib/media.ts';
 import { MAIN_ID, useRouteArrival } from '../../lib/route-focus.tsx';
 import { ScopeCrumbContext } from '../../lib/scope-context.ts';
+import { SurfaceContext } from '../../lib/surface-context.ts';
 import { useSession } from '../../lib/session.ts';
 import { IconButton } from '../../ui/icon-button.tsx';
 import { ActivityTray } from '../../ui/layout/activity-tray.tsx';
@@ -255,52 +256,54 @@ function Shell({
   );
   return (
     <WbShellContext.Provider value={shell}>
-      <ScopeCrumbContext.Provider value={crumb}>
-        <div className="wb-shell">
-          <a
-            href={`#${NAV_ID}`}
-            className={SKIP}
-            onClick={(e) => skipToNav(e, () => setNavOpen(true))}
-          >
-            {WB_SHELL_COPY.skipNav}
-          </a>
-          <a href={`#${MAIN_ID}`} className={SKIP}>
-            {WB_SHELL_COPY.skipTool}
-          </a>
-          <RouteArrivals />
-          <AppShell bar={bar} sidebar={sidebar} width="console" holder={false}>
-            {sessionGone ? (
+      <SurfaceContext.Provider value={WB_SHELL_COPY.mark}>
+        <ScopeCrumbContext.Provider value={crumb}>
+          <div className="wb-shell">
+            <a
+              href={`#${NAV_ID}`}
+              className={SKIP}
+              onClick={(e) => skipToNav(e, () => setNavOpen(true))}
+            >
+              {WB_SHELL_COPY.skipNav}
+            </a>
+            <a href={`#${MAIN_ID}`} className={SKIP}>
+              {WB_SHELL_COPY.skipTool}
+            </a>
+            <RouteArrivals />
+            <AppShell bar={bar} sidebar={sidebar} width="console" holder={false}>
+              {sessionGone ? (
+                <Suspense fallback={null}>
+                  <SessionGoneBanner />
+                </Suspense>
+              ) : null}
+              {context?.kind === 'sandbox' && csrf ? (
+                <Suspense fallback={null}>
+                  <SandboxKeyBanner orgId={context.orgId} csrf={csrf} />
+                </Suspense>
+              ) : null}
+              {children}
+            </AppShell>
+            {overlaysWanted ? (
               <Suspense fallback={null}>
-                <SessionGoneBanner />
+                <Overlays
+                  navOpen={navOpen}
+                  onNavOpen={setNavOpen}
+                  paletteOpen={paletteOpen}
+                  onPaletteOpen={setPaletteOpen}
+                  shortcutsOpen={shortcutsOpen}
+                  onShortcutsOpen={setShortcutsOpen}
+                  home={home}
+                  nav={nav}
+                  signedOutNext={signedOutNext}
+                  quickstartDone={done}
+                  sheetTop={origin ? <div className="px-3 pt-3 sm:hidden">{search}</div> : null}
+                />
               </Suspense>
             ) : null}
-            {context?.kind === 'sandbox' && csrf ? (
-              <Suspense fallback={null}>
-                <SandboxKeyBanner orgId={context.orgId} csrf={csrf} />
-              </Suspense>
-            ) : null}
-            {children}
-          </AppShell>
-          {overlaysWanted ? (
-            <Suspense fallback={null}>
-              <Overlays
-                navOpen={navOpen}
-                onNavOpen={setNavOpen}
-                paletteOpen={paletteOpen}
-                onPaletteOpen={setPaletteOpen}
-                shortcutsOpen={shortcutsOpen}
-                onShortcutsOpen={setShortcutsOpen}
-                home={home}
-                nav={nav}
-                signedOutNext={signedOutNext}
-                quickstartDone={done}
-                sheetTop={origin ? <div className="px-3 pt-3 sm:hidden">{search}</div> : null}
-              />
-            </Suspense>
-          ) : null}
-          {hint ? <ChordHint tools={tools} /> : null}
-        </div>
-      </ScopeCrumbContext.Provider>
+            {hint ? <ChordHint tools={tools} /> : null}
+          </div>
+        </ScopeCrumbContext.Provider>
+      </SurfaceContext.Provider>
     </WbShellContext.Provider>
   );
 }

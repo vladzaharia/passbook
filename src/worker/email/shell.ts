@@ -22,6 +22,8 @@ const TEST = {
   light: { bg: T.light.sunken, ink: T.light.strong, edge: T.light.foil3 },
   dark: { bg: D.sunken, ink: D.foil3, edge: D.foil3 },
 };
+/** The lockup's foil bar in mail: a solid violet, the gradient's stand-in (light, dark). */
+const BAR = { light: '#7A2FFF', dark: '#9A5CFF' };
 /** Static only: no @keyframes, no GIFs (motion-and-expression.md, Email). */
 const DARK_CSS = `:root{color-scheme:light dark;supported-color-schemes:light dark}
 @media (prefers-color-scheme:dark){
@@ -177,6 +179,8 @@ export interface ShellInput {
   header: string;
   /** Optional 24 px image before the name (absolute URL). */
   headerMark?: string;
+  /** A PassBook staff surface word (`SURFACE_WORDS`): the lockup's bar and word follow the name. Never with `brand`. */
+  surface?: string;
   /** The org's web logo and mark level (`emailBrandOf`): the logo replaces the name, the mark ends the column. */
   brand?: EmailBrand;
   /** The mascot, 96 px, seated on the card's top edge at the right. `base`: PUBLIC_BASE_URL. */
@@ -205,10 +209,16 @@ export function emailShell(input: ShellInput): string {
   const name = `font-size:${T.text.xl.size}px;line-height:${T.text.xl.line}px;mso-line-height-rule:exactly;font-weight:${T.weight.semibold};letter-spacing:${T.tracking};color:${c.strong}`;
   // A long name wraps beside the mark, which stays on its first line, not under it.
   const logo = input.brand?.logo;
+  // The Rule in mail: a solid bar cell and the word, table-safe (no gradient, no clip).
+  const word = T.text.xl.size * 0.6875;
+  const surfaceCells =
+    input.surface && !input.brand && input.headerMark
+      ? `<td class="e-sf" width="${Math.round(T.text.xl.size * 0.625)}" style="width:${Math.round(T.text.xl.size * 0.625)}px;font-size:0;line-height:0">&nbsp;</td><td class="e-bar e-sf" width="3" valign="middle" style="width:3px;padding:0;background-color:${BAR.light};font-size:0;line-height:0;mso-line-height-rule:exactly" bgcolor="${BAR.light}"><div style="width:3px;height:${Math.round(T.text.xl.size * 0.875)}px;font-size:0;line-height:0">&nbsp;</div></td><td class="e-muted e-sf" valign="middle" style="padding:0 0 0 ${Math.round(word)}px;font-size:${word}px;line-height:${T.text.xl.line}px;mso-line-height-rule:exactly;font-weight:${T.weight.semibold};letter-spacing:0.1em;text-transform:uppercase;color:${c.muted}">${escapeHtml(input.surface.toUpperCase())}</td>`
+      : '';
   const wordmark = logo
     ? `<img src="${escapeHtml(logo.url)}" alt="${escapeHtml(input.header)}" width="${logo.width}" height="${logo.height}" style="display:block;width:${logo.width}px;height:${logo.height}px;border:0">`
     : input.headerMark
-      ? `<table role="presentation" cellspacing="0" cellpadding="0"><tr><td valign="top" style="padding:2px 10px 0 0;vertical-align:top;font-size:0;line-height:0"><img src="${escapeHtml(input.headerMark)}" alt="" width="24" height="24" style="display:block;width:24px;height:24px;border:0;border-radius:${T.radius.md}px"></td><td class="e-strong" style="${name}">${escapeHtml(input.header)}</td></tr></table>`
+      ? `<table role="presentation" cellspacing="0" cellpadding="0"><tr><td valign="top" style="padding:2px 10px 0 0;vertical-align:top;font-size:0;line-height:0"><img src="${escapeHtml(input.headerMark)}" alt="" width="24" height="24" style="display:block;width:24px;height:24px;border:0;border-radius:${T.radius.md}px"></td><td class="e-strong" style="${name}">${escapeHtml(input.header)}</td>${surfaceCells}</tr></table>`
       : escapeHtml(input.header);
   // The pocket's ink lines up with the body inset; the name's first line with the buddy's face.
   // Alone, the band is the hosted 56 px.
@@ -234,7 +244,7 @@ export function emailShell(input: ShellInput): string {
 <meta name="supported-color-schemes" content="light dark">
 <title>${escapeHtml(input.title)}</title>
 ${MSO_HEAD}
-<style>${DARK_CSS}</style>
+<style>${DARK_CSS}${surfaceCells ? `\n@media (prefers-color-scheme:dark){.e-bar{background-color:${BAR.dark}!important}}\n@media (max-width:420px){.e-sf{display:none!important}}` : ''}</style>
 </head>
 <body class="e-page" style="margin:0;padding:0;background:${c.page};color:${c.text};font-family:${FONT};-webkit-text-size-adjust:100%;text-size-adjust:100%">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="${c.page}" class="e-page" style="background:${c.page}">

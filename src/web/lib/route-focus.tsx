@@ -1,23 +1,26 @@
 import { useRouter, useRouterState } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { useScopeCrumb } from './scope-context.ts';
+import { useSurface } from './surface-context.ts';
 
 export const MAIN_ID = 'main';
 
-/** The tab title for a page: "<page> · PassBook". The announcer reads it when a page has no h1. */
+/** The tab title for a page: "<page> · PassBook", or "<page> · PassBook <Surface>" inside Console or Workbench. The announcer reads it when a page has no h1. */
 export function useDocumentTitle(title: string): void {
   const scope = useScopeCrumb()?.label;
+  const surface = useSurface();
+  const product = surface ? `PassBook ${surface}` : 'PassBook';
   useEffect(() => {
     const previous = document.title;
     // "Settings · Northwind · PassBook": the console scope sits between page and product.
     const mine =
-      scope && scope !== title ? `${title} · ${scope} · PassBook` : `${title} · PassBook`;
+      scope && scope !== title ? `${title} · ${scope} · ${product}` : `${title} · ${product}`;
     document.title = mine;
     return () => {
       // A page that mounted after this one keeps its own title.
       if (document.title === mine) document.title = previous;
     };
-  }, [title, scope]);
+  }, [title, scope, product]);
 }
 
 /** History moves that restore a page (Back, Forward, Go) rather than open a new one. */
