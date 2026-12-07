@@ -194,6 +194,21 @@ describe('the scanner document and its decoder worker', () => {
     ]);
   });
 
+  it('the preview frames get their own inline-style policy; the embedding pages keep style-src self', () => {
+    const frame = headersFor('/forms-preview/page.html');
+    expect(frame.get('content-security-policy')).toHaveLength(1);
+    const csp = frame.get('content-security-policy')?.[0] ?? '';
+    expect(csp).toContain("style-src 'self' 'unsafe-inline'");
+    expect(csp).toContain("default-src 'none'");
+    expect(csp).toContain("frame-ancestors 'self'");
+    expect(frame.get('x-frame-options')).toEqual(['SAMEORIGIN']);
+    for (const path of ['/scan', '/admin', '/admin/orgs']) {
+      const own = headersFor(path).get('content-security-policy')?.[0] ?? '';
+      expect(own, path).toContain("style-src 'self';");
+      expect(own, path).not.toContain('unsafe-inline');
+    }
+  });
+
   it('serves the manifest as application/manifest+json', () => {
     expect(headersFor('/scan.webmanifest').get('content-type')).toEqual([
       'application/manifest+json',
