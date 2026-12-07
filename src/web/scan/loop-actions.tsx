@@ -8,11 +8,14 @@ import type { DockApproval } from './ui/approval-dock.tsx';
 export function LoopActions({
   coach,
   tagRow,
+  look,
   ...rest
 }: {
   coach: ReactNode;
   /** A tag flow's own actions replace the door's. */
   tagRow: ReactNode;
+  /** Look up's own row while its card is up. */
+  look?: ReactNode;
   outcome: ScanOutcome | null;
   handheld: boolean;
   direction: { value: ShownDirection; onCycle?: () => void } | undefined;
@@ -21,11 +24,13 @@ export function LoopActions({
   tags: { addTag: (() => void) | null; assignUnknown: (() => void) | null };
   onUndo: (() => void) | undefined;
   onRecent: () => void;
+  /** Add note beside Undo on a verdict. */
+  onNote?: (() => void) | undefined;
 }) {
   return (
     <>
       {coach}
-      {tagRow ?? <SheetActions {...rest} />}
+      {tagRow ?? look ?? <SheetActions {...rest} />}
     </>
   );
 }
