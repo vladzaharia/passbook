@@ -4,6 +4,8 @@ const C = IMPORT_COPY;
 
 /** Words of the import-a-spreadsheet lesson; the control names come from the import screens' own copy. */
 export const COPY = {
+  /** Most rows the lesson's file may hold: Discard removes only the passes it marks, one slot each. */
+  rowLimit: 6,
   title: 'Import a spreadsheet',
   area: 'Passes',
   start: {
@@ -17,7 +19,8 @@ export const COPY = {
     sampleBody: `${C.sample} gives a file that fits. The lesson's members.csv works too.`,
     sourceTitle: 'Add the file',
     sourceBody: `${C.source.file}, ${C.fileTab}: add the file, then press ${C.start}.`,
-    sourceHint: 'The import is Test only. Switch the Console to Test first.',
+    sourceHint:
+      'The import is Test only. Switch the Console to Test first. Use a file of up to 6 rows.',
   },
   check: {
     chapter: 'Match and check',

@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { PassListSchema } from '../../../../shared/contracts/passes.ts';
+import { COPY } from '../../../../shared/tours/lessons/import-a-spreadsheet/copy.ts';
 import { importKeys } from '../../../admin/passes/import/api.ts';
 import { api } from '../../../lib/api.ts';
 import type { EntityAdapter, EntityScope } from '../adapter.ts';
@@ -8,11 +9,21 @@ import type { Row } from '../evaluate.ts';
 import { importsSince, ownImports } from './pass-import.ts';
 
 const key = (scope: EntityScope) => ['lesson', 'entity', 'import-pass', scope.orgId];
+const warn = (code: string, err: unknown) => {
+  // biome-ignore lint/suspicious/noConsole: the web has no client log; this is the one stable code
+  console.warn(code, err);
+};
 const asked = new Set<string>();
 let askedFor = -1;
 
+/** Finished imports small enough to mark in full; a bigger file never counts, so nothing is left unmarked. */
 const mineIn = (qc: QueryClient, scope: EntityScope) =>
-  ownImports(qc, scope).filter((imp) => imp.state === 'done' && imp.undo?.state !== 'done');
+  ownImports(qc, scope).filter(
+    (imp) =>
+      imp.state === 'done' &&
+      imp.undo?.state !== 'done' &&
+      (imp.progress?.created ?? 0) <= COPY.rowLimit,
+  );
 
 /** Fetch the passes of one import into the lesson key; a failure is retried on the next read. */
 async function load(qc: QueryClient, scope: EntityScope, importId: string) {
@@ -37,7 +48,9 @@ function read(qc: QueryClient, scope: EntityScope): readonly Row[] {
     askedFor = importsSince();
   }
   const ids = new Set(mineIn(qc, scope).map((i) => i.id));
-  for (const id of ids) if (!asked.has(id)) void load(qc, scope, id).catch(() => undefined);
+  for (const id of ids)
+    if (!asked.has(id))
+      void load(qc, scope, id).catch((err) => warn('lessons.import_load_failed', err));
   return rowsOf(qc.getQueryData(key(scope)))
     .filter((r) => typeof r.importId === 'string' && ids.has(r.importId))
     .sort(

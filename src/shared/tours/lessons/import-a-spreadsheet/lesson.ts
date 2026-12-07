@@ -17,7 +17,7 @@ const IMPORT_PAGE = [
 const onRoute = (ids: readonly string[]): Check => ({ any: ids.map((route) => ({ route })) });
 
 /** How many imported passes one run can mark: slot 1 up to this many. */
-const SLOTS = 6;
+const SLOTS = COPY.rowLimit;
 
 /** Every imported pass the list holds, marked as practice, so Discard removes them all. */
 const importedPasses = (): Check => {
