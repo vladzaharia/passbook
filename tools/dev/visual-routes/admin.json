@@ -291,6 +291,16 @@
   },
   {
     "role": "platform",
+    "path": "/admin/platform/access-requests",
+    "name": "admin-access-requests"
+  },
+  {
+    "role": "platform",
+    "path": "/admin/platform/access-requests/{accessRequestId}",
+    "name": "admin-access-request-detail"
+  },
+  {
+    "role": "platform",
     "path": "/admin/platform/groups",
     "name": "admin-platform-groups"
   },

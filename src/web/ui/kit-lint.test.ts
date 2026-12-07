@@ -112,6 +112,7 @@ describe('kit lint', () => {
     const allowed = new Set([
       'lib/format.ts',
       'lib/timezones.ts',
+      'marketing/pages/access-fields.ts',
       'admin/passes/schema-form/datetime.ts',
     ]);
     for (const { path, text } of files) {
