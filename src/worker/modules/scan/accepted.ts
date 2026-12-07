@@ -220,8 +220,8 @@ export async function rollingStaticStop(
 ): Promise<Stop | null> {
   if (
     !(
-      // Matched by the scan code itself: the lookup already compared the keys, so no second derivation here.
-      matchedBy === 'scan_code' &&
+      // A pass's static code in any carrier (QR, barcode): the lookup already matched it, so no second derivation here.
+      (matchedBy === 'scan_code' || matchedBy === 'barcode') &&
       'code' in input &&
       classifyRollingRead(input.code).kind !== 'rolling' &&
       // A void or removal is the stronger refusal: it shows its own reason.
