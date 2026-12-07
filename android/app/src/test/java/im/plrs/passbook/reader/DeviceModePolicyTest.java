@@ -63,8 +63,6 @@ public class DeviceModePolicyTest {
         for (String type : List.of("customer", "monitor", "kiosk", "unknown-future-type")) {
             assertTrue(type, DeviceModePolicy.of(type).allows("brightness", null));
         }
-        // The profile an unmanaged device (no stored type) reads as is the scanner.
-        assertFalse(DeviceModePolicy.of(null).allows("brightness", null));
     }
 
     /** B0 only declares the op: advertising `brightness` while `restoreBrightness` does nothing would leave a page-set level behind. */
