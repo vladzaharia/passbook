@@ -75,3 +75,17 @@ export async function hasAcceptances(
   );
   return row !== null;
 }
+
+/** A walk-in check-in already written for the pass: a re-run after a lost answer is settled, not refused. */
+export async function hasWalkInCheckIn(
+  db: D1Database,
+  orgId: string,
+  passId: string,
+): Promise<boolean> {
+  const row = await first<{ id: string }>(
+    db,
+    "SELECT id FROM scans WHERE org_id = ? AND pass_id = ? AND via = 'kiosk_walk_in' AND outcome = 'ok' LIMIT 1",
+    [orgId, passId],
+  );
+  return row !== null;
+}

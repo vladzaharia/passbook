@@ -5,6 +5,8 @@ import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import type { Pass } from '../passes/repo.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { getPassLifecycle } from '../passes/repo-remove.ts';
+import type { StoredPassJson } from '../passes/scan-code-at-rest.ts';
+import { openStored } from '../passes/stored-pass-json.ts';
 import { timedOrBuilt } from '../passes/timed-source.ts';
 import { canPresent } from '../public/presentation.ts';
 import { passJsonAtVersion } from '../public/repo.ts';
@@ -74,7 +76,12 @@ export async function offerPassSnapshot(
     return null;
   }
   if (!decoded || typeof decoded !== 'object' || Array.isArray(decoded)) return null;
-  let passJson = decoded as Record<string, unknown>;
+  // The card carries the code: opened from the seal while the stored JSON holds the placeholder.
+  // `rawPassJson` stays the stored text, which the compare-and-set fences match.
+  let passJson = (await openStored(ctx, pass, decoded as StoredPassJson)) as Record<
+    string,
+    unknown
+  >;
   // The card shows the event running now, as Apple's timed render does; the fences keep the stored text.
   if ('upcomingPassInformation' in passJson) {
     const template = await resolveTemplate(ctx, pass.orgId, pass.templateId, pass.templateVersion);

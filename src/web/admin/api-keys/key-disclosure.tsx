@@ -88,6 +88,7 @@ export function KeyDisclosure({
   ];
   return (
     <RevealPanel
+      data-tour="ak-secret"
       onceNote
       zone={zone}
       expiresAt={created.expiresAt ?? undefined}

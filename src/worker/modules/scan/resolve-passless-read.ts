@@ -35,7 +35,7 @@ export async function inputMatch(
   );
   return keys.clean
     ? {
-        scanCode: keys.scanCode,
+        scanCodeDigest: keys.scanCodeDigest,
         barcodeHash: keys.barcodeHash,
         lookupHash: keys.lookupHash,
         serial: input.method === 'manual' ? keys.clean : null,

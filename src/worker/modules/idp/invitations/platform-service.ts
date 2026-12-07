@@ -32,7 +32,6 @@ import {
   orgsOfRow,
 } from './platform-rows.ts';
 import {
-  assertSupportSignsIn,
   checkProvisionRate,
   isStaffOnly,
   type PreparedOrg,
@@ -122,7 +121,6 @@ async function issue(
         personal: input.personal,
         platformAdmin: input.platformAdmin,
         name: input.name,
-        support: input.support,
         orgInvitationId: head?.orgInvitationId ?? null,
         newOrg: head?.newOrg ?? null,
         orgStaff: headAt >= 0 ? (input.orgs[headAt]?.staff ?? false) : false,
@@ -158,7 +156,6 @@ async function issue(
         name: input.name,
         items: {
           developer: input.developer,
-          support: input.support,
           personal: input.personal,
           platformAdmin: input.platformAdmin,
           groups: input.groups.length,
@@ -214,7 +211,6 @@ export async function createPlatformInvitation(
   await assertMayInviteAdmin(ctx, actor, input.platformAdmin);
   // Platform Admin implies developer access, which the person signs in with to accept.
   const developer = input.developer || input.platformAdmin;
-  assertSupportSignsIn({ ...input, developer, org: input.orgs.find((o) => !isStaffOnly(o)) });
   await assertLive(ctx, { developer, org: input.orgs.some((o) => !isStaffOnly(o)) });
   await assertGroupsKnown(ctx, input.groups);
   const orgNames: (string | null)[] = [];
@@ -226,7 +222,6 @@ export async function createPlatformInvitation(
     name: input.name ?? null,
     groups: input.groups,
     developer,
-    support: input.support,
     personal: input.personal,
     platformAdmin: input.platformAdmin,
     orgs: input.orgs,
@@ -263,7 +258,6 @@ export async function resendPlatformInvitation(
     name: old.name,
     groups: invite.groups,
     developer: invite.developer,
-    support: old.support === 1,
     personal: invite.personal,
     platformAdmin: invite.platformAdmin,
     orgs,

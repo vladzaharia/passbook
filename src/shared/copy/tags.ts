@@ -13,6 +13,7 @@ export const TAG_COPY = {
   assignShort: { scanner: 'Scanner', type: 'Type ID', spare: 'Spare' },
   empty: 'No tags',
   kind: { secure: 'TrueTag', basic: 'Basic', lost: 'Lost', lent: 'Lent', spare: 'Spare' },
+  tier: { basic: 'Basic tag', secure: 'TrueTag' },
   basicTip: 'Can be copied. Fine for low-risk doors.',
   meta: '•• {hint} · Assigned {date} by {staff} with {scanner}',
   used: 'Last used {when} · {place}',

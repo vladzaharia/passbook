@@ -35,6 +35,7 @@ import { withArt, withPhoto } from './pass-art-rows.ts';
 import type { Removal } from './remove-build.ts';
 import type { PassStatus } from './repo.ts';
 import type { AssetRow } from './repo-history-assets.ts';
+import type { StoredPassJson } from './scan-code-at-rest.ts';
 import { resolveTemplate } from './template-resolve.ts';
 
 export { displayOf } from './builder-finish.ts';
@@ -92,6 +93,7 @@ export interface Artifact {
   previewOnly: boolean;
   sha256: string;
   passJson: PassJson;
+  storedPassJson: StoredPassJson;
   template: ResolvedTemplate;
   title: string | null;
   subtitle: string | null;

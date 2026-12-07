@@ -1,7 +1,7 @@
 import { distinguishingLine } from '../../../shared/pass-view/distinguish.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { parseStoredPassJson } from '../passes/detail.ts';
 import { holderProjection, isRollingPass } from '../passes/rolling-holder.ts';
+import { readStoredPassJson, scanCodeOf, stripStored } from '../passes/stored-pass-json.ts';
 import { passJsonAtVersion } from '../public/repo.ts';
 
 interface DetailPass {
@@ -9,7 +9,7 @@ interface DetailPass {
   orgId: string;
   version: number;
   displayTitle: string | null;
-  scanCode: string | null;
+  scanCodeDigest: string | null;
 }
 
 /**
@@ -28,10 +28,16 @@ export async function passDetails(
     passes.map(async (pass) => {
       const raw = await passJsonAtVersion(ctx.env.DB, pass.id, pass.version);
       if (!raw) return null;
-      const json = holderProjection(parseStoredPassJson(raw), pass.scanCode, rolling.has(pass.id), {
-        log: ctx.log,
-        orgId: pass.orgId,
-      });
+      const stored = readStoredPassJson(raw);
+      // The line holds neither the code nor its stored placeholder.
+      const json = stripStored(
+        rolling.has(pass.id)
+          ? holderProjection(stored, await scanCodeOf(ctx, pass), true, {
+              log: ctx.log,
+              orgId: pass.orgId,
+            })
+          : stored,
+      );
       return distinguishingLine(json, pass.displayTitle ?? undefined);
     }),
   );

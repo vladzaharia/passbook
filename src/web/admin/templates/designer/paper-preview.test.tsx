@@ -46,7 +46,7 @@ describe('designer Paper tab', () => {
     const { container } = renderTags(stage({ schema: 1, size: 'a4', barcode: 'qr' }), {
       '/api/v1/templates/t1/channels': channels(on),
     });
-    await user.click(await screen.findByRole('radio', { name: 'Paper' }));
+    await user.click(await screen.findByRole('radio', { name: 'PassPrint · Paper' }));
     await waitFor(() => expect(container.querySelector('.pp-sheet')).not.toBeNull());
     const wrap = () => container.querySelector('.pp-fit')?.parentElement as HTMLElement;
     expect(wrap().style.filter).toBe('');
@@ -64,16 +64,26 @@ describe('designer Paper tab', () => {
       }),
     });
     expect(await screen.findByTestId('wallet-card')).toBeInTheDocument();
-    await user.click(await screen.findByRole('radio', { name: 'Paper' }));
+    await user.click(await screen.findByRole('radio', { name: 'PassPrint · Paper' }));
     await waitFor(() => expect(container.querySelector('.pp-sheet')).not.toBeNull());
     expect(container.querySelector('.pp-letter')).not.toBeNull();
-    expect(screen.getByText('Paper: off for this template')).toBeInTheDocument();
+    expect(screen.getByText('PassPrint · Paper: off for this template')).toBeInTheDocument();
     expect(container.textContent).toContain('Spring Concert');
     expect(container.textContent).not.toContain('SECRET-SCAN-CODE');
 
     await user.click(screen.getByRole('combobox', { name: /Size/ }));
     await user.click(await screen.findByRole('option', { name: /^Card, landscape/ }));
     await waitFor(() => expect(container.querySelector('.pp-cr80')).not.toBeNull());
+  });
+
+  it('saves a size picked on a derived layout', async () => {
+    const user = userEvent.setup();
+    const onPaper = vi.fn();
+    renderTags(stage(undefined, onPaper), { '/api/v1/templates/t1/channels': channels(on) });
+    await user.click(await screen.findByRole('radio', { name: 'PassPrint · Paper' }));
+    await user.click(await screen.findByRole('combobox', { name: /Size/ }));
+    await user.click(await screen.findByRole('option', { name: /^Card, landscape/ }));
+    expect(onPaper).toHaveBeenCalledWith({ size: 'cr80' });
   });
 
   it('has no Paper tab when printing is off for every organization', async () => {
@@ -86,7 +96,9 @@ describe('designer Paper tab', () => {
     });
     expect(await screen.findByTestId('wallet-card')).toBeInTheDocument();
     // PassBook stops it, so it is not the author's to turn on: no tab, no pane, no sheet.
-    await waitFor(() => expect(screen.queryByRole('radio', { name: 'Paper' })).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByRole('radio', { name: 'PassPrint · Paper' })).toBeNull(),
+    );
     expect(screen.getByRole('radio', { name: 'Apple' })).toBeChecked();
     expect(container.querySelector('[data-locked]')).toBeNull();
     expect(container.querySelector('.pp-sheet')).toBeNull();
@@ -121,7 +133,7 @@ describe('designer Paper tab', () => {
     renderTags(stage({ schema: 1, size: 'a4', barcode: 'qr', holder: false }), {
       '/api/v1/templates/t1/channels': channels(on),
     });
-    await user.click(await screen.findByRole('radio', { name: 'Paper' }));
+    await user.click(await screen.findByRole('radio', { name: 'PassPrint · Paper' }));
     expect(await screen.findByText('Staff print only.')).toBeInTheDocument();
     expect(screen.queryByText('Layout from the ticket fields.')).toBeNull();
   });
@@ -148,7 +160,7 @@ describe('designer Paper tab', () => {
       />,
       { '/api/v1/templates/t1/channels': channels(on) },
     );
-    await user.click(await screen.findByRole('radio', { name: 'Paper' }));
+    await user.click(await screen.findByRole('radio', { name: 'PassPrint · Paper' }));
     expect(screen.getByText('Staff print only.')).toBeInTheDocument();
   });
 });

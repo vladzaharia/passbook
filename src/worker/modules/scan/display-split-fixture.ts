@@ -167,7 +167,7 @@ export function createDisplayFixture() {
       serial: SERIAL,
       authToken: AUTH,
       downloadToken: DOWNLOAD,
-      scanCode: SCAN_CODE,
+      scanCodeDigest: SCAN_CODE,
       webServiceUrl: 'https://wallet.test/private-service',
       holderEmail: EMAIL,
       displayTitle: 'Ada North',

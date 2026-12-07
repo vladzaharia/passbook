@@ -236,7 +236,7 @@ export async function confirmPlatform(
   const signIn = platformSignInRoles(invite);
   if (signIn.length > 0) {
     // The PassBook client lets in only accounts in a PassBook group: developer and console (for an org) first, so the
-    // person can sign in and accept, which writes the grants (support among them), the membership and the groups.
+    // person can sign in and accept, which writes the grants, the membership and the groups.
     await claimPlatformAccount(ctx, invite, matched, signIn);
     for (const subject of [...others, ...wrong]) await markDirty(db, subject);
     throw new IdpSignInRequiredError('/auth/oidc/start?next=/invite');

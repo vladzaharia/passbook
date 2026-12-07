@@ -156,7 +156,7 @@ export const QS_COPY = {
     updated: 'Captured by your test endpoint, signed',
     notYet: 'Not captured yet. Check the webhook tester.',
     rendered: 'Previews rendered',
-    renderedLine: 'Apple, Google, Samsung, paper',
+    renderedLine: 'Apple, Google, Samsung, PassPrint',
   },
   fail: {
     generic: 'The request failed.',

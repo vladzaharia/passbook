@@ -82,7 +82,7 @@ register(
   {
     method: 'patch',
     path: '/',
-    summary: 'Set the accent color and mark level',
+    summary: 'Set the accent color, pass code digit color and mark level',
     query: BrandOrgQuerySchema,
     body: UpdateBrandKitSchema,
     response: OrgSchema,

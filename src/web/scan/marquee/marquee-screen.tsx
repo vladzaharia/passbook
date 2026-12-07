@@ -15,6 +15,8 @@ import { type IdleClock, realClock } from './clock.ts';
 import { type ReaderEdge, useIdlePhase } from './idle.ts';
 import './presets/presets.css';
 import './styles/styles.css';
+import { CheckingHandoff } from '../ui/checking/checking-handoff.tsx';
+import { ReadingClockContext, useReadSince } from './reading-clock.ts';
 import { useHandoff } from './use-handoff.ts';
 
 /**
@@ -61,6 +63,11 @@ export interface MarqueeScreenProps extends MarqueeExtras {
   poster?: LayerContent['poster'];
   /** The org's time zone, for the Desk clock. */
   timeZone?: LayerContent['timeZone'];
+  /** The read in progress; the screen's reading clock restarts when it changes. Defaults to `replay`. */
+  readId?: string | number | undefined;
+  /** The screen itself has lost its live connection: the reading ticket asks for staff at once. */
+  /** A gallery or test pins the reading clock instead of the screen's own. */
+  readingClock?: { since: number; now: () => number } | undefined;
   style?: React.CSSProperties | undefined;
 }
 
@@ -74,6 +81,8 @@ export function MarqueeScreen({
   staff,
   clock = realClock,
   preset: chosen,
+  readId,
+  readingClock,
   ...rest
 }: MarqueeScreenProps) {
   // A verdict style is drawn on the Validator, not on the size's preset, unless one was picked.
@@ -81,6 +90,10 @@ export function MarqueeScreen({
   const brand = (style as { '--scan-org-accent'?: string } | undefined)?.['--scan-org-accent'];
   const content = { ...rest, preset, brand };
   const handoff = useHandoff(content);
+  const checking = content.tone === 'checking';
+  const ownSince = useReadSince(checking, readId ?? rest.replay);
+  const reading = readingClock ?? (ownSince === null ? null : { since: ownSince, now: Date.now });
+  const readClock = reading ? reading : null;
   const look = SCREEN[content.tone];
   const resting = content.paused || content.tone === 'ready';
   const phase = useIdlePhase(resting && !content.paused, clock);
@@ -100,23 +113,30 @@ export function MarqueeScreen({
       {...(resting ? { 'data-resting': '' } : {})}
       style={vars}
     >
-      <div className="mq-layers">
-        {handoff.old ? (
+      <CheckingHandoff
+        active={checking}
+        from=".mq-ticket .chk-mark"
+        to=".mq-layers > .layer:last-child"
+      />
+      <ReadingClockContext.Provider value={readClock}>
+        <div className="mq-layers">
+          {handoff.old ? (
+            <Layer
+              key="old"
+              c={handoff.old}
+              cls={`to-${handoff.kind}`}
+              live={false}
+              over={handoff.under}
+            />
+          ) : null}
           <Layer
-            key="old"
-            c={handoff.old}
-            cls={`to-${handoff.kind}`}
-            live={false}
-            over={handoff.under}
+            key={`${content.tone}-${content.replay}-${content.paused ? 'p' : ''}`}
+            c={phase === 'attract' ? { ...content, asleep: true } : content}
+            cls={`tn-${handoff.kind}`}
+            live
           />
-        ) : null}
-        <Layer
-          key={`${content.tone}-${content.replay}-${content.paused ? 'p' : ''}`}
-          c={phase === 'attract' ? { ...content, asleep: true } : content}
-          cls={`tn-${handoff.kind}`}
-          live
-        />
-      </div>
+        </div>
+      </ReadingClockContext.Provider>
       {staff}
     </main>
   );

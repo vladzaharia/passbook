@@ -436,7 +436,7 @@ describe('admin assign, reassign, unassign', () => {
     });
     expect(after?.serial).not.toBe(pass.serial);
     expect(after?.authToken).not.toBe(pass.authToken);
-    expect(after?.scanCode).not.toBe(pass.scanCode);
+    expect(after?.scanCodeDigest).not.toBe(pass.scanCodeDigest);
     expect(after?.downloadToken).not.toBe(pass.downloadToken);
     expect(
       await first(

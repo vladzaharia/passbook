@@ -53,6 +53,7 @@ export function createIdbUnsureStore(db: IDBDatabase, sealer: Sealer | null): Un
         entry: entryOf(row.entry),
         scannerId: row.scannerId,
         ...(row.direction ? { direction: row.direction } : {}),
+        ...(row.origin ? { origin: row.origin } : {}),
         ...(row.sealed ? { sealed: row.sealed } : {}),
         key: row.entry.key,
       };

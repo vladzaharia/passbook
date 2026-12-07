@@ -12,6 +12,11 @@ export async function requireSelfCheckIn(ctx: ServiceContext, actor: ScanActor):
   if (actor.mode === 'live') await requireEntitled(ctx, actor.orgId, 'scanning.selfCheckIn');
 }
 
+/** Leaving and a both-ways door are the in/out plan feature: Live refuses an org without it, Test waives it. */
+export async function requireInOut(ctx: ServiceContext, actor: ScanActor): Promise<void> {
+  if (actor.mode === 'live') await requireEntitled(ctx, actor.orgId, 'scanning.rules', 'inout');
+}
+
 /** The device's own kiosk settings; null off a kiosk (stored ones are ignored), absent or unreadable, which opens nothing. */
 export function kioskSettingsOf(actor: ScanActor): KioskDeviceSettings | null {
   if (!isKioskRole(actor.scanner?.deviceRole)) return null;

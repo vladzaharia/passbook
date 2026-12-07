@@ -17,6 +17,7 @@ import { parseParts, pathTokens } from '../../../passkit/template/scan-display/t
 import type { Binding, TemplateManifest } from '../../../passkit/types.ts';
 import type { ScanActor } from './guard.ts';
 import { passSecretSpellings, scanInputVisible } from './projection-privacy.ts';
+import { shapeDropNote } from './projection-shape-log.ts';
 import type { Found } from './resolve.ts';
 
 export const ISO_DATE =
@@ -53,6 +54,7 @@ export function cardPrivacy(found: Found, actor: ScanActor): CardPrivacy {
   const role = actor.role ?? 'door';
   const deniedInputs = new Set<string>();
   const secrets = passSecretSpellings(found);
+  const shapeNote = shapeDropNote(secrets, pass.orgId, 'card');
 
   const sourceAllowed = (name: string) =>
     actor.role !== null &&
@@ -74,7 +76,9 @@ export function cardPrivacy(found: Found, actor: ScanActor): CardPrivacy {
 
   const safe = (value: unknown): value is Scalar => {
     if (typeof value === 'string')
-      return !value.includes('{{') && !hasContactShape(value) && !leaksSecret(value, secrets);
+      return (
+        !value.includes('{{') && !hasContactShape(value) && !leaksSecret(value, secrets, shapeNote)
+      );
     if (typeof value === 'number') return Number.isFinite(value) && !leaksSecret(value, secrets);
     return typeof value === 'boolean' || value === null;
   };

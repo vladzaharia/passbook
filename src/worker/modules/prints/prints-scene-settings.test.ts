@@ -216,8 +216,8 @@ describe('the credential guard on custom slots', () => {
 
   it('still falls back when the door code is blanked', async () => {
     const { ctx, warn } = stub();
-    const clash = { ...pass, scanCode: REAL_PRINT_CODE } as typeof pass;
-    const out = await renderSpecPdf(ctx, clash, spec, sheet('x'), opts);
+    const secrets = { scanCode: REAL_PRINT_CODE, barcodeMessages: [] };
+    const out = await renderSpecPdf(ctx, pass, spec, sheet('x', { secrets }), opts);
     expect(out).toEqual({ refused: 'blanked:code', engineFailure: false });
     expect(warn.mock.calls[0]?.[1].reason).toBe('blanked:code');
   });

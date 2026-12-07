@@ -23,6 +23,7 @@ import { safeJson, sourcePolicyProven, visibleIdentity } from './card-semantics.
 import type { BuildDisplayInput } from './display.ts';
 import { cardPrivacy } from './dto-projection.ts';
 import { passSecretSpellings } from './projection-privacy.ts';
+import { shapeDropNote } from './projection-shape-log.ts';
 import type { Found } from './resolve.ts';
 
 const object = (value: unknown): Record<string, Json> | undefined =>
@@ -90,19 +91,21 @@ function clean(
   value: Json | undefined,
   secrets: readonly string[],
   deniedKeys: Set<string>,
+  note?: () => void,
 ): Json | undefined {
   if (typeof value === 'string') {
-    if (contactOrExpression(value) || leaksSecret(value, secrets)) return undefined;
+    if (contactOrExpression(value) || leaksSecret(value, secrets, note)) return undefined;
     return value;
   }
   if (typeof value === 'number') return leaksSecret(value, secrets) ? undefined : value;
   if (value === null || typeof value === 'boolean' || value === undefined) return value;
-  if (Array.isArray(value)) return value.map((entry) => clean(entry, secrets, deniedKeys) ?? null);
+  if (Array.isArray(value))
+    return value.map((entry) => clean(entry, secrets, deniedKeys, note) ?? null);
   const result: Record<string, Json> = {};
   for (const [key, entry] of Object.entries(value)) {
     if (isPrivateName(key) || deniedKeys.has(key) || contactOrExpression(key)) continue;
-    if (leaksSecret(key, secrets)) continue;
-    const safe = clean(entry, secrets, deniedKeys);
+    if (leaksSecret(key, secrets, note)) continue;
+    const safe = clean(entry, secrets, deniedKeys, note);
     if (safe !== undefined) result[key] = safe;
   }
   return result;
@@ -199,5 +202,7 @@ export function previewScope(
       delete passScope.subtitle;
     else passScope.subtitle = subtitle;
   }
-  return (clean(scope as Json, passSecretSpellings(found), deniedKeys) ?? {}) as ScanDisplayScope;
+  const spellings = passSecretSpellings(found);
+  const note = shapeDropNote(spellings, found.pass.orgId, 'display-preview');
+  return (clean(scope as Json, spellings, deniedKeys, note) ?? {}) as ScanDisplayScope;
 }

@@ -35,6 +35,17 @@ const band = (o: ScanOutcome, source: 'scan' | 'open' = 'scan') =>
 const bundle = { id: 'b', name: 'Okafor family', size: 3, checkedIn: 1 };
 
 describe('band', () => {
+  it('names the action a Greenlight is needed for, with no repeating subline', () => {
+    const o = fixtureOutcome('refused', 'needs_approval', {
+      action: { id: 'check_in', label: 'Check in', kind: 'check_in' },
+      approvals: true,
+    });
+    expect(band(o)).toMatchObject({ title: 'Check in needs a Greenlight', sub: null });
+  });
+  it('falls back to the plain headline when no action is known', () => {
+    const o = fixtureOutcome('refused', 'needs_approval', { approvals: true });
+    expect(band(o)).toMatchObject({ title: 'Needs a Greenlight', sub: null });
+  });
   it('is neutral and asks for a choice for a desk card a scan is holding', () => {
     const o = fixtureOutcome('ready', 'choose', { card: fixtureCard() });
     expect(band(o)).toMatchObject({ tone: 'preview', title: 'Choose an action' });

@@ -147,15 +147,20 @@ export async function updateBrandKit(
   const before = { ...found, config_revision: input.configRevision ?? found.config_revision };
   if (input.mark && !(await allowedMarks(ctx, orgId)).includes(input.mark))
     throw new ForbiddenError('This plan does not include that setting.', 'BRAND_MARK_NOT_ALLOWED');
-  const { accent: oldAccent, ...rest } = current(before.branding);
+  const { accent: oldAccent, passCodeDigitColor: oldDigits, ...rest } = current(before.branding);
   const accent = input.accent === undefined ? oldAccent : (input.accent ?? undefined);
+  const digits =
+    input.passCodeDigitColor === undefined ? oldDigits : (input.passCodeDigitColor ?? undefined);
   const next: Branding = {
     ...rest,
     ...(accent ? { accent } : {}),
+    ...(digits ? { passCodeDigitColor: digits } : {}),
     ...(input.mark ? { mark: input.mark } : {}),
   };
   const changes: Record<string, unknown> = {};
   if (input.accent !== undefined) changes['branding.accent'] = input.accent;
+  if (input.passCodeDigitColor !== undefined)
+    changes['branding.passCodeDigitColor'] = input.passCodeDigitColor;
   if (input.mark) changes['branding.mark'] = input.mark;
   return commit(ctx, actor, before, next, { changes }, authority);
 }

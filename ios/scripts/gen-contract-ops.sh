@@ -12,6 +12,8 @@ contracts=("$root"/src/shared/contracts/native-*.ts "$root/src/shared/contracts/
 
 locked="$(awk '/export const LOCKED_PROFILE_ALLOWED_OPS = \[/{on=1;next} on&&/\] as const/{exit} on{print}' "$policy" | sed "s/^ *'//;s/',\{0,1\}\$//" | grep -v '^$')"
 [ -n "$locked" ] || { echo "LOCKED_PROFILE_ALLOWED_OPS not found" >&2; exit 1; }
+teardown="$(awk '/export const DEVICE_MODE_TEARDOWN = \[/{on=1;next} on&&/\] as const/{exit} on{print}' "$policy" | sed "s/^ *'//;s/',\{0,1\}\$//" | grep -v '^$')"
+[ -n "$teardown" ] || { echo "DEVICE_MODE_TEARDOWN not found" >&2; exit 1; }
 ops="$(grep -ho "op: z.literal('[A-Za-z]*')" "${contracts[@]}" | sed "s/.*('//;s/').*//" | sort -u)"
 
 quote() { sed 's/.*/        "&",/'; }
@@ -22,6 +24,10 @@ tmp="$(mktemp)"
   echo "    /// LOCKED_PROFILE_ALLOWED_OPS, in contract order."
   echo "    static let locked: [String] = ["
   echo "$locked" | quote
+  echo "    ]"
+  echo "    /// DEVICE_MODE_TEARDOWN, in contract order."
+  echo "    static let teardown: [String] = ["
+  echo "$teardown" | quote
   echo "    ]"
   echo "    /// Every op literal the native contracts declare."
   echo "    static let declared: [String] = ["
