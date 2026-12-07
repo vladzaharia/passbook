@@ -91,6 +91,16 @@ describe('errors', () => {
     ).toContain('SHAPE');
   });
 
+  it('WORDS keeps the lint message and reports a banned word once', () => {
+    const issues = scanDisplayIssues(
+      manifestFor(doc({ customer: { verdict: { in: { word: 'Denied' } } } })),
+    );
+    const words = issues.filter((issue) => issue.code === 'SCAN_DISPLAY_WORDS');
+    expect(words).toHaveLength(1);
+    expect(words[0]?.message).toBe('Say where to go, not that something was refused.');
+    expect(issues.map((issue) => issue.message)).not.toContain('This is not a valid scan screen.');
+  });
+
   it('VERSION, ICON, TONE, ID, TEXT_LENGTH, EXPR and CONDITION from the shape', () => {
     expect(codes({ v: 2, header: {} })).toEqual(['VERSION']);
     expect(codes(doc({ header: { icon: 'check' } }))).toEqual(['ICON']);

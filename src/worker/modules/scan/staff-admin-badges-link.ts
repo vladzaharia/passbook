@@ -7,10 +7,10 @@ import type {
 import { maskEmail, normalizeEmail } from '../../../shared/email.ts';
 import type { AuthContext } from '../../platform/auth.ts';
 import { AppError, ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
-import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { spendOutstandingLinks } from '../passes/linked-delivery.ts';
 import { lookupHashOf } from '../passes/scan-code.ts';
+import { codeHashOfColumn } from '../passes/scan-code-at-rest.ts';
 import { prepareSetup, type SetupIssue, shownOnce } from './badge-setup-issue.ts';
 import { audited } from './repo-admin-grant.ts';
 import { disownedLinkOf } from './repo-approvals.ts';
@@ -132,7 +132,7 @@ async function passOf(
 async function refuseDisowned(ctx: ServiceContext, passId: string): Promise<void> {
   const link = await disownedLinkOf(ctx.env.DB, passId);
   if (!link) return;
-  const now = link.scanCode ? await sha256Hex(link.scanCode) : null;
+  const now = link.scanCode ? await codeHashOfColumn(link.scanCode) : null;
   if (link.codeHash === null || link.codeHash === now)
     throw new ConflictError(
       'The holder said an approval was not them. Rotate the pass code, then link it again.',

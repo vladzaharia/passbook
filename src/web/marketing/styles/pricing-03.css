@@ -252,12 +252,8 @@
     transition: none !important;
   }
 }
-.tk-autoup {
+.au-band {
   margin: 16px 0 0;
-  color: var(--muted);
-}
-.tk-autoup b {
-  color: var(--strong);
 }
 .tbl {
   min-width: 560px;

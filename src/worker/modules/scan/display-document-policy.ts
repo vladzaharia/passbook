@@ -17,8 +17,10 @@ import {
   type TemplateManifest,
 } from '../../../passkit/types.ts';
 import type { ScanDisplayScreen } from '../../../shared/contracts/scan-display.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
 import type { CardPrivacy } from './dto-projection.ts';
 import type { Found } from './resolve.ts';
+import { readDisplay } from './resolve-display.ts';
 
 /**
  * The manifest and pass the default document is built from, without the labels and fields whose
@@ -69,6 +71,7 @@ export function safeDefaultSources(
  * restrictions. A panel, row or item must exist for this role in both documents.
  */
 export function authorizedDocument(
+  ctx: Pick<ServiceContext, 'log'>,
   found: Found,
   doc: ScanDisplayDoc,
   role: ScanRole,
@@ -78,11 +81,11 @@ export function authorizedDocument(
   const selected = filterDoc(migrateScanDisplay(doc), role, terminal);
   const current = found.activePolicy ?? found.activeTemplate ?? found.template;
   if (current === found.template) return selected;
-  const originals = [found.template, current].map((template) =>
-    migrateScanDisplay(
-      template.manifest.scan?.display ?? defaultScanDisplay(template.manifest, found.passJson),
-    ),
-  );
+  const originals = [found.template, current].map((template) => {
+    const raw = template.manifest.scan?.display;
+    const read = readDisplay(ctx, found.pass.orgId, raw);
+    return migrateScanDisplay(read ?? defaultScanDisplay(template.manifest, found.passJson));
+  });
   const policies = originals.map((policy) => filterDoc(policy, role, terminal));
   if (originals.some((policy, index) => policy.photo && !policies[index]?.photo))
     delete selected.photo;

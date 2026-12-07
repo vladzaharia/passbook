@@ -307,6 +307,34 @@ final class TagSessionMachineTests: XCTestCase {
         XCTAssertEqual(machine.start(request()), .started)
     }
 
+    func testEndWithTheOpIdClosesASessionStillWaitingQuietly() {
+        XCTAssertEqual(machine.start(request()), .started)
+        machine.end(session: "r1", message: nil)
+        XCTAssertEqual(port.invalidated.count, 1)
+        XCTAssertNil(port.invalidated.first ?? nil)
+        XCTAssertFalse(machine.isActive)
+        XCTAssertEqual(active, [true, false])
+        XCTAssertTrue(emitter.events.isEmpty)
+    }
+
+    func testEndNamingNeitherIdWhileWaitingIsANoOp() {
+        XCTAssertEqual(machine.start(request()), .started)
+        machine.end(session: "other", message: nil)
+        machine.end(session: "S1", message: nil)
+        XCTAssertTrue(port.invalidated.isEmpty)
+        XCTAssertTrue(machine.isActive)
+    }
+
+    func testEndWithTheOpIdAfterATagIsHeldDoesNotEndTheHeldSession() async {
+        await open()
+        machine.end(session: "r1", message: nil)
+        XCTAssertTrue(port.invalidated.isEmpty)
+        XCTAssertTrue(machine.isActive)
+        machine.end(session: "S1", message: nil)
+        XCTAssertEqual(port.invalidated.count, 1)
+        XCTAssertFalse(machine.isActive)
+    }
+
     func testCancelledSheetBeforeATagIsReportedCancelled() {
         XCTAssertEqual(machine.start(request()), .started)
         machine.portEnded()

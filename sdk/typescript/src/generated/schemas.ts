@@ -885,6 +885,7 @@ export type BrandRetrieveResponse = {
   orgId: string;
   name: string;
   accent: string | null;
+  passCodeDigitColor: string | null;
   webLogo: {
     url: string;
     w: number;
@@ -900,6 +901,7 @@ export type BrandRetrieveResponse = {
 
 export type BrandUpdateParams = {
   accent?: string | null;
+  passCodeDigitColor?: string | null;
   mark?: "full" | "small" | "none";
   configRevision?: number;
 };
@@ -7126,6 +7128,7 @@ export type Org = {
 
 export type OrgBranding = {
   accent?: string;
+  passCodeDigitColor?: string;
   supportEmail?: string;
   supportUrl?: string;
   passColors?: {
@@ -7367,6 +7370,7 @@ export type OrgsUpdatePassSetupParams = {
     } | null;
     logoHasName?: boolean;
     accent?: string | null;
+    passCodeDigitColor?: string | null;
     mark?: "full" | "small" | "none";
     support?: {
       email?: string | null;
@@ -8953,6 +8957,10 @@ export type PassSetup = {
       value: string | null;
       source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
     };
+    passCodeDigitColor: {
+      value: string | null;
+      source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
+    };
     mark: {
       chosen: "full" | "small" | "none";
       effective: "full" | "small" | "none";
@@ -9315,7 +9323,7 @@ export type PassSetupResult = {
   dryRun: boolean;
   view: PassSetup;
   diff: Array<{
-    field: "brand.name" | "brand.logo" | "brand.icon" | "brand.webLogo" | "brand.webLogoSameAsLogo" | "brand.passColors" | "brand.logoHasName" | "brand.accent" | "brand.mark" | "brand.support.email" | "brand.support.url" | "brand.email.fromName" | "brand.email.buddy" | "channels.mobile" | "channels.apple" | "channels.google" | "channels.samsung" | "channels.paper" | "channels.nfc";
+    field: "brand.name" | "brand.logo" | "brand.icon" | "brand.webLogo" | "brand.webLogoSameAsLogo" | "brand.passColors" | "brand.logoHasName" | "brand.accent" | "brand.passCodeDigitColor" | "brand.mark" | "brand.support.email" | "brand.support.url" | "brand.email.fromName" | "brand.email.buddy" | "channels.mobile" | "channels.apple" | "channels.google" | "channels.samsung" | "channels.paper" | "channels.nfc";
     before?: unknown;
     after?: unknown;
   }>;
@@ -13540,7 +13548,7 @@ export type PlatformGroupsDeleteResponse = {
 };
 
 export type PlatformGroupsEnsureParams = {
-  role: "console" | "developer" | "support" | "personal";
+  role: "console" | "developer" | "personal";
 };
 
 export type PlatformGroupsEnsureResponse = {
@@ -13964,7 +13972,6 @@ export type PlatformInvitationsCreateParams = {
   name?: string;
   groups?: Array<string>;
   developer?: boolean;
-  support?: boolean;
   personal?: boolean;
   platformAdmin?: boolean;
   org?: {
@@ -18452,8 +18459,8 @@ export type ScanAgreementsUpdateResponse = {
 };
 
 export type ScanAgreementsUpdateVersionParams = {
-  title: string;
-  body: string;
+  title?: string;
+  body?: string;
   requiresReaccept?: boolean;
 };
 
@@ -18881,6 +18888,7 @@ export type ScanDeviceCapabilities = {
     key: string;
     source: "device" | "admin" | "setup" | "auto";
   };
+  marqueePreset?: "validator" | "split" | "greeting" | "receipt" | "frame" | "line" | "strip" | "desk";
   draftFailures?: number;
   surfaces: Array<"phone" | "operator">;
   preferred: "phone" | "operator";
@@ -18933,7 +18941,7 @@ export type ScanEventsCreateParams = {
   reentry?: boolean;
   hardLimit?: boolean;
   note?: string | null;
-  acceptedCodes?: unknown;
+  acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print"> | null;
 };
 
 export type ScanEventsListInsideResponse = {
@@ -18988,7 +18996,7 @@ export type ScanEventsUpdateParams = {
   reentry?: boolean;
   hardLimit?: boolean;
   note?: string | null;
-  acceptedCodes?: unknown;
+  acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print"> | null;
   archived?: boolean;
 };
 
@@ -20041,17 +20049,17 @@ export type ScanSetupsCreateParams = {
         }>;
         posters?: Array<string>;
         verdict?: {
-          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
-          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          style?: "v1" | "v2" | "v3" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "text";
           arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
           fill?: "wash" | "sheet";
           glyphSize?: "normal" | "hero";
           caps?: boolean;
-          split?: {
-            go: "left" | "right" | "top" | "bottom";
-            desk: "left" | "right" | "top" | "bottom";
-            words: [string, string];
+          route?: {
+            arrow: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
           };
+          routeStyle?: "arrow" | "rail";
           slots?: {
             in?: {
               word?: string;
@@ -20116,6 +20124,18 @@ export type ScanSetupsCreateParams = {
           }>;
           deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
           holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+        };
+        brightness?: {
+          mode?: "auto" | "fixed" | "system";
+          ready?: number;
+          idle?: number;
+          fixed?: number;
+          idleAfterMin?: number;
+          sleep?: Array<{
+            days: Array<number>;
+            from: string;
+            to: string;
+          }>;
         };
       };
     };
@@ -20380,17 +20400,17 @@ export type ScanSetupsUpdateParams = {
         }>;
         posters?: Array<string>;
         verdict?: {
-          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
-          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          style?: "v1" | "v2" | "v3" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "text";
           arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
           fill?: "wash" | "sheet";
           glyphSize?: "normal" | "hero";
           caps?: boolean;
-          split?: {
-            go: "left" | "right" | "top" | "bottom";
-            desk: "left" | "right" | "top" | "bottom";
-            words: [string, string];
+          route?: {
+            arrow: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
           };
+          routeStyle?: "arrow" | "rail";
           slots?: {
             in?: {
               word?: string;
@@ -20455,6 +20475,18 @@ export type ScanSetupsUpdateParams = {
           }>;
           deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
           holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+        };
+        brightness?: {
+          mode?: "auto" | "fixed" | "system";
+          ready?: number;
+          idle?: number;
+          fixed?: number;
+          idleAfterMin?: number;
+          sleep?: Array<{
+            days: Array<number>;
+            from: string;
+            to: string;
+          }>;
         };
       };
     };
@@ -20719,9 +20751,9 @@ export type ScanStaffTrainingResetPracticeResponse = {
     round: "scanner" | "desk" | "approval" | "kiosk";
     state: "not_started" | "in_progress" | "practised";
     run: "round" | "chapter" | "rusty" | "one_more" | null;
-    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
-    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | string | null;
-    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
+    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_livecode" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.m_marquee" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.badge" | "approval.remote" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
+    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | "livecode" | "marquee" | string | null;
+    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_livecode" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.m_marquee" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.badge" | "approval.remote" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
     kitEdition: string | null;
     practisedAt: number | null;
     updatedAt: number;
@@ -20755,9 +20787,9 @@ export type ScanStaffTrainingRetrieveResponse = {
     round: "scanner" | "desk" | "approval" | "kiosk";
     state: "not_started" | "in_progress" | "practised";
     run: "round" | "chapter" | "rusty" | "one_more" | null;
-    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
-    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | string | null;
-    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
+    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_livecode" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.m_marquee" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.badge" | "approval.remote" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
+    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | "livecode" | "marquee" | string | null;
+    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_livecode" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.m_marquee" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.badge" | "approval.remote" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
     kitEdition: string | null;
     practisedAt: number | null;
     updatedAt: number;
@@ -20795,9 +20827,9 @@ export type ScanStaffTrainingSignOffResponse = {
     round: "scanner" | "desk" | "approval" | "kiosk";
     state: "not_started" | "in_progress" | "practised";
     run: "round" | "chapter" | "rusty" | "one_more" | null;
-    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
-    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | string | null;
-    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
+    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_livecode" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.m_marquee" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.badge" | "approval.remote" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
+    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | "livecode" | "marquee" | string | null;
+    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_livecode" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.m_marquee" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.badge" | "approval.remote" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
     kitEdition: string | null;
     practisedAt: number | null;
     updatedAt: number;
@@ -20835,9 +20867,9 @@ export type ScanStaffTrainingUndoSignOffResponse = {
     round: "scanner" | "desk" | "approval" | "kiosk";
     state: "not_started" | "in_progress" | "practised";
     run: "round" | "chapter" | "rusty" | "one_more" | null;
-    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
-    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | string | null;
-    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
+    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_livecode" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.m_marquee" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.badge" | "approval.remote" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
+    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | "livecode" | "marquee" | string | null;
+    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_livecode" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.m_marquee" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.badge" | "approval.remote" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
     kitEdition: string | null;
     practisedAt: number | null;
     updatedAt: number;
@@ -21503,17 +21535,17 @@ export type ScannersCreateParams = {
         }>;
         posters?: Array<string>;
         verdict?: {
-          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
-          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          style?: "v1" | "v2" | "v3" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "text";
           arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
           fill?: "wash" | "sheet";
           glyphSize?: "normal" | "hero";
           caps?: boolean;
-          split?: {
-            go: "left" | "right" | "top" | "bottom";
-            desk: "left" | "right" | "top" | "bottom";
-            words: [string, string];
+          route?: {
+            arrow: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
           };
+          routeStyle?: "arrow" | "rail";
           slots?: {
             in?: {
               word?: string;
@@ -21578,6 +21610,18 @@ export type ScannersCreateParams = {
           }>;
           deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
           holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+        };
+        brightness?: {
+          mode?: "auto" | "fixed" | "system";
+          ready?: number;
+          idle?: number;
+          fixed?: number;
+          idleAfterMin?: number;
+          sleep?: Array<{
+            days: Array<number>;
+            from: string;
+            to: string;
+          }>;
         };
       };
     };
@@ -21732,17 +21776,17 @@ export type ScannersUpdateParams = {
         }>;
         posters?: Array<string>;
         verdict?: {
-          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
-          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          style?: "v1" | "v2" | "v3" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "text";
           arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
           fill?: "wash" | "sheet";
           glyphSize?: "normal" | "hero";
           caps?: boolean;
-          split?: {
-            go: "left" | "right" | "top" | "bottom";
-            desk: "left" | "right" | "top" | "bottom";
-            words: [string, string];
+          route?: {
+            arrow: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
           };
+          routeStyle?: "arrow" | "rail";
           slots?: {
             in?: {
               word?: string;
@@ -21807,6 +21851,18 @@ export type ScannersUpdateParams = {
           }>;
           deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
           holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+        };
+        brightness?: {
+          mode?: "auto" | "fixed" | "system";
+          ready?: number;
+          idle?: number;
+          fixed?: number;
+          idleAfterMin?: number;
+          sleep?: Array<{
+            days: Array<number>;
+            from: string;
+            to: string;
+          }>;
         };
       };
     };
@@ -22302,6 +22358,7 @@ export type ScanningSessionsDevicesBulkSetTypeParams = {
     signatureRetentionDays: number | null;
     presetId: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
     nfcReader?: NfcReaderSettings;
+    sound?: boolean;
   };
   dryRun?: boolean;
 };
@@ -22510,17 +22567,17 @@ export type ScanningSessionsDevicesCreateParams = {
         }>;
         posters?: Array<string>;
         verdict?: {
-          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
-          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          style?: "v1" | "v2" | "v3" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "text";
           arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
           fill?: "wash" | "sheet";
           glyphSize?: "normal" | "hero";
           caps?: boolean;
-          split?: {
-            go: "left" | "right" | "top" | "bottom";
-            desk: "left" | "right" | "top" | "bottom";
-            words: [string, string];
+          route?: {
+            arrow: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
           };
+          routeStyle?: "arrow" | "rail";
           slots?: {
             in?: {
               word?: string;
@@ -22586,6 +22643,18 @@ export type ScanningSessionsDevicesCreateParams = {
           deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
           holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
         };
+        brightness?: {
+          mode?: "auto" | "fixed" | "system";
+          ready?: number;
+          idle?: number;
+          fixed?: number;
+          idleAfterMin?: number;
+          sleep?: Array<{
+            days: Array<number>;
+            from: string;
+            to: string;
+          }>;
+        };
       };
     };
     follows?: Array<string>;
@@ -22647,6 +22716,7 @@ export type ScanningSessionsDevicesCreateParams = {
     signatureRetentionDays: number | null;
     presetId: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
     nfcReader?: NfcReaderSettings;
+    sound?: boolean;
   };
 };
 
@@ -22765,6 +22835,7 @@ export type ScanningSessionsDevicesSetTypeParams = {
     signatureRetentionDays: number | null;
     presetId: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
     nfcReader?: NfcReaderSettings;
+    sound?: boolean;
   };
   revision: number;
   dryRun?: boolean;
@@ -22964,17 +23035,17 @@ export type ScanningSessionsDevicesUpdateParams = {
         }>;
         posters?: Array<string>;
         verdict?: {
-          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
-          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          style?: "v1" | "v2" | "v3" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "text";
           arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
           fill?: "wash" | "sheet";
           glyphSize?: "normal" | "hero";
           caps?: boolean;
-          split?: {
-            go: "left" | "right" | "top" | "bottom";
-            desk: "left" | "right" | "top" | "bottom";
-            words: [string, string];
+          route?: {
+            arrow: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
           };
+          routeStyle?: "arrow" | "rail";
           slots?: {
             in?: {
               word?: string;
@@ -23040,6 +23111,18 @@ export type ScanningSessionsDevicesUpdateParams = {
           deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
           holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
         };
+        brightness?: {
+          mode?: "auto" | "fixed" | "system";
+          ready?: number;
+          idle?: number;
+          fixed?: number;
+          idleAfterMin?: number;
+          sleep?: Array<{
+            days: Array<number>;
+            from: string;
+            to: string;
+          }>;
+        };
       };
     };
     follows?: Array<string>;
@@ -23102,6 +23185,7 @@ export type ScanningSessionsDevicesUpdateParams = {
     signatureRetentionDays?: number | null;
     presetId?: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
     nfcReader?: NfcReaderSettings;
+    sound?: boolean;
   };
 };
 
@@ -23121,12 +23205,12 @@ export type ScanningSessionsDownloadDoorGuideParams = {
   setup: {
     roles: Array<"scanner" | "desk" | "kiosk" | "manager">;
     preset: "gym" | "events" | "festivals" | "clubs" | "conferences" | "attractions" | "building" | "campus" | "coworking" | "counter" | "custom";
-    modulesOn: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules">;
-    modulesOff: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules">;
+    modulesOn: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | "livecode" | "marquee">;
+    modulesOff: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | "livecode" | "marquee">;
     houseRules: Array<string>;
     contacts: Array<string>;
     replacedRows: {
-      scanner?: Array<"no_phone" | "email_no_code" | "wont_scan" | "back_again" | "too_early" | "wrong_day" | "group" | "photo_not_them" | "screenshot" | "offline" | "printed_ticket" | "full" | "needs_manager" | "guest" | "tag" | "balance" | "pickup" | "id_first">;
+      scanner?: Array<"no_phone" | "email_no_code" | "wont_scan" | "back_again" | "too_early" | "wrong_day" | "group" | "photo_not_them" | "screenshot" | "offline" | "printed_ticket" | "full" | "needs_manager" | "guest" | "tag" | "balance" | "pickup" | "id_first" | "old_code">;
       desk?: Array<"no_phone" | "family" | "wrong_person" | "undo" | "whos_in" | "mark_out" | "kiosk_sent" | "needs_manager">;
       kiosk?: Array<"open" | "close" | "lost_tablet">;
       manager?: Array<"far_away" | "asked_pin" | "voided_paid" | "full" | "too_late" | "before_doors">;
@@ -23157,12 +23241,12 @@ export type ScanningSessionsDownloadLobbyCardParams = {
   setup: {
     roles: Array<"scanner" | "desk" | "kiosk" | "manager">;
     preset: "gym" | "events" | "festivals" | "clubs" | "conferences" | "attractions" | "building" | "campus" | "coworking" | "counter" | "custom";
-    modulesOn: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules">;
-    modulesOff: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules">;
+    modulesOn: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | "livecode" | "marquee">;
+    modulesOff: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | "livecode" | "marquee">;
     houseRules: Array<string>;
     contacts: Array<string>;
     replacedRows: {
-      scanner?: Array<"no_phone" | "email_no_code" | "wont_scan" | "back_again" | "too_early" | "wrong_day" | "group" | "photo_not_them" | "screenshot" | "offline" | "printed_ticket" | "full" | "needs_manager" | "guest" | "tag" | "balance" | "pickup" | "id_first">;
+      scanner?: Array<"no_phone" | "email_no_code" | "wont_scan" | "back_again" | "too_early" | "wrong_day" | "group" | "photo_not_them" | "screenshot" | "offline" | "printed_ticket" | "full" | "needs_manager" | "guest" | "tag" | "balance" | "pickup" | "id_first" | "old_code">;
       desk?: Array<"no_phone" | "family" | "wrong_person" | "undo" | "whos_in" | "mark_out" | "kiosk_sent" | "needs_manager">;
       kiosk?: Array<"open" | "close" | "lost_tablet">;
       manager?: Array<"far_away" | "asked_pin" | "voided_paid" | "full" | "too_late" | "before_doors">;
@@ -23193,12 +23277,12 @@ export type ScanningSessionsDownloadPocketCardsParams = {
   setup: {
     roles: Array<"scanner" | "desk" | "kiosk" | "manager">;
     preset: "gym" | "events" | "festivals" | "clubs" | "conferences" | "attractions" | "building" | "campus" | "coworking" | "counter" | "custom";
-    modulesOn: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules">;
-    modulesOff: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules">;
+    modulesOn: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | "livecode" | "marquee">;
+    modulesOff: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | "livecode" | "marquee">;
     houseRules: Array<string>;
     contacts: Array<string>;
     replacedRows: {
-      scanner?: Array<"no_phone" | "email_no_code" | "wont_scan" | "back_again" | "too_early" | "wrong_day" | "group" | "photo_not_them" | "screenshot" | "offline" | "printed_ticket" | "full" | "needs_manager" | "guest" | "tag" | "balance" | "pickup" | "id_first">;
+      scanner?: Array<"no_phone" | "email_no_code" | "wont_scan" | "back_again" | "too_early" | "wrong_day" | "group" | "photo_not_them" | "screenshot" | "offline" | "printed_ticket" | "full" | "needs_manager" | "guest" | "tag" | "balance" | "pickup" | "id_first" | "old_code">;
       desk?: Array<"no_phone" | "family" | "wrong_person" | "undo" | "whos_in" | "mark_out" | "kiosk_sent" | "needs_manager">;
       kiosk?: Array<"open" | "close" | "lost_tablet">;
       manager?: Array<"far_away" | "asked_pin" | "voided_paid" | "full" | "too_late" | "before_doors">;
@@ -23261,6 +23345,7 @@ export type ScanningSessionsKioskPresetsResponse = {
       };
       signatureRetentionDays: number | null;
       nfcReader?: NfcReaderSettings;
+      sound?: boolean;
       walkIn: {
         fields: Array<{
           key: "firstName" | "lastName" | "email" | "phone" | "company" | "visiting" | "news";

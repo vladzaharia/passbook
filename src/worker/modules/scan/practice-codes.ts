@@ -1,6 +1,7 @@
 import type { PracticeCodes } from '../../../shared/contracts/scan-practice-codes.ts';
-import { NotFoundError } from '../../platform/errors.ts';
+import { AppError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { scanCodeOf } from '../passes/stored-pass-json.ts';
 import type { ScanActor } from './actor.ts';
 import { kitByMirror } from './repo-practice.ts';
 import { practiceCodeRows } from './repo-practice-codes.ts';
@@ -41,6 +42,24 @@ export async function practiceCodes(ctx: ServiceContext, actor: ScanActor): Prom
     throw unavailable();
   }
   const rows = await practiceCodeRows(db, actor.orgId, session.id, staff.id);
-  ctx.log.info('scan.practice_codes_read', { orgId: actor.orgId, count: rows.length });
-  return { personas: rows.map((r) => ({ personaId: r.persona_id, practiceCode: r.scan_code })) };
+  const personas: PracticeCodes['personas'] = [];
+  for (const r of rows) {
+    // A pass whose sealed code cannot be read is left out and logged; the rest of the sheet still shows.
+    const practiceCode = await scanCodeOf(ctx, {
+      id: r.pass_id,
+      orgId: actor.orgId,
+      scanCodeDigest: r.scan_code,
+    }).catch((error: unknown) => {
+      if (!(error instanceof AppError) || error.code !== 'SCAN_CODE_SEAL_MISSING') throw error;
+      ctx.log.error('scan.practice_code_unreadable', {
+        orgId: actor.orgId,
+        passId: r.pass_id,
+        code: error.code,
+      });
+      return null;
+    });
+    if (practiceCode) personas.push({ personaId: r.persona_id, practiceCode });
+  }
+  ctx.log.info('scan.practice_codes_read', { orgId: actor.orgId, count: personas.length });
+  return { personas };
 }

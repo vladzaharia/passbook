@@ -5,6 +5,13 @@ import type { ZodError, ZodType, z } from 'zod';
 import { ProblemSchema } from '../../shared/contracts/common.ts';
 import { scopeExercises } from './api-scopes.ts';
 import { authorityUnproven, type RouteAuth, requireCaller } from './auth.ts';
+import {
+  orgSsoOf,
+  orgSsoStatusOf,
+  orgSsoUnchecked,
+  orgSsoUncheckedError,
+  stampOrgSso,
+} from './auth-org-scope.ts';
 import { defaultBodyLimit } from './body-limit.ts';
 import type { AppBindings } from './context.ts';
 import { checkDeprecation, deprecationMiddleware, type RouteDeprecation } from './deprecation.ts';
@@ -69,6 +76,9 @@ export interface RouteSpec {
 }
 
 const publicHandlers = new WeakSet<object>();
+const orgSsoStatuses = new WeakMap<object, ReturnType<typeof orgSsoStatusOf>>();
+/** A route's org sign-on status, for route-inventory tests; undefined for a route with no `auth`. */
+export const orgSsoStatusOfHandler = (handler: object) => orgSsoStatuses.get(innerOf(handler));
 export const isPublicHandler = (handler: object): boolean => publicHandlers.has(innerOf(handler));
 
 /** A `capability` on a scope declaration must be one every scope the route's method accepts exercises. */
@@ -84,6 +94,10 @@ function checkDeclaration(spec: RouteSpec): void {
     checkFeatureRule(`${spec.method.toUpperCase()} ${spec.path}`, spec.xFeature);
   }
   if (auth && 'platform' in auth) return;
+  if (auth && 'session' in auth && auth.session === 'admin' && auth.orgSso)
+    throw new Error(
+      `${spec.method.toUpperCase()} ${spec.path}: an admin route is never org sign-on`,
+    );
   const where = `${spec.method.toUpperCase()} ${spec.path}`;
   if (auth?.feature !== undefined) {
     if ('human' in auth && !auth.requestMode)
@@ -150,12 +164,13 @@ export function register<S extends RouteSpec>(
 ): void {
   const status = spec.status ?? 200;
   checkDeclaration(spec);
+  const orgSso = orgSsoOf(spec.auth);
   const retired = spec.deprecated;
   if (retired) checkDeprecation(`${spec.method.toUpperCase()} ${spec.path}`, retired);
   // First in the chain, so a 401, 403 or 422 raised by a later guard still carries the headers.
   const middleware = [
     ...(retired ? [deprecationMiddleware(retired)] : []),
-    ...(spec.auth ? [requireCaller(spec.auth)] : []),
+    ...(spec.auth ? [stampOrgSso(orgSso), requireCaller(spec.auth)] : []),
     ...(spec.body && spec.bodyOptional && spec.emptyBodyAsEmpty ? [emptyJsonBody] : []),
   ];
   const config = {
@@ -209,6 +224,14 @@ export function register<S extends RouteSpec>(
     // Likewise a declared feature: a success that never checked the org's entitlements is a fault.
     if (response.status < 400 && featureUnchecked(principal))
       throw new AppError('FEATURE_UNCHECKED', 500, 'Features were not verified.');
+    // An org sign-on session on a `scoped` route must have met an org check: fail closed, and say so.
+    if (response.status < 400 && orgSsoUnchecked(principal, orgSso)) {
+      c.var.log.error('org_sso.unchecked', {
+        code: 'ORG_SSO_UNCHECKED',
+        route: `${spec.method} ${spec.path}`,
+      });
+      throw orgSsoUncheckedError();
+    }
     const schema = spec.response;
     if (checkResponses && schema && response.status === status) {
       const parsed = schema.safeParse(await response.clone().json());
@@ -220,6 +243,7 @@ export function register<S extends RouteSpec>(
     return response;
   };
   if (spec.public) publicHandlers.add(checked);
+  if (spec.auth) orgSsoStatuses.set(checked, orgSsoStatusOf(spec.auth));
   const { invalid } = spec;
   router.openapi(
     createRoute(config),

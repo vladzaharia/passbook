@@ -6,7 +6,7 @@ import type { AppEnv } from '../../platform/env.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { approveAppleRelease } from '../passes/apple-release-test-fixtures.ts';
 import { ICON_PNG } from '../passes/pass-test-fixtures.ts';
-import type { Pass } from '../passes/repo-map.ts';
+import type { IssuedPass } from '../passes/repo-map.ts';
 import { type ScanActor, scannerActor, withRole } from './actor.ts';
 import { captureScanEpochs } from './authority-checks.ts';
 import { getScanner, type ScannerRow, scannerEpochsOf } from './repo-device.ts';
@@ -42,7 +42,7 @@ export async function withEpochs(row: ScannerRow, actor: ScanActor): Promise<Sca
 export interface Scenario {
   scanner: ScannerFixture;
   actor: ScanActor;
-  pass: Pass;
+  pass: IssuedPass;
   targetId: string;
 }
 
@@ -159,7 +159,7 @@ export async function legacyScenario(): Promise<
   return {
     scanner,
     actor,
-    pass: candidate.pass,
+    pass: { ...candidate.pass, scanCode: await kit.codeOf(inserted.id) },
     targetId: outcome.scanId,
     legacyTemplateId,
     version: template.version,

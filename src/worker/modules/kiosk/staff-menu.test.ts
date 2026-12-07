@@ -13,6 +13,10 @@ import {
 } from './staff-menu-test-fixtures.ts';
 
 const m = menuKit();
+const admittedOf = async (kit: ReturnType<typeof m>, scannerId: string) =>
+  (await auditsOf(kit, 'scan.kiosk.admit'))
+    .filter((a) => a.actor_id === scannerId)
+    .map((a) => JSON.parse(a.detail).admitted);
 
 describe('Admit anyway', () => {
   it('lets the last refused guest in, audited with the staff member and the scanner', async () => {
@@ -26,6 +30,24 @@ describe('Admit anyway', () => {
     const [audit] = await auditsOf(m(), 'scan.kiosk.admit');
     expect(audit?.actor_id).toBe(k.id);
     expect(JSON.parse(audit?.detail ?? '{}')).toMatchObject({ scannerId: k.id, staffId: staff.id });
+  });
+
+  it('lets the same refusal in only once', async () => {
+    const { k } = await boundKiosk(m(), 'desk');
+    await giveRefusal(m(), k);
+    const first = await send(m(), 'POST', '/kiosk/staff/admit', k.headers, { lastRefusal: true });
+    expect(KioskViewSchema.parse(await first.json()).screen).toBe('welcome');
+    const again = await send(m(), 'POST', '/kiosk/staff/admit', k.headers, { lastRefusal: true });
+    expect([again.status, await codeFrom(again)]).toEqual([409, 'KIOSK_NO_REFUSAL']);
+    expect(await admittedOf(m(), k.id)).toEqual([1]);
+  });
+
+  it('keeps a single-entry refusal refused: see the desk, nothing admitted or audited', async () => {
+    const { k } = await boundKiosk(m(), 'desk', {}, { checkIn: { mode: 'single' } });
+    await giveRefusal(m(), k);
+    const res = await send(m(), 'POST', '/kiosk/staff/admit', k.headers, { lastRefusal: true });
+    expect(KioskViewSchema.parse(await res.json())).toEqual({ screen: 'see_desk' });
+    expect(await admittedOf(m(), k.id)).toEqual([0]);
   });
 
   it('needs a last refusal', async () => {

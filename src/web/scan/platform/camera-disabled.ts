@@ -1,6 +1,6 @@
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { cameraOf } from '../../../shared/scan-defaults.ts';
-import { ownCamera } from './camera-preference.ts';
+import { cameraKey, ownCamera } from './camera-preference.ts';
 import { duoPosture, type Layout } from './duo-division.ts';
 import { CONSOLE_WIDE, consoleSurface } from './local-surface.ts';
 import { getNativeCapabilities } from './native-capabilities.ts';
@@ -12,7 +12,8 @@ import { segmentLayout } from './viewport-segments.ts';
  * leaves a native reader's rule below in force.
  */
 function cameraChoice(session: ScanSession, scanner: ScanSession['scanner']): 'on' | 'off' | null {
-  const own = ownCamera() ?? session.staff?.cameraDefault ?? null;
+  const own =
+    ownCamera(cameraKey(scanner?.id, session.staff?.id)) ?? session.staff?.cameraDefault ?? null;
   if (own) return own;
   return scanner && cameraOf(scanner.settings) === 'off' ? 'off' : null;
 }

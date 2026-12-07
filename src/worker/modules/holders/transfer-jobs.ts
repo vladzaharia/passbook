@@ -2,7 +2,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import {
   saveTransferResumeCursor,
   transferResumeCursor,
-} from '../passes/repo-credential-transfer-read.ts';
+} from '../passes/repo-credential-transfer-sweep.ts';
 import { listSweepWaitingPasses, waitingHolderSweepUpper } from './repo.ts';
 import { runAttachHookA } from './service.ts';
 

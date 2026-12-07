@@ -194,6 +194,8 @@ export async function exchangeNativeCode(
     row.step_up && sign.previousCookie
       ? await resolveSession(ctx.env, ctx.clock, sign.previousCookie)
       : null;
+  // An org sign-on session never steps up: refuse like any code that cannot be redeemed.
+  if (held?.scopeOrg) throw refused(ctx, 'NATIVE_CODE_UNKNOWN');
   const result = await provider.signIn(ctx, rest, {
     ...sign,
     ...(held ? { stepUpUserId: held.userId } : {}),

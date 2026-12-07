@@ -11,7 +11,7 @@ import { PlanTicket } from '@/web/billing/sleeve/plan-ticket.tsx';
 import { Sleeve } from '@/web/billing/sleeve/sleeve.tsx';
 import { overrideConfirm, resetOverrideConfirm } from '@/web/lib/confirms-features.ts';
 import { useArrivalMode } from '@/web/lib/motion.ts';
-import { Button, ConfirmDialog, IconButton, SkeletonRows, toast } from '@/web/ui/index.ts';
+import { ConfirmDialog, IconButton, SkeletonRows, toast } from '@/web/ui/index.ts';
 import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { usePassSetup } from '../../brand/api.ts';
 import { UsageSection } from '../../plan/usage-section.tsx';
@@ -43,7 +43,17 @@ interface Pending {
 }
 
 /** The platform org page's Plan tab: the plan, what differs for this org, then everything it includes. */
-export function PlanTab({ orgId, orgName }: { orgId: string; orgName: string }) {
+export function PlanTab({
+  orgId,
+  orgName,
+  changing,
+  onChangingChange,
+}: {
+  orgId: string;
+  orgName: string;
+  changing: boolean;
+  onChangingChange: (open: boolean) => void;
+}) {
   const query = useOrgFeatures(orgId);
   const arrival = useArrivalMode(query.isPending);
   if (query.isPending) return <SkeletonRows label="Loading plan" />;
@@ -51,7 +61,16 @@ export function PlanTab({ orgId, orgName }: { orgId: string; orgName: string }) 
     return (
       <QueryFailed error={query.error} subject="Plan" onRetry={() => query.refetch()} compact />
     );
-  return <PlanBody orgId={orgId} orgName={orgName} state={query.data} arrival={arrival} />;
+  return (
+    <PlanBody
+      orgId={orgId}
+      orgName={orgName}
+      state={query.data}
+      arrival={arrival}
+      changing={changing}
+      onChangingChange={onChangingChange}
+    />
+  );
 }
 
 function PlanBody({
@@ -59,11 +78,15 @@ function PlanBody({
   orgName,
   state,
   arrival,
+  changing,
+  onChangingChange,
 }: {
   orgId: string;
   orgName: string;
   state: OrgEntitlementsDto;
   arrival: false | 'rise' | 'quiet';
+  changing: boolean;
+  onChangingChange: (open: boolean) => void;
 }) {
   const save = useSetFeatures(orgId, state.revision);
   const timeZone = useOrgTimeZone(orgId);
@@ -81,7 +104,6 @@ function PlanBody({
   const presetValues = state.presets.find((p) => p.preset === state.preset)?.values ?? {};
   const [editing, setEditing] = useState<EntitlementKey | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
-  const [changing, setChanging] = useState(false);
 
   const withOverride = (p: Pending): OverrideMap => {
     const { [p.key]: _gone, ...rest } = live();
@@ -190,14 +212,7 @@ function PlanBody({
                     onRetry={published.retry}
                     compact
                   />
-                ) : (
-                  <Button
-                    disabled={!plan.data || (plan.data.subscription !== null && !catalog)}
-                    onClick={() => setChanging(true)}
-                  >
-                    Change plan
-                  </Button>
-                )
+                ) : null
               }
             />
           </div>
@@ -216,7 +231,7 @@ function PlanBody({
           catalog={catalog}
           onClose={() => {
             change.reset();
-            setChanging(false);
+            onChangingChange(false);
           }}
           onApply={async (next) => {
             const label = await change.mutateAsync({ preset: next, overrides: live() });

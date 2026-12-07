@@ -6,11 +6,15 @@ import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
+import { BRAND_MARKS } from './src/generated/brand-marks.ts';
+import { WEB_BUILD_META } from './src/shared/web-build.ts';
 import { localSecrets } from './tools/lib/dev-secrets.ts';
 import { e2eKeepAlive } from './tools/lib/e2e-keep-alive.ts';
 import { e2eReleaseDefine, e2eReleaseOn } from './tools/lib/e2e-release.ts';
+import { inlineMarks } from './tools/lib/marketing-marks.ts';
 import { DEV_MOCK_WALLETS_URL, mockWallets } from './tools/lib/mock-wallets-dev.ts';
 import { publicBaseUrl, withOrigin } from './tools/lib/site-origin.ts';
+import { type BundleFile, webBuildId } from './tools/lib/web-build-id.ts';
 
 /** sonner injects an inline <style> at import time, which the strict CSP blocks. Its CSS ships in app.css. */
 function sonnerNoInlineCss(): Plugin {
@@ -60,6 +64,34 @@ function siteOrigin(): Plugin {
   return {
     name: 'site-origin',
     transformIndexHtml: { order: 'pre', handler: (html) => withOrigin(html, base) },
+  };
+}
+
+/** Marketing pages name feature marks by token; the generated brand data fills them in. */
+function marketingMarks(): Plugin {
+  return {
+    name: 'marketing-marks',
+    transformIndexHtml: { order: 'pre', handler: (html) => inlineMarks(html, BRAND_MARKS) },
+  };
+}
+
+/**
+ * The SPA shell carries the id of the web build (hash of the file names the main entry reaches). The Worker reads
+ * it back from the shell for API responses; the page compares it with them (src/web/lib/web-build.ts).
+ * Build only, and only index.html: the scanner's document never carries it.
+ */
+function webBuildMeta(): Plugin {
+  return {
+    name: 'web-build-meta',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(_html, ctx) {
+        if (!ctx.bundle || !ctx.chunk || ctx.path !== '/index.html') return undefined;
+        const content = webBuildId(ctx.bundle as Record<string, BundleFile>, ctx.chunk.fileName);
+        return [{ tag: 'meta', attrs: { name: WEB_BUILD_META, content }, injectTo: 'head' }];
+      },
+    },
   };
 }
 
@@ -223,6 +255,9 @@ export default defineConfig(({ command }) => ({
             developers: fileURLToPath(new URL('./developers.html', import.meta.url)),
             // The public marketing site (marketing/*.html): plain pages, no React or router.
             'marketing-home': fileURLToPath(new URL('./marketing/index.html', import.meta.url)),
+            'marketing-features': fileURLToPath(
+              new URL('./marketing/features.html', import.meta.url),
+            ),
             'marketing-door': fileURLToPath(new URL('./marketing/door.html', import.meta.url)),
             'marketing-blueprints': fileURLToPath(
               new URL('./marketing/blueprints.html', import.meta.url),
@@ -319,6 +354,8 @@ export default defineConfig(({ command }) => ({
     react(),
     tailwindcss(),
     siteOrigin(),
+    marketingMarks(),
+    webBuildMeta(),
     // Local dev never opens remote binding sessions (ANALYTICS_SQL is remote-only; charts use D1 locally).
     cloudflare({
       remoteBindings: false,

@@ -85,11 +85,11 @@ final class BridgeSession<R> {
         return 1;
     }
 
-    /** Additive hello features, for example scanAck. Unknown names are kept and ignored; at most sixteen, 32 characters each. */
+    /** Additive hello features, for example scanAck. Unknown names are kept and ignored; at most 32, 32 characters each. */
     static Set<String> features(JSONArray offered) {
         if (offered == null) return Set.of();
         HashSet<String> names = new HashSet<>();
-        for (int index = 0; index < offered.length() && index < 16; index++) {
+        for (int index = 0; index < offered.length() && index < 32; index++) {
             String name = offered.optString(index);
             if (!name.isEmpty() && name.length() <= 32) names.add(name);
         }

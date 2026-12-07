@@ -38,6 +38,7 @@
       "!/favicon.ico",
       "!/favicon.svg",
       "!/fonts/*",
+      "!/forms-preview/*",
       "!/icons/*",
       "!/join.js",
       "!/manifest.webmanifest",

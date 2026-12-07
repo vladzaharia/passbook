@@ -129,10 +129,7 @@ function CollapsibleSearch({
   );
 }
 
-/**
- * The search field from 640 px, an icon button below; `hint` is the shortcut (omitted on touch).
- * `collapsible` swaps both for the expanding field above.
- */
+/** Search field from `lg`, icon button below; `hint` is the shortcut; `collapsible` swaps both for the expanding field. */
 export function MenubarSearch({
   label,
   hint,
@@ -149,7 +146,7 @@ export function MenubarSearch({
       <button
         type="button"
         aria-label={label}
-        className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-fg-muted wl-colors hover:bg-state-hover-tint hover:text-fg-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:size-11 sm:hidden"
+        className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-fg-muted wl-colors hover:bg-state-hover-tint hover:text-fg-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:size-11 xl:hidden"
         {...props}
       >
         <Search aria-hidden className="size-4" />
@@ -157,13 +154,13 @@ export function MenubarSearch({
       {/* Named by its visible text, shortcut included. */}
       <button
         type="button"
-        className={cn(SEARCH_BUTTON, 'max-sm:hidden sm:w-64 sm:min-w-0 sm:shrink sm:justify-start')}
+        className={cn(SEARCH_BUTTON, 'max-xl:hidden xl:w-64 xl:min-w-0 xl:shrink xl:justify-start')}
         {...props}
       >
         <Search aria-hidden className="size-4 shrink-0" />
         <span className="truncate">{label}</span>
         {hint ? (
-          <kbd className="ml-auto rounded-sm border border-border px-1.5 font-sans text-xs">
+          <kbd className="ml-auto whitespace-nowrap rounded-sm border border-border px-1.5 font-sans text-xs">
             {hint}
           </kbd>
         ) : null}

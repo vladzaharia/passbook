@@ -1,4 +1,5 @@
 import type { ScannerSettings } from '../../../shared/contracts/scan.ts';
+import { PRINT_STOCK } from '../../../shared/copy/print-stock.ts';
 
 /** Print words only the kit uses; verdict, rule and situation words come from the shared copy. */
 export const KIT_PRINT_COPY = {
@@ -17,8 +18,8 @@ export const KIT_PRINT_COPY = {
   forms: [
     { id: 'wallet', label: 'Wallet', icon: 'wallet' },
     { id: 'page', label: 'Pass page', icon: 'smartphone' },
-    { id: 'card', label: 'Card', icon: 'id-card' },
-    { id: 'paper', label: 'Paper', icon: 'file-text' },
+    { id: 'card', label: PRINT_STOCK.card, icon: 'id-card' },
+    { id: 'paper', label: PRINT_STOCK.paper, icon: 'file-text' },
   ],
   emailForm: { label: 'Email', icon: 'mail' },
   doorRows: {

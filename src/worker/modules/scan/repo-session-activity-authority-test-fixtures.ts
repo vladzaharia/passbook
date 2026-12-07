@@ -10,7 +10,7 @@ import { createApp } from '../../app.ts';
 import { denyAllStores } from '../../platform/auth.ts';
 import { first, run } from '../../platform/db.ts';
 import { createSessionStore } from '../auth/sessions.ts';
-import type { Pass } from '../passes/repo.ts';
+import type { IssuedPass } from '../passes/repo-map.ts';
 import { createScannerStore } from './auth-store.ts';
 import { afterBatch, beforeBatch } from './batch-interceptor-test-support.ts';
 import { DEFAULT_SETTINGS } from './dto-console.ts';
@@ -144,7 +144,7 @@ export async function attach(kit: ScanKit, scanner: ScannerFixture, sessionId: s
 }
 
 /** Commit a real action and its authenticated event and retention evidence. */
-export async function record(kit: ScanKit, scanner: ScannerFixture, pass: Pass) {
+export async function record(kit: ScanKit, scanner: ScannerFixture, pass: IssuedPass) {
   kit.clock.advance(1);
   const response = await kit.post(scanner.headers, '/actions', {
     idempotencyKey: key(),

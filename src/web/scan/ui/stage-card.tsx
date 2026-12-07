@@ -1,6 +1,7 @@
 import { lazy, type ReactNode, Suspense } from 'react';
 import type { BuddyScene, WalletMood } from '../../ui/art/index.ts';
 import { HostedCard, type HostedLock } from '../../ui/hosted-card.tsx';
+import { ScanLockup } from './scan-lockup.tsx';
 import './scan-boot.css';
 
 const StageScene = lazy(() => import('./stage-scene.tsx'));
@@ -36,6 +37,7 @@ export function StageCard({
     <div className="scan-stage" data-testid={testId}>
       <HostedCard
         size="stage"
+        brand={<ScanLockup />}
         inline
         state={state}
         title={title}

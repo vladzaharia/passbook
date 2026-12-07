@@ -1,7 +1,7 @@
 import { Check, TriangleAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { readScanDisplay } from '@/passkit/template/scan-display/read.ts';
 import { renderScanDisplay } from '@/passkit/template/scan-display/render.ts';
-import type { ScanDisplayDoc } from '@/passkit/template/scan-display/schema.ts';
 import type { ScanDisplay, ScanDisplayScreen } from '@/shared/contracts/scan-display.ts';
 import { SCAN_COPY, SCAN_REASON_COPY, scanLine } from '@/shared/copy/scan.ts';
 import { DEFAULT_TIME_ZONE } from '../../../shared/time-zone.ts';
@@ -40,10 +40,7 @@ function useStaffResult(
       const doc = docOfVersion(query.data);
       const manifest = previewManifest(doc);
       const action = previewActions(manifest)[0];
-      const authored = displayForPreview(
-        doc,
-        (manifest.scan?.display ?? null) as ScanDisplayDoc | null,
-      );
+      const authored = displayForPreview(doc, readScanDisplay(manifest.scan?.display) ?? null);
       const scope = scopeForOutcome(syntheticScope(doc, 'door', now), screen, action, now);
       const display = renderScanDisplay(authored, scope, {
         screen,

@@ -5,7 +5,9 @@ import UIKit
 @MainActor
 final class SceneRoles: BridgeHandler {
     /// UTF-8 bytes of the serialized message, with `/` unescaped like `JSON.stringify`, which is how the page counts.
-    static let postLimit = 8192
+    static let postLimit = CustomerDisplayLevel.maxBytes
+    /// An inbound bridge message carrying a full post: the post plus the envelope (`v`, `op`, `id`, `region`).
+    static let inboundLimit = postLimit + 1024
 
     let ops: Set<String> = ["assignDisplays", "displayPost"]
     let features: [String] = ["displays"]
