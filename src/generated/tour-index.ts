@@ -8,6 +8,8 @@ export const TOUR_INDEX = [
 export type TourId = (typeof TOUR_INDEX)[number]['id'];
 
 export const LESSON_META = [
+  {"id":"import-a-spreadsheet","kind":"lesson","version":1,"title":"Import a spreadsheet","area":"Passes","minutes":7,"scope":"org","paths":["connect-your-data"],"routes":["/admin/o/$orgId/passes/import/"],"needs":{"caps":["passes:operate"]},"chapters":[{"title":"Choose the file","minutes":2,"steps":4},{"title":"Match and check","minutes":2,"steps":3},{"title":"Issue the passes","minutes":2,"steps":1},{"title":"Undo it","minutes":1,"steps":2}]},
+  {"id":"invite-a-member","kind":"lesson","version":1,"title":"Invite a member","area":"Members","minutes":4,"scope":"org","paths":["set-up-your-organization"],"routes":["/admin/o/$orgId/members/"],"needs":{"caps":["org:manage","members:manage"]},"chapters":[{"title":"Invite someone","minutes":4,"steps":7}]},
   {"id":"rehearsal-sample","kind":"lesson","version":1,"title":"Rehearsal sample","area":"Rehearsal","minutes":1,"scope":"org","paths":[],"routes":[],"needs":{"caps":["org:read"]},"blockedUntil":"marker:rehearsal-sample","chapters":[{"title":"Find the button","minutes":1,"steps":2}]},
 ] as const satisfies readonly LessonMeta[];
 

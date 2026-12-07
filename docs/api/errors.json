@@ -6641,6 +6641,15 @@
       ]
     },
     {
+      "code": "PRACTICE_IN_USE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "rehearsal"
+      ]
+    },
+    {
       "code": "PRACTICE_KIT_NOT_FOUND",
       "statuses": [
         404
