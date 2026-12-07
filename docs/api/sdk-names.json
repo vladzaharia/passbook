@@ -1427,6 +1427,10 @@
     "resource": "nfc.tags",
     "method": "retire"
   },
+  "nfc-tags.postNfcTagsRetire": {
+    "resource": "nfc.tags",
+    "method": "retireMany"
+  },
   "nfc.getTBySlug": {
     "resource": "public.tags",
     "method": "retrievePage",
