@@ -6,7 +6,7 @@ import { useApiKeyPages } from '../../admin/api-keys/queries.ts';
 import { usePassList } from '../../admin/passes/list-api.ts';
 import { useTemplates } from '../../admin/templates/api.ts';
 import { rowsOf } from './adapter.ts';
-import { adapter as apiKey } from './entities/api-key.ts';
+import { adapter as apiKey, setKeysSince } from './entities/api-key.ts';
 import { adapter as pass } from './entities/pass.ts';
 import { adapter as template } from './entities/template.ts';
 
@@ -205,6 +205,21 @@ describe('api-key adapter', () => {
     expect(apiKey.read(qc, scope).map((r) => r.id)).toEqual(['k3', 'k1']);
     qc.setQueryData(['session'], { authenticated: false });
     expect(apiKey.read(qc, scope)).toEqual([]);
+  });
+
+  it('ignores an own key made before the lesson started, even from a stale list', () => {
+    qc.setQueryData(['api-keys', 'context', 'u1', 'o1', 'live'], {
+      items: [
+        { ...keyRow('old', 'Practice key'), createdAt: 1000 },
+        { ...keyRow('new', 'Practice key'), createdAt: 9000 },
+      ],
+    });
+    setKeysSince(5000);
+    try {
+      expect(apiKey.read(qc, scope).map((r) => r.id)).toEqual(['new']);
+    } finally {
+      setKeysSince(0);
+    }
   });
 
   it('counts a row held by two caches once', async () => {

@@ -21,13 +21,19 @@ const base = createAdapter({
     }),
 });
 
-/** Only the signed-in person's own keys, newest first: a colleague's key is never the lesson's. */
+let since = 0;
+/** Keys made before this time are not the lesson's; 0 admits all (a resumed lesson, where the server still checks). */
+export const setKeysSince = (ms: number) => {
+  since = ms;
+};
+
+/** Only the signed-in person's own keys made since the lesson started, newest first. */
 function own(qc: QueryClient, rows: readonly Row[]): readonly Row[] {
   const session = qc.getQueryData<SessionResponse>(['session']);
   if (!session?.authenticated) return [];
   const me = session.user.id;
   return rows
-    .filter((r) => r.createdBy === me)
+    .filter((r) => r.createdBy === me && Number(r.createdAt ?? 0) >= since)
     .sort((a, b) => Number(b.createdAt ?? 0) - Number(a.createdAt ?? 0));
 }
 
