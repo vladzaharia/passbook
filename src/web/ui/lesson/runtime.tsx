@@ -172,7 +172,7 @@ export function LessonRuntime({
         },
         onMarkFailed: (_id, err) => {
           warn('lessons.mark_failed', err);
-          if (alive) toast.error(err, REHEARSAL_COPY.markFailed);
+          if (alive) toast.error(err, REHEARSAL_COPY.markFailed, undefined, 'lesson-mark-failed');
         },
         onKeep: (id) => {
           const org = latest.current.orgId;

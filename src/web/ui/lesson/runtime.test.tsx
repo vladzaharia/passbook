@@ -227,7 +227,18 @@ describe('LessonRuntime', () => {
     expect(h.toast.error).toHaveBeenCalledWith(
       expect.any(Error),
       'Could not save that step. Try again',
+      undefined,
+      'lesson-mark-failed',
     );
+  });
+
+  it('shows one toast for a failing step: every failure replaces the same id', async () => {
+    mount();
+    await flush();
+    dep('onMarkFailed')('rehearsal-sample', new Error('a'));
+    dep('onMarkFailed')('rehearsal-sample', new Error('b'));
+    const ids = h.toast.error.mock.calls.map((c: unknown[]) => c[3]);
+    expect(ids).toEqual(['lesson-mark-failed', 'lesson-mark-failed']);
   });
 
   it('stamps a new start, and a resume reads the stamp or admits all', async () => {
@@ -259,7 +270,11 @@ describe('LessonRuntime', () => {
       },
     });
     await flush();
-    expect(lessonStart()).toBe(0);
+    expect(lessonStart()).toBeGreaterThan(Date.now() - 120_000);
+    expect(lessonStart()).toBeGreaterThan(0);
+    expect(
+      Object.keys(localStorage).some((k) => k.startsWith('wl-lesson-start:rehearsal-sample')),
+    ).toBe(true);
   });
 
   it('says so when a discard leaves items behind', async () => {

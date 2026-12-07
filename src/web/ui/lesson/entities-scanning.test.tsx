@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetModeForTests, setMode } from '../../lib/mode.ts';
 import { adapter as scanCheckIn } from './entities/scan-check-in.ts';
 import { adapter as sessionStatus } from './entities/session-status.ts';
-import { setLessonStart } from './start-stamp.ts';
+import { beginLesson, setLessonStart } from './start-stamp.ts';
 
 const scope = { orgId: 'o1' };
 let qc: QueryClient;
@@ -79,6 +79,43 @@ describe('session-status adapter', () => {
       ],
     });
     expect(sessionStatus.read(qc, scope).map((r) => r.id)).toEqual(['s2']);
+  });
+
+  it('leaves out an active session last changed before the lesson started', () => {
+    qc.setQueryData(['admin', 'scanning', 'sessions', 'list', 'o1', true], {
+      pages: [
+        {
+          items: [
+            { id: 's1', orgId: 'o1', status: 'active', updatedAt: 1000 },
+            { id: 's2', orgId: 'o1', status: 'active', updatedAt: 9000 },
+          ],
+        },
+      ],
+    });
+    expect(sessionStatus.read(qc, scope).map((r) => r.id)).toEqual(['s2']);
+  });
+});
+
+describe('a resume with no saved stamp', () => {
+  it('ignores a Pause and a check-in from before the resume', () => {
+    localStorage.clear();
+    const now = Date.now();
+    beginLesson('no-stamp-lesson', true, now);
+    qc.setQueryData(['admin', 'scanning', 'sessions', 'list', 'o1', true], {
+      pages: [
+        {
+          items: [
+            { id: 's1', orgId: 'o1', status: 'paused', updatedAt: now - 3_600_000 },
+            { id: 's2', orgId: 'o1', status: 'paused', updatedAt: now },
+          ],
+        },
+      ],
+    });
+    expect(sessionStatus.read(qc, scope).map((r) => r.id)).toEqual(['s2']);
+    qc.setQueryData(['lesson', 'entity', 'scan-check-in', 'o1'], {
+      items: [scan('old', { at: now - 3_600_000 }), scan('new', { at: now })],
+    });
+    expect(scanCheckIn.read(qc, scope).map((r) => r.id)).toEqual(['new']);
   });
 });
 

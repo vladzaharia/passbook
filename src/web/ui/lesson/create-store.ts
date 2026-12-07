@@ -37,6 +37,16 @@ export const SETTLE_MS = 600;
  */
 export const LESSON_WAIT_MS = 4500;
 
+/** Tries per step for a mark that fails for a passing reason, and the first wait between them. */
+const MARK_TRIES = 3;
+const MARK_BACKOFF_MS = 1000;
+
+/** A 4xx answer is the same on every try; a network error or a 5xx may pass. */
+const isTerminal = (err: unknown): boolean => {
+  const status = (err as { status?: unknown } | null)?.status;
+  return typeof status === 'number' && status >= 400 && status < 500 && status !== 429;
+};
+
 export function createLessonStore(deps: StoreDeps): LessonEngine {
   const root = deps.root ?? document;
   const waitMs = deps.waitMs ?? LESSON_WAIT_MS;
@@ -109,28 +119,61 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
 
   /** Marks being stored; the step passes only when the server has them. */
   let marking = false;
+  /** Bumped on every reset, so a mark that settles after the run ended changes nothing. */
+  let run = 0;
+  /** The last refused mark: a 4xx is final for the step, anything else is retried with backoff. */
+  let markFail: { key: string; tries: number; terminal: boolean; until: number } | null = null;
+  let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const stepKey = () => `${def?.id}:${state.chapter}:${state.step}`;
+
+  function markBlocked(): boolean {
+    const f = markFail;
+    if (!f || f.key !== stepKey()) return false;
+    return f.terminal || f.tries >= MARK_TRIES || Date.now() < f.until;
+  }
+
+  function markRefused(err: unknown, key: string) {
+    const terminal = isTerminal(err);
+    const tries = markFail?.key === key ? markFail.tries + 1 : 1;
+    const until = Date.now() + MARK_BACKOFF_MS * 2 ** (tries - 1);
+    markFail = { key, tries, terminal, until };
+    if (retryTimer) clearTimeout(retryTimer);
+    retryTimer = null;
+    if (!terminal && tries < MARK_TRIES)
+      retryTimer = setTimeout(() => {
+        retryTimer = null;
+        settle();
+      }, until - Date.now());
+  }
 
   /** True when the step may pass now; false while a mark is stored or after the server refused it. */
   function remember(marks: readonly Mark[], snap: Snapshot): boolean {
-    if (marking) return false;
+    if (marking || markBlocked()) return false;
     const before = made;
     const next = rememberMarks(made, marks, snap);
     made = next.made;
     if (!def || next.added.length === 0) return true;
     const lessonId = def.id;
     const at = state;
+    const key = stepKey();
+    const mine = run;
     marking = true;
     void Promise.all(next.added.map((m) => deps.onMade?.(lessonId, m))).then(
       () => {
+        if (mine !== run) return;
         marking = false;
+        markFail = null;
         if (def?.id === lessonId && state === at) {
           dispatch({ type: 'passed' });
           settle();
         }
       },
       (err) => {
+        if (mine !== run) return;
         marking = false;
         made = before;
+        markRefused(err, key);
         deps.onMarkFailed?.(lessonId, err);
       },
     );
@@ -231,6 +274,11 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
   }
 
   function reset() {
+    run++;
+    marking = false;
+    markFail = null;
+    if (retryTimer) clearTimeout(retryTimer);
+    retryTimer = null;
     clearTimers();
     unwatch();
     dispatch({ type: 'reset' });

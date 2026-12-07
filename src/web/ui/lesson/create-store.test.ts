@@ -253,11 +253,78 @@ describe('entity checks', () => {
     expect(failed).toHaveLength(1);
     expect(store.getSnapshot()?.phase).toBe('step');
     refuse = false;
-    await mutate();
-    await tick(130);
+    // The step tries again by itself after the wait.
+    await tick(1000);
     expect(made).toHaveLength(2);
     expect(store.getSnapshot()?.phase).toBe('passed');
     store.stop();
+  });
+
+  describe('a refused mark', () => {
+    const refusing = (status: number) => {
+      html(visible('make'));
+      const failed: unknown[] = [];
+      deps.onMade = async (_id, mark) => {
+        made.push(mark);
+        throw Object.assign(new Error('refused'), { status });
+      };
+      deps.onMarkFailed = (_id, err) => void failed.push(err);
+      const store = createLessonStore(deps);
+      store.start(def, { resume: { step: 2, chapter: 0, version: 2, context: null } });
+      rows = [{ id: 't1', name: 'Gym' }];
+      const mutate = () =>
+        qc
+          .getMutationCache()
+          .build(qc, { mutationFn: async () => 'ok' })
+          .execute(undefined);
+      return { store, failed, mutate };
+    };
+
+    it('a terminal refusal POSTs once, even across page changes and later looks', async () => {
+      const { store, failed, mutate } = refusing(422);
+      await mutate();
+      await tick(130);
+      go({ id: '/admin/passes', params: {} });
+      await tick(130);
+      go({ id: '/admin/templates', params: {} });
+      await mutate();
+      await tick(20_000);
+      expect(made).toHaveLength(1);
+      expect(failed).toHaveLength(1);
+      expect(store.getSnapshot()?.phase).toBe('step');
+      store.stop();
+    });
+
+    it('stops after 3 tries on transient errors, with a wait between them', async () => {
+      const { store, failed, mutate } = refusing(503);
+      await mutate();
+      await tick(130);
+      expect(made).toHaveLength(1);
+      // A page change inside the wait does not send again.
+      go({ id: '/admin/passes', params: {} });
+      go({ id: '/admin/templates', params: {} });
+      await tick(130);
+      expect(made).toHaveLength(1);
+      await tick(20_000);
+      expect(made).toHaveLength(3);
+      expect(failed).toHaveLength(3);
+      go({ id: '/admin/passes', params: {} });
+      await mutate();
+      await tick(20_000);
+      expect(made).toHaveLength(3);
+      store.stop();
+    });
+
+    it('a network error is retried, and a later success passes the step', async () => {
+      const { store, mutate } = refusing(0);
+      await mutate();
+      await tick(130);
+      deps.onMade = async (_id, mark) => void made.push(mark);
+      await tick(1000);
+      expect(made).toHaveLength(2);
+      expect(store.getSnapshot()?.phase).toBe('passed');
+      store.stop();
+    });
   });
 
   it('a kind with no adapter or no scope reads as no rows', () => {
