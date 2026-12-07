@@ -3,13 +3,16 @@ import type {
   ScanTagJob,
   TagJobAnyErrorCodeSchema,
 } from '../../../shared/contracts/nfc-tag-jobs.ts';
+import type { TagHoldFailureSchema } from '../../../shared/contracts/nfc-tag-writes.ts';
 import type { FailInfo } from '../machine/ports.ts';
 import type { ItemSession, TagJobApi } from './api.ts';
 
 export type ErrorCode = z.infer<typeof TagJobAnyErrorCodeSchema>;
 /** The device's own code: the server counted differently from the device after a `written`. */
 export const COUNT_MISMATCH = 'TAG_JOB_COUNT_MISMATCH';
-export type RunnerCode = ErrorCode | typeof COUNT_MISMATCH;
+/** A hold the shell refused (`tagHoldFailed`): a device-side check, not a job code. */
+export type HoldCode = z.infer<typeof TagHoldFailureSchema>;
+export type RunnerCode = ErrorCode | HoldCode | typeof COUNT_MISMATCH;
 
 export type Phase =
   | 'idle'
@@ -65,7 +68,9 @@ export const INITIAL: RunnerState = {
  */
 export type PerformResult =
   | { type: 'written'; tag?: string }
-  | { type: 'tagLost'; tag?: string; session?: ItemSession }
+  | { type: 'tagLost'; tag?: string; session?: ItemSession; responses?: string[] }
+  /** The shell would not act on the hold: not a lost tag. Ends as `failed`, "Couldn't check this write". */
+  | { type: 'refused'; code: HoldCode; tag?: string; session?: ItemSession }
   | { type: 'failed'; code: ErrorCode; tag?: string; session?: ItemSession; responses?: string[] }
   /** The person cancelled at the device mid-item. */
   | { type: 'cancelled'; tag?: string; session?: ItemSession; responses?: string[] }
@@ -115,6 +120,21 @@ const NO_RETRY = new Set<string>([
   'TAG_JOB_TAG_RETRIES',
   'TAG_ALREADY_ASSIGNED',
   'TAG_PASSWORD_LOCKED',
+  // A key job: the server's verdict on the tag or the device, the same on every try.
+  'TAG_NOT_BLANK',
+  'TAG_KNOWN',
+  'TAG_KEY_CAP_REACHED',
+  'TAG_KEY_LIVE_ONLY',
+  'TAG_DEVICE_CANNOT_KEY',
+  'TAG_KEYSET_REQUIRED',
+  'TAG_JOB_MISMATCH',
 ]);
+/** Refused for every tag on this device or job: "Next tag" would only fail again. */
+const NO_NEXT = new Set<string>([
+  'TAG_DEVICE_CANNOT_KEY',
+  'TAG_KEY_LIVE_ONLY',
+  'TAG_KEYSET_REQUIRED',
+]);
+export const isNoNext = (code: string | null) => code !== null && NO_NEXT.has(code);
 export const isJobOver = (code: string | null) => code !== null && JOB_OVER.has(code);
 export const isNoRetry = (code: string | null) => code !== null && NO_RETRY.has(code);
