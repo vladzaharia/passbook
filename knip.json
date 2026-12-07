@@ -44,6 +44,8 @@
     "src/web/ui/role-icon.tsx": ["files", "exports", "types"],
     "src/web/ui/lesson/{index,lesson-button,dock-store}.ts*": ["files", "exports", "types"],
     "src/web/scan/platform/help-alert.ts": ["files", "exports"],
+    "src/shared/screen-brightness.ts": ["files"],
+    "src/shared/copy/screen-brightness.ts": ["files"],
     "src/shared/**": ["exports", "types"],
     "src/web/scan/{boot/admin-scope,ui/scan-menu}.tsx": ["files", "exports", "types"],
     "src/web/scan/ui/{capsule,chips}.tsx": ["exports", "types"],

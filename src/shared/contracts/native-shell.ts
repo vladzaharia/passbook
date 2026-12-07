@@ -95,7 +95,9 @@ export const NativeShellOpSchema = z.discriminatedUnion('op', [
    * means 0. The reply is the generic `shellResult`; only `UNSUPPORTED` and a profile's
    * `NOT_PERMITTED` mean the page falls back to its overlay (`latchesOverlay`), after sending
    * `level: null`. The shell's rules are in `native-device-policy.ts`. A shell that lists no
-   * `brightness` feature never receives this op, and a shell that does not know the op ignores it.
+   * `brightness` feature never receives this op. A stray op reaches a locked old shell, which answers
+   * `NOT_PERMITTED`, or an unlocked one, which drops it (the page then times out). B1 gates the page
+   * overlay by device type and wires `acceptsShellResult` in the same change that advertises `brightness`.
    */
   z.strictObject({
     version: Version,

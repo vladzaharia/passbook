@@ -76,7 +76,8 @@ export const LOCKED_PROFILE_ALLOWED_OPS = [
  *    `brightness: 'page'` (customer, monitor, kiosk). Listed above for the locked profiles, but the
  *    list alone is not enough: scanner and operator have `ops: 'any'`, so the shell checks the
  *    capability on every op and every ramp tick and answers `NOT_PERMITTED` (`isOpAllowed` does the
- *    same here). The mirrors pin the per-type value in their drift tests.
+ *    same here). The per-type value is pinned by the TS test here; the iOS and Android mirrors derive it from `locks` and
+ *    pin it in their own drift tests when B2 and B3 land.
  * 2. Input is not trusted: a non-number, NaN, a non-integer `rampMs` or an unknown key answers
  *    `UNSUPPORTED`, never silence. A valid level clamps to `[0.05, 1]` and `rampMs` to `[0, 5000]`.
  * 3. Latest op wins: a new op cancels a running ramp and ramps from the current value, linear, in
@@ -93,9 +94,20 @@ export const LOCKED_PROFILE_ALLOWED_OPS = [
  *    it never refuses for being backgrounded. A transient state is never `UNSUPPORTED`.
  * 6. Only `UNSUPPORTED` (the device cannot, for example an external screen) and the profile's
  *    `NOT_PERMITTED` mean "use the overlay" (`latchesOverlay`).
- * 7. The page sends only on a change of the resolved target.
+ * 7. The page sends only on a change of the resolved target. The screen that owns brightness sends
+ *    `level: null` when it goes away: on unmount, on `pagehide`, on a `removed` or unpaired result, on
+ *    a type switch and before it shows any non-screen route (pairing, error, sign-in). A removed screen
+ *    at the sleep floor must not stay at 5% showing "Removed. Ask staff.". B0 applies no brightness
+ *    on the page; B1a implements this rule and is bound by it.
  * 8. Levels are the platform's own scale; Android maps the level through `level ** 2.2` so the two
- *    shells look alike.
+ *    shells look alike. Android sets only the window's `screenBrightness`, never `Settings.System`, so
+ *    a crash reverts it with the window.
+ * 9. The shell also restores, and cancels any ramp, whenever the profile that applies is `system` (a
+ *    release or unpair that lands after an op), on page start or reset, when the web content or
+ *    renderer process goes away, on resign-active or pause, and on scene disconnect or destroy.
+ *    Android changes only the window's `screenBrightness` (null is `BRIGHTNESS_OVERRIDE_NONE`).
+ * 10. A shell must not advertise the `brightness` feature until its `restoreBrightness` teardown step
+ *    is real (B2 iOS, B3 Android). In B0 both steps are no-ops and neither shell advertises it.
  * Keep-awake is not an op: it stays with the profile (`awake`).
  */
 

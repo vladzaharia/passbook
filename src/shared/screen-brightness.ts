@@ -18,6 +18,10 @@ import { addDays, localDate, zonedInstant } from './zoned.ts';
  *
  * Priority, highest first, is the order of `BRIGHTNESS_STATES`. Mode `auto` follows the table below,
  * mode `fixed` holds one level for every state but sleep, and mode `system` asks for nothing.
+ *
+ * The resolver never watches a clock for `idleAfterMin`: the caller applies it, passing `ready` before the
+ * window ends and `idle` after. It takes one settings object; layering (org, session, device) belongs to
+ * the unified-settings resolver, not here.
  */
 
 /**
@@ -218,4 +222,9 @@ export function latchesOverlay(result: { ok: boolean; code?: string } | null | u
  */
 export function acceptsShellResult(features: ReadonlySet<string>, pendingOp: string): boolean {
   return features.has('shell') || (pendingOp === 'brightness' && features.has('brightness'));
+}
+
+/** The window level Android sets: perceptual curve, never below the floor (0.05 ** 2.2 would switch the panel off). */
+export function androidWindowLevel(level: number): number {
+  return Math.max(BRIGHTNESS_MIN, level ** 2.2);
 }

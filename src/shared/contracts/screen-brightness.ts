@@ -8,6 +8,12 @@ import { z } from 'zod';
  * resolver is `shared/screen-brightness.ts`. Levels are percent here and fractions on the wire.
  */
 
+/** The one source of the validation messages; the Console copy reuses them. */
+export const BRIGHTNESS_ERRORS = {
+  idleAboveReady: 'Idle cannot be brighter than ready.',
+  sleepSameTime: 'Start and end need different times.',
+} as const;
+
 export const BRIGHTNESS_MODES = ['auto', 'fixed', 'system'] as const;
 export const BrightnessModeSchema = z.enum(BRIGHTNESS_MODES);
 export type BrightnessMode = z.infer<typeof BrightnessModeSchema>;
@@ -38,7 +44,7 @@ const sleepWindow = (write: boolean) =>
   object(write, { days: z.array(Day).min(1).max(7), from: HHMM, to: HHMM });
 export const SleepWindowSchema = sleepWindow(true).superRefine((window, ctx) => {
   if (window.from === window.to) {
-    ctx.addIssue({ code: 'custom', path: ['to'], message: 'Start and end need different times.' });
+    ctx.addIssue({ code: 'custom', path: ['to'], message: BRIGHTNESS_ERRORS.sleepSameTime });
   }
   if (new Set(window.days).size !== window.days.length) {
     ctx.addIssue({ code: 'custom', path: ['days'], message: 'Use each day once.' });
@@ -64,7 +70,7 @@ export const BrightnessSettingsSchema = brightnessOf(true).superRefine((value, c
     ctx.addIssue({
       code: 'custom',
       path: ['idle'],
-      message: 'Idle brightness cannot be higher than ready.',
+      message: BRIGHTNESS_ERRORS.idleAboveReady,
     });
   }
 });

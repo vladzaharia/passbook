@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { NativeShellOpSchema } from './contracts/native-shell.ts';
+import { BRIGHTNESS_MIN, NativeShellOpSchema } from './contracts/native-shell.ts';
 import type { BrightnessSettings } from './contracts/screen-brightness.ts';
 import { DEVICE_TYPES } from './scan-roles.ts';
 import {
+  androidWindowLevel,
   BRIGHTNESS_FLOOR,
   BRIGHTNESS_POWER_CAP,
   BRIGHTNESS_RAMP_MS,
@@ -290,5 +291,13 @@ describe('the op and its negotiation', () => {
     expect(brightnessNegotiated(['scanAck', 'brightness'], ['power', 'deviceMode'])).toBe(false);
     expect(brightnessNegotiated(['scanAck', 'brightness'], undefined)).toBe(false);
     expect(brightnessNegotiated(['scanAck'], ['brightness'])).toBe(false);
+  });
+});
+
+describe('androidWindowLevel', () => {
+  it('keeps the floor lit and the top at 1', () => {
+    expect(androidWindowLevel(BRIGHTNESS_MIN)).toBe(BRIGHTNESS_MIN);
+    expect(androidWindowLevel(1)).toBe(1);
+    expect(androidWindowLevel(0.5)).toBeCloseTo(0.5 ** 2.2, 6);
   });
 });
