@@ -14,6 +14,7 @@ export function capsuleOf({
   s,
   auto,
   direction,
+  keying = false,
   chips,
   onTitle,
 }: {
@@ -23,6 +24,8 @@ export function capsuleOf({
   s: ScanState;
   auto: boolean;
   direction: { value: ShownDirection; onCycle?: unknown } | null | undefined;
+  /** A key job is on screen: the capsule says so until it ends. */
+  keying?: boolean;
   chips: ReactNode;
   onTitle: () => void;
 }) {
@@ -34,7 +37,7 @@ export function capsuleOf({
     staff: session.staff?.name,
     mode: modeLabel(session),
     ...(direction && !direction.onCycle ? { direction: SCAN_COPY.direction[direction.value] } : {}),
-    state: capsuleStateOf(s.online, s.loop.s, s.started || auto),
+    state: keying ? 'keying' : capsuleStateOf(s.online, s.loop.s, s.started || auto),
     menu,
     onTitle,
     chips,

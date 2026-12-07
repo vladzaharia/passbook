@@ -45,5 +45,7 @@ export const keyErrorCopy = (code: string): string | null =>
 /** The overlay of a `key` job: `n` is the tag being keyed, `m` the job's count. */
 export const keyProgressLabel = (n: number, m: number): string => `Keying ${n} of ${m}`;
 export const KEY_HOLD_LABEL = 'Keep holding';
+/** Cancel pressed while a tag is held: this one finishes first. */
+export const KEY_ENDING_LABEL = 'Finishing this tag';
 /** After the script on a reader that does not re-deliver a tag still in the field (Android built-in, USB). */
 export const KEY_LIFT_LABEL = 'Lift and tap again';

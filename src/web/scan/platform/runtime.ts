@@ -29,6 +29,7 @@ import { draftPortOf } from './draft-port.ts';
 import { focusTarget } from './focus-target.ts';
 import { scanId } from './id.ts';
 import { initialRuntimeState } from './initial-runtime-state.ts';
+import { createKeyRuntime } from './key-runtime.ts';
 import { createLiveSealer } from './live-sealer.ts';
 import { openLocalStores } from './local-stores.ts';
 import { createNativeRuntime } from './native-runtime.ts';
@@ -267,6 +268,7 @@ export async function createRuntime(
     },
     webNfc,
     ...readers.view,
+    keying: createKeyRuntime(native, readers.view),
     onTagEnded(listener: (why: 'cancelled' | 'timeout') => void) {
       tagEnded.add(listener);
       return () => void tagEnded.delete(listener);

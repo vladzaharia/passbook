@@ -1,5 +1,5 @@
 import { CircleAlert, Hand, Loader2, Nfc } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import type { RunnerState } from '../runner-types.ts';
 import {
   KEY_ACTION_LABEL,
@@ -39,6 +39,12 @@ export function KeyOverlay({
   readBack?: ReadBackStep;
 }) {
   const view = keyView(state, readBack);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const alert = view?.tone === 'failed' || view?.tone === 'refused' || view?.tone === 'lost';
+  // An error hands the first action focus, so a keyboard or switch user lands on the way out.
+  useEffect(() => {
+    if (alert) actionsRef.current?.querySelector('button')?.focus();
+  }, [alert]);
   if (!view) return null;
   const press: Record<KeyAction, () => void> = {
     tryAgain: on.tryAgain,
@@ -47,23 +53,28 @@ export function KeyOverlay({
     done: on.dismiss,
   };
   return (
-    <section className="scan-key-overlay" data-tone={view.tone} data-testid="scan-key-overlay">
+    <section
+      className="scan-key-overlay"
+      data-tone={view.tone}
+      data-testid="scan-key-overlay"
+      role={alert ? 'alert' : 'status'}
+      aria-label={view.label}
+    >
       <div className="scan-key-head">
         <span className="scan-key-icon">{ICON[view.tone]}</span>
         <div>
-          <h1 className="scan-key-label" aria-live="polite">
-            {view.label}
-          </h1>
+          <p className="scan-key-label">{view.label}</p>
           {view.meta ? <p className="scan-key-meta">{view.meta}</p> : null}
         </div>
       </div>
       {view.actions.length ? (
-        <div className="scan-key-actions">
+        <div className="scan-key-actions" ref={actionsRef}>
           {view.actions.map((a, i) => (
             <button
               key={a}
               type="button"
               data-primary={i === 0 && a !== 'cancel' ? '' : undefined}
+              aria-label={KEY_ACTION_LABEL[a]}
               onClick={press[a]}
             >
               {KEY_ACTION_LABEL[a]}

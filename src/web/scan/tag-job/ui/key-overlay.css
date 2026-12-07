@@ -71,14 +71,3 @@
     animation: none;
   }
 }
-
-/* The key job owns the screen: no input bar, so the sheet sits flush at the bottom. */
-.scan-shell[data-surface="phone"]:has(.scan-key-overlay) .scan-card-layer[data-mode="result"] {
-  padding-block-end: 0;
-}
-.scan-shell:has(.scan-key-overlay) .scan-input-bar {
-  display: none;
-}
-.scan-key-overlay {
-  padding-block-end: calc(16px + env(safe-area-inset-bottom, 0px));
-}

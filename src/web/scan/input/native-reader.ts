@@ -69,6 +69,7 @@ export function connectNativeReader(
   /** The app named `scanSettle`: it plays no buzz of its own on `result`, so the page may send `haptic`. */
   let appSettles = false;
   let tagFormats = false;
+  let appFeatures: readonly string[] = [];
   let tagSeq = 0;
   let tagPending: string | null = null;
   const send = (message: object) => bridge.postMessage(JSON.stringify({ version, ...message }));
@@ -125,6 +126,7 @@ export function connectNativeReader(
         keys?.reset();
       }
       if (message.event === 'ready' || Array.isArray(message.features)) {
+        appFeatures = version >= 2 && Array.isArray(message.features) ? message.features : [];
         keys?.setFeatures(version >= 2 ? message.features : []);
         shell.setFeatures(version >= 2 ? message.features : []);
         readers?.setFeatures(version >= 2 ? message.features : []);
@@ -222,6 +224,8 @@ export function connectNativeReader(
     shell,
     /** External readers, when the page wired them. */
     readers,
+    /** The app's `features` from its last `ready` or `capabilities`. */
+    features: (): readonly string[] => appFeatures,
     keyBridge: (transport: 'builtin' | 'usb') => keys?.bridge(transport) ?? null,
     /** Sends a new hello, so a changed `advertiseReaders` answer reaches the app. */
     rehello: hello,

@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   KEY_COUNT_MISMATCH_COPY,
+  KEY_ENDING_LABEL,
   KEY_HOLD_EXPIRED_COPY,
   KEY_HOLD_LABEL,
   KEY_HOLD_REFUSED_COPY,
   KEY_HOLD_UID_MISMATCH_COPY,
   keyProgressLabel,
 } from '../../../../shared/copy/tag-job-errors.ts';
-import { keyStates } from '../../visual-key.tsx';
-import { COUNT_MISMATCH, INITIAL, type RunnerCode } from '../runner-types.ts';
+import { COUNT_MISMATCH, INITIAL } from '../runner-types.ts';
+import { at, failed, keyStates } from './key-fixtures.ts';
 import { deviceCodeLabel, keyView, needsLift } from './key-view.ts';
 
 const HOLDS = [
@@ -81,7 +82,40 @@ describe('key overlay labels', () => {
 
   it('every gallery state renders a view', () => {
     for (const s of Object.values(keyStates)) expect(keyView(s)?.label.length).toBeGreaterThan(5);
-    const code: RunnerCode = 'HOLD_EXPIRED';
-    expect(code).toBeTruthy();
+  });
+});
+
+describe('key overlay actions', () => {
+  const names = (v: ReturnType<typeof keyView>) => v?.actions;
+  it('offers no Try again when retry is off', () => {
+    expect(names(keyView(failed('HOLD_EXPIRED', { canRetry: false })))).not.toContain('tryAgain');
+    expect(names(keyView(failed('HOLD_EXPIRED')))).toContain('tryAgain');
+  });
+  it.each(['TAG_DEVICE_CANNOT_KEY', 'TAG_KEY_LIVE_ONLY', 'TAG_KEYSET_REQUIRED'] as const)(
+    'offers no Try another tag after %s',
+    (code) => {
+      expect(names(keyView(failed(code, { canNext: false })))).toEqual(['tryAgain', 'cancel']);
+    },
+  );
+  it('offers Try another tag after a job-level failure, but not after a device refusal', () => {
+    expect(names(keyView(failed('TAG_NOT_BLANK')))).toContain('nextTag');
+    for (const code of HOLDS) expect(names(keyView(failed(code)))).not.toContain('nextTag');
+  });
+  it('a lost tag keeps Try another tag when the runner allows it', () => {
+    expect(names(keyView(failed(null, { reason: 'moved' })))).toEqual([
+      'tryAgain',
+      'nextTag',
+      'cancel',
+    ]);
+  });
+  it('a cancel mid-write finishes the tag first, with no actions', () => {
+    expect(keyView(at({ phase: 'holding', ending: true }))).toMatchObject({
+      tone: 'hold',
+      label: KEY_ENDING_LABEL,
+      actions: [],
+    });
+  });
+  it('a cancelled job shows no card', () => {
+    expect(keyView(at({ phase: 'cancelled', endedBy: 'device' }))).toBeNull();
   });
 });
