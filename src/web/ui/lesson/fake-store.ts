@@ -69,6 +69,7 @@ export function createFakeLessonStore(initial: LessonView | null = SAMPLE_VIEW):
     keep: log('keep'),
     discard: log('discard'),
     startNext: log('startNext'),
+    end: log('end'),
   };
   return {
     subscribe: (l) => {

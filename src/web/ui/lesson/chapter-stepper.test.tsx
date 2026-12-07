@@ -33,4 +33,10 @@ describe('ChapterStepper', () => {
     );
     expect(screen.getByText('2 of 2 chapters done')).toBeTruthy();
   });
+
+  it('shows no marker row for a single running chapter', () => {
+    render(<ChapterStepper chapters={[{ id: 'a', title: 'One', state: 'current' }]} />);
+    expect(screen.queryByRole('list')).toBeNull();
+    expect(screen.getByText('Chapter 1 of 1')).toBeTruthy();
+  });
 });

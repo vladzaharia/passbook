@@ -15,6 +15,7 @@ export function setDock(next: DockState): void {
   if (
     next.active === state.active &&
     next.step?.n === state.step?.n &&
+    next.step?.of === state.step?.of &&
     next.step?.title === state.step?.title
   ) {
     return;

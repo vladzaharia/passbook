@@ -21,7 +21,8 @@ function useInProgress(): boolean {
     (r) => r.status !== 'done' && r.step > 0 && r.tourId !== tours.active,
   );
   const lesson = Object.values(tours.lessons).some(
-    (r) => r.status === 'started' && r.tourId !== tours.activeLesson,
+    (r) =>
+      r.status === 'started' && r.tourId !== tours.activeLesson && tours.canStartLesson(r.tourId),
   );
   return tour || lesson;
 }
