@@ -18675,6 +18675,19 @@
             ],
             "additionalProperties": false
           },
+          "marqueePreset": {
+            "type": "string",
+            "enum": [
+              "validator",
+              "split",
+              "greeting",
+              "receipt",
+              "frame",
+              "line",
+              "strip",
+              "desk"
+            ]
+          },
           "draftFailures": {
             "type": "integer",
             "minimum": 1,
@@ -250790,6 +250803,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -251342,6 +251356,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -251983,6 +251998,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -252514,6 +252530,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -253207,6 +253224,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -253864,6 +253882,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -254358,6 +254377,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -254861,6 +254881,7 @@
                             "key": "tier",
                             "source": "device"
                           },
+                          "marqueePreset": "validator",
                           "draftFailures": 1,
                           "surfaces": [
                             "phone"
@@ -255377,6 +255398,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -282348,6 +282370,19 @@
                         ],
                         "additionalProperties": false
                       },
+                      "marqueePreset": {
+                        "type": "string",
+                        "enum": [
+                          "validator",
+                          "split",
+                          "greeting",
+                          "receipt",
+                          "frame",
+                          "line",
+                          "strip",
+                          "desk"
+                        ]
+                      },
                       "draftFailures": {
                         "type": "integer",
                         "minimum": 1,
@@ -282771,6 +282806,7 @@
                         "key": "tier",
                         "source": "device"
                       },
+                      "marqueePreset": "validator",
                       "draftFailures": 1,
                       "surfaces": [
                         "phone"
@@ -288761,6 +288797,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -289477,6 +289514,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -289806,6 +289844,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -290122,6 +290161,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -290465,6 +290505,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -290736,6 +290777,7 @@
                       "key": "tier",
                       "source": "device"
                     },
+                    "marqueePreset": "validator",
                     "draftFailures": 1,
                     "surfaces": [
                       "phone"
@@ -291035,6 +291077,7 @@
                       "key": "tier",
                       "source": "device"
                     },
+                    "marqueePreset": "validator",
                     "draftFailures": 1,
                     "surfaces": [
                       "phone"
@@ -291475,6 +291518,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -291781,6 +291825,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -292275,6 +292320,7 @@
                       "key": "tier",
                       "source": "device"
                     },
+                    "marqueePreset": "validator",
                     "draftFailures": 1,
                     "surfaces": [
                       "phone"
