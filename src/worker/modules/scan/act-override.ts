@@ -229,6 +229,7 @@ export function commitsExit(actor: ScanActor, found: Found, req: PickReq): boole
 
 export const approvalStop = (found: Found): Stop => ({
   stop: true,
+  source: 'gate',
   kind: 'heads_up',
   reason: 'needs_approval',
   pass: found.pass,

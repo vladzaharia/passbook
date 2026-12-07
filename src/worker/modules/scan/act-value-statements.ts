@@ -9,6 +9,7 @@ import type { ActRequest } from './act-claim.ts';
 import { ledgerAuthoritySnapshot } from './act-result-authority.ts';
 import type { ScanActor } from './actor.ts';
 import { type LedgerFacts, ledgerRow } from './ledger.ts';
+import { refusalOverridableOf } from './refusal-override.ts';
 import type * as gates from './repo-gates.ts';
 import { holderPart } from './repo-scan-checks.ts';
 import * as snapshots from './repo-scan-effect.ts';
@@ -131,6 +132,7 @@ export async function addValueStatements(
     claimAt,
     outcome,
     reason,
+    ...(outcome === 'heads_up' ? { refusalOverridable: refusalOverridableOf('gate', lost) } : {}),
     passId: found.pass.id,
     templateId: found.pass.templateId,
     actionId: action.id,

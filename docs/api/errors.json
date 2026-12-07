@@ -5126,6 +5126,15 @@
       ]
     },
     {
+      "code": "KIOSK_REFUSAL_NOT_OVERRIDABLE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
       "code": "KIOSK_SETTINGS_INVALID",
       "statuses": [
         422

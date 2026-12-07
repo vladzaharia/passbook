@@ -22803,6 +22803,7 @@ type ScanOutcome struct {
 	Flags               []string            `json:"flags"`
 	Channel             *string             `json:"channel,omitempty"`
 	Overridable         bool                `json:"overridable"`
+	RefusalOverridable  *bool               `json:"refusalOverridable,omitempty"`
 	ExitAllowed         *bool               `json:"exitAllowed,omitempty"`
 	Approvals           bool                `json:"approvals"`
 	RequestHash         *string             `json:"requestHash,omitempty"`

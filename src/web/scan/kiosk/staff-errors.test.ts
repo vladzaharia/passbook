@@ -15,6 +15,7 @@ describe('staff error copy', () => {
       'KIOSK_NETWORK',
       'KIOSK_NOT_ALLOWED',
       'KIOSK_NO_REFUSAL',
+      'KIOSK_REFUSAL_NOT_OVERRIDABLE',
       'PIN_INVALID',
     ];
     const lines = codes.map(staffErrorText);

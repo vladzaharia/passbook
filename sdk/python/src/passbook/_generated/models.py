@@ -22893,6 +22893,7 @@ class ScanOutcome(_Model):
     flags: _List[str]
     channel: _Literal["mobile", "apple", "google", "samsung", "paper", "nfc", None] | str = None
     overridable: bool
+    refusalOverridable: bool | None = None
     exitAllowed: bool | None = None
     approvals: bool
     requestHash: str | None = None
