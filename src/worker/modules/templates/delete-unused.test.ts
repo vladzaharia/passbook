@@ -15,7 +15,8 @@ import { createSessionStore } from '../auth/sessions.ts';
 import { kitBuilder } from '../rehearsal/kit/template.ts';
 import { type BlueprintKit, blueprintKit } from './blueprint-test-fixtures.ts';
 import { deleteTemplateIfUnused } from './delete-unused.ts';
-import { authorizeTemplateMutation } from './mutations.ts';
+import { authorizeTemplateMutation, storageOrg } from './mutations.ts';
+import { r2Prefix } from './registry.ts';
 import { getTemplate } from './repo.ts';
 import { deleteUploadedTemplate, softDeleteUploadedTemplate } from './repo-mutations.ts';
 import { noLiveUse, noReferences } from './repo-unused.ts';
@@ -187,14 +188,80 @@ describe('deleteTemplateIfUnused', () => {
     expect(await status(made.id)).toBe('active');
   });
 
-  it('ignores a reference that belongs to another org', async () => {
+  it('refuses a hard delete while another org holds a join link to it', async () => {
     const { org, auth } = await setup();
     const other = await makeOrg(f());
     const t = await template(org.id);
     await joinLink(other.id, t.id);
-    expect(await deleteTemplateIfUnused(ctx(), auth, org.id, t.id)).toMatchObject({
-      deleted: true,
+    expect(await deleteTemplateIfUnused(ctx(), auth, org.id, t.id)).toEqual({
+      deleted: false,
+      reason: 'referenced',
     });
+    expect(await status(t.id)).toBe('active');
+  });
+
+  it('reports revoked authority with its own reason', async () => {
+    const { org, auth } = await setup();
+    const t = await template(org.id);
+    const revoking = {
+      ...k.env,
+      DB: new Proxy(k.env.DB, {
+        get(target, prop) {
+          if (prop === 'batch')
+            return async (...a: Parameters<D1Database['batch']>) => {
+              await run(k.env.DB, 'UPDATE org_memberships SET revoked_at = ? WHERE org_id = ?', [
+                k.clock.now(),
+                org.id,
+              ]);
+              return target.batch(...a);
+            };
+          const v = Reflect.get(target, prop);
+          return typeof v === 'function' ? v.bind(target) : v;
+        },
+      }),
+    } as typeof k.env;
+    expect(
+      await deleteTemplateIfUnused(
+        createServiceContext(revoking, { clock: k.clock }),
+        auth,
+        org.id,
+        t.id,
+      ),
+    ).toEqual({ deleted: false, reason: 'authority_revoked' });
+    expect(await status(t.id)).toBe('active');
+  });
+
+  it('still removes the R2 assets when the audit write fails', async () => {
+    const { org, auth } = await setup();
+    const t = await template(org.id);
+    const row = await getTemplate(k.env.DB, t.id);
+    if (!row) throw new Error('No row.');
+    const key = `${r2Prefix(await storageOrg(ctx(), row), t.id)}asset.bin`;
+    await k.env.BUCKET.put(key, 'x');
+    const failing = {
+      ...k.env,
+      DB: new Proxy(k.env.DB, {
+        get(target, prop) {
+          if (prop === 'prepare')
+            return (sql: string) => {
+              if (sql.includes('audit_log')) throw new Error('audit down');
+              return target.prepare(sql);
+            };
+          const v = Reflect.get(target, prop);
+          return typeof v === 'function' ? v.bind(target) : v;
+        },
+      }),
+    } as typeof k.env;
+    expect(
+      await deleteTemplateIfUnused(
+        createServiceContext(failing, { clock: k.clock }),
+        auth,
+        org.id,
+        t.id,
+      ),
+    ).toEqual({ deleted: true, removal: 'hard' });
+    expect(await k.env.BUCKET.get(key)).toBeNull();
+    expect(await audited(t.id)).toBe(0);
   });
 
   it('marks a released template deleted, keeps its history, and is idempotent', async () => {

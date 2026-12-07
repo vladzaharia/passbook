@@ -1,7 +1,13 @@
 import type { Check } from '../../platform/authority-checks.ts';
 import { first } from '../../platform/db.ts';
 
-export type UnusedReason = 'passes' | 'forks' | 'scanning' | 'tag_types' | 'referenced';
+export type UnusedReason =
+  | 'passes'
+  | 'forks'
+  | 'scanning'
+  | 'tag_types'
+  | 'referenced'
+  | 'authority_revoked';
 
 type Exists = (id: () => string, org: () => string) => string;
 
@@ -49,13 +55,21 @@ const GROUPS: { reason: UnusedReason; exists: Exists[] }[] = [
   },
 ];
 
-/** Nothing outside the template's own rows points at it; the batch fails when something does by then. */
+/**
+ * Nothing outside the template's own rows points at it; the batch fails when something does by then.
+ * A join link cascades and a connection is nulled by the delete, so those two are checked in every org.
+ */
 export const noReferences = (orgId: string, templateId: string): Check => ({
   reason: 'lineage',
   ok: (b) => {
     const id = () => b.bind(templateId);
     const org = () => b.bind(orgId);
-    return `NOT (${GROUPS.flatMap((g) => g.exists.map((e) => e(id, org))).join(' OR ')})`;
+    const scoped = GROUPS.flatMap((g) => g.exists.map((e) => e(id, org)));
+    const anyOrg = [
+      rowWith('join_links', 'template_id', false),
+      rowWith('connections', 'default_template_id', false),
+    ].map((e) => e(id, org));
+    return `NOT (${[...scoped, ...anyOrg].join(' OR ')})`;
   },
 });
 

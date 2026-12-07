@@ -77,24 +77,34 @@ export async function deleteTemplateIfUnused(
     if (!after) return { deleted: true, removal: 'hard' };
     if (after.status === 'deleted') return { deleted: true, removal: 'soft' };
     if (await hasLiveUse(db, templateId)) throw LIVE();
+    try {
+      await authorizeTemplateMutation(ctx, auth, after, 'templates:publish');
+    } catch (error) {
+      if (!(error instanceof ForbiddenError || error instanceof NotFoundError)) throw error;
+      return { deleted: false, reason: 'authority_revoked' };
+    }
     return {
       deleted: false,
       reason: (await firstReference(db, orgId, templateId)) ?? 'referenced',
     };
   }
   clearTemplateCache(ctx.env, templateId);
-  try {
-    await audit(ctx, auth, row, 'template.delete', { slug: row.slug });
-    if (!soft) await deletePrefix(ctx, prefix, authority);
-    await purgeWalletArt(ctx, { templateId });
-  } catch (error) {
-    // The delete has committed; a failed audit or purge must not report it as failed.
-    ctx.log.error('templates.delete_cleanup_failed', {
-      orgId,
-      templateId,
-      code: 'TEMPLATE_DELETE_CLEANUP_FAILED',
-      error,
-    });
-  }
+  // The delete has committed; a failed step must not report it as failed or skip the others.
+  const cleanup = async (step: string, work: () => Promise<unknown>) => {
+    try {
+      await work();
+    } catch (error) {
+      ctx.log.error('templates.delete_cleanup_failed', {
+        orgId,
+        templateId,
+        step,
+        code: 'TEMPLATE_DELETE_CLEANUP_FAILED',
+        error,
+      });
+    }
+  };
+  await cleanup('audit', () => audit(ctx, auth, row, 'template.delete', { slug: row.slug }));
+  if (!soft) await cleanup('r2', () => deletePrefix(ctx, prefix, authority));
+  await cleanup('wallet_art', () => purgeWalletArt(ctx, { templateId }));
   return { deleted: true, removal: soft ? 'soft' : 'hard' };
 }
