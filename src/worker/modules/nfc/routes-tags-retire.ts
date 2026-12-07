@@ -25,7 +25,8 @@ export function registerTagRetireRoutes(router: OpenAPIHono<AppBindings>): void 
       method: 'post',
       path: '/tags/retire',
       summary: 'Retire tags in bulk',
-      auth: { scope: 'nfc:keys', capability: 'scanning:manage' },
+      // The route proves the key scope; a session's `scanning:manage` is proved below.
+      auth: { scope: 'nfc:keys' },
       query: TagListQuerySchema.pick({ orgId: true }),
       body: RetireTagsSchema,
       response: RetiredTagsSchema,
