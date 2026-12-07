@@ -23,6 +23,7 @@ export function TemplateChoices({
 }) {
   return (
     <fieldset
+      data-tour="msg-templates"
       className="flex min-w-0 flex-col gap-1"
       aria-describedby={error ? 'tpl-error' : undefined}
     >

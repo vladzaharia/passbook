@@ -277,12 +277,14 @@ export function FieldsTab({
         label={changes.length === 1 ? '1 change' : `${changes.length} changes`}
         extra={
           locked ? null : (
-            <CheckboxField
-              label="Notify"
-              checked={notify}
-              disabled={!dirty || saving}
-              onCheckedChange={(c) => setNotify(c === true)}
-            />
+            <span data-tour="pass-notify">
+              <CheckboxField
+                label="Notify"
+                checked={notify}
+                disabled={!dirty || saving}
+                onCheckedChange={(c) => setNotify(c === true)}
+              />
+            </span>
           )
         }
         formId={formId}

@@ -256,6 +256,7 @@ function ComposerForm({
           </Card>
           <div className="flex flex-wrap items-center gap-2">
             <Button
+              data-tour="msg-send"
               type="submit"
               loading={pending && !ask}
               disabled={!canDraft}
