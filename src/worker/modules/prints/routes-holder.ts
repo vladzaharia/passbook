@@ -10,6 +10,7 @@ import { renderNotFoundPage } from '../../ssr/pass-page.tsx';
 import { PRINT_HEADERS, renderPrintPage } from '../../ssr/print-page.tsx';
 import { orgBrandOf } from '../orgs/brand.ts';
 import { svc } from '../passes/http.ts';
+import { assertPresentable } from '../public/presentable.ts';
 import { passForToken } from '../public/service.ts';
 import { printPageModel } from './page.ts';
 import { printPageScene } from './page-scene.ts';
@@ -51,6 +52,7 @@ holderPrintRoutes.get('/:token/print', async (c) => {
   const token = c.req.param('token') ?? '';
   try {
     const pass = await passForToken(ctx, token);
+    await assertPresentable(ctx, pass);
     const brand = await orgBrandOf(ctx, pass.orgId, pass.brandId);
     const model = await printPageModel(ctx, pass, 'holder', brand, true);
     const html = renderPrintPage({
@@ -104,6 +106,7 @@ holderPrintRoutes.post('/:token/print/void', async (c) => {
 holderPrintRoutes.get('/:token/print/pdf', async (c) => {
   const ctx = svc(c);
   const pass = await passForToken(ctx, c.req.param('token') ?? '');
+  await assertPresentable(ctx, pass);
   await assertHolderMayPrint(ctx, pass);
   const parsed = PrintPdfQuerySchema.safeParse(c.req.query());
   if (!parsed.success) throw new RequestInvalid(parsed.error);
