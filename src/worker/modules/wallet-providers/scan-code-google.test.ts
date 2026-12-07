@@ -23,10 +23,7 @@ afterEach(() => {
 
 async function googleFixture(state: (typeof AT_REST_STATES)[number]) {
   routeFetchToMock();
-  const source = await codeSource(
-    () => setAtRest({ column: state.column, redact: state.redact }),
-    (await testEnv()).DB,
-  );
+  const source = await codeSource(() => setAtRest({ redact: state.redact }), (await testEnv()).DB);
   const f = await setupWalletOfferKit({
     google: 'configured',
     samsung: 'absent',
@@ -57,9 +54,21 @@ describe.each(AT_REST_STATES)('Google wallet object, $name', (state) => {
 
 describe('Google wallet object without the sealed code', () => {
   it('sends no object request and answers unavailable', async () => {
-    const f = await googleFixture({ name: 'both on', column: true, redact: true });
+    const f = await googleFixture({ name: 'redact on', redact: true });
     const token = await tokenOf(f);
     await codeToolsOf(f.kit).setColumn(f.pass.id, null);
+    mock.reset();
+    await expect(issueWalletOffer(f.kit.ctx, token, 'google')).rejects.toMatchObject({
+      code: 'SCAN_CODE_SEAL_MISSING',
+    });
+    expect(mock.requests.filter((r) => /object/i.test(r.path))).toHaveLength(0);
+    expect(JSON.stringify(mock.requests)).not.toContain(SCAN_CODE_SENTINEL);
+  });
+
+  it('sends no object request when the seal row is gone and the column holds the digest', async () => {
+    const f = await googleFixture({ name: 'redact on', redact: true });
+    const token = await tokenOf(f);
+    await codeToolsOf(f.kit).dropSeal(f.pass.id);
     mock.reset();
     await expect(issueWalletOffer(f.kit.ctx, token, 'google')).rejects.toMatchObject({
       code: 'SCAN_CODE_SEAL_MISSING',

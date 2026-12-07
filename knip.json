@@ -10,9 +10,11 @@
     "src/web/ui/operation/{index,story-main,story-jobs-main}.ts*",
     "src/web/ui/brand-mark-story-main.tsx",
     "src/web/ui/webhook-setup/{index,story-main}.ts*",
+    "src/web/ui/settings/{index,story-main}.ts*",
     "tools/dev/operation-story/vite.config.ts",
     "tools/dev/brand-marks-story/vite.config.ts",
     "tools/dev/webhook-setup-story/vite.config.ts",
+    "tools/dev/settings-kit-story/vite.config.ts",
     "tools/*.ts",
     "tools/lib/render-print-engine.ts",
     "tools/dev/visual-sweep.ts",
@@ -42,7 +44,10 @@
     "src/web/scan/sound/player.ts": ["exports"],
     "src/shared/tours/types.ts": ["files", "types"],
     "src/web/ui/role-icon.tsx": ["files", "exports", "types"],
+    "src/web/ui/lesson/{index,lesson-button,dock-store}.ts*": ["files", "exports", "types"],
     "src/web/scan/platform/help-alert.ts": ["files", "exports"],
+    "src/shared/screen-brightness.ts": ["files"],
+    "src/shared/copy/screen-brightness.ts": ["files"],
     "src/shared/**": ["exports", "types"],
     "src/web/scan/{boot/admin-scope,ui/scan-menu}.tsx": ["files", "exports", "types"],
     "src/web/scan/ui/{capsule,chips}.tsx": ["exports", "types"],
@@ -57,16 +62,10 @@
     "src/web/admin/passes/schema-form/index.ts": ["types"],
     "src/web/billing/sleeve/index.ts": ["files", "exports", "types"],
     "src/web/billing/inclusions/item.ts": ["exports", "types"],
-    "src/web/ui/lesson/{panel.tsx,fake-store.ts,store.ts}": ["files", "exports", "types"],
-    "src/web/ui/lesson/{adapter,create-store,evaluate,lesson-view,machine,observe,probes,progress,progress-writes,route-guard,store-support}.ts": [
-      "files",
-      "exports",
-      "types"
-    ],
-    "src/web/ui/lesson/entities/*.ts": ["files", "exports", "types"],
+    "src/web/ui/lesson/fake-store.ts": ["files", "exports", "types"],
     "src/web/ui/tour/tour-chip.tsx": ["files"],
     "src/generated/tour-index.ts": ["types"],
     "src/generated/tour-loaders.ts": ["exports"],
-    "src/generated/{lesson-paths,lesson-adapters,rehearsal-kit}.ts": ["files", "exports", "types"]
+    "src/generated/rehearsal-kit.ts": ["files", "exports", "types"]
   }
 }

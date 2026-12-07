@@ -1,4 +1,10 @@
-import { createFileRoute, Outlet, stripSearchParams, useRouterState } from '@tanstack/react-router';
+import {
+  createFileRoute,
+  Navigate,
+  Outlet,
+  stripSearchParams,
+  useRouterState,
+} from '@tanstack/react-router';
 import { useEffect, useRef } from 'react';
 import { canAccessOrgSection } from '../../../../lib/guards.ts';
 import { firstAllowedPath, sectionLabel } from '../../../../lib/nav.ts';
@@ -71,6 +77,8 @@ function OrgScopeGate() {
   }
   if (!allowed) {
     const to = firstAllowedPath({ kind: 'org', orgId }, isAdmin, membership);
+    // An overview this role cannot read opens the first page it can.
+    if (rest === '' && to) return <Navigate to={to} replace />;
     return (
       <ScopedDeniedPage
         orgName={membership.orgName}

@@ -1,6 +1,6 @@
 import type { Admits } from '../../../shared/contracts/scanners.ts';
 import {
-  ScanningSessionSettingsSchema,
+  ScanningSessionSettingsReadSchema,
   SessionHoursSchema,
 } from '../../../shared/contracts/scanning-sessions.ts';
 import { classifyD1Error } from '../../platform/db.ts';
@@ -8,7 +8,7 @@ import { NotFoundError, ValidationError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
-import { newScanCode } from '../passes/scan-code.ts';
+import { absentScanCode } from '../passes/scan-code-seal.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import { admitsJson } from './admits.ts';
 import { undoWindowMinutes } from './outcome.ts';
@@ -56,7 +56,7 @@ export async function mirrorInputs(
   released: string[],
 ) {
   const settings = mirrorSettings(live.settings);
-  const parsedSettings = ScanningSessionSettingsSchema.partial().safeParse(settings.value);
+  const parsedSettings = ScanningSessionSettingsReadSchema.partial().safeParse(settings.value);
   const parsedHours =
     live.hours === null ? null : SessionHoursSchema.safeParse(parseJson(live.hours));
   if (!parsedSettings.success || (parsedHours && !parsedHours.success)) throw unreadable();
@@ -170,7 +170,7 @@ export async function ensureMirror(
     org_id: live.org_id,
     test_session_id: testSessionId,
     template_id: null,
-    not_found_code: newScanCode(ctx),
+    not_found_code: absentScanCode(ctx),
     code_salt: ctx.ids.token(),
     edition,
     synced_at: now,

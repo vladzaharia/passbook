@@ -109,6 +109,8 @@ export async function presentationForPass(ctx: ServiceContext, pass: Pass) {
   }
   const orgName = await holderOrgName(ctx.env.DB, pass.orgId, org?.name, pass.brandId);
   const rolling = (await isRollingPass(ctx.env.DB, [pass.id])).has(pass.id);
+  // A pass that changed since the capture answers as gone before its code is revealed.
+  await assertPassSnapshot(ctx, snapshot);
   const code = await scanCodeOf(ctx, pass);
   const shown = json ? await holderViewJson(ctx, pass, json, rolling, code) : null;
   // A rolling pass never falls back to the static scan code (D11).

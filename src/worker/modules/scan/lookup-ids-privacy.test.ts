@@ -4,7 +4,7 @@ import { makePass, withoutAuthTokenGuards } from '../../../../test/helpers/index
 import { withoutTrigger } from '../../../../test/helpers/triggers.ts';
 import { run } from '../../platform/db.ts';
 import { putMemberPhoto } from '../passes/member-photo.ts';
-import { atRest, scanCodeDigest } from '../passes/scan-code-at-rest.ts';
+import { scanCodeDigest } from '../passes/scan-code-at-rest.ts';
 import { makePng } from '../templates/package/fixtures.ts';
 import {
   cloneLookupPasses,
@@ -123,7 +123,7 @@ describe('lookup privacy', () => {
 
   it('does not disclose credentials or contact through a template name, but shows one that merely repeats a restricted value', async () => {
     const code = 'A'.repeat(26);
-    const stored = atRest.column ? await scanCodeDigest(code) : code;
+    const stored = await scanCodeDigest(code);
     const cases = [
       { name: 'Hidden Desk Identity', shown: true },
       { name: 'person@example.test' },

@@ -12,7 +12,7 @@ import type { Approver } from '../result/approval-parts.tsx';
 import { ApprovalTray } from '../result/approval-tray.tsx';
 import { OverrideTrays } from '../result/override-trays.tsx';
 import type { BadgeOverride } from '../result/use-badge-override.ts';
-import { DockButton } from './dock.tsx';
+import { ActionButton } from './action-button.tsx';
 
 export interface DockApproval {
   managers: Approver[];
@@ -96,7 +96,7 @@ function HeldApproval({
     <>
       {badge?.view === 'refused' ? <BadgeNote line={badge.line} /> : null}
       {leads ? (
-        <DockButton
+        <ActionButton
           primary
           variant="filled"
           autoFocus
@@ -107,33 +107,35 @@ function HeldApproval({
         >
           <ScanLine aria-hidden size={20} />
           {SCAN_BADGE_COPY.useBadge}
-        </DockButton>
+        </ActionButton>
       ) : null}
       {nobody ? (
         <p className="scan-dock-line">{SCAN_COPY.actions.askAdmin}</p>
       ) : (
-        <DockButton
+        <ActionButton
           primary={!leads}
           variant={leads ? 'gray' : 'filled'}
           autoFocus={!leads}
           aria-haspopup="dialog"
+          {...(leads ? { 'data-testid': 'dock-pin' } : {})}
           onClick={() => setOpen(true)}
         >
           {badge ? <KeyRound aria-hidden size={20} /> : <RectangleEllipsis aria-hidden size={20} />}
           {pinLabel}
-        </DockButton>
+        </ActionButton>
       )}
       {approval.help && outcome.approvals ? (
         <AskHelp help={approval.help} onPin={() => setOpen(true)} badges={Boolean(badge)} />
       ) : null}
-      <DockButton
+      <ActionButton
         primary={nobody && !leads}
         variant={nobody && !leads ? 'filled' : 'gray'}
         shape={nobody && !leads ? undefined : 'fixed'}
+        {...(nobody && !leads ? {} : { 'data-testid': 'dock-done' })}
         onClick={() => dispatch({ type: 'dismiss' })}
       >
         {SCAN_HANDHELD_COPY.sheet.done}
-      </DockButton>
+      </ActionButton>
       {open && !nobody ? (
         <ApprovalTray
           action={outcome.action?.label}

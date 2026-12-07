@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
-import { Callout } from '../../../ui/callout.tsx';
 import type { ScanApi } from '../../api/scan-api.ts';
 import type { MachineEvent } from '../../machine/access-events.ts';
 import type { ScanBuddyView } from '../../machine/present.ts';
@@ -36,6 +35,7 @@ import { useAbandon, useResolved } from './use-resolved.ts';
 import { useRunAct } from './use-run-act.ts';
 import './record.css';
 import './record-band.css';
+import { ScanErrorCard } from '../../ui/scan-error-card.tsx';
 import './record-body.css';
 import './record-touch.css';
 import './record-keys.css';
@@ -187,7 +187,6 @@ function RecordView({
           onNoteAdded: () => setNoteTick((n) => n + 1),
         }
       : null;
-  const held = band && o.kind !== 'ok' ? [band.title, band.sub].filter(Boolean).join(' · ') : null;
   return (
     <div className="op-rec-wrap">
       <RecordBuddy view={scan ? ctx.buddy : null} id={passId ?? o.scanId ?? ''} />
@@ -230,13 +229,7 @@ function RecordView({
           person={person}
         />
         {desk ? (
-          <PinDialog
-            open={asking}
-            onOpenChange={setPin}
-            desk={desk}
-            name={who?.name ?? ''}
-            held={held}
-          />
+          <PinDialog open={asking} onOpenChange={setPin} desk={desk} name={who?.name ?? ''} />
         ) : null}
       </article>
     </div>
@@ -266,7 +259,7 @@ export function RecordPass({
   ctx: RecordContext;
   record: Extract<RecordRef, { kind: 'pass' }>;
 }) {
-  const { outcome, failed } = useResolved(ctx.api, record.passId, 0);
+  const { outcome, failed, retry } = useResolved(ctx.api, record.passId, 0);
   // The heading exists once the pass has loaded; focus waiting on the pane goes there.
   const loaded = outcome !== null;
   // biome-ignore lint/correctness/useExhaustiveDependencies: once per read
@@ -280,12 +273,7 @@ export function RecordPass({
   if (failed)
     return (
       <article className="op-rec" data-testid="op-record">
-        <div className="op-rec-fail">
-          <h2 data-operator-heading tabIndex={-1}>
-            {R.unavailable}
-          </h2>
-          <Callout tone="danger">{R.failed}</Callout>
-        </div>
+        <ScanErrorCard slug="back-soon" onRetry={retry} />
       </article>
     );
   if (!outcome)

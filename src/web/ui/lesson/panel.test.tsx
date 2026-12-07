@@ -72,6 +72,15 @@ describe('LessonPanel', () => {
     expect(screen.getByText('Paused')).toBeInTheDocument();
   });
 
+  it('draws the 16 px labelled Rehearsal badge in the docked header', () => {
+    viewport(1440);
+    render(<LessonPanel store={createFakeLessonStore()} />);
+    const mark = screen.getByRole('img', { name: 'Rehearsal' });
+    expect(mark).toHaveAttribute('data-brand-shape', 'mark');
+    expect(mark.closest('h2')).toBeNull();
+    expect((mark as HTMLElement).style.getPropertyValue('--pb-size')).toBe('16px');
+  });
+
   it('shows the hint under Hide hint and Next on a read-only step', async () => {
     viewport(1440);
     const store = createFakeLessonStore();
@@ -115,6 +124,14 @@ describe('LessonPanel', () => {
     await user.click(screen.getByRole('button', { name: 'Discard' }));
     await user.click(screen.getByRole('button', { name: 'Next: Issue a pass' }));
     expect(store.calls).toEqual(['back', 'nextChapter', 'keep', 'discard', 'startNext']);
+  });
+
+  it('ends the lesson from the step footer', async () => {
+    viewport(1440);
+    const store = createFakeLessonStore();
+    render(<LessonPanel store={store} />);
+    await userEvent.setup().click(screen.getByRole('button', { name: 'End lesson' }));
+    expect(store.calls).toContain('end');
   });
 
   it('is a bottom sheet under 1024 and keeps the page clear of it', () => {

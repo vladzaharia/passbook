@@ -7,7 +7,7 @@ import { denyAllStores } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { first, run } from '../../platform/db.ts';
 import { createSessionStore, hashSessionCookie } from '../auth/sessions.ts';
-import type { Pass } from '../passes/repo-map.ts';
+import type { IssuedPass } from '../passes/repo-map.ts';
 import { eventExpectedCountSql, expectedCount, todayStmt } from './repo-counts.ts';
 import { eventTotalsStmt } from './repo-event-attendance.ts';
 import {
@@ -46,7 +46,7 @@ function post(headers: Record<string, string>, path: string, body: unknown) {
 }
 
 async function record(
-  pass: Pass,
+  pass: IssuedPass,
   headers: Record<string, string>,
   eventId: string,
   idempotencyKey = key(),
@@ -248,7 +248,7 @@ describe('scanner count scope and historical arrivals', () => {
     const session = await makeSession(kit.fx, { userId: user.id, roles: ['admin', 'user'] });
     const template = await kit.scanTemplate('Historical event counts', { actions: [CHECK_IN] });
     const event = await kit.event({ templateIds: [template] });
-    const passes: Pass[] = [];
+    const passes: IssuedPass[] = [];
     for (let i = 0; i < 6; i++) {
       const pass = await kit.scanPass(template);
       passes.push(pass);

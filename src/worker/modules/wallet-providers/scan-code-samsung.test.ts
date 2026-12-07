@@ -14,10 +14,7 @@ beforeAll(() => {
 afterEach(() => setAtRest());
 
 async function samsung(state: (typeof AT_REST_STATES)[number]) {
-  const source = await codeSource(
-    () => setAtRest({ column: state.column, redact: state.redact }),
-    (await testEnv()).DB,
-  );
+  const source = await codeSource(() => setAtRest({ redact: state.redact }), (await testEnv()).DB);
   return setupSamsungCallbacks({ source: { ...source, barcode: 'none' } as never });
 }
 
@@ -38,8 +35,18 @@ describe.each(AT_REST_STATES)('Samsung card data, $name', (state) => {
 
 describe('Samsung card data without the sealed code', () => {
   it('answers unavailable and sends no card', async () => {
-    const t = await samsung({ name: 'both on', column: true, redact: true });
+    const t = await samsung({ name: 'redact on', redact: true });
     await codeToolsOf(t.kit).setColumn(t.pass.id, null);
+    const response = await t.call({ token: await t.token() });
+    const body = await response.text();
+    expect(response.status).toBe(503);
+    expect(body).not.toContain('cdata');
+    expect(body).not.toContain(SCAN_CODE_SENTINEL);
+  });
+
+  it('answers unavailable when the seal row is gone and the column holds the digest', async () => {
+    const t = await samsung({ name: 'redact on', redact: true });
+    await codeToolsOf(t.kit).dropSeal(t.pass.id);
     const response = await t.call({ token: await t.token() });
     const body = await response.text();
     expect(response.status).toBe(503);

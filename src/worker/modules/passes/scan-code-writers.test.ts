@@ -43,7 +43,7 @@ const storedJson = async (id: string) =>
   )?.pass_json ?? '';
 
 const on = () => {
-  setAtRest({ column: true, redact: true });
+  setAtRest({ redact: true });
 };
 
 describe('scan code writers', () => {
@@ -51,7 +51,7 @@ describe('scan code writers', () => {
     const made = await make();
     const { pass, seal, code } = await codeOf(made.id);
     expect(seal).not.toBeNull();
-    expect(code).toBe(pass.scanCode);
+    expect(await sha256Hex(code ?? '')).toBe(pass.scanCodeDigest);
   });
 
   it('create stores the digest and a redacted JSON when the switches are on', async () => {
@@ -59,7 +59,7 @@ describe('scan code writers', () => {
     const made = await make();
     const { pass, seal, code } = await codeOf(made.id);
     expect(code).toMatch(/^[A-Z2-7]{26}$/);
-    expect(pass.scanCode).toBe(await sha256Hex(code ?? ''));
+    expect(pass.scanCodeDigest).toBe(await sha256Hex(code ?? ''));
     expect(seal).not.toBeNull();
     const text = await storedJson(made.id);
     expect(text).not.toContain(code ?? '?');
@@ -79,7 +79,7 @@ describe('scan code writers', () => {
     });
     const after = await codeOf(made.id);
     expect(after.code).not.toBe(before.code);
-    expect(after.pass.scanCode).toBe(await sha256Hex(after.code ?? ''));
+    expect(after.pass.scanCodeDigest).toBe(await sha256Hex(after.code ?? ''));
   });
 
   it('an unchanged publish keeps the seal and the code', async () => {
@@ -114,7 +114,7 @@ describe('scan code writers', () => {
     expect(await finishCredentialTransfer(jobCtxOf(kit), result.transferId)).toEqual(result);
     const after = await codeOf(made.id);
     expect(after.code).not.toBe(before.code);
-    expect(after.pass.scanCode).toBe(await sha256Hex(after.code ?? ''));
+    expect(after.pass.scanCodeDigest).toBe(await sha256Hex(after.code ?? ''));
     expect(await storedJson(made.id)).not.toContain(after.code ?? '?');
   });
 });
@@ -126,7 +126,7 @@ describe('a caller cannot choose the code', () => {
     const made = await make({ scanCode: plant, scan_code: plant });
     const { pass, code } = await codeOf(made.id);
     expect(code).not.toBe(plant);
-    expect(pass.scanCode).not.toBe(await sha256Hex(plant));
+    expect(pass.scanCodeDigest).not.toBe(await sha256Hex(plant));
   });
 
   it('refuses the sentinel in the input', async () => {
@@ -169,7 +169,7 @@ describe('a seal lands only with its pass update', () => {
     });
     await rival;
     const pass = await getPass(kit.env.DB, made.id);
-    expect(pass?.scanCode).toBe(other);
+    expect(pass?.scanCodeDigest).toBe(other);
     expect(await readScanCodeSeal(kit.env.DB, kit.org.id, made.id)).toBeNull();
   });
 
@@ -184,7 +184,7 @@ describe('a seal lands only with its pass update', () => {
     });
     const { pass, code } = await codeOf(made.id);
     expect(code).toMatch(/^[A-Z2-7]{26}$/);
-    expect(pass.scanCode).toBe(await sha256Hex(code ?? ''));
+    expect(pass.scanCodeDigest).toBe(await sha256Hex(code ?? ''));
   });
 });
 

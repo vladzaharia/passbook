@@ -1,5 +1,5 @@
 import { ChevronRight, Wallet } from 'lucide-react';
-import { DockButton } from '../ui/dock.tsx';
+import { ActionButton } from '../ui/action-button.tsx';
 import { ACCEPTED_COPY } from './copy.ts';
 
 const label = ACCEPTED_COPY.count;
@@ -7,14 +7,14 @@ const label = ACCEPTED_COPY.count;
 /** The handheld thumb row's square wallet button, between Look up and Torch. */
 export function AcceptedButton({ onOpen }: { onOpen: () => void }) {
   return (
-    <DockButton
+    <ActionButton
       shape="square"
       aria-label={ACCEPTED_COPY.title}
       data-testid="accepted-open"
       onClick={onOpen}
     >
       <Wallet aria-hidden size={22} />
-    </DockButton>
+    </ActionButton>
   );
 }
 

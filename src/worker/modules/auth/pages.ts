@@ -13,6 +13,7 @@ import {
   type SignInErrorCode,
 } from '../../../shared/copy/sign-in.ts';
 import { STATE_COPY } from '../../../shared/copy/states.ts';
+import { SURFACE_WORDS } from '../../../shared/copy/surfaces.ts';
 import { maskEmail } from '../../../shared/email.ts';
 import { backToSignIn } from '../../ssr/error-page.tsx';
 import type { PageTheme } from '../../ssr/head.ts';
@@ -299,6 +300,7 @@ export function breakglassPage(
     nonce,
     theme,
     title: COPY.breakglass,
+    surface: SURFACE_WORDS.console,
     art: 'break-glass',
     lede: escapeHtml(COPY.breakglassLede),
     ...(input.error ? { error: input.error } : {}),

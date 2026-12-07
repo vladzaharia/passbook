@@ -1,0 +1,26 @@
+.cstage .mq-ticket {
+  --chk-m: 4;
+  --sd-strong: var(--ink);
+  --chk-ink: var(--ink2);
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+@media (min-width: 1200px) {
+  .cstage .mq-ticket {
+    --chk-m: 6;
+  }
+}
+@media (max-width: 480px) {
+  .cstage .mq-ticket {
+    --chk-m: 3;
+  }
+}
+.cstage .mq-ticket[data-small] {
+  --chk-m: 3;
+}
+@media (min-width: 1200px) {
+  .cstage .mq-ticket[data-small] {
+    --chk-m: 4.5;
+  }
+}

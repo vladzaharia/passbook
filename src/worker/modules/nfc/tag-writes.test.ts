@@ -49,6 +49,7 @@ describe('the tier table', () => {
       }),
     );
     expect(classic).toMatchObject({ tier: 'link', payload: null, password: null });
+    expect((await k.abort(mgr, classic.id)).status).toBe(200);
     const secure = await j(
       await k.start(mgr, p.pass.id, k.ntag(k.uidOf(), { type: 'type4', chip: 'NTAG 424 DNA' })),
     );

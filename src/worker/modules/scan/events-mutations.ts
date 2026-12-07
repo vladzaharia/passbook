@@ -139,6 +139,7 @@ export async function updateEvent(
       ...(input.capacity === undefined ? {} : { capacity: input.capacity }),
       ...(input.reentry === undefined ? {} : { reentry: input.reentry }),
       ...(hardLimit === row.hardLimit ? {} : { hardLimit }),
+      ...(input.acceptedCodes === undefined ? {} : { acceptedCodes: input.acceptedCodes }),
       ...(input.note === undefined ? {} : { note: input.note }),
     },
     now,
@@ -169,6 +170,9 @@ export async function updateEvent(
           ...(input.capacity === undefined ? {} : { capacity: [row.capacity, capacity] }),
           ...(hardLimit === row.hardLimit ? {} : { hardLimit: [row.hardLimit, hardLimit] }),
           ...(input.reentry === undefined ? {} : { reentry: [row.reentry, input.reentry] }),
+          ...(input.acceptedCodes === undefined
+            ? {}
+            : { acceptedCodes: [row.acceptedCodes, input.acceptedCodes] }),
           ...(input.opensAt === undefined ? {} : { opensAt: [row.opensAt, opensAt] }),
           ...(input.closesAt === undefined ? {} : { closesAt: [row.closesAt, closesAt] }),
           ...(input.timeZone === undefined ? {} : { timeZone: [row.timeZone, input.timeZone] }),

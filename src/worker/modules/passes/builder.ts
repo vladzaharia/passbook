@@ -91,9 +91,7 @@ export interface Artifact {
   /** A developer org's pass: built and stored as a preview, never signed. */
   previewOnly: boolean;
   sha256: string;
-  /** The plaintext pass JSON (no device token): for in-request checks and signing, never written to the database. */
   passJson: PassJson;
-  /** The form that is written to the database (the scan code replaced by its sentinel when redaction is on). */
   storedPassJson: StoredPassJson;
   template: ResolvedTemplate;
   title: string | null;

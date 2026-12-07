@@ -10,8 +10,8 @@ import { seedRolling } from './rolling-test-fixtures.ts';
 import { setPass } from './test-kit.ts';
 
 const STATES = [
-  ['switches off', { column: false, redact: false }],
-  ['switches on', { column: true, redact: true }],
+  ['redact off', { redact: false }],
+  ['switches on', { redact: true }],
 ] as const;
 const KEY = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.slice(0, 26);
 

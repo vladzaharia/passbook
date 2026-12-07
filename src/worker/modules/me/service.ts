@@ -127,7 +127,7 @@ async function toPass(
   // The holder sees the code: opened from the seal while the stored JSON holds the placeholder.
   const passJson = (await holderViewJson(
     ctx,
-    { id: row.id, orgId: row.org_id, scanCode: row.scan_code },
+    { id: row.id, orgId: row.org_id, scanCodeDigest: row.scan_code },
     stored,
     row.rolling === 1,
     undefined,
@@ -307,7 +307,7 @@ export async function getMyPass(ctx: ServiceContext, userId: string, passId: str
         ? null
         : rolling
           ? await holderQuadCode(ctx, holder)
-          : await quadCodeOfPass(ctx, { ...holder, scanCode: row.scan_code });
+          : await quadCodeOfPass(ctx, { ...holder, scanCodeDigest: row.scan_code });
       const livePaint = rolling ? await orgLiveCodePaint(ctx, row.org_id, row.brand_id) : null;
       return { ...pass, support, rolling, quadCode, ...(livePaint ? { livePaint } : {}) };
     }

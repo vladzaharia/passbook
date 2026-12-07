@@ -59,9 +59,9 @@ export function Wordmark({
   size?: keyof typeof SIZES;
   /** A plain link: the space is another document (the developer site, rendered at build time). */
   reload?: boolean;
-  /** The surface this lockup sits on (Console, Workbench, Developers): a foil bar, then the word. */
-  surface?: string;
-  /** In the phone top bar: below 26 rem "PassBook" drops; the mark, bar and word stay (compact). */
+  /** The surface this lockup sits on (Console, Workbench, Developers): a foil bar, then the word. `null` is the bare wordmark in the lockup's markup, so a later surface can arrive with the bar and word. */
+  surface?: string | null;
+  /** Sign-in header only (no container box): below 26 rem "PassBook" drops; the mark, bar and word stay (compact). */
   tight?: boolean;
 }) {
   // Latched per instance, so a re-render mid-hello does not cut it short.
@@ -71,14 +71,16 @@ export function Wordmark({
     shown = true;
     markSeen();
   }, [play]);
-  const markRef = useLogoHello(play && !surface);
+  const lockup = surface !== undefined;
+  const markRef = useLogoHello(play && !lockup);
   const className = cn(
     'inline-flex min-h-8 min-w-8 shrink-0 items-center justify-center rounded-md font-semibold text-fg-strong pointer-coarse:min-h-11 pointer-coarse:min-w-11',
     SIZES[size].link,
   );
-  const nameClass = tight ? 'max-[26rem]:sr-only' : undefined;
-  const body = surface ? (
-    <SurfaceLockup surface={surface} hello={play} nameClassName={nameClass} />
+  const nameClass = tight ? 'wl-lk-tight' : undefined;
+  const label = surface ? `PassBook ${surface}` : undefined;
+  const body = lockup ? (
+    <SurfaceLockup surface={surface ?? undefined} hello={play} nameClassName={nameClass} />
   ) : (
     <>
       <BrandMark ref={markRef} hello={play} className={cn('text-accent-fg', SIZES[size].icon)} />
@@ -86,11 +88,11 @@ export function Wordmark({
     </>
   );
   return reload ? (
-    <a href={to} className={className} aria-label={surface ? `PassBook ${surface}` : undefined}>
+    <a href={to} className={className} aria-label={label}>
       {body}
     </a>
   ) : (
-    <Link to={to} className={className} aria-label={surface ? `PassBook ${surface}` : undefined}>
+    <Link to={to} className={className} aria-label={label}>
       {body}
     </Link>
   );

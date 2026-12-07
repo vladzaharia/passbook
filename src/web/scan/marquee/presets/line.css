@@ -1,0 +1,66 @@
+/* P6 Line: one huge glyph and one word. */
+.cstage .p6 {
+  --lw: clamp(64px, calc(12 * var(--u)), 220px);
+  --lg: clamp(140px, calc(34 * var(--u)), 520px);
+}
+.cstage .p6 .lane {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s8);
+  min-height: 0;
+  text-align: left;
+}
+.cstage .p6 .lane[data-kind="idle"] {
+  position: static;
+}
+.cstage .p6 .lane .gl,
+.cstage .p6 .lane .ld {
+  width: var(--lg);
+  height: var(--lg);
+}
+.cstage .p6 .lane .ld {
+  border-width: clamp(4px, calc(0.5 * var(--u)), 10px);
+}
+.cstage .p6 .lane .gl svg {
+  stroke-width: 2.2;
+}
+.cstage .p6 .word {
+  max-width: 11ch;
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--lw);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: var(--mq-track);
+  word-spacing: var(--mq-word);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.cstage .p6 .word.s1 {
+  max-width: 13ch;
+  font-size: calc(var(--lw) * 0.78);
+}
+.cstage .p6 .lane .rv {
+  gap: var(--s3);
+}
+.cstage .p6 .lane .cstage-draft-label {
+  font-size: var(--mq-verdict);
+  font-weight: 700;
+}
+.cstage .p6 .lane .cstage-draft-figure {
+  font-size: var(--lw);
+}
+@media (max-aspect-ratio: 1 / 1) {
+  .cstage .p6 .lane {
+    flex-direction: column;
+    gap: var(--s6);
+    text-align: center;
+  }
+  .cstage .p6 .lane .gl,
+  .cstage .p6 .lane .ld {
+    width: calc(var(--lg) * 1.2);
+    height: calc(var(--lg) * 1.2);
+  }
+}

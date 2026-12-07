@@ -4,7 +4,6 @@ import { SESSION_DEVICE_CAP } from '../../../shared/contracts/scan-access.ts';
 import { ScanWatchSchema } from '../../../shared/contracts/scan-setups.ts';
 import {
   ScanDeviceOverridesSchema,
-  ScanningSessionSettingsSchema,
   type SessionCustomerSettings,
 } from '../../../shared/contracts/scanning-sessions.ts';
 import { AppError } from '../../platform/errors.ts';
@@ -18,6 +17,7 @@ import {
   sameSession,
   tenantReadAuthority,
 } from './live-auth-guards.ts';
+import { parseCustomer } from './live-customer-settings.ts';
 import { liveRecipientStmt } from './repo-live-render.ts';
 import { scanReadAuthority } from './repo-read-authority.ts';
 import { type ScanAuthorityEpochs, scanEpochsOf, setScanEpochs } from './scan-epochs.ts';
@@ -34,6 +34,8 @@ export interface LiveAttachment extends LiveAttachmentTenant {
   scannerId: string;
   /** `device`: the control socket of a scan-role device, which carries no rows. */
   role: 'customer' | 'monitor' | 'device';
+  /** The customer view level the screen said in its hello (`LiveHelloQuerySchema`); absent is 1. */
+  level?: number;
   tokenHash: string;
   /** The original scanner proof; null is an explicit unpaired-admin credential. */
   scannerCsrfProof: string | null;
@@ -209,18 +211,6 @@ function safeJson(raw: string): unknown {
   }
 }
 
-/** The session's customer block; a stored value that no longer parses is the defaults. */
-function parseCustomer(raw: unknown): SessionCustomerSettings {
-  if (typeof raw !== 'string') return {};
-  try {
-    const parsed = ScanningSessionSettingsSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? (parsed.data.customer ?? {}) : {};
-  } catch (error) {
-    if (error instanceof SyntaxError) return {};
-    throw error;
-  }
-}
-
 /**
  * The recipient screen, read in one statement under its own authority: the same checks as a scan
  * write (credential, device and staff liveness, session and event epochs), so a cached socket never
@@ -273,7 +263,7 @@ export async function liveRecipient(
     if (!watch || (attachment.role === 'customer' && watch.allOrg)) return null;
     return {
       actor: cloneObservedScanActor(actor),
-      customer: parseCustomer(row.session_settings),
+      customer: parseCustomer(ctx, actor.orgId, row.session_settings),
       watch,
       attachment,
     };

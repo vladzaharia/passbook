@@ -8,6 +8,8 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { dispatchSafely } from '../delivery/issuance-intent.ts';
 import { publishPass } from '../passes/publish.ts';
+import { getPass } from '../passes/repo-read-pass.ts';
+import { passCarriesDigest } from '../passes/repo-scan-code-seal.ts';
 import { scanCodeOf } from '../passes/stored-pass-json.ts';
 import { insertQuadRow, passesWithoutQuad, printsWithoutQuad } from './repo.ts';
 import {
@@ -32,9 +34,11 @@ export async function handleQuadBackfill(
   const rows = await passesWithoutQuad(ctx.env.DB, job.orgId, job.after, PAGE);
   let made = 0;
   for (const row of rows) {
-    const pass = { id: row.id, orgId: job.orgId, mode: row.mode, scanCode: row.scanCode };
-    const code = await scanCodeOf(ctx, pass);
-    if (code === null || row.scanCode === null) continue;
+    const stored = await getPass(ctx.env.DB, row.id, job.orgId);
+    if (!stored?.scanCodeDigest) continue;
+    const pass = { id: row.id, orgId: job.orgId, mode: row.mode };
+    const code = await scanCodeOf(ctx, stored);
+    if (code === null) continue;
     await withQuadRetry(
       () => planPassQuad(ctx, pass, code),
       async (plan) => {
@@ -46,7 +50,7 @@ export async function handleQuadBackfill(
           target: row.id,
           tables: ['pass_quad_codes'],
         });
-        insertQuadRow(g, plan, ctx.clock.now(), row.scanCode ?? undefined);
+        insertQuadRow(g, plan, ctx.clock.now(), stored.scanCodeDigest ?? undefined);
         await g.commit();
       },
     );
@@ -268,13 +272,13 @@ async function bumpPassQuad(
   row: ResetPassRow,
   startedAt: number,
 ): Promise<boolean> {
-  const pass = { id: row.id, orgId, mode, scanCode: row.scanCode };
+  const pass = { id: row.id, orgId, mode };
   const code = await scanCodeOf(ctx, pass);
-  if (code === null || row.scanCode === null) {
+  if (code === null || row.digest === null) {
     await retireOldQuad(ctx, orgId, mode, row, startedAt);
     return false;
   }
-  const digest = row.scanCode;
+  const digest = row.digest;
   await withQuadRetry(
     () => planPassQuad(ctx, pass, code),
     async (plan) => {
@@ -284,7 +288,7 @@ async function bumpPassQuad(
       g.update('pass_quad_codes', {
         set: { retired_at: now },
         where: { pass_id: row.id, source: 'pass', retired_at: null },
-        when: [exists('passes', { id: row.id, scan_code: digest }), oldLiveRow(row.id, startedAt)],
+        when: [passCarriesDigest(row.id, digest), oldLiveRow(row.id, startedAt)],
       });
       // Lands only when the retire did: no live row is left.
       insertQuadRow(g, plan, now, digest, [

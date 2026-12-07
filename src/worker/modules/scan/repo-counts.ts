@@ -32,6 +32,15 @@ export const todayStmt = (db: Db, actorKey: string, orgId: string, mode: Mode, s
     [actorKey, orgId, mode, since],
   );
 
+/** Today's identifies in the org and mode, found or not (`scan_identifies_org_at`). */
+export const identifiedTodayStmt = (db: Db, orgId: string, mode: Mode, since: number) =>
+  stmt(
+    db,
+    `SELECT COUNT(*) AS n FROM scan_identifies i
+     WHERE i.org_id = ? AND i.mode = ? AND i.at >= ?`,
+    [orgId, mode, since],
+  );
+
 export const managersStmt = (db: Db, orgId: string, deskOk = false) =>
   stmt(
     db,

@@ -1,0 +1,224 @@
+/* Idle: the reader cue, the attract dim and the pixel shift. Transform and opacity only. */
+.cstage.mq .cue {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  color: var(--ink);
+  max-width: calc(100% - 2 * var(--pad));
+  pointer-events: none;
+}
+.cstage.mq .cue[data-edge="top"],
+.cstage.mq .cue[data-edge="bottom"] {
+  left: 50%;
+  flex-direction: column-reverse;
+  translate: -50% 0;
+}
+.cstage.mq .cue[data-edge="top"] {
+  top: var(--pad);
+}
+.cstage.mq .cue[data-edge="bottom"] {
+  bottom: var(--pad);
+  flex-direction: column;
+}
+.cstage.mq .cue[data-edge="left"],
+.cstage.mq .cue[data-edge="right"] {
+  top: 50%;
+  translate: 0 -50%;
+}
+.cstage.mq .cue[data-edge="left"] {
+  left: var(--pad);
+  flex-direction: row-reverse;
+}
+.cstage.mq .cue[data-edge="right"] {
+  right: var(--pad);
+  flex-direction: row;
+}
+.cue-ways {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s2) var(--s6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cue[data-edge="left"] .cue-ways,
+.cue[data-edge="right"] .cue-ways {
+  flex-direction: column;
+}
+.cue-way {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--mq-line);
+  font-weight: 650;
+  line-height: 1.1;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+.cue-way svg {
+  flex: none;
+  width: calc(var(--mq-line) * 1.5);
+  height: calc(var(--mq-line) * 1.5);
+}
+.cue-ar svg {
+  flex: none;
+  width: calc(var(--mq-verdict) * 1.2);
+  height: calc(var(--mq-verdict) * 1.2);
+}
+.cue-way svg,
+.cue-ar svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cue-way circle {
+  fill: currentColor;
+  stroke: none;
+}
+.cue-ar {
+  display: grid;
+  place-items: center;
+  color: var(--org);
+}
+.cue[data-edge="top"] .cue-ar svg {
+  rotate: 180deg;
+}
+.cue[data-edge="left"] .cue-ar svg {
+  rotate: 90deg;
+}
+.cue[data-edge="right"] .cue-ar svg {
+  rotate: -90deg;
+}
+/* Room for the cue so it never sits on the headline or Buddy. Strip keeps the cue in its row. */
+.cstage .layer:not([data-preset="strip"])[data-edge="top"] > .cstage-copy {
+  padding-top: calc(var(--mq-verdict) * 1.2 + var(--mq-line) * 2 + var(--s6));
+}
+.cstage .layer:not([data-preset="strip"])[data-edge="bottom"] > .cstage-copy {
+  padding-bottom: calc(var(--mq-verdict) * 1.2 + var(--mq-line) * 2 + var(--s6));
+}
+.cstage .layer:not([data-preset="strip"])[data-edge="left"] > .cstage-copy {
+  padding-left: calc(var(--mq-verdict) * 1.2 + var(--mq-line) * 9);
+}
+.cstage .layer:not([data-preset="strip"])[data-edge="right"] > .cstage-copy {
+  padding-right: calc(var(--mq-verdict) * 1.2 + var(--mq-line) * 9);
+}
+
+/* Burn-in: the resting screen steps around a small ring; a verdict is never shifted. */
+.cstage.mq[data-resting] .cstage-brand,
+.cstage.mq[data-resting] .cstage-copy,
+.cstage.mq[data-resting] .cue {
+  transform: translate(var(--mq-dx, 0), var(--mq-dy, 0));
+}
+/* Attract: after a long wait the idle layer settles by opacity. Not on the paused screen. */
+.cstage.mq[data-phase="attract"] .layer[data-slot="idle"] > * {
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cstage.mq[data-resting] .cstage-brand,
+  .cstage.mq[data-resting] .cstage-copy,
+  .cstage.mq[data-resting] .cue {
+    transition: transform 2s var(--e-in, ease);
+  }
+  .cstage.mq[data-phase="attract"] .layer[data-slot="idle"] > * {
+    transition: opacity 1.2s var(--e-in, ease);
+  }
+  .cue-ar svg {
+    animation: mq-cue-bob 1.6s var(--e-in, ease-in-out) infinite;
+  }
+  .cue[data-edge="top"] .cue-ar svg {
+    animation-name: mq-cue-bob-up;
+  }
+}
+@keyframes mq-cue-bob {
+  50% {
+    transform: translateY(4px);
+  }
+}
+@keyframes mq-cue-bob-up {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+/* Landscape: Buddy beside the words, as the board's wide idle. Paused reads the same way. */
+@media (min-aspect-ratio: 5 / 4) {
+  .cstage .layer[data-slot="idle"] .bdy {
+    flex-direction: row-reverse;
+    justify-content: center;
+    gap: var(--s8);
+    text-align: left;
+  }
+  .cstage .layer[data-slot="idle"] .bdy .tx {
+    align-items: flex-start;
+    flex: 1 1 0;
+  }
+  .cstage .layer[data-slot="idle"] .cstage-buddy {
+    width: min(36vmin, 34%);
+  }
+}
+
+/* The cue sits in the preset's cue slot. Free-standing presets give the slot the whole layer, so the
+   cue's edge rules place it against the layer. Split and Desk keep the slot in the flow and the cue in it. */
+.cstage.mq
+  .layer:not([data-preset="split"], [data-preset="desk"], [data-preset="strip"])
+  .mq-slot-cue:not([data-empty]) {
+  inset: 0;
+  translate: none;
+  display: block;
+}
+.cstage.mq .layer:is([data-preset="split"], [data-preset="desk"]) .mq-slot-cue .cue[data-edge] {
+  position: relative;
+  inset: auto;
+  translate: none;
+  max-width: 100%;
+}
+/* Desk and Split: the Buddy stands at the foot, so the cue takes the top of the footer column. */
+.cstage.mq
+  .layer:is([data-preset="split"], [data-preset="desk"])
+  .mq-bfoot
+  > .mq-slot-cue:not([data-empty]) {
+  align-self: flex-start;
+}
+/* Strip: the cue is the last item of the row, in the flow beside the headline. */
+.cstage.mq .layer[data-preset="strip"] .mq-slot-cue:not([data-empty]) {
+  position: relative;
+  inset: auto;
+  translate: none;
+  flex: none;
+}
+.cstage.mq .layer[data-preset="strip"] .mq-slot-cue .cue[data-edge] {
+  position: relative;
+  inset: auto;
+  translate: none;
+}
+/* Strip is short: the chevron sits beside the ways, not above them. */
+.cstage.mq .layer[data-preset="strip"] .mq-slot-cue .cue[data-edge] {
+  flex-direction: row;
+}
+.cstage.mq .layer[data-preset="strip"] .cue-ways {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s1);
+}
+/* Strip portrait: the stacked cue lines up with the headline instead of centring. */
+@media (max-aspect-ratio: 1 / 1) {
+  .cstage.mq .layer[data-preset="strip"] .mq-slot-cue:not([data-empty]) {
+    align-self: flex-start;
+  }
+}
+/* Strip: the ways are smaller than the headline so the row keeps two lines for it. */
+.cstage.mq .layer[data-preset="strip"] .cue-way {
+  font-size: calc(var(--mq-line) * 0.7);
+}
+/* Split and Desk: the cue sits beside the Buddy in a narrow column, so its ways stack. */
+.cstage.mq .layer:is([data-preset="split"], [data-preset="desk"]) .cue-ways {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s1);
+}

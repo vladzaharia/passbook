@@ -98,7 +98,7 @@ describe('practice contract', () => {
       lessonId: 'issue-a-pass',
       piece: null,
     };
-    expect(PracticeListSchema.parse({ items: [item] }).items).toHaveLength(1);
+    expect(PracticeListSchema.parse({ items: [item], startedAt: null }).items).toHaveLength(1);
     expect(
       PracticeMarkRequestSchema.safeParse({ lessonId: 'issue-a-pass', kind: 'pass', id: 'p1' })
         .success,
@@ -106,7 +106,7 @@ describe('practice contract', () => {
     expect(
       PracticeDiscardSchema.parse({
         discarded: 2,
-        failed: [{ kind: 'pass', id: 'p2', code: 'LIVE' }],
+        failed: [{ kind: 'pass', id: 'p2', reason: 'LIVE' }],
       }).discarded,
     ).toBe(2);
     expect(PracticeListSchema.safeParse({ items: [{ ...item, extra: 1 }] }).success).toBe(false);

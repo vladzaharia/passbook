@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
-import { makeTemplate } from '../../../../test/helpers/index.ts';
+import { makeTemplate, setLimit } from '../../../../test/helpers/index.ts';
 import { run } from '../../platform/db.ts';
 import { liveNeeds } from './live-features.ts';
 import {
@@ -93,6 +93,57 @@ describe('Go live re-checks the waived features in Live', () => {
     expect((await goLive(id)).status).toBe(200);
     await plan('0');
     expect((await consoleCall('POST', `/${id}/mode`, { mode: 'test' })).status).toBe(200);
+  });
+});
+
+describe('Go live for a kiosk reads its own settings', () => {
+  it('refuses a leaving kiosk whose plan lacks in/out', async () => {
+    await run(
+      env.DB,
+      `INSERT OR REPLACE INTO entitlement_presets (preset, key, value)
+       SELECT preset, 'scanning.rules', '0' FROM org_entitlements WHERE org_id = ?`,
+      [orgId],
+    );
+    await run(env.DB, `DELETE FROM org_entitlement_overrides WHERE org_id = ? AND key = ?`, [
+      orgId,
+      'scanning.rules',
+    ]);
+    const { body } = await create({ name: 'Lobby' }, admin('test'));
+    await run(
+      env.DB,
+      `UPDATE scanners SET device_role = 'kiosk', settings = json_set(settings, '$.kiosk', json('{"direction":"both","entries":{}}')) WHERE id = ?`,
+      [body.id],
+    );
+    const res = await goLive(body.id);
+    await expectProblem(res, 403, 'FEATURE_NOT_INCLUDED');
+    expect(((await res.json()) as { feature?: string }).feature).toBe('scanning.rules');
+  });
+});
+
+describe('Go live for a leaving kiosk needs in/out tracking', () => {
+  const kiosk = async (checkIn: string) => {
+    await setLimit(env.DB, orgId, 'scanning.selfCheckIn', 1);
+    await run(
+      env.DB,
+      `INSERT OR REPLACE INTO org_entitlement_overrides (org_id, key, value, updated_at) VALUES (?, 'scanning.rules', '"inout"', 1)`,
+      [orgId],
+    );
+    const { body } = await create({ name: 'Lobby' }, admin('test'));
+    await run(
+      env.DB,
+      `UPDATE scanners SET device_role = 'kiosk', settings = json_set(json_set(settings, '$.kiosk', json('{"direction":"both","entries":{}}')), '$.checkIn', json(?)) WHERE id = ?`,
+      [checkIn, body.id],
+    );
+    return body.id;
+  };
+
+  it('refuses a both-ways kiosk without Track in / out', async () => {
+    const res = await goLive(await kiosk('{}'));
+    await expectProblem(res, 422, 'KIOSK_DIRECTION_NEEDS_TRACKING');
+  });
+
+  it('moves it with Track in / out on', async () => {
+    expect((await goLive(await kiosk('{"mode":"in_out"}'))).status).toBe(200);
   });
 });
 

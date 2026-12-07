@@ -57,6 +57,7 @@ import { dailyPasses } from '../modules/passes/jobs.ts';
 import { sweepPassObjects } from '../modules/passes/orphan-gc.ts';
 import { refreshRollingApple } from '../modules/passes/rolling-refresh.ts';
 import { startRollingReseed } from '../modules/passes/rolling-reseed-job.ts';
+import { convertScanCodesAtRest } from '../modules/passes/scan-code-at-rest-job.ts';
 import { reissueStalePasses } from '../modules/passes/stale-reissue.ts';
 import { remacCapabilityTokens } from '../modules/passes/token-remac.ts';
 import { sweepTransferAssetGc } from '../modules/passes/transfer-asset-gc.ts';
@@ -137,6 +138,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'billing.inbound_sweep', run: sweepInbound },
     { name: 'message_rules.tick', run: tickMessageRules },
     { name: 'scan.reconcile', run: reconcileScans },
+    { name: 'passes.scan_code_at_rest', run: convertScanCodesAtRest },
     { name: 'scan.backfill', run: backfillScanLookups },
     { name: 'quad.backfill_start', run: startQuadBackfill },
     { name: 'scan.occupancy', run: autoTapOut },

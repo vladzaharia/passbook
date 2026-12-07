@@ -30,9 +30,6 @@ import { stampsOf } from './stamps-view.ts';
 import { openStoredPassJson, stripStoredPassJson } from './stored-pass-json.ts';
 import { termOf } from './term-view.ts';
 
-// Readers outside this module still import the older name from here.
-export { parseStoredPassJson } from './stored-pass-json.ts';
-
 export function holderStateOf(pass: Pass): 'unassigned' | 'waiting' | 'owned' {
   if (pass.ownerUserId) return 'owned';
   return pass.holderEmail ? 'waiting' : 'unassigned';

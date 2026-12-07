@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { TourProgress } from '../../../shared/contracts/tours.ts';
+import type { LessonProgress as TourProgress } from '../../../shared/contracts/tours.ts';
 import { setPerson } from '../../lib/person.ts';
 import {
   mayDismissWelcome,
@@ -25,6 +25,9 @@ const row = (over: Partial<TourProgress> = {}): TourProgress => ({
   step: 1,
   version: 1,
   updatedAt: 10,
+  kind: 'tour',
+  chapter: 0,
+  context: null,
   ...over,
 });
 
@@ -44,6 +47,11 @@ beforeEach(() => {
 afterEach(() => setPerson(undefined));
 
 describe('mergeProgress', () => {
+  it('leaves lesson rows out, so they never light the tours dot', () => {
+    const lesson = row({ tourId: 'first-pass', kind: 'lesson', status: 'started' });
+    expect(mergeProgress([lesson], {})).toEqual({});
+  });
+
   it('keeps the newer row per tour', () => {
     const local = { console: row({ status: 'dismissed', updatedAt: 20 }) };
     expect(mergeProgress([row({ updatedAt: 5 })], local).console?.status).toBe('dismissed');

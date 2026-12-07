@@ -8,6 +8,7 @@ import { beginTransfer } from '../apple/credential-transfer-test-fixtures.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { startProvision } from '../identities/run-start.ts';
 import { passQuadText } from '../quad-codes/pass-text.ts';
+import { revealedCode } from '../scan/scan-code-test-fixtures.ts';
 import { buildKey, sha1Hex } from '../templates/package/hash.ts';
 import { createTemplateRegistry } from '../templates/registry.ts';
 import { requireApprovedRelease } from '../templates/releases.ts';
@@ -149,9 +150,11 @@ async function emit(
     personalization: { memberName: name },
     status: 'active',
     mode: 'live',
-    scanCode: pass.scanCode ?? undefined,
+    scanCode: await keyOf(pass),
   });
 }
+
+const keyOf = (pass: { id: string }) => revealedCode(h.kit, pass.id, h.org.id);
 
 const fieldValue = (json: PassJson) =>
   json.generic?.primaryFields?.find((f) => f.key === 'quad-code')?.value;
@@ -159,7 +162,7 @@ const fieldValue = (json: PassJson) =>
 describe('pass.quadCode', () => {
   it('emits quadText(Q) into the bound field', async () => {
     const pass = await issue();
-    const q = await passQuadText(h.kit.ctx, { id: pass.id, orgId: h.org.id }, pass.scanCode ?? '');
+    const q = await passQuadText(h.kit.ctx, { id: pass.id, orgId: h.org.id }, await keyOf(pass));
     expect(q).toMatch(TEXT);
     const artifact = await emit(pass);
     expect(fieldValue(artifact.passJson)).toBe(q);
@@ -170,7 +173,7 @@ describe('pass.quadCode', () => {
     const pass = await issue();
     await emit(pass);
     const q =
-      (await passQuadText(h.kit.ctx, { id: pass.id, orgId: h.org.id }, pass.scanCode ?? '')) ?? '';
+      (await passQuadText(h.kit.ctx, { id: pass.id, orgId: h.org.id }, await keyOf(pass))) ?? '';
     expect(q).toMatch(TEXT);
     const admin = { type: 'user', id: 'admin-1' } as const;
     await updatePass(
@@ -234,12 +237,12 @@ describe('pass.quadCode', () => {
     });
     const pass = await issue(tpl);
     const q =
-      (await passQuadText(h.kit.ctx, { id: pass.id, orgId: h.org.id }, pass.scanCode ?? '')) ?? '';
+      (await passQuadText(h.kit.ctx, { id: pass.id, orgId: h.org.id }, await keyOf(pass))) ?? '';
     expect(q).toMatch(TEXT);
     const artifact = await emit(pass, tpl);
     const barcode = artifact.passJson.barcodes?.[0];
     expect(barcode?.altText).toBe(`Code: ${q}`);
-    expect(barcode?.altText).not.toContain(pass.scanCode ?? '');
-    expect(barcode?.message).toBe(pass.scanCode);
+    expect(barcode?.altText).not.toContain(await keyOf(pass));
+    expect(barcode?.message).toBe(await keyOf(pass));
   });
 });

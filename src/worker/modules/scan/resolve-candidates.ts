@@ -27,11 +27,11 @@ import {
   byLookupHashStmt,
   byPrintHashStmt,
   byRollingRefsStmt,
-  byScanCodeStmt,
   bySerialStmt,
   type Candidate,
   candidatesOf,
 } from './repo-lookup.ts';
+import { byScanCodeStmt } from './repo-lookup-code.ts';
 import { byQuadRefStmt } from './repo-lookup-quad.ts';
 import { scanReadAuthority, scanReadFence } from './repo-read-authority.ts';
 import { type CandidateMatchInput, candidateCapacityStmt } from './repo-resolve-candidates.ts';

@@ -1,10 +1,13 @@
 import { persistTemplate } from '../../../../test/helpers/index.ts';
+import { stageLegacyScanCode } from '../../../../test/helpers/legacy-scan-code.ts';
 import type { PassJson } from '../../../passkit/types.ts';
 import { first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
+import { revealedCode } from '../scan/scan-code-test-fixtures.ts';
 import { approveAppleRelease } from './apple-release-test-fixtures.ts';
 import { createPassRow } from './create.ts';
 import { ICON_PNG, type Kit, setupKit } from './pass-test-fixtures.ts';
+import type { IssuedPass } from './repo-map.ts';
 import { getPass } from './repo-read-pass.ts';
 import { scanCodeOf } from './stored-pass-json.ts';
 
@@ -50,8 +53,8 @@ export async function setupCodeKit(options: { inField?: boolean } = {}) {
     templateId: resolved.id,
     version: resolved.version,
   });
-  const make = (input: Record<string, unknown> = {}) =>
-    createPassRow(jobCtxOf(kit), {
+  const make = async (input: Record<string, unknown> = {}): Promise<IssuedPass> => {
+    const created = await createPassRow(jobCtxOf(kit), {
       orgId: kit.org.id,
       templateId: release.templateId,
       templateVersion: release.version,
@@ -64,15 +67,15 @@ export async function setupCodeKit(options: { inField?: boolean } = {}) {
       execution: { kind: 'system' },
       actor: { type: 'system', id: null },
     });
+    return { ...created, scanCode: await revealedCode(kit, created.id, kit.org.id) };
+  };
   return { kit, release, make };
 }
 
 /** The four settings of the two scan-code switches. */
 export const AT_REST_STATES = [
-  { name: 'both off', column: false, redact: false },
-  { name: 'column only', column: true, redact: false },
-  { name: 'redact only', column: false, redact: true },
-  { name: 'both on', column: true, redact: true },
+  { name: 'redact off', redact: false },
+  { name: 'redact on', redact: true },
 ] as const;
 
 /** Reads of a made pass for a test: its stored JSON, its real code from the seal, and the pass row. */
@@ -86,8 +89,14 @@ export function codeToolsOf(kit: Kit) {
     passOf,
     /** Sets the column directly, past the guard that keeps it to the credential flows (this kit's database only). */
     setColumn: async (id: string, value: string | null) => {
-      await run(kit.env.DB, 'DROP TRIGGER IF EXISTS pass_credential_transfer_required');
-      await run(kit.env.DB, 'UPDATE passes SET scan_code = ? WHERE id = ?', [value, id]);
+      await stageLegacyScanCode(kit.env.DB, 'UPDATE passes SET scan_code = ? WHERE id = ?', [
+        value,
+        id,
+      ]);
+    },
+    /** Deletes the seal row and leaves the column (the digest) in place. */
+    dropSeal: async (id: string) => {
+      await run(kit.env.DB, 'DELETE FROM pass_scan_code_seals WHERE pass_id = ?', [id]);
     },
     storedJson: async (id: string) =>
       (

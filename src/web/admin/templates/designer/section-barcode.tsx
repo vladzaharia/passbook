@@ -53,6 +53,7 @@ export function BarcodeSection() {
           ) : null}
           <SourcePicker
             label="Alt text from"
+            data-tour="dz-barcode-alt"
             source={s.altText}
             quadCode
             staticLabel="Text in the template"

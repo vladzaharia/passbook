@@ -1,0 +1,130 @@
+/* Verdict styles V1-V9: words and marks change, the stage, tones and motion do not. V1 is the MQ1 default. */
+/* Partial: amber with a dot, from the CF0 warn tokens. Marquee never uses bad or dec. */
+.cstage .layer[data-tone="warn"] {
+  --wv-wash: var(--w-warn-wash);
+  --wv-frame: var(--w-warn-frame);
+  --wv-on: var(--w-warn-on);
+  --wv-sheet: var(--w-warn-sheet);
+}
+.cstage .gwrap {
+  position: relative;
+  display: grid;
+  flex: none;
+}
+.cstage [data-partial]::after {
+  content: "";
+  position: absolute;
+  top: 2%;
+  right: 2%;
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+  background: var(--w-warn-frame);
+  border: calc(var(--fw) * 0.4) solid var(--stage);
+}
+/* Routes turn the one arrow; a single nudge on arrival, no loop. */
+.cstage .gl.rt-l svg {
+  rotate: -90deg;
+  --nx: -1;
+  --ny: 0;
+}
+.cstage .gl.rt-r svg {
+  rotate: 90deg;
+  --nx: 1;
+  --ny: 0;
+}
+.cstage .gl.rt-a svg {
+  --nx: 0;
+  --ny: -1;
+}
+html:not(.rm) .cstage .gl[class*="rt-"] svg {
+  animation: mq-nudge 420ms var(--e-out) 240ms both;
+}
+@keyframes mq-nudge {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  45% {
+    translate: calc(var(--nx) * 8px) calc(var(--ny) * 8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not(.rm) .cstage .gl[class*="rt-"] svg {
+    animation: none;
+  }
+}
+.cstage.mq .vs-v2 .hl,
+.cstage .vs-v2 .word {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+/* V8: the icon is the message. */
+.cstage .vs-v8 .gl {
+  width: calc(var(--gl) * 2);
+  height: calc(var(--gl) * 2);
+}
+.cstage .vs-v8 .hl {
+  font-size: var(--mq-greet);
+}
+.cstage .vs-v8 .bdy {
+  flex-direction: column;
+  text-align: center;
+}
+/* V9: the word alone, set very large. */
+.cstage .vs-v9 .hl {
+  font-size: calc(var(--mq-figure) * 1.6);
+  line-height: 0.95;
+}
+.cstage .kk {
+  margin: 0;
+  color: var(--ink2);
+  font-size: var(--mq-greet);
+  font-weight: 700;
+  line-height: 1.1;
+}
+/* Route rail (routeStyle "rail"): a lit edge, in the guest's frame, beside the one centred message. */
+.cstage .layer[data-rail="l"] .bdy {
+  padding-left: 13%;
+}
+.cstage .layer[data-rail="r"] .bdy {
+  padding-right: 13%;
+}
+.cstage .layer[data-rail="l"] .cstage-brand {
+  margin-inline-start: 13%;
+}
+.cstage .rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 5;
+  width: 13%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s4);
+  background: var(--wv-frame);
+  color: var(--stage);
+}
+.cstage .rail[data-side="l"] {
+  left: 0;
+}
+.cstage .rail[data-side="r"] {
+  right: 0;
+}
+.cstage .rail svg {
+  width: 55%;
+  height: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cstage .rail[data-side="l"] svg {
+  rotate: 180deg;
+}
+.cstage .gl[data-partial] {
+  position: relative;
+}

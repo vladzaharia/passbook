@@ -13,15 +13,6 @@ import { specContext, specSheetFor } from './pdf-spec-sheet.ts';
 import { cachedPdf, pdfKey, putPdf } from './pdf-store.ts';
 import { type PrintWriter, writeRefresh } from './repo-write.ts';
 
-export const PDF_HEADERS = {
-  'content-type': 'application/pdf',
-  'cache-control': 'private, no-store',
-  'content-disposition': 'attachment; filename="ticket.pdf"',
-  'referrer-policy': 'no-referrer',
-  'x-content-type-options': 'nosniff',
-  'x-robots-tag': 'noindex, nofollow',
-};
-
 type Ready = Extract<PrintPageModel, { state: 'ready' }>;
 
 /** The sheet a ready print draws, without its images. */

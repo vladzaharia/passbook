@@ -40,6 +40,7 @@ export function KioskSettings({
             iconStart={<Pencil aria-hidden />}
             disabled={!onEdit || !settings}
             onClick={onEdit}
+            data-tour="lobby-settings-edit"
           >
             Edit
           </Button>
@@ -58,6 +59,10 @@ export function KioskSettings({
               value: settings ? hoursLines(settings.staffedHours, 'Same as hours') : null,
             },
             { label: 'Unstaffed help', value: settings?.help.unstaffedText || null },
+            {
+              label: 'Sound',
+              value: settings ? (settings.sound ? 'On' : 'Off') : null,
+            },
             {
               label: 'Idle reset',
               value: settings

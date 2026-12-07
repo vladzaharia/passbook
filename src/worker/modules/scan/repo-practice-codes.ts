@@ -1,12 +1,13 @@
 import { all } from '../../platform/db.ts';
 
 export interface PracticeCodeRow {
+  pass_id: string;
   persona_id: string;
   scan_code: string;
 }
 
 /**
- * The scannable code of each current pass of the kit whose mirror is `testSessionId`: the shared
+ * The stored digest of the scannable code of each current pass of the kit whose mirror is `testSessionId`: the shared
  * ones and `staffId`'s own. Every row is a pass the kit build registered (`scan_practice_passes`), in
  * Test mode, in the org, with no rolling seed.
  */
@@ -18,7 +19,7 @@ export const practiceCodeRows = (
 ) =>
   all<PracticeCodeRow>(
     db,
-    `SELECT pp.persona_id,p.scan_code
+    `SELECT pp.pass_id,pp.persona_id,p.scan_code
      FROM scan_practice_kits k
      JOIN scan_practice_passes pp ON pp.org_id=k.org_id AND pp.live_session_id=k.live_session_id
        AND pp.template_id=k.template_id

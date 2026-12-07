@@ -1,6 +1,6 @@
 import type { ScreenTone } from '../result/screen-look.ts';
 
-/** What a door shows. in/out/desk/undone are verdicts; idle, reading and review are not. value, partial and hold are reserved for MQ10 and render as a verdict body. */
+/** What a door shows. in/out/desk/undone are verdicts; idle, reading and review are not. value, partial and hold render as a verdict body. */
 export type SlotKind =
   | 'idle'
   | 'reading'
@@ -40,6 +40,9 @@ export const SLOT: Record<ScreenTone, Slot> = {
   failed: { kind: 'desk', tone: 'neu', bg: 'sheet', frame: true, glyph: 'bell' },
   offline: { kind: 'offline', tone: 'off', bg: 'offline', frame: false, glyph: 'dots' },
 };
+
+/** Already in: a calm card on a verdict, never framed. Reached with `hold`, until MQ10 gives it a tone. */
+export const HOLD: Slot = { kind: 'hold', tone: 'neu', bg: 'sheet', frame: false, glyph: 'bell' };
 
 const VERDICT = new Set<SlotKind>(['in', 'out', 'desk', 'undone']);
 export const isVerdict = (tone: ScreenTone): boolean => VERDICT.has(SLOT[tone].kind);

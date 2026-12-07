@@ -3,7 +3,7 @@ import { rollingOf } from '@/passkit/template/scan-rolling.ts';
 import type { TemplateManifest } from '@/passkit/types.ts';
 import type { EffectiveChannels } from '@/shared/contracts/channels.ts';
 import type { PassDetailDto } from '@/shared/contracts/passes.ts';
-import { printLabel } from '@/shared/copy/print-stock.ts';
+import { PRINT_ANY } from '@/shared/copy/print-stock.ts';
 import { QUAD_COPY } from '@/shared/copy/quad.ts';
 import { periodFor, rollingWorksUpToS, walletWorksUpToS } from '@/shared/rolling-code.ts';
 import { CopyButton } from '../../../ui/copy-button.tsx';
@@ -119,7 +119,7 @@ function RollingCode({ pass, interval }: { pass: PassDetailDto; interval: number
               ? [
                   {
                     id: 'print',
-                    label: printLabel(prints.data?.size),
+                    label: PRINT_ANY,
                     value: (
                       <Chips>
                         <CredentialChip kind="printed" compact />

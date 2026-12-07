@@ -121,7 +121,8 @@ export function CodePanel({ screen, dispatch }: { screen: Code; dispatch: Dispat
             full
             testId="kiosk-code-go"
             icon={failed ? undefined : <LogIn aria-hidden />}
-            disabled={!failed && !ready}
+            disabled={!failed && !ready && !busy}
+            busy={busy}
             onClick={failed ? () => dispatch({ type: 'edit', value: '' }) : go}
           >
             {failed ? KIOSK_COPY.findMe.tryAgain : KIOSK_COPY.code.checkIn}

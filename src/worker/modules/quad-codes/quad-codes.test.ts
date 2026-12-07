@@ -21,7 +21,7 @@ import {
 } from './service.ts';
 import { startQuadBackfill } from './start.ts';
 
-const MIGRATION_QUAD = '0570_quad_codes.sql';
+const MIGRATION_QUAD = '0592_quad_codes.sql';
 const TEXT = /^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$/;
 const json = { 'content-type': 'application/json' };
 
@@ -69,7 +69,7 @@ describe(`QuadCode storage (${MIGRATION_QUAD})`, () => {
     const code = await scanCodeOf(jobCtxOf(kit), {
       id: pass.id,
       orgId: pass.orgId,
-      scanCode: column?.scan_code ?? null,
+      scanCodeDigest: column?.scan_code ?? null,
     });
     expect(body.quadCode).not.toContain(code ?? '-');
   });
@@ -139,11 +139,7 @@ describe(`QuadCode storage (${MIGRATION_QUAD})`, () => {
       id: pass.id,
       orgId: pass.orgId,
       mode: pass.mode,
-      scanCode: await scanCodeOf(ctx, {
-        id: pass.id,
-        orgId: pass.orgId,
-        scanCode: stored?.scan_code ?? null,
-      }),
+      scanCodeDigest: stored?.scan_code ?? null,
     });
     expect(after).toBe(before);
     expect(before).toMatch(TEXT);
@@ -169,7 +165,7 @@ describe(`QuadCode storage (${MIGRATION_QUAD})`, () => {
         id: pass.id,
         orgId: pass.orgId,
         mode: pass.mode,
-        scanCode: null,
+        scanCodeDigest: null,
       }),
     ).toBeNull();
   });
@@ -308,10 +304,18 @@ describe('QuadCode rotation', () => {
     const ctx = jobCtxOf({ ctx: scanKit.ctx });
     const ref = { id: pass.id, orgId: pass.orgId, mode: 'live' as const };
     const oldKey = await scanKit.codeOf(pass.id);
-    const before = await quadCodeOfPass(ctx, { ...ref, scanCode: oldKey });
+    const digestOf = async () =>
+      (
+        await first<{ scan_code: string }>(
+          scanKit.env.DB,
+          'SELECT scan_code FROM passes WHERE id = ?',
+          [pass.id],
+        )
+      )?.scan_code ?? null;
+    const before = await passQuadText(ctx, ref, oldKey);
     await newPassCode(ctx, { type: 'system', id: null }, pass.id, null);
     const fullKey = await scanKit.codeOf(pass.id);
-    const top = { ...ref, scanCode: fullKey };
+    const top = { ...ref, scanCodeDigest: await digestOf() };
     const field = await passQuadText(ctx, ref, fullKey);
     expect(field).toMatch(TEXT);
     expect(await quadCodeOfPass(ctx, top)).toBe(field);

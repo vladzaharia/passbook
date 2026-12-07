@@ -1,0 +1,37 @@
+/**
+ * The kit's default words. A surface adapter passes its own through props where it needs another
+ * language or wording; nothing here is shared with SSR.
+ */
+export const SETTINGS_COPY = {
+  reset: 'Reset',
+  resetTo: 'Reset to',
+  resetAll: 'Reset all',
+  override: 'Override',
+  template: 'Template',
+  effective: 'Effective',
+  none: 'none',
+  fallbackInUse: 'Fallback in use',
+  changedElsewhere: 'Changed elsewhere',
+  reload: 'Reload',
+  notOnDevice: 'Not on this device:',
+  replaces: 'Replaces:',
+  apply: 'Apply',
+  cancel: 'Cancel',
+  inUse: 'In use',
+  inUseEdited: 'In use · edited',
+  edited: 'edited',
+  verdictState: 'Verdict state',
+  preview: 'Preview',
+  previewSource: 'Preview source',
+  previewState: 'Preview state',
+  scanStep: 'Scan step',
+  theme: 'Theme',
+  dark: 'Dark',
+  light: 'Light',
+  saved: 'Saved',
+  unsaved: 'Unsaved',
+  save: 'Save',
+  discard: 'Discard',
+  change: 'change',
+  changes: 'changes',
+} as const;

@@ -20,6 +20,11 @@ const COPY = TEMPLATE_BRAND_COPY.designer;
 const STAMP_STRIP_NEEDS =
   'needs 750 × 288 px (@2x) and 1125 × 432 px (@3x); stamps are drawn on it';
 
+/** The Rehearsal reads the logo draft from here: the editor's doc is not in the query cache. */
+function LogoMirror({ name }: { name: string }) {
+  return <input type="hidden" data-tour="dz-image-logo" value={name} readOnly />;
+}
+
 function SlotDrop({ slot }: { slot: string }) {
   const { doc, edit, assetBase, orgId, readOnly } = useDesigner();
   const org = useOrgBrand(orgId);
@@ -120,7 +125,9 @@ function SlotDrop({ slot }: { slot: string }) {
           ) : null}
         </>
       }
-    />
+    >
+      {slot === 'logo' ? <LogoMirror name={current?.upload ? current.name : ''} /> : null}
+    </ImageSlotRow>
   );
 }
 

@@ -16,9 +16,9 @@ beforeAll(async () => {
 });
 afterEach(() => setAtRest());
 
-describe.each(AT_REST_STATES)('change-message versions, $name', ({ column, redact }) => {
-  it('read without the placeholder, and as stored with the switches off', async () => {
-    setAtRest({ column, redact });
+describe.each(AT_REST_STATES)('change-message versions, $name', ({ redact }) => {
+  it('read without the placeholder, and as stored with redaction off', async () => {
+    setAtRest({ redact });
     const { id } = await make();
     const code = await tools.realCode(id);
     const stored = await tools.storedJson(id);
@@ -37,9 +37,9 @@ describe.each(AT_REST_STATES)('change-message versions, $name', ({ column, redac
   });
 });
 
-describe.each(AT_REST_STATES)('the offer snapshot, $name', ({ column, redact }) => {
+describe.each(AT_REST_STATES)('the offer snapshot, $name', ({ redact }) => {
   it('opens the card JSON with the code and keeps the stored text for the fences', async () => {
-    setAtRest({ column, redact });
+    setAtRest({ redact });
     const { id } = await make();
     const code = await tools.realCode(id);
     const stored = await tools.storedJson(id);

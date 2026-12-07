@@ -6,7 +6,6 @@ export const SCAN_SETTINGS_COPY = {
   levels: 'Levels',
   signIn: 'Sign in',
   approve: 'Approve',
-  access: 'Door access',
   overrides: 'Overrides',
   managerBadge: 'Manager badge',
   anyBadge: 'Any badge',
@@ -23,6 +22,10 @@ export const SCAN_SETTINGS_COPY = {
   saveFailed: 'Settings not saved',
   stepUpLabel: 'Changing badge settings',
   changes: (n: number) => (n === 1 ? '1 change' : `${n} changes`),
+  noteSuggestions: 'Note suggestions',
+  noteSuggestion: 'Suggestion',
+  addSuggestion: 'Add suggestion',
+  removeSuggestion: 'Remove suggestion',
   subject: 'scanning settings',
   topRefused: 'Polaris ID is for Console sign-in. Pick High or lower.',
 } as const;

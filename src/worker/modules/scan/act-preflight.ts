@@ -5,7 +5,7 @@ import {
   type HeldGateSnapshot,
   heldGateReads,
 } from './act-gate-preflight.ts';
-import { passRulesOf } from './admission.ts';
+import { hasAdmissionRules, passRulesOf } from './admission.ts';
 import type { AdmissionPreread } from './admission-types.ts';
 import type { PendingDisplayHistorySource } from './display-history-pending.ts';
 import type { PreloadedDisplayHistory } from './display-history-plan.ts';
@@ -89,8 +89,8 @@ export function prepareCheckInReads(
   const admissionScope = eventId ? `event:${eventId}` : '';
   const configured =
     checkIn &&
-    (Object.keys(passRulesOf(found)).length > 0 ||
-      Object.keys(actor.settings.checkIn ?? {}).length > 0 ||
+    (hasAdmissionRules(passRulesOf(found)) ||
+      hasAdmissionRules(actor.settings.checkIn) ||
       actor.settings.direction === 'out' ||
       actor.settings.direction === 'both');
   const scoped =

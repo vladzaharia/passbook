@@ -71,6 +71,30 @@ describe('useRequesterHelp', () => {
     expect(hook.result.current.stage.s).toBe('idle');
   });
 
+  it('logs a failed cancel with a stable code, and stays quiet for a 404 or a dropped connection', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { api, hook } = setup();
+    await act(async () => hook.result.current.ask());
+    vi.mocked(api.cancelHelp).mockRejectedValueOnce({ status: 404 });
+    await act(async () => hook.result.current.cancel());
+    vi.mocked(api.cancelHelp).mockRejectedValueOnce({ status: 0 });
+    await act(async () => hook.result.current.cancel());
+    expect(log).not.toHaveBeenCalled();
+    vi.mocked(api.cancelHelp).mockRejectedValueOnce({ status: 500 });
+    await act(async () => hook.result.current.cancel());
+    expect(log).toHaveBeenCalledWith('scan.help.cancel_failed', { status: 500 });
+    log.mockRestore();
+  });
+
+  it('logs a failed raise with a stable code', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { api, hook } = setup();
+    vi.mocked(api.raiseHelp).mockRejectedValueOnce({ status: 500 });
+    await act(async () => hook.result.current.ask());
+    expect(log).toHaveBeenCalledWith('scan.help.raise_failed', { status: 500 });
+    log.mockRestore();
+  });
+
   it('lets the hold go once Approved has been shown', async () => {
     const { api, hook, onDone } = setup();
     vi.mocked(api.raiseHelp).mockResolvedValue({

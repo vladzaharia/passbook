@@ -30,6 +30,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('scan_identifies'),
   inOrg('scan_help_requests'),
   inOrg('scan_kiosk_status'),
+  inOrg('scan_kiosk_pauses'),
   // Acceptances first: they point at versions, passes and scanners.
   inOrg('scan_kiosk_handoffs'),
   inOrg('scan_kiosk_handles'),
@@ -49,6 +50,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('scan_offline_seal_keys'),
   inOrg('roll_calls'),
   inOrg('scan_staff'),
+  inOrg('nfc_tag_keying'),
   inOrg('scanners'),
   inOrg('scanning_sessions'),
   inOrg('scan_zones'),

@@ -19,7 +19,6 @@ import { StartExtra } from './practice-ui/start-extra.tsx';
 import { coachView } from './practice-ui/view.ts';
 import { ApprovalTray } from './result/approval-tray.tsx';
 import { CameraLayer } from './ui/camera-layer.tsx';
-import { DoorDock } from './ui/door-dock.tsx';
 import { useStaticStore } from './visual-tags.tsx';
 
 export const PRACTICE_CASES = [
@@ -67,7 +66,7 @@ const noop = () => undefined;
 
 export function PracticeVisual({ scenario }: { scenario: PracticeCase }) {
   const store = useStaticStore();
-  const [runtime] = useState(
+  const [_runtime] = useState(
     () =>
       ({
         store,
@@ -137,19 +136,16 @@ export function PracticeVisual({ scenario }: { scenario: PracticeCase }) {
         }
         buddy={<Buddy scene="scan" size="xl-scan" mood="flat" immediate />}
         strip={null}
-        dockRow={
-          <>
-            {view ? (
-              scenario === 'approval-pin' ? (
-                <HeldCoach view={view}>{coach(true)}</HeldCoach>
-              ) : (
-                coach(scenario === 'verdict')
-              )
-            ) : scenario === 'note' ? (
-              <FirstRealNote reason={noteReason} onDismiss={noop} />
-            ) : null}
-            <DoorDock outcome={null} runtime={runtime} open={noop} onError={noop} handheld />
-          </>
+        actions={
+          view ? (
+            scenario === 'approval-pin' ? (
+              <HeldCoach view={view}>{coach(true)}</HeldCoach>
+            ) : (
+              coach(scenario === 'verdict')
+            )
+          ) : scenario === 'note' ? (
+            <FirstRealNote reason={noteReason} onDismiss={noop} />
+          ) : null
         }
       />
       {scenario === 'intro' ? (

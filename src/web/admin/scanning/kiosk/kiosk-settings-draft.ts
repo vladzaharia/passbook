@@ -11,6 +11,7 @@ export interface KioskSettingsDraft {
   unstaffedText: string;
   warnS: number | null;
   resetS: number | null;
+  sound: boolean;
 }
 
 export function kioskDraft(s: KioskDeviceSettings): KioskSettingsDraft {
@@ -23,6 +24,7 @@ export function kioskDraft(s: KioskDeviceSettings): KioskSettingsDraft {
     unstaffedText: s.help.unstaffedText,
     warnS: s.idle.warnS,
     resetS: s.idle.resetS,
+    sound: s.sound,
   };
 }
 
@@ -65,6 +67,7 @@ export function kioskPatch(
     staffedHours?: ReturnType<typeof hoursBody>;
     idle?: { warnS: number; resetS: number };
     help?: { unstaffedText: string };
+    sound?: boolean;
   } = {};
   if (!same(d.entries, base.entries)) out.entries = d.entries;
   if (d.hoursOn !== base.hoursOn || (d.hoursOn && !same(d.hours, base.hours)))
@@ -74,5 +77,6 @@ export function kioskPatch(
   if (d.warnS !== base.warnS || d.resetS !== base.resetS)
     out.idle = { warnS: d.warnS ?? from.idle.warnS, resetS: d.resetS ?? from.idle.resetS };
   if (d.unstaffedText !== base.unstaffedText) out.help = { unstaffedText: d.unstaffedText };
+  if (d.sound !== base.sound) out.sound = d.sound;
   return out;
 }

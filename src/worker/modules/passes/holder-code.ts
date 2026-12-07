@@ -9,12 +9,12 @@ import { presentationCodeSvg } from '../../ssr/presentation-code.tsx';
 import { channelGate, type HolderChannels } from '../channels/gate.ts';
 import { canPresent, type PresentationBarcode } from '../public/presentation.ts';
 import { passJsonAtVersion } from '../public/repo.ts';
-import { parseStoredPassJson } from './detail.ts';
 import { guardLinkedOutlet } from './linked-delivery.ts';
 import type { Pass } from './repo.ts';
 import { getOrg } from './repo-read-issuance.ts';
 import { mintRolling, scanCodeBarcodeIndexes } from './rolling-emit.ts';
 import { SCAN_CODE_SENTINEL } from './scan-code-at-rest.ts';
+import { readStoredPassJson } from './stored-pass-json.ts';
 
 /** Headroom for scan latency and an online door's queue: the page hides a code this long before it stops verifying. */
 const HEADROOM_MS = 15_000;
@@ -87,7 +87,7 @@ export async function holderCodeAccess(
   } else await channelGate(ctx, pass, 'mobile');
   if ((await getOrg(ctx.env.DB, pass.orgId))?.status !== 'active') throw holderCodeNotFound();
   const raw = await passJsonAtVersion(ctx.env.DB, pass.id, pass.version);
-  const json = raw ? (parseStoredPassJson(raw) as Record<string, unknown>) : null;
+  const json = raw ? (readStoredPassJson(raw) as Record<string, unknown>) : null;
   if (!json || !canPresent(pass, json, ctx.clock.now())) throw holderCodeNotFound();
   if (req.withholdLinked && (await guardLinkedOutlet(ctx, pass, 'withhold')).linked)
     throw holderCodeNotFound();

@@ -6,7 +6,7 @@ import {
   OperationSchema,
 } from '../../../shared/contracts/operations.ts';
 import { OrgCapabilitySchema } from '../../../shared/contracts/org-membership.ts';
-import { isPlatformScope, scopeExercises } from '../../platform/api-scopes.ts';
+import { isPlatformScope, NARROW_SCOPES, scopeExercises } from '../../platform/api-scopes.ts';
 import type { AuthContext } from '../../platform/auth.ts';
 import { UnauthenticatedError } from '../../platform/errors.ts';
 import { idempotencyKeyHeader } from '../../platform/idempotency.ts';
@@ -30,8 +30,10 @@ const CAPABILITIES = OrgCapabilitySchema.options;
  * A key may call the route with a scope some kind reads or writes with; the service then checks the one
  * operation's own kind, and answers 404 when the key's scopes do not reach it.
  */
-const READ_SCOPES = TENANT_SCOPES.filter((s) =>
-  CAPABILITIES.some((cap) => cap.endsWith(':read') && scopeExercises(s, cap)),
+const READ_SCOPES = TENANT_SCOPES.filter(
+  (s) =>
+    !NARROW_SCOPES.includes(s) &&
+    CAPABILITIES.some((cap) => cap.endsWith(':read') && scopeExercises(s, cap)),
 );
 const WRITE_SCOPES = TENANT_SCOPES.filter((s) =>
   CAPABILITIES.some((cap) => !cap.endsWith(':read') && scopeExercises(s, cap)),

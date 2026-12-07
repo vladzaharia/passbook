@@ -225,7 +225,8 @@ export function LookupPanel({
             onClick={missed ? () => edit('') : go}
             testId="kiosk-lookup-go"
             icon={missed ? undefined : out ? <LogOut aria-hidden /> : <Search aria-hidden />}
-            disabled={!missed && !ready}
+            disabled={!missed && !ready && !busy}
+            busy={busy}
           >
             {missed ? KIOSK_COPY.findMe.tryAgain : find}
           </KioskButton>

@@ -110,7 +110,7 @@ describe('print page document', () => {
       model: { state: 'unavailable', orgName: 'Northwind Hall', mode: 'live' },
     });
     expect(off).toContain('Printing unavailable');
-    expect(off).toContain('Ask Northwind Hall for a printed ticket.');
+    expect(off).toContain('Ask Northwind Hall for a PassPrint.');
     expect(off).not.toContain('data-act=');
   });
 

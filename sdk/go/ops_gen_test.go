@@ -188,7 +188,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"brand.retrieve", "GET", "/api/v1/brand", false,
-		"", `{"orgId":"x","name":"x","accent":"x","webLogo":{"url":"x","w":0,"h":0},"supportEmail":"x","supportUrl":"x","mark":"full","markChosen":"full","markAllowed":["full"],"configRevision":0}`,
+		"", `{"orgId":"x","name":"x","accent":"x","passCodeDigitColor":"x","webLogo":{"url":"x","w":0,"h":0},"supportEmail":"x","supportUrl":"x","mark":"full","markChosen":"full","markAllowed":["full"],"configRevision":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Brand.Retrieve(ctx)
 		},
@@ -1823,14 +1823,14 @@ var generatedOps = []opCase{
 	},
 	{
 		"orgs.retrievePassSetup", "GET", "/api/v1/orgs/id1/pass-setup", false,
-		"", `{"orgId":"x","mode":"live","revision":"x","passCount":0,"brand":{"name":{"value":"x","source":"passbook"},"logo":{"value":{"sha":"x","w":0,"h":0},"source":"passbook","templatesOwn":0},"icon":{"value":{"sha":"x","w":0,"h":0},"source":"passbook","templatesOwn":0},"webLogo":{"value":{"sha":"x","w":0,"h":0},"source":"passbook","sameAsLogo":false},"passColors":{"value":{"background":"x","foreground":"x","label":"x"},"source":"passbook","templatesOwn":0},"logoHasName":{"value":false,"source":"passbook"},"accent":{"value":"x","source":"passbook"},"mark":{"chosen":"full","effective":"full","allowed":["full"]},"support":{"email":{"value":"x","source":"passbook"},"url":{"value":"x","source":"passbook"}},"email":{"fromName":{"value":"x","source":"passbook"},"buddy":false}},"channels":{},"apple":{"identity":{"id":"x","provider":"apple","orgId":"x","label":"x","identifier":"x","kind":"platform","status":"provisioning","notBefore":0,"notAfter":0,"rotation":"auto","nextRotationAt":0,"issuing":false,"isDefault":false,"passCount":0,"createdAt":0},"sharedIdentifier":"x","push":"unknown","run":{"id":"x","orgId":"x","kind":"provision","targetType":"identity","targetId":"x","state":"queued","step":"x","attempt":0,"waitingFor":"x","errorCode":"x","createdAt":0,"updatedAt":0,"finishedAt":0},"managedAllowed":false,"passesOnShared":0},"templates":[{"id":"x","name":"x","ownBrand":["colors"],"placeholders":["logo"],"channels":{}}],"checks":[{"code":"BRAND_LOGO","level":"error","area":"brand","message":"x","fix":{"action":"upload_logo"}}]}`,
+		"", `{"orgId":"x","mode":"live","revision":"x","passCount":0,"brand":{"name":{"value":"x","source":"passbook"},"logo":{"value":{"sha":"x","w":0,"h":0},"source":"passbook","templatesOwn":0},"icon":{"value":{"sha":"x","w":0,"h":0},"source":"passbook","templatesOwn":0},"webLogo":{"value":{"sha":"x","w":0,"h":0},"source":"passbook","sameAsLogo":false},"passColors":{"value":{"background":"x","foreground":"x","label":"x"},"source":"passbook","templatesOwn":0},"logoHasName":{"value":false,"source":"passbook"},"accent":{"value":"x","source":"passbook"},"passCodeDigitColor":{"value":"x","source":"passbook"},"mark":{"chosen":"full","effective":"full","allowed":["full"]},"support":{"email":{"value":"x","source":"passbook"},"url":{"value":"x","source":"passbook"}},"email":{"fromName":{"value":"x","source":"passbook"},"buddy":false}},"channels":{},"apple":{"identity":{"id":"x","provider":"apple","orgId":"x","label":"x","identifier":"x","kind":"platform","status":"provisioning","notBefore":0,"notAfter":0,"rotation":"auto","nextRotationAt":0,"issuing":false,"isDefault":false,"passCount":0,"createdAt":0},"sharedIdentifier":"x","push":"unknown","run":{"id":"x","orgId":"x","kind":"provision","targetType":"identity","targetId":"x","state":"queued","step":"x","attempt":0,"waitingFor":"x","errorCode":"x","createdAt":0,"updatedAt":0,"finishedAt":0},"managedAllowed":false,"passesOnShared":0},"templates":[{"id":"x","name":"x","ownBrand":["colors"],"placeholders":["logo"],"channels":{}}],"checks":[{"code":"BRAND_LOGO","level":"error","area":"brand","message":"x","fix":{"action":"upload_logo"}}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Orgs.RetrievePassSetup(ctx, "id1", nil)
 		},
 	},
 	{
 		"orgs.updatePassSetup", "PATCH", "/api/v1/orgs/id1/pass-setup", true,
-		`{"expectedRevision":"x"}`, `{"dryRun":false,"view":{"orgId":"x","mode":"live","revision":"x","passCount":0,"brand":{"name":{"value":"x","source":"passbook"},"logo":{"value":{"sha":"x","w":0,"h":0},"source":"passbook","templatesOwn":0},"icon":{"value":{"sha":"x","w":0,"h":0},"source":"passbook","templatesOwn":0},"webLogo":{"value":{"sha":"x","w":0,"h":0},"source":"passbook","sameAsLogo":false},"passColors":{"value":{"background":"x","foreground":"x","label":"x"},"source":"passbook","templatesOwn":0},"logoHasName":{"value":false,"source":"passbook"},"accent":{"value":"x","source":"passbook"},"mark":{"chosen":"full","effective":"full","allowed":["full"]},"support":{"email":{"value":"x","source":"passbook"},"url":{"value":"x","source":"passbook"}},"email":{"fromName":{"value":"x","source":"passbook"},"buddy":false}},"channels":{},"apple":{"identity":{"id":"x","provider":"apple","orgId":"x","label":"x","identifier":"x","kind":"platform","status":"provisioning","notBefore":0,"notAfter":0,"rotation":"auto","nextRotationAt":0,"issuing":false,"isDefault":false,"passCount":0,"createdAt":0},"sharedIdentifier":"x","push":"unknown","run":{"id":"x","orgId":"x","kind":"provision","targetType":"identity","targetId":"x","state":"queued","step":"x","attempt":0,"waitingFor":"x","errorCode":"x","createdAt":0,"updatedAt":0,"finishedAt":0},"managedAllowed":false,"passesOnShared":0},"templates":[{"id":"x","name":"x","ownBrand":["colors"],"placeholders":["logo"],"channels":{}}],"checks":[{"code":"BRAND_LOGO","level":"error","area":"brand","message":"x","fix":{"action":"upload_logo"}}]},"diff":[{"field":"brand.name"}],"impact":{"passesToUpdate":0,"channelStops":[{"channel":"mobile","templates":0,"passes":0}],"enrolments":["google"]}}`,
+		`{"expectedRevision":"x"}`, `{"dryRun":false,"view":{"orgId":"x","mode":"live","revision":"x","passCount":0,"brand":{"name":{"value":"x","source":"passbook"},"logo":{"value":{"sha":"x","w":0,"h":0},"source":"passbook","templatesOwn":0},"icon":{"value":{"sha":"x","w":0,"h":0},"source":"passbook","templatesOwn":0},"webLogo":{"value":{"sha":"x","w":0,"h":0},"source":"passbook","sameAsLogo":false},"passColors":{"value":{"background":"x","foreground":"x","label":"x"},"source":"passbook","templatesOwn":0},"logoHasName":{"value":false,"source":"passbook"},"accent":{"value":"x","source":"passbook"},"passCodeDigitColor":{"value":"x","source":"passbook"},"mark":{"chosen":"full","effective":"full","allowed":["full"]},"support":{"email":{"value":"x","source":"passbook"},"url":{"value":"x","source":"passbook"}},"email":{"fromName":{"value":"x","source":"passbook"},"buddy":false}},"channels":{},"apple":{"identity":{"id":"x","provider":"apple","orgId":"x","label":"x","identifier":"x","kind":"platform","status":"provisioning","notBefore":0,"notAfter":0,"rotation":"auto","nextRotationAt":0,"issuing":false,"isDefault":false,"passCount":0,"createdAt":0},"sharedIdentifier":"x","push":"unknown","run":{"id":"x","orgId":"x","kind":"provision","targetType":"identity","targetId":"x","state":"queued","step":"x","attempt":0,"waitingFor":"x","errorCode":"x","createdAt":0,"updatedAt":0,"finishedAt":0},"managedAllowed":false,"passesOnShared":0},"templates":[{"id":"x","name":"x","ownBrand":["colors"],"placeholders":["logo"],"channels":{}}],"checks":[{"code":"BRAND_LOGO","level":"error","area":"brand","message":"x","fix":{"action":"upload_logo"}}]},"diff":[{"field":"brand.name"}],"impact":{"passesToUpdate":0,"channelStops":[{"channel":"mobile","templates":0,"passes":0}],"enrolments":["google"]}}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b OrgsUpdatePassSetupBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -3005,7 +3005,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"platform.invitations.list", "GET", "/api/v1/platform/invitations", false,
-		"", `{"items":[{"id":"x","email":"x","name":"x","groups":["x"],"developer":false,"support":false,"personal":false,"platformAdmin":false,"org":{"mode":"existing","id":"x","name":"x","roles":["org_admin"]},"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}],"nextCursor":null}`,
+		"", `{"items":[{"id":"x","email":"x","name":"x","groups":["x"],"developer":false,"support":false,"personal":false,"platformAdmin":false,"org":{"mode":"existing","id":"x","name":"x","roles":["org_admin"],"staff":false},"orgs":[{"mode":"existing","id":"x","name":"x","roles":["org_admin"],"staff":false}],"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Invitations.List(ctx, nil).All(ctx)
 		},
@@ -3398,7 +3398,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"scanAgreements.updateVersion", "PATCH", "/api/v1/scan-agreements/id1/versions/2", false,
-		`{"title":"x","body":"x"}`, `{"id":"x","version":0,"title":"x","body":"x","publishedAt":0,"requiresReaccept":false}`,
+		`{}`, `{"id":"x","version":0,"title":"x","body":"x","publishedAt":0,"requiresReaccept":false}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b ScanAgreementsUpdateVersionBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -3633,7 +3633,18 @@ var generatedOps = []opCase{
 			if err := json.Unmarshal(body, &b); err != nil {
 				return nil, err
 			}
-			return c.Terminal.Act(ctx, &b)
+			return c.Terminal.Act(ctx, &b, nil)
+		},
+	},
+	{
+		"terminal.identify", "POST", "/api/v1/scan/identify", false,
+		`{"idempotencyKey":"x","input":{"code":"x","method":"camera"},"clientTs":0,"via":"scan"}`, `{"id":"x","at":0,"outcome":"identified"}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b TerminalIdentifyBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Terminal.Identify(ctx, &b)
 		},
 	},
 	{
@@ -3897,6 +3908,31 @@ var generatedOps = []opCase{
 		"", `{"items":[{"id":"x","at":0,"outcome":"ok","reason":"not_found","kind":"check_in","actionId":"x","actionLabel":"x","direction":"in","passId":"x","passTitle":"x","templateId":"x","templateName":"x","eventId":"x","eventName":"x","scannerId":"x","scannerName":"x","staffId":"x","staffName":"x","approvedBy":"x","method":"camera","amount":0,"passVersion":0,"override":false,"offline":false,"actor":{"type":"scanner","id":"x"},"undoneAt":0,"undoneBy":"x","undoes":"x"}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Scans.List(ctx, nil).All(ctx)
+		},
+	},
+	{
+		"scans.retrieveIdentify", "GET", "/api/v1/scans/identifies/id1", false,
+		"", `{"id":"x","at":0,"kind":"identify","outcome":"identified","reason":"not_found","via":"scan","method":"camera","passId":"x","templateId":"x","scannerId":"x","scannerName":"x","usedScanId":"x","passTitle":"x","templateName":"x","staffId":"x","staffName":"x","apiKeyId":"x","helpRequestId":"x"}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Scans.RetrieveIdentify(ctx, "id1")
+		},
+	},
+	{
+		"scans.notes.list", "GET", "/api/v1/scans/passes/id1/notes", false,
+		"", `{"items":[{"id":"x","at":0,"body":"x","by":"x","own":false,"edited":false}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Scans.Notes.List(ctx, "id1")
+		},
+	},
+	{
+		"scans.notes.create", "POST", "/api/v1/scans/passes/id1/notes", false,
+		`{"body":"x","idempotencyKey":"x"}`, `{"id":"x","at":0,"body":"x","by":"x","own":false,"edited":false}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ScansNotesCreateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Scans.Notes.Create(ctx, "id1", &b)
 		},
 	},
 	{

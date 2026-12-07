@@ -9,7 +9,9 @@ import { PaletteContext } from '../../lib/palette.ts';
 import { allPath, scopePath } from '../../lib/scope.ts';
 import { ScopeCrumbContext } from '../../lib/scope-context.ts';
 import { useSession } from '../../lib/session.ts';
+import { SurfaceContext } from '../../lib/surface-context.ts';
 import { IconButton } from '../icon-button.tsx';
+import { ChipProvider } from '../lesson/chip-provider.tsx';
 import { Sheet, SheetContent } from '../sheet.tsx';
 import { TourHost } from '../tour/tour-host.tsx';
 import { ToursButton, ToursDot, ToursMenuItem, ToursPointer } from '../tour/tours-button.tsx';
@@ -64,7 +66,7 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
       <div
         data-bar-start
         data-tone={tone}
-        className="flex h-14 shrink-0 items-center border-b border-border px-4"
+        className="wl-lk-box flex h-14 shrink-0 items-center border-b border-border px-4"
       >
         <Wordmark to={home} surface={SURFACE_WORDS.console} />
       </div>
@@ -82,14 +84,16 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
   const bar: NonNullable<AppShellProps['bar']> = {
     // Below lg the sidebar is a drawer: its button and the mark open the bar.
     brand: (
-      <div className="flex items-center gap-2 lg:hidden">
+      <div className="flex min-w-0 flex-1 items-center gap-2 lg:hidden">
         <IconButton
           label="Menu"
           data-tour="nav-menu"
           icon={<Menu aria-hidden />}
           onClick={() => setNavOpen(true)}
         />
-        <Wordmark to={home} surface={SURFACE_WORDS.console} tight />
+        <div className="wl-lk-box min-w-0 flex-1">
+          <Wordmark to={home} surface={SURFACE_WORDS.console} />
+        </div>
       </div>
     ),
     nav: (
@@ -130,27 +134,35 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
   return (
     <PaletteContext.Provider value={palette}>
       <TourHost>
-        <ScopeCrumbContext.Provider value={crumb}>
-          <AppShell bar={bar} sidebar={sidebar} width="console" holder={false}>
-            {switchable ? <ModeAnnouncer /> : null}
-            <GraceBanner />
-            {children ?? <Outlet />}
-          </AppShell>
-          <Sheet open={navOpen} onOpenChange={setNavOpen}>
-            <SheetContent
-              side="left"
-              title="Navigation"
-              header={<Wordmark to={home} hello={false} surface={SURFACE_WORDS.console} />}
-            >
-              <div className="px-5 pb-2">
-                <ScopeSwitcher onNavigate={() => setNavOpen(false)} />
-              </div>
-              <SidebarNav onNavigate={() => setNavOpen(false)} />
-              <SidebarFoot />
-            </SheetContent>
-          </Sheet>
-          <AdminPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
-        </ScopeCrumbContext.Provider>
+        <SurfaceContext.Provider value={SURFACE_WORDS.console}>
+          <ChipProvider>
+            <ScopeCrumbContext.Provider value={crumb}>
+              <AppShell bar={bar} sidebar={sidebar} width="console" holder={false}>
+                {switchable ? <ModeAnnouncer /> : null}
+                <GraceBanner />
+                {children ?? <Outlet />}
+              </AppShell>
+              <Sheet open={navOpen} onOpenChange={setNavOpen}>
+                <SheetContent
+                  side="left"
+                  title="Navigation"
+                  header={
+                    <div className="wl-lk-box min-w-0 flex-1">
+                      <Wordmark to={home} hello={false} surface={SURFACE_WORDS.console} />
+                    </div>
+                  }
+                >
+                  <div className="px-5 pb-2">
+                    <ScopeSwitcher onNavigate={() => setNavOpen(false)} />
+                  </div>
+                  <SidebarNav onNavigate={() => setNavOpen(false)} />
+                  <SidebarFoot />
+                </SheetContent>
+              </Sheet>
+              <AdminPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+            </ScopeCrumbContext.Provider>
+          </ChipProvider>
+        </SurfaceContext.Provider>
       </TourHost>
     </PaletteContext.Provider>
   );

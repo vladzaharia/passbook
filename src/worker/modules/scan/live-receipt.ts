@@ -46,11 +46,18 @@ export function receiptOf(
       ),
       sub: clip(fill(CUSTOMER_COPY.balance, { balance: moneyText(after, LOCALE, value.currency) })),
       balance: true,
+      // Amber ok: the take emptied the balance (the last of it).
+      ...(action.kind === 'take' && after <= 0 ? { partial: true as const } : {}),
     };
   }
   if (action.kind === 'take') return { headline: CUSTOMER_COPY.redeemed, sub: null };
   if (moved === null) return null;
+  const progress =
+    value.input === stampsInput && value.goal !== null && value.goal <= 20 && after >= 0
+      ? { n: Math.min(Math.round(after), value.goal), goal: value.goal }
+      : null;
   return {
+    ...(progress ? { progress } : {}),
     headline: clip(
       value.input === stampsInput
         ? fill(CUSTOMER_COPY.plusStamps[PLURAL.select(moved) as 'one' | 'other'], {

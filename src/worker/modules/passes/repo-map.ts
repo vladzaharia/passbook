@@ -64,10 +64,8 @@ export interface Pass {
   lastRefreshedAt: number | null;
   contentHash: string | null;
   deletedAt: number | null;
-  /** The column value that addresses the pass for a scan: the code's digest (the code itself while the column switch is off); null until the first publish. */
+  /** The column value that addresses the pass for a scan: the code's digest, or an unconverted row's code; null until the first publish. The code itself comes from `revealScanCode`, or from the `IssuedPass` a create returns. */
   scanCodeDigest: string | null;
-  /** @deprecated Same column as `scanCodeDigest`. The code itself comes from `revealScanCode`, or from the `IssuedPass` a create returns. */
-  scanCode: string | null;
   /** SHA-256 hex of the primary barcode message at the last publish. */
   barcodeHash: string | null;
   /** Set when the pass was removed from Wallet; cleared on restore. */
@@ -176,7 +174,6 @@ export function mapPass(row: PassDbRow): Pass {
     contentHash: row.content_hash,
     deletedAt: row.deleted_at,
     scanCodeDigest: row.scan_code,
-    scanCode: row.scan_code,
     barcodeHash: row.barcode_hash,
     removedAt: row.removed_at,
     createdAt: row.created_at,

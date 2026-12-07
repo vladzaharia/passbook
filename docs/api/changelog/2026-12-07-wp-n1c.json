@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-07",
+  "changes": [
+    {
+      "key": "POST /api/v1/scan/notes/sync 200.items[]|1.code: enum value \"NOTE_SEAL\" added",
+      "class": "notable",
+      "operationId": "scan.postScanNotesSync",
+      "op": "POST /api/v1/scan/notes/sync",
+      "change": "200.items[]|1.code: enum value \"NOTE_SEAL\" added",
+      "note": "A queued note may target a sealed code; an item whose seal does not open is dropped with NOTE_SEAL."
+    }
+  ]
+}

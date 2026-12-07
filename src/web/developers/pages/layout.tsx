@@ -41,7 +41,13 @@ function CompanionLink() {
  * The bar. Its `controls` slot holds, left of the account menu, the activity tray (OP-3 mounts the
  * shared OperationTray first in it) and the sandbox chip.
  */
-export function TopBar({ active }: { active?: NavKey }) {
+export function TopBar({
+  active,
+  surface = DEV_COPY.brand,
+}: {
+  active?: NavKey;
+  surface?: string;
+}) {
   return (
     <Menubar
       width="full"
@@ -55,7 +61,12 @@ export function TopBar({ active }: { active?: NavKey }) {
           aria-controls="dev-menu"
         />
       }
-      brand={<Wordmark to={PATHS.home} reload hello={false} surface={DEV_COPY.brand} />}
+      brand={
+        // The box decides compact by its own width (wordmark.css); a fixed 12.5rem once the nav sits beside it.
+        <div className="wl-lk-box min-w-0 flex-1 min-[1180px]:w-[12.5rem] min-[1180px]:flex-none">
+          <Wordmark to={PATHS.home} reload hello={false} surface={surface} />
+        </div>
+      }
       nav={
         // The wrapper keeps the nav out of the flex row (display: contents); it shows from 1180 px (dev-layout.css).
         <div className="dev-nav">
@@ -188,7 +199,7 @@ export function Shell({
       <a className="skip" href="#main">
         {DEV_COPY.skip}
       </a>
-      <TopBar active={active} />
+      <TopBar active={active} surface={f.surface} />
       {bare ? (
         <>
           <SideNav site={site} drawer top={<SheetTop active={active} path={f.path} />} />

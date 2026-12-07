@@ -6,8 +6,8 @@ import { LIST, ticketTemplate } from './offline-test-fixtures.ts';
 import { key, setPass } from './test-kit.ts';
 
 const STATES = [
-  ['switches off', { column: false, redact: false }],
-  ['switches on', { column: true, redact: true }],
+  ['redact off', { redact: false }],
+  ['switches on', { redact: true }],
 ] as const;
 
 beforeAll(setupActionFixture);

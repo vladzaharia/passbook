@@ -41,7 +41,7 @@ const bytesCache = new Map<string, Uint8Array>();
 async function fontBytes(assets: AssetSource, name: string): Promise<Uint8Array> {
   const hit = bytesCache.get(name);
   if (hit) return hit;
-  const res = await assets.fetch(new Request(`https://assets.invalid/fonts/pdf/${name}.ttf`));
+  const res = await assets.fetch(new Request(`http://localhost/fonts/pdf/${name}.ttf`));
   if (!res.ok) throw new Error(`PDF font ${name} is missing (${res.status}).`);
   const bytes = new Uint8Array(await res.arrayBuffer());
   bytesCache.set(name, bytes);
@@ -114,7 +114,8 @@ export function drawable(face: FontFace, text: string, state: { lossy: boolean }
   const has = (cp: number) => face.has.has(cp) || (face.alt?.has.has(cp) ?? false);
   const ok = (s: string) => [...s].every((c) => has(c.codePointAt(0) ?? 0));
   let out = '';
-  for (const ch of text.normalize('NFC').replace(/\s+/g, ' ')) {
+  // A no-break space stays: it keeps a count with its word when a line wraps.
+  for (const ch of text.normalize('NFC').replace(/[^\S\u00A0]+/g, ' ')) {
     const folded = ch.normalize('NFKC');
     const base = ch.normalize('NFKD').replace(/\p{M}/gu, '');
     if (ok(ch)) out += ch;

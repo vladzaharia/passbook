@@ -11,8 +11,11 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { genuineUid, startProgram } from './program.ts';
 import { tagRefOfTag } from './repo-tag-jobs.ts';
+import { recogniseTag } from './systems/registry.ts';
 import { isLive, jobGuarded, ownJob, settle } from './tag-job-device.ts';
+import { linkJobTag } from './tag-job-link.ts';
 import { jobTagAuthority } from './tag-jobs-authority.ts';
+import { startKeyJob } from './tag-key-start.ts';
 import { tagRef } from './tag-ref.ts';
 import { startWrite } from './tag-writes.ts';
 
@@ -40,6 +43,8 @@ export function startJobTag(
     const job = await liveJob(ctx, actor, jobId);
     // `spares` and `key` have their own steps; until they land, the start says so and changes nothing.
     if (job.kind === 'spares') {
+      if (recogniseTag(req.read, ctx.env)?.system === 'sun')
+        throw wrongKind('This job takes blank tags, not a TrueTag.');
       const a = await jobTagAuthority(ctx, actor, job, { live: true });
       return startWrite(
         ctx,
@@ -56,6 +61,15 @@ export function startJobTag(
     if (job.kind !== 'write') throw wrongKind('This job does not take tags here yet.');
     if (!job.passId || !job.binding) throw wrongKind('This job has no pass to write.');
     const a = await jobTagAuthority(ctx, actor, job, { live: true });
+    // A Secure tag read in a write job is a prepared spare (D10): bind it, no keying.
+    if (recogniseTag(req.read, ctx.env)?.system === 'sun')
+      return linkJobTag(
+        ctx,
+        actor,
+        a,
+        { ...job, passId: job.passId, binding: job.binding },
+        req.read,
+      );
     return startWrite(ctx, a, {
       tag: req.read,
       idem: req.idem,
@@ -73,6 +87,7 @@ export function startRekeyJob(
 ): Promise<z.infer<typeof TagProgramStartedSchema>> {
   return jobGuarded(ctx, actor, async () => {
     const job = await liveJob(ctx, actor, req.jobId);
+    if (job.kind === 'key') return startKeyJob(ctx, actor, job, req);
     if (job.kind !== 'rekey' || !job.tagId) throw wrongKind('This job does not rekey a tag.');
     const a = await jobTagAuthority(ctx, actor, job, { live: true, transport: req.transport });
     const { ref } = await tagRef(ctx.env, a.orgId, a.mode, genuineUid(req));

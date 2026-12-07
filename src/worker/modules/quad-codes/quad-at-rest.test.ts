@@ -24,7 +24,7 @@ afterEach(() => setAtRest());
 const TEXT = /^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$/;
 
 async function made() {
-  setAtRest({ column: true, redact: true });
+  setAtRest({ redact: true });
   const pass = await kit.scanPass(tpl);
   const column = await first<{ scan_code: string }>(
     kit.env.DB,
@@ -58,7 +58,7 @@ describe('QuadCode with the scan-code switches on', () => {
     const { ref, code, column } = await made();
     expect(column).toMatch(/^[0-9a-f]{64}$/);
     expect(column).not.toBe(code);
-    const text = await quadCodeOfPass(jobCtxOf(kit), { ...ref, scanCode: column });
+    const text = await quadCodeOfPass(jobCtxOf(kit), { ...ref, scanCodeDigest: column });
     expect(text).toMatch(TEXT);
     expect(text).toBe(await derivedText(ref, code));
   });
@@ -66,18 +66,18 @@ describe('QuadCode with the scan-code switches on', () => {
   it('the backfill mints the same code for a pass whose column holds the digest', async () => {
     const { ref, code, column } = await made();
     const ctx = jobCtxOf(kit);
-    const before = await quadCodeOfPass(ctx, { ...ref, scanCode: column });
+    const before = await quadCodeOfPass(ctx, { ...ref, scanCodeDigest: column });
     await run(kit.env.DB, 'DELETE FROM pass_quad_codes WHERE pass_id = ?', [ref.id]);
-    expect(await quadCodeOfPass(ctx, { ...ref, scanCode: column })).toBeNull();
+    expect(await quadCodeOfPass(ctx, { ...ref, scanCodeDigest: column })).toBeNull();
     await handleQuadBackfill({ kind: 'quad.backfill', orgId: ref.orgId, after: '' }, ctx);
-    const after = await quadCodeOfPass(ctx, { ...ref, scanCode: column });
+    const after = await quadCodeOfPass(ctx, { ...ref, scanCodeDigest: column });
     expect(after).toBe(before);
     expect(after).toBe(await derivedText(ref, code));
   });
 
   it('a typed QuadCode resolves at the door', async () => {
     const { pass, ref, column } = await made();
-    const text = await quadCodeOfPass(jobCtxOf(kit), { ...ref, scanCode: column });
+    const text = await quadCodeOfPass(jobCtxOf(kit), { ...ref, scanCodeDigest: column });
     const door = await kit.scanner({ templateIds: [tpl] });
     for (const typed of [text ?? '', (text ?? '').replace(' ', '').toLowerCase()]) {
       const res = await kit.post(door.headers, '/resolve', {
@@ -92,7 +92,7 @@ describe('QuadCode with the scan-code switches on', () => {
 
   it('the offline roster tags the pass with HMAC(quadKey, Q)', async () => {
     const { ref, column } = await made();
-    const text = await quadCodeOfPass(jobCtxOf(kit), { ...ref, scanCode: column });
+    const text = await quadCodeOfPass(jobCtxOf(kit), { ...ref, scanCodeDigest: column });
     const door = await kit.scanner({
       templateIds: [tpl],
       settings: { offline: true, whenOffline: 'list' },
@@ -130,9 +130,11 @@ describe('QuadCode with the scan-code switches on', () => {
   it('answers null, not an error, when the seal is gone', async () => {
     const { ref, column } = await made();
     await run(kit.env.DB, 'DELETE FROM pass_scan_code_seals WHERE pass_id = ?', [ref.id]);
-    await expect(scanCodeOf(jobCtxOf(kit), { ...ref, scanCode: column })).rejects.toMatchObject({
+    await expect(
+      scanCodeOf(jobCtxOf(kit), { ...ref, scanCodeDigest: column }),
+    ).rejects.toMatchObject({
       code: 'SCAN_CODE_SEAL_MISSING',
     });
-    expect(await quadCodeOfPass(jobCtxOf(kit), { ...ref, scanCode: column })).toBeNull();
+    expect(await quadCodeOfPass(jobCtxOf(kit), { ...ref, scanCodeDigest: column })).toBeNull();
   });
 });

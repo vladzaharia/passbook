@@ -270,6 +270,7 @@ export function useTagUi({
           readTag: tapRead,
           startNfc,
           lookUp: () => openLookup(true),
+          ...(strip?.bindingId ? { undo: () => dispatch({ type: 'assign.undo' }) } : {}),
         }}
       />
     ) : null,

@@ -1,15 +1,17 @@
-import { ArrowUp, DoorOpen, Hash, HelpCircle, Search, UserPlus, WifiOff } from 'lucide-react';
-import type { ReactNode, RefObject } from 'react';
-import { SCAN_HANDHELD_COPY } from '../../../../shared/copy/scan-handheld.ts';
+import { DoorOpen, Hash, HelpCircle, Search, UserPlus, WifiOff } from 'lucide-react';
+import { type ReactNode, type RefObject, useSyncExternalStore } from 'react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import type { CameraStatus } from '../../machine/types.ts';
+import { CheckingTicket } from '../../ui/checking/checking-ticket.tsx';
 import { entriesOf, offlineDesk } from '../reduce.ts';
 import type { KioskState } from '../types.ts';
 import { Checkpoint } from './checkpoint.tsx';
 import { Finder } from './finder.tsx';
 import { type Brand, type Dispatch, KioskBrand } from './kiosk-chrome.tsx';
 import { KioskPictogram } from './kiosk-pictogram.tsx';
+import { LobbyAccepted, LobbyHowTo, lobbyScreen } from './lobby-modules.tsx';
 import { actionsOf, type KioskPanels } from './panels.ts';
+import './kiosk-check.css';
 
 function Action({
   icon,
@@ -42,6 +44,17 @@ function Action({
   );
 }
 
+const LANDSCAPE = '(min-aspect-ratio: 1/1)';
+const query = () => window.matchMedia?.(LANDSCAPE);
+const watch = (cb: () => void) => {
+  const m = query();
+  m?.addEventListener('change', cb);
+  return () => m?.removeEventListener('change', cb);
+};
+/** Accepted here: L in the panel beside the finder in landscape, S under it in portrait. */
+const useModuleSize = (): 'S' | 'L' =>
+  useSyncExternalStore(watch, () => query()?.matches ?? false) ? 'L' : 'S';
+
 const offlineWalkIn = (state: KioskState, panels: KioskPanels): boolean =>
   panels.walkin &&
   offlineDesk(state) &&
@@ -58,6 +71,7 @@ export function Attract({
   nfc,
   panels,
   checking,
+  since,
 }: {
   state: KioskState;
   brand: Brand;
@@ -68,8 +82,9 @@ export function Attract({
   /** An NFC input is wired and live: the title says tap. */
   nfc: boolean;
   panels: KioskPanels;
-  /** The pass is being read: the buddy searches. */
+  /** The pass is being read: the buddy searches and the ticket shows. `since` is when the read started. */
   checking: boolean;
+  since?: number | undefined;
 }) {
   const cfg = state.config;
   const entries = entriesOf(state);
@@ -79,6 +94,16 @@ export function Attract({
   const anyAction = Object.values(act).some(Boolean) || walkOff;
   const kind = cfg?.findMeKinds[0];
   const offline = !state.net.online;
+  const info = lobbyScreen(
+    cfg?.screen,
+    camera !== 'unavailable' &&
+      camera !== 'disabled' &&
+      camera !== 'blocked' &&
+      camera !== 'decoder_failed',
+    nfc,
+  );
+  const size = useModuleSize();
+  const accepted = entries.pass && info.media.length > 0;
   return (
     <main
       className="kstage"
@@ -86,35 +111,31 @@ export function Attract({
       data-kiosk-screen="attract"
       data-checking={checking ? '' : undefined}
       data-actions={anyAction ? '' : undefined}
+      data-modules={accepted ? '' : undefined}
     >
       <div className="kstage-top">
         <KioskBrand brand={brand} />
         {offline ? (
-          <p className="kiosk-chip" role="status">
+          <p className="kiosk-chip" role="status" title={KIOSK_COPY.failure.reconnecting}>
             <WifiOff aria-hidden />
-            {KIOSK_COPY.failure.reconnecting}
+            <span className="kiosk-chip-text">{KIOSK_COPY.failure.reconnecting}</span>
           </p>
         ) : null}
       </div>
       <section className="kstage-copy">
         <p className="cstage-eyebrow">{KIOSK_COPY.home.eyebrow}</p>
-        <h1>
-          {checking
-            ? KIOSK_COPY.pass.checking
-            : nfc
-              ? KIOSK_COPY.home.welcomeNfc
-              : KIOSK_COPY.home.welcome}
-        </h1>
+        {checking && since !== undefined ? (
+          <div className="kstage-check">
+            <CheckingTicket since={since} glyph="pass" surface="customer" offline={offline} stack />
+          </div>
+        ) : (
+          <h1>{nfc ? KIOSK_COPY.home.welcomeNfc : KIOSK_COPY.home.welcome}</h1>
+        )}
       </section>
       {entries.pass ? (
-        <div className="kstage-finder">
+        <div className="kstage-finder" data-howto={info.ways.length > 0 ? '' : undefined}>
+          <LobbyHowTo info={info} />
           <div className="kstage-frame">
-            {nfc ? null : (
-              <span aria-hidden className="kiosk-lens">
-                <ArrowUp />
-                {SCAN_HANDHELD_COPY.queue.method.camera}
-              </span>
-            )}
             <Finder video={video} park={park} status={camera} nfc={nfc} />
             {camera === 'live' ? null : (
               <div className="kiosk-hero" data-testid="kiosk-hero">
@@ -124,7 +145,11 @@ export function Attract({
           </div>
         </div>
       ) : null}
-      {entries.pass ? <Checkpoint status={checking ? 'checking' : 'ready'} /> : null}
+      {accepted ? (
+        <LobbyAccepted info={info} size={size} />
+      ) : entries.pass ? (
+        <Checkpoint status={checking ? 'checking' : 'ready'} />
+      ) : null}
       {anyAction ? (
         <nav className="kstage-actions" aria-label={KIOSK_COPY.home.eyebrow}>
           {act.findMe && kind ? (

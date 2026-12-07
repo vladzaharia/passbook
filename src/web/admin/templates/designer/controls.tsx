@@ -19,6 +19,7 @@ export function TextEdit({
   type = 'text',
   className,
   inputProps,
+  'data-tour': tour,
 }: {
   label: string;
   value: string;
@@ -31,6 +32,8 @@ export function TextEdit({
   type?: string;
   className?: string;
   inputProps?: Record<string, string | number | undefined>;
+  /** The Rehearsal anchor of the input. */
+  'data-tour'?: string;
 }) {
   const { edit } = useDesigner();
   return (
@@ -39,6 +42,7 @@ export function TextEdit({
         <Input
           {...control}
           {...inputProps}
+          data-tour={tour}
           type={type}
           value={value}
           placeholder={placeholder}
@@ -109,6 +113,7 @@ export function PickEdit({
   onPick,
   help,
   className,
+  'data-tour': tour,
 }: {
   label: string;
   value: string;
@@ -116,6 +121,8 @@ export function PickEdit({
   onPick: (value: string) => void;
   help?: string;
   className?: string;
+  /** The Rehearsal anchor of the select. */
+  'data-tour'?: string;
 }) {
   return (
     <FormField label={label} help={help} className={className}>
@@ -125,6 +132,7 @@ export function PickEdit({
           aria-describedby={control['aria-describedby']}
           options={options}
           value={value}
+          data-tour={tour}
           onValueChange={onPick}
         />
       )}
@@ -146,6 +154,7 @@ export function SourcePicker({
   quadCode = false,
   staticLabel = 'Text in the template',
   className,
+  'data-tour': tour,
 }: {
   label: string;
   source: Source;
@@ -155,6 +164,8 @@ export function SourcePicker({
   quadCode?: boolean;
   staticLabel?: string;
   className?: string;
+  /** The Rehearsal anchor of the select. */
+  'data-tour'?: string;
 }) {
   const { doc } = useDesigner();
   const inputs = scalarInputs(readInputs(doc.manifest));
@@ -183,6 +194,7 @@ export function SourcePicker({
       value={value}
       options={options}
       className={className}
+      data-tour={tour}
       onPick={(v) => {
         if (v === STATIC) onChange({ kind: 'static' });
         else if (v === SCAN) onChange({ kind: 'scanCode' });

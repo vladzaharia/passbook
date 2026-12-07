@@ -1,5 +1,5 @@
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
-import { exists } from '../../platform/authority-cond.ts';
+import { exists, type GrantCond } from '../../platform/authority-cond.ts';
 import type { Envelope } from '../../platform/crypto.ts';
 import { first } from '../../platform/db.ts';
 import type { ScanCodeSeal } from './scan-code-seal.ts';
@@ -19,6 +19,14 @@ const values = (passId: string, s: ScanCodeSeal) => [
   s.envelope.wrappedDek,
   s.envelope.ciphertext,
 ];
+
+/** A write's guard: the pass row still carries this digest (at `version`, when given). */
+export const passCarriesDigest = (passId: string, digest: string, version?: number): GrantCond =>
+  exists('passes', {
+    id: passId,
+    scan_code: digest,
+    ...(version === undefined ? {} : { version }),
+  });
 
 /** A new pass's seal: lands only while the pass row carries the digest. The grant supplies org and mode. */
 export function insertScanCodeSeal(

@@ -1,5 +1,7 @@
+import type { Mode } from '../../../shared/contracts/common.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo-map.ts';
+import { typedQuadMiss } from '../quad-codes/caps.ts';
 import { StaleScanAuthority } from './act-override.ts';
 import type { CredentialTombstoneSnapshot } from './credential-input.ts';
 import { passSnapshotFence } from './repo-act-pass-fence.ts';
@@ -75,4 +77,21 @@ export function stoppedPassFence(ctx: ServiceContext, evaluated: Stop, pass: Pas
     evaluated.found?.liveCandidate?.templateSnapshot?.raw ??
       evaluated.auditCandidate?.templateSnapshot?.raw,
   );
+}
+
+/** A refusal that counts toward the scanner's miss streak: no pass, a replaced code or an expired LiveCode. */
+export const countsAsMiss = (reason: string | undefined) =>
+  reason === 'not_found' || reason === 'code_replaced' || reason === 'code_expired';
+
+/** The stop's miss flags: the streak count, and a QuadCode listing apart from plain misses. */
+export async function missFlags(
+  env: object,
+  actor: { orgId: string; mode: Mode },
+  input: { method?: string; code?: string },
+  reason: string | undefined,
+) {
+  return {
+    countMiss: countsAsMiss(reason),
+    quadMiss: await typedQuadMiss(env, actor, input, reason),
+  };
 }

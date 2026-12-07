@@ -1,7 +1,8 @@
-import type { TemplateManifest } from '../../../passkit/types.ts';
+import type { AcceptedCodeKind } from '../../../shared/contracts/accepted-codes.ts';
 import type { ScanTag } from '../../../shared/contracts/nfc-tags.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { UID_SYSTEM } from '../nfc/systems/uid.ts';
+import { gatherLayers, mergeAcceptedLayers, orgCodesOf, passCodesWith } from './accepted.ts';
 import type { ScanActor } from './actor.ts';
 import { type Candidate, candidatesByScopes } from './repo-lookup.ts';
 import { ownerPassIds } from './repo-tags-bind.ts';
@@ -10,40 +11,57 @@ import { resolveCandidateReadTemplates } from './template-read-snapshot.ts';
 
 type Assurance = ScanTag['assurance'];
 
-const RANK: Record<Assurance, number> = { basic: 0, secure: 1 };
 const MAX_SKIPPED = 8;
 
-/** The weakest tag a template accepts: `basic` unless it asks for more. */
-const templateMinAssurance = (manifest: TemplateManifest): Assurance =>
-  manifest.scan?.tags?.min ?? 'basic';
+/** Whether an effective set of accepted codes takes a tag of this tier. */
+export const levelAllows = (kinds: readonly AcceptedCodeKind[], tag: Assurance): boolean =>
+  kinds.includes(tag === 'secure' ? 'secure-nfc' : 'basic-nfc');
 
-const meetsAssurance = (tag: Assurance, min: Assurance): boolean => RANK[tag] >= RANK[min];
+type Fit = 'ok' | 'low' | 'unreadable';
+type OrgLayer = Parameters<typeof passCodesWith>[1];
 
-/** Whether a tag may admit on, or bind to, the candidate by its active release. An unreadable snapshot fails closed. */
-export function tagFit(
-  ctx: ServiceContext,
-  c: Candidate,
-  tag: Assurance = UID_SYSTEM.assurance,
-): 'ok' | 'low' | 'unreadable' {
-  const templates = resolveCandidateReadTemplates(c);
-  if (!templates) {
+/** Whether a tag may admit on, or bind to, the candidate by its release, with the org default already read. */
+export function tagFitWith(ctx: ServiceContext, c: Candidate, tag: Assurance, org: OrgLayer): Fit {
+  const set = passCodesWith(c, org);
+  if (!set) {
     ctx.log.warn('scan.tag_refused', { orgId: c.pass.orgId, code: 'TAG_TEMPLATE_UNREADABLE' });
     return 'unreadable';
   }
-  return meetsAssurance(tag, templateMinAssurance(templates.active.manifest)) ? 'ok' : 'low';
+  return levelAllows(set.kinds, tag) ? 'ok' : 'low';
 }
 
-/** A session's tag level: `off` takes no tag, `secure` only Secure ones. Absent: any. */
-export const levelAllows = (
-  level: 'off' | 'basic' | 'secure' | undefined,
-  tag: Assurance,
-): boolean => level === undefined || level === 'basic' || (level === 'secure' && tag === 'secure');
-
-export const candidateTakesTag = (
+export async function tagFit(
   ctx: ServiceContext,
   c: Candidate,
   tag: Assurance = UID_SYSTEM.assurance,
-): boolean => tagFit(ctx, c, tag) === 'ok';
+): Promise<Fit> {
+  return tagFitWith(ctx, c, tag, await orgCodesOf(ctx, c.pass.orgId));
+}
+
+/** The door's check for one candidate (D4): this pass's side and this door's side, the org only where neither holds a set. */
+export function candidateTakesTagAtWith(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  c: Candidate,
+  tag: Assurance,
+  org: OrgLayer,
+): boolean {
+  const layers = gatherLayers(actor, c, org);
+  if (!layers) {
+    ctx.log.warn('scan.tag_refused', { orgId: c.pass.orgId, code: 'TAG_TEMPLATE_UNREADABLE' });
+    return false;
+  }
+  return levelAllows(mergeAcceptedLayers(layers).kinds, tag);
+}
+
+export async function candidateTakesTagAt(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  c: Candidate,
+  tag: Assurance,
+): Promise<boolean> {
+  return candidateTakesTagAtWith(ctx, actor, c, tag, await orgCodesOf(ctx, c.pass.orgId));
+}
 
 /** Titles of the owner's live passes this scanner takes and a Basic tag will not open, for the user-fob preview. */
 export async function skippedTitles(
@@ -59,8 +77,10 @@ export async function skippedTitles(
     ctx.env.DB,
     ids.map((passId) => ({ orgId, mode, passId })),
   );
-  return found
-    .filter((c) => accepts(actor, c.pass) && tagFit(ctx, c, tag) === 'low')
+  const low: Candidate[] = [];
+  for (const c of found)
+    if (accepts(actor, c.pass) && (await tagFit(ctx, c, tag)) === 'low') low.push(c);
+  return low
     .map(
       (c) =>
         c.pass.displayTitle ?? resolveCandidateReadTemplates(c)?.active.manifest.name ?? 'Pass',

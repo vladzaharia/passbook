@@ -160,7 +160,8 @@ export async function countResetPasses(
 
 export interface ResetPassRow {
   id: string;
-  scanCode: string | null;
+  /** The pass's scan-code column: the digest. */
+  digest: string | null;
   status: string;
   /** When the live row was made: at or before the run's start, the pass still waits for its new code. */
   rowAt: number;
@@ -181,7 +182,7 @@ export async function resetPage(
   );
   return rows.map((r) => ({
     id: r.id,
-    scanCode: r.scan_code,
+    digest: r.scan_code,
     status: r.status,
     rowAt: r.row_at,
   }));

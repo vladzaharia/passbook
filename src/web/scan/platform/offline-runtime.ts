@@ -57,6 +57,7 @@ export function connectOffline(a: {
       outcome: (key, outcome) => store.dispatch({ type: 'offline', key, outcome }),
       queue: (q) => store.dispatch({ type: 'queue', ...q }),
       status: (s) => store.dispatch({ type: 'offline.status', ...s }),
+      identify: (key, look) => store.dispatch({ type: 'identify.looked', key, look }),
     },
   });
   registerSync(() => controller.syncNow());

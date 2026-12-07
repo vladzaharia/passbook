@@ -12,10 +12,10 @@ setupPairingAuthorityFixture();
 afterEach(() => setAtRest());
 
 const STATES = [
-  ['both switches off', { column: false, redact: false }],
-  ['column on', { column: true, redact: false }],
-  ['redact on', { column: false, redact: true }],
-  ['both switches on', { column: true, redact: true }],
+  ['redact off', { redact: false }],
+  ['column on', { redact: false }],
+  ['redact on', { redact: true }],
+  ['both switches on', { redact: true }],
 ] as const;
 
 describe.each(STATES)('the practice kit with %s', (_name, state) => {
@@ -42,7 +42,7 @@ describe.each(STATES)('the practice kit with %s', (_name, state) => {
 });
 
 it('lists a pass whose seal is gone without a digest and keeps the rest', async () => {
-  setAtRest({ column: true, redact: true });
+  setAtRest({ redact: true });
   const sessionId = await liveSession();
   const staffId = await staffMember('Pia');
   const { body } = await sync(await headers(), sessionId, staffId);

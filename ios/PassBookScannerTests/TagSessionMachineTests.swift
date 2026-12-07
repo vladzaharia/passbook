@@ -218,17 +218,17 @@ final class TagSessionMachineTests: XCTestCase {
         XCTAssertEqual(events("apdu").count, 1)
     }
 
-    func testMalformedFrameIsRefusedAndKeepsTheSession() async {
-        await open()
+    func testMalformedFrameIsRefusedAndEndsTheSession() async {
         for failure in [TagTransportError.malformed, .unsupported] {
+            await open()
             emitter.events.removeAll()
             tag.transportFailure = failure
             machine.relay(id: "a1", session: "S1", apdus: ["00B000000F"])
             await settle()
             XCTAssertEqual(events("apdu").count, 1)
             XCTAssertEqual(events("apdu")[0]["refused"] as? String, "APDU_REFUSED")
-            XCTAssertTrue(events("tagLost").isEmpty)
-            XCTAssertTrue(machine.isActive)
+            XCTAssertEqual(events("tagLost").count, 1)
+            XCTAssertFalse(machine.isActive)
         }
     }
 
@@ -305,6 +305,34 @@ final class TagSessionMachineTests: XCTestCase {
         XCTAssertFalse(machine.isActive)
         XCTAssertEqual(active, [true, false])
         XCTAssertEqual(machine.start(request()), .started)
+    }
+
+    func testEndWithTheOpIdClosesASessionStillWaitingQuietly() {
+        XCTAssertEqual(machine.start(request()), .started)
+        machine.end(session: "r1", message: nil)
+        XCTAssertEqual(port.invalidated.count, 1)
+        XCTAssertNil(port.invalidated.first ?? nil)
+        XCTAssertFalse(machine.isActive)
+        XCTAssertEqual(active, [true, false])
+        XCTAssertTrue(emitter.events.isEmpty)
+    }
+
+    func testEndNamingNeitherIdWhileWaitingIsANoOp() {
+        XCTAssertEqual(machine.start(request()), .started)
+        machine.end(session: "other", message: nil)
+        machine.end(session: "S1", message: nil)
+        XCTAssertTrue(port.invalidated.isEmpty)
+        XCTAssertTrue(machine.isActive)
+    }
+
+    func testEndWithTheOpIdAfterATagIsHeldDoesNotEndTheHeldSession() async {
+        await open()
+        machine.end(session: "r1", message: nil)
+        XCTAssertTrue(port.invalidated.isEmpty)
+        XCTAssertTrue(machine.isActive)
+        machine.end(session: "S1", message: nil)
+        XCTAssertEqual(port.invalidated.count, 1)
+        XCTAssertFalse(machine.isActive)
     }
 
     func testCancelledSheetBeforeATagIsReportedCancelled() {

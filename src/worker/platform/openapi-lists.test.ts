@@ -35,6 +35,7 @@ const NOT_COLLECTIONS = new Set([
   '/api/v1/settings',
   '/api/v1/platform/settings',
   '/api/v1/scan/passes/{passId}/notes',
+  '/api/v1/scans/passes/{passId}/notes',
   '/api/v1/scan/devices',
   '/api/v1/identities/{id}/certificates',
   '/api/v1/platform/apple-calls',
@@ -42,6 +43,7 @@ const NOT_COLLECTIONS = new Set([
   // Found once the filter read named schemas: each is a capped list, not a collection to page.
   '/api/v1/passes/views',
   '/api/v1/me/tours',
+  '/api/v1/practice',
   '/api/v1/webhook-endpoints/{id}/tests',
   // One row per endpoint of an event: capped by the endpoint limit.
   '/api/v1/events/{id}/deliveries',

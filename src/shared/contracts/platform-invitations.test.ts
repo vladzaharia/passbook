@@ -36,13 +36,10 @@ describe('CreatePlatformInvitationSchema grants', () => {
     expect(r.success).toBe(false);
   });
 
-  it('refuses support alone and takes support with developer or an org', () => {
-    expect(CreatePlatformInvitationSchema.safeParse({ ...base, support: true }).success).toBe(
-      false,
-    );
+  it('no longer takes a support field', () => {
     expect(
       CreatePlatformInvitationSchema.safeParse({ ...base, developer: true, support: true }).success,
-    ).toBe(true);
+    ).toBe(false);
     expect(CreatePlatformInvitationSchema.safeParse({ ...base, org: created }).success).toBe(true);
   });
 
@@ -51,7 +48,6 @@ describe('CreatePlatformInvitationSchema grants', () => {
       CreatePlatformInvitationSchema.safeParse({
         ...base,
         developer: true,
-        support: true,
         name: 'x'.repeat(101),
       }).success,
     ).toBe(false);
@@ -59,7 +55,6 @@ describe('CreatePlatformInvitationSchema grants', () => {
       CreatePlatformInvitationSchema.safeParse({
         ...base,
         developer: true,
-        support: true,
         name: 'Ada',
       }).success,
     ).toBe(true);
@@ -72,6 +67,25 @@ describe('PlatformInvitationOrgInput', () => {
     expect(
       CreatePlatformInvitationSchema.safeParse({ ...base, org: { ...existing, roles: [] } })
         .success,
+    ).toBe(false);
+  });
+
+  it('takes Staff without roles, roles omitted or empty, and refuses neither', () => {
+    const staffOnly = { ...existing, staff: true };
+    const { roles: _roles, ...omitted } = staffOnly;
+    for (const org of [omitted, { ...staffOnly, roles: [] }])
+      expect(CreatePlatformInvitationSchema.safeParse({ ...base, org }).success).toBe(true);
+    expect(
+      CreatePlatformInvitationSchema.safeParse({ ...base, org: omitted }).success &&
+        CreatePlatformInvitationSchema.parse({ ...base, org: omitted }).orgs[0],
+    ).toMatchObject({ roles: [], staff: true });
+    const { roles: _r2, ...bare } = existing;
+    expect(CreatePlatformInvitationSchema.safeParse({ ...base, org: bare }).success).toBe(false);
+  });
+
+  it('a new org takes no roles: it always gets an admin, so it is never Staff-only', () => {
+    expect(
+      CreatePlatformInvitationSchema.safeParse({ ...base, org: { ...created, roles: [] } }).success,
     ).toBe(false);
   });
 
