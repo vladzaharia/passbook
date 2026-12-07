@@ -126,6 +126,16 @@ describe('practice routes by kind', () => {
   });
 });
 
+describe('practice imported-pass kind', () => {
+  it('marks a pass an import made and discards it like a practice pass', async () => {
+    const c = await setup();
+    const pass = await testPass(c);
+    expect((await mark(c, 'import-pass', pass.id)).status).toBe(200);
+    expect(await discard(c)).toEqual({ discarded: 1, failed: [] });
+    expect(await rows(c)).toBe(0);
+  });
+});
+
 describe('practice pass kind', () => {
   it('marks, discards, and discards again as a no-op', async () => {
     const c = await setup();

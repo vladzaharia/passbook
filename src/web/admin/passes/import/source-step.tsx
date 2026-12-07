@@ -140,6 +140,7 @@ export function SourceStep({ orgId, children }: { orgId: string; children?: Reac
         {templates.isPending ? (
           <Skeleton className="h-9 sm:max-w-sm" />
         ) : (
+          <div data-tour="im-template">
           <FormField
             label={C.template}
             error={templates.isError ? errorMessage(templates.error) : undefined}
@@ -157,6 +158,7 @@ export function SourceStep({ orgId, children }: { orgId: string; children?: Reac
               />
             )}
           </FormField>
+          </div>
         )}
         <div
           role="radiogroup"
@@ -197,7 +199,10 @@ export function SourceStep({ orgId, children }: { orgId: string; children?: Reac
           </div>
         ) : null}
         {way === 'file' ? (
-          <div className="flex flex-col gap-4 rounded-lg border border-border bg-surface-raised p-4">
+          <div
+            data-tour="im-source"
+            className="flex flex-col gap-4 rounded-lg border border-border bg-surface-raised p-4"
+          >
             <SegmentedControl
               label="Source"
               options={KINDS}
@@ -264,7 +269,7 @@ export function SourceStep({ orgId, children }: { orgId: string; children?: Reac
               <Callout tone="danger">{problem ?? C.tooBig}</Callout>
             ) : null}
             {chosen ? (
-              <div>
+              <div data-tour="im-sample">
                 <SampleCsv templateId={chosen} orgId={orgId} />
               </div>
             ) : null}
