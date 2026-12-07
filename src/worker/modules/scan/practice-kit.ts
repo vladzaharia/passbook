@@ -24,6 +24,7 @@ import {
   staffExists,
   updateKit,
 } from './repo-practice.ts';
+import { firstSpares } from './repo-practice-spares.ts';
 import type { ScanningSessionRow } from './repo-scanning-sessions.ts';
 
 export interface PracticeActor {
@@ -206,7 +207,11 @@ export async function practicePrintCodes(
   const kit = await kitRow(ctx.env.DB, orgId, liveSessionId);
   if (!kit) throw noKit();
   if (!kit.template_id) return [];
-  const rows = await currentPasses(ctx.env.DB, orgId, liveSessionId, kit.template_id, staffId);
+  const own = await currentPasses(ctx.env.DB, orgId, liveSessionId, kit.template_id, staffId);
+  const lacking =
+    staffId === null ? PER_STAFF.filter((p) => !own.some((r) => r.persona_id === p)) : [];
+  const spares = await firstSpares(ctx.env.DB, orgId, liveSessionId, kit.template_id, lacking);
+  const rows = [...own, ...spares];
   return rows.flatMap((r) =>
     r.scan_code === null
       ? []
