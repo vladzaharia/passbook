@@ -1,9 +1,9 @@
 import type { PracticeDiscard, PracticeFailCode } from '../../../shared/contracts/rehearsal.ts';
 import { writeEvent } from '../../platform/analytics.ts';
-import type { ServiceContext } from '../../platform/service-context.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
 import { actorOf } from '../../platform/context.ts';
 import { AppError, NotFoundError } from '../../platform/errors.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { KIT_TEMPLATE_PIECE } from './kit-support.ts';
 import { defaultRegistry, kindOf, type PracticeRegistry } from './registry.ts';
