@@ -17,6 +17,7 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'src/worker/modules/idp/invitations/repo-platform-row.ts',
       'src/worker/platform/authority-entitled.ts',
       'src/worker/platform/repo-entitlements.ts',
+      'src/worker/modules/idp/repo-key-creator.ts',
     ],
   },
   'src/worker/modules/scan/repo-scans.ts': {
