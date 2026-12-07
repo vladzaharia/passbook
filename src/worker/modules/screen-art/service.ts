@@ -50,7 +50,7 @@ export function assertImages(
 const blocked = () => new ConflictError(POSTER_MESSAGES.SCREEN_ART_BLOCKED, 'SCREEN_ART_BLOCKED');
 
 /**
- * Pipeline, reconcile marker, R2 put, capped insert. The same bytes again return the stored row
+ * Pipeline, reconcile marker, R2 put, capped insert (row and audit in one write). The same bytes again return the stored row
  * (`created: false`). A definite database failure removes the object; an unknown one is left to the
  * reconcile, since the insert may have committed.
  */
@@ -77,6 +77,15 @@ export async function uploadPoster(
   const r2Key = store.artKey(orgId, id);
   await store.markReconcile(orgId);
   await store.putObject(r2Key, processed.bytes, 'image/webp');
+  const record: ScreenArtUploadRecord = {
+    orgId,
+    actor: upload.actor,
+    kind: 'poster',
+    sha,
+    width: processed.width,
+    height: processed.height,
+    bytes: processed.bytes.length,
+  };
   let result: Awaited<ReturnType<ScreenArtStore['insertCapped']>>;
   try {
     result = await store.insertCapped(
@@ -96,6 +105,7 @@ export async function uploadPoster(
         createdAt: ctx.clock.now(),
       },
       POSTER_CAP,
+      record,
     );
   } catch (error) {
     if (classifyD1Error(error)) await removeObject(store, ctx, r2Key);
@@ -113,17 +123,7 @@ export async function uploadPoster(
     await assertPosterQuota(store, orgId);
     throw authorityDenied('actor');
   }
-  // The row is stored: nothing below may remove the object.
-  const record = {
-    orgId,
-    actor: upload.actor,
-    kind: 'poster' as const,
-    sha,
-    width: processed.width,
-    height: processed.height,
-    bytes: processed.bytes.length,
-  };
-  await hooks.recordUpload(record);
+  // The row and its audit are stored together; only the mail follows.
   if (upload.actor.type === 'api_key') await noticeKeyUpload(hooks, ctx, record);
   return { art: result.art, created: true };
 }

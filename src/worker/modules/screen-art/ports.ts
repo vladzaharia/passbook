@@ -54,13 +54,17 @@ export interface ScreenArtStore {
   putObject(key: string, bytes: Uint8Array, contentType: string): Promise<void>;
   deleteObject(key: string): Promise<void>;
   /**
-   * Inserts only while the org's active count of the kind is under `cap`. `lost`: zero rows written.
+   * Inserts only while the org's active count of the kind is under `cap`, and writes `audit` (action
+   * `screen_art.upload`: actorType and actorId from the actor, detail from the record) in the same
+   * `db.batch`, so a stored row always has its audit and a failed audit stores nothing. The audit is
+   * written only when the row is. `lost`: zero rows written.
    * `exists`: the (org, sha, kind) unique index fired, so the same bytes were stored meanwhile; the
    * adapter classifies that conflict and rethrows any other error.
    */
   insertCapped(
     row: NewScreenArtRow,
     cap: number,
+    audit: ScreenArtUploadRecord,
   ): Promise<{ status: 'inserted'; art: ScreenArt } | { status: 'lost' } | { status: 'exists' }>;
   /** Active rows among `shas`, for reference checks. */
   activeBySha(
@@ -80,13 +84,8 @@ export interface ScreenArtUploadRecord {
   bytes: number;
 }
 
-/**
- * Side effects of a stored upload, wired by SA1. Both run only after the row is stored (never for a
- * refusal, a dedupe or a lost race).
- */
+/** Side effects after the row is stored, wired by SA1. Never run for a refusal, a dedupe or a lost race. */
 export interface ScreenArtUploadHooks {
-  /** `recordAudit` action `screen_art.upload`: actorType and actorId from the actor, detail from the record. A failure propagates. */
-  recordUpload(record: ScreenArtUploadRecord): Promise<void>;
   /** API-key uploads only: the admins' mail, at most once per key per org per day (`claim`). Best effort. */
   noticeKeyUpload(record: ScreenArtUploadRecord): Promise<void>;
 }

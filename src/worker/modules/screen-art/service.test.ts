@@ -175,9 +175,9 @@ describe('uploadPoster', () => {
     it('a session upload records the audit and sends no mail', async () => {
       const store = new FakeScreenArtStore();
       const { images } = fakeImages({ out: OUT });
-      const { hooks, audit, mail } = fakeHooks();
+      const { hooks, mail } = fakeHooks();
       await uploadPoster(ctx, { store, images, hooks }, upload());
-      expect(audit).toEqual([
+      expect(store.audit).toEqual([
         {
           orgId: ORG,
           actor,
@@ -194,16 +194,16 @@ describe('uploadPoster', () => {
     it('a key upload records the audit and sends the mail', async () => {
       const store = new FakeScreenArtStore();
       const { images } = fakeImages({ out: OUT });
-      const { hooks, audit, mail } = fakeHooks();
+      const { hooks, mail } = fakeHooks();
       await uploadPoster(ctx, { store, images, hooks }, upload(ORG, keyActor));
-      expect(audit).toHaveLength(1);
-      expect(audit[0]?.actor).toEqual(keyActor);
-      expect(mail).toEqual(audit);
+      expect(store.audit).toHaveLength(1);
+      expect(store.audit[0]?.actor).toEqual(keyActor);
+      expect(mail).toEqual(store.audit);
     });
 
     it('a refusal, a dedupe and a lost race write neither', async () => {
       const { images } = fakeImages({ out: OUT });
-      const { hooks, audit, mail } = fakeHooks();
+      const { hooks, mail } = fakeHooks();
       const full = new FakeScreenArtStore();
       for (let i = 0; i < 30; i++) full.seed(ORG, 'poster', `${i}`.padStart(64, '0'));
       await error(uploadPoster(ctx, { store: full, images, hooks }, upload(ORG, keyActor)));
@@ -220,11 +220,12 @@ describe('uploadPoster', () => {
       const store = new FakeScreenArtStore();
       await uploadPoster(ctx, { store, images, hooks }, upload(ORG, keyActor));
       await uploadPoster(ctx, { store, images, hooks }, upload(ORG, keyActor));
-      expect(audit).toHaveLength(1);
+      for (const untouched of [full, lost, blocked]) expect(untouched.audit).toEqual([]);
+      expect(store.audit).toHaveLength(1);
       expect(mail).toHaveLength(1);
     });
 
-    it('a failed mail never undoes the upload; a failed audit surfaces and keeps the row', async () => {
+    it('a failed mail never undoes the upload', async () => {
       const { images } = fakeImages({ out: OUT });
       const noMail = fakeHooks({ noticeFails: new Error('smtp') });
       const store = new FakeScreenArtStore();
@@ -234,13 +235,26 @@ describe('uploadPoster', () => {
         upload(ORG, keyActor),
       );
       expect(result.created).toBe(true);
-      expect(noMail.audit).toHaveLength(1);
+      expect(store.audit).toHaveLength(1);
+    });
 
-      const noAudit = fakeHooks({ auditFails: new Error('FOREIGN KEY constraint failed') });
-      const held = new FakeScreenArtStore();
-      await error(uploadPoster(ctx, { store: held, images, hooks: noAudit.hooks }, upload()));
-      expect(held.rows).toHaveLength(1);
-      expect(held.objects.size).toBe(1);
+    it('a failed audit stores nothing and sends no mail; the retry is audited', async () => {
+      const { images } = fakeImages({ out: OUT });
+      const { hooks, mail } = fakeHooks();
+      const store = new FakeScreenArtStore();
+      store.auditFails = new Error('FOREIGN KEY constraint failed');
+      expect(
+        await error(uploadPoster(ctx, { store, images, hooks }, upload(ORG, keyActor))),
+      ).toBeInstanceOf(Error);
+      expect(store.rows).toHaveLength(0);
+      expect(store.objects.size).toBe(0);
+      expect(mail).toEqual([]);
+
+      store.auditFails = null;
+      const retry = await uploadPoster(ctx, { store, images, hooks }, upload(ORG, keyActor));
+      expect(retry.created).toBe(true);
+      expect(store.audit).toHaveLength(1);
+      expect(mail).toHaveLength(1);
     });
   });
 });

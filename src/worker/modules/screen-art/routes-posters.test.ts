@@ -50,7 +50,7 @@ async function harness(
   const { registerPosterUpload } = await import('./routes-posters.ts');
   const store = options.store ?? new FakeScreenArtStore();
   const { images, calls } = fakeImages({ out: OUT });
-  const { hooks, audit, mail } = fakeHooks();
+  const { hooks, mail } = fakeHooks();
   const router = createRouter({ bodyLimit: false });
   registerPosterUpload(router, {
     auth: options.auth ?? guard,
@@ -68,7 +68,7 @@ async function harness(
   app.route('/', router);
   const post = (body: BodyInit) =>
     app.request('/posters?name=Lobby&fx=50&fy=50', { method: 'POST', body });
-  return { post, store, calls, audit, mail };
+  return { post, store, calls, mail };
 }
 
 describe('POST /posters', () => {
@@ -103,10 +103,10 @@ describe('POST /posters', () => {
   });
 
   it('records the audit on a stored upload and not on a repeat', async () => {
-    const { post, audit } = await harness();
+    const { post, store } = await harness();
     await post(jpegLike());
     await post(jpegLike());
-    expect(audit).toHaveLength(1);
+    expect(store.audit).toHaveLength(1);
   });
 
   it('refuses to register a weaker guard', async () => {

@@ -14,6 +14,9 @@ export class FakeScreenArtStore implements ScreenArtStore {
   /** `orgId:sha` pairs blocked in that org. */
   blocked = new Set<string>();
   marked: string[] = [];
+  /** Audit records written with their rows; a failing audit stores nothing, as the one batch would. */
+  audit: ScreenArtUploadRecord[] = [];
+  auditFails: Error | null = null;
   insertFails: Error | null = null;
   loseInsert = false;
   /** Rows to add just before the insert, as a concurrent upload would. */
@@ -43,14 +46,16 @@ export class FakeScreenArtStore implements ScreenArtStore {
   async deleteObject(key: string) {
     this.objects.delete(key);
   }
-  async insertCapped(row: NewScreenArtRow, cap: number) {
+  async insertCapped(row: NewScreenArtRow, cap: number, audit: ScreenArtUploadRecord) {
     if (this.insertFails) throw this.insertFails;
     this.raceRow?.(this);
     if (this.rows.some((r) => r.orgId === row.orgId && r.kind === row.kind && r.sha === row.sha))
       return { status: 'exists' as const };
     const count = await this.countActive(row.orgId, row.kind);
     if (this.loseInsert || count >= cap) return { status: 'lost' as const };
+    if (this.auditFails) throw this.auditFails;
     const stored = { ...row, status: 'active' as const };
+    this.audit.push(audit);
     this.rows.push(stored);
     return { status: 'inserted' as const, art: artOf(stored) };
   }
@@ -101,21 +106,16 @@ function artOf(row: NewScreenArtRow & { status: 'active' | 'quarantined' }): Scr
   };
 }
 
-/** Records what the audit and the key mail adapters would receive. */
-export function fakeHooks(options: { auditFails?: Error; noticeFails?: Error } = {}) {
-  const audit: ScreenArtUploadRecord[] = [];
+/** Records what the key mail adapter would receive. */
+export function fakeHooks(options: { noticeFails?: Error } = {}) {
   const mail: ScreenArtUploadRecord[] = [];
   const hooks: ScreenArtUploadHooks = {
-    async recordUpload(record) {
-      if (options.auditFails) throw options.auditFails;
-      audit.push(record);
-    },
     async noticeKeyUpload(record) {
       if (options.noticeFails) throw options.noticeFails;
       mail.push(record);
     },
   };
-  return { hooks, audit, mail };
+  return { hooks, mail };
 }
 
 /** Records calls; `info` and `toWebp` answer as set. */
