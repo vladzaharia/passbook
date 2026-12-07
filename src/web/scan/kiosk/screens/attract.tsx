@@ -2,7 +2,8 @@ import { DoorOpen, Hash, HelpCircle, Search, UserPlus, WifiOff } from 'lucide-re
 import { type ReactNode, type RefObject, useSyncExternalStore } from 'react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import type { CameraStatus } from '../../machine/types.ts';
-import { CheckingTicket, useCheckingLabel } from '../../ui/checking/checking-ticket.tsx';
+import { CheckingTicket } from '../../ui/checking/checking-ticket.tsx';
+import { useCheckingLabel } from '../../ui/checking/use-checking-label.ts';
 import { entriesOf, offlineDesk } from '../reduce.ts';
 import type { KioskState } from '../types.ts';
 import { Checkpoint } from './checkpoint.tsx';
