@@ -44,11 +44,11 @@ describe('Rehearsal page', () => {
     expect(screen.getAllByText('Rehearsal')).toHaveLength(1);
   });
 
-  it('puts the 16 px decorative mark on the practice bar', () => {
+  it('puts the 16 px labelled badge beside, not in, on the practice bar', () => {
     show({ practiceCount: 3 });
     const h2 = screen.getByText('Practice · 3');
-    const mark = h2.querySelector('[data-brand="rehearsal"][data-brand-shape="mark"]');
-    expect(mark).toHaveAttribute('aria-hidden', 'true');
+    const mark = screen.getByRole('img', { name: 'Rehearsal' }).closest('[data-brand="rehearsal"]');
+    expect(h2.contains(mark)).toBe(false);
     expect((mark as HTMLElement).style.getPropertyValue('--pb-size')).toBe('16px');
   });
 

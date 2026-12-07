@@ -72,12 +72,12 @@ describe('LessonPanel', () => {
     expect(screen.getByText('Paused')).toBeInTheDocument();
   });
 
-  it('draws the 16 px decorative Rehearsal mark in the docked header', () => {
+  it('draws the 16 px labelled Rehearsal badge in the docked header', () => {
     viewport(1440);
     render(<LessonPanel store={createFakeLessonStore()} />);
-    const mark = panel()?.querySelector('[data-brand="rehearsal"]');
+    const mark = screen.getByRole('img', { name: 'Rehearsal' });
     expect(mark).toHaveAttribute('data-brand-shape', 'mark');
-    expect(mark).toHaveAttribute('aria-hidden', 'true');
+    expect(mark.closest('h2')).toBeNull();
     expect((mark as HTMLElement).style.getPropertyValue('--pb-size')).toBe('16px');
   });
 

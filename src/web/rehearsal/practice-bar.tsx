@@ -7,6 +7,7 @@ import { ConfirmDialog } from '../ui/alert-dialog.tsx';
 import { BrandMark } from '../ui/brand-mark.tsx';
 import { Button } from '../ui/button.tsx';
 import { toast } from '../ui/toaster.tsx';
+import { Tooltip } from '../ui/tooltip.tsx';
 
 /** "Practice · N" with Discard all: shown only while the person has practice items. */
 export function PracticeBar({
@@ -22,10 +23,16 @@ export function PracticeBar({
   const copy = discardPracticeConfirm(count);
   return (
     <div data-rehearsal className="flex min-h-11 items-center justify-between gap-3">
-      <h2 className="m-0 flex items-center gap-2 text-sm font-semibold text-fg-strong tabular-nums">
-        <BrandMark brand={REHEARSAL} size={16} />
-        {practiceCount(count)}
-      </h2>
+      <div className="flex min-w-0 items-center gap-3">
+        <Tooltip content={REHEARSAL.name} plainTitle>
+          <span className="inline-flex">
+            <BrandMark brand={REHEARSAL} size={16} label={REHEARSAL.name} />
+          </span>
+        </Tooltip>
+        <h2 className="m-0 text-sm font-semibold text-fg-strong tabular-nums">
+          {practiceCount(count)}
+        </h2>
+      </div>
       <Button
         variant="outline"
         size="sm"

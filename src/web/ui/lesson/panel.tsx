@@ -15,6 +15,7 @@ import { BELOW_LG, BELOW_XL, useMediaQuery } from '../../lib/media.ts';
 import type { BuddyScene } from '../art/buddy.tsx';
 import { Buddy } from '../art/buddy.tsx';
 import { BrandMark } from '../brand-mark.tsx';
+import { Tooltip } from '../tooltip.tsx';
 import { TooltipContainerContext } from '../tooltip-container.ts';
 import { ChapterStepper } from './chapter-stepper.tsx';
 import { FinishCard } from './finish-card.tsx';
@@ -241,7 +242,11 @@ function PanelShell(props: {
               <>
                 <Buddy key={SCENE[phase]} size="sm" at="end" scene={SCENE[phase]} immediate />
                 <div className="flex items-center gap-2 pt-3 pr-2 pl-4">
-                  <BrandMark brand={REHEARSAL} size={16} />
+                  <Tooltip content={REHEARSAL.name} plainTitle>
+                    <span className="inline-flex">
+                      <BrandMark brand={REHEARSAL} size={16} label={REHEARSAL.name} />
+                    </span>
+                  </Tooltip>
                   <h2 className="m-0 min-w-0 flex-1 truncate text-sm font-semibold text-fg-strong">
                     {view.title}
                   </h2>
