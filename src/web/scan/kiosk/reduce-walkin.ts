@@ -129,7 +129,9 @@ function onHost(s: KioskState, w: Walkin, op: Extract<KioskEvent, { type: 'walkI
   const p = w.picker;
   switch (op.is) {
     case 'open':
-      return at(s, { ...w, picker: { query: '', results: null, busy: false, failed: false } });
+      return w.failed
+        ? keep(s)
+        : at(s, { ...w, picker: { query: '', results: null, busy: false, failed: false } });
     case 'close':
       return at(s, { ...w, picker: null });
     case 'query':
@@ -190,13 +192,15 @@ export function reduceWalkin(s: KioskState, e: KioskEvent): Step {
         ? keep(s)
         : at(s, { ...w, i: w.i + 1 });
     case 'walkInBack':
-      return w.picker
+      return w.failed
+        ? keep(s)
+        : w.picker
         ? at(s, { ...w, picker: null })
         : w.i === 0
           ? keep(s)
           : at(s, { ...w, i: w.i - 1 });
     case 'walkInJump':
-      return w.i === lastStep(cfg) && e.i >= 0 && e.i < lastStep(cfg)
+      return !w.failed && w.i === lastStep(cfg) && e.i >= 0 && e.i < lastStep(cfg)
         ? at(s, { ...w, i: e.i })
         : keep(s);
     case 'walkInHost':
