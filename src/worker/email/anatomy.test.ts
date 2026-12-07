@@ -214,8 +214,8 @@ describe('email anatomy', () => {
       version: '2',
       by: 'Ada',
     }).html;
-    expect(html).toMatch(/class="e-bar e-sf"[^>]*bgcolor="#7A2FFF"/);
-    expect(html).toContain('.e-bar{background-color:#9A5CFF!important}');
+    expect(html).toMatch(/class="e-bar e-sf"[^>]*bgcolor="#7a2fff"/i);
+    expect(html.toLowerCase()).toContain('.e-bar{background-color:#9a5cff!important}');
     expect(html).toMatch(/text-transform:uppercase[^>]*>CONSOLE<\/td>/);
     expect(html).toContain('@media (max-width:420px){.e-sf{display:none!important}}');
     const bar = /<td class="e-bar e-sf"[^>]*>/.exec(html)?.[0] ?? '';

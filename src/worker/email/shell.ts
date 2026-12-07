@@ -23,7 +23,7 @@ const TEST = {
   dark: { bg: D.sunken, ink: D.foil3, edge: D.foil3 },
 };
 /** The lockup's foil bar in mail: a solid violet, the gradient's stand-in (light, dark). */
-const BAR = { light: '#7A2FFF', dark: '#9A5CFF' };
+const BAR = { light: T.light.foil2, dark: D.foil2 };
 /** Static only: no @keyframes, no GIFs (motion-and-expression.md, Email). */
 const DARK_CSS = `:root{color-scheme:light dark;supported-color-schemes:light dark}
 @media (prefers-color-scheme:dark){
