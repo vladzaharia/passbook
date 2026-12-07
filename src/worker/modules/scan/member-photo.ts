@@ -1,5 +1,6 @@
 import { parseIsoDate } from '../../../passkit/schema/util.ts';
 import type { ResolvedTemplate } from '../../../passkit/template/registry.ts';
+import { readScanDisplay } from '../../../passkit/template/scan-display/read.ts';
 import type { PassJson } from '../../../passkit/types.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import { isCustomerRole, isMonitorRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
@@ -172,9 +173,16 @@ export function photoPolicyForResolved(
     return false;
   const role = photoRole(actor, candidate, now, sourceRole);
   if (!role) return false;
-  const pinnedRole = pinned.manifest.scan?.display?.photo?.minRole ?? 'door';
-  const activeRole = active.manifest.scan?.display?.photo?.minRole ?? 'door';
+  const pinnedRole = photoMinRole(pinned.manifest.scan?.display);
+  const activeRole = photoMinRole(active.manifest.scan?.display);
   return ROLE_RANK[role] >= ROLE_RANK[pinnedRole] && ROLE_RANK[role] >= ROLE_RANK[activeRole];
+}
+
+/** The photo role of a stored screen; one this build cannot read keeps the photo to managers. */
+function photoMinRole(raw: unknown): ScanRole {
+  if (raw === undefined || raw === null) return 'door';
+  const doc = readScanDisplay(raw);
+  return doc ? (doc.photo?.minRole ?? 'door') : 'manager';
 }
 
 /** Evaluate the pinned and current photo policies against the captured candidate. */

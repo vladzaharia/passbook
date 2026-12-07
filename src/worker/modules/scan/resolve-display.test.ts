@@ -1,0 +1,91 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { ScanDisplayDoc } from '../../../passkit/template/scan-display/schema.ts';
+import { authorizedDocument } from './display-document-policy.ts';
+import type { Found } from './resolve.ts';
+import { readDisplay } from './resolve-display.ts';
+
+const field = { id: 'f', type: 'field', label: 'Plan', value: 'x' };
+const ctxOf = () => ({ log: { warn: vi.fn(), info: vi.fn(), error: vi.fn(), debug: vi.fn() } });
+
+describe('readDisplay', () => {
+  it('reads a legacy document with extra keys and logs the trim', () => {
+    const ctx = ctxOf();
+    const doc = readDisplay(ctx as never, 'org', {
+      v: 1,
+      header: {},
+      stray: 1,
+      panels: [{ id: 'p', rows: [field] }],
+    });
+    expect(doc?.panels).toHaveLength(1);
+    expect(ctx.log.warn).toHaveBeenCalledWith('scan.display_unreadable', {
+      orgId: 'org',
+      code: 'SCAN_DISPLAY_TRIMMED',
+    });
+  });
+
+  it('keeps the screen when one row is unknown', () => {
+    const ctx = ctxOf();
+    const doc = readDisplay(ctx as never, 'org', {
+      v: 1,
+      header: {},
+      panels: [{ id: 'p', rows: [field, { id: 'z', type: 'hologram' }] }],
+    });
+    expect(doc?.panels?.[0]?.rows).toHaveLength(1);
+  });
+
+  it('is undefined and logged when unreadable, silent when absent', () => {
+    const ctx = ctxOf();
+    expect(readDisplay(ctx as never, 'org', undefined)).toBeUndefined();
+    expect(ctx.log.warn).not.toHaveBeenCalled();
+    expect(readDisplay(ctx as never, 'org', { v: 9 })).toBeUndefined();
+    expect(ctx.log.warn).toHaveBeenCalledWith('scan.display_unreadable', {
+      orgId: 'org',
+      code: 'SCAN_DISPLAY_UNREADABLE',
+    });
+  });
+});
+
+describe('authorizedDocument', () => {
+  const selected: ScanDisplayDoc = {
+    v: 1,
+    photo: {},
+    header: {},
+    panels: [{ id: 'p', rows: [{ id: 'f', type: 'field', label: 'Plan', value: 'x' }] }],
+  } as ScanDisplayDoc;
+  const template = (display: unknown) => ({ manifest: { scan: { display } } });
+  const foundOf = (activeDisplay: unknown): Found =>
+    ({
+      pass: { orgId: 'org' },
+      passJson: {},
+      template: template(selected),
+      activePolicy: template(activeDisplay),
+    }) as unknown as Found;
+
+  it('keeps what the current document allows', () => {
+    const out = authorizedDocument(
+      ctxOf(),
+      foundOf(selected),
+      structuredClone(selected),
+      'door',
+      false,
+      'ok',
+    );
+    expect(out.panels).toHaveLength(1);
+    expect(out.photo).toBeDefined();
+  });
+
+  it('fails closed when the current document cannot be read', () => {
+    const ctx = ctxOf();
+    const out = authorizedDocument(
+      ctx,
+      foundOf({ v: 9 }),
+      structuredClone(selected),
+      'door',
+      false,
+      'ok',
+    );
+    expect(out.panels ?? []).toEqual([]);
+    expect(out.photo).toBeUndefined();
+    expect(ctx.log.warn).toHaveBeenCalled();
+  });
+});
