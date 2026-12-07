@@ -1,4 +1,3 @@
-import { hasContactShape, leaksSecret } from '../../../passkit/template/scan-display/privacy.ts';
 import type { ScanIdentifyRow } from '../../../shared/contracts/scan-identify.ts';
 import type { ScanRecordDto } from '../../../shared/contracts/scanners.ts';
 import type { ApiKeyAuth, SessionAuth } from '../../platform/auth.ts';
@@ -12,6 +11,7 @@ import {
 } from './console-cursor.ts';
 import { listScanFeed, listScanRecords } from './feed.ts';
 import { captureConsoleFeed, consoleReadAuthority } from './feed-console-page.ts';
+import { consoleRows, feedRow } from './feed-identify-rows.ts';
 import { assertFeedKey, type ConsoleAuthority, type Feed } from './feed-projection.ts';
 import { getApiKeyFeedStatus, type ScanLogFilter } from './repo-feed.ts';
 import {
@@ -38,42 +38,18 @@ const filterOf = (f: ScanLogFilter): IdentifyFilter => ({
   limit: f.limit,
 });
 
-const feedRow = (r: IdentifyRaw) => ({
-  id: r.id,
-  at: r.at,
-  kind: 'identify' as const,
-  outcome: r.outcome,
-  reason: r.reason,
-  via: r.via,
-  method: r.method,
-  passId: r.pass_id,
-  templateId: r.template_id,
-  scannerId: r.scanner_id,
-  scannerName: null,
-  usedScanId: r.used_scan_id,
-});
-
-/** Names are shown only when plain text: no template syntax, contact data or secret spellings. */
-const plain = (value: string | null): string | null =>
-  value !== null && !value.includes('{{') && !hasContactShape(value) && !leaksSecret(value, [])
-    ? value
-    : null;
-
-const consoleRow = (r: IdentifyRaw): ScanIdentifyRow =>
-  ({
-    ...feedRow(r),
-    scannerName: r.scanner_name,
-    passTitle: plain(r.pass_title),
-    templateName: plain(r.template_name),
-    staffId: r.staff_id,
-    staffName: plain(r.staff_name),
-    apiKeyId: r.api_key_id,
-    helpRequestId: null,
-  }) as ScanIdentifyRow;
-
 /** Newest first: is `a` strictly older than `b`. */
 const olderThan = (a: ScanCursorPosition, b: ScanCursorPosition) =>
   a.at < b.at || (a.at === b.at && a.id < b.id);
+
+/** Rows read and, when the read stopped short of the end, where an unread remainder starts after. */
+interface IdentifyRead {
+  rows: IdentifyRaw[];
+  bound?: ScanCursorPosition | null;
+}
+
+/** How far a key's pass filter reads for one page before it hands back a continuation. */
+export const identifyScanBounds = { rounds: 10, rows: 200 };
 
 interface Source<T> {
   items: T[];
@@ -107,15 +83,15 @@ function merge<A extends ScanCursorPosition, B extends ScanCursorPosition>(
 async function identifyPage<T>(
   limit: number,
   position: ScanCursorPosition | undefined,
-  read: (after: ScanCursorPosition | undefined, size: number) => Promise<IdentifyRaw[]>,
-  map: (r: IdentifyRaw) => T,
+  read: (after: ScanCursorPosition | undefined, size: number) => Promise<IdentifyRead>,
+  map: (rows: IdentifyRaw[]) => Promise<T[]>,
 ): Promise<{ items: T[]; resume: ScanCursorPosition | null }> {
-  const rows = await read(position, limit + 1);
+  const { rows, bound } = await read(position, limit + 1);
   const page = rows.slice(0, limit);
   const last = page.at(-1);
   return {
-    items: page.map(map),
-    resume: rows.length > limit && last ? { at: last.at, id: last.id } : null,
+    items: await map(page),
+    resume: rows.length > limit && last ? { at: last.at, id: last.id } : (bound ?? null),
   };
 }
 
@@ -130,8 +106,8 @@ async function activity<S extends { id: string; at: number }, I extends ScanCurs
   scope: ConsoleCursorScope,
   filter: ScanLogFilter,
   readScans: (filter: ScanLogFilter) => Promise<{ items: S[]; nextCursor: string | null }>,
-  readIdentifies: (after: ScanCursorPosition | undefined, size: number) => Promise<IdentifyRaw[]>,
-  map: (r: IdentifyRaw) => I,
+  readIdentifies: (after: ScanCursorPosition | undefined, size: number) => Promise<IdentifyRead>,
+  map: (rows: IdentifyRaw[]) => Promise<I[]>,
 ) {
   const outer = { ...scope, kind: 'all' as const };
   const position =
@@ -172,11 +148,12 @@ export async function listConsoleActivity(
     const { authorized, rows } = await listIdentifyRows(
       ctx.env.DB,
       consoleReadAuthority(ctx, actor),
-      { ...filterOf(filter), after, limit: size },
+      { ...filterOf(filter), policy: true, after, limit: size },
     );
     if (!authorized) throw new ForbiddenError();
-    return rows;
+    return { rows };
   };
+  const mapRows = (rows: IdentifyRaw[]) => consoleRows(ctx, rows, actor.role);
   if (kind === 'all')
     return activity<ScanRecordDto, ScanIdentifyRow & ScanCursorPosition>(
       ctx,
@@ -184,12 +161,12 @@ export async function listConsoleActivity(
       filter,
       (f) => listScanRecords(ctx, session, authority, f),
       readIdentifies,
-      consoleRow,
+      mapRows,
     );
   const outer = { ...scope, kind };
   const position =
     filter.cursor !== undefined ? await decodeConsoleCursor(ctx, outer, filter.cursor) : undefined;
-  const page = await identifyPage(filter.limit, position, readIdentifies, consoleRow);
+  const page = await identifyPage(filter.limit, position, readIdentifies, mapRows);
   return {
     items: page.items,
     nextCursor: page.resume ? await encodeConsoleCursor(ctx, outer, page.resume) : null,
@@ -231,24 +208,31 @@ export async function listKeyActivity(
     if (scoped.staffId) {
       // As the scan feed: a key never filters by staff.
       assertFeedKey(await getApiKeyFeedStatus(ctx.env.DB, auth, scoped, now));
-      return [];
+      return { rows: [] };
     }
     if (!scoped.passId) {
       const { authorized, rows } = await read(after, size);
-      return authorized ? rows : refuse();
+      return authorized ? { rows } : refuse();
     }
     const matched: IdentifyRaw[] = [];
     let from = after;
-    for (let round = 0; round < 10 && matched.length < size; round += 1) {
-      const { authorized, rows } = await read(from, 200);
+    let bound: ScanCursorPosition | null = null;
+    for (let round = 0; round < identifyScanBounds.rounds && matched.length < size; round += 1) {
+      const { authorized, rows } = await read(from, identifyScanBounds.rows);
       if (!authorized) return refuse();
       matched.push(...rows.filter((r) => r.pass_id === scoped.passId));
       const last = rows.at(-1);
-      if (rows.length < 200 || !last) break;
+      if (rows.length < identifyScanBounds.rows || !last) {
+        bound = null;
+        break;
+      }
+      // Stopped short of the end: the next page resumes after the last row read, never skipping.
       from = { at: last.at, id: last.id };
+      bound = from;
     }
-    return matched.slice(0, size);
+    return { rows: matched.slice(0, size), bound: matched.length >= size ? null : bound };
   };
+  const mapRows = async (rows: IdentifyRaw[]) => rows.map(feedRow);
   if (kind === 'all')
     return activity<Feed, ReturnType<typeof feedRow>>(
       ctx,
@@ -256,12 +240,12 @@ export async function listKeyActivity(
       scoped,
       (f) => listScanFeed(ctx, auth, f),
       readIdentifies,
-      feedRow,
+      mapRows,
     );
   const outer = { ...scope, kind };
   const position =
     scoped.cursor !== undefined ? await decodeConsoleCursor(ctx, outer, scoped.cursor) : undefined;
-  const page = await identifyPage(scoped.limit, position, readIdentifies, feedRow);
+  const page = await identifyPage(scoped.limit, position, readIdentifies, mapRows);
   return {
     items: page.items,
     nextCursor: page.resume ? await encodeConsoleCursor(ctx, outer, page.resume) : null,
@@ -281,11 +265,13 @@ export async function identifyRecord(
   const { authorized, rows } = await listIdentifyRows(
     ctx.env.DB,
     consoleReadAuthority(ctx, actor),
-    { id, limit: 1 },
+    { id, policy: true, limit: 1 },
   );
   const [row] = rows;
   if (!authorized || !row) throw new NotFoundError('Scan not found.', 'SCAN_NOT_FOUND');
-  return consoleRow(row);
+  const [shown] = await consoleRows(ctx, [row], actor.role);
+  if (!shown) throw new NotFoundError('Scan not found.', 'SCAN_NOT_FOUND');
+  return shown;
 }
 
 /** One identify row for an API key: ids only, as the key feed shows it. */

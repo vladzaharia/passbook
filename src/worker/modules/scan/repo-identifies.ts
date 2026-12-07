@@ -1,5 +1,7 @@
 import type { SqlValue } from '../../platform/db.ts';
 import { UnavailableError } from '../../platform/errors.ts';
+import { currentWalletPrivateValuesSql } from './repo-history-provenance.ts';
+import { usedReleaseIdSql } from './repo-pass-release-sql.ts';
 import { type ScanReadAuthority, scanAuthorizedStmt, scanRead } from './repo-read-authority.ts';
 
 export interface IdentifyFilter {
@@ -19,6 +21,8 @@ export interface IdentifyFilter {
   /** `(at, id)` of the last row of the previous page. */
   after?: { at: number; id: string } | undefined;
   id?: string | undefined;
+  /** Also read what the viewer's title policy rests on (Console reads). */
+  policy?: boolean | undefined;
   limit: number;
 }
 
@@ -40,7 +44,36 @@ export interface IdentifyRaw {
   staff_id: string | null;
   staff_name: string | null;
   api_key_id: string | null;
+  /** Present when `policy` was asked for: the pass's current facts, as the scan history reads them. */
+  pass_template_id?: string | null;
+  current_pinned_version?: string | null;
+  current_active_version?: string | null;
+  current_wallet_template_version?: string | null;
+  current_personalization?: string | null;
+  pass_serial?: string | null;
+  pass_auth_token?: string | null;
+  pass_download_token?: string | null;
+  pass_web_service_url?: string | null;
+  pass_scan_code?: string | null;
+  pass_external_id?: string | null;
+  pass_holder_email?: string | null;
+  current_wallet_private_values?: string | null;
 }
+
+const POLICY_COLUMNS = `, p.template_id AS pass_template_id, cpv.version AS current_pinned_version,
+       COALESCE(ar.version, CASE WHEN p.release_id IS NULL THEN cpv.version END) AS current_active_version,
+       cw.template_version AS current_wallet_template_version,
+       p.personalization AS current_personalization, p.serial AS pass_serial,
+       p.auth_token AS pass_auth_token, p.download_token AS pass_download_token,
+       p.web_service_url AS pass_web_service_url, p.scan_code AS pass_scan_code,
+       p.external_id AS pass_external_id, p.holder_email AS pass_holder_email,
+       ${currentWalletPrivateValuesSql('cw')} AS current_wallet_private_values`;
+
+const POLICY_JOINS = `
+     LEFT JOIN template_versions cpv ON cpv.template_id = p.template_id AND cpv.version = p.template_version
+     LEFT JOIN template_releases ar ON ar.id = (${usedReleaseIdSql('p')})
+     LEFT JOIN pass_versions cw ON cw.pass_id = p.id AND cw.version = (SELECT v.version FROM pass_versions v
+       WHERE v.pass_id = p.id AND v.version <= p.version ORDER BY v.version DESC LIMIT 1)`;
 
 const OUTCOMES: Record<string, string> = { ok: 'identified', refused: 'refused' };
 
@@ -82,9 +115,9 @@ export async function listIdentifyRows(
     auth,
     `SELECT i.id, i.org_id, i.at, i.outcome, i.reason, i.via, i.method, i.pass_id, i.template_id,
        i.scanner_id, sc.name AS scanner_name, i.used_scan_id, p.display_title AS pass_title,
-       t.name AS template_name, i.staff_id, st.name AS staff_name, i.api_key_id
+       t.name AS template_name, i.staff_id, st.name AS staff_name, i.api_key_id${f.policy ? POLICY_COLUMNS : ''}
      FROM ${auth.rows}scan_identifies i
-     LEFT JOIN passes p ON p.id = i.pass_id AND p.org_id = i.org_id AND p.mode = i.mode
+     LEFT JOIN passes p ON p.id = i.pass_id AND p.org_id = i.org_id AND p.mode = i.mode${f.policy ? POLICY_JOINS : ''}
      LEFT JOIN templates t ON t.id = i.template_id AND (t.org_id IS NULL OR t.org_id = i.org_id)
      LEFT JOIN scanners sc ON sc.id = i.scanner_id AND sc.org_id = i.org_id AND sc.mode = i.mode
      LEFT JOIN scan_staff st ON st.id = i.staff_id AND st.org_id = i.org_id

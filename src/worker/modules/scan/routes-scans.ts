@@ -12,9 +12,9 @@ import {
 import {
   ScanActivityFeedSchema,
   ScanActivityListSchema,
+  ScanIdentifyFeedRowSchema,
   ScanIdentifyFeedSchema,
   ScanIdentifyListSchema,
-  ScanIdentifyFeedRowSchema,
   ScanIdentifyRowSchema,
 } from '../../../shared/contracts/scan-identify.ts';
 import { assertOrgAccess, modeOf, type SessionAuth } from '../../platform/auth.ts';
@@ -92,7 +92,8 @@ export function createScansRoutes(deps: { undo: ConsoleUndo }) {
     '*',
     declareKeyAccess(
       createMiddleware<AppBindings>(async (c, next) => {
-        const isList = c.req.method === 'GET' && /\/scans(?:\/identifies\/[^/]+)?\/?$/.test(c.req.path);
+        const isList =
+          c.req.method === 'GET' && /\/scans(?:\/identifies\/[^/]+)?\/?$/.test(c.req.path);
         return isList ? keyOrSession(c, next) : requireTenantSession(c, next);
       }),
       { read: ['scans:read'], only: /\/scans(?:\/identifies\/[^/]+)?\/?$/ },

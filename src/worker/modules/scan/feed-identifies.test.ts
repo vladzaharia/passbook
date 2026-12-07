@@ -1,15 +1,25 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { makeSession, makeUser } from '../../../../test/helpers/index.ts';
 import { run } from '../../platform/db.ts';
+import { approveAppleRelease } from '../passes/apple-release-test-fixtures.ts';
+import { ICON_PNG } from '../passes/pass-test-fixtures.ts';
+import { buildKey as templateBuildKey } from '../templates/package/hash.ts';
 import { recordedCheckIn } from './console-privacy-actions-test-fixtures.ts';
 import {
   admin,
   fake,
   get,
+  HIDDEN,
+  insertVersion,
   kit,
+  MANAGER,
+  PUBLIC,
   privatePass,
   setupPrivacyKit,
   templateId,
 } from './console-privacy-test-fixtures.ts';
+import { identifyScanBounds } from './feed-identifies.ts';
+import { grantScanMembership, ORIGIN } from './test-kit.ts';
 
 setupPrivacyKit();
 
@@ -19,7 +29,7 @@ type Page = { items: Item[]; nextCursor: string | null };
 async function seedIdentify(
   scannerId: string,
   passId: string | null,
-  over: Partial<{ outcome: string; staffId: string }> = {},
+  over: Partial<{ outcome: string; staffId: string; templateId: string }> = {},
 ) {
   const id = kit.fx.ids.id();
   const at = kit.clock.advance(1000);
@@ -34,7 +44,7 @@ async function seedIdentify(
       `scanner:${scannerId}`,
       over.staffId ?? null,
       passId,
-      passId ? templateId : null,
+      passId ? (over.templateId ?? templateId) : null,
       over.outcome ?? 'identified',
       kit.fx.ids.id(),
       at,
@@ -203,5 +213,101 @@ describe('identify projection rules', () => {
     const rows = (await read(`?orgId=${kit.org.id}&kind=identify`)).items;
     const row = rows.find((i) => i.staffId === staff.id);
     expect(row?.staffName).toBeNull();
+  });
+
+  it('shows a pass title by the viewer role, as the scan history does', async () => {
+    const base = await kit.registry.resolve(templateId);
+    const titled = kit.registry.add({
+      id: kit.fx.ids.id(),
+      orgId: kit.org.id,
+      manifest: {
+        ...base.manifest,
+        name: 'Titled card',
+        display: { ...base.manifest.display, title: '{{tier}}' },
+        inputs: {
+          ...base.manifest.inputs,
+          properties: {
+            ...base.manifest.inputs?.properties,
+            tier: { type: 'string', 'x-scan': 'desk' },
+          },
+        },
+      },
+      passJson: base.passJson,
+      assets: { 'icon.png': ICON_PNG },
+    });
+    await run(
+      kit.env.DB,
+      `INSERT INTO templates (id, org_id, slug, name, origin, active_version, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        titled.id,
+        kit.org.id,
+        titled.id,
+        titled.manifest.name,
+        titled.origin,
+        titled.version,
+        kit.clock.now(),
+        kit.clock.now(),
+      ],
+    );
+    await insertVersion(titled, await templateBuildKey(titled));
+    await approveAppleRelease(kit, {
+      orgId: kit.org.id,
+      mode: 'live',
+      templateId: titled.id,
+      version: titled.version,
+    });
+    const scanner = await kit.scanner({ templateIds: [titled.id] });
+    const pass = await kit.scanPass(titled.id, {
+      memberName: PUBLIC,
+      tier: MANAGER,
+      privateNotes: HIDDEN,
+    });
+    const one = await seedIdentify(scanner.id, pass.id, { templateId: titled.id });
+    const as = async (role: 'read_only' | 'pass_operator') => {
+      const user = await makeUser(kit.fx);
+      await grantScanMembership(kit.fx, kit.org.id, user.id, [role]);
+      return {
+        ...(await makeSession(kit.fx, { userId: user.id, roles: ['admin', 'user'] })).headers,
+        origin: ORIGIN,
+      };
+    };
+    const find = async (headers: Record<string, string>) =>
+      (await read(`?orgId=${kit.org.id}&kind=identify`, headers)).items.find(
+        (i) => i.id === one.id,
+      );
+    const door = await find(await as('read_only'));
+    expect(door?.passTitle).toBeNull();
+    const desk = await find(await as('pass_operator'));
+    expect(desk).toMatchObject({ passTitle: MANAGER, templateName: 'Titled card' });
+    expect(await find(admin)).toMatchObject({ passTitle: MANAGER });
+    const detail = await get(`/identifies/${one.id}`, await as('read_only'));
+    expect(((await detail.json()) as Item).passTitle).toBeNull();
+  });
+});
+
+describe('key pass filter bound', () => {
+  const saved = { ...identifyScanBounds };
+  afterEach(() => Object.assign(identifyScanBounds, saved));
+
+  it('hands back a continuation instead of skipping older matches', async () => {
+    const { scanner, pass } = await setup();
+    const oldest = await seedIdentify(scanner.id, pass.id);
+    for (let i = 0; i < 5; i++) await seedIdentify(scanner.id, null, { outcome: 'not_found' });
+    Object.assign(identifyScanBounds, { rounds: 2, rows: 2 });
+    const key = fake.apiKey({ orgId: kit.org.id, scopes: ['scans:read'] });
+    const seen: string[] = [];
+    let cursor: string | null = null;
+    for (let i = 0; i < 10; i++) {
+      const next: Page = await read(
+        `?kind=identify&passId=${pass.id}&limit=1${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`,
+        key,
+      );
+      seen.push(...next.items.map((item) => item.id));
+      cursor = next.nextCursor;
+      if (!cursor) break;
+    }
+    expect(seen).toEqual([oldest.id]);
+    expect(cursor).toBeNull();
   });
 });
