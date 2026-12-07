@@ -16,7 +16,7 @@ import {
   TagProgramStepSchema,
 } from '../../../shared/contracts/nfc-tag-programs.ts';
 import type { AppBindings } from '../../platform/context.ts';
-import { ForbiddenError } from '../../platform/errors.ts';
+import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import type { C } from '../passes/http.ts';
@@ -165,12 +165,12 @@ function registerProgramRoutes(
       const body = c.req.valid('json');
       const ctx = serviceContext(c);
       const id = c.req.valid('param').id;
-      const { jobId, ...plain } = body;
-      return c.json(
-        jobId
-          ? await resultKeyProgram(ctx, a, id, { ...plain, jobId })
-          : await resultProgram(ctx, a, id, plain),
-      );
+      const { jobId, ...rest } = body;
+      if (jobId) return c.json(await resultKeyProgram(ctx, a, id, { ...rest, jobId }));
+      // A job is the authority: its own target is the bind, never a device's.
+      if (a.jobKind === 'key')
+        throw new ConflictError('This is not the job’s tag.', 'TAG_JOB_MISMATCH');
+      return c.json(await resultProgram(ctx, a, id, rest));
     },
   );
   register(
