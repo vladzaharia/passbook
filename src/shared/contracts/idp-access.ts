@@ -100,7 +100,7 @@ export const RoleAccessSchema = z.object({
   held: z.boolean(),
   memberships: z.array(AccessOrgSchema),
   sponsorships: z.array(AccessOrgSchema),
-  /** The live platform grant (developer, support, personal, beta), if any. */
+  /** The live platform grant (developer, support, personal, beta), if any. Support is no longer granted; existing grants still show. */
   grantedAt: TimestampSchema.nullable(),
   /** The last apply failed with this code. */
   error: z.string().nullable(),
@@ -132,11 +132,19 @@ export type AccessView = z.infer<typeof AccessViewSchema>;
 /** Roles a platform admin may grant. */
 export const GRANTABLE_ROLES = ['developer', 'personal'] as const;
 
-/** `grant: false` revokes. Console follows memberships and is never granted here. */
-export const GrantRoleSchema = z.strictObject({
-  role: z.enum(GRANTABLE_ROLES),
-  grant: z.boolean(),
-});
+/** Roles a platform admin may revoke: the grantable ones, and `support` for grants made before it was withdrawn. */
+export const REVOKABLE_ROLES = ['developer', 'support', 'personal'] as const;
+
+/** `grant: false` revokes. Console follows memberships and is never granted here; `support` can only be revoked. */
+export const GrantRoleSchema = z
+  .strictObject({
+    role: z.enum(REVOKABLE_ROLES),
+    grant: z.boolean(),
+  })
+  .refine((b) => !b.grant || (GRANTABLE_ROLES as readonly string[]).includes(b.role), {
+    path: ['role'],
+    message: 'Support can no longer be granted.',
+  });
 export type GrantRole = z.infer<typeof GrantRoleSchema>;
 
 export const ExternalRoleParamSchema = z.object({ id: IdSchema, role: IdpRoleSchema });

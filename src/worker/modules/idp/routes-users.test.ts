@@ -3,7 +3,7 @@ import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { removeFakeIdp } from '../../../../test/helpers/fake-idp.ts';
 import { makeApiKey, makeOrg } from '../../../../test/helpers/index.ts';
 import { AccessViewSchema } from '../../../shared/contracts/idp-access.ts';
-import { all, first } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 import { membership, person, sponsor } from './access-test-fixtures.ts';
 import { admin, f, installOpsRig, rig, start } from './ops-test-fixtures.ts';
 import { recordObserved } from './repo-state.ts';
@@ -150,6 +150,27 @@ describe('grant and revoke a platform role', () => {
       ).json(),
     );
     expect(off.roles.find((r) => r.role === 'developer')).toMatchObject({ wanted: false });
+  });
+
+  it('refuses to grant support, and still revokes a grant made before', async () => {
+    const p = await linked();
+    const a = await admin();
+    const refused = await start(roles(p.id), 'POST', a.headers, { role: 'support', grant: true });
+    expect(refused.status).toBe(422);
+    await run(
+      rig.h.env.DB,
+      "INSERT INTO platform_role_grants (id, user_id, role, granted_by, created_at) VALUES (?, ?, 'support', ?, ?)",
+      [f().ids.id(), p.id, a.user.id, rig.h.clock.now()],
+    );
+    const shown = await start(`${base(p.id)}/access`, 'GET', a.headers);
+    expect(
+      AccessViewSchema.parse(await shown.json()).roles.find((r) => r.role === 'support'),
+    ).toMatchObject({ wanted: true });
+    const off = await start(roles(p.id), 'POST', a.headers, { role: 'support', grant: false });
+    expect(off.status).toBe(200);
+    expect(
+      AccessViewSchema.parse(await off.json()).roles.find((r) => r.role === 'support'),
+    ).toMatchObject({ wanted: false });
   });
 
   it('grants and revokes the personal role and shows it on the access card', async () => {

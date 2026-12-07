@@ -78,7 +78,7 @@ register(
     method: 'post',
     path: '/{id}/roles',
     summary:
-      'Grant or revoke a platform role (developer or support). The sync adds or removes the Polaris ID group within a minute.',
+      'Grant or revoke a platform role (developer or personal; support can only be revoked). The sync adds or removes the Polaris ID group within a minute.',
     operationId: 'polaris-access.postUsersByIdRoles',
     params: IdParamSchema,
     body: GrantRoleSchema,

@@ -174,7 +174,7 @@ export function AccessCard({
         },
       ];
     const out: RowAction[] = [];
-    if (r.role !== 'console' && r.role !== 'support' && r.grantedAt)
+    if (r.role !== 'console' && r.grantedAt)
       out.push({
         label: 'Revoke',
         icon: UserMinus,
