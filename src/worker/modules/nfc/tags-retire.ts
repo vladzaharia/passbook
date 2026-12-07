@@ -38,13 +38,9 @@ export async function retireTags(
   const { orgId, mode } = authority;
   const sel: RetireSelection =
     'keyedBy' in input ? { keyedBy: input.keyedBy } : { tagIds: [...new Set(input.tagIds)] };
-  // Ids that are not this org's tags in this mode are not found; they retire nothing.
-  let notFound: number | undefined;
-  if ('tagIds' in sel) {
-    const known = await tagsKnown(ctx.env.DB, orgId, mode, sel.tagIds);
-    if (known === 0) throw new NotFoundError('Tag not found.', 'TAG_NOT_FOUND');
-    notFound = sel.tagIds.length - known;
-  }
+  // All or nothing: an id that is not this org's tag in this mode refuses the whole request.
+  if ('tagIds' in sel && (await tagsKnown(ctx.env.DB, orgId, mode, sel.tagIds)) !== sel.tagIds.length)
+    throw new NotFoundError('Tag not found.', 'TAG_NOT_FOUND');
   const ids = await activeToRetire(ctx.env.DB, orgId, mode, sel, RETIRE_CHUNK);
   if (ids.length > 0) {
     const g = grant(ctx, {
@@ -86,6 +82,5 @@ export async function retireTags(
   return {
     retired: ids.length,
     remaining: await activeRemaining(ctx.env.DB, orgId, mode, sel),
-    ...(notFound ? { notFound } : {}),
   };
 }

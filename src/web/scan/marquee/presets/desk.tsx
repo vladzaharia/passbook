@@ -1,8 +1,9 @@
-import { CustomerBuddy } from '../../live/customer-buddy.tsx';
 import { Brand, Copy } from '../chrome.tsx';
 import type { LayerContent } from '../content.ts';
 import { Extras, ValueLines } from '../extras.tsx';
 import { Glyph } from '../glyphs.tsx';
+import { IdleBuddy } from '../idle.tsx';
+import { Seal } from '../seal.tsx';
 import { ValidatorBody } from '../validator.tsx';
 import { slotOf, slotWords } from '../words.ts';
 import { PartialMark } from './glyph-mark.tsx';
@@ -26,7 +27,7 @@ function DeskLayout({ c, live }: { c: LayerContent; live: boolean }) {
   const buddy =
     slot.kind !== 'idle' ? null : (
       <div className="dk-buddy" aria-hidden="true">
-        <CustomerBuddy status="ready" replay={c.replay} />
+        <IdleBuddy c={c} />
       </div>
     );
   const verdict = slot.glyph !== null;
@@ -65,6 +66,7 @@ function DeskLayout({ c, live }: { c: LayerContent; live: boolean }) {
                     {slot.kind === 'in' ? (
                       <Extras c={c} shown={line} from={c.receipt ? 6 : 3} />
                     ) : null}
+                    {slot.kind === 'out' && c.seal ? <Seal i={3} /> : null}
                   </div>
                   {buddy}
                 </div>
@@ -84,4 +86,10 @@ function DeskLayout({ c, live }: { c: LayerContent; live: boolean }) {
   );
 }
 
-export const desk: PresetDef = { cls: 'p8', header: true, Body: ValidatorBody, Layout: DeskLayout };
+export const desk: PresetDef = {
+  cls: 'p8',
+  header: true,
+  modules: true,
+  Body: ValidatorBody,
+  Layout: DeskLayout,
+};

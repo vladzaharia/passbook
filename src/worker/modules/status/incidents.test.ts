@@ -3,17 +3,19 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { fakeAuth, makeEnv } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
-import { ManualClock } from '../../platform/clock.ts';
+import { ManualClock, systemClock } from '../../platform/clock.ts';
 import { all, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
-import { openIncident, resolveIncident } from './incidents.ts';
+import { seedNote } from './incident-test-fixtures.ts';
+import { resolveIncident } from './incidents.ts';
 
 const fake = fakeAuth();
 const app = createApp({ stores: fake.stores });
 let base: AppEnv;
 beforeAll(async () => {
   base = await makeEnv();
+  fake.bindSessions(env.DB, systemClock);
 });
 
 const send = (path: string, init: { method?: string; body?: unknown; user?: boolean } = {}) =>
@@ -21,7 +23,10 @@ const send = (path: string, init: { method?: string; body?: unknown; user?: bool
     `/api/v1/status/incidents${path}`,
     {
       method: init.method ?? 'GET',
-      headers: { ...(init.user ? fake.user() : fake.admin()), 'content-type': 'application/json' },
+      headers: {
+        ...(init.user ? fake.user() : fake.admin()),
+        ...(init.body === undefined ? {} : { 'content-type': 'application/json' }),
+      },
       ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
     },
     base,
@@ -61,7 +66,13 @@ describe('incident notes', () => {
     });
     expect(made.status).toBe(201);
     const note = (await made.json()) as { id: string; title: string; resolvedAt: number | null };
-    expect(note).toMatchObject({ title: 'Push delayed', resolvedAt: null });
+    expect(note).toMatchObject({
+      title: 'Push delayed',
+      note: 'Pushes arrive late.',
+      status: 'investigating',
+      audience: 'all',
+      resolvedAt: null,
+    });
     const listed = (await (await send('')).json()) as { items: { id: string }[] };
     expect(listed.items.map((i) => i.id)).toEqual([note.id]);
 
@@ -69,12 +80,14 @@ describe('incident notes', () => {
       resolvedAt: number;
     };
     expect(first.resolvedAt).toBeGreaterThan(0);
+    expect(first).toMatchObject({ status: 'resolved', note: 'Resolved.' });
     const again = (await (await send(`/${note.id}/resolve`, { method: 'POST' })).json()) as {
       resolvedAt: number;
     };
     expect(again.resolvedAt).toBe(first.resolvedAt);
     expect((await actions()).filter((a) => a === 'status.incident.resolve')).toHaveLength(1);
     expect(await actions()).toContain('status.incident.open');
+    expect((await actions()).filter((a) => a === 'status.incident.update')).toHaveLength(0);
     await expectProblem(await send('/nope/resolve', { method: 'POST' }), 404, 'INCIDENT_NOT_FOUND');
   });
 
@@ -95,6 +108,7 @@ describe('incident notes', () => {
       await run(env.DB, 'DROP TRIGGER incident_audit_fails');
     }
     expect(await all(env.DB, 'SELECT id FROM status_incidents')).toEqual([]);
+    expect(await all(env.DB, 'SELECT id FROM status_incident_updates')).toEqual([]);
   });
 
   it('rolls a resolve back when its audit fails, so a retry still audits it', async () => {
@@ -133,12 +147,11 @@ describe('incident notes', () => {
     await run(env.DB, 'DELETE FROM status_incidents');
     const ctx = createServiceContext(base, { clock: new ManualClock(1_800_000_000_000) });
     const actor = { type: 'user', id: 'u1' } as const;
-    const note = await openIncident(ctx, actor, {
-      title: 'Same ms',
-      note: 'n',
-      component: null,
-      impact: 'notice',
+    const made = await send('', {
+      method: 'POST',
+      body: { title: 'Same ms', note: 'n', impact: 'notice' },
     });
+    const note = (await made.json()) as { id: string };
     await resolveIncident(ctx, actor, note.id);
     await resolveIncident(ctx, actor, note.id);
     expect(
@@ -153,18 +166,10 @@ describe('incident notes', () => {
   it('lists an open note older than many newer resolved ones', async () => {
     await run(env.DB, 'DELETE FROM status_incidents');
     const now = Date.now();
-    await run(
-      env.DB,
-      `INSERT INTO status_incidents (id, title, note, impact, started_at) VALUES ('old-open', 'Old', 'n', 'notice', ?)`,
-      [now - 10_000_000],
-    );
+    await seedNote(env.DB, { id: 'old-open', startedAt: now - 10_000_000 });
     for (let i = 0; i < 30; i++)
-      await run(
-        env.DB,
-        `INSERT INTO status_incidents (id, title, note, impact, started_at, resolved_at) VALUES (?, 't', 'n', 'notice', ?, ?)`,
-        [`r${i}`, now - i * 1000, now],
-      );
-    const listed = (await (await send('')).json()) as { items: { id: string }[] };
+      await seedNote(env.DB, { id: `r${i}`, startedAt: now - i * 1000, resolvedAt: now + 1 });
+    const listed = (await (await send('?limit=50')).json()) as { items: { id: string }[] };
     expect(listed.items[0]?.id).toBe('old-open');
     expect(listed.items).toHaveLength(31);
   });

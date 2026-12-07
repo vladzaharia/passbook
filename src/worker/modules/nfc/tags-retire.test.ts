@@ -226,7 +226,7 @@ describe('bulk retire', () => {
     expect((await bulkAudits()).length).toBe(before + 1);
   });
 
-  it('retires another org tag ids as 0 and reports them not found', async () => {
+  it('refuses another org tag ids as not found and leaves them alone', async () => {
     const theirs = await makeScanner(f.kit.fx, { orgId: otherOrgId });
     const foreign = await keyedMany(otherOrgId, theirs.id, 2);
     const before = (await bulkAudits()).length;
@@ -252,18 +252,22 @@ describe('bulk retire', () => {
     expect(await activeOf(ids)).toBe(1);
   });
 
-  it('reports the ids that are not this org tags and retires the rest', async () => {
+  it('refuses a list with an id that is not this org tag and retires nothing', async () => {
     const d = await f.kit.scanner();
     const theirs = await makeScanner(f.kit.fx, { orgId: otherOrgId });
     const own = await keyedMany(f.kit.org.id, d.id, 2);
     const foreign = await keyedMany(otherOrgId, theirs.id, 1);
-    const res = await call(await key(['nfc:keys']), 'POST', '/tags/retire', {
-      tagIds: [...own, ...foreign, 'no-such-tag'],
-    });
-    expect(res.body).toEqual({ retired: 2, remaining: 0, notFound: 2 });
+    const before = (await bulkAudits()).length;
+    for (const extra of [foreign, ['no-such-tag']]) {
+      const res = await call(await key(['nfc:keys']), 'POST', '/tags/retire', {
+        tagIds: [...own, ...extra],
+      });
+      expect(res.status).toBe(404);
+      expect(res.body.code).toBe('TAG_NOT_FOUND');
+    }
+    expect(await activeOf(own)).toBe(2);
     expect(await activeOf(foreign)).toBe(1);
-    const audit = (await bulkAudits()).at(-1);
-    expect(JSON.parse(audit?.detail ?? '{}').tagIds).toEqual([...own].sort());
+    expect((await bulkAudits()).length).toBe(before);
   });
 
   it('takes a session with scanning:manage and refuses one without', async () => {

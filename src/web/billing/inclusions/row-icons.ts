@@ -46,6 +46,7 @@ export const KEY_ICON: Partial<Record<EntitlementKey, string>> = {
   members: 'team-members',
   'members.developers': 'developer-seats',
   'roles.advanced': 'author-reviewer-publisher-and-integration-roles',
+  'members.sync': 'author-reviewer-publisher-and-integration-roles',
   'audit.retentionDays': 'audit-log',
   'audit.export': 'export-the-audit-log',
   'reports.full': 'activity-reports',

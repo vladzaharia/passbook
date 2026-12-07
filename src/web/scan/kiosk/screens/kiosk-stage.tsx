@@ -156,7 +156,15 @@ export function KioskStage({
     if (scr.s === 'view') {
       const v = scr.view;
       if (v.screen === 'welcome' || v.screen === 'goodbye')
-        return <ResultCard view={v} brand={brand} dispatch={dispatch} now={state.now} />;
+        return (
+          <ResultCard
+            view={v}
+            brand={brand}
+            dispatch={dispatch}
+            now={state.now}
+            liveCode={Boolean(cfg?.screen?.liveCodeMark) && state.net.online}
+          />
+        );
       const title =
         v.screen === 'closed'
           ? KIOSK_COPY.state.closed

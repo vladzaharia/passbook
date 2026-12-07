@@ -77,7 +77,7 @@ export const liveActorSchema = z.strictObject({
       sessionCsrfProof: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
       roles: OrgRolesSchema,
       sessionRoles: z.array(RoleSchema).min(1),
-      amr: z.enum(['oidc', 'magic_link', 'breakglass']),
+      amr: z.enum(['oidc', 'magic_link', 'breakglass', 'org_sso']),
       capability: z.enum(['scanning:read', 'passes:operate']),
       mode: ModeSchema,
     })

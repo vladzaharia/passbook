@@ -2,6 +2,7 @@ import { grant } from '../../platform/authority.ts';
 import { exists } from '../../platform/authority-cond.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { revokeOrgScopeSessions } from '../auth/repo-sessions.ts';
 import type { OrgWriteAuthority } from '../orgs/repo-org-writes.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
 import type { LifecycleRow } from './repo.ts';
@@ -51,14 +52,23 @@ export async function closeOrgRow(
   });
   // A developer sandbox records the close too. An owner cannot close a developer org, so only the platform branch syncs it;
   // the statement runs only when the org moved above.
-  if (by.kind === 'platform')
+  if (by.kind === 'platform') {
     g.update('developer_sandboxes', {
       set: { closed_at: now, close_reason: 'admin' },
       where: { org_id: before.id, closed_at: null },
       when: [exists('orgs', { id: before.id, status: 'deleted' })],
     });
+    g.update('sessions', {
+      set: { revoked_at: now },
+      where: { scope_org_id: before.id, revoked_at: null },
+      when: [exists('orgs', { id: before.id, status: 'deleted' })],
+    });
+  }
   const [result] = await g.commit();
-  return (result?.results.length ?? 0) > 0;
+  const moved = (result?.results.length ?? 0) > 0;
+  // A tenant grant cannot write sessions: the owner's close revokes straight after it commits.
+  if (moved && by.kind === 'owner') await revokeOrgScopeSessions(ctx, before.id, now);
+  return moved;
 }
 
 /**

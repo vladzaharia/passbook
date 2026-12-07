@@ -138,7 +138,7 @@ export async function kindStop(
   const set = await candidateCodes(ctx, actor, c);
   if (set && codeAccepted(set.kinds, code)) return null;
   ctx.log.info('scan.code_refused', { orgId: actor.orgId, code: 'CODE_NOT_ACCEPTED' });
-  return stop('refused', 'code_not_accepted');
+  return stop('gate', 'refused', 'code_not_accepted');
 }
 
 /** A LiveCode whose handle has a row but did not verify: expired where the door takes `live`, else not accepted. */
@@ -150,10 +150,10 @@ export async function staleStop(
   const set = await candidateCodes(ctx, actor, c);
   if (set?.kinds.includes('live')) {
     ctx.log.info('scan.live_code_stale', { orgId: actor.orgId, code: 'LIVE_CODE_STALE' });
-    return stop('refused', 'code_expired');
+    return stop('gate', 'refused', 'code_expired');
   }
   ctx.log.info('scan.code_refused', { orgId: actor.orgId, code: 'CODE_NOT_ACCEPTED' });
-  return stop('refused', 'code_not_accepted');
+  return stop('gate', 'refused', 'code_not_accepted');
 }
 
 /**
@@ -237,6 +237,6 @@ export async function rollingStaticStop(
     code: 'ROLLING_STATIC_REFUSED',
   });
   return candidateWallet(one)
-    ? stop('refused', 'rolling_static', { ...candidateAudit(one), at: null })
-    : stop('refused', 'not_found', { stale: true });
+    ? stop('gate', 'refused', 'rolling_static', { ...candidateAudit(one), at: null })
+    : stop('gate', 'refused', 'not_found', { stale: true });
 }

@@ -8,7 +8,7 @@ import { PROVISION_COPY as COPY } from '@/shared/copy/platform-invite.ts';
 import { slugify } from '../../orgs/create-org-dialog.tsx';
 import type { RowSeats } from './org-seats.ts';
 import { ADMIN_SELECTS, type RoleKey } from './provision-roles.ts';
-import { stashedDraft } from './provision-stash.ts';
+import { stashedDraftFor } from './provision-stash.ts';
 
 const PRESET = CreateOrgSchema.shape.preset;
 const SLUG = /^[a-z0-9][a-z0-9-]{1,63}$/;
@@ -33,6 +33,8 @@ export interface ProvisionDraft {
   name: string;
   roles: Record<RoleKey, boolean>;
   orgs: OrgRow[];
+  /** The access request this invitation answers; rides the stash through a step-up. */
+  accessRequestId?: string | undefined;
 }
 
 export const emptyRow = (org?: { id: string; name: string }): OrgRow => ({
@@ -67,10 +69,10 @@ export interface SeatState {
 }
 
 /** The draft and its setters; `setNewName` keeps the slug following the name until it is typed. */
-export function useProvisionDraft(org?: { id: string; name: string }) {
+export function useProvisionDraft(org?: { id: string; name: string }, seed?: ProvisionDraft) {
   const [draft, setDraft] = useState(() => {
-    const saved = stashedDraft();
-    return saved && Array.isArray(saved.orgs) && saved.roles ? saved : emptyDraft(org);
+    const saved = stashedDraftFor(seed?.accessRequestId);
+    return saved && Array.isArray(saved.orgs) && saved.roles ? saved : (seed ?? emptyDraft(org));
   });
   const patch = (next: Partial<ProvisionDraft>) => setDraft((d) => ({ ...d, ...next }));
   const setRoleOn = (key: RoleKey, on: boolean) => {
@@ -103,7 +105,7 @@ export function useProvisionDraft(org?: { id: string; name: string }) {
     patchRow,
     addRow,
     removeRow,
-    reset: () => setDraft(emptyDraft(org)),
+    reset: () => setDraft(seed ?? emptyDraft(org)),
     setNewName: (index: number, newName: string) =>
       setDraft((d) => ({
         ...d,
@@ -208,5 +210,6 @@ export function provisionBody(d: ProvisionDraft): Record<string, unknown> {
     personal: d.roles.personal,
     platformAdmin: d.roles.platformAdmin,
     ...(orgs.length > 0 ? { orgs } : {}),
+    ...(d.accessRequestId ? { accessRequestId: d.accessRequestId } : {}),
   };
 }

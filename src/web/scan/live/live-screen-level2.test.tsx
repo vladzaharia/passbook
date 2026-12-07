@@ -173,6 +173,29 @@ describe('customer live screen, level 2', () => {
     expect(container.querySelectorAll('.pg-dots i')).toHaveLength(5);
   });
 
+  it.each([
+    [true, true],
+    [false, false],
+  ])('draws the seal with the door mark %s: %s', (mark, shown) => {
+    const session = {
+      ...customerSession(),
+      screenInfo: { media: ['wallet'], passes: [], more: 0, ways: ['camera'], liveCodeMark: mark },
+    } as unknown as ScanSession;
+    const { socket, container } = mount(session);
+    act(() => socket?.publish(row('ok', view('ok', { liveCode: true }))));
+    expect(!!container.querySelector('[data-testid="marquee-seal"]')).toBe(shown);
+  });
+
+  it('draws the seal on a ready row with no draft', () => {
+    const session = {
+      ...customerSession(),
+      screenInfo: { media: ['wallet'], passes: [], more: 0, ways: ['camera'], liveCodeMark: true },
+    } as unknown as ScanSession;
+    const { socket, container } = mount(session);
+    act(() => socket?.publish(row('ready', view('ok', { liveCode: true }))));
+    expect(container.querySelectorAll('[data-testid="marquee-seal"]')).toHaveLength(1);
+  });
+
   it('formats a bare instant in the org zone', () => {
     const { socket, container } = mount(customerSession(undefined, 'America/New_York'));
     act(() => socket?.publish(row('ok', view('ok', { until: '2026-12-06T19:07:00Z' }))));
