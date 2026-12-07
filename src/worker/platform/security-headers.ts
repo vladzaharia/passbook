@@ -53,7 +53,7 @@ export function developersContentSecurityPolicy(options: { turnstile?: boolean }
 }
 
 /**
- * The public site (/, /door, /blueprints, /build, /access): static pages, one same-origin script and
+ * The public site (/, /features, /door, /blueprints, /build, /pricing, /access): static pages, one same-origin script and
  * one stylesheet each, no nonce. Style attributes stay (the kit sets custom properties inline);
  * scripts never. Trusted Types admits the one pass-through policy the pages' own HTML builders use.
  */

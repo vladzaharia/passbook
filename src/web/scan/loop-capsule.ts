@@ -5,6 +5,7 @@ import { capsuleStateOf } from './loop-screen.tsx';
 import type { ShownDirection } from './machine/direction-view.ts';
 import type { ScanState } from './machine/types.ts';
 import type { CapsuleState } from './ui/capsule.tsx';
+import { inLook } from './ui/look-view.ts';
 import { modeLabel } from './ui/mode-label.ts';
 
 /** The capsule's props for a paired device. `direction` is the handheld's, when it is off the cycle. */
@@ -41,6 +42,7 @@ export function capsuleOf({
     staff: session.staff?.name,
     mode: modeLabel(session),
     ...(direction && !direction.onCycle ? { direction: SCAN_COPY.direction[direction.value] } : {}),
+    look: inLook(s),
     state,
     menu,
     onTitle,

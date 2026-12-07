@@ -99,6 +99,7 @@ export const POCKET_ROWS: Record<PocketRowId, { module: TrainingModuleId | 'core
     balance: { module: 'counter', icon: 'hash' },
     pickup: { module: 'pickup', icon: 'user-round-search' },
     id_first: { module: 'house_rules', icon: 'id-card-lanyard' },
+    old_code: { module: 'livecode', icon: 'screenshot' },
   };
 
 /** The first core rows, used when a preset's row belongs to a module that is off. */

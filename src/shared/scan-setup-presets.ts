@@ -4,6 +4,7 @@ import type {
   SetupDoor,
   SetupHours,
 } from './contracts/scan-setup-intent.ts';
+import { SCAN_SETUP_PRESET_LABELS } from './copy/scan-setup.ts';
 
 type More = NonNullable<SetupDoor['more']>;
 type Scanners = NonNullable<SetupDoor['scanners']>;
@@ -41,7 +42,7 @@ function deepFreeze<T>(v: T): T {
 
 const SPECS: Record<ScanSetupPreset, PresetSpec> = {
   front_desk: {
-    label: 'Front desk',
+    label: SCAN_SETUP_PRESET_LABELS.front_desk,
     names: ['Front desk', 'Main door', 'Reception'],
     where: 'count',
     scanners: { by: 'staff' },
@@ -50,7 +51,7 @@ const SPECS: Record<ScanSetupPreset, PresetSpec> = {
     fills: true,
   },
   event_night: {
-    label: 'Event night',
+    label: SCAN_SETUP_PRESET_LABELS.event_night,
     names: ['Doors', 'Main entrance', 'Gate'],
     where: 'none',
     scanners: { by: 'anyone', as: 'door' },
@@ -60,7 +61,7 @@ const SPECS: Record<ScanSetupPreset, PresetSpec> = {
     fills: false,
   },
   venue: {
-    label: 'Several areas',
+    label: SCAN_SETUP_PRESET_LABELS.venue,
     names: ['Main door', 'Pool gate', 'Side entrance'],
     where: 'areas',
     scanners: { by: 'anyone', as: 'door' },
@@ -69,7 +70,7 @@ const SPECS: Record<ScanSetupPreset, PresetSpec> = {
     fills: false,
   },
   club: {
-    label: 'Club entry',
+    label: SCAN_SETUP_PRESET_LABELS.club,
     names: ['Entrance', 'Main door', 'Turnstile'],
     where: 'count',
     count: 'Inside',
@@ -82,7 +83,7 @@ const SPECS: Record<ScanSetupPreset, PresetSpec> = {
     fills: true,
   },
   conference: {
-    label: 'Conference',
+    label: SCAN_SETUP_PRESET_LABELS.conference,
     names: ['Badge desk', 'Registration', 'Main entrance'],
     where: 'none',
     scanners: { by: 'staff' },
@@ -92,7 +93,7 @@ const SPECS: Record<ScanSetupPreset, PresetSpec> = {
     fills: true,
   },
   gates: {
-    label: 'Ticket gates',
+    label: SCAN_SETUP_PRESET_LABELS.gates,
     names: ['Gate A', 'Main gate', 'Entrance'],
     where: 'none',
     scanners: { by: 'anyone', as: 'door' },
@@ -102,7 +103,7 @@ const SPECS: Record<ScanSetupPreset, PresetSpec> = {
     fills: true,
   },
   counter: {
-    label: 'Counter',
+    label: SCAN_SETUP_PRESET_LABELS.counter,
     names: ['Counter', 'Till', 'Cafe'],
     where: 'none',
     scanners: { by: 'staff' },
@@ -116,7 +117,7 @@ const SPECS: Record<ScanSetupPreset, PresetSpec> = {
     fills: true,
   },
   pickup: {
-    label: 'Pickup',
+    label: SCAN_SETUP_PRESET_LABELS.pickup,
     names: ['Pickup', 'Collection', 'Will call'],
     where: 'none',
     scanners: { by: 'staff' },
@@ -125,7 +126,7 @@ const SPECS: Record<ScanSetupPreset, PresetSpec> = {
     fills: true,
   },
   capacity: {
-    label: 'Capacity',
+    label: SCAN_SETUP_PRESET_LABELS.capacity,
     names: ['Entrance', 'Ticket check', 'Main door'],
     where: 'count',
     count: 'Galleries',

@@ -3,15 +3,17 @@
  * results back as events. It owns the in-flight requests, their timeouts and the unsure retries.
  */
 
-import { doneResult } from '../assign/enroll-result.ts';
 import { afterSync } from '../offline/sync-gate.ts';
 import { SCAN_TIMING } from '../timing.ts';
 import type { MachineEvent } from './access-events.ts';
 import { type AssignCmd, isAssignCmd } from './assign-state.ts';
 import { isBundleCmd } from './bundle-peek.ts';
 import { peekBundle } from './commands-bundle.ts';
+import { runIdentify } from './commands-identify.ts';
 import { createRetry, isPlainAuto } from './commands-resend.ts';
+import { sendTag } from './commands-tags.ts';
 import { directionOf, inputBody, type Wire, wireOf, withoutPin } from './commands-wire.ts';
+import { isIdentifyCmd } from './identify-state.ts';
 import type { ActBody, ResolveBody, ScanDeps, UnsureRow } from './ports.ts';
 import type { Cmd, Draft, ScanEvent, ScanOutcome, ScanState, Unsure } from './types.ts';
 
@@ -24,6 +26,8 @@ export interface Host {
 export function createRunner(deps: ScanDeps, host: Host) {
   /** Requests on the wire, by key. */
   const inflight = new Set<string>();
+  /** Check in now: the identify each key's act came from. */
+  const origins = new Map<string, { identifyId: string }>();
   const bodies = new Map<string, { wire: Wire; draft: Draft; direction?: 'in' | 'out' }>();
 
   function actBody(key: string, wire: Wire, draft: Draft | 'auto'): ActBody {
@@ -43,6 +47,7 @@ export function createRunner(deps: ScanDeps, host: Host) {
       ...(d?.confirmed ? { confirmed: true } : {}),
       ...(d?.group ? { group: 'bundle' as const } : {}),
       ...(d?.approval ? { approval: d.approval } : {}),
+      ...(origins.has(key) ? { origin: origins.get(key) } : {}),
     };
   }
 
@@ -52,6 +57,8 @@ export function createRunner(deps: ScanDeps, host: Host) {
     for (const key of bodies.keys())
       if (!inflight.has(key) && state.pipe?.key !== key && !state.unsure.some((u) => u.key === key))
         bodies.delete(key);
+    for (const key of origins.keys())
+      if (!inflight.has(key) && !state.unsure.some((u) => u.key === key)) origins.delete(key);
   };
 
   /** Sends one request. Timeout aborts it; the answer or failure becomes an event. */
@@ -106,6 +113,7 @@ export function createRunner(deps: ScanDeps, host: Host) {
     deps,
     state: () => host.state(),
     inflight,
+    origins,
     bodies,
     send,
     answerOf,
@@ -118,7 +126,10 @@ export function createRunner(deps: ScanDeps, host: Host) {
     if (scannerId && !wire.tag) {
       // A code under a draft `/batch` cannot reproduce is never written: it stays in memory.
       if (wire.code !== undefined && !isPlainAuto(entry.draft)) return;
-      const row: UnsureRow = { entry, scannerId, input: wire, ...(direction ? { direction } : {}) };
+      const origin = origins.get(entry.key);
+      const row: UnsureRow = { entry, scannerId, input: wire };
+      if (direction) row.direction = direction;
+      if (origin) row.origin = origin;
       retry.reset();
       deps.unsure.put(row).catch((error: unknown) => {
         // Persistence is best effort: the retry loop keeps working in memory.
@@ -127,93 +138,18 @@ export function createRunner(deps: ScanDeps, host: Host) {
     }
   }
 
-  /** A tag call: the answer or the failure comes back as an assign event, never as a loop `fail`. */
-  function sendTag(cmd: AssignCmd & { key?: string }): void {
-    const tags = deps.tags;
-    const key = cmd.c === 'enroll.decline' ? `decline-${cmd.id}` : cmd.key;
-    if (!tags || inflight.has(key)) return;
-    inflight.add(key);
-    const ac = new AbortController();
-    let settled = false;
-    const fail = (error: unknown) => {
-      const info = deps.toFail(error);
-      const api = error as {
-        status?: number;
-        code?: string;
-        requestId?: string;
-        fields?: Record<string, string>;
-      };
-      host.dispatch({
-        type: 'assign.failed',
-        key,
-        code: typeof api.code === 'string' ? api.code : null,
-        status: typeof api.status === 'number' ? api.status : 0,
-        network: info.error === 'network' || info.error === 'timeout',
-        ...(info.retryAfterMs !== undefined ? { retryAfterMs: info.retryAfterMs } : {}),
-        ...(info.requestId ? { requestId: info.requestId } : {}),
-        ...(info.triesLeft !== undefined ? { triesLeft: info.triesLeft } : {}),
-        ...(info.error === 'pin_locked' ? { locked: true } : {}),
-      });
-    };
-    const timer = deps.clock.setTimeout(() => {
-      if (settled) return;
-      settled = true;
-      inflight.delete(key);
-      ac.abort();
-      fail(new DOMException('timeout', 'AbortError'));
-    }, SCAN_TIMING.LOOKUP_TIMEOUT);
-    const o = { signal: ac.signal };
-    const call: Promise<unknown> =
-      cmd.c === 'assign.inspect'
-        ? tags
-            .inspect({ tag: cmd.tag }, o)
-            .then((result) => host.dispatch({ type: 'assign.inspected', key, result }))
-        : cmd.c === 'assign.bind'
-          ? tags
-              .bind({ idempotencyKey: cmd.key, ...cmd.body }, o)
-              .then((result) =>
-                host.dispatch(
-                  cmd.body.preview
-                    ? { type: 'assign.previewed', key, result }
-                    : { type: 'assign.bound', key, result },
-                ),
-              )
-          : cmd.c === 'assign.undo'
-            ? tags.undo(cmd.bindingId, o).then(() => host.dispatch({ type: 'assign.undone', key }))
-            : cmd.c === 'enroll.complete'
-              ? tags.complete(cmd.id, { tag: cmd.tag }, o).then((done) =>
-                  host.dispatch({
-                    type: 'assign.bound',
-                    key,
-                    result: doneResult(done, cmd.request),
-                  }),
-                )
-              : tags.decline(cmd.id, o);
-    call.then(
-      () => {
-        settled = true;
-        inflight.delete(key);
-        deps.clock.clearTimeout(timer);
-      },
-      (error: unknown) => {
-        if (settled) return;
-        settled = true;
-        inflight.delete(key);
-        deps.clock.clearTimeout(timer);
-        // A decline nobody waits for: the server expires the request on its own.
-        if (cmd.c !== 'enroll.decline') fail(error);
-      },
-    );
-  }
-
   function run(cmds: Cmd[]): void {
     for (const cmd of cmds) {
       if (isBundleCmd(cmd)) {
         peekBundle(deps, host, cmd);
         continue;
       }
+      if (isIdentifyCmd(cmd)) {
+        runIdentify(cmd, { deps, host, inflight, origins, bodies, send, answerOf, actBody });
+        continue;
+      }
       if (isAssignCmd(cmd)) {
-        sendTag(cmd as AssignCmd & { key?: string });
+        sendTag(cmd as AssignCmd & { key?: string }, { deps, host, inflight });
         continue;
       }
       switch (cmd.c) {
@@ -267,7 +203,7 @@ export function createRunner(deps: ScanDeps, host: Host) {
           deps.unsure.remove(cmd.key).catch((error: unknown) => void error);
           break;
         case 'offline.decide':
-          deps.offline?.decide(cmd.key, cmd.input, cmd.unverified === true);
+          deps.offline?.decide(cmd.key, cmd.input, cmd.unverified === true, cmd.origin);
           break;
         case 'camera':
           deps.camera[cmd.op]();

@@ -65,7 +65,16 @@ function ArtDrop({ slot }: { slot: (typeof ART_SLOTS)[number] }) {
           />
         ) : null
       }
-    />
+    >
+      {slot.slot === 'filled' ? (
+        <input
+          type="hidden"
+          data-tour="dz-stamp-art"
+          value={current?.upload ? current.name : ''}
+          readOnly
+        />
+      ) : null}
+    </ImageSlotRow>
   );
 }
 
@@ -78,6 +87,7 @@ function GoalStepper({ goal }: { goal: number }) {
       <div className="flex items-center gap-2">
         <IconButton
           label="Fewer stamps"
+          data-tour="dz-stamps-fewer"
           icon={<Minus aria-hidden />}
           variant="outline"
           disabled={goal <= GOAL_MIN}
@@ -92,6 +102,7 @@ function GoalStepper({ goal }: { goal: number }) {
         </output>
         <IconButton
           label="More stamps"
+          data-tour="dz-stamps-more"
           icon={<Plus aria-hidden />}
           variant="outline"
           disabled={goal >= GOAL_MAX}

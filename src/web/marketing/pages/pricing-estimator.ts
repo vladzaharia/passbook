@@ -2,6 +2,7 @@ import { estimate } from '@/shared/billing/preview/estimate.ts';
 import type { RateUsage } from '@/shared/billing/rate/types.ts';
 import { formatMinor } from '@/shared/catalog/format.ts';
 import type { Addon, Catalog, CatalogPlan } from '@/shared/catalog/types.ts';
+import { trustedHtml } from '../trusted-html.ts';
 import { esc, ladder } from './pricing-model.ts';
 import type { Icons } from './pricing-render.ts';
 
@@ -80,19 +81,21 @@ export function mountEstimator(root: HTMLElement, c: Catalog, ic: Icons): void {
   const door = DOOR_ADDONS.map((id) => c.addons.find((a) => a.id === id)).filter(
     (a): a is Addon => !!a && a.sellable && a.listed,
   );
-  root.innerHTML = `<form class="est-in" aria-label="Usage">${FIELDS.map(
-    ([k, l, v]) =>
-      `<label class="vs"><span>${l}</span><input type="number" inputmode="numeric" min="0" step="1" name="${k}" value="${v}"></label>`,
-  ).join('')}${
-    door.length
-      ? `<fieldset class="est-door"><legend>At the door</legend>${door
-          .map(
-            (a) =>
-              `<label class="ed"><input type="checkbox" name="door" value="${a.id}"><span class="ri-w">${ic.row(a.iconKey)}</span><span>${esc(a.name)}</span></label>`,
-          )
-          .join('')}</fieldset>`
-      : ''
-  }</form><div class="est-out" aria-live="polite"></div>`;
+  root.innerHTML = trustedHtml(
+    `<form class="est-in" aria-label="Usage">${FIELDS.map(
+      ([k, l, v]) =>
+        `<label class="vs"><span>${l}</span><input type="number" inputmode="numeric" min="0" step="1" name="${k}" value="${v}"></label>`,
+    ).join('')}${
+      door.length
+        ? `<fieldset class="est-door"><legend>At the door</legend>${door
+            .map(
+              (a) =>
+                `<label class="ed"><input type="checkbox" name="door" value="${esc(a.id)}"><span class="ri-w">${ic.row(a.iconKey)}</span><span>${esc(a.name)}</span></label>`,
+            )
+            .join('')}</fieldset>`
+        : ''
+    }</form><div class="est-out" aria-live="polite"></div>`,
+  );
   const out = root.querySelector<HTMLElement>('.est-out');
   const form = root.querySelector<HTMLFormElement>('form');
   let chosen = '';
@@ -111,7 +114,7 @@ export function mountEstimator(root: HTMLElement, c: Catalog, ic: Icons): void {
       .map((q) => {
         const on = q === cur;
         const w = q.ok ? Math.max(3, Math.round((q.totalMinor / max) * 100)) : 0;
-        return `<button type="button" class="bar${on ? ' on' : ''}" data-p="${q.plan.id}" style="--pa:${ic.accent(q.plan.iconKey)};--w:${w}%" aria-pressed="${on}"${q.ok ? '' : ' disabled'}>${`<span class="ri-w">${ic.plan(q.plan.iconKey)}</span>`}<span class="bn">${esc(q.plan.name)}</span><span class="bt"><i></i></span><b>${q.ok ? formatMinor(q.totalMinor, { cents: q.totalMinor % 100 !== 0 }) : 'Over limit'}</b></button>`;
+        return `<button type="button" class="bar${on ? ' on' : ''}" data-p="${esc(q.plan.id)}" style="--pa:${ic.accent(q.plan.iconKey)};--w:${w}%" aria-pressed="${on}"${q.ok ? '' : ' disabled'}>${`<span class="ri-w">${ic.plan(q.plan.iconKey)}</span>`}<span class="bn">${esc(q.plan.name)}</span><span class="bt"><i></i></span><b>${q.ok ? formatMinor(q.totalMinor, { cents: q.totalMinor % 100 !== 0 }) : 'Over limit'}</b></button>`;
       })
       .join('');
     const lines = cur
@@ -123,7 +126,9 @@ export function mountEstimator(root: HTMLElement, c: Catalog, ic: Icons): void {
           )
           .join('')
       : '';
-    out.innerHTML = `<div class="best"><span class="ri-w">${cur ? ic.plan(cur.plan.iconKey) : ''}</span><div><h3>${cur ? esc(cur.plan.name) : 'Contact us'}</h3></div><div class="tot"><b>${cur ? formatMinor(cur.totalMinor, { cents: cur.totalMinor % 100 !== 0 }) : ''}</b><small>${cur ? 'a month' : ''}</small></div></div><dl class="bd">${lines}</dl><div class="bars" role="group" aria-label="Plan">${bars}</div><p class="est-note">${cur ? esc(cur.nudge) : 'Past All Access, Enterprise fits.'}</p>`;
+    out.innerHTML = trustedHtml(
+      `<div class="best"><span class="ri-w">${cur ? ic.plan(cur.plan.iconKey) : ''}</span><div><h3>${cur ? esc(cur.plan.name) : 'Contact us'}</h3></div><div class="tot"><b>${cur ? formatMinor(cur.totalMinor, { cents: cur.totalMinor % 100 !== 0 }) : ''}</b><small>${cur ? 'a month' : ''}</small></div></div><dl class="bd">${lines}</dl><div class="bars" role="group" aria-label="Plan">${bars}</div><p class="est-note">${cur ? esc(cur.nudge) : 'Past All Access, Enterprise fits.'}</p>`,
+    );
   };
   form?.addEventListener('input', render);
   out?.addEventListener('click', (e) => {

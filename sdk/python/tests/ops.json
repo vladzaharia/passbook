@@ -720,6 +720,7 @@
    "orgId": "x",
    "name": "x",
    "accent": "x",
+   "passCodeDigitColor": "x",
    "webLogo": {
     "url": "x",
     "w": 0,
@@ -8965,6 +8966,10 @@
      "value": "x",
      "source": "passbook"
     },
+    "passCodeDigitColor": {
+     "value": "x",
+     "source": "passbook"
+    },
     "mark": {
      "chosen": "full",
      "effective": "full",
@@ -9129,6 +9134,10 @@
       "source": "passbook"
      },
      "accent": {
+      "value": "x",
+      "source": "passbook"
+     },
+     "passCodeDigitColor": {
       "value": "x",
       "source": "passbook"
      },
@@ -18746,10 +18755,7 @@
    }
   ],
   "query": [],
-  "body": {
-   "title": "x",
-   "body": "x"
-  },
+  "body": {},
   "binary": false,
   "idempotent": false,
   "raw": false,

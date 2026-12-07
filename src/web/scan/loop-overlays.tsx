@@ -7,24 +7,42 @@ import type { ScanRuntime } from './platform/runtime.ts';
 import type { PassInspection } from './result/pass-inspector.tsx';
 import { ScanOverlays, type ScanPanel } from './ui/scan-overlays.tsx';
 
-/** The loop's lookup sheet, panels, pass inspector and camera error, wired to the loop's state. */
-export function LoopOverlays(o: {
+type Tags = ReturnType<typeof useTagUi>;
+
+/** The sheets and panels over the loop: lookup, shift, settings, the pass inspector. */
+export function LoopOverlays({
+  session,
+  tags,
+  look,
+  sheet,
+  panel,
+  pass,
+  api,
+  runtime,
+  open,
+  showPanel,
+  shiftStart,
+  cameraError,
+  setPass,
+  dispatch,
+  setCameraError,
+}: {
   session: ScanSession;
-  api: ScanApi;
-  runtime: ScanRuntime;
-  tags: ReturnType<typeof useTagUi>;
+  tags: Tags;
+  look: boolean;
   sheet: boolean;
   panel: ScanPanel;
   pass: PassInspection | null;
+  api: ScanApi;
+  runtime: ScanRuntime;
   open: (next: boolean) => void;
   showPanel: (value: ScanPanel) => void;
   shiftStart: number;
   cameraError: string;
-  setCameraError: (e: string) => void;
-  setPass: (p: PassInspection | null) => void;
-  dispatch: (e: MachineEvent) => void;
+  setPass: (pass: PassInspection | null) => void;
+  dispatch: (event: MachineEvent) => void;
+  setCameraError: (message: string) => void;
 }) {
-  const { session, api, runtime, tags, sheet, panel, pass, open, showPanel } = o;
   const scanner = session.scanner;
   return (
     <ScanOverlays
@@ -37,14 +55,15 @@ export function LoopOverlays(o: {
       extraActions={tagExtraActions(tags.addTag)}
       eventNote={session.event?.note}
       reentry={session.event?.reentry ?? false}
+      look={look}
       {...{ sheet, panel, pass, api, runtime, open, showPanel }}
       closePass={() => {
-        o.setPass(null);
-        o.dispatch({ type: 'overlay', open: null });
+        setPass(null);
+        dispatch({ type: 'overlay', open: null });
       }}
-      shiftStart={o.shiftStart}
-      cameraError={o.cameraError}
-      clearError={() => o.setCameraError('')}
+      shiftStart={shiftStart}
+      cameraError={cameraError}
+      clearError={() => setCameraError('')}
     />
   );
 }

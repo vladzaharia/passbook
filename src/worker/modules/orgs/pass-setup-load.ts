@@ -232,6 +232,7 @@ export async function loadSetupFacts(
       passColors: { ...by(stored.passColors), templatesOwn: ownCount(templates, 'colors') },
       logoHasName: by(stored.logoHasName),
       accent: by(accent),
+      passCodeDigitColor: by(stored.passCodeDigitColor),
       mark: {
         chosen: stored.mark ?? 'full',
         effective: effectiveMark(stored.mark, marks),

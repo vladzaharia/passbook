@@ -102,7 +102,10 @@ const CONTEXT_TABLES = {
 
 export const CONTEXT_KEYS: readonly string[] = Object.keys(CONTEXT_TABLES);
 
-/** True when the id in a launch context belongs to this org. */
+/** Lessons run in Test: a device or session id in a context must be a Test one. */
+const TEST_ONLY_KEYS: readonly string[] = ['deviceId', 'scannerId', 'sessionId'];
+
+/** True when the id in a launch context belongs to this org (and is a Test item where it has a mode). */
 export async function contextIdInOrg(
   db: D1Database,
   orgId: string,
@@ -111,7 +114,9 @@ export async function contextIdInOrg(
 ): Promise<boolean> {
   const row = await first<{ one: number }>(
     db,
-    `SELECT 1 AS one FROM ${CONTEXT_TABLES[key]} WHERE id = ? AND org_id = ?`,
+    `SELECT 1 AS one FROM ${CONTEXT_TABLES[key]} WHERE id = ? AND org_id = ?${
+      TEST_ONLY_KEYS.includes(key) ? " AND mode = 'test'" : ''
+    }`,
     [id, orgId],
   );
   return row !== null;

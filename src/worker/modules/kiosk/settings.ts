@@ -95,7 +95,7 @@ export async function checkKioskReferences(
   const at = walkIn.agreementIds.findIndex((id) => added.includes(id) && !found.has(id));
   if (at >= 0)
     throw refuse(
-      'Choose an agreement from this organization.',
+      'Choose a published agreement from this organization.',
       `walkIn.agreementIds.${at}`,
       'KIOSK_AGREEMENT_MISSING',
     );

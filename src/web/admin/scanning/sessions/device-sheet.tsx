@@ -18,12 +18,12 @@ import {
 } from '@/web/ui/index.ts';
 import { useOrgTimeZone } from '../../settings/use-org-time-zone.ts';
 import { useSwitchDeviceType, useUpdateSessionDevice } from './api.ts';
+import { DeviceCapabilities } from './device-capabilities.tsx';
 import { DeviceFollows, followable } from './device-follows.tsx';
 import { DeviceNetwork } from './device-network.tsx';
 import { DeviceOverrides } from './device-overrides.tsx';
 import { DeviceActions } from './device-replace.tsx';
 import { DeviceRequests } from './device-requests.tsx';
-import { HardwareBadges } from './hardware-badges.tsx';
 import { InputPinField } from './input-pin-field.tsx';
 import type { SessionDetailData } from './session-live.ts';
 import { SurfacePicker } from './surface-picker.tsx';
@@ -154,64 +154,7 @@ export function DeviceSheet({
               </Badge>
               {device.signIn === 'admin' ? <Badge>Administrator sign-in</Badge> : null}
             </div>
-            {device.capabilities ? (
-              <div className="grid gap-2 text-sm">
-                <p className="font-medium text-fg-strong">
-                  {device.capabilities.width} × {device.capabilities.height} viewport
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {device.capabilities.hardware?.length ? (
-                    <HardwareBadges hardware={device.capabilities.hardware} />
-                  ) : (
-                    <>
-                      {device.capabilities.camera === 'available' ? <Badge>Camera</Badge> : null}
-                      {device.capabilities.nativeBarcode ? (
-                        <Badge>Android barcode reader</Badge>
-                      ) : null}
-                    </>
-                  )}
-                  {device.capabilities.keyboard ? <Badge>Keyboard input</Badge> : null}
-                  {device.capabilities.touch ? <Badge>Touch</Badge> : null}
-                  {device.capabilities.draftFailures ? (
-                    <Badge tone="warning">
-                      Amount drafts failed ×{device.capabilities.draftFailures}
-                    </Badge>
-                  ) : null}
-                  {device.capabilities.native ? (
-                    <>
-                      <Badge>
-                        {device.capabilities.native.platform === 'ios' ? 'iPhone/iPad' : 'Android'}
-                      </Badge>
-                      {device.capabilities.native.nfc.formats.includes('ndef') ? (
-                        <Badge>NDEF tag input</Badge>
-                      ) : null}
-                      {device.capabilities.native.camera.permission === 'denied' ? (
-                        <Badge>Camera access denied</Badge>
-                      ) : null}
-                      {device.capabilities.native.vas.available ? (
-                        <Badge>Wallet pass reader</Badge>
-                      ) : null}
-                      {device.capabilities.native.nfc.formats.includes('wallet-vas') &&
-                      !device.capabilities.native.vas.available ? (
-                        <Badge>VAS verification unavailable</Badge>
-                      ) : null}
-                      {device.capabilities.native.platform === 'ios' &&
-                      !device.capabilities.native.vas.available ? (
-                        <Badge>Wallet pass reader unavailable</Badge>
-                      ) : null}
-                      {device.capabilities.native.layout?.posture === 'half-folded' ? (
-                        <Badge>Half folded</Badge>
-                      ) : device.capabilities.native.layout?.posture === 'unfolded' ? (
-                        <Badge>Unfolded</Badge>
-                      ) : null}
-                      {device.capabilities.native.customerDisplay.active ? (
-                        <Badge>Marquee active</Badge>
-                      ) : null}
-                    </>
-                  ) : null}
-                </div>
-              </div>
-            ) : null}
+            <DeviceCapabilities capabilities={device.capabilities} />
             {changed || error ? (
               <Callout tone={changed ? 'warning' : 'danger'}>
                 {changed ? 'Device settings changed elsewhere.' : error}
@@ -275,7 +218,12 @@ export function DeviceSheet({
                       Reset
                     </Button>
                   </div>
-                  <DeviceOverrides value={overrides} onChange={setOverrides} session={session} />
+                  <DeviceOverrides
+                    value={overrides}
+                    onChange={setOverrides}
+                    session={session}
+                    staffDevice={device.deviceRole === 'scan'}
+                  />
                   {device.deviceRole === 'monitor' &&
                   (overrides.monitorAudience ?? session.settings.monitorAudience) === 'staff' ? (
                     <p className="text-sm text-fg-muted">

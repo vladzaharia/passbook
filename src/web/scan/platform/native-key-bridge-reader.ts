@@ -2,7 +2,7 @@ import { TagUidSchema } from '../../../shared/contracts/nfc-tag-read.ts';
 import { type ReaderEvent, ReaderEventSchema } from '../../../shared/contracts/reader-bridge.ts';
 import type { CardSession } from '../input/reader/card-link.ts';
 import { toBytes, toHex } from '../input/reader/card-link.ts';
-import { readTag } from '../input/reader/read-tag.ts';
+import { isCompleteRead, readTag } from '../input/reader/read-tag.ts';
 import { ReaderError } from '../input/reader/reader-error.ts';
 import type { BridgeStep, KeyBridge } from '../tag-job/perform-key.ts';
 import { asHold, refusedUnknown, relayStep } from './native-key-steps.ts';
@@ -49,6 +49,8 @@ export function createReaderKeyBridge(deps: ReaderKeyBridgeDeps) {
         resolve(a);
       };
       const w: Waiter = { take, done: finish };
+      // A second wait fails the first closed rather than orphaning it.
+      waiter?.done(null);
       waiter = w;
     });
 
@@ -89,7 +91,10 @@ export function createReaderKeyBridge(deps: ReaderKeyBridgeDeps) {
     if (a?.event !== 'readerCard') return { type: 'timeout' } as const;
     return { type: 'card', session: a.session, atr: a.atr } as const;
   };
-  const isError = (e: ReaderEvent) => e.event === 'readerError' && e.reader === activeReader;
+  /** An error for this reader, or for one of the key bridge's own ops; another op's error is not ours. */
+  const isError = (e: ReaderEvent) =>
+    e.event === 'readerError' &&
+    (e.id === undefined ? e.reader === activeReader : e.id.startsWith('ukey-'));
 
   /** One `readerApdu` and its one reply. */
   const exchange = async (session: string, apdus: string[]): Promise<BridgeStep<string[]>> => {
@@ -97,7 +102,7 @@ export function createReaderKeyBridge(deps: ReaderKeyBridgeDeps) {
     const w = wait(
       OP_MS,
       (e) =>
-        (e.event === 'readerApdu' && e.id === id) ||
+        (e.event === 'readerApdu' && e.id === id && e.session === session) ||
         (e.event === 'readerCardGone' && e.session === session) ||
         isError(e),
     );
@@ -166,7 +171,7 @@ export function createReaderKeyBridge(deps: ReaderKeyBridgeDeps) {
         try {
           const link = { ...cardOver(card.session), atr: toBytes(card.atr) };
           const tag = await readTag(link);
-          if (tag.ndef?.type !== 'U') return { type: 'lost' };
+          if (!isCompleteRead(tag) || tag.ndef?.type !== 'U') return { type: 'lost' };
           return { type: 'ok', value: tag };
         } catch {
           end(card.session);

@@ -14,6 +14,7 @@ import { issuerName } from './issuer.ts';
 import { applyRemoval } from './remove-build.ts';
 import type { AssetRow } from './repo-history-assets.ts';
 import { barcodeHashOf, lookupHashOf, lookupValueOf } from './scan-code.ts';
+import { type StoredPassJson, toStoredPassJson } from './scan-code-at-rest.ts';
 
 export function displayOf(
   template: ResolvedTemplate,
@@ -91,12 +92,16 @@ export async function artifactOf(input: {
   const lookupInput = resolved.manifest.scan?.lookup?.input;
   const lookupValue = lookupInput ? lookupValueOf(req.personalization, lookupInput) : null;
   // The signed bytes carry the device token; the copy kept in the database never does.
-  const { authenticationToken: _token, ...storedPassJson } = built.passJson;
+  const { authenticationToken: _token, ...plainPassJson } = built.passJson;
+  const storedPassJson = req.scanCode
+    ? toStoredPassJson(plainPassJson, req.scanCode)
+    : (plainPassJson as StoredPassJson);
   return {
     bytes: input.bytes,
     previewOnly: input.previewOnly,
     sha256: await sha256Hex(input.bytes),
-    passJson: storedPassJson,
+    passJson: plainPassJson,
+    storedPassJson,
     template: resolved,
     title: display.title,
     subtitle: display.subtitle,

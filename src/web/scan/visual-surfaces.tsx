@@ -7,6 +7,7 @@ import { DESK_PRACTICE_CASES, DeskPracticeVisual } from './visual-desk-practice.
 import { DOOR_CASES, DoorVisual } from './visual-door.tsx';
 import { BarVisual, barCase, pick } from './visual-input-bar.tsx';
 import { KEY_SCENARIOS, KeyVisual } from './visual-key.tsx';
+import { LOOK_CASES, LookVisual } from './visual-look.tsx';
 import { OFFLINE_SCENARIOS, OfflineVisual } from './visual-offline.tsx';
 import { OVERRIDE_CASES, OverrideVisual } from './visual-override.tsx';
 import { PRACTICE_CASES, PracticeVisual } from './visual-practice.tsx';
@@ -19,6 +20,8 @@ export function simpleSurface(surface: string, params: URLSearchParams): ReactEl
     return <OverrideVisual name={OVERRIDE_CASES.find((c) => c === params.get('case')) ?? 'dock'} />;
   if (surface === 'tray')
     return <TrayVisual tray={pick(TRAY_CASES, params.get('case'), 'enter')} />;
+  if (surface === 'look')
+    return <LookVisual scenario={LOOK_CASES.find((c) => c === params.get('case')) ?? 'found'} />;
   if (surface === 'accepted')
     return (
       <AcceptedVisual scenario={ACCEPTED_CASES.find((c) => c === params.get('case')) ?? 'start'} />

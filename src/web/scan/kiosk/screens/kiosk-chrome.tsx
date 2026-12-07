@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { Buddy } from '../../../ui/art/index.ts';
+import { sleep } from '../../buddy/sleep.tsx';
 import { CustomerBuddy, type CustomerBuddyStatus } from '../../live/customer-buddy.tsx';
 import { ScanOrgLogo } from '../../platform/scan-branding.tsx';
 import { SheetButton } from '../../staff-sheet/sheet-frame.tsx';
@@ -33,12 +35,17 @@ export function KioskBuddy({
   status,
   replay = 0,
 }: {
-  status: CustomerBuddyStatus;
+  /** `sleep` is the Back soon pose. */
+  status: CustomerBuddyStatus | 'sleep';
   replay?: number;
 }) {
   return (
     <div aria-hidden="true" className="kview-buddy">
-      <CustomerBuddy className="cstage-buddy-art" status={status} replay={replay} />
+      {status === 'sleep' ? (
+        <Buddy {...sleep} className="cstage-buddy-art" size="xl-scan" />
+      ) : (
+        <CustomerBuddy className="cstage-buddy-art" status={status} replay={replay} />
+      )}
     </div>
   );
 }
@@ -53,6 +60,7 @@ export function KioskButton({
   full,
   disabled,
   icon,
+  busy,
 }: {
   children: ReactNode;
   onClick: () => void;
@@ -65,6 +73,8 @@ export function KioskButton({
   disabled?: boolean;
   /** A decorative icon before the label. */
   icon?: ReactNode;
+  /** Shows a spinner and ignores taps while a request runs. */
+  busy?: boolean;
 }) {
   return (
     <SheetButton
@@ -75,8 +85,10 @@ export function KioskButton({
       style={hold ? ({ '--kiosk-hold': `${hold}ms` } as React.CSSProperties) : undefined}
       testId={testId}
       disabled={disabled}
-      onClick={onClick}
+      aria-busy={busy ? 'true' : undefined}
+      onClick={busy ? () => undefined : onClick}
     >
+      {busy ? <span className="kbtn-spin" aria-hidden /> : null}
       {hold ? <span className="kbtn-ring" aria-hidden /> : null}
       {icon}
       <span className="kbtn-label">{children}</span>

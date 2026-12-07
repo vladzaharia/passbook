@@ -1,7 +1,7 @@
 import { expect } from 'vitest';
 import type { ScannerFixture } from '../../../../test/helpers/index.ts';
 import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
-import type { Pass } from '../passes/repo.ts';
+import type { IssuedPass } from '../passes/repo-map.ts';
 import { RACE_GATE_WRITE } from './race-tags.ts';
 import { codeOf, key, type ScanKit, setupScanKit } from './test-kit.ts';
 
@@ -32,7 +32,7 @@ export async function scenario(f: BudgetKit, template = f.managerTemplate) {
 export function action(
   kit: ScanKit,
   scanner: ScannerFixture,
-  pass: Pass,
+  pass: IssuedPass,
   extra: Record<string, unknown> = {},
 ) {
   return kit.post(scanner.headers, '/actions', {

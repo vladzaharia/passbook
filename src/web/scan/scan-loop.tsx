@@ -15,7 +15,6 @@ import { useEscapeKey, useLoopFlags, useOverlayReset, useSessionRefetch } from '
 import { useLoopLayers } from './loop-layers.ts';
 import { LoopMenu } from './loop-menu.tsx';
 import { LoopOverlays } from './loop-overlays.tsx';
-import { useLoopPanel } from './loop-panel.ts';
 import { loopScreen, tintDismisses } from './loop-screen.tsx';
 import { stripActions } from './loop-strip.ts';
 import type { ScanOutcome } from './machine/types.ts';
@@ -38,11 +37,13 @@ import type { Announcement } from './ui/live-announcer.tsx';
 import { LoopBarExtras } from './ui/loop-bar-extras.tsx';
 import { modeLabel } from './ui/mode-label.ts';
 import type { CameraChoice } from './ui/scan-menu.tsx';
+import type { ScanPanel } from './ui/scan-overlays.tsx';
 import { setSessionZone } from './ui/session-time.ts';
 import { dockStrip, stripOf } from './ui/strip-of.ts';
 import { useAccessUi } from './ui/use-access-ui.tsx';
 import { BarControlsHost, useBarState } from './ui/use-bar-controls.tsx';
 import { useOfflineSince } from './ui/use-offline-since.ts';
+import { useLookUi } from './use-look-ui.tsx';
 import './buddy/beats.css';
 
 export function ScanLoop({
@@ -67,11 +68,18 @@ export function ScanLoop({
   const phone = useMediaQuery(PHONE);
   setSessionZone(session.scanner?.timeZone ?? session.event?.timeZone);
   const [sheet, setSheet] = useState(false);
+  const [panel, setPanel] = useState<ScanPanel>(null);
   const [pass, setPass] = useState<PassInspection | null>(null);
   const [cameraError, setCameraError] = useState('');
   const [shiftStart, setShiftStart] = useState(Date.now);
   const offlineSince = useOfflineSince(s.online);
-  const { panel, setPanel, showPanel } = useLoopPanel(dispatch);
+  const showPanel = (value: typeof panel) => {
+    setPanel(value);
+    dispatch({
+      type: 'overlay',
+      open: value === 'tips' ? 'settings' : value === 'end' || value === 'queue' ? 'shift' : value,
+    });
+  };
   useEscapeKey(s, dispatch);
   const [cameraChoice, setCameraChoice] = useState<CameraChoice>('back');
   useOverlayReset(s.overlay, [setSheet, setPanel, setPass]);
@@ -107,17 +115,10 @@ export function ScanLoop({
     setSheet(next);
   };
   const access = useAccessUi({
-    runtime,
-    session,
-    api,
-    counts,
-    online: s.online,
-    overlay: s.overlay,
-    dispatch,
-    handheld,
-    scopeDirection: s.scope.direction,
-    hosts: !workspace,
+    ...{ runtime, session, api, counts, dispatch, handheld, hosts: !workspace },
+    ...{ online: s.online, overlay: s.overlay, scopeDirection: s.scope.direction },
   });
+  const lk = useLookUi({ s, dispatch, runtime, api, session, result, search: () => open(true) });
   const thermal = useScanThermal(runtime, dispatch, open);
   const { tags, keyJob, tagCard } = useLoopTags(
     { runtime, session, api, state: s, result, open, dispatch },
@@ -154,6 +155,7 @@ export function ScanLoop({
     m: machine,
     ...{ session, api, runtime, result, handheld, desk, approvedBy, leave },
     tagCard,
+    lookCard: lk.card,
     setPass,
   });
   const testChip = <TestChip mode={scanner?.mode ?? getMode()} />;
@@ -200,22 +202,26 @@ export function ScanLoop({
       })}
       camera={
         operator && !duoLayout ? null : (
-          <CameraLayer
-            videoRef={videoRef}
-            status={s.camera}
-            checking={l.s === 'checking' || l.s === 'applying'}
-            result={Boolean(result) || l.s === 'paused' || Boolean(s.block) || tags.dim}
-            stage={{
-              controls: bar.controls,
-              nfcOn: bar.nfcOn,
-              recent: stripOf(last, false, now),
-              onAction: bar.onCamera,
-              desk: operator,
-            }}
-            out={handheld && access.direction?.value === 'out'}
-          />
+          <>
+            <CameraLayer
+              videoRef={videoRef}
+              status={s.camera}
+              checking={l.s === 'checking' || l.s === 'applying'}
+              result={Boolean(result) || l.s === 'paused' || Boolean(s.block) || tags.dim}
+              stage={{
+                controls: bar.controls,
+                nfcOn: bar.nfcOn,
+                recent: stripOf(last, false, now),
+                onAction: bar.onCamera,
+                desk: operator,
+              }}
+              out={handheld && access.direction?.value === 'out'}
+            />
+            {lk.stage}
+          </>
         )
       }
+      modeToggle={lk.modeToggle}
       card={cardNode}
       tint={tags.tint ?? view.tint}
       tintKey={result?.requestId}
@@ -229,6 +235,8 @@ export function ScanLoop({
         <LoopActions
           coach={practice.coach}
           tagRow={tags.dock}
+          look={lk.actions}
+          onNote={lk.onVerdictNote}
           outcome={result}
           handheld={handheld}
           direction={access.direction}
@@ -283,9 +291,10 @@ export function ScanLoop({
       {practice.layer}
       {acc.layer}
       {tags.layer}
+      {lk.layer}
       <LoopOverlays
-        {...{ session, api, runtime, tags, sheet, panel, pass, open, showPanel }}
-        {...{ shiftStart, cameraError, setCameraError, setPass, dispatch }}
+        {...{ session, look: lk.look, tags, sheet, panel, pass, api, runtime, open, showPanel }}
+        {...{ shiftStart, cameraError, setPass, dispatch, setCameraError }}
       />
     </DeskPracticeProvider>
   );

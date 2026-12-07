@@ -50,7 +50,15 @@ export interface LiveRingRow {
     sub: string | null;
     /** The sub is a money balance (the session's showDraft governs it). */
     balance?: true;
+    /** A take that spent the whole balance: the amber ok (Marquee G13). */
+    partial?: true;
+    /** Stamps toward the reward after this scan (Marquee G13). */
+    progress?: { n: number; goal: number };
   } | null;
+  /** The committed outcome's LiveCode was verified live. Set only then, never from the client. */
+  liveCode?: true;
+  /** The template doc's own in, out and value words (`display.customer.verdict`), for `resolveVerdict`. */
+  verdict?: { in?: string; out?: string; value?: string };
   /** A refusal or hold a desk may let in (SA 20.9). */
   overridable?: boolean;
 }

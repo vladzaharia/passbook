@@ -41,6 +41,20 @@ describe('rehearsal sidebar entry', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it('hides it from a Billing-only member, as the page refuses them', () => {
+    state.scope = { kind: 'org', orgId: 'o1' };
+    state.caps = ['org:read', 'billing:read'];
+    const { container } = render(<SidebarFoot />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('keeps it for an admin with billing too', () => {
+    state.scope = { kind: 'org', orgId: 'o1' };
+    state.caps = ['org:read', 'billing:read', 'passes:read'];
+    render(<SidebarFoot />);
+    expect(screen.getByRole('link', { name: /rehearsal/i })).toBeTruthy();
+  });
+
   it('links the platform page on a platform scope', () => {
     state.scope = { kind: 'platform' };
     state.caps = [];

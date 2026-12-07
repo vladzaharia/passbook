@@ -9,6 +9,7 @@ import { Capsule, type CapsuleState } from './ui/capsule.tsx';
 import { InputBar } from './ui/input-bar.tsx';
 import { LastScanStrip, type StripEntry } from './ui/last-scan-strip.tsx';
 import type { Announcement } from './ui/live-announcer.tsx';
+import type { ScanMode } from './ui/mode-toggle.tsx';
 import { ScanShell, type ScanShellProps } from './ui/scan-shell.tsx';
 import { StartPanel, type StartPanelProps } from './ui/start-panel.tsx';
 
@@ -36,6 +37,8 @@ export interface ScanAppViewProps {
     staff?: string | null;
     state: CapsuleState;
     mode?: string;
+    /** Look up is on. */
+    look?: boolean;
     direction?: string;
     chips?: ReactNode;
     menu?: ReactNode;
@@ -52,6 +55,8 @@ export interface ScanAppViewProps {
   extras?: ReactNode;
   /** Call manager button and tab, handheld only. */
   callManager?: ReactNode;
+  /** The bar's Check in / Look up toggle; it shows when `canIdentify`. */
+  modeToggle?: { mode: ScanMode; onMode: (mode: ScanMode) => void; canIdentify: boolean };
   camera?: ReactNode;
   surface?: 'phone' | 'operator' | 'duo';
   branding?: ScanBranding | null;
@@ -96,6 +101,7 @@ export function ScanAppView({
   controls,
   extras,
   callManager,
+  modeToggle,
   camera,
   surface,
   layout,
@@ -168,6 +174,7 @@ export function ScanAppView({
             controls={controls}
             extras={extras}
             callManager={callManager}
+            {...modeToggle}
             inert={capsule?.state === 'keying'}
           />
         ) : null
@@ -193,6 +200,7 @@ export function ScanAppView({
             staff={capsule.staff ?? null}
             state={capsule.state}
             {...(capsule.mode ? { mode: capsule.mode } : {})}
+            look={capsule.look ?? false}
             {...(capsule.direction ? { direction: capsule.direction } : {})}
             chips={capsule.chips}
             menu={capsule.menu}

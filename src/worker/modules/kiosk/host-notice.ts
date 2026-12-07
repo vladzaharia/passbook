@@ -97,7 +97,12 @@ export async function notifyHost(
   try {
     // The guest waits on this answer: a slow queue reads as not notified, the check-in stands.
     const queued = ctx.env.JOBS.send({ kind: 'kiosk.host_notice', ...ids, at: ctx.clock.now() });
-    queued.catch(() => undefined);
+    queued.catch(() =>
+      ctx.log.error('kiosk.host_notice.enqueue_failed', {
+        orgId: ids.orgId,
+        code: 'KIOSK_HOST_NOTICE_ENQUEUE',
+      }),
+    );
     const won = await Promise.race([
       queued.then(() => true),
       (

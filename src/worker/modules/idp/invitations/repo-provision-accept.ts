@@ -151,7 +151,7 @@ function staffLink(
 
 /**
  * Accepts in one batch. A new org goes first (the accepted row must name it), under the same open check as the gate;
- * the gate update sets `accepted_at` with `accepted_org_id`; groups, the developer, support and personal grants, the
+ * the gate update sets `accepted_at` with `accepted_org_id`; groups, the developer and personal grants, the
  * paired org invitation's accept or the new org's admin invitation, the membership and the audit rows key on the gate;
  * a last statement stops the batch when an org was made or wanted and its membership is missing. True when it landed.
  */
@@ -180,7 +180,7 @@ export async function acceptPlatform(ctx: ServiceContext, a: PlatformAccept): Pr
       targetType,
       targetId,
     });
-  const provision = a.support || a.orgs.length > 0 || a.platformAdmin;
+  const provision = a.orgs.length > 0 || a.platformAdmin;
   const statements = [
     ...newOrgInsert(ctx, a, open),
     stmt(
@@ -202,7 +202,6 @@ export async function acceptPlatform(ctx: ServiceContext, a: PlatformAccept): Pr
       ),
     ),
     ...(a.userId && a.developer && !a.platformAdmin ? [grant('developer', a.grantId)] : []),
-    ...(a.userId && a.support ? [grant('support', a.supportGrantId)] : []),
     ...(a.userId && a.personal ? [grant('personal', a.personalGrantId)] : []),
     ...(a.userId && a.platformAdmin ? [grant('platform_admin', a.adminGrantId)] : []),
     ...(a.userId && a.platformAdmin
@@ -283,7 +282,6 @@ export async function acceptPlatform(ctx: ServiceContext, a: PlatformAccept): Pr
         ...(!provision && { op: 'accept' }),
         groups: a.groups.length,
         developer: a.developer,
-        ...(a.support && { support: true }),
         ...(a.personal && { personal: true }),
         ...(a.platformAdmin && { platformAdmin: true }),
         ...(a.orgs.length > 0 && {

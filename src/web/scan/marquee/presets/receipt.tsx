@@ -1,3 +1,4 @@
+import { Extras } from '../extras.tsx';
 import { VerdictBody } from '../styles/verdict-body.tsx';
 import { VerdictGlyph } from '../styles/verdict-glyphs.tsx';
 import { ValidatorBody } from '../validator.tsx';
@@ -35,6 +36,7 @@ export function ReceiptBody({ c, h }: { c: LayerContent; h: LayerHooks }) {
             {r.note}
           </p>
         ) : null}
+        <Extras c={c} shown={r.note} />
       </div>
     </div>
   );
