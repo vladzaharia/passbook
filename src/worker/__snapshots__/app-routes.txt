@@ -581,9 +581,11 @@ ALL /api/v1/orgs/*
 POST /api/v1/orgs/:id/scim-token
 POST /api/v1/orgs/:id/scim-token
 POST /api/v1/orgs/:id/scim-token
+POST /api/v1/orgs/:id/scim-token orgSso:scoped
 DELETE /api/v1/orgs/:id/scim-token
 DELETE /api/v1/orgs/:id/scim-token
 DELETE /api/v1/orgs/:id/scim-token
+DELETE /api/v1/orgs/:id/scim-token orgSso:scoped
 ALL /api/v1/orgs/*
 ALL /api/v1/orgs/invitations/accept
 ALL /api/v1/orgs/:id/*
