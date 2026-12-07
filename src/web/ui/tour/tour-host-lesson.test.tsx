@@ -11,7 +11,7 @@ const m = vi.hoisted(() => ({
   request: null as null | { lessonId: string; context: unknown; nonce: number },
   control: { pauseForTour: vi.fn(() => true), resume: vi.fn() },
   onEnd: null as null | ((nonce: number) => void),
-  scope: { kind: 'org', orgId: 'o1' } as null | { kind: 'org'; orgId: string },
+  scope: { kind: 'org', orgId: 'o1' } as null | { kind: string; orgId?: string },
 }));
 
 vi.mock('@tanstack/react-router', () => ({
