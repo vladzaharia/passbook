@@ -51,7 +51,7 @@ export async function startQuadReset(
   const open = await latestReset(ctx.env.DB, orgId, mode);
   if (open && open.finishedAt === null) {
     if (now - open.updatedAt <= RESET_STALE_MS) throw new QuadResetRunningError();
-    return resumeQuadReset(ctx, authority, open, now);
+    return resumeQuadReset(ctx, actor, authority, open, now);
   }
   const row: QuadReset = {
     id: ctx.ids.id(),
@@ -98,6 +98,7 @@ export async function startQuadReset(
 /** Queues a stopped run again from its cursor, under the same id. A page that moved it meanwhile leaves it to that page. */
 async function resumeQuadReset(
   ctx: ServiceContext,
+  actor: Actor,
   authority: TenantPassWrite,
   open: QuadReset,
   now: number,
@@ -110,12 +111,21 @@ async function resumeQuadReset(
     tables: ['quad_resets'],
   });
   touchReset(g, open.id, open.updatedAt, now);
-  await g.commit();
+  if (!(await g.commit())[0]?.meta.changes) return toResetStatus(open);
   await ctx.env.JOBS.send({
     kind: 'quad.reset',
     orgId: authority.orgId,
     resetId: open.id,
     after: open.cursor,
+  });
+  await recordAudit(ctx, {
+    orgId: authority.orgId,
+    actorType: actor.type,
+    actorId: actor.id,
+    action: 'quad.reset_started',
+    targetType: 'org',
+    targetId: authority.orgId,
+    detail: { resetId: open.id, mode: open.mode, passes: open.total, resumed: true },
   });
   ctx.log.info('quad.reset_resumed', { orgId: authority.orgId, resetId: open.id });
   return toResetStatus({ ...open, updatedAt: now });

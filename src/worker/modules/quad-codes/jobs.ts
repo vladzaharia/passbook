@@ -9,7 +9,13 @@ import { dispatchSafely } from '../delivery/issuance-intent.ts';
 import { publishPass } from '../passes/publish.ts';
 import { scanCodeOf } from '../passes/stored-pass-json.ts';
 import { insertQuadRow, passesWithoutQuad, printsWithoutQuad } from './repo.ts';
-import { type ResetPassRow, resetById, resetPage, setResetProgress } from './repo-reset.ts';
+import {
+  claimReset,
+  type ResetPassRow,
+  resetById,
+  resetPage,
+  setResetProgress,
+} from './repo-reset.ts';
 import { planPassQuad, planPrintQuad, withQuadRetry } from './service.ts';
 
 const PAGE = 25;
@@ -88,26 +94,29 @@ export async function handleQuadReset(
   // A page a later one already passed is a redelivery.
   if (job.after < reset.cursor) return;
   const { startedAt, mode } = reset;
+  // Two chains of one run (a resume that met a slow page) cannot both take this page.
+  const claim = resetGrant(ctx, job.orgId, mode, reset.id, 'quad_resets');
+  claimReset(claim, reset, job.after, ctx.clock.now());
+  if (!(await claim.commit())[0]?.meta.changes) return superseded(ctx, job);
   const rows = await resetPage(ctx.env.DB, job.orgId, mode, startedAt, job.after, RESET_PAGE);
   let changed = 0;
   let failed = 0;
   for (const row of rows) {
-    try {
-      if (row.rowAt <= startedAt) {
-        try {
-          if (!(await bumpPassQuad(ctx, job.orgId, mode, row, startedAt))) failed += 1;
-        } catch (error) {
-          if (!(error instanceof AppError)) throw error;
-          failed += 1;
-          ctx.log.warn('quad.reset_pass_failed', {
-            orgId: job.orgId,
-            passId: row.id,
-            code: error.code,
-          });
-          await retireOldQuad(ctx, job.orgId, mode, row, startedAt);
-        }
+    if (row.rowAt <= startedAt) {
+      try {
+        if (!(await bumpPassQuad(ctx, job.orgId, mode, row, startedAt))) failed += 1;
+      } catch (error) {
+        failed += 1;
+        ctx.log.warn('quad.reset_pass_failed', {
+          orgId: job.orgId,
+          passId: row.id,
+          code: errorCode(error),
+        });
+        await retireOrLog(ctx, job.orgId, mode, row, startedAt);
       }
-      if (row.status !== 'active') continue;
+    }
+    if (row.status !== 'active') continue;
+    try {
       const published = await publishPass(ctx, {
         orgScope: { orgId: job.orgId, mode, principal: 'session' },
         passId: row.id,
@@ -118,11 +127,10 @@ export async function handleQuadReset(
       });
       if (published.changed) changed += 1;
     } catch (error) {
-      if (!(error instanceof AppError)) throw error;
       ctx.log.warn('quad.reset_publish_failed', {
         orgId: job.orgId,
         passId: row.id,
-        code: error.code,
+        code: errorCode(error),
       });
     }
   }
@@ -130,22 +138,15 @@ export async function handleQuadReset(
   const last = rows.at(-1);
   const finished = rows.length < RESET_PAGE;
   const done = Math.min(reset.total, reset.done + rows.length);
-  const g = jobGrant(ctx, {
-    purpose: 'org_mode.job.quad.reset_progress',
-    job: 'quad.reset',
-    orgId: job.orgId,
-    mode,
-    target: reset.id,
-    tables: ['quad_resets'],
-  });
-  setResetProgress(g, reset.id, {
+  const g = resetGrant(ctx, job.orgId, mode, reset.id, 'quad_resets');
+  setResetProgress(g, reset.id, job.after, {
     done,
     failed: reset.failed + failed,
     cursor: last ? last.id : job.after,
     updatedAt: ctx.clock.now(),
     finishedAt: finished ? ctx.clock.now() : null,
   });
-  await g.commit();
+  if (!(await g.commit())[0]?.meta.changes) return superseded(ctx, job);
   ctx.log.info('quad.reset_page', {
     orgId: job.orgId,
     resetId: reset.id,
@@ -164,15 +165,43 @@ const oldLiveRow = (passId: string, startedAt: number) =>
     created_at: lte(startedAt),
   });
 
-function resetGrant(ctx: ServiceContext, orgId: string, mode: Mode, passId: string) {
+function resetGrant(
+  ctx: ServiceContext,
+  orgId: string,
+  mode: Mode,
+  target: string,
+  table: 'pass_quad_codes' | 'quad_resets' = 'pass_quad_codes',
+) {
   return jobGrant(ctx, {
-    purpose: 'org_mode.job.quad.reset',
+    purpose:
+      table === 'quad_resets' ? 'org_mode.job.quad.reset_progress' : 'org_mode.job.quad.reset',
     job: 'quad.reset',
     orgId,
     mode,
-    target: passId,
-    tables: ['pass_quad_codes'],
+    target,
+    tables: [table],
   });
+}
+
+const errorCode = (error: unknown): string => (error instanceof AppError ? error.code : 'internal');
+
+function superseded(ctx: ServiceContext, job: JobOf<'quad.reset'>): void {
+  ctx.log.info('quad.reset_superseded', { orgId: job.orgId, resetId: job.resetId });
+}
+
+/** A failed retire is logged and the page goes on. */
+async function retireOrLog(
+  ctx: ServiceContext,
+  orgId: string,
+  mode: Mode,
+  row: ResetPassRow,
+  startedAt: number,
+): Promise<void> {
+  try {
+    await retireOldQuad(ctx, orgId, mode, row, startedAt);
+  } catch (error) {
+    ctx.log.warn('quad.reset_retire_failed', { orgId, passId: row.id, code: errorCode(error) });
+  }
 }
 
 /** Retires the pass's old live row with no new one, so a reader answers that the code was replaced. */

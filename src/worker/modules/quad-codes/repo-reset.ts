@@ -64,7 +64,12 @@ export interface ResetProgress {
 }
 
 /** Sets the progress after a page, and the end time on the last one. */
-export function setResetProgress(g: Grant, id: string, p: ResetProgress): GrantedStatement {
+export function setResetProgress(
+  g: Grant,
+  id: string,
+  at: string,
+  p: ResetProgress,
+): GrantedStatement {
   return g.update('quad_resets', {
     set: {
       done: p.done,
@@ -73,7 +78,15 @@ export function setResetProgress(g: Grant, id: string, p: ResetProgress): Grante
       updated_at: p.updatedAt,
       ...(p.finishedAt === null ? {} : { finished_at: p.finishedAt }),
     },
-    where: { id },
+    where: { id, cursor: at, finished_at: null },
+  });
+}
+
+/** Takes the page after `at`: only one chain's claim changes a row. */
+export function claimReset(g: Grant, r: QuadReset, at: string, now: number): GrantedStatement {
+  return g.update('quad_resets', {
+    set: { updated_at: Math.max(now, r.updatedAt + 1) },
+    where: { id: r.id, cursor: at, updated_at: r.updatedAt, finished_at: null },
   });
 }
 

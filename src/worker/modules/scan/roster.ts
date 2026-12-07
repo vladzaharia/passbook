@@ -191,7 +191,7 @@ export async function rosterFor(
     : await rosterQuads(
         ctx,
         actor,
-        // A QuadCode reset moves the count, so every device of the org and mode gets a new key.
+        // A QuadCode reset starts a new run, so every device of the org and mode gets a new key.
         `${scopeKeyOf(actor)}:${await resetEpoch(ctx.env.DB, actor.orgId, actor.mode)}`,
         inScope.filter((r) => !rolling.has(r.id)),
       );

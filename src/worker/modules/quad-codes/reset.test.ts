@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { jobGrant } from '../../platform/authority.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { AppError } from '../../platform/errors.ts';
 import { createLogger } from '../../platform/log.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { ruleKit } from '../message-rules/test-kit.ts';
@@ -10,7 +11,12 @@ import { handleQuadReset } from './jobs.ts';
 import { insertQuadRow } from './repo.ts';
 import { swapGuestRow } from './repo-guest.ts';
 import { resetEpoch } from './repo-reset.ts';
-import { planGuestQuad, quadCodeOfPass } from './service.ts';
+import { planGuestQuad, planPassQuad, quadCodeOfPass } from './service.ts';
+
+vi.mock('./service.ts', async (original) => {
+  const real = await original<typeof import('./service.ts')>();
+  return { ...real, planPassQuad: vi.fn(real.planPassQuad) };
+});
 
 const URL = (orgId: string) => `/orgs/${orgId}/quad-codes/reset`;
 
@@ -304,32 +310,73 @@ describe('reset QuadCodes', () => {
     expect((await t.status())?.finishedAt).not.toBeNull();
   });
 
-  it('retires the old code of a pass whose new one cannot be made, and counts it failed', async () => {
+  const failedRun = async (error: Error) => {
     const t = await setup();
     const a = await t.kit.datedPass({}, 'a@example.com');
     const b = await t.kit.datedPass({}, 'b@example.com');
-    await run(t.kit.env.DB, 'DROP TRIGGER pass_credential_transfer_required', []);
-    await run(t.kit.env.DB, "UPDATE passes SET scan_code = NULL, status = 'voided' WHERE id = ?", [
-      b.id,
-    ]);
-    t.kit.clock.advance(1000);
-    const body = (await (await t.start()).json()) as { id: string };
-    t.kit.clock.advance(1000);
-    await handleQuadReset(
-      { kind: 'quad.reset', orgId: t.orgId, resetId: body.id, after: '' },
-      t.queued,
-    );
-    const live = (id: string) =>
-      all(
-        t.kit.env.DB,
-        "SELECT 1 FROM pass_quad_codes WHERE pass_id = ? AND source = 'pass' AND retired_at IS NULL",
-        [id],
+    const real = vi.mocked(planPassQuad).getMockImplementation();
+    vi.mocked(planPassQuad).mockImplementation(async (c, pass, code) => {
+      if (pass.id === b.id) throw error;
+      return (real as typeof planPassQuad)(c, pass, code);
+    });
+    try {
+      t.kit.clock.advance(1000);
+      const body = (await (await t.start()).json()) as { id: string };
+      t.kit.clock.advance(1000);
+      await handleQuadReset(
+        { kind: 'quad.reset', orgId: t.orgId, resetId: body.id, after: '' },
+        t.queued,
       );
-    expect((await live(b.id)).length).toBe(0);
-    expect((await live(a.id)).length).toBe(1);
-    const done = await t.status();
-    expect(done).toMatchObject({ total: 2, done: 2, failed: 1 });
-    expect(done?.finishedAt).not.toBeNull();
+    } finally {
+      vi.mocked(planPassQuad).mockImplementation(real as typeof planPassQuad);
+    }
+    const live = async (id: string) =>
+      (
+        await all(
+          t.kit.env.DB,
+          "SELECT 1 FROM pass_quad_codes WHERE pass_id = ? AND source = 'pass' AND retired_at IS NULL",
+          [id],
+        )
+      ).length;
+    return { t, live: { a: await live(a.id), b: await live(b.id) }, done: await t.status() };
+  };
+
+  it('retires the old code of a pass whose new one cannot be made, and counts it failed', async () => {
+    const r = await failedRun(new AppError('QUAD_PLAN_FAILED', 500, 'planning failed'));
+    expect(r.live).toEqual({ a: 1, b: 0 });
+    expect(r.done).toMatchObject({ total: 2, done: 2, failed: 1 });
+    expect(r.done?.finishedAt).not.toBeNull();
+  });
+
+  it('finishes the run when planning throws something that is not an AppError', async () => {
+    const r = await failedRun(new Error('boom'));
+    expect(r.live).toEqual({ a: 1, b: 0 });
+    expect(r.done).toMatchObject({ failed: 1 });
+    expect(r.done?.finishedAt).not.toBeNull();
+  });
+
+  it('leaves one chain when a stale run is resumed twice at once', async () => {
+    const t = await setup();
+    const a = await t.kit.datedPass({}, 'a@example.com');
+    const first = (await (await t.start()).json()) as { id: string };
+    t.kit.clock.advance(16 * 60_000);
+    const both = await Promise.all([t.start(), t.start()]);
+    expect(both.map((r) => r.status)).toEqual([202, 202]);
+    const job = { kind: 'quad.reset', orgId: t.orgId, resetId: first.id, after: '' } as never;
+    await Promise.all([handleQuadReset(job, t.queued), handleQuadReset(job, t.queued)]);
+    const rows = await all(
+      t.kit.env.DB,
+      "SELECT 1 FROM pass_quad_codes WHERE pass_id = ? AND source = 'pass'",
+      [a.id],
+    );
+    expect(rows.length).toBe(2);
+    expect((await t.status())?.finishedAt).not.toBeNull();
+    const audits = await all(
+      t.kit.env.DB,
+      "SELECT 1 FROM audit_log WHERE action = 'quad.reset_started' AND org_id = ?",
+      [t.orgId],
+    );
+    expect(audits.length).toBe(2);
   });
 
   it('moves a pass one generation when a page is delivered twice, and keeps a New code made mid-run', async () => {
