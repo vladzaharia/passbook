@@ -4,6 +4,7 @@ import type { PassJson, TemplateManifest } from '@/passkit/types.ts';
 import { allKeys, type DraftAsset } from '@/shared/designer-ops/doc.ts';
 import { previewAssetMap } from '@/shared/designer-ops/images.ts';
 import { normalize, type PassTarget, type PassView } from '@/shared/pass-view/index.ts';
+import { trueTagMarked } from '@/shared/true-tag-mark.ts';
 import { FacePair } from '../../../channel-previews/face-pair.tsx';
 import { prefersReducedMotion } from '../../../lib/motion.ts';
 import { PassCardStage } from '../../../pass-card/index.tsx';
@@ -85,7 +86,7 @@ export function DesignerPreview({
   assetOverrides?: Record<string, string> | undefined;
   /** The face the Edit layout toggle has selected; iOS 27 when the pass has one layout. */
   target?: PassTarget;
-  /** The template's manifest: a rolling one draws the LiveCode mark where the build puts it. */
+  /** The template's manifest: a rolling one draws the LiveCode mark, a TrueTag-only door policy the TrueTag, where the build puts them. */
   manifest?: TemplateManifest | undefined;
 }) {
   const host = usePartDrop(passJson);
@@ -108,6 +109,7 @@ export function DesignerPreview({
         ...(rolling
           ? { liveCode: { placement: manifest?.liveCode, photo: Boolean(manifest?.art) } }
           : {}),
+        ...(trueTagMarked(manifest?.scan) ? { trueTag: { photo: Boolean(manifest?.art) } } : {}),
       });
     } catch {
       // A pass the card cannot read shows the fallback line; the issues list says why.
