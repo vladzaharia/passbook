@@ -54,7 +54,7 @@ async function makeTheKey(page: Page, orgId: string) {
   const welcome = page.getByRole('dialog');
   if (await welcome.isVisible().catch(() => false))
     await page.getByRole('button', { name: 'Not now' }).click();
-  await page.getByRole('button', { name: 'Rehearsal' }).click();
+  await page.getByRole('button', { name: 'Rehearsal', exact: true }).click();
   await page
     .getByRole('button', { name: /^Create an API key/ })
     .first()
