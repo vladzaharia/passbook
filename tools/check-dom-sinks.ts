@@ -6,14 +6,14 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
-export const ROOTS = ['src/web', 'assets/error-scenes'];
-const SOURCE = /\.(?:ts|tsx|js|mjs)$/;
-const SKIP = /\.test\.tsx?$|\.d\.ts$/;
+export const ROOTS = ['src/web', 'src/shared', 'assets/error-scenes', 'public'];
+const SOURCE = /\.(?:ts|tsx|js|jsx|mjs|cjs)$/;
+const SKIP = /\.test\.[jt]sx?$|\.d\.ts$/;
 
 export const SINKS: { id: string; re: RegExp; why: string }[] = [
   {
     id: 'html',
-    re: /\.(?:inner|outer)HTML\s*\+?=(?!=)|\binsertAdjacentHTML\s*\(|\bDOMParser\b|\bcreateContextualFragment\s*\(|\bdocument\.write(?:ln)?\s*\(|\bdangerouslySetInnerHTML\b/,
+    re: /\.(?:inner|outer)HTML\s*\+?=(?!=)|\[\s*['"`](?:inner|outer)HTML['"`]\s*\]\s*\+?=(?!=)|\b(?:inner|outer)HTML\s*:|\bReflect\.set\s*\([^)]*['"`](?:inner|outer)HTML['"`]|\bsrcdoc\b|\b(?:set|parse)HTMLUnsafe\b|\binsertAdjacentHTML\b|\bDOMParser\b|\bcreateContextualFragment\b|\bdocument\.write(?:ln)?\s*\(|\bdangerouslySetInnerHTML\b/,
     why: 'an HTML string sink (Trusted Types throws): build nodes, or svg through ui/svg-markup.tsx',
   },
   {
@@ -33,20 +33,34 @@ export const SINKS: { id: string; re: RegExp; why: string }[] = [
   },
   {
     id: 'policy',
-    re: /\bcreatePolicy\s*\(/,
+    re: /\bcreatePolicy\b/,
     why: 'a Trusted Types policy: only the policy files make one, and the CSP lists each by name',
   },
 ];
 
 /** Where a sink is allowed, and why. A path ending in `/` covers the folder. */
 export const ALLOW: { path: string; ids: string[]; why: string }[] = [
-  {
-    path: 'src/web/marketing/',
+  ...[
+    'buddy/mount.ts',
+    'pages/access.ts',
+    'pages/door.ts',
+    'pages/livecode-mark.ts',
+    'pages/pricing-estimator.ts',
+    'pages/pricing.ts',
+    'trusted-html.ts',
+  ].map((f) => ({
+    path: `src/web/marketing/${f}`,
     ids: ['html'],
     why: 'the public site has its own CSP and policy, through marketing/trusted-html.ts',
-  },
+  })),
   { path: 'src/web/marketing/trusted-html.ts', ids: ['policy'], why: 'passbook-marketing' },
   { path: 'src/web/lib/turnstile-script.ts', ids: ['policy'], why: 'passbook-turnstile' },
+  {
+    path: 'src/shared/pass-offline.ts',
+    ids: ['policy'],
+    why: 'passbook-save, in the offline pass page',
+  },
+  { path: 'public/join.js', ids: ['policy'], why: 'passbook-turnstile on /join' },
   { path: 'src/web/portal/save-client.ts', ids: ['policy'], why: 'passbook-save' },
   { path: 'src/web/lib/trusted-worker-url.ts', ids: ['policy'], why: 'passbook-worker on /scan' },
   {
@@ -65,15 +79,53 @@ const allowed = (rel: string, id: string) =>
   ALLOW.some(
     (a) => a.ids.includes(id) && (a.path.endsWith('/') ? rel.startsWith(a.path) : rel === a.path),
   );
-const COMMENT = /^\s*(?:\/\/|\/\*|\*)/;
+
+/** Blanks comments (keeping newlines so line numbers hold) and leaves strings alone. */
+export function stripComments(text: string): string {
+  let out = '';
+  let i = 0;
+  let quote = '';
+  while (i < text.length) {
+    const c = text[i] as string;
+    const n = text[i + 1];
+    if (quote) {
+      out += c;
+      if (c === '\\' && n !== undefined) {
+        out += n;
+        i += 2;
+        continue;
+      }
+      if (c === quote || (c === '\n' && quote !== '`')) quote = '';
+      i++;
+    } else if (c === '/' && n === '/') {
+      while (i < text.length && text[i] !== '\n') {
+        out += ' ';
+        i++;
+      }
+    } else if (c === '/' && n === '*') {
+      const end = text.indexOf('*/', i + 2);
+      const stop = end < 0 ? text.length : end + 2;
+      out += text.slice(i, stop).replace(/[^\n]/g, ' ');
+      i = stop;
+    } else {
+      if (c === '"' || c === "'" || c === '`') quote = c;
+      out += c;
+      i++;
+    }
+  }
+  return out;
+}
 
 /** `file:line: id: why` for each blocked sink in one file's text. */
 export function findSinks(rel: string, text: string): string[] {
-  return text.split('\n').flatMap((line, i) => {
-    if (COMMENT.test(line)) return [];
-    return SINKS.filter((s) => s.re.test(line) && !allowed(rel, s.id)).map(
-      (s) => `${rel}:${i + 1}: ${s.id}: ${s.why}\n    ${line.trim()}`,
-    );
+  const code = stripComments(text);
+  const lines = text.split('\n');
+  return SINKS.filter((s) => !allowed(rel, s.id)).flatMap((s) => {
+    const re = new RegExp(s.re.source, 'g');
+    return [...code.matchAll(re)].map((m) => {
+      const line = code.slice(0, m.index).split('\n').length;
+      return `${rel}:${line}: ${s.id}: ${s.why}\n    ${(lines[line - 1] ?? '').trim()}`;
+    });
   });
 }
 

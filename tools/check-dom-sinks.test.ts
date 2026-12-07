@@ -20,6 +20,16 @@ describe('check-dom-sinks', () => {
       ['el.style.cssText = `width:` + w;', 'style-string'],
       ["el.style = 'color:red';", 'style-string'],
       ["trustedTypes.createPolicy('x', {});", 'policy'],
+      ["trustedTypes.createPolicy.call(tt, 'x', {});", 'policy'],
+      ["tt['createPolicy']('x', {});", 'policy'],
+      ["el['innerHTML'] = s;", 'html'],
+      ['Object.assign(el, { innerHTML: s });', 'html'],
+      ["Reflect.set(el, 'innerHTML', s);", 'html'],
+      ['frame.srcdoc = s;', 'html'],
+      ['el.setHTMLUnsafe(s);', 'html'],
+      ['Document.parseHTMLUnsafe(s);', 'html'],
+      ["el.setAttribute(\n  'style',\n  s,\n);", 'style-attribute'],
+      ['/* note */ el.innerHTML = s;', 'html'],
     ] as const)
       expect(ids(web, line), line).toEqual([id]);
   });
@@ -33,19 +43,29 @@ describe('check-dom-sinks', () => {
       "el.setAttribute('class', 'o');",
       "document.createElement('div');",
       '// svg.innerHTML = markup() was the bug',
-      ' * el.style.cssText = s',
+      '/**\n * el.style.cssText = s\n */',
     ])
       expect(ids(web, line), line).toEqual([]);
   });
 
+  it('strips comments but keeps strings that look like them', () => {
+    expect(
+      ids(web, "/* a\n b */\n// el.innerHTML = s\nconst u = 'http://x'; el.innerHTML = s;"),
+    ).toEqual(['html']);
+    expect(findSinks(web, '/* a\n b */\nel.innerHTML = s;')[0]).toMatch(/:3: html/);
+  });
+
   it('allows a sink only where ALLOW names it', () => {
-    expect(ids('src/web/marketing/pages/a.ts', 'el.innerHTML = trustedHtml(s);')).toEqual([]);
-    expect(ids('src/web/marketing/pages/a.ts', "el.setAttribute('style', s);")).toEqual([
+    expect(ids('src/web/marketing/pages/pricing.ts', 'el.innerHTML = trustedHtml(s);')).toEqual([]);
+    expect(ids('src/web/marketing/pages/pricing.ts', "el.setAttribute('style', s);")).toEqual([
       'style-attribute',
     ]);
     expect(ids('src/web/portal/save-client.ts', 'types.createPolicy(SAVE_POLICY, {});')).toEqual(
       [],
     );
+    expect(ids('src/shared/pass-offline.ts', 'tt.createPolicy.call(a, {});')).toEqual([]);
+    expect(ids('public/join.js', "tt['createPolicy']('p', {});")).toEqual([]);
+    expect(ids('src/web/marketing/pages/other.ts', 'el.innerHTML = s;')).toEqual(['html']);
     expect(ids('src/web/portal/other.ts', 'types.createPolicy(SAVE_POLICY, {});')).toEqual([
       'policy',
     ]);
