@@ -172,3 +172,38 @@
 .scan-sheet-actions .scan-dock-btn[data-testid="scan-note-open"] {
   padding-inline: 10px;
 }
+
+/* Per-pass buttons keep the kit's control height; they never squash in the card's column. */
+.scan-look-pass .scan-dock-btn {
+  flex: none;
+  height: 52px;
+  border-radius: 16px;
+}
+@media (max-width: 639px) {
+  .scan-look-pass .scan-dock-btn {
+    height: 56px;
+  }
+}
+/* Narrow: the primary has its own row, Add note and Done share the one below. */
+@media (max-width: 420px) {
+  .scan-sheet-actions:has(
+    [data-testid="scan-look-checkin"],
+    [data-testid="scan-look-search"],
+    [data-testid="scan-look-retry"]
+  ) {
+    flex-wrap: wrap;
+  }
+  .scan-sheet-actions .scan-dock-btn[data-testid="scan-look-checkin"],
+  .scan-sheet-actions .scan-dock-btn[data-testid="scan-look-search"],
+  .scan-sheet-actions .scan-dock-btn[data-testid="scan-look-retry"] {
+    flex: 1 0 100%;
+  }
+  .scan-sheet-actions .scan-dock-btn[data-testid="scan-look-done"][data-size="fixed"] {
+    flex: 1 1 0;
+    width: auto;
+  }
+  .scan-sheet-actions .scan-dock-btn[data-testid="scan-note-open"] {
+    flex: 1 1 0;
+    padding-inline: 16px;
+  }
+}

@@ -9,7 +9,8 @@ describe('Look up on the camera', () => {
   afterEach(() => vi.useRealTimers());
   it('the stage names the mode and takes no tap', () => {
     render(<IdentifyStage />);
-    expect(screen.getByText('Scans show the record')).toBeTruthy();
+    expect(screen.getByText('Look up')).toBeTruthy();
+    expect(screen.queryByText('Scans show the record')).toBeNull();
     expect(screen.getByTestId('scan-look-stage').getAttribute('aria-hidden')).toBe('true');
   });
   it('the flash says Look up on, then clears', () => {

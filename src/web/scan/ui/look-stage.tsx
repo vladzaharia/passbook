@@ -8,7 +8,6 @@ export function IdentifyStage() {
     <div className="scan-look-stage" data-testid="scan-look-stage" aria-hidden>
       <div className="scan-look-tag">
         <span>{SCAN_IDENTIFY_COPY.stageTag}</span>
-        <small>{SCAN_IDENTIFY_COPY.hint}</small>
       </div>
     </div>
   );

@@ -9,7 +9,6 @@ export const SCAN_IDENTIFY_COPY = {
   mode: { checkIn: 'Check in', identify: 'Look up' },
   status: '◆ Look up',
   stageTag: 'Look up',
-  hint: 'Scans show the record',
   flash: {
     on: 'Look up on',
     onSub: "Scans won't check anyone in",
