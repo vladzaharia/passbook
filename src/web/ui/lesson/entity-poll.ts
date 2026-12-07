@@ -1,0 +1,30 @@
+import type { QueryClient } from '@tanstack/react-query';
+import type { EntityAdapter, EntityScope } from './adapter.ts';
+
+/** How often a polled kind is fetched while a check reads it. */
+export const POLL_MS = 3_000;
+
+/**
+ * An adapter whose rows change on another page (the scanner). While a check keeps reading it, the
+ * list is fetched again every `POLL_MS`; the fresh answer lands in the lesson's key, which the
+ * adapter lists in `roots`, so the observer re-runs the check.
+ */
+export function polledAdapter(base: EntityAdapter, ms = POLL_MS): EntityAdapter {
+  const timers = new Map<string, ReturnType<typeof setTimeout>>();
+  return {
+    roots: base.roots,
+    read(qc: QueryClient, scope: EntityScope) {
+      if (!timers.has(scope.orgId)) {
+        timers.set(
+          scope.orgId,
+          setTimeout(() => {
+            timers.delete(scope.orgId);
+            void base.refresh(qc, scope).catch(() => undefined);
+          }, ms),
+        );
+      }
+      return base.read(qc, scope);
+    },
+    refresh: base.refresh,
+  };
+}
