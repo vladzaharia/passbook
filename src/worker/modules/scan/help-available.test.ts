@@ -48,7 +48,9 @@ describe('session.help.available', () => {
     for (const role of ['customer', 'monitor'] as const) {
       const d = await s.device(role);
       expect(await availableOf(d.headers)).toEqual({ available: false });
-      expect((await raise(d.headers)).status).not.toBe(200);
+      const res = await raise(d.headers);
+      expect(res.status).toBe(403);
+      expect(await code(res)).toBe('HELP_FORBIDDEN');
     }
   });
 
@@ -57,7 +59,9 @@ describe('session.help.available', () => {
     await setApprovals('0');
     try {
       expect(await availableOf(s.first.headers)).toEqual({ available: false });
-      expect((await raise(s.first.headers)).status).toBeGreaterThanOrEqual(400);
+      const res = await raise(s.first.headers);
+      expect(res.status).toBe(403);
+      expect(await code(res)).toBe('FEATURE_NOT_INCLUDED');
     } finally {
       await setApprovals('1');
     }
@@ -72,5 +76,12 @@ describe('session.help.available', () => {
     const headers = (await s.device('scan')).headers;
     expect(await availableOf(headers)).toEqual({ available: false });
     expect(await code(await raise(headers))).toBe('HELP_FORBIDDEN');
+  });
+
+  it('lets a door-role requester raise when an enabled Desk answers', async () => {
+    const s = await makeHelpSession({ staffRole: 'door' });
+    await s.bind(await s.device('scan'), 'desk');
+    expect(await availableOf(s.first.headers)).toEqual({ available: true });
+    expect((await raise(s.first.headers)).status).toBe(200);
   });
 });

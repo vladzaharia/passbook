@@ -14,9 +14,9 @@ import type { ScanActor } from './guard.ts';
 import { helpAvailable, helpDeviceMayRaise } from './help-available.ts';
 import { sealKeyFor } from './offline-seal.ts';
 import { undoWindowMinutes } from './outcome.ts';
+import { managersStmt } from './repo-counts.ts';
 import { pausedByOf } from './repo-device-pause.ts';
 import { readStaffEnded } from './repo-device-staff.ts';
-import { respondersStmt } from './repo-help-reach.ts';
 import { sealKeyStmt } from './repo-offline-seal.ts';
 import { scanAuthorizedStmt, scanReadAuthority, scanReadFence } from './repo-read-authority.ts';
 import {
@@ -112,7 +112,7 @@ async function sessionFor(
     typeOf(actor.scanner.deviceRole, observedScanningSession(actor)?.device.surface) === 'operator'
       ? linkedScannersStmt(db, actor.orgId, actor.mode, actor.scanner.id)
       : null;
-  const helpStmt = helpDeviceMayRaise(actor) ? respondersStmt(db, actor.orgId) : null;
+  const helpStmt = helpDeviceMayRaise(actor) ? managersStmt(db, actor.orgId, true) : null;
   const [results, undoWindow, nfcOn] = await Promise.all([
     db.batch([
       scanAuthorizedStmt(db, countAuthority.at(now)),
