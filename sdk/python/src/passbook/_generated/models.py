@@ -23169,7 +23169,6 @@ class ScanSession(_Model):
     csrfToken: str | None
     undoWindowMinutes: int
     counts: ScanCounts
-    notices: _List[ScanSessionNoticesItem] | None = None
     identify: ScanSessionIdentify | None = None
     noteSuggestions: _List[str] | None = None
     resultFrame: bool | None = None
@@ -23177,6 +23176,7 @@ class ScanSession(_Model):
     screenInfo: _Dict[str, _Any] | None = None
     linked: _List[ScanSessionLinkedItem] | None = None
     help: ScanSessionHelp | None = None
+    notices: _List[ScanSessionNoticesItem] | None = None
 
 class ScanSessionHelp(_Model):
     available: bool

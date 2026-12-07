@@ -137,6 +137,7 @@ describe('GET /scan/session notices', () => {
           expect((await session(f)).notices ?? []).toHaveLength(expected);
         })
       ).trips;
+    await measure(0); // The first session of a fixture pays one-time lookups.
     const without = await measure(0);
     await seedNote(f.kit.env.DB, { id: 'door', component: 'scanning', startedAt: T0 });
     expect(await measure(1)).toBe(without);

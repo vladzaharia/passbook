@@ -23110,7 +23110,6 @@ type ScanSession struct {
 	CsrfToken         *string                    `json:"csrfToken"`
 	UndoWindowMinutes int64                      `json:"undoWindowMinutes"`
 	Counts            ScanCounts                 `json:"counts"`
-	Notices           []ScanSessionNoticesItem   `json:"notices,omitempty"`
 	Identify          *ScanSessionIdentify       `json:"identify,omitempty"`
 	NoteSuggestions   []string                   `json:"noteSuggestions,omitempty"`
 	ResultFrame       *bool                      `json:"resultFrame,omitempty"`
@@ -23118,6 +23117,7 @@ type ScanSession struct {
 	ScreenInfo        map[string]any             `json:"screenInfo,omitempty"`
 	Linked            []ScanSessionLinkedItem    `json:"linked,omitempty"`
 	Help              *ScanSessionHelp           `json:"help,omitempty"`
+	Notices           []ScanSessionNoticesItem   `json:"notices,omitempty"`
 }
 
 type ScanSessionHelp struct {

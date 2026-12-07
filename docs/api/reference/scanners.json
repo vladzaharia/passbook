@@ -4234,16 +4234,6 @@
         "asOf": 1795570500000,
         "configRev": 7
       },
-      "notices": [
-        {
-          "id": "0193a1b2-7c00-7000-8000-b591170bebc2",
-          "title": "Evening shift",
-          "body": "Waiver signed on paper; scan it to the file.",
-          "status": "investigating",
-          "impact": "notice",
-          "updatedAt": 1795399200000
-        }
-      ],
       "identify": {
         "allowed": true,
         "start": "check_in"
@@ -4254,7 +4244,20 @@
         "nfc": false,
         "externalReaders": false
       },
-      "screenInfo": {}
+      "screenInfo": {},
+      "linked": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-7aeab9f27f4c",
+          "name": "Evening shift",
+          "role": "scanner",
+          "online": false,
+          "lastScan": {
+            "verdict": "ok",
+            "reason": null,
+            "at": 1795570500000
+          }
+        }
+      ]
     }
   },
   "scanners.postScanningSessionsByIdStaffKitDoorGuide": {

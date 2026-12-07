@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
-import { fakeAuth, fixtures, makeEnv, makeOrg } from '../../../../test/helpers/index.ts';
+import { fakeAuth, fixtures, makeEnv, makeOrg, makeUser } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { ManualClock } from '../../platform/clock.ts';
 import { all, run } from '../../platform/db.ts';
@@ -96,13 +96,17 @@ describe('the org-name guard', () => {
   });
 
   it('never names a personal org to an API key, and still names it to an admin', async () => {
-    await makeOrg(f, { name: 'Pat Quill', personalUserId: 'pat-user' });
+    const owner = await makeUser(f);
+    await makeOrg(f, { name: 'Pat Quill', personalUserId: owner.id });
     const body = { title: 'Issue for Pat Quill', note: 'n', impact: 'notice' };
     const asKey = await app.request(
       '/api/v1/status/incidents',
       {
         method: 'POST',
-        headers: { ...fake.platformKey(), 'content-type': 'application/json' },
+        headers: {
+          ...fake.platformKey({ scopes: ['platform:status'] }),
+          'content-type': 'application/json',
+        },
         body: JSON.stringify(body),
       },
       base,

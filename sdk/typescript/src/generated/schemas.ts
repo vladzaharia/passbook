@@ -19913,14 +19913,6 @@ export type ScanSession = {
   csrfToken: string | null;
   undoWindowMinutes: number;
   counts: ScanCounts;
-  notices?: Array<{
-    id: string;
-    title: string;
-    body: string;
-    status: "investigating" | "identified" | "monitoring" | "resolved";
-    impact: "notice" | "degraded" | "outage";
-    updatedAt: number;
-  }>;
   identify?: {
     allowed: boolean;
     start: "check_in" | "identify";
@@ -19946,6 +19938,14 @@ export type ScanSession = {
   help?: {
     available: boolean;
   };
+  notices?: Array<{
+    id: string;
+    title: string;
+    body: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    updatedAt: number;
+  }>;
 };
 
 export type ScanSessionOrKiosk = ScanSession | {

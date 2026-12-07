@@ -16423,55 +16423,6 @@
           "counts": {
             "$ref": "#/components/schemas/ScanCounts"
           },
-          "notices": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 64
-                },
-                "title": {
-                  "type": "string"
-                },
-                "body": {
-                  "type": "string"
-                },
-                "status": {
-                  "type": "string",
-                  "enum": [
-                    "investigating",
-                    "identified",
-                    "monitoring",
-                    "resolved"
-                  ]
-                },
-                "impact": {
-                  "type": "string",
-                  "enum": [
-                    "notice",
-                    "degraded",
-                    "outage"
-                  ]
-                },
-                "updatedAt": {
-                  "type": "integer",
-                  "minimum": 0
-                }
-              },
-              "required": [
-                "id",
-                "title",
-                "body",
-                "status",
-                "impact",
-                "updatedAt"
-              ]
-            },
-            "maxItems": 3
-          },
           "identify": {
             "type": "object",
             "properties": {
@@ -16636,6 +16587,55 @@
             "required": [
               "available"
             ]
+          },
+          "notices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "title": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "investigating",
+                    "identified",
+                    "monitoring",
+                    "resolved"
+                  ]
+                },
+                "impact": {
+                  "type": "string",
+                  "enum": [
+                    "notice",
+                    "degraded",
+                    "outage"
+                  ]
+                },
+                "updatedAt": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "body",
+                "status",
+                "impact",
+                "updatedAt"
+              ]
+            },
+            "maxItems": 3
           }
         },
         "required": [
@@ -253632,16 +253632,6 @@
                     "asOf": 1795570500000,
                     "configRev": 7
                   },
-                  "notices": [
-                    {
-                      "id": "0193a1b2-7c00-7000-8000-77ab51f3cc25",
-                      "title": "Day pass",
-                      "body": "Waiver signed on paper; scan it to the file.",
-                      "status": "investigating",
-                      "impact": "notice",
-                      "updatedAt": 1795399200000
-                    }
-                  ],
                   "identify": {
                     "allowed": true,
                     "start": "check_in"
@@ -253654,7 +253644,20 @@
                     "nfc": false,
                     "externalReaders": false
                   },
-                  "screenInfo": {}
+                  "screenInfo": {},
+                  "linked": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-a7bf8d702faa",
+                      "name": "Front door",
+                      "role": "scanner",
+                      "online": false,
+                      "lastScan": {
+                        "verdict": "ok",
+                        "reason": null,
+                        "at": 1795570500000
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -254181,16 +254184,6 @@
                     "asOf": 1795570500000,
                     "configRev": 7
                   },
-                  "notices": [
-                    {
-                      "id": "0193a1b2-7c00-7000-8000-542803aa3dda",
-                      "title": "Day pass",
-                      "body": "Waiver signed on paper; scan it to the file.",
-                      "status": "investigating",
-                      "impact": "notice",
-                      "updatedAt": 1795399200000
-                    }
-                  ],
                   "identify": {
                     "allowed": true,
                     "start": "check_in"
@@ -254203,7 +254196,20 @@
                     "nfc": false,
                     "externalReaders": false
                   },
-                  "screenInfo": {}
+                  "screenInfo": {},
+                  "linked": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-8a8e8dff591f",
+                      "name": "Front door",
+                      "role": "scanner",
+                      "online": false,
+                      "lastScan": {
+                        "verdict": "ok",
+                        "reason": null,
+                        "at": 1795570500000
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -254819,16 +254825,6 @@
                     "asOf": 1795570500000,
                     "configRev": 7
                   },
-                  "notices": [
-                    {
-                      "id": "0193a1b2-7c00-7000-8000-c7a4d856bce4",
-                      "title": "Day pass",
-                      "body": "Waiver signed on paper; scan it to the file.",
-                      "status": "investigating",
-                      "impact": "notice",
-                      "updatedAt": 1795399200000
-                    }
-                  ],
                   "identify": {
                     "allowed": true,
                     "start": "check_in"
@@ -254841,7 +254837,20 @@
                     "nfc": false,
                     "externalReaders": false
                   },
-                  "screenInfo": {}
+                  "screenInfo": {},
+                  "linked": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-9ce8964dc90e",
+                      "name": "Front door",
+                      "role": "scanner",
+                      "online": false,
+                      "lastScan": {
+                        "verdict": "ok",
+                        "reason": null,
+                        "at": 1795570500000
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -255347,16 +255356,6 @@
                     "asOf": 1795570500000,
                     "configRev": 7
                   },
-                  "notices": [
-                    {
-                      "id": "0193a1b2-7c00-7000-8000-af8cb1aed24a",
-                      "title": "Day pass",
-                      "body": "Waiver signed on paper; scan it to the file.",
-                      "status": "investigating",
-                      "impact": "notice",
-                      "updatedAt": 1795399200000
-                    }
-                  ],
                   "identify": {
                     "allowed": true,
                     "start": "check_in"
@@ -255369,7 +255368,20 @@
                     "nfc": false,
                     "externalReaders": false
                   },
-                  "screenInfo": {}
+                  "screenInfo": {},
+                  "linked": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-7b43793b08e2",
+                      "name": "Front door",
+                      "role": "scanner",
+                      "online": false,
+                      "lastScan": {
+                        "verdict": "ok",
+                        "reason": null,
+                        "at": 1795570500000
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -256037,16 +256049,6 @@
                     "asOf": 1795570500000,
                     "configRev": 7
                   },
-                  "notices": [
-                    {
-                      "id": "0193a1b2-7c00-7000-8000-7795f4ff8d15",
-                      "title": "Day pass",
-                      "body": "Waiver signed on paper; scan it to the file.",
-                      "status": "investigating",
-                      "impact": "notice",
-                      "updatedAt": 1795399200000
-                    }
-                  ],
                   "identify": {
                     "allowed": true,
                     "start": "check_in"
@@ -256059,7 +256061,20 @@
                     "nfc": false,
                     "externalReaders": false
                   },
-                  "screenInfo": {}
+                  "screenInfo": {},
+                  "linked": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-3e16346e4b25",
+                      "name": "Front door",
+                      "role": "scanner",
+                      "online": false,
+                      "lastScan": {
+                        "verdict": "ok",
+                        "reason": null,
+                        "at": 1795570500000
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -256691,16 +256706,6 @@
                     "asOf": 1795570500000,
                     "configRev": 7
                   },
-                  "notices": [
-                    {
-                      "id": "0193a1b2-7c00-7000-8000-727b71b12c9e",
-                      "title": "Day pass",
-                      "body": "Waiver signed on paper; scan it to the file.",
-                      "status": "investigating",
-                      "impact": "notice",
-                      "updatedAt": 1795399200000
-                    }
-                  ],
                   "identify": {
                     "allowed": true,
                     "start": "check_in"
@@ -256713,7 +256718,20 @@
                     "nfc": false,
                     "externalReaders": false
                   },
-                  "screenInfo": {}
+                  "screenInfo": {},
+                  "linked": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-108d25dad527",
+                      "name": "Front door",
+                      "role": "scanner",
+                      "online": false,
+                      "lastScan": {
+                        "verdict": "ok",
+                        "reason": null,
+                        "at": 1795570500000
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -257182,16 +257200,6 @@
                     "asOf": 1795570500000,
                     "configRev": 7
                   },
-                  "notices": [
-                    {
-                      "id": "0193a1b2-7c00-7000-8000-134291687957",
-                      "title": "Day pass",
-                      "body": "Waiver signed on paper; scan it to the file.",
-                      "status": "investigating",
-                      "impact": "notice",
-                      "updatedAt": 1795399200000
-                    }
-                  ],
                   "identify": {
                     "allowed": true,
                     "start": "check_in"
@@ -257204,7 +257212,20 @@
                     "nfc": false,
                     "externalReaders": false
                   },
-                  "screenInfo": {}
+                  "screenInfo": {},
+                  "linked": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-98524b531238",
+                      "name": "Front door",
+                      "role": "scanner",
+                      "online": false,
+                      "lastScan": {
+                        "verdict": "ok",
+                        "reason": null,
+                        "at": 1795570500000
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -257682,16 +257703,6 @@
                       "asOf": 1795570500000,
                       "configRev": 7
                     },
-                    "notices": [
-                      {
-                        "id": "0193a1b2-7c00-7000-8000-c0b422ab9aec",
-                        "title": "Evening shift",
-                        "body": "Waiver signed on paper; scan it to the file.",
-                        "status": "investigating",
-                        "impact": "notice",
-                        "updatedAt": 1795399200000
-                      }
-                    ],
                     "identify": {
                       "allowed": true,
                       "start": "check_in"
@@ -257704,7 +257715,20 @@
                       "nfc": false,
                       "externalReaders": false
                     },
-                    "screenInfo": {}
+                    "screenInfo": {},
+                    "linked": [
+                      {
+                        "id": "0193a1b2-7c00-7000-8000-d0c946320afb",
+                        "name": "Front door",
+                        "role": "scanner",
+                        "online": false,
+                        "lastScan": {
+                          "verdict": "ok",
+                          "reason": null,
+                          "at": 1795570500000
+                        }
+                      }
+                    ]
                   }
                 }
               }
@@ -258195,16 +258219,6 @@
                     "asOf": 1795570500000,
                     "configRev": 7
                   },
-                  "notices": [
-                    {
-                      "id": "0193a1b2-7c00-7000-8000-783b6ca7339a",
-                      "title": "Day pass",
-                      "body": "Waiver signed on paper; scan it to the file.",
-                      "status": "investigating",
-                      "impact": "notice",
-                      "updatedAt": 1795399200000
-                    }
-                  ],
                   "identify": {
                     "allowed": true,
                     "start": "check_in"
@@ -258217,7 +258231,20 @@
                     "nfc": false,
                     "externalReaders": false
                   },
-                  "screenInfo": {}
+                  "screenInfo": {},
+                  "linked": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-23173dd17fd8",
+                      "name": "Front door",
+                      "role": "scanner",
+                      "online": false,
+                      "lastScan": {
+                        "verdict": "ok",
+                        "reason": null,
+                        "at": 1795570500000
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -291576,16 +291603,6 @@
                     "asOf": 1795570500000,
                     "configRev": 7
                   },
-                  "notices": [
-                    {
-                      "id": "0193a1b2-7c00-7000-8000-b591170bebc2",
-                      "title": "Evening shift",
-                      "body": "Waiver signed on paper; scan it to the file.",
-                      "status": "investigating",
-                      "impact": "notice",
-                      "updatedAt": 1795399200000
-                    }
-                  ],
                   "identify": {
                     "allowed": true,
                     "start": "check_in"
@@ -291598,7 +291615,20 @@
                     "nfc": false,
                     "externalReaders": false
                   },
-                  "screenInfo": {}
+                  "screenInfo": {},
+                  "linked": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-7aeab9f27f4c",
+                      "name": "Evening shift",
+                      "role": "scanner",
+                      "online": false,
+                      "lastScan": {
+                        "verdict": "ok",
+                        "reason": null,
+                        "at": 1795570500000
+                      }
+                    }
+                  ]
                 }
               }
             }
