@@ -113,6 +113,7 @@ export function createRunner(deps: ScanDeps, host: Host) {
     deps,
     state: () => host.state(),
     inflight,
+    origins,
     bodies,
     send,
     answerOf,
@@ -125,7 +126,10 @@ export function createRunner(deps: ScanDeps, host: Host) {
     if (scannerId && !wire.tag) {
       // A code under a draft `/batch` cannot reproduce is never written: it stays in memory.
       if (wire.code !== undefined && !isPlainAuto(entry.draft)) return;
-      const row: UnsureRow = { entry, scannerId, input: wire, ...(direction ? { direction } : {}) };
+      const origin = origins.get(entry.key);
+      const row: UnsureRow = { entry, scannerId, input: wire };
+      if (direction) row.direction = direction;
+      if (origin) row.origin = origin;
       retry.reset();
       deps.unsure.put(row).catch((error: unknown) => {
         // Persistence is best effort: the retry loop keeps working in memory.
@@ -220,7 +224,7 @@ export function createRunner(deps: ScanDeps, host: Host) {
         continue;
       }
       if (isIdentifyCmd(cmd)) {
-        runIdentify(cmd, { deps, host, inflight, origins, send, answerOf, actBody });
+        runIdentify(cmd, { deps, host, inflight, origins, bodies, send, answerOf, actBody });
         continue;
       }
       if (isAssignCmd(cmd)) {

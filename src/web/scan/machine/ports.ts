@@ -48,6 +48,8 @@ export interface UnsureRow {
   input: Pick<ScanInput, 'code' | 'passId' | 'method'>;
   /** The direction the read went out with; a resend through `/batch` repeats it. */
   direction?: 'in' | 'out';
+  /** The Look up record a check-in came from: a retry after a reload repeats it. */
+  origin?: { identifyId: string };
   /** A row read back from disk: the code sealed to the server, which the device cannot reopen. */
   sealed?: Sealed;
 }
@@ -71,6 +73,8 @@ export interface FailInfo {
   retryAfterMs?: number;
   requestId?: string;
   triesLeft?: number;
+  /** The server's stable code, for the few the machine acts on (Look up not allowed). */
+  code?: string;
 }
 
 /** The amount under review on followed customer screens. Fire and forget; rejects are dropped. */
