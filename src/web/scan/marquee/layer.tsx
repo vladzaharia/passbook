@@ -16,7 +16,6 @@ function Rail({ side }: { side: 'l' | 'r' }) {
     <div className="rail" data-side={side} aria-hidden="true">
       {[0, 1, 2].map((n) => (
         <svg key={n} viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-          <title>Route</title>
           <path d="M5 12h14M13 6l6 6-6 6" />
         </svg>
       ))}
