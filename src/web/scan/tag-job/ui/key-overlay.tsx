@@ -1,0 +1,76 @@
+import { CircleAlert, Hand, Loader2, Nfc } from 'lucide-react';
+import type { ReactNode } from 'react';
+import type { RunnerState } from '../runner-types.ts';
+import {
+  KEY_ACTION_LABEL,
+  type KeyAction,
+  type KeyTone,
+  keyView,
+  type ReadBackStep,
+} from './key-view.ts';
+import './key-overlay.css';
+
+export interface KeyOverlayHandlers {
+  tryAgain(): void;
+  nextTag(): void;
+  cancel(): void;
+  dismiss(): void;
+}
+
+const ICON: Record<KeyTone, ReactNode> = {
+  working: <Nfc aria-hidden size={22} />,
+  lift: <Hand aria-hidden size={22} />,
+  hold: <Loader2 aria-hidden size={22} className="scan-key-spin" />,
+  lost: <Hand aria-hidden size={22} />,
+  refused: <CircleAlert aria-hidden size={22} />,
+  failed: <CircleAlert aria-hidden size={22} />,
+  done: <Nfc aria-hidden size={22} />,
+};
+
+/** The key job's overlay over the live camera: one line, the count, and the few things to press. */
+export function KeyOverlay({
+  state,
+  on,
+  readBack,
+}: {
+  state: RunnerState;
+  on: KeyOverlayHandlers;
+  /** Set once the script is done and the fresh read is next. */
+  readBack?: ReadBackStep;
+}) {
+  const view = keyView(state, readBack);
+  if (!view) return null;
+  const press: Record<KeyAction, () => void> = {
+    tryAgain: on.tryAgain,
+    nextTag: on.nextTag,
+    cancel: on.cancel,
+    done: on.dismiss,
+  };
+  return (
+    <section className="scan-key-overlay" data-tone={view.tone} data-testid="scan-key-overlay">
+      <div className="scan-key-head">
+        <span className="scan-key-icon">{ICON[view.tone]}</span>
+        <div>
+          <h1 className="scan-key-label" aria-live="polite">
+            {view.label}
+          </h1>
+          {view.meta ? <p className="scan-key-meta">{view.meta}</p> : null}
+        </div>
+      </div>
+      {view.actions.length ? (
+        <div className="scan-key-actions">
+          {view.actions.map((a, i) => (
+            <button
+              key={a}
+              type="button"
+              data-primary={i === 0 && a !== 'cancel' ? '' : undefined}
+              onClick={press[a]}
+            >
+              {KEY_ACTION_LABEL[a]}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </section>
+  );
+}

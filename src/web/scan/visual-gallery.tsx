@@ -20,6 +20,7 @@ import { DESK_PRACTICE_CASES, DeskPracticeVisual } from './visual-desk-practice.
 import { DOOR_CASES, DoorVisual } from './visual-door.tsx';
 import { lookFromUrl, recentRows, TINT, withCard, withGroup, withKind } from './visual-handheld.ts';
 import { BarVisual, barCase, pick } from './visual-input-bar.tsx';
+import { KEY_SCENARIOS, KeyVisual } from './visual-key.tsx';
 import { KioskVisual } from './visual-kiosk.tsx';
 import { VisualLookup } from './visual-lookup.tsx';
 import { MarqueeVisual } from './visual-marquee.tsx';
@@ -303,6 +304,8 @@ export function ScanVisualGallery() {
         scenario={OFFLINE_SCENARIOS.find((c) => c === params.get('case')) ?? 'queued'}
       />
     );
+  if (surface === 'key')
+    return <KeyVisual scenario={pick(KEY_SCENARIOS, params.get('case'), 'keying')} />;
   if (surface === 'tags')
     return (
       <TagVisual

@@ -13,7 +13,11 @@ export const TAG_KEY_COPY: Partial<Record<TagJobErrorCode, string>> = {
 /** The Key tags dialog line: the transcript is visible to the reader. */
 export const KEY_TAGS_NOTE = "The device and its reader see this tag's keys.";
 
-const HOLD_REFUSED = "Couldn't check this write. Try again.";
+/** A hold the shell would not act on: not a lost tag. */
+export const KEY_HOLD_REFUSED_COPY = "Couldn't check this write. Try again.";
+/** The device and the server counted different tags for the job. */
+export const KEY_COUNT_MISMATCH_COPY = "The count doesn't match. Check this job in the Console.";
+const HOLD_REFUSED = KEY_HOLD_REFUSED_COPY;
 
 /** The other codes a `key` job can stop on: the tag's own refusals and the job's. */
 const KEY_JOB_COPY: Record<string, string> = {
@@ -35,3 +39,5 @@ export const keyErrorCopy = (code: string): string | null =>
 /** The overlay of a `key` job: `n` is the tag being keyed, `m` the job's count. */
 export const keyProgressLabel = (n: number, m: number): string => `Keying ${n} of ${m}`;
 export const KEY_HOLD_LABEL = 'Keep holding';
+/** After the script on a reader that does not re-deliver a tag still in the field (Android built-in, USB). */
+export const KEY_LIFT_LABEL = 'Lift and tap again';
