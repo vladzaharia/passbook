@@ -555,6 +555,7 @@
   "public.postHByToken",
   "public.postPublicPrintClaims",
   "rehearsal.getPractice",
+  "rehearsal.getPracticeObserved",
   "rehearsal.postPracticeDiscard",
   "rehearsal.postPracticeItems",
   "rehearsal.postPracticeKeep",

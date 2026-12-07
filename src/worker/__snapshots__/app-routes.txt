@@ -154,6 +154,9 @@ POST /api/v1/practice/discard
 POST /api/v1/practice/discard
 POST /api/v1/practice/discard
 POST /api/v1/practice/discard
+GET /api/v1/practice/observed
+GET /api/v1/practice/observed
+GET /api/v1/practice/observed
 ALL /api/v1/scanner-apps/*
 ALL /api/v1/scanner-apps/*
 GET /api/v1/scanner-apps
