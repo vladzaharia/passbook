@@ -43,12 +43,13 @@ export function templateAuthorityPredicate(
   // Reject incomplete snapshots even if an untyped caller supplies a bare platform tag.
   if (typeof authority.userId !== 'string' || typeof authority.sessionId !== 'string')
     return { sql: `((${orgSql}) IS NULL AND 0)`, params: [] };
+  // A platform grant has no org, so an org sign-on session (scoped to one) never proves it.
   return {
     sql: `(${orgSql}) IS NULL AND EXISTS (
       SELECT 1 FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.id_hash = ? AND s.user_id = ? AND u.status = 'active'
         AND s.revoked_at IS NULL AND s.expires_at > ? AND s.idle_expires_at > ?
-        AND ${strongForOrgSql('s', `(${orgSql})`)}
+        AND ${strongForOrgSql('s', 'NULL')}
         AND json_type(s.roles) = 'array'
         AND EXISTS (SELECT 1 FROM json_each(s.roles) r WHERE r.value = 'admin')
     )`,
