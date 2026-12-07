@@ -1,5 +1,8 @@
 import type { PracticeStepId } from '../contracts/scan-practice.ts';
-import { SCAN_COPY } from './scan.ts';
+import { LIVE_CODE_COPY } from './live-code.ts';
+import { SCAN_COPY, SCAN_REASON_COPY } from './scan.ts';
+import { CUSTOMER_COPY } from './scan-customer.ts';
+import { DEVICE_TYPE_COPY } from './scan-device-types.ts';
 
 export interface StepCopy {
   title: string;
@@ -87,6 +90,16 @@ export const SCANNER_STEP_COPY = {
     title: 'Screenshot',
     instruction: 'Read the card.',
     happened: 'A copy that was used reads Already in. Treat it as a second person.',
+  },
+  'scanner.m_livecode': {
+    title: LIVE_CODE_COPY.name,
+    instruction: 'Read each card. Verified is a live code.',
+    happened: `${SCAN_REASON_COPY.rolling_static.headline}: ${SCAN_REASON_COPY.rolling_static.sub}`,
+  },
+  'scanner.m_marquee': {
+    title: DEVICE_TYPE_COPY.names.customer,
+    instruction: `They see "${CUSTOMER_COPY.refusedLine}". Read yours.`,
+    happened: 'Read your own line. Theirs is softer.',
   },
   'scanner.m_printed': {
     title: 'PassPrint',

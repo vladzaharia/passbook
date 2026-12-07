@@ -5,6 +5,7 @@ import {
   PracticeProgressUpdateSchema,
   TrainingSetupSchema,
 } from '../contracts/scan-practice.ts';
+import { ORG_SIGNALS, SETUP_SIGNALS } from './module-types.ts';
 import { PRESET_BY_ID } from './presets.ts';
 
 const SPEC_ROWS: Record<string, string> = {
@@ -26,6 +27,7 @@ const SPEC_ROWS: Record<string, string> = {
   Balance: 'balance',
   Pickup: 'pickup',
   'ID first': 'id_first',
+  'Old code': 'old_code',
 };
 
 /** Spec 7.1: the six pocket card rows of each preset. */
@@ -144,5 +146,17 @@ describe('contracts', () => {
       updatedAt: 1,
     };
     expect(PracticeProgressSchema.safeParse(progress).success).toBe(true);
+  });
+});
+
+describe('SK26 contract additions', () => {
+  it('accepts the two new modules in a stored setup', () => {
+    const r = TrainingSetupSchema.safeParse({ ...setup, modulesOn: ['livecode', 'marquee'] });
+    expect(r.success).toBe(true);
+  });
+
+  it('carries the eight org signals', () => {
+    for (const s of ORG_SIGNALS) expect(SETUP_SIGNALS).toContain(s);
+    expect(ORG_SIGNALS).toHaveLength(8);
   });
 });
