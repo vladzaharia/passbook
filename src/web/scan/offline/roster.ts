@@ -13,6 +13,8 @@ export type RosterEntry = Pick<Page['entries'][number], 'status' | 'state' | 'da
   inDay?: string;
   /** The other hashes of the same pass: admitting one admits all. */
   sib?: string[];
+  /** The kinds the server refuses for this entry. Anything but a list of known kinds is refused offline. */
+  refuse?: unknown;
 };
 
 /** The window of the last download, with the server's signature of it, which `batch` echoes. */
@@ -97,6 +99,7 @@ export function createRosterStore(
               state: e.state,
               ...(e.day ? { day: true } : {}),
               ...(e.state === 'in' ? { inDay: dayOf(page.asOf) } : {}),
+              ...(e.refuse !== undefined ? { refuse: e.refuse } : {}),
               ...(e.g ? { sib: (group.get(e.g) ?? []).filter((h) => h !== e.h) } : {}),
             },
           ]);

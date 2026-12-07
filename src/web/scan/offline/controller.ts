@@ -167,6 +167,7 @@ export function createOfflineController(d: OfflineDeps) {
         listAt: fresh && stamp ? stamp.asOf : null,
         counts: d.counts(),
         now,
+        method: input.method,
       });
       if (verdict.door) {
         const staffId = d.staffId?.();
