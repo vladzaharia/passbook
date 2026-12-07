@@ -16576,6 +16576,17 @@
                 "online"
               ]
             }
+          },
+          "help": {
+            "type": "object",
+            "properties": {
+              "available": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "available"
+            ]
           }
         },
         "required": [

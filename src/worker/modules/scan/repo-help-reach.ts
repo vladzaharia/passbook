@@ -1,6 +1,6 @@
 import type { AssuranceLevel } from '../../../shared/contracts/assurance.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
-import { all } from '../../platform/db.ts';
+import { all, first, stmt } from '../../platform/db.ts';
 import { liveBindingSql } from './repo-staff-binding-check.ts';
 
 interface ReachRow {
@@ -44,4 +44,14 @@ export function reachRows(
       ...live.params,
     ],
   );
+}
+
+const RESPONDERS_SQL = `SELECT EXISTS (SELECT 1 FROM scan_staff
+  WHERE org_id = ? AND role IN ('manager','desk') AND disabled_at IS NULL AND practice = 0) AS has`;
+
+/** Someone with a role that can answer a help request: the statement for the session batch. */
+export const respondersStmt = (db: D1Database, orgId: string) => stmt(db, RESPONDERS_SQL, [orgId]);
+
+export async function respondersExist(db: D1Database, orgId: string): Promise<boolean> {
+  return (await first<{ has: number }>(db, RESPONDERS_SQL, [orgId]))?.has === 1;
 }

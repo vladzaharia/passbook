@@ -12,6 +12,7 @@ import { readBadgePolicy } from '../settings/badge-settings.ts';
 import { scopeSessionId } from './actor.ts';
 import { minimumFor } from './badge-level.ts';
 import type { ScanActor } from './guard.ts';
+import { helpAvailable } from './help-available.ts';
 import { requireApprovalsReach } from './help-gate.ts';
 import { sessionMinimum } from './help-level.ts';
 import { helpError, ringHelp } from './help-raise-errors.ts';
@@ -64,6 +65,8 @@ export async function raiseHelp(
   if (req.kind === 'approval' && !(await remoteApprovalsOn(db, orgId, mode, sessionId)))
     throw helpError('HELP_FORBIDDEN', 'This session does not allow remote approval.');
   await requireApprovalsReach(ctx, actor);
+  if (req.topic === 'scanner_help' && !(await helpAvailable(ctx, actor)))
+    throw helpError('HELP_FORBIDDEN', 'No manager can be called here.');
   const now = ctx.clock.now();
   const load = await helpLoad(db, { orgId, mode, sessionId, scannerId: scanner.id, now });
   if (

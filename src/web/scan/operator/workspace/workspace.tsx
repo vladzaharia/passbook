@@ -1,6 +1,7 @@
 import { type ReactNode, useMemo, useRef, useState } from 'react';
 import type { ScanCounts } from '../../../../shared/contracts/scan.ts';
 import type { ScanBranding, ScanSession } from '../../../../shared/contracts/scan-session.ts';
+import { sessionHelpAvailable } from '../../../../shared/contracts/scan-session-help.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { Toaster } from '../../../ui/toaster.tsx';
 import type { CurrentTemplate } from '../../accepted/model.ts';
@@ -112,7 +113,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
   const callMgr = useCallManager({
     api,
     hub,
-    enabled: state.online && session.state === 'ready',
+    enabled: state.online && session.state === 'ready' && sessionHelpAvailable(session),
   });
   const controls = useRollControls();
   const call = floor.roll.call;
