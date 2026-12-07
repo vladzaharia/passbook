@@ -1,5 +1,6 @@
 import type { PracticeDiscard, PracticeFailCode } from '../../../shared/contracts/rehearsal.ts';
 import { writeEvent } from '../../platform/analytics.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
 import { actorOf } from '../../platform/context.ts';
 import { AppError, NotFoundError } from '../../platform/errors.ts';
