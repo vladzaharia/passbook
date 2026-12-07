@@ -2,11 +2,9 @@ import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { getMode } from '../../lib/mode.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import { toFail } from '../api/to-fail.ts';
-import { TAG_EXTRA_COPY } from '../assign/copy.ts';
 import { tagsPortOf } from '../assign/tags-port.ts';
 import { createCamera } from '../camera/controller.ts';
 import { createBus } from '../input/bus.ts';
-import { setNfcOn } from '../input/nfc-preference.ts';
 import type { RawRead } from '../input/types.ts';
 import { createWebNfcSource } from '../input/web-nfc-source.ts';
 import { createWedgeSource, WedgeFields } from '../input/wedge-source.ts';
@@ -20,7 +18,7 @@ import { sound } from '../sound/player.ts';
 import type { Announcement } from '../ui/live-announcer.tsx';
 import { cameraDisabledFor } from './camera-disabled.ts';
 import { createCameraMode, driveCamera } from './camera-mode.ts';
-import { setOwnCamera } from './camera-preference.ts';
+import { cameraKey, setOwnCamera } from './camera-preference.ts';
 import { chipText } from './chip-text.ts';
 import { type ClaimsSlot, claimsOf } from './claims-slot.ts';
 import { consoleCamera } from './console-camera.ts';
@@ -32,8 +30,10 @@ import { connectIdentify } from './identify-runtime.ts';
 import { initialRuntimeState } from './initial-runtime-state.ts';
 import { createLiveSealer } from './live-sealer.ts';
 import { openLocalStores } from './local-stores.ts';
+import { nativeControls } from './native-controls.ts';
 import { createNativeRuntime } from './native-runtime.ts';
 import { connectOffline } from './offline-runtime.ts';
+import { watchPage } from './page-lifecycle.ts';
 import { createReaderRuntime } from './reader-runtime.ts';
 import { createRescan } from './rescan.ts';
 import { sessionKey } from './session-key.ts';
@@ -107,7 +107,7 @@ export async function createRuntime(
       chip: (chip) => notice(chipText(chip)),
       celebrate: () => undefined,
       wipe: () => {
-        void wipeLocal(localStores).catch(() => notice('Could not clear stored scans.', false));
+        void wipeAll().catch(() => notice('Could not clear stored scans.', false));
       },
     },
     state,
@@ -122,6 +122,10 @@ export async function createRuntime(
     session: () => session,
   });
   identify = connectIdentify({ store, api, meta: localStores.meta, clock, session: () => session });
+  const wipeAll = async () => {
+    await identify?.notes.clear();
+    await wipeLocal(localStores);
+  };
   const readers = createReaderRuntime({
     clock,
     notice,
@@ -184,30 +188,15 @@ export async function createRuntime(
   }).start((read) => emit(read));
   const stopWebNfc = webNfc.start((read) => emit(read));
   const stopReaders = readers.source.start((read) => emit(read));
-  const onOnline = () => {
-    store.dispatch({ type: 'online', online: navigator.onLine });
-    if (navigator.onLine) offline?.kick();
-    identify?.online();
-  };
-  const onVisible = () => {
-    store.dispatch({ type: 'visible', visible: !document.hidden });
-    if (!document.hidden) offline?.kick();
-    if (!document.hidden) {
-      const current = store.getSnapshot().state;
-      if (current.started && !current.block && current.loop.s !== 'paused') native?.start();
-      if (current.started && autoStarted && !wakeLock.held()) wakeLock.requestQuiet();
-    }
-    if (document.hidden) {
-      camera.stop();
-      if (store.getSnapshot().state.camera !== 'disabled')
-        store.dispatch({ type: 'camera', status: 'off' });
-      native?.stop();
-      wakeLock.release();
-    }
-  };
-  window.addEventListener('online', onOnline);
-  window.addEventListener('offline', onOnline);
-  document.addEventListener('visibilitychange', onVisible);
+  const stopPage = watchPage({
+    store,
+    camera,
+    wakeLock,
+    native: () => native,
+    offline: () => offline,
+    identify: () => identify,
+    autoStarted: () => autoStarted,
+  });
   let pending: ScanSession | null = null;
   const applyPending = () => {
     const next = pending;
@@ -231,7 +220,7 @@ export async function createRuntime(
   return {
     store,
     pin,
-    clear: () => wipeLocal(localStores),
+    clear: wipeAll,
     /** Send what is queued now: the shift sheet's Sync now. */
     syncNow: () => offline?.kick(),
     /** What is saved on the device and waiting to sync, for the shift sheet. */
@@ -250,25 +239,11 @@ export async function createRuntime(
     /** A resize or fold moved the surface: close or reopen the camera as the new one needs. */
     turnCamera: () => tapOnly.turn(() => wakeLock.requestQuiet()),
     closeCamera: tapOnly.close,
-    readNfc() {
-      native?.readNfc();
-    },
-    /** The bar's NFC toggle: remembered here, sent as a v2 start or stop. */
-    setNfc(on: boolean) {
-      setNfcOn(on);
-      if (store.getSnapshot().state.started) native?.start();
-    },
+    ...nativeControls(() => native, store, tagEnded),
     /** The bar's camera toggle: remembered here, then the camera follows it. */
     setCamera(on: boolean) {
-      setOwnCamera(on ? 'on' : 'off');
+      setOwnCamera(cameraKey(scanner?.id, session.staff?.id), on ? 'on' : 'off');
       syncCameraMode();
-    },
-    /** Opens the system sheet for one tag (iPhone, iPad). False when the app cannot. */
-    readTag(): boolean {
-      return native?.tagRead(TAG_EXTRA_COPY.tapToReadPrompt) != null;
-    },
-    cancelTag() {
-      native?.tagCancel();
     },
     announce: notice,
     claims,
@@ -277,10 +252,6 @@ export async function createRuntime(
     },
     webNfc,
     ...readers.view,
-    onTagEnded(listener: (why: 'cancelled' | 'timeout') => void) {
-      tagEnded.add(listener);
-      return () => void tagEnded.delete(listener);
-    },
     update(next: ScanSession) {
       const nextKey = sessionKey(next);
       if (nextKey !== key) claims.reset();
@@ -321,9 +292,7 @@ export async function createRuntime(
       store.dispose();
       pin.dispose();
       db?.close();
-      window.removeEventListener('online', onOnline);
-      window.removeEventListener('offline', onOnline);
-      document.removeEventListener('visibilitychange', onVisible);
+      stopPage();
     },
   };
 }
