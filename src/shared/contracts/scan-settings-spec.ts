@@ -5,7 +5,8 @@ import type { Level, ScreenCapability, ScreenKind, ScreenSection } from './scan-
 /**
  * Server-side merges for security groups, strictest per field. `role_max`: the lowest role ceiling
  * wins. `min`: the smallest number wins. `cidr_subset`: the intersection of the network lists; an
- * empty intersection is DENY (no network admitted, "Effective: none"), never "any network".
+ * empty intersection is DENY (no network admitted, "Effective: none"), never "any network". An
+ * unknown rule, or a value that fails to parse, also resolves to DENY.
  */
 export const SECURITY_RULES = ['role_max', 'min', 'cidr_subset'] as const;
 export type SecurityRule = (typeof SECURITY_RULES)[number];
