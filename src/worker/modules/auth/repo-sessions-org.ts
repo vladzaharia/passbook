@@ -2,7 +2,8 @@ import { all, batch, stmt } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { RevokedJob } from './repo-sessions.ts';
 
-const STAFF_DEVICES = 'SELECT scanner_id FROM scanning_devices WHERE staff_user_id = ? AND org_id = ?';
+const STAFF_DEVICES =
+  'SELECT scanner_id FROM scanning_devices WHERE staff_user_id = ? AND org_id = ?';
 
 /**
  * Ends one person's access through one org in a single batch: the live tag jobs of their staff-link scanners there
@@ -40,7 +41,11 @@ export async function revokeOrgSsoSessionRows(
        WHERE user_id = ? AND amr = 'org_sso' AND scope_org_id = ? AND revoked_at IS NULL`,
       [now, ...pin],
     ),
-    stmt(db, 'UPDATE scan_staff SET auth_bump = auth_bump + 1 WHERE user_id = ? AND org_id = ?', pin),
+    stmt(
+      db,
+      'UPDATE scan_staff SET auth_bump = auth_bump + 1 WHERE user_id = ? AND org_id = ?',
+      pin,
+    ),
     stmt(
       db,
       `UPDATE scanners SET revoked_at = ?, revoked_reason = 'staff_link_ended'

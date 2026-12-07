@@ -48,7 +48,7 @@ describe('amr literal patterns', () => {
     "WHERE s.amr <> 'oidc'",
     "WHERE s.amr != 'oidc'",
     "WHERE s.amr NOT IN ('oidc')",
-    "WHERE amr NOT IN ${list}",
+    'WHERE amr NOT IN ${list}',
     "if ('oidc' <> row.amr) {}",
     "if (a.amr !== 'magic_link') {}",
     "const ok = new Set(['oidc', 'x'])",
