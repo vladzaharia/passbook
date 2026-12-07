@@ -92,7 +92,7 @@ describe('scanner asset lineage', () => {
       'different@example.test',
       "UPDATE passes SET holder_email = 'different@example.test' WHERE id = ?",
     ],
-    ['scan code', 'scanCode', null, 'UPDATE passes SET scan_code = NULL WHERE id = ?'],
+    ['scan code', 'scanCodeDigest', null, 'UPDATE passes SET scan_code = NULL WHERE id = ?'],
   ] as const)(
     'rejects a forged %s snapshot and the forbidden direct credential change',
     async (_name, field, value, sql) => {

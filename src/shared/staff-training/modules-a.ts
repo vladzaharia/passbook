@@ -79,7 +79,7 @@ export const MODULES_A: readonly TrainingModuleDef[] = [
   },
   {
     id: 'printed',
-    autoOn: { signals: ['print_design_template'], setupPresets: [] },
+    autoOn: { signals: ['print_design_template', 'prints_issued'], setupPresets: [] },
     reasons: ['print_replaced', 'print_voided', 'channel_off'],
     actions: [],
     roundStep: 'scanner.m_printed',

@@ -1,4 +1,4 @@
-# iOS scanner
+# PassBook for iOS
 
 Native iPhone/iPad shell for the shared `/scan` web application. Camera decoding remains in the web scanner; native code supplies camera permission/lifecycle handling, HID wedge input reporting, an NDEF tag-read bridge, Duo posture geometry, and an optional camera-capture customer display.
 
@@ -122,7 +122,7 @@ Install page: <https://vladzaharia.github.io/passbook/>.
 
 Tag `ios-vX.Y.Z` on main, or run **Actions, iOS AltStore** from main with the version. It archives with `CODE_SIGNING_ALLOWED=NO`, checks the archive, zips `Payload/PassBookScanner.app` and attaches the IPA to the `ios-vX.Y.Z` release. The `Apps feeds` workflow then adds it to the source.
 
-Install: open the install page on the iPhone, tap **Add source** for AltStore or SideStore, then **Free** on PassBook Scanner. AltStore or SideStore signs the IPA with your Apple ID.
+Install: open the install page on the iPhone, tap **Add source** for AltStore or SideStore, then **Free** on PassBook. AltStore or SideStore signs the IPA with your Apple ID.
 
 Free Apple ID limits:
 

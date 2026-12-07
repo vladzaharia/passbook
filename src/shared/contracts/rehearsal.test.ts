@@ -98,7 +98,7 @@ describe('practice contract', () => {
       lessonId: 'issue-a-pass',
       piece: null,
     };
-    expect(PracticeListSchema.parse({ items: [item] }).items).toHaveLength(1);
+    expect(PracticeListSchema.parse({ items: [item], startedAt: null }).items).toHaveLength(1);
     expect(
       PracticeMarkRequestSchema.safeParse({ lessonId: 'issue-a-pass', kind: 'pass', id: 'p1' })
         .success,

@@ -54,7 +54,7 @@ const DENIED = [
   '/api/v1/orgs',
   '/api/v1/scans/export',
   '/api/v1/brand',
-  '/api/v1/metrics',
+  '/api/v1/metrics/overview',
   '/api/v1/passes/bulk-runs/current',
   '/api/v1/status/incidents',
 ];

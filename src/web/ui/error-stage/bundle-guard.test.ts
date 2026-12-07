@@ -9,7 +9,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { importGraph } from '../../../../test/helpers/import-graph.ts';
+import { importEdges, importGraph } from '../../../../test/helpers/import-graph.ts';
 
 const web = resolve(import.meta.dirname, '../..');
 const stageDir = join(web, 'ui/error-stage');
@@ -25,8 +25,39 @@ function sources(dir: string): string[] {
   });
 }
 
-const reachesScenes = (file: string) =>
-  [...importGraph(file)].some((f) => f.startsWith(stageDir) || f.startsWith(assetsDir));
+const isScene = (f: string) => f.startsWith(stageDir) || f.startsWith(assetsDir);
+
+/** Every file that reaches the stage or a scene: parse each file's edges once, then walk back from the scene files. */
+const edgeCache = new Map<string, string[]>();
+const edges = (file: string) => {
+  const cached = edgeCache.get(file);
+  if (cached) return cached;
+  const found = importEdges(file);
+  edgeCache.set(file, found);
+  return found;
+};
+
+function reachingScenes(roots: string[]): Set<string> {
+  const reverse = new Map<string, string[]>();
+  const seen = new Set<string>();
+  const walk = (file: string) => {
+    if (seen.has(file)) return;
+    seen.add(file);
+    for (const next of edges(file)) {
+      reverse.set(next, [...(reverse.get(next) ?? []), file]);
+      walk(next);
+    }
+  };
+  for (const root of roots) walk(root);
+  const reaching = new Set<string>();
+  const back = (file: string) => {
+    if (reaching.has(file)) return;
+    reaching.add(file);
+    for (const from of reverse.get(file) ?? []) back(from);
+  };
+  for (const file of seen) if (isScene(file)) back(file);
+  return reaching;
+}
 
 // Operator, kiosk and customer-display code live under src/web/scan, so that tree covers them.
 // The paths are asserted so the guard cannot go blind if they move.
@@ -36,9 +67,9 @@ describe('bundle guard', () => {
   it.each(['scan', 'marketing', 'developers', 'portal'])(
     'nothing under src/web/%s reaches the stage, the rig or a scene',
     (dir) => {
-      const hits = sources(join(web, dir))
-        .filter(reachesScenes)
-        .map((f) => f.slice(web.length + 1));
+      const files = sources(join(web, dir));
+      const reaching = reachingScenes(files);
+      const hits = files.filter((f) => reaching.has(f)).map((f) => f.slice(web.length + 1));
       expect(hits).toEqual([]);
     },
   );

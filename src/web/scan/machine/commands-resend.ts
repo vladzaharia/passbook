@@ -41,6 +41,7 @@ interface RetryParts {
   deps: ScanDeps;
   state(): ScanState;
   inflight: Set<string>;
+  origins: Map<string, { identifyId: string }>;
   bodies: Map<string, { wire: Wire; draft: Draft; direction?: 'in' | 'out' }>;
   send(
     key: string,
@@ -74,6 +75,7 @@ export function createRetry(p: RetryParts) {
         // A sealed row with no way to send it is left to expire: it has no code to send.
         else if (row && !row.sealed) {
           body = { wire: row.input, draft: entry.draft };
+          if (row.origin) p.origins.set(entry.key, row.origin);
           p.bodies.set(entry.key, body);
         }
       }

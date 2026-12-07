@@ -217,6 +217,35 @@ describe('rotation with an overlap window', () => {
     );
   });
 
+  it('does not rotate a personal key that holds a money scope', async () => {
+    const { key, session } = await mint();
+    const id = f().ids.id();
+    const membership = await first<{ id: string }>(
+      h.env.DB,
+      'SELECT id FROM org_memberships WHERE org_id = ? AND revoked_at IS NULL',
+      [org.id],
+    );
+    const copy: Record<string, unknown> = {
+      ...((await row(key.id)) as object),
+      id,
+      prefix: id.slice(-8),
+      key_hash: `h${id}`,
+      kind: 'personal',
+      membership_id: membership?.id,
+      expires_at: h.clock.now() + DAY,
+      scopes: JSON.stringify(['passes:read', 'billing:write']),
+    };
+    const cols = Object.keys(copy);
+    await run(
+      h.env.DB,
+      `INSERT INTO api_keys (${cols.join(',')}) VALUES (${cols.map(() => '?').join(',')})`,
+      cols.map((c) => copy[c] as string | number | null),
+    );
+    const before = await count();
+    await expectProblem(await rotate(session.headers, id), 422, 'API_KEY_SCOPE_SERVICE_ONLY');
+    expect(await count()).toBe(before);
+  });
+
   it('does not rotate a key into another org, or another org`s key', async () => {
     const { key } = await mint();
     const foreign = await member('org_admin');

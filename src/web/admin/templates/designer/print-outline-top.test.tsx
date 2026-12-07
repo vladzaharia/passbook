@@ -19,10 +19,12 @@ const detail = { name: 'Signature', slots: [], options: [], regionFaces: {} } as
 const withRegions = { ...(detail as object), regionFaces: { details: 'back' } } as never;
 
 function Host({
+  designId = 'sig',
   onChange = vi.fn(),
   readOnly = false,
   d = detail,
 }: {
+  designId?: string | undefined;
   onChange?: () => void;
   readOnly?: boolean;
   d?: never;
@@ -36,7 +38,7 @@ function Host({
   return (
     <>
       <PrintOutlineTop
-        designId="sig"
+        designId={designId}
         detail={d}
         size="cr80"
         paper={{}}
@@ -64,6 +66,14 @@ function Host({
 }
 
 describe('print outline top', () => {
+  it('shows the PassPrint lockup once, with or without a design', () => {
+    const { unmount } = render(<Host />);
+    expect(screen.getAllByText('PassPrint')).toHaveLength(1);
+    unmount();
+    render(<Host designId={undefined} />);
+    expect(screen.getAllByText('PassPrint')).toHaveLength(1);
+  });
+
   it('shows the design with a thumbnail, its name and Change', async () => {
     const onChange = vi.fn();
     render(<Host onChange={onChange} />);

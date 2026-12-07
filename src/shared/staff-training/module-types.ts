@@ -2,6 +2,7 @@ import type {
   PracticeChapterId,
   PracticeStepId,
   TrainingModuleId,
+  TrainingRole,
 } from '../contracts/scan-practice.ts';
 import type { SCAN_SETUP_PRESET_IDS } from '../scan-setup-preset-ids.ts';
 import type { ActionKey, ReasonKey } from './rule.ts';
@@ -9,8 +10,8 @@ import type { PocketRowId } from './situations.ts';
 
 export type ScanSetupPresetId = (typeof SCAN_SETUP_PRESET_IDS)[number];
 
-/** What the setup says, as data. A module is auto-on when any listed signal holds or the session follows a listed preset. */
-export const SETUP_SIGNALS = [
+/** Signals the session's own settings and templates make true. */
+export const SESSION_SIGNALS = [
   'checkin_limited',
   'tracks_in_out',
   'event_pinned',
@@ -30,7 +31,37 @@ export const SETUP_SIGNALS = [
   'stamp_store_coupon_template',
   'pickup_template',
 ] as const;
+
+/** The org-level signals (SK26), read for the session's org and mode. Module signals turn a module on; role signals only recommend a role. */
+export const ORG_SIGNALS = [
+  'livecode_in_use',
+  'marquee_paired',
+  'lobby_paired',
+  'operator_paired',
+  'managers_set',
+  'tags_linked',
+  'guest_codes',
+  'prints_issued',
+] as const;
+
+/** What the setup says, as data. A module is auto-on when any listed signal holds or the session follows a listed preset. */
+export const SETUP_SIGNALS = [...SESSION_SIGNALS, ...ORG_SIGNALS] as const;
 export type SetupSignal = (typeof SETUP_SIGNALS)[number];
+
+/** The role a signal recommends. A role is not a module: it has no switch here. */
+export const ROLE_SIGNALS = {
+  kiosk: 'lobby_paired',
+  desk: 'operator_paired',
+  manager: 'managers_set',
+} as const satisfies Partial<Record<TrainingRole, SetupSignal>>;
+
+/** Entitlement a module needs; off for the org means plan-gated. Tiered rules (`scanning.rules`) are the server's. */
+export const MODULE_PLAN_KEY = {
+  livecode: 'passes.rolling',
+  marquee: 'scanning.display',
+  approval: 'scanning.approvals',
+  tags: 'nfc.tags',
+} as const satisfies Partial<Record<TrainingModuleId, string>>;
 
 export interface AutoOn {
   signals: readonly SetupSignal[];

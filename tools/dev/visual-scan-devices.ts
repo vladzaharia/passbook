@@ -8,7 +8,7 @@ import { type Browser, type BrowserContext, chromium } from '@playwright/test';
 import { assertLocal } from '../lib/demo-client.ts';
 import { contextFor } from './lib/auth.ts';
 import type { Shot } from './lib/capture.ts';
-import { SIZES, shotName, type Theme, type ViewportName } from './lib/routes.ts';
+import { SCALES, SIZES, shotName, type Theme, type ViewportName } from './lib/routes.ts';
 import {
   findFixtures,
   newPairingCode,
@@ -215,6 +215,7 @@ async function customerDisplay(c: Ctx, viewport: ViewportName, theme: Theme) {
   for (const status of DISPLAY_STATES) {
     const context = await c.browser.newContext({
       viewport: SIZES[viewport],
+      deviceScaleFactor: SCALES[viewport],
       colorScheme: theme,
       reducedMotion: 'reduce',
     });
@@ -239,6 +240,7 @@ async function customerDisplay(c: Ctx, viewport: ViewportName, theme: Theme) {
   }
   const context = await c.browser.newContext({
     viewport: SIZES[viewport],
+    deviceScaleFactor: SCALES[viewport],
     colorScheme: theme,
     reducedMotion: 'reduce',
   });

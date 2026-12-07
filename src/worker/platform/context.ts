@@ -2,11 +2,13 @@ import { createMiddleware } from 'hono/factory';
 import { safeBuildId, supportCode } from '../../shared/support-code.ts';
 import { scopeAppSessions } from './app-session-scope.ts';
 import type { AuthContext, AuthStores } from './auth.ts';
+import { fenceOrgSessions } from './auth-org-scope.ts';
 import { type Clock, systemClock } from './clock.ts';
 import type { AppEnv } from './env.ts';
 import { createIds, type Ids } from './ids.ts';
 import { createLogger, type Logger } from './log.ts';
 import { isTimedRoute, type RequestTiming, startTiming } from './request-timing.ts';
+import { carriesWebBuild, WEB_BUILD_HEADER, webBuildId } from './web-build.ts';
 
 export type Actor =
   | { type: 'user'; id: string }
@@ -29,6 +31,10 @@ export interface AppVariables {
   timing?: RequestTiming;
   /** Why the route gate refused a key; `request.done` carries it. */
   refusal?: Record<string, string | null>;
+  /** The route's org sign-on declaration, stamped by `register` before its guard runs (`auth-org-scope.ts`). */
+  orgSso?: 'scoped' | 'open';
+  /** An org sign-on session's fence for this request: set when the session resolves, never shared between requests. */
+  orgScope?: { orgId: string; check: { done: boolean } };
 }
 
 export interface AppBindings {
@@ -53,6 +59,18 @@ export interface ContextOptions {
 /** Share of successful requests that log `request.done`; every 4xx logs. */
 const SUCCESS_SAMPLE = 0.05;
 
+/** Keeps a background read alive past the response; without an execution context (unit tests) it simply runs. */
+function holdOpen(
+  c: { executionCtx: { waitUntil(read: Promise<unknown>): void } },
+  read: Promise<unknown>,
+): void {
+  try {
+    c.executionCtx.waitUntil(read);
+  } catch (error) {
+    if (!(error instanceof Error) || !error.message.includes('no ExecutionContext')) throw error;
+  }
+}
+
 /** Sets requestId, clock, ids, logger, nonce and auth stores on every request. */
 export function requestContext(options: ContextOptions) {
   return createMiddleware<AppBindings>(async (c, next) => {
@@ -69,7 +87,7 @@ export function requestContext(options: ContextOptions) {
       c.set('timing', timing);
     }
     const stores = typeof options.stores === 'function' ? options.stores(c.env) : options.stores;
-    c.set('stores', scopeAppSessions(c, stores));
+    c.set('stores', fenceOrgSessions(c, scopeAppSessions(c, stores)));
     const build = safeBuildId(c.env.CF_VERSION?.id);
     const base = { requestId, supportCode: supportCode(requestId), build };
     c.set('log', options.logger ? options.logger(base) : createLogger(base));
@@ -81,6 +99,19 @@ export function requestContext(options: ContextOptions) {
       // Copied: a static-asset response has immutable headers.
       c.res = new Response(c.res.body, c.res);
       c.res.headers.set('x-passbook-build', build);
+    }
+    if (carriesWebBuild(c.req.method, c.req.path, c.res)) {
+      const web = webBuildId(
+        c.env,
+        new URL(c.req.url).origin,
+        c.var.log,
+        (read) => holdOpen(c, read),
+        clock.now(),
+      );
+      if (web) {
+        c.res = new Response(c.res.body, c.res);
+        c.res.headers.set(WEB_BUILD_HEADER, web);
+      }
     }
     if (timing) {
       const { header, ...numbers } = timing.finish();

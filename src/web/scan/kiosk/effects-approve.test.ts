@@ -30,21 +30,12 @@ describe('a badge read that approves', () => {
     expect(scanSent).not.toHaveBeenCalled();
   });
 
-  it('is resent once as a plain scan when the server rejects the field', async () => {
-    const scan = vi.fn().mockRejectedValueOnce(bad()).mockResolvedValue({ screen: 'see_desk' });
+  it('is sent once on a 422 and ends the attempt', async () => {
+    const scan = vi.fn().mockRejectedValue(bad());
     const { e, events } = env({ scan });
     await runEffect(read, e);
-    expect(scan).toHaveBeenCalledTimes(2);
-    expect(scan.mock.calls[1]?.[0]).not.toHaveProperty('approves');
-    expect(events.at(-1)?.type).toBe('view');
-  });
-
-  it('keeps no refusal id after the fallback and takes the plain read as the newest scan', async () => {
-    const scan = vi.fn().mockRejectedValueOnce(bad()).mockResolvedValue({ screen: 'see_desk' });
-    const { e, events, scanSent } = env({ scan });
-    await runEffect(read, e);
-    expect(scanSent).toHaveBeenCalledWith('id-1');
-    expect(events.at(-1)).not.toHaveProperty('scanId');
+    expect(scan).toHaveBeenCalledTimes(1);
+    expect(events.at(-1)?.type).toBe('fail');
   });
 
   it('is not resent on a 400, which is not the field being unknown', async () => {
@@ -77,6 +68,20 @@ describe('a badge read that approves', () => {
     await runEffect(read, e);
     expect(scan).toHaveBeenCalledTimes(1);
     expect(events.at(-1)).toMatchObject({ type: 'fail' });
+  });
+});
+
+describe('a failed staff sign-in', () => {
+  it('reports a sign-out that also fails', async () => {
+    const signOutError = new TypeError('Failed to fetch');
+    const api = {
+      staffSignIn: vi.fn().mockRejectedValue(new TypeError('Failed to fetch')),
+      staffSignOut: vi.fn().mockRejectedValue(signOutError),
+    };
+    const { e, events } = env(api);
+    await runEffect({ t: 'staffSignIn', epoch: 1, pin: '123456' } as unknown as KioskEffect, e);
+    expect(e.report).toHaveBeenCalledWith('kiosk.staff_sign_out_failed', signOutError);
+    expect(events.at(-1)).toMatchObject({ type: 'staffFail' });
   });
 });
 

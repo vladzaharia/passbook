@@ -1,9 +1,11 @@
 import { CustomerBuddy } from '../../live/customer-buddy.tsx';
 import { Brand, Copy } from '../chrome.tsx';
 import type { LayerContent } from '../content.ts';
+import { Extras, ValueLines } from '../extras.tsx';
 import { Glyph } from '../glyphs.tsx';
 import { ValidatorBody } from '../validator.tsx';
 import { slotOf, slotWords } from '../words.ts';
+import { PartialMark } from './glyph-mark.tsx';
 import { DetailRows, IdleBody, PosterPane } from './parts.tsx';
 import './desk.css';
 import type { PresetDef } from './types.ts';
@@ -39,7 +41,9 @@ function DeskLayout({ c, live }: { c: LayerContent; live: boolean }) {
           {verdict ? (
             <div className="bdy dk-vd">
               <div className="dk-vrow">
-                <Glyph name={slot.glyph as NonNullable<typeof slot.glyph>} />
+                <PartialMark partial={c.partial && slot.kind === 'in'}>
+                  <Glyph name={slot.glyph as NonNullable<typeof slot.glyph>} />
+                </PartialMark>
                 <h1 className="hl stg" style={stg(0)}>
                   {words}
                 </h1>
@@ -56,6 +60,10 @@ function DeskLayout({ c, live }: { c: LayerContent; live: boolean }) {
                       <p className="ln stg" style={stg(2)}>
                         {line}
                       </p>
+                    ) : null}
+                    {slot.kind === 'in' && c.receipt ? <ValueLines r={c.receipt} from={3} /> : null}
+                    {slot.kind === 'in' ? (
+                      <Extras c={c} shown={line} from={c.receipt ? 6 : 3} />
                     ) : null}
                   </div>
                   {buddy}

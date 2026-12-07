@@ -17,14 +17,14 @@ const read = (f: string) =>
 afterEach(() => vi.unstubAllGlobals());
 
 describe('xl-scan tier', () => {
-  it('is 192 x 144 with a 3 px line, 256 x 192 and 3.25 px from 768', () => {
+  it('is 192 x 144 with the line at 1.25 units (2.5 px), 256 x 192 and 3.33 px from 768', () => {
     expect(DIM['xl-scan']).toEqual([192, 144]);
     const svg = render(<WalletArt size="xl-scan" seat />).container.querySelector('svg');
     expect(svg).toHaveAttribute('width', '192');
     const art = read('art.css');
-    expect(art).toContain('.wl-art[data-size="xl-scan"] { --art-w: 3; }');
+    expect(art).toContain('.wl-art[data-size="xl-scan"] { --art-h: 144px; }');
     expect(art).toMatch(
-      /@media \(min-width: 48rem\) \{ \.wl-art\[data-size="xl-scan"\] \{ width: 256px; height: 192px; --art-w: 3\.25; \} \}/,
+      /@media \(min-width: 48rem\) \{ \.wl-art\[data-size="xl-scan"\] \{ width: 256px; height: 192px; --art-h: 192px; \} \}/,
     );
   });
 

@@ -92,18 +92,40 @@ final class DeviceModeProfileTests: XCTestCase {
     }
 
     /// Every op and intent the wire contracts name, plus ones they do not. A locked profile allows exactly the list.
+    func testUnmanagedAndStaffTypesRefuseBrightness() {
+        XCTAssertFalse(DeviceModeProfile.unmanaged.allows(op: "brightness", body: [:]))
+        for type in [DeviceType.scanner, .operator] {
+            XCTAssertFalse(DeviceModeProfile.profile(for: type).allows(op: "brightness", body: [:]), "\(type)")
+        }
+    }
+
+    /// B0 only declares the op: advertising `brightness` while `restoreBrightness` is a no-op would leave a page-set level behind.
+    func testNoBrightnessFeatureWhileRestoreBrightnessIsANoOp() throws {
+        let dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("PassBookScanner")
+        var advertises = false
+        var restoreIsNoOp = false
+        for file in try FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
+        where file.pathExtension == "swift" && file.lastPathComponent != "DeviceModeProfile.swift" {
+            let source = try String(contentsOf: file, encoding: .utf8)
+            if source.contains("features") && source.contains("\"brightness\"") { advertises = true }
+            if source.contains("case .restoreBrightness: break") { restoreIsNoOp = true }
+        }
+        XCTAssertFalse(advertises && restoreIsNoOp, "brightness is advertised but restoreBrightness is a no-op")
+    }
+
     func testEveryContractOpInEveryProfile() {
         let ops = ["hello", "start", "stop", "nfcRead", "scanAck", "result", "revise", "dropped", "tagRead", "tagCancel",
                    "tagSession", "tagSessionHold", "apdu", "tagSessionEnd", "haptic", "customerBranding", "customerStatus", "signIn",
                    "openSettings", "openWindow", "download", "print", "crashReportsAck", "deviceMode", "readerDiscover",
                    "readerPair", "readerForget", "readerMode", "readerArm", "readerCardDone", "readerApdu", "tagCommand",
-                   "tagWrite", "assignDisplays", "displayPost", "lockTask", "unknownOp"]
+                   "tagWrite", "assignDisplays", "displayPost", "lockTask", "brightness", "unknownOp"]
         let allowed = Set(ContractOps.locked.map { $0.split(separator: ":").first.map(String.init) ?? $0 })
         XCTAssertTrue(Set(ContractOps.declared).isSubset(of: Set(ops)), "a contract op the table does not exercise")
         for type in DeviceType.allCases {
             let profile = DeviceModeProfile.profile(for: type)
             for op in ops {
-                let expected = profile.locks ? allowed.contains(op) : true
+                let expected = profile.locks ? allowed.contains(op) : op != "brightness"
                 let body: [String: Any] = op == "readerArm" ? ["intent": "read"] : [:]
                 XCTAssertEqual(profile.allows(op: op, body: body), expected, "\(type) \(op)")
             }
@@ -117,6 +139,7 @@ final class DeviceModeProfileTests: XCTestCase {
         }
         XCTAssertFalse(kiosk.allows(op: "scanSettle", body: [:]))
         XCTAssertEqual(DeviceModeProfile.lockedAllowedOps, Set(ContractOps.locked))
+        XCTAssertEqual(DeviceModeTeardownStep.allCases.map { "\($0)" }, ContractOps.teardown)
     }
 
     func testIntentsOnALockedProfile() {

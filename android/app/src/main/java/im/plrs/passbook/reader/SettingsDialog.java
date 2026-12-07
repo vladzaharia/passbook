@@ -41,7 +41,7 @@ public final class SettingsDialog {
         fields.addView(legal);
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(fields);
-        AlertDialog dialog = new AlertDialog.Builder(activity).setTitle("Reader settings")
+        AlertDialog dialog = new AlertDialog.Builder(activity).setCustomTitle(LockupHeader.create(activity, "Reader settings"))
             .setView(scroll).setNegativeButton("Cancel", null).setNeutralButton("Licenses", null).setPositiveButton("Save", null).create();
         dialog.setOnShowListener(ignored -> {
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(button -> showLicenses(activity));
@@ -75,7 +75,7 @@ public final class SettingsDialog {
         text.setText(notices);
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(text);
-        new AlertDialog.Builder(activity).setTitle("Licenses").setView(scroll).setPositiveButton("Close", null).show();
+        new AlertDialog.Builder(activity).setCustomTitle(LockupHeader.create(activity, "Licenses")).setView(scroll).setPositiveButton("Close", null).show();
     }
 
     private static String asset(Activity activity, String name) {

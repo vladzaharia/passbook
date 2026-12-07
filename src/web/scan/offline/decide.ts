@@ -2,6 +2,8 @@
  * The door's verdict for a read with no connection (O8), from the list alone. Pure: the controller
  * hashes the code, looks it up and queues what this returns. Nothing here knows a holder; the list has none.
  */
+import { ACCEPTED_CODE_KINDS } from '../../../shared/contracts/accepted-codes.ts';
+import type { ScanMethod } from '../../../shared/contracts/scan.ts';
 import type { OfflineMode } from '../../../shared/scan-offline.ts';
 import { localOutcome } from '../machine/outcome.ts';
 import type { Counts, ScanOutcome } from '../machine/types.ts';
@@ -18,6 +20,24 @@ export interface DecideInput {
   listAt: number | null;
   counts: Counts | null;
   now: number;
+  /** How the code was read; a kind the entry refuses is refused here too (LC2 pulls this forward from LC4). */
+  method: ScanMethod;
+}
+
+/** The kinds a read by this method could be: it cannot tell a LiveCode from a print, or basic from secure. */
+const KINDS_BY_METHOD: Record<ScanMethod, readonly string[]> = {
+  manual: ['typed'],
+  nfc: ['basic-nfc', 'secure-nfc'],
+  camera: ['print', 'live'],
+  wedge: ['print', 'live'],
+};
+
+/** True when the entry refuses a kind this read could be. A refuse value the client cannot read refuses. */
+export function refusedOffline(refuse: unknown, method: ScanMethod): boolean {
+  if (refuse === undefined) return false;
+  const known: readonly unknown[] = ACCEPTED_CODE_KINDS;
+  if (!Array.isArray(refuse) || !refuse.every((k) => known.includes(k))) return true;
+  return KINDS_BY_METHOD[method].some((k) => refuse.includes(k));
 }
 
 export interface Decision {
@@ -32,7 +52,7 @@ const CHECK_IN = { id: 'check_in', label: 'Checked in', kind: 'check_in' } as co
 const LET_IN = { id: 'check_in', label: 'Let in', kind: 'check_in' } as const;
 
 const refuse = (
-  reason: 'not_found' | 'voided' | 'removed' | 'not_listed',
+  reason: 'not_found' | 'voided' | 'removed' | 'not_listed' | 'code_not_accepted',
   i: DecideInput,
 ): Decision => ({
   outcome: localOutcome('refused', reason, i.counts, { at: i.listAt }),
@@ -59,6 +79,7 @@ export function decide(i: DecideInput): Decision {
   if (!i.entry) return refuse('not_listed', i);
   if (i.entry.status !== 'active')
     return refuse(i.entry.status === 'voided' ? 'voided' : 'removed', i);
+  if (refusedOffline(i.entry.refuse, i.method)) return refuse('code_not_accepted', i);
   if (i.entry.state === 'in')
     return {
       outcome: localOutcome('heads_up', 'already_done', i.counts, { action: CHECK_IN }),

@@ -34,6 +34,7 @@ function InputEditor({ spec, names }: { spec: InputSpec; names: string[] }) {
     <div className="dz-editor grid gap-4">
       <TextEdit
         label="Label"
+        data-tour="dz-input-label"
         value={spec.label}
         merge={`in-label:${spec.name}`}
         op={(v) => ({ op: 'input-set', name: spec.name, patch: { label: v } })}
@@ -58,6 +59,7 @@ function InputEditor({ spec, names }: { spec: InputSpec; names: string[] }) {
       {spec.type === 'choice' ? <ChoiceOptions spec={spec} /> : null}
       <SwitchRow
         label="Required"
+        data-tour="dz-input-required"
         checked={spec.required}
         onCheckedChange={(required) => set({ required })}
       />
@@ -86,6 +88,7 @@ function InputEditor({ spec, names }: { spec: InputSpec; names: string[] }) {
           />
           <TextEdit
             label="Sample"
+            data-tour="dz-input-sample"
             value={spec.sample}
             merge={`in-sample:${spec.name}`}
             error={
@@ -224,6 +227,7 @@ export function InputsSection() {
       <Button
         variant="outline"
         size="sm"
+        data-tour="dz-input-add"
         className="justify-self-start"
         iconStart={<Plus aria-hidden />}
         onClick={() => edit({ op: 'input-add', spec: newInput(specs) })}

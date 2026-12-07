@@ -140,6 +140,21 @@ describe('money flag on a tenant route', () => {
     expect(body.code).toBe('MONEY_SCOPE_REQUIRED');
   });
 
+  it('refuses a personal key even with billing:write', async () => {
+    const fake = fakeAuth(ORIGIN);
+    const { status, body } = await call(
+      auth,
+      fake.apiKey({
+        orgId: 'org-1',
+        keyKind: 'personal',
+        scopes: ['passes:read', 'billing:write'],
+      }),
+      fake,
+    );
+    expect(status).toBe(403);
+    expect(body.code).toBe('MONEY_SCOPE_REQUIRED');
+  });
+
   it('admits a key that names billing:write', async () => {
     const fake = fakeAuth(ORIGIN);
     const { status, body } = await call(

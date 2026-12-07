@@ -47,7 +47,6 @@ describe('New user wizard bodies', () => {
         email: 'new@example.com',
         groups: [],
         developer: false,
-        support: false,
         personal: false,
         platformAdmin: false,
         orgs: [{ mode: 'existing', orgId: 'o1', roles: ['pass_operator'], staff: false }],
@@ -116,7 +115,6 @@ describe('New user wizard bodies', () => {
   });
 
   it.each([
-    ['PROVISION_SUPPORT_ALONE', 422, 'Support needs developer access or an organization.'],
     [
       'PROVISION_ORG_INVITATION_ENDED',
       409,

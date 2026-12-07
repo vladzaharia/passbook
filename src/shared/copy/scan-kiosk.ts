@@ -17,7 +17,6 @@ export const KIOSK_COPY = {
     access: 'Accessibility',
   },
   pass: {
-    checking: 'Checking pass',
     greet: CUSTOMER_COPY.greet,
     in: CUSTOMER_COPY.checkedIn,
     out: CUSTOMER_COPY.checkedOut,
@@ -142,8 +141,8 @@ export const KIOSK_COPY = {
     cancel: 'Cancel',
     unpairTitle: 'Unpair this Lobby?',
     unpair: 'Unpair',
-    unsentTitle: '{count} check-ins not sent. Exit anyway?',
-    unsentTitleOne: '{count} check-in not sent. Exit anyway?',
+    unsentTitle: '{count} check-ins not sent. Exiting deletes them.',
+    unsentTitleOne: '{count} check-in not sent. Exiting deletes it.',
     unsentExit: 'Exit anyway',
     unsentKeep: 'Cancel',
     pinWrong: 'Wrong PIN. Try again.',

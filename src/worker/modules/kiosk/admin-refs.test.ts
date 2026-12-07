@@ -53,9 +53,11 @@ describe('kiosk walk-in references', () => {
     const other = (await makeOrg(fx.kit.fx)).id;
     const own = await insertTemplate(db, orgId);
     const foreign = await insertTemplate(db, other);
-    const agreement = await insertAgreement(db, orgId, 'live');
-    const wrongMode = await insertAgreement(db, orgId, 'test');
-    const foreignAgreement = await insertAgreement(db, other, 'live');
+    const agreement = await insertAgreement(db, orgId, 'live', null, 'published');
+    const wrongMode = await insertAgreement(db, orgId, 'test', null, 'published');
+    const foreignAgreement = await insertAgreement(db, other, 'live', null, 'published');
+    const draftOnly = await insertAgreement(db, orgId, 'live', null, 'draft');
+    const noVersion = await insertAgreement(db, orgId, 'live');
     const s = await session();
 
     for (const templateId of [foreign, crypto.randomUUID()]) {
@@ -63,7 +65,7 @@ describe('kiosk walk-in references', () => {
       await expectProblem(res, 422, 'KIOSK_WALK_IN_TEMPLATE');
       expect(JSON.stringify(await res.json())).toContain('walkIn.templateId');
     }
-    for (const bad of [wrongMode, foreignAgreement, crypto.randomUUID()]) {
+    for (const bad of [wrongMode, foreignAgreement, draftOnly, noVersion, crypto.randomUUID()]) {
       const res = await add(s, body(own, [agreement, bad]));
       await expectProblem(res, 422, 'KIOSK_AGREEMENT_MISSING');
       expect(JSON.stringify(await res.json())).toContain('walkIn.agreementIds.1');
@@ -103,8 +105,8 @@ describe('kiosk walk-in references', () => {
     const db = fx.kit.env.DB;
     const orgId = fx.kit.org.id;
     const tpl = await insertTemplate(db, orgId);
-    const stored = await insertAgreement(db, orgId, 'live');
-    const added = await insertAgreement(db, orgId, 'live');
+    const stored = await insertAgreement(db, orgId, 'live', null, 'published');
+    const added = await insertAgreement(db, orgId, 'live', null, 'published');
     const s = await session();
     const made = await add(s, body(tpl, [stored]));
     expect(made.status, await made.clone().text()).toBe(201);

@@ -54,6 +54,8 @@ interface CheckInStatementsInput {
   access: Omit<AccessGateWrite, 'passId' | 'scanId' | 'at'> | null;
   /** A check-in at a tracked zone: the in/out row decides, and the gate follows it. */
   occupancy: OccupancyCommit | null;
+  /** Conditions the gate write waits for besides the admission (`ActRequest.gateConds`). */
+  gateConds?: GrantCond[] | undefined;
   /** Extra rows that commit only if this scan won (an override's audit). */
   onWin?: ((g: Grant, scanId: string, won: GrantCond[]) => void) | undefined;
   variants: { ok: CheckInVariant; held: HeldVariant[]; lost: CheckInVariant };
@@ -73,7 +75,10 @@ export function addCheckInStatements(g: Grant, i: CheckInStatementsInput) {
   // At a tracked zone the in/out row decides first; the gate follows only if it moved. An exit
   // takes the action's own gate, never the visit gate: no visit, no wait (OC4).
   const moved = occ ? addOccupancy(g, occ) : null;
-  const guards = moved ? [moved.won] : [...(capacity ? [capacity] : []), ...admitted.conds];
+  const guards = [
+    ...(moved ? [moved.won] : [...(capacity ? [capacity] : []), ...admitted.conds]),
+    ...(i.gateConds ?? []),
+  ];
   if (i.access) writeAccessGate(g, { ...i.access, passId: gate.passId, scanId, at: i.at }, guards);
   else
     writeGate(

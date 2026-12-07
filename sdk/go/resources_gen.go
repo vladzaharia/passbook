@@ -1571,7 +1571,7 @@ func newPlatformUsersRolesResource(c *core) *PlatformUsersRolesResource {
 	}
 }
 
-// Set Grant or revoke a platform role (developer or support). The sync adds or removes the Polaris ID group within a minute. `POST /api/v1/users/{id}/roles`
+// Set Grant or revoke a platform role (developer or personal; support can only be revoked). The sync adds or removes the Polaris ID group within a minute. `POST /api/v1/users/{id}/roles`
 func (r *PlatformUsersRolesResource) Set(ctx context.Context, id string, body *PlatformUsersRolesSetBody, opts ...RequestOption) (*PlatformUsersRolesSetResult, error) {
 	var out PlatformUsersRolesSetResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/users/" + pathEscape(id) + "/roles", body: body}, &out, opts); err != nil {
@@ -1761,7 +1761,7 @@ func (r *BrandResource) Retrieve(ctx context.Context, opts ...RequestOption) (*B
 	return &out, nil
 }
 
-// Update Set the accent color and mark level `PATCH /api/v1/brand`
+// Update Set the accent color, pass code digit color and mark level `PATCH /api/v1/brand`
 func (r *BrandResource) Update(ctx context.Context, body *BrandUpdateBody, opts ...RequestOption) (*BrandUpdateResult, error) {
 	var out BrandUpdateResult
 	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/brand", body: body}, &out, opts); err != nil {
@@ -5417,9 +5417,9 @@ func newTerminalResource(c *core) *TerminalResource {
 }
 
 // Act Scan and act `POST /api/v1/scan/actions`
-func (r *TerminalResource) Act(ctx context.Context, body *TerminalActBody, opts ...RequestOption) (*TerminalActResult, error) {
+func (r *TerminalResource) Act(ctx context.Context, body *TerminalActBody, query *TerminalActQuery, opts ...RequestOption) (*TerminalActResult, error) {
 	var out TerminalActResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scan/actions", body: body}, &out, opts); err != nil {
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scan/actions", query: queryValues(query), body: body}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil

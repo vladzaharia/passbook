@@ -1,7 +1,6 @@
 /** The operator record's states for the visual gallery: a verdict, a hold, a family, a photo slot, a read-only card. */
 import type { Json } from '../../shared/contracts/common.ts';
 import type { ScanDisplay } from '../../shared/contracts/scan-display.ts';
-import type { ScanSession } from '../../shared/contracts/scan-session.ts';
 import {
   fixtureCard,
   fixtureDisplay,
@@ -13,7 +12,15 @@ import type { Loop, ScanOutcome, ScanState } from './machine/types.ts';
 import { SCAN_TIMING } from './timing.ts';
 import { VISUAL_PASS_JSON } from './visual-pass-fixtures.test-support.ts';
 
-export const RECORD_CASES = ['ok', 'manager', 'family', 'photo', 'viewonly'] as const;
+export const RECORD_CASES = [
+  'ok',
+  'manager',
+  'family',
+  'photo',
+  'viewonly',
+  'code',
+  'badge',
+] as const;
 
 /** One clock for the gallery: the lists, the record and the machine all read it. */
 export const GALLERY_NOW = Date.now();
@@ -149,7 +156,7 @@ function leo(screen: ScanDisplay['screen']): ScanDisplay {
 }
 
 function denied(
-  reason: 'guest_visits_used' | 'needs_approval',
+  reason: 'guest_visits_used' | 'needs_approval' | 'code_not_accepted',
   visits: { used: number; limit: number },
   over: Partial<ScanOutcome> = {},
 ): ScanOutcome {
@@ -209,6 +216,10 @@ export function recordState(scenario: string): ScanState | null {
           { action: checkIn, approvals: true, overridable: true },
         ),
       );
+    case 'code':
+      return verdict(denied('code_not_accepted', { used: 0, limit: 1 }, { code: 'live' }));
+    case 'badge':
+      return recordState('ok');
     case 'family':
       return verdict(
         fixtureOutcome('ok', null, {
@@ -255,19 +266,6 @@ export function recordState(scenario: string): ScanState | null {
     default:
       return null;
   }
-}
-
-/** The staff role and photo rights each state needs: everything is Desk, a manager's PIN aside. */
-export function recordSession(base: ScanSession, _scenario: string): ScanSession {
-  const scanner = base.scanner;
-  if (!scanner) return base;
-  const settings = { ...scanner.settings, staffSignIn: true };
-  return {
-    ...base,
-    staff: { id: ID, name: 'Theo B.', role: 'desk' },
-    staffList: [{ id: '01900000-0000-7000-8000-0000000000b2', name: 'Ana R.', role: 'manager' }],
-    scanner: { ...scanner, settings },
-  } as ScanSession;
 }
 
 /** The search case's person: a pack holder with a visit left. */

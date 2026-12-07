@@ -2,6 +2,7 @@ import type { NfcReaderStatus } from './contracts/nfc-reader.ts';
 import type { CustomerDisplaySettings } from './contracts/scan-customer-display.ts';
 import type { ReportedHardware } from './contracts/scan-hardware.ts';
 import { SCREEN_WAYS, type ScreenWay } from './contracts/scan-screen.ts';
+import { BRIGHTNESS_DEFAULTS, type BrightnessSettings } from './contracts/screen-brightness.ts';
 
 /**
  * What a screen may say about how a guest presents a pass, from facts about the device. Pure: the
@@ -70,7 +71,10 @@ export function kioskWaysOf(facts: KioskWayFacts, readerInUse: boolean): ScreenW
 /** What an absent field means: every setting a screen reads, resolved for a preset. */
 export type CustomerDisplayDefaults = Required<
   Pick<CustomerDisplaySettings, 'preset' | 'readerEdge' | 'dwell' | 'modules'>
-> & { verdict: { style: 'v1' } };
+> & {
+  verdict: { style: 'v1' };
+  brightness: Required<BrightnessSettings>;
+};
 
 export function customerDisplayDefaults(
   preset: NonNullable<CustomerDisplaySettings['preset']> = 'auto',
@@ -84,5 +88,6 @@ export function customerDisplayDefaults(
       { kind: 'howto', on: true, position: 'auto', motion: 'full' },
     ],
     verdict: { style: 'v1' },
+    brightness: { ...BRIGHTNESS_DEFAULTS, sleep: [] },
   };
 }

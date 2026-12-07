@@ -1062,6 +1062,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -1465,6 +1466,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -1889,6 +1891,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -2292,6 +2295,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -2697,6 +2701,7 @@
                 "key": "tier",
                 "source": "device"
               },
+              "marqueePreset": "validator",
               "draftFailures": 1,
               "surfaces": ["phone"],
               "preferred": "phone"
@@ -4504,6 +4509,7 @@
             "key": "tier",
             "source": "device"
           },
+          "marqueePreset": "validator",
           "draftFailures": 1,
           "surfaces": ["phone"],
           "preferred": "phone"
@@ -5456,6 +5462,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -5916,6 +5923,7 @@
         "model": "any",
         "connection": "auto"
       },
+      "sound": false,
       "readerEpoch": 8
     }
   },
@@ -6512,6 +6520,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -6919,6 +6928,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -7325,6 +7335,7 @@
               "key": "tier",
               "source": "device"
             },
+            "marqueePreset": "validator",
             "draftFailures": 1,
             "surfaces": ["phone"],
             "preferred": "phone"
@@ -8203,6 +8214,7 @@
     }
   },
   "scan.postScanNotesSync": {
+    "description": "Sends up to 50 notes queued offline, oldest first. The call answers 200 with one result per item, in order: `saved`, `dropped` or `limited`. A dropped item carries `code`: `NOTE_TARGET` (the code names no pass here, or is a static code on a rolling pass), `NOTE_HOLDER_CHANGED` (the pass changed holder after `clientTs`), `PASS_NOT_FOUND`, `NOTE_CAP` or `NOTE_DEVICE_CAP`. These are per-item results, not HTTP errors. On `limited`, resend only those items after `retryAfterMs`.",
     "request": {
       "items": [
         {

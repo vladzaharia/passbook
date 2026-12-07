@@ -13,6 +13,7 @@ export function SectionHead({
   meta,
   toggle,
   children,
+  'data-tour': tour,
 }: {
   icon: LucideIcon;
   title: string;
@@ -23,10 +24,12 @@ export function SectionHead({
   toggle?: { checked: boolean; onChange: (on: boolean) => void; label: string };
   /** Collapses when the toggle is off. */
   children?: ReactNode;
+  /** The lesson target id (`data-tour`). */
+  'data-tour'?: string;
 }) {
   const open = toggle ? toggle.checked : true;
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-2">
+    <section aria-labelledby={id} data-tour={tour} className="flex flex-col gap-2">
       <div className="flex min-h-9 items-center justify-between gap-3">
         <h4
           id={id}
