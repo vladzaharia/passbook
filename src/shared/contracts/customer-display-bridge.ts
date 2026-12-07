@@ -6,7 +6,7 @@ import {
   ScanCustomerViewSchema,
 } from './scan-customer.ts';
 import { CustomerDisplaySettingsReadSchema } from './scan-customer-display.ts';
-import { ScreenInfoReadObjectSchema, ScreenInfoReadSchema } from './scan-screen.ts';
+import { ScreenInfoReadSchema } from './scan-screen.ts';
 
 /**
  * The message the native shell passes to the customer-display page (`window.PassBookCustomerDisplay`).
@@ -78,8 +78,7 @@ export function parseDisplayMessage(raw: string) {
  * What a page that said `level` in its hello (absent: 1) is sent for one raw message, or `null` when
  * the message is dropped (`parseDisplayMessage` fails). From level 2 the message is unchanged. Below,
  * `level` goes and `view` is downgraded (`downgradeCustomerView`); a `view` that fails the strict
- * `ScanCustomerViewSchema` is removed, never passed on. `screenInfo` is removed when unreadable and
- * otherwise loses `liveCodeMark` and its `marks`. Other keys, known or not, stay.
+ * `ScanCustomerViewSchema` is removed, never passed on. Other keys, known or not, stay.
  */
 export function downgradeDisplayMessage(
   raw: string,
@@ -88,16 +87,8 @@ export function downgradeDisplayMessage(
   if (!parseDisplayMessage(raw).success) return null;
   const message = JSON.parse(raw) as Record<string, unknown>;
   if ((level ?? 1) >= CUSTOMER_VIEW_LEVEL) return message;
-  const { level: _level, view, screenInfo, ...kept } = message;
-  const rest: Record<string, unknown> = kept;
-  // screenInfo stands on its own: unreadable it is removed, readable it loses what only level 2 reads
-  // (`liveCodeMark`, and the `marks` that go with a view's `mark`). The raw object, not the parse output.
-  if (screenInfo !== undefined && ScreenInfoReadObjectSchema.safeParse(screenInfo).success) {
-    const { liveCodeMark: _liveCodeMark, ...info } = screenInfo as Record<string, unknown>;
-    rest.screenInfo = { ...info, marks: [] };
-  }
-  if (view === undefined) return rest;
-  if (view === null) return { ...rest, view: null };
+  const { level: _level, view, ...rest } = message;
+  if (view === undefined || view === null) return view === null ? { ...rest, view: null } : rest;
   const parsed = ScanCustomerViewSchema.safeParse(view);
   if (!parsed.success) return rest;
   // The raw view, not the parse output: the schema trims and normalizes text, the shell must not.
