@@ -90,4 +90,18 @@ export const resolveTyped = (h: Headers, code: string) => (ec: ExecutionContext)
     ec,
   );
 
+/** A code typed by hand into the check-in. */
+export const checkInTyped = (h: Headers, code: string) => (ec: ExecutionContext) =>
+  kit.post(
+    h,
+    '/actions',
+    {
+      idempotencyKey: key(),
+      input: { code, method: 'manual' },
+      clientTs: kit.clock.now(),
+      actionId: 'auto',
+    },
+    ec,
+  );
+
 export { kit };

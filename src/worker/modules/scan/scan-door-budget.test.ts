@@ -9,6 +9,7 @@ import { seedRolling } from './rolling-test-fixtures.ts';
 import {
   checkIn,
   checkInById,
+  checkInTyped,
   kit,
   lookup,
   type Measure,
@@ -56,6 +57,8 @@ const CEILING = {
   'session typed quad hit': { trips: 5, stmts: 22 },
   'session typed rolling quad miss': { trips: 6, stmts: 30 },
   'session typed rolling quad hit': { trips: 6, stmts: 23 },
+  'session typed quad check-in miss': { trips: 3, stmts: 53 },
+  'session typed quad check-in hit': { trips: 2, stmts: 45 },
 } satisfies Record<string, Ceiling>;
 
 const seen = new Map<string, Measure>();
@@ -177,6 +180,29 @@ describe('scan door budget', () => {
     // The rows above run in order, so these are the check-ins they measured: two cold, two warm and the two after a lookup.
     expect(specStats.miss).toBe(0);
     expect(specStats.hit).toBe(6);
+  });
+
+  it('keeps a typed QuadCode check-in within its trips and statements', async () => {
+    const typed = async () => {
+      const pass = await kit.scanPass(f.templateId);
+      const text = await quadCodeOfPass(kit.ctx, {
+        id: pass.id,
+        orgId: kit.org.id,
+        mode: 'live',
+        scanCodeDigest: await scanCodeDigest(await kit.codeOf(pass.id)),
+      });
+      if (!text) throw new Error('no quad');
+      return text;
+    };
+    resetGuardCache();
+    within(
+      'session typed quad check-in miss',
+      await measure(checkInTyped(f.sessionHeaders, await typed())),
+    );
+    within(
+      'session typed quad check-in hit',
+      await measure(checkInTyped(f.sessionHeaders, await typed())),
+    );
   });
 
   it('polls the session in the same trips with and without an open scanner notice', async () => {
