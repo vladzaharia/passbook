@@ -16,3 +16,19 @@ export async function assertRequestPending(
 }
 
 export { requestBlocked, requestStatus } from './repo-links.ts';
+
+/** True when the request guard is what stopped a batch; a failed check never hides the original error. */
+export async function guardFailed(
+  ctx: ServiceContext,
+  id: string,
+  email: string,
+): Promise<boolean> {
+  try {
+    return await requestBlocked(ctx.env.DB, id, ctx.clock.now(), { email: normalizeEmail(email) });
+  } catch {
+    ctx.log.warn('access_request.guard_check_failed', {
+      code: 'ACCESS_REQUEST_GUARD_CHECK_FAILED',
+    });
+    return false;
+  }
+}

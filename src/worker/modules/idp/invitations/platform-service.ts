@@ -19,6 +19,7 @@ import type { ServiceContext } from '../../../platform/service-context.ts';
 import { notPending } from '../../access-requests/errors.ts';
 import {
   assertRequestPending,
+  guardFailed,
   markInvitedStmts,
   requestBlocked,
   requestStatus,
@@ -64,20 +65,6 @@ const pending = () =>
     'This address already has a pending invitation. Revoke it to send a new one.',
     'PLATFORM_INVITE_PENDING',
   );
-
-/** True when the request guard is what stopped the batch; a failed check never hides the original error. */
-async function guardFailed(ctx: ServiceContext, input: Issued, now: number): Promise<boolean> {
-  try {
-    return await requestBlocked(ctx.env.DB, input.accessRequestId as string, now, {
-      email: normalizeEmail(input.email),
-    });
-  } catch {
-    ctx.log.warn('platform_invitation.guard_check_failed', {
-      code: 'PROVISION_GUARD_CHECK_FAILED',
-    });
-    return false;
-  }
-}
 
 /** Writes the rows and mails the link; a failed mail revokes both rows. The link comes back once. */
 async function issue(
@@ -175,7 +162,11 @@ async function issue(
   } catch (error) {
     await undoAll();
     if (await secondOpen(db, input.email, now, error)) throw pending();
-    if (input.accessRequestId && isGuardAbort(error) && (await guardFailed(ctx, input, now)))
+    if (
+      input.accessRequestId &&
+      isGuardAbort(error) &&
+      (await guardFailed(ctx, input.accessRequestId, input.email))
+    )
       throw notPending();
     throw error;
   }
