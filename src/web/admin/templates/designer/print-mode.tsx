@@ -10,6 +10,7 @@ import { BlockOpError, regionView } from '@/shared/designer-ops/apply-paper-bloc
 import type { PaperBlockOp } from '@/shared/designer-ops/schema-paper-blocks.ts';
 import { detailError } from '../../../ui/detail-error.tsx';
 import { Callout, toast } from '../../../ui/index.ts';
+import { StateView } from '../../../ui/state-view.tsx';
 import { useDesigner } from './context.tsx';
 import { DesignerLayout } from './layout.tsx';
 import { useOrgBrand } from './org-brand.ts';
@@ -192,6 +193,7 @@ export function PrintMode({
       templateId={templateId}
       readOnly={readOnly}
       wideStage
+      empty={!designId}
       structure={
         bare ? (
           <div className="grid gap-3">
@@ -250,7 +252,9 @@ export function PrintMode({
               setTick((t) => t + 1);
             }}
           />
-        ) : null
+        ) : (
+          <StateView size="inline" art="stub" title={COPY.pickDesign} />
+        )
       }
       issues={
         <div className="grid gap-3">
