@@ -122,7 +122,7 @@ describe('scanner member photos', () => {
   it('logs a code when the stored screen trims at the photo policy', async () => {
     const odd = await kit.scanTemplate('Odd photo role', {
       actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in' }],
-      display: { v: 1, photo: { minRole: 'wizard' }, header: {} },
+      display: { v: 1, photo: { minRole: 'wizard' as never }, header: {} },
     });
     const pass = await kit.scanPass(odd);
     await putMemberPhoto(

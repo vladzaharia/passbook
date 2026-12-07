@@ -5,7 +5,9 @@ import type { Found } from './resolve.ts';
 import { readDisplay, UNREADABLE_DISPLAY } from './resolve-display.ts';
 
 const field = { id: 'f', type: 'field', label: 'Plan', value: 'x' };
-const ctxOf = () => ({ log: { warn: vi.fn(), info: vi.fn(), error: vi.fn(), debug: vi.fn() } });
+const ctxOf = () => ({
+  log: { warn: vi.fn(), info: vi.fn(), error: vi.fn(), debug: vi.fn(), child: vi.fn() },
+});
 
 describe('readDisplay', () => {
   it('an unknown top-level key reads closed and logs', () => {
