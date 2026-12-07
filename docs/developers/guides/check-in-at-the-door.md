@@ -61,9 +61,9 @@ See the [terminal reference](/developers/reference/terminal).
 
 `POST /scan/sign-out` with a pass id marks the person out of every tracked place and collects a lent tag (`tag`: `returned`, or `not_returned` to report it lost). Send `read` instead of `passId` to tap the lent tag. The same `idempotencyKey` repeats the first answer. A terminal that is in no scanning session, or whose session has no zones, marks nobody out: the answer counts those places in `stillInside`.
 
-## Show a live code
+## Show a LiveCode
 
-A rolling pass refuses a static code: the door answers [403 BADGE_NOT_ACCEPTED](/developers/errors/BADGE_NOT_ACCEPTED) with reason `rolling_static`. The holder shows the live code instead (LiveCode). The code is an SVG with `refreshInMs` and `validForMs`; fetch a new one after `refreshInMs`.
+A LiveCode pass refuses its static code: the scan outcome is `refused` with reason `rolling_static`. The holder shows a LiveCode instead. The code is an SVG with `refreshInMs` and `validForMs`; fetch a new one after `refreshInMs`.
 
 - **Holder, signed in:** `GET /api/v1/me/passes/{id}/code`.
 - **Holder, pass link:** `GET /p/{token}/code`.

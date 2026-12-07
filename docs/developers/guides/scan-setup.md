@@ -89,7 +89,7 @@ A step-up lapses after 15 minutes with no user action on the device. The device 
 
 | Code | Cause | Fix |
 | --- | --- | --- |
-| [403 BADGE_NOT_ACCEPTED](/developers/errors/BADGE_NOT_ACCEPTED) | The read is not an active badge. A rolling badge read as a static code reports reason `rolling_static`. | Read the live code. |
+| [403 BADGE_NOT_ACCEPTED](/developers/errors/BADGE_NOT_ACCEPTED) | The read is not an active badge. A LiveCode badge read as a static code reports reason `rolling_static`. | Read the LiveCode. |
 | [409 BADGE_CODE_USED](/developers/errors/BADGE_CODE_USED) | The rolling step was already read. | Wait for the next code; `retryAfterMs` says when. |
 | [403 STEP_UP_REQUIRED](/developers/errors/STEP_UP_REQUIRED) | The decision needs a fresh step-up. | Raise the sign-in, then retry. |
 | [429 PIN_LOCKED](/developers/errors/PIN_LOCKED) | Too many PIN misses for this person and device. | Wait for the lockout to end. |
