@@ -79,6 +79,15 @@ describe('GET /scan/kiosk/config', () => {
     expect(res.headers.get('cache-control')).toBe('no-store');
   });
 
+  it('carries the Sound setting, off by default', async () => {
+    const off = await pairKiosk(kit, templateId);
+    const on = await pairKiosk(kit, templateId, { sound: true });
+    const get = async (h: Record<string, string>) =>
+      KioskConfigSchema.parse(await (await send('GET', '/kiosk/config', h)).json());
+    expect((await get(off.headers)).sound).toBe(false);
+    expect((await get(on.headers)).sound).toBe(true);
+  });
+
   it('helpConnected follows scanning.approvals, and Test mode waives it', async () => {
     const live = await pairKiosk(kit, templateId);
     await setLimit(kit.env.DB, kit.org.id, 'scanning.approvals', 0);

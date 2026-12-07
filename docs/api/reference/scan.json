@@ -5916,6 +5916,7 @@
         "model": "any",
         "connection": "auto"
       },
+      "sound": false,
       "readerEpoch": 8
     }
   },

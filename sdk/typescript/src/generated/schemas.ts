@@ -22300,6 +22300,7 @@ export type ScanningSessionsDevicesBulkSetTypeParams = {
     signatureRetentionDays: number | null;
     presetId: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
     nfcReader?: NfcReaderSettings;
+    sound?: boolean;
   };
   dryRun?: boolean;
 };
@@ -22645,6 +22646,7 @@ export type ScanningSessionsDevicesCreateParams = {
     signatureRetentionDays: number | null;
     presetId: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
     nfcReader?: NfcReaderSettings;
+    sound?: boolean;
   };
 };
 
@@ -22763,6 +22765,7 @@ export type ScanningSessionsDevicesSetTypeParams = {
     signatureRetentionDays: number | null;
     presetId: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
     nfcReader?: NfcReaderSettings;
+    sound?: boolean;
   };
   revision: number;
   dryRun?: boolean;
@@ -23100,6 +23103,7 @@ export type ScanningSessionsDevicesUpdateParams = {
     signatureRetentionDays?: number | null;
     presetId?: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
     nfcReader?: NfcReaderSettings;
+    sound?: boolean;
   };
 };
 
@@ -23259,6 +23263,7 @@ export type ScanningSessionsKioskPresetsResponse = {
       };
       signatureRetentionDays: number | null;
       nfcReader?: NfcReaderSettings;
+      sound?: boolean;
       walkIn: {
         fields: Array<{
           key: "firstName" | "lastName" | "email" | "phone" | "company" | "visiting" | "news";
