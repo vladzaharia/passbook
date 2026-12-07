@@ -30,3 +30,10 @@ export function activeFlags(found: Found, actor?: ScanActor): { label: string; s
   }
   return flags;
 }
+
+/** The labels of the stop flags on the pass, as the staff member saw them when they confirmed. */
+export function stopLabels(found: Found, actor: ScanActor): string[] {
+  return activeFlags(found, actor)
+    .filter((flag) => flag.stop)
+    .map((flag) => flag.label);
+}

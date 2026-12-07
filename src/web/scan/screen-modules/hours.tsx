@@ -18,7 +18,7 @@ export interface HoursProps {
 const LINE: Record<HoursKind, string> = {
   openUntil: CUSTOMER_COPY.openUntil,
   opensAt: CUSTOMER_COPY.opensAt,
-  goodUntil: CUSTOMER_COPY.goodUntil,
+  goodUntil: CUSTOMER_COPY.goodUntilTime,
   doorsAt: CUSTOMER_COPY.doorsAt,
 };
 
