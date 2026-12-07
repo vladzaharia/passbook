@@ -53,7 +53,11 @@ export interface CustomerLook {
  */
 export function customerLook(
   settings: CustomerDisplaySettings | undefined,
-  /** The session's `verdict.words` (bare strings); the device's own slots win over them. */
+  /**
+   * The session's `verdict.words` (bare strings); the device's own slots win over them.
+   * Once M2 lands the server resolves Org, Session and Device into the display it sends the screen,
+   * so session words arrive already resolved and callers need not pass this.
+   */
   sessionWords?: unknown,
 ): CustomerLook {
   if (!settings) {
