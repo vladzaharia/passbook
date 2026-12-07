@@ -26,8 +26,7 @@ const WRITE = {
   platform: 'platform:users',
   // The personal role entitles a non-admin to an org: a person grants it, never a key (personal-group design).
   key: {
-    unless: (_c: unknown, body: Record<string, unknown> | null) =>
-      body?.role !== 'developer',
+    unless: (_c: unknown, body: Record<string, unknown> | null) => body?.role !== 'developer',
   },
   signIn: 'oidc',
   stepUp: { maxAgeSec: STEP_UP_SECONDS },
