@@ -55,7 +55,7 @@ const offline: GroupSpec = {
   section: 'input',
   paths: ['offline'],
   levels: SESSION,
-  presetable: true,
+  presetable: false,
   schema: z.boolean(),
 };
 const whenOffline: GroupSpec = {
@@ -63,7 +63,7 @@ const whenOffline: GroupSpec = {
   section: 'input',
   paths: ['whenOffline'],
   levels: SESSION,
-  presetable: true,
+  presetable: false,
   schema: z.enum(['stop', 'decide', 'list']),
 };
 const noteSuggestions: GroupSpec = {

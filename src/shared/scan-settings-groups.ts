@@ -12,7 +12,7 @@ import { INPUT_GROUPS } from './scan-settings-groups-input.ts';
  * the leaf of each path. Staff is a ceiling the server applies (role, identify, camera default),
  * never a group; the guest screen block (`display.customer`) belongs to the Marquee kind; scenes
  * are never on a staff kind. Accepted codes keep their own server merge (D4) and are never
- * presetable.
+ * presetable. Levels list only where a value is stored today.
  */
 const SESSION = ['session'] as const;
 const SESSION_DEVICE = ['session', 'device'] as const;
@@ -45,7 +45,7 @@ const hardLimit: GroupSpec = {
   section: 'timing',
   paths: ['hardLimit'],
   levels: SESSION,
-  presetable: true,
+  presetable: false,
   schema: z.boolean(),
 };
 const dailyAmount: GroupSpec = {
@@ -69,10 +69,12 @@ const sound: GroupSpec = {
   key: 'sound',
   section: 'screen',
   paths: ['sound'],
-  levels: ['org', 'session', 'device'],
+  levels: SESSION,
   presetable: true,
   schema: z.boolean(),
 };
+/** No stored field yet (`screen.buddy` is stripped on write): no level until V1 adds one. */
+const buddy: GroupSpec = { ...BUDDY_GROUP, levels: [] };
 const appearance: GroupSpec = {
   key: 'appearance',
   section: 'screen',
@@ -94,7 +96,7 @@ const resultFrame: GroupSpec = {
   section: 'screen',
   paths: ['resultFrame'],
   pathsAt: { org: ['scan.resultFrame'] },
-  levels: ['org', 'session', 'device'],
+  levels: ['org', 'session'],
   presetable: true,
   nullMeans: 'followOrg',
   schema: z.boolean().nullable(),
@@ -129,7 +131,7 @@ const STAFF_GROUPS: readonly GroupSpec[] = [
   dailyAmount,
   undoWindow,
   sound,
-  BUDDY_GROUP,
+  buddy,
   appearance,
   monitorAudience,
   resultFrame,

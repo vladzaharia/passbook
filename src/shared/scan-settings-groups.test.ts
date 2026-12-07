@@ -1,16 +1,20 @@
 import { describe, expect, it } from 'vitest';
+import { CheckInPolicySchema } from './contracts/check-in.ts';
 import { SCREEN_SECTIONS } from './contracts/scan-settings-base.ts';
 import { ScreenPresetListSchema } from './contracts/scan-settings-presets.ts';
 import { checkPresetReplaces, overlappingPaths } from './contracts/scan-settings-spec.ts';
+import { ScanningSessionSettingsWriteSchema } from './contracts/scanning-sessions.ts';
 import {
   arrangementPresets,
   devicePresets,
+  groupOfSetting,
   presetReplaces,
   staffPresetList,
 } from './scan-device-presets.ts';
 import { type StaffScreenKind, scanSettingsGroups } from './scan-settings-groups.ts';
 import { PRESET_SPECS } from './scan-setup-presets.ts';
 
+const CHECK_IN_LEAVES = Object.keys(CheckInPolicySchema.shape);
 const KINDS: StaffScreenKind[] = ['scanner', 'operator'];
 
 describe.each(KINDS)('%s groups', (kind) => {
@@ -41,7 +45,7 @@ describe.each(KINDS)('%s groups', (kind) => {
 
   it('every device preset and arrangement fills presetable groups only', () => {
     for (const p of [...devicePresets(kind), ...arrangementPresets(kind)])
-      expect(checkPresetReplaces(groups, p)).toEqual([]);
+      expect(checkPresetReplaces(groups, p, 'device')).toEqual([]);
   });
 
   it('galleries parse', () => {
@@ -52,26 +56,39 @@ describe.each(KINDS)('%s groups', (kind) => {
     }
   });
 
-  it('accepts stored values', () => {
-    const value: Record<string, unknown> = {
-      flow: 'choose',
-      reader: 'barcode',
-      direction: 'both',
-      showPhoto: true,
-    };
-    for (const [key, v] of Object.entries(value)) {
-      const g = byKey.get(key);
-      if (g?.schema) expect(g.schema.safeParse(v).success, key).toBe(true);
-    }
+  it('keeps offline, hard limit and session-only groups out of every device preset', () => {
+    for (const p of devicePresets(kind))
+      for (const key of ['offline', 'whenOffline', 'hardLimit', 'admission', 'acceptedCodes'])
+        expect(p.replaces).not.toContain(key);
   });
 });
 
 describe('presetReplaces', () => {
-  it('derives groups from the spec and skips customer', () => {
+  it('derives only groups stored at the level, once each', () => {
     for (const spec of Object.values(PRESET_SPECS)) {
-      const keys = presetReplaces(spec);
-      expect(keys).not.toContain('customer');
+      const keys = presetReplaces(spec, 'device');
       expect(new Set(keys).size).toBe(keys.length);
+      expect(keys).not.toContain('customer');
+    }
+    expect(presetReplaces(PRESET_SPECS.counter, 'session')).toContain('admission');
+    expect(presetReplaces(PRESET_SPECS.capacity, 'session')).toContain('hardLimit');
+  });
+
+  it('fails closed on a setting no group owns', () => {
+    expect(() => groupOfSetting('nonsense')).toThrow();
+    expect(() =>
+      presetReplaces(
+        { ...PRESET_SPECS.counter, more: { checkIn: { nonsense: 1 } } } as never,
+        'session',
+      ),
+    ).toThrow();
+  });
+
+  it('maps every session setting key to a group, or the guest block', () => {
+    for (const key of Object.keys(ScanningSessionSettingsWriteSchema.partial().shape)) {
+      if (key === 'customer') continue;
+      const leaves = key === 'checkIn' ? CHECK_IN_LEAVES.map((l) => `checkIn.${l}`) : [key];
+      for (const path of leaves) expect(groupOfSetting(path), path).toBeTruthy();
     }
   });
 });
