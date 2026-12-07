@@ -88,7 +88,7 @@ export function BadgeIn({
       onBack={purpose === 'approve' ? undefined : onCancel}
       backLabel={backLabel}
     >
-      <div className="ssheet-pad badge-in">
+      <div className="ssheet-pad badge-in" data-locked={locked ? '' : undefined}>
         {badgeOn ? (
           <p className="badge-in-row" data-testid={`${testId}-badge`}>
             <IdCard aria-hidden />

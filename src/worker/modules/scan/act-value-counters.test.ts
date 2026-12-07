@@ -60,8 +60,8 @@ async function scanner(
 ) {
   const pass = await stampCard(kit, release, left);
   const s = await kit.scanner({ templateIds: [id], settings: { roleWithoutSignIn: 'desk' } });
-  return (actionId: string) =>
-    act(s.headers, { code: pass.scanCode ?? '', method: 'camera' }, { actionId });
+  const code = await kit.codeOf(pass.id);
+  return (actionId: string) => act(s.headers, { code, method: 'camera' }, { actionId });
 }
 
 describe('counter refusals at the scanner', () => {

@@ -169,14 +169,15 @@ export function declareMoney<T extends object>(guard: T, decl: { conditional: bo
 /** The scope a key needs on a tenant `money` route. In no role preset: named on a key at mint. */
 const MONEY_TENANT_SCOPE = 'billing:write';
 
-/** Refuses a tenant key without `billing:write` on a money call (audited as MISSING_SCOPE). */
+/** Refuses a personal key, or a tenant key without `billing:write`, on a money call (audited as MISSING_SCOPE). */
 export async function assertTenantMoney(
   c: Context<AppBindings>,
   auth: RouteAuth,
   key: ApiKeyAuth,
 ): Promise<void> {
   const money = 'money' in auth ? auth.money : undefined;
-  if (!(await isMoneyCall(c, money)) || key.scopes.includes(MONEY_TENANT_SCOPE)) return;
+  if (!(await isMoneyCall(c, money))) return;
+  if (key.keyKind !== 'personal' && key.scopes.includes(MONEY_TENANT_SCOPE)) return;
   reportDenied(c, 'MISSING_SCOPE', key);
   noteKeyRefused(c, { code: 'MISSING_SCOPE', keyId: key.keyId, scope: MONEY_TENANT_SCOPE });
   throw new MoneyScopeRequiredError(MONEY_TENANT_SCOPE);

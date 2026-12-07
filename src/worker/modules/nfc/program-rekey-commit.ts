@@ -6,11 +6,18 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import { sealTagKey } from './keyset-seal.ts';
 import { nfcChecks, programAudit, scopeOf } from './program-hold.ts';
+import { rekeyRecord } from './program-keying-commit.ts';
 import { sealAdmin } from './program-seal.ts';
 import { type ProgramAuthority, type ProgramRow, programGrant } from './repo-programs.ts';
 import { moveProgram } from './repo-programs-write.ts';
 
-const TABLES = ['nfc_tag_programs', 'nfc_tag_sun', 'nfc_tag_admin_keys', 'nfc_tag_jobs'];
+const TABLES = [
+  'nfc_tag_programs',
+  'nfc_tag_sun',
+  'nfc_tag_admin_keys',
+  'nfc_tag_jobs',
+  'nfc_tag_keying',
+];
 
 /**
  * The end of a rekey, after every response and the read-back verified under the new keys: the tag's K2 and its
@@ -96,6 +103,7 @@ export async function commitRekey(
     errorCode: null,
     refusal: null,
   });
+  await rekeyRecord(ctx, g, a, row, tagId, now);
   // A rekey job has the one item: the program's end settles it in the same batch.
   if (a.jobId)
     g.update('nfc_tag_jobs', {

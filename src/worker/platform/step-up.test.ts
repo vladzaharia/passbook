@@ -386,6 +386,8 @@ describe('step-up route inventory', () => {
         "POST /api/v1/data-requests",
         "POST /api/v1/data-requests/:id/approve",
         "POST /api/v1/data-requests/:id/decline",
+        "POST /api/v1/data-requests/:id/extend",
+        "POST /api/v1/data-requests/:id/withdraw",
         "POST /api/v1/developer/device-passes",
         "POST /api/v1/developer/device-passes/:id/again",
         "POST /api/v1/developer/device-passes/:id/code",

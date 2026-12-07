@@ -28,6 +28,13 @@ describe('CheckingTicket', () => {
     );
   }
 
+  it('keeps the ticket but drops the label when bare', () => {
+    render(<CheckingTicket since={Date.now()} glyph="camera" bare />);
+    act(() => void vi.advanceTimersByTime(400));
+    expect(status().dataset.phase).toBe('checking');
+    expect(screen.queryByText('Checking pass')).toBeNull();
+  });
+
   it('shows nothing before 120 ms', () => {
     mount();
     expect(status().dataset.phase).toBe('quiet');

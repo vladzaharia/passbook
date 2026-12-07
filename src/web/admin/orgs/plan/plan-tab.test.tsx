@@ -533,4 +533,18 @@ describe('Plan tab without a row', () => {
     expect(server.puts[0]).toEqual({ expectedRevision: 0, preset: 'standard', overrides: {} });
     expect(await screen.findByRole('button', { name: 'Change plan' })).toBeVisible();
   });
+
+  it('opens Change plan from the header on the Plan tab, from the Overview tab', async () => {
+    const user = userEvent.setup();
+    const server: Server = { current: state('trial'), puts: [] };
+    open(server);
+    await user.click(await screen.findByRole('tab', { name: 'Overview' }));
+    expect(screen.queryByRole('dialog', { name: 'Change plan' })).toBeNull();
+    await user.click(await screen.findByRole('button', { name: 'Change plan' }));
+    expect(await screen.findByRole('dialog', { name: 'Change plan' })).toBeVisible();
+    expect(screen.getByRole('tab', { name: 'Plan', hidden: true })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
 });

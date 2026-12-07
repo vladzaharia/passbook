@@ -34,12 +34,14 @@ export function FieldEditor({ field, group }: { field: Dict; group: GroupId }) {
     <div className="dz-editor grid gap-4" data-field-key={key}>
       <TextEdit
         label="Label"
+        data-tour="dz-field-label"
         value={str(field.label)}
         merge={`label:${key}`}
         op={(v) => ({ op: 'field-set', key, patch: { label: v === '' ? undefined : v } })}
       />
       <SourcePicker
         label="Value"
+        data-tour="dz-field-source"
         source={source}
         scanCode
         onChange={(s) => edit({ op: 'field-source', key, source: s, optional })}

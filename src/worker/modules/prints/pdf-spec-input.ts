@@ -91,7 +91,7 @@ const MOTIFS: ReadonlyMap<string, PrintMotif> = new Map(
 
 /** The pass fields the credential guard needs: the playground has no pass, only samples. */
 export interface SpecPass {
-  scanCode: string | null;
+  scanCodeDigest: string | null;
   serial: string;
   authToken: string;
   downloadToken: string;
@@ -100,6 +100,8 @@ export interface SpecPass {
 
 /** What the door reads beyond the scan code: barcode messages and a non-public lookup (01 4.2). */
 export interface DoorSecrets {
+  /** The pass's scan code as the door reads it (opened from its seal when it is not in the column). */
+  scanCode: string | null;
   barcodeMessages: string[];
   lookup?: string;
 }
@@ -112,7 +114,7 @@ export interface SpecSheet {
   mark: BrandMark;
   issued?: { generation: number; at?: string };
   /** What the door reads beyond the scan code; the guard keeps it off the paper. */
-  secrets?: DoorSecrets;
+  secrets: DoorSecrets;
   /** The org's public site (`org.website`), for a `link: org-site` code. */
   orgSite?: string;
   /** The org's own pass colours, read when the design's palette is `brand`. */
@@ -213,13 +215,13 @@ export function specInput(
       : {}),
     // What the door and the links hold: the guard keeps all of it off the paper.
     credentials: {
-      scanCode: pass.scanCode,
+      scanCode: sheet.secrets.scanCode,
       serial: pass.serial,
       tokens: [pass.authToken, pass.downloadToken],
       capabilityUrls: [pass.webServiceUrl],
       printCode: sheet.code,
-      barcodeMessages: sheet.secrets?.barcodeMessages ?? [],
-      lookup: sheet.secrets?.lookup,
+      barcodeMessages: sheet.secrets.barcodeMessages,
+      lookup: sheet.secrets.lookup,
     },
     parts: printContext().parts,
   };

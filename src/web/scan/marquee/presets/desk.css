@@ -113,6 +113,10 @@
   background: none;
   border: 0;
 }
+/* The figure shares its half with the details: a smaller figure keeps it clear of them. */
+.cstage [data-preset="desk"] .dk-col .fg {
+  font-size: calc(var(--mq-figure) * 0.62);
+}
 /* A tall screen has no room for the poster: the words take it all. */
 @media (max-aspect-ratio: 1 / 1) {
   .cstage .layer[data-preset="desk"] {
@@ -120,6 +124,10 @@
   }
   .cstage [data-preset="desk"] > .mq-poster {
     display: none;
+  }
+  /* A figure needs the full width: the details go below the words, not beside them. */
+  .cstage [data-preset="desk"] .dk-cols.two {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .cstage [data-preset="desk"] .mq-bfoot > .dk-buddy {

@@ -207,8 +207,8 @@ export async function revokeOrgSsoSessions(
   userId: string,
   orgId: string,
 ): Promise<number> {
-  await endCliTokensOf(ctx, { userId, orgId }, 'org_access_ended');
   const { count, jobs } = await repo.revokeOrgSsoSessionRows(ctx, userId, orgId, ctx.clock.now());
+  await endCliTokensOf(ctx, { userId, orgId }, 'org_access_ended');
   await ringCancelledJobs(
     ctx,
     jobs.map((j) => ({ orgId: j.orgId, mode: j.mode, scannerId: j.scannerId, jobId: j.id })),

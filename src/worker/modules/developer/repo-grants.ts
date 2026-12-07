@@ -1,5 +1,6 @@
 import { developerSandboxGrant } from '../../jobs/developer-sandbox.ts';
 import { rawCheck } from '../../platform/authority-checks.ts';
+import { exists } from '../../platform/authority-cond.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
 import { addOrgEntitlements } from '../../platform/entitlements.ts';
 import { STRONG_AMR_SQL } from '../../platform/repo-session-strength-sql.ts';
@@ -126,6 +127,11 @@ export async function closeSandbox(
   });
   // The idle sweep revokes too: a reopen must not bring back a key nobody has watched for a month.
   g.update('api_keys', { set: { revoked_at: now }, where: { org_id: orgId, revoked_at: null } });
+  g.update('sessions', {
+    set: { revoked_at: now },
+    where: { scope_org_id: orgId, revoked_at: null },
+    when: [exists('orgs', { id: orgId, status: 'deleted' })],
+  });
   g.update('developer_sandboxes', {
     set: { closed_at: now, close_reason: by ? 'user' : reason },
     where: by

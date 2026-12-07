@@ -10,13 +10,17 @@ const TEST_FILE =
 // An amr compared with a literal, `amr IN ('` / `amr = '` in SQL, a literal list of methods, a list of
 // methods in a zod enum, or the strong set itself. The web client is R2d's.
 const PATTERNS = [
-  /amr\s*[!=]==?\s*'/,
-  /'[a-z_]+'\s*[!=]==?\s*[\w.?]*amr\b/,
-  /amr\s+(?:IN|=)\s*\(?'/,
+  /amr\s*(?:[!=]==?|<>)\s*'/,
+  /'[a-z_]+'\s*(?:[!=]==?|<>)\s*[\w.?]*amr\b/,
+  /amr\s+(?:NOT\s+)?(?:IN|=)\s*\(?'/i,
+  /amr\s+NOT\s+IN\b/i,
+  /case\s+'(?:oidc|magic_link|breakglass|org_sso)'/,
   /\[[^\]]*'oidc'[^\]]*\]\.includes\(/,
+  /new Set\(\[[^\]]*'(?:oidc|magic_link)'/,
   /z\.enum\(\[[^\]]*'oidc'/,
   /STRONG_AMR/,
 ];
+const caught = (text: string) => PATTERNS.some((p) => p.test(text));
 
 function* sources(dir: string): Generator<string> {
   for (const name of readdirSync(dir)) {
@@ -36,6 +40,26 @@ for (const dir of ['src/shared', 'src/worker'])
     texts.set(rel, text);
     if (PATTERNS.some((p) => p.test(text))) hits.push(rel);
   }
+
+describe('amr literal patterns', () => {
+  it.each([
+    "switch (x.amr) { case 'oidc': return 1; }",
+    "switch (x) { case 'org_sso': break; }",
+    "WHERE s.amr <> 'oidc'",
+    "WHERE s.amr != 'oidc'",
+    "WHERE s.amr NOT IN ('oidc')",
+    'WHERE amr NOT IN ${list}',
+    "if ('oidc' <> row.amr) {}",
+    "if (a.amr !== 'magic_link') {}",
+    "const ok = new Set(['oidc', 'x'])",
+  ])('catches %s', (text) => {
+    expect(caught(text)).toBe(true);
+  });
+
+  it('ignores unrelated text', () => {
+    expect(caught("const x = 'oidc';")).toBe(false);
+  });
+});
 
 describe('amr literals', () => {
   it('classifies every file that compares a sign-in method with a literal', () => {

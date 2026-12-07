@@ -13,6 +13,7 @@ Treat a restore as a rotation event for tokens:
 
 - A restore to a point before migration 0065 brings plain Apple device tokens back, and a restore before 0059 brings working pass links back. Rotate in bulk afterwards.
 - A restore to before 0065 must stop at 0069 and run the `tokens.seal` cron from commit `bfd64602` to zero before 0070.
+- Scan codes: each pass's digest (`passes.scan_code`) and its sealed copy (`pass_scan_code_seals`) are rows of the same database, so a restore returns both as of the bookmark and they stay consistent with the pass. A copy of the database with the KEK opens the sealed codes in it, so after rotating the KEK ([[KEK Compromise]]) rotate the codes of the affected passes with New code (`POST /api/v1/passes/{id}/new-code`; in the Console, the pass's New code action). It works one pass at a time; there is no bulk form.
 - Every `.pkpass` object in R2 carries the device token that was current at its version.
 
 ## Prerequisites

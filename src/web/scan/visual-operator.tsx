@@ -20,9 +20,9 @@ import {
   mara,
   PASS_VIEW,
   RECORD_CASES,
-  recordSession,
   recordState,
 } from './visual-operator-record.ts';
+import { recordSession } from './visual-operator-session.ts';
 
 export const OPERATOR_CASES = [
   'idle',

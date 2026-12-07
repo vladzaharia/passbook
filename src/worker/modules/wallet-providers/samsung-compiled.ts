@@ -10,6 +10,7 @@ import { resolveWalletView } from '../../../passkit/wallets/view.ts';
 import { baseUrl } from '../../platform/env.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo.ts';
+import { scanCodeOf } from '../passes/stored-pass-json.ts';
 import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import { previewPlan } from '../templates/build-check.ts';
 import { createTemplateRegistry } from '../templates/registry.ts';
@@ -100,6 +101,8 @@ export async function compileSamsungCard(
       });
     return cut;
   });
+  // The card's barcode value is the real code, whatever the column holds.
+  const scanCode = await scanCodeOf(ctx, pass);
   const view = resolveWalletView(
     {
       ...plan,
@@ -112,7 +115,7 @@ export async function compileSamsungCard(
       timeZone: zone,
       locales: [],
       input: pass.personalization,
-      ...(pass.scanCode ? { pass: { scanCode: pass.scanCode } } : {}),
+      ...(scanCode ? { pass: { scanCode } } : {}),
       assets: template.assets.map((asset) => {
         const size = art.sizes.get(asset.name);
         return size ? { ...asset, ...size } : asset;

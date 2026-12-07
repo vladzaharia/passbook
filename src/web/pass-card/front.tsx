@@ -2,6 +2,7 @@ import type { LayoutView, PassView, SemanticView } from '../../shared/pass-view/
 import { BarcodeSvg } from './barcode.tsx';
 import { PosterLiveCode, ThumbLiveCode } from './live-code-art.tsx';
 import { Field, FieldRow, Img, LogoLine, TransitGlyph } from './parts.tsx';
+import { PosterTrueTag, ThumbTrueTag } from './true-tag-art.tsx';
 
 interface Props {
   view: PassView;
@@ -36,15 +37,17 @@ function Code({ layout }: { layout: LayoutView }) {
   ) : null;
 }
 
-/** The thumbnail; a rolling pass's carries the LiveCode badge, as its baked art does. */
+/** The thumbnail; a rolling pass's carries the LiveCode badge, a TrueTag one its own, as its baked art does. */
 function Thumb({ view }: { view: PassView }) {
   if (!view.images.thumbnail) return null;
-  if (view.liveCode?.carrier !== 'badge')
-    return <Img image={view.images.thumbnail} className="pc-thumb" />;
+  const live = view.liveCode?.carrier === 'badge' ? view.liveCode : undefined;
+  const tag = view.trueTag?.carrier === 'badge' ? view.trueTag : undefined;
+  if (!live && !tag) return <Img image={view.images.thumbnail} className="pc-thumb" />;
   return (
     <span className="pc-thumb-box">
       <Img image={view.images.thumbnail} className="pc-thumb" />
-      <ThumbLiveCode mark={view.liveCode} />
+      {live ? <ThumbLiveCode mark={live} /> : null}
+      {tag ? <ThumbTrueTag mark={tag} /> : null}
     </span>
   );
 }
@@ -183,6 +186,9 @@ function Poster({ view, layout }: Props) {
       <Img image={view.images.artwork} fallback={view.images.background} className="pc-art-img" />
       {view.liveCode?.carrier === 'lockup' && view.images.artwork ? (
         <PosterLiveCode mark={view.liveCode} />
+      ) : null}
+      {view.trueTag?.carrier === 'lockup' && view.images.artwork ? (
+        <PosterTrueTag mark={view.trueTag} />
       ) : null}
       <div className="pc-poster-shade" data-darken={!view.suppressHeaderDarkening || undefined} />
       <div className="pc-poster-body">

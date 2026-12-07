@@ -2,7 +2,7 @@ import type { z } from 'zod';
 import type { ApiScopeSchema } from '../../../shared/contracts/common.ts';
 import type { OrgCapability } from '../../../shared/contracts/org-membership.ts';
 import type { Actor } from '../../platform/actor.ts';
-import { scopeExercises } from '../../platform/api-scopes.ts';
+import { NARROW_SCOPES, scopeExercises } from '../../platform/api-scopes.ts';
 import { type AuthContext, proveCapability, type SessionAuth } from '../../platform/auth.ts';
 import type { Check } from '../../platform/authority-checks.ts';
 import type { Principal } from '../../platform/authority-principal.ts';
@@ -29,7 +29,7 @@ export type OrgActor = Actor & { keyScopes?: readonly ApiScope[] };
 export function rolesWithinScopes(scopes: readonly ApiScope[], roles: readonly string[]): boolean {
   return roles.every((role) =>
     (ROLE_GRANTS[role as keyof typeof ROLE_GRANTS] ?? []).every((capability) =>
-      scopes.some((scope) => scopeExercises(scope, capability)),
+      scopes.some((scope) => !NARROW_SCOPES.includes(scope) && scopeExercises(scope, capability)),
     ),
   );
 }

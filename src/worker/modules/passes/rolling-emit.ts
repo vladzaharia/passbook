@@ -12,6 +12,7 @@ import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { readRollingForEmit } from './repo-rolling-emit.ts';
 import { rollingKeyMaterial } from './rolling-keys.ts';
+import { revealScanCode } from './scan-code-seal.ts';
 
 export type RollingChannel = 'A' | 'W' | 'S';
 
@@ -22,7 +23,7 @@ export interface RollingMint {
   /** Start of the step in ms. */
   stepStartMs: number;
   periodS: number;
-  /** The static scan code the rolling code replaces (the pass's `scan_code`). */
+  /** The static scan code the rolling code replaces, opened from its seal. */
   scanCode: string;
 }
 
@@ -49,7 +50,11 @@ export async function mintRolling(
     step,
     stepStartMs: stepStartMs(step, periodS),
     periodS,
-    scanCode: row.scanCode,
+    scanCode: (await revealScanCode(
+      ctx.env,
+      { id: pass.id, orgId: pass.orgId, scanCodeDigest: row.scanCode },
+      row.scanCodeSeal,
+    )) as string,
   };
 }
 

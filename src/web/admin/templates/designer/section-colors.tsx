@@ -41,6 +41,13 @@ function ColorRow({ prop, label, fallback }: { prop: string; label: string; fall
           />
           <Input
             {...control}
+            data-tour={
+              prop === 'backgroundColor'
+                ? 'dz-color-background'
+                : prop === 'foregroundColor'
+                  ? 'dz-color-text'
+                  : undefined
+            }
             className="font-mono"
             value={shown}
             placeholder={fallback}

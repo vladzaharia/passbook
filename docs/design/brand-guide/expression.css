@@ -158,6 +158,9 @@ figure {
 .application-pair figure img {
   display: block;
   width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: top;
   border: 1px solid var(--line);
   border-radius: 12px;
 }

@@ -25,6 +25,7 @@ import { tagDeviceFor } from './tag-devices.ts';
 import { creatorAuditActor, creatorEpochOf } from './tag-job-creator.ts';
 import { ringTagJob } from './tag-job-ring.ts';
 import { jobView } from './tag-jobs-view.ts';
+import { checkKeyJob } from './tag-keying-create.ts';
 import { commitTag } from './tags.ts';
 
 export interface CreateOptions {
@@ -50,7 +51,8 @@ async function checkTarget(
   a: TenantPassWrite,
   opt: CreateOptions,
   input: CreateTagJob,
-): Promise<void> {
+): Promise<string | null> {
+  if (input.kind === 'key') return checkKeyJob(ctx, a, opt, input);
   if (input.kind === 'write' && input.passId) {
     const pass = await passFacts(ctx.env.DB, input.passId);
     if (!pass || pass.orgId !== a.orgId || pass.mode !== a.mode || pass.deletedAt !== null)
@@ -76,10 +78,12 @@ async function checkTarget(
     if (!tag || tag.orgId !== a.orgId || tag.mode !== a.mode)
       throw new NotFoundError('Tag not found.', 'TAG_NOT_FOUND');
   }
+  return null;
 }
 
 function deviceRefusal(
   why: NonNullable<Awaited<ReturnType<typeof tagDeviceFor>>>['device']['unavailable'],
+  kind?: CreateTagJob['kind'],
 ) {
   switch (why) {
     case 'busy':
@@ -96,7 +100,12 @@ function deviceRefusal(
     case 'requests_off':
       return new ConflictError('This device does not take tag requests.', 'SCANNER_REQUESTS_OFF');
     default:
-      return new ConflictError('This device cannot write these tags.', 'SCANNER_NO_TAGS');
+      return kind === 'key'
+        ? new ConflictError(
+            'Update the app on this device to key TrueTags.',
+            'TAG_DEVICE_CANNOT_KEY',
+          )
+        : new ConflictError('This device cannot write these tags.', 'SCANNER_NO_TAGS');
   }
 }
 
@@ -115,7 +124,7 @@ export async function createTagJob(
   if (off) throw off;
   if (input.lock === 'permanent' && !mayLockForever(a))
     throw new ForbiddenError('A manager sets a lock for good.', 'TAG_LOCK_FORBIDDEN');
-  await checkTarget(ctx, a, opt, input);
+  const keysetId = await checkTarget(ctx, a, opt, input);
   const creatorId = a.kind === 'session' ? a.userId : a.keyId;
   const found = await tagDeviceFor(ctx, {
     orgId: a.orgId,
@@ -126,7 +135,7 @@ export async function createTagJob(
     lock: input.lock,
   });
   if (!found) throw new NotFoundError('Scanner not found.', 'SCANNER_NOT_FOUND');
-  if (found.device.unavailable) throw deviceRefusal(found.device.unavailable);
+  if (found.device.unavailable) throw deviceRefusal(found.device.unavailable, input.kind);
 
   const now = ctx.clock.now();
   const id = ctx.ids.id();
@@ -144,11 +153,17 @@ export async function createTagJob(
     createdById: creatorId,
     createdByName: await creatorName(ctx, a),
     creatorEpoch: JSON.stringify(creatorEpochOf(a)),
-    passId: input.kind === 'write' ? (input.passId ?? null) : null,
+    passId: input.kind === 'write' || input.kind === 'key' ? (input.passId ?? null) : null,
     tagId: input.kind === 'rekey' ? (input.tagId ?? null) : null,
-    binding: input.kind === 'write' ? (input.binding ?? 'pass') : null,
+    binding:
+      input.kind === 'write'
+        ? (input.binding ?? 'pass')
+        : input.kind === 'key' && input.passId
+          ? (input.binding ?? 'pass')
+          : null,
     lock: input.lock,
-    targetCount: input.kind === 'spares' ? (input.count ?? 1) : 1,
+    targetCount: input.kind === 'spares' || input.kind === 'key' ? (input.count ?? 1) : 1,
+    keysetId,
     now,
   });
   grantedAudit(
@@ -160,7 +175,12 @@ export async function createTagJob(
       action: 'tag.job.created',
       targetType: 'tag_job',
       targetId: id,
-      detail: { jobId: id, scannerId: input.deviceId, kind: input.kind },
+      detail: {
+        jobId: id,
+        scannerId: input.deviceId,
+        kind: input.kind,
+        ...(keysetId ? { keysetId } : {}),
+      },
     },
     [exists('nfc_tag_jobs', { id })],
   );

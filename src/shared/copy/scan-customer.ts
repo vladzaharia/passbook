@@ -25,6 +25,7 @@ export const CUSTOMER_COPY = {
   checkedIn: 'Checked in',
   checkedOut: 'Checked out',
   holdHeadline: 'Already in',
+  goodUntil: 'Good until {when}',
   calmDesk: 'One moment please',
   stayed: 'Stayed {stay}',
   added: 'Added {amount}',
@@ -51,6 +52,18 @@ export const CUSTOMER_COPY = {
   wayCamera: 'Hold your code up to the camera',
   wayReader: 'Hold your code under the light',
   wayStaff: 'Show your pass to staff',
+  hours: 'Hours',
+  openUntil: 'Open until {time}',
+  opensAt: 'Opens {time}',
+  goodUntilTime: 'Good until {time}',
+  doorsAt: 'Doors {time}',
+  event: 'Event',
+  getPass: 'Scan to get a pass',
+  getPassCode: 'QR code to get a pass',
+  message: 'Message',
+  wifi: 'Wi-Fi',
+  wifiPassword: 'Password {password}',
+  help: 'Need help? Ask at the desk',
 } as const;
 
 /** Verdict style words, per style and slot. `{name}` is a first name, `{side}` left or right. Offline never uses these. */
@@ -67,16 +80,6 @@ export const CUSTOMER_VERDICT_COPY = {
     hold: 'One moment',
     left: 'Go left',
     right: 'Go right',
-  },
-  v4: {
-    in: 'Go left',
-    out: 'Exit',
-    desk: 'Go right',
-    hold: 'One moment',
-    left: 'Go left',
-    right: 'Go right',
-    entry: 'Entry',
-    deskLane: 'Desk',
   },
   v5: {
     in: 'Welcome, {name}',

@@ -205,7 +205,6 @@ export function provisionBody(d: ProvisionDraft): Record<string, unknown> {
     ...(name ? { name } : {}),
     groups: [],
     developer: d.roles.developer,
-    support: false,
     personal: d.roles.personal,
     platformAdmin: d.roles.platformAdmin,
     ...(orgs.length > 0 ? { orgs } : {}),

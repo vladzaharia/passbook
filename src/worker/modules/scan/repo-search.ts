@@ -15,7 +15,7 @@ export interface SearchRow {
   last_scan_id: string | null;
 }
 
-type SearchKeys = { scanCode: string | null; barcodeHash: string; lookupHash: string };
+type SearchKeys = { scanCodeDigest: string | null; barcodeHash: string; lookupHash: string };
 
 function titleMatch(
   alias: 'matched' | 'lookup_match',
@@ -47,7 +47,7 @@ function inputMatches(
         OR ${alias}.external_id = ? OR ${alias}.lookup_hash = ?
         OR ((${alias}.scan_code = ? OR ${alias}.barcode_hash = ?)
           AND NOT EXISTS (SELECT 1 FROM pass_rolling pr WHERE pr.pass_id = ${alias}.id)))`,
-      params: [q, q, q, keys.lookupHash, keys.scanCode, keys.barcodeHash],
+      params: [q, q, q, keys.lookupHash, keys.scanCodeDigest, keys.barcodeHash],
     });
   }
   return matches;

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { CHANNELS, type EffectiveChannels } from '@/shared/contracts/channels.ts';
 import type { PassSetup } from '@/shared/contracts/pass-setup.ts';
 import { PASS_SETUP_COPY } from '@/shared/copy/pass-setup.ts';
-import { STOCK_LABEL } from '@/shared/copy/print-stock.ts';
+import { PRINT_STOCK } from '@/shared/copy/print-stock.ts';
 import type { SetupFacts } from '@/shared/org-setup-checks.ts';
 import { normalize } from '@/shared/pass-view/index.ts';
 import { ChannelPreviews } from '@/web/channel-previews/channel-previews.tsx';
@@ -24,8 +24,8 @@ const LABEL: Record<Tab, string> = {
   mobile: COPY.previewPage,
   google: 'Google',
   samsung: 'Samsung',
-  paper: STOCK_LABEL.paper,
-  card: STOCK_LABEL.card,
+  paper: PRINT_STOCK.paper,
+  card: PRINT_STOCK.card,
   email: COPY.previewEmail,
 };
 

@@ -85,6 +85,22 @@ describe('org sign-on session in SQL', () => {
     expect((await first<{ actor_ok: number }>(db, sql2, b2.params))?.actor_ok).toBe(0);
   });
 
+  it('the requester arm proves the scoped org only', async () => {
+    const x = await seed('requester');
+    const hash = await x.sso(x.org.id);
+    const row = async (orgId: string) => {
+      const b = new Binds();
+      const sql = actorSql(
+        { kind: 'requester', userId: x.user.id, sessionIdHash: hash, orgId } as never,
+        NOW,
+        b,
+      );
+      return first<{ actor_ok: number }>(db, sql, b.params);
+    };
+    expect((await row(x.org.id))?.actor_ok).toBe(1);
+    expect((await row(x.orgB.id))?.actor_ok).toBe(0);
+  });
+
   it('the staff link proves its org only', async () => {
     const x = await seed('staff');
     const run1 = async (sessionOrg: string, linkOrg: string) => {

@@ -269,7 +269,8 @@ export function actorSql(p: Principal, now: number, b: Binds, purpose?: string):
       // The session's user must be active; the org stays reachable while suspended, as a withdraw always was.
       const live = `EXISTS (SELECT 1 FROM sessions s JOIN users u ON u.id = s.user_id
         WHERE s.id_hash = ${b.bind(p.sessionIdHash)} AND s.user_id = ${b.bind(p.userId)} AND u.status = 'active'
-          AND s.revoked_at IS NULL AND s.expires_at > ${b.bind(now)} AND s.idle_expires_at > ${b.bind(now)})`;
+          AND s.revoked_at IS NULL AND s.expires_at > ${b.bind(now)} AND s.idle_expires_at > ${b.bind(now)}
+          AND (s.scope_org_id IS NULL OR s.scope_org_id = o.id))`;
       return `SELECT o.id AS org_id, NULL AS mode, ${flag(live)} AS actor_ok,
         ${flag(`o.status IN ('active', 'suspended')`)} AS org_ok, NULL AS limit_key
         FROM orgs o WHERE o.id = ${b.bind(p.orgId)}`;
