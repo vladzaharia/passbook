@@ -71,12 +71,13 @@ const FIXTURE: Record<
 const pick = <T extends string>(v: string | null, all: readonly T[]): T | undefined =>
   all.find((a) => a === v);
 
-/** `preset`, `vs`, `route` and `staffed` choose the preset and style until the contract carries them. */
+/** `preset`, `vs`, `route`, `rs` (route style), `desk` and `staffed` choose the preset and style until the contract carries them. */
 function extrasFromUrl(): MarqueeExtras {
   const q = new URLSearchParams(window.location.search);
   return {
     vstyle: pick(q.get('vs'), VSTYLES),
     route: pick(q.get('route'), ['l', 'r', 'a'] as const),
+    routeStyle: pick(q.get('rs'), ['arrow', 'rail'] as const),
     deskRoute: pick(q.get('desk'), ['l', 'r'] as const),
     lane: q.get('lane') ?? undefined,
     person: q.get('person') ?? 'Priya Nair',

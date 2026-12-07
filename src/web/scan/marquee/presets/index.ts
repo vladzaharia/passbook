@@ -1,7 +1,6 @@
 import type { ScreenTone } from '../../result/screen-look.ts';
 import type { PresetId, VStyle } from '../content.ts';
 import { resolveVerdict } from '../styles/index.ts';
-import { SplitBody } from '../styles/split-layer.tsx';
 import { VerdictBody } from '../styles/verdict-body.tsx';
 import { slotOf } from '../words.ts';
 import { desk } from './desk.tsx';
@@ -16,12 +15,11 @@ import type { LayerContent, LayerHooks, PresetDef } from './types.ts';
 /** The presets that replace P1's body. `validator`, `receipt` and `frame` have no entry; they go through `layerHooks`. */
 export const PRESETS: Partial<Record<PresetId, PresetDef>> = { greeting, line, strip, split, desk };
 
-const SPLIT_KINDS = new Set(['idle', 'reading', 'in', 'out', 'desk', 'hold']);
 const HOOKED = new Set<PresetId | undefined>([undefined, 'validator', 'receipt', 'frame']);
 
 /**
  * The hook for Receipt, Frame and the verdict styles. Without a style the Validator body stands (the
- * hooks carry nothing); otherwise a style resolves the words and Receipt, Frame or V4 may replace the
+ * hooks carry nothing); otherwise a style resolves the words and Receipt or Frame may replace the
  * body and the frame. Presets with their own entry in `PRESETS` take none.
  */
 export function layerHooks(c: LayerContent): LayerHooks | null {
@@ -38,13 +36,6 @@ export function layerHooks(c: LayerContent): LayerHooks | null {
   if (preset === 'frame') {
     h.cls += ' fp';
     h.Body = FrameBody;
-    return h;
-  }
-  if (style === 'v4' && SPLIT_KINDS.has(slot.kind) && !(v?.slot === 'hold' && !v.half)) {
-    h.cls += ' split';
-    h.bg = 'brand';
-    h.frame = Boolean(v) && slot.frame && !bare;
-    h.Body = SplitBody;
     return h;
   }
   if (preset === 'receipt') {

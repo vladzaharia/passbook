@@ -13,7 +13,7 @@ export type PresetId =
   | 'desk'
   | 'receipt'
   | 'frame';
-export type VStyle = 'v1' | 'v2' | 'v3' | 'v4' | 'v5' | 'v6' | 'v7' | 'v8' | 'v9';
+export type VStyle = 'v1' | 'v2' | 'v3' | 'v5' | 'v6' | 'v7' | 'v8' | 'v9';
 export type Route = 'l' | 'r' | 'a';
 
 /** What a preset and a verdict style add to a layer. Until the contract lands a fixture or `?preset=` picks them. */
@@ -30,10 +30,12 @@ export interface MarqueeExtras {
   receipt?: { label: string; value: string; note?: string | undefined } | undefined;
   /** An accepted entry that is only partly paid: amber with a dot. */
   partial?: boolean | undefined;
-  /** Which way the lane runs, V3 and V4. */
+  /** Which way the lane runs, V3. */
   route?: Route | undefined;
   /** Which side the desk is on, V3. */
   deskRoute?: 'l' | 'r' | undefined;
+  /** How V3 shows a route: one arrow in the glyph seat (default) or a lit rail on the route's edge. */
+  routeStyle?: 'arrow' | 'rail' | undefined;
   /** The lane name, shown as a sub on V3 and V6; linted by the C1a verdict-words (PR #1312) at wiring. */
   lane?: string | undefined;
   /** False outside staffed hours: no desk route, and the desk says "One moment please". Default true. */
