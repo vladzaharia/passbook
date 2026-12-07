@@ -28,8 +28,11 @@ const VIEW = `SELECT t.id, t.mode, t.system, t.hint, t.label, t.status, t.create
       WHEN 'staff' THEN (SELECT s.name FROM scan_staff s WHERE s.id = b.bound_by AND s.org_id = t.org_id)
       ELSE (SELECT s.name FROM scanners s WHERE s.id = b.bound_by AND s.org_id = t.org_id) END AS bound_by_name,
     (SELECT s.name FROM scanners s WHERE s.id = b.scanner_id AND s.org_id = t.org_id) AS scanner_name,
-    t.lost_at
+    t.lost_at, k.via AS k_via, k.scanner_id AS k_scanner_id, k.transport AS k_transport, k.job_id AS k_job_id,
+    k.creator_id AS k_creator_id, COALESCE(k.keyed_at, k.started_at) AS k_at,
+    (SELECT s.name FROM scanners s WHERE s.id = k.scanner_id AND s.org_id = t.org_id) AS k_scanner_name
   FROM nfc_tags t INDEXED BY nfc_tags_list
+  LEFT JOIN nfc_tag_keying k ON k.tag_id = t.id AND k.status = 'keyed'
   LEFT JOIN tag_bindings b ON b.tag_id = t.id AND b.ended_at IS NULL
   LEFT JOIN passes p ON p.id = b.pass_id AND p.org_id = t.org_id AND p.mode = t.mode
   LEFT JOIN users hu ON hu.id = b.user_id
@@ -59,6 +62,27 @@ interface ViewRow {
   bound_by_name: string | null;
   scanner_name: string | null;
   lost_at: number | null;
+  k_via: 'device' | 'station' | 'supplier' | null;
+  k_scanner_id: string | null;
+  k_scanner_name: string | null;
+  k_transport: string | null;
+  k_job_id: string | null;
+  k_creator_id: string | null;
+  k_at: number | null;
+}
+
+/** The current keying record; `scanner*` and the rest only for a device record. */
+function keyedByOf(r: ViewRow): Tag['keyedBy'] {
+  if (!r.k_via || r.k_at === null) return null;
+  return {
+    via: r.k_via,
+    ...(r.k_scanner_id ? { scannerId: r.k_scanner_id } : {}),
+    ...(r.k_scanner_name ? { scannerName: r.k_scanner_name } : {}),
+    ...(r.k_transport === 'builtin' || r.k_transport === 'usb' ? { transport: r.k_transport } : {}),
+    ...(r.k_job_id ? { jobId: r.k_job_id } : {}),
+    ...(r.k_creator_id ? { creatorId: r.k_creator_id } : {}),
+    at: r.k_at,
+  };
 }
 
 function toTag(r: ViewRow): Tag {
@@ -111,6 +135,7 @@ function toTag(r: ViewRow): Tag {
     lastSeenAt: r.last_seen_at,
     keysetId: null,
     binding,
+    keyedBy: keyedByOf(r),
   };
 }
 
@@ -129,6 +154,8 @@ export interface TagListFilter {
   mode: Mode;
   status?: keyof typeof STATE_SQL | undefined;
   q?: string | undefined;
+  /** Only tags whose current keying record is this device (`scanner` id). */
+  keyedBy?: string | undefined;
   /** The last id of the previous page. */
   cursor?: string | undefined;
   limit: number;
@@ -146,13 +173,19 @@ export async function listTags(
     where.push("(t.label LIKE ? ESCAPE '\\' OR t.hint = ?)");
     params.push(`%${escapeLike(f.q)}%`, f.q.toUpperCase());
   }
+  if (f.keyedBy) {
+    where.push('k.scanner_id = ?');
+    params.push(f.keyedBy);
+  }
   if (f.cursor) {
     where.push('t.id < ?');
     params.push(f.cursor);
   }
+  // Keyed by one device: drive from the keying index, not the org's whole tag list.
+  const view = f.keyedBy ? VIEW.replace(' INDEXED BY nfc_tags_list', '') : VIEW;
   const rows = await all<ViewRow>(
     db,
-    `${VIEW} WHERE ${where.join(' AND ')} ORDER BY t.id DESC LIMIT ?`,
+    `${view} WHERE ${where.join(' AND ')} ORDER BY t.id DESC LIMIT ?`,
     [...params, f.limit + 1],
   );
   const page = rows.slice(0, f.limit);
