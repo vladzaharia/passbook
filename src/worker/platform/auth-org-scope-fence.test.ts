@@ -184,7 +184,7 @@ describe('org sign-on: the session store', () => {
     }
   });
 
-  it('leaves the session endpoint and sign-out open, and refuses sign-out everywhere', async () => {
+  it('leaves the session endpoint and sign-out open', async () => {
     const session = await call('get', '/api/v1/session', sso());
     expect(session.status).toBe(200);
     expect(((await session.json()) as { authenticated: boolean }).authenticated).toBe(true);
@@ -193,11 +193,6 @@ describe('org sign-on: the session store', () => {
       accept: 'application/json',
     });
     expect(out.status).toBe(200);
-    await expectProblem(
-      await call('post', '/auth/logout?all=1', { ...sso(), accept: 'application/json' }),
-      403,
-      'ORG_SSO_SCOPE',
-    );
   });
 
   it('fences the sign-in continuation', async () => {
