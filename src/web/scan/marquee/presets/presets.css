@@ -119,15 +119,18 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(var(--fw) * 2.5);
+  bottom: calc(var(--fw) * 2);
   z-index: 4;
   display: flex;
   justify-content: center;
-  padding-inline: var(--fw);
+  padding-inline: calc(var(--fw) * 2);
 }
 .cstage .fp .scan-sheet {
   width: min(100%, 66.5%);
   max-height: none;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
 }
 /* The card is as tall as its lines (a validity or a value adds one); the sheet never clips or scrolls it. */
 .cstage .fp .scan-sheet .scan-sheet-body,
@@ -208,6 +211,20 @@
   font-weight: 700;
   color: var(--ink2);
   line-height: 1.1;
+}
+.cstage .fp .tx .ln {
+  margin: 0;
+  font-size: var(--mq-greet);
+  font-weight: 700;
+  color: var(--ink2);
+  line-height: 1.1;
+}
+.cstage .fp .tx .fg {
+  margin: 0;
+  font-size: calc(var(--mq-figure) * 0.62);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
 }
 @media (max-aspect-ratio: 1 / 1) {
   .cstage .fp .scan-sheet {
