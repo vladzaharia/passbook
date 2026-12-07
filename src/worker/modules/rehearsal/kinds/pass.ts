@@ -28,7 +28,7 @@ export const practiceKind: PracticeKind = {
     const { ctx, auth, orgId } = scope;
     await tenantAuthorityOf(ctx, auth, orgId, 'passes:read');
     const pass = await testPass(scope, id);
-    return { createdAt: pass.createdAt, createdBy: await passCreator(ctx.env.DB, id) };
+    return { createdAt: pass.createdAt, createdBy: await passCreator(ctx.env.DB, orgId, id) };
   },
   async discard(scope, id) {
     const { ctx, auth, orgId } = scope;
