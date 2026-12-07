@@ -91,6 +91,9 @@ html:not(.rm) .cstage .gl[class*="rt-"] svg {
 .cstage .layer[data-rail="r"] .bdy {
   padding-right: 13%;
 }
+.cstage .layer[data-rail="l"] .cstage-brand {
+  margin-left: 13%;
+}
 .cstage .rail {
   position: absolute;
   top: 0;
