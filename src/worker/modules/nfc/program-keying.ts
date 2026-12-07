@@ -66,7 +66,8 @@ export async function finishesTornKey(
   keyset: ProgramKeyset,
 ): Promise<boolean> {
   if (open?.purpose !== 'blank' || !keyset.pageKeying) return false;
-  if (a.jobKind || a.actor.type !== 'api_key') return false;
+  // An `nfc:keys` key is never bound to a keyset; a station key (`nfc:program`) always is, and may not finish.
+  if (a.jobKind || a.actor.type !== 'api_key' || a.keysetId) return false;
   return (await keyingByProgram(ctx.env.DB, a.orgId, a.mode, open.id)) !== null;
 }
 

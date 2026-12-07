@@ -94,3 +94,26 @@ describe('a torn key', () => {
     expect(rec?.status).toBe('failed');
   });
 });
+
+describe('a torn key and a station key', () => {
+  it('is not finished by another program key bound to the keyset [R1]', async () => {
+    const d = await keyingDevice(h);
+    const sim = h.sim();
+    const jobId = await keyJob(h, d.scanner.id);
+    await expect(keyTag(h, d, jobId, sim, 'builtin', 11)).rejects.toMatchObject({
+      name: 'TagLostError',
+    });
+    sim.reattach();
+    h.f.kit.clock.advance(61_000);
+    const station = await h.key(['nfc:program']);
+    const r = await h.call(station.headers, '/tag-programs', await h.hello(sim, 'usb'));
+    expect(r.status).toBe(409);
+    expect(((await r.json()) as { code?: string }).code).toBe('KEYSET_NOT_PROGRAMMABLE');
+    const rec = await all<{ status: string }>(
+      h.db(),
+      'SELECT status FROM nfc_tag_keying WHERE job_id = ?',
+      [jobId],
+    );
+    expect(rec).toEqual([{ status: 'started' }]);
+  });
+});
