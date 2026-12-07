@@ -3,17 +3,21 @@ import { sessionFixture } from '../boot/session.test-support.ts';
 import { callManagerAvailable, callStatusOf, isHelpOff } from './use-call-manager.ts';
 
 const ready = (over: Parameters<typeof sessionFixture>[0] = {}) =>
-  sessionFixture({ state: 'ready', approvals: true, ...over });
+  sessionFixture({ state: 'ready', approvals: true, help: { available: true }, ...over });
 
 describe('callManagerAvailable', () => {
   it('shows on an open, paired scanner with approvals on', () => {
     expect(callManagerAvailable(ready(), true)).toBe(true);
   });
   it('hides, never disables, when help is not available', () => {
-    expect(callManagerAvailable(ready({ approvals: false }), true)).toBe(false);
     expect(callManagerAvailable(ready({ state: 'not_open' }), true)).toBe(false);
     expect(callManagerAvailable(ready({ principal: 'admin' }), true)).toBe(false);
     expect(callManagerAvailable(ready(), false)).toBe(false);
+  });
+  it('hides up front when the server says help is unavailable or sends no flag', () => {
+    expect(callManagerAvailable(ready({ help: { available: false } }), true)).toBe(false);
+    expect(callManagerAvailable(ready({ help: undefined }), true)).toBe(false);
+    expect(callManagerAvailable(ready({ approvals: false }), true)).toBe(true);
   });
   it('is never on a Screen or the kiosk', () => {
     const base = ready();

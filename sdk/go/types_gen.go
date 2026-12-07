@@ -22769,6 +22769,11 @@ type ScanSession struct {
 	Inputs            *ScanSessionInputs         `json:"inputs,omitempty"`
 	ScreenInfo        map[string]any             `json:"screenInfo,omitempty"`
 	Linked            []ScanSessionLinkedItem    `json:"linked,omitempty"`
+	Help              *ScanSessionHelp           `json:"help,omitempty"`
+}
+
+type ScanSessionHelp struct {
+	Available bool `json:"available"`
 }
 
 type ScanSessionIdentify struct {

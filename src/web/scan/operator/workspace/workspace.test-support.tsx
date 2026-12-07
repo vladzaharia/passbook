@@ -41,6 +41,8 @@ export function setup(
     /** The device acts as a desk: notes and mark-out are open. */
     desk?: boolean;
     linked?: NonNullable<ScanSession['linked']>;
+    /** `session.help.available`; defaults on. */
+    help?: boolean;
   } = {},
 ) {
   const lookup = vi.fn(
@@ -119,6 +121,7 @@ export function setup(
           actions: [],
         })),
     counts: fixtureCounts(),
+    help: { available: over.help ?? true },
     ...(over.linked ? { linked: over.linked } : {}),
     scanner: base.scanner && {
       ...base.scanner,

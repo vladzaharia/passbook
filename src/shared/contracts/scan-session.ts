@@ -23,6 +23,7 @@ import * as seal from './scan-batch-seal.ts';
 import { DeviceTypeStateSchema } from './scan-device-type.ts';
 import { NOTE_SUGGESTION_CAP, NoteSchema } from './scan-history.ts';
 import { ScanIdentifyAccessSchema } from './scan-identify.ts';
+import { ScanSessionHelpShape } from './scan-session-help.ts';
 import { ScanSessionScreenShape } from './scan-session-screen.ts';
 import { DeviceRoleSchema, ScannerKindSchema } from './scanners.ts';
 import { ScanWorkspaceSchema } from './scanning-sessions.ts';
@@ -132,6 +133,7 @@ export const ScanSessionSchema = z.object({
   /** What the org's plan allows as input; an absent field means allowed. `false` hides the control. */
   inputs: ScanInputFactsSchema.optional(),
   ...ScanSessionScreenShape,
+  ...ScanSessionHelpShape,
 });
 export type ScanSession = z.infer<typeof ScanSessionSchema>;
 

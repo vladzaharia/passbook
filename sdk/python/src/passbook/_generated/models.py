@@ -2996,6 +2996,7 @@ __all__ = [
     "ScanRosterSubjectsItem",
     "ScanRosterSubjectsItemPItem",
     "ScanSession",
+    "ScanSessionHelp",
     "ScanSessionIdentify",
     "ScanSessionInputs",
     "ScanSessionLevels",
@@ -22842,6 +22843,10 @@ class ScanSession(_Model):
     inputs: ScanSessionInputs | None = None
     screenInfo: _Dict[str, _Any] | None = None
     linked: _List[ScanSessionLinkedItem] | None = None
+    help: ScanSessionHelp | None = None
+
+class ScanSessionHelp(_Model):
+    available: bool
 
 class ScanSessionIdentify(_Model):
     allowed: bool

@@ -5,13 +5,7 @@ import { ScanBrandingSchema, type ScanSession } from '../../../shared/contracts/
 import { knownEmail } from '../../../shared/email.ts';
 import { identifyOf } from '../../../shared/scan-defaults.ts';
 import { isStaffDeviceRole, typeOf } from '../../../shared/scan-roles.ts';
-import {
-  type AppError,
-  ConflictError,
-  ForbiddenError,
-  UnauthenticatedError,
-  UnavailableError,
-} from '../../platform/errors.ts';
+import { UnavailableError } from '../../platform/errors.ts';
 import { entitledIn } from '../../platform/feature-guard.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scanLogoOf } from '../orgs/brand.ts';
@@ -19,10 +13,12 @@ import { getOrgSettings, orgSettingsStmtIfCold, primeOrgSettings } from '../sett
 import { planCounts } from './counts.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
 import type { ScanActor } from './guard.ts';
+import { helpAvailable, helpDeviceMayRaise } from './help-available.ts';
 import { mayReadNotes } from './history-scope.ts';
 import { mayIdentify } from './identify-scope.ts';
 import { sealKeyFor } from './offline-seal.ts';
 import { undoWindowMinutes } from './outcome.ts';
+import { managersStmt } from './repo-counts.ts';
 import { pausedByOf } from './repo-device-pause.ts';
 import { readStaffEnded } from './repo-device-staff.ts';
 import { sealKeyStmt } from './repo-offline-seal.ts';
@@ -35,52 +31,16 @@ import {
   userNameStmt,
 } from './repo-session.ts';
 import { linkedScannersOf, linkedScannersStmt } from './repo-session-linked.ts';
-import { scannerCredentialLost } from './scanner-credential-lost.ts';
 import type { SessionReadAuthority } from './scanning-session-dto.ts';
 import { scanSessionCountAuthority, scanWorkspace } from './scanning-workspace.ts';
 import {
   cloneObservedScanActor,
   observedScanningSession,
 } from './scanning-workspace-observation.ts';
+import { authorityLost, stateOf } from './session-state.ts';
 import { FORMATS, templatesOf } from './session-templates.ts';
 import { assuranceOf, cameraDefaultOf } from './staff-binding.ts';
 
-/**
- * Why the session read lost its authority. Only a lost credential (`scannerCredentialLost`) unpairs the
- * device. An admin-driven device is refused (403); any other drift, a moved credential epoch included, is
- * a 409 and the client refetches.
- */
-async function authorityLost(ctx: ServiceContext, actor: ScanActor): Promise<AppError> {
-  if (actor.principal !== 'scanner')
-    return new ForbiddenError('Your access changed. Reload and retry.', 'SCAN_ACCESS_CHANGED');
-  if (!actor.scanner)
-    return new UnauthenticatedError('Pair this scanner to continue.', 'SCANNER_UNAUTHENTICATED');
-  // The credential authenticated at the guard and is gone now: the same answer as every grant refusal.
-  if (await scannerCredentialLost(ctx, actor))
-    return new UnauthenticatedError('Pair this device again.', 'SCANNER_REPAIR');
-  return new ConflictError('Configuration changed. Reload and retry.', 'SCAN_CONFIG_CHANGED');
-}
-
-function stateOf(ctx: ServiceContext, actor: ScanActor): ScanSession['state'] {
-  if (actor.invalidScannerScope) return 'unassigned';
-  const now = ctx.clock.now();
-  if (
-    isStaffDeviceRole(actor.scanner?.deviceRole) &&
-    actor.principal === 'scanner' &&
-    actor.settings.staffSignIn &&
-    actor.role === null
-  )
-    return 'staff_required';
-  if (
-    isStaffDeviceRole(actor.scanner?.deviceRole) &&
-    actor.templateIds.length === 0 &&
-    !actor.settings.acceptAllTemplates
-  )
-    return 'unassigned';
-  if (actor.event && now < actor.event.opensAt) return 'not_open';
-  if (actor.event && now > actor.event.closesAt) return 'closed';
-  return 'ready';
-}
 export async function buildSession(
   context: ServiceContext,
   sourceActor: ScanActor,
@@ -156,6 +116,7 @@ async function sessionFor(
     typeOf(actor.scanner.deviceRole, observedScanningSession(actor)?.device.surface) === 'operator'
       ? linkedScannersStmt(db, actor.orgId, actor.mode, actor.scanner.id)
       : null;
+  const helpStmt = helpDeviceMayRaise(actor) ? managersStmt(db, actor.orgId, true) : null;
   // The org's note chips ride the batch (last) when its settings are cold; only staff who read notes get them.
   const suggestStmt = mayReadNotes(actor, now) ? orgSettingsStmtIfCold(ctx, actor.orgId) : null;
   const [results, undoWindow, nfcOn] = await Promise.all([
@@ -167,6 +128,7 @@ async function sessionFor(
       ...(peopleStmt ? [peopleStmt] : []),
       ...(counts?.stmts ?? []),
       ...(linkedStmt ? [linkedStmt] : []),
+      ...(helpStmt ? [helpStmt] : []),
       ...(suggestStmt ? [suggestStmt] : []),
     ]),
     undoWindowMinutes(ctx),
@@ -249,6 +211,9 @@ async function sessionFor(
   const linked = linkedStmt
     ? linkedScannersOf(results[countsAt + (counts?.stmts.length ?? 0)]?.results ?? [], now)
     : [];
+  const helpAt = countsAt + (counts?.stmts.length ?? 0) + (linkedStmt ? 1 : 0);
+  const responders = (results[helpAt]?.results?.[0] as { has?: number } | undefined)?.has === 1;
+  const help = { available: helpStmt ? await helpAvailable(ctx, actor, responders) : false };
   const workspace =
     scopedTemplates === null ? null : await scanWorkspace(ctx, actor, countAuthority);
   return {
@@ -305,6 +270,7 @@ async function sessionFor(
     staffList: listStaff ? staffRows : null,
     ...(staffTruncated ? { staffTruncated: true } : {}),
     approvals: read.approvals,
+    help,
     csrfToken: null,
     undoWindowMinutes: undoWindow,
     counts: read.counts,

@@ -19677,6 +19677,9 @@ export type ScanSession = {
       at: number;
     };
   }>;
+  help?: {
+    available: boolean;
+  };
 };
 
 export type ScanSessionOrKiosk = ScanSession | {
