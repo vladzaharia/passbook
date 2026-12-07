@@ -186,7 +186,10 @@ export function usePracticeLayer({
   };
   const approval = canApprove(session) && kit && snap.available;
   const held = snap.run.round === 'approval' && approvalHeld(s);
-  useShowMe(view?.beats.find((b) => !b.done)?.action ?? null);
+  useShowMe(
+    view?.beats.find((b) => !b.done)?.action ?? null,
+    round === 'desk' ? 'operator' : 'handheld',
+  );
   // The Desk has no menu item on Live or before the kit: nothing on a Live console changes.
   const hasItem =
     round === 'desk' ? Boolean(kit) && mode === 'test' : Boolean(kit) || mode !== 'test';
