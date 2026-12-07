@@ -22,13 +22,19 @@ import type { RouteRef } from './machine.ts';
 import { LessonPanel } from './panel.tsx';
 import { discardMade, keepMade, makeKit, markMade } from './practice-api.ts';
 import { useSetLessonProgress } from './progress.ts';
-import { beginLesson } from './start-stamp.ts';
 
 export interface LessonRequest {
   lessonId: string;
   context: LessonContext | null;
   /** Stored progress, when the lesson comes back after a reload. */
-  resume?: { step: number; chapter: number; version: number; context: LessonContext | null };
+  resume?: {
+    step: number;
+    chapter: number;
+    version: number;
+    context: LessonContext | null;
+    /** The server's start of this run, in ms. */
+    startedAt?: number | null;
+  };
   /** Tells a restart of the same lesson from the one before. */
   nonce: number;
 }
@@ -174,6 +180,7 @@ export function LessonRuntime({
           warn('lessons.mark_failed', err);
           if (alive) toast.error(err, REHEARSAL_COPY.markFailed, undefined, 'lesson-mark-failed');
         },
+        onMarkSaved: () => toast.dismiss('lesson-mark-failed'),
         onKeep: (id) => {
           const org = latest.current.orgId;
           if (!org) return;
@@ -210,7 +217,6 @@ export function LessonRuntime({
         resume: () => eng?.actions.resume(),
       };
       setEngine(eng);
-      beginLesson(def.id, request.resume !== undefined);
       eng.start(def, { context: request.context, resume: request.resume });
       if (window.matchMedia?.(PHONE).matches) eng.actions.setCollapsed(true);
     })();

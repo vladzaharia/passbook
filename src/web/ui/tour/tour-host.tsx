@@ -185,7 +185,13 @@ export function TourHost({ children }: { children: ReactNode }) {
         lessonId,
         context,
         resume: row
-          ? { step: row.step, chapter: row.chapter, version: row.version, context }
+          ? {
+              step: row.step,
+              chapter: row.chapter,
+              version: row.version,
+              context,
+              startedAt: row.startedAt ?? null,
+            }
           : undefined,
         nonce: ++lessonSeq.current,
       });

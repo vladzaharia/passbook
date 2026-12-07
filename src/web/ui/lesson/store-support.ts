@@ -34,6 +34,8 @@ export interface StoreDeps {
   onMade?(lessonId: string, mark: Mark): void | Promise<void>;
   /** The server refused or lost a mark: the step stays current and the check tries again. */
   onMarkFailed?(lessonId: string, err: unknown): void;
+  /** A mark saved after a refusal: the failure notice no longer applies. */
+  onMarkSaved?(lessonId: string): void;
   onKeep?(lessonId: string): void;
   onDiscard?(lessonId: string): void;
   onStartNext?(lessonId: string, nextId: string | null): void;
@@ -44,7 +46,14 @@ export interface StoreDeps {
 
 export interface StartOptions {
   /** Stored progress to resume from. */
-  resume?: { step: number; chapter: number; version: number; context: LessonContext | null };
+  resume?: {
+    step: number;
+    chapter: number;
+    version: number;
+    context: LessonContext | null;
+    /** The server's start of this run, in ms; the browser's kept stamp is only a cache of it. */
+    startedAt?: number | null;
+  };
   context?: LessonContext | null;
 }
 
@@ -83,6 +92,7 @@ export function buildSnapshot(
     made: readonly Made[];
     clicked: ReadonlySet<string>;
     next: boolean;
+    startedAt?: number;
   },
 ): Snapshot {
   const scope = deps.scope();
@@ -103,6 +113,7 @@ export function buildSnapshot(
       made: Object.fromEntries(from.made.map((m) => [m.name, m.id])),
     },
     next: from.next,
+    startedAt: from.startedAt,
   };
 }
 

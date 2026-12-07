@@ -5,11 +5,11 @@ import type { EntityAdapter, EntityScope } from './adapter.ts';
 export const POLL_MS = 3_000;
 
 /**
- * An adapter whose rows change on another page (the scanner). While a check keeps reading it, the
- * list is fetched again every `POLL_MS`; the fresh answer lands in the lesson's key, which the
- * adapter lists in `roots`, so the observer re-runs the check.
+ * An adapter whose rows change on another screen (the scanner is its own page). While a check
+ * keeps reading it, the list is fetched again every `POLL_MS`; the fresh answer lands in the
+ * lesson's key, which the adapter lists in `roots`, so the observer re-runs the check.
  */
-export function polledAdapter(base: EntityAdapter, ms = POLL_MS): EntityAdapter {
+export function polled(base: EntityAdapter, ms = POLL_MS): EntityAdapter {
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
   return {
     roots: base.roots,
@@ -19,10 +19,10 @@ export function polledAdapter(base: EntityAdapter, ms = POLL_MS): EntityAdapter 
           scope.orgId,
           setTimeout(() => {
             timers.delete(scope.orgId);
-            base.refresh(qc, scope).catch((err) => {
+            void base
+              .refresh(qc, scope)
               // biome-ignore lint/suspicious/noConsole: the web has no client log; this is the one stable code
-              console.warn('lessons.poll_failed', err);
-            });
+              .catch((err: unknown) => console.warn('lessons.poll_failed', err));
           }, ms),
         );
       }

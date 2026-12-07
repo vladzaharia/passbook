@@ -21,7 +21,7 @@ export function rowAt(
 }
 
 /**
- * What a state change records: `started` when a new chapter or step is looked for, `done` at a
+ * What a state change records: `started` when a new chapter or step is looked for (`restart` on a fresh start), `done` at a
  * finish the person earned (a quiet finish writes nothing). Everything else writes nothing.
  */
 export function progressFor(
@@ -29,6 +29,7 @@ export function progressFor(
   context: LessonContext | null,
   prev: LessonState,
   state: LessonState,
+  restart = false,
 ): SetLessonProgress | null {
   if (state.phase === 'finished') {
     if (state.outcome !== 'done') return null;
@@ -44,6 +45,9 @@ export function progressFor(
   }
   const moved = prev.phase === 'idle' || prev.chapter !== state.chapter || prev.step !== state.step;
   return state.phase === 'seeking' && moved
-    ? rowAt(def, context, state, 'started', state.chapter, state.step)
+    ? {
+        ...rowAt(def, context, state, 'started', state.chapter, state.step),
+        ...(restart && { restart }),
+      }
     : null;
 }

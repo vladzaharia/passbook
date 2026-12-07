@@ -165473,6 +165473,12 @@
                               }
                             },
                             "additionalProperties": false
+                          },
+                          "startedAt": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -165513,7 +165519,8 @@
                         "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
                         "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
                         "bundleId": "0193a1b2-7c00-7000-8000-000000000032"
-                      }
+                      },
+                      "startedAt": 1794362400000
                     }
                   ]
                 }
@@ -165649,6 +165656,9 @@
                       }
                     },
                     "additionalProperties": false
+                  },
+                  "restart": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -165666,7 +165676,8 @@
                 "context": {
                   "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
                   "scannerId": "0193a1b2-7c00-7000-8000-000000000031"
-                }
+                },
+                "restart": false
               }
             }
           }
@@ -165753,6 +165764,12 @@
                         }
                       },
                       "additionalProperties": false
+                    },
+                    "startedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -165783,7 +165800,8 @@
                     "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
                     "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
                     "bundleId": "0193a1b2-7c00-7000-8000-000000000032"
-                  }
+                  },
+                  "startedAt": 1794362400000
                 }
               }
             }

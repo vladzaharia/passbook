@@ -19,7 +19,7 @@ const h = vi.hoisted(() => ({
     keepMade: vi.fn(),
     discardMade: vi.fn(),
   },
-  toast: { success: vi.fn(), error: vi.fn() },
+  toast: { success: vi.fn(), error: vi.fn(), dismiss: vi.fn() },
   save: vi.fn(),
 }));
 
@@ -232,6 +232,13 @@ describe('LessonRuntime', () => {
     );
   });
 
+  it('takes the error toast down when a mark saves', async () => {
+    mount();
+    await flush();
+    dep('onMarkSaved')('rehearsal-sample');
+    expect(h.toast.dismiss).toHaveBeenCalledWith('lesson-mark-failed');
+  });
+
   it('shows one toast for a failing step: every failure replaces the same id', async () => {
     mount();
     await flush();
@@ -239,42 +246,6 @@ describe('LessonRuntime', () => {
     dep('onMarkFailed')('rehearsal-sample', new Error('b'));
     const ids = h.toast.error.mock.calls.map((c: unknown[]) => c[3]);
     expect(ids).toEqual(['lesson-mark-failed', 'lesson-mark-failed']);
-  });
-
-  it('stamps a new start, and a resume reads the stamp or admits all', async () => {
-    localStorage.clear();
-    const { lessonStart } = await import('./start-stamp.ts');
-    const before = Date.now();
-    mount();
-    await flush();
-    const stamp = lessonStart();
-    expect(stamp).toBeGreaterThan(0);
-    expect(stamp).toBeLessThanOrEqual(before);
-    mount({
-      request: {
-        lessonId: 'rehearsal-sample',
-        context: null,
-        nonce: 2,
-        resume: { step: 1, chapter: 0, version: 1, context: null },
-      },
-    });
-    await flush();
-    expect(lessonStart()).toBe(stamp);
-    localStorage.clear();
-    mount({
-      request: {
-        lessonId: 'rehearsal-sample',
-        context: null,
-        nonce: 3,
-        resume: { step: 1, chapter: 0, version: 1, context: null },
-      },
-    });
-    await flush();
-    expect(lessonStart()).toBeGreaterThan(Date.now() - 120_000);
-    expect(lessonStart()).toBeGreaterThan(0);
-    expect(
-      Object.keys(localStorage).some((k) => k.startsWith('wl-lesson-start:rehearsal-sample')),
-    ).toBe(true);
   });
 
   it('says so when a discard leaves items behind', async () => {

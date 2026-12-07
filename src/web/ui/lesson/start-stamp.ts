@@ -1,39 +1,31 @@
-import { personKey } from '../../lib/person.ts';
+/** Clock skew allowed between this page and the server for `since` checks. */
+const START_SKEW_MS = 15_000;
+const stampKey = (lessonId: string) => `lesson-start:${lessonId}`;
 
-/** Allowance for a browser clock that runs behind the server's. */
-export const CLOCK_SKEW_MS = 60_000;
+/** The start of a run, kept in this browser so a reload keeps the cut-off: absent when none was kept. */
+function readStamp(lessonId: string): number | undefined {
+  if (typeof localStorage === 'undefined') return undefined;
+  const n = Number(localStorage.getItem(stampKey(lessonId)));
+  return Number.isFinite(n) && n > 0 ? n : undefined;
+}
 
-// The adapters load when a lesson starts, so load time stands for the start until the host sets it.
-let started = Date.now() - CLOCK_SKEW_MS;
-
-/** Rows made before this time are not the lesson's. */
-export const setLessonStart = (ms: number) => {
-  started = ms;
-};
-export const lessonStart = () => started;
-
-const stampKey = (lessonId: string) => personKey(`wl-lesson-start:${lessonId}`);
+export function writeStamp(lessonId: string, at: number | undefined): void {
+  if (typeof localStorage === 'undefined') return;
+  if (at === undefined) localStorage.removeItem(stampKey(lessonId));
+  else localStorage.setItem(stampKey(lessonId), String(at));
+}
 
 /**
- * Sets the start for a lesson that begins or comes back. A new start is stamped now and kept per
- * person; a resume reads that stamp, and without one starts from now less the clock allowance (never 0:
- * rows from an earlier run must not tick), and saves it.
+ * The cut-off for a run, with clock skew allowed. A fresh start is now. A resume takes the server's stamp, else the
+ * browser's cache; with neither it is the read time, so nothing made earlier ticks (fail closed).
  */
-export function beginLesson(lessonId: string, resumed: boolean, now = Date.now()): void {
-  const key = stampKey(lessonId);
-  try {
-    if (resumed) {
-      const saved = Number(localStorage.getItem(key));
-      if (Number.isFinite(saved) && saved > 0) {
-        setLessonStart(saved);
-        return;
-      }
-    }
-    const at = now - CLOCK_SKEW_MS;
-    localStorage.setItem(key, String(at));
-    setLessonStart(at);
-  } catch {
-    // Storage can be blocked: the stamp then lives for this load only.
-    setLessonStart(now - CLOCK_SKEW_MS);
-  }
+export function startStampOf(lessonId: string, resume: boolean, server?: number | null): number {
+  const kept = resume ? readStamp(lessonId) : undefined;
+  const stamp =
+    resume && server == null && kept !== undefined
+      ? kept
+      : (resume && server != null ? server : Date.now()) -
+        (resume && server == null ? 0 : START_SKEW_MS);
+  writeStamp(lessonId, stamp);
+  return stamp;
 }

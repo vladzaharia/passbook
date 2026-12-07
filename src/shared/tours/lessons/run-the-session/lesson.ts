@@ -90,7 +90,11 @@ export const lesson = defineLesson({
           body: hold.pauseBody,
           target: 'ss-more',
           in: 'menu',
-          check: { entity: 'session-status', where: { id: session, status: 'paused' } },
+          check: {
+            entity: 'session-status',
+            where: { id: session, status: 'paused' },
+            since: 'updatedAt',
+          },
         },
         {
           kind: 'do',
@@ -98,7 +102,11 @@ export const lesson = defineLesson({
           body: hold.resumeBody,
           target: 'ss-resume',
           in: 'page',
-          check: { entity: 'session-status', where: { id: session, status: 'active' } },
+          check: {
+            entity: 'session-status',
+            where: { id: session, status: 'active' },
+            since: 'updatedAt',
+          },
         },
       ],
     },
@@ -129,8 +137,12 @@ export const lesson = defineLesson({
           body: scan.checkBody,
           hint: scan.checkHint,
           target: 'ss-scan-admin',
-          // Only the learner's own check-in as Scan as Admin counts: not an undo, not a scan from before the lesson.
-          check: { entity: 'scan-check-in', where: { passId: alex } },
+          // A live check-in on the kit pass since the lesson began: not an undo, not an undone check-in.
+          check: {
+            entity: 'scan-result',
+            where: { passId: alex, kind: 'check_in', outcome: 'ok', undoneAt: null },
+            since: 'at',
+          },
         }),
       ],
     },

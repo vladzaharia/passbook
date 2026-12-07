@@ -133,6 +133,46 @@ describe('start and the view', () => {
     store.stop();
   });
 
+  it('does not seek a control for an outside step, and holds it until its check passes', async () => {
+    const outsideDef: LessonDefinition = {
+      ...def,
+      chapters: [
+        {
+          title: 'Out',
+          result: 'r',
+          minutes: 1,
+          steps: [
+            {
+              kind: 'do',
+              in: 'outside',
+              title: 'Scan',
+              body: 'Scan.',
+              target: 'scan-pad',
+              check: { entity: 'template', where: { name: 'Scanned' } },
+            },
+            { kind: 'do', in: 'outside', title: 'Again', body: 'Again.', target: 'scan-pad' },
+            { kind: 'do', in: 'outside', title: 'Last', body: 'Last.', target: 'scan-pad' },
+          ],
+        },
+      ],
+    };
+    const store = createLessonStore(deps);
+    store.start(outsideDef);
+    expect(store.getSnapshot()?.phase).toBe('step');
+    expect(store.getSnapshot()?.step?.title).toBe('Scan');
+    await tick(10_000);
+    expect(store.getSnapshot()?.phase).toBe('step');
+    expect(store.getSnapshot()?.step?.title).toBe('Scan');
+    rows = [{ id: 't', name: 'Scanned' }];
+    await qc
+      .getMutationCache()
+      .build(qc, { mutationFn: async () => 'ok' })
+      .execute(undefined);
+    await tick(130);
+    expect(store.getSnapshot()?.phase).toBe('passed');
+    store.stop();
+  });
+
   it('finds the control, shows its words, and writes started once per step', () => {
     html(visible('go', 'button', 'Create template'));
     const store = createLessonStore(deps);
@@ -143,7 +183,10 @@ describe('start and the view', () => {
     expect(store.getSnapshot()?.step?.control).toBe('Create template');
     expect(seen).toHaveBeenCalled();
     expect(saves).toEqual([
-      ['demo', { status: 'started', step: 0, chapter: 0, version: 2, context: null }],
+      [
+        'demo',
+        { status: 'started', step: 0, chapter: 0, version: 2, context: null, restart: true },
+      ],
     ]);
     store.stop();
   });
@@ -279,6 +322,36 @@ describe('entity checks', () => {
           .execute(undefined);
       return { store, failed, mutate };
     };
+
+    it('a new valid row after a terminal refusal is sent and passes the step', async () => {
+      const { store, failed, mutate } = refusing(422);
+      await mutate();
+      await tick(130);
+      expect(failed).toHaveLength(1);
+      expect(store.getSnapshot()?.failed).toBe(true);
+      deps.onMade = async (_id, mark) => void made.push(mark);
+      rows = [{ id: 't2', name: 'Spa' }, ...rows];
+      await mutate();
+      await tick(130);
+      expect(made.map((m) => m.id)).toEqual(['t1', 't2']);
+      expect(store.getSnapshot()?.phase).toBe('passed');
+      expect(store.getSnapshot()?.failed).toBe(false);
+      store.stop();
+    });
+
+    it('tells the host when a later mark saves, so the error toast can go', async () => {
+      const { store, failed, mutate } = refusing(503);
+      const saved: string[] = [];
+      deps.onMarkSaved = (id) => void saved.push(id);
+      await mutate();
+      await tick(130);
+      expect(failed).toHaveLength(1);
+      deps.onMade = async (_id, mark) => void made.push(mark);
+      await tick(1000);
+      expect(saved).toEqual(['demo']);
+      expect(store.getSnapshot()?.phase).toBe('passed');
+      store.stop();
+    });
 
     it('a terminal refusal POSTs once, even across page changes and later looks', async () => {
       const { store, failed, mutate } = refusing(422);
@@ -503,6 +576,44 @@ describe('panel actions', () => {
 });
 
 describe('resume and end', () => {
+  it('restores the kept start stamp on resume, and drops it when the lesson ends', () => {
+    html(visible('last'));
+    localStorage.removeItem('lesson-start:demo');
+    const store = createLessonStore(deps);
+    store.start(def);
+    const kept = Number(localStorage.getItem('lesson-start:demo'));
+    expect(kept).toBeGreaterThan(0);
+    store.stop();
+    localStorage.setItem('lesson-start:demo', String(kept));
+    store.start(def, { resume: { step: 5, chapter: 2, version: 2, context: null } });
+    expect(localStorage.getItem('lesson-start:demo')).toBe(String(kept));
+    store.actions.end();
+    expect(localStorage.getItem('lesson-start:demo')).toBeNull();
+  });
+
+  it("takes the server's start stamp on resume with an empty browser cache", () => {
+    html(visible('last'));
+    localStorage.removeItem('lesson-start:demo');
+    const store = createLessonStore(deps);
+    store.start(def, {
+      resume: { step: 5, chapter: 2, version: 2, context: null, startedAt: 1_700_000_000_000 },
+    });
+    expect(Number(localStorage.getItem('lesson-start:demo'))).toBe(1_700_000_000_000 - 15_000);
+    store.stop();
+  });
+
+  it('fails closed on resume with no stamp anywhere: the cut-off is the read time', () => {
+    html(visible('last'));
+    localStorage.removeItem('lesson-start:demo');
+    const before = Date.now();
+    const store = createLessonStore(deps);
+    store.start(def, {
+      resume: { step: 5, chapter: 2, version: 2, context: null, startedAt: null },
+    });
+    expect(Number(localStorage.getItem('lesson-start:demo'))).toBeGreaterThanOrEqual(before);
+    store.stop();
+  });
+
   it('resumes at the stored step when the version matches, with the stored context', () => {
     html(visible('last'));
     const store = createLessonStore(deps);

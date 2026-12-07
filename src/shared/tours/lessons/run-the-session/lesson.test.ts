@@ -43,18 +43,38 @@ describe('run-the-session', () => {
   it('ticks pause and resume from the session status', () => {
     const paused = find('"status":"paused"');
     const active = find('"status":"active"');
-    const row = (status: string) => ({ 'session-status': [{ id: 'sess1', status }] });
+    const row = (status: string, updatedAt = 9000) => ({
+      'session-status': [{ id: 'sess1', status, updatedAt }],
+    });
     expect(evaluate(paused, snap({ entities: row('active') })).ok).toBe(false);
     expect(evaluate(paused, snap({ entities: row('paused') })).ok).toBe(true);
     expect(evaluate(active, snap({ entities: row('paused') })).ok).toBe(false);
     expect(evaluate(active, snap({ entities: row('active') })).ok).toBe(true);
   });
 
-  it('ticks the check-in only for the kit pass', () => {
-    const check = find('"entity":"scan-check-in"');
-    const rows = (passId: string) => ({ 'scan-check-in': [{ id: 'r1', passId }] });
-    expect(evaluate(check, snap({ entities: rows('other') })).ok).toBe(false);
-    expect(evaluate(check, snap({ entities: rows('p1') })).ok).toBe(true);
+  it('ignores a status last changed before the lesson started', () => {
+    const paused = find('"status":"paused"');
+    const row = (updatedAt: number) => ({
+      'session-status': [{ id: 'sess1', status: 'paused', updatedAt }],
+    });
+    expect(evaluate(paused, snap({ startedAt: 5000, entities: row(1000) })).ok).toBe(false);
+    expect(evaluate(paused, snap({ startedAt: 5000, entities: row(9000) })).ok).toBe(true);
+  });
+
+  it('ticks the check-in only for a live check-in on the kit pass since the start', () => {
+    const check = find('"entity":"scan-result"');
+    const row = (over: Record<string, unknown> = {}) => ({
+      'scan-result': [
+        { id: 'r1', passId: 'p1', kind: 'check_in', outcome: 'ok', undoneAt: null, at: 9000, ...over },
+      ],
+    });
+    const at = (entities: Record<string, unknown>) =>
+      evaluate(check, snap({ startedAt: 5000, entities: entities as never })).ok;
+    expect(at(row({ passId: 'other' }))).toBe(false);
+    expect(at(row({ kind: 'undo' }))).toBe(false);
+    expect(at(row({ undoneAt: 9100 }))).toBe(false);
+    expect(at(row({ at: 1000 }))).toBe(false);
+    expect(at(row())).toBe(true);
   });
 
   it('assumes no camera: the lookup is a typed fallback', () => {
