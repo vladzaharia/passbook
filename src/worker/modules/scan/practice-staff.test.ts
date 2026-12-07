@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { makeUser } from '../../../../test/helpers/index.ts';
+import { makeScanner, makeUser } from '../../../../test/helpers/index.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { createJobContext, createServiceContext } from '../../platform/service-context.ts';
 import { discardPracticeStaff, PRACTICE_IDLE_MS, sweepPracticeStaff } from './practice-staff.ts';
 import { activeStaff } from './repo-setup-intent.ts';
 import { setupStaffAdminTestKit } from './staff-admin-test-fixtures.ts';
+import { staffScope, staffUsableSql } from './staff-usable.ts';
 
 const kit = setupStaffAdminTestKit();
 let other: string;
@@ -182,5 +183,56 @@ describe('practice staff admin', () => {
     expect(await present(own.staff.id, sam)).toHaveLength(2);
     await run(kit.env.DB, 'DELETE FROM users WHERE id = ?', [learner]);
     expect(await present(own.staff.id, sam)).toEqual([sam]);
+  });
+
+  it("uses a practice row only on its creator's Test session; Sam works on both", async () => {
+    const onSession = async (creator: string | null) => {
+      const sc = await makeScanner(kit.f, { orgId: kit.orgId, mode: 'test' });
+      const sessionId = `ses-${sc.id}`;
+      await run(
+        kit.env.DB,
+        `INSERT INTO scanning_sessions (id,org_id,mode,name,status,accepts,settings,time_zone,created_at,updated_at,created_by)
+         SELECT ?,org_id,mode,name,'active','{}',settings,time_zone,created_at,updated_at,? FROM scanners WHERE id=?`,
+        [sessionId, creator, sc.id],
+      );
+      await run(
+        kit.env.DB,
+        `INSERT INTO scanning_devices (scanner_id,session_id,org_id,mode,surface,effective_surface,overrides)
+         SELECT id,?,org_id,mode,'phone','phone','{}' FROM scanners WHERE id=?`,
+        [sessionId, sc.id],
+      );
+      return sc.id;
+    };
+    const a = (await made(mine(), 'Practice Ann')).staff.id;
+    const b = (await made(theirs(), 'Practice Bo')).staff.id;
+    const sam = `sam-${a}`;
+    await run(
+      kit.env.DB,
+      `INSERT INTO scan_staff (id,org_id,name,role,pin_hash,pin_set_at,practice,created_at,updated_at)
+       VALUES (?, ?, 'Sam Practice','manager','x',1,1,1,1)`,
+      [sam, kit.orgId],
+    );
+    const me = (
+      await first<{ created_by: string }>(
+        kit.env.DB,
+        'SELECT created_by FROM scan_staff WHERE id = ?',
+        [a],
+      )
+    )?.created_by as string;
+    const usable = async (scannerId: string | null) =>
+      (
+        await all<{ id: string }>(
+          kit.env.DB,
+          `SELECT id FROM scan_staff st WHERE id IN (?, ?, ?) AND ${staffUsableSql(staffScope('test', scannerId), 'st')} ORDER BY id`,
+          [a, b, sam],
+        )
+      ).map((r) => r.id);
+    const own = await onSession(me);
+    const bs = await onSession(other);
+    const bare = await onSession(null);
+    expect(await usable(own)).toEqual([a, sam].sort());
+    expect(await usable(bs)).toEqual([b, sam].sort());
+    expect(await usable(bare)).toEqual([sam]);
+    expect(await usable(null)).toEqual([sam]);
   });
 });
