@@ -117,12 +117,13 @@ const at = (s: KioskState, screen: KioskScreen, effects: KioskEffect[] = []): St
   state: { ...s, screen },
   effects,
 });
-/** The key outlives edits: a lost response may have landed, and a retry must never issue a second pass. */
-const edited = (w: Walkin, draft: Partial<WalkInDraft>): Walkin => ({
-  ...w,
-  failed: false,
-  draft: { ...w.draft, ...draft },
-});
+/**
+ * The key outlives edits: a lost response may have landed, and a retry must never issue a second pass.
+ * After a lost response the answers are locked too: an edited body under the same key is refused, and
+ * the pass went to the first address. Check in retries the same request.
+ */
+const edited = (w: Walkin, draft: Partial<WalkInDraft>): Walkin =>
+  w.failed ? w : { ...w, draft: { ...w.draft, ...draft } };
 
 function onHost(s: KioskState, w: Walkin, op: Extract<KioskEvent, { type: 'walkInHost' }>['op']) {
   const p = w.picker;
@@ -146,6 +147,7 @@ function onHost(s: KioskState, w: Walkin, op: Extract<KioskEvent, { type: 'walkI
       );
     }
     case 'clear': {
+      if (w.failed) return keep(s);
       const { hostId: _id, hostName: _name, ...rest } = w.draft;
       return at(s, {
         ...edited(w, {}),
@@ -192,7 +194,7 @@ export function reduceWalkin(s: KioskState, e: KioskEvent): Step {
         ? at(s, { ...w, picker: null })
         : w.i === 0
           ? keep(s)
-          : at(s, { ...w, i: w.i - 1, failed: false });
+          : at(s, { ...w, i: w.i - 1 });
     case 'walkInJump':
       return w.i === lastStep(cfg) && e.i >= 0 && e.i < lastStep(cfg)
         ? at(s, { ...w, i: e.i })

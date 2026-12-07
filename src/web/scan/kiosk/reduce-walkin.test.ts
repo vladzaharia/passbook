@@ -225,6 +225,25 @@ describe('walk-in flow', () => {
     expect(walkin(back).draft.idempotencyKey).toBe('key-0000-6');
   });
 
+  it('locks the answers after a lost response, so a retry sends the same request', () => {
+    const sent = play(toReview(), { type: 'walkInGo', key: 'key-0000-7' }).state;
+    const lost = play(sent, {
+      type: 'fail',
+      epoch: sent.epoch,
+      source: 'walkin',
+      kind: 'network',
+    }).state;
+    const before = walkin(lost).draft;
+    const after = play(
+      { ...lost, net: { online: true, since: T0 } },
+      { type: 'walkInBack' },
+      { type: 'walkInEdit', patch: { phone: '555' } },
+      { type: 'walkInHost', op: { is: 'clear' } },
+    ).state;
+    expect(walkin(after)).toMatchObject({ failed: true });
+    expect(walkin(after).draft).toEqual(before);
+  });
+
   it('searches need three letters and stop after five', () => {
     const open = play(
       fresh(WALKIN_CONFIG),
