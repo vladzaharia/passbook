@@ -1341,6 +1341,7 @@ __all__ = [
     "PassSetupBrandLogoHasName",
     "PassSetupBrandMark",
     "PassSetupBrandName",
+    "PassSetupBrandPassCodeDigitColor",
     "PassSetupBrandPassColors",
     "PassSetupBrandSupport",
     "PassSetupBrandSupportEmail",
@@ -3100,6 +3101,8 @@ __all__ = [
     "ScanSetupsCreateParamsSettingsCheckIn",
     "ScanSetupsCreateParamsSettingsDisplay",
     "ScanSetupsCreateParamsSettingsDisplayCustomer",
+    "ScanSetupsCreateParamsSettingsDisplayCustomerBrightness",
+    "ScanSetupsCreateParamsSettingsDisplayCustomerBrightnessSleepItem",
     "ScanSetupsCreateParamsSettingsDisplayCustomerDwell",
     "ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem1",
     "ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem2",
@@ -3110,6 +3113,7 @@ __all__ = [
     "ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem7",
     "ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem8",
     "ScanSetupsCreateParamsSettingsDisplayCustomerVerdict",
+    "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictRoute",
     "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictRoutesItem",
     "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictRoutesItemWhen",
     "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictRoutesItemWhenVariantsItem",
@@ -3130,7 +3134,6 @@ __all__ = [
     "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsValueIcon2",
     "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub1",
     "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub2",
-    "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSplit",
     "ScanSetupsCreateParamsSettingsTags",
     "ScanSetupsCreateResponse",
     "ScanSetupsCreateResponseAccepts1",
@@ -3158,6 +3161,8 @@ __all__ = [
     "ScanSetupsUpdateParamsSettingsCheckIn",
     "ScanSetupsUpdateParamsSettingsDisplay",
     "ScanSetupsUpdateParamsSettingsDisplayCustomer",
+    "ScanSetupsUpdateParamsSettingsDisplayCustomerBrightness",
+    "ScanSetupsUpdateParamsSettingsDisplayCustomerBrightnessSleepItem",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerDwell",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem1",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem2",
@@ -3168,6 +3173,7 @@ __all__ = [
     "ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem7",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem8",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdict",
+    "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictRoute",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictRoutesItem",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictRoutesItemWhen",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictRoutesItemWhenVariantsItem",
@@ -3188,7 +3194,6 @@ __all__ = [
     "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsValueIcon2",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub1",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub2",
-    "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSplit",
     "ScanSetupsUpdateParamsSettingsTags",
     "ScanSetupsUpdateResponse",
     "ScanSetupsUpdateResponseAccepts1",
@@ -3320,6 +3325,8 @@ __all__ = [
     "ScannersCreateParamsSettingsCheckIn",
     "ScannersCreateParamsSettingsDisplay",
     "ScannersCreateParamsSettingsDisplayCustomer",
+    "ScannersCreateParamsSettingsDisplayCustomerBrightness",
+    "ScannersCreateParamsSettingsDisplayCustomerBrightnessSleepItem",
     "ScannersCreateParamsSettingsDisplayCustomerDwell",
     "ScannersCreateParamsSettingsDisplayCustomerModulesItem1",
     "ScannersCreateParamsSettingsDisplayCustomerModulesItem2",
@@ -3330,6 +3337,7 @@ __all__ = [
     "ScannersCreateParamsSettingsDisplayCustomerModulesItem7",
     "ScannersCreateParamsSettingsDisplayCustomerModulesItem8",
     "ScannersCreateParamsSettingsDisplayCustomerVerdict",
+    "ScannersCreateParamsSettingsDisplayCustomerVerdictRoute",
     "ScannersCreateParamsSettingsDisplayCustomerVerdictRoutesItem",
     "ScannersCreateParamsSettingsDisplayCustomerVerdictRoutesItemWhen",
     "ScannersCreateParamsSettingsDisplayCustomerVerdictRoutesItemWhenVariantsItem",
@@ -3350,7 +3358,6 @@ __all__ = [
     "ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsValueIcon2",
     "ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub1",
     "ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub2",
-    "ScannersCreateParamsSettingsDisplayCustomerVerdictSplit",
     "ScannersCreateParamsSettingsTags",
     "ScannersCreateResult",
     "ScannersCreateSamplePassResponse",
@@ -3377,6 +3384,8 @@ __all__ = [
     "ScannersUpdateParamsSettingsCheckIn",
     "ScannersUpdateParamsSettingsDisplay",
     "ScannersUpdateParamsSettingsDisplayCustomer",
+    "ScannersUpdateParamsSettingsDisplayCustomerBrightness",
+    "ScannersUpdateParamsSettingsDisplayCustomerBrightnessSleepItem",
     "ScannersUpdateParamsSettingsDisplayCustomerDwell",
     "ScannersUpdateParamsSettingsDisplayCustomerModulesItem1",
     "ScannersUpdateParamsSettingsDisplayCustomerModulesItem2",
@@ -3387,6 +3396,7 @@ __all__ = [
     "ScannersUpdateParamsSettingsDisplayCustomerModulesItem7",
     "ScannersUpdateParamsSettingsDisplayCustomerModulesItem8",
     "ScannersUpdateParamsSettingsDisplayCustomerVerdict",
+    "ScannersUpdateParamsSettingsDisplayCustomerVerdictRoute",
     "ScannersUpdateParamsSettingsDisplayCustomerVerdictRoutesItem",
     "ScannersUpdateParamsSettingsDisplayCustomerVerdictRoutesItemWhen",
     "ScannersUpdateParamsSettingsDisplayCustomerVerdictRoutesItemWhenVariantsItem",
@@ -3407,7 +3417,6 @@ __all__ = [
     "ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsValueIcon2",
     "ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub1",
     "ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub2",
-    "ScannersUpdateParamsSettingsDisplayCustomerVerdictSplit",
     "ScannersUpdateParamsSettingsTags",
     "ScannersUpdateResult",
     "ScanningDevice",
@@ -3485,6 +3494,8 @@ __all__ = [
     "ScanningSessionsDevicesCreateParamsOverrides",
     "ScanningSessionsDevicesCreateParamsOverridesDisplay",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomer",
+    "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerBrightness",
+    "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerBrightnessSleepItem",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerDwell",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem1",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem2",
@@ -3495,6 +3506,7 @@ __all__ = [
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem7",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem8",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdict",
+    "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictRoute",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictRoutesItem",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictRoutesItemWhen",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictRoutesItemWhenVariantsItem",
@@ -3515,7 +3527,6 @@ __all__ = [
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsValueIcon2",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsValueSub1",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsValueSub2",
-    "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSplit",
     "ScanningSessionsDevicesCreateResult",
     "ScanningSessionsDevicesKioskStatusResponse",
     "ScanningSessionsDevicesKioskStatusResponseHelp",
@@ -3561,6 +3572,8 @@ __all__ = [
     "ScanningSessionsDevicesUpdateParamsOverrides",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplay",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomer",
+    "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerBrightness",
+    "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerBrightnessSleepItem",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerDwell",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem1",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem2",
@@ -3571,6 +3584,7 @@ __all__ = [
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem7",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem8",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdict",
+    "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictRoute",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictRoutesItem",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictRoutesItemWhen",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictRoutesItemWhenVariantsItem",
@@ -3591,7 +3605,6 @@ __all__ = [
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsValueIcon2",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsValueSub1",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsValueSub2",
-    "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSplit",
     "ScanningSessionsDevicesUpdateResult",
     "ScanningSessionsDownloadDoorGuideParams",
     "ScanningSessionsDownloadDoorGuideParamsCards",
@@ -5012,6 +5025,7 @@ class BrandRetrieveResponse(_Model):
     orgId: str
     name: str
     accent: str | None
+    passCodeDigitColor: str | None
     webLogo: _Dict[str, _Any] | None
     supportEmail: str | None
     supportUrl: str | None
@@ -5022,6 +5036,7 @@ class BrandRetrieveResponse(_Model):
 
 class BrandUpdateParams(_Model):
     accent: str | None = None
+    passCodeDigitColor: str | None = None
     mark: _Literal["full", "small", "none"] | str | None = None
     configRevision: int | None = None
 
@@ -9800,6 +9815,7 @@ class NfcKeysetsCreateParams3(_Model):
     name: str
     perTag: _Literal[True]
     metaKey: str
+    pageKeying: bool | None = None
 
 class NfcKeysetsCreateResponse(_Model):
     id: str
@@ -10140,6 +10156,7 @@ class NfcTagProgramsCompleteParams(_Model):
     prove: _List[str] | None = None
     bind: NfcTagProgramsCompleteParamsBind | None = None
     enrollmentId: str | None = None
+    jobId: str | None = None
 
 class NfcTagProgramsCompleteParamsBind(_Model):
     passId: str
@@ -10909,6 +10926,7 @@ class Org(_Model):
 
 class OrgBranding(_Model):
     accent: str | None = None
+    passCodeDigitColor: str | None = None
     supportEmail: str | None = None
     supportUrl: str | None = None
     passColors: OrgBrandingPassColors | None = None
@@ -11146,6 +11164,7 @@ class OrgsUpdatePassSetupParamsBrand(_Model):
     passColors: _Dict[str, _Any] | None = None
     logoHasName: bool | None = None
     accent: str | None = None
+    passCodeDigitColor: str | None = None
     mark: _Literal["full", "small", "none"] | str | None = None
     support: OrgsUpdatePassSetupParamsBrandSupport | None = None
     email: OrgsUpdatePassSetupParamsBrandEmail | None = None
@@ -12502,6 +12521,7 @@ class PassSetupBrand(_Model):
     passColors: PassSetupBrandPassColors
     logoHasName: PassSetupBrandLogoHasName
     accent: PassSetupBrandAccent
+    passCodeDigitColor: PassSetupBrandPassCodeDigitColor
     mark: PassSetupBrandMark
     support: PassSetupBrandSupport
     email: PassSetupBrandEmail
@@ -12538,6 +12558,10 @@ class PassSetupBrandMark(_Model):
     allowed: _List[_Literal["full", "small", "none"] | str]
 
 class PassSetupBrandName(_Model):
+    value: str | None
+    source: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
+
+class PassSetupBrandPassCodeDigitColor(_Model):
     value: str | None
     source: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
 
@@ -12837,7 +12861,7 @@ class PassSetupResult(_Model):
     impact: PassSetupResultImpact
 
 class PassSetupResultDiffItem(_Model):
-    field: _Literal["brand.name", "brand.logo", "brand.icon", "brand.webLogo", "brand.webLogoSameAsLogo", "brand.passColors", "brand.logoHasName", "brand.accent", "brand.mark", "brand.support.email", "brand.support.url", "brand.email.fromName", "brand.email.buddy", "channels.mobile", "channels.apple", "channels.google", "channels.samsung", "channels.paper", "channels.nfc"] | str
+    field: _Literal["brand.name", "brand.logo", "brand.icon", "brand.webLogo", "brand.webLogoSameAsLogo", "brand.passColors", "brand.logoHasName", "brand.accent", "brand.passCodeDigitColor", "brand.mark", "brand.support.email", "brand.support.url", "brand.email.fromName", "brand.email.buddy", "channels.mobile", "channels.apple", "channels.google", "channels.samsung", "channels.paper", "channels.nfc"] | str
     before: _Any | None = None
     after: _Any | None = None
 
@@ -17163,7 +17187,7 @@ class PlatformGroupsDeleteResponse(_Model):
     dryRun: bool
 
 class PlatformGroupsEnsureParams(_Model):
-    role: _Literal["console", "developer", "support", "personal"] | str
+    role: _Literal["console", "developer", "personal"] | str
 
 class PlatformGroupsEnsureResponse(_Model):
     key: str
@@ -17561,7 +17585,6 @@ class PlatformInvitationsCreateParams(_Model):
     name: str | None = None
     groups: _List[str] | None = None
     developer: bool | None = None
-    support: bool | None = None
     personal: bool | None = None
     platformAdmin: bool | None = None
     org: PlatformInvitationsCreateParamsOrg1 | PlatformInvitationsCreateParamsOrg2 | None = None
@@ -22643,8 +22666,8 @@ class ScanAgreementsUpdateResponse(_Model):
     current: _Dict[str, _Any] | None
 
 class ScanAgreementsUpdateVersionParams(_Model):
-    title: str
-    body: str
+    title: str | None = None
+    body: str | None = None
     requiresReaccept: bool | None = None
 
 class ScanAgreementsUpdateVersionResponse(_Model):
@@ -22752,7 +22775,7 @@ class ScanEventsCreateParams(_Model):
     reentry: bool | None = None
     hardLimit: bool | None = None
     note: str | None = None
-    acceptedCodes: _Any | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
 
 class ScanEventsListInsideResponse(_Model):
     items: _List[ScanEventsListInsideResponseItemsItem]
@@ -22802,7 +22825,7 @@ class ScanEventsUpdateParams(_Model):
     reentry: bool | None = None
     hardLimit: bool | None = None
     note: str | None = None
-    acceptedCodes: _Any | None = None
+    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
     archived: bool | None = None
 
 class ScanFeedRow(_Model):
@@ -23567,6 +23590,20 @@ class ScanSetupsCreateParamsSettingsDisplayCustomer(_Model):
     modules: _List[ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem1 | ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem2 | ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem3 | ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem4 | ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem5 | ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem6 | ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem7 | ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem8] | None = None
     posters: _List[str] | None = None
     verdict: ScanSetupsCreateParamsSettingsDisplayCustomerVerdict | None = None
+    brightness: ScanSetupsCreateParamsSettingsDisplayCustomerBrightness | None = None
+
+class ScanSetupsCreateParamsSettingsDisplayCustomerBrightness(_Model):
+    mode: _Literal["auto", "fixed", "system"] | str | None = None
+    ready: int | None = None
+    idle: int | None = None
+    fixed: int | None = None
+    idleAfterMin: int | None = None
+    sleep: _List[ScanSetupsCreateParamsSettingsDisplayCustomerBrightnessSleepItem] | None = None
+
+class ScanSetupsCreateParamsSettingsDisplayCustomerBrightnessSleepItem(_Model):
+    days: _List[int]
+    from_: str = _Field(alias="from")
+    to: str
 
 class ScanSetupsCreateParamsSettingsDisplayCustomerDwell(_Model):
     okMs: int | None = None
@@ -23619,17 +23656,22 @@ class ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem8(_Model):
     position: _Literal["auto", "start", "end"] | str
 
 class ScanSetupsCreateParamsSettingsDisplayCustomerVerdict(_Model):
-    style: _Literal["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9"] | str | None = None
-    layout: _Literal["stack", "arrow-hero", "arrow-edge", "inline", "split", "text"] | str | None = None
+    style: _Literal["v1", "v2", "v3", "v5", "v6", "v7", "v8", "v9"] | str | None = None
+    layout: _Literal["stack", "arrow-hero", "arrow-edge", "inline", "text"] | str | None = None
     arrows: _Literal["shaft", "chevron", "chevrons", "turn", "circle", "block", "none"] | str | None = None
     fill: _Literal["wash", "sheet"] | str | None = None
     glyphSize: _Literal["normal", "hero"] | str | None = None
     caps: bool | None = None
-    split: ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSplit | None = None
+    route: ScanSetupsCreateParamsSettingsDisplayCustomerVerdictRoute | None = None
+    routeStyle: _Literal["arrow", "rail"] | str | None = None
     slots: ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlots | None = None
     routes: _List[ScanSetupsCreateParamsSettingsDisplayCustomerVerdictRoutesItem] | None = None
     deskRoute: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back", None] | str = None
     holdRoute: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back", None] | str = None
+
+class ScanSetupsCreateParamsSettingsDisplayCustomerVerdictRoute(_Model):
+    arrow: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back"] | str
+    lane: str | None = None
 
 class ScanSetupsCreateParamsSettingsDisplayCustomerVerdictRoutesItem(_Model):
     when: ScanSetupsCreateParamsSettingsDisplayCustomerVerdictRoutesItemWhen
@@ -23710,11 +23752,6 @@ class ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub1(_Model)
 class ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub2(_Model):
     kind: _Literal["text"] | str
     text: str
-
-class ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSplit(_Model):
-    go: _Literal["left", "right", "top", "bottom"] | str
-    desk: _Literal["left", "right", "top", "bottom"] | str
-    words: _Tuple[str, str]
 
 class ScanSetupsCreateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
@@ -23939,6 +23976,20 @@ class ScanSetupsUpdateParamsSettingsDisplayCustomer(_Model):
     modules: _List[ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem1 | ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem2 | ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem3 | ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem4 | ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem5 | ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem6 | ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem7 | ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem8] | None = None
     posters: _List[str] | None = None
     verdict: ScanSetupsUpdateParamsSettingsDisplayCustomerVerdict | None = None
+    brightness: ScanSetupsUpdateParamsSettingsDisplayCustomerBrightness | None = None
+
+class ScanSetupsUpdateParamsSettingsDisplayCustomerBrightness(_Model):
+    mode: _Literal["auto", "fixed", "system"] | str | None = None
+    ready: int | None = None
+    idle: int | None = None
+    fixed: int | None = None
+    idleAfterMin: int | None = None
+    sleep: _List[ScanSetupsUpdateParamsSettingsDisplayCustomerBrightnessSleepItem] | None = None
+
+class ScanSetupsUpdateParamsSettingsDisplayCustomerBrightnessSleepItem(_Model):
+    days: _List[int]
+    from_: str = _Field(alias="from")
+    to: str
 
 class ScanSetupsUpdateParamsSettingsDisplayCustomerDwell(_Model):
     okMs: int | None = None
@@ -23991,17 +24042,22 @@ class ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem8(_Model):
     position: _Literal["auto", "start", "end"] | str
 
 class ScanSetupsUpdateParamsSettingsDisplayCustomerVerdict(_Model):
-    style: _Literal["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9"] | str | None = None
-    layout: _Literal["stack", "arrow-hero", "arrow-edge", "inline", "split", "text"] | str | None = None
+    style: _Literal["v1", "v2", "v3", "v5", "v6", "v7", "v8", "v9"] | str | None = None
+    layout: _Literal["stack", "arrow-hero", "arrow-edge", "inline", "text"] | str | None = None
     arrows: _Literal["shaft", "chevron", "chevrons", "turn", "circle", "block", "none"] | str | None = None
     fill: _Literal["wash", "sheet"] | str | None = None
     glyphSize: _Literal["normal", "hero"] | str | None = None
     caps: bool | None = None
-    split: ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSplit | None = None
+    route: ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictRoute | None = None
+    routeStyle: _Literal["arrow", "rail"] | str | None = None
     slots: ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlots | None = None
     routes: _List[ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictRoutesItem] | None = None
     deskRoute: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back", None] | str = None
     holdRoute: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back", None] | str = None
+
+class ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictRoute(_Model):
+    arrow: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back"] | str
+    lane: str | None = None
 
 class ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictRoutesItem(_Model):
     when: ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictRoutesItemWhen
@@ -24082,11 +24138,6 @@ class ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub1(_Model)
 class ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub2(_Model):
     kind: _Literal["text"] | str
     text: str
-
-class ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSplit(_Model):
-    go: _Literal["left", "right", "top", "bottom"] | str
-    desk: _Literal["left", "right", "top", "bottom"] | str
-    words: _Tuple[str, str]
 
 class ScanSetupsUpdateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
@@ -24319,9 +24370,9 @@ class ScanStaffTrainingResetPracticeResponseProgressItem(_Model):
     round: _Literal["scanner", "desk", "approval", "kiosk"] | str
     state: _Literal["not_started", "in_progress", "practised"] | str
     run: _Literal["round", "chapter", "rusty", "one_more", None] | str
-    currentStep: _Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str | None
-    chapter: _Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str | str | None
-    stepsDone: _List[_Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str]
+    currentStep: _Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_livecode", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.m_marquee", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.badge", "approval.remote", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str | None
+    chapter: _Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules", "livecode", "marquee"] | str | str | None
+    stepsDone: _List[_Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_livecode", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.m_marquee", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.badge", "approval.remote", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str]
     kitEdition: str | None
     practisedAt: int | None
     updatedAt: int
@@ -24353,9 +24404,9 @@ class ScanStaffTrainingRetrieveResponseProgressItem(_Model):
     round: _Literal["scanner", "desk", "approval", "kiosk"] | str
     state: _Literal["not_started", "in_progress", "practised"] | str
     run: _Literal["round", "chapter", "rusty", "one_more", None] | str
-    currentStep: _Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str | None
-    chapter: _Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str | str | None
-    stepsDone: _List[_Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str]
+    currentStep: _Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_livecode", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.m_marquee", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.badge", "approval.remote", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str | None
+    chapter: _Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules", "livecode", "marquee"] | str | str | None
+    stepsDone: _List[_Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_livecode", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.m_marquee", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.badge", "approval.remote", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str]
     kitEdition: str | None
     practisedAt: int | None
     updatedAt: int
@@ -24390,9 +24441,9 @@ class ScanStaffTrainingSignOffResponseProgressItem(_Model):
     round: _Literal["scanner", "desk", "approval", "kiosk"] | str
     state: _Literal["not_started", "in_progress", "practised"] | str
     run: _Literal["round", "chapter", "rusty", "one_more", None] | str
-    currentStep: _Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str | None
-    chapter: _Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str | str | None
-    stepsDone: _List[_Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str]
+    currentStep: _Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_livecode", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.m_marquee", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.badge", "approval.remote", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str | None
+    chapter: _Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules", "livecode", "marquee"] | str | str | None
+    stepsDone: _List[_Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_livecode", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.m_marquee", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.badge", "approval.remote", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str]
     kitEdition: str | None
     practisedAt: int | None
     updatedAt: int
@@ -24427,9 +24478,9 @@ class ScanStaffTrainingUndoSignOffResponseProgressItem(_Model):
     round: _Literal["scanner", "desk", "approval", "kiosk"] | str
     state: _Literal["not_started", "in_progress", "practised"] | str
     run: _Literal["round", "chapter", "rusty", "one_more", None] | str
-    currentStep: _Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str | None
-    chapter: _Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str | str | None
-    stepsDone: _List[_Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str]
+    currentStep: _Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_livecode", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.m_marquee", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.badge", "approval.remote", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str | None
+    chapter: _Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules", "livecode", "marquee"] | str | str | None
+    stepsDone: _List[_Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_livecode", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.m_marquee", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.badge", "approval.remote", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str]
     kitEdition: str | None
     practisedAt: int | None
     updatedAt: int
@@ -24987,6 +25038,20 @@ class ScannersCreateParamsSettingsDisplayCustomer(_Model):
     modules: _List[ScannersCreateParamsSettingsDisplayCustomerModulesItem1 | ScannersCreateParamsSettingsDisplayCustomerModulesItem2 | ScannersCreateParamsSettingsDisplayCustomerModulesItem3 | ScannersCreateParamsSettingsDisplayCustomerModulesItem4 | ScannersCreateParamsSettingsDisplayCustomerModulesItem5 | ScannersCreateParamsSettingsDisplayCustomerModulesItem6 | ScannersCreateParamsSettingsDisplayCustomerModulesItem7 | ScannersCreateParamsSettingsDisplayCustomerModulesItem8] | None = None
     posters: _List[str] | None = None
     verdict: ScannersCreateParamsSettingsDisplayCustomerVerdict | None = None
+    brightness: ScannersCreateParamsSettingsDisplayCustomerBrightness | None = None
+
+class ScannersCreateParamsSettingsDisplayCustomerBrightness(_Model):
+    mode: _Literal["auto", "fixed", "system"] | str | None = None
+    ready: int | None = None
+    idle: int | None = None
+    fixed: int | None = None
+    idleAfterMin: int | None = None
+    sleep: _List[ScannersCreateParamsSettingsDisplayCustomerBrightnessSleepItem] | None = None
+
+class ScannersCreateParamsSettingsDisplayCustomerBrightnessSleepItem(_Model):
+    days: _List[int]
+    from_: str = _Field(alias="from")
+    to: str
 
 class ScannersCreateParamsSettingsDisplayCustomerDwell(_Model):
     okMs: int | None = None
@@ -25039,17 +25104,22 @@ class ScannersCreateParamsSettingsDisplayCustomerModulesItem8(_Model):
     position: _Literal["auto", "start", "end"] | str
 
 class ScannersCreateParamsSettingsDisplayCustomerVerdict(_Model):
-    style: _Literal["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9"] | str | None = None
-    layout: _Literal["stack", "arrow-hero", "arrow-edge", "inline", "split", "text"] | str | None = None
+    style: _Literal["v1", "v2", "v3", "v5", "v6", "v7", "v8", "v9"] | str | None = None
+    layout: _Literal["stack", "arrow-hero", "arrow-edge", "inline", "text"] | str | None = None
     arrows: _Literal["shaft", "chevron", "chevrons", "turn", "circle", "block", "none"] | str | None = None
     fill: _Literal["wash", "sheet"] | str | None = None
     glyphSize: _Literal["normal", "hero"] | str | None = None
     caps: bool | None = None
-    split: ScannersCreateParamsSettingsDisplayCustomerVerdictSplit | None = None
+    route: ScannersCreateParamsSettingsDisplayCustomerVerdictRoute | None = None
+    routeStyle: _Literal["arrow", "rail"] | str | None = None
     slots: ScannersCreateParamsSettingsDisplayCustomerVerdictSlots | None = None
     routes: _List[ScannersCreateParamsSettingsDisplayCustomerVerdictRoutesItem] | None = None
     deskRoute: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back", None] | str = None
     holdRoute: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back", None] | str = None
+
+class ScannersCreateParamsSettingsDisplayCustomerVerdictRoute(_Model):
+    arrow: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back"] | str
+    lane: str | None = None
 
 class ScannersCreateParamsSettingsDisplayCustomerVerdictRoutesItem(_Model):
     when: ScannersCreateParamsSettingsDisplayCustomerVerdictRoutesItemWhen
@@ -25130,11 +25200,6 @@ class ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub1(_Model):
 class ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub2(_Model):
     kind: _Literal["text"] | str
     text: str
-
-class ScannersCreateParamsSettingsDisplayCustomerVerdictSplit(_Model):
-    go: _Literal["left", "right", "top", "bottom"] | str
-    desk: _Literal["left", "right", "top", "bottom"] | str
-    words: _Tuple[str, str]
 
 class ScannersCreateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
@@ -25240,6 +25305,20 @@ class ScannersUpdateParamsSettingsDisplayCustomer(_Model):
     modules: _List[ScannersUpdateParamsSettingsDisplayCustomerModulesItem1 | ScannersUpdateParamsSettingsDisplayCustomerModulesItem2 | ScannersUpdateParamsSettingsDisplayCustomerModulesItem3 | ScannersUpdateParamsSettingsDisplayCustomerModulesItem4 | ScannersUpdateParamsSettingsDisplayCustomerModulesItem5 | ScannersUpdateParamsSettingsDisplayCustomerModulesItem6 | ScannersUpdateParamsSettingsDisplayCustomerModulesItem7 | ScannersUpdateParamsSettingsDisplayCustomerModulesItem8] | None = None
     posters: _List[str] | None = None
     verdict: ScannersUpdateParamsSettingsDisplayCustomerVerdict | None = None
+    brightness: ScannersUpdateParamsSettingsDisplayCustomerBrightness | None = None
+
+class ScannersUpdateParamsSettingsDisplayCustomerBrightness(_Model):
+    mode: _Literal["auto", "fixed", "system"] | str | None = None
+    ready: int | None = None
+    idle: int | None = None
+    fixed: int | None = None
+    idleAfterMin: int | None = None
+    sleep: _List[ScannersUpdateParamsSettingsDisplayCustomerBrightnessSleepItem] | None = None
+
+class ScannersUpdateParamsSettingsDisplayCustomerBrightnessSleepItem(_Model):
+    days: _List[int]
+    from_: str = _Field(alias="from")
+    to: str
 
 class ScannersUpdateParamsSettingsDisplayCustomerDwell(_Model):
     okMs: int | None = None
@@ -25292,17 +25371,22 @@ class ScannersUpdateParamsSettingsDisplayCustomerModulesItem8(_Model):
     position: _Literal["auto", "start", "end"] | str
 
 class ScannersUpdateParamsSettingsDisplayCustomerVerdict(_Model):
-    style: _Literal["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9"] | str | None = None
-    layout: _Literal["stack", "arrow-hero", "arrow-edge", "inline", "split", "text"] | str | None = None
+    style: _Literal["v1", "v2", "v3", "v5", "v6", "v7", "v8", "v9"] | str | None = None
+    layout: _Literal["stack", "arrow-hero", "arrow-edge", "inline", "text"] | str | None = None
     arrows: _Literal["shaft", "chevron", "chevrons", "turn", "circle", "block", "none"] | str | None = None
     fill: _Literal["wash", "sheet"] | str | None = None
     glyphSize: _Literal["normal", "hero"] | str | None = None
     caps: bool | None = None
-    split: ScannersUpdateParamsSettingsDisplayCustomerVerdictSplit | None = None
+    route: ScannersUpdateParamsSettingsDisplayCustomerVerdictRoute | None = None
+    routeStyle: _Literal["arrow", "rail"] | str | None = None
     slots: ScannersUpdateParamsSettingsDisplayCustomerVerdictSlots | None = None
     routes: _List[ScannersUpdateParamsSettingsDisplayCustomerVerdictRoutesItem] | None = None
     deskRoute: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back", None] | str = None
     holdRoute: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back", None] | str = None
+
+class ScannersUpdateParamsSettingsDisplayCustomerVerdictRoute(_Model):
+    arrow: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back"] | str
+    lane: str | None = None
 
 class ScannersUpdateParamsSettingsDisplayCustomerVerdictRoutesItem(_Model):
     when: ScannersUpdateParamsSettingsDisplayCustomerVerdictRoutesItemWhen
@@ -25383,11 +25467,6 @@ class ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub1(_Model):
 class ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub2(_Model):
     kind: _Literal["text"] | str
     text: str
-
-class ScannersUpdateParamsSettingsDisplayCustomerVerdictSplit(_Model):
-    go: _Literal["left", "right", "top", "bottom"] | str
-    desk: _Literal["left", "right", "top", "bottom"] | str
-    words: _Tuple[str, str]
 
 class ScannersUpdateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
@@ -25841,6 +25920,7 @@ class ScanningSessionsDevicesBulkSetTypeParamsKiosk(_Model):
     signatureRetentionDays: int | None
     presetId: _Literal["gym_front_door", "office_lobby", "event_entry", "museum", "coworking", "clinic", "club", "campus", "box_office", None] | str
     nfcReader: NfcReaderSettings | None = None
+    sound: bool | None = None
 
 class ScanningSessionsDevicesBulkSetTypeParamsKioskEntries(_Model):
     pass_: bool = _Field(alias="pass")
@@ -26022,6 +26102,7 @@ class ScanningSessionsDevicesCreateParamsKiosk(_Model):
     signatureRetentionDays: int | None
     presetId: _Literal["gym_front_door", "office_lobby", "event_entry", "museum", "coworking", "clinic", "club", "campus", "box_office", None] | str
     nfcReader: NfcReaderSettings | None = None
+    sound: bool | None = None
 
 class ScanningSessionsDevicesCreateParamsKioskEntries(_Model):
     pass_: bool = _Field(alias="pass")
@@ -26064,6 +26145,20 @@ class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomer(_Model):
     modules: _List[ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem1 | ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem2 | ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem3 | ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem4 | ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem5 | ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem6 | ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem7 | ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem8] | None = None
     posters: _List[str] | None = None
     verdict: ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdict | None = None
+    brightness: ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerBrightness | None = None
+
+class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerBrightness(_Model):
+    mode: _Literal["auto", "fixed", "system"] | str | None = None
+    ready: int | None = None
+    idle: int | None = None
+    fixed: int | None = None
+    idleAfterMin: int | None = None
+    sleep: _List[ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerBrightnessSleepItem] | None = None
+
+class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerBrightnessSleepItem(_Model):
+    days: _List[int]
+    from_: str = _Field(alias="from")
+    to: str
 
 class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerDwell(_Model):
     okMs: int | None = None
@@ -26116,17 +26211,22 @@ class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem8(_M
     position: _Literal["auto", "start", "end"] | str
 
 class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdict(_Model):
-    style: _Literal["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9"] | str | None = None
-    layout: _Literal["stack", "arrow-hero", "arrow-edge", "inline", "split", "text"] | str | None = None
+    style: _Literal["v1", "v2", "v3", "v5", "v6", "v7", "v8", "v9"] | str | None = None
+    layout: _Literal["stack", "arrow-hero", "arrow-edge", "inline", "text"] | str | None = None
     arrows: _Literal["shaft", "chevron", "chevrons", "turn", "circle", "block", "none"] | str | None = None
     fill: _Literal["wash", "sheet"] | str | None = None
     glyphSize: _Literal["normal", "hero"] | str | None = None
     caps: bool | None = None
-    split: ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSplit | None = None
+    route: ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictRoute | None = None
+    routeStyle: _Literal["arrow", "rail"] | str | None = None
     slots: ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlots | None = None
     routes: _List[ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictRoutesItem] | None = None
     deskRoute: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back", None] | str = None
     holdRoute: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back", None] | str = None
+
+class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictRoute(_Model):
+    arrow: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back"] | str
+    lane: str | None = None
 
 class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictRoutesItem(_Model):
     when: ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictRoutesItemWhen
@@ -26208,11 +26308,6 @@ class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsVal
     kind: _Literal["text"] | str
     text: str
 
-class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSplit(_Model):
-    go: _Literal["left", "right", "top", "bottom"] | str
-    desk: _Literal["left", "right", "top", "bottom"] | str
-    words: _Tuple[str, str]
-
 class ScanningSessionsDevicesKioskStatusResponse(_Model):
     screen: _Literal["welcome", "goodbye", "choose", "partial", "see_desk", "staff_approve", "locked", "paused", "closed"] | str | _Literal["home"] | str | None
     at: int | None
@@ -26286,6 +26381,7 @@ class ScanningSessionsDevicesSetTypeParamsKiosk(_Model):
     signatureRetentionDays: int | None
     presetId: _Literal["gym_front_door", "office_lobby", "event_entry", "museum", "coworking", "clinic", "club", "campus", "box_office", None] | str
     nfcReader: NfcReaderSettings | None = None
+    sound: bool | None = None
 
 class ScanningSessionsDevicesSetTypeParamsKioskEntries(_Model):
     pass_: bool = _Field(alias="pass")
@@ -26458,6 +26554,7 @@ class ScanningSessionsDevicesUpdateParamsKiosk(_Model):
     signatureRetentionDays: int | None = None
     presetId: _Literal["gym_front_door", "office_lobby", "event_entry", "museum", "coworking", "clinic", "club", "campus", "box_office", None] | str = None
     nfcReader: NfcReaderSettings | None = None
+    sound: bool | None = None
 
 class ScanningSessionsDevicesUpdateParamsKioskEntries(_Model):
     pass_: bool = _Field(alias="pass")
@@ -26500,6 +26597,20 @@ class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomer(_Model):
     modules: _List[ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem1 | ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem2 | ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem3 | ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem4 | ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem5 | ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem6 | ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem7 | ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem8] | None = None
     posters: _List[str] | None = None
     verdict: ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdict | None = None
+    brightness: ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerBrightness | None = None
+
+class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerBrightness(_Model):
+    mode: _Literal["auto", "fixed", "system"] | str | None = None
+    ready: int | None = None
+    idle: int | None = None
+    fixed: int | None = None
+    idleAfterMin: int | None = None
+    sleep: _List[ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerBrightnessSleepItem] | None = None
+
+class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerBrightnessSleepItem(_Model):
+    days: _List[int]
+    from_: str = _Field(alias="from")
+    to: str
 
 class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerDwell(_Model):
     okMs: int | None = None
@@ -26552,17 +26663,22 @@ class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem8(_M
     position: _Literal["auto", "start", "end"] | str
 
 class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdict(_Model):
-    style: _Literal["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9"] | str | None = None
-    layout: _Literal["stack", "arrow-hero", "arrow-edge", "inline", "split", "text"] | str | None = None
+    style: _Literal["v1", "v2", "v3", "v5", "v6", "v7", "v8", "v9"] | str | None = None
+    layout: _Literal["stack", "arrow-hero", "arrow-edge", "inline", "text"] | str | None = None
     arrows: _Literal["shaft", "chevron", "chevrons", "turn", "circle", "block", "none"] | str | None = None
     fill: _Literal["wash", "sheet"] | str | None = None
     glyphSize: _Literal["normal", "hero"] | str | None = None
     caps: bool | None = None
-    split: ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSplit | None = None
+    route: ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictRoute | None = None
+    routeStyle: _Literal["arrow", "rail"] | str | None = None
     slots: ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlots | None = None
     routes: _List[ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictRoutesItem] | None = None
     deskRoute: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back", None] | str = None
     holdRoute: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back", None] | str = None
+
+class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictRoute(_Model):
+    arrow: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back"] | str
+    lane: str | None = None
 
 class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictRoutesItem(_Model):
     when: ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictRoutesItemWhen
@@ -26644,11 +26760,6 @@ class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsVal
     kind: _Literal["text"] | str
     text: str
 
-class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSplit(_Model):
-    go: _Literal["left", "right", "top", "bottom"] | str
-    desk: _Literal["left", "right", "top", "bottom"] | str
-    words: _Tuple[str, str]
-
 class ScanningSessionsDownloadDoorGuideParams(_Model):
     pieces: _List[_Literal["door_guide", "practice_pack", "pocket_cards", "kiosk_card"] | str]
     stations: ScanningSessionsDownloadDoorGuideParamsStations
@@ -26670,15 +26781,15 @@ class ScanningSessionsDownloadDoorGuideParamsCards(_Model):
 class ScanningSessionsDownloadDoorGuideParamsSetup(_Model):
     roles: _List[_Literal["scanner", "desk", "kiosk", "manager"] | str]
     preset: _Literal["gym", "events", "festivals", "clubs", "conferences", "attractions", "building", "campus", "coworking", "counter", "custom"] | str
-    modulesOn: _List[_Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str]
-    modulesOff: _List[_Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str]
+    modulesOn: _List[_Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules", "livecode", "marquee"] | str]
+    modulesOff: _List[_Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules", "livecode", "marquee"] | str]
     houseRules: _List[str]
     contacts: _List[str]
     replacedRows: ScanningSessionsDownloadDoorGuideParamsSetupReplacedRows
     requirePractice: _Literal["off", "offer", "required"] | str
 
 class ScanningSessionsDownloadDoorGuideParamsSetupReplacedRows(_Model):
-    scanner: _List[_Literal["no_phone", "email_no_code", "wont_scan", "back_again", "too_early", "wrong_day", "group", "photo_not_them", "screenshot", "offline", "printed_ticket", "full", "needs_manager", "guest", "tag", "balance", "pickup", "id_first"] | str] | None = None
+    scanner: _List[_Literal["no_phone", "email_no_code", "wont_scan", "back_again", "too_early", "wrong_day", "group", "photo_not_them", "screenshot", "offline", "printed_ticket", "full", "needs_manager", "guest", "tag", "balance", "pickup", "id_first", "old_code"] | str] | None = None
     desk: _List[_Literal["no_phone", "family", "wrong_person", "undo", "whos_in", "mark_out", "kiosk_sent", "needs_manager"] | str] | None = None
     kiosk: _List[_Literal["open", "close", "lost_tablet"] | str] | None = None
     manager: _List[_Literal["far_away", "asked_pin", "voided_paid", "full", "too_late", "before_doors"] | str] | None = None
@@ -26709,15 +26820,15 @@ class ScanningSessionsDownloadLobbyCardParamsCards(_Model):
 class ScanningSessionsDownloadLobbyCardParamsSetup(_Model):
     roles: _List[_Literal["scanner", "desk", "kiosk", "manager"] | str]
     preset: _Literal["gym", "events", "festivals", "clubs", "conferences", "attractions", "building", "campus", "coworking", "counter", "custom"] | str
-    modulesOn: _List[_Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str]
-    modulesOff: _List[_Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str]
+    modulesOn: _List[_Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules", "livecode", "marquee"] | str]
+    modulesOff: _List[_Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules", "livecode", "marquee"] | str]
     houseRules: _List[str]
     contacts: _List[str]
     replacedRows: ScanningSessionsDownloadLobbyCardParamsSetupReplacedRows
     requirePractice: _Literal["off", "offer", "required"] | str
 
 class ScanningSessionsDownloadLobbyCardParamsSetupReplacedRows(_Model):
-    scanner: _List[_Literal["no_phone", "email_no_code", "wont_scan", "back_again", "too_early", "wrong_day", "group", "photo_not_them", "screenshot", "offline", "printed_ticket", "full", "needs_manager", "guest", "tag", "balance", "pickup", "id_first"] | str] | None = None
+    scanner: _List[_Literal["no_phone", "email_no_code", "wont_scan", "back_again", "too_early", "wrong_day", "group", "photo_not_them", "screenshot", "offline", "printed_ticket", "full", "needs_manager", "guest", "tag", "balance", "pickup", "id_first", "old_code"] | str] | None = None
     desk: _List[_Literal["no_phone", "family", "wrong_person", "undo", "whos_in", "mark_out", "kiosk_sent", "needs_manager"] | str] | None = None
     kiosk: _List[_Literal["open", "close", "lost_tablet"] | str] | None = None
     manager: _List[_Literal["far_away", "asked_pin", "voided_paid", "full", "too_late", "before_doors"] | str] | None = None
@@ -26748,15 +26859,15 @@ class ScanningSessionsDownloadPocketCardsParamsCards(_Model):
 class ScanningSessionsDownloadPocketCardsParamsSetup(_Model):
     roles: _List[_Literal["scanner", "desk", "kiosk", "manager"] | str]
     preset: _Literal["gym", "events", "festivals", "clubs", "conferences", "attractions", "building", "campus", "coworking", "counter", "custom"] | str
-    modulesOn: _List[_Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str]
-    modulesOff: _List[_Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str]
+    modulesOn: _List[_Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules", "livecode", "marquee"] | str]
+    modulesOff: _List[_Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules", "livecode", "marquee"] | str]
     houseRules: _List[str]
     contacts: _List[str]
     replacedRows: ScanningSessionsDownloadPocketCardsParamsSetupReplacedRows
     requirePractice: _Literal["off", "offer", "required"] | str
 
 class ScanningSessionsDownloadPocketCardsParamsSetupReplacedRows(_Model):
-    scanner: _List[_Literal["no_phone", "email_no_code", "wont_scan", "back_again", "too_early", "wrong_day", "group", "photo_not_them", "screenshot", "offline", "printed_ticket", "full", "needs_manager", "guest", "tag", "balance", "pickup", "id_first"] | str] | None = None
+    scanner: _List[_Literal["no_phone", "email_no_code", "wont_scan", "back_again", "too_early", "wrong_day", "group", "photo_not_them", "screenshot", "offline", "printed_ticket", "full", "needs_manager", "guest", "tag", "balance", "pickup", "id_first", "old_code"] | str] | None = None
     desk: _List[_Literal["no_phone", "family", "wrong_person", "undo", "whos_in", "mark_out", "kiosk_sent", "needs_manager"] | str] | None = None
     kiosk: _List[_Literal["open", "close", "lost_tablet"] | str] | None = None
     manager: _List[_Literal["far_away", "asked_pin", "voided_paid", "full", "too_late", "before_doors"] | str] | None = None
@@ -26787,6 +26898,7 @@ class ScanningSessionsKioskPresetsResponseItemsItemSettings(_Model):
     network: ScanningSessionsKioskPresetsResponseItemsItemSettingsNetwork
     signatureRetentionDays: int | None
     nfcReader: NfcReaderSettings | None = None
+    sound: bool | None = None
     walkIn: _Dict[str, _Any] | None
 
 class ScanningSessionsKioskPresetsResponseItemsItemSettingsEntries(_Model):

@@ -21,7 +21,7 @@ import type { ScanState } from './machine/types.ts';
 import type { ClaimsSlot } from './platform/claims-slot.ts';
 import { requestTypeCheck, watch } from './type-switch/state.ts';
 import { useTypeWatch } from './type-switch/use-type-watch.ts';
-import { UI_COPY } from './ui/copy.ts';
+import { ScanErrorCard } from './ui/scan-error-card.tsx';
 import { ScanShell } from './ui/scan-shell.tsx';
 import { Stage, StageChecking } from './ui/stage.tsx';
 
@@ -208,12 +208,17 @@ function ScanBoot() {
   ) : session.ended ? (
     <Stage kind="ended" title={SESSION_ENDED_COPY.title} line={SESSION_ENDED_COPY.line} />
   ) : session.phase === 'error' ? (
-    <Stage
-      kind="offline"
-      title={UI_COPY.offline}
-      line={UI_COPY.waiting}
-      onRetry={() => session.refetch()}
-    />
+    <div className="scan-stage">
+      <ScanErrorCard
+        slug="offline"
+        onRetry={() => session.refetch()}
+        onAction={(id) => {
+          if (id !== 'scan') return false;
+          void session.refetch();
+          return true;
+        }}
+      />
+    </div>
   ) : session.phase === 'blocked' && !staffEntry ? (
     <Stage
       kind="blocked"
@@ -240,7 +245,14 @@ function ScanBoot() {
       hasPolarisSession={oidc}
     />
   );
-  return <ScanShell branding={session.session?.branding} cardMode="boot" card={card} />;
+  return (
+    <ScanShell
+      branding={session.session?.branding}
+      cardMode="boot"
+      cardDock={session.phase === 'error'}
+      card={card}
+    />
+  );
 }
 
 export function ScanApp() {

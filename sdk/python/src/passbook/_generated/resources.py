@@ -1487,7 +1487,7 @@ class PlatformUsersRolesResource:
         body: m.PlatformUsersRolesSetBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.PlatformUsersRolesSetResult:
-        """Grant or revoke a platform role (developer or support). The sync adds or removes the Polaris ID group within a minute. `POST /api/v1/users/{id}/roles`"""
+        """Grant or revoke a platform role (developer or personal; support can only be revoked). The sync adds or removes the Polaris ID group within a minute. `POST /api/v1/users/{id}/roles`"""
         return self._core.request("POST", f"/api/v1/users/{_p(id)}/roles", body=body, result=m.PlatformUsersRolesSetResult, **opts)
 
 
@@ -1626,7 +1626,7 @@ class BrandResource:
         body: m.BrandUpdateBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.BrandUpdateResult:
-        """Set the accent color and mark level `PATCH /api/v1/brand`"""
+        """Set the accent color, pass code digit color and mark level `PATCH /api/v1/brand`"""
         return self._core.request("PATCH", "/api/v1/brand", body=body, result=m.BrandUpdateResult, **opts)
 
 
@@ -5089,10 +5089,12 @@ class TerminalResource:
     def act(
         self,
         body: m.TerminalActBody | _Dict[str, _Any],
+        *,
+        level: int | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> m.TerminalActResult:
         """Scan and act `POST /api/v1/scan/actions`"""
-        return self._core.request("POST", "/api/v1/scan/actions", body=body, result=m.TerminalActResult, **opts)
+        return self._core.request("POST", "/api/v1/scan/actions", body=body, query={"level": level}, result=m.TerminalActResult, **opts)
 
     def identify(
         self,

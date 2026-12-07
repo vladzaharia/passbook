@@ -1,10 +1,12 @@
 // At the door (not_found: a credential retired by a transfer is gone, unlike an in-place new code): after a joined card attaches, nothing the joiner holds admits, and the owner's credentials do.
+
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
 import { run } from '../../platform/db.ts';
 import { signInMagicLink } from '../auth/service.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
+import { revealedCode } from '../scan/scan-code-test-fixtures.ts';
 import { key, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { joinTemplate } from './join-test-fixtures.ts';
 import { type PublicKit, publicKit, turnstile, verdictOf } from './public-test-fixtures.ts';
@@ -38,10 +40,11 @@ describe('the door after a joined card attaches', () => {
       .first<{ id: string }>();
     if (!row) throw new Error('no joined pass');
     const before = await getPass(t.kit.env.DB, row.id);
-    if (!before?.scanCode) throw new Error('no code');
+    if (!before) throw new Error('no code');
+    const beforeCode = await revealedCode(t.kit, row.id);
     const scanner = await t.kit.scanner({ settings: { acceptAllTemplates: true } });
     const joiner = [
-      { code: before.scanCode, method: 'camera' },
+      { code: beforeCode, method: 'camera' },
       { code: String(before.personalization.cardNumber), method: 'manual' },
       { code: before.serial, method: 'manual' },
     ] as const;
@@ -53,7 +56,8 @@ describe('the door after a joined card attaches', () => {
 
     await signInMagicLink(jobCtxOf(t.kit), email, { ipPrefix: null, userAgent: null });
     const after = await getPass(t.kit.env.DB, row.id);
-    if (!after?.scanCode) throw new Error('no new code');
+    if (!after) throw new Error('no new code');
+    const afterCode = await revealedCode(t.kit, row.id);
     expect(after.ownerUserId).not.toBeNull();
 
     // The barcode is the scan code, so its hash moved with it.
@@ -65,7 +69,7 @@ describe('the door after a joined card attaches', () => {
         action: null,
       });
     for (const input of [
-      { code: after.scanCode, method: 'camera' },
+      { code: afterCode, method: 'camera' },
       { code: String(after.personalization.cardNumber), method: 'manual' },
       { code: after.serial, method: 'manual' },
     ] as const)

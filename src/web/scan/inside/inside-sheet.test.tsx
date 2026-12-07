@@ -136,13 +136,13 @@ describe("Who's in", () => {
     }
     expect(screen.getByTestId('inside-sheet')).toHaveAttribute('data-stale');
   });
-  it('a failed first load offers Try again', async () => {
+  it('a failed first load offers Try now', async () => {
     const api = fakeInsideApi(rows(2));
     api.fail.inside = new ApiError({ status: 500, code: 'server_error' });
     render(<Harness api={api} />);
-    expect(await screen.findByText("Couldn't load the list.")).toBeVisible();
+    expect(await screen.findByText('PassBook is not answering')).toBeVisible();
     api.fail.inside = null;
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Try now' }));
     await waitFor(() => expect(screen.getAllByTestId('inside-row')).toHaveLength(2));
   });
   it('lets roll call replace the row action and add a header and footer', async () => {

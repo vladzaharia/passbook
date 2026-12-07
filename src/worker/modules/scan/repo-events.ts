@@ -1,5 +1,7 @@
+import type { AcceptedCodes } from '../../../shared/contracts/accepted-codes.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { first, prefixMatch, type SqlValue } from '../../platform/db.ts';
+import { parseAcceptedCodes } from './accepted-codes-json.ts';
 import { RACE_EVENT_ROWS, RACE_EVENT_TARGET } from './race-tags.ts';
 import { eventExpectedCountSql } from './repo-counts.ts';
 import { eventArrivedCountSql } from './repo-event-attendance.ts';
@@ -21,6 +23,7 @@ export interface ConsoleEventRow {
   capacity: number | null;
   reentry: boolean;
   hardLimit: boolean;
+  acceptedCodes: AcceptedCodes | null;
   note: string | null;
   expected: number | null;
   expectedAt: number | null;
@@ -51,6 +54,7 @@ interface Raw {
   capacity: number | null;
   reentry: number;
   hard_limit: number;
+  accepted_codes: string | null;
   note: string | null;
   expected: number | null;
   expected_at: number | null;
@@ -73,7 +77,7 @@ const scopedEventTemplates = `SELECT x.template_id FROM scan_event_templates x
 /** Relationship counts and returned identifiers must belong to the event's scope. */
 const eventSelect = (expectedSql: string, arrivedSql: string, from = '') => `${RACE_EVENT_ROWS}
   SELECT e.id, e.org_id, e.mode, e.name, e.match_input, e.match_values, e.opens_at, e.closes_at,
-    e.time_zone, e.capacity, e.reentry, e.hard_limit, e.note, e.expected, e.expected_at, ${expectedSql} AS live_expected, e.archived_at, e.updated_at, e.config_epoch,
+    e.time_zone, e.capacity, e.reentry, e.hard_limit, e.accepted_codes, e.note, e.expected, e.expected_at, ${expectedSql} AS live_expected, e.archived_at, e.updated_at, e.config_epoch,
     (SELECT json_group_array(template_id) FROM (${scopedEventTemplates} ORDER BY x.template_id)) AS template_ids,
     (SELECT json_group_array(template_id) FROM (
        SELECT x.template_id FROM scan_event_templates x WHERE x.event_id=e.id ORDER BY x.template_id
@@ -108,6 +112,7 @@ const toRow = (r: Raw): ConsoleEventRow => ({
   capacity: r.capacity,
   reentry: r.reentry === 1,
   hardLimit: r.hard_limit === 1,
+  acceptedCodes: parseAcceptedCodes(r.accepted_codes),
   note: r.note,
   expected: r.expected,
   expectedAt: r.expected_at,

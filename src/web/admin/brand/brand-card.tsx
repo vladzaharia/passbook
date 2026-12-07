@@ -21,6 +21,7 @@ import { brandingUrl } from '../orgs/queries.ts';
 import { AccentChips } from './accent-chips.tsx';
 import { useWebLogoUrl } from './api.ts';
 import { AssetTile } from './asset-tile.tsx';
+import { DigitColourField } from './digit-colour-field.tsx';
 import { colorErrors, type Draft, type ImageSlot, type StagedImage, shownValues } from './draft.ts';
 import { MarkOption } from './mark-option.tsx';
 import { PaletteChips, useLogoPalettes } from './palette-chips.tsx';
@@ -268,6 +269,12 @@ export function BrandCard({ orgId, view, draft, canEdit, errors, edit, setImage 
               <AccentChips value={v.accent} onPick={(accent) => edit({ accent })} />
             ) : null}
           </div>
+          <DigitColourField
+            value={v.passCodeDigitColor}
+            error={errors.passCodeDigitColor}
+            canEdit={canEdit}
+            onChange={(passCodeDigitColor) => edit({ passCodeDigitColor })}
+          />
           {markOptions.length > 1 ? (
             <div className="flex flex-col gap-2">
               <div className="flex min-h-6 items-center justify-between gap-2">

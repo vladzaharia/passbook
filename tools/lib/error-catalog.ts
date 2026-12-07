@@ -41,6 +41,9 @@ const DECLARED: Record<string, { status: number; module: string }> = {
   TEMPLATE_REVIEW_REQUIRED: { status: 409, module: 'templates' },
   // A wallet that cannot show a rolling code (Samsung while dark); BL14 defines it, BL15's wallet providers raise it.
   ROLLING_WALLET_UNAVAILABLE: { status: 409, module: 'passes' },
+  // Per-item results of POST /scan/notes/sync (notes-sync.ts `drop(...)`): answered inside a 200, never thrown.
+  NOTE_TARGET: { status: 409, module: 'scan' },
+  NOTE_HOLDER_CHANGED: { status: 409, module: 'scan' },
   VALIDATION: { status: 422, module: 'platform' },
   INTERNAL: { status: 500, module: 'platform' },
   HTTP_ERROR: { status: 400, module: 'platform' },

@@ -143,7 +143,7 @@ export const PERSONAS: Record<PersonaId, Persona> = {
     label: null,
     name: 'Drew Practice',
     verdict: { tone: 'green', word: 'checkedIn' },
-    usedIn: ['desk', 'kiosk'],
+    usedIn: ['desk', 'kiosk', 'approval'],
   },
   morgan: {
     id: 'morgan',

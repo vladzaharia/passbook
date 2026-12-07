@@ -89,3 +89,63 @@ describe('the brand motion engine is one lazy chunk', () => {
     expect(named).toEqual([]);
   });
 });
+
+/** Motion, dust, scene and stage code: the engine, its moving marks and hooks, the error stage and its card, the scanner's stage scene. */
+const HEAVY =
+  /\/lib\/brand-motion\/|\/ui\/(?:brand-mark-motion|use-brand-motion|error-stage\/|error-card\/)|stage-scene|\/dust\./;
+const heavy = (graph: Set<string>) =>
+  [...graph].filter((f) => HEAVY.test(f)).map((f) => f.slice(src.length + 1));
+
+/** The `import('...')` edges inside `graph` whose target reaches heavy code: the lazy doors to it. */
+function heavyDoors(graph: Set<string>): string[] {
+  const doors: string[] = [];
+  for (const file of graph) {
+    for (const [, spec] of readFileSync(file, 'utf8').matchAll(DYNAMIC)) {
+      const next = resolveImport(file, spec ?? '');
+      if (next && heavy(staticGraph(next, true)).length > 0)
+        doors.push(`${file.slice(src.length + 1)} -> ${next.slice(src.length + 1)}`);
+    }
+  }
+  return doors.sort();
+}
+
+// Entries, not guesses: each file is asserted to exist, so the guard cannot go blind if one moves.
+// Lobby (the kiosk) boots through boot/kiosk-boot.tsx; Marquee (the customer display) is
+// customer-display.tsx, loaded by scan/main.tsx; the Developers entry is developers.html's script.
+const ENTRIES = {
+  Developers: 'web/developers/main.tsx',
+  Lobby: 'web/scan/boot/kiosk-boot.tsx',
+  Marquee: 'web/scan/customer-display.tsx',
+  Live: 'web/scan/live/live-screen.tsx',
+} as const;
+
+describe('Developers, Lobby, Marquee and the live screen never import motion, dust, scene or stage code', () => {
+  it.each(Object.entries(ENTRIES))('%s entry %s exists and is a real graph', (_name, entry) => {
+    expect(existsSync(resolve(src, entry))).toBe(true);
+    expect(staticGraph(resolve(src, entry)).size).toBeGreaterThan(5);
+  });
+
+  it.each(['Developers', 'Lobby', 'Marquee', 'Live'] as const)('%s: not statically', (name) => {
+    expect(heavy(staticGraph(resolve(src, ENTRIES[name])))).toEqual([]);
+  });
+
+  it.each(['Lobby', 'Marquee', 'Live'] as const)('%s: not even lazily', (name) => {
+    expect(heavy(staticGraph(resolve(src, ENTRIES[name]), true))).toEqual([]);
+  });
+
+  it('Developers reaches motion only through listed lazy doors, and never the stage or a scene', () => {
+    const graph = staticGraph(resolve(src, ENTRIES.Developers));
+    // Buddy init loads the engine directly; the account island (loaded by islands.ts) carries the
+    // use-brand-motion hook, which itself imports the engine on demand.
+    expect(heavyDoors(graph)).toEqual([
+      'web/developers/shell/buddies.ts -> web/lib/brand-motion/brand-motion.ts',
+      'web/developers/shell/islands.ts -> web/developers/shell/account.ts',
+      'web/developers/shell/islands.ts -> web/developers/shell/moved.ts',
+      'web/developers/shell/islands.ts -> web/developers/shell/operations.ts',
+    ]);
+    const lazy = heavy(staticGraph(resolve(src, ENTRIES.Developers), true));
+    expect(
+      lazy.filter((f) => !/^web\/lib\/brand-motion\/|^web\/ui\/use-brand-motion\.ts$/.test(f)),
+    ).toEqual([]);
+  });
+});

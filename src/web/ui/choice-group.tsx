@@ -15,12 +15,10 @@ export interface ChoiceOption<V extends string> {
   extra?: ReactNode;
   icon?: LucideIcon;
   tag?: { icon?: LucideIcon; text: string; tone?: 'muted' | 'warn' };
-  /** Shown but not choosable. */
-  disabled?: boolean;
   /** The option is in the plan above the viewer's: shown, disabled, with the reason. */
   gate?: { plan: { id: string; name: string }; href: string; canManage: boolean };
-  /** Why it cannot be chosen now ("Checking the file"): shown in place of the tag, aria-disabled. */
-  disabled?: string;
+  /** Shown but not choosable; a string is the reason ("Checking the file"), shown in place of the tag. */
+  disabled?: boolean | string;
 }
 
 export interface ChoiceSection<V extends string> {
@@ -41,6 +39,8 @@ type ChoiceBase<V extends string> = {
   /** Enter or double-click on a single choice: pick and move on. */
   onCommit?: () => void;
   idPrefix: string;
+  /** The lesson target id (`data-tour`). */
+  'data-tour'?: string;
 };
 
 export type ChoiceGroupProps<V extends string> = ChoiceBase<V> &
@@ -130,6 +130,7 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
   return (
     <fieldset
       ref={root}
+      data-tour={props['data-tour']}
       role={labelled ? undefined : groupRole}
       aria-invalid={error ? true : undefined}
       aria-describedby={errorId}
@@ -199,7 +200,7 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
                         <PlanIcon id={o.gate.plan.id} className="size-4" />
                         Included from {o.gate.plan.name}
                       </>
-                    ) : o.disabled ? (
+                    ) : typeof o.disabled === 'string' ? (
                       o.disabled
                     ) : (
                       <>

@@ -16,8 +16,10 @@ import {
   Input,
   OptionTile,
   SegmentedControl,
+  SwitchRow,
   useFormErrors,
 } from '@/web/ui/index.ts';
+import { IDENTIFY_LABEL } from './identify-copy.ts';
 import { issued } from './scanner-api.ts';
 import { type ScanStaff, staffPath } from './staff-dialogs.tsx';
 
@@ -66,6 +68,7 @@ export function StaffFormDialog({
   const [name, setName] = useState(staff?.name ?? '');
   const [role, setRole] = useState<ScanRole>(staff?.role ?? 'door');
   const [camera, setCamera] = useState<CameraChoice>(staff?.cameraDefault ?? 'device');
+  const [identify, setIdentify] = useState(staff?.identify ?? false);
   const [uncertain, setUncertain] = useState('');
   const [confirmRole, setConfirmRole] = useState(false);
   const parsed = CreateScanStaffSchema.safeParse({ orgId, name, role });
@@ -75,7 +78,8 @@ export function StaffFormDialog({
   const dirty =
     name !== (staff?.name ?? '') ||
     role !== (staff?.role ?? 'door') ||
-    camera !== (staff?.cameraDefault ?? 'device');
+    camera !== (staff?.cameraDefault ?? 'device') ||
+    identify !== (staff?.identify ?? false);
 
   async function save() {
     if (!parsed.success) return;
@@ -87,6 +91,7 @@ export function StaffFormDialog({
           ...(camera !== (staff.cameraDefault ?? 'device')
             ? { cameraDefault: cameraBody(camera) }
             : {}),
+          ...(identify !== (staff.identify ?? false) ? { identify } : {}),
         });
         await api.patch(staffPath(staff.id), ScanStaffSchema, body, { query: { orgId } });
         onSaved();
@@ -94,6 +99,7 @@ export function StaffFormDialog({
         const created = await api.post('/api/v1/scan-staff', CreatedStaffSchema, {
           ...parsed.data,
           ...(camera === 'device' ? {} : { cameraDefault: camera }),
+          ...(identify ? { identify } : {}),
         });
         onCreated(created.staff.name, issued(created.pin));
       }
@@ -174,6 +180,9 @@ export function StaffFormDialog({
             />
           )}
         </FormField>
+        {role === 'manager' ? null : (
+          <SwitchRow label={IDENTIFY_LABEL} checked={identify} onCheckedChange={setIdentify} />
+        )}
       </FormDialog>
       {staff ? (
         <ConfirmDialog

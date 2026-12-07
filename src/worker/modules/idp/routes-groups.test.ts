@@ -468,6 +468,11 @@ describe('groups', () => {
     );
   });
 
+  it('refuses to create the support role group', async () => {
+    const { headers } = await person();
+    expect((await send('POST', `${BASE}/ensure`, headers, { role: 'support' })).status).toBe(422);
+  });
+
   it('sends nothing in dry run and records no group', async () => {
     idp = createFakeIdp({ mode: 'dry_run' });
     installFakeIdp(h.env, idp);

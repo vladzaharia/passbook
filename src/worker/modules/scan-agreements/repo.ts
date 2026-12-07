@@ -166,6 +166,7 @@ export function updateAgreementStmt(
   id: string,
   set: { title?: string; minors?: string; archivedAt?: number | null },
   now: number,
+  guard?: { orgId: string; mode: Mode },
 ): D1PreparedStatement {
   const cols: string[] = ['updated_at = ?'];
   const params: SqlValue[] = [now];
@@ -181,7 +182,17 @@ export function updateAgreementStmt(
     cols.push('archived_at = ?');
     params.push(set.archivedAt);
   }
-  return stmt(db, `UPDATE scan_agreements SET ${cols.join(', ')} WHERE id = ?`, [...params, id]);
+  // An archive waits for no live Lobby to ask guests to accept it: the check and the write are one statement.
+  const unused = guard
+    ? ` AND NOT EXISTS (SELECT 1 FROM scanners s WHERE s.org_id = ? AND s.mode = ? AND s.revoked_at IS NULL
+         AND s.device_role = 'kiosk' AND json_valid(s.settings)
+         AND EXISTS (SELECT 1 FROM json_each(s.settings, '$.kiosk.walkIn.agreementIds') j WHERE j.value = ?))`
+    : '';
+  return stmt(
+    db,
+    `UPDATE scan_agreements SET ${cols.join(', ')} WHERE id = ?${unused}`,
+    guard ? [...params, id, guard.orgId, guard.mode, id] : [...params, id],
+  );
 }
 
 /** The next version number is taken in the statement, so two drafts at once collide on the unique key. */

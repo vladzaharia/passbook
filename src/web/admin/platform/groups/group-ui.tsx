@@ -26,8 +26,8 @@ export function setBy(g: Pick<Group, 'kind' | 'rules' | 'manual'>): string {
 export const flagText = (flag: string): string => GROUP_FLAG[flag] ?? flag.replace(/_/g, ' ');
 
 /** A role group the binding found no group for: **Create in Polaris ID** makes it. */
-export const needsCreate = (g: Pick<Group, 'kind' | 'flags'>): boolean =>
-  g.kind === 'role' && g.flags.includes('group_not_found');
+export const needsCreate = (g: Pick<Group, 'kind' | 'flags' | 'key'>): boolean =>
+  g.kind === 'role' && g.key !== 'support' && g.flags.includes('group_not_found');
 
 /**
  * `hidden`: roles and adopted groups are never deleted. A reason: delete is off until it is

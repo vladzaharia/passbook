@@ -4,7 +4,12 @@ import { omitRoutingSettings } from '../../../shared/contracts/scan-customer-dis
 import { ScanBrandingSchema, type ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { knownEmail } from '../../../shared/email.ts';
 import { identifyOf } from '../../../shared/scan-defaults.ts';
-import { isMonitorRole, isStaffDeviceRole, typeOf } from '../../../shared/scan-roles.ts';
+import {
+  isMonitorRole,
+  isScreenRole,
+  isStaffDeviceRole,
+  typeOf,
+} from '../../../shared/scan-roles.ts';
 import { UnavailableError } from '../../platform/errors.ts';
 import { entitledIn } from '../../platform/feature-guard.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -38,6 +43,7 @@ import {
   cloneObservedScanActor,
   observedScanningSession,
 } from './scanning-workspace-observation.ts';
+import { screenInfoOf } from './screen-info.ts';
 import { authorityLost, stateOf } from './session-state.ts';
 import { FORMATS, templatesOf } from './session-templates.ts';
 import { assuranceOf, cameraDefaultOf } from './staff-binding.ts';
@@ -142,10 +148,14 @@ async function sessionFor(
   const linkedAt = slot(linkedStmt);
   const helpAt = slot(helpStmt);
   const suggestAt = slot(suggestStmt);
-  const [results, undoWindow, nfcOn] = await Promise.all([
+  const [results, undoWindow, nfcOn, screenInfo] = await Promise.all([
     db.batch(statements),
     undoWindowMinutes(ctx),
     entitledIn(ctx, actor.orgId, 'nfc', actor.mode, 'basic'),
+    // Customer and monitor screens only: a staff device or a kiosk read keeps its trips.
+    isScreenRole(actor.scanner?.deviceRole) && scopedTemplates !== null
+      ? screenInfoOf(ctx, sourceActor)
+      : undefined,
   ]);
   if ((results[0]?.results?.[0] as { authorized?: number } | undefined)?.authorized !== 1)
     throw await authorityLost(ctx, sourceActor);
@@ -263,6 +273,7 @@ async function sessionFor(
         }
       : null,
     templates,
+    ...(screenInfo ? { screenInfo } : {}),
     formats,
     staff: actor.staff
       ? {

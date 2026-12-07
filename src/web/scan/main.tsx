@@ -11,6 +11,7 @@ import '../styles/app.css';
 import { platformSessionQuery } from './boot/use-platform-session.ts';
 import { applyAppearance, bootAppearance, followAppearance } from './platform/appearance.ts';
 import { ScanApp } from './scan-app.tsx';
+import { prefetchScanErrorCard } from './ui/scan-error-card.tsx';
 
 const CustomerDisplayPage = lazy(() =>
   import('./customer-display.tsx').then((module) => ({ default: module.CustomerDisplayPage })),
@@ -43,6 +44,7 @@ setStepUpSession({
   read: () => queryClient.getQueryData(platformSessionQuery.queryKey),
   refetch: () => queryClient.fetchQuery({ ...platformSessionQuery, staleTime: 0 }),
 });
+prefetchScanErrorCard();
 createRoot(root).render(
   <StrictMode>
     <CoreProviders queryClient={queryClient}>

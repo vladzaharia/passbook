@@ -33,6 +33,8 @@ export interface SaveBarProps {
   label?: string;
   /** A save option beside the buttons (Notify holders). */
   extra?: ReactNode;
+  /** The Rehearsal anchor of the Save button. */
+  'data-tour'?: string;
 }
 
 /** How one form's save ended. 'refused': field errors show. 'failed': the form already said why. */
@@ -112,6 +114,7 @@ function SaveBarView({
   saveLabel = 'Save',
   label = 'Unsaved changes',
   extra,
+  'data-tour': tour,
 }: SaveBarProps) {
   const [phase, setPhase] = useState<Phase>(dirty ? 'shown' : 'hidden');
   const barRef = useBottomBar<HTMLElement>();
@@ -168,6 +171,7 @@ function SaveBarView({
               form={formId}
               loading={saving && !paused}
               paused={paused}
+              data-tour={tour}
               disabled={done}
               iconStart={done ? <Check aria-hidden className="wl-check" /> : <Save aria-hidden />}
               onClick={formId || !onSave ? undefined : () => void onSave()}

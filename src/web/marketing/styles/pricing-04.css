@@ -1,0 +1,20 @@
+/* AutoUp on pricing. */
+.au-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  padding: 22px clamp(22px, 3vw, 32px);
+  border-radius: var(--r-tile);
+  --notch-y: 50%;
+}
+.au-band[hidden] {
+  display: none;
+}
+.au-band .mk-note {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px 18px;
+  flex-wrap: wrap;
+}

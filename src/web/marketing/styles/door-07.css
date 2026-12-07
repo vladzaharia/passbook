@@ -1,0 +1,130 @@
+/* Pass code on the typed-code tile. */
+.door-typed.pc {
+  width: 9.4ch;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+@keyframes pb-door-type-pc {
+  0% {
+    width: 0;
+  }
+  60%,
+  100% {
+    width: 9.4ch;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .in .door-typed.pc {
+    animation: pb-door-type-pc 4s steps(9) infinite;
+  }
+}
+.pc .g + .g {
+  margin-left: 0.5em;
+}
+.pc i {
+  font-style: normal;
+  color: #0076c3;
+}
+
+/* A fourth screen: Lobby. */
+.door-screens.four {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr);
+}
+.door-screen-cap .mk-note {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1.5px dashed color-mix(in srgb, currentColor 32%, transparent);
+}
+.door-screen-cap .mk-note p {
+  font-size: 14px;
+  opacity: 0.86;
+}
+.door-screen-cap > p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+  opacity: 0.86;
+  text-wrap: pretty;
+}
+.lb-tab {
+  width: 100%;
+  background: #0d111b;
+  color: #fff;
+  border: 6px solid #1b2230;
+  border-radius: 18px;
+  padding: 22px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  box-shadow: 0 14px 24px -14px #0000008c;
+}
+.lb-tab h4 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.lb-tab p {
+  margin: 0;
+  font-size: 14px;
+  color: #b5bed3;
+}
+.lb-tab .lb-ring {
+  width: 70px;
+  height: 70px;
+  margin: 8px 0 6px;
+  border-radius: 16px;
+  border: 2px dashed #61697b;
+  display: grid;
+  place-items: center;
+}
+.lb-tab .lb-ring svg {
+  width: 34px;
+  height: 34px;
+}
+.lb-tab .lb-btn {
+  margin-top: 4px;
+  width: 100%;
+  height: 38px;
+  border-radius: 999px;
+  background: #fff;
+  color: #060912;
+  font-size: 13px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+}
+.lb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 232px);
+}
+.lb-stand {
+  width: 16px;
+  height: 30px;
+  background: #1b2230;
+  border-radius: 0 0 4px 4px;
+}
+@media (width > 1000px) {
+  .door-screens.four .door-tabs span:nth-child(4) {
+    display: none;
+  }
+}
+
+@media (width <= 1000px) {
+  .door-screens.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .door-screens.four .door-screen:last-child {
+    grid-column: auto;
+  }
+}
+@media (width <= 560px) {
+  .door-screens.four {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -21,3 +21,27 @@ export const CORE_PARTS = [
   'undo',
   'grey_line',
 ] as const;
+
+/** Groups of the module list, in display order. */
+export const MODULE_GROUP_IDS = ['door', 'codes', 'staff', 'guests', 'screens', 'other'] as const;
+export type ModuleGroupId = (typeof MODULE_GROUP_IDS)[number];
+
+export const MODULE_GROUP: Record<TrainingModuleId, ModuleGroupId> = {
+  ins_outs: 'door',
+  wrong_door: 'door',
+  groups: 'door',
+  photo_name: 'door',
+  screenshots: 'door',
+  capacity: 'door',
+  offline: 'door',
+  livecode: 'codes',
+  printed: 'codes',
+  tags: 'codes',
+  approval: 'staff',
+  badges: 'staff',
+  visitors: 'guests',
+  marquee: 'screens',
+  counter: 'other',
+  pickup: 'other',
+  house_rules: 'other',
+};

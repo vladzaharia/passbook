@@ -21,8 +21,7 @@ export async function publishUnchangedAttempt(
   prepared: PreparedPublishAttempt,
 ): Promise<PublishResult | null> {
   const db = ctx.env.DB;
-  const { current, next, artifact, expectedPass, release, requireNoReleaseHistory, scanCode } =
-    prepared;
+  const { current, next, artifact, expectedPass, release, requireNoReleaseHistory } = prepared;
   const { credentialKeysetCommitment } = prepared;
   // Input changes that render the same pass are stored without a version or a push.
   const metaChanged =
@@ -31,7 +30,7 @@ export async function publishUnchangedAttempt(
     next.externalId !== current.externalId ||
     next.templateVersion !== current.templateVersion ||
     current.contentHash === null ||
-    current.scanCode === null;
+    current.scanCodeDigest === null;
   if (!metaChanged) {
     if (options.connectionState && options.connectionContext) {
       const state = await applyPublishConnectionState(
@@ -88,7 +87,8 @@ export async function publishUnchangedAttempt(
     contentHash: (prepared.asRendered && current.contentHash) || artifact.contentHash,
     barcodeHash: artifact.barcodeHash,
     lookupHash: artifact.lookupHash,
-    scanCode,
+    scanCode: prepared.scanCodeDigest,
+    scanCodeSeal: prepared.newScanCodeSeal,
     objectKey: current.objectKey,
     expectedPass,
     connectionContext: options.connectionContext,

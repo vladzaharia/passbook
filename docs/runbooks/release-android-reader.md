@@ -8,7 +8,7 @@ env:
 
 Owner only. Agents never deploy (AGENTS.md); a tag push starts a release workflow.
 
-Use to ship a new PassBook Reader. Tag `android-vX.Y.Z` from `main`: the `Android Reader` workflow builds the signed APK, AAB and checksums and attaches them to the GitHub release. The AAB goes to Play internal testing when the `PLAY_SERVICE_ACCOUNT_JSON` secret is set. The `Apps feeds` workflow follows and republishes the F-Droid repo ([[Refresh App Feeds]]).
+Use to ship a new PassBook. Tag `android-vX.Y.Z` from `main`: the `Android Reader` workflow builds the signed APK, AAB and checksums and attaches them to the GitHub release. The AAB goes to Play internal testing when the `PLAY_SERVICE_ACCOUNT_JSON` secret is set. The `Apps feeds` workflow follows and republishes the F-Droid repo ([[Refresh App Feeds]]).
 
 ## Prerequisites
 

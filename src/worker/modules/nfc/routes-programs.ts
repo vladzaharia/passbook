@@ -16,7 +16,7 @@ import {
   TagProgramStepSchema,
 } from '../../../shared/contracts/nfc-tag-programs.ts';
 import type { AppBindings } from '../../platform/context.ts';
-import { ForbiddenError } from '../../platform/errors.ts';
+import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import type { C } from '../passes/http.ts';
@@ -24,8 +24,10 @@ import { requireScanActor, scanActorOf } from '../scan/guard.ts';
 import { startProgram } from './program.ts';
 import { authProgram } from './program-auth.ts';
 import { resultProgram } from './program-commit.ts';
+import { resultKeyProgram } from './program-key-result.ts';
 import { keyProgramAuthority, refuseRelay } from './program-relay.ts';
 import { abortProgram, probeProgram, reauthProgram } from './program-resume.ts';
+import { keyingOfProgram } from './repo-keying.ts';
 import { programJobOf } from './repo-program-device.ts';
 import type { ProgramAuthority } from './repo-programs.ts';
 import { jobRow } from './repo-tag-jobs.ts';
@@ -49,8 +51,23 @@ const scannerAuthority: AuthorityOf = async (c, _transport, hold) => {
   const program =
     'id' in hold ? await programJobOf(ctx.env.DB, actor.orgId, actor.mode, hold.id) : null;
   // First keying hands key material to the relay: a scanner credential never relays it, whatever its report or transport says.
-  if (!program?.jobId || program.purpose === 'blank') throw refuseRelay(ctx, actor.orgId, 'job');
+  // A blank belongs to a `key` job's own keying (BK-S1), and to no other call.
+  if (!program?.jobId) throw refuseRelay(ctx, actor.orgId, 'job');
   const job = await jobRow(ctx.env.DB, actor.orgId, actor.mode, program.jobId);
+  if (program.purpose === 'blank') {
+    if (job?.kind !== 'key') throw refuseRelay(ctx, actor.orgId, 'job');
+    const keying = await keyingOfProgram(
+      ctx.env.DB,
+      actor.orgId,
+      actor.mode,
+      'id' in hold ? hold.id : '',
+    );
+    if (!keying || keying.jobId !== job.id || !keying.transport)
+      throw refuseRelay(ctx, actor.orgId, 'job');
+    const a = await jobTagAuthority(ctx, actor, job, { live: false, transport: keying.transport });
+    a.keying = { id: keying.id, transport: keying.transport, programId: keying.programId };
+    return a;
+  }
   if (job?.kind !== 'rekey') throw refuseRelay(ctx, actor.orgId, 'job');
   return jobTagAuthority(ctx, actor, job, { live: false });
 };
@@ -60,6 +77,8 @@ const keyAuthority: AuthorityOf = (c, transport) =>
   keyProgramAuthority(serviceContext(c), c.var.auth, transport);
 
 const IdParam = z.object({ id: IdSchema });
+/** A key job's result names its `jobId` and takes its bind from the job row; the plain result is unchanged. */
+const ResultBody = TagProgramResultSchema.extend({ jobId: IdSchema.optional() });
 
 /**
  * Secure tag setup, relayed: the app or the API carries APDUs between the tag and the Worker, which holds the
@@ -138,14 +157,20 @@ function registerProgramRoutes(
       path: '/tag-programs/{id}/result',
       summary: 'Finish setting up a TrueTag',
       params: IdParam,
-      body: TagProgramResultSchema,
+      body: ResultBody,
       response: TagProgramResultAnswerSchema,
     },
     async (c) => {
       const a = await authorityOf(c, null, { id: c.req.valid('param').id });
-      return c.json(
-        await resultProgram(serviceContext(c), a, c.req.valid('param').id, c.req.valid('json')),
-      );
+      const body = c.req.valid('json');
+      const ctx = serviceContext(c);
+      const id = c.req.valid('param').id;
+      const { jobId, ...rest } = body;
+      if (jobId) return c.json(await resultKeyProgram(ctx, a, id, { ...rest, jobId }));
+      // A job is the authority: its own target is the bind, never a device's.
+      if (a.jobKind === 'key')
+        throw new ConflictError('This is not the job’s tag.', 'TAG_JOB_MISMATCH');
+      return c.json(await resultProgram(ctx, a, id, rest));
     },
   );
   register(

@@ -14,6 +14,13 @@ export interface DestructiveAllowance {
 
 export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
   {
+    file: '0574_status_incident_updates.sql',
+    kind: 'table-rebuild',
+    table: 'status_incidents',
+    reason:
+      'Rebuild keeps rows via status_incidents_v2 and status_incident_seed: adds the update timeline and withdrawn_at.',
+  },
+  {
     file: '0450_usage_event_emails.sql',
     kind: 'upsert-select',
     table: 'usage_daily',
@@ -149,6 +156,13 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
     table: 'pass_bulk_runs',
     reason:
       'Rebuild copies every row and column into pass_bulk_runs_new and recreates both indexes and the developer trigger: widens the action CHECK to unvoid.',
+  },
+  {
+    file: '0571_nfc_tag_keying.sql',
+    kind: 'table-rebuild',
+    table: 'nfc_tag_jobs',
+    reason:
+      'Rebuild copies every row and column into nfc_tag_jobs_new and recreates the triggers that name it: widens the kind CHECK to key and adds keyset_id.',
   },
   {
     file: '0565_identify_input_hash.sql',

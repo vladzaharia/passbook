@@ -107,7 +107,7 @@
   display: block;
 }
 .h-hero .gold {
-  color: var(--gold);
+  color: var(--chip);
 }
 .h-hero.four {
   font-size: clamp(40px, 4.6vw, 64px);

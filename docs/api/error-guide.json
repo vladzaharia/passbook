@@ -23,6 +23,12 @@
     "fix": "Restore it with PATCH /api/v1/scan-agreements/{id} and archived false, then send the request again.",
     "retryable": false
   },
+  "AGREEMENT_IN_USE": {
+    "title": "Agreement in use",
+    "when": "A Lobby still asks guests to accept this agreement, so it cannot be archived.",
+    "fix": "Remove the agreement from that Lobby's walk-in settings, then archive it again.",
+    "retryable": false
+  },
   "AGREEMENT_NOT_FOUND": {
     "title": "Agreement not found",
     "when": "No agreement with that id exists in this organization and mode.",
@@ -213,6 +219,18 @@
     "title": "Scope not available in a sandbox",
     "when": "A sandbox key asked for, or holds, key minting, a terminal scope or scanning setup. issues names them.",
     "fix": "Request only sandbox scopes. A key that already holds one cannot be rolled: create a new key.",
+    "retryable": false
+  },
+  "API_KEY_SCOPE_LIVE_ONLY": {
+    "title": "Scope needs a Live key",
+    "when": "A Test key asked for a billing or other Live-only scope. issues names them.",
+    "fix": "Create a Live key for the scope, or drop it from the Test key.",
+    "retryable": false
+  },
+  "API_KEY_SCOPE_SERVICE_ONLY": {
+    "title": "Scope needs a service key",
+    "when": "A personal key asked for, or holds, a billing scope. issues names them.",
+    "fix": "Create a service key for billing calls. A personal key that already holds one cannot be rolled.",
     "retryable": false
   },
   "API_KEY_TERMINALS_REQUIRED": {
@@ -1517,48 +1535,6 @@
     "fix": "List them with GET /api/v1/status/incidents.",
     "retryable": false
   },
-  "INCIDENT_AUDIENCE_FIXED": {
-    "title": "Audience cannot change",
-    "when": "The incident is platform-wide, so it cannot be limited to organizations.",
-    "fix": "Withdraw it with POST /api/v1/status/incidents/{id}/withdraw and open a new incident.",
-    "retryable": false
-  },
-  "INCIDENT_EDIT_CLOSED": {
-    "title": "Edit window closed",
-    "when": "The incident is resolved or withdrawn, or the update is past its edit window.",
-    "fix": "Add a new update, or open a new incident.",
-    "retryable": false
-  },
-  "INCIDENT_NAMES_ORG": {
-    "title": "Incident names an organization",
-    "when": "The title or an update names an organization.",
-    "fix": "Remove the organization name, then send the request again.",
-    "retryable": false
-  },
-  "INCIDENT_RESOLVED": {
-    "title": "Incident resolved",
-    "when": "The incident is already resolved.",
-    "fix": "Open a new incident with POST /api/v1/status/incidents.",
-    "retryable": false
-  },
-  "INCIDENT_UPDATES_FULL": {
-    "title": "Too many updates",
-    "when": "The incident holds the most updates it can.",
-    "fix": "Resolve it and open a new incident.",
-    "retryable": false
-  },
-  "INCIDENT_UPDATE_NOT_FOUND": {
-    "title": "Update not found",
-    "when": "No update with this id exists on the incident.",
-    "fix": "List the incident with GET /api/v1/status/incidents.",
-    "retryable": false
-  },
-  "INCIDENT_WITHDRAWN": {
-    "title": "Incident withdrawn",
-    "when": "The incident was withdrawn.",
-    "fix": "Open a new incident with POST /api/v1/status/incidents.",
-    "retryable": false
-  },
   "INVALID_API_KEY": {
     "title": "Invalid API key",
     "when": "The key is unknown, revoked or expired.",
@@ -1847,22 +1823,16 @@
     "fix": "Sign in as Desk staff or a manager with the staff PIN.",
     "retryable": false
   },
-  "NOTICE_CHANGED": {
-    "title": "Notice has a newer update",
-    "when": "The notice was updated after the one you dismissed.",
-    "fix": "Read GET /api/v1/orgs/{id}/notices and dismiss the latest update.",
+  "NOTE_TARGET": {
+    "title": "Note has no pass",
+    "when": "A queued note's code did not identify a pass when it synced.",
+    "fix": "Look up the pass and add the note to it.",
     "retryable": false
   },
-  "NOTICE_NOT_DISMISSABLE": {
-    "title": "Outage cannot be dismissed",
-    "when": "An open outage stays on until it is resolved.",
-    "fix": "Wait for the notice to resolve.",
-    "retryable": false
-  },
-  "NOTICE_NOT_FOUND": {
-    "title": "Notice not found",
-    "when": "The notice does not exist, was withdrawn, or is not for this organization.",
-    "fix": "List notices with GET /api/v1/orgs/{id}/notices.",
+  "NOTE_HOLDER_CHANGED": {
+    "title": "Pass changed hands",
+    "when": "The pass moved to another holder after the queued note was written, so the note was dropped.",
+    "fix": "Check the new holder, then add the note again if it still applies.",
     "retryable": false
   },
   "NOT_A_CAPTURE_ENDPOINT": {
@@ -2753,6 +2723,12 @@
     "fix": "Send a JSON body with Content-Type: application/json.",
     "retryable": false
   },
+  "SCAN_CODE_INVALID": {
+    "title": "Not a scan code",
+    "when": "The value is not a 26-character pass code: letters A to Z and digits 2 to 7, with spaces or hyphens allowed between groups.",
+    "fix": "Read the code from the pass again, then send the request again.",
+    "retryable": false
+  },
   "SCAN_CONFIG_CHANGED": {
     "title": "Scan configuration changed",
     "when": "The scanning configuration changed between scan and save.",
@@ -3335,6 +3311,36 @@
     "fix": "Start a new job with POST /api/v1/nfc/tag-jobs.",
     "retryable": false
   },
+  "TAG_JOB_MISMATCH": {
+    "title": "Tag job mismatch",
+    "when": "A key job's program result named no job, or the job is not the program's.",
+    "fix": "Send the result with the job id the program started under.",
+    "retryable": false
+  },
+  "TAG_JOB_TAG_RETRIES": {
+    "title": "Tag tried too often",
+    "when": "This tag was already keyed three times under the job.",
+    "fix": "Use another tag or start a new job.",
+    "retryable": false
+  },
+  "TAG_DEVICE_CANNOT_KEY": {
+    "title": "Device cannot key tags",
+    "when": "The device is not on an app version that keys TrueTags.",
+    "fix": "Update the app on the device, or pick another device.",
+    "retryable": false
+  },
+  "TAG_KEYSET_REQUIRED": {
+    "title": "Keyset required",
+    "when": "A key job names no keyset, or one that is not reserved for keying through the page.",
+    "fix": "Send a keysetId of a per-tag keyset created with pageKeying.",
+    "retryable": false
+  },
+  "TAG_KEY_LIVE_ONLY": {
+    "title": "Keying is live only",
+    "when": "A key job was requested in test mode.",
+    "fix": "Create the job in live mode.",
+    "retryable": false
+  },
   "TAG_JOB_NOT_FOUND": {
     "title": "Tag job not found",
     "when": "No tag job with that id exists in this organization and mode.",
@@ -3633,6 +3639,12 @@
     "title": "Template is blueprint",
     "when": "Passes come from templates.",
     "fix": "Use this blueprint to make one first.",
+    "retryable": false
+  },
+  "TEMPLATE_LIVE": {
+    "title": "Template is in Live",
+    "when": "The template has a Live release or Live passes, so it cannot be deleted.",
+    "fix": "Archive the template instead.",
     "retryable": false
   },
   "TEMPLATE_MODE_MISMATCH": {
@@ -5339,6 +5351,12 @@
     "fix": "List the hosts and use one of their ids.",
     "retryable": false
   },
+  "KIOSK_DIRECTION_NEEDS_TRACKING": {
+    "title": "Lobby needs Track in / out",
+    "when": "A Lobby set to out or both has no Track in / out on its settings or its session.",
+    "fix": "Turn on Track in / out for the Lobby, or set its direction to in.",
+    "retryable": false
+  },
   "KIOSK_NOT_FOUND": {
     "title": "Kiosk not found",
     "when": "The device id is not a kiosk in this session.",
@@ -5617,14 +5635,14 @@
   },
   "BADGE_CODE_USED": {
     "title": "Badge code already read",
-    "when": "The rolling code on the pass was already read, by a door scan or an earlier sign-in.",
+    "when": "The LiveCode on the pass was already read, by a door scan or an earlier sign-in.",
     "fix": "Wait for the next code on the pass and present it again.",
     "retryable": true
   },
   "ROLLING_STATIC_REFUSED": {
     "title": "Old code",
-    "when": "The scan code of a pass with rolling codes on was read at the door or for a badge sign-in. Only the live code, or the print code, is accepted.",
-    "fix": "Show the live code from the pass, or the printed code.",
+    "when": "The scan code of a pass with rolling codes on was read at the door or for a badge sign-in. Only the LiveCode, or the print code, is accepted.",
+    "fix": "Show the LiveCode from the pass, or the printed code.",
     "retryable": true
   },
   "APPROVAL_LEVEL": {
@@ -5647,8 +5665,8 @@
   },
   "OVERRIDE_FACTOR": {
     "title": "Badge too weak for an override",
-    "when": "The organization requires a rolling code or a TrueTag for overrides, or the hourly allowance for static badges is used up.",
-    "fix": "Present a rolling code or a TrueTag.",
+    "when": "The organization requires a LiveCode or a TrueTag for overrides, or the hourly allowance for static badges is used up.",
+    "fix": "Present a LiveCode or a TrueTag.",
     "retryable": false
   },
   "SCAN_LEVEL_TOP_REFUSED": {
