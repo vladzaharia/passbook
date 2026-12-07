@@ -44,6 +44,8 @@ export const keyErrorCopy = (code: string): string | null =>
 
 /** The overlay of a `key` job: `n` is the tag being keyed, `m` the job's count. */
 export const keyProgressLabel = (n: number, m: number): string => `Keying ${n} of ${m}`;
+/** A key job ended: `n` tags keyed. */
+export const keyDoneLabel = (n: number): string => `${n} ${n === 1 ? 'tag' : 'tags'} keyed`;
 export const KEY_HOLD_LABEL = 'Keep holding';
 /** Cancel pressed while a tag is held: this one finishes first. */
 export const KEY_ENDING_LABEL = 'Finishing this tag';

@@ -23,7 +23,11 @@ export function KeyVisual({ scenario }: { scenario: KeyScenario }) {
     <ScanStoreContext.Provider value={store}>
       <ScanAppView
         screen={{ s: 'loop' }}
-        capsule={{ name: 'Front desk', orgName: 'Northwind HQ', state: 'keying' }}
+        capsule={{
+          name: 'Front desk',
+          orgName: 'Northwind HQ',
+          state: scenario === 'done' ? 'ready' : 'keying',
+        }}
         camera={<div className="scan-visual-camera" />}
         card={
           <KeyOverlay

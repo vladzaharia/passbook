@@ -6,6 +6,7 @@ import {
   KEY_HOLD_LABEL,
   KEY_HOLD_REFUSED_COPY,
   KEY_HOLD_UID_MISMATCH_COPY,
+  keyDoneLabel,
   keyProgressLabel,
 } from '../../../../shared/copy/tag-job-errors.ts';
 import { COUNT_MISMATCH, INITIAL } from '../runner-types.ts';
@@ -46,7 +47,7 @@ describe('key overlay labels', () => {
   it('progress and holding use the shared labels', () => {
     expect(keyView(keyStates.keying)?.label).toBe(keyProgressLabel(3, 10));
     expect(keyView(keyStates.holding)).toMatchObject({ label: KEY_HOLD_LABEL, tone: 'hold' });
-    expect(keyView(keyStates.done)?.label).toBe(keyProgressLabel(10, 10));
+    expect(keyView(keyStates.done)?.label).toBe(keyDoneLabel(10));
   });
 
   it('a lost tag asks to keep holding and offers a retry', () => {

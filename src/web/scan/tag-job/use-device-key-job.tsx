@@ -22,7 +22,7 @@ export function performKeyOn(keying: Pick<ScanRuntime['keying'], 'bridge'>): Per
 export interface DeviceKeyJob {
   /** The overlay while a `key` job shows; null otherwise. */
   card: ReactNode;
-  /** The capsule says "Keying tags" exactly while the overlay shows. */
+  /** The capsule says "Keying tags" while the overlay shows, until the job is done. */
   keying: boolean;
   handle: TagJobHandle;
 }
@@ -52,9 +52,10 @@ export function useDeviceKeyJob(o: {
     perform,
     ...(o.onClosed ? { onClosed: o.onClosed } : {}),
   });
-  const shown = handle.state.job?.kind === 'key' && keyView(handle.state) !== null;
+  const view = handle.state.job?.kind === 'key' ? keyView(handle.state) : null;
+  const shown = view !== null;
   return {
-    keying: shown,
+    keying: shown && view.tone !== 'done',
     handle,
     card: shown ? <KeyOverlay state={handle.state} on={handle} /> : null,
   };

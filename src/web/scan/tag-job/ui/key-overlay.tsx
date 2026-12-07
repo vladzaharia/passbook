@@ -44,7 +44,9 @@ export function KeyOverlay({
   const alert = view?.tone === 'failed' || view?.tone === 'refused' || view?.tone === 'lost';
   // An error hands the first action focus, so a keyboard or switch user lands on the way out.
   useEffect(() => {
-    if (alert) actionsRef.current?.querySelector('button')?.focus();
+    if (alert)
+      // The ring is for the keyboard: a programmatic focus must not draw it after a tap.
+      actionsRef.current?.querySelector('button')?.focus({ focusVisible: false } as FocusOptions);
   }, [alert]);
   if (!view) return null;
   const press: Record<KeyAction, () => void> = {
@@ -69,7 +71,7 @@ export function KeyOverlay({
         </div>
       </div>
       {view.actions.length ? (
-        <div className="scan-dock-row" ref={actionsRef}>
+        <div className="scan-sheet-actions scan-dock-row" ref={actionsRef}>
           {view.actions.map((a, i) => (
             <ActionButton
               key={a}

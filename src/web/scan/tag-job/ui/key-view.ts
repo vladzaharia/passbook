@@ -10,6 +10,7 @@ import {
   KEY_HOLD_REFUSED_COPY,
   KEY_HOLD_UID_MISMATCH_COPY,
   KEY_LIFT_LABEL,
+  keyDoneLabel,
   keyErrorCopy,
   keyProgressLabel,
 } from '../../../../shared/copy/tag-job-errors.ts';
@@ -104,7 +105,7 @@ export function keyView(s: RunnerState, readBack?: ReadBackStep): KeyView | null
     case 'done':
       return {
         tone: 'done',
-        label: keyProgressLabel(m, m),
+        label: keyDoneLabel(s.job?.doneCount ?? m),
         meta: null,
         actions: ['done'],
       };
