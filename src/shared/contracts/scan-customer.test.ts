@@ -32,6 +32,12 @@ describe('ScanCustomerViewSchema, level 2', () => {
     expect(CUSTOMER_VIEW_LEVEL).toBe(2);
     for (const screen of ['ready', 'review', 'ok', 'see_desk']) expect(ok({}, screen)).toBe(true);
   });
+  it('takes liveCode on ok, ready and review and refuses it on hold and see_desk', () => {
+    for (const screen of ['ok', 'ready', 'review'])
+      expect(ok({ liveCode: true }, screen)).toBe(true);
+    for (const screen of ['hold', 'see_desk']) expect(ok({ liveCode: true }, screen)).toBe(false);
+    expect(ok({ liveCode: false })).toBe(false);
+  });
   it('knows hold', () => {
     expect(ok({}, 'hold')).toBe(true);
   });
@@ -98,7 +104,7 @@ describe('ScanCustomerViewSchema, level 2', () => {
   });
   it('still refuses an unknown key', () => {
     expect(ok({ reason: 'expired' })).toBe(false);
-    expect(ok({ liveCode: true })).toBe(false);
+    expect(ok({ future: true })).toBe(false);
   });
 });
 
@@ -110,6 +116,15 @@ describe('ScanCustomerViewReadSchema', () => {
   it('reads an unknown screen as see_desk', () => {
     expect(ScanCustomerViewReadSchema.parse(view({ screen: 'queued' })).screen).toBe('see_desk');
   });
+  it('reads liveCode as absent on an unknown screen and on see_desk', () => {
+    for (const screen of ['queued', 'see_desk', 'hold']) {
+      const parsed = ScanCustomerViewReadSchema.parse(view({ screen, liveCode: true }));
+      expect(parsed.liveCode).toBeUndefined();
+    }
+    expect(ScanCustomerViewReadSchema.parse(view({ screen: 'ok', liveCode: true })).liveCode).toBe(
+      true,
+    );
+  });
   it('reads an unreadable level-2 field as absent and keeps the rest', () => {
     const parsed = ScanCustomerViewReadSchema.parse(
       view({ glyph: 'rocket', route: 'diagonal', until: 5, direction: 'in', partial: true }),
@@ -120,6 +135,10 @@ describe('ScanCustomerViewReadSchema', () => {
     expect(parsed.direction).toBe('in');
     expect(parsed.partial).toBe(true);
     expect(parsed.band.headline).toBe('Welcome');
+  });
+  it('keeps liveCode and reads an unreadable one as absent', () => {
+    expect(ScanCustomerViewReadSchema.parse(view({ liveCode: true })).liveCode).toBe(true);
+    expect(ScanCustomerViewReadSchema.parse(view({ liveCode: 'yes' })).liveCode).toBeUndefined();
   });
   it('still refuses a body that is not a view', () => {
     expect(ScanCustomerViewReadSchema.safeParse({ screen: 'ok' }).success).toBe(false);
@@ -141,6 +160,7 @@ describe('LiveHelloQuerySchema', () => {
 describe('downgradeCustomerView', () => {
   const full = ScanCustomerViewSchema.parse(
     view({
+      liveCode: true,
       partial: true,
       direction: 'out',
       progress: { n: 1, goal: 2 },
@@ -151,7 +171,17 @@ describe('downgradeCustomerView', () => {
       lane: '2',
     }),
   );
-  const LEVEL2 = ['partial', 'direction', 'progress', 'until', 'glyph', 'mark', 'route', 'lane'];
+  const LEVEL2 = [
+    'liveCode',
+    'partial',
+    'direction',
+    'progress',
+    'until',
+    'glyph',
+    'mark',
+    'route',
+    'lane',
+  ];
 
   it('drops every level-2 key for level 1 and for an absent level', () => {
     for (const level of [undefined, 1]) {

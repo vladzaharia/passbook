@@ -4,8 +4,9 @@ import type { Pass } from '../passes/repo-map.ts';
 import { memberPhoto } from '../passes/repo-member-photo.ts';
 import { openPublicAsset, type PublicAsset } from '../public/service.ts';
 import type { PaperFiles } from './paper.ts';
+import { type ImageSource, MAX_DISTINCT_IMAGES } from './pdf-images-types.ts';
 import { MAX_IMAGE_BYTES, PRINT_ART_MAX_BYTES } from './pdf-png.ts';
-import { type ImageSource, MAX_DISTINCT_IMAGES, type RenderOptions } from './pdf-render.ts';
+import type { RenderOptions } from './pdf-render.ts';
 import { openPrintArt } from './print-art.ts';
 
 /** PNGs by etag, so a bulk job reads a template's logo and art once, not once per pass. `null`: refused. */

@@ -15,10 +15,6 @@ import { assertWritable } from '../scan/scanning-session-fence.ts';
 import { loadScanningSession } from '../scan/scanning-sessions.ts';
 import { sessionAuthority } from '../scan/target-authority.ts';
 import { loadLobbyCard, loadPocketCards } from './staff-kit-cards-load.ts';
-import { renderDoorGuide } from './staff-kit-door.ts';
-import { renderLobbyCard } from './staff-kit-lobby.ts';
-import { renderPocketCards } from './staff-kit-pocket.ts';
-import { renderPracticePack } from './staff-kit-practice.ts';
 import { loadPracticeInput } from './staff-kit-practice-session.ts';
 import { loadDoorInput } from './staff-kit-session.ts';
 
@@ -91,10 +87,12 @@ export function registerStaffKitRoutes(router: ReturnType<typeof createRouter>):
       piece === 'practice_pack'
         ? { pack: await loadPracticeInput(ctx, row, req) }
         : { door: await loadDoorInput(ctx, row, req) },
-    render: (ctx, input, req) =>
+    render: async (ctx, input, req) =>
       input.pack
-        ? renderPracticePack(ctx.env.ASSETS, input.pack, { greyscale: req.greyscale === true })
-        : renderDoorGuide(ctx.env.ASSETS, input.door, {
+        ? (await import('./staff-kit-practice.ts')).renderPracticePack(ctx.env.ASSETS, input.pack, {
+            greyscale: req.greyscale === true,
+          })
+        : (await import('./staff-kit-door.ts')).renderDoorGuide(ctx.env.ASSETS, input.door, {
             paper: req.paper,
             copies: req.stations.door ?? 1,
             greyscale: req.greyscale === true,
@@ -107,8 +105,10 @@ export function registerStaffKitRoutes(router: ReturnType<typeof createRouter>):
     refuse: 'That piece is not in the request.',
     name: () => 'pocket-cards',
     load: loadPocketCards,
-    render: (ctx, input, req) =>
-      renderPocketCards(ctx.env.ASSETS, input, { greyscale: req.greyscale === true }),
+    render: async (ctx, input, req) =>
+      (await import('./staff-kit-pocket.ts')).renderPocketCards(ctx.env.ASSETS, input, {
+        greyscale: req.greyscale === true,
+      }),
   });
   printRoute(router, {
     path: '/{id}/staff-kit/lobby-card',
@@ -117,7 +117,9 @@ export function registerStaffKitRoutes(router: ReturnType<typeof createRouter>):
     refuse: 'That piece is not in the request.',
     name: () => 'lobby-card',
     load: loadLobbyCard,
-    render: (ctx, input, req) =>
-      renderLobbyCard(ctx.env.ASSETS, input, { greyscale: req.greyscale === true }),
+    render: async (ctx, input, req) =>
+      (await import('./staff-kit-lobby.ts')).renderLobbyCard(ctx.env.ASSETS, input, {
+        greyscale: req.greyscale === true,
+      }),
   });
 }

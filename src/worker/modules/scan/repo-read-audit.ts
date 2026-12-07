@@ -1,6 +1,5 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmtWhere } from '../audit/repo.ts';
-import type { ScanActor } from './actor.ts';
 
 /** A desk opens a person's history and notes together; the two reads are one audit row per window. */
 const READ_WINDOW_MS = 60_000;
@@ -11,7 +10,7 @@ const READ_WINDOW_MS = 60_000;
  */
 export async function auditPassRead(
   ctx: ServiceContext,
-  actor: ScanActor,
+  actor: { orgId: string; actor: { type: 'scanner' | 'user' | 'api_key'; id: string } },
   passId: string,
   action: 'scan.history.read' | 'scan.note.read',
   count: number,

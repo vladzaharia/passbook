@@ -19679,6 +19679,9 @@ export type ScanSession = {
       at: number;
     };
   }>;
+  help?: {
+    available: boolean;
+  };
 };
 
 export type ScanSessionOrKiosk = ScanSession | {
@@ -23585,6 +23588,31 @@ export type ScansListResponse = {
     usedScanId: string | null;
   } | ScanFeedRow>;
   nextCursor: string | null;
+};
+
+export type ScansNotesCreateParams = {
+  body: string;
+  idempotencyKey: string;
+};
+
+export type ScansNotesCreateResponse = {
+  id: string;
+  at: number;
+  body: string;
+  by: string;
+  own: boolean;
+  edited: boolean;
+};
+
+export type ScansNotesListResponse = {
+  items: Array<{
+    id: string;
+    at: number;
+    body: string;
+    by: string;
+    own: boolean;
+    edited: boolean;
+  }>;
 };
 
 export type ScansRetrieveIdentifyResponse = {
