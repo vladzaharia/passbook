@@ -168,7 +168,7 @@ type PlannedBind = Parameters<typeof planWriteBind>[2];
 async function assertUnbound(ctx: ServiceContext, a: WriteAuthority, ref: string): Promise<void> {
   const tag = await tagByRef(ctx.env.DB, a.orgId, a.mode, ref);
   if (tag && tag.system !== 'uid')
-    throw new ConflictError('This is a Secure tag. Tap it on a scanner.', 'TAG_SECURE_NEEDS_TAP');
+    throw new ConflictError('This is a TrueTag. Tap it on a scanner.', 'TAG_SECURE_NEEDS_TAP');
   const again = a.jobId && (await jobWroteRef(ctx.env.DB, a.orgId, a.mode, a.jobId, ref));
   if (again || (tag && (await activeBinding(ctx.env.DB, tag.id))))
     throw new ConflictError('This tag is already assigned.', 'TAG_ALREADY_ASSIGNED');
@@ -264,7 +264,11 @@ export async function startWrite(
     a,
     !spare && a.jobId ? [oneHoldCheck(a.jobId, now)] : [],
     ['nfc_tag_writes'],
-    { lineage: 'TAG_HOLDER_CHANGED', stale: 'TAG_WRITE_BUSY' },
+    {
+      lineage: 'TAG_HOLDER_CHANGED',
+      stale: a.jobId ? 'TAG_JOB_ENDED' : 'TAG_WRITE_BUSY',
+      release: 'TAG_WRITE_BUSY',
+    },
   );
   insertWrite(g, w);
   if (password)

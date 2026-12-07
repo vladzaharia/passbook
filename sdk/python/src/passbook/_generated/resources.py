@@ -5029,6 +5029,14 @@ class TerminalResource:
         """Scan and act `POST /api/v1/scan/actions`"""
         return self._core.request("POST", "/api/v1/scan/actions", body=body, result=m.TerminalActResult, **opts)
 
+    def identify(
+        self,
+        body: m.TerminalIdentifyBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.TerminalIdentifyResult:
+        """Look up a code `POST /api/v1/scan/identify`"""
+        return self._core.request("POST", "/api/v1/scan/identify", body=body, result=m.TerminalIdentifyResult, **opts)
+
     def resolve(
         self,
         body: m.TerminalResolveBody | _Dict[str, _Any],

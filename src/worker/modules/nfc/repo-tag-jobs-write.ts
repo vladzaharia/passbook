@@ -2,6 +2,7 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import { type Grant, grant } from '../../platform/authority.ts';
 import { type Check, exactlyOne } from '../../platform/authority-checks.ts';
 import { exists } from '../../platform/authority-cond.ts';
+import { gte, lt } from '../../platform/authority-expr.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
@@ -212,4 +213,20 @@ export async function settleJob(
   addJobEnd(g, job, ended.end, true);
   await g.commit();
   return (await jobRow(ctx.env.DB, job.orgId, job.mode, job.id)) ?? job;
+}
+
+/** One item of the job is done; the last one ends it (partial counts stay on a job that is aborted). */
+export function addJobItemDone(
+  g: Grant,
+  job: Pick<JobRow, 'id' | 'targetCount'>,
+  now: number,
+): void {
+  g.update('nfc_tag_jobs', {
+    inc: ['done_count'],
+    where: { id: job.id, ended_at: null, done_count: lt(job.targetCount) },
+  });
+  g.update('nfc_tag_jobs', {
+    set: { state: 'done', ended_at: now, ended_by: 'device' },
+    where: { id: job.id, ended_at: null, done_count: gte(job.targetCount) },
+  });
 }

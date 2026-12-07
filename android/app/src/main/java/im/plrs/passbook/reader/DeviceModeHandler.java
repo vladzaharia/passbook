@@ -427,7 +427,7 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
     private void unregisterThermal() {
         if (thermalListener == null) return;
         PowerManager pm = (PowerManager) ctx.activity.getSystemService(Context.POWER_SERVICE);
-        if (pm != null) pm.removeThermalStatusListener(thermalListener);
+        if (pm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) pm.removeThermalStatusListener(thermalListener);
         thermalListener = null;
     }
 
