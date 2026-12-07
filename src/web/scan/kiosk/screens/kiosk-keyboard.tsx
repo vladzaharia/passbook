@@ -1,8 +1,8 @@
 import { Delete } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
-import { QUAD_ALPHABET } from '../../../../shared/quad-code.ts';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { SCAN_TRAY_COPY } from '../../../../shared/copy/scan-tray.ts';
+import { QUAD_ALPHABET } from '../../../../shared/quad-code.ts';
 import { Keypad } from '../../ui/keypad.tsx';
 import '../../staff-sheet/staff-sheet.css';
 import './kiosk-keys.css';

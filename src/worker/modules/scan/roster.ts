@@ -15,8 +15,8 @@ import { type AdmitsPass, matchesEvent } from './admits.ts';
 import { localDay } from './counts.ts';
 import { requireOfflineList } from './offline-policy.ts';
 import { type RosterRow, rosterPage, rotatedCodesSince, voidedPrintsSince } from './repo-roster.ts';
-import { rollingRosterHashes } from './roster-rolling.ts';
 import { rosterQuads } from './roster-quad.ts';
+import { rollingRosterHashes } from './roster-rolling.ts';
 import { configEpochOf, credentialEpochOfActor } from './scan-epochs.ts';
 
 type Roster = z.infer<typeof ScanRosterSchema>;

@@ -10,7 +10,6 @@ import { isPreviewOnlyOrg } from '../developer/fence.ts';
 import type { IdentityRow } from '../identities/repo.ts';
 import { guestTextOfPass } from '../quad-codes/guest-text.ts';
 import { getOrgSettings } from '../settings/service.ts';
-import { parseAssetName } from './assets.ts';
 import { appliedBranding, readBranding } from './branding.ts';
 import { type PrefetchedAuthSeal, plainAuthToken } from './build-auth-token.ts';
 import { type BuildInputs, readBuildInputs } from './build-reads.ts';
