@@ -5,15 +5,18 @@ import type { ScanLiveRow } from '../../../shared/contracts/scan-setups.ts';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { CUSTOMER_COPY } from '../../../shared/copy/scan-customer.ts';
 import { isCustomerRole } from '../../../shared/scan-roles.ts';
+import { DEFAULT_TIME_ZONE } from '../../../shared/time-zone.ts';
 import { Button } from '../../ui/button.tsx';
 import { ScanOrgLogo, scanBrandLogoUrl, scanBrandStyle } from '../platform/scan-branding.tsx';
 import type { ScreenTone } from '../result/screen-look.ts';
 import './live-screen.css';
 import type { ScanApi } from '../api/scan-api.ts';
 import { MonitorHardware } from '../hardware/hardware-control.tsx';
-import { CUSTOMER_HOLD_MS } from '../marquee/holds.ts';
+import { customerLook } from '../marquee/display-settings.ts';
+import { holdMs } from '../marquee/holds.ts';
 import { MarqueeScreen } from '../marquee/marquee-screen.tsx';
 import { StaffEntry } from '../marquee/staff-entry.tsx';
+import { viewExtras } from '../marquee/view-props.ts';
 import { getNativeCapabilities } from '../platform/native-capabilities.ts';
 import {
   DRAFT_HOLD_MS,
@@ -73,6 +76,8 @@ export function LiveScreen({
   const lastRow = useRef<string | null>(null);
   const hold = useRef<ReturnType<typeof setTimeout>>(undefined);
   const customer = isCustomerRole(session.scanner?.deviceRole);
+  const display = session.scanner?.settings.display?.customer;
+  const look = customerLook(display);
   const beat = useMonitorBeat(rows);
   const wasUp = useRef(false);
   if (connected) wasUp.current = true;
@@ -81,7 +86,7 @@ export function LiveScreen({
   const logoUrl = scanBrandLogoUrl(branding, session);
   const orgName = session.scanner?.orgName ?? '';
   const recent = (customer ? withoutReplacedReady(rows) : rows).filter(
-    (row) => now - row.at < (customer ? CUSTOMER_HOLD_MS[row.kind] : 15 * 60_000),
+    (row) => now - row.at < (customer ? holdMs(row.kind, display) : 15 * 60_000),
   );
   const latest = recent[0];
   const draft = customer ? shownDraft(settledDrafts(drafts, rows), latest, now) : null;
@@ -103,10 +108,10 @@ export function LiveScreen({
   useEffect(() => {
     if (!customer || latestId === undefined || latestAt === undefined || latestKind === undefined)
       return;
-    const delay = Math.max(0, latestAt + CUSTOMER_HOLD_MS[latestKind] - Date.now()) + 1;
+    const delay = Math.max(0, latestAt + holdMs(latestKind, display) - Date.now()) + 1;
     const expiry = window.setTimeout(() => setNow(Date.now()), delay);
     return () => window.clearTimeout(expiry);
-  }, [customer, latestId, latestAt, latestKind, setNow]);
+  }, [customer, display, latestId, latestAt, latestKind, setNow]);
   useEffect(() => {
     const id = latestId ?? null;
     if (lastRow.current === id) return;
@@ -126,7 +131,10 @@ export function LiveScreen({
   if (customer)
     return (
       <MarqueeScreen
-        preset="validator"
+        preset={look.preset}
+        vstyle={look.vstyle}
+        edge={look.edge}
+        {...viewExtras(view, session.scanner?.timeZone ?? DEFAULT_TIME_ZONE)}
         tone={!connected && wasUp.current ? 'offline' : shown ? 'review' : stageTone(latest)}
         replay={replay}
         brandName={orgName || 'PassBook'}

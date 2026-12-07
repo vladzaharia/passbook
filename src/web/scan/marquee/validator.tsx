@@ -1,6 +1,7 @@
 import { CustomerBuddy } from '../live/customer-buddy.tsx';
 import type { LayerContent } from './content.ts';
 import { Draft } from './draft.tsx';
+import { Extras } from './extras.tsx';
 import { ClockIcon, Glyph } from './glyphs.tsx';
 import { CueSlot } from './presets/slots.tsx';
 import { ReadingTicket } from './reading-ticket.tsx';
@@ -68,6 +69,7 @@ export function ValidatorBody({ c }: { c: LayerContent }) {
                 {line}
               </p>
             ) : null}
+            {slot.kind === 'in' ? <Extras c={c} /> : null}
           </div>
         </div>
       );

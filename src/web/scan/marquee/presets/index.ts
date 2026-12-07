@@ -27,7 +27,8 @@ const HOOKED = new Set<PresetId | undefined>([undefined, 'validator', 'receipt',
 export function layerHooks(c: LayerContent): LayerHooks | null {
   if (!HOOKED.has(c.preset)) return null;
   const preset = c.preset ?? 'validator';
-  if (preset === 'validator' && !c.vstyle) return null;
+  // Level-2 slots (a hold, a value or a partial) need the styled body even on the plain Validator.
+  if (preset === 'validator' && !c.vstyle && !c.partial && !c.receipt && !c.hold) return null;
   const style: VStyle = c.vstyle ?? 'v1';
   const slot = slotOf(c);
   const v = resolveVerdict(style, c.tone as ScreenTone, c);
