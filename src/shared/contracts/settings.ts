@@ -21,8 +21,10 @@ import {
   QuoteGuideSchema,
 } from './quotes.ts';
 import { TimeZoneSchema } from './scan-base.ts';
+import { CustomerDisplaySettingsSchema } from './scan-customer-display.ts';
 import { ScanApprovalPinModeSchema } from './scan-help.ts';
 import { NOTE_SUGGESTION_CAP, NoteSchema } from './scan-history.ts';
+import { ScreenScenesSchema } from './scan-settings-spec.ts';
 
 export {
   SettingEntrySchema,
@@ -214,6 +216,17 @@ export const OrgSettingsSchema = z.object({
   'scan.levels.approve': AssuranceLevelSchema.default(DEFAULT_MINIMUMS.approve),
   /** The org default of accepted codes (`accepted-codes.ts`). Unset: all five. Adding a kind needs a step-up. */
   'scan.acceptedCodes': AcceptedCodesSchema.optional(),
+  /** The org default of the customer screen (Marquee). Unset: the next level down, then the built-in. */
+  'screen.customer.preset': CustomerDisplaySettingsSchema.shape.preset,
+  'screen.customer.readerEdge': CustomerDisplaySettingsSchema.shape.readerEdge,
+  'screen.customer.dwell': CustomerDisplaySettingsSchema.shape.dwell,
+  'screen.customer.modules': CustomerDisplaySettingsSchema.shape.modules,
+  'screen.customer.verdict': CustomerDisplaySettingsSchema.shape.verdict,
+  'screen.customer.brightness': CustomerDisplaySettingsSchema.shape.brightness,
+  'screen.customer.sound': z.boolean().optional(),
+  'screen.customer.buddy': z.boolean().optional(),
+  'screen.customer.scenes': ScreenScenesSchema.optional(),
+  'screen.customer.appearance': z.enum(['system', 'light', 'dark']).optional(),
   /** In-person overrides: `dynamic` needs a rolling code or Secure NFC. */
   'scan.overrideFactor': OverrideFactorSchema.default('any'),
   /** In-person overrides one Manager may approve an hour. */
