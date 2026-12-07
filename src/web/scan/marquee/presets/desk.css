@@ -137,3 +137,15 @@
   left: auto;
   right: 0;
 }
+/* On a phone the art is out of flow: the cue goes under it instead of beneath its body. */
+@media (max-width: 47.99rem) {
+  .cstage [data-preset="desk"] .mq-bfoot {
+    flex-direction: column-reverse;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: var(--s2);
+  }
+  .cstage [data-preset="desk"] .mq-bfoot > .dk-buddy {
+    margin-top: 144px;
+  }
+}
