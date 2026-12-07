@@ -18,6 +18,8 @@ export const TONES: Record<Tone, readonly Note[]> = {
   system: [],
   undo: [['sine', 880, 660, 0, 60, 0.25]],
   read: [['sine', 2000, 0, 0, 25, 0.12]],
+  identify: [['sine', 988, 0, 0, 80, 0.2]],
+  mode: [['sine', 1500, 0, 0, 20, 0.1]],
 };
 
 /** Verdict map (unify spec 1.1): ok high and light, held two mid and double, refused low and heavy, system none. Pulses in ms on, off, on. */
@@ -25,6 +27,8 @@ export const HAPTIC: Partial<Record<Tone, readonly number[]>> = {
   ok: [20],
   heads_up: [30, 60, 30],
   refused: [120],
+  identify: [10],
+  mode: [8],
 };
 
 export const GARNISH = {
