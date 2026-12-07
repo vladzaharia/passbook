@@ -12,9 +12,11 @@ import type { ScreenTone } from '../result/screen-look.ts';
 import './live-screen.css';
 import type { ScanApi } from '../api/scan-api.ts';
 import { MonitorHardware } from '../hardware/hardware-control.tsx';
+import { usePreset } from '../marquee/defaults.ts';
 import { customerLook } from '../marquee/display-settings.ts';
 import { holdMs } from '../marquee/holds.ts';
 import { MarqueeScreen } from '../marquee/marquee-screen.tsx';
+import { resolvedPreset } from '../marquee/resolved-preset.ts';
 import { StaffEntry } from '../marquee/staff-entry.tsx';
 import { viewExtras, viewTitle } from '../marquee/view-props.ts';
 import { getNativeCapabilities } from '../platform/native-capabilities.ts';
@@ -78,6 +80,7 @@ export function LiveScreen({
   const customer = isCustomerRole(session.scanner?.deviceRole);
   const display = session.scanner?.settings.display?.customer;
   const look = customerLook(display);
+  const drawn = usePreset(look.preset, !look.vstyle);
   const beat = useMonitorBeat(rows);
   const wasUp = useRef(false);
   if (connected) wasUp.current = true;
@@ -127,11 +130,16 @@ export function LiveScreen({
     if (setup) refresh.current?.focus();
   }, [setup]);
   useEffect(() => () => clearTimeout(hold.current), []);
+  useEffect(() => {
+    if (!customer) return;
+    resolvedPreset.set(drawn);
+    return () => resolvedPreset.set(null);
+  }, [customer, drawn]);
 
   if (customer)
     return (
       <MarqueeScreen
-        preset={look.preset}
+        preset={drawn}
         vstyle={look.vstyle}
         edge={look.edge}
         {...viewExtras(view, session.scanner?.timeZone ?? DEFAULT_TIME_ZONE)}

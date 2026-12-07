@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import type { ScanLiveRow } from '../../../shared/contracts/scan-setups.ts';
 import { sessionFixture } from '../boot/session.test-support.ts';
+import { resolvedPreset } from '../marquee/resolved-preset.ts';
 import { LiveScreen } from './live-screen.tsx';
 
 const ID = '01900000-0000-7000-8000-0000000000';
@@ -210,5 +211,20 @@ describe('customer live screen, level 2', () => {
       vi.advanceTimersByTime(1_000);
     });
     expect(stage()).toHaveAttribute('data-status', 'ready');
+  });
+
+  it('reports the explicit preset it draws', () => {
+    const { socket, container } = mount(customerSession({ preset: 'split' }));
+    act(() => socket?.publish(row('ok', view('ok'))));
+    expect(resolvedPreset.get()).toBe('split');
+    expect(container.querySelector('[data-preset]')).toHaveAttribute('data-preset', 'split');
+  });
+
+  it('reports what an auto screen draws', () => {
+    const { socket, container } = mount(customerSession({ preset: 'auto' }));
+    act(() => socket?.publish(row('ok', view('ok'))));
+    const drawn = container.querySelector('[data-preset]')?.getAttribute('data-preset');
+    expect(drawn).toBeTruthy();
+    expect(resolvedPreset.get()).toBe(drawn);
   });
 });
