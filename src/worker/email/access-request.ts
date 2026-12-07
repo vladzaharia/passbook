@@ -4,9 +4,10 @@ import { EMAIL_LIGHT as c, emailShell, escapeHtml, titleHtml, type } from './she
 /** To PassBook's own inbox; reply-to is the person who asked. Every submitted value is escaped. */
 export function accessRequestEmail(
   request: AccessRequest,
-  options: { link?: string; repeat?: boolean } = {},
+  options: { link?: string; repeat?: number } = {},
 ) {
-  const subject = `${options.repeat ? 'Access request again' : 'Access request'}: ${request.org}`;
+  const repeat = options.repeat !== undefined && options.repeat > 1 ? options.repeat : 0;
+  const subject = `${repeat ? 'Access request again' : 'Access request'}: ${request.org}`;
   const rows: [string, string][] = [
     ['Name', request.name],
     ['Email', request.email],
@@ -17,8 +18,13 @@ export function accessRequestEmail(
     ['Plan', request.plan],
     ['For', request.purpose],
     ['Time zone', request.timeZone],
-    ...(options.repeat
-      ? ([['Sent', 'Again, a repeat of an open request']] as [string, string][])
+    ...(repeat
+      ? ([
+          [
+            'Sent',
+            `Again (${repeat} times), a repeat of an open request; the first answers are shown`,
+          ],
+        ] as [string, string][])
       : []),
   ];
   const cell = `style="padding:4px 12px 4px 0;vertical-align:top;${type('sm')};color:${c.muted}" class="e-muted"`;

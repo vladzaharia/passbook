@@ -18,12 +18,12 @@ export type { RequestRow } from './repo-state.ts';
 export interface ListQuery {
   state: 'pending' | 'invited' | 'done' | 'declined' | 'all';
   q?: string | undefined;
-  after?: { lastSubmittedAt: number; id: string } | undefined;
+  after?: { createdAt: number; id: string } | undefined;
   limit: number;
   now: number;
 }
 
-/** Newest submission first; the state is derived, so the filter wraps the select. */
+/** Newest request first (creation time, which a resubmit does not move); the state is derived, so the filter wraps the select. */
 export function listRequests(db: D1Database, q: ListQuery) {
   const cols = selectColumns(q.now);
   const where: string[] = ['1 = 1'];
@@ -34,14 +34,14 @@ export function listRequests(db: D1Database, q: ListQuery) {
     for (const x of m) params.push(...x.params);
   }
   if (q.after) {
-    where.push('(r.last_submitted_at < ? OR (r.last_submitted_at = ? AND r.id > ?))');
-    params.push(q.after.lastSubmittedAt, q.after.lastSubmittedAt, q.after.id);
+    where.push('(r.created_at < ? OR (r.created_at = ? AND r.id > ?))');
+    params.push(q.after.createdAt, q.after.createdAt, q.after.id);
   }
   const outer = q.state === 'all' ? '' : 'WHERE state = ?';
   return all<RequestRow>(
     db,
     `SELECT * FROM (SELECT ${cols.sql} FROM access_requests r WHERE ${where.join(' AND ')})
-     ${outer} ORDER BY last_submitted_at DESC, id LIMIT ?`,
+     ${outer} ORDER BY created_at DESC, id LIMIT ?`,
     [...cols.params, ...params, ...(q.state === 'all' ? [] : [q.state]), q.limit],
   );
 }

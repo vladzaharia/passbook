@@ -7967,7 +7967,9 @@
     "MISSING_SCOPE",
     "UNAUTHENTICATED"
   ],
-  "platform access requests get /access-requests": [],
+  "platform access requests get /access-requests": [
+    "VALIDATION"
+  ],
   "platform access requests get /access-requests/{id}": [
     "ACCESS_REQUEST_NOT_FOUND"
   ],

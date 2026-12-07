@@ -39,16 +39,16 @@ export const toDetail = (
   flags,
 });
 
-export const encodeCursor = (r: Pick<RequestRow, 'last_submitted_at' | 'id'>) =>
-  btoa(`${r.last_submitted_at}:${r.id}`).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export const encodeCursor = (r: Pick<RequestRow, 'created_at' | 'id'>) =>
+  btoa(`${r.created_at}:${r.id}`).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
-export function decodeCursor(cursor: string): { lastSubmittedAt: number; id: string } | null {
+export function decodeCursor(cursor: string): { createdAt: number; id: string } | null {
   try {
     const raw = atob(cursor.replace(/-/g, '+').replace(/_/g, '/'));
     const at = raw.indexOf(':');
-    const lastSubmittedAt = Number(raw.slice(0, at));
+    const createdAt = Number(raw.slice(0, at));
     const id = raw.slice(at + 1);
-    return at > 0 && Number.isFinite(lastSubmittedAt) && id ? { lastSubmittedAt, id } : null;
+    return at > 0 && Number.isFinite(createdAt) && id ? { createdAt, id } : null;
   } catch {
     return null;
   }

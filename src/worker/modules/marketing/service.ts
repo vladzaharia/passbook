@@ -58,9 +58,10 @@ export async function submitAccessRequest(
     ctx.log.warn('marketing.access_unconfigured', { code: 'ACCESS_MAIL_UNCONFIGURED' });
     return;
   }
-  const mail = accessRequestEmail(request, {
+  // A repeat shows the stored fields, the ones the Console shows, never the newly typed ones.
+  const mail = accessRequestEmail(stored.resubmit ? { ...request, ...stored.stored } : request, {
     link: `${baseUrl(ctx.env)}/admin/platform/access-requests/${stored.id}`,
-    repeat: stored.resubmit,
+    repeat: stored.resubmit ? stored.count : 0,
   });
   try {
     await (mailer ?? createEmailBindingMailer(ctx.env)).send({

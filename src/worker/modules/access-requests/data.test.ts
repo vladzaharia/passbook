@@ -29,8 +29,9 @@ describe('upsertRequest', () => {
       request(email, { name: 'Other', message: 'changed' }),
       2000,
     );
-    expect(first).toEqual({ id: 'a1', resubmit: false });
-    expect(again).toEqual({ id: 'a1', resubmit: true });
+    expect(first).toMatchObject({ id: 'a1', resubmit: false, count: 1 });
+    expect(again).toMatchObject({ id: 'a1', resubmit: true, count: 2 });
+    expect(again.stored).toMatchObject({ name: 'Maya Lin', message: 'Hello' });
     expect(await rowOf('a1')).toMatchObject({
       name: 'Maya Lin',
       message: 'Hello',
@@ -47,7 +48,7 @@ describe('upsertRequest', () => {
     const id = await seed(ctx, email);
     await linkInvitation(ctx, id, email, { accepted: true });
     const next = await upsertRequest(h.env.DB, 'b2', request(email), ctx.clock.now() + 5);
-    expect(next).toEqual({ id: 'b2', resubmit: false });
+    expect(next).toMatchObject({ id: 'b2', resubmit: false });
     expect(await rowOf(id)).toMatchObject({ status: 'done' });
   });
 
@@ -60,15 +61,17 @@ describe('upsertRequest', () => {
       [id],
     );
     const next = await upsertRequest(h.env.DB, 'c2', request(email), 9);
-    expect(next).toEqual({ id: 'c2', resubmit: false });
+    expect(next).toMatchObject({ id: 'c2', resubmit: false });
   });
 });
 
 describe('assertRequestPending and markInvitedStmts', () => {
   it('passes for a fresh request and refuses a missing one', async () => {
-    const id = await seed(ctx, addr());
-    await expect(assertRequestPending(ctx, id)).resolves.toBeUndefined();
-    await expect(assertRequestPending(ctx, 'nope')).rejects.toMatchObject({
+    const email = addr();
+    const id = await seed(ctx, email);
+    await expect(assertRequestPending(ctx, id, email)).resolves.toBeUndefined();
+    await expect(assertRequestPending(ctx, id, addr())).rejects.toMatchObject({ status: 409 });
+    await expect(assertRequestPending(ctx, 'nope', email)).rejects.toMatchObject({
       code: 'ACCESS_REQUEST_NOT_PENDING',
     });
   });
@@ -78,16 +81,16 @@ describe('assertRequestPending and markInvitedStmts', () => {
     const id = await seed(ctx, email);
     await linkInvitation(ctx, id, email, { revoked: true });
     await linkInvitation(ctx, id, email, { expiresIn: -DAY, claimIn: -DAY / 2 });
-    await expect(assertRequestPending(ctx, id)).resolves.toBeUndefined();
+    await expect(assertRequestPending(ctx, id, email)).resolves.toBeUndefined();
     await linkInvitation(ctx, id, email);
-    await expect(assertRequestPending(ctx, id)).rejects.toMatchObject({ status: 409 });
+    await expect(assertRequestPending(ctx, id, email)).rejects.toMatchObject({ status: 409 });
   });
 
   it('an accepted invitation blocks', async () => {
     const email = addr();
     const id = await seed(ctx, email);
     await linkInvitation(ctx, id, email, { accepted: true });
-    await expect(assertRequestPending(ctx, id)).rejects.toMatchObject({ status: 409 });
+    await expect(assertRequestPending(ctx, id, email)).rejects.toMatchObject({ status: 409 });
   });
 
   it('the guard aborts the whole batch when another invitation is live', async () => {
@@ -95,7 +98,7 @@ describe('assertRequestPending and markInvitedStmts', () => {
     const id = await seed(ctx, email);
     await linkInvitation(ctx, id, email);
     const now = ctx.clock.now();
-    const stmts = markInvitedStmts(ctx, { requestId: id, invitationId: 'new-inv', now });
+    const stmts = markInvitedStmts(ctx, { requestId: id, invitationId: 'new-inv', email, now });
     await expect(batch(h.env.DB, stmts)).rejects.toThrow();
     expect(
       await all(h.env.DB, "SELECT 1 FROM audit_log WHERE action = 'access_request.invite'"),
@@ -103,13 +106,15 @@ describe('assertRequestPending and markInvitedStmts', () => {
   });
 
   it('on a pending request it touches the row and audits the invite', async () => {
-    const id = await seed(ctx, addr());
+    const email = addr();
+    const id = await seed(ctx, email);
     const now = ctx.clock.now() + 50;
     await batch(
       h.env.DB,
       markInvitedStmts(ctx, {
         requestId: id,
         invitationId: 'inv-1',
+        email,
         now,
         actor: { actorType: 'user', actorId: 'u1' },
       }),
@@ -149,6 +154,25 @@ describe('retention', () => {
     expect(await rowOf(declinedOld)).toBeNull();
     expect(await rowOf(declinedNew)).not.toBeNull();
     expect(await rowOf(pending)).not.toBeNull();
+  });
+
+  it('drops open requests nobody acted on after 365 days, unless an invitation is live', async () => {
+    const now = ctx.clock.now();
+    const old = now - 366 * DAY;
+    const stale = await seed(ctx, addr());
+    const recent = await seed(ctx, addr());
+    const heldEmail = addr();
+    const held = await seed(ctx, heldEmail);
+    await linkInvitation(ctx, held, heldEmail);
+    for (const id of [stale, held])
+      await run(h.env.DB, 'UPDATE access_requests SET last_submitted_at = ? WHERE id = ?', [
+        old,
+        id,
+      ]);
+    await dailyAccessRequests(ctx);
+    expect(await rowOf(stale)).toBeNull();
+    expect(await rowOf(recent)).not.toBeNull();
+    expect(await rowOf(held)).not.toBeNull();
   });
 
   it('erasure removes the rows of the given addresses only', async () => {

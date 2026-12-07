@@ -3,8 +3,10 @@ import type {
   AccessRequestDetail,
   ListAccessRequestsQuerySchema,
 } from '../../../shared/contracts/access-requests.ts';
+import { strictEmail } from '../../../shared/email.ts';
 import { accessRequestDeclinedEmail } from '../../email/access-request-declined.ts';
 import type { Actor } from '../../platform/actor.ts';
+import { ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { createEmailBindingMailer, type Mailer } from '../delivery/mailer.ts';
 import { auditActorOf } from '../idp/actor.ts';
@@ -36,6 +38,10 @@ export async function listRequests(ctx: ServiceContext, query: ListQuery) {
   const db = ctx.env.DB;
   const now = ctx.clock.now();
   const after = query.cursor ? decodeCursor(query.cursor) : null;
+  if (query.cursor && !after)
+    throw new ValidationError('That page link is not valid.', [
+      { path: 'cursor', message: 'That page link is not valid.' },
+    ]);
   const rows = await listRows(db, {
     state: query.state,
     q: query.q,
@@ -85,11 +91,13 @@ export async function declineRequest(
   ctx.log.info('access.declined', { code: 'ACCESS_REQUEST_DECLINED', requestId: id });
   if (input.email) {
     const row = await requestById(db, id, now);
+    const to = row ? strictEmail(row.email) : null;
     let outcome: 'sent' | 'failed' = 'sent';
     try {
+      if (!to) throw new Error('no address');
       const mail = accessRequestDeclinedEmail();
       await (mailer ?? createEmailBindingMailer(ctx.env)).send({
-        to: row?.email ?? '',
+        to,
         subject: mail.subject,
         html: mail.html,
         text: mail.text,

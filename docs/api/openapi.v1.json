@@ -199921,6 +199921,7 @@
           "conditional": false
         },
         "x-codes": [
+          "ACCESS_REQUEST_NOT_PENDING",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
@@ -200280,6 +200281,7 @@
           "conditional": false
         },
         "x-codes": [
+          "ACCESS_REQUEST_NOT_PENDING",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",

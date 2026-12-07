@@ -274,10 +274,14 @@ describe('POST /access', () => {
   it('a resubmit mails again, marked as a repeat, and stores one row', async () => {
     const { sent, post, env } = await setup();
     await post(VALID, { json: true });
-    await post({ ...VALID, message: 'changed' }, { json: true });
+    await post({ ...VALID, message: 'changed', org: 'Other Org' }, { json: true });
     expect(await storedCount(env)).toBe(1);
     expect(sent).toHaveLength(2);
     expect(sent[1]?.text).toMatch(/again|repeat/i);
+    expect(sent[1]?.text).toContain('2 times');
+    expect(sent[1]?.text).not.toContain('changed');
+    expect(sent[1]?.text).not.toContain('Other Org');
+    expect(sent[1]?.text).toContain(VALID.org);
   });
 
   it('logs codes and purposes, never a submitted value', async () => {

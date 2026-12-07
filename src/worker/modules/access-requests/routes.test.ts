@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { editSessionAuthority } from '../../../../test/helpers/triggers.ts';
-import { all, first } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 import { createDetachedContext, type ServiceContext } from '../../platform/service-context.ts';
 import { h, setup, teardown } from '../api-keys/test-kit.ts';
 import { DAY, linkInvitation, platformAdmin, seed } from './access-requests-test-fixtures.ts';
@@ -77,6 +77,29 @@ describe('GET /access-requests', () => {
     expect(second.items.some((i) => first.items.some((f) => f.id === i.id))).toBe(false);
   });
 
+  it('refuses a cursor that does not decode', async () => {
+    const res = await get('?cursor=!!!');
+    expect(res.status).toBe(422);
+  });
+
+  it('keeps the order when a request is resubmitted between pages', async () => {
+    const ids = [];
+    for (let i = 0; i < 3; i++)
+      ids.push(await seed(ctx, `order${i}@order.example`, {}, 6_000_000 + i));
+    const first = (await (await get('?state=all&q=order.example&limit=1')).json()) as {
+      items: { id: string }[];
+      nextCursor: string;
+    };
+    await run(h.env.DB, 'UPDATE access_requests SET last_submitted_at = ? WHERE id = ?', [
+      9_000_000,
+      ids[0],
+    ]);
+    const rest = (await (
+      await get(`?state=all&q=order.example&limit=5&cursor=${first.nextCursor}`)
+    ).json()) as { items: { id: string }[] };
+    expect([first.items[0]?.id, ...rest.items.map((i) => i.id)]).toEqual([...ids].reverse());
+  });
+
   it('refuses a caller who is not a platform admin', async () => {
     expect((await h.call(URL)).status).toBe(401);
   });
@@ -146,6 +169,22 @@ describe('decline, reopen and delete', () => {
     };
     expect(body.declineMail).toBe('sent');
     expect(sent.map((m) => m.to)).toEqual([email]);
+  });
+
+  it('sends no notice to an address that is not valid and records failed', async () => {
+    const sent: unknown[] = [];
+    h.env.EMAIL = {
+      send: async (m: unknown) => {
+        sent.push(m);
+        return { messageId: 'm1' };
+      },
+    } as never;
+    const id = await seed(ctx, addr());
+    await run(h.env.DB, "UPDATE access_requests SET email = 'nobody' WHERE id = ?", [id]);
+    const res = await post(`/${id}/decline`, { email: true });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ state: 'declined', declineMail: 'failed' });
+    expect(sent).toHaveLength(0);
   });
 
   it('a failed notice still declines and records failed', async () => {

@@ -6,7 +6,7 @@ CREATE TABLE access_requests (
   name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 120),
   org_name TEXT NOT NULL CHECK (length(org_name) BETWEEN 1 AND 160),
   role TEXT CHECK (role IS NULL OR length(role) BETWEEN 1 AND 120),
-  org_url TEXT CHECK (org_url IS NULL OR (length(org_url) BETWEEN 8 AND 300 AND org_url GLOB 'http*://*')),
+  org_url TEXT CHECK (org_url IS NULL OR (length(org_url) BETWEEN 8 AND 300 AND (org_url GLOB 'http://*' OR org_url GLOB 'https://*'))),
   size TEXT NOT NULL CHECK (size IN ('under-500','500-5000','5000-50000','over-50000','unsure')),
   plan TEXT NOT NULL CHECK (plan IN ('trial','starter','standard','business','premium','enterprise','unsure')),
   purpose TEXT NOT NULL CHECK (length(purpose) BETWEEN 1 AND 60),
@@ -26,7 +26,7 @@ CREATE TABLE access_requests (
 -- One pending row per address; a resubmit after decline or done starts a new row.
 CREATE UNIQUE INDEX access_requests_open_email ON access_requests(email) WHERE status = 'open';
 CREATE INDEX access_requests_email ON access_requests(email);
-CREATE INDEX access_requests_list ON access_requests(status, last_submitted_at DESC, id);
+CREATE INDEX access_requests_list ON access_requests(status, created_at DESC, id);
 CREATE INDEX access_requests_declined ON access_requests(declined_at) WHERE declined_at IS NOT NULL;
 CREATE INDEX access_requests_done ON access_requests(done_at) WHERE done_at IS NOT NULL;
 
