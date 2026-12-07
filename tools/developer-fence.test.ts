@@ -45,6 +45,10 @@ const EXEMPT: Record<string, Exempt> = {
     reason:
       'mails platform admins about a held platform catalog publish, never an org or a holder: a developer org has no such mail to send',
   },
+  'src/worker/modules/access-requests/service.ts': {
+    reason:
+      'mails the person who asked for access when a platform admin declines the request; an access request belongs to no org, so a developer org has no such mail to send',
+  },
   'src/worker/modules/workbench/device-pass-build.ts': { reason: DEVICE_PASS },
   'src/worker/modules/workbench/device-pass-push.ts': { reason: DEVICE_PASS },
   'src/worker/modules/passes/import-read.ts': { reason: IMPORT_FILE },
