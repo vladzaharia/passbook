@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { first, run } from '../../platform/db.ts';
-import type { Pass } from '../passes/repo-map.ts';
+import type { IssuedPass } from '../passes/repo-map.ts';
 import { barcodeHashOfCode, cleanCode } from './codes.ts';
 import { credentialTombstoneRefsForInput } from './credential-input.ts';
 import {
@@ -21,7 +21,7 @@ beforeAll(async () => {
 });
 
 /** Retire the presented code through another pass's real transfer (a shared barcode hash). */
-async function retire(pass: Pass, other: Pass) {
+async function retire(pass: IssuedPass, other: IssuedPass) {
   const input = codeOf(pass);
   const refs = await credentialTombstoneRefsForInput(kit.ctx, pass.orgId, pass.mode, input, false);
   const ref = refs.credentialTombstoneRefs[0];

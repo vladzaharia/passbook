@@ -8,6 +8,7 @@ import { ruleKit } from '../message-rules/test-kit.ts';
 import { approveAppleRelease } from '../passes/apple-release-test-fixtures.ts';
 import { createPassRow } from '../passes/create.ts';
 import { TINY_PNG } from '../passes/pass-test-fixtures.ts';
+import { revealedCode } from '../scan/scan-code-test-fixtures.ts';
 import { clearSettingsCache } from '../settings/service.ts';
 
 export const ORIGIN = 'https://wallet.test';
@@ -67,7 +68,7 @@ export async function pdfKit() {
     });
     const res = await api('PUT', `/passes/${pass.id}/channels`, { channels: { paper: 'on' } });
     expect(res.status).toBe(200);
-    return pass;
+    return { ...pass, scanCode: await revealedCode(kit, pass.id, kit.org.id) };
   };
   const mint = async (passId: string) =>
     (await (await api('POST', `/passes/${passId}/prints`)).json()) as { id: string; code: string };

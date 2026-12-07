@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-07",
+  "changes": [
+    {
+      "key": "PATCH /api/v1/scan-agreements/{id}/versions/{v} body.requiresReaccept: default removed (was false)",
+      "class": "notable",
+      "operationId": "scan-agreements.patchScanAgreementsByIdVersionsByV",
+      "op": "PATCH /api/v1/scan-agreements/{id}/versions/{v}",
+      "change": "body.requiresReaccept: default removed (was false)",
+      "note": "PATCH version body: every field is optional and requiresReaccept no longer defaults to false; an archive that a Lobby still uses returns 409 AGREEMENT_IN_USE."
+    }
+  ]
+}

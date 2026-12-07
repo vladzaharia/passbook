@@ -18,7 +18,7 @@ const permissions = readPermissions(
 const release = (version: string, date: string): Release => ({
   tag_name: `ios-v${version}`,
   published_at: `${date}T10:00:00Z`,
-  body: `PassBook Scanner ${version}.\n\nSHA-256: x`,
+  body: `PassBook ${version}.\n\nSHA-256: x`,
   assets: [
     {
       name: `PassBookScanner-${version}.ipa`,

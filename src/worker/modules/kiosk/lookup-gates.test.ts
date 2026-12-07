@@ -64,6 +64,33 @@ describe('settings and plan', () => {
   });
 });
 
+describe('leaving needs the in/out plan', () => {
+  const both = () =>
+    pairKiosk(
+      kit,
+      templateId,
+      { direction: 'both' },
+      { settings: { checkIn: { mode: 'in_out' } } },
+    );
+
+  it('refuses a leaving lookup when the plan has no in/out, and never a find lookup', async () => {
+    kiosk = (await both()).headers;
+    await setLimit(kit.env.DB, kit.org.id, 'scanning.rules', 0);
+    expect((await lookup(byEmail('anna@example.com', { direction: 'out' }))).status).toBe(403);
+    expect((await lookup(byEmail('anna@example.com'))).status).toBe(200);
+  });
+
+  it('refuses a leave confirm when the plan has no in/out', async () => {
+    kiosk = (await both()).headers;
+    const find = await handleFor(byEmail('anna@example.com'));
+    expect(await view(await confirm([find]))).toMatchObject({ screen: 'welcome' });
+    kit.clock.advance(60 * 60_000);
+    const leave = await handleFor(byEmail('anna@example.com', { direction: 'out' }));
+    await setLimit(kit.env.DB, kit.org.id, 'scanning.rules', 0);
+    expect((await confirm([leave])).status).toBe(403);
+  });
+});
+
 describe('confirm', () => {
   it('checks the guest in, and out again through a leave handle', async () => {
     const inOut = await pairKiosk(

@@ -235,7 +235,7 @@ export function StateView({
           <LensOverlay
             size="sm"
             still={still}
-            className="absolute right-0 bottom-0 origin-bottom-right translate-x-1/4 scale-60"
+            className="absolute right-0 bottom-0 origin-bottom-right translate-x-1/4 scale-60 [--art-h:28.8px]!"
           />
         ) : null}
       </>

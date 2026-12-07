@@ -111,3 +111,7 @@
     min-height: max(44px, clamp(36px, 2.8vw, 72px));
   }
 }
+
+.scan-live-header .scan-notice-chip {
+  max-width: min(20rem, 40vw);
+}

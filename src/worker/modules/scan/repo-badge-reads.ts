@@ -69,17 +69,17 @@ const toFacts = (r: Raw): BadgePassFacts => ({
   ...(r.print_status === undefined ? {} : { printStatus: r.print_status }),
 });
 
-/** The pass whose current scan code this is, in the org and mode only. */
+/** The pass whose current scan code this is (its stored spelling), in the org and mode only. */
 export async function badgePassByScanCode(
   db: D1Database,
   orgId: string,
   mode: Mode,
-  scanCode: string,
+  scanCodeDigest: string,
 ): Promise<BadgePassFacts | null> {
   const row = await first<Raw>(
     db,
     `SELECT ${FACTS} FROM passes p WHERE p.org_id = ? AND p.mode = ? AND p.scan_code = ?`,
-    [orgId, mode, scanCode],
+    [orgId, mode, scanCodeDigest],
   );
   return row ? toFacts(row) : null;
 }

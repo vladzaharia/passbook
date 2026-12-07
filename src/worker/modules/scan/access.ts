@@ -187,7 +187,7 @@ export function accessStop(
       }
     : reads?.loaded();
   // The read did not land: nothing is let in on a guess.
-  if (!loaded) return stop('refused', 'not_found', { stale: true });
+  if (!loaded) return stop('gate', 'refused', 'not_found', { stale: true });
   const inputs = applyDefaults(found.activePolicy.manifest, found.pass.personalization);
   const plans = event ? manifest.plans.map(anyZoneAnyHour) : manifest.plans;
   const d = decide({
@@ -224,7 +224,7 @@ export function accessStop(
     !(waived === d.reason && ACCESS_WAIVABLE.has(d.reason)) &&
     (!event || ON_HOLD.has(d.reason))
   )
-    return stop('refused', d.reason, { ...known, at: d.at, access: scanAccessOf(d) });
+    return stop('gate', 'refused', d.reason, { ...known, at: d.at, access: scanAccessOf(d) });
   return null;
 }
 
@@ -260,7 +260,7 @@ export function accessGateStop(found: Found, now: number, waive: AccessWaive): S
   };
   const since = now - before.lastAt;
   if (!waive.wait && access.waitMs !== null && since < access.waitMs)
-    return stop('heads_up', 'cooldown', {
+    return stop('gate', 'heads_up', 'cooldown', {
       ...known,
       at: before.lastAt,
       cooldownRemainingMs: access.waitMs - since,
@@ -272,7 +272,7 @@ export function accessGateStop(found: Found, now: number, waive: AccessWaive): S
     startsVisit(access, now) &&
     before.count >= access.limit
   )
-    return stop('refused', 'guest_visits_used', {
+    return stop('gate', 'refused', 'guest_visits_used', {
       ...known,
       access: scanAccessOf(access.decision, {
         visits: { used: before.count, limit: access.limit },

@@ -83,17 +83,17 @@ describe('customer view read parse', () => {
 });
 
 describe('display settings read leaves', () => {
-  it('keeps the slots when a slot, a rule or a split carries an unknown key', () => {
+  it('keeps the slots when a slot, a rule or the route carries an unknown key', () => {
     const parsed = VerdictSettingsReadSchema.parse({
       style: 'v1',
       slots: { in: { word: 'Welcome', future: 1 }, desk: { word: 'Desk', icon: 'bell', x: 1 } },
       routes: [{ when: { zones: ['z1'], future: 1 }, route: 'left', future: 1 }],
-      split: { go: 'left', desk: 'right', words: ['Go', 'Desk'], future: 1 },
+      route: { arrow: 'left', future: 1 },
     });
     expect(parsed.slots?.in).toEqual({ word: 'Welcome' });
     expect(parsed.slots?.desk).toEqual({ word: 'Desk', icon: 'bell' });
     expect(parsed.routes?.[0]).toEqual({ when: { zones: ['z1'] }, route: 'left' });
-    expect(parsed.split?.go).toBe('left');
+    expect(parsed.route).toEqual({ arrow: 'left' });
   });
   it('keeps the known modules and dwell when one module is unknown or has an unknown key', () => {
     const parsed = CustomerDisplaySettingsReadSchema.parse({

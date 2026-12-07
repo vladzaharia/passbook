@@ -24,6 +24,8 @@ import {
   programAudit,
   scopeOf,
 } from './program-hold.ts';
+import { keyingChecks } from './program-keying.ts';
+import { keyedEffects } from './program-keying-commit.ts';
 import { askProve, verifyProof } from './program-prove.ts';
 import { programError } from './program-recover.ts';
 import { loadRekey } from './program-rekey.ts';
@@ -207,6 +209,7 @@ async function commit(
     a,
     [
       ...nfcChecks(),
+      ...keyingChecks(a),
       exactlyOne(
         'nfc_tag_programs',
         { id: row.id, state: 'scripted', step: 'result', sess_iv: row.session?.iv ?? null },
@@ -228,7 +231,7 @@ async function commit(
       ...(bind?.checks ?? []),
       tagSlot(),
     ],
-    TABLES,
+    [...TABLES, ...(a.keying ? ['nfc_tag_keying', 'nfc_tag_jobs'] : ['nfc_tag_keying'])],
   );
   g.insertSelect(
     'nfc_tags',
@@ -263,6 +266,7 @@ async function commit(
     returning: ['tag_id'],
   });
   insertAdminKeys(g, tagId, { id: row.keysetId, version: row.keyVersion }, admin, now);
+  await keyedEffects(ctx, g, a, row, tagId, now);
   moveProgram(g, row.id, {
     from: ['scripted'],
     step: 'result',

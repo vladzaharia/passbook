@@ -1,0 +1,38 @@
+/* Feature marks on the Operator: 16 px, mono, muted ink, static. The specificity beats the kit's dark-theme ink. */
+.op-app .pb-brand.op-mark {
+  --ink: var(--op-muted);
+}
+.op-marked {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+/* The Greenlight lockup is the word, in the ink of the line it sits in. */
+.op-app .pb-brand.op-greenlight {
+  --ink: currentColor;
+  vertical-align: bottom;
+}
+.op-app .pb-brand.op-greenlight .pb-brand-name {
+  font-size: 16px;
+}
+/* Staff approval: a solid 3 px lime top border. */
+.op-gl-edge {
+  box-shadow: inset 0 3px 0 var(--brand-greenlight-fa);
+}
+/* On a verdict band the mark takes the band's own ink so it stays readable on the colour. */
+.op-app .op-band .pb-brand.op-mark {
+  --ink: currentColor;
+}
+/* In a band title the lockup matches the title's size. */
+.op-app .op-band b .pb-brand.op-greenlight {
+  vertical-align: baseline;
+}
+.op-app .op-band b .pb-brand.op-greenlight .pb-brand-name {
+  font-size: inherit;
+}
+.op-app .op-band b .pb-brand.op-greenlight svg {
+  width: 1em;
+  height: 1em;
+}

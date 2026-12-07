@@ -8,6 +8,7 @@ import { keyedDigest } from '../../platform/crypto.ts';
 import { run } from '../../platform/db.ts';
 import * as builder from '../passes/builder.ts';
 import { createScannerStore } from '../scan/auth-store.ts';
+import * as sessions from '../scan/repo-scanning-sessions.ts';
 import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 import { activeOrgTemplates } from './repo-config-screen.ts';
@@ -70,6 +71,22 @@ describe('KioskConfig.screen', () => {
       liveCodeMark: false,
     });
     expect(config.screen?.passes).toHaveLength(1);
+  });
+
+  it('marks LiveCode only when a rolling template accepts the live kind', async () => {
+    const rolling = await kit.scanTemplate('Rolling', { ...SCAN, rolling: { interval: 300 } });
+    const typedOnly = await kit.scanTemplate('Typed only', {
+      ...SCAN,
+      rolling: { interval: 300 },
+      acceptedCodes: ['typed'],
+    });
+    const mark = async (id: string) => {
+      const k = await pairKiosk(kit, id);
+      return (await configOf(k.headers)).config.screen?.liveCodeMark;
+    };
+    expect(await mark(rolling)).toBe(true);
+    expect(await mark(typedOnly)).toBe(false);
+    expect(await mark(templateId)).toBe(false);
   });
 
   it('leads with the forms and carries the pass looks, with no template id', async () => {
@@ -283,5 +300,22 @@ describe('KioskConfig.screen', () => {
         spy.mockRestore();
       }
     });
+  });
+});
+
+describe('KioskConfig.hours', () => {
+  it('stays 200 with hours unset when the session hours are corrupt', async () => {
+    const k = await pairKiosk(kit, templateId, { hours: null });
+    const spy = vi
+      .spyOn(sessions, 'scanningSessionForDevice')
+      .mockResolvedValue({ hours: '{not json' } as Awaited<
+        ReturnType<typeof sessions.scanningSessionForDevice>
+      >);
+    try {
+      const { config } = await configOf(k.headers);
+      expect(config.hours).toBeNull();
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

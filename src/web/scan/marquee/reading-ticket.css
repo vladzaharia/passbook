@@ -24,6 +24,3 @@
     --chk-m: 4.5;
   }
 }
-.cstage .mq-ticket[data-small] .chk-label {
-  display: none;
-}

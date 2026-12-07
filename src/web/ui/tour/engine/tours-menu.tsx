@@ -60,7 +60,9 @@ export function ToursMenu({ tours, onPick }: { tours: ToursApi; onPick: () => vo
     () => (kind ? availableLessons({ kind, caps: caps ?? [] }, import.meta.env.DEV) : []),
     [kind, caps],
   );
-  const here = lessonsOnPage(all, routeId);
+  // A lesson that needs a device or record starts from its page button only.
+  const listed = useMemo(() => all.filter((l) => !l.requiresContext?.length), [all]);
+  const here = lessonsOnPage(listed, routeId);
   const resume = continueLesson(all, tours.lessons);
   const rows = tourRows(tours.progress);
   const toursDone = rows.filter((r) => r.done).length;
@@ -92,17 +94,20 @@ export function ToursMenu({ tours, onPick }: { tours: ToursApi; onPick: () => vo
           </ul>
         </section>
       ) : null}
-      {all.length > 0 ? (
+      {listed.length > 0 ? (
         <section aria-label="All lessons">
           <Heading>{REHEARSAL_COPY.menuAll}</Heading>
           <ul className="m-0 list-none p-0">
-            {all.map((l) => (
+            {listed.map((l) => (
               <LessonRow key={l.id} lesson={l} tours={tours} onPick={onPick} />
             ))}
           </ul>
         </section>
       ) : null}
-      <section aria-label="Tours" className={cn(all.length > 0 && 'mt-1 border-t border-border')}>
+      <section
+        aria-label="Tours"
+        className={cn(listed.length > 0 && 'mt-1 border-t border-border')}
+      >
         <div className="flex items-baseline justify-between px-2 pt-2">
           <h3 className="m-0 text-xs font-semibold tracking-wide text-fg-muted uppercase">
             {REHEARSAL_COPY.menuTours}

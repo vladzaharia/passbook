@@ -2,7 +2,7 @@ import { beforeAll, expect, it } from 'vitest';
 import { makeOrg, makeScanner, type ScannerFixture } from '../../../../test/helpers/index.ts';
 import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
 import { first, run } from '../../platform/db.ts';
-import type { Pass } from '../passes/repo-map.ts';
+import type { IssuedPass } from '../passes/repo-map.ts';
 import { eventTotalsStmt } from './repo-event-attendance.ts';
 import { codeOf, key, type ScanKit, setupScanKit } from './test-kit.ts';
 
@@ -11,7 +11,7 @@ beforeAll(async () => {
   kit = await setupScanKit();
 });
 
-async function action(scanner: ScannerFixture, pass: Pass): Promise<ScanOutcome> {
+async function action(scanner: ScannerFixture, pass: IssuedPass): Promise<ScanOutcome> {
   const response = await kit.post(scanner.headers, '/actions', {
     input: codeOf(pass),
     idempotencyKey: key(),
@@ -170,7 +170,7 @@ it('counts only the live witness of each pass, however many historical witnesses
     await kit.scanPass(templateId),
     await kit.scanPass(templateId),
   ];
-  async function witness(id: string, pass: Pass, undoneBy: string | null = null) {
+  async function witness(id: string, pass: IssuedPass, undoneBy: string | null = null) {
     await run(
       kit.env.DB,
       `INSERT INTO scans
@@ -195,7 +195,7 @@ it('counts only the live witness of each pass, however many historical witnesses
       ],
     );
   }
-  // Pass a: a superseded witness, an undone one and the live one. Pass b: a witness with no presence row.
+  // IssuedPass a: a superseded witness, an undone one and the live one. IssuedPass b: a witness with no presence row.
   const [stale, undone, live, orphan] = [1, 2, 3, 4].map(() => kit.fx.ids.id());
   await witness(stale as string, a);
   await witness(live as string, a);

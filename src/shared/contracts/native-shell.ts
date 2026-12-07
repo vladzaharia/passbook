@@ -20,12 +20,17 @@ export const NATIVE_SHELL_FEATURES = [
   'lockTask',
   'deviceMode',
   'power',
+  'brightness',
 ] as const;
 export const NativeShellFeatureSchema = z.enum(NATIVE_SHELL_FEATURES);
 export type NativeShellFeature = z.infer<typeof NativeShellFeatureSchema>;
 
-/** `features` holds at most this many names, each at most `MAX_FEATURE_NAME_LENGTH` characters. */
-export const MAX_BRIDGE_FEATURES = 16;
+/**
+ * `features` holds at most this many names, each at most `MAX_FEATURE_NAME_LENGTH` characters. Both
+ * sides list well over 16 already (Android alone about 17), and a name past the cap is dropped
+ * without an error, so the shells mirror this one constant.
+ */
+export const MAX_BRIDGE_FEATURES = 32;
 export const MAX_FEATURE_NAME_LENGTH = 32;
 export const BridgeFeaturesSchema = z
   .array(z.string().min(1).max(MAX_FEATURE_NAME_LENGTH))
@@ -39,6 +44,10 @@ export function parseNativeUserAgent(ua: string | null | undefined): NativeUserA
   const m = ua ? UA_RE.exec(ua) : null;
   return m ? { version: m[1] as string, platform: m[2] as 'ios' | 'android' } : null;
 }
+
+/** The lowest level the shell sets: 0 turns the backlight off on some Android panels. */
+export const BRIGHTNESS_MIN = 0.05;
+export const BRIGHTNESS_MAX_RAMP_MS = 5000;
 
 const Id = z.string().min(1).max(100);
 const Version = z.literal(2).optional();
@@ -81,6 +90,22 @@ export const NativeShellOpSchema = z.discriminatedUnion('op', [
    * (`native-device-mode.ts`) and a locking profile refuses this op. Kept for A7's Staff device.
    */
   z.strictObject({ version: Version, op: z.literal('lockTask'), id: Id, on: z.boolean() }),
+  /**
+   * Customer-screen backlight (G15). `null` hands the backlight back to the system. Absent `rampMs`
+   * means 0. The reply is the generic `shellResult`; only `UNSUPPORTED` and a profile's
+   * `NOT_PERMITTED` mean the page falls back to its overlay (`latchesOverlay`), after sending
+   * `level: null`. The shell's rules are in `native-device-policy.ts`. A shell that lists no
+   * `brightness` feature never receives this op. A stray op reaches a locked old shell, which answers
+   * `NOT_PERMITTED`, or an unlocked one, which drops it (the page then times out). B1 gates the page
+   * overlay by device type and wires `acceptsShellResult` in the same change that advertises `brightness`.
+   */
+  z.strictObject({
+    version: Version,
+    op: z.literal('brightness'),
+    id: Id,
+    level: z.number().min(BRIGHTNESS_MIN).max(1).nullable(),
+    rampMs: z.number().int().min(0).max(BRIGHTNESS_MAX_RAMP_MS).optional(),
+  }),
   NativeDeviceModeOpSchema,
 ]);
 export type NativeShellOp = z.infer<typeof NativeShellOpSchema>;

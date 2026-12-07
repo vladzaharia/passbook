@@ -1,0 +1,27 @@
+.cstage .until {
+  color: var(--ink2);
+}
+.cstage .pg {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+.cstage .pg-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+  font-size: var(--mq-line);
+}
+.cstage .pg-dots i {
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  opacity: 0.45;
+}
+.cstage .pg-dots i[data-on] {
+  background: currentColor;
+  border-color: currentColor;
+  opacity: 1;
+}

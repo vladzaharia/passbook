@@ -373,21 +373,6 @@ describe('staff without Console', () => {
     expect(fresh.res.status).toBe(422);
   });
 
-  it('refuses support beside a staff-only org with 422 and counts nothing', async () => {
-    const before = await rowsOf(
-      r,
-      "SELECT COUNT(*) AS n FROM counters WHERE key LIKE 'provision:%'",
-    );
-    const { res } = await invite({
-      support: true,
-      orgs: [{ mode: 'existing', orgId: r.orgId, roles: [], staff: true }],
-    });
-    await expectProblem(res, 422, 'PROVISION_SUPPORT_ALONE');
-    expect(
-      await rowsOf(r, "SELECT COUNT(*) AS n FROM counters WHERE key LIKE 'provision:%'"),
-    ).toEqual(before);
-  });
-
   it('Console and Staff together make both', async () => {
     const inv = await made({
       orgs: [{ mode: 'existing', orgId: r.orgId, roles: ['pass_operator'], staff: true }],

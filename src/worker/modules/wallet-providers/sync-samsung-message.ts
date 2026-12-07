@@ -2,6 +2,7 @@ import type { PassJson } from '../../../passkit/types.ts';
 import { googleChangeMessage } from '../../../passkit/wallets/google/messages.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { eventRowOf } from '../events/record.ts';
+import { stripStored } from '../passes/stored-pass-json.ts';
 import { passJsonsBetween, priorSucceededOperation } from './repo-instance-prior.ts';
 import { insertWalletMessagedEvent } from './repo-wallet-messaged.ts';
 import type { WalletSyncOperationExecution } from './sync-operation-context.ts';
@@ -20,7 +21,7 @@ export async function recordSamsungMessageOutcome(
   if (prior?.kind !== 'upsert' || op.passVersion <= prior.passVersion) return;
   const raws = await passJsonsBetween(db, op.passId, prior.passVersion, op.passVersion);
   try {
-    if (!googleChangeMessage(raws.map((raw) => JSON.parse(raw) as PassJson))) return;
+    if (!googleChangeMessage(raws.map((raw) => stripStored(JSON.parse(raw) as PassJson)))) return;
   } catch {
     return;
   }

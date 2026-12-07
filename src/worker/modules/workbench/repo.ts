@@ -1,5 +1,5 @@
 import { first, run } from '../../platform/db.ts';
-import { STRONG_AMR_SQL } from '../../platform/repo-session-strength-sql.ts';
+import { strongForOrgSql } from '../../platform/repo-session-strength-sql.ts';
 
 /** A member token's generation for its session: 0 until `DELETE /workbench/token` ends the session's tokens. */
 const epochSql = (session: string) =>
@@ -53,7 +53,7 @@ export const memberTokenRow = (
      JOIN org_memberships m ON m.id = ?2 AND m.org_id = ?1 AND m.user_id = s.user_id AND m.revoked_at IS NULL
      JOIN orgs o ON o.id = m.org_id AND o.status = 'active' AND o.kind IS NOT 'developer'
      WHERE s.id_hash = ?3 AND s.revoked_at IS NULL AND s.expires_at > ?5 AND s.idle_expires_at > ?5
-       AND s.amr IN ${STRONG_AMR_SQL} AND ${epochSql('s.id_hash')} = ?4`,
+       AND ${strongForOrgSql('s', 'm.org_id')} AND ${epochSql('s.id_hash')} = ?4`,
     [claims.orgId, claims.membershipId, claims.sessionIdHash, claims.generation, now],
   );
 

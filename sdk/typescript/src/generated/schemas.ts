@@ -885,6 +885,7 @@ export type BrandRetrieveResponse = {
   orgId: string;
   name: string;
   accent: string | null;
+  passCodeDigitColor: string | null;
   webLogo: {
     url: string;
     w: number;
@@ -900,6 +901,7 @@ export type BrandRetrieveResponse = {
 
 export type BrandUpdateParams = {
   accent?: string | null;
+  passCodeDigitColor?: string | null;
   mark?: "full" | "small" | "none";
   configRevision?: number;
 };
@@ -5743,6 +5745,7 @@ export type NfcKeysetsCreateParams = {
   name: string;
   perTag: true;
   metaKey: string;
+  pageKeying?: boolean;
 };
 
 export type NfcKeysetsCreateResponse = {
@@ -6143,6 +6146,7 @@ export type NfcTagProgramsCompleteParams = {
     scope: "pass" | "user";
   };
   enrollmentId?: string;
+  jobId?: string;
 };
 
 export type NfcTagProgramsCompleteResponse = {
@@ -7124,6 +7128,7 @@ export type Org = {
 
 export type OrgBranding = {
   accent?: string;
+  passCodeDigitColor?: string;
   supportEmail?: string;
   supportUrl?: string;
   passColors?: {
@@ -7228,11 +7233,41 @@ export type OrgsEntitlementsRetrieveResponse = {
   preset: string | null;
   label: string | null;
   items: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "members.sync" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
     value: number | string | Array<string> | null;
     source: "preset" | "override";
   }>;
   usage: Record<string, number>;
+};
+
+export type OrgsNoticesCloseParams = {
+  updateId: string;
+};
+
+export type OrgsNoticesListResponse = {
+  items: Array<{
+    id: string;
+    title: string;
+    note: string;
+    component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
+    impact: "notice" | "degraded" | "outage";
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    startedAt: number;
+    updatedAt: number;
+    resolvedAt: number | null;
+    titleEditedAt: number | null;
+    updates: Array<{
+      id: string;
+      status: "investigating" | "identified" | "monitoring" | "resolved";
+      impact: "notice" | "degraded" | "outage";
+      body: string;
+      postedAt: number;
+      editedAt: number | null;
+    }>;
+    audience: "platform" | "org";
+    dismissed: boolean;
+    dismissible: boolean;
+  }>;
 };
 
 export type OrgsPlanRetrieveResponse = {
@@ -7240,12 +7275,12 @@ export type OrgsPlanRetrieveResponse = {
   preset: string | null;
   label: string | null;
   limits: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "members.sync" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
     limit: number | null;
     used: number | null;
   }>;
   meters: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "members.sync" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
     meter: "passes_issued" | "emails" | "ai_credits";
     limit: number | null;
     used: number;
@@ -7326,6 +7361,16 @@ export type OrgsRolesListResponse = {
   }>;
 };
 
+export type OrgsScimTokenCreateResponse = {
+  token: string;
+  baseUrl: string;
+  createdAt: number;
+};
+
+export type OrgsScimTokenRevokeResponse = {
+  revoked: boolean;
+};
+
 export type OrgsStageBrandAssetParams = {
   slot: "logo" | "icon" | "webLogo";
   png: string;
@@ -7365,6 +7410,7 @@ export type OrgsUpdatePassSetupParams = {
     } | null;
     logoHasName?: boolean;
     accent?: string | null;
+    passCodeDigitColor?: string | null;
     mark?: "full" | "small" | "none";
     support?: {
       email?: string | null;
@@ -8951,6 +8997,10 @@ export type PassSetup = {
       value: string | null;
       source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
     };
+    passCodeDigitColor: {
+      value: string | null;
+      source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
+    };
     mark: {
       chosen: "full" | "small" | "none";
       effective: "full" | "small" | "none";
@@ -9313,7 +9363,7 @@ export type PassSetupResult = {
   dryRun: boolean;
   view: PassSetup;
   diff: Array<{
-    field: "brand.name" | "brand.logo" | "brand.icon" | "brand.webLogo" | "brand.webLogoSameAsLogo" | "brand.passColors" | "brand.logoHasName" | "brand.accent" | "brand.mark" | "brand.support.email" | "brand.support.url" | "brand.email.fromName" | "brand.email.buddy" | "channels.mobile" | "channels.apple" | "channels.google" | "channels.samsung" | "channels.paper" | "channels.nfc";
+    field: "brand.name" | "brand.logo" | "brand.icon" | "brand.webLogo" | "brand.webLogoSameAsLogo" | "brand.passColors" | "brand.logoHasName" | "brand.accent" | "brand.passCodeDigitColor" | "brand.mark" | "brand.support.email" | "brand.support.url" | "brand.email.fromName" | "brand.email.buddy" | "channels.mobile" | "channels.apple" | "channels.google" | "channels.samsung" | "channels.paper" | "channels.nfc";
     before?: unknown;
     after?: unknown;
   }>;
@@ -10279,6 +10329,132 @@ export type PassesVersionsDiffResponse = {
     from?: unknown;
     to?: unknown;
   }>;
+};
+
+export type PlatformAccessRequestsDeclineParams = {
+  email?: boolean;
+};
+
+export type PlatformAccessRequestsDeclineResponse = {
+  id: string;
+  state: "pending" | "invited" | "done" | "declined";
+  name: string;
+  email: string;
+  orgName: string;
+  plan: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "unsure";
+  size: "under-500" | "500-5000" | "5000-50000" | "over-50000" | "unsure";
+  submitCount: number;
+  createdAt: number;
+  lastSubmittedAt: number;
+  role: string | null;
+  orgUrl: string | null;
+  purpose: string;
+  message: string;
+  timeZone: string;
+  declinedAt: number | null;
+  declineMail: "none" | "sent" | "failed";
+  doneAt: number | null;
+  invitations: Array<{
+    id: string;
+    state: "pending" | "accepted" | "expired" | "revoked" | "ended";
+    createdAt: number;
+  }>;
+  flags: {
+    userId: string | null;
+    orgs: Array<{
+      id: string;
+      name: string;
+      slug: string;
+      via: "members" | "website";
+    }>;
+  };
+};
+
+export type PlatformAccessRequestsListResponse = {
+  items: Array<{
+    id: string;
+    state: "pending" | "invited" | "done" | "declined";
+    name: string;
+    email: string;
+    orgName: string;
+    plan: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "unsure";
+    size: "under-500" | "500-5000" | "5000-50000" | "over-50000" | "unsure";
+    submitCount: number;
+    createdAt: number;
+    lastSubmittedAt: number;
+  }>;
+  nextCursor: string | null;
+  pending: number;
+};
+
+export type PlatformAccessRequestsReopenResponse = {
+  id: string;
+  state: "pending" | "invited" | "done" | "declined";
+  name: string;
+  email: string;
+  orgName: string;
+  plan: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "unsure";
+  size: "under-500" | "500-5000" | "5000-50000" | "over-50000" | "unsure";
+  submitCount: number;
+  createdAt: number;
+  lastSubmittedAt: number;
+  role: string | null;
+  orgUrl: string | null;
+  purpose: string;
+  message: string;
+  timeZone: string;
+  declinedAt: number | null;
+  declineMail: "none" | "sent" | "failed";
+  doneAt: number | null;
+  invitations: Array<{
+    id: string;
+    state: "pending" | "accepted" | "expired" | "revoked" | "ended";
+    createdAt: number;
+  }>;
+  flags: {
+    userId: string | null;
+    orgs: Array<{
+      id: string;
+      name: string;
+      slug: string;
+      via: "members" | "website";
+    }>;
+  };
+};
+
+export type PlatformAccessRequestsRetrieveResponse = {
+  id: string;
+  state: "pending" | "invited" | "done" | "declined";
+  name: string;
+  email: string;
+  orgName: string;
+  plan: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "unsure";
+  size: "under-500" | "500-5000" | "5000-50000" | "over-50000" | "unsure";
+  submitCount: number;
+  createdAt: number;
+  lastSubmittedAt: number;
+  role: string | null;
+  orgUrl: string | null;
+  purpose: string;
+  message: string;
+  timeZone: string;
+  declinedAt: number | null;
+  declineMail: "none" | "sent" | "failed";
+  doneAt: number | null;
+  invitations: Array<{
+    id: string;
+    state: "pending" | "accepted" | "expired" | "revoked" | "ended";
+    createdAt: number;
+  }>;
+  flags: {
+    userId: string | null;
+    orgs: Array<{
+      id: string;
+      name: string;
+      slug: string;
+      via: "members" | "website";
+    }>;
+  };
 };
 
 export type PlatformAdminsListResponse = {
@@ -13538,7 +13714,7 @@ export type PlatformGroupsDeleteResponse = {
 };
 
 export type PlatformGroupsEnsureParams = {
-  role: "console" | "developer" | "support" | "personal";
+  role: "console" | "developer" | "personal";
 };
 
 export type PlatformGroupsEnsureResponse = {
@@ -13962,7 +14138,6 @@ export type PlatformInvitationsCreateParams = {
   name?: string;
   groups?: Array<string>;
   developer?: boolean;
-  support?: boolean;
   personal?: boolean;
   platformAdmin?: boolean;
   org?: {
@@ -13989,6 +14164,7 @@ export type PlatformInvitationsCreateParams = {
     preset?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy";
     staff?: boolean;
   }>;
+  accessRequestId?: string;
 };
 
 export type PlatformInvitationsCreateResponse = {
@@ -14750,7 +14926,7 @@ export type PlatformOrgsEntitlementsRetrieveResponse = {
   revision: number;
   updatedAt: number | null;
   items: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "members.sync" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
     value: number | string | Array<string> | null;
     presetValue: number | string | Array<string> | null;
     source: "preset" | "override";
@@ -14782,7 +14958,7 @@ export type PlatformOrgsEntitlementsUpdateResponse = {
   revision: number;
   updatedAt: number | null;
   items: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "members.sync" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
     value: number | string | Array<string> | null;
     presetValue: number | string | Array<string> | null;
     source: "preset" | "override";
@@ -14880,12 +15056,12 @@ export type PlatformOrgsPlanRetrieveResponse = {
   preset: string | null;
   label: string | null;
   limits: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "members.sync" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
     limit: number | null;
     used: number | null;
   }>;
   meters: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "members.sync" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
     meter: "passes_issued" | "emails" | "ai_credits";
     limit: number | null;
     used: number;
@@ -15184,15 +15360,69 @@ export type PlatformSettingsUpdateResponse = {
   }>;
 };
 
+export type PlatformStatusAddIncidentUpdateParams = {
+  status: "investigating" | "identified" | "monitoring" | "resolved";
+  impact?: "notice" | "degraded" | "outage";
+  body: string;
+};
+
+export type PlatformStatusAddIncidentUpdateResponse = {
+  id: string;
+  title: string;
+  note: string;
+  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
+  impact: "notice" | "degraded" | "outage";
+  status: "investigating" | "identified" | "monitoring" | "resolved";
+  startedAt: number;
+  updatedAt: number;
+  resolvedAt: number | null;
+  titleEditedAt: number | null;
+  updates: Array<{
+    id: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    body: string;
+    postedAt: number;
+    editedAt: number | null;
+    postedBy: string | null;
+    postedByLabel: string | null;
+  }>;
+  audience: "all" | "orgs";
+  orgs: Array<{
+    id: string;
+    name: string;
+  }>;
+  withdrawnAt: number | null;
+};
+
 export type PlatformStatusListIncidentsResponse = {
   items: Array<{
     id: string;
     title: string;
     note: string;
-    component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | null;
+    component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
     impact: "notice" | "degraded" | "outage";
+    status: "investigating" | "identified" | "monitoring" | "resolved";
     startedAt: number;
+    updatedAt: number;
     resolvedAt: number | null;
+    titleEditedAt: number | null;
+    updates: Array<{
+      id: string;
+      status: "investigating" | "identified" | "monitoring" | "resolved";
+      impact: "notice" | "degraded" | "outage";
+      body: string;
+      postedAt: number;
+      editedAt: number | null;
+      postedBy: string | null;
+      postedByLabel: string | null;
+    }>;
+    audience: "all" | "orgs";
+    orgs: Array<{
+      id: string;
+      name: string;
+    }>;
+    withdrawnAt: number | null;
   }>;
   nextCursor: string | null;
 };
@@ -15214,28 +15444,106 @@ export type PlatformStatusListWorkflowRunsResponse = {
 export type PlatformStatusOpenIncidentParams = {
   title: string;
   note: string;
-  component?: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | null;
+  component?: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
   impact: "notice" | "degraded" | "outage";
+  status?: "investigating" | "identified" | "monitoring";
+  audience?: {
+    kind: "all";
+  } | {
+    kind: "orgs";
+    orgIds: Array<string>;
+  };
 };
 
 export type PlatformStatusOpenIncidentResponse = {
   id: string;
   title: string;
   note: string;
-  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | null;
+  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
   impact: "notice" | "degraded" | "outage";
+  status: "investigating" | "identified" | "monitoring" | "resolved";
   startedAt: number;
+  updatedAt: number;
   resolvedAt: number | null;
+  titleEditedAt: number | null;
+  updates: Array<{
+    id: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    body: string;
+    postedAt: number;
+    editedAt: number | null;
+    postedBy: string | null;
+    postedByLabel: string | null;
+  }>;
+  audience: "all" | "orgs";
+  orgs: Array<{
+    id: string;
+    name: string;
+  }>;
+  withdrawnAt: number | null;
+};
+
+export type PlatformStatusResolveIncidentParams = {
+  body?: string;
 };
 
 export type PlatformStatusResolveIncidentResponse = {
   id: string;
   title: string;
   note: string;
-  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | null;
+  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
   impact: "notice" | "degraded" | "outage";
+  status: "investigating" | "identified" | "monitoring" | "resolved";
   startedAt: number;
+  updatedAt: number;
   resolvedAt: number | null;
+  titleEditedAt: number | null;
+  updates: Array<{
+    id: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    body: string;
+    postedAt: number;
+    editedAt: number | null;
+    postedBy: string | null;
+    postedByLabel: string | null;
+  }>;
+  audience: "all" | "orgs";
+  orgs: Array<{
+    id: string;
+    name: string;
+  }>;
+  withdrawnAt: number | null;
+};
+
+export type PlatformStatusRetrieveIncidentResponse = {
+  id: string;
+  title: string;
+  note: string;
+  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
+  impact: "notice" | "degraded" | "outage";
+  status: "investigating" | "identified" | "monitoring" | "resolved";
+  startedAt: number;
+  updatedAt: number;
+  resolvedAt: number | null;
+  titleEditedAt: number | null;
+  updates: Array<{
+    id: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    body: string;
+    postedAt: number;
+    editedAt: number | null;
+    postedBy: string | null;
+    postedByLabel: string | null;
+  }>;
+  audience: "all" | "orgs";
+  orgs: Array<{
+    id: string;
+    name: string;
+  }>;
+  withdrawnAt: number | null;
 };
 
 export type PlatformStatusRetrieveResponse = {
@@ -15254,6 +15562,102 @@ export type PlatformStatusRetrieveResponse = {
     checkedAt: number;
     data?: Record<string, string | number | boolean | null>;
   }>;
+};
+
+export type PlatformStatusUpdateIncidentParams = {
+  title?: string;
+  orgIds?: Array<string>;
+};
+
+export type PlatformStatusUpdateIncidentResponse = {
+  id: string;
+  title: string;
+  note: string;
+  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
+  impact: "notice" | "degraded" | "outage";
+  status: "investigating" | "identified" | "monitoring" | "resolved";
+  startedAt: number;
+  updatedAt: number;
+  resolvedAt: number | null;
+  titleEditedAt: number | null;
+  updates: Array<{
+    id: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    body: string;
+    postedAt: number;
+    editedAt: number | null;
+    postedBy: string | null;
+    postedByLabel: string | null;
+  }>;
+  audience: "all" | "orgs";
+  orgs: Array<{
+    id: string;
+    name: string;
+  }>;
+  withdrawnAt: number | null;
+};
+
+export type PlatformStatusUpdateIncidentUpdateParams = {
+  body: string;
+};
+
+export type PlatformStatusUpdateIncidentUpdateResponse = {
+  id: string;
+  title: string;
+  note: string;
+  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
+  impact: "notice" | "degraded" | "outage";
+  status: "investigating" | "identified" | "monitoring" | "resolved";
+  startedAt: number;
+  updatedAt: number;
+  resolvedAt: number | null;
+  titleEditedAt: number | null;
+  updates: Array<{
+    id: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    body: string;
+    postedAt: number;
+    editedAt: number | null;
+    postedBy: string | null;
+    postedByLabel: string | null;
+  }>;
+  audience: "all" | "orgs";
+  orgs: Array<{
+    id: string;
+    name: string;
+  }>;
+  withdrawnAt: number | null;
+};
+
+export type PlatformStatusWithdrawIncidentResponse = {
+  id: string;
+  title: string;
+  note: string;
+  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
+  impact: "notice" | "degraded" | "outage";
+  status: "investigating" | "identified" | "monitoring" | "resolved";
+  startedAt: number;
+  updatedAt: number;
+  resolvedAt: number | null;
+  titleEditedAt: number | null;
+  updates: Array<{
+    id: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    body: string;
+    postedAt: number;
+    editedAt: number | null;
+    postedBy: string | null;
+    postedByLabel: string | null;
+  }>;
+  audience: "all" | "orgs";
+  orgs: Array<{
+    id: string;
+    name: string;
+  }>;
+  withdrawnAt: number | null;
 };
 
 export type PlatformTemplatesAssignParams = {
@@ -15333,7 +15737,7 @@ export type PlatformUsersEmailsCreateResponse = {
   lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
   createdAt: number;
   lastLoginAt: number | null;
-  signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
+  signInMethods: Array<"oidc" | "magic_link" | "breakglass" | "org_sso">;
   emails: Array<{
     email: string;
     verifiedVia: "magic_link" | "oidc" | "admin";
@@ -15349,7 +15753,7 @@ export type PlatformUsersEmailsCreateResponse = {
   }>;
   sessions: Array<{
     id: string;
-    amr: "oidc" | "magic_link" | "breakglass";
+    amr: "oidc" | "magic_link" | "breakglass" | "org_sso";
     roles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
     createdAt: number;
     lastSeenAt: number;
@@ -15384,7 +15788,7 @@ export type PlatformUsersEmailsDeleteResponse = {
   lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
   createdAt: number;
   lastLoginAt: number | null;
-  signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
+  signInMethods: Array<"oidc" | "magic_link" | "breakglass" | "org_sso">;
   emails: Array<{
     email: string;
     verifiedVia: "magic_link" | "oidc" | "admin";
@@ -15400,7 +15804,7 @@ export type PlatformUsersEmailsDeleteResponse = {
   }>;
   sessions: Array<{
     id: string;
-    amr: "oidc" | "magic_link" | "breakglass";
+    amr: "oidc" | "magic_link" | "breakglass" | "org_sso";
     roles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
     createdAt: number;
     lastSeenAt: number;
@@ -15435,7 +15839,7 @@ export type PlatformUsersEmailsMakePrimaryResponse = {
   lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
   createdAt: number;
   lastLoginAt: number | null;
-  signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
+  signInMethods: Array<"oidc" | "magic_link" | "breakglass" | "org_sso">;
   emails: Array<{
     email: string;
     verifiedVia: "magic_link" | "oidc" | "admin";
@@ -15451,7 +15855,7 @@ export type PlatformUsersEmailsMakePrimaryResponse = {
   }>;
   sessions: Array<{
     id: string;
-    amr: "oidc" | "magic_link" | "breakglass";
+    amr: "oidc" | "magic_link" | "breakglass" | "org_sso";
     roles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
     createdAt: number;
     lastSeenAt: number;
@@ -15541,7 +15945,7 @@ export type PlatformUsersListResponse = {
     createdAt: number;
     lastLoginAt: number | null;
     passCount?: number;
-    signInMethods?: Array<"oidc" | "magic_link" | "breakglass">;
+    signInMethods?: Array<"oidc" | "magic_link" | "breakglass" | "org_sso">;
   }>;
   nextCursor: string | null;
 };
@@ -15665,7 +16069,7 @@ export type PlatformUsersRetrieveResponse = {
   lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
   createdAt: number;
   lastLoginAt: number | null;
-  signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
+  signInMethods: Array<"oidc" | "magic_link" | "breakglass" | "org_sso">;
   emails: Array<{
     email: string;
     verifiedVia: "magic_link" | "oidc" | "admin";
@@ -15681,7 +16085,7 @@ export type PlatformUsersRetrieveResponse = {
   }>;
   sessions: Array<{
     id: string;
-    amr: "oidc" | "magic_link" | "breakglass";
+    amr: "oidc" | "magic_link" | "breakglass" | "org_sso";
     roles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
     createdAt: number;
     lastSeenAt: number;
@@ -18450,8 +18854,8 @@ export type ScanAgreementsUpdateResponse = {
 };
 
 export type ScanAgreementsUpdateVersionParams = {
-  title: string;
-  body: string;
+  title?: string;
+  body?: string;
   requiresReaccept?: boolean;
 };
 
@@ -18879,6 +19283,7 @@ export type ScanDeviceCapabilities = {
     key: string;
     source: "device" | "admin" | "setup" | "auto";
   };
+  marqueePreset?: "validator" | "split" | "greeting" | "receipt" | "frame" | "line" | "strip" | "desk";
   draftFailures?: number;
   surfaces: Array<"phone" | "operator">;
   preferred: "phone" | "operator";
@@ -18931,7 +19336,7 @@ export type ScanEventsCreateParams = {
   reentry?: boolean;
   hardLimit?: boolean;
   note?: string | null;
-  acceptedCodes?: unknown;
+  acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print"> | null;
 };
 
 export type ScanEventsListInsideResponse = {
@@ -18986,7 +19391,7 @@ export type ScanEventsUpdateParams = {
   reentry?: boolean;
   hardLimit?: boolean;
   note?: string | null;
-  acceptedCodes?: unknown;
+  acceptedCodes?: Array<"live" | "secure-nfc" | "basic-nfc" | "typed" | "print"> | null;
   archived?: boolean;
 };
 
@@ -19201,6 +19606,7 @@ export type ScanOutcome = {
   flags: Array<string>;
   channel?: "mobile" | "apple" | "google" | "samsung" | "paper" | "nfc" | null;
   overridable: boolean;
+  refusalOverridable?: boolean;
   exitAllowed?: boolean;
   approvals: boolean;
   requestHash?: string | null;
@@ -19680,6 +20086,14 @@ export type ScanSession = {
   help?: {
     available: boolean;
   };
+  notices?: Array<{
+    id: string;
+    title: string;
+    body: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    updatedAt: number;
+  }>;
 };
 
 export type ScanSessionOrKiosk = ScanSession | {
@@ -20039,17 +20453,17 @@ export type ScanSetupsCreateParams = {
         }>;
         posters?: Array<string>;
         verdict?: {
-          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
-          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          style?: "v1" | "v2" | "v3" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "text";
           arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
           fill?: "wash" | "sheet";
           glyphSize?: "normal" | "hero";
           caps?: boolean;
-          split?: {
-            go: "left" | "right" | "top" | "bottom";
-            desk: "left" | "right" | "top" | "bottom";
-            words: [string, string];
+          route?: {
+            arrow: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
           };
+          routeStyle?: "arrow" | "rail";
           slots?: {
             in?: {
               word?: string;
@@ -20114,6 +20528,18 @@ export type ScanSetupsCreateParams = {
           }>;
           deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
           holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+        };
+        brightness?: {
+          mode?: "auto" | "fixed" | "system";
+          ready?: number;
+          idle?: number;
+          fixed?: number;
+          idleAfterMin?: number;
+          sleep?: Array<{
+            days: Array<number>;
+            from: string;
+            to: string;
+          }>;
         };
       };
     };
@@ -20378,17 +20804,17 @@ export type ScanSetupsUpdateParams = {
         }>;
         posters?: Array<string>;
         verdict?: {
-          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
-          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          style?: "v1" | "v2" | "v3" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "text";
           arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
           fill?: "wash" | "sheet";
           glyphSize?: "normal" | "hero";
           caps?: boolean;
-          split?: {
-            go: "left" | "right" | "top" | "bottom";
-            desk: "left" | "right" | "top" | "bottom";
-            words: [string, string];
+          route?: {
+            arrow: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
           };
+          routeStyle?: "arrow" | "rail";
           slots?: {
             in?: {
               word?: string;
@@ -20453,6 +20879,18 @@ export type ScanSetupsUpdateParams = {
           }>;
           deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
           holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+        };
+        brightness?: {
+          mode?: "auto" | "fixed" | "system";
+          ready?: number;
+          idle?: number;
+          fixed?: number;
+          idleAfterMin?: number;
+          sleep?: Array<{
+            days: Array<number>;
+            from: string;
+            to: string;
+          }>;
         };
       };
     };
@@ -20717,9 +21155,9 @@ export type ScanStaffTrainingResetPracticeResponse = {
     round: "scanner" | "desk" | "approval" | "kiosk";
     state: "not_started" | "in_progress" | "practised";
     run: "round" | "chapter" | "rusty" | "one_more" | null;
-    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
-    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | string | null;
-    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
+    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_livecode" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.m_marquee" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.badge" | "approval.remote" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
+    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | "livecode" | "marquee" | string | null;
+    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_livecode" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.m_marquee" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.badge" | "approval.remote" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
     kitEdition: string | null;
     practisedAt: number | null;
     updatedAt: number;
@@ -20753,9 +21191,9 @@ export type ScanStaffTrainingRetrieveResponse = {
     round: "scanner" | "desk" | "approval" | "kiosk";
     state: "not_started" | "in_progress" | "practised";
     run: "round" | "chapter" | "rusty" | "one_more" | null;
-    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
-    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | string | null;
-    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
+    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_livecode" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.m_marquee" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.badge" | "approval.remote" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
+    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | "livecode" | "marquee" | string | null;
+    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_livecode" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.m_marquee" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.badge" | "approval.remote" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
     kitEdition: string | null;
     practisedAt: number | null;
     updatedAt: number;
@@ -20793,9 +21231,9 @@ export type ScanStaffTrainingSignOffResponse = {
     round: "scanner" | "desk" | "approval" | "kiosk";
     state: "not_started" | "in_progress" | "practised";
     run: "round" | "chapter" | "rusty" | "one_more" | null;
-    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
-    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | string | null;
-    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
+    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_livecode" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.m_marquee" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.badge" | "approval.remote" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
+    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | "livecode" | "marquee" | string | null;
+    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_livecode" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.m_marquee" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.badge" | "approval.remote" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
     kitEdition: string | null;
     practisedAt: number | null;
     updatedAt: number;
@@ -20833,9 +21271,9 @@ export type ScanStaffTrainingUndoSignOffResponse = {
     round: "scanner" | "desk" | "approval" | "kiosk";
     state: "not_started" | "in_progress" | "practised";
     run: "round" | "chapter" | "rusty" | "one_more" | null;
-    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
-    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | string | null;
-    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
+    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_livecode" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.m_marquee" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.badge" | "approval.remote" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
+    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | "livecode" | "marquee" | string | null;
+    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_livecode" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.m_marquee" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.badge" | "approval.remote" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
     kitEdition: string | null;
     practisedAt: number | null;
     updatedAt: number;
@@ -21501,17 +21939,17 @@ export type ScannersCreateParams = {
         }>;
         posters?: Array<string>;
         verdict?: {
-          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
-          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          style?: "v1" | "v2" | "v3" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "text";
           arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
           fill?: "wash" | "sheet";
           glyphSize?: "normal" | "hero";
           caps?: boolean;
-          split?: {
-            go: "left" | "right" | "top" | "bottom";
-            desk: "left" | "right" | "top" | "bottom";
-            words: [string, string];
+          route?: {
+            arrow: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
           };
+          routeStyle?: "arrow" | "rail";
           slots?: {
             in?: {
               word?: string;
@@ -21576,6 +22014,18 @@ export type ScannersCreateParams = {
           }>;
           deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
           holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+        };
+        brightness?: {
+          mode?: "auto" | "fixed" | "system";
+          ready?: number;
+          idle?: number;
+          fixed?: number;
+          idleAfterMin?: number;
+          sleep?: Array<{
+            days: Array<number>;
+            from: string;
+            to: string;
+          }>;
         };
       };
     };
@@ -21730,17 +22180,17 @@ export type ScannersUpdateParams = {
         }>;
         posters?: Array<string>;
         verdict?: {
-          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
-          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          style?: "v1" | "v2" | "v3" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "text";
           arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
           fill?: "wash" | "sheet";
           glyphSize?: "normal" | "hero";
           caps?: boolean;
-          split?: {
-            go: "left" | "right" | "top" | "bottom";
-            desk: "left" | "right" | "top" | "bottom";
-            words: [string, string];
+          route?: {
+            arrow: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
           };
+          routeStyle?: "arrow" | "rail";
           slots?: {
             in?: {
               word?: string;
@@ -21805,6 +22255,18 @@ export type ScannersUpdateParams = {
           }>;
           deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
           holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+        };
+        brightness?: {
+          mode?: "auto" | "fixed" | "system";
+          ready?: number;
+          idle?: number;
+          fixed?: number;
+          idleAfterMin?: number;
+          sleep?: Array<{
+            days: Array<number>;
+            from: string;
+            to: string;
+          }>;
         };
       };
     };
@@ -22509,17 +22971,17 @@ export type ScanningSessionsDevicesCreateParams = {
         }>;
         posters?: Array<string>;
         verdict?: {
-          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
-          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          style?: "v1" | "v2" | "v3" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "text";
           arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
           fill?: "wash" | "sheet";
           glyphSize?: "normal" | "hero";
           caps?: boolean;
-          split?: {
-            go: "left" | "right" | "top" | "bottom";
-            desk: "left" | "right" | "top" | "bottom";
-            words: [string, string];
+          route?: {
+            arrow: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
           };
+          routeStyle?: "arrow" | "rail";
           slots?: {
             in?: {
               word?: string;
@@ -22584,6 +23046,18 @@ export type ScanningSessionsDevicesCreateParams = {
           }>;
           deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
           holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+        };
+        brightness?: {
+          mode?: "auto" | "fixed" | "system";
+          ready?: number;
+          idle?: number;
+          fixed?: number;
+          idleAfterMin?: number;
+          sleep?: Array<{
+            days: Array<number>;
+            from: string;
+            to: string;
+          }>;
         };
       };
     };
@@ -22965,17 +23439,17 @@ export type ScanningSessionsDevicesUpdateParams = {
         }>;
         posters?: Array<string>;
         verdict?: {
-          style?: "v1" | "v2" | "v3" | "v4" | "v5" | "v6" | "v7" | "v8" | "v9";
-          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "split" | "text";
+          style?: "v1" | "v2" | "v3" | "v5" | "v6" | "v7" | "v8" | "v9";
+          layout?: "stack" | "arrow-hero" | "arrow-edge" | "inline" | "text";
           arrows?: "shaft" | "chevron" | "chevrons" | "turn" | "circle" | "block" | "none";
           fill?: "wash" | "sheet";
           glyphSize?: "normal" | "hero";
           caps?: boolean;
-          split?: {
-            go: "left" | "right" | "top" | "bottom";
-            desk: "left" | "right" | "top" | "bottom";
-            words: [string, string];
+          route?: {
+            arrow: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back";
+            lane?: string;
           };
+          routeStyle?: "arrow" | "rail";
           slots?: {
             in?: {
               word?: string;
@@ -23040,6 +23514,18 @@ export type ScanningSessionsDevicesUpdateParams = {
           }>;
           deskRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
           holdRoute?: "ahead" | "left" | "right" | "ahead-left" | "ahead-right" | "up" | "down" | "back" | null;
+        };
+        brightness?: {
+          mode?: "auto" | "fixed" | "system";
+          ready?: number;
+          idle?: number;
+          fixed?: number;
+          idleAfterMin?: number;
+          sleep?: Array<{
+            days: Array<number>;
+            from: string;
+            to: string;
+          }>;
         };
       };
     };
@@ -23123,12 +23609,12 @@ export type ScanningSessionsDownloadDoorGuideParams = {
   setup: {
     roles: Array<"scanner" | "desk" | "kiosk" | "manager">;
     preset: "gym" | "events" | "festivals" | "clubs" | "conferences" | "attractions" | "building" | "campus" | "coworking" | "counter" | "custom";
-    modulesOn: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules">;
-    modulesOff: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules">;
+    modulesOn: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | "livecode" | "marquee">;
+    modulesOff: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | "livecode" | "marquee">;
     houseRules: Array<string>;
     contacts: Array<string>;
     replacedRows: {
-      scanner?: Array<"no_phone" | "email_no_code" | "wont_scan" | "back_again" | "too_early" | "wrong_day" | "group" | "photo_not_them" | "screenshot" | "offline" | "printed_ticket" | "full" | "needs_manager" | "guest" | "tag" | "balance" | "pickup" | "id_first">;
+      scanner?: Array<"no_phone" | "email_no_code" | "wont_scan" | "back_again" | "too_early" | "wrong_day" | "group" | "photo_not_them" | "screenshot" | "offline" | "printed_ticket" | "full" | "needs_manager" | "guest" | "tag" | "balance" | "pickup" | "id_first" | "old_code">;
       desk?: Array<"no_phone" | "family" | "wrong_person" | "undo" | "whos_in" | "mark_out" | "kiosk_sent" | "needs_manager">;
       kiosk?: Array<"open" | "close" | "lost_tablet">;
       manager?: Array<"far_away" | "asked_pin" | "voided_paid" | "full" | "too_late" | "before_doors">;
@@ -23159,12 +23645,12 @@ export type ScanningSessionsDownloadLobbyCardParams = {
   setup: {
     roles: Array<"scanner" | "desk" | "kiosk" | "manager">;
     preset: "gym" | "events" | "festivals" | "clubs" | "conferences" | "attractions" | "building" | "campus" | "coworking" | "counter" | "custom";
-    modulesOn: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules">;
-    modulesOff: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules">;
+    modulesOn: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | "livecode" | "marquee">;
+    modulesOff: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | "livecode" | "marquee">;
     houseRules: Array<string>;
     contacts: Array<string>;
     replacedRows: {
-      scanner?: Array<"no_phone" | "email_no_code" | "wont_scan" | "back_again" | "too_early" | "wrong_day" | "group" | "photo_not_them" | "screenshot" | "offline" | "printed_ticket" | "full" | "needs_manager" | "guest" | "tag" | "balance" | "pickup" | "id_first">;
+      scanner?: Array<"no_phone" | "email_no_code" | "wont_scan" | "back_again" | "too_early" | "wrong_day" | "group" | "photo_not_them" | "screenshot" | "offline" | "printed_ticket" | "full" | "needs_manager" | "guest" | "tag" | "balance" | "pickup" | "id_first" | "old_code">;
       desk?: Array<"no_phone" | "family" | "wrong_person" | "undo" | "whos_in" | "mark_out" | "kiosk_sent" | "needs_manager">;
       kiosk?: Array<"open" | "close" | "lost_tablet">;
       manager?: Array<"far_away" | "asked_pin" | "voided_paid" | "full" | "too_late" | "before_doors">;
@@ -23195,12 +23681,12 @@ export type ScanningSessionsDownloadPocketCardsParams = {
   setup: {
     roles: Array<"scanner" | "desk" | "kiosk" | "manager">;
     preset: "gym" | "events" | "festivals" | "clubs" | "conferences" | "attractions" | "building" | "campus" | "coworking" | "counter" | "custom";
-    modulesOn: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules">;
-    modulesOff: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules">;
+    modulesOn: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | "livecode" | "marquee">;
+    modulesOff: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | "livecode" | "marquee">;
     houseRules: Array<string>;
     contacts: Array<string>;
     replacedRows: {
-      scanner?: Array<"no_phone" | "email_no_code" | "wont_scan" | "back_again" | "too_early" | "wrong_day" | "group" | "photo_not_them" | "screenshot" | "offline" | "printed_ticket" | "full" | "needs_manager" | "guest" | "tag" | "balance" | "pickup" | "id_first">;
+      scanner?: Array<"no_phone" | "email_no_code" | "wont_scan" | "back_again" | "too_early" | "wrong_day" | "group" | "photo_not_them" | "screenshot" | "offline" | "printed_ticket" | "full" | "needs_manager" | "guest" | "tag" | "balance" | "pickup" | "id_first" | "old_code">;
       desk?: Array<"no_phone" | "family" | "wrong_person" | "undo" | "whos_in" | "mark_out" | "kiosk_sent" | "needs_manager">;
       kiosk?: Array<"open" | "close" | "lost_tablet">;
       manager?: Array<"far_away" | "asked_pin" | "voided_paid" | "full" | "too_late" | "before_doors">;

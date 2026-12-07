@@ -1,10 +1,12 @@
-/** The worker's real renderers' output, committed under ./rendered. `render-html.worker.test.ts` rewrites it with `-u`, so a renderer change fails there until it is refreshed. */
-export async function emailHtml(): Promise<string> {
-  return (await import('./rendered/email.txt?raw')).default;
-}
+/**
+ * The worker's real renderers' output, committed under public/forms-preview and framed by URL: a
+ * srcdoc frame inherits the embedder's policy (style-src 'self'), which blocks these pages' inline
+ * styles. `render-html.worker.test.ts` rewrites the files with `-u`, so a renderer change fails there until they are refreshed.
+ */
+export const EMAIL_FRAME = '/forms-preview/email.html';
 
-export async function pageHtml(theme: 'light' | 'dark' | undefined): Promise<string> {
-  if (theme === 'light') return (await import('./rendered/page-light.txt?raw')).default;
-  if (theme === 'dark') return (await import('./rendered/page-dark.txt?raw')).default;
-  return (await import('./rendered/page.txt?raw')).default;
+export function pageFrame(theme: 'light' | 'dark' | undefined): string {
+  if (theme === 'light') return '/forms-preview/page-light.html';
+  if (theme === 'dark') return '/forms-preview/page-dark.html';
+  return '/forms-preview/page.html';
 }

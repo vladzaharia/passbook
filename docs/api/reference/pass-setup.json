@@ -55,6 +55,10 @@
           "value": "#ffc400",
           "source": "passbook"
         },
+        "passCodeDigitColor": {
+          "value": "#112a4a",
+          "source": "passbook"
+        },
         "mark": {
           "chosen": "full",
           "effective": "full",
@@ -446,6 +450,10 @@
           },
           "accent": {
             "value": "#ffc400",
+            "source": "passbook"
+          },
+          "passCodeDigitColor": {
+            "value": "#112a4a",
             "source": "passbook"
           },
           "mark": {

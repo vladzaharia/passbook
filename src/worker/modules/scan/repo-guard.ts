@@ -89,7 +89,7 @@ const statements = (key: Key) => [
      WHERE k.${key} = ?`,
   // Last, and ending in its WHERE: a race test appends to statements carrying this tag.
   `${RACE_EVENT_BY_ID} SELECT e.id, e.org_id, e.mode, e.name, e.match_input, e.match_values, e.opens_at, e.closes_at,
-     e.time_zone, e.capacity, e.reentry, e.hard_limit, e.note, e.updated_at, e.archived_at, e.config_epoch,
+     e.time_zone, e.capacity, e.reentry, e.hard_limit, e.accepted_codes, e.note, e.updated_at, e.archived_at, e.config_epoch,
      (SELECT json_group_array(template_id) FROM
        (SELECT template_id FROM scan_event_templates WHERE event_id=e.id ORDER BY template_id)) AS tpl
      FROM scanners k JOIN scan_events e ON e.org_id=k.org_id WHERE k.${key} = ? AND e.id IN (${EVENT_IDS})`,

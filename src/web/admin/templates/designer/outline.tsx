@@ -79,18 +79,23 @@ export function Outline() {
         <Disclosure section="style" index={next()}>
           <StyleSection />
         </Disclosure>
-        <Disclosure section="colors" index={next()}>
+        <Disclosure section="colors" index={next()} data-tour="dz-section-colors">
           <Panel>
             <ColorsSection />
           </Panel>
         </Disclosure>
-        <Disclosure section="images" index={next()} count={filledSlots(doc.assets)}>
+        <Disclosure
+          section="images"
+          index={next()}
+          count={filledSlots(doc.assets)}
+          data-tour="dz-section-images"
+        >
           <Panel>
             <ImagesSection />
           </Panel>
         </Disclosure>
         {STRIP_STYLES.some((s) => s === style) ? (
-          <Disclosure section="stamps" index={next()}>
+          <Disclosure section="stamps" index={next()} data-tour="dz-section-stamps">
             <Panel>
               <StampsSection />
             </Panel>
@@ -106,6 +111,7 @@ export function Outline() {
             key={g}
             section={g}
             index={next()}
+            data-tour={g === 'secondaryFields' ? 'dz-section-secondary' : undefined}
             count={fieldsOf(doc.passJson, g, doc.target).length}
           >
             <Panel>
@@ -113,12 +119,17 @@ export function Outline() {
             </Panel>
           </Disclosure>
         ))}
-        <Disclosure section="inputs" index={next()} count={readInputs(doc.manifest).length}>
+        <Disclosure
+          section="inputs"
+          index={next()}
+          count={readInputs(doc.manifest).length}
+          data-tour="dz-section-inputs"
+        >
           <Panel>
             <InputsSection />
           </Panel>
         </Disclosure>
-        <Disclosure section="barcode" index={next()}>
+        <Disclosure section="barcode" index={next()} data-tour="dz-section-barcode">
           <Panel>
             <BarcodeSection />
           </Panel>
@@ -133,7 +144,12 @@ export function Outline() {
             <ActionsSection />
           </Panel>
         </Disclosure>
-        <Disclosure section="relevance" index={next()} count={listCount(doc)}>
+        <Disclosure
+          section="relevance"
+          index={next()}
+          count={listCount(doc)}
+          data-tour="dz-section-relevance"
+        >
           <Panel>
             <RelevanceSection />
           </Panel>

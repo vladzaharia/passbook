@@ -6,8 +6,9 @@ type TrustedTypesApi = { createPolicy(name: string, rules: Policy): Policy };
 let policy: Policy | undefined;
 
 /**
- * Wraps an HTML string for innerHTML and insertAdjacentHTML. Every caller passes markup built from
- * static strings in this folder, never anything a visitor typed, so the policy returns it as is.
+ * Wraps an HTML string for innerHTML and insertAdjacentHTML. Callers pass markup built from
+ * constants in this folder or from catalog fields escaped with `esc`, never anything a visitor
+ * typed, so the policy returns it as is.
  * Browsers without Trusted Types take the string unchanged.
  */
 export function trustedHtml(html: string): string {

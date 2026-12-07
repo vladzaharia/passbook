@@ -22,6 +22,7 @@ export function Disclosure({
   value,
   label,
   index,
+  'data-tour': tour,
   children,
 }: {
   section: Section;
@@ -31,6 +32,8 @@ export function Disclosure({
   /** Overrides the section's name (a per-wallet title). */
   label?: string | undefined;
   index: number;
+  /** The Rehearsal anchor of the head button. */
+  'data-tour'?: string | undefined;
   children: ReactNode;
 }) {
   const { state, select } = useDesigner();
@@ -48,6 +51,7 @@ export function Disclosure({
           type="button"
           className="dz-head"
           data-target={section}
+          data-tour={tour}
           aria-expanded={open}
           aria-controls={id}
           onClick={() => select(open ? { section: 'none' } : { section })}

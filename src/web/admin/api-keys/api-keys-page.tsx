@@ -139,7 +139,12 @@ function ScopedApiKeys({
 
   const create = (variant: 'primary' | 'outline') =>
     canManage ? (
-      <Button variant={variant} iconStart={<Plus aria-hidden />} onClick={() => setCreating(true)}>
+      <Button
+        variant={variant}
+        data-tour="ak-create"
+        iconStart={<Plus aria-hidden />}
+        onClick={() => setCreating(true)}
+      >
         New API key
       </Button>
     ) : null;
@@ -150,7 +155,7 @@ function ScopedApiKeys({
       {live.isError && liveRows.length === 0 ? (
         <QueryFailed error={live.error} subject="Keys" onRetry={() => live.refetch()} />
       ) : (
-        <div className="wl-keys">
+        <div className="wl-keys" data-tour="ak-list">
           <DataTable
             caption="API keys"
             loading={

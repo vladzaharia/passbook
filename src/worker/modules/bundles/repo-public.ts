@@ -49,7 +49,7 @@ export async function currentBundleMembers(
       downloadToken: pass.downloadToken,
       status: pass.status,
       removedAt: pass.removedAt,
-      scanCode: pass.scanCode,
+      scanCodeDigest: pass.scanCodeDigest,
       barcodeHash: pass.barcodeHash,
     })),
   );
@@ -81,7 +81,7 @@ export async function currentBundleMembers(
           AND p.download_token = json_extract(j.value, '$.downloadToken')
           AND p.status = json_extract(j.value, '$.status')
           AND p.removed_at IS json_extract(j.value, '$.removedAt')
-          AND p.scan_code IS json_extract(j.value, '$.scanCode')
+          AND p.scan_code IS json_extract(j.value, '$.scanCodeDigest')
           AND p.barcode_hash IS json_extract(j.value, '$.barcodeHash')
           AND p.deleted_at IS NULL AND p.test_data_quarantined = 0
           AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers t

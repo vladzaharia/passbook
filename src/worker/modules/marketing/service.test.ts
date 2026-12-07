@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { env } from 'cloudflare:workers';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { makeEnv } from '../../../../test/helpers/env.ts';
 import { createFakeMailer } from '../../../../test/helpers/fakes.ts';
 import { createDetachedContext } from '../../platform/service-context.ts';
@@ -10,10 +11,15 @@ const input = {
   email: 'maya@studio.example',
   org: 'Studio <Lin>',
   purpose: 'Events and tickets',
+  size: 'under-500',
   message: '<img src=x onerror=alert(1)>',
 };
 
 describe('submitAccessRequest', () => {
+  beforeEach(async () => {
+    await env.DB.prepare('DELETE FROM access_requests').run();
+  });
+
   it('sends to the configured inbox, replies to the sender and escapes the body', async () => {
     const ctx = createDetachedContext(
       await makeEnv({ ACCESS_REQUEST_EMAIL: 'Inbox@PassBook.example' }),
@@ -38,13 +44,44 @@ describe('submitAccessRequest', () => {
     expect(mailer.sent).toHaveLength(0);
   });
 
-  it('a mailer failure is a 503 ACCESS_MAIL_UNAVAILABLE', async () => {
-    const ctx = createDetachedContext(await makeEnv());
+  it('a mailer failure is logged and the request stays stored', async () => {
+    const ctx = createDetachedContext(
+      await makeEnv({ ACCESS_REQUEST_EMAIL: 'in@passbook.example' }),
+    );
     const mailer = createFakeMailer();
     mailer.fail = new Error('down');
+    await expect(submitAccessRequest(ctx, input, { mailer })).resolves.toBeUndefined();
+    const row = await ctx.env.DB.prepare(
+      'SELECT status, submit_count FROM access_requests',
+    ).first();
+    expect(row).toEqual({ status: 'open', submit_count: 1 });
+  });
+
+  it('a store failure is a 503 ACCESS_STORE_UNAVAILABLE and sends nothing', async () => {
+    const ctx = createDetachedContext({ ...(await makeEnv()), DB: undefined as never });
+    const mailer = createFakeMailer();
     await expect(submitAccessRequest(ctx, input, { mailer })).rejects.toMatchObject({
       status: 503,
-      code: 'ACCESS_MAIL_UNAVAILABLE',
+      code: 'ACCESS_STORE_UNAVAILABLE',
     });
+    expect(mailer.sent).toHaveLength(0);
+  });
+
+  it('a resubmit raises the count and keeps the stored fields', async () => {
+    const ctx = createDetachedContext(
+      await makeEnv({ ACCESS_REQUEST_EMAIL: 'in@passbook.example' }),
+    );
+    const mailer = createFakeMailer();
+    await submitAccessRequest(ctx, input, { mailer });
+    await submitAccessRequest(ctx, { ...input, message: 'second' }, { mailer });
+    const row = await ctx.env.DB.prepare(
+      'SELECT message, submit_count FROM access_requests',
+    ).first<{
+      message: string;
+      submit_count: number;
+    }>();
+    expect(row?.submit_count).toBe(2);
+    expect(row?.message).toBe(input.message);
+    expect(mailer.sent).toHaveLength(2);
   });
 });

@@ -4,12 +4,18 @@ import { omitRoutingSettings } from '../../../shared/contracts/scan-customer-dis
 import { ScanBrandingSchema, type ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { knownEmail } from '../../../shared/email.ts';
 import { identifyOf } from '../../../shared/scan-defaults.ts';
-import { isStaffDeviceRole, typeOf } from '../../../shared/scan-roles.ts';
+import {
+  isMonitorRole,
+  isScreenRole,
+  isStaffDeviceRole,
+  typeOf,
+} from '../../../shared/scan-roles.ts';
 import { UnavailableError } from '../../platform/errors.ts';
 import { entitledIn } from '../../platform/feature-guard.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scanLogoOf } from '../orgs/brand.ts';
 import { getOrgSettings, orgSettingsStmtIfCold, primeOrgSettings } from '../settings/service.ts';
+import { scannerNoticesOf, scannerNoticesStmt } from '../status/scanner-notices.ts';
 import { planCounts } from './counts.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
 import type { ScanActor } from './guard.ts';
@@ -37,6 +43,8 @@ import {
   cloneObservedScanActor,
   observedScanningSession,
 } from './scanning-workspace-observation.ts';
+import { screenInfoOf } from './screen-info.ts';
+import { shownSettings } from './session-settings.ts';
 import { authorityLost, stateOf } from './session-state.ts';
 import { FORMATS, templatesOf } from './session-templates.ts';
 import { assuranceOf, cameraDefaultOf } from './staff-binding.ts';
@@ -106,6 +114,12 @@ async function sessionFor(
       : listStaff
         ? staffListStmt(db, actor.orgId, actor.mode)
         : null;
+  // Same batch, no added trip, so a failing notices query fails the session: the incident-notes migration test pins
+  // the schema. Guest-facing devices (customer, kiosk, display) never get notices.
+  const wantsNotices =
+    actor.principal === 'admin' ||
+    (actor.scanner?.kind !== 'display' &&
+      (isStaffDeviceRole(actor.scanner?.deviceRole) || isMonitorRole(actor.scanner?.deviceRole)));
   const sealStmt =
     actor.scanner?.kind === 'device' && actor.principal === 'scanner' && !actor.apiKeyId
       ? sealKeyStmt(db, actor.scanner.id)
@@ -121,20 +135,30 @@ async function sessionFor(
     : null;
   // The org's note chips ride the batch (last) when its settings are cold; only staff who read notes get them.
   const suggestStmt = mayReadNotes(actor, now) ? orgSettingsStmtIfCold(ctx, actor.orgId) : null;
-  const [results, undoWindow, nfcOn] = await Promise.all([
-    db.batch([
-      scanAuthorizedStmt(db, countAuthority.at(now)),
-      orgNameStmt(db, actor.orgId),
-      orgBrandingStmt(db, actor.orgId),
-      ...(sealStmt ? [sealStmt] : []),
-      ...(peopleStmt ? [peopleStmt] : []),
-      ...(counts?.stmts ?? []),
-      ...(linkedStmt ? [linkedStmt] : []),
-      ...(helpStmt ? [helpStmt] : []),
-      ...(suggestStmt ? [suggestStmt] : []),
-    ]),
+  // One batch; each optional statement's result index is taken as it is added, never counted by hand.
+  const statements = [
+    scanAuthorizedStmt(db, countAuthority.at(now)),
+    orgNameStmt(db, actor.orgId),
+    orgBrandingStmt(db, actor.orgId),
+  ];
+  const slot = (statement: (typeof statements)[number] | null) =>
+    statement ? statements.push(statement) - 1 : -1;
+  const noticesAt = slot(wantsNotices ? scannerNoticesStmt(db, actor.orgId) : null);
+  const sealAt = slot(sealStmt);
+  const peopleAt = slot(peopleStmt);
+  const countsAt = statements.length;
+  statements.push(...(counts?.stmts ?? []));
+  const linkedAt = slot(linkedStmt);
+  const helpAt = slot(helpStmt);
+  const suggestAt = slot(suggestStmt);
+  const [results, undoWindow, nfcOn, screenInfo] = await Promise.all([
+    db.batch(statements),
     undoWindowMinutes(ctx),
     entitledIn(ctx, actor.orgId, 'nfc', actor.mode, 'basic'),
+    // Customer and monitor screens only: a staff device or a kiosk read keeps its trips.
+    isScreenRole(actor.scanner?.deviceRole) && scopedTemplates !== null
+      ? screenInfoOf(ctx, sourceActor)
+      : undefined,
   ]);
   if ((results[0]?.results?.[0] as { authorized?: number } | undefined)?.authorized !== 1)
     throw await authorityLost(ctx, sourceActor);
@@ -146,16 +170,14 @@ async function sessionFor(
     accent: storedBranding.accent ?? null,
     logo: scanLogoOf(storedBranding)?.image ?? null,
   });
-  const sealAt = sealStmt ? 3 : -1;
-  const peopleAt = sealStmt ? 4 : 3;
   const storedSeal = sealStmt
     ? ((results[sealAt]?.results?.[0] as { kid: string; spki: string } | undefined) ?? null)
     : null;
   const peopleRows = peopleStmt ? (results[peopleAt]?.results ?? []) : [];
-  const countsAt = peopleAt + (peopleStmt ? 1 : 0);
   const countResults = results.slice(countsAt, countsAt + (counts?.stmts.length ?? 0));
-  const suggestResult = suggestStmt ? results[results.length - 1] : undefined;
+  const suggestResult = suggestStmt ? results[suggestAt] : undefined;
   if (suggestResult) primeOrgSettings(ctx, actor.orgId, suggestResult);
+  const notices = wantsNotices ? scannerNoticesOf(ctx.log, actor.orgId, results[noticesAt]) : [];
   const noteSuggestions = mayReadNotes(actor, now)
     ? (await getOrgSettings(ctx, actor.orgId))['scan.noteSuggestions']
     : [];
@@ -210,10 +232,7 @@ async function sessionFor(
         )
       : null;
   const user = peopleRows[0] as { name: string | null; primary_email: string } | undefined;
-  const linked = linkedStmt
-    ? linkedScannersOf(results[countsAt + (counts?.stmts.length ?? 0)]?.results ?? [], now)
-    : [];
-  const helpAt = countsAt + (counts?.stmts.length ?? 0) + (linkedStmt ? 1 : 0);
+  const linked = linkedStmt ? linkedScannersOf(results[linkedAt]?.results ?? [], now) : [];
   const responders = (results[helpAt]?.results?.[0] as { has?: number } | undefined)?.has === 1;
   const help = { available: helpStmt ? await helpAvailable(ctx, actor, responders) : false };
   const workspace =
@@ -235,7 +254,7 @@ async function sessionFor(
           orgId: actor.orgId,
           orgName,
           timeZone: actor.timeZone,
-          settings: screen ? omitRoutingSettings(actor.settings) : actor.settings,
+          settings: shownSettings(screen ? omitRoutingSettings(actor.settings) : actor.settings),
         }
       : null,
     admin:
@@ -257,6 +276,7 @@ async function sessionFor(
         }
       : null,
     templates,
+    ...(screenInfo ? { screenInfo } : {}),
     formats,
     staff: actor.staff
       ? {
@@ -276,6 +296,7 @@ async function sessionFor(
     csrfToken: null,
     undoWindowMinutes: undoWindow,
     counts: read.counts,
+    ...(notices.length > 0 ? { notices } : {}),
     inputs: { nfc: nfcOn, externalReaders: nfcOn },
     ...(linked.length ? { linked: linked.map((d) => ({ ...d, role: 'scanner' as const })) } : {}),
     ...(mayIdentify(actor)

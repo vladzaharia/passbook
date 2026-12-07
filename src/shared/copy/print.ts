@@ -1,4 +1,4 @@
-import { printLabel } from './print-stock.ts';
+import { PRINT_ANY, printLabel } from './print-stock.ts';
 
 /** Words on the print page, the admin Print card and the designer's print tab. */
 export const PRINT_COPY = {
@@ -22,7 +22,7 @@ export const PRINT_COPY = {
   codeNote: 'Type this code if the barcode will not scan.',
   /** Page for a holder whose ticket cannot be printed. */
   unavailable: 'Printing unavailable',
-  unavailableLine: (org: string) => `Ask ${org || 'the organization'} for a printed ticket.`,
+  unavailableLine: (org: string) => `Ask ${org || 'the organization'} for a PassPrint.`,
   noPrint: 'No print yet.',
   noPrintStaff: 'No active print. Make one from the pass.',
   codeUnavailable: 'Barcode unavailable',
@@ -39,7 +39,7 @@ export const PRINT_COPY = {
   limited: 'Too many changes. Try again later.',
   back: 'Back to pass',
   /** Admin card. */
-  card: (size?: string) => printLabel(size),
+  card: PRINT_ANY,
   cardEmpty: 'Nothing printed.',
   printed: (n: number) => `Print ${n}`,
   made: 'Ticket printed',

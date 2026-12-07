@@ -54,6 +54,7 @@ export function OrgProviderCard({
   own,
   canManage,
   canReissue,
+  onTurnOn,
 }: {
   orgId: string;
   enrolment: WalletEnrolment;
@@ -62,6 +63,8 @@ export function OrgProviderCard({
   canManage: boolean;
   /** passes:operate: sending every copy again is a pass action, not an account one. */
   canReissue: boolean;
+  /** The channel is already allowed, so the account can turn on from here; true: it is on. */
+  onTurnOn?: () => Promise<boolean>;
 }) {
   const mode = useMode();
   const actions = useWalletActions();
@@ -74,6 +77,12 @@ export function OrgProviderCard({
   const notReleased = releaseLine(e.provider, e.issuance) ?? undefined;
   const help = e.state === 'held' || on ? undefined : blocker;
   const revoked = e.state === 'revoked';
+  const canTurnOn =
+    onTurnOn !== undefined &&
+    canManage &&
+    e.state === 'off' &&
+    blocker === null &&
+    e.issuance.state === 'enabled';
 
   async function run(work: () => Promise<unknown>, done?: string) {
     setBusy(true);
@@ -177,6 +186,21 @@ export function OrgProviderCard({
                 ))}
               </ul>
             )}
+            {canTurnOn ? (
+              <div>
+                <Button
+                  size="sm"
+                  loading={busy}
+                  onClick={() =>
+                    void run(async () => {
+                      if (await onTurnOn?.()) toast.success(COPY.turnedOn(name));
+                    })
+                  }
+                >
+                  {COPY.turnOn}
+                </Button>
+              </div>
+            ) : null}
           </div>
         )}
         <WalletHealthPanel orgId={orgId} provider={e.provider} canOperate={canReissue} />

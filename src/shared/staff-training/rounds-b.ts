@@ -103,6 +103,38 @@ export const APPROVAL_STEPS: readonly PracticeStepDef[] = [
   step('approval.your_turn', 'turn', 'pointer', 'decision', ['p6']),
 ];
 
+/** One extra approval step per mode: `ROUNDS.approval` keeps the five base steps; `approvalRoundSteps` swaps in the mode's step. */
+export const APPROVAL_MODE_STEPS = {
+  badge: step(
+    'approval.badge',
+    'guided',
+    'id-card-lanyard',
+    'approved',
+    ['p6', 'drew'],
+    verdict('needs_approval'),
+    ['scan', 'ask_manager'],
+  ),
+  remote: step(
+    'approval.remote',
+    'guided',
+    'shield-check',
+    'approved',
+    ['p6'],
+    verdict('needs_approval'),
+    ['scan', 'ask_manager'],
+  ),
+} as const;
+
+/** How a manager approves: PIN on the device, a badge at the staff sheet, or from far away. */
+export type ApprovalMode = 'pin' | 'badge' | 'remote';
+
+/** The approval round for a mode: the PIN step becomes the mode's step. */
+export function approvalRoundSteps(mode: ApprovalMode): readonly PracticeStepDef[] {
+  const swap = mode === 'badge' || mode === 'remote' ? APPROVAL_MODE_STEPS[mode] : null;
+  if (!swap) return APPROVAL_STEPS;
+  return APPROVAL_STEPS.map((s) => (s.id === 'approval.pin' ? swap : s));
+}
+
 /** Opening the kiosk: 7 steps. */
 export const KIOSK_STEPS: readonly PracticeStepDef[] = [
   step('kiosk.set_out', 'guided', 'kiosk', 'kiosk_online', [], null, ['pair']),

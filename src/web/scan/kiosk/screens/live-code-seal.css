@@ -1,0 +1,39 @@
+.klc-idle {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+.klc-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  margin: 0;
+  color: var(--w-ok-on);
+}
+.klc-word {
+  display: inline-block;
+  overflow: hidden;
+  max-width: 8em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  animation: klc-slide 240ms var(--wl-ease-card, ease-out) 220ms both;
+}
+.klc-seal[data-still] .klc-word {
+  animation: none;
+}
+@keyframes klc-slide {
+  from {
+    max-width: 0;
+    opacity: 0;
+  }
+  to {
+    max-width: 8em;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .klc-word {
+    animation: none;
+  }
+}

@@ -2,6 +2,8 @@ import { Activity as ActivityIcon, Undo2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { sessionTime } from '../../ui/session-time.ts';
+import { type LookEntry, mergeLooks } from '../look-up/look-model.ts';
+import { LookRow } from '../look-up/look-row.tsx';
 import { type ActivityItem, viewOf, visibleRows } from './activity-model.ts';
 import { ListEmpty } from './list-empty.tsx';
 import { PersonAvatar } from './person-avatar.tsx';
@@ -93,6 +95,9 @@ export function ActivityView({
   timeZone,
   onOpen,
   onUndo,
+  looks = [],
+  onLook,
+  selectedLookId = null,
 }: {
   items: readonly ActivityItem[];
   loaded: boolean;
@@ -101,6 +106,11 @@ export function ActivityView({
   timeZone?: string | undefined;
   onOpen: (item: ActivityItem, key: string) => void;
   onUndo: (scanId: string) => void;
+  /** This device's own Look ups, shown among the scans by time. */
+  looks?: readonly LookEntry[];
+  onLook?: (passId: string) => void;
+  /** The Look up on show, by its row id: a scan of the same person is not the selected row. */
+  selectedLookId?: string | null;
 }) {
   const roving = useRoving();
   const scroller = useRef<HTMLDivElement>(null);
@@ -147,20 +157,38 @@ export function ActivityView({
             {C.unavailable}
           </p>
         ) : null}
-        {!rows.length && loaded && !unavailable ? <ListEmpty>{C.empty}</ListEmpty> : null}
+        {!rows.length && !looks.length && loaded && !unavailable ? (
+          <ListEmpty>{C.empty}</ListEmpty>
+        ) : null}
         <ul className="op-rows" onKeyDown={roving.onKeyDown}>
-          {rows.map((item, index) => (
-            <ActivityRow
-              key={item.id}
-              item={item}
-              index={index}
-              roving={roving}
-              selected={selectedPassId !== null && item.passId === selectedPassId}
-              onOpen={onOpen}
-              onUndo={onUndo}
-              timeZone={timeZone}
-            />
-          ))}
+          {mergeLooks(rows, looks).map((row, index) =>
+            'entry' in row ? (
+              <LookRow
+                key={row.entry.id}
+                entry={row.entry}
+                index={index}
+                roving={roving}
+                selected={selectedLookId === row.entry.id}
+                onOpen={(passId) => onLook?.(passId)}
+                timeZone={timeZone}
+              />
+            ) : (
+              <ActivityRow
+                key={row.item.id}
+                item={row.item}
+                index={index}
+                roving={roving}
+                selected={
+                  selectedLookId === null &&
+                  selectedPassId !== null &&
+                  row.item.passId === selectedPassId
+                }
+                onOpen={onOpen}
+                onUndo={onUndo}
+                timeZone={timeZone}
+              />
+            ),
+          )}
         </ul>
       </div>
     </section>
