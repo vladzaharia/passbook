@@ -64,8 +64,7 @@ export function buildSource({ pagesUrl, releases, builds, permissions }: SourceO
           version: info.version,
           buildVersion: info.build,
           date: r.published_at.slice(0, 10),
-          localizedDescription:
-            (r.body ?? '').split('\n')[0]?.trim() || `PassBook ${info.version}`,
+          localizedDescription: (r.body ?? '').split('\n')[0]?.trim() || `PassBook ${info.version}`,
           downloadURL: asset.browser_download_url,
           size: asset.size,
           sha256: info.sha256,
