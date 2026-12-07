@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
+import { sessionHelpAvailable } from '../../../shared/contracts/scan-session-help.ts';
 import { SCAN_HELP_COPY } from '../../../shared/copy/scan-help.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { toast } from '../../ui/toaster.tsx';
@@ -7,14 +8,14 @@ import { fill } from '../ui/copy.ts';
 import type { ScannerHelpState } from './requester.ts';
 import type { UseHelp } from './use-help.ts';
 
-/** The handheld scanner can call a manager: paired, session open, approvals on, not a Screen or kiosk. */
+/** The handheld scanner can call a manager: paired, session open, the server says help is available, not a Screen or kiosk. */
 export function callManagerAvailable(session: ScanSession, online: boolean): boolean {
   return (
     online &&
     session.principal === 'scanner' &&
     session.state === 'ready' &&
     isStaffDeviceRole(session.scanner?.deviceRole) &&
-    session.approvals
+    sessionHelpAvailable(session)
   );
 }
 

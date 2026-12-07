@@ -5128,9 +5128,32 @@ class ScannersResource:
         return self._core.request("PATCH", f"/api/v1/scanners/{_p(id)}", body=body, result=m.ScannersUpdateResult, **opts)
 
 
+class ScansNotesResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def create(
+        self,
+        pass_id: str,
+        body: m.ScansNotesCreateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScansNotesCreateResult:
+        """Add a staff note (API keys) `POST /api/v1/scans/passes/{passId}/notes`"""
+        return self._core.request("POST", f"/api/v1/scans/passes/{_p(pass_id)}/notes", body=body, result=m.ScansNotesCreateResult, **opts)
+
+    def list(
+        self,
+        pass_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScansNotesListResult:
+        """A person's staff notes (API keys) `GET /api/v1/scans/passes/{passId}/notes`"""
+        return self._core.request("GET", f"/api/v1/scans/passes/{_p(pass_id)}/notes", result=m.ScansNotesListResult, **opts)
+
+
 class ScansResource:
     def __init__(self, core: Core) -> None:
         self._core = core
+        self.notes = ScansNotesResource(core)
 
     def list(
         self,

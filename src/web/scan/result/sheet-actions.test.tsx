@@ -39,4 +39,16 @@ describe('the result sheet actions', () => {
     show({ onRecent: vi.fn() });
     expect(screen.queryByTestId('scan-strip-undo')).toBeNull();
   });
+  it('a refusal ends in Done, the dock primary', () => {
+    show({ outcome: fixtureOutcome('refused', 'outside_hours', {}) });
+    const done = screen.getByRole('button', { name: 'Done' });
+    expect(done).toHaveAttribute('data-testid', 'dock-primary');
+  });
+  it('Done is dock-done when another button leads', () => {
+    show({
+      outcome: fixtureOutcome('refused', 'outside_hours', {}),
+      tags: { addTag: null, assignUnknown: vi.fn() },
+    });
+    expect(screen.getByTestId('dock-done')).toHaveTextContent('Done');
+  });
 });

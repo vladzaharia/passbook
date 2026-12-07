@@ -1,8 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { makeApiKey, makeScanner } from '../../../../test/helpers/index.ts';
+import { makeApiKey, makeScanner, makeSession, makeUser } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { createAuthStores } from '../../stores.ts';
+import { grantKitMembership } from '../passes/apple-release-test-fixtures.ts';
 import { insertType } from '../scan/tags-policy-test-fixtures.ts';
 import { programFixture } from './program-test-fixtures.ts';
 
@@ -24,6 +25,12 @@ beforeAll(async () => {
 });
 
 const db = () => f.kit.env.DB;
+/** A signed-in member of the org with these roles. */
+async function member(roles: Parameters<typeof grantKitMembership>[3]) {
+  const user = await makeUser(f.kit.fx);
+  await grantKitMembership(f.kit, f.kit.org.id, user.id, roles);
+  return makeSession(f.kit.fx, { userId: user.id, roles: ['user'] });
+}
 const key = (scopes: string[], orgId = f.kit.org.id) =>
   makeApiKey(f.kit.fx, {
     orgId,
@@ -38,8 +45,11 @@ async function call(
   path: string,
   body?: unknown,
 ) {
+  const url = path.includes('orgId=')
+    ? path
+    : `${path}${path.includes('?') ? '&' : '?'}orgId=${f.kit.org.id}`;
   const res = await app.request(
-    `https://wallet.test/api/v1/nfc${path}`,
+    `https://wallet.test/api/v1/nfc${url}`,
     {
       method,
       headers: {
@@ -55,7 +65,7 @@ async function call(
 }
 
 /** An active tag of the org keyed by `scannerId` (a current, supplier-written keying record naming the device). */
-async function keyedTag(orgId: string, scannerId: string, status = 'keyed') {
+async function keyedTag(orgId: string, scannerId: string, status = 'keyed', mode = 'live') {
   const n = ++seq;
   const id = `rt-${n}`;
   const ref = n.toString(16).padStart(4, '0') + 'e'.repeat(60);
@@ -63,15 +73,35 @@ async function keyedTag(orgId: string, scannerId: string, status = 'keyed') {
   await run(
     db(),
     `INSERT INTO nfc_tags (id, org_id, mode, tag_ref, system, type_id, hint, status, created_at)
-     VALUES (?, ?, 'live', ?, 'uid', ?, ?, 'active', ?)`,
-    [id, orgId, ref, orgId === f.kit.org.id ? typeId : null, ref.slice(0, 4).toUpperCase(), now],
+     VALUES (?, ?, ?, ?, 'uid', ?, ?, 'active', ?)`,
+    [
+      id,
+      orgId,
+      mode,
+      ref,
+      orgId === f.kit.org.id ? typeId : null,
+      ref.slice(0, 4).toUpperCase(),
+      now,
+    ],
   );
   await run(
     db(),
     `INSERT INTO nfc_tag_keying (id, org_id, mode, tag_ref, hint, tag_id, via, scanner_id, status, started_at,
        expires_at, keyed_at)
-     VALUES (?, ?, 'live', ?, ?, ?, 'supplier', ?, ?, ?, ?, ?)`,
-    [`rk-${n}`, orgId, ref, ref.slice(0, 4).toUpperCase(), id, scannerId, status, now, now + 1, now],
+     VALUES (?, ?, ?, ?, ?, ?, 'supplier', ?, ?, ?, ?, ?)`,
+    [
+      `rk-${n}`,
+      orgId,
+      mode,
+      ref,
+      ref.slice(0, 4).toUpperCase(),
+      id,
+      scannerId,
+      status,
+      now,
+      now + 1,
+      now,
+    ],
   );
   return id;
 }
@@ -111,6 +141,30 @@ describe('tags by keying device', () => {
     expect(JSON.stringify(own.body)).not.toContain(foreign);
     const plain = await call(await key(['nfc:read']), 'GET', `/tags?keyedBy=${mine.id}`);
     expect(plain.status).toBe(403);
+    const operator = await call(await member(['pass_operator']), 'GET', `/tags?keyedBy=${mine.id}`);
+    expect(operator.status).toBe(403);
+    const manager = await call(await member(['org_admin']), 'GET', `/tags?keyedBy=${mine.id}`);
+    expect(manager.status, JSON.stringify(manager.body)).toBe(200);
+    expect(manager.body.items).toHaveLength(3);
+  });
+
+  it('shows keyedBy only to a caller who may filter by it', async () => {
+    const d = await f.kit.scanner();
+    const [id] = await keyedMany(f.kit.org.id, d.id, 1);
+    const list = async (who: { headers: Record<string, string> }) =>
+      (await call(who, 'GET', '/tags?limit=100')).body.items.find(
+        (t: { id: string }) => t.id === id,
+      );
+    const one = async (who: { headers: Record<string, string> }) =>
+      (await call(who, 'GET', `/tags/${id}`)).body;
+    for (const who of [await key(['nfc:read']), await member(['pass_operator'])]) {
+      expect((await list(who)).keyedBy).toBeUndefined();
+      expect((await one(who)).keyedBy).toBeUndefined();
+    }
+    for (const who of [await key(['nfc:read', 'nfc:keys']), await member(['org_admin'])]) {
+      expect((await list(who)).keyedBy).toMatchObject({ via: 'supplier', scannerId: d.id });
+      expect((await one(who)).keyedBy).toMatchObject({ via: 'supplier', scannerId: d.id });
+    }
   });
 
   it('lists only the current keying record', async () => {
@@ -135,7 +189,13 @@ describe('bulk retire', () => {
     const audits = (await bulkAudits()).slice(before);
     expect(audits).toHaveLength(1);
     expect(audits[0]?.actor_type).toBe('api_key');
-    expect(JSON.parse(audits[0]?.detail ?? '{}')).toEqual({ keyedBy: d.id, count: 4 });
+    expect(JSON.parse(audits[0]?.detail ?? '{}')).toEqual({
+      keyedBy: d.id,
+      count: 4,
+      tagIds: [...ids].sort(),
+    });
+    const history = await call(await member(['org_admin']), 'GET', `/tags/${ids[0]}/history`);
+    expect(JSON.stringify(history.body)).toContain('retire');
     const again = await call(await key(['nfc:keys']), 'POST', '/tags/retire', { keyedBy: d.id });
     expect(again.body).toEqual({ retired: 0, remaining: 0 });
     expect((await bulkAudits()).length).toBe(before + 1);
@@ -165,6 +225,66 @@ describe('bulk retire', () => {
     });
     expect(res.body).toEqual({ retired: 2, remaining: 0 });
     expect(await activeOf(ids)).toBe(1);
+  });
+
+  it('reports the ids that are not this org tags and retires the rest', async () => {
+    const d = await f.kit.scanner();
+    const theirs = await makeScanner(f.kit.fx, { orgId: otherOrgId });
+    const own = await keyedMany(f.kit.org.id, d.id, 2);
+    const foreign = await keyedMany(otherOrgId, theirs.id, 1);
+    const res = await call(await key(['nfc:keys']), 'POST', '/tags/retire', {
+      tagIds: [...own, ...foreign, 'no-such-tag'],
+    });
+    expect(res.body).toEqual({ retired: 2, remaining: 0, notFound: 2 });
+    expect(await activeOf(foreign)).toBe(1);
+    const audit = (await bulkAudits()).at(-1);
+    expect(JSON.parse(audit?.detail ?? '{}').tagIds).toEqual([...own].sort());
+  });
+
+  it('takes a session with scanning:manage and refuses one without', async () => {
+    const d = await f.kit.scanner();
+    const ids = await keyedMany(f.kit.org.id, d.id, 2);
+    const denied = await call(await member(['pass_operator']), 'POST', '/tags/retire', {
+      keyedBy: d.id,
+    });
+    expect(denied.status).toBe(403);
+    expect(await activeOf(ids)).toBe(2);
+    const ok = await call(await member(['org_admin']), 'POST', '/tags/retire', {
+      keyedBy: d.id,
+    });
+    expect(ok.body).toEqual({ retired: 2, remaining: 0 });
+    const audit = (await bulkAudits()).at(-1);
+    expect(audit?.actor_type).toBe('user');
+  });
+
+  it('refuses a key of another org as not found', async () => {
+    const d = await f.kit.scanner();
+    const ids = await keyedMany(f.kit.org.id, d.id, 1);
+    const res = await call(await key(['nfc:keys'], otherOrgId), 'POST', '/tags/retire', {
+      keyedBy: d.id,
+    });
+    expect(res.status).toBe(404);
+    expect(res.body.code).toBe('ORG_NOT_FOUND');
+    expect(await activeOf(ids)).toBe(1);
+  });
+
+  it('retires test mode tags with a test key', async () => {
+    const d = await makeScanner(f.kit.fx, { orgId: f.kit.org.id, mode: 'test' });
+    const ids = [
+      await keyedTag(f.kit.org.id, d.id, 'keyed', 'test'),
+      await keyedTag(f.kit.org.id, d.id, 'keyed', 'test'),
+    ];
+    const live = await call(await key(['nfc:keys']), 'POST', '/tags/retire', { keyedBy: d.id });
+    expect(live.body).toEqual({ retired: 0, remaining: 0 });
+    const testKey = await makeApiKey(f.kit.fx, {
+      orgId: f.kit.org.id,
+      scopes: ['nfc:keys'],
+      mode: 'test',
+      expiresAt: f.kit.clock.now() + 30 * DAY,
+    });
+    const res = await call(testKey, 'POST', '/tags/retire', { keyedBy: d.id });
+    expect(res.body).toEqual({ retired: 2, remaining: 0 });
+    expect(await activeOf(ids)).toBe(0);
   });
 
   it('refuses an nfc:write key', async () => {

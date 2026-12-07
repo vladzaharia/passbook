@@ -158,6 +158,7 @@ const ALLOWED = new Set([
   'screen.passes[].art.background',
   'screen.passes[].art.icon',
   'screen.passes[].art.logoText',
+  'screen.liveCodeMark',
   'screen.marks',
   'screen.marks[]',
   'screen.more',
@@ -194,6 +195,7 @@ const ALLOWED = new Set([
   'screen.more',
   'screen.ways',
   'screen.ways[]',
+  'screen.liveCodeMark',
   'screen.marks',
   'screen.marks[]',
 ]);

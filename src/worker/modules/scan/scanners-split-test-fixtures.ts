@@ -125,7 +125,7 @@ export interface Created {
   id: string;
   status: string;
   mode: string;
-  pairing: { code: string; url: string; expiresAt: number } | null;
+  pairing: { code: string; url: string; expiresAt: number; keyedTags?: number } | null;
 }
 export async function create(over: Record<string, unknown> = {}, headers = admin()) {
   clock.advance(1);

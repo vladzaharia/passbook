@@ -79,6 +79,7 @@ export function mountScanGuards(router: OpenAPIHono<AppBindings>): void {
         ? operateActor
         : manageActor)(c, next),
   );
+  router.use('/notes/sync', operateActor);
   for (const path of ['/resolve', '/lookup', '/identify'])
     router.use(path, (c, next) => (c.req.method === 'POST' ? readActor : manageActor)(c, next));
   // Hono's /scans/* also matches /scans itself, so choose exactly one guard here.
