@@ -17089,7 +17089,7 @@ class PlatformGroupsDeleteResponse(_Model):
     dryRun: bool
 
 class PlatformGroupsEnsureParams(_Model):
-    role: _Literal["console", "developer", "support", "personal"] | str
+    role: _Literal["console", "developer", "personal"] | str
 
 class PlatformGroupsEnsureResponse(_Model):
     key: str
@@ -17487,7 +17487,6 @@ class PlatformInvitationsCreateParams(_Model):
     name: str | None = None
     groups: _List[str] | None = None
     developer: bool | None = None
-    support: bool | None = None
     personal: bool | None = None
     platformAdmin: bool | None = None
     org: PlatformInvitationsCreateParamsOrg1 | PlatformInvitationsCreateParamsOrg2 | None = None
@@ -19440,7 +19439,7 @@ class PlatformUsersRolesRemoveExternalResponseRolesItemSponsorshipsItemOrg(_Mode
     name: str
 
 class PlatformUsersRolesSetParams(_Model):
-    role: _Literal["developer", "support", "personal"] | str
+    role: _Literal["developer", "personal"] | str
     grant: bool
 
 class PlatformUsersRolesSetResponse(_Model):

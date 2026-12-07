@@ -7058,15 +7058,6 @@
       ]
     },
     {
-      "code": "PROVISION_SUPPORT_ALONE",
-      "statuses": [
-        422
-      ],
-      "modules": [
-        "idp"
-      ]
-    },
-    {
       "code": "PURCHASE_NOT_FOUND",
       "statuses": [
         404
