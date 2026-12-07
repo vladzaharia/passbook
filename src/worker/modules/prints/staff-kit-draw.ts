@@ -11,9 +11,12 @@ import {
   setStrokingColor,
   stroke,
 } from 'pdf-lib';
+import { drawBuddy } from './pdf-buddy.ts';
+import { drawCodeBox } from './pdf-code.ts';
 import { passbookLine } from './pdf-draw-parts.ts';
 import { type Pen, PT } from './pdf-kit.ts';
 import { iconArt } from './staff-kit-icons.ts';
+import { drawImage, type PictureOf } from './staff-kit-image.ts';
 import type { KitItem } from './staff-kit-model.ts';
 
 type Poly = Extract<KitItem, { k: 'poly' }>;
@@ -57,8 +60,25 @@ function drawPoly(pen: Pen, p: Poly): void {
     );
 }
 
+function drawPath(pen: Pen, p: Extract<KitItem, { k: 'path' }>): void {
+  pen.page.drawSvgPath(p.d, {
+    x: pen.px(p.at?.x ?? 0),
+    y: pen.py(p.at?.y ?? 0),
+    scale: PT,
+    ...(p.fill ? { color: pen.color(p.fill) } : {}),
+    ...(p.stroke
+      ? {
+          borderColor: pen.color(p.stroke),
+          borderWidth: p.w ?? 0.3,
+          borderLineCap: 1,
+          ...(p.dash ? { borderDashArray: [...p.dash] } : {}),
+        }
+      : {}),
+  });
+}
+
 /** Replays a page's items on its pen. */
-export function drawItems(pen: Pen, items: readonly KitItem[]): void {
+export function drawItems(pen: Pen, items: readonly KitItem[], pictures?: PictureOf): void {
   for (const it of items) {
     if (it.k === 'rect') {
       if (it.fill) pen.fillBox(it.box, it.fill, it.r ?? 0);
@@ -66,6 +86,7 @@ export function drawItems(pen: Pen, items: readonly KitItem[]): void {
     } else if (it.k === 'text') pen.text(it.text, it.x, it.y, it.st, it.align, it.boxW);
     else if (it.k === 'line') pen.line(it.x1, it.y1, it.x2, it.y2, it.color, it.w, it.dash);
     else if (it.k === 'poly') drawPoly(pen, it);
+    else if (it.k === 'path') drawPath(pen, it);
     else if (it.k === 'icon') {
       const art = iconArt(it.name);
       const scale = (it.size * PT) / art.box;
@@ -79,7 +100,10 @@ export function drawItems(pen: Pen, items: readonly KitItem[]): void {
           borderWidth: (it.w * PT) / scale,
           borderLineCap: 1,
         });
-    } else if (it.k === 'credit')
+    } else if (it.k === 'code') drawCodeBox(pen, it.drawing, it.box);
+    else if (it.k === 'image') drawImage(pen, it, pictures);
+    else if (it.k === 'buddy') drawBuddy(pen, it.box, it.pose, pen.mono);
+    else if (it.k === 'credit')
       passbookLine(pen, it.mark, it.right, it.baseline, it.size, it.color);
   }
 }

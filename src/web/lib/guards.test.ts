@@ -397,7 +397,7 @@ describe('canAccessAdminPath', () => {
       expect(canAccessAdminPath(path, true), path).toBe(true);
       expect(canAccessAdminPath(path, false, member), path).toBe(false);
     }
-    for (const rest of ['/wallet-accounts/i1', '/api-keys', '/settings']) {
+    for (const rest of ['/wallet-accounts/i1', '/api-keys', '/settings', '/rehearsal']) {
       expect(canAccessAdminPath(`/admin/platform${rest}`, true)).toBe(true);
     }
     expect(canAccessAdminPath('/admin/account', false)).toBe(true);
@@ -440,6 +440,7 @@ describe('canAccessAdminPath', () => {
     ['/connections', 'integrations:read'],
     ['/connections/c1', 'integrations:read'],
     ['/connections/new', 'integrations:manage'],
+    ['/rehearsal', 'org:read'],
     ['/scanning', 'scanning:read'],
     ['/scanning/events/e1', 'scanning:read'],
   ] as const)('requires the membership capability for %s', (rest, capability) => {

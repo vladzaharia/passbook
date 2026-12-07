@@ -27,9 +27,7 @@ import {
   type StoreDeps,
 } from './store-support.ts';
 
-export type { LessonEngine, StartOptions, StoreDeps } from './store-support.ts';
-
-// No screen consumes the engine yet: RH5 wires it in, then removes the knip.json ignores for it.
+export type { LessonEngine, StoreDeps } from './store-support.ts';
 
 /** How long a passed step stays on screen before the next one. */
 export const SETTLE_MS = 600;
@@ -219,6 +217,12 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
     emit();
   }
 
+  function endLesson() {
+    if (def && state.phase !== 'idle' && state.phase !== 'finished')
+      deps.save(def.id, rowAt(def, context, state, 'dismissed', state.chapter, state.step));
+    reset();
+  }
+
   return {
     subscribe(listener) {
       listeners.add(listener);
@@ -237,11 +241,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
         settle();
       }
     },
-    end() {
-      if (def && state.phase !== 'idle' && state.phase !== 'finished')
-        deps.save(def.id, rowAt(def, context, state, 'dismissed', state.chapter, state.step));
-      reset();
-    },
+    end: endLesson,
     stop: reset,
     actions: {
       showMe() {
@@ -290,6 +290,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
         if (def) deps.onDiscard?.(def.id);
         reset();
       },
+      end: endLesson,
       startNext() {
         if (def) deps.onStartNext?.(def.id, deps.upNext?.(def.id)?.id ?? null);
         reset();

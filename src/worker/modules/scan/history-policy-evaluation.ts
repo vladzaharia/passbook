@@ -23,7 +23,7 @@ type Manifest = { version: string; manifest: TemplateManifest };
 
 interface EvaluationInput {
   keys: object;
-  scan: ScanEventReference;
+  scan: Pick<ScanEventReference, 'id' | 'orgId' | 'passId' | 'actionId' | 'actionKind'>;
   role: ScanRole;
   signedAction: { kind: string; labelHash: string } | null;
   currentPinned: Manifest;

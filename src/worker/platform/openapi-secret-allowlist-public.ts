@@ -154,6 +154,15 @@ export const PUBLIC: readonly Allowed[] = [
   once('key', CONFIG_KEY_LIST_OPS, 'catalog, setting, group or zone key', { at: ['items'] }),
 
   // Harmless names, restricted to their place.
+  meta('code', 'drop reason of a synced note, an error code', {
+    at: ['items'],
+    ops: ['scan.postScanNotesSync'],
+    types: ['enum'],
+  }),
+  meta('idempotencyKey', 'the retry key the device sent, echoed so it can match the result', {
+    at: ['items'],
+    ops: ['scan.postScanNotesSync'],
+  }),
   meta('code', 'error, warning, check or status code', {
     at: [
       'blocked',

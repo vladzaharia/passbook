@@ -24,7 +24,7 @@ export const KIT_PRINT_COPY = {
   doorRows: {
     letInAgain: {
       label: 'Let in again',
-      value: { anyone: 'Anyone', manager: 'Manager PIN', never: 'Not here' },
+      value: { anyone: 'Anyone', manager: 'Needs a Greenlight', never: 'Not here' },
     },
     offline: {
       label: 'Offline',

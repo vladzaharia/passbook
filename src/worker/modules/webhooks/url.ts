@@ -1,4 +1,3 @@
-import { getDomain } from 'tldts';
 import { ValidationError } from '../../platform/errors.ts';
 import { assertSafeUrl } from '../../platform/safe-fetch.ts';
 
@@ -36,9 +35,11 @@ const MULTI_TENANT_SUFFIXES = [
  * receivers above stay separate hosts; IP literals, `localhost` and anything with no registrable
  * domain key as themselves.
  */
-export function budgetHostOf(url: string): string {
+export async function budgetHostOf(url: string): Promise<string> {
   const host = hostOf(url);
   if (MULTI_TENANT_SUFFIXES.some((s) => host === s || host.endsWith(`.${s}`))) return host;
+  // Lazy: the public-suffix trie is ~250 KB and only delivery budgets need it.
+  const { getDomain } = await import('tldts');
   return getDomain(host, { allowPrivateDomains: true }) ?? host;
 }
 

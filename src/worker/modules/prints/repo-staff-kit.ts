@@ -1,4 +1,5 @@
 import { all, placeholders } from '../../platform/db.ts';
+import type { KitApproverRow } from './staff-kit-model.ts';
 
 export interface KitTemplateRow {
   id: string;
@@ -27,11 +28,6 @@ export async function templateNames(
   );
   const byId = new Map(rows.map((r) => [r.id, r]));
   return ids.flatMap((id) => byId.get(id) ?? []);
-}
-
-export interface KitApproverRow {
-  name: string;
-  role: 'desk' | 'manager';
 }
 
 /** Active managers, and desk staff when the door lets the desk approve; managers first, then by name. */

@@ -22215,6 +22215,107 @@
   }
  },
  {
+  "id": "scans.getScansIdentifiesById",
+  "call": "scans.retrieve_identify",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/scans/identifies/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "at": 0,
+   "kind": "identify",
+   "outcome": "identified",
+   "reason": "not_found",
+   "via": "scan",
+   "method": "camera",
+   "passId": "x",
+   "templateId": "x",
+   "scannerId": "x",
+   "scannerName": "x",
+   "usedScanId": "x",
+   "passTitle": "x",
+   "templateName": "x",
+   "staffId": "x",
+   "staffName": "x",
+   "apiKeyId": "x",
+   "helpRequestId": "x"
+  }
+ },
+ {
+  "id": "scans.getScansPassesByPassIdNotes",
+  "call": "scans.notes.list",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/scans/passes/{passId}/notes",
+  "pathParams": [
+   {
+    "name": "passId",
+    "py": "pass_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "items": [
+    {
+     "id": "x",
+     "at": 0,
+     "body": "x",
+     "by": "x",
+     "own": false,
+     "edited": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "scans.postScansPassesByPassIdNotes",
+  "call": "scans.notes.create",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scans/passes/{passId}/notes",
+  "pathParams": [
+   {
+    "name": "passId",
+    "py": "pass_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "body": "x",
+   "idempotencyKey": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "at": 0,
+   "body": "x",
+   "by": "x",
+   "own": false,
+   "edited": false
+  }
+ },
+ {
   "id": "status.getStatus",
   "call": "platform.status.retrieve",
   "published": false,

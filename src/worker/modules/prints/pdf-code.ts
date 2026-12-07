@@ -42,6 +42,11 @@ export function drawCode(
 ): Box {
   const { w, h } = codeMm(spec, drawing);
   const box: Box = { x: centre.x + (centre.w - w) / 2, y: centre.y + (centre.h - h) / 2, w, h };
+  return drawCodeBox(pen, drawing, box, radius);
+}
+
+/** Draws the code into an exact box (quiet zone included): the same vector shapes as `drawCode`. */
+export function drawCodeBox(pen: Pen, drawing: PaperDrawing, box: Box, radius = 0): Box {
   const [vx = 0, vy = 0, vw = 1, vh = 1] = drawing.viewBox.split(' ').map(Number);
   const at = (u: number, v: number): [number, number] => [
     pen.px(box.x + ((u - vx) / vw) * box.w),

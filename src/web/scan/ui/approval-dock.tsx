@@ -117,6 +117,7 @@ function HeldApproval({
           variant={leads ? 'gray' : 'filled'}
           autoFocus={!leads}
           aria-haspopup="dialog"
+          {...(leads ? { 'data-testid': 'dock-pin' } : {})}
           onClick={() => setOpen(true)}
         >
           {badge ? <KeyRound aria-hidden size={20} /> : <RectangleEllipsis aria-hidden size={20} />}
@@ -130,6 +131,7 @@ function HeldApproval({
         primary={nobody && !leads}
         variant={nobody && !leads ? 'filled' : 'gray'}
         shape={nobody && !leads ? undefined : 'fixed'}
+        {...(nobody && !leads ? {} : { 'data-testid': 'dock-done' })}
         onClick={() => dispatch({ type: 'dismiss' })}
       >
         {SCAN_HANDHELD_COPY.sheet.done}

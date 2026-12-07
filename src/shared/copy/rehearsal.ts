@@ -5,11 +5,11 @@ export const REHEARSAL_COPY = {
     title: 'Rehearsal sample',
     area: 'Rehearsal',
     chapter: 'Find the button',
-    result: 'The Rehearsal menu is open.',
+    result: 'You found the Rehearsal button.',
     point: 'The button',
     pointBody: 'Rehearsal lessons start from this button.',
     open: 'Open it',
-    openBody: 'Press the button in the account menu.',
+    openBody: 'Press Rehearsal in the top bar, or in the account menu on a phone.',
   },
   panel: 'Lesson',
   chapters: 'Chapters',
@@ -33,6 +33,17 @@ export const REHEARSAL_COPY = {
   made: 'Made',
   keep: 'Keep',
   discard: 'Discard',
+  endLesson: 'End lesson',
+  menuContinue: 'Continue',
+  menuThisPage: 'This page',
+  menuAll: 'All lessons',
+  menuTours: 'Tours',
+  lessonButton: 'Rehearse',
+  startFailed: 'Could not start the lesson',
+  kitFailed: 'Could not set up the practice items',
+  keepFailed: 'Could not keep the items',
+  discardFailed: 'Could not discard the items',
+  someStayed: 'Some items stayed',
 } as const;
 
 /** Screen-reader words for a chapter marker's state. */
@@ -44,5 +55,10 @@ export const CHAPTER_STATE = {
 } as const;
 
 export const stepOf = (n: number, m: number) => `Step ${n} of ${m}`;
+export const chaptersDone = (n: number, m: number) =>
+  `${n} of ${m} ${m === 1 ? 'chapter' : 'chapters'} done`;
+export const kept = (n: number) => (n === 1 ? 'Kept 1 item' : `Kept ${n} items`);
+export const discarded = (n: number) => (n === 1 ? 'Discarded 1 item' : `Discarded ${n} items`);
+export const couldNotRemove = (n: number) => `${n} could not be removed`;
 export const chapterOf = (n: number, m: number) => `Chapter ${n} of ${m}`;
 export const nextLesson = (title: string) => `Next: ${title}`;
