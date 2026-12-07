@@ -95,10 +95,22 @@ function boot(stores: ReturnType<typeof createMemoryKioskStores>, batchUp: boole
   return { controller, clock, server, report };
 }
 
+describe('a sealed row that no longer opens', () => {
+  it('is deleted and reported without the payload', async () => {
+    const raw = createMemoryKeyValue<QueueRow>();
+    const report = vi.fn();
+    const q = sealQueue(raw, createMemoryKeyValue<CryptoKey>(), globalThis.crypto.subtle, report);
+    await raw.set('u', { ...base, key: 'u', code: 's1:AAAAAAAAAAAAAAAA.AAAA' });
+    expect(await q.all()).toEqual([]);
+    expect(await raw.all()).toHaveLength(0);
+    expect(report).toHaveBeenCalledWith('kiosk.queue_row_unreadable', null);
+  });
+});
+
 describe('staff exit', () => {
   const row = { ...base, key: ROW_ID, code: CODE, door: 'listed' as const };
 
-  it('counts what could not be sent, then wipes and logs the count', async () => {
+  it('counts what could not be sent, keeps the sealed rows and logs the count', async () => {
     const stores = createMemoryKioskStores();
     const k = boot(stores, false);
     await k.controller.start();
@@ -106,8 +118,9 @@ describe('staff exit', () => {
     await stores.queue.set(ROW_ID, row);
     expect(await k.controller.staff.unsent()).toBe(1);
     await k.controller.staff.exit('123456');
-    expect(k.report).toHaveBeenCalledWith('kiosk.exit_unsent_dropped', { count: 1 });
-    expect(await stores.queue.all()).toHaveLength(0);
+    expect(k.report).toHaveBeenCalledWith('kiosk.exit_unsent_kept', { count: 1 });
+    expect(await stores.queue.all()).toHaveLength(1);
+    expect((await stores.roster.all()).length).toBe(0);
     k.controller.stop();
   });
 

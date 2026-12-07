@@ -282,8 +282,9 @@ export function createKioskController(deps: KioskDeps) {
         if (ended) return;
         ended = true;
         const left = (await offline.queueRows()).length;
-        if (left) deps.report?.('kiosk.exit_unsent_dropped', { count: left });
-        await offline.wipe();
+        if (left) deps.report?.('kiosk.exit_unsent_kept', { count: left });
+        // The sealed rows stay for the next session's sync, so the key beside them in `meta` stays too.
+        await offline.wipe({ keepQueue: true });
         deps.onExit?.();
       },
     },
