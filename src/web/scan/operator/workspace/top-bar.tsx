@@ -1,5 +1,6 @@
 import { Layers, Siren, Undo2 } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { BADGE_FACTORS } from '../../../../shared/contracts/assurance.ts';
 import type { ScanCounts } from '../../../../shared/contracts/scan.ts';
 import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
@@ -9,6 +10,7 @@ import type { Recent } from '../../machine/types.ts';
 import { ScanOrgLogo } from '../../platform/scan-branding.tsx';
 import { ariaKeys, keyLabel } from '../keys.ts';
 import { initialsOf } from '../lists/person-avatar.tsx';
+import { OpBadgeIn } from '../marks/op-marks.tsx';
 import { bandOf } from '../record/record-model.ts';
 import { Kbd } from './command-field.tsx';
 import { useCurrentInputMode } from './input-mode.ts';
@@ -127,6 +129,10 @@ export function TopBar({
   const name = session.workspace?.session.name ?? session.scanner?.name ?? 'Scan';
   const types = admitNames(session);
   const staff = session.staff;
+  // Signed in with a badge read, not a PIN or Polaris ID.
+  const badged = staff?.assurance
+    ? BADGE_FACTORS.some((f) => f === staff.assurance?.via.factor)
+    : false;
   return (
     // biome-ignore lint/a11y/useSemanticElements: a header is only a landmark directly under body
     <div role="banner" className="op-top" aria-label={OPERATOR_COPY.landmark.banner}>
@@ -192,6 +198,7 @@ export function TopBar({
               {initialsOf(staff.name)}
             </span>
             <span className="op-staff-name">{staff.name}</span>
+            {badged ? <OpBadgeIn /> : null}
             <small>
               {staff.role === 'manager' ? 'Manager' : staff.role === 'desk' ? 'Desk' : 'Door'}
             </small>

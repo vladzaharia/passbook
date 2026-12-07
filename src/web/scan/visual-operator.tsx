@@ -14,7 +14,8 @@ import type { ScanRuntime } from './platform/runtime.ts';
 import { apiFor, ID, LINKED, MIN, NOW, ROWS } from './visual-operator-api.ts';
 import { FLOOR_CASES } from './visual-operator-floor.ts';
 import { galleryState, IDENTIFY_CASES, identifyLater } from './visual-operator-identify.ts';
-import { GALLERY_NOW, RECORD_CASES, recordSession, recordState } from './visual-operator-record.ts';
+import { GALLERY_NOW, RECORD_CASES, recordState } from './visual-operator-record.ts';
+import { recordSession } from './visual-operator-session.ts';
 
 export const OPERATOR_CASES = [
   'idle',

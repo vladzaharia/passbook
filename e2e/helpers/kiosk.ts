@@ -4,21 +4,22 @@ import { pairScanner } from './pair.ts';
 import { publishTemplateVersion } from './releases.ts';
 
 type Release = Awaited<ReturnType<typeof publishTemplateVersion>>;
-type Manifest = {
+export type Manifest = {
   bindings: { to?: { barcode?: unknown; prop?: string }; value?: unknown }[];
   inputs: { required?: string[]; properties: Record<string, unknown> };
-  scan: { roles?: Record<string, string> };
+  scan: { roles?: Record<string, string>; actions?: unknown[]; rolling?: { interval: number } };
 };
 
 const EMAIL_INPUT = { type: 'string', 'x-label': 'Email', maxLength: 120 };
 
 /** Clones a blueprint, edits its manifest, saves and publishes the version. */
-async function cloneEdited(
+export async function cloneEdited(
   api: Api,
   orgId: string,
   blueprint: string,
   name: string,
   edit: (manifest: Manifest) => void,
+  mode: 'live' | 'test' = 'live',
 ) {
   const template = await api.send(
     'POST',
@@ -40,17 +41,29 @@ async function cloneEdited(
   });
   if (!saved.saved || !saved.version)
     throw new Error(`Template ${template.id} not saved: ${JSON.stringify(saved.report)}`);
-  const release = await publishTemplateVersion(api, orgId, template.id, saved.version);
+  const release = await publishTemplateVersion(api, orgId, template.id, saved.version, mode);
   return { id: template.id as string, release };
 }
 
 /** The generic blueprint with a barcode on the member ID and an optional email input (a lookup key). */
-export function memberTemplate(api: Api, orgId: string, name = uid('Kiosk member')) {
-  return cloneEdited(api, orgId, GENERIC_BLUEPRINT, name, (m) => {
-    for (const b of m.bindings)
-      if (b.to?.barcode !== undefined && b.to.prop === 'message') b.value = '{{memberId}}';
-    m.inputs.properties.email = EMAIL_INPUT;
-  });
+export function memberTemplate(
+  api: Api,
+  orgId: string,
+  name = uid('Kiosk member'),
+  mode: 'live' | 'test' = 'live',
+) {
+  return cloneEdited(
+    api,
+    orgId,
+    GENERIC_BLUEPRINT,
+    name,
+    (m) => {
+      for (const b of m.bindings)
+        if (b.to?.barcode !== undefined && b.to.prop === 'message') b.value = '{{memberId}}';
+      m.inputs.properties.email = EMAIL_INPUT;
+    },
+    mode,
+  );
 }
 
 /** The guest blueprint: a guest code in its own unbound `guestCode` input, only the name required, an optional email. */
@@ -70,6 +83,7 @@ export async function issue(
   template: { id: string; release: Release },
   input: Record<string, unknown>,
   email?: string,
+  mode: 'live' | 'test' = 'live',
 ) {
   const pass = await api.send(
     'POST',
@@ -80,13 +94,18 @@ export async function issue(
       templateVersion: template.release.version,
       releaseId: template.release.id,
       releaseGeneration: template.release.generation,
-      mode: 'live',
+      mode,
       input,
       ...(email ? { holderEmail: email } : {}),
     },
-    { 'Idempotency-Key': uid('idem'), 'x-passbook-mode': 'live' },
+    { 'Idempotency-Key': uid('idem'), 'x-passbook-mode': mode },
   );
-  await api.send('PUT', `/api/v1/passes/${pass.id}/check-in`, { rules: { mode: 'in_out' } });
+  await api.send(
+    'PUT',
+    `/api/v1/passes/${pass.id}/check-in`,
+    { rules: { mode: 'in_out' } },
+    { 'x-passbook-mode': mode },
+  );
   return pass as { id: string };
 }
 

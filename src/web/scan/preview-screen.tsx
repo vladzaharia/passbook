@@ -95,6 +95,8 @@ export interface ScanPreviewScreenProps {
   controls?: ReactNode;
   /** The Call manager button and tab. */
   callManager?: ReactNode;
+  /** A card other than a verdict (a staff error card), docked in the same sheet. */
+  card?: ReactNode;
   /** Rendered inside the scan store: sheets that read it. */
   children?: ReactNode;
 }
@@ -200,6 +202,7 @@ export function ScanPreviewScreen({
   controls,
   callManager,
   thermal,
+  card,
   children,
 }: ScanPreviewScreenProps) {
   const store = useStaticStore(recent, clock ?? Date.now());
@@ -258,7 +261,8 @@ export function ScanPreviewScreen({
           />
         }
         card={
-          checking ? (
+          card ??
+          (checking ? (
             <CheckingSlot />
           ) : outcome ? (
             <VerdictCard
@@ -272,7 +276,7 @@ export function ScanPreviewScreen({
               {...(desk ? { desk } : {})}
               {...(clock ? { clock } : {})}
             />
-          ) : null
+          ) : null)
         }
       />
       {children}

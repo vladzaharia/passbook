@@ -111,6 +111,15 @@
       ]
     },
     {
+      "code": "AGREEMENT_IN_USE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan-agreements"
+      ]
+    },
+    {
       "code": "AGREEMENT_NOT_FOUND",
       "statuses": [
         404
@@ -592,6 +601,24 @@
       "code": "API_KEY_SCOPE_EXCEEDS_SANDBOX",
       "statuses": [
         403
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
+      "code": "API_KEY_SCOPE_LIVE_ONLY",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
+      "code": "API_KEY_SCOPE_SERVICE_ONLY",
+      "statuses": [
+        422
       ],
       "modules": [
         "api-keys"
@@ -4963,6 +4990,15 @@
       ]
     },
     {
+      "code": "KIOSK_DIRECTION_NEEDS_TRACKING",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "KIOSK_FIELDS_UNAVAILABLE",
       "statuses": [
         422
@@ -5520,6 +5556,15 @@
       ]
     },
     {
+      "code": "NOTE_HOLDER_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "NOTE_NOT_FOUND",
       "statuses": [
         404
@@ -5532,6 +5577,15 @@
       "code": "NOTE_ROLE",
       "statuses": [
         403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "NOTE_TARGET",
+      "statuses": [
+        409
       ],
       "modules": [
         "scan"
@@ -7058,15 +7112,6 @@
       ]
     },
     {
-      "code": "PROVISION_SUPPORT_ALONE",
-      "statuses": [
-        422
-      ],
-      "modules": [
-        "idp"
-      ]
-    },
-    {
       "code": "PURCHASE_NOT_FOUND",
       "statuses": [
         404
@@ -8183,6 +8228,33 @@
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "SCAN_CODE_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
+      "code": "SCAN_CODE_RESERVED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
+      "code": "SCAN_CODE_SEAL_MISSING",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "passes"
       ]
     },
     {
@@ -9310,6 +9382,15 @@
       ]
     },
     {
+      "code": "TAG_DEVICE_CANNOT_KEY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
       "code": "TAG_DEVICE_UNREACHABLE",
       "statuses": [
         409
@@ -9384,9 +9465,45 @@
       ]
     },
     {
+      "code": "TAG_JOB_TAG_RETRIES",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_KEYSET_REQUIRED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_KEY_CAP_REACHED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
       "code": "TAG_KEY_LIMITED",
       "statuses": [
         403
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_KEY_LIVE_ONLY",
+      "statuses": [
+        409
       ],
       "modules": [
         "nfc"
@@ -9958,6 +10075,15 @@
     },
     {
       "code": "TEMPLATE_IS_BLUEPRINT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "templates"
+      ]
+    },
+    {
+      "code": "TEMPLATE_LIVE",
       "statuses": [
         409
       ],

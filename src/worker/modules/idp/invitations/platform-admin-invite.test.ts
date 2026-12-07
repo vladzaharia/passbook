@@ -76,6 +76,16 @@ describe('POST /platform/invitations with platformAdmin', () => {
     expect(JSON.parse(String(audit?.detail))).toMatchObject({ platformAdmin: true });
   });
 
+  it('refuses support, which can no longer be granted', async () => {
+    const who = await adminWithGrant();
+    const res = await create(who.headers, {
+      email: r.addr('a@agency.test'),
+      developer: true,
+      support: true,
+    });
+    expect(res.status).toBe(422);
+  });
+
   it('is refused for a person without a live admin grant, and for a key', async () => {
     const plain = await admin();
     const body = { email: r.addr('b@agency.test'), platformAdmin: true };

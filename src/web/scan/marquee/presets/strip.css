@@ -55,5 +55,18 @@
     --sp: calc(2 * var(--u));
     --mq-verdict: calc(11 * var(--u));
     --mq-figure: calc(13 * var(--u));
+    --mq-line: calc(5 * var(--u));
+  }
+}
+/* Portrait: the row would leave the headline no width, so it stacks. */
+@media (max-aspect-ratio: 1 / 1) {
+  .cstage .p7 .st {
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .cstage .p7 .st .tx {
+    flex: none;
+    width: 100%;
   }
 }

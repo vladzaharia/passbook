@@ -35,6 +35,7 @@ export function DesignerHeader({
           <>
             <IconButton
               label="Undo"
+              data-tour="dz-undo"
               icon={<Undo2 aria-hidden />}
               variant="outline"
               disabled={!undoRedo.canUndo}
@@ -42,6 +43,7 @@ export function DesignerHeader({
             />
             <IconButton
               label="Redo"
+              data-tour="dz-redo"
               icon={<Redo2 aria-hidden />}
               variant="outline"
               disabled={!undoRedo.canRedo}

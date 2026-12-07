@@ -4,6 +4,7 @@ import { makePass, withoutAuthTokenGuards } from '../../../../test/helpers/index
 import { withoutTrigger } from '../../../../test/helpers/triggers.ts';
 import { run } from '../../platform/db.ts';
 import { putMemberPhoto } from '../passes/member-photo.ts';
+import { scanCodeDigest } from '../passes/scan-code-at-rest.ts';
 import { makePng } from '../templates/package/fixtures.ts';
 import {
   cloneLookupPasses,
@@ -121,6 +122,8 @@ describe('lookup privacy', () => {
   });
 
   it('does not disclose credentials or contact through a template name, but shows one that merely repeats a restricted value', async () => {
+    const code = 'A'.repeat(26);
+    const stored = await scanCodeDigest(code);
     const cases = [
       { name: 'Hidden Desk Identity', shown: true },
       { name: 'person@example.test' },
@@ -128,7 +131,7 @@ describe('lookup privacy', () => {
       { name: 'h1:AUTH-COLLISION-842', column: 'auth_token' },
       { name: 'h1:DOWNLOAD-COLLISION-842', column: 'download_token' },
       { name: 'https://wallet.test/private', column: 'web_service_url' },
-      { name: 'A'.repeat(26), column: 'scan_code' },
+      { name: stored, column: 'scan_code' },
     ] as const;
     for (const entry of cases) {
       const restricted = await roleRestrictedTemplate(entry.name);
@@ -139,7 +142,7 @@ describe('lookup privacy', () => {
         personalization: { memberName: 'Hidden Desk Identity' },
         holderEmail: 'person@example.test',
         ...(column === 'serial' ? { serial: entry.name } : {}),
-        ...(column === 'scan_code' ? { scanCode: entry.name } : {}),
+        ...(column === 'scan_code' ? { scanCode: code } : {}),
       });
       await run(
         kit.env.DB,

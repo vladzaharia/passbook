@@ -61,6 +61,7 @@ export async function planEvent(
     capacity: input.capacity ?? null,
     reentry: input.reentry ?? false,
     hardLimit: input.hardLimit ?? false,
+    acceptedCodes: input.acceptedCodes ?? null,
     note: input.note ?? null,
     ...(setupKey ? { setupKey } : {}),
   };

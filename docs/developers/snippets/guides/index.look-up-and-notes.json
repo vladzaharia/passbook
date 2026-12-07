@@ -1,0 +1,40 @@
+[
+  {
+    "id": "look-up",
+    "title": "Look up a person",
+    "guide": "look-up-and-notes",
+    "ops": ["scan.postScanIdentify"],
+    "files": { "ts": "look-up.ts", "curl": "look-up.sh" },
+    "sandbox": "TERMINAL_NOT_FOUND"
+  },
+  {
+    "id": "look-up-check-in",
+    "title": "Check in from a look up",
+    "guide": "look-up-and-notes",
+    "ops": ["scan.postScanActions"],
+    "files": { "ts": "look-up-check-in.ts" },
+    "sandbox": "TERMINAL_NOT_FOUND"
+  },
+  {
+    "id": "note-add",
+    "title": "Add a note to a pass",
+    "guide": "look-up-and-notes",
+    "ops": ["scans.postScansPassesByPassIdNotes"],
+    "files": { "ts": "note-add.ts", "curl": "note-add.sh" },
+    "sandbox": "MISSING_SCOPE"
+  },
+  {
+    "id": "note-list",
+    "title": "Read a pass's notes",
+    "guide": "look-up-and-notes",
+    "ops": ["scans.getScansPassesByPassIdNotes"],
+    "files": { "ts": "note-list.ts", "curl": "note-list.sh" }
+  },
+  {
+    "id": "look-up-feed",
+    "title": "List look ups",
+    "guide": "look-up-and-notes",
+    "ops": ["scans.getScans"],
+    "files": { "ts": "look-up-feed.ts", "curl": "look-up-feed.sh" }
+  }
+]

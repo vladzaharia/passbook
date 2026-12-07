@@ -19,6 +19,7 @@ export function kioskSettings(over: Partial<KioskDeviceSettings> = {}): KioskDev
     signatureRetentionDays: null,
     presetId: null,
     nfcReader: { use: false, model: 'any', connection: 'auto' },
+    sound: false,
     ...over,
   } as KioskDeviceSettings;
 }

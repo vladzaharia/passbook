@@ -1,12 +1,18 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { BRAND_MARKS } from '../src/generated/brand-marks.ts';
+import { ADDONS_V1 } from '../src/shared/catalog/v1-addons.ts';
+import { ADDONS_DOOR_V1 } from '../src/shared/catalog/v1-addons-door.ts';
+import { ROWS_V1_A } from '../src/shared/catalog/v1-rows.ts';
+import { ROWS_V1_B } from '../src/shared/catalog/v1-rows-more.ts';
+import { ROW_BRAND } from '../src/shared/row-brands.ts';
 import { composeIcons, planIconsCss } from './build-plan-icons.ts';
 
 const icons = composeIcons(resolve(import.meta.dirname, '..'));
 
 describe('plan and row icons', () => {
-  it('has 8 plan icons and 116 row icons', () => {
+  it('has 8 plan icons and 117 row icons', () => {
     expect(Object.keys(icons.plans).sort()).toEqual([
       'business',
       'enterprise',
@@ -17,7 +23,7 @@ describe('plan and row icons', () => {
       'starter',
       'trial',
     ]);
-    expect(Object.keys(icons.rowIcons)).toHaveLength(116);
+    expect(Object.keys(icons.rowIcons)).toHaveLength(117);
   });
 
   it('has 17 role line icons', () => {
@@ -50,6 +56,19 @@ describe('plan and row icons', () => {
     for (const [key, want] of Object.entries(KB_COMPOSE)) {
       expect(icons.rowIcons[key]?.svg).toBe(want.svg);
       expect(icons.rowIcons[key]?.mono).toBe(want.mono);
+    }
+  });
+
+  it('shows a brand ticket only on rows whose label names the brand', () => {
+    const labelled = [
+      ...[...ROWS_V1_A, ...ROWS_V1_B].map((r) => ({ key: r.iconKey, label: r.label })),
+      ...[...ADDONS_V1, ...ADDONS_DOOR_V1].map((a) => ({ key: a.iconKey, label: a.name })),
+    ];
+    for (const [key, brand] of Object.entries(ROW_BRAND)) {
+      const name = BRAND_MARKS[brand].name;
+      for (const { label } of labelled.filter((l) => l.key === key))
+        expect(label, key).toContain(name);
+      expect(icons.rowIcons[key]?.brand, key).toBe(brand);
     }
   });
 

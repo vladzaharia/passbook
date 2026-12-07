@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
+import { setLimit } from '../../../../test/helpers/index.ts';
 import { KioskViewSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import { all, run } from '../../platform/db.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
@@ -161,6 +162,60 @@ describe('POST /scan as a kiosk', () => {
     });
     const pass = await kit.scanPass(tpl, { plan: 'guest', firstName: 'Anna' });
     expect(await (await scan(pass, {}, off.headers)).json()).toEqual({ screen: 'see_desk' });
+  });
+});
+
+describe('POST /scan plan and direction', () => {
+  const guest = () => kit.scanPass(tpl, { plan: 'guest', firstName: 'Anna' });
+  const INOUT = { settings: { checkIn: { mode: 'in_out' as const } } };
+
+  it('refuses a Live org that lost self check-in, and waives Test', async () => {
+    const pass = await guest();
+    await setLimit(kit.env.DB, kit.org.id, 'scanning.selfCheckIn', 0);
+    expect((await scan(pass)).status).toBe(403);
+    expect(await vias(kiosk.id)).toHaveLength(0);
+    const test = await pairKiosk(kit, tpl, withCode, { mode: 'test' });
+    await setLimit(kit.env.DB, kit.org.id, 'scanning.selfCheckIn', 0);
+    expect((await scan(pass, {}, test.headers)).status).toBe(200);
+  });
+
+  it('refuses a leaving kiosk when the plan has no in/out, and never an in kiosk', async () => {
+    const pass = await guest();
+    const door = await pairKiosk(kit, tpl, { direction: 'in' });
+    await setLimit(kit.env.DB, kit.org.id, 'scanning.rules', 0);
+    expect((await scan(pass)).status).toBe(403);
+    expect((await scan(pass, {}, door.headers)).status).toBe(200);
+  });
+
+  it('checks a guest in on an in kiosk', async () => {
+    const door = await pairKiosk(kit, tpl, { direction: 'in' });
+    expect(await (await scan(await guest(), {}, door.headers)).json()).toMatchObject({
+      screen: 'welcome',
+      card: { band: 'in' },
+    });
+  });
+
+  it('checks a guest in then out on a both kiosk, with no direction sent', async () => {
+    const pass = await guest();
+    const both = await pairKiosk(kit, tpl, { direction: 'both' }, INOUT);
+    expect(await (await scan(pass, {}, both.headers)).json()).toMatchObject({ screen: 'welcome' });
+    kit.clock.advance(60_000);
+    expect(await (await scan(pass, {}, both.headers)).json()).toMatchObject({
+      screen: 'goodbye',
+      card: { band: 'out' },
+    });
+  });
+
+  it('checks an inside guest out on an out kiosk', async () => {
+    const pass = await guest();
+    const both = await pairKiosk(kit, tpl, { direction: 'both' }, INOUT);
+    await scan(pass, {}, both.headers);
+    kit.clock.advance(60_000);
+    const exit = await pairKiosk(kit, tpl, { direction: 'out' }, INOUT);
+    expect(await (await scan(pass, {}, exit.headers)).json()).toMatchObject({
+      screen: 'goodbye',
+      card: { band: 'out' },
+    });
   });
 });
 

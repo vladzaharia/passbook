@@ -31,6 +31,7 @@ import { sealRegistrationTokens } from '../apple/push-token-seal.ts';
 import { addRegistration } from '../apple/repo.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { ensurePlatformIdentity } from '../identities/repo.ts';
+import { revealedCode } from '../scan/scan-code-test-fixtures.ts';
 import { makePng } from '../templates/package/fixtures.ts';
 import {
   activeRelease,
@@ -40,7 +41,7 @@ import {
 import { approveAppleRelease } from './apple-release-test-fixtures.ts';
 import { createPassRow } from './create.ts';
 import { overrideDeps } from './deps.ts';
-import type { Pass } from './repo.ts';
+import type { IssuedPass, Pass } from './repo.ts';
 
 /** 1x1 PNG. */
 export const TINY_PNG = new Uint8Array([
@@ -106,7 +107,7 @@ export interface Kit {
     orgId?: string;
     mode?: Mode;
     brandId?: string | null;
-  }): Promise<Pass>;
+  }): Promise<IssuedPass>;
 }
 
 const kitDatabase = new AsyncLocalStorage<D1Database>();
@@ -226,7 +227,10 @@ export async function setupKit(
         execution: { kind: 'system' },
         actor: { type: 'system', id: null },
       });
-      return rememberAuthToken(env, created);
+      return rememberAuthToken(env, {
+        ...created,
+        scanCode: await revealedCode(kit, created.id, orgId),
+      });
     },
   };
   if (options.approvedReleases !== false) {

@@ -6,6 +6,7 @@ import type {
   AgreementPatchSchema,
   AgreementVersion,
   AgreementVersionCreateSchema,
+  AgreementVersionPatchSchema,
 } from '../../../shared/contracts/scan-agreements.ts';
 import { batch, classifyD1Error } from '../../platform/db.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
@@ -145,7 +146,18 @@ export async function updateAgreement(
     ...(archive ? { archivedAt: now } : restore ? { archivedAt: null } : {}),
   };
   if (Object.keys(set).length > 0) {
-    await updateAgreementStmt(ctx.env.DB, row.id, set, now).run();
+    const done = await updateAgreementStmt(
+      ctx.env.DB,
+      row.id,
+      set,
+      now,
+      archive ? { orgId: row.orgId, mode: row.mode } : undefined,
+    ).run();
+    if (archive && done.meta.changes === 0)
+      throw new ConflictError(
+        'A Lobby still asks guests to accept this agreement. Remove it there first.',
+        'AGREEMENT_IN_USE',
+      );
     await audit(ctx, actor, row.orgId, 'scan_agreement.update', row.id, {
       ...(archive ? { archived: true } : restore ? { archived: false } : {}),
     });
@@ -227,7 +239,7 @@ export async function editVersion(
   actor: Actor,
   row: AgreementRow,
   version: number,
-  input: z.infer<typeof AgreementVersionCreateSchema>,
+  patch: z.infer<typeof AgreementVersionPatchSchema>,
 ): Promise<AgreementVersion> {
   if (row.archivedAt !== null) throw archived();
   const v = await versionByNumber(ctx.env.DB, row.id, version);
@@ -237,6 +249,11 @@ export async function editVersion(
       'A published version cannot change. Add a new version.',
       'AGREEMENT_VERSION_PUBLISHED',
     );
+  const input = {
+    title: patch.title ?? v.title,
+    body: patch.body ?? v.body,
+    requiresReaccept: patch.requiresReaccept ?? v.requiresReaccept,
+  };
   const now = ctx.clock.now();
   const [edited] = await batch(ctx.env.DB, [
     updateDraftStmt(ctx.env.DB, v.id, input),
