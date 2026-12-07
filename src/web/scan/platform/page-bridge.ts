@@ -30,6 +30,10 @@ export interface PageBridgeReader {
   resume(): void;
   /** Detached: end its own sessions; `owner` when the app's reading was its to stop. */
   end(owner: boolean): void;
+  /**
+   * Only these hooks reach the page shell; the bridge owns `insets` and `idPrefix`. `crashReports` goes to
+   * the owner alone, so one crash is reported once.
+   */
   shell?: Pick<NativeShellHooks, 'crashReports' | 'deviceMode' | 'featuresChanged'>;
 }
 
@@ -43,7 +47,8 @@ const STALE = new Set(['busy', 'timeout', 'cancelled', 'readerApdu', 'readerCard
  * same bridge while its handler is in place. Another object, or a handler someone removed, reconnects: with
  * readers attached the same bridge is rebound to the new object (hello, then the owner resumes), so no
  * reader is stranded; with none, a fresh bridge replaces it. The newest attached reader owns scans and tag reads, and
- * attaching ends the previous owner's tag read. A bfcache `pagehide` suspends the bridge (readers stay
+ * attaching ends the previous owner's tag read. `options.setTimeout`, when given, replaces the bridge's timer,
+ * also on an existing bridge, so the newest caller's timer (a test's fake one) is the one in use. A bfcache `pagehide` suspends the bridge (readers stay
  * attached) and `pageshow` reconnects it; any other `pagehide`, or `dispose()`, disconnects. Null outside the native shell.
  */
 export function connectPageBridge(
@@ -51,6 +56,7 @@ export function connectPageBridge(
   options: { setTimeout?: (fn: () => void, ms: number) => unknown } = {},
 ) {
   if (!native) return null;
+  if (current && options.setTimeout) current.bridge.setTimer(options.setTimeout);
   if (current?.bridge.suspended()) return current.bridge;
   if (current?.bridge.native() === native && native.onmessage === current.handler)
     return current.bridge;
@@ -59,12 +65,14 @@ export function connectPageBridge(
     return current.bridge;
   }
   current?.bridge.dispose();
-  const bridge = create(native, options.setTimeout ?? ((fn, ms) => setTimeout(fn, ms)));
+  const bridge = create(native, options.setTimeout);
   current = { bridge, handler: native.onmessage };
   return bridge;
 }
 
-function create(initial: NativeBridge, timer: (fn: () => void, ms: number) => unknown) {
+function create(initial: NativeBridge, initialTimer?: (fn: () => void, ms: number) => unknown) {
+  let timerImpl = initialTimer ?? ((fn: () => void, ms: number) => setTimeout(fn, ms));
+  const timer = (fn: () => void, ms: number) => timerImpl(fn, ms);
   /** Until the app answers `ready`, everything but `hello` speaks v1. */
   let native = initial;
   let version: 1 | 2 = 1;
@@ -91,7 +99,7 @@ function create(initial: NativeBridge, timer: (fn: () => void, ms: number) => un
     send,
     pageShellHooks({
       setTimeout: timer,
-      crashReports: (reports) => each((r) => r.shell?.crashReports?.(reports)),
+      crashReports: (reports) => readers.at(-1)?.shell?.crashReports?.(reports),
       deviceMode: (event) => each((r) => r.shell?.deviceMode?.(event)),
       featuresChanged: () => each((r) => r.shell?.featuresChanged?.()),
     }),
@@ -230,6 +238,9 @@ function create(initial: NativeBridge, timer: (fn: () => void, ms: number) => un
     /** The negotiated wire version. */
     version: () => version,
     /** Sends a new hello, so a changed hello feature reaches the app. */
+    setTimer(next: (fn: () => void, ms: number) => unknown) {
+      timerImpl = next;
+    },
     rehello: () => (first ? firstHello() : hello()),
     owner: (reader: PageBridgeReader) => live && readers.at(-1) === reader,
     attached: () => readers.length,

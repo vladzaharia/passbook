@@ -54,8 +54,12 @@ export function connectNativeReader(
   let appSettles = false;
   let tagFormats = false;
   let tagPending: string | null = null;
-  /** The last `start` or `stop` this reader asked for; sent while it owns the bridge. */
-  let run: Record<string, unknown> = { op: 'stop' };
+  /** Whether the page last asked this reader to `start`; the message is built when sent, from the current nfcOff and formats. */
+  let wantStart = false;
+  const runMessage = () => ({
+    op: wantStart && !(tagFormats && version() >= 2 && nfcOff()) ? 'start' : 'stop',
+    ...formats(),
+  });
   const send = page.send;
   const haptic = (pattern: number[]) => send({ op: 'haptic', pattern });
   const shell = page.shell;
@@ -96,17 +100,27 @@ export function connectNativeReader(
     if (tagPending) send({ op: 'tagCancel', id: tagPending });
     tagPending = null;
   };
-  const toApp = (message: Record<string, unknown>) => {
-    run = message;
-    if (page.owner(reader)) send(message);
+  const toApp = (start: boolean) => {
+    wantStart = start;
+    if (page.owner(reader)) send(runMessage());
   };
+  /**
+   * Scan-input ops (start, stop, tagRead, readNfc) go only while this reader owns the bridge. Shared with
+   * the page shell and the customer display, so left ungated: customerStatus and customerBranding (the
+   * display outlives the scanning reader), result and dropped (answers to reads this reader already took),
+   * haptic (feedback for those answers) and brightness (the page shell's, not a reader's).
+   */
   const reader: PageBridgeReader = {
     ...(readers
       ? {
           features: () => ((options.advertiseReaders?.() ?? true) ? [NFC_READERS_FEATURE] : []),
-          hello: () => readers.reset(),
         }
       : {}),
+    /** The app restarts its native id counter on hello, so an old id must not settle a new scan. */
+    hello() {
+      settle.clear();
+      readers?.reset();
+    },
     shell: options.shell,
     state(message, newSession) {
       const v2 = version() >= 2;
@@ -139,7 +153,7 @@ export function connectNativeReader(
             : tagPending !== null || settle.unanswered().length > 0;
         if (tagId ? message.id !== tagPending : !mine) return false;
         // A `cancelled` naming the one-shot tag read ends that read only; a barcode check in flight stays.
-        if (!(message.event === 'cancelled' && tagPending && message.id === tagPending)) cancel();
+        if (!tagId) cancel();
         if (tagPending) {
           tagPending = null;
           options.tagEnded?.(message.event);
@@ -183,7 +197,7 @@ export function connectNativeReader(
       endTag();
       options.tagEnded?.('cancelled');
     },
-    resume: () => send(run),
+    resume: () => send(runMessage()),
     end(owner) {
       endTag();
       cancel();
@@ -229,8 +243,7 @@ export function connectNativeReader(
     /** A buzz at the negotiated version. */
     haptic,
     /** An NFC the person turned off sends `stop` with the same formats, so a page `start` never restarts it. */
-    start: () =>
-      toApp({ op: tagFormats && version() >= 2 && nfcOff() ? 'stop' : 'start', ...formats() }),
+    start: () => toApp(true),
     /** The verdict for a tracked read: `result` once, then `revise` when it changes. */
     result: settle.answer,
     /** End a tracked read that got no verdict. */
@@ -239,12 +252,14 @@ export function connectNativeReader(
     unanswered: settle.unanswered,
     customerStatus: customer.status,
     customerBranding: customer.branding,
-    readNfc: () => send({ op: 'nfcRead' }),
+    readNfc: () => {
+      if (page.owner(reader)) send({ op: 'nfcRead' });
+    },
     stop: () => {
       cancel();
       readers?.stop();
       tagPending = null;
-      toApp({ op: 'stop', ...formats() });
+      toApp(false);
       customer.reset();
     },
     /** Detaches this reader; the page bridge, its shell and other readers stay. */
