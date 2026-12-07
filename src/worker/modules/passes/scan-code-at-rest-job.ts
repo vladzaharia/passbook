@@ -38,7 +38,12 @@ const MAX_MS = 20_000;
 /** A pass the conversion could not move: it stays as it is, is counted as skipped, and the rest go on. */
 function logFailed(ctx: ServiceContext, orgId: string | null, passId: string, error: unknown) {
   ctx.log.error('passes.scan_code_at_rest_failed', {
-    code: error instanceof AppError ? error.code : 'SCAN_CODE_AT_REST_FAILED',
+    code:
+      typeof error === 'string'
+        ? error
+        : error instanceof AppError
+          ? error.code
+          : 'SCAN_CODE_AT_REST_FAILED',
     orgId,
     passId,
   });
@@ -68,7 +73,7 @@ function redactedText(
   }
 }
 
-/** The rewrite of one pass, or null when its stored JSON cannot be rewritten (it stays as it is and is counted). */
+/** The rewrite of one pass, or null when its code or stored JSON cannot be rewritten (it stays as it is, is logged by id and counted). */
 async function planOf(ctx: ServiceContext, id: string): Promise<ConversionPlan | null> {
   const db = ctx.env.DB;
   const row = await readLegacyPass(db, id);
@@ -77,6 +82,7 @@ async function planOf(ctx: ServiceContext, id: string): Promise<ConversionPlan |
   try {
     code = canonicalScanCode(row.code);
   } catch {
+    logFailed(ctx, row.orgId, id, 'SCAN_CODE_AT_REST_UNREADABLE');
     return null;
   }
   const refs = new Set(await rotatedRefs(db, id));
@@ -95,13 +101,19 @@ async function planOf(ctx: ServiceContext, id: string): Promise<ConversionPlan |
   const rewrites: { version: number; json: string }[] = [];
   for (const v of versions) {
     const json = redactedText(v.json, code, (m) => rotated.has(m));
-    if (json === null) return null;
+    if (json === null) {
+      logFailed(ctx, row.orgId, id, 'SCAN_CODE_AT_REST_UNREADABLE');
+      return null;
+    }
     if (json !== v.json) rewrites.push({ version: v.version, json });
   }
   let pending: string | null = null;
   if (row.pendingPassJson !== null) {
     pending = redactedText(row.pendingPassJson, code, () => false);
-    if (pending === null) return null;
+    if (pending === null) {
+      logFailed(ctx, row.orgId, id, 'SCAN_CODE_AT_REST_UNREADABLE');
+      return null;
+    }
   }
   return {
     passId: id,
@@ -139,7 +151,7 @@ async function commitChunk(
       await commitConversions(db, [prepareConversion(ctx, db, plan)]);
       converted++;
     } catch (error) {
-      logFailed(ctx, null, id, error);
+      logFailed(ctx, plan.orgId, id, error);
     }
   }
   return converted;
