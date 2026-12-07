@@ -43,6 +43,7 @@ import { metricsPlatformRoutes } from './modules/metrics/routes-platform.ts';
 import { nfcRoutes } from './modules/nfc/routes.ts';
 import { operationsRoutes } from './modules/operations/routes.ts';
 import { orgExportDownloadRoutes, orgLifecycleRoutes } from './modules/org-lifecycle/routes.ts';
+import { orgScimTokenRoutes } from './modules/org-scim/routes-token.ts';
 import { brandRoutes } from './modules/orgs/brand-routes.ts';
 import { passSetupRoutes } from './modules/orgs/pass-setup-routes.ts';
 import { passSetupWriteRoutes } from './modules/orgs/pass-setup-write-routes.ts';
@@ -133,6 +134,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/orgs', passSetupRoutes],
     ['/api/v1/orgs', passSetupWriteRoutes],
     ['/api/v1/orgs', brandsRoutes],
+    ['/api/v1/orgs', orgScimTokenRoutes],
     ['/api/v1/orgs', orgsRoutes],
     ['/api/v1/brand', brandRoutes],
     ['/api/v1/orgs', walletCredentialRoutes],

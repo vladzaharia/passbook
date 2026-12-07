@@ -23,6 +23,7 @@ import {
 import { sha256Hex } from '../../platform/ids.ts';
 import { ADMINISTERING_ROLES } from '../../platform/org-role-grants.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { revokeOrgSsoSessions } from '../auth/sessions.ts';
 import { createEmailBindingMailer } from '../delivery/mailer.ts';
 import { assertNotPreviewOnly } from '../developer/fence.ts';
 import { resolveInvite } from '../idp/invitations/resolve.ts';
@@ -257,10 +258,8 @@ export async function revokeOrgMembership(
 ): Promise<void> {
   const actor = await orgActorOf(ctx, auth, orgId, 'members:manage');
   await assertNotPersonal(ctx, orgId);
-  if (actor.keyId !== null) {
-    const current = await repo.activeMembershipById(ctx.env.DB, orgId, membershipId);
-    if (current) keyRoleGuard(actor, storedRoles(current.roles));
-  }
+  const current = await repo.activeMembershipById(ctx.env.DB, orgId, membershipId);
+  if (actor.keyId !== null && current) keyRoleGuard(actor, storedRoles(current.roles));
   let revoked: boolean;
   try {
     revoked = await revokeActiveMembership(
@@ -279,4 +278,5 @@ export async function revokeOrgMembership(
     throw error;
   }
   if (!revoked) throw changed();
+  if (current) await revokeOrgSsoSessions(ctx, current.user_id, orgId);
 }

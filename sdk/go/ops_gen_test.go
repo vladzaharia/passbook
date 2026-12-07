@@ -1714,6 +1714,20 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"orgs.scimToken.create", "POST", "/api/v1/orgs/id1/scim-token", false,
+		"", `{"token":"x","baseUrl":"x","createdAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Orgs.ScimToken.Create(ctx, "id1")
+		},
+	},
+	{
+		"orgs.scimToken.revoke", "DELETE", "/api/v1/orgs/id1/scim-token", false,
+		"", `{"revoked":false}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Orgs.ScimToken.Revoke(ctx, "id1")
+		},
+	},
+	{
 		"platform.orgs.setStatus", "POST", "/api/v1/orgs/id1/status", false,
 		`{"status":"active"}`, `{"id":"x","slug":"x","name":"x","status":"active","createdAt":0,"counts":{"passes":0,"templates":0,"connections":0,"apiKeys":0},"countsCapped":false}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {

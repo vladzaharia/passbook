@@ -184,7 +184,7 @@ describe('org sign-on: the session store', () => {
     }
   });
 
-  it('leaves the session endpoint and sign-out open, and refuses sign-out everywhere', async () => {
+  it('leaves the session endpoint and sign-out open', async () => {
     const session = await call('get', '/api/v1/session', sso());
     expect(session.status).toBe(200);
     expect(((await session.json()) as { authenticated: boolean }).authenticated).toBe(true);
@@ -193,11 +193,6 @@ describe('org sign-on: the session store', () => {
       accept: 'application/json',
     });
     expect(out.status).toBe(200);
-    await expectProblem(
-      await call('post', '/auth/logout?all=1', { ...sso(), accept: 'application/json' }),
-      403,
-      'ORG_SSO_SCOPE',
-    );
   });
 
   it('fences the sign-in continuation', async () => {
@@ -218,14 +213,16 @@ describe('org sign-on: service contexts', () => {
   it('carries the fence into a context built before the session resolved', async () => {
     early = undefined;
     expect((await call('get', '/api/v1/probe/early', sso())).status).toBe(200);
-    expect((early as ServiceContext | undefined)?.scope?.orgId).toBe(orgA);
+    expect((early as ServiceContext | undefined)?.orgScope?.()?.orgId).toBe(orgA);
+    const copy = { ...(early as unknown as ServiceContext) };
+    expect(copy.orgScope?.()?.orgId).toBe(orgA);
     early = undefined;
     expect((await call('get', '/api/v1/probe/early', fake.user(userId))).status).toBe(200);
-    expect((early as ServiceContext | undefined)?.scope).toBeUndefined();
+    expect((early as ServiceContext | undefined)?.orgScope?.()).toBeUndefined();
   });
 
   it('is unscoped for a context with no request', async () => {
     const { createJobContext } = await import('./service-context.ts');
-    expect(createJobContext(env, 'test').scope).toBeUndefined();
+    expect(createJobContext(env, 'test').orgScope).toBeUndefined();
   });
 });

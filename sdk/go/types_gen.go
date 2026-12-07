@@ -8581,6 +8581,20 @@ type OrgsRolesListResponseLevelsItem struct {
 
 type OrgsRolesListResult = OrgsRolesListResponse
 
+type OrgsScimTokenCreateResponse struct {
+	Token     string `json:"token"`
+	BaseURL   string `json:"baseUrl"`
+	CreatedAt int64  `json:"createdAt"`
+}
+
+type OrgsScimTokenCreateResult = OrgsScimTokenCreateResponse
+
+type OrgsScimTokenRevokeResponse struct {
+	Revoked bool `json:"revoked"`
+}
+
+type OrgsScimTokenRevokeResult = OrgsScimTokenRevokeResponse
+
 type OrgsStageBrandAssetBody = OrgsStageBrandAssetParams
 
 type OrgsStageBrandAssetParams struct {

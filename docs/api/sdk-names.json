@@ -1539,6 +1539,10 @@
     "sdk": false,
     "reason": "Invitee flow; needs the invited person's own session."
   },
+  "orgs.deleteOrgScimToken": {
+    "resource": "orgs.scimToken",
+    "method": "revoke"
+  },
   "orgs.deleteOrgsById": {
     "resource": "platform.orgs",
     "method": "delete"
@@ -1582,6 +1586,10 @@
   "orgs.patchOrgsById": {
     "resource": "orgs",
     "method": "update"
+  },
+  "orgs.postOrgScimToken": {
+    "resource": "orgs.scimToken",
+    "method": "create"
   },
   "orgs.postOrgs": {
     "resource": "platform.orgs",

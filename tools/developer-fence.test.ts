@@ -45,6 +45,11 @@ const EXEMPT: Record<string, Exempt> = {
     reason:
       'mails platform admins about a held platform catalog publish, never an org or a holder: a developer org has no such mail to send',
   },
+  'src/worker/modules/org-scim/token-notice.ts': {
+    reason:
+      'mails an org its own admins that the team sync token changed; only a mint or revoke that passed the fence queues it',
+    via: 'src/worker/modules/org-scim/token-service.ts',
+  },
   'src/worker/modules/access-requests/service.ts': {
     reason:
       'mails the person who asked for access when a platform admin declines the request; an access request belongs to no org, so a developer org has no such mail to send',
