@@ -2,9 +2,9 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import '../../lib/test-utils.tsx';
+import { noop, renderSheet } from './kit-test-utils.tsx';
 import { CUSTOMER_VIEW } from './samples.ts';
 import { SCANNER_VIEW } from './samples-scan.ts';
-import { noop, renderSheet } from './kit-test-utils.tsx';
 import { SecurityCard } from './security-card.tsx';
 import type { SettingsView } from './types.ts';
 

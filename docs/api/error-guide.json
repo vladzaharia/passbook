@@ -1823,6 +1823,18 @@
     "fix": "Sign in as Desk staff or a manager with the staff PIN.",
     "retryable": false
   },
+  "NOTE_TARGET": {
+    "title": "Note has no pass",
+    "when": "A queued note's code did not identify a pass when it synced.",
+    "fix": "Look up the pass and add the note to it.",
+    "retryable": false
+  },
+  "NOTE_HOLDER_CHANGED": {
+    "title": "Pass changed hands",
+    "when": "The pass moved to another holder after the queued note was written, so the note was dropped.",
+    "fix": "Check the new holder, then add the note again if it still applies.",
+    "retryable": false
+  },
   "NOT_A_CAPTURE_ENDPOINT": {
     "title": "Not a capture endpoint",
     "when": "You read captures of an endpoint that sends to a URL.",
@@ -3627,6 +3639,12 @@
     "title": "Template is blueprint",
     "when": "Passes come from templates.",
     "fix": "Use this blueprint to make one first.",
+    "retryable": false
+  },
+  "TEMPLATE_LIVE": {
+    "title": "Template is in Live",
+    "when": "The template has a Live release or Live passes, so it cannot be deleted.",
+    "fix": "Archive the template instead.",
     "retryable": false
   },
   "TEMPLATE_MODE_MISMATCH": {

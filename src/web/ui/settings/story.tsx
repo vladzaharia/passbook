@@ -4,6 +4,8 @@ import { Label } from '../label.tsx';
 import { SwitchRow } from '../switch-row.tsx';
 import { ArrangementGallery } from './arrangement-gallery.tsx';
 import { ModulesEditor } from './editors.tsx';
+import { PresetGallery } from './preset-gallery.tsx';
+import { PreviewFrame } from './preview-frame.tsx';
 import {
   ARRANGEMENTS,
   CUSTOMER_VIEW,
@@ -11,8 +13,6 @@ import {
   PRESET_OUTCOMES,
   presetCards,
 } from './samples.ts';
-import { PresetGallery } from './preset-gallery.tsx';
-import { PreviewFrame } from './preview-frame.tsx';
 import { SecurityCard } from './security-card.tsx';
 import { SettingsSheet } from './settings-sheet.tsx';
 import { DemoSelect, KIOSK_LOOKS } from './story-controls.tsx';

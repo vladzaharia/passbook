@@ -7,7 +7,7 @@
       "operationId": "rehearsal.getPractice",
       "op": "GET /api/v1/practice",
       "change": "200.startedAt: field added",
-      "note": ""
+      "note": "The practice list returns when the asked lesson was started, or null."
     },
     {
       "key": "GET /api/v1/scan-staff/{id}/training 200.progress[].chapter|0: enum value \"livecode\" added",
@@ -15,7 +15,7 @@
       "operationId": "scan-staff.getScanStaffByIdTraining",
       "op": "GET /api/v1/scan-staff/{id}/training",
       "change": "200.progress[].chapter|0: enum value \"livecode\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee chapters."
     },
     {
       "key": "GET /api/v1/scan-staff/{id}/training 200.progress[].chapter|0: enum value \"marquee\" added",
@@ -23,7 +23,7 @@
       "operationId": "scan-staff.getScanStaffByIdTraining",
       "op": "GET /api/v1/scan-staff/{id}/training",
       "change": "200.progress[].chapter|0: enum value \"marquee\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee chapters."
     },
     {
       "key": "GET /api/v1/scan-staff/{id}/training 200.progress[].currentStep|0: enum value \"approval.badge\" added",
@@ -31,7 +31,7 @@
       "operationId": "scan-staff.getScanStaffByIdTraining",
       "op": "GET /api/v1/scan-staff/{id}/training",
       "change": "200.progress[].currentStep|0: enum value \"approval.badge\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "GET /api/v1/scan-staff/{id}/training 200.progress[].currentStep|0: enum value \"approval.remote\" added",
@@ -39,7 +39,7 @@
       "operationId": "scan-staff.getScanStaffByIdTraining",
       "op": "GET /api/v1/scan-staff/{id}/training",
       "change": "200.progress[].currentStep|0: enum value \"approval.remote\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "GET /api/v1/scan-staff/{id}/training 200.progress[].currentStep|0: enum value \"scanner.m_livecode\" added",
@@ -47,7 +47,7 @@
       "operationId": "scan-staff.getScanStaffByIdTraining",
       "op": "GET /api/v1/scan-staff/{id}/training",
       "change": "200.progress[].currentStep|0: enum value \"scanner.m_livecode\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "GET /api/v1/scan-staff/{id}/training 200.progress[].currentStep|0: enum value \"scanner.m_marquee\" added",
@@ -55,7 +55,7 @@
       "operationId": "scan-staff.getScanStaffByIdTraining",
       "op": "GET /api/v1/scan-staff/{id}/training",
       "change": "200.progress[].currentStep|0: enum value \"scanner.m_marquee\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "GET /api/v1/scan-staff/{id}/training 200.progress[].stepsDone[]|0: enum value \"approval.badge\" added",
@@ -63,7 +63,7 @@
       "operationId": "scan-staff.getScanStaffByIdTraining",
       "op": "GET /api/v1/scan-staff/{id}/training",
       "change": "200.progress[].stepsDone[]|0: enum value \"approval.badge\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "GET /api/v1/scan-staff/{id}/training 200.progress[].stepsDone[]|0: enum value \"approval.remote\" added",
@@ -71,7 +71,7 @@
       "operationId": "scan-staff.getScanStaffByIdTraining",
       "op": "GET /api/v1/scan-staff/{id}/training",
       "change": "200.progress[].stepsDone[]|0: enum value \"approval.remote\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "GET /api/v1/scan-staff/{id}/training 200.progress[].stepsDone[]|0: enum value \"scanner.m_livecode\" added",
@@ -79,7 +79,7 @@
       "operationId": "scan-staff.getScanStaffByIdTraining",
       "op": "GET /api/v1/scan-staff/{id}/training",
       "change": "200.progress[].stepsDone[]|0: enum value \"scanner.m_livecode\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "GET /api/v1/scan-staff/{id}/training 200.progress[].stepsDone[]|0: enum value \"scanner.m_marquee\" added",
@@ -87,7 +87,7 @@
       "operationId": "scan-staff.getScanStaffByIdTraining",
       "op": "GET /api/v1/scan-staff/{id}/training",
       "change": "200.progress[].stepsDone[]|0: enum value \"scanner.m_marquee\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "GET /api/v1/scan/practice/progress 200.items[].chapter|0: enum value \"livecode\" added",
@@ -95,7 +95,7 @@
       "operationId": "scan.getScanPracticeProgress",
       "op": "GET /api/v1/scan/practice/progress",
       "change": "200.items[].chapter|0: enum value \"livecode\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee chapters."
     },
     {
       "key": "GET /api/v1/scan/practice/progress 200.items[].chapter|0: enum value \"marquee\" added",
@@ -103,7 +103,7 @@
       "operationId": "scan.getScanPracticeProgress",
       "op": "GET /api/v1/scan/practice/progress",
       "change": "200.items[].chapter|0: enum value \"marquee\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee chapters."
     },
     {
       "key": "GET /api/v1/scan/practice/progress 200.items[].currentStep|0: enum value \"approval.badge\" added",
@@ -111,7 +111,7 @@
       "operationId": "scan.getScanPracticeProgress",
       "op": "GET /api/v1/scan/practice/progress",
       "change": "200.items[].currentStep|0: enum value \"approval.badge\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "GET /api/v1/scan/practice/progress 200.items[].currentStep|0: enum value \"approval.remote\" added",
@@ -119,7 +119,7 @@
       "operationId": "scan.getScanPracticeProgress",
       "op": "GET /api/v1/scan/practice/progress",
       "change": "200.items[].currentStep|0: enum value \"approval.remote\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "GET /api/v1/scan/practice/progress 200.items[].currentStep|0: enum value \"scanner.m_livecode\" added",
@@ -127,7 +127,7 @@
       "operationId": "scan.getScanPracticeProgress",
       "op": "GET /api/v1/scan/practice/progress",
       "change": "200.items[].currentStep|0: enum value \"scanner.m_livecode\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "GET /api/v1/scan/practice/progress 200.items[].currentStep|0: enum value \"scanner.m_marquee\" added",
@@ -135,7 +135,7 @@
       "operationId": "scan.getScanPracticeProgress",
       "op": "GET /api/v1/scan/practice/progress",
       "change": "200.items[].currentStep|0: enum value \"scanner.m_marquee\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "GET /api/v1/scan/practice/progress 200.items[].stepsDone[]|0: enum value \"approval.badge\" added",
@@ -143,7 +143,7 @@
       "operationId": "scan.getScanPracticeProgress",
       "op": "GET /api/v1/scan/practice/progress",
       "change": "200.items[].stepsDone[]|0: enum value \"approval.badge\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "GET /api/v1/scan/practice/progress 200.items[].stepsDone[]|0: enum value \"approval.remote\" added",
@@ -151,7 +151,7 @@
       "operationId": "scan.getScanPracticeProgress",
       "op": "GET /api/v1/scan/practice/progress",
       "change": "200.items[].stepsDone[]|0: enum value \"approval.remote\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "GET /api/v1/scan/practice/progress 200.items[].stepsDone[]|0: enum value \"scanner.m_livecode\" added",
@@ -159,7 +159,7 @@
       "operationId": "scan.getScanPracticeProgress",
       "op": "GET /api/v1/scan/practice/progress",
       "change": "200.items[].stepsDone[]|0: enum value \"scanner.m_livecode\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "GET /api/v1/scan/practice/progress 200.items[].stepsDone[]|0: enum value \"scanner.m_marquee\" added",
@@ -167,7 +167,7 @@
       "operationId": "scan.getScanPracticeProgress",
       "op": "GET /api/v1/scan/practice/progress",
       "change": "200.items[].stepsDone[]|0: enum value \"scanner.m_marquee\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "POST /api/v1/scan-practice/kits/{sessionId}/staff/{staffId}/reset body.chapter: enum value \"livecode\" added",
@@ -175,7 +175,7 @@
       "operationId": "scanners.postScanPracticeKitsBySessionIdStaffByStaffIdReset",
       "op": "POST /api/v1/scan-practice/kits/{sessionId}/staff/{staffId}/reset",
       "change": "body.chapter: enum value \"livecode\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee chapters."
     },
     {
       "key": "POST /api/v1/scan-practice/kits/{sessionId}/staff/{staffId}/reset body.chapter: enum value \"marquee\" added",
@@ -183,7 +183,7 @@
       "operationId": "scanners.postScanPracticeKitsBySessionIdStaffByStaffIdReset",
       "op": "POST /api/v1/scan-practice/kits/{sessionId}/staff/{staffId}/reset",
       "change": "body.chapter: enum value \"marquee\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee chapters."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/reset-practice 200.progress[].chapter|0: enum value \"livecode\" added",
@@ -191,7 +191,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingResetPractice",
       "op": "POST /api/v1/scan-staff/{id}/training/reset-practice",
       "change": "200.progress[].chapter|0: enum value \"livecode\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee chapters."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/reset-practice 200.progress[].chapter|0: enum value \"marquee\" added",
@@ -199,7 +199,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingResetPractice",
       "op": "POST /api/v1/scan-staff/{id}/training/reset-practice",
       "change": "200.progress[].chapter|0: enum value \"marquee\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee chapters."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/reset-practice 200.progress[].currentStep|0: enum value \"approval.badge\" added",
@@ -207,7 +207,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingResetPractice",
       "op": "POST /api/v1/scan-staff/{id}/training/reset-practice",
       "change": "200.progress[].currentStep|0: enum value \"approval.badge\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/reset-practice 200.progress[].currentStep|0: enum value \"approval.remote\" added",
@@ -215,7 +215,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingResetPractice",
       "op": "POST /api/v1/scan-staff/{id}/training/reset-practice",
       "change": "200.progress[].currentStep|0: enum value \"approval.remote\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/reset-practice 200.progress[].currentStep|0: enum value \"scanner.m_livecode\" added",
@@ -223,7 +223,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingResetPractice",
       "op": "POST /api/v1/scan-staff/{id}/training/reset-practice",
       "change": "200.progress[].currentStep|0: enum value \"scanner.m_livecode\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/reset-practice 200.progress[].currentStep|0: enum value \"scanner.m_marquee\" added",
@@ -231,7 +231,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingResetPractice",
       "op": "POST /api/v1/scan-staff/{id}/training/reset-practice",
       "change": "200.progress[].currentStep|0: enum value \"scanner.m_marquee\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/reset-practice 200.progress[].stepsDone[]|0: enum value \"approval.badge\" added",
@@ -239,7 +239,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingResetPractice",
       "op": "POST /api/v1/scan-staff/{id}/training/reset-practice",
       "change": "200.progress[].stepsDone[]|0: enum value \"approval.badge\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/reset-practice 200.progress[].stepsDone[]|0: enum value \"approval.remote\" added",
@@ -247,7 +247,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingResetPractice",
       "op": "POST /api/v1/scan-staff/{id}/training/reset-practice",
       "change": "200.progress[].stepsDone[]|0: enum value \"approval.remote\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/reset-practice 200.progress[].stepsDone[]|0: enum value \"scanner.m_livecode\" added",
@@ -255,7 +255,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingResetPractice",
       "op": "POST /api/v1/scan-staff/{id}/training/reset-practice",
       "change": "200.progress[].stepsDone[]|0: enum value \"scanner.m_livecode\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/reset-practice 200.progress[].stepsDone[]|0: enum value \"scanner.m_marquee\" added",
@@ -263,7 +263,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingResetPractice",
       "op": "POST /api/v1/scan-staff/{id}/training/reset-practice",
       "change": "200.progress[].stepsDone[]|0: enum value \"scanner.m_marquee\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/sign-off 200.progress[].chapter|0: enum value \"livecode\" added",
@@ -271,7 +271,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingSignOff",
       "op": "POST /api/v1/scan-staff/{id}/training/sign-off",
       "change": "200.progress[].chapter|0: enum value \"livecode\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee chapters."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/sign-off 200.progress[].chapter|0: enum value \"marquee\" added",
@@ -279,7 +279,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingSignOff",
       "op": "POST /api/v1/scan-staff/{id}/training/sign-off",
       "change": "200.progress[].chapter|0: enum value \"marquee\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee chapters."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/sign-off 200.progress[].currentStep|0: enum value \"approval.badge\" added",
@@ -287,7 +287,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingSignOff",
       "op": "POST /api/v1/scan-staff/{id}/training/sign-off",
       "change": "200.progress[].currentStep|0: enum value \"approval.badge\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/sign-off 200.progress[].currentStep|0: enum value \"approval.remote\" added",
@@ -295,7 +295,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingSignOff",
       "op": "POST /api/v1/scan-staff/{id}/training/sign-off",
       "change": "200.progress[].currentStep|0: enum value \"approval.remote\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/sign-off 200.progress[].currentStep|0: enum value \"scanner.m_livecode\" added",
@@ -303,7 +303,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingSignOff",
       "op": "POST /api/v1/scan-staff/{id}/training/sign-off",
       "change": "200.progress[].currentStep|0: enum value \"scanner.m_livecode\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/sign-off 200.progress[].currentStep|0: enum value \"scanner.m_marquee\" added",
@@ -311,7 +311,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingSignOff",
       "op": "POST /api/v1/scan-staff/{id}/training/sign-off",
       "change": "200.progress[].currentStep|0: enum value \"scanner.m_marquee\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/sign-off 200.progress[].stepsDone[]|0: enum value \"approval.badge\" added",
@@ -319,7 +319,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingSignOff",
       "op": "POST /api/v1/scan-staff/{id}/training/sign-off",
       "change": "200.progress[].stepsDone[]|0: enum value \"approval.badge\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/sign-off 200.progress[].stepsDone[]|0: enum value \"approval.remote\" added",
@@ -327,7 +327,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingSignOff",
       "op": "POST /api/v1/scan-staff/{id}/training/sign-off",
       "change": "200.progress[].stepsDone[]|0: enum value \"approval.remote\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/sign-off 200.progress[].stepsDone[]|0: enum value \"scanner.m_livecode\" added",
@@ -335,7 +335,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingSignOff",
       "op": "POST /api/v1/scan-staff/{id}/training/sign-off",
       "change": "200.progress[].stepsDone[]|0: enum value \"scanner.m_livecode\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/sign-off 200.progress[].stepsDone[]|0: enum value \"scanner.m_marquee\" added",
@@ -343,7 +343,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingSignOff",
       "op": "POST /api/v1/scan-staff/{id}/training/sign-off",
       "change": "200.progress[].stepsDone[]|0: enum value \"scanner.m_marquee\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/undo-sign-off 200.progress[].chapter|0: enum value \"livecode\" added",
@@ -351,7 +351,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingUndoSignOff",
       "op": "POST /api/v1/scan-staff/{id}/training/undo-sign-off",
       "change": "200.progress[].chapter|0: enum value \"livecode\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee chapters."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/undo-sign-off 200.progress[].chapter|0: enum value \"marquee\" added",
@@ -359,7 +359,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingUndoSignOff",
       "op": "POST /api/v1/scan-staff/{id}/training/undo-sign-off",
       "change": "200.progress[].chapter|0: enum value \"marquee\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee chapters."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/undo-sign-off 200.progress[].currentStep|0: enum value \"approval.badge\" added",
@@ -367,7 +367,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingUndoSignOff",
       "op": "POST /api/v1/scan-staff/{id}/training/undo-sign-off",
       "change": "200.progress[].currentStep|0: enum value \"approval.badge\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/undo-sign-off 200.progress[].currentStep|0: enum value \"approval.remote\" added",
@@ -375,7 +375,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingUndoSignOff",
       "op": "POST /api/v1/scan-staff/{id}/training/undo-sign-off",
       "change": "200.progress[].currentStep|0: enum value \"approval.remote\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/undo-sign-off 200.progress[].currentStep|0: enum value \"scanner.m_livecode\" added",
@@ -383,7 +383,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingUndoSignOff",
       "op": "POST /api/v1/scan-staff/{id}/training/undo-sign-off",
       "change": "200.progress[].currentStep|0: enum value \"scanner.m_livecode\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/undo-sign-off 200.progress[].currentStep|0: enum value \"scanner.m_marquee\" added",
@@ -391,7 +391,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingUndoSignOff",
       "op": "POST /api/v1/scan-staff/{id}/training/undo-sign-off",
       "change": "200.progress[].currentStep|0: enum value \"scanner.m_marquee\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/undo-sign-off 200.progress[].stepsDone[]|0: enum value \"approval.badge\" added",
@@ -399,7 +399,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingUndoSignOff",
       "op": "POST /api/v1/scan-staff/{id}/training/undo-sign-off",
       "change": "200.progress[].stepsDone[]|0: enum value \"approval.badge\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/undo-sign-off 200.progress[].stepsDone[]|0: enum value \"approval.remote\" added",
@@ -407,7 +407,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingUndoSignOff",
       "op": "POST /api/v1/scan-staff/{id}/training/undo-sign-off",
       "change": "200.progress[].stepsDone[]|0: enum value \"approval.remote\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/undo-sign-off 200.progress[].stepsDone[]|0: enum value \"scanner.m_livecode\" added",
@@ -415,7 +415,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingUndoSignOff",
       "op": "POST /api/v1/scan-staff/{id}/training/undo-sign-off",
       "change": "200.progress[].stepsDone[]|0: enum value \"scanner.m_livecode\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/undo-sign-off 200.progress[].stepsDone[]|0: enum value \"scanner.m_marquee\" added",
@@ -423,7 +423,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingUndoSignOff",
       "op": "POST /api/v1/scan-staff/{id}/training/undo-sign-off",
       "change": "200.progress[].stepsDone[]|0: enum value \"scanner.m_marquee\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "POST /api/v1/scan/practice-kit/reset body.chapter: enum value \"livecode\" added",
@@ -431,7 +431,7 @@
       "operationId": "scan.postScanPracticeKitReset",
       "op": "POST /api/v1/scan/practice-kit/reset",
       "change": "body.chapter: enum value \"livecode\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee chapters."
     },
     {
       "key": "POST /api/v1/scan/practice-kit/reset body.chapter: enum value \"marquee\" added",
@@ -439,7 +439,7 @@
       "operationId": "scan.postScanPracticeKitReset",
       "op": "POST /api/v1/scan/practice-kit/reset",
       "change": "body.chapter: enum value \"marquee\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee chapters."
     },
     {
       "key": "POST /api/v1/scan/practice/progress 200.chapter|0: enum value \"livecode\" added",
@@ -447,7 +447,7 @@
       "operationId": "scan.postScanPracticeProgress",
       "op": "POST /api/v1/scan/practice/progress",
       "change": "200.chapter|0: enum value \"livecode\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee chapters."
     },
     {
       "key": "POST /api/v1/scan/practice/progress 200.chapter|0: enum value \"marquee\" added",
@@ -455,7 +455,7 @@
       "operationId": "scan.postScanPracticeProgress",
       "op": "POST /api/v1/scan/practice/progress",
       "change": "200.chapter|0: enum value \"marquee\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee chapters."
     },
     {
       "key": "POST /api/v1/scan/practice/progress 200.currentStep|0: enum value \"approval.badge\" added",
@@ -463,7 +463,7 @@
       "operationId": "scan.postScanPracticeProgress",
       "op": "POST /api/v1/scan/practice/progress",
       "change": "200.currentStep|0: enum value \"approval.badge\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "POST /api/v1/scan/practice/progress 200.currentStep|0: enum value \"approval.remote\" added",
@@ -471,7 +471,7 @@
       "operationId": "scan.postScanPracticeProgress",
       "op": "POST /api/v1/scan/practice/progress",
       "change": "200.currentStep|0: enum value \"approval.remote\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "POST /api/v1/scan/practice/progress 200.currentStep|0: enum value \"scanner.m_livecode\" added",
@@ -479,7 +479,7 @@
       "operationId": "scan.postScanPracticeProgress",
       "op": "POST /api/v1/scan/practice/progress",
       "change": "200.currentStep|0: enum value \"scanner.m_livecode\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "POST /api/v1/scan/practice/progress 200.currentStep|0: enum value \"scanner.m_marquee\" added",
@@ -487,7 +487,7 @@
       "operationId": "scan.postScanPracticeProgress",
       "op": "POST /api/v1/scan/practice/progress",
       "change": "200.currentStep|0: enum value \"scanner.m_marquee\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "POST /api/v1/scan/practice/progress 200.stepsDone[]|0: enum value \"approval.badge\" added",
@@ -495,7 +495,7 @@
       "operationId": "scan.postScanPracticeProgress",
       "op": "POST /api/v1/scan/practice/progress",
       "change": "200.stepsDone[]|0: enum value \"approval.badge\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "POST /api/v1/scan/practice/progress 200.stepsDone[]|0: enum value \"approval.remote\" added",
@@ -503,7 +503,7 @@
       "operationId": "scan.postScanPracticeProgress",
       "op": "POST /api/v1/scan/practice/progress",
       "change": "200.stepsDone[]|0: enum value \"approval.remote\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "POST /api/v1/scan/practice/progress 200.stepsDone[]|0: enum value \"scanner.m_livecode\" added",
@@ -511,7 +511,7 @@
       "operationId": "scan.postScanPracticeProgress",
       "op": "POST /api/v1/scan/practice/progress",
       "change": "200.stepsDone[]|0: enum value \"scanner.m_livecode\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "POST /api/v1/scan/practice/progress 200.stepsDone[]|0: enum value \"scanner.m_marquee\" added",
@@ -519,7 +519,7 @@
       "operationId": "scan.postScanPracticeProgress",
       "op": "POST /api/v1/scan/practice/progress",
       "change": "200.stepsDone[]|0: enum value \"scanner.m_marquee\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "POST /api/v1/scan/practice/progress body|0.step: enum value \"approval.badge\" added",
@@ -527,7 +527,7 @@
       "operationId": "scan.postScanPracticeProgress",
       "op": "POST /api/v1/scan/practice/progress",
       "change": "body|0.step: enum value \"approval.badge\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "POST /api/v1/scan/practice/progress body|0.step: enum value \"approval.remote\" added",
@@ -535,7 +535,7 @@
       "operationId": "scan.postScanPracticeProgress",
       "op": "POST /api/v1/scan/practice/progress",
       "change": "body|0.step: enum value \"approval.remote\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "POST /api/v1/scan/practice/progress body|0.step: enum value \"scanner.m_livecode\" added",
@@ -543,7 +543,7 @@
       "operationId": "scan.postScanPracticeProgress",
       "op": "POST /api/v1/scan/practice/progress",
       "change": "body|0.step: enum value \"scanner.m_livecode\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "POST /api/v1/scan/practice/progress body|0.step: enum value \"scanner.m_marquee\" added",
@@ -551,7 +551,7 @@
       "operationId": "scan.postScanPracticeProgress",
       "op": "POST /api/v1/scan/practice/progress",
       "change": "body|0.step: enum value \"scanner.m_marquee\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "POST /api/v1/scan/practice/progress body|1.step: enum value \"approval.badge\" added",
@@ -559,7 +559,7 @@
       "operationId": "scan.postScanPracticeProgress",
       "op": "POST /api/v1/scan/practice/progress",
       "change": "body|1.step: enum value \"approval.badge\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "POST /api/v1/scan/practice/progress body|1.step: enum value \"approval.remote\" added",
@@ -567,7 +567,7 @@
       "operationId": "scan.postScanPracticeProgress",
       "op": "POST /api/v1/scan/practice/progress",
       "change": "body|1.step: enum value \"approval.remote\" added",
-      "note": ""
+      "note": "Staff training has a badge approval step and a remote approval step, one per approval mode."
     },
     {
       "key": "POST /api/v1/scan/practice/progress body|1.step: enum value \"scanner.m_livecode\" added",
@@ -575,7 +575,7 @@
       "operationId": "scan.postScanPracticeProgress",
       "op": "POST /api/v1/scan/practice/progress",
       "change": "body|1.step: enum value \"scanner.m_livecode\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "POST /api/v1/scan/practice/progress body|1.step: enum value \"scanner.m_marquee\" added",
@@ -583,7 +583,7 @@
       "operationId": "scan.postScanPracticeProgress",
       "op": "POST /api/v1/scan/practice/progress",
       "change": "body|1.step: enum value \"scanner.m_marquee\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee module steps for scanners."
     },
     {
       "key": "POST /api/v1/scan/practice/progress body|2.chapter: enum value \"livecode\" added",
@@ -591,7 +591,7 @@
       "operationId": "scan.postScanPracticeProgress",
       "op": "POST /api/v1/scan/practice/progress",
       "change": "body|2.chapter: enum value \"livecode\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee chapters."
     },
     {
       "key": "POST /api/v1/scan/practice/progress body|2.chapter: enum value \"marquee\" added",
@@ -599,7 +599,7 @@
       "operationId": "scan.postScanPracticeProgress",
       "op": "POST /api/v1/scan/practice/progress",
       "change": "body|2.chapter: enum value \"marquee\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee chapters."
     },
     {
       "key": "POST /api/v1/scan/practice/progress body|3.chapter: enum value \"livecode\" added",
@@ -607,7 +607,7 @@
       "operationId": "scan.postScanPracticeProgress",
       "op": "POST /api/v1/scan/practice/progress",
       "change": "body|3.chapter: enum value \"livecode\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee chapters."
     },
     {
       "key": "POST /api/v1/scan/practice/progress body|3.chapter: enum value \"marquee\" added",
@@ -615,7 +615,7 @@
       "operationId": "scan.postScanPracticeProgress",
       "op": "POST /api/v1/scan/practice/progress",
       "change": "body|3.chapter: enum value \"marquee\" added",
-      "note": ""
+      "note": "Staff training has LiveCode and Marquee chapters."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/staff-kit/door-guide body.setup.modulesOff[]: enum value \"livecode\" added",
@@ -623,7 +623,7 @@
       "operationId": "scanners.postScanningSessionsByIdStaffKitDoorGuide",
       "op": "POST /api/v1/scanning-sessions/{id}/staff-kit/door-guide",
       "change": "body.setup.modulesOff[]: enum value \"livecode\" added",
-      "note": ""
+      "note": "Staff kit setups can turn the LiveCode and Marquee modules on or off."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/staff-kit/door-guide body.setup.modulesOff[]: enum value \"marquee\" added",
@@ -631,7 +631,7 @@
       "operationId": "scanners.postScanningSessionsByIdStaffKitDoorGuide",
       "op": "POST /api/v1/scanning-sessions/{id}/staff-kit/door-guide",
       "change": "body.setup.modulesOff[]: enum value \"marquee\" added",
-      "note": ""
+      "note": "Staff kit setups can turn the LiveCode and Marquee modules on or off."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/staff-kit/door-guide body.setup.modulesOn[]: enum value \"livecode\" added",
@@ -639,7 +639,7 @@
       "operationId": "scanners.postScanningSessionsByIdStaffKitDoorGuide",
       "op": "POST /api/v1/scanning-sessions/{id}/staff-kit/door-guide",
       "change": "body.setup.modulesOn[]: enum value \"livecode\" added",
-      "note": ""
+      "note": "Staff kit setups can turn the LiveCode and Marquee modules on or off."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/staff-kit/door-guide body.setup.modulesOn[]: enum value \"marquee\" added",
@@ -647,7 +647,7 @@
       "operationId": "scanners.postScanningSessionsByIdStaffKitDoorGuide",
       "op": "POST /api/v1/scanning-sessions/{id}/staff-kit/door-guide",
       "change": "body.setup.modulesOn[]: enum value \"marquee\" added",
-      "note": ""
+      "note": "Staff kit setups can turn the LiveCode and Marquee modules on or off."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/staff-kit/door-guide body.setup.replacedRows.scanner[]: enum value \"old_code\" added",
@@ -655,7 +655,7 @@
       "operationId": "scanners.postScanningSessionsByIdStaffKitDoorGuide",
       "op": "POST /api/v1/scanning-sessions/{id}/staff-kit/door-guide",
       "change": "body.setup.replacedRows.scanner[]: enum value \"old_code\" added",
-      "note": ""
+      "note": "Staff kit cards can replace the old code row, for LiveCode passes."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/staff-kit/lobby-card body.setup.modulesOff[]: enum value \"livecode\" added",
@@ -663,7 +663,7 @@
       "operationId": "scanners.postScanningSessionsByIdStaffKitLobbyCard",
       "op": "POST /api/v1/scanning-sessions/{id}/staff-kit/lobby-card",
       "change": "body.setup.modulesOff[]: enum value \"livecode\" added",
-      "note": ""
+      "note": "Staff kit setups can turn the LiveCode and Marquee modules on or off."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/staff-kit/lobby-card body.setup.modulesOff[]: enum value \"marquee\" added",
@@ -671,7 +671,7 @@
       "operationId": "scanners.postScanningSessionsByIdStaffKitLobbyCard",
       "op": "POST /api/v1/scanning-sessions/{id}/staff-kit/lobby-card",
       "change": "body.setup.modulesOff[]: enum value \"marquee\" added",
-      "note": ""
+      "note": "Staff kit setups can turn the LiveCode and Marquee modules on or off."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/staff-kit/lobby-card body.setup.modulesOn[]: enum value \"livecode\" added",
@@ -679,7 +679,7 @@
       "operationId": "scanners.postScanningSessionsByIdStaffKitLobbyCard",
       "op": "POST /api/v1/scanning-sessions/{id}/staff-kit/lobby-card",
       "change": "body.setup.modulesOn[]: enum value \"livecode\" added",
-      "note": ""
+      "note": "Staff kit setups can turn the LiveCode and Marquee modules on or off."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/staff-kit/lobby-card body.setup.modulesOn[]: enum value \"marquee\" added",
@@ -687,7 +687,7 @@
       "operationId": "scanners.postScanningSessionsByIdStaffKitLobbyCard",
       "op": "POST /api/v1/scanning-sessions/{id}/staff-kit/lobby-card",
       "change": "body.setup.modulesOn[]: enum value \"marquee\" added",
-      "note": ""
+      "note": "Staff kit setups can turn the LiveCode and Marquee modules on or off."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/staff-kit/lobby-card body.setup.replacedRows.scanner[]: enum value \"old_code\" added",
@@ -695,7 +695,7 @@
       "operationId": "scanners.postScanningSessionsByIdStaffKitLobbyCard",
       "op": "POST /api/v1/scanning-sessions/{id}/staff-kit/lobby-card",
       "change": "body.setup.replacedRows.scanner[]: enum value \"old_code\" added",
-      "note": ""
+      "note": "Staff kit cards can replace the old code row, for LiveCode passes."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/staff-kit/pocket-cards body.setup.modulesOff[]: enum value \"livecode\" added",
@@ -703,7 +703,7 @@
       "operationId": "scanners.postScanningSessionsByIdStaffKitPocketCards",
       "op": "POST /api/v1/scanning-sessions/{id}/staff-kit/pocket-cards",
       "change": "body.setup.modulesOff[]: enum value \"livecode\" added",
-      "note": ""
+      "note": "Staff kit setups can turn the LiveCode and Marquee modules on or off."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/staff-kit/pocket-cards body.setup.modulesOff[]: enum value \"marquee\" added",
@@ -711,7 +711,7 @@
       "operationId": "scanners.postScanningSessionsByIdStaffKitPocketCards",
       "op": "POST /api/v1/scanning-sessions/{id}/staff-kit/pocket-cards",
       "change": "body.setup.modulesOff[]: enum value \"marquee\" added",
-      "note": ""
+      "note": "Staff kit setups can turn the LiveCode and Marquee modules on or off."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/staff-kit/pocket-cards body.setup.modulesOn[]: enum value \"livecode\" added",
@@ -719,7 +719,7 @@
       "operationId": "scanners.postScanningSessionsByIdStaffKitPocketCards",
       "op": "POST /api/v1/scanning-sessions/{id}/staff-kit/pocket-cards",
       "change": "body.setup.modulesOn[]: enum value \"livecode\" added",
-      "note": ""
+      "note": "Staff kit setups can turn the LiveCode and Marquee modules on or off."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/staff-kit/pocket-cards body.setup.modulesOn[]: enum value \"marquee\" added",
@@ -727,7 +727,7 @@
       "operationId": "scanners.postScanningSessionsByIdStaffKitPocketCards",
       "op": "POST /api/v1/scanning-sessions/{id}/staff-kit/pocket-cards",
       "change": "body.setup.modulesOn[]: enum value \"marquee\" added",
-      "note": ""
+      "note": "Staff kit setups can turn the LiveCode and Marquee modules on or off."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/staff-kit/pocket-cards body.setup.replacedRows.scanner[]: enum value \"old_code\" added",
@@ -735,7 +735,7 @@
       "operationId": "scanners.postScanningSessionsByIdStaffKitPocketCards",
       "op": "POST /api/v1/scanning-sessions/{id}/staff-kit/pocket-cards",
       "change": "body.setup.replacedRows.scanner[]: enum value \"old_code\" added",
-      "note": ""
+      "note": "Staff kit cards can replace the old code row, for LiveCode passes."
     }
   ]
 }

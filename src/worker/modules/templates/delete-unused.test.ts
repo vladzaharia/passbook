@@ -244,7 +244,7 @@ describe('deleteTemplateIfUnused', () => {
         get(target, prop) {
           if (prop === 'prepare')
             return (sql: string) => {
-              if (sql.includes('audit_log')) throw new Error('audit down');
+              if (sql.includes('audit_log')) throw new Error('audit down'); // sql-shape
               return target.prepare(sql);
             };
           const v = Reflect.get(target, prop);
