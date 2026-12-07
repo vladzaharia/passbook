@@ -135,13 +135,13 @@ Wire contract: `src/shared/contracts/scan-displays.ts`. Feature `displays` is in
 | --- | --- |
 | `displays` (event) | after `hello` and on every change: `main` (view minus safe area, CSS px), `outer` (cover, Duo only; `needsCamera` until the camera-capture scene connects, `notOffered` below iOS 27.1), `external` (only while connected). `deviceKind` is `tablet`, `foldable` or `phone` |
 | `assignDisplays` | full mapping, a region left out goes Off. `customer` and `off` only; `UNSUPPORTED_ROLE` for anything else, `REGION_UNAVAILABLE` for a region not listed, `UNSUPPORTED` for a bad map. All or nothing; answers `displaysResult` |
-| `displayPost` | to the named region's role page as `PassBookCustomerDisplay.onmessage({data})`; dropped when none shows, the page has not finished loading, over 8192 bytes (counted as `JSON.stringify` does, `/` unescaped) or null |
+| `displayPost` | to the named region's role page as `PassBookCustomerDisplay.onmessage({data})`; dropped when none shows, the page has not finished loading, over 16384 bytes, `DISPLAY_MESSAGE_MAX_BYTES` (counted as `JSON.stringify` does, `/` unescaped) or null |
 
 ### Page hello and level
 
 `PassBookCustomerDisplay.hello(value)` is a method on the injected object, injected at document start (main frame only). The page calls it once the object exists; it posts `JSON.stringify(value)` to the shell. It is the only message a role page can send. `value` is `{features, level}`; the shell reads `level` only, an integer 1 to 9 (`2.0` counts, `2.5` does not), in a hello of at most 1024 UTF-8 bytes; anything else is level 1. The level is forgotten when the page navigates, and a hello from the document being left is ignored. The shell is at level 2.
 
-The effective `displayPost` size limit is 8192 bytes, below the 16 KB (`DISPLAY_MESSAGE_MAX_BYTES`) the level rules check; the 16 KB vector is a shell-library rule only.
+An inbound bridge message may be up to 17408 bytes (the 16384 post plus 1024 for the envelope).
 
 A `displayPost` message reaches a page of level 2 or more unchanged; for level 1 or none the shell downgrades `view` as `downgradeCustomerView` does (`hold` reads as `see_desk`, the nine level-2 keys go) and drops `level`. A message over 16 KB, not a JSON object, or without a valid `status` and `revision`, `branding` or `sound` is dropped whole. Below level 2 a `view` that fails `ScanCustomerViewSchema` (icons in chips, panel rows and lines included) is removed and the rest of the message stays; `view: null` stays. Unknown keys stay. Vectors: `test/vectors/customer-display-level2.json`.
 
