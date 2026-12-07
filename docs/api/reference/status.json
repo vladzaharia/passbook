@@ -433,6 +433,7 @@
     }
   },
   "status.getStatusIncidentsById": {
+    "description": "Returns the incident with its updates, newest first, and the organizations it targets. A withdrawn incident is still readable by id. Platform admins only.",
     "response": {
       "id": "0193a1b2-7c00-7000-8000-125c3f3208c4",
       "title": "Card scans slow at the front desk",

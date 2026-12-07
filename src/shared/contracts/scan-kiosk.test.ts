@@ -448,6 +448,7 @@ describe('kiosk shape snapshots', () => {
       'hostName',
       'hostNotified',
       'maskedEmail',
+      'overridable',
       'reward',
       'room',
       'rows',

@@ -21,7 +21,8 @@ test('an incident opens from a preset, shows publicly, resolves into History, an
   test.setTimeout(240_000);
   const title = uid('Delayed pushes');
   const note = 'Apple push is slow. Passes still update.';
-  const preset = INCIDENT_PRESETS[0];
+  const [preset] = INCIDENT_PRESETS;
+  if (!preset) throw new Error('no incident presets');
   const update = 'Queue is draining.';
 
   await page.goto('/admin/platform/status');

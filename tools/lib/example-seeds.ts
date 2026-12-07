@@ -30,9 +30,9 @@ import {
   WEBHOOK_SECRET,
   ZONE,
 } from './example-canon.ts';
+import { ACCESS_REQUEST_SEEDS } from './example-seeds-access-requests.ts';
 import { CATALOG_SEEDS } from './example-seeds-catalog.ts';
 import { COLLECT_SEEDS } from './example-seeds-collect.ts';
-import { ACCESS_REQUEST_SEEDS } from './example-seeds-access-requests.ts';
 import { DEV_ACCESS_SEEDS } from './example-seeds-dev-access.ts';
 import { IDENTIFY_SEEDS } from './example-seeds-identify.ts';
 import { IDP_SEEDS } from './example-seeds-idp.ts';

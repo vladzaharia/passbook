@@ -72,6 +72,7 @@ describe('status_incident_orgs is written by the platform only', () => {
     const allowed = [
       '../modules/status/repo-targets.ts',
       '../modules/status/incident-test-fixtures.ts',
+      '../modules/status/incidents-targets-race.test.ts',
       './authority-incident-orgs.test.ts',
       './authority-bearing-tables.ts',
       '../modules/org-lifecycle/repo-plan.ts',
