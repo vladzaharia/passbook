@@ -66,7 +66,7 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
       <div
         data-bar-start
         data-tone={tone}
-        className="flex h-14 shrink-0 items-center border-b border-border px-4"
+        className="wl-lk-box flex h-14 shrink-0 items-center border-b border-border px-4"
       >
         <Wordmark to={home} surface={SURFACE_WORDS.console} />
       </div>
@@ -84,14 +84,16 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
   const bar: NonNullable<AppShellProps['bar']> = {
     // Below lg the sidebar is a drawer: its button and the mark open the bar.
     brand: (
-      <div className="flex items-center gap-2 lg:hidden">
+      <div className="flex min-w-0 flex-1 items-center gap-2 lg:hidden">
         <IconButton
           label="Menu"
           data-tour="nav-menu"
           icon={<Menu aria-hidden />}
           onClick={() => setNavOpen(true)}
         />
-        <Wordmark to={home} surface={SURFACE_WORDS.console} tight />
+        <div className="wl-lk-box min-w-0 flex-1">
+          <Wordmark to={home} surface={SURFACE_WORDS.console} />
+        </div>
       </div>
     ),
     nav: (
@@ -144,7 +146,11 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
                 <SheetContent
                   side="left"
                   title="Navigation"
-                  header={<Wordmark to={home} hello={false} surface={SURFACE_WORDS.console} />}
+                  header={
+                    <div className="wl-lk-box min-w-0 flex-1">
+                      <Wordmark to={home} hello={false} surface={SURFACE_WORDS.console} />
+                    </div>
+                  }
                 >
                   <div className="px-5 pb-2">
                     <ScopeSwitcher onNavigate={() => setNavOpen(false)} />
