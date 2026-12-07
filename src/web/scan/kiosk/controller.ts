@@ -51,7 +51,7 @@ export function createKioskController(deps: KioskDeps) {
   const beatTrigger = createBeatTrigger(
     clock,
     () => heartbeatScreen(state),
-    () => !stopped && beatFails === 0,
+    () => !stopped && beatFails === 0 && state.net.online,
     () => void heartbeat(),
   );
   const listeners = new Set<() => void>();
