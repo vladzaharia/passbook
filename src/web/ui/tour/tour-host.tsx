@@ -96,6 +96,8 @@ export class QuietBoundary extends Component<
   }
 }
 
+/** How long a lesson keeps its scope while a bare link redirects. */
+const SCOPE_GRACE_MS = 1500;
 const WELCOME_TOUR = 'console';
 /** The welcome waits for the page to paint and settle. */
 const WELCOME_DELAY_MS = 600;
@@ -109,11 +111,17 @@ export function TourHost({ children }: { children: ReactNode }) {
   const { authed } = useSession();
   setPerson(authed?.user.id);
   const liveScope = useAdminScope();
-  // A bare link (/admin/passes/new) has no scope for one render before it redirects; a running
-  // lesson must outlive that.
+  // A bare link (/admin/passes/new) has no scope for a moment before it redirects; a running
+  // lesson must outlive that, but not a page that stays unscoped.
   const lastScope = useRef(liveScope);
+  const [scopeLost, setScopeLost] = useState(false);
   if (liveScope) lastScope.current = liveScope;
-  const scope = liveScope ?? lastScope.current;
+  useEffect(() => {
+    if (liveScope) return setScopeLost(false);
+    const t = setTimeout(() => setScopeLost(true), SCOPE_GRACE_MS);
+    return () => clearTimeout(t);
+  }, [liveScope]);
+  const scope = liveScope ?? (scopeLost ? undefined : lastScope.current);
   const { membership } = useOrgScope();
   const pathname = useRouterState({ select: (r) => r.location.pathname });
   const { progress, settled } = useTourProgress(Boolean(authed));

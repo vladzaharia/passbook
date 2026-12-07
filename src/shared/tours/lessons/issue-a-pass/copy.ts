@@ -8,7 +8,7 @@ export const COPY = {
     newTitle: 'New pass',
     newBody: 'Press **New pass** on **Passes**.',
     templateTitle: 'Pick the template',
-    templateBody: 'Pick the **Corner Coffee card** tile, then press **Next**.',
+    templateBody: 'Pick the **Corner Coffee kit** tile, then press **Next**.',
     nameTitle: 'Holder name',
     nameBody: 'Type **Alex Morgan** in **Name**; the card updates.',
     cardTitle: 'Card number',

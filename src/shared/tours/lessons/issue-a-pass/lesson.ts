@@ -11,7 +11,11 @@ export const lesson = defineLesson({
   minutes: 5,
   scope: 'org',
   paths: ['launch-a-pass'],
-  routes: ['/admin/o/$orgId/passes/', '/admin/o/$orgId/test-inbox/'],
+  routes: [
+    '/admin/o/$orgId/passes/',
+    '/admin/o/$orgId/passes/$passId',
+    '/admin/o/$orgId/test-inbox/',
+  ],
   needs: { caps: ['passes:operate'] },
   chapters: [
     {
@@ -34,7 +38,7 @@ export const lesson = defineLesson({
           body: fill.templateBody,
           target: 'np-template',
           in: 'wizard',
-          check: { field: 'np-template', matches: 'Corner Coffee card' },
+          check: { field: 'np-template', matches: 'Corner Coffee kit' },
         },
         {
           kind: 'do',
@@ -89,10 +93,21 @@ export const lesson = defineLesson({
           body: send.createBody,
           target: 'np-review',
           in: 'wizard',
+          // The page it opens is the pass this wizard made: its id, made since the lesson began.
           check: {
-            entity: 'pass',
-            where: { holderEmail: email, templateId: { kit: 'template' } },
-            mark: 'issued',
+            all: [
+              { route: '/admin/o/$orgId/passes/$passId' },
+              {
+                entity: 'pass',
+                where: {
+                  id: { param: 'passId' },
+                  holderEmail: email,
+                  templateId: { kit: 'template' },
+                },
+                since: 'createdAt',
+                mark: 'issued',
+              },
+            ],
           },
         },
         {

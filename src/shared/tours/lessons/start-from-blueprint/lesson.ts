@@ -57,7 +57,7 @@ export const lesson = defineLesson({
           body: make.nameBody,
           target: 'bp-name',
           in: 'wizard',
-          check: { field: 'bp-name', equals: template },
+          check: { field: 'bp-name', matches: `^${template}` },
         },
         {
           kind: 'do',
@@ -102,7 +102,12 @@ export const lesson = defineLesson({
           check: {
             all: [
               { route: '/admin/o/$orgId/templates/$templateId' },
-              { entity: 'template', where: { name: template }, mark: 'made' },
+              {
+                entity: 'template',
+                where: { id: { param: 'templateId' } },
+                since: 'createdAt',
+                mark: 'made',
+              },
             ],
           },
         },

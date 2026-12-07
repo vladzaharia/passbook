@@ -83,6 +83,27 @@ describe('practice kit pieces', () => {
     expect(await count('rehearsal_practice', org.id)).toBe(1);
   });
 
+  it('gives two learners in one org their own template, and a repeat after Discard', async () => {
+    const { org } = await orgs();
+    const a = await person(org.id, 'org_admin');
+    const b = await person(org.id, 'org_admin');
+    const [first, second] = await Promise.all([
+      kit(a, org.id, ['template']),
+      kit(b, org.id, ['template']),
+    ]);
+    expect(first.pieces.template?.id).not.toBe(second.pieces.template?.id);
+    await discardPractice(ctx(), a, org.id, LESSON, defaultRegistry);
+    const again = await kit(a, org.id, ['template']);
+    expect(again.pieces.template?.id).toBeTruthy();
+    expect(again.pieces.template?.id).not.toBe(first.pieces.template?.id);
+    const names = await k.env.DB.prepare(
+      "SELECT name FROM templates WHERE org_id = ? AND name LIKE 'Corner Coffee card%'",
+    )
+      .bind(org.id)
+      .all();
+    expect(names.results).toEqual([]);
+  });
+
   it('builds a full kit, builds nothing twice, and discards it in reverse', async () => {
     const { org } = await orgs();
     const auth = await person(org.id, 'org_admin');

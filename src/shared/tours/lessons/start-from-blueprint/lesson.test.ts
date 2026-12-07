@@ -11,7 +11,9 @@ describe('start-from-blueprint', () => {
   it('marks the template the learner makes as practice, on its last step', () => {
     const last = lesson.chapters[1]?.steps.at(-1)?.check;
     expect(JSON.stringify(last)).toContain('"mark":"made"');
-    expect(JSON.stringify(last)).toContain('Corner Coffee card');
+    // Bound to the page the wizard opened and to rows made since the start, not to a name.
+    expect(JSON.stringify(last)).toContain('"param":"templateId"');
+    expect(JSON.stringify(last)).toContain('"since":"createdAt"');
   });
 
   it('needs no kit piece: the learner makes the template', () => {

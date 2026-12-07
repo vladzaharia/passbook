@@ -14,10 +14,10 @@ describe('issue-a-pass', () => {
 
   it('marks the issued pass as practice, tied to the kit template', () => {
     const create = lesson.chapters[1]?.steps.find((s) => s.title === 'Create it')?.check;
-    expect(create).toMatchObject({
-      entity: 'pass',
-      mark: 'issued',
-      where: { holderEmail: 'alex@example.com', templateId: { kit: 'template' } },
-    });
+    const parts = JSON.stringify(create);
+    expect(parts).toContain('"mark":"issued"');
+    expect(parts).toContain('"param":"passId"');
+    expect(parts).toContain('"since":"createdAt"');
+    expect(parts).toContain('"kit":"template"');
   });
 });

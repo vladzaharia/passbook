@@ -17,7 +17,7 @@ export const COPY = {
     chapter: 'Make it yours',
     result: 'Your template page is open.',
     nameTitle: 'Name it',
-    nameBody: 'Type **Corner Coffee card** in **Name**.',
+    nameBody: 'Type **Corner Coffee card** in **Name**; add a number if it is taken.',
     nextTitle: 'Next step',
     nextBody: 'Press **Next** to reach **Look**.',
     logoTitle: 'Add a logo',

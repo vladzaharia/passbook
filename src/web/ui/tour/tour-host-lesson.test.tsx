@@ -84,7 +84,6 @@ beforeEach(() => {
   m.settled = false;
   m.scope = { kind: 'org', orgId: 'o1' };
   m.request = null;
-  m.scope = { kind: 'org', orgId: 'o1' };
 });
 afterEach(() => vi.clearAllMocks());
 
@@ -138,6 +137,27 @@ describe('startLesson', () => {
     await flush();
     expect(screen.getByText('lesson', { selector: 'div' })).toBeTruthy();
     expect(active()).toBe('rehearsal-sample');
+  });
+
+  it('ends the lesson when the page stays unscoped past the grace', async () => {
+    vi.useFakeTimers();
+    try {
+      const view = mount();
+      act(() => screen.getByText('lesson').click());
+      await flush();
+      m.scope = null;
+      view.rerender(
+        <TourHost>
+          <Starter />
+        </TourHost>,
+      );
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2000);
+      });
+      expect(screen.queryByText('lesson', { selector: 'div' })).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('resumes a started lesson on load, in Test, with its stored context', async () => {

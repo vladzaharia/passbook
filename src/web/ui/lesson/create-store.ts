@@ -36,6 +36,8 @@ export const SETTLE_MS = 600;
  * wait: a lesson's next page may load data first. The wait starts over when the page changes.
  */
 export const LESSON_WAIT_MS = 4500;
+/** Clock skew allowed between this page and the server for `since` checks. */
+const START_SKEW_MS = 60_000;
 
 export function createLessonStore(deps: StoreDeps): LessonEngine {
   const root = deps.root ?? document;
@@ -52,6 +54,8 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
   /** The page a click on the step's own control led to: seen as part of the step. */
   let reanchor: RouteRef | null = null;
   let pressedNext = false;
+  /** When this run began, less clock skew; a resumed lesson has no cut-off. */
+  let startedAt: number | undefined;
   let view: LessonView | null = null;
   let seekTimer: ReturnType<typeof setTimeout> | null = null;
   let seekKey = '';
@@ -120,10 +124,20 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
     const here = deps.route.current();
     if (state.phase === 'seeking' || state.phase === 'blocked') {
       // From `blocked` a late control brings the chapter back.
-      if (findTarget(current.target, root).length) dispatch({ type: 'found', route: here });
+      // An outside step has no control in the Console: there is nothing to find.
+      const outside = state.phase === 'seeking' && current.in === 'outside';
+      if (outside || findTarget(current.target, root).length)
+        dispatch({ type: 'found', route: here });
     } else if (state.phase === 'step') {
       const check = checkOf(current);
-      const snap = buildSnapshot(deps, root, { check, context, made, clicked, next: pressedNext });
+      const snap = buildSnapshot(deps, root, {
+        check,
+        context,
+        made,
+        clicked,
+        next: pressedNext,
+        startedAt,
+      });
       const verdict = evaluate(check, snap);
       if (verdict.ok) {
         remember(verdict.marks, snap);
@@ -233,6 +247,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
       reset();
       def = next;
       context = opts.context ?? opts.resume?.context ?? null;
+      startedAt = opts.resume ? undefined : Date.now() - START_SKEW_MS;
       const plan = planOf(next, deps.isBlocked);
       const at = resumeAt(plan, next.version, opts.resume);
       dispatch({ type: 'start', lessonId: next.id, plan, at });
