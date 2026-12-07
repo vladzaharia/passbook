@@ -26,6 +26,7 @@ import { deepFreeze } from './freeze.ts';
 import { requireOfflineQueue } from './offline-policy.ts';
 import { sealOpener } from './offline-seal.ts';
 import { bare, unknownOutcome } from './outcome.ts';
+import { practicePrintAliasOf } from './practice-print-alias.ts';
 import { markScanOffline } from './repo-act-claim.ts';
 import { codesChangedAfter, codesChangedAt } from './repo-batch-codes.ts';
 import { contactFloorOf } from './repo-device.ts';
@@ -250,13 +251,17 @@ export async function syncBatch(
           orgId: actor.orgId,
           code: 'CODES_CHANGED_AFTER_READ',
         });
+      // A queued paper print code maps to the person's own pass, as a live scan does.
+      const asRead = { code, method: item.method };
+      const aliased = await practicePrintAliasOf(ctx, actor, asRead);
       // The daily gate is the day the door read the code, not the day it synced.
       const done = await act(
         ctx,
         deepFreeze({ ...cloneObservedScanActor(actor), gateAt: clientTs }),
         {
           idempotencyKey: item.idempotencyKey,
-          input: { code, method: item.method },
+          input: aliased ?? asRead,
+          ...(aliased ? { hashCode: code } : {}),
           clientTs,
           ...(door === 'unverified' ? { unverified: true } : {}),
           actionId: 'auto',
