@@ -9,7 +9,7 @@ Look up reads who a code or tag is for, without checking anyone in. Notes are sh
 
 ## Look up a pass
 
-`POST /scan/identify` takes the same body as `resolve` (a terminal id in `x-passbook-device`, a UUID v7 `idempotencyKey`, `input`, `clientTs`) plus `via`: `scan` for a code read, `lookup` for a name search pick, `help` for a help request's record. Add `helpRequestId` only with `via: help`.
+`POST /scan/identify` takes the same body as `resolve` (a terminal id in `x-passbook-device`, a UUID v7 `idempotencyKey`, `input`, `clientTs`) plus `via`: `scan` for a code read, `lookup` for a name search pick, `help` for a help request's record.
 
 {{show look-up}}
 
@@ -23,7 +23,7 @@ What the record shows depends on the staff role:
 | Desk | The same, plus the 5 newest notes and the total. |
 | Manager | As Desk. A Console session and a manager act as Manager. |
 
-A till or API terminal key (`scans:write`, bound to a terminal) may look up and gets the Door projection. A rolling code is checked read-only: a stale one answers `refused`, `rolling_failed`; a static code on a rolling pass answers `refused`, `rolling_static` with no record. Search by name or ask for the live code.
+A till or API terminal key (`scans:write`, bound to a terminal) may look up and gets the Door projection, if the terminal's `identify` setting is not `off`. A rolling code is checked read-only: a stale one answers `code_expired` (a known handle) or `not_found`; a static code on a rolling pass answers `refused`, `rolling_static` with no record. Search by name or ask for the live code.
 
 ## Who may look up
 
@@ -41,7 +41,7 @@ A device may only if its settings allow it (`identify`: `off`, `allowed` or `def
 - Actions that set a value refuse an identify origin.
 - A stale, foreign, used or mismatched id answers [409 IDENTIFY_ORIGIN](/developers/errors/IDENTIFY_ORIGIN).
 - A look up that read a rolling code raises the code's mark when the check-in lands, so one live code admits once.
-- Offline, the device queues the check-in with its code. On replay the server reads the code again; a look up id is not needed.
+- Offline, the device queues the check-in with its code. On replay the server reads the code again; a look up id is not needed. A queued rolling read that no longer verifies is recorded as `refused`, `rolling_failed`.
 
 ## Add a note
 
@@ -53,9 +53,9 @@ An organization key reads with `scans:read` and adds with `scans:write`. A key b
 
 {{show note-list}}
 
-Newest first. Edit and delete (`PATCH`, `DELETE` on `/scan/passes/{passId}/notes/{noteId}`) are for scanner devices: the author, or a manager. The body never reaches the audit log, only its length. Notes age with the scans retention window.
+Newest first. Edit and delete (`PATCH`, `DELETE` on `/scan/passes/{passId}/notes/{noteId}`) are for scanner devices and Console managers: the author, or a manager. The body never reaches the audit log, only its length. Notes age with the scans retention window.
 
-Scanner devices use `GET|POST /scan/passes/{passId}/notes`. Desk and above read. Any paired scanner adds. Kiosks and the like get [403 NOTE_DEVICE](/developers/errors/NOTE_DEVICE).
+Scanner devices use `GET|POST /scan/passes/{passId}/notes`. Desk and above read and add. Kiosks and the like get [403 NOTE_DEVICE](/developers/errors/NOTE_DEVICE).
 
 ## Send notes queued offline
 

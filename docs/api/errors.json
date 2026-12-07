@@ -5549,7 +5549,7 @@
     {
       "code": "NOTE_TARGET",
       "statuses": [
-        404
+        409
       ],
       "modules": [
         "scan"
