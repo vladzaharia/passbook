@@ -1,5 +1,5 @@
 import type { KitSize } from '../../../shared/contracts/scan-practice.ts';
-import { COLORS, type TextStyle } from './pdf-kit.ts';
+import { COLORS, type TextStyle } from './pdf-style.ts';
 
 /** Points to millimetres: the kit is specified in points and drawn in millimetres. */
 export const pt = (n: number): number => (n * 25.4) / 72;
