@@ -144,4 +144,49 @@ describe('practice invitation kind', () => {
     const id = ((await res.json()) as { id: string }).id;
     await expectProblem(await mark(c, id), 404, 'PRACTICE_NOT_FOUND');
   });
+
+  it('starts the invite lesson only in Test', async () => {
+    const org = await makeOrg(f());
+    const user = await makeUser(f());
+    await join(user.id, org.id, 'org_admin');
+    const s = await makeSession(f(), { userId: user.id, roles: ['user', 'console'] });
+    const start = (mode: string) =>
+      h.call(`/api/v1/me/tours/${LESSON}?orgId=${org.id}`, {
+        method: 'PUT',
+        headers: { ...s.headers, 'x-passbook-mode': mode },
+        json: { status: 'started', step: 0, version: 1, chapter: 0, context: null },
+      });
+    await expectProblem(await start('live'), 409, 'PRACTICE_TEST_ONLY');
+    expect((await start('test')).status).toBe(200);
+  });
+
+  it('discards its own unmarked example.com invitations, and only those', async () => {
+    const c = await setup();
+    const own = await invite(c, PRACTICE);
+    const real = await invite(c, 'real.person@corp.test');
+    const other = await member(c.org.id, 'org_admin');
+    h.clock.set(h.clock.now() + 1000);
+    const theirs = await invite(c, 'someone@example.com', other);
+    const res = await post(c, '/discard', { lessonId: LESSON });
+    expect(await res.json()).toEqual({ discarded: 1, failed: [] });
+    expect(await revokedAt(own)).not.toBeNull();
+    expect(await revokedAt(real)).toBeNull();
+    expect(await revokedAt(theirs)).toBeNull();
+  });
+
+  it('does not mail a resend, and Discard revokes the successor', async () => {
+    const c = await setup();
+    const first = await invite(c, PRACTICE);
+    h.clock.set(h.clock.now() + 1000);
+    const res = await h.call(`/api/v1/orgs/${c.org.id}/invitations/${first}/resend`, {
+      method: 'POST',
+      headers: c.admin.test,
+    });
+    expect(res.status).toBe(201);
+    const next = ((await res.json()) as { id: string }).id;
+    expect(h.mail).toHaveLength(0);
+    expect((await mark(c, next)).status).toBe(200);
+    await post(c, '/discard', { lessonId: LESSON });
+    expect(await revokedAt(next)).not.toBeNull();
+  });
 });

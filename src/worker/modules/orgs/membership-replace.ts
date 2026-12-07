@@ -3,6 +3,7 @@ import type {
   OrgMember,
   OrgRole,
 } from '../../../shared/contracts/org-membership.ts';
+import { isExampleAddress } from '../../../shared/email.ts';
 import type { AuthContext } from '../../platform/auth.ts';
 import { AppError, ConflictError, NotFoundError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
@@ -64,7 +65,9 @@ export async function resendOrgInvitation(
     row,
     auditOf(actor, orgId, 'org_invitation.resend', 'org_invitation', row.id, { replaces: old.id }),
   );
-  await deliverInvitation(ctx, actor, orgId, row.id, row.email, roles, token);
+  // A practice invitation (Test mode, example.com) is never mailed, on a resend as on the first send.
+  if (!(auth.mode === 'test' && isExampleAddress(row.email)))
+    await deliverInvitation(ctx, actor, orgId, row.id, row.email, roles, token);
   return {
     id: row.id,
     orgId,

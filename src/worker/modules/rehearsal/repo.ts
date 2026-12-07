@@ -129,6 +129,20 @@ export async function lessonStartedAt(
   return row ? { startedAt: row.started_at } : null;
 }
 
+/** When my lesson run last started, even once it is done; null when never stamped. */
+export async function lessonStampAt(
+  db: D1Database,
+  userId: string,
+  lessonId: string,
+): Promise<number | null> {
+  const row = await first<{ started_at: number | null }>(
+    db,
+    'SELECT started_at FROM user_tours WHERE user_id = ? AND tour_id = ?',
+    [userId, lessonId],
+  );
+  return row?.started_at ?? null;
+}
+
 /** Who made a pass; null when the pass is gone or made by no signed-in person. */
 export async function passCreator(
   db: D1Database,
@@ -152,42 +166,4 @@ export async function templateIsLive(db: D1Database, templateId: string): Promis
     [templateId, templateId],
   );
   return !!row;
-}
-
-/** An organization invitation as practice sees it: the address, its state, and who sent it (from the audit trail). */
-export async function invitationOf(
-  db: D1Database,
-  orgId: string,
-  id: string,
-): Promise<{
-  email: string;
-  createdAt: number;
-  revokedAt: number | null;
-  acceptedAt: number | null;
-  createdBy: string | null;
-} | null> {
-  const row = await first<{
-    email: string;
-    created_at: number;
-    revoked_at: number | null;
-    accepted_at: number | null;
-    created_by: string | null;
-  }>(
-    db,
-    `SELECT i.email, i.created_at, i.revoked_at, i.accepted_at,
-       (SELECT a.actor_id FROM audit_log a
-         WHERE a.org_id = i.org_id AND a.action = 'org_invitation.create' AND a.target_id = i.id
-           AND a.actor_type = 'user' LIMIT 1) AS created_by
-     FROM org_invitations i WHERE i.org_id = ? AND i.id = ?`,
-    [orgId, id],
-  );
-  return row
-    ? {
-        email: row.email,
-        createdAt: row.created_at,
-        revokedAt: row.revoked_at,
-        acceptedAt: row.accepted_at,
-        createdBy: row.created_by,
-      }
-    : null;
 }
