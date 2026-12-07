@@ -38,7 +38,9 @@ describe('invite-a-member', () => {
     const last = at(steps.length - 1);
     const row = { id: 'i1', email: COPY.email };
     expect(evaluate(last, snap({})).ok).toBe(false);
-    expect(evaluate(last, snap({ entities: { invite: [{ id: 'i2', email: 'x@corp.test' }] } })).ok).toBe(false);
+    expect(
+      evaluate(last, snap({ entities: { invite: [{ id: 'i2', email: 'x@corp.test' }] } })).ok,
+    ).toBe(false);
     expect(evaluate(last, snap({ entities: { invite: [row] } })).ok).toBe(true);
   });
 

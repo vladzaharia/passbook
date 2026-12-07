@@ -96,7 +96,11 @@ describe('practice invitation kind', () => {
 
   it('refuses an address that is not example.com, and never revokes it', async () => {
     const c = await setup();
-    for (const email of ['real.person@corp.test', 'a@mail.example.com', 'a@example.com.corp.test']) {
+    for (const email of [
+      'real.person@corp.test',
+      'a@mail.example.com',
+      'a@example.com.corp.test',
+    ]) {
       const id = await invite(c, email);
       await expectProblem(await mark(c, id), 404, 'PRACTICE_NOT_FOUND');
       await post(c, '/discard', { lessonId: LESSON });
@@ -116,7 +120,7 @@ describe('practice invitation kind', () => {
     expect(await revokedAt(id)).toBeNull();
   });
 
-  it('needs the capability to invite, and finds only the sender\'s own invitation', async () => {
+  it("needs the capability to invite, and finds only the sender's own invitation", async () => {
     const c = await setup();
     const id = await invite(c, PRACTICE);
     const reader = await member(c.org.id, 'read_only');
@@ -127,7 +131,7 @@ describe('practice invitation kind', () => {
     expect(await revokedAt(id)).toBeNull();
   });
 
-  it('does not find another org\'s invitation', async () => {
+  it("does not find another org's invitation", async () => {
     const c = await setup();
     const elsewhere = await makeOrg(f());
     const theirs = await member(elsewhere.id, 'org_admin');

@@ -18,10 +18,10 @@ import type { EntityAdapter } from './adapter.ts';
 import { availableLessons, blockedNow, nextInPath, type Where } from './catalog.ts';
 import { createLessonStore, type LessonEngine } from './create-store.ts';
 import { setDock } from './dock-store.ts';
-import type { RouteRef } from './machine.ts';
-import { LessonPanel } from './panel.tsx';
 import { startInvites } from './entities/invite.ts';
 import { startImports } from './entities/pass-import.ts';
+import type { RouteRef } from './machine.ts';
+import { LessonPanel } from './panel.tsx';
 import { discardMade, keepMade, makeKit, markMade } from './practice-api.ts';
 import { useSetLessonProgress } from './progress.ts';
 

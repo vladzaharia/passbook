@@ -141,23 +141,23 @@ export function SourceStep({ orgId, children }: { orgId: string; children?: Reac
           <Skeleton className="h-9 sm:max-w-sm" />
         ) : (
           <div data-tour="im-template">
-          <FormField
-            label={C.template}
-            error={templates.isError ? errorMessage(templates.error) : undefined}
-            help={items.length === 0 && !templates.isError ? C.noTemplates : undefined}
-          >
-            {(c) => (
-              <Select
-                {...c}
-                className="sm:max-w-sm"
-                value={chosen}
-                onValueChange={setTemplateId}
-                disabled={items.length === 0}
-                placeholder={C.chooseTemplate}
-                options={items.map((t) => ({ value: t.templateId, label: t.name }))}
-              />
-            )}
-          </FormField>
+            <FormField
+              label={C.template}
+              error={templates.isError ? errorMessage(templates.error) : undefined}
+              help={items.length === 0 && !templates.isError ? C.noTemplates : undefined}
+            >
+              {(c) => (
+                <Select
+                  {...c}
+                  className="sm:max-w-sm"
+                  value={chosen}
+                  onValueChange={setTemplateId}
+                  disabled={items.length === 0}
+                  placeholder={C.chooseTemplate}
+                  options={items.map((t) => ({ value: t.templateId, label: t.name }))}
+                />
+              )}
+            </FormField>
           </div>
         )}
         <div

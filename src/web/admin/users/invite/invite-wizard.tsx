@@ -148,22 +148,22 @@ export function InviteWizard({
       {w.id === 'access' ? access.node(w.errors) : null}
       {w.id === 'review' ? (
         <div data-tour="mb-review">
-        <WizardReview
-          onEdit={w.go}
-          sections={[
-            {
-              id: 'person',
-              title: 'Person',
-              items: [
-                {
-                  label: all.length > 1 ? 'Emails' : 'Email',
-                  value: all.map((c) => c.email).join(', '),
-                },
-              ],
-            },
-            { id: 'access', title: access.title, items: access.review },
-          ]}
-        />
+          <WizardReview
+            onEdit={w.go}
+            sections={[
+              {
+                id: 'person',
+                title: 'Person',
+                items: [
+                  {
+                    label: all.length > 1 ? 'Emails' : 'Email',
+                    value: all.map((c) => c.email).join(', '),
+                  },
+                ],
+              },
+              { id: 'access', title: access.title, items: access.review },
+            ]}
+          />
         </div>
       ) : null}
     </WizardDialog>

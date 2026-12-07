@@ -49,7 +49,9 @@ beforeEach(() => {
         url.searchParams.get('importId') === 'i-new'
           ? { items: passes, nextCursor: null }
           : { items: [], nextCursor: null };
-      return new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } });
+      return new Response(JSON.stringify(body), {
+        headers: { 'content-type': 'application/json' },
+      });
     }),
   );
   startImports(false);

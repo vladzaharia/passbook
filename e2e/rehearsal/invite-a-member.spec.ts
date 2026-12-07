@@ -11,8 +11,9 @@ test('invite-a-member: sends a practice invitation and Discard revokes it', asyn
     const res = (await api.send('GET', `/api/v1/orgs/${orgId}/invitations`, undefined)) as {
       items: { email: string; revokedAt: number | null; acceptedAt: number | null }[];
     };
-    return res.items.filter((i) => i.email === 'colleague@example.com' && !i.revokedAt && !i.acceptedAt)
-      .length;
+    return res.items.filter(
+      (i) => i.email === 'colleague@example.com' && !i.revokedAt && !i.acceptedAt,
+    ).length;
   };
   try {
     await startLesson(page, `/admin/o/${orgId}/members`, /^Invite a member/);

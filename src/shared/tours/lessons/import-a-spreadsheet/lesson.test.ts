@@ -51,9 +51,7 @@ describe('import-a-spreadsheet', () => {
     const issue = stepWith('"mark":"p1"');
     const done = { 'pass-import': [imp('done')] };
     expect(evaluate(issue, snap({ entities: done })).ok).toBe(false);
-    expect(
-      evaluate(issue, snap({ entities: { ...done, 'import-pass': slots(3) } })).ok,
-    ).toBe(true);
+    expect(evaluate(issue, snap({ entities: { ...done, 'import-pass': slots(3) } })).ok).toBe(true);
   });
 
   it('marks every imported pass as practice, so Discard removes them', () => {
