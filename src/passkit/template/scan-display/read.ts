@@ -23,35 +23,43 @@ function at(root: unknown, path: readonly PropertyKey[]): unknown {
 }
 
 /**
- * A stored `scan.display` as the renderers see it. Writes are strict; a read only trims: unknown keys
- * are stripped and an item this build cannot read (row type, icon, tone, preset, expression) is dropped
- * with the rest of the screen kept, so an older Worker still shows what a newer one saved. A document
- * with no readable core (version, header shape) is no document.
+ * A stored `scan.display` as the renderers see it. Writes are strict; a read only trims, and every trim
+ * makes the screen stricter, never looser: an item this build cannot read (row type, icon, tone, preset,
+ * unknown key, any part of its `when`) is dropped whole, an unreadable photo role becomes `manager`, and
+ * past the pass cap the panels go. A document with an unknown top-level key or no readable core
+ * (version, header shape) is no document.
  */
 export function readScanDisplayWith(raw: unknown): {
   doc: ScanDisplayDoc | undefined;
   outcome: ReadOutcome;
 } {
   if (raw === null || typeof raw !== 'object') return { doc: undefined, outcome: 'unreadable' };
-  const work = structuredClone(raw);
+  const work = structuredClone(raw) as Node;
   let trimmed = false;
-  for (let pass = 0; pass < MAX_PASSES; pass++) {
+  for (let pass = 0; ; pass++) {
     const parsed = ScanDisplayDocSchema.safeParse(work);
     if (parsed.success) return { doc: parsed.data, outcome: trimmed ? 'trimmed' : 'ok' };
-    const issue = parsed.error.issues[0];
-    if (!issue || issue.path.length === 0) break;
-    if (issue.code === 'unrecognized_keys') {
-      const holder = at(work, issue.path);
-      if (holder === null || typeof holder !== 'object') break;
-      for (const key of issue.keys) delete (holder as Node)[key];
-    } else {
-      const target = elementPath(issue.path);
-      const parent = at(work, target.slice(0, -1));
-      const last = target[target.length - 1];
-      if (parent === null || typeof parent !== 'object' || last === undefined) break;
-      if (Array.isArray(parent)) parent.splice(Number(last), 1);
-      else delete (parent as Node)[last];
+    if (pass >= MAX_PASSES) {
+      if (!Array.isArray(work.panels) || work.panels.length === 0) break;
+      work.panels = [];
+      trimmed = true;
+      continue;
     }
+    const path = parsed.error.issues[0]?.path;
+    if (!path || path.length === 0) break;
+    if (path[0] === 'photo') {
+      work.photo = { minRole: 'manager' };
+      trimmed = true;
+      continue;
+    }
+    // A bad condition is never edited: the item it guards goes.
+    const guard = path.indexOf('when');
+    const target = elementPath(guard >= 0 ? path.slice(0, guard) : path);
+    const parent = at(work, target.slice(0, -1));
+    const last = target[target.length - 1];
+    if (parent === null || typeof parent !== 'object' || last === undefined) break;
+    if (Array.isArray(parent)) parent.splice(Number(last), 1);
+    else delete (parent as Node)[last];
     trimmed = true;
   }
   return { doc: undefined, outcome: 'unreadable' };

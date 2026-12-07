@@ -8,7 +8,7 @@ const field = { id: 'f', type: 'field', label: 'Plan', value: 'x' };
 const ctxOf = () => ({ log: { warn: vi.fn(), info: vi.fn(), error: vi.fn(), debug: vi.fn() } });
 
 describe('readDisplay', () => {
-  it('reads a legacy document with extra keys and logs the trim', () => {
+  it('an unknown top-level key reads closed and logs', () => {
     const ctx = ctxOf();
     const doc = readDisplay(ctx as never, 'org', {
       v: 1,
@@ -16,10 +16,10 @@ describe('readDisplay', () => {
       stray: 1,
       panels: [{ id: 'p', rows: [field] }],
     });
-    expect(doc?.panels).toHaveLength(1);
+    expect(doc).toEqual(UNREADABLE_DISPLAY);
     expect(ctx.log.warn).toHaveBeenCalledWith('scan.display_unreadable', {
       orgId: 'org',
-      code: 'SCAN_DISPLAY_TRIMMED',
+      code: 'SCAN_DISPLAY_UNREADABLE',
     });
   });
 

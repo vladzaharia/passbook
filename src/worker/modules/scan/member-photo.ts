@@ -1,6 +1,6 @@
 import { parseIsoDate } from '../../../passkit/schema/util.ts';
 import type { ResolvedTemplate } from '../../../passkit/template/registry.ts';
-import { readScanDisplay } from '../../../passkit/template/scan-display/read.ts';
+import { readScanDisplayWith } from '../../../passkit/template/scan-display/read.ts';
 import type { PassJson } from '../../../passkit/types.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import { isCustomerRole, isMonitorRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
@@ -154,6 +154,7 @@ export function photoPolicyForResolved(
   active: Pick<ResolvedTemplate, 'id' | 'version' | 'manifest'>,
   now: number,
   sourceRole?: ScanRole | null,
+  ctx?: Pick<ServiceContext, 'log'>,
 ): boolean {
   const policyVersion = candidate.activeReleaseVersion ?? candidate.pass.templateVersion;
   if (
@@ -173,16 +174,30 @@ export function photoPolicyForResolved(
     return false;
   const role = photoRole(actor, candidate, now, sourceRole);
   if (!role) return false;
-  const pinnedRole = photoMinRole(pinned.manifest.scan?.display);
-  const activeRole = photoMinRole(active.manifest.scan?.display);
+  const pinnedRole = photoMinRole(pinned.manifest.scan?.display, ctx, actor.orgId);
+  const activeRole = photoMinRole(active.manifest.scan?.display, ctx, actor.orgId);
   return ROLE_RANK[role] >= ROLE_RANK[pinnedRole] && ROLE_RANK[role] >= ROLE_RANK[activeRole];
 }
 
-/** The photo role of a stored screen; one this build cannot read keeps the photo to managers. */
-function photoMinRole(raw: unknown): ScanRole {
+/**
+ * The photo role of a stored screen. One this build cannot read, or a `photo` whose role did not survive
+ * the read, keeps the photo to managers: a part this build cannot read never opens the gate.
+ */
+export function photoMinRole(
+  raw: unknown,
+  ctx?: Pick<ServiceContext, 'log'>,
+  orgId?: string,
+): ScanRole {
   if (raw === undefined || raw === null) return 'door';
-  const doc = readScanDisplay(raw);
-  return doc ? (doc.photo?.minRole ?? 'door') : 'manager';
+  const { doc, outcome } = readScanDisplayWith(raw);
+  if (outcome !== 'ok')
+    ctx?.log.warn('scan.display_unreadable', {
+      orgId,
+      code: doc ? 'SCAN_DISPLAY_TRIMMED' : 'SCAN_DISPLAY_UNREADABLE',
+    });
+  if (!doc) return 'manager';
+  const hadPhoto = (raw as Record<string, unknown>).photo !== undefined;
+  return doc.photo?.minRole ?? (hadPhoto ? 'manager' : 'door');
 }
 
 /** Evaluate the pinned and current photo policies against the captured candidate. */
@@ -221,7 +236,15 @@ export async function photoPolicyAllowed(
             currentTemplate.version === policyVersion
           ? currentTemplate
           : await resolveTemplate(ctx, actor.orgId, candidate.pass.templateId, policyVersion);
-    return photoPolicyForResolved(actor, candidate, template, active, ctx.clock.now(), sourceRole);
+    return photoPolicyForResolved(
+      actor,
+      candidate,
+      template,
+      active,
+      ctx.clock.now(),
+      sourceRole,
+      ctx,
+    );
   } catch (error) {
     if (isNotFound(error)) return false;
     throw error;

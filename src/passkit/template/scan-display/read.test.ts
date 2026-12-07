@@ -23,16 +23,65 @@ describe('readScanDisplay', () => {
     expect(readScanDisplayWith(doc()).outcome).toBe('ok');
   });
 
-  it('strips unknown keys at every depth and keeps the items', () => {
-    const dirty = doc({ stray: 1 });
+  it('an unknown top-level key makes the whole document unreadable', () => {
+    expect(readScanDisplayWith(doc({ stray: 1 })).outcome).toBe('unreadable');
+  });
+
+  it('an unknown key inside an item drops that item, not just the key', () => {
+    const dirty = doc();
     (dirty.header.chips[0] as Record<string, unknown>).stray = 1;
-    (dirty.panels[0] as Record<string, unknown>).stray = 1;
     (dirty.panels[0]?.rows[0] as Record<string, unknown>).stray = 1;
     const out = readScanDisplayWith(dirty);
     expect(out.outcome).toBe('trimmed');
     expect(keys(out.doc)).not.toContain('stray');
-    expect(out.doc?.panels).toHaveLength(2);
-    expect(out.doc?.header.chips?.[0]?.text).toBe('Gold');
+    expect(out.doc?.header.chips ?? []).toHaveLength(0);
+    expect(out.doc?.panels?.map((p) => p.id)).toEqual(['p2']);
+  });
+
+  it('an unreadable photo role becomes manager, never door', () => {
+    expect(readScanDisplay(doc({ photo: { minRole: 'wizard' } }))?.photo?.minRole).toBe('manager');
+    expect(readScanDisplay(doc({ photo: { minRole: 'desk', stray: 1 } }))?.photo?.minRole).toBe(
+      'manager',
+    );
+  });
+
+  describe('a condition is never edited', () => {
+    const bad = { path: 'x', nope: 1 };
+    const good = { path: 'status', eq: 'active' };
+    const guarded = (when: unknown) =>
+      doc({
+        panels: [
+          {
+            id: 'p1',
+            rows: [
+              { ...field, when },
+              { ...field, id: 'g' },
+            ],
+          },
+          { id: 'p2', rows: [field] },
+        ],
+      });
+    it.each([
+      ['all', { all: [good, bad] }],
+      ['any', { any: [good, bad] }],
+      ['not', { not: bad }],
+      ['nested', { all: [good, { not: { any: [good, bad] } }] }],
+    ])('drops the guarded item when part of %s is unreadable', (_name, when) => {
+      const out = readScanDisplay(guarded(when));
+      expect(out?.panels?.[0]?.rows.map((r) => r.id)).toEqual(['g']);
+      expect(JSON.stringify(out)).not.toContain('"when"');
+    });
+  });
+
+  it('trims past the pass cap instead of failing the document', () => {
+    const rows = Array.from({ length: 80 }, (_, i) => ({ id: `z${i}`, type: 'hologram' }));
+    const out = readScanDisplayWith(
+      doc({
+        panels: [{ id: 'p0', rows: [field] }, ...rows.map((r) => ({ id: `q${r.id}`, rows: [r] }))],
+      }),
+    );
+    expect(out.outcome).toBe('trimmed');
+    expect(out.doc).toBeDefined();
   });
 
   it('drops only a row of an unknown type, keeping the panel and the rest', () => {
