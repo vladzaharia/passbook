@@ -4,16 +4,16 @@ import { pairScanner } from './pair.ts';
 import { publishTemplateVersion } from './releases.ts';
 
 type Release = Awaited<ReturnType<typeof publishTemplateVersion>>;
-type Manifest = {
+export type Manifest = {
   bindings: { to?: { barcode?: unknown; prop?: string }; value?: unknown }[];
   inputs: { required?: string[]; properties: Record<string, unknown> };
-  scan: { roles?: Record<string, string> };
+  scan: { roles?: Record<string, string>; actions?: unknown[]; rolling?: { interval: number } };
 };
 
 const EMAIL_INPUT = { type: 'string', 'x-label': 'Email', maxLength: 120 };
 
 /** Clones a blueprint, edits its manifest, saves and publishes the version. */
-async function cloneEdited(
+export async function cloneEdited(
   api: Api,
   orgId: string,
   blueprint: string,
