@@ -22,8 +22,11 @@ export async function madeFirst(scope: PracticeScope, piece: string): Promise<st
 }
 
 /** The kit template of this person in this org; refuses another org's or a missing one. */
-export async function kitTemplateId(scope: PracticeScope): Promise<string> {
-  const id = await madeFirst(scope, KIT_TEMPLATE_PIECE);
+export async function kitTemplateId(
+  scope: PracticeScope,
+  piece = KIT_TEMPLATE_PIECE,
+): Promise<string> {
+  const id = await madeFirst(scope, piece);
   const row = await loadTemplate(scope.ctx, scope.auth, id, scope.orgId);
   if (row.orgId !== scope.orgId || row.status === 'archived')
     throw new NotFoundError('Make the practice template first.', 'PRACTICE_NOT_FOUND');

@@ -1,7 +1,7 @@
 import { OPEN_A_DOOR_COPY as c } from '../../../copy/rehearsal-open-a-door.ts';
 import { defineLesson, type LessonStep } from '../../lesson-types.ts';
 
-const alex = { kit: 'pass:alex' };
+const alex = { kit: 'pass:door-alex' };
 const checkedIn = (pass: { kit: string }) => ({
   entity: 'scan-result',
   where: { passId: pass, outcome: 'ok' },
@@ -25,7 +25,7 @@ export const lesson = defineLesson({
       title: c.open.chapter,
       result: c.open.result,
       minutes: 3,
-      needs: ['template', 'session', 'staff:sam', 'device', 'pass:alex'],
+      needs: ['template:door', 'session:door', 'staff:sam', 'device', 'pass:door-alex'],
       steps: [
         outside({
           kind: 'point',
@@ -40,7 +40,10 @@ export const lesson = defineLesson({
           body: c.open.openBody,
           hint: c.open.openHint,
           target: 'stage-inputs',
-          check: { entity: 'scanning-session', where: { id: { kit: 'session' }, onlineCount: 1 } },
+          check: {
+            entity: 'scanning-session',
+            where: { id: { kit: 'session:door' }, onlineCount: 1 },
+          },
         }),
         outside({
           kind: 'do',
@@ -85,7 +88,7 @@ export const lesson = defineLesson({
       title: c.more.chapter,
       result: c.more.result,
       minutes: 3,
-      needs: ['pass:maya', 'pass:leo'],
+      needs: ['pass:door-maya', 'pass:door-leo'],
       steps: [
         outside({
           kind: 'point',
@@ -99,14 +102,14 @@ export const lesson = defineLesson({
           title: c.more.mayaTitle,
           body: c.more.mayaBody,
           target: 'stage-inputs',
-          check: checkedIn({ kit: 'pass:maya' }),
+          check: checkedIn({ kit: 'pass:door-maya' }),
         }),
         outside({
           kind: 'do',
           title: c.more.leoTitle,
           body: c.more.leoBody,
           target: 'scan-count',
-          check: checkedIn({ kit: 'pass:leo' }),
+          check: checkedIn({ kit: 'pass:door-leo' }),
         }),
       ],
     },

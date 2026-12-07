@@ -120,7 +120,10 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
     const here = deps.route.current();
     if (state.phase === 'seeking' || state.phase === 'blocked') {
       // From `blocked` a late control brings the chapter back.
-      if (findTarget(current.target, root).length) dispatch({ type: 'found', route: here });
+      // An outside step has no control in the Console: there is nothing to find.
+      const outside = state.phase === 'seeking' && current.in === 'outside';
+      if (outside || findTarget(current.target, root).length)
+        dispatch({ type: 'found', route: here });
     } else if (state.phase === 'step') {
       const check = checkOf(current);
       const snap = buildSnapshot(deps, root, { check, context, made, clicked, next: pressedNext });

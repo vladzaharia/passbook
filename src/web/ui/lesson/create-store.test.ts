@@ -133,6 +133,24 @@ describe('start and the view', () => {
     store.stop();
   });
 
+  it('does not seek a control for an outside step', () => {
+    const outsideDef: LessonDefinition = {
+      ...def,
+      chapters: [
+        {
+          title: 'Out',
+          result: 'r',
+          minutes: 1,
+          steps: [{ kind: 'do', in: 'outside', title: 'Scan', body: 'Scan.', target: 'scan-pad' }],
+        },
+      ],
+    };
+    const store = createLessonStore(deps);
+    store.start(outsideDef);
+    expect(store.getSnapshot()?.phase).not.toBe('seeking');
+    store.stop();
+  });
+
   it('finds the control, shows its words, and writes started once per step', () => {
     html(visible('go', 'button', 'Create template'));
     const store = createLessonStore(deps);

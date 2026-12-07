@@ -29,11 +29,11 @@ test('open-a-door: the kit, then a typed check-in on Scan as Admin shows in the 
       TEST,
     );
     made = kit.pieces;
-    const session = made.session?.id as string;
-    const alex = made['pass:alex']?.id as string;
+    const session = made['session:door']?.id as string;
+    const alex = made['pass:door-alex']?.id as string;
     expect(session && alex).toBeTruthy();
 
-    // Chapter 1: open the scanner as an admin on Front desk and check Alex in by a typed code.
+    // Chapter 1: open the scanner as an admin on Front door and check Alex in by a typed code.
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`/scan?admin=1&mode=test&orgId=${orgId}&sessionId=${session}`);
     await page.getByRole('combobox', { name: 'Organization', exact: true }).click();
@@ -44,24 +44,39 @@ test('open-a-door: the kit, then a typed check-in on Scan as Admin shows in the 
     await page.getByRole('button', { name: 'Search or type a code', exact: true }).click();
     await page.getByRole('textbox', { name: 'Name, email or code' }).fill('alex@example.com');
     await page.locator('[data-lookup-result]', { hasText: 'Alex Morgan' }).click();
-    await page.getByRole('button', { name: 'Check in', exact: true }).click();
+    await page.getByRole('button', { name: 'Let in', exact: true }).click();
     await expect(page.getByTestId('scan-result')).toContainText('Checked in');
     await expect(page.getByTestId('scan-verdict')).toBeVisible();
 
     // What the lesson's checks read: the scan-result and scanning-session rows.
-    const scans = await api.get(`/api/v1/scans?orgId=${orgId}&passId=${alex}`);
+    const scans = await api.send(
+      'GET',
+      `/api/v1/scans?orgId=${orgId}&passId=${alex}`,
+      undefined,
+      TEST,
+    );
     expect(scans.items).toMatchObject([{ passId: alex, outcome: 'ok' }]);
-    const sessions = await api.get(`/api/v1/scanning-sessions?orgId=${orgId}&limit=50`);
+    const sessions = await api.send(
+      'GET',
+      `/api/v1/scanning-sessions?orgId=${orgId}&limit=50`,
+      undefined,
+      TEST,
+    );
     const row = sessions.items.find((s: { id: string }) => s.id === session);
     expect(row).toMatchObject({ today: 1 });
     expect(row.onlineCount).toBeGreaterThanOrEqual(1);
 
     // Chapter 2: undo, then check in again.
-    await page.getByTestId('scan-action-undo').click();
-    const after = await api.get(`/api/v1/scans?orgId=${orgId}&passId=${alex}`);
+    await page.getByRole('button', { name: 'Undo', exact: true }).click();
+    const after = await api.send(
+      'GET',
+      `/api/v1/scans?orgId=${orgId}&passId=${alex}`,
+      undefined,
+      TEST,
+    );
     expect(JSON.stringify(after.items)).toContain('undo');
   } finally {
-    if (made.template)
+    if (made['template:door'])
       await api
         .send('POST', `/api/v1/practice/discard?orgId=${orgId}`, { lessonId: lesson.id }, TEST)
         .catch(() => undefined);
