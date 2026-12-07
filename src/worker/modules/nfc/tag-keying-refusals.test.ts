@@ -103,3 +103,14 @@ describe('a keyset that gains a station key', () => {
     await expect(keyTag(h, d, jobId, h.sim())).rejects.toBeTruthy();
   });
 });
+
+describe('the staff on a key job device', () => {
+  it('a desk member (operate only) cannot start a keying [L4]', async () => {
+    const deskDev = await keyingDevice(h, { staff: 'desk' });
+    const job = await keyJob(h, deskDev.scanner.id);
+    const refused = await startKeying(h, deskDev.scanner.headers, job, h.sim());
+    expect(refused.status).toBeGreaterThanOrEqual(400);
+    const made = await all(h.db(), 'SELECT id FROM nfc_tag_keying WHERE job_id = ?', [job]);
+    expect(made).toHaveLength(0);
+  });
+});

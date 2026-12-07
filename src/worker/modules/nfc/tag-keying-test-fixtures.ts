@@ -15,8 +15,14 @@ const SOURCE = {
 };
 
 /** A device (the harness must be `relayHarness({ pageKeying: true })`) and a device whose report names a keying source. */
-export async function keyingDevice(h: RelayHarness, over: { sources?: unknown[] } = {}) {
-  const d = await h.device({ report: 'android' });
+export async function keyingDevice(
+  h: RelayHarness,
+  over: { sources?: unknown[]; staff?: 'manager' | 'desk' | null } = {},
+) {
+  const d = await h.device({
+    report: 'android',
+    ...(over.staff !== undefined ? { staff: over.staff } : {}),
+  });
   await run(
     h.db(),
     `INSERT INTO nfc_tag_device_caps (org_id, mode, scanner_id, caps_json, reported_at)

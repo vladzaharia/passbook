@@ -39,7 +39,11 @@ export function registerScanTagJobRoutes(scanRoutes: OpenAPIHono<AppBindings>): 
   scanRoutes.use('/tag-jobs/current', polling);
   scanRoutes.use('/tag-jobs/:id/shown', acting);
   scanRoutes.use('/tag-jobs/:id/tags', acting);
-  scanRoutes.use('/tag-jobs/:id/keyings', acting);
+  // A key job hands out key material: the same bar as the program routes it leads to (`scanning:manage`).
+  scanRoutes.use(
+    '/tag-jobs/:id/keyings',
+    requireScanActor({ capability: 'scanning:manage', staffOptional: true }),
+  );
   scanRoutes.use('/tag-jobs/:id/cancel', acting);
 
   register(
