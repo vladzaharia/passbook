@@ -43,24 +43,56 @@ export function formsPage(
   const tabloid = f.g.page.w > 250;
   const k = tabloid ? 1 : 0.8;
   const code = input.codes.byTemplate[t.id];
-  if (first)
-    f.y +=
-      f.page.para(PACK_COPY.alreadyIn, f.g.x, f.y, f.g.w, typeStyle('action', f.meta.size)) + 4;
   const phones = phonesOf(t);
   const wantsCard = t.forms.includes('card');
   const wantsPaper = t.forms.includes('paper');
+  const note = (x: number, y: number, w: number) =>
+    f.page.para(PACK_COPY.alreadyIn, x, y, w, typeStyle('action', f.meta.size));
+  // Paper's loupe needs the height, so its first page puts the note under the card instead.
+  if (first && !wantsPaper) f.y += note(f.g.x, f.y, f.g.w) + 4;
   const pw = PHONE.w * k;
   const gap = (f.g.w - 3 * pw) / 2;
   const xs = phones.map((_, i) => f.g.x + i * (pw + gap));
   const bottom = phones.length ? phoneRow(f, t, phones, xs, f.y, k, wantsPaper, code) : f.y;
   if (!wantsCard && !wantsPaper) return start;
-  if (phones.length > 0) {
+  const left = wantsCard ? f.g.w * 0.55 : 0;
+  // When the loupe and its labels cannot fit under the phones, Card and Paper take the next page.
+  const over = wantsPaper && bottom + 5 + paperReach(f, t, code, f.g.w - left) > contentBottom(f.g);
+  if (over) {
+    f.start(t.name, true, MEET_COPY.part.meet);
+    personaChip(f);
+  } else if (phones.length > 0) {
     f.page.line(f.g.x, bottom + 1.5, f.g.x + f.g.w, bottom + 1.5, COLORS.hair, pt(0.75));
     f.y = bottom + 5;
   }
-  if (wantsCard) cardAt(f, t, code, f.g.x, f.y, wantsPaper ? f.g.w * 0.5 : f.g.w, !wantsPaper);
-  if (wantsPaper) paper(f, t, code, wantsCard ? f.g.w * 0.55 : 0, tabloid ? 0.5 : 0.3);
+  const cardH = wantsCard
+    ? cardAt(f, t, code, f.g.x, f.y, wantsPaper ? f.g.w * 0.5 : f.g.w, !wantsPaper)
+    : 0;
+  if (first && wantsPaper)
+    note(f.g.x + (wantsCard ? 0 : f.g.w * 0.55), f.y + cardH + 6, f.g.w * (wantsCard ? 0.5 : 0.45));
+  if (wantsPaper) paper(f, t, code, left, tabloid || over ? 0.5 : 0.3);
   return start;
+}
+
+/** The least height Paper needs: its sheet's header, the loupe hanging below it, then the labels. */
+function paperReach(f: Flow, t: PracticeTemplate, code: string | undefined, w: number): number {
+  const spec = PAPER_SPECS[(t.paperSize ?? 'letter') as PaperSize] ?? PAPER_SPECS.letter;
+  const lh = labels(
+    f,
+    'paper',
+    0,
+    0,
+    w,
+    PACK_COPY.paperAt,
+    code ? PACK_COPY.askThem.paper : '',
+    false,
+  );
+  if (!code) return spec.heightMm * 0.15 + lh + 2;
+  const r =
+    codeOuter(codeDrawing(code), codeAreaMm(f.meta.size, f.g.page.w > 250)).outer * 0.72 + 3;
+  const pill = f.page.pen.lineHeight(typeStyle('eyebrow', f.meta.size)) + 2.4;
+  const header = 14 + f.page.pen.lineHeight(typeStyle('heading', f.meta.size));
+  return header + 2 * r + 1.5 + Math.max(pill / 2, 9 - (1 - Math.SQRT1_2) * r) + lh + 2;
 }
 
 function paper(

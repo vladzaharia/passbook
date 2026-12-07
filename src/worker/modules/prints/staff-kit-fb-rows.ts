@@ -215,9 +215,12 @@ export function roundPage(f: Flow, input: PracticeInput, id: RoundId): void {
       f.y += 7;
     }
   };
-  const close = () =>
-    footer(f, COACH[id], id === 'scanner' ? 'happy' : id === 'kiosk' ? 'wave' : 'ready');
+  const pose: BuddyPose = id === 'scanner' ? 'happy' : id === 'kiosk' ? 'wave' : 'ready';
+  // A round that runs over has its coach at the foot of its first page, as in the mockup.
+  let coached = false;
+  const close = () => (coached ? signOffBox(f) : footer(f, COACH[id], pose));
   const closeH = f.measure(close);
+  const bh = BUDDY_MM.default * BUDDY_RATIO;
   stepPages(f, rows, {
     extra: (page) => (pinRow && !pinDone && page.includes(pinRow) ? PIN_H + 3 : 0),
     before: (page) => {
@@ -227,6 +230,15 @@ export function roundPage(f: Flow, input: PracticeInput, id: RoundId): void {
       }
     },
     tail: f.measure(ends) + closeH,
+    turn: {
+      h: bh + 5,
+      draw: () => {
+        if (f.y + bh + 3 > contentBottom(f.g)) return;
+        f.y = contentBottom(f.g) - bh - 3;
+        coach(f, COACH[id], pose);
+        coached = true;
+      },
+    },
   });
   ends();
   notesLines(f, closeH + 2);

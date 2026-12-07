@@ -258,6 +258,7 @@ export const room = (f: Flow): number => contentBottom(f.g) - f.y;
  * Lays `rows` out page by page: each page opens with the strip of the codes its steps use first,
  * then `before` (a note box of `extra` mm), the table head and the rows. `tail` mm must follow the
  * last row on its page, and the last page takes rows back until it is no lighter than the one before.
+ * When the rows run over, `turn` (of `h` mm) closes the first page.
  */
 export function stepPages(
   f: Flow,
@@ -266,6 +267,7 @@ export function stepPages(
     extra?: (rows: readonly SRow[]) => number;
     before?: (rows: readonly SRow[]) => void;
     tail?: number;
+    turn?: { h: number; draw: () => void };
   } = {},
 ): void {
   const wide = wideOf(rows);
@@ -282,7 +284,11 @@ export function stepPages(
     );
   };
   const rest = contentBottom(f.g) - f.freshTop() - fixed;
-  const chunks = planPages(rows.length, used, room(f) - fixed, rest, opts.tail ?? 0);
+  const plan = (cut: number) =>
+    planPages(rows.length, used, room(f) - fixed - cut, rest, opts.tail ?? 0);
+  const once = plan(0);
+  const turn = once.length > 1 ? opts.turn : undefined;
+  const chunks = turn ? plan(turn.h) : once;
   chunks.forEach(([i, j], k) => {
     if (k > 0) f.next();
     const page = rows.slice(i, j);
@@ -295,5 +301,6 @@ export function stepPages(
     head(f, c, keyedOf(rows));
     for (const r of page) drawRow(f, c, r);
     f.y += 3;
+    if (k === 0) turn?.draw();
   });
 }

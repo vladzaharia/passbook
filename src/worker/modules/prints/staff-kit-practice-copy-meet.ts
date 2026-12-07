@@ -47,7 +47,7 @@ export const MEET_COPY = {
     noPrinter: 'No printer: tap',
     needGuide: 'This guide, printed',
     needPocket: 'A pocket card each',
-    needManager: 'A manager for Greenlight, or Sam Practice',
+    needManager: 'A manager for Greenlight, or Sam',
     timeline: 'Timeline',
     meet: 'Meet the door',
     round: 'Practice round, everyone',

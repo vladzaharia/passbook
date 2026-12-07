@@ -3,7 +3,13 @@ import { contentBottom } from './staff-kit-furniture.ts';
 import { SPIKE_OUT } from './staff-kit-guide.ts';
 import { foldHeight } from './staff-kit-practice-art.ts';
 import { MEET_COPY } from './staff-kit-practice-copy-meet.ts';
-import { codeAreaMm, codeDrawing, codeOuter, type Flow } from './staff-kit-practice-flow.ts';
+import {
+  CODE_CLEAR,
+  codeAreaMm,
+  codeDrawing,
+  codeOuter,
+  type Flow,
+} from './staff-kit-practice-flow.ts';
 import { formsPage } from './staff-kit-practice-forms.ts';
 import {
   CARD,
@@ -23,8 +29,8 @@ import { pt, typeStyle } from './staff-kit-tokens.ts';
 
 /** Space between the phones of a row and the card. */
 const GAP = 4;
-/** Codes on one page stand at least 0.75 in apart. */
-const APART = 0.75 * 25.4 + 0.6;
+/** Codes on one page stand at least 1.5 in apart. */
+const APART = CODE_CLEAR + 0.6;
 
 /**
  * The forms pages: the first template on its own page, then templates without Paper two to a page where

@@ -4,16 +4,15 @@ import { describe, expect, it } from 'vitest';
 import type { KitSize } from '../../../shared/contracts/scan-practice.ts';
 import { embedFonts } from './pdf-fonts.ts';
 import { Pen, PT } from './pdf-kit.ts';
+import { contentBottom } from './staff-kit-furniture.ts';
 import type { KitItem } from './staff-kit-model.ts';
 import { layoutPracticePack } from './staff-kit-practice.ts';
-import { MEET_COPY } from './staff-kit-practice-copy-meet.ts';
 import { practiceInput } from './staff-kit-practice-fixtures.ts';
 import { CODE_CLEAR, CODES_PER_ROW } from './staff-kit-practice-flow.ts';
-import { KIT_PAPER_MM } from './staff-kit-tokens.ts';
+import { gridOf, KIT_PAPER_MM } from './staff-kit-tokens.ts';
 
 type Code = Extract<KitItem, { k: 'code' }>;
 const IN = 25.4;
-const MEET = MEET_COPY.part.meet;
 
 async function pages(
   load: 'min' | 'typical' | 'max',
@@ -50,21 +49,19 @@ const gap = (a: Code['box'], b: Code['box']) =>
 /** Codes whose boxes share a band across the page. */
 const sameRow = (a: Code['box'], b: Code['box']) => a.y < b.y + b.h && b.y < a.y + a.h;
 
+const CASES = [
+  ['typical', 'letter', 'standard', IN],
+  ['max', 'letter', 'standard', IN],
+  ['min', 'letter', 'standard', IN],
+  ['typical', 'letter', 'large', 1.2 * IN],
+  ['typical', 'tabloid', 'standard', 1.5 * IN],
+] as const;
+
 describe('printed practice codes', () => {
-  for (const [load, paper, kitSize, min] of [
-    ['typical', 'letter', 'standard', IN],
-    ['max', 'letter', 'standard', IN],
-    ['min', 'letter', 'standard', IN],
-    ['typical', 'letter', 'large', 1.2 * IN],
-    ['typical', 'tabloid', 'standard', 1.5 * IN],
-  ] as const)
+  for (const [load, paper, kitSize, min] of CASES)
     it(`are ${min / IN} in, 1.5 in apart, ${CODES_PER_ROW} to a row: ${load} ${paper} ${kitSize}`, async () => {
       for (const p of await pages(load, paper, kitSize)) {
         const codes = p.items.filter((i): i is Code => i.k === 'code');
-        // The Meet the door form pages show a pass's own forms side by side; only rehearsed codes need 1.5 in.
-        const clear = p.items.some((t) => t.k === 'text' && t.text === MEET)
-          ? 0.75 * IN
-          : CODE_CLEAR;
         for (const c of codes) {
           const sym = (c.box.w * c.drawing.symbol) / c.drawing.whole;
           expect(sym).toBeGreaterThanOrEqual(min - 0.01);
@@ -74,7 +71,24 @@ describe('printed practice codes', () => {
         }
         for (const [i, a] of codes.entries())
           for (const b of codes.slice(i + 1))
-            expect(gap(symbol(a), symbol(b))).toBeGreaterThanOrEqual(clear - 0.01);
+            expect(gap(symbol(a), symbol(b))).toBeGreaterThanOrEqual(CODE_CLEAR - 0.01);
       }
+    });
+});
+
+describe('printed practice pages', () => {
+  for (const [load, paper, kitSize] of CASES)
+    it(`keep text above the footer: ${load} ${paper} ${kitSize}`, async () => {
+      const bottom = contentBottom(gridOf(paper));
+      const over = (await pages(load, paper, kitSize)).flatMap((p, n) => {
+        // The footer starts at its rule, the last full-width line under the content.
+        const rule = Math.max(
+          ...p.items.map((i) => (i.k === 'line' && i.y1 === i.y2 && i.y1 > bottom ? i.y1 : 0)),
+        );
+        return p.items
+          .filter((t) => t.k === 'text' && t.y < rule && t.y + t.st.size * 0.3528 > bottom + 0.2)
+          .map((t) => `p${n + 1} ${t.k === 'text' ? t.text : ''}`);
+      });
+      expect(over).toEqual([]);
     });
 });

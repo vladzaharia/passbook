@@ -81,7 +81,7 @@ exports[`door guide layout > matches the layout snapshot 1`] = `
     "Check the pass they hold. Look up by name.",
     "Another organisation's pass",
     "Not accepted here. Send them to the desk.",
-    "Voided, "but I paid"",
+    "Voided, “but I paid”",
     "No entry. The desk can help.",
     "Wrong door",
     "Send them on. Say which door.",

@@ -12,6 +12,7 @@ import {
 } from '../../worker/modules/prints/pdf-read.ts';
 import type { RenderOptions } from '../../worker/modules/prints/pdf-render.ts';
 import { renderPracticePack } from '../../worker/modules/prints/staff-kit-practice.ts';
+import { MEET_COPY } from '../../worker/modules/prints/staff-kit-practice-copy-meet.ts';
 import { practiceInput } from '../../worker/modules/prints/staff-kit-practice-fixtures.ts';
 
 const require = createRequire(import.meta.url);
@@ -81,7 +82,7 @@ beforeAll(async () => {
   });
 });
 
-describe('a phone framing one practice code', () => {
+describe('a phone framing one practice code, Meet the door pages included', () => {
   it.each([
     ['typical', 'letter', 'standard'],
     ['min', 'letter', 'standard'],
@@ -94,6 +95,8 @@ describe('a phone framing one practice code', () => {
       const base = practiceInput(load, paper);
       const input = { ...base, door: { ...base.door, meta: { ...base.door.meta, size } } };
       let framed = 0;
+      let meet = 0;
+      const meetLine = MEET_COPY.part.meet.toLowerCase();
       for (const page of await readPdf(
         await renderPracticePack(assets, input, { greyscale: false }),
       )) {
@@ -111,9 +114,12 @@ describe('a phone framing one practice code', () => {
           const [cx, cy] = centre(c);
           expect(await read(frame(codes, cx, cy))).toEqual(own);
           framed++;
+          if (page.lines.some((l) => l.toLowerCase() === meetLine)) meet++;
         }
       }
       expect(framed).toBeGreaterThan(10);
+      // Meet the door pages (forms, pairs) hold codes too, and they get no exemption.
+      expect(meet).toBeGreaterThan(0);
     },
     120_000,
   );

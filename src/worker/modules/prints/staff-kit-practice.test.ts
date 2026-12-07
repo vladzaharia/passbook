@@ -40,7 +40,9 @@ describe('the Practice pack', () => {
     const text = (await pdfText(await render('max'))).replace(/\s+/g, ' ');
     expect(text).toContain(SCAN_REASON_COPY.test_pass.headline);
     expect(text).toContain(SCAN_REASON_COPY.test_pass.sub.replace(/\s+/g, ' '));
-    expect(text).not.toContain('…');
+    // Long org names truncate in headers and on pass faces; the Test pass words never do.
+    const words = `${SCAN_REASON_COPY.test_pass.headline} ${SCAN_REASON_COPY.test_pass.sub}`;
+    for (const [, cut] of text.matchAll(/(\S+ \S+)…/g)) expect(words).not.toContain(cut);
   });
 
   it('prints no placeholder braces', async () => {

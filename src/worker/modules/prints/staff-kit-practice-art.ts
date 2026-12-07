@@ -69,7 +69,7 @@ const codeTextSt = (f: Flow, art: PassArt) => ({
   color: art.fg,
 });
 
-/** The first two fields side by side, as on Wallet's front. Returns the height. */
+/** The first two fields side by side, as on Wallet's front; folded, only the first if the pair would cut. */
 function fieldPair(
   f: Flow,
   art: PassArt,
@@ -77,19 +77,23 @@ function fieldPair(
   y: number,
   w: number,
   draw: boolean,
-  lines = 2,
+  small = false,
 ): number {
-  const cw = (w - 4) / 2;
   const label = labelSt(f, art);
-  const value = tint(f, lines === 1 ? 'caption' : 'body', art.fg);
+  const value = tint(f, small ? 'caption' : 'body', art.fg);
+  const fits = art.fields
+    .slice(0, 2)
+    .every((d) => f.page.pen.measure(d.value, value) <= (w - 4) / 2);
+  const shown = art.fields.slice(0, small && !fits ? 1 : 2);
+  const cw = shown.length === 1 ? w : (w - 4) / 2;
   let h = 0;
-  art.fields.slice(0, 2).forEach((field, i) => {
+  shown.forEach((field, i) => {
     const lx = x + i * (cw + 4);
     const lh = f.page.pen.lineHeight(label);
-    const vh = f.page.pen.paraHeight(field.value, cw, value, lines);
+    const vh = f.page.pen.paraHeight(field.value, cw, value, small ? 1 : 2);
     if (draw) {
       f.page.para(field.label, lx, y, cw, label, 1);
-      f.page.para(field.value, lx, y + lh, cw, value, lines);
+      f.page.para(field.value, lx, y + lh, cw, value, small ? 1 : 2);
     }
     h = Math.max(h, lh + vh);
   });
@@ -116,8 +120,7 @@ export function passFace(
   const o = code ? codeBox(f, code) : 0;
   const side = wide && code ? o + 2 * BRACKET + 6 : 0;
   const textW = w - 8 - side;
-  const ctH = code && !fold ? lh(codeTextSt(f, art)) : 0;
-  const lines = fold ? 1 : 2;
+  const ctH = code ? lh(codeTextSt(f, art)) : 0;
   let ty = y + 4 + orgHead(f, x + 4, y + 4, textW, art.fg, art.bg) + (fold ? 2 : 3);
   const region = o + 2 * BRACKET + (fold ? 2 : 4);
   const limit = wide || !code ? y + h - 3 - ctH : y + h - region - ctH - 1;
@@ -125,9 +128,9 @@ export function passFace(
   const value = tint(f, 'body', art.fg);
   let rest = art.fields;
   if (!wide && art.fields.length >= 2) {
-    const ph = fieldPair(f, art, x + 4, ty, textW, false, lines);
+    const ph = fieldPair(f, art, x + 4, ty, textW, false, fold);
     if (ty + ph <= limit + 0.01) {
-      fieldPair(f, art, x + 4, ty, textW, true, lines);
+      fieldPair(f, art, x + 4, ty, textW, true, fold);
       ty += ph + 2;
       rest = art.fields.slice(2);
     }
@@ -147,7 +150,7 @@ export function passFace(
   }
   const cy = y + h - region - ctH - (fold ? 0 : 1);
   codeAt(f, code, x, cy, w, region);
-  if (!fold) page.text(code, x, cy + region, ct, 'center', w);
+  page.text(code, x, cy + region, ct, 'center', w);
 }
 
 /** The "Your pass is ready" email on a phone, down to its button. Returns the height. */
@@ -190,8 +193,10 @@ function mail(f: Flow, art: PassArt, x: number, y: number, w: number, draw = tru
 
 /** A face's height when folded: the org line, the first two fields, the code and its text. */
 function foldFace(f: Flow, art: PassArt, code: string | undefined, w: number): number {
-  const pair = art.fields.length >= 2 ? fieldPair(f, art, 0, 0, w - 8, false, 1) + 2 : 0;
-  const o = code ? codeBox(f, code) + 2 * BRACKET + 2 : 20;
+  const pair = art.fields.length >= 2 ? fieldPair(f, art, 0, 0, w - 8, false, true) + 2 : 0;
+  const o = code
+    ? codeBox(f, code) + 2 * BRACKET + 2 + f.page.pen.lineHeight(codeTextSt(f, art))
+    : 20;
   return 4 + 4.2 + 2 + pair + o;
 }
 

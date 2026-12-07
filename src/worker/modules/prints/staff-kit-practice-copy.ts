@@ -10,7 +10,7 @@ export const PACK_COPY = {
   stays: 'Test only. Stays in the office.',
   contents: 'Contents',
   codesHere: 'Codes on this page only.',
-  manager: 'Practice manager: Sam Practice · PIN {pin} · Test only. Real PINs are never printed.',
+  manager: 'Practice manager: Sam · PIN {pin} · Test only. Real PINs are never printed.',
   scan: 'Scan',
   do: 'Do',
   /** Follows "No entry." where a manager can let some refusals through. */
