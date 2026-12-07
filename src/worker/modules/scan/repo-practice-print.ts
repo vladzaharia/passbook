@@ -38,6 +38,7 @@ export const printPassByCode = (
     `SELECT pp.persona_id,pp.live_session_id,pp.template_id
      FROM scan_practice_passes pp
      JOIN scan_practice_kits k ON k.live_session_id=pp.live_session_id AND k.org_id=pp.org_id
+       AND pp.template_id=k.template_id
      JOIN passes p ON p.id=pp.pass_id AND p.org_id=pp.org_id
      WHERE pp.org_id=? AND k.test_session_id=? AND pp.slot=? AND pp.staff_id IS NULL
        AND pp.archived_at IS NULL AND pp.voided_at IS NULL AND p.mode='test' AND p.scan_code=?`,

@@ -38,6 +38,7 @@ export async function practicePrintAliasOf(
   };
   let own = await ownPassCode(db, place);
   if (!own) {
+    // Also from the read-only /resolve: the read must name the pass the act will take, so it claims too (own staff, one per persona).
     await claimSpareStmt(db, place).run();
     own = await ownPassCode(db, place);
   }
