@@ -6,7 +6,7 @@ import { composeIcons, planIconsCss } from './build-plan-icons.ts';
 const icons = composeIcons(resolve(import.meta.dirname, '..'));
 
 describe('plan and row icons', () => {
-  it('has 8 plan icons and 116 row icons', () => {
+  it('has 8 plan icons and 117 row icons', () => {
     expect(Object.keys(icons.plans).sort()).toEqual([
       'business',
       'enterprise',
@@ -17,7 +17,7 @@ describe('plan and row icons', () => {
       'starter',
       'trial',
     ]);
-    expect(Object.keys(icons.rowIcons)).toHaveLength(116);
+    expect(Object.keys(icons.rowIcons)).toHaveLength(117);
   });
 
   it('has 17 role line icons', () => {
