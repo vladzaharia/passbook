@@ -214,7 +214,7 @@ describe('org sign-on: service contexts', () => {
     early = undefined;
     expect((await call('get', '/api/v1/probe/early', sso())).status).toBe(200);
     expect((early as ServiceContext | undefined)?.orgScope?.()?.orgId).toBe(orgA);
-    const copy = { ...(early as ServiceContext) };
+    const copy = { ...(early as unknown as ServiceContext) };
     expect(copy.orgScope?.()?.orgId).toBe(orgA);
     early = undefined;
     expect((await call('get', '/api/v1/probe/early', fake.user(userId))).status).toBe(200);
@@ -223,6 +223,6 @@ describe('org sign-on: service contexts', () => {
 
   it('is unscoped for a context with no request', async () => {
     const { createJobContext } = await import('./service-context.ts');
-    expect(createJobContext(env, 'test').scope).toBeUndefined();
+    expect(createJobContext(env, 'test').orgScope).toBeUndefined();
   });
 });
