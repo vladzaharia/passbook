@@ -76,6 +76,16 @@ describe('designer Paper tab', () => {
     await waitFor(() => expect(container.querySelector('.pp-cr80')).not.toBeNull());
   });
 
+  it('saves a size picked on a derived layout', async () => {
+    const user = userEvent.setup();
+    const onPaper = vi.fn();
+    renderTags(stage(undefined, onPaper), { '/api/v1/templates/t1/channels': channels(on) });
+    await user.click(await screen.findByRole('radio', { name: 'Paper' }));
+    await user.click(await screen.findByRole('combobox', { name: /Size/ }));
+    await user.click(await screen.findByRole('option', { name: /^Card, landscape/ }));
+    expect(onPaper).toHaveBeenCalledWith({ size: 'cr80' });
+  });
+
   it('has no Paper tab when printing is off for every organization', async () => {
     const { container } = renderTags(stage(), {
       '/api/v1/templates/t1/channels': channels({
