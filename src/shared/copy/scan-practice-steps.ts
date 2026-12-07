@@ -89,8 +89,8 @@ export const SCANNER_STEP_COPY = {
     happened: 'A copy that was used reads Already in. Treat it as a second person.',
   },
   'scanner.m_printed': {
-    title: 'Printed ticket',
-    instruction: "Scan Taylor's Card from the forms page.",
+    title: 'PassPrint',
+    instruction: "Scan Taylor's PassPrint · Card from the forms page.",
     happened: 'Every copy is the same pass.',
   },
   'scanner.m_capacity': {

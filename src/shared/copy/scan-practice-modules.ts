@@ -52,9 +52,9 @@ export const MODULE_COPY: Record<TrainingModuleId, ModuleCopy> = {
     briefing: 'Wi-Fi drops with a queue.',
   },
   printed: {
-    name: 'Printed tickets',
+    name: 'PassPrint',
     needs: 'Needs a template with a print design',
-    guide: { title: 'Printed card or paper', body: 'Scan the code. Reprinted: check ID.' },
+    guide: { title: 'PassPrint', body: 'Scan the code. Reprinted: check ID.' },
     briefing: 'A ticket reads Reprinted.',
   },
   capacity: {

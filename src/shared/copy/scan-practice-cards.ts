@@ -22,7 +22,7 @@ export const POCKET_ROW_COPY: Record<PocketRowId, Line> = {
   photo_not_them: { title: 'Photo not them', body: 'Undo. Ask a manager.' },
   screenshot: { title: 'Screenshot', body: 'Already in means a second person.' },
   offline: { title: 'Offline', body: '{mode}' },
-  printed_ticket: { title: 'Printed ticket', body: 'Scan the code. Reprinted: check ID.' },
+  printed_ticket: { title: 'PassPrint', body: 'Scan the code. Reprinted: check ID.' },
   full: { title: 'Full', body: 'Hold the line. Tell the manager.' },
   needs_manager: { title: SCAN_REASON_COPY.needs_approval.headline, body: 'Ask. Keep scanning.' },
   guest: { title: 'Guest', body: 'Ended: send to the desk.' },
