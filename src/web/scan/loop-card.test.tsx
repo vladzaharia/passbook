@@ -45,9 +45,9 @@ describe('loopCard staff errors', () => {
     ['system', 'server'],
     ['system', 'rate_limited'],
     ['refused', 'forbidden'],
-  ] as const)('%s / %s is the error card, announced once', (kind, reason) => {
+  ] as const)('%s / %s is the error card, announced once', async (kind, reason) => {
     render(<div data-testid="dock">{card(fixtureOutcome(kind, reason), 1)}</div>);
-    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    expect(await screen.findAllByRole('alert')).toHaveLength(1);
     expect(screen.queryByTestId('scan-result')).toBeNull();
   });
 
@@ -56,11 +56,11 @@ describe('loopCard staff errors', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('the next result replaces the error card in the same slot', () => {
+  it('the next result replaces the error card in the same slot', async () => {
     const { rerender } = render(
       <div data-testid="dock">{card(fixtureOutcome('system', 'server'), 1)}</div>,
     );
-    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    expect(await screen.findAllByRole('alert')).toHaveLength(1);
     rerender(<div data-testid="dock">{card(fixtureOutcome('refused', 'expired'), 2)}</div>);
     expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.getByTestId('scan-result')).toBeInTheDocument();
