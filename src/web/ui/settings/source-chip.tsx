@@ -1,4 +1,5 @@
 import { Badge } from '../badge.tsx';
+import { SETTINGS_COPY } from './copy.ts';
 import { SOURCE_LABEL, type Source } from './types.ts';
 
 const TONE = {
@@ -28,7 +29,7 @@ export function SourceChip({
   return (
     <Badge tone={TONE[source]} data-source={source}>
       {text}
-      {edited ? ' · edited' : ''}
+      {edited ? ` · ${SETTINGS_COPY.edited}` : ''}
     </Badge>
   );
 }

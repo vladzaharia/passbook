@@ -3,6 +3,7 @@ import { Input } from '../input.tsx';
 import { Label } from '../label.tsx';
 import { SwitchRow } from '../switch-row.tsx';
 import { ArrangementGallery } from './arrangement-gallery.tsx';
+import { ModulesEditor } from './editors.tsx';
 import {
   ARRANGEMENTS,
   CUSTOMER_VIEW,
@@ -22,17 +23,24 @@ const TABS = ['Ready', 'In', 'Out', 'Value', 'Hold', 'Desk', 'Review'].map((labe
   label,
 }));
 
-const MODULE_ROWS = [
-  { label: 'Clock', on: true },
-  { label: 'Next event', on: true },
-  { label: 'Announcements', on: false },
-  { label: 'Wi-Fi code', on: false },
-] as const;
+const MODULES = [
+  { key: 'clock', label: 'Clock', on: true },
+  { key: 'next', label: 'Next event', on: true },
+  { key: 'news', label: 'Announcements', on: false },
+  { key: 'wifi', label: 'Wi-Fi code', on: false },
+];
+/** The inherited line: what the group resolves to, never the source (the chip already says it). */
 const FIELD_VALUES: Record<string, string> = {
   verdict: 'Welcome',
   words: 'Thanks for coming',
   routes: 'Door 1, Door 2',
   timing: '2 min',
+};
+const DIGEST: Record<string, string> = {
+  modules: 'Clock, Next event',
+  verdict: 'Welcome',
+  timing: 'Idle 45 s, hold 8 s',
+  screen: 'Buddy on, Operator and guest',
 };
 
 export function SettingsKitStory({ narrow = false }: { narrow?: boolean }) {
@@ -43,6 +51,7 @@ export function SettingsKitStory({ narrow = false }: { narrow?: boolean }) {
   const [showing, setShowing] = useState<'saved' | 'unsaved'>('unsaved');
   const [playKey, setPlayKey] = useState<string>();
   const [arrangement, setArrangement] = useState('operator-customer');
+  const [modules, setModules] = useState(MODULES);
   const flip = (key: string, source: 'device' | 'preset') =>
     setView((v) => ({
       ...v,
@@ -89,9 +98,7 @@ export function SettingsKitStory({ narrow = false }: { narrow?: boolean }) {
             }}
           />
         }
-        summary={(key) =>
-          `${GROUP_TITLES[key]} follows ${view.groups.find((g) => g.key === key)?.parentSource ?? 'default'}`
-        }
+        summary={(key) => DIGEST[key] ?? FIELD_VALUES[key]}
         renderGroup={(key) =>
           key === 'screen' ? (
             <>
@@ -107,16 +114,14 @@ export function SettingsKitStory({ narrow = false }: { narrow?: boolean }) {
               />
             </>
           ) : key === 'modules' ? (
-            <div className="flex flex-col gap-4">
-              {MODULE_ROWS.map((m) => (
-                <SwitchRow
-                  key={m.label}
-                  label={m.label}
-                  checked={m.on}
-                  onCheckedChange={() => setDirty(true)}
-                />
-              ))}
-            </div>
+            <ModulesEditor
+              label={GROUP_TITLES.modules ?? 'Modules'}
+              rows={modules}
+              onChange={(k, on) => {
+                setModules((rows) => rows.map((r) => (r.key === k ? { ...r, on } : r)));
+                setDirty(true);
+              }}
+            />
           ) : (
             <div className="flex flex-col gap-2">
               <Label htmlFor={`f-${key}`}>{GROUP_TITLES[key]}</Label>
@@ -131,7 +136,7 @@ export function SettingsKitStory({ narrow = false }: { narrow?: boolean }) {
         gate={() => ({
           label: 'Included from Backstage',
           actionLabel: 'Upgrade to Backstage',
-          onAction: () => {},
+          href: '#plans',
         })}
         preview={preview}
         previewTitle="As guests see it"
@@ -144,6 +149,7 @@ export function SettingsKitStory({ narrow = false }: { narrow?: boolean }) {
                 label: 'Exit role',
                 source: 'session',
                 control: <Input aria-label="Exit role" defaultValue="Manager" />,
+                note: 'Needs a manager.',
                 effective: [
                   { label: 'Exit', value: 'Manager', sources: ['session'], rule: 'strictest' },
                 ],

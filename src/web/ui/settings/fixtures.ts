@@ -3,9 +3,7 @@ import type { ArrangementCardSpec } from './arrangement-gallery.tsx';
 import type { PresetCardSpec } from './preset-gallery.tsx';
 import type { SettingsView } from './types.ts';
 
-// Fixtures for the kit's tests and story page. Priya is fake; nothing here is org data.
-export const SAMPLE = { holder: 'Priya N.', pass: 'Gold member', value: '$12.00' } as const;
-
+// Fixtures for the kit's tests and story page. Nothing here is org data.
 export const GROUP_TITLES: Readonly<Record<string, string>> = {
   modules: 'Modules',
   verdict: 'Verdict',
@@ -38,6 +36,8 @@ export const CUSTOMER_VIEW: SettingsView = {
     {
       key: 'modules',
       source: 'device',
+      value: null,
+      parentValue: null,
       parentSource: 'preset',
       levels: ['org', 'session', 'device'],
       presetable: true,
@@ -45,6 +45,8 @@ export const CUSTOMER_VIEW: SettingsView = {
     {
       key: 'verdict',
       source: 'preset',
+      value: null,
+      parentValue: null,
       parentSource: 'default',
       levels: ['org', 'session', 'device'],
       presetable: true,
@@ -52,6 +54,8 @@ export const CUSTOMER_VIEW: SettingsView = {
     {
       key: 'words',
       source: 'template',
+      value: null,
+      parentValue: null,
       parentSource: 'default',
       templateName: 'Gold member',
       levels: ['template'],
@@ -60,9 +64,11 @@ export const CUSTOMER_VIEW: SettingsView = {
     {
       key: 'routes',
       source: 'default',
+      value: null,
+      parentValue: null,
       parentSource: 'default',
       levels: ['device'],
-      gate: { key: 'scan.routes', included: false, includedFrom: 'backstage' },
+      gate: { key: 'scanning.displayCustom', included: false, includedFrom: 'business' },
     },
     {
       key: 'timing',
@@ -71,15 +77,25 @@ export const CUSTOMER_VIEW: SettingsView = {
         { key: 'hold', source: 'device', value: 8 },
       ],
       source: 'org',
+      value: null,
+      parentValue: null,
       parentSource: 'default',
       levels: ['org', 'session', 'device'],
-      effective: [{ label: 'Idle after', value: '45 s', sources: ['org'], rule: 'replace' }],
       warning: { code: 'resolve_fallback', from: 'device' },
     },
-    { key: 'screen', source: 'setup', parentSource: 'default', levels: ['device'] },
+    {
+      key: 'screen',
+      source: 'setup',
+      value: null,
+      parentValue: null,
+      parentSource: 'default',
+      levels: ['device'],
+    },
     {
       key: 'camera',
       source: 'default',
+      value: null,
+      parentValue: null,
       parentSource: 'default',
       levels: ['device'],
       hidden: 'capability',
@@ -87,6 +103,8 @@ export const CUSTOMER_VIEW: SettingsView = {
     {
       key: 'nfc',
       source: 'default',
+      value: null,
+      parentValue: null,
       parentSource: 'default',
       levels: ['device'],
       hidden: 'capability',
@@ -94,11 +112,11 @@ export const CUSTOMER_VIEW: SettingsView = {
   ],
 };
 
-const REPLACES = [
+const REPLACES: PresetCardSpec['replaces'] = [
   { key: 'modules', label: 'Modules' },
   { key: 'verdict', label: 'Verdict' },
   { key: 'words', label: 'Words' },
-  { key: 'accepted', label: 'Accepted codes', security: 'role_max' },
+  { key: 'accepted', label: 'Accepted codes', security: 'role_max' as const },
 ];
 
 export const PRESET_NAMES = [

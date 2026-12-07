@@ -2,6 +2,7 @@ import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from 'rea
 import { cn } from '../../lib/cn.ts';
 import { Button } from '../button.tsx';
 import { SegmentedControl } from '../segmented-control.tsx';
+import { SETTINGS_COPY } from './copy.ts';
 import { SourceChip } from './source-chip.tsx';
 import type { SecurityRule } from './types.ts';
 
@@ -12,7 +13,7 @@ export interface PresetCardSpec {
   /** The kind's real exported preview, fed the fixed sample, in the chosen verdict state. */
   preview: (outcome: string) => ReactNode;
   /** The groups applying it replaces. Security groups are dropped by the kit. */
-  replaces: readonly { key: string; label: string; security?: SecurityRule }[];
+  replaces: readonly { key: string; label: string; security?: SecurityRule | 'unknown' }[];
 }
 
 export interface PresetGalleryProps {
@@ -44,23 +45,25 @@ export function PresetGallery({
   presets,
   current,
   onApply,
-  replacesLabel = 'Replaces:',
+  replacesLabel = SETTINGS_COPY.replaces,
   outcomes,
-  outcomesLabel = 'Verdict state',
+  outcomesLabel = SETTINGS_COPY.verdictState,
 }: PresetGalleryProps) {
   const [outcome, setOutcome] = useState(outcomes[0]?.value ?? '');
   const [picked, setPicked] = useState<string | null>(null);
+  // Arrows move focus only; Space and Enter pick. Picking opens the diff, so focus never does.
+  const [focused, setFocused] = useState<string | null>(null);
   const groupId = useId();
   const refs = useRef<(HTMLDivElement | null)[]>([]);
   const pending = presets.find((p) => p.id === picked);
-  const focusId = picked ?? current?.id ?? presets[0]?.id;
+  const focusId = focused ?? picked ?? current?.id ?? presets[0]?.id;
   const move = (event: KeyboardEvent, index: number) => {
     const step = KEY_STEP[event.key];
     if (!step) return;
     event.preventDefault();
     const next = (index + step + presets.length) % presets.length;
+    setFocused(presets[next]?.id ?? null);
     refs.current[next]?.focus();
-    setPicked(presets[next]?.id ?? null);
   };
   return (
     <div className="flex flex-col gap-3">
@@ -83,13 +86,18 @@ export function PresetGallery({
                 refs.current[index] = node;
               }}
               role="radio"
+              aria-label={preset.label}
               aria-checked={picked ? picked === preset.id : current?.id === preset.id}
               tabIndex={active ? 0 : -1}
               id={`${groupId}-${preset.id}`}
-              onClick={() => setPicked(preset.id)}
+              onClick={() => {
+                setFocused(preset.id);
+                setPicked(preset.id);
+              }}
               onKeyDown={(event) => {
                 if (event.key === ' ' || event.key === 'Enter') {
                   event.preventDefault();
+                  setFocused(preset.id);
                   setPicked(preset.id);
                 } else move(event, index);
               }}
@@ -110,7 +118,7 @@ export function PresetGallery({
                 {current?.id === preset.id ? (
                   <SourceChip
                     source="preset"
-                    label={current.edited ? 'In use · edited' : 'In use'}
+                    label={current.edited ? SETTINGS_COPY.inUseEdited : SETTINGS_COPY.inUse}
                   />
                 ) : null}
               </span>
@@ -118,37 +126,40 @@ export function PresetGallery({
           );
         })}
       </div>
-      {pending && current?.id !== pending.id ? (
-        // biome-ignore lint/a11y/useSemanticElements: an inline diff row, not a form fieldset
-        <div
-          role="group"
-          aria-label={`Apply ${pending.label}`}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-sunken px-3 py-2"
-        >
-          <p className="min-w-0 text-sm text-fg">
-            <span className="text-fg-muted">{replacesLabel} </span>
-            {pending.replaces
-              .filter((r) => !r.security)
-              .map((r) => r.label)
-              .join(', ')}
-          </p>
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" onClick={() => setPicked(null)}>
-              Cancel
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => {
-                onApply(pending.id);
-                setPicked(null);
-              }}
-            >
-              Apply {pending.label}
-            </Button>
+      {/* The diff row's height is reserved, so picking a card moves nothing below the grid. */}
+      <div className="min-h-14" data-diff-slot>
+        {pending && (current?.id !== pending.id || current?.edited) ? (
+          // biome-ignore lint/a11y/useSemanticElements: an inline diff row, not a form fieldset
+          <div
+            role="group"
+            aria-label={`${SETTINGS_COPY.apply} ${pending.label}`}
+            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-sunken px-3 py-2"
+          >
+            <p className="min-w-0 text-sm text-fg">
+              <span className="text-fg-muted">{replacesLabel} </span>
+              {pending.replaces
+                .filter((r) => !r.security)
+                .map((r) => r.label)
+                .join(', ')}
+            </p>
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" size="sm" onClick={() => setPicked(null)}>
+                {SETTINGS_COPY.cancel}
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => {
+                  onApply(pending.id);
+                  setPicked(null);
+                }}
+              >
+                {SETTINGS_COPY.apply} {pending.label}
+              </Button>
+            </div>
           </div>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </div>
   );
 }

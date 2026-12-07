@@ -1,7 +1,9 @@
 import { Moon, Sun } from 'lucide-react';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { cn } from '../../lib/cn.ts';
 import { prefersReducedMotion } from '../../lib/motion.ts';
 import { SegmentedControl } from '../segmented-control.tsx';
+import { SETTINGS_COPY } from './copy.ts';
 import { PREVIEW_STEPS, type PreviewStep } from './types.ts';
 
 export interface PreviewFrameProps {
@@ -19,6 +21,11 @@ export interface PreviewFrameProps {
   /** Change this when a preset is picked: the frame plays idle, scan, verdict. */
   playKey?: string | number;
   stepLabels?: Record<PreviewStep, string>;
+  /**
+   * Draw the Idle, Scan, Verdict bar (the default). A kind whose states are not a scan timeline
+   * (a lobby's walk-in, back soon, offline, locked) passes false: no bar, no playback.
+   */
+  steps?: boolean;
   /** The kind's real preview, rendered for the step. */
   children: ReactNode | ((step: PreviewStep) => ReactNode);
 }
@@ -41,16 +48,32 @@ export function PreviewFrame({
   autoReadout,
   playKey,
   stepLabels = LABELS,
+  steps = true,
   children,
 }: PreviewFrameProps) {
   const [step, setStep] = useState<PreviewStep>('verdict');
-  const first = useRef(true);
+  const strip = useRef<HTMLDivElement>(null);
+  // A fade at the right edge while more tabs wait past it.
+  const [more, setMore] = useState(false);
+  const measure = useCallback(() => {
+    const el = strip.current;
+    if (el) setMore(el.scrollWidth - el.scrollLeft - el.clientWidth > 1);
+  }, []);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the tab list changes the strip's width
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    if (playKey === undefined || prefersReducedMotion()) {
+    measure();
+    const el = strip.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [measure, tabs]);
+  // The key the effect last saw: StrictMode re-runs it with the same key and must not play.
+  const seen = useRef(playKey);
+  useEffect(() => {
+    if (seen.current === playKey) return;
+    seen.current = playKey;
+    if (!steps || playKey === undefined || prefersReducedMotion()) {
       setStep('verdict');
       return;
     }
@@ -61,7 +84,7 @@ export function PreviewFrame({
       clearTimeout(a);
       clearTimeout(b);
     };
-  }, [playKey]);
+  }, [playKey, steps]);
   return (
     <section aria-label={title} className="flex min-w-0 flex-col gap-3" data-preview-frame>
       <header className="flex flex-wrap items-center justify-between gap-2">
@@ -69,29 +92,37 @@ export function PreviewFrame({
         <div className="flex flex-wrap items-center gap-2">
           {draft ? (
             <SegmentedControl
-              label="Preview source"
+              label={SETTINGS_COPY.previewSource}
               value={draft.showing}
               onValueChange={draft.onChange}
               options={[
-                { value: 'saved', label: 'Saved' },
-                { value: 'unsaved', label: 'Unsaved' },
+                { value: 'saved', label: SETTINGS_COPY.saved },
+                { value: 'unsaved', label: SETTINGS_COPY.unsaved },
               ]}
             />
           ) : null}
           <SegmentedControl
-            label="Theme"
+            label={SETTINGS_COPY.theme}
             value={theme}
             onValueChange={onTheme}
             options={[
-              { value: 'dark', label: 'Dark', icon: Moon },
-              { value: 'light', label: 'Light', icon: Sun },
+              { value: 'dark', label: SETTINGS_COPY.dark, icon: Moon },
+              { value: 'light', label: SETTINGS_COPY.light, icon: Sun },
             ]}
           />
         </div>
       </header>
-      <div className="min-w-0 overflow-x-auto">
+      <div
+        ref={strip}
+        onScroll={measure}
+        data-more={more}
+        className={cn(
+          'min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+          more && '[mask-image:linear-gradient(to_right,#000_calc(100%_-_2.5rem),transparent)]',
+        )}
+      >
         <SegmentedControl
-          label="Preview state"
+          label={SETTINGS_COPY.previewState}
           options={tabs}
           value={tab}
           onValueChange={onTab}
@@ -101,18 +132,22 @@ export function PreviewFrame({
       </div>
       <div
         data-step={step}
-        data-theme-preview={theme}
-        className="overflow-hidden rounded-lg border border-border bg-surface-sunken"
+        // The pane re-scopes the theme tokens, so the Marquee renderer draws in the chosen theme
+        // whatever the Console is in.
+        data-theme={theme}
+        className="overflow-hidden rounded-lg border border-border bg-surface-sunken text-fg"
       >
         {typeof children === 'function' ? children(step) : children}
       </div>
-      <SegmentedControl
-        label="Scan step"
-        value={step}
-        onValueChange={setStep}
-        block
-        options={PREVIEW_STEPS.map((value) => ({ value, label: stepLabels[value] }))}
-      />
+      {steps ? (
+        <SegmentedControl
+          label={SETTINGS_COPY.scanStep}
+          value={step}
+          onValueChange={setStep}
+          block
+          options={PREVIEW_STEPS.map((value) => ({ value, label: stepLabels[value] }))}
+        />
+      ) : null}
       {autoReadout ? <p className="text-xs text-fg-muted">{autoReadout}</p> : null}
     </section>
   );

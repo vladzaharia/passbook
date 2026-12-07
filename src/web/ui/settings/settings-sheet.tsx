@@ -4,8 +4,9 @@ import { formatCount } from '../../lib/format.ts';
 import { BELOW_LG, useMediaQuery } from '../../lib/media.ts';
 import { Banner } from '../banner.tsx';
 import { Button } from '../button.tsx';
-import { SaveBar } from '../save-bar.tsx';
+import { SaveBar, UnsavedChangesDialog, useUnsavedChangesGuard } from '../save-bar.tsx';
 import { Sheet, SheetContent } from '../sheet.tsx';
+import { SETTINGS_COPY } from './copy.ts';
 import { GroupGate, type GroupGateProps } from './group-gate.tsx';
 import { SettingsGroup } from './settings-group.tsx';
 import type { GroupView, SettingsView } from './types.ts';
@@ -62,10 +63,10 @@ export function SettingsSheet({
   gate,
   look,
   preview,
-  previewTitle = 'Preview',
+  previewTitle = SETTINGS_COPY.preview,
   security,
   fieldTitles,
-  notOnDeviceLabel = 'Not on this device:',
+  notOnDeviceLabel = SETTINGS_COPY.notOnDevice,
   onOverride,
   onReset,
   onResetAll,
@@ -78,21 +79,25 @@ export function SettingsSheet({
 }: SettingsSheetProps) {
   const compact = useMediaQuery(BELOW_LG);
   const [open, setOpen] = useState(false);
-  const shown = view.groups.filter((g) => !g.hidden);
-  const capabilityHidden = view.groups.filter((g) => g.hidden === 'capability');
-  const anyOwned = view.groups.some((g) => g.source === view.level && !g.hidden);
+  const guard = useUnsavedChangesGuard(dirty);
+  // A security group is the SecurityCard's: it is never overridden, reset or counted here.
+  const shown = view.groups.filter((g) => !g.hidden && !g.security);
+  const capabilityHidden = view.groups.filter((g) => g.hidden === 'capability' && !g.security);
+  const anyOwned = shown.some((g) => g.source === view.level);
   return (
-    <div className="flex min-w-0 flex-col gap-4" data-settings-sheet={view.kind}>
+    // The bottom padding is the SaveBar's height, always reserved, so the bar never covers a row.
+    <div className="flex min-w-0 flex-col gap-4 pb-24" data-settings-sheet={view.kind}>
+      <UnsavedChangesDialog blocker={guard} />
       {conflict ? (
         <Banner
           tone="reconnect"
           action={
             <Button variant="outline" size="sm" onClick={conflict.onReload}>
-              Reload
+              {SETTINGS_COPY.reload}
             </Button>
           }
         >
-          Changed elsewhere
+          {SETTINGS_COPY.changedElsewhere}
         </Banner>
       ) : null}
       {header}
@@ -144,7 +149,7 @@ export function SettingsSheet({
           {onResetAll && anyOwned ? (
             <div className="flex justify-end py-3">
               <Button variant="ghost" size="sm" onClick={onResetAll}>
-                Reset all
+                {SETTINGS_COPY.resetAll}
               </Button>
             </div>
           ) : null}
@@ -162,7 +167,9 @@ export function SettingsSheet({
         onSave={onSave}
         onDiscard={onDiscard}
         label={
-          changes ? `${formatCount(changes)} ${changes === 1 ? 'change' : 'changes'}` : undefined
+          changes
+            ? `${formatCount(changes)} ${changes === 1 ? SETTINGS_COPY.change : SETTINGS_COPY.changes}`
+            : undefined
         }
       />
     </div>

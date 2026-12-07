@@ -12,8 +12,11 @@ const ROWS = [
   { label: 'Valid until', value: 'Dec 31' },
 ];
 
+const RECEIPT = { label: 'Paid', value: '$12.00', note: 'Balance $3.00' };
+
 const PRESET_OF: Record<string, PresetId> = { auto: 'greeting' };
 
+/** Tone names are the screen's own (see marquee-screen.tsx), not the settings kit's. */
 type Tone = 'ready' | 'checking' | 'accepted' | 'checkedOut' | 'rejected' | 'attention' | 'review';
 const STATE: Record<string, { tone: Tone; more?: object }> = {
   ready: { tone: 'ready' },
@@ -21,7 +24,7 @@ const STATE: Record<string, { tone: Tone; more?: object }> = {
   out: { tone: 'checkedOut' },
   value: {
     tone: 'accepted',
-    more: { receipt: { label: 'Paid', value: '$12.00', note: 'Balance $3.00' } },
+    more: { receipt: RECEIPT },
   },
   hold: { tone: 'attention', more: { hold: true } },
   desk: { tone: 'rejected' },
@@ -91,9 +94,7 @@ export function MarqueeThumb({
                 note: 'Good until 10 PM',
                 rows: ROWS,
                 ...(step ? picked.more : {}),
-                ...(id === 'receipt'
-                  ? { receipt: { label: 'Paid', value: '$12.00', note: 'Balance $3.00' } }
-                  : {}),
+                ...(id === 'receipt' ? { receipt: RECEIPT } : {}),
               })}
         />
       </div>
