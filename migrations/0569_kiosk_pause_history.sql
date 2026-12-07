@@ -1,6 +1,7 @@
 -- Lobby pause history: one row per pause window of a kiosk, so a read taken while it was paused is told apart
 -- after the resume (`scanners.paused_at` holds only the current pause). The scanners triggers below write it, so
 -- every pause path (admin, manager, the kiosk's own menu) is covered; no service writes it.
+-- The close trigger reads updated_at as resumed_at: every resume writer must bump updated_at, or the window has zero length.
 CREATE TABLE scan_kiosk_pauses (
   scanner_id TEXT NOT NULL REFERENCES scanners (id) ON DELETE CASCADE,
   org_id TEXT NOT NULL REFERENCES orgs (id) ON DELETE CASCADE,
