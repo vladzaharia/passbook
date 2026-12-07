@@ -136,8 +136,8 @@ export const PRINT_DESIGN_MARKER = 'print-design-module:';
 export const PRINT_ENGINE_BUDGET_BYTES = 70_000; // 62,335 B measured in sweep 29
 /** Each design's chunk, in gzip bytes. */
 export const PRINT_DESIGN_BUDGET_BYTES = 5_600; // 5,014 B measured for the poster design in sweep 34
-/** The Buddy rig carries its injected stylesheet id; every scene registers itself with `.scene("<slug>",`. */
-export const ERROR_RIG_MARKER = 'es-css';
+/** The Buddy rig reads its DOM writer from `ErrorStageHost`; every scene registers itself with `.scene("<slug>",`. */
+export const ERROR_RIG_MARKER = 'ErrorStageHost';
 export const ERROR_SCENE_PATTERN = /\.scene\(["'`]([a-z-]+)["'`]/g;
 /** The shared rig chunk (rig, props, base styles), in gzip bytes. Measured 18,283 B; budget about 10 % over. */
 export const ERROR_RIG_BUDGET_BYTES = 20_100;

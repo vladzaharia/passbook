@@ -14,11 +14,14 @@ const src = join(root, 'assets/error-scenes');
 const out = join(root, 'public/error-stills');
 const SIZES = { wide: [1280, 800], mid: [820, 860], narrow: [390, 844] } as const;
 const PAGE = { light: '#F6F8FF', dark: '#060912' } as const;
+// This page has no CSP: a plain DOM writer stands in for ui/error-stage/host.ts (same nodes, same styles).
+const HOST = 'globalThis.ErrorStageHost={svg(el,m){el.innerHTML=m},css(el,c){el.style.cssText=c}};';
 
 export function sourceHash(): string {
   const files = [
     join(src, 'buddy-rig.js'),
     join(src, 'props.js'),
+    join(src, 'error-scenes.css'),
     ...readdirSync(join(src, 'scenes')).map((f) => join(src, 'scenes', f)),
     import.meta.filename,
   ].sort();
@@ -38,6 +41,7 @@ async function main() {
   mkdirSync(out, { recursive: true });
   const rig = readFileSync(join(src, 'buddy-rig.js'), 'utf8');
   const props = readFileSync(join(src, 'props.js'), 'utf8');
+  const css = readFileSync(join(src, 'error-scenes.css'), 'utf8');
   const browser = await chromium.launch();
   try {
     for (const slug of SCENE_SLUGS) {
@@ -48,7 +52,8 @@ async function main() {
           await page.setContent(
             `<body style="margin:0;background:${PAGE[theme]}"><div id="st" style="position:fixed;inset:0"></div>`,
           );
-          await page.addScriptTag({ content: `${rig}\n${props}\n${scene}` });
+          await page.addStyleTag({ content: css });
+          await page.addScriptTag({ content: `${HOST}\n${rig}\n${props}\n${scene}` });
           await page.evaluate(
             ([s, t]) =>
               (

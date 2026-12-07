@@ -14,7 +14,7 @@ function noise(length: number): string {
   }).join('');
 }
 
-const rig = `/*${ERROR_RIG_MARKER}*/`;
+const rig = `g.${ERROR_RIG_MARKER};`;
 const scene = (slug: string) => `e.scene(\`${slug}\`,{});`;
 
 describe('check-bundle: error stage', () => {
