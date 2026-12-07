@@ -104,9 +104,11 @@ export function ScannerChipPreview({ title, impact }: Pick<PreviewProps, 'title'
   return (
     <div
       aria-hidden
-      className="pointer-events-none flex items-center gap-2 rounded-md border border-border bg-surface-sunken px-3 py-2.5 select-none"
+      className="pointer-events-none flex min-w-0 items-center gap-2 overflow-hidden rounded-md border border-border bg-surface-sunken px-3 py-2.5 select-none"
     >
-      <b className="text-sm font-semibold text-fg-strong">{INCIDENT_DETAIL.preview.scanner}</b>
+      <b className="shrink-0 text-sm font-semibold text-fg-strong">
+        {INCIDENT_DETAIL.preview.scanner}
+      </b>
       <span
         className={cn(
           'inline-flex min-w-0 items-center gap-1 rounded-full border px-2 py-0.5 text-xs',
@@ -118,7 +120,7 @@ export function ScannerChipPreview({ title, impact }: Pick<PreviewProps, 'title'
         <Glyph className="size-3 shrink-0" />
         <span className="truncate">{title}</span>
       </span>
-      <span className="ml-auto flex items-center gap-1.5 text-xs text-fg-muted">
+      <span className="ml-auto flex shrink-0 items-center gap-1.5 text-xs text-fg-muted">
         <i className="size-1.5 rounded-full bg-success" />
         {INCIDENT_DETAIL.preview.online}
       </span>

@@ -84,12 +84,6 @@ export function HistoryTable({
   const columns = useMemo<DataColumnDef<AdminIncident, never>[]>(
     () => [
       {
-        id: 'impact',
-        header: INCIDENT_PAGE.columns.impact,
-        meta: { nowrap: true },
-        cell: ({ row }) => <ImpactPill impact={row.original.impact} />,
-      },
-      {
         id: 'incident',
         header: INCIDENT_PAGE.columns.incident,
         meta: { grow: true },
@@ -110,6 +104,12 @@ export function HistoryTable({
             </div>
           );
         },
+      },
+      {
+        id: 'impact',
+        header: INCIDENT_PAGE.columns.impact,
+        meta: { nowrap: true },
+        cell: ({ row }) => <ImpactPill impact={row.original.impact} />,
       },
       {
         id: 'status',
