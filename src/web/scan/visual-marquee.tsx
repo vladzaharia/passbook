@@ -148,10 +148,14 @@ const ROWS = [
 
 export function MarqueeVisual({ params }: { params: URLSearchParams }) {
   const scenario = MARQUEE_CASES.find((c) => c === params.get('case')) ?? 'in';
+  const extras = extrasFromUrl();
+  // The validity is one line: a sent `until` replaces the fixture's own note about it.
+  const fixture =
+    extras.until && scenario === 'in' ? { ...FIXTURE.in, note: undefined } : FIXTURE[scenario];
   return (
     <MarqueeScreen
-      {...extrasFromUrl()}
-      {...FIXTURE[scenario]}
+      {...extras}
+      {...fixture}
       rows={ROWS}
       replay={1}
       clock={frozenClock}

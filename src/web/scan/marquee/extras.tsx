@@ -4,9 +4,23 @@ import './extras.css';
 
 const stg = (i: number) => ({ '--i': i }) as React.CSSProperties;
 
-/** The level-2 lines under a verdict: validity as plain text, then the stamps. Nothing when neither is sent. */
-export function Extras({ c, from = 3 }: { c: LayerContent; from?: number }) {
-  if (!c.until && !c.progress) return null;
+const plain = (s: string) => s.trim().toLowerCase();
+
+/** True when the line the screen already shows says the validity (a note of "Good until 10 PM"). */
+export function saysUntil(until: string | undefined, shown: string | undefined): boolean {
+  if (!until || !shown) return false;
+  const a = plain(until);
+  const b = plain(shown);
+  return a === b || b.includes(a) || a.includes(b);
+}
+
+/**
+ * The level-2 lines under a verdict: validity as plain text, then the stamps. Nothing when neither is
+ * sent. `shown` is the line the body already drew; a validity it repeats is not drawn twice.
+ */
+export function Extras({ c, shown, from = 3 }: { c: LayerContent; shown?: string; from?: number }) {
+  const until = saysUntil(c.until, shown) ? undefined : c.until;
+  if (!until && !c.progress) return null;
   const { progress } = c;
   const text = progress
     ? CUSTOMER_COPY.ofGoal
@@ -15,9 +29,9 @@ export function Extras({ c, from = 3 }: { c: LayerContent; from?: number }) {
     : '';
   return (
     <>
-      {c.until ? (
+      {until ? (
         <p className="ln until stg" style={stg(from)}>
-          {c.until}
+          {until}
         </p>
       ) : null}
       {progress ? (

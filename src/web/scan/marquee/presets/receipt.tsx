@@ -36,7 +36,7 @@ export function ReceiptBody({ c, h }: { c: LayerContent; h: LayerHooks }) {
             {r.note}
           </p>
         ) : null}
-        <Extras c={c} />
+        <Extras c={c} shown={r.note} />
       </div>
     </div>
   );

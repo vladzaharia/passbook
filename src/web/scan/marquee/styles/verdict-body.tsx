@@ -62,7 +62,24 @@ export function VerdictBody({ c, h }: { c: LayerContent; h: LayerHooks }) {
             {line}
           </p>
         ) : null}
-        {v.slot === 'in' || v.slot === 'partial' ? <Extras c={c} /> : null}
+        {v.slot === 'value' && c.receipt ? (
+          <>
+            <p className="ln stg" style={stg(2)}>
+              {c.receipt.label}
+            </p>
+            <p className="fg stg" style={stg(3)}>
+              {c.receipt.value}
+            </p>
+            {c.receipt.note ? (
+              <p className="ln stg" style={stg(4)}>
+                {c.receipt.note}
+              </p>
+            ) : null}
+          </>
+        ) : null}
+        {v.slot === 'in' || v.slot === 'partial' || v.slot === 'value' ? (
+          <Extras c={c} shown={v.slot === 'value' ? c.receipt?.note : line} />
+        ) : null}
       </div>
     </div>
   );

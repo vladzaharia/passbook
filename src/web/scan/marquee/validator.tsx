@@ -69,7 +69,7 @@ export function ValidatorBody({ c }: { c: LayerContent }) {
                 {line}
               </p>
             ) : null}
-            {slot.kind === 'in' ? <Extras c={c} /> : null}
+            {slot.kind === 'in' ? <Extras c={c} shown={line} /> : null}
           </div>
         </div>
       );

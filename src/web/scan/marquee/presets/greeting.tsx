@@ -79,7 +79,7 @@ function Body({ c }: { c: LayerContent }) {
             {w.line}
           </p>
         ) : null}
-        {kind === 'in' ? <Extras c={c} /> : null}
+        {kind === 'in' ? <Extras c={c} shown={w.line} /> : null}
       </>
     );
   return (
