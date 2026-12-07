@@ -18,7 +18,8 @@ import { adminGrant } from './repo-admin-grant.ts';
 import { approverGrantCountsSince } from './repo-override.ts';
 import { pinOnlyOff } from './repo-pin-only.ts';
 import { isPracticeStaff } from './repo-practice-sam.ts';
-import { getStaffAdmin, getStaffBase, type ScanStaffRow, staffSlot } from './repo-staff.ts';
+import { getStaffAdmin, type ScanStaffRow, staffSlot } from './repo-staff.ts';
+import { getStaffBase } from './repo-staff-base.ts';
 import { staffLinkOf, staffLinks } from './repo-staff-link.ts';
 import {
   decodeStaffCursor,

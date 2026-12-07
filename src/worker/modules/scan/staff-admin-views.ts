@@ -12,8 +12,8 @@ import {
   withKeyset,
 } from './history-row-evidence.ts';
 import { readOrgTimeZone } from './repo-org-clock.ts';
-import { readStaffFlags } from './repo-staff.ts';
 import { readStaffActivity, staffTimeZones } from './repo-staff-activity.ts';
+import { readStaffFlags } from './repo-staff-base.ts';
 import type { StaffPage } from './repo-staff-page.ts';
 import { type AdminStaffResult, noStaff, staffItem } from './repo-staff-rows.ts';
 

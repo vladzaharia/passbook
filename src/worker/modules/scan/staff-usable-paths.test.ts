@@ -69,7 +69,7 @@ async function world(mode: 'live' | 'test') {
 /** Run a Check's SQL as a bare SELECT; `from` and `tail` carry an alias the check names. */
 async function holds(c: Check, from = '', tail: (string | number)[] = []): Promise<boolean> {
   const b = new Binds();
-  const sql = c.ok(b);
+  const sql = c.ok(b, 'org_mode');
   return (
     (await first<{ ok: number }>(db(), `SELECT ${sql} AS ok ${from}`, [...b.params, ...tail]))
       ?.ok === 1

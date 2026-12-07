@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import type { Mode } from '../../../shared/contracts/common.ts';
 import { all, run } from '../../platform/db.ts';
 import { staffFacts } from './repo-badge-reads.ts';
 import { managersStmt } from './repo-counts.ts';
@@ -50,10 +51,10 @@ beforeEach(async () => {
   id = await addPractice(null);
 });
 
-const pinCount = async (m: unknown) =>
+const pinCount = async (m: Mode) =>
   (await pinOnlyStaffCountStatement(kit.env.DB, kit.org.id, m).first<{ count: number }>())?.count ??
   0;
-const hasManager = async (m: unknown) =>
+const hasManager = async (m: Mode) =>
   (await managersStmt(kit.env.DB, kit.org.id, m).first<{ has: number }>())?.has ?? 0;
 
 const MODES = [
@@ -75,7 +76,7 @@ describe('the staff mode guard', () => {
   });
 
   // One test per authority path: a practice row is refused on Live (and on an unknown mode), and works in Test.
-  const paths: [string, (mode: unknown) => Promise<boolean>][] = [
+  const paths: [string, (mode: Mode) => Promise<boolean>][] = [
     [
       'staff sign-in and lookup check-in (getStaff)',
       async (m) => !!(await getStaff(kit.env.DB, kit.org.id, id, m)),
@@ -137,7 +138,7 @@ describe('the staff mode guard', () => {
         id,
       ]);
       for (const [mode, usable] of MODES)
-        expect(await reaches(mode), `${name} ${String(mode)}`).toBe(usable);
+        expect(await reaches(mode as Mode), `${name} ${String(mode)}`).toBe(usable);
     });
   }
 
@@ -168,7 +169,7 @@ describe(`migration ${MIGRATION}`, () => {
     expect(user).toBeTruthy();
     await expect(
       run(kit.env.DB, 'UPDATE scan_staff SET user_id = ? WHERE id = ?', [user ?? '', id]),
-    ).rejects.toThrow();
+    ).rejects.toThrow(/account link/);
     await expect(
       run(
         kit.env.DB,
