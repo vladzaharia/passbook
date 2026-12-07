@@ -2593,6 +2593,120 @@
       }
     },
     {
+      "name": "revision at 2^53-1 is kept",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":9007199254740991,\"branding\":null,\"sound\":true}",
+      "expected": {
+        "status": "accepted",
+        "revision": 9007199254740991,
+        "branding": null,
+        "sound": true
+      }
+    },
+    {
+      "name": "revision at 2^53 fails the message",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":9007199254740992,\"branding\":null,\"sound\":true}",
+      "expected": null
+    },
+    {
+      "name": "branding name of only U+FEFF is trimmed away and fails the message",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":{\"name\":\"﻿\",\"accent\":null,\"logoSha\":null},\"sound\":true}",
+      "expected": null
+    },
+    {
+      "name": "branding name U+FEFF around a letter is trimmed and kept",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":{\"name\":\"﻿A﻿\",\"accent\":null,\"logoSha\":null},\"sound\":true}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": {
+          "name": "﻿A﻿",
+          "accent": null,
+          "logoSha": null
+        },
+        "sound": true
+      }
+    },
+    {
+      "name": "branding name of only U+0085 is not trimmed and passes",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":{\"name\":\"\",\"accent\":null,\"logoSha\":null},\"sound\":true}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": {
+          "name": "",
+          "accent": null,
+          "logoSha": null
+        },
+        "sound": true
+      }
+    },
+    {
+      "name": "lane of 10 decomposed letters is 10 after NFC and keeps the view",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\",\"lane\":\"éééééééééé\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true,
+        "view": {
+          "v": 1,
+          "ref": "r1",
+          "at": 1,
+          "where": "Door",
+          "band": {
+            "headline": "Welcome",
+            "sub": null
+          },
+          "greet": null,
+          "chips": [],
+          "panel": null,
+          "lines": [],
+          "milestone": null,
+          "test": false,
+          "screen": "ok"
+        }
+      }
+    },
+    {
+      "name": "lane of 11 decomposed letters is over 10 and removes the view",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\",\"lane\":\"ééééééééééé\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true
+      }
+    },
+    {
+      "name": "lane of only U+FEFF is trimmed away and removes the view",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\",\"lane\":\"﻿\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true
+      }
+    },
+    {
+      "name": "lane of U+0085 is a control and removes the view",
+      "level": 1,
+      "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"view\":{\"v\":1,\"ref\":\"r1\",\"at\":1,\"where\":\"Door\",\"band\":{\"headline\":\"Welcome\",\"sub\":null},\"greet\":null,\"chips\":[],\"panel\":null,\"lines\":[],\"milestone\":null,\"test\":false,\"screen\":\"ok\",\"lane\":\"\"}}",
+      "expected": {
+        "status": "accepted",
+        "revision": 4,
+        "branding": null,
+        "sound": true
+      }
+    },
+    {
       "name": "valid display passes at level 1",
       "level": 1,
       "input": "{\"status\":\"accepted\",\"revision\":4,\"branding\":null,\"sound\":true,\"display\":{\"preset\":\"greeting\",\"dwell\":{\"okMs\":3000},\"future\":1}}",

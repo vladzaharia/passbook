@@ -288,6 +288,20 @@ vb('progress goal of zero', {
   ]),
 });
 
+// Edge rules the shells mirror from JavaScript and zod.
+add('revision at 2^53-1 is kept', 1, { ...status, revision: Number.MAX_SAFE_INTEGER });
+add('revision at 2^53 fails the message', 1, { ...status, revision: Number.MAX_SAFE_INTEGER + 1 });
+const named = (name: string) => ({ ...status, branding: { name, accent: null, logoSha: null } });
+add('branding name of only U+FEFF is trimmed away and fails the message', 1, named('\uFEFF'));
+add('branding name U+FEFF around a letter is trimmed and kept', 1, named('\uFEFFA\uFEFF'));
+add('branding name of only U+0085 is not trimmed and passes', 1, named('\u0085'));
+const decomposed = 'e\u0301';
+const withLane = (lane: string) => withView({ lane });
+add('lane of 10 decomposed letters is 10 after NFC and keeps the view', 1, withLane(decomposed.repeat(10)));
+add('lane of 11 decomposed letters is over 10 and removes the view', 1, withLane(decomposed.repeat(11)));
+add('lane of only U+FEFF is trimmed away and removes the view', 1, withLane('\uFEFF'));
+add('lane of U+0085 is a control and removes the view', 1, withLane('\u0085'));
+
 const display = { preset: 'greeting', dwell: { okMs: 3000 }, future: 1 };
 add('valid display passes at level 1', 1, { ...status, display });
 add('display with unreadable fields passes at level 1', 1, {
