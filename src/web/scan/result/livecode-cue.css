@@ -1,0 +1,128 @@
+/* The LiveCode cue: a round 36 px mark that unfolds leftward to the wordmark and status. Tokens only. */
+.lcr-slot {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-end: var(--scan-gutter, 16px);
+  margin-block-end: var(--lcr-gap, 8px);
+  z-index: 3;
+  pointer-events: none;
+}
+.lcr-slot:empty {
+  display: none;
+}
+.lcr {
+  --lcr-h: 36px;
+  --lcr-fs: 15px;
+  --lcr-mark: 22px;
+  display: inline-flex;
+  flex-direction: row;
+  max-width: calc(100vw - 2 * var(--scan-gutter, 16px) - var(--lcr-clear, 96px));
+  align-items: center;
+  align-self: flex-end;
+  height: var(--lcr-h);
+  min-width: var(--lcr-h);
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--w-neu-on) 30%, transparent);
+  border-radius: calc(var(--lcr-h) / 2);
+  background: var(--w-neu-sheet);
+  color: var(--w-neu-on);
+  font: inherit;
+  font-size: var(--lcr-fs);
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+.lcr-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(var(--lcr-h) - 2px);
+  height: calc(var(--lcr-h) - 2px);
+}
+.lcr-svg {
+  display: block;
+  width: var(--lcr-mark);
+  height: var(--lcr-mark);
+}
+.lcr-text {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  overflow: hidden;
+  animation: lcr-unfold var(--lc-expand-dur) var(--lc-expand-ease) var(--lc-expand-delay) both;
+}
+.lcr-words {
+  min-width: 0;
+  display: flex;
+  gap: 0.3em;
+  overflow: hidden;
+  padding-inline: 2px 12px;
+  font-weight: 400;
+}
+.lcr-words b {
+  flex: none;
+}
+.lcr-status {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lcr-words b {
+  font-weight: 700;
+}
+.lcr[data-lc="verified"] {
+  --lc-expand-delay: var(--lc-expand-verified);
+}
+.lcr[data-lc="verified"] .lc-ring {
+  animation: lc-seal var(--lc-t-seal) var(--lc-ease-out) var(--lc-t-seal-at) both;
+}
+.lcr:not([data-lc="verified"]) .lcr-svg {
+  animation: lc-fade-in var(--lc-t-fade) var(--lc-ease-out) both;
+}
+.lcr-glyph {
+  color: currentcolor;
+}
+.lcr-glyph path {
+  stroke: currentcolor;
+  fill: none;
+}
+.lcr[data-lc="expected"] .lcr-glyph path {
+  stroke: var(--lc-caution);
+}
+.lcr[data-lc="refused"] .lcr-glyph path {
+  stroke: var(--lc-error);
+}
+.lcr[data-expanded="true"] .lcr-text {
+  grid-template-columns: 1fr;
+  opacity: 1;
+  animation: none;
+}
+@keyframes lcr-unfold {
+  from {
+    grid-template-columns: 0fr;
+    opacity: 0;
+  }
+  to {
+    grid-template-columns: 1fr;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lcr-text,
+  .lcr .lc-ring,
+  .lcr:not([data-lc="verified"]) .lcr-svg {
+    animation: none;
+  }
+  .lcr[data-expanded="true"] .lcr-text,
+  .lcr-text {
+    grid-template-columns: 1fr;
+    opacity: 1;
+  }
+  }
+.lcr[data-lc="offline"] .lcr-words b,
+.lcr[data-lc="unverified"] .lcr-words b {
+  font-weight: 400;
+}
