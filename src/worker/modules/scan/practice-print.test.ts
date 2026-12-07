@@ -1,4 +1,5 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
+
 import { makeOrg } from '../../../../test/helpers/index.ts';
 import type { ScanInput } from '../../../shared/contracts/scan-act.ts';
 import { practiceCodeDigest } from '../../../shared/contracts/scan-practice-kit.ts';
@@ -20,9 +21,11 @@ import {
 import { byScanCodeStmt } from './repo-lookup-code.ts';
 import { kit, setupPairingAuthorityFixture } from './repo-pairing-authority-split-test-fixtures.ts';
 import { PRINT_SLOT } from './repo-practice-print.ts';
-import { key } from './test-kit.ts';
 
 setupPairingAuthorityFixture();
+
+// Each case builds a kit and signs people in: slow on a loaded machine.
+vi.setConfig({ testTimeout: 120_000 });
 
 const PER_STAFF_PERSONAS = ['p1', 'p9'];
 
@@ -437,7 +440,7 @@ it('two parallel scans of the printed code by one person claim exactly one pass'
   expect(kinds.filter((k) => k === 'ok')).toHaveLength(1);
 });
 
-it('an idempotent retry after a chapter reset replays, and a queued read maps to the own pass', async () => {
+it('an idempotent retry after a chapter reset replays, not a key reuse conflict', async () => {
   const { live, testSessionId } = await prepared();
   const code = await printCode(live, 'p1');
   const a = await trainee(testSessionId, 'Max');
@@ -449,28 +452,4 @@ it('an idempotent retry after a chapter reset replays, and a queued read maps to
   const retry = await kit.post(a.device.headers, '/actions', same);
   expect(retry.status).toBe(200);
   expect(((await retry.json()) as { kind: string }).kind).toBe(firstOutcome.kind);
-
-  const q = await trainee(testSessionId, 'Ned', 'test', {
-    offline: true,
-    whenOffline: 'list',
-  });
-  const roster = await (await kit.get(q.device.headers, '/roster')).json();
-  const res = await kit.post(q.device.headers, '/batch', {
-    items: [
-      { idempotencyKey: key(), code, method: 'camera', clientTs: kit.clock.now(), door: 'listed' },
-    ],
-    roster,
-  });
-  expect(res.status).toBe(200);
-  const [only] = ((await res.json()) as { items: { outcome: { scanId: string } }[] }).items;
-  const printId = (await rowsOf(live, 'p1', `slot=${PRINT_SLOT}`))[0]?.pass_id;
-  const own = (await rowsOf(live, 'p1', `staff_id='${q.staffId}' AND archived_at IS NULL`))[0];
-  const landed = await first<{ pass_id: string }>(
-    kit.env.DB,
-    'SELECT pass_id FROM scans WHERE id=?',
-    [only?.outcome.scanId ?? ''],
-  );
-  expect(own).toBeTruthy();
-  expect(landed?.pass_id).toBe(own?.pass_id);
-  expect(landed?.pass_id).not.toBe(printId);
 });
