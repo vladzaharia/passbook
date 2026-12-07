@@ -5528,13 +5528,43 @@ func (r *ScannersResource) Update(ctx context.Context, id string, body *Scanners
 	return &out, nil
 }
 
-type ScansResource struct {
+type ScansNotesResource struct {
 	c *core
+}
+
+func newScansNotesResource(c *core) *ScansNotesResource {
+	return &ScansNotesResource{
+		c: c,
+	}
+}
+
+// Create Add a staff note (API keys) `POST /api/v1/scans/passes/{passId}/notes`
+func (r *ScansNotesResource) Create(ctx context.Context, passId string, body *ScansNotesCreateBody, opts ...RequestOption) (*ScansNotesCreateResult, error) {
+	var out ScansNotesCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scans/passes/" + pathEscape(passId) + "/notes", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List A person's staff notes (API keys) `GET /api/v1/scans/passes/{passId}/notes`
+func (r *ScansNotesResource) List(ctx context.Context, passId string, opts ...RequestOption) (*ScansNotesListResult, error) {
+	var out ScansNotesListResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scans/passes/" + pathEscape(passId) + "/notes"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type ScansResource struct {
+	c     *core
+	Notes *ScansNotesResource
 }
 
 func newScansResource(c *core) *ScansResource {
 	return &ScansResource{
-		c: c,
+		c:     c,
+		Notes: newScansNotesResource(c),
 	}
 }
 

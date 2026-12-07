@@ -16,11 +16,13 @@ import { MEET_COPY } from '../../worker/modules/prints/staff-kit-practice-copy-m
 import { practiceInput } from '../../worker/modules/prints/staff-kit-practice-fixtures.ts';
 
 const require = createRequire(import.meta.url);
+// Noto under public/fonts/pdf is gitignored (npm run gen copies it); CI's test jobs read the source.
+const publicFile = (path: string) =>
+  /^\/fonts\/pdf\/NotoSans-/.test(path)
+    ? join(import.meta.dirname, '../../../assets/fonts/noto', path.slice('/fonts/pdf/'.length))
+    : join(import.meta.dirname, '../../../public', path);
 const assets = {
-  fetch: async (req: Request) =>
-    new Response(
-      readFileSync(join(import.meta.dirname, '../../../public', new URL(req.url).pathname)),
-    ),
+  fetch: async (req: Request) => new Response(readFileSync(publicFile(new URL(req.url).pathname))),
 } as RenderOptions['assets'];
 
 /**

@@ -15,7 +15,7 @@ import { passForToken } from '../public/service.ts';
 import { printPageModel } from './page.ts';
 import { printPageScene } from './page-scene.ts';
 import { assertHolderMayPrint } from './paper.ts';
-import { PDF_HEADERS, ticketPdf } from './pdf-service.ts';
+import { PDF_HEADERS } from './pdf-headers.ts';
 import { openPrintArt, PRINT_ART_HEADERS } from './print-art.ts';
 import { linkWriter } from './repo-write.ts';
 import { HOLDER_PRINTS_PER_HOUR, mintPrint, refreshActivePrint, voidPrint } from './service.ts';
@@ -116,10 +116,16 @@ holderPrintRoutes.get('/:token/print/pdf', async (c) => {
   const { face, turn } = parsed.data;
   // The only writes on this GET are idempotent cache fills: the print's drawn-from version and hash (the same
   // values on a repeat) and the R2 copy, which a hit serves without drawing again.
-  const pdf = await ticketPdf(ctx, pass, 'holder', linkWriter(pass), {
-    face,
-    turn: turn === '180' ? 180 : 0,
-  });
+  const pdf = await (await import('./pdf-service.ts')).ticketPdf(
+    ctx,
+    pass,
+    'holder',
+    linkWriter(pass),
+    {
+      face,
+      turn: turn === '180' ? 180 : 0,
+    },
+  );
   return new Response(pdf, { headers: PDF_HEADERS });
 });
 

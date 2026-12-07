@@ -1,4 +1,4 @@
-import { PDF_RENDER_VERSION } from './pdf-render.ts';
+import { PDF_RENDER_VERSION } from './pdf-render-version.ts';
 
 const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 

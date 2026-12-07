@@ -16,7 +16,7 @@ export async function sendAllowed(
   sandbox: boolean,
 ): Promise<boolean> {
   if (endpoint.target === 'capture') return !(await captureHourFull(ctx, endpoint.orgId));
-  const host = budgetHostOf(endpoint.url);
+  const host = await budgetHostOf(endpoint.url);
   try {
     // A sandbox's own 60 a minute comes first, so its backlog never spends the host's budget.
     if (
