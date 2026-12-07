@@ -296554,6 +296554,12 @@
                                   "see_desk"
                                 ]
                               },
+                              "liveCode": {
+                                "type": "boolean",
+                                "enum": [
+                                  true
+                                ]
+                              },
                               "partial": {
                                 "type": "boolean",
                                 "enum": [
@@ -296822,6 +296828,7 @@
                         "figure": "$12.00",
                         "welcome": "Welcome to Northwind",
                         "screen": "ok",
+                        "liveCode": true,
                         "partial": true,
                         "direction": "in",
                         "progress": {

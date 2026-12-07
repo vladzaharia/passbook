@@ -66,6 +66,7 @@ describe('KioskConfig.screen', () => {
       ways: [],
       more: 0,
       marks: [],
+      liveCodeMark: false,
     });
     expect(config.screen?.passes).toHaveLength(1);
   });

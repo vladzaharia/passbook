@@ -163,6 +163,7 @@ async function buildScreen(ctx: ServiceContext, actor: ScanActor): Promise<Scree
     more: Math.min(100, Math.max(0, ordered.length - resolved.length)),
     ways,
     marks: [],
+    liveCodeMark: false,
   };
   return { rev: await revOf(ctx, body), ...body };
 }

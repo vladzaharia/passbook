@@ -97,8 +97,8 @@ const baseShapeRead = baseShapeOf(true);
  * whose hello says `level >= 2`; `downgradeCustomerView` strips them for the rest.
  */
 const level2Shape = {
-  // C1b (after LC0): `liveCode: z.literal(true).optional()`. LiveCode verified live; only on ok,
-  // ready and review; absent means no cue. Never on refusal or hold.
+  /** LiveCode verified live; only on ok, ready and review. Absent: no cue. */
+  liveCode: z.literal(true).optional(),
   /** Amber ok (low balance, last visit). Only with screen `ok`. */
   partial: z.literal(true).optional(),
   /** A check-in or check-out row. Absent: neither. */
@@ -130,7 +130,7 @@ export const ScanCustomerViewSchema = z
       ctx.addIssue({ code: 'custom', path: [path], message });
     if (view.partial && view.screen !== 'ok') issue('partial', 'Partial goes only with ok.');
     if (isDeskScreen(view.screen)) {
-      for (const key of ['partial', 'progress', 'until'] as const) {
+      for (const key of ['liveCode', 'partial', 'progress', 'until'] as const) {
         if (view[key] !== undefined) issue(key, `${key} is absent on hold and see_desk.`);
       }
     }
@@ -154,6 +154,7 @@ export const ScanCustomerViewReadSchema = z
   .object({
     ...baseShapeRead,
     screen: z.enum(SCREENS).catch('see_desk'),
+    liveCode: level2Shape.liveCode.catch(undefined),
     partial: level2Shape.partial.catch(undefined),
     direction: level2Shape.direction.catch(undefined),
     progress: level2Shape.progress.catch(undefined),
@@ -185,6 +186,7 @@ export const LiveHelloQuerySchema = z.object({
 export function downgradeCustomerView(view: ScanCustomerView, level?: number): ScanCustomerView {
   if ((level ?? 1) >= CUSTOMER_VIEW_LEVEL) return view;
   const {
+    liveCode: _liveCode,
     partial: _partial,
     direction: _direction,
     progress: _progress,
