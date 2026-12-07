@@ -11,6 +11,7 @@ const C = SCAN_IDENTIFY_COPY.result;
 export function LookActions({
   checkIn,
   again,
+  rowCheckIn,
   onNote,
   onSearch,
   onRetry,
@@ -19,6 +20,8 @@ export function LookActions({
   /** The one pass's Check in now; absent when it cannot, or when several rows carry their own. */
   checkIn?: (() => void) | undefined;
   again?: boolean;
+  /** Several passes: their own Check in buttons are on screen, so Done stays neutral. */
+  rowCheckIn?: boolean;
   onNote?: (() => void) | undefined;
   /** No match: back to the roster search. */
   onSearch?: (() => void) | undefined;
@@ -51,7 +54,9 @@ export function LookActions({
       <ActionButton
         shape="fixed"
         data-testid="scan-look-done"
-        {...(checkIn || onSearch || onRetry ? {} : { primary: true, variant: 'filled' as const })}
+        {...(checkIn || onSearch || onRetry || rowCheckIn
+          ? {}
+          : { primary: true, variant: 'filled' as const })}
         onClick={onDone}
       >
         {C.done}

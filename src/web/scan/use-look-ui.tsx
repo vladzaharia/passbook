@@ -7,6 +7,7 @@ import type { ScanOutcome, ScanState } from './machine/types.ts';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { LookActions } from './result/look-actions.tsx';
 import { IdentityCard } from './result/look-card.tsx';
+import { LOOK_COPY } from './result/look-copy.ts';
 import { FailedCard, NotFoundCard, OfflineCard } from './result/look-states.tsx';
 import { QuickNote } from './result/quick-note.tsx';
 import { type NoteTarget, useQuickNote } from './result/use-quick-note.ts';
@@ -37,7 +38,7 @@ function noteOf(view: LookView | null): { target: NoteTarget; who: string; owner
   if (view?.s === 'offline' && view.input.code)
     return {
       target: { code: view.input.code, method: view.input.method },
-      who: view.input.code,
+      who: LOOK_COPY.unknownPass,
       owner: view.input.id,
     };
   return null;
@@ -80,7 +81,7 @@ export function useLookUi({ s, dispatch, runtime, api, session, result, search }
         <IdentityCard
           result={r}
           local={local}
-          onCheckIn={ready ? (passId) => dispatch({ type: 'identify.checkin', passId }) : () => {}}
+          onCheckIn={ready ? (passId) => dispatch({ type: 'identify.checkin', passId }) : undefined}
         />
       );
       actions = (
@@ -91,6 +92,7 @@ export function useLookUi({ s, dispatch, runtime, api, session, result, search }
               : undefined
           }
           again={Boolean(only?.inNow)}
+          rowCheckIn={ready && passes.some((p) => p.actions[0]?.allowed) && passes.length > 1}
           onNote={note ? startNote(note) : undefined}
           onDone={close}
         />

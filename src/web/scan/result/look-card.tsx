@@ -41,7 +41,8 @@ export function IdentityCard({
 }: {
   result: IdentifyResult;
   local: readonly LocalNote[];
-  onCheckIn: (passId: string) => void;
+  /** Absent while the loop is busy: the per-pass buttons hide rather than do nothing. */
+  onCheckIn?: ((passId: string) => void) | undefined;
 }) {
   const record = result.record;
   if (!record) return null;
@@ -69,7 +70,7 @@ export function IdentityCard({
           <PassRow
             key={pass.passId}
             pass={pass}
-            onCheckIn={several ? () => onCheckIn(pass.passId) : undefined}
+            onCheckIn={several && onCheckIn ? () => onCheckIn(pass.passId) : undefined}
           />
         ))}
       </ul>

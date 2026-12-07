@@ -15,18 +15,19 @@ describe('Look up on the camera', () => {
   });
   it('the flash says Look up on, then clears', () => {
     const { rerender } = render(<ModeFlash mode="check_in" dropped={false} />);
-    expect(screen.queryByRole('status')).toBeNull();
+    // The live region is mounted from the start so its text change is announced.
+    expect(screen.getByRole('status').textContent).toBe('');
     rerender(<ModeFlash mode="identify" dropped={false} />);
-    expect(screen.getByRole('status').textContent).toContain('Look up on');
+    expect(screen.getByRole('status').textContent).toBe('Look up on');
     act(() => {
       vi.advanceTimersByTime(1300);
     });
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe('');
   });
   it('the flash says Look up turned off when the permission is revoked', () => {
     const { rerender } = render(<ModeFlash mode="identify" dropped={false} />);
     rerender(<ModeFlash mode="check_in" dropped />);
-    expect(screen.getByRole('status').textContent).toContain('Look up turned off');
+    expect(screen.getByRole('status').textContent).toBe('Look up turned off');
   });
 });
 

@@ -33,18 +33,20 @@ export function ModeFlash({ mode, dropped }: { mode: 'check_in' | 'identify'; dr
     const t = setTimeout(() => setShown(null), 1200);
     return () => clearTimeout(t);
   }, [shown]);
-  if (!shown) return null;
   const copy = SCAN_IDENTIFY_COPY.flash;
+  // The live region stays mounted so a change of its text is announced.
   return (
-    <div
-      key={shown}
-      role="status"
-      className="scan-look-flash"
-      data-off={shown === 'off' ? '' : undefined}
-      data-testid="scan-look-flash"
-    >
-      <strong>{shown === 'off' ? copy.off : copy.on}</strong>
-      {shown === 'on' ? <span>{copy.onSub}</span> : null}
+    <div role="status" className="scan-look-live" data-testid="scan-look-live">
+      {shown ? (
+        <div
+          key={shown}
+          className="scan-look-flash"
+          data-off={shown === 'off' ? '' : undefined}
+          data-testid="scan-look-flash"
+        >
+          <strong>{shown === 'off' ? copy.off : copy.on}</strong>
+        </div>
+      ) : null}
     </div>
   );
 }

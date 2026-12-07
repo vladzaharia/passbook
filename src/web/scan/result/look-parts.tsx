@@ -1,5 +1,5 @@
 import { Diamond } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { SCAN_IDENTIFY_COPY } from '../../../shared/copy/scan-identify.ts';
 import { scanLine } from '../../../shared/copy/scan-line.ts';
 import type { IdentifyResult } from '../machine/identify-state.ts';
@@ -66,7 +66,11 @@ export function PassRow({
       </div>
       {factsOf(pass)}
       {onCheckIn && action?.allowed ? (
-        <ActionButton variant="filled" data-testid="scan-look-pass-checkin" onClick={onCheckIn}>
+        <ActionButton
+          variant={pass.inNow ? 'gray' : 'filled'}
+          data-testid="scan-look-pass-checkin"
+          onClick={onCheckIn}
+        >
           {pass.inNow ? copy.checkInAgain : copy.checkInNow}
         </ActionButton>
       ) : null}
@@ -144,12 +148,29 @@ export function IdentityNotes({
   );
 }
 
+let returnTo: HTMLElement | null = null;
+
 /** The hatch header: "not a verdict", with the diamond and the time of the look. */
 export function IdentifyHeader({ at, title }: { at: number; title?: string }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    // Move focus to the card when it opens; give it back to what had it (the mode toggle) on Done.
+    const from = document.activeElement;
+    const back = from instanceof HTMLElement && !from.closest('.scan-look') ? from : returnTo;
+    returnTo = back;
+    heading.current?.focus({ preventScroll: true });
+    return () => {
+      queueMicrotask(() => {
+        if (document.querySelector('.scan-look')) return;
+        if (returnTo?.isConnected) returnTo.focus({ preventScroll: true });
+        returnTo = null;
+      });
+    };
+  }, []);
   return (
     <header className="scan-look-head">
       <Diamond aria-hidden size={16} />
-      <h1 id="scan-look-heading" tabIndex={-1}>
+      <h1 id="scan-look-heading" ref={heading} tabIndex={-1}>
         {title ?? SCAN_IDENTIFY_COPY.result.title}
       </h1>
       <time>{sessionTime(at)}</time>

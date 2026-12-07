@@ -8,9 +8,9 @@ export const LOOK_COPY = {
   moreNotes: '{n} more',
   failed: {
     headline: "Couldn't look up",
-    sub: 'Check the connection and try again.',
     retry: 'Try again',
   },
+  unknownPass: 'Unknown pass',
   noteTitle: 'Add note',
   noteLabel: 'Note',
   notePlaceholder: 'Write a note',

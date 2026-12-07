@@ -126,4 +126,40 @@ describe('the Look up actions', () => {
     expect(screen.getByText('Check in again')).toBeTruthy();
     expect(screen.queryByText('Add note')).toBeNull();
   });
+  it('keeps Done neutral while a row Check in is on screen', () => {
+    const { rerender } = render(<LookActions rowCheckIn onDone={vi.fn()} />);
+    expect(screen.getByTestId('scan-look-done').getAttribute('data-variant')).toBe('gray');
+    rerender(<LookActions onDone={vi.fn()} />);
+    expect(screen.getByTestId('scan-look-done').getAttribute('data-variant')).toBe('filled');
+  });
+});
+
+describe('several passes', () => {
+  it('"Check in again" is secondary to "Check in now"', () => {
+    const inNow = pass('a', { inNow: { since: 1, scanId: 's' } });
+    render(<IdentityCard result={result([inNow, pass('b')])} local={[]} onCheckIn={vi.fn()} />);
+    const [again, now] = screen.getAllByTestId('scan-look-pass-checkin');
+    expect(again?.getAttribute('data-variant')).toBe('gray');
+    expect(now?.getAttribute('data-variant')).toBe('filled');
+  });
+  it('hides the per-pass buttons while the loop is busy', () => {
+    render(<IdentityCard result={result([pass('a'), pass('b')])} local={[]} />);
+    expect(screen.queryByTestId('scan-look-pass-checkin')).toBeNull();
+  });
+});
+
+describe('focus', () => {
+  it('moves to the card when it opens and back when it closes', async () => {
+    const opener = document.createElement('button');
+    document.body.append(opener);
+    opener.focus();
+    const { unmount } = render(
+      <IdentityCard result={result([pass('a')])} local={[]} onCheckIn={vi.fn()} />,
+    );
+    expect(document.activeElement?.id).toBe('scan-look-heading');
+    unmount();
+    await Promise.resolve();
+    expect(document.activeElement).toBe(opener);
+    opener.remove();
+  });
 });

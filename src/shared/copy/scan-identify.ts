@@ -11,7 +11,6 @@ export const SCAN_IDENTIFY_COPY = {
   stageTag: 'Look up',
   flash: {
     on: 'Look up on',
-    onSub: "Scans won't check anyone in",
     off: 'Look up turned off',
   },
   result: {

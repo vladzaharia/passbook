@@ -49,7 +49,6 @@ export function FailedCard({ at }: { at: number }) {
   return (
     <LookFrame at={at}>
       <p className="scan-look-big">{LOOK_COPY.failed.headline}</p>
-      <p className="scan-look-sub">{LOOK_COPY.failed.sub}</p>
     </LookFrame>
   );
 }
