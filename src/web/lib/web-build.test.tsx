@@ -84,6 +84,19 @@ describe('which requests note it', () => {
   });
 });
 
+describe('a throwing observer', () => {
+  it('neither fails the write nor escapes', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    observeWrites(() => {
+      throw new Error('boom');
+    });
+    await expect(client(200).post('/api/v1/x', z.object({}), {})).resolves.toEqual({});
+    await Promise.resolve();
+    expect(warn).toHaveBeenCalledWith('api.write_observer_failed', expect.any(Error));
+    warn.mockRestore();
+  });
+});
+
 describe('offline', () => {
   it('shows nothing while the browser is offline', () => {
     const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);

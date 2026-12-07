@@ -142,8 +142,17 @@ export function createApiClient(deps: ApiClientDeps) {
       }
       throw error;
     }
-    // A microtask: an observer's fault is reported as its own error and cannot make a committed write look failed.
-    if (isWrite && writeObserver) queueMicrotask(() => writeObserver?.(res.headers));
+    // A microtask, guarded: an observer's fault cannot make a committed write look failed.
+    if (isWrite && writeObserver) {
+      queueMicrotask(() => {
+        try {
+          writeObserver?.(res.headers);
+        } catch (error) {
+          // biome-ignore lint/suspicious/noConsole: the web has no client log; this is the one stable code
+          console.warn('api.write_observer_failed', error);
+        }
+      });
+    }
     onHeaders?.(res.headers);
     return data;
   }

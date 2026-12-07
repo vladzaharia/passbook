@@ -19,9 +19,9 @@ function appEnv(html: string, reads: string[] = [], status = 200): AppEnv {
   return { ...(env as AppEnv), ASSETS } as unknown as AppEnv;
 }
 
-function app() {
+function app(clock?: { now(): number }) {
   const hono = new Hono<AppBindings>();
-  hono.use('*', requestContext({ stores: fakeAuth(ORIGIN).stores }));
+  hono.use('*', requestContext({ stores: fakeAuth(ORIGIN).stores, ...(clock ? { clock } : {}) }));
   hono.all('/api/v1/x', (c) => c.json({ ok: true }));
   hono.all('/api/v1/scan/actions', (c) => c.json({ ok: true }));
   hono.all('/api/v1/cached', (c) => {
@@ -51,6 +51,23 @@ async function send(a: ReturnType<typeof app>, e: AppEnv, path: string, method =
 }
 
 describe('web build header', () => {
+  it('leaves a failing asset layer alone for a minute, then reads again and caches', async () => {
+    let t = 1_000_000;
+    const a = app({ now: () => t });
+    const reads: string[] = [];
+    const down = appEnv(shell('0123456789ab'), reads, 503);
+    await send(a, down, '/api/v1/x');
+    t += 59_000;
+    await send(a, down, '/api/v1/x');
+    expect(reads).toEqual(['/']);
+    t += 2_000;
+    await send(a, down, '/api/v1/x');
+    expect(reads).toEqual(['/', '/']);
+    t += 120_000;
+    await send(a, down, '/api/v1/x');
+    expect(reads).toEqual(['/', '/', '/']);
+  });
+
   it('never waits for the shell: the first write has no header, later ones do, one read in all', async () => {
     const reads: string[] = [];
     const e = appEnv(shell('0123456789ab'), reads);
@@ -93,14 +110,8 @@ describe('web build header', () => {
     expect(reads).toEqual(['/']);
   });
 
-  it('tries again after a failed read and a missing binding is harmless', async () => {
-    const reads: string[] = [];
-    const down = appEnv(shell('0123456789ab'), reads, 503);
+  it('a missing or throwing binding is harmless', async () => {
     const a = app();
-    await send(a, down, '/api/v1/x');
-    const second = await send(a, down, '/api/v1/x');
-    expect(second.headers.has('x-passbook-web')).toBe(false);
-    expect(reads).toEqual(['/', '/']);
     const none = { ...(env as AppEnv), ASSETS: undefined } as unknown as AppEnv;
     expect((await send(a, none, '/api/v1/x')).status).toBe(200);
     const broken = appEnv(shell('0123456789ab'));

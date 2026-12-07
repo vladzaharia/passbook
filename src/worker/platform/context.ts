@@ -93,8 +93,12 @@ export function requestContext(options: ContextOptions) {
       c.res.headers.set('x-passbook-build', build);
     }
     if (carriesWebBuild(c.req.method, c.req.path, c.res)) {
-      const web = webBuildId(c.env, new URL(c.req.url).origin, c.var.log, (read) =>
-        holdOpen(c, read),
+      const web = webBuildId(
+        c.env,
+        new URL(c.req.url).origin,
+        c.var.log,
+        (read) => holdOpen(c, read),
+        clock.now(),
       );
       if (web) {
         c.res = new Response(c.res.body, c.res);
