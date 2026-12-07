@@ -219,7 +219,10 @@ describe('observed messages need the learner own template', () => {
     await broadcast(c, 'b-own', 'message', 'sent', c.user.id);
     for (const col of ['rule_id', 'parent_id', 'retry_of']) {
       await broadcast(c, `b-${col}`, 'message', 'sent', c.user.id);
-      await run(h.env.DB, `UPDATE broadcasts SET ${col} = 'x' WHERE id = ?`, [`b-${col}`]);
+      await run(h.env.DB, `UPDATE broadcasts SET ${col} = ? WHERE id = ?`, [
+        col === 'parent_id' ? 'b-own' : 'x',
+        `b-${col}`,
+      ]);
     }
     expect((await items(c, MSG_LESSON, 'broadcast')).map((i) => i.id)).toEqual(['b-own']);
   });
@@ -266,7 +269,8 @@ describe('practice message kinds', () => {
     await broadcast(c, 'b-sent', 'message', 'sent', c.user.id);
     expect((await mark(c, 'broadcast', 'b-draft')).status).toBe(200);
     expect((await mark(c, 'broadcast', 'b-sent')).status).toBe(200);
-    expect(await discard(c)).toEqual({ discarded: 2, failed: [] });
+    // two marked messages and the kit template row
+    expect(await discard(c)).toEqual({ discarded: 3, failed: [] });
     expect(await state('broadcasts', 'b-draft')).toBe('cancelled');
     expect(await state('broadcasts', 'b-sent')).toBe('sent');
   });
@@ -275,7 +279,7 @@ describe('practice message kinds', () => {
     const c = await setup(MSG_LESSON);
     await rule(c, 'r1');
     expect((await mark(c, 'message-rule', 'r1')).status).toBe(200);
-    expect(await discard(c)).toEqual({ discarded: 1, failed: [] });
+    expect(await discard(c)).toEqual({ discarded: 2, failed: [] });
     expect(await state('message_rules', 'r1')).toBeUndefined();
   });
 
@@ -285,13 +289,13 @@ describe('practice message kinds', () => {
     await broadcast(c, 'b-elsewhere-tpl', 'message', 'draft', c.user.id, h.clock.now(), [
       'real-test',
     ]);
-    await rule(c, 'r-unmarked');
-    await rule(c, 'r-real', ['real-test']);
+    await rule(c, 'r-sweep-kit');
+    await rule(c, 'r-sweep-real', ['real-test']);
     await discard(c);
     expect(await state('broadcasts', 'b-unmarked')).toBe('cancelled');
     expect(await state('broadcasts', 'b-elsewhere-tpl')).toBe('draft');
-    expect(await state('message_rules', 'r-unmarked')).toBeUndefined();
-    expect(await state('message_rules', 'r-real')).toBe('on');
+    expect(await state('message_rules', 'r-sweep-kit')).toBeUndefined();
+    expect(await state('message_rules', 'r-sweep-real')).toBe('on');
   });
 
   it('does not find a Live message or another organization one', async () => {
