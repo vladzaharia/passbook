@@ -3904,6 +3904,24 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scans.notes.list", "GET", "/api/v1/scans/passes/id1/notes", false,
+		"", `{"items":[{"id":"x","at":0,"body":"x","by":"x","own":false,"edited":false}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Scans.Notes.List(ctx, "id1")
+		},
+	},
+	{
+		"scans.notes.create", "POST", "/api/v1/scans/passes/id1/notes", false,
+		`{"body":"x","idempotencyKey":"x"}`, `{"id":"x","at":0,"body":"x","by":"x","own":false,"edited":false}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ScansNotesCreateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Scans.Notes.Create(ctx, "id1", &b)
+		},
+	},
+	{
 		"platform.status.retrieve", "GET", "/api/v1/status", false,
 		"", `{"overall":"failing","build":{"id":"x","tag":"x","timestamp":"x"},"components":[{"id":"x","kind":"database","label":"x","state":"failing","detail":"x","checkedAt":0}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

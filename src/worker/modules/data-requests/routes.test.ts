@@ -131,6 +131,33 @@ describe('admin data requests', () => {
     expect(object).not.toBeNull();
   });
 
+  it('puts the notes on the person passes in the export, without the author', async () => {
+    const who = email('notes');
+    const pass = await kit.scanPass(tpl, { plan: 'guest' }, { holderEmail: who });
+    await kit.env.DB.prepare(
+      `INSERT INTO pass_notes (id, org_id, mode, pass_id, credential_generation, body, author_name, idempotency_key, created_at)
+       VALUES (?, ?, 'live', ?, ?, 'prefers the side door', 'Dana', 'k1', 5)`,
+    )
+      .bind(`note-${pass.id}`, kit.org.id, pass.id, pass.credentialGeneration ?? 1)
+      .run();
+    const made = (await (
+      await send('POST', `/data-requests?${q()}`, fake.admin(), {
+        kind: 'export',
+        contactEmail: who,
+        verifiedBy: 'in_person',
+        note: 'asked at the desk',
+      })
+    ).json()) as { id: string; rowVersion: number };
+    await send('POST', `/data-requests/${made.id}/approve?${q()}`, fake.admin(), {
+      rowVersion: made.rowVersion,
+    });
+    const object = await kit.env.BUCKET.get(`exports/${kit.org.id}/data-requests/${made.id}.json`);
+    const out = JSON.parse((await object?.text()) ?? '{}') as { notes: Record<string, unknown>[] };
+    expect(out.notes).toEqual([
+      { id: `note-${pass.id}`, pass_id: pass.id, body: 'prefers the side door', created_at: 5 },
+    ]);
+  });
+
   it('declines with a reason, and extends once', async () => {
     const a = (await (await file('export', email('decline'))).json()) as { id: string };
     const declined = await send('POST', `/data-requests/${a.id}/decline?${q()}`, fake.admin(), {

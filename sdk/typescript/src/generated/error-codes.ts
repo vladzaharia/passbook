@@ -596,6 +596,7 @@ export type ErrorCode =
   | 'NEW_CODE_UNSUPPORTED'
   | 'NFC_READER_NOT_SUPPORTED'
   | 'NOTE_CAP'
+  | 'NOTE_DEVICE'
   | 'NOTE_DEVICE_CAP'
   | 'NOTE_HELD'
   | 'NOTE_NOT_FOUND'

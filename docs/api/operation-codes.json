@@ -10911,6 +10911,30 @@
     "SCAN_PASS_CHANGED",
     "SCAN_TOO_MANY_OVERRIDES"
   ],
+  "scan post /notes/sync": [
+    "ACTOR_CHANGED",
+    "ASSET_SLOT",
+    "IDENTITY_BRAND_MISMATCH",
+    "IDENTITY_EXPIRED",
+    "IDENTITY_NOT_CONFIGURED",
+    "IDENTITY_NOT_FOUND",
+    "IDENTITY_RETIRED",
+    "INVALID_API_KEY",
+    "NOTE_CAP",
+    "NOTE_DEVICE",
+    "NOTE_DEVICE_CAP",
+    "NOTE_ROLE",
+    "PASS_NOT_FOUND",
+    "SCANNER_REPAIR",
+    "SCANNER_UNAUTHENTICATED",
+    "SCAN_CONFIG_CHANGED",
+    "SCAN_IN_PROGRESS",
+    "SCAN_PASS_CHANGED",
+    "SCAN_STAFF_CHANGED",
+    "SCAN_TOO_MANY_MISSES",
+    "TEMPLATE_NOT_FOUND",
+    "UNAUTHENTICATED"
+  ],
   "scan post /overrides": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
@@ -11008,6 +11032,7 @@
   ],
   "scan post /passes/{passId}/notes": [
     "NOTE_CAP",
+    "NOTE_DEVICE",
     "NOTE_DEVICE_CAP",
     "NOTE_ROLE",
     "PASS_NOT_FOUND",
@@ -13522,6 +13547,17 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "scans get /passes/{passId}/notes": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "PASS_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "scans get /{id}": [
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
@@ -13531,6 +13567,19 @@
     "SCAN_CONFIG_CHANGED",
     "SCAN_NOT_FOUND",
     "SCAN_STAFF_CHANGED",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scans post /passes/{passId}/notes": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOTE_CAP",
+    "NOTE_ROLE",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "PASS_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],

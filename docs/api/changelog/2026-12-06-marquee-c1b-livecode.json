@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-06",
+  "changes": [
+    {
+      "key": "GET /api/v1/scan/live 200.rows[].customer.liveCode: field added",
+      "class": "additive",
+      "operationId": "scan.getScanLive",
+      "op": "GET /api/v1/scan/live",
+      "change": "200.rows[].customer.liveCode: field added",
+      "note": "A verified LiveCode read shows as liveCode: true on the level 2 customer view."
+    }
+  ]
+}

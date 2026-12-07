@@ -1,6 +1,7 @@
 import type { BrandMark } from '../../../shared/contracts/orgs.ts';
 import type { KitCover, KitSize } from '../../../shared/contracts/scan-practice.ts';
-import { COLORS, type Pen, type TextStyle } from './pdf-kit.ts';
+import type { Pen } from './pdf-kit.ts';
+import { COLORS, type TextStyle } from './pdf-style.ts';
 import { fill, KIT_PRINT_COPY } from './staff-kit-copy.ts';
 import { type KitImage, logoTile } from './staff-kit-image.ts';
 import type { KitPage } from './staff-kit-model.ts';
