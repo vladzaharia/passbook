@@ -11,6 +11,7 @@ import { scannerEpochsOf } from '../scan/repo-device.ts';
 import { readerEpochOf } from '../scan/repo-scanning-devices.ts';
 import { scanningSessionForDevice } from '../scan/repo-scanning-sessions.ts';
 import { agreementById, currentVersions } from '../scan-agreements/repo.ts';
+import { kioskScreenInfo } from './config-screen.ts';
 import { kioskSettingsOf } from './lookup-gate.ts';
 
 /** The words a guest signs now: each agreement of this org and mode with a published version, never an archived one. */
@@ -74,6 +75,7 @@ export async function kioskConfig(ctx: ServiceContext, actor: ScanActor): Promis
           agreements: await agreementTexts(ctx, actor, settings.walkIn.agreementIds),
         }
       : null;
+  const screen = await kioskScreenInfo(ctx, actor);
   return KioskConfigSchema.parse({
     name: scanner.name,
     mode,
@@ -94,5 +96,6 @@ export async function kioskConfig(ctx: ServiceContext, actor: ScanActor): Promis
     readerEpoch: await readerEpochOf(ctx.env.DB, actor.orgId, scanner.id),
     type: 'kiosk',
     view: typeView('kiosk', entitlements, mode),
+    ...(screen ? { screen } : {}),
   });
 }

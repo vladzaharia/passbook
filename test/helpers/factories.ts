@@ -350,6 +350,7 @@ export async function makePass(
     personalization?: object;
     /** False when the template version is already stored (a synced baked one) and must not be compared. */
     persist?: boolean;
+    createdBy?: string | null;
   },
 ): Promise<PassRow> {
   await ensurePlatformIdentity(f.env, f.clock.now(), nullLogger);
@@ -376,8 +377,8 @@ export async function makePass(
     f.env.DB,
     `INSERT INTO passes (id, org_id, identity_id, serial, template_id, template_version, auth_token, download_token,
        web_service_url, personalization, holder_email, owner_user_id, mode, scan_code,
-       object_key, modified_at, created_at, pending_cause)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'create')`,
+       object_key, modified_at, created_at, created_by, pending_cause)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'create')`,
     [
       row.id,
       row.orgId,
@@ -396,6 +397,7 @@ export async function makePass(
       row.objectKey,
       now,
       now,
+      options.createdBy ?? null,
     ],
   );
   await link.seal();

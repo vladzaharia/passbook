@@ -49,7 +49,8 @@ describe('New user wizard bodies', () => {
         developer: false,
         support: false,
         personal: false,
-        org: { mode: 'existing', orgId: 'o1', roles: ['pass_operator'] },
+        platformAdmin: false,
+        orgs: [{ mode: 'existing', orgId: 'o1', roles: ['pass_operator'], staff: false }],
       },
     ]);
   });
@@ -72,7 +73,15 @@ describe('New user wizard bodies', () => {
     await send();
     await send();
     expect(bodies[0]).toMatchObject({
-      org: { mode: 'new', name: 'Rain City Fit', slug: 'rain-city-fit', preset: 'standard' },
+      orgs: [
+        {
+          mode: 'new',
+          name: 'Rain City Fit',
+          slug: 'rain-city-fit',
+          preset: 'standard',
+          staff: false,
+        },
+      ],
     });
     expect(bodies).toHaveLength(2);
     expect(keys[0]).toBeTruthy();

@@ -62,6 +62,8 @@ export function doorEdition(inputs: {
   org: string;
   accent: string | null;
   mark: unknown;
+  /** The org logo's content id; absent without one, so editions of logo-less orgs do not change. */
+  logo?: string;
   greyscale: boolean;
   size: string;
   cover: string;

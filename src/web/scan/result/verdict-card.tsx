@@ -16,6 +16,7 @@ import { DeskApproval } from './desk-approval.tsx';
 import { GlanceTail } from './glance-tail.tsx';
 import { GroupChip } from './group-chip.tsx';
 import { IdentityRow } from './identity-row.tsx';
+import { LiveCodeCue } from './livecode-cue.tsx';
 import { useScrollCue } from './use-scroll-cue.ts';
 import { ValuePicker } from './value-picker.tsx';
 import { VerdictHead } from './verdict-head.tsx';
@@ -244,6 +245,7 @@ function VerdictCardBase({
           onClick={() => onPass?.(o.card, o)}
         />
       ) : null}
+      <LiveCodeCue key={o.scanId} outcome={o} admit={shown === 'ok'} />
     </section>
   );
 }

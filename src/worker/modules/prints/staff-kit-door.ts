@@ -4,6 +4,7 @@ import { Pen, PT } from './pdf-kit.ts';
 import { type DoorInput, doorPage1 } from './staff-kit-door-p1.ts';
 import { doorPage2 } from './staff-kit-door-p2.ts';
 import { drawItems } from './staff-kit-draw.ts';
+import { pictures } from './staff-kit-image.ts';
 import { KitPage } from './staff-kit-model.ts';
 import { gridOf, KIT_PAPER_MM, type KitPaperId } from './staff-kit-tokens.ts';
 
@@ -46,10 +47,11 @@ export async function renderDoorGuide(
     input,
   );
   doc.removePage(0);
+  const pics = pictures(doc, opts.greyscale);
   for (let c = 0; c < Math.max(1, opts.copies); c++) {
     for (const p of pages) {
       const page = doc.addPage([size.w * PT, size.h * PT]);
-      drawItems(new Pen(page, probe, opts.greyscale, state, size.h), p.items);
+      drawItems(new Pen(page, probe, opts.greyscale, state, size.h), p.items, pics);
     }
   }
   doc.setTitle(`${input.meta.orgName} Door guide`);

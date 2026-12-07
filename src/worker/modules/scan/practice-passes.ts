@@ -50,6 +50,10 @@ export const PRACTICE_PASS_PERSONAS: ReadonlyArray<{
   { id: 'p9', perStaff: true },
   { id: 'p10', perStaff: false },
   { id: 'drew', perStaff: false },
+  { id: 'lc_verified', perStaff: false },
+  { id: 'lc_old', perStaff: false },
+  { id: 'lc_static', perStaff: false },
+  { id: 'lc_kind', perStaff: false },
 ];
 export const PER_STAFF = PRACTICE_PASS_PERSONAS.filter((p) => p.perStaff).map((p) => p.id);
 

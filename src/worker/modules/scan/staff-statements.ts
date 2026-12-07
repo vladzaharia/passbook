@@ -73,6 +73,7 @@ export function staffStatements(
     pinTag: tag,
     pinMacVersion: macKeyVersion(ctx.env),
     cameraDefault: input.cameraDefault,
+    identify: input.identify,
     createdBy: createdByOf(capture.authority, capture.userId),
     now: ctx.clock.now(),
   });
@@ -83,7 +84,7 @@ export function staffStatements(
       action: 'scan_staff.create',
       targetType: 'scan_staff',
       targetId: id,
-      detail: { role: input.role },
+      detail: { role: input.role, ...(input.identify ? { identify: true } : {}) },
     }),
   );
   return { id, pin };

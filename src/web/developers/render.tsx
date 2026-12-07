@@ -6,6 +6,7 @@
 import type { ReactElement } from 'react';
 import { DEV_COPY } from '../../shared/copy/developers.ts';
 import { STATUS_COPY } from '../../shared/copy/developers-ops.ts';
+import { SURFACE_WORDS } from '../../shared/copy/surfaces.ts';
 import { NOT_FOUND_FILE, PATHS, twin } from '../../shared/developers.ts';
 import { runFile, runFileUrl, runIndex } from '../workbench/console/run-spec.ts';
 import type { GuideInputs } from './guide/load.ts';
@@ -58,7 +59,7 @@ export function renderSite(
   guideInputs: GuideInputs = { docs: [], examples: [] },
 ): OutFile[] {
   const out: OutFile[] = [];
-  const base = `${DEV_COPY.brand} · PassBook`;
+  const base = `PassBook ${DEV_COPY.brand}`;
   const add = (doc: Doc, dir = false) => {
     out.push({ file: fileOf(doc.url, dir), body: document(doc, origin, assets), url: doc.url });
     if (doc.twin !== undefined) out.push({ file: twin(doc.url), body: doc.twin });
@@ -76,7 +77,7 @@ export function renderSite(
     add(
       {
         url,
-        title: `${title} · ${base}`,
+        title: `${title} · ${o.surface === undefined ? base : `PassBook ${o.surface}`}`,
         description,
         head: o.head,
         twin: o.md,
@@ -213,6 +214,7 @@ export function renderSite(
   out.push({ file: runFileUrl('index'), body: JSON.stringify(runIndex(site)) });
   page(PATHS.status, STATUS_COPY.title, STATUS_COPY.lede, undefined, <StatusView />, {
     md: appTwins.status(),
+    surface: SURFACE_WORDS.status,
   });
   out.push({ file: PATHS.logsOps, body: JSON.stringify(opIndex(site)) });
   page(

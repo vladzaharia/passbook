@@ -37,6 +37,10 @@ export const passRulesOf = (found: Pick<Found, 'scan' | 'checkInRules'>): CheckI
   ...Object.fromEntries(Object.entries(found.checkInRules ?? {}).filter(([, v]) => v !== null)),
 });
 
+/** Whether a rule set holds an admission field: `acceptedCodes` chooses codes and never switches the door to admission. */
+export const hasAdmissionRules = (rules: CheckInPolicy | null | undefined): boolean =>
+  Object.keys(rules ?? {}).some((k) => k !== 'acceptedCodes');
+
 export function completedAdmission(plan: AdmissionPlan, now: number): CheckInState {
   const firstAt = plan.state.firstAt ?? now;
   const until = plan.state.validUntil === null ? [] : [plan.state.validUntil];

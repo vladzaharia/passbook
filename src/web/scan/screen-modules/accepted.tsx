@@ -9,6 +9,7 @@ import {
   type ScreenMedia,
 } from './types.ts';
 import './accepted.css';
+import './accepted-inline.css';
 
 export interface AcceptedHereProps {
   /** Forms the door takes, in display order. Empty hides the module. */
@@ -20,6 +21,8 @@ export interface AcceptedHereProps {
   size?: ModuleSize;
   /** Card width in px; the full PassCard render shows only when the card is at least 120 px tall. */
   cardWidth?: number;
+  /** 'tile' (default) shows boxed tiles; 'inline' is flat, small information text. */
+  look?: 'tile' | 'inline';
   className?: string;
 }
 
@@ -35,6 +38,7 @@ export function AcceptedHere({
   more: extra,
   size = 'M',
   cardWidth,
+  look = 'tile',
   className,
 }: AcceptedHereProps) {
   if (media.length === 0) return null;
@@ -43,7 +47,14 @@ export function AcceptedHere({
   const names = shown.map((p) => p.name).join(', ');
   return (
     <section
-      className={['sm-mod sm-acc', `sm-acc-${size}`, className ?? ''].filter(Boolean).join(' ')}
+      className={[
+        'sm-mod sm-acc',
+        `sm-acc-${size}`,
+        look === 'inline' ? 'sm-acc-inline' : '',
+        className ?? '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
       aria-label={CUSTOMER_COPY.acceptedHere}
     >
       <b className="sm-title">{CUSTOMER_COPY.acceptedHere}</b>

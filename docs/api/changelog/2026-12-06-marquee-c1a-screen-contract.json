@@ -1,0 +1,789 @@
+{
+  "date": "2026-12-06",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/scan/staff 200|0.scanner.settings.display.customer: field added",
+      "class": "additive",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200|0.scanner.settings.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200|0.screenInfo: field added",
+      "class": "additive",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200|0.screenInfo: field added",
+      "note": "What the customer screen shows: accepted passes, media and ways to scan. No template, event or zone ids."
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200|0.workspace.device.overrides.display.customer: field added",
+      "class": "additive",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200|0.workspace.device.overrides.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200|0.workspace.session.settings.customer.verdict: field added",
+      "class": "additive",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200|0.workspace.session.settings.customer.verdict: field added",
+      "note": "Session verdict words and style for the customer screen, optional."
+    },
+    {
+      "key": "GET /api/v1/scan-setups 200.items[].settings.display.customer: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanSetups",
+      "op": "GET /api/v1/scan-setups",
+      "change": "200.items[].settings.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "GET /api/v1/scan-setups/{id} 200.settings.display.customer: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanSetupsById",
+      "op": "GET /api/v1/scan-setups/{id}",
+      "change": "200.settings.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "GET /api/v1/scan/live 200.rows[].customer.direction: field added",
+      "class": "additive",
+      "operationId": "scan.getScanLive",
+      "op": "GET /api/v1/scan/live",
+      "change": "200.rows[].customer.direction: field added",
+      "note": "Customer view level 2 field, optional; `v` stays 1."
+    },
+    {
+      "key": "GET /api/v1/scan/live 200.rows[].customer.glyph: field added",
+      "class": "additive",
+      "operationId": "scan.getScanLive",
+      "op": "GET /api/v1/scan/live",
+      "change": "200.rows[].customer.glyph: field added",
+      "note": "Customer view level 2 field, optional; `v` stays 1."
+    },
+    {
+      "key": "GET /api/v1/scan/live 200.rows[].customer.lane: field added",
+      "class": "additive",
+      "operationId": "scan.getScanLive",
+      "op": "GET /api/v1/scan/live",
+      "change": "200.rows[].customer.lane: field added",
+      "note": "Customer view level 2 field, optional; `v` stays 1."
+    },
+    {
+      "key": "GET /api/v1/scan/live 200.rows[].customer.mark: field added",
+      "class": "additive",
+      "operationId": "scan.getScanLive",
+      "op": "GET /api/v1/scan/live",
+      "change": "200.rows[].customer.mark: field added",
+      "note": "Customer view level 2 field, optional; `v` stays 1."
+    },
+    {
+      "key": "GET /api/v1/scan/live 200.rows[].customer.partial: field added",
+      "class": "additive",
+      "operationId": "scan.getScanLive",
+      "op": "GET /api/v1/scan/live",
+      "change": "200.rows[].customer.partial: field added",
+      "note": "Customer view level 2 field, optional; `v` stays 1."
+    },
+    {
+      "key": "GET /api/v1/scan/live 200.rows[].customer.progress: field added",
+      "class": "additive",
+      "operationId": "scan.getScanLive",
+      "op": "GET /api/v1/scan/live",
+      "change": "200.rows[].customer.progress: field added",
+      "note": "Customer view level 2 field, optional; `v` stays 1."
+    },
+    {
+      "key": "GET /api/v1/scan/live 200.rows[].customer.route: field added",
+      "class": "additive",
+      "operationId": "scan.getScanLive",
+      "op": "GET /api/v1/scan/live",
+      "change": "200.rows[].customer.route: field added",
+      "note": "Customer view level 2 field, optional; `v` stays 1."
+    },
+    {
+      "key": "GET /api/v1/scan/live 200.rows[].customer.screen: enum value \"hold\" added",
+      "class": "notable",
+      "operationId": "scan.getScanLive",
+      "op": "GET /api/v1/scan/live",
+      "change": "200.rows[].customer.screen: enum value \"hold\" added",
+      "note": "Customer view screen gains `hold` (level 2); an older client reads it as `see_desk`."
+    },
+    {
+      "key": "GET /api/v1/scan/live 200.rows[].customer.until: field added",
+      "class": "additive",
+      "operationId": "scan.getScanLive",
+      "op": "GET /api/v1/scan/live",
+      "change": "200.rows[].customer.until: field added",
+      "note": "Customer view level 2 field, optional; `v` stays 1."
+    },
+    {
+      "key": "GET /api/v1/scan/session 200.scanner.settings.display.customer: field added",
+      "class": "additive",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.scanner.settings.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "GET /api/v1/scan/session 200.screenInfo: field added",
+      "class": "additive",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.screenInfo: field added",
+      "note": "What the customer screen shows: accepted passes, media and ways to scan. No template, event or zone ids."
+    },
+    {
+      "key": "GET /api/v1/scan/session 200.workspace.device.overrides.display.customer: field added",
+      "class": "additive",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.workspace.device.overrides.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "GET /api/v1/scan/session 200.workspace.session.settings.customer.verdict: field added",
+      "class": "additive",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.workspace.session.settings.customer.verdict: field added",
+      "note": "Session verdict words and style for the customer screen, optional."
+    },
+    {
+      "key": "GET /api/v1/scanners 200.items[].settings.display.customer: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanners",
+      "op": "GET /api/v1/scanners",
+      "change": "200.items[].settings.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "GET /api/v1/scanners/{id} 200.settings.display.customer: field added",
+      "class": "additive",
+      "operationId": "scanners.getScannersById",
+      "op": "GET /api/v1/scanners/{id}",
+      "change": "200.settings.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "GET /api/v1/scanning-sessions 200.items[].settings.customer.verdict: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanningSessions",
+      "op": "GET /api/v1/scanning-sessions",
+      "change": "200.items[].settings.customer.verdict: field added",
+      "note": "Session verdict words and style for the customer screen, optional."
+    },
+    {
+      "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].overrides.display.customer: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanningSessionsById",
+      "op": "GET /api/v1/scanning-sessions/{id}",
+      "change": "200.devices[].overrides.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "GET /api/v1/scanning-sessions/{id} 200.settings.customer.verdict: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanningSessionsById",
+      "op": "GET /api/v1/scanning-sessions/{id}",
+      "change": "200.settings.customer.verdict: field added",
+      "note": "Session verdict words and style for the customer screen, optional."
+    },
+    {
+      "key": "PATCH /api/v1/scan-setups/{id} 200.settings.display.customer: field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanSetupsById",
+      "op": "PATCH /api/v1/scan-setups/{id}",
+      "change": "200.settings.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "PATCH /api/v1/scan-setups/{id} body.settings.display.customer: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanSetupsById",
+      "op": "PATCH /api/v1/scan-setups/{id}",
+      "change": "body.settings.display.customer: optional input field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "PATCH /api/v1/scanners/{id} 200.settings.display.customer: field added",
+      "class": "additive",
+      "operationId": "scanners.patchScannersById",
+      "op": "PATCH /api/v1/scanners/{id}",
+      "change": "200.settings.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "PATCH /api/v1/scanners/{id} body.settings.display.customer: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.patchScannersById",
+      "op": "PATCH /api/v1/scanners/{id}",
+      "change": "body.settings.display.customer: optional input field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].overrides.display.customer: field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "200.devices[].overrides.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id} 200.settings.customer.verdict: field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "200.settings.customer.verdict: field added",
+      "note": "Session verdict words and style for the customer screen, optional."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id} body.settings.customer.verdict: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "body.settings.customer.verdict: optional input field added",
+      "note": "Session verdict words and style for the customer screen, optional."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.overrides.display.customer: field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+      "change": "200.overrides.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.overrides.display.customer: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+      "change": "body.overrides.display.customer: optional input field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scan-setups 201.settings.display.customer: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanSetups",
+      "op": "POST /api/v1/scan-setups",
+      "change": "201.settings.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scan-setups body.settings.display.customer: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.postScanSetups",
+      "op": "POST /api/v1/scan-setups",
+      "change": "body.settings.display.customer: optional input field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scan/actions 200.customer: field added",
+      "class": "additive",
+      "operationId": "scan.postScanActions",
+      "op": "POST /api/v1/scan/actions",
+      "change": "200.customer: field added",
+      "note": "Outcome carries the customer screen body, with the level 2 fields."
+    },
+    {
+      "key": "POST /api/v1/scan/batch 200.items[].outcome.customer: field added",
+      "class": "additive",
+      "operationId": "scan.postScanBatch",
+      "op": "POST /api/v1/scan/batch",
+      "change": "200.items[].outcome.customer: field added",
+      "note": "Outcome carries the customer screen body, with the level 2 fields."
+    },
+    {
+      "key": "POST /api/v1/scan/device 200|0.device.overrides.display.customer: field added",
+      "class": "additive",
+      "operationId": "scan.postScanDevice",
+      "op": "POST /api/v1/scan/device",
+      "change": "200|0.device.overrides.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scan/device 200|0.session.settings.customer.verdict: field added",
+      "class": "additive",
+      "operationId": "scan.postScanDevice",
+      "op": "POST /api/v1/scan/device",
+      "change": "200|0.session.settings.customer.verdict: field added",
+      "note": "Session verdict words and style for the customer screen, optional."
+    },
+    {
+      "key": "POST /api/v1/scan/device body.capabilities.ways: optional input field added",
+      "class": "additive",
+      "operationId": "scan.postScanDevice",
+      "op": "POST /api/v1/scan/device",
+      "change": "body.capabilities.ways: optional input field added",
+      "note": "Device reports its input ways, optional."
+    },
+    {
+      "key": "POST /api/v1/scan/mark-out 200.customer: field added",
+      "class": "additive",
+      "operationId": "scan.postScanMarkOut",
+      "op": "POST /api/v1/scan/mark-out",
+      "change": "200.customer: field added",
+      "note": "Outcome carries the customer screen body, with the level 2 fields."
+    },
+    {
+      "key": "POST /api/v1/scan/overrides 200.customer: field added",
+      "class": "additive",
+      "operationId": "scan.postScanOverrides",
+      "op": "POST /api/v1/scan/overrides",
+      "change": "200.customer: field added",
+      "note": "Outcome carries the customer screen body, with the level 2 fields."
+    },
+    {
+      "key": "POST /api/v1/scan/pair 200.scanner.settings.display.customer: field added",
+      "class": "additive",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.scanner.settings.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scan/pair 200.screenInfo: field added",
+      "class": "additive",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.screenInfo: field added",
+      "note": "What the customer screen shows: accepted passes, media and ways to scan. No template, event or zone ids."
+    },
+    {
+      "key": "POST /api/v1/scan/pair 200.workspace.device.overrides.display.customer: field added",
+      "class": "additive",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.workspace.device.overrides.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scan/pair 200.workspace.session.settings.customer.verdict: field added",
+      "class": "additive",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.workspace.session.settings.customer.verdict: field added",
+      "note": "Session verdict words and style for the customer screen, optional."
+    },
+    {
+      "key": "POST /api/v1/scan/resolve 200.customer: field added",
+      "class": "additive",
+      "operationId": "scan.postScanResolve",
+      "op": "POST /api/v1/scan/resolve",
+      "change": "200.customer: field added",
+      "note": "Outcome carries the customer screen body, with the level 2 fields."
+    },
+    {
+      "key": "POST /api/v1/scan/scans/{scanId}/undo 200.customer: field added",
+      "class": "additive",
+      "operationId": "scan.postScanScansByScanIdUndo",
+      "op": "POST /api/v1/scan/scans/{scanId}/undo",
+      "change": "200.customer: field added",
+      "note": "Outcome carries the customer screen body, with the level 2 fields."
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200|0.scanner.settings.display.customer: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200|0.scanner.settings.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200|0.screenInfo: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200|0.screenInfo: field added",
+      "note": "What the customer screen shows: accepted passes, media and ways to scan. No template, event or zone ids."
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200|0.workspace.device.overrides.display.customer: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200|0.workspace.device.overrides.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200|0.workspace.session.settings.customer.verdict: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200|0.workspace.session.settings.customer.verdict: field added",
+      "note": "Session verdict words and style for the customer screen, optional."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200|0.scanner.settings.display.customer: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200|0.scanner.settings.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200|0.screenInfo: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200|0.screenInfo: field added",
+      "note": "What the customer screen shows: accepted passes, media and ways to scan. No template, event or zone ids."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200|0.workspace.device.overrides.display.customer: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200|0.workspace.device.overrides.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200|0.workspace.session.settings.customer.verdict: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200|0.workspace.session.settings.customer.verdict: field added",
+      "note": "Session verdict words and style for the customer screen, optional."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200|0.scanner.settings.display.customer: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200|0.scanner.settings.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200|0.screenInfo: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200|0.screenInfo: field added",
+      "note": "What the customer screen shows: accepted passes, media and ways to scan. No template, event or zone ids."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200|0.workspace.device.overrides.display.customer: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200|0.workspace.device.overrides.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200|0.workspace.session.settings.customer.verdict: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200|0.workspace.session.settings.customer.verdict: field added",
+      "note": "Session verdict words and style for the customer screen, optional."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/extend 200.scanner.settings.display.customer: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffExtend",
+      "op": "POST /api/v1/scan/staff/extend",
+      "change": "200.scanner.settings.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/extend 200.screenInfo: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffExtend",
+      "op": "POST /api/v1/scan/staff/extend",
+      "change": "200.screenInfo: field added",
+      "note": "What the customer screen shows: accepted passes, media and ways to scan. No template, event or zone ids."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/extend 200.workspace.device.overrides.display.customer: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffExtend",
+      "op": "POST /api/v1/scan/staff/extend",
+      "change": "200.workspace.device.overrides.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/extend 200.workspace.session.settings.customer.verdict: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffExtend",
+      "op": "POST /api/v1/scan/staff/extend",
+      "change": "200.workspace.session.settings.customer.verdict: field added",
+      "note": "Session verdict words and style for the customer screen, optional."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/pin 200.session.scanner.settings.display.customer: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.scanner.settings.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/pin 200.session.screenInfo: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.screenInfo: field added",
+      "note": "What the customer screen shows: accepted passes, media and ways to scan. No template, event or zone ids."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.overrides.display.customer: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.workspace.device.overrides.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/pin 200.session.workspace.session.settings.customer.verdict: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.workspace.session.settings.customer.verdict: field added",
+      "note": "Session verdict words and style for the customer screen, optional."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/step-up 200.scanner.settings.display.customer: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffStepUp",
+      "op": "POST /api/v1/scan/staff/step-up",
+      "change": "200.scanner.settings.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/step-up 200.screenInfo: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffStepUp",
+      "op": "POST /api/v1/scan/staff/step-up",
+      "change": "200.screenInfo: field added",
+      "note": "What the customer screen shows: accepted passes, media and ways to scan. No template, event or zone ids."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/step-up 200.workspace.device.overrides.display.customer: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffStepUp",
+      "op": "POST /api/v1/scan/staff/step-up",
+      "change": "200.workspace.device.overrides.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/step-up 200.workspace.session.settings.customer.verdict: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffStepUp",
+      "op": "POST /api/v1/scan/staff/step-up",
+      "change": "200.workspace.session.settings.customer.verdict: field added",
+      "note": "Session verdict words and style for the customer screen, optional."
+    },
+    {
+      "key": "POST /api/v1/scanners 201.settings.display.customer: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanners",
+      "op": "POST /api/v1/scanners",
+      "change": "201.settings.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scanners body.settings.display.customer: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.postScanners",
+      "op": "POST /api/v1/scanners",
+      "change": "body.settings.display.customer: optional input field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scanners/{id}/mode 200.settings.display.customer: field added",
+      "class": "additive",
+      "operationId": "scanners.postScannersByIdMode",
+      "op": "POST /api/v1/scanners/{id}/mode",
+      "change": "200.settings.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scanners/{id}/pair-here 200.settings.display.customer: field added",
+      "class": "additive",
+      "operationId": "scanners.postScannersByIdPairHere",
+      "op": "POST /api/v1/scanners/{id}/pair-here",
+      "change": "200.settings.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scanners/{id}/revoke 200.settings.display.customer: field added",
+      "class": "additive",
+      "operationId": "scanners.postScannersByIdRevoke",
+      "op": "POST /api/v1/scanners/{id}/revoke",
+      "change": "200.settings.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions 201.devices[].overrides.display.customer: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessions",
+      "op": "POST /api/v1/scanning-sessions",
+      "change": "201.devices[].overrides.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions 201.settings.customer.verdict: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessions",
+      "op": "POST /api/v1/scanning-sessions",
+      "change": "201.settings.customer.verdict: field added",
+      "note": "Session verdict words and style for the customer screen, optional."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions body.settings.customer.verdict: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessions",
+      "op": "POST /api/v1/scanning-sessions",
+      "change": "body.settings.customer.verdict: optional input field added",
+      "note": "Session verdict words and style for the customer screen, optional."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/archive 200.devices[].overrides.display.customer: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdArchive",
+      "op": "POST /api/v1/scanning-sessions/{id}/archive",
+      "change": "200.devices[].overrides.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/archive 200.settings.customer.verdict: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdArchive",
+      "op": "POST /api/v1/scanning-sessions/{id}/archive",
+      "change": "200.settings.customer.verdict: field added",
+      "note": "Session verdict words and style for the customer screen, optional."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices 201.overrides.display.customer: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdDevices",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices",
+      "change": "201.overrides.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices body.overrides.display.customer: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdDevices",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices",
+      "change": "body.overrides.display.customer: optional input field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type 200.overrides.display.customer: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdType",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type",
+      "change": "200.overrides.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices/type 200.devices[].overrides.display.customer: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdDevicesType",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices/type",
+      "change": "200.devices[].overrides.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].overrides.display.customer: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdHold",
+      "op": "POST /api/v1/scanning-sessions/{id}/hold",
+      "change": "200.devices[].overrides.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/hold 200.settings.customer.verdict: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdHold",
+      "op": "POST /api/v1/scanning-sessions/{id}/hold",
+      "change": "200.settings.customer.verdict: field added",
+      "note": "Session verdict words and style for the customer screen, optional."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/restore 200.devices[].overrides.display.customer: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdRestore",
+      "op": "POST /api/v1/scanning-sessions/{id}/restore",
+      "change": "200.devices[].overrides.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/restore 200.settings.customer.verdict: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdRestore",
+      "op": "POST /api/v1/scanning-sessions/{id}/restore",
+      "change": "200.settings.customer.verdict: field added",
+      "note": "Session verdict words and style for the customer screen, optional."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/join-staff 200.scanner.settings.display.customer: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsJoinStaff",
+      "op": "POST /api/v1/scanning-sessions/join-staff",
+      "change": "200.scanner.settings.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/join-staff 200.screenInfo: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsJoinStaff",
+      "op": "POST /api/v1/scanning-sessions/join-staff",
+      "change": "200.screenInfo: field added",
+      "note": "What the customer screen shows: accepted passes, media and ways to scan. No template, event or zone ids."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/join-staff 200.workspace.device.overrides.display.customer: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsJoinStaff",
+      "op": "POST /api/v1/scanning-sessions/join-staff",
+      "change": "200.workspace.device.overrides.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/join-staff 200.workspace.session.settings.customer.verdict: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsJoinStaff",
+      "op": "POST /api/v1/scanning-sessions/join-staff",
+      "change": "200.workspace.session.settings.customer.verdict: field added",
+      "note": "Session verdict words and style for the customer screen, optional."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].devices[].overrides.display.customer: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsSetup",
+      "op": "POST /api/v1/scanning-sessions/setup",
+      "change": "200|1.sessions[].devices[].overrides.display.customer: field added",
+      "note": "Customer screen settings (preset, reader edge, dwell, modules, verdict), optional."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.customer.verdict: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsSetup",
+      "op": "POST /api/v1/scanning-sessions/setup",
+      "change": "200|1.sessions[].settings.customer.verdict: field added",
+      "note": "Session verdict words and style for the customer screen, optional."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.customer.verdict: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsSetup",
+      "op": "POST /api/v1/scanning-sessions/setup",
+      "change": "body.doors[].more.customer.verdict: optional input field added",
+      "note": "Session verdict words and style for the customer screen, optional."
+    },
+    {
+      "key": "POST /api/v1/scans/{id}/undo 200.customer: field added",
+      "class": "additive",
+      "operationId": "scans.postScansByIdUndo",
+      "op": "POST /api/v1/scans/{id}/undo",
+      "change": "200.customer: field added",
+      "note": "Outcome carries the customer screen body, with the level 2 fields."
+    }
+  ]
+}

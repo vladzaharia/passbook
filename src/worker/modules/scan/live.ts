@@ -36,8 +36,8 @@ export const scanHub = (ctx: ServiceContext, orgId: string, mode: string) =>
 
 /**
  * The sealed attachment for a socket. A screen (`customer`, `monitor`) reads rows; `device` is the control
- * socket of a scan-role device (paired scanner, never a till or a console): it carries `control`, `enroll`
- * and `resolved` and no rows.
+ * socket of a scan-role device (paired scanner, never a till or a console): it carries `control`, `enroll`,
+ * `tagJob` and `resolved` and no rows.
  */
 export function liveAttachment(
   ctx: ServiceContext,

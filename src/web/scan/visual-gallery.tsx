@@ -13,6 +13,7 @@ import { MenuTrigger } from './ui/capsule.tsx';
 import { CountChip } from './ui/chips.tsx';
 import { ACCEPTED_CASES, AcceptedVisual } from './visual-accepted.tsx';
 import { ACCESS_SCENARIOS, AccessVisual } from './visual-access.tsx';
+import { CallManagerVisual, callCase } from './visual-call-manager.tsx';
 import { SCAN_VISUAL_CASES } from './visual-cases.test-support.ts';
 import { ClosedVisual } from './visual-closed.tsx';
 import { DESK_PRACTICE_CASES, DeskPracticeVisual } from './visual-desk-practice.tsx';
@@ -26,6 +27,7 @@ import { OFFLINE_SCENARIOS, OfflineVisual } from './visual-offline.tsx';
 import { OPERATOR_CASES, OperatorVisual } from './visual-operator.tsx';
 import { OVERRIDE_CASES, OverrideVisual } from './visual-override.tsx';
 import { PRACTICE_CASES, PracticeVisual } from './visual-practice.tsx';
+import { SoundVisual } from './visual-sound.tsx';
 import { PinResetVisual, StaffVisual } from './visual-staff.tsx';
 import { STAGE_KINDS, StageVisual } from './visual-stage.tsx';
 import { TAG_SCENARIOS, TagVisual } from './visual-tags.tsx';
@@ -34,10 +36,7 @@ import { TRAY_CASES, TrayVisual } from './visual-trays.tsx';
 import './visual-gallery.css';
 
 const ID = '01900000-0000-7000-8000-000000000001';
-const BRANDING = {
-  accent: '#0f766e',
-  logo: { sha: 'a'.repeat(64), w: 480, h: 150 },
-};
+const BRANDING = { accent: '#0f766e', logo: { sha: 'a'.repeat(64), w: 480, h: 150 } };
 
 class VisualSocket {
   static readonly OPEN = 1;
@@ -221,7 +220,6 @@ function ScanResultVisual({
       thermal={thermalFromUrl(params)}
       chips={<CountChip count={312} capacity={500} />}
       menu={<MenuTrigger />}
-      onLookup={() => setLooking(true)}
       onPass={(_card, shown) => setInspection({ ...withCard(shown), live: true })}
     >
       <VisualLookup open={looking} onClose={() => setLooking(false)} />
@@ -275,7 +273,7 @@ export function ScanVisualGallery() {
       />
     );
   if (surface === 'duo') return <DuoVisual status={status} />;
-  if (surface === 'marquee') return <MarqueeVisual name={params.get('case')} />;
+  if (surface === 'marquee') return <MarqueeVisual params={params} />;
   if (surface === 'override')
     return <OverrideVisual name={OVERRIDE_CASES.find((c) => c === params.get('case')) ?? 'dock'} />;
   if (surface === 'tray')
@@ -296,6 +294,8 @@ export function ScanVisualGallery() {
     return <AccessVisual scenario={pick(ACCESS_SCENARIOS, params.get('case'), 'grant')} />;
   if (surface === 'door')
     return <DoorVisual scenario={pick(DOOR_CASES, params.get('case'), 'ready')} />;
+  if (surface === 'sound') return <SoundVisual muted={params.get('case') === 'muted'} />;
+  if (surface === 'callmanager') return <CallManagerVisual scenario={callCase(params)} />;
   if (surface === 'bar') return <BarVisual scenario={barCase(params.get('case'))} />;
   if (surface === 'offline')
     return (

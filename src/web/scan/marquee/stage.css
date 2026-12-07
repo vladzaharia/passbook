@@ -10,7 +10,6 @@
   --brand-bg: color-mix(in srgb, var(--org) 7%, var(--stage));
   position: relative;
   height: 100dvh;
-  min-height: 320px;
   overflow: hidden;
   isolation: isolate;
   background: var(--brand-bg);
@@ -46,6 +45,9 @@
 .cstage .layer[data-tone] {
   --ink2: var(--wv-on);
 }
+.cstage .layer[data-brand="system"] {
+  --org: var(--wv-on);
+}
 .cstage .layer[data-bg="brand"] {
   --surf: var(--brand-bg);
 }
@@ -72,6 +74,9 @@
 }
 .cstage .layer[data-under] {
   z-index: 2;
+}
+.cstage .layer[data-under] :is(.wl-buddy, .cstage-buddy) {
+  visibility: hidden;
 }
 .cstage .layer > * {
   min-width: 0;
