@@ -199,6 +199,18 @@ describe('module ids and steps', () => {
     expect(approvalRoundSteps('remote')).toHaveLength(ROUNDS.approval.length);
     expect(APPROVAL_MODE_STEPS.badge.passes).toContain('drew');
   });
+
+  it('swaps only the PIN step for the mode, keeping five steps, and falls back to pin', () => {
+    const base = ROUNDS.approval.map((s) => s.id);
+    expect(base).toHaveLength(5);
+    for (const mode of ['badge', 'remote'] as const) {
+      const ids = approvalRoundSteps(mode).map((s) => s.id);
+      expect(ids).toHaveLength(5);
+      expect(ids).toEqual(base.map((id) => (id === 'approval.pin' ? `approval.${mode}` : id)));
+    }
+    expect(approvalRoundSteps('pin').map((s) => s.id)).toEqual(base);
+    expect(approvalRoundSteps('nope' as never).map((s) => s.id)).toEqual(base);
+  });
 });
 
 describe('SK24 practice regression', () => {

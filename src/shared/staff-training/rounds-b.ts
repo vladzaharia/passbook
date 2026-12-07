@@ -130,8 +130,9 @@ export type ApprovalMode = 'pin' | 'badge' | 'remote';
 
 /** The approval round for a mode: the PIN step becomes the mode's step. */
 export function approvalRoundSteps(mode: ApprovalMode): readonly PracticeStepDef[] {
-  if (mode === 'pin') return APPROVAL_STEPS;
-  return APPROVAL_STEPS.map((s) => (s.id === 'approval.pin' ? APPROVAL_MODE_STEPS[mode] : s));
+  const swap = mode === 'badge' || mode === 'remote' ? APPROVAL_MODE_STEPS[mode] : null;
+  if (!swap) return APPROVAL_STEPS;
+  return APPROVAL_STEPS.map((s) => (s.id === 'approval.pin' ? swap : s));
 }
 
 /** Opening the kiosk: 7 steps. */
