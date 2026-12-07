@@ -20,12 +20,21 @@ export interface WelcomeViewProps {
   viewer: Viewer;
   /** Starts the path's first lesson; the lesson's own progress row records the choice. */
   onPick: (lessonId: string) => void;
-  /** Just look around, or closing the dialog. */
+  /** Closing the dialog. */
   onLater: () => void;
+  /** Just look around: the console tour alone. */
+  onLook: () => void;
 }
 
 /** What are you here to do: a tile per path this person can take, filtered by access, plan and sandbox. */
-export function WelcomeView({ lessons, progress, viewer, onPick, onLater }: WelcomeViewProps) {
+export function WelcomeView({
+  lessons,
+  progress,
+  viewer,
+  onPick,
+  onLater,
+  onLook,
+}: WelcomeViewProps) {
   const states: PathState[] = visiblePaths(PATHS, viewer)
     .map((p) => pathState(p, lessons, progress))
     .filter((s) => s.next !== null);
@@ -45,7 +54,7 @@ export function WelcomeView({ lessons, progress, viewer, onPick, onLater }: Welc
         }
         footer={
           <>
-            <Button variant="ghost" className="mr-auto" onClick={onLater}>
+            <Button variant="ghost" className="mr-auto" onClick={onLook}>
               {REHEARSAL_WELCOME.lookAround}
               <span className="text-fg-muted tabular-nums">{REHEARSAL_WELCOME.lookAroundTime}</span>
             </Button>
