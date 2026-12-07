@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { AMR_EXEMPT, AMR_SITES } from '../src/worker/platform/auth-org-scope.ts';
+import { AMR_EXEMPT, AMR_SITES } from '../src/worker/platform/amr-sites.ts';
 import { stripComments } from './authority-scope-statements.ts';
 
 const root = resolve(import.meta.dirname, '..');

@@ -7,6 +7,7 @@ import type { AuthContext } from '../../platform/auth.ts';
 import { AppError, ConflictError, NotFoundError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { revokeOrgSsoSessions } from '../auth/sessions.ts';
 import { guardMembershipGrant, withStubSlot } from '../billing/linkage-guard.ts';
 import { assertNotPreviewOnly } from '../developer/fence.ts';
 import { memberDto, parseRoles } from './access.ts';
@@ -142,5 +143,6 @@ export async function changeOrgMemberRoles(
       );
     throw error;
   }
+  await revokeOrgSsoSessions(ctx, current.user_id, orgId);
   return answer(next.membershipId);
 }

@@ -213,7 +213,11 @@ export async function revokeBreakglassSessions(
 }
 
 /** The live jobs of the unrevoked devices a staff member's link holds. */
-export async function liveJobsOfStaffLink(db: Db, userId: string): Promise<RevokedJob[]> {
+export async function liveJobsOfStaffLink(
+  db: Db,
+  userId: string,
+  orgId?: string,
+): Promise<RevokedJob[]> {
   const rows = await all<{
     id: string;
     org_id: string;
@@ -226,8 +230,8 @@ export async function liveJobsOfStaffLink(db: Db, userId: string): Promise<Revok
     `SELECT j.id, j.org_id, j.mode, j.scanner_id, j.kind, j.state FROM nfc_tag_jobs j
      WHERE j.state IN ('pending', 'active')
        AND j.scanner_id IN (SELECT d.scanner_id FROM scanning_devices d JOIN scanners s ON s.id = d.scanner_id
-         WHERE d.staff_user_id = ? AND s.revoked_at IS NULL)`,
-    [userId],
+         WHERE d.staff_user_id = ? AND s.revoked_at IS NULL${orgId === undefined ? '' : ' AND d.org_id = ?'})`,
+    orgId === undefined ? [userId] : [userId, orgId],
   );
   return rows.map((r) => ({
     id: r.id,

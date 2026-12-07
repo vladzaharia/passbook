@@ -5,8 +5,10 @@ import { sha256Hex } from '../../platform/ids.ts';
 import { parseRoles } from '../../platform/json-column.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { ringCancelledJobs } from '../scan/device-job-cancel.ts';
+import { endCliTokensOf } from '../workbench/cli-revoke.ts';
 import { breakglassSessionLive } from './breakglass-live.ts';
 import * as repo from './repo-sessions.ts';
+import { revokeOrgSsoSessionRows } from './repo-sessions-org.ts';
 import { auditSessionRefusal } from './session-refusal.ts';
 
 const MINUTE = 60_000;
@@ -189,6 +191,25 @@ export async function revokeAllForUser(
   exceptIdHash?: string,
 ): Promise<number> {
   const { count, jobs } = await repo.revokeUserSessions(ctx, userId, ctx.clock.now(), exceptIdHash);
+  await ringCancelledJobs(
+    ctx,
+    jobs.map((j) => ({ orgId: j.orgId, mode: j.mode, scannerId: j.scannerId, jobId: j.id })),
+  );
+  return count;
+}
+
+/**
+ * A person's access through one org ended (removed as a member, sponsor or developer, or signed out of it): their
+ * org sign-on sessions for that org, CLI tokens there, staff sign-in and staff-link scanners there. Never their
+ * Polaris ID sessions or another org's tokens. Returns the org sign-on sessions ended.
+ */
+export async function revokeOrgSsoSessions(
+  ctx: ServiceContext,
+  userId: string,
+  orgId: string,
+): Promise<number> {
+  await endCliTokensOf(ctx, { userId, orgId }, 'org_access_ended');
+  const { count, jobs } = await revokeOrgSsoSessionRows(ctx, userId, orgId, ctx.clock.now());
   await ringCancelledJobs(
     ctx,
     jobs.map((j) => ({ orgId: j.orgId, mode: j.mode, scannerId: j.scannerId, jobId: j.id })),
