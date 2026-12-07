@@ -106,6 +106,7 @@ export const LOCKED_PROFILE_ALLOWED_OPS = [
  *    release or unpair that lands after an op), on page start or reset, when the web content or
  *    renderer process goes away, on resign-active or pause, and on scene disconnect or destroy.
  *    Android changes only the window's `screenBrightness` (null is `BRIGHTNESS_OVERRIDE_NONE`).
+ *    iOS answers `UNSUPPORTED` when the page is not on the built-in screen (an external display).
  * 10. A shell must not advertise the `brightness` feature until its `restoreBrightness` teardown step
  *    is real (B2 iOS, B3 Android). In B0 both steps are no-ops and neither shell advertises it.
  * Keep-awake is not an op: it stays with the profile (`awake`).
