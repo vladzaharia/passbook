@@ -5,10 +5,12 @@ import type { KitSize } from '../../../shared/contracts/scan-practice.ts';
 import { embedFonts } from './pdf-fonts.ts';
 import { Pen, PT } from './pdf-kit.ts';
 import { contentBottom } from './staff-kit-furniture.ts';
+import { SPIKE_OUT } from './staff-kit-guide.ts';
 import type { KitItem } from './staff-kit-model.ts';
 import { layoutPracticePack } from './staff-kit-practice.ts';
 import { practiceInput } from './staff-kit-practice-fixtures.ts';
 import { CODE_CLEAR, CODES_PER_ROW } from './staff-kit-practice-flow.ts';
+import { CARD } from './staff-kit-practice-forms-parts.ts';
 import { gridOf, KIT_PAPER_MM } from './staff-kit-tokens.ts';
 
 type Code = Extract<KitItem, { k: 'code' }>;
@@ -46,6 +48,21 @@ const gap = (a: Code['box'], b: Code['box']) =>
     Math.max(0, a.y - (b.y + b.h), b.y - (a.y + a.h)),
   );
 
+type Rect = Extract<KitItem, { k: 'rect' }>;
+/** Actual-size cards: a real card's face, Letter's code on every paper. */
+const cards = (items: KitItem[]) =>
+  items.filter(
+    (i): i is Rect =>
+      i.k === 'rect' && Math.abs(i.box.w - CARD.w) < 0.01 && Math.abs(i.box.h - CARD.h) < 0.01,
+  );
+const inside = (b: Code['box'], r: Rect['box'], pad = 0) =>
+  b.x - pad >= r.x - 0.01 &&
+  b.y - pad >= r.y - 0.01 &&
+  b.x + b.w + pad <= r.x + r.w + 0.01 &&
+  b.y + b.h + pad <= r.y + r.h + 0.01;
+const centred = (b: Code['box'], r: Rect['box']) =>
+  inside({ x: b.x + b.w / 2, y: b.y + b.h / 2, w: 0, h: 0 }, r);
+
 /** Codes whose boxes share a band across the page. */
 const sameRow = (a: Code['box'], b: Code['box']) => a.y < b.y + b.h && b.y < a.y + a.h;
 
@@ -62,9 +79,10 @@ describe('printed practice codes', () => {
     it(`are ${min / IN} in, 1.5 in apart, ${CODES_PER_ROW} to a row: ${load} ${paper} ${kitSize}`, async () => {
       for (const p of await pages(load, paper, kitSize)) {
         const codes = p.items.filter((i): i is Code => i.k === 'code');
+        const onCard = (c: Code) => cards(p.items).some((r) => centred(c.box, r.box));
         for (const c of codes) {
           const sym = (c.box.w * c.drawing.symbol) / c.drawing.whole;
-          expect(sym).toBeGreaterThanOrEqual(min - 0.01);
+          expect(sym).toBeGreaterThanOrEqual((onCard(c) ? IN : min) - 0.01);
           expect(codes.filter((o) => sameRow(o.box, c.box)).length).toBeLessThanOrEqual(
             CODES_PER_ROW,
           );
@@ -77,6 +95,20 @@ describe('printed practice codes', () => {
 });
 
 describe('printed practice pages', () => {
+  for (const [load, paper, kitSize] of CASES)
+    it(`print actual-size cards whole: ${load} ${paper} ${kitSize}`, async () => {
+      for (const p of await pages(load, paper, kitSize))
+        for (const r of cards(p.items)) {
+          const words = p.items.filter(
+            (t): t is Extract<KitItem, { k: 'text' }> =>
+              t.k === 'text' && centred({ x: t.x, y: t.y, w: 0, h: 0 }, r.box),
+          );
+          expect(words.filter((t) => t.text.includes('…')).map((t) => t.text)).toEqual([]);
+          for (const c of p.items.filter((i): i is Code => i.k === 'code'))
+            if (centred(c.box, r.box)) expect(inside(c.box, r.box, SPIKE_OUT)).toBe(true);
+        }
+    });
+
   for (const [load, paper, kitSize] of CASES)
     it(`keep text above the footer: ${load} ${paper} ${kitSize}`, async () => {
       const bottom = contentBottom(gridOf(paper));

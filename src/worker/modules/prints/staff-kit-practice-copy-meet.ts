@@ -1,3 +1,4 @@
+import { LIVE_CODE_COPY } from '../../../shared/copy/live-code.ts';
 import { SCAN_REASON_COPY } from '../../../shared/copy/scan.ts';
 import { CUSTOMER_COPY, CUSTOMER_REASON_SUB } from '../../../shared/copy/scan-customer.ts';
 import { OPERATOR_COPY } from '../../../shared/copy/scan-operator.ts';
@@ -36,7 +37,7 @@ export const MEET_COPY = {
   coachCover: 'Twenty minutes here saves a rough first shift.',
   coachRun: 'Let them press the wrong button.',
   coachColours: 'Green needs nothing. Every other colour does.',
-  coachCodes: 'LiveCode changes. Old copies read Old code.',
+  coachCodes: `${LIVE_CODE_COPY.name} changes. A screenshot reads ${SCAN_REASON_COPY.code_expired.headline}.`,
   coachCodesPlain: 'Not sure? Scan it. The card names it.',
   coachAccepted: "Don't know a pass? Check here first.",
   run: {
@@ -191,7 +192,7 @@ export const MEET_COPY = {
     sample: 'H6K3 4V5J',
     quad: [
       'Pass code',
-      'Two groups of four, printed under the code.',
+      'Two groups of four, printed under the code. Practice codes start with TEST.',
       'Tap Look up. Type it.',
       reason('ambiguous'),
     ],

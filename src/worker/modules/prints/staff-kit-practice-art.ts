@@ -1,5 +1,6 @@
 import { PERSONAS } from '../../../shared/staff-training/personas.ts';
 import type { TextStyle } from './pdf-kit.ts';
+import { orgFit } from './staff-kit-door-accept.ts';
 import { SPIKE_OUT } from './staff-kit-guide.ts';
 import type { KitPage } from './staff-kit-model.ts';
 import { MEET_COPY } from './staff-kit-practice-copy-meet.ts';
@@ -39,8 +40,16 @@ function codeAt(f: Flow, text: string, x: number, y: number, w: number, h: numbe
   putCode(f.page, d, x + (w - o) / 2, y + (h - o) / 2, area, f.meta.accent, true);
 }
 
-/** The org's mark and name on one line, in `color`; the lozenge in `cut`. Returns the height. */
-function orgHead(f: Flow, x: number, y: number, w: number, color: string, cut: string): number {
+/** The org's mark and name in `color`, the lozenge in `cut`; `fit` shrinks then wraps the name whole. Returns the height. */
+function orgHead(
+  f: Flow,
+  x: number,
+  y: number,
+  w: number,
+  color: string,
+  cut: string,
+  fit = false,
+): number {
   const { page } = f;
   const s = 4.2;
   page.rect({ x, y, w: s, h: s }, { fill: color, r: s * 0.18 });
@@ -54,6 +63,13 @@ function orgHead(f: Flow, x: number, y: number, w: number, color: string, cut: s
     ],
     { fill: cut },
   );
+  if (fit) {
+    const { st, lines } = orgFit(page.pen, f.meta.orgName, w - s - 2);
+    const lh = page.pen.lineHeight(st);
+    const top = y + Math.max(0, (s - lines.length * lh) / 2);
+    for (const [i, l] of lines.entries()) page.text(l, x + s + 2, top + i * lh, { ...st, color });
+    return Math.max(s, lines.length * lh);
+  }
   const st = { ...typeStyle('caption', f.meta.size), font: 'semibold' as const, color };
   page.para(f.meta.orgName, x + s + 2, y + (s - page.pen.lineHeight(st)) / 2, w - s - 2, st, 1);
   return s;
@@ -106,13 +122,15 @@ function fieldPair(
  * the card's foot. No code is drawn when the kit has no pass on the template.
  */
 export function passFace(
-  f: Flow,
+  flow: Flow,
   art: PassArt,
   box: { x: number; y: number; w: number; h: number },
   code: string | undefined,
   wide = false,
   fold = false,
 ): void {
+  // An actual-size card is the real card on any paper, so it keeps Letter's type and code.
+  const f = wide ? letterView(flow) : flow;
   const { page } = f;
   const { x, y, w, h } = box;
   page.rect(box, { fill: art.bg, stroke: EDGE, w: pt(0.75), r: 3 });
@@ -121,7 +139,8 @@ export function passFace(
   const side = wide && code ? o + 2 * BRACKET + 6 : 0;
   const textW = w - 8 - side;
   const ctH = code ? lh(codeTextSt(f, art)) : 0;
-  let ty = y + 4 + orgHead(f, x + 4, y + 4, textW, art.fg, art.bg) + (fold ? 2 : 3);
+  const head = orgHead(f, x + 4, y + 4, wide ? w - 8 : textW, art.fg, art.bg, wide);
+  let ty = y + 4 + head + (fold ? 2 : 3);
   const region = o + 2 * BRACKET + (fold ? 2 : 4);
   const limit = wide || !code ? y + h - 3 - ctH : y + h - region - ctH - 1;
   const label = labelSt(f, art);
@@ -144,13 +163,20 @@ export function passFace(
   if (!code) return;
   const ct = codeTextSt(f, art);
   if (wide) {
-    codeAt(f, code, x + w - side, y, side, h);
+    const top = Math.max(y + (h - o) / 2, y + 5 + head + BRACKET);
+    codeAt(f, code, x + w - side, top, side, o);
     page.text(code, x + 4, y + h - 3 - ctH, ct);
     return;
   }
   const cy = y + h - region - ctH - (fold ? 0 : 1);
   codeAt(f, code, x, cy, w, region);
   page.text(code, x, cy + region, ct, 'center', w);
+}
+
+function letterView(f: Flow): Flow {
+  if (f.meta.size === 'standard' && f.g.page.w <= 250) return f;
+  const g = { ...f.g, page: { ...f.g.page, w: 215.9 } };
+  return Object.assign(Object.create(f) as Flow, { meta: { ...f.meta, size: 'standard' }, g });
 }
 
 /** The "Your pass is ready" email on a phone, down to its button. Returns the height. */

@@ -252,8 +252,11 @@ export function notesLines(f: Flow, keep: number): void {
   f.filler(() => ruled(f, free));
 }
 
+/** More ruled lines than this read as a blank page, not room for notes. */
+const NOTE_LINES = 6;
+
 function ruled(f: Flow, free: number): void {
-  const n = Math.floor((free - 8) / 9);
+  const n = Math.min(NOTE_LINES, Math.floor((free - 8) / 9));
   fillLine(f.page, f.g.x, f.y + 2, f.g.w, TABLE_COPY.notes);
   for (let i = 1; i <= n; i++) {
     const y = f.y + 6 + i * 9;

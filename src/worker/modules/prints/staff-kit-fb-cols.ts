@@ -5,7 +5,7 @@ import type { PaperDrawing } from '../../../web/paper/drawing.ts';
 import { COLORS } from './pdf-kit.ts';
 import { codeChip, miniTag } from './staff-kit-draw-fb.ts';
 import { contentBottom } from './staff-kit-furniture.ts';
-import { ruleColor } from './staff-kit-guide.ts';
+import { ruleColor, SPIKE_OUT } from './staff-kit-guide.ts';
 import type { KitPage } from './staff-kit-model.ts';
 import { PACK_COPY, SOUND, type TagWords } from './staff-kit-practice-copy.ts';
 import {
@@ -136,7 +136,9 @@ export function codeStrip(
   const area = codeAreaMm(f.meta.size, f.g.page.w > 250);
   const outer = codeOuter(c0.drawing, area).outer;
   const lab = typeStyle('caption', f.meta.size);
-  const h = outer + f.page.pen.lineHeight(lab) + 3;
+  // Labels sit clear of the corner marks.
+  const drop = SPIKE_OUT + 1.5;
+  const h = outer + drop + f.page.pen.lineHeight(lab) + 3;
   f.need(h);
   // Rows as even as the width allows (4 codes go 4 across or 2 and 2, never 3 and 1).
   // 1.5 in between symbols: the quiet zones count as clear paper.
@@ -153,7 +155,7 @@ export function codeStrip(
     }
     const y = f.codeY('L', f.y);
     putCode(f.page, c.drawing, x, y, area, f.meta.accent);
-    f.page.text(c.label, x, y + outer + 1, lab);
+    f.page.text(c.label, x, y + outer + drop, lab);
     x += outer + gap;
   });
   f.noteCode('L', f.y + outer);
