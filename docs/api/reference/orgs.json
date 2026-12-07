@@ -382,5 +382,19 @@
         }
       ]
     }
+  },
+  "orgs.postOrgScimToken": {
+    "description": "Makes the bearer token an identity provider uses to push users and groups to `/scim/orgs/{id}/v2`. The token is returned once; making a new one revokes the previous token. Needs `org:manage`, Live mode and the `members.sync` feature.",
+    "response": {
+      "token": "c0ffee00c0ffee00c0ffee00c0ffee01",
+      "baseUrl": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+      "createdAt": 1794362400000
+    }
+  },
+  "orgs.deleteOrgScimToken": {
+    "description": "Revokes the active token; the directory's next call is refused. Returns `revoked: false` when there was none. Needs `org:manage`, Live mode and the `members.sync` feature.",
+    "response": {
+      "revoked": false
+    }
   }
 }

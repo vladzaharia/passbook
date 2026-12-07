@@ -527,6 +527,7 @@ export const JOB_FACTORY_IMPORTERS: Record<string, string | string[]> = {
   ],
   'personal-org': 'src/worker/modules/orgs/repo-personal-lapse.ts',
   'wallet-first-tap': 'src/worker/modules/wallet-providers/offers-google.ts',
+  'scim-ingress': 'src/worker/modules/org-scim/repo-grants.ts',
   'webhook-ingress': [
     'src/worker/modules/connections/repo-grants.ts',
     'src/worker/modules/connections/webhooks.ts',

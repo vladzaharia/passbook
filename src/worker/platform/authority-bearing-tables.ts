@@ -65,6 +65,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'bundle_token_seals',
   'connection_file_keys',
   'join_link_seals',
+  'org_scim_tokens',
+  'org_scim_links',
   'org_reply_to',
   // Usage counters (0250, 0251): every row names its org; none has a mode. connection_links (0249) is
   // guarded in authority-tables.ts, so it is not listed here.
