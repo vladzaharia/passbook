@@ -2158,16 +2158,22 @@ __all__ = [
     "PlatformInvitationsCreateParams",
     "PlatformInvitationsCreateParamsOrg1",
     "PlatformInvitationsCreateParamsOrg2",
+    "PlatformInvitationsCreateParamsOrgsItem1",
+    "PlatformInvitationsCreateParamsOrgsItem2",
     "PlatformInvitationsCreateResponse",
     "PlatformInvitationsCreateResponseCreatedBy",
+    "PlatformInvitationsCreateResponseOrgsItem",
     "PlatformInvitationsListItem",
     "PlatformInvitationsListItemCreatedBy",
+    "PlatformInvitationsListItemOrgsItem",
     "PlatformInvitationsListResponse",
     "PlatformInvitationsListResponseItemsItem",
     "PlatformInvitationsListResponseItemsItemCreatedBy",
+    "PlatformInvitationsListResponseItemsItemOrgsItem",
     "PlatformInvitationsListResult",
     "PlatformInvitationsResendResponse",
     "PlatformInvitationsResendResponseCreatedBy",
+    "PlatformInvitationsResendResponseOrgsItem",
     "PlatformInvitationsRevokeResponse",
     "PlatformMetricsRetrieveDeveloperResponse",
     "PlatformMetricsRetrieveDeveloperResult",
@@ -17256,17 +17262,33 @@ class PlatformInvitationsCreateParams(_Model):
     personal: bool | None = None
     platformAdmin: bool | None = None
     org: PlatformInvitationsCreateParamsOrg1 | PlatformInvitationsCreateParamsOrg2 | None = None
+    orgs: _List[PlatformInvitationsCreateParamsOrgsItem1 | PlatformInvitationsCreateParamsOrgsItem2] | None = None
 
 class PlatformInvitationsCreateParamsOrg1(_Model):
     mode: _Literal["existing"] | str
     orgId: str
-    roles: _List[_Literal["org_admin", "manager", "pass_operator", "read_only", "integration_admin", "template_author", "template_reviewer", "billing"] | str]
+    roles: _List[_Literal["org_admin", "manager", "pass_operator", "read_only", "integration_admin", "template_author", "template_reviewer", "billing"] | str] | None = None
+    staff: bool | None = None
 
 class PlatformInvitationsCreateParamsOrg2(_Model):
     mode: _Literal["new"] | str
     name: str
     slug: str
     preset: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy"] | str | None = None
+    staff: bool | None = None
+
+class PlatformInvitationsCreateParamsOrgsItem1(_Model):
+    mode: _Literal["existing"] | str
+    orgId: str
+    roles: _List[_Literal["org_admin", "manager", "pass_operator", "read_only", "integration_admin", "template_author", "template_reviewer", "billing"] | str] | None = None
+    staff: bool | None = None
+
+class PlatformInvitationsCreateParamsOrgsItem2(_Model):
+    mode: _Literal["new"] | str
+    name: str
+    slug: str
+    preset: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy"] | str | None = None
+    staff: bool | None = None
 
 class PlatformInvitationsCreateResponse(_Model):
     id: str
@@ -17278,6 +17300,7 @@ class PlatformInvitationsCreateResponse(_Model):
     personal: bool
     platformAdmin: bool
     org: _Dict[str, _Any] | None
+    orgs: _List[PlatformInvitationsCreateResponseOrgsItem]
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -17291,6 +17314,13 @@ class PlatformInvitationsCreateResponseCreatedBy(_Model):
     id: str
     name: str | None
 
+class PlatformInvitationsCreateResponseOrgsItem(_Model):
+    mode: _Literal["existing", "new"] | str
+    id: str | None
+    name: str
+    roles: _List[_Literal["org_admin", "manager", "pass_operator", "read_only", "integration_admin", "template_author", "template_reviewer", "billing"] | str]
+    staff: bool
+
 class PlatformInvitationsListItem(_Model):
     id: str
     email: str
@@ -17301,6 +17331,7 @@ class PlatformInvitationsListItem(_Model):
     personal: bool
     platformAdmin: bool
     org: _Dict[str, _Any] | None
+    orgs: _List[PlatformInvitationsListItemOrgsItem]
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -17312,6 +17343,13 @@ class PlatformInvitationsListItemCreatedBy(_Model):
     kind: _Literal["user", "key"] | str
     id: str
     name: str | None
+
+class PlatformInvitationsListItemOrgsItem(_Model):
+    mode: _Literal["existing", "new"] | str
+    id: str | None
+    name: str
+    roles: _List[_Literal["org_admin", "manager", "pass_operator", "read_only", "integration_admin", "template_author", "template_reviewer", "billing"] | str]
+    staff: bool
 
 class PlatformInvitationsListResponse(_Model):
     items: _List[PlatformInvitationsListResponseItemsItem]
@@ -17327,6 +17365,7 @@ class PlatformInvitationsListResponseItemsItem(_Model):
     personal: bool
     platformAdmin: bool
     org: _Dict[str, _Any] | None
+    orgs: _List[PlatformInvitationsListResponseItemsItemOrgsItem]
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -17339,6 +17378,13 @@ class PlatformInvitationsListResponseItemsItemCreatedBy(_Model):
     id: str
     name: str | None
 
+class PlatformInvitationsListResponseItemsItemOrgsItem(_Model):
+    mode: _Literal["existing", "new"] | str
+    id: str | None
+    name: str
+    roles: _List[_Literal["org_admin", "manager", "pass_operator", "read_only", "integration_admin", "template_author", "template_reviewer", "billing"] | str]
+    staff: bool
+
 class PlatformInvitationsResendResponse(_Model):
     id: str
     email: str
@@ -17349,6 +17395,7 @@ class PlatformInvitationsResendResponse(_Model):
     personal: bool
     platformAdmin: bool
     org: _Dict[str, _Any] | None
+    orgs: _List[PlatformInvitationsResendResponseOrgsItem]
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -17361,6 +17408,13 @@ class PlatformInvitationsResendResponseCreatedBy(_Model):
     kind: _Literal["user", "key"] | str
     id: str
     name: str | None
+
+class PlatformInvitationsResendResponseOrgsItem(_Model):
+    mode: _Literal["existing", "new"] | str
+    id: str | None
+    name: str
+    roles: _List[_Literal["org_admin", "manager", "pass_operator", "read_only", "integration_admin", "template_author", "template_reviewer", "billing"] | str]
+    staff: bool
 
 class PlatformInvitationsRevokeResponse(_Model):
     ok: _Literal[True]

@@ -13967,13 +13967,27 @@ export type PlatformInvitationsCreateParams = {
   org?: {
     mode: "existing";
     orgId: string;
-    roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
+    roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
+    staff?: boolean;
   } | {
     mode: "new";
     name: string;
     slug: string;
     preset?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy";
+    staff?: boolean;
   };
+  orgs?: Array<{
+    mode: "existing";
+    orgId: string;
+    roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
+    staff?: boolean;
+  } | {
+    mode: "new";
+    name: string;
+    slug: string;
+    preset?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy";
+    staff?: boolean;
+  }>;
 };
 
 export type PlatformInvitationsCreateResponse = {
@@ -13990,7 +14004,15 @@ export type PlatformInvitationsCreateResponse = {
     id: string | null;
     name: string;
     roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
+    staff: boolean;
   } | null;
+  orgs: Array<{
+    mode: "existing" | "new";
+    id: string | null;
+    name: string;
+    roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
+    staff: boolean;
+  }>;
   state: "pending" | "accepted" | "expired" | "revoked";
   createdAt: number;
   expiresAt: number;
@@ -14019,7 +14041,15 @@ export type PlatformInvitationsListResponse = {
       id: string | null;
       name: string;
       roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
+      staff: boolean;
     } | null;
+    orgs: Array<{
+      mode: "existing" | "new";
+      id: string | null;
+      name: string;
+      roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
+      staff: boolean;
+    }>;
     state: "pending" | "accepted" | "expired" | "revoked";
     createdAt: number;
     expiresAt: number;
@@ -14048,7 +14078,15 @@ export type PlatformInvitationsResendResponse = {
     id: string | null;
     name: string;
     roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
+    staff: boolean;
   } | null;
+  orgs: Array<{
+    mode: "existing" | "new";
+    id: string | null;
+    name: string;
+    roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
+    staff: boolean;
+  }>;
   state: "pending" | "accepted" | "expired" | "revoked";
   createdAt: number;
   expiresAt: number;
