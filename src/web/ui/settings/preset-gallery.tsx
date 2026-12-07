@@ -1,0 +1,134 @@
+import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from 'react';
+import { cn } from '../../lib/cn.ts';
+import { Button } from '../button.tsx';
+import { SourceChip } from './source-chip.tsx';
+
+export interface PresetCardSpec {
+  id: string;
+  /** A use-based name from copy: "Door", "Front desk". No subtitle. */
+  label: string;
+  /** The kind's real exported preview, fed the fixed sample in this preset's verdict state. */
+  preview: ReactNode;
+  /** The groups applying it replaces. Security groups are dropped by the kit. */
+  replaces: readonly { key: string; label: string; security?: boolean }[];
+}
+
+export interface PresetGalleryProps {
+  label: string;
+  presets: readonly PresetCardSpec[];
+  /** The preset in force, or none. */
+  current?: { id: string; edited: boolean };
+  /** Fills the draft. Nothing is saved until the SaveBar. */
+  onApply: (id: string) => void;
+  replacesLabel?: string;
+}
+
+const KEY_STEP: Record<string, 1 | -1> = {
+  ArrowRight: 1,
+  ArrowDown: 1,
+  ArrowLeft: -1,
+  ArrowUp: -1,
+};
+
+/**
+ * Nine cards, one radiogroup. Choosing a card opens an inline diff ("Replaces: Modules, Verdict");
+ * Apply fills the draft. Security groups never appear in the diff.
+ */
+export function PresetGallery({
+  label,
+  presets,
+  current,
+  onApply,
+  replacesLabel = 'Replaces:',
+}: PresetGalleryProps) {
+  const [picked, setPicked] = useState<string | null>(null);
+  const groupId = useId();
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const pending = presets.find((p) => p.id === picked);
+  const focusId = picked ?? current?.id ?? presets[0]?.id;
+  const move = (event: KeyboardEvent, index: number) => {
+    const step = KEY_STEP[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const next = (index + step + presets.length) % presets.length;
+    refs.current[next]?.focus();
+    setPicked(presets[next]?.id ?? null);
+  };
+  return (
+    <div className="flex flex-col gap-3">
+      <div role="radiogroup" aria-label={label} className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {presets.map((preset, index) => {
+          const active = focusId === preset.id;
+          return (
+            // biome-ignore lint/a11y/useSemanticElements: a card with a preview is a radio, not an input
+            <button
+              key={preset.id}
+              ref={(node) => {
+                refs.current[index] = node;
+              }}
+              type="button"
+              role="radio"
+              aria-checked={picked ? picked === preset.id : current?.id === preset.id}
+              tabIndex={active ? 0 : -1}
+              id={`${groupId}-${preset.id}`}
+              onClick={() => setPicked(preset.id)}
+              onKeyDown={(event) => move(event, index)}
+              data-preset={preset.id}
+              className={cn(
+                'flex min-w-0 cursor-pointer flex-col gap-2 rounded-lg border bg-surface-raised p-2 text-left',
+                'transition-[border-color,box-shadow] duration-[var(--pk-dur-fast,120ms)]',
+                (picked ? picked === preset.id : current?.id === preset.id)
+                  ? 'border-accent shadow-[0_0_0_1px_var(--pk-accent)]'
+                  : 'border-border-strong hover:border-fg-muted',
+              )}
+            >
+              <span className="pointer-events-none block aspect-[4/3] overflow-hidden rounded-md border border-border bg-surface-sunken">
+                {preset.preview}
+              </span>
+              <span className="flex min-h-6 items-center justify-between gap-2 text-sm font-medium text-fg-strong">
+                <span className="truncate">{preset.label}</span>
+                {current?.id === preset.id ? (
+                  <SourceChip
+                    source="preset"
+                    label={current.edited ? 'In use · edited' : 'In use'}
+                  />
+                ) : null}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {pending && current?.id !== pending.id ? (
+        // biome-ignore lint/a11y/useSemanticElements: an inline diff row, not a form fieldset
+        <div
+          role="group"
+          aria-label={`Apply ${pending.label}`}
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-sunken px-3 py-2"
+        >
+          <p className="min-w-0 text-sm text-fg">
+            <span className="text-fg-muted">{replacesLabel} </span>
+            {pending.replaces
+              .filter((r) => !r.security)
+              .map((r) => r.label)
+              .join(', ')}
+          </p>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="sm" onClick={() => setPicked(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                onApply(pending.id);
+                setPicked(null);
+              }}
+            >
+              Apply {pending.label}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

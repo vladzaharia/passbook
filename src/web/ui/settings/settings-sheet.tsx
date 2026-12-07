@@ -1,0 +1,166 @@
+import { ChevronRight } from 'lucide-react';
+import { type ReactNode, useState } from 'react';
+import { formatCount } from '../../lib/format.ts';
+import { BELOW_LG, useMediaQuery } from '../../lib/media.ts';
+import { Banner } from '../banner.tsx';
+import { Button } from '../button.tsx';
+import { SaveBar } from '../save-bar.tsx';
+import { Sheet, SheetContent } from '../sheet.tsx';
+import { GroupGate, type GroupGateProps } from './group-gate.tsx';
+import { SettingsGroup } from './settings-group.tsx';
+import type { GroupView, SettingsView } from './types.ts';
+
+export interface SettingsSheetProps {
+  /** The server's view. The kit shows it and never merges, fetches or computes a value. */
+  view: SettingsView;
+  /** Scope chip, name, "Change type": built by the adapter. */
+  header: ReactNode;
+  /** Group titles from copy, by key. */
+  titles: Readonly<Record<string, string>>;
+  /** The fields of a group, drawn only while this level owns it. */
+  renderGroup: (key: string) => ReactNode;
+  /** One line shown while the group is inherited. */
+  summary: (key: string) => ReactNode;
+  /** The gate row for a plan-gated group the plan does not include. */
+  gate: (group: GroupView) => Omit<GroupGateProps, 'title'>;
+  /** The Look group: a PresetGallery. Drawn first, outside the override model. */
+  look?: ReactNode;
+  /** The preview pane (a PreviewFrame). */
+  preview?: ReactNode;
+  /** Names the compact preview card below 1024 px. */
+  previewTitle?: string;
+  /** A SecurityCard. Never part of a group. */
+  security?: ReactNode;
+  /** "Not on this device:" */
+  notOnDeviceLabel?: string;
+  onOverride: (key: string) => void;
+  onReset: (key: string) => void;
+  onResetAll?: () => void;
+  dirty: boolean;
+  /** Number of changed groups, for the bar's status line. */
+  changes?: number;
+  saving?: boolean;
+  onSave: () => void;
+  onDiscard: () => void;
+  /** A 409: "Changed elsewhere · Reload". */
+  conflict?: { onReload: () => void };
+}
+
+/**
+ * One sheet for Scanner, Operator, Customer and Kiosk. It edits exactly one level, in the order
+ * the view lists the groups. Platform-off groups are absent, capability-hidden ones are named in a
+ * footer line, and a gated group shows its "Included from" row. Nothing is ever drawn disabled.
+ */
+export function SettingsSheet({
+  view,
+  header,
+  titles,
+  renderGroup,
+  summary,
+  gate,
+  look,
+  preview,
+  previewTitle = 'Preview',
+  security,
+  notOnDeviceLabel = 'Not on this device:',
+  onOverride,
+  onReset,
+  onResetAll,
+  dirty,
+  changes,
+  saving,
+  onSave,
+  onDiscard,
+  conflict,
+}: SettingsSheetProps) {
+  const compact = useMediaQuery(BELOW_LG);
+  const [open, setOpen] = useState(false);
+  const shown = view.groups.filter((g) => g.hidden !== 'platform' && g.hidden !== 'capability');
+  const capabilityHidden = view.groups.filter((g) => g.hidden === 'capability');
+  const anyOwned = view.groups.some((g) => g.source === view.level && !g.hidden);
+  return (
+    <div className="flex min-w-0 flex-col gap-4" data-settings-sheet={view.kind}>
+      {conflict ? (
+        <Banner
+          tone="reconnect"
+          action={
+            <Button variant="outline" size="sm" onClick={conflict.onReload}>
+              Reload
+            </Button>
+          }
+        >
+          Changed elsewhere
+        </Banner>
+      ) : null}
+      {header}
+      {compact && preview ? (
+        <>
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-border bg-surface-raised px-4 text-left text-sm font-medium text-fg-strong"
+          >
+            {previewTitle}
+            <ChevronRight aria-hidden className="size-4 text-fg-muted" />
+          </button>
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetContent title={previewTitle} side="bottom" size="lg">
+              {preview}
+            </SheetContent>
+          </Sheet>
+        </>
+      ) : null}
+      <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="flex min-w-0 flex-col divide-y divide-border">
+          {look ? <div className="py-4">{look}</div> : null}
+          {shown.map((group) => {
+            const title = titles[group.key] ?? group.key;
+            if (group.gate && !group.gate.included) {
+              return <GroupGate key={group.key} title={title} {...gate(group)} />;
+            }
+            return (
+              <SettingsGroup
+                key={group.key}
+                group={group}
+                title={title}
+                level={view.level}
+                summary={summary(group.key)}
+                onOverride={onOverride}
+                onReset={onReset}
+              >
+                {renderGroup(group.key)}
+              </SettingsGroup>
+            );
+          })}
+          {capabilityHidden.length > 0 ? (
+            <p className="py-3 text-sm text-fg-muted" data-hidden-groups>
+              {notOnDeviceLabel} {capabilityHidden.map((g) => titles[g.key] ?? g.key).join(', ')}
+            </p>
+          ) : null}
+          {onResetAll && anyOwned ? (
+            <div className="flex justify-end py-3">
+              <Button variant="ghost" size="sm" onClick={onResetAll}>
+                Reset all
+              </Button>
+            </div>
+          ) : null}
+          {security ? <div className="py-4">{security}</div> : null}
+        </div>
+        {!compact && preview ? (
+          <aside className="hidden min-w-0 lg:block">
+            <div className="sticky top-20">{preview}</div>
+          </aside>
+        ) : null}
+      </div>
+      <SaveBar
+        dirty={dirty}
+        saving={saving}
+        onSave={onSave}
+        onDiscard={onDiscard}
+        label={
+          changes ? `${formatCount(changes)} ${changes === 1 ? 'change' : 'changes'}` : undefined
+        }
+      />
+    </div>
+  );
+}
