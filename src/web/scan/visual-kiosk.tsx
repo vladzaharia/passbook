@@ -223,6 +223,15 @@ export const KIOSK_CASES: Record<string, () => KioskState> = {
     }),
   checking: () => ({
     ...fresh(),
+    screen: { s: 'checking', source: 'pass', since: Date.now(), visible: true },
+  }),
+  'checking-stalled': () => ({
+    ...fresh(),
+    screen: { s: 'checking', source: 'pass', since: T0, visible: true },
+  }),
+  'checking-offline': () => ({
+    ...fresh(),
+    net: { online: false, since: T0 },
     screen: { s: 'checking', source: 'pass', since: T0, visible: true },
   }),
   welcome: () => view({ screen: 'welcome', greet: 'Maya', card: { band: 'in' } }),

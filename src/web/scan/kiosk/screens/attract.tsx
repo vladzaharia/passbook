@@ -124,13 +124,7 @@ export function Attract({
       </div>
       <section className="kstage-copy">
         <p className="cstage-eyebrow">{KIOSK_COPY.home.eyebrow}</p>
-        {checking && since !== undefined ? (
-          <div className="kstage-check">
-            <CheckingTicket since={since} glyph="pass" surface="customer" offline={offline} stack />
-          </div>
-        ) : (
-          <h1>{nfc ? KIOSK_COPY.home.welcomeNfc : KIOSK_COPY.home.welcome}</h1>
-        )}
+        <h1>{nfc ? KIOSK_COPY.home.welcomeNfc : KIOSK_COPY.home.welcome}</h1>
       </section>
       {entries.pass ? (
         <div className="kstage-finder" data-howto={info.ways.length > 0 ? '' : undefined}>
@@ -142,6 +136,17 @@ export function Attract({
                 <KioskPictogram name="hold-up" />
               </div>
             )}
+            {checking && since !== undefined ? (
+              <div className="kstage-check">
+                <CheckingTicket
+                  since={since}
+                  glyph="pass"
+                  surface="customer"
+                  offline={offline}
+                  stack
+                />
+              </div>
+            ) : null}
           </div>
         </div>
       ) : null}
