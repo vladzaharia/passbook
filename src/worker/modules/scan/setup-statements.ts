@@ -35,7 +35,11 @@ import { addEnrollment, type DeviceEnrollment } from './scanning-enrollment.ts';
 import type { SetupCapture } from './setup-capture.ts';
 import { checkWatch } from './setup-watch.ts';
 
-export const SETUP_CODES = { config: 'SCANNER_CHANGED', lineage: 'SCANNER_CHANGED' } as const;
+export const SETUP_CODES = {
+  config: 'SCANNER_CHANGED',
+  lineage: 'SCANNER_CHANGED',
+  stale: 'SCANNER_CHANGED',
+} as const;
 
 /** A session's device setup takes the session's admits, which may mix events and templates. */
 export type CreateSetup = Omit<z.infer<typeof CreateScannerSetupSchema>, 'accepts'> & {

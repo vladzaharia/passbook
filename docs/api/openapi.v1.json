@@ -135692,6 +135692,10 @@
               }
             },
             "additionalProperties": false
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
           }
         }
       },

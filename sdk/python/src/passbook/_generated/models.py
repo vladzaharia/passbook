@@ -24085,6 +24085,7 @@ class ScanSetupsUpdateParams(_Model):
     accepts: ScanSetupsUpdateParamsAccepts1 | ScanSetupsUpdateParamsAccepts2 | None = None
     settings: ScanSetupsUpdateParamsSettings | None = None
     watch: _Dict[str, _Any] | None = None
+    revision: int | None = None
 
 class ScanSetupsUpdateParamsAccepts1(_Model):
     eventId: str

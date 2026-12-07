@@ -44,6 +44,8 @@ export const UpdateScannerSetupSchema = z.object({
   accepts: ScannerAcceptsSchema.nullable().optional(),
   settings: ScannerSettingsWriteSchema.partial().optional(),
   watch: ScanWatchSchema.nullable().optional(),
+  /** The setup's write revision as read; a stale save is refused with 409. Absent saves unconditionally. */
+  revision: TimestampSchema.optional(),
 });
 export const CreatedScannerSetupSchema = ScannerSetupSchema.extend({
   pairing: z.object({ code: z.string(), url: z.string(), expiresAt: TimestampSchema }).nullable(),

@@ -24146,6 +24146,7 @@ type ScanSetupsUpdateParams struct {
 	Accepts    any                             `json:"accepts,omitempty"`
 	Settings   *ScanSetupsUpdateParamsSettings `json:"settings,omitempty"`
 	Watch      map[string]any                  `json:"watch,omitempty"`
+	Revision   *int64                          `json:"revision,omitempty"`
 }
 
 type ScanSetupsUpdateParamsAccepts1 struct {

@@ -3,6 +3,7 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import { ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
 import type { UpdateScannerSetupSchema } from '../../../shared/contracts/scan-setups.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
+import { rowIs } from '../../platform/authority-checks.ts';
 import { ConflictError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
@@ -92,6 +93,11 @@ export async function updateSetup(
       'This scanner changed. Reload its settings and try again.',
       'SCANNER_CHANGED',
     );
+  if (input.revision !== undefined && input.revision !== row.updatedAt)
+    throw new ConflictError(
+      'This scanner changed. Reload its settings and try again.',
+      'SCANNER_CHANGED',
+    );
   const role = input.deviceRole ?? row.deviceRole;
   if (device && input.deviceRole !== undefined && input.deviceRole !== device.device_role)
     throw new ValidationError('The kind of device cannot change.', [], 'DEVICE_KIND_FIXED');
@@ -130,6 +136,9 @@ export async function updateSetup(
     row.orgId,
     [
       scannerEpoch(id, row.configEpoch),
+      ...(input.revision === undefined
+        ? []
+        : [rowIs('scanners', id, { updated_at: input.revision }, 'stale')]),
       ...(parent ? [sessionEpoch(parent.id, parent.config_epoch)] : []),
       ...eventsOpen([...(accepts?.eventIds ?? []), input.settings?.checkIn?.eventId]),
       ...scopeTemplatesUsable(accepts?.templateIds ?? [], row.templateIds),

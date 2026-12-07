@@ -20895,6 +20895,7 @@ export type ScanSetupsUpdateParams = {
     eventId?: string;
     zoneIds?: Array<string>;
   } | null;
+  revision?: number;
 };
 
 export type ScanSetupsUpdateResponse = {
