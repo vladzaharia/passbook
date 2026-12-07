@@ -3,7 +3,7 @@ import type { Check } from '../platform/authority-checks.ts';
 import { createJobContext, type ServiceContext } from '../platform/service-context.ts';
 
 const TABLES = {
-  'platform.job.personal_org.suspend': ['orgs'],
+  'platform.job.personal_org.suspend': ['orgs', 'sessions'],
   'platform.job.personal_org.reactivate': ['orgs'],
 } as const;
 

@@ -23,10 +23,23 @@ enum ContractOps {
         "readerArm:read",
         "tagSession:read",
         "tagSessionEnd",
+        "brightness",
+    ]
+    /// DEVICE_MODE_TEARDOWN, in contract order.
+    static let teardown: [String] = [
+        "disarmScan",
+        "endNfcSession",
+        "stopReaders",
+        "dismissHelpAlert",
+        "dismissAuthSheet",
+        "closeSecondaryWebViews",
+        "dropKeepAwake",
+        "restoreBrightness",
     ]
     /// Every op literal the native contracts declare.
     static let declared: [String] = [
         "apdu",
+        "brightness",
         "crashReportsAck",
         "deviceMode",
         "lockTask",
@@ -45,5 +58,11 @@ enum ContractOps {
         "tagSessionEnd",
         "tagSessionHold",
         "tagWrite",
+    ]
+    /// Device types whose profile lets the page own the backlight (brightness: 'page').
+    static let pageBrightnessTypes: [String] = [
+        "customer",
+        "monitor",
+        "kiosk",
     ]
 }

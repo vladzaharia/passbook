@@ -87,6 +87,13 @@
 .cstage .layer:is([data-preset="split"], [data-preset="desk"]) .mq-bfoot > .mq-slot-cue {
   justify-content: flex-start;
   flex: 1;
+  min-width: 0;
+  padding-inline-start: var(--s2);
+}
+/* The cue sits in the foot here, so the edge padding that reserves room for a free-standing cue is dropped.
+   Desk's copy sits inside .dk-words and never had it. */
+.cstage .layer[data-preset="split"][data-slot="idle"][data-edge] > .cstage-copy {
+  padding: 0;
 }
 /* The amount label reads on dark: the accent lightened toward the text colour. */
 @media (prefers-color-scheme: dark) {

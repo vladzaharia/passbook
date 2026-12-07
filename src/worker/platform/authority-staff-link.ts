@@ -21,7 +21,7 @@ const refuse = (message: string) => new AuthorityError('GRANT_BAD_PRINCIPAL', me
 const override = (message: string) => new AuthorityError('GRANT_SCOPE_OVERRIDE', message);
 
 /**
- * The actor row. `s.amr = 'oidc'` keeps break-glass and email sessions out; the staff row must be this
+ * The actor row. `oidc`, or an org sign-on session scoped to this org, keeps break-glass, email and other orgs' sessions out; the staff row must be this
  * user's, in this org and live; the org is active and `standard` (no sandbox, developer or personal org).
  */
 export function staffLinkActorSql(p: StaffLink, now: number, b: Binds): string {
@@ -29,7 +29,7 @@ export function staffLinkActorSql(p: StaffLink, now: number, b: Binds): string {
   const mode = b.bind(p.mode);
   const session = `EXISTS (SELECT 1 FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.id_hash = ${b.bind(p.sessionIdHash)} AND s.user_id = ${b.bind(p.userId)} AND u.status = 'active'
-        AND s.amr = 'oidc' AND s.revoked_at IS NULL
+        AND (s.amr = 'oidc' OR (s.amr = 'org_sso' AND s.scope_org_id = o.id)) AND s.revoked_at IS NULL
         AND s.expires_at > ${b.bind(now)} AND s.idle_expires_at > ${b.bind(now)})`;
   const link = `EXISTS (SELECT 1 FROM scan_staff st
       WHERE st.id = ${b.bind(p.staffId)} AND st.org_id = o.id AND st.user_id = ${b.bind(p.userId)}

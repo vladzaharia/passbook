@@ -1,11 +1,15 @@
-import { CustomerBuddy, type CustomerBuddyStatus } from '../../live/customer-buddy.tsx';
+import type { CustomerBuddyStatus } from '../../live/customer-buddy.tsx';
 import type { LayerContent } from '../content.ts';
 import { Draft } from '../draft.tsx';
+import { Extras, ValueLines } from '../extras.tsx';
 import { ClockIcon, Glyph } from '../glyphs.tsx';
+import { IdleBuddy } from '../idle.tsx';
 import { ReadingTicket } from '../reading-ticket.tsx';
+import { Seal } from '../seal.tsx';
 import type { SlotKind } from '../slots.ts';
 import { slotWords } from '../words.ts';
 import './greeting.css';
+import { PartialMark } from './glyph-mark.tsx';
 import { CueSlot, ModulesSlot } from './slots.tsx';
 import type { PresetDef } from './types.ts';
 
@@ -33,11 +37,15 @@ function Body({ c }: { c: LayerContent }) {
   const status = BUDDY[kind];
   const seat = status ? (
     <div aria-hidden="true" className="gt-seat">
-      <CustomerBuddy className="cstage-buddy-art" status={status} replay={c.replay} />
+      <IdleBuddy c={c} className="cstage-buddy-art" />
     </div>
   ) : (
     <div aria-hidden="true" className="gt-seat gt-mark">
-      {w.slot.glyph ? <Glyph name={w.slot.glyph} /> : null}
+      {w.slot.glyph ? (
+        <PartialMark partial={c.partial && kind === 'in'}>
+          <Glyph name={w.slot.glyph} />
+        </PartialMark>
+      ) : null}
     </div>
   );
   if (kind === 'reading')
@@ -54,15 +62,18 @@ function Body({ c }: { c: LayerContent }) {
         {w.greet ? <p className="gw">{w.greet}</p> : null}
         <Draft draft={c.draft} leaving={c.leaving} />
         {w.line ? <p className="sb">{w.line}</p> : null}
+        {c.seal ? <Seal i={3} /> : null}
       </div>
     ) : (
-      <h1 className="hl late">{w.words}</h1>
+      <>
+        <h1 className="hl late">{w.words}</h1>
+        {c.seal ? <Seal i={3} /> : null}
+      </>
     );
   else
     text = (
       <>
         <div className="gt-vrow">
-          {w.slot.glyph && kind !== 'offline' ? <Glyph name={w.slot.glyph} /> : null}
           <h1 className="hl stg" style={stg(0)}>
             {w.words}
           </h1>
@@ -78,6 +89,9 @@ function Body({ c }: { c: LayerContent }) {
             {w.line}
           </p>
         ) : null}
+        {kind === 'in' && c.receipt ? <ValueLines r={c.receipt} from={3} /> : null}
+        {kind === 'in' ? <Extras c={c} shown={w.line} from={c.receipt ? 6 : 3} /> : null}
+        {kind === 'out' && c.seal ? <Seal i={3} /> : null}
       </>
     );
   return (
@@ -94,4 +108,4 @@ function Body({ c }: { c: LayerContent }) {
   );
 }
 
-export const greeting: PresetDef = { cls: 'p3', header: true, Body };
+export const greeting: PresetDef = { cls: 'p3', header: true, modules: true, Body };

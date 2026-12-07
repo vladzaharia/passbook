@@ -58,7 +58,7 @@ describe('Brand and channels', () => {
   it('hides a channel PassBook or the plan stops: no row, lock or explanation', async () => {
     const { container } = await setup(viewOf(readyFacts()));
     const channels = await screen.findByRole('region', { name: 'Channels' });
-    for (const name of ['Google Wallet', 'Samsung Wallet', 'Paper']) {
+    for (const name of ['Google Wallet', 'Samsung Wallet', 'PassPrint']) {
       expect(within(channels).queryByText(name)).toBeNull();
     }
     for (const text of ['Not available yet', 'Not in your plan', 'Blocked', 'PassBook', 'Plan'])

@@ -64,8 +64,7 @@ export function buildSource({ pagesUrl, releases, builds, permissions }: SourceO
           version: info.version,
           buildVersion: info.build,
           date: r.published_at.slice(0, 10),
-          localizedDescription:
-            (r.body ?? '').split('\n')[0]?.trim() || `PassBook Scanner ${info.version}`,
+          localizedDescription: (r.body ?? '').split('\n')[0]?.trim() || `PassBook ${info.version}`,
           downloadURL: asset.browser_download_url,
           size: asset.size,
           sha256: info.sha256,
@@ -80,14 +79,14 @@ export function buildSource({ pagesUrl, releases, builds, permissions }: SourceO
     name: 'PassBook',
     identifier: SOURCE_ID,
     subtitle: 'Scanner apps for PassBook',
-    description: 'PassBook Scanner, built from github.com/vladzaharia/passbook.',
+    description: 'PassBook, built from github.com/vladzaharia/passbook.',
     iconURL: `${pagesUrl}/altstore/icon.png`,
     website: `${pagesUrl}/`,
     tintColor: TINT,
     apps: versions.length
       ? [
           {
-            name: 'PassBook Scanner',
+            name: 'PassBook',
             bundleIdentifier: BUNDLE_ID,
             developerName: 'PassBook',
             subtitle: 'Scan passes at the door',

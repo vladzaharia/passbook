@@ -2,27 +2,20 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import type { ScanSession } from '../../shared/contracts/scan-session.ts';
 import { installAccepted } from './accepted/demo-source.ts';
-import type { ScanApi } from './api/scan-api.ts';
 import { sessionFixture } from './boot/session.test-support.ts';
 import { WedgeFieldsContext } from './input/wedge-field.tsx';
 import { createWedgeSource, WedgeFields } from './input/wedge-source.ts';
-import { fixtureCounts, fixtureOutcome } from './machine/fixture-data.test-support.ts';
-import { states } from './machine/fixtures.test-support.ts';
+import { fixtureCounts } from './machine/fixture-data.test-support.ts';
 import { fakeClock, fakeDeps } from './machine/store.test-support.ts';
 import { createScanStore } from './machine/store.ts';
 import { ScanStoreContext } from './machine/use-scan-machine.ts';
 import { OperatorWorkspace } from './operator/workspace/workspace.tsx';
 import type { ScanRuntime } from './platform/runtime.ts';
-import { FLOOR_CASES, floorApi } from './visual-operator-floor.ts';
-import { historyPage, NOTES } from './visual-operator-history.ts';
-import {
-  GALLERY_NOW,
-  mara,
-  PASS_VIEW,
-  RECORD_CASES,
-  recordSession,
-  recordState,
-} from './visual-operator-record.ts';
+import { apiFor, ID, LINKED, MIN, NOW, ROWS } from './visual-operator-api.ts';
+import { FLOOR_CASES } from './visual-operator-floor.ts';
+import { galleryState, IDENTIFY_CASES, identifyLater } from './visual-operator-identify.ts';
+import { GALLERY_NOW, RECORD_CASES, recordState } from './visual-operator-record.ts';
+import { recordSession } from './visual-operator-session.ts';
 
 export const OPERATOR_CASES = [
   'idle',
@@ -36,142 +29,10 @@ export const OPERATOR_CASES = [
   'blurred',
   ...RECORD_CASES,
   ...FLOOR_CASES,
+  ...IDENTIFY_CASES,
 ] as const;
 export type OperatorCase = (typeof OPERATOR_CASES)[number];
 
-const ID = '01900000-0000-7000-8000-000000000001';
-const NOW = GALLERY_NOW;
-const LINKED = [
-  { id: `${ID}-a`, name: 'Turnstile A', role: 'scanner' as const, online: true },
-  {
-    id: `${ID}-b`,
-    name: 'Pool gate',
-    role: 'scanner' as const,
-    online: false,
-    lastScan: { verdict: 'refused' as const, reason: null, at: NOW - 2 * 60_000 },
-  },
-];
-const MIN = 60_000;
-type Row = {
-  name: string | null;
-  tone: 'ok' | 'out' | 'no' | 'hu' | 'undone';
-  where: string;
-  reason?: string;
-  min: number;
-  staff?: string;
-  pass?: number;
-  method?: 'manual';
-  undoable?: boolean;
-  group?: number;
-};
-const ROWS: Row[] = [
-  { name: 'Maya Okafor', tone: 'ok', where: 'Front desk', min: 1, undoable: true },
-  { name: 'Leo Park', tone: 'no', where: 'Front desk', reason: 'guest_visits_used', min: 3 },
-  { name: 'Sam Rivera', tone: 'out', where: 'Turnstile A', min: 5 },
-  { name: 'Tomás Herrera', tone: 'hu', where: 'Pool gate', reason: 'capacity_full', min: 6 },
-  { name: 'Priya Natarajan', tone: 'ok', where: 'Front desk', min: 8, method: 'manual' },
-  { name: 'Kwame Okafor', tone: 'ok', where: 'Front desk', min: 9, group: 2 },
-  { name: null, tone: 'no', where: 'Turnstile A', reason: 'not_found', min: 11 },
-  { name: 'Aiko Tanaka', tone: 'ok', where: 'Studio door', min: 12 },
-  { name: 'Ben Ortiz', tone: 'undone', where: 'Front desk', min: 14 },
-  { name: 'Elif Demir', tone: 'ok', where: 'Pool gate', min: 16 },
-  { name: 'Jonas Weber', tone: 'ok', where: 'Front desk', min: 17, staff: 'Ana R.', pass: 90 },
-  {
-    name: 'Jonas Weber',
-    tone: 'no',
-    where: 'Front desk',
-    reason: 'already_done',
-    min: 19,
-    pass: 90,
-  },
-];
-
-const activity = (rows: Row[]) =>
-  rows.map((r, i) => ({
-    id: `01900000-0000-7000-8000-0000000001${i.toString().padStart(2, '0')}`,
-    at: NOW - r.min * MIN,
-    deviceId: LINKED.find((d) => d.name === r.where)?.id ?? ID,
-    deviceName: r.where,
-    passId: r.name
-      ? `01900000-0000-7000-8000-0000000002${(r.pass ?? i).toString().padStart(2, '0')}`
-      : null,
-    title: r.name,
-    outcome:
-      r.tone === 'undone'
-        ? ('undone' as const)
-        : r.tone === 'ok' || r.tone === 'out'
-          ? ('ok' as const)
-          : r.tone === 'no'
-            ? ('refused' as const)
-            : ('heads_up' as const),
-    direction:
-      r.tone === 'out'
-        ? ('out' as const)
-        : r.tone === 'no' || r.tone === 'hu'
-          ? null
-          : ('in' as const),
-    scanId: `01900000-0000-7000-8000-0000000003${i.toString().padStart(2, '0')}`,
-    reason: (r.reason ?? null) as never,
-    staff: r.staff ?? null,
-    method: r.method ?? ('wedge' as const),
-    undoable: Boolean(r.undoable),
-    groupSize: r.group ?? null,
-  }));
-
-const PEOPLE = [
-  ['Mara Lopez', 'Day pass', 'm•••@g•••.com', 'out', 17],
-  ['Maya Okafor', 'Member', 'm•••@o•••.ng', 'in', 1],
-  ['Marcus Bell', 'Member', 'm•••@b•••.co', null, null],
-  ['Marta Nowak', 'Guest', 'm•••@w•••.pl', 'in', 40],
-  ['Omar Haddad', 'Member', 'o•••@h•••.com', null, null],
-  ['Tamara Stein', 'Member', 't•••@s•••.de', 'out', 87],
-] as const;
-
-function apiFor(rows: Row[], scenario: string): ScanApi {
-  return {
-    ...floorApi(scenario),
-    activity: async () => ({ items: activity(rows) }),
-    lookup: async () => ({
-      items: PEOPLE.map(([title, templateName, maskedEmail, doorState, min], i) => ({
-        passId: `01900000-0000-7000-8000-0000000004${i.toString().padStart(2, '0')}`,
-        title,
-        subtitle: null,
-        templateName,
-        status: title === 'Omar Haddad' ? ('voided' as const) : ('active' as const),
-        maskedEmail,
-        photoUrl: null,
-        doorState,
-        lastScanAt: min ? NOW - min * MIN : null,
-      })),
-      more: false,
-    }),
-    resolve: async () =>
-      fixtureOutcome('ready', 'choose', {
-        card: {
-          ...fixtureOutcome('ready').card,
-          title: 'Mara Lopez',
-          subtitle: '10-visit pack',
-          display: mara(),
-          passView: PASS_VIEW,
-        } as never,
-      }),
-    history: async (_id: string, query: Parameters<ScanApi['history']>[1]) =>
-      historyPage(scenario, query),
-    notes: async () => ({ items: NOTES }),
-    addNote: async (_id: string, body: { body: string }) => ({
-      id: '01900000-0000-7000-8000-000000000899',
-      at: NOW,
-      body: body.body,
-      by: 'Theo B.',
-      own: true,
-      edited: false,
-    }),
-    override: async () => fixtureOutcome('ok'),
-    undo: async () => fixtureOutcome('ok'),
-  } as unknown as ScanApi;
-}
-
-/** `?input=touch|keys` pins the gallery's input mode; without it the browser decides. */
 const pinnedInput = () => new URLSearchParams(window.location.search).get('input') ?? 'auto';
 
 const TEMPLATES = ['Members', 'Coffee card', 'Guests', 'Staff'];
@@ -239,13 +100,7 @@ export function OperatorVisual({
   const api = useMemo(() => apiFor(scenario === 'empty' ? [] : ROWS, scenario), [scenario]);
   const store = useMemo(
     () =>
-      createScanStore(
-        fakeDeps(fakeClock(GALLERY_NOW)).deps,
-        scenario === 'blurred'
-          ? { ...states.ready(), focused: false }
-          : (recordState(scenario) ??
-              (scenario === 'offline' ? { ...states.ready(), online: false } : states.ready())),
-      ),
+      createScanStore(fakeDeps(fakeClock(GALLERY_NOW)).deps, galleryState(scenario, recordState)),
     [scenario],
   );
   const fields = useMemo(() => new WedgeFields(), []);
@@ -288,6 +143,7 @@ export function OperatorVisual({
       }, 150);
     if (scenario === 'record')
       later(() => document.querySelector<HTMLElement>('[data-testid="op-result"]')?.click(), 900);
+    identifyLater(scenario, later);
     if (scenario === 'problems')
       later(() => document.querySelector<HTMLElement>('#op-tab-problems')?.click(), 150);
     if (scenario === 'inside')

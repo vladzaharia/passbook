@@ -84,6 +84,7 @@ export function CheckingTicket({
   offline = false,
   surface = 'scanner',
   stack = false,
+  bare = false,
   labelDelay = CHECKING_LABEL_MS,
   now = Date.now,
 }: {
@@ -93,6 +94,8 @@ export function CheckingTicket({
   surface?: CheckingSurface;
   /** Label under the ticket instead of beside it. */
   stack?: boolean;
+  /** The mark alone, for surfaces that keep their own words beside it. */
+  bare?: boolean;
   labelDelay?: number;
   now?: () => number;
 }) {
@@ -148,7 +151,7 @@ export function CheckingTicket({
           )}
         </span>
       </span>
-      {labelShown ? <span className="chk-label">{label}</span> : null}
+      {labelShown && !bare ? <span className="chk-label">{label}</span> : null}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { AppError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { attempt } from './act-attempt.ts';
+import { attemptWithFacts } from './act-attempt-facts.ts';
 import { type ActRequest, claimOf, rememberHistoryCapacities } from './act-claim.ts';
 import { claimGrant, keysetOnGrant, sunSeenOnGrant } from './act-claim-grant.ts';
 import {
@@ -28,6 +28,7 @@ import {
 } from './repo-scans.ts';
 import { approverForRequest } from './repo-staff.ts';
 import { planCandidateReads } from './resolve-candidates.ts';
+import { verifyDoorRolling } from './rolling-door.ts';
 import { afterReads } from './scan-capture.ts';
 import type { ScanEvaluation } from './scan-evaluation.ts';
 import { pinStaffListFromResult } from './staff-pin.ts';
@@ -80,11 +81,12 @@ export async function executeClaimedAction(
   approverResult: D1Result | undefined,
   /** The preflight the claim batch read speculatively; null on a reopen. */
   spec: SpecReads | null = null,
+  live?: 'verified' | 'stale',
 ): Promise<ScanEvaluation> {
   let failureCommitted = false;
   try {
     const capturedOverride = req.overrideOf ? await overrideFromResult(ctx, overrideResult) : null;
-    return await attempt(
+    return await attemptWithFacts(
       ctx,
       actor,
       req,
@@ -100,6 +102,7 @@ export async function executeClaimedAction(
         failureCommitted = true;
       },
       spec,
+      live,
     );
   } catch (cause) {
     const error = cause;
@@ -213,7 +216,12 @@ export async function replayOrReopenClaim(
       if (row.state === 'pending') await recoverScans(ctx, [row]);
       return unknownOutcome(credentials);
     }
-    const reread = plan.finish(results.slice(0, plan.stmts.length));
+    const found = plan.finish(results.slice(0, plan.stmts.length));
+    // The reread is a door read like the first: a LiveCode is verified again, never carried over.
+    const door = plan.rolling
+      ? await verifyDoorRolling(ctx, actor, plan.rolling, results, found)
+      : { candidates: found, live: undefined };
+    const reread = door.candidates;
     if (plan.capacityStmt) rememberHistoryCapacities(reread, results[plan.stmts.length]);
     const overrideIndex = plan.stmts.length + (plan.capacityStmt ? 1 : 0);
     return executeClaimedAction(
@@ -228,6 +236,8 @@ export async function replayOrReopenClaim(
       undoWindow,
       overrideQuery ? results[overrideIndex] : undefined,
       req.approval ? results[overrideIndex + (overrideQuery ? 1 : 0)] : undefined,
+      null,
+      door.live,
     );
   }
   return unknownOutcome(credentials);

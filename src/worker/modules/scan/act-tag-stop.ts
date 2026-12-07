@@ -47,6 +47,7 @@ export async function recordTagStop(
     stop.reason === 'test_pass' || stop.reason === 'live_pass' ? 'not_found' : stop.reason;
   const refusal: Stop = {
     stop: true,
+    source: 'gate',
     kind: 'refused',
     reason: recorded,
     pass: null,

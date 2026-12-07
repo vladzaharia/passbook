@@ -1,6 +1,7 @@
 import type { ScanHelpErrorCode } from '../contracts/scan-help.ts';
 import type { NoteErrorCode } from '../contracts/scan-history.ts';
 import type { IdentifyErrorCode } from '../contracts/scan-identify.ts';
+import { LIVE_CODE_COPY } from './live-code.ts';
 
 type HelpNoteErrorCode = Extract<ScanHelpErrorCode, 'HELP_NOTE_DEVICE' | 'HELP_CLOSED'>;
 
@@ -26,7 +27,7 @@ export const SCAN_IDENTIFY_COPY = {
     inNow: 'In now · since {time}',
     notInToday: 'Not in today',
     codeNotUsed: 'Code not used',
-    liveCode: 'Live code',
+    liveCode: LIVE_CODE_COPY.name,
     passNotShared: 'Pass not shared',
   },
   notFound: {

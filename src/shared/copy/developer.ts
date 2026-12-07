@@ -33,7 +33,7 @@ export const PREVIEW_PAGE_COPY = {
   lede: 'A sandbox pass as each wallet shows it. It cannot be added to a wallet.',
   tag: 'Test only',
   tabs: 'Channel',
-  noPaper: 'This template has no printed ticket.',
+  noPaper: 'This template has no PassPrint.',
   open: 'Open PassBook',
   expiredTitle: 'Preview link expired',
   expired: 'This link is older than 30 days. Open the pass in PassBook to copy a new one.',

@@ -1,6 +1,8 @@
-import { ShieldCheck, TriangleAlert } from 'lucide-react';
+import { TriangleAlert } from 'lucide-react';
+import { BRAND as GREENLIGHT } from '@/generated/brand-marks/greenlight.ts';
 import { SCAN_COPY, scanLine } from '../../../shared/copy/scan.ts';
 import { SCAN_TRAY_COPY as COPY } from '../../../shared/copy/scan-tray.ts';
+import { BrandMark } from '../../ui/brand-mark.tsx';
 import { CODE_LENGTH } from '../../ui/code-field.tsx';
 import type { PinNote } from '../machine/fail.ts';
 import { Keypad } from '../ui/keypad.tsx';
@@ -52,8 +54,8 @@ export function ApprovalTray({
     <Tray label={title} onClose={onCancel} height={614} testId="scan-approval-tray">
       <fieldset className="scan-tray-body scan-pin" aria-label={title}>
         <div className="scan-pin-head">
-          <span className="scan-pin-tile" aria-hidden>
-            <ShieldCheck size={28} />
+          <span className="scan-pin-tile pb-gl-on" aria-hidden>
+            <BrandMark brand={GREENLIGHT} size={28} />
           </span>
           <div>
             <p className="scan-pin-title">{title}</p>

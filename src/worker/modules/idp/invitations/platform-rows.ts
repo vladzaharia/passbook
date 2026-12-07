@@ -86,12 +86,13 @@ export interface Issued {
   name: string | null;
   groups: readonly string[];
   developer: boolean;
-  support: boolean;
   personal: boolean;
   platformAdmin: boolean;
   orgs: readonly PlatformInvitationOrgInput[];
   /** Each existing org's name, from the checks (null for a new org). */
   orgNames: readonly (string | null)[];
+  /** The access request this answers; the issue batch fails when it is no longer pending. */
+  accessRequestId: string | null;
 }
 
 /** The audit detail: what was granted, never the address. */
@@ -100,7 +101,6 @@ export function detailOf(op: string, input: Issued, prepared: readonly PreparedO
     op,
     groups: input.groups.length,
     developer: input.developer,
-    ...(input.support && { support: true }),
     ...(input.personal && { personal: true }),
     ...(input.platformAdmin && { platformAdmin: true }),
     ...(input.orgs.length > 0 && {

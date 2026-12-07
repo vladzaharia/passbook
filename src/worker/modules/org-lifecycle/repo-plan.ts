@@ -49,6 +49,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('scan_offline_seal_keys'),
   inOrg('roll_calls'),
   inOrg('scan_staff'),
+  inOrg('nfc_tag_keying'),
   inOrg('scanners'),
   inOrg('scanning_sessions'),
   inOrg('scan_zones'),
@@ -59,6 +60,8 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   // Before the keys and the org invitations they point at. A claim points at both kinds of invitation, and a
   // rule ends with its org.
   inOrg('idp_group_rules'),
+  // A purged org is no longer an incident's target. The org row stays as a stub, so no cascade does this.
+  inOrg('status_incident_orgs'),
   {
     table: 'idp_invite_claims',
     where:
@@ -71,6 +74,8 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   },
   inOrg('developer_invitations'),
   inOrg('cli_sessions'),
+  // Org sign-on sessions of the org; a person's other sessions are not org data.
+  { table: 'sessions', where: 'scope_org_id = ?1' },
   inOrg('api_keys'),
   inOrg('outbox'),
   inOrg('captured_emails'),
@@ -193,6 +198,8 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
     table: 'org_invitation_setups',
     where: 'invitation_id IN (SELECT id FROM org_invitations WHERE org_id = ?1)',
   },
+  inOrg('org_scim_links'),
+  inOrg('org_scim_tokens'),
   inOrg('org_memberships'),
   inOrg('org_invitations'),
   inOrg('template_release_reissues'),

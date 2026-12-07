@@ -1,25 +1,42 @@
 import type { ReactNode } from 'react';
+import { NfcWave } from './nfc-wave.tsx';
 import type { ScreenWay } from './types.ts';
 
-/** Line art for a hand holding a phone; the moving part of the full drawings. */
-const HAND = (
-  <g className="hd">
-    <path d="M17 31V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v24" />
-    <path d="M22 8h4" />
-    <path d="M13 31v7a7 7 0 0 0 7 7h8a7 7 0 0 0 7-7v-7" />
-    <path d="M31 17h4a3 3 0 0 1 0 6h-4" />
-    <path d="M17 22l-4 9" />
-  </g>
-);
+type PhoneScreen = 'qr' | 'pass';
 
-const hand = (transform: string) => (
-  <g className="ph">
-    <g transform={transform} strokeWidth="3">
-      <rect className="pf" x="17" y="4" width="14" height="27" rx="3" stroke="none" />
-      {HAND}
+/** A phone floating on its own: rounded slab, inset screen, island, and a code or a pass on the glass (22x40). */
+function Phone({ screen, x, y }: { screen: PhoneScreen; x: number; y: number }) {
+  return (
+    <g className="ph">
+      <g transform={`translate(${x} ${y})`}>
+        <g className="bob">
+          <rect className="pf" x="0" y="0" width="22" height="40" rx="6" />
+          <rect x="2" y="2" width="18" height="36" rx="4" strokeWidth="1" opacity="0.55" />
+          <rect className="isl" x="8.5" y="4.4" width="5" height="1.8" rx="0.9" strokeWidth="0" />
+          {screen === 'qr' ? (
+            <g strokeWidth="1.2">
+              <rect x="5.5" y="13" width="4" height="4" rx="0.6" />
+              <rect x="12.5" y="13" width="4" height="4" rx="0.6" />
+              <rect x="5.5" y="20" width="4" height="4" rx="0.6" />
+              <path
+                d="M13 20.5h.01M16.4 20.5h.01M13 23.8h.01M15 22.2h.01M16.4 24h.01"
+                strokeWidth="1.6"
+              />
+              <path d="M6 31h10" />
+            </g>
+          ) : (
+            <g strokeWidth="1.2">
+              <rect x="5" y="12" width="12" height="16" rx="2" />
+              <path d="M7.5 16h7M7.5 19.5h5" />
+              <path d="M8 24.5h.01M11 24.5h.01M14 24.5h.01" strokeWidth="1.6" />
+              <path d="M6 32h10" />
+            </g>
+          )}
+        </g>
+      </g>
     </g>
-  </g>
-);
+  );
+}
 
 const PERSON = (
   <g className="pn">
@@ -36,23 +53,17 @@ const FULL: Record<ScreenWay, ReactNode> = {
       <circle cx="69" cy="18" r="4.5" />
       <circle className="lp" cx="69" cy="18" r="4.5" />
       <path d="M63 34v6M75 34v6M60 40h18" />
-      {hand('translate(6 4)')}
-      <path className="br" d="M20 11v-5h5M42 11v-5h-5M20 32v5h5M42 32v5h-5" />
+      <Phone screen="qr" x={24} y={8} />
+      <path className="br" d="M26 21v-4h4M42 21v-4h-4M26 35v4h4M42 35v4h-4" />
     </>
   ),
   nfc: (
     <>
-      <g transform="translate(24 4)" strokeWidth="3">
-        <rect x="36" y="6" width="9" height="26" rx="2.5" />
-        <path d="M40.5 27h.01" />
-        <g className="wv">
-          <path d="M28 14h4" />
-          <path d="M28 22h4" />
-        </g>
-      </g>
-      <circle className="rp" cx="60" cy="22" r="5" />
-      <circle className="rp r2" cx="60" cy="22" r="5" />
-      {hand('translate(14 4)')}
+      <rect x="56" y="12" width="22" height="32" rx="6" />
+      <path className="tp" d="M67 28h.01" strokeWidth="5" />
+      <circle className="rp" cx="67" cy="28" r="5" />
+      <circle className="rp r2" cx="67" cy="28" r="5" />
+      <Phone screen="pass" x={26} y={8} />
     </>
   ),
   reader: (
@@ -79,23 +90,14 @@ const FULL: Record<ScreenWay, ReactNode> = {
         </g>
       </g>
       <path className="ok" d="M40 8l3 3 6-6" />
-      {hand('translate(0 6) scale(.95)')}
+      <Phone screen="pass" x={10} y={8} />
     </>
   ),
 };
 
 /** Simplified: one glyph, 48 grid. NFC wave, the camera's four corners, a light line, a person. */
 const SIMPLE: Record<ScreenWay, ReactNode> = {
-  nfc: (
-    <g transform="scale(2)" strokeWidth="1.5">
-      <circle cx="9" cy="15" r="6" />
-      <path d="M9 15h.01" />
-      <g className="wv">
-        <path d="M16.5 11a6 6 0 0 1 0 8" />
-        <path d="M20 8a10 10 0 0 1 0 14" />
-      </g>
-    </g>
-  ),
+  nfc: <NfcWave />,
   camera: (
     <g className="cm">
       <path d="M7 18V9a2 2 0 0 1 2-2h9M30 7h9a2 2 0 0 1 2 2v9M41 30v9a2 2 0 0 1-2 2h-9M18 41H9a2 2 0 0 1-2-2v-9" />

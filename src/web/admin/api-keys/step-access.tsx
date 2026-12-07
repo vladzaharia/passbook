@@ -100,6 +100,7 @@ export function StepAccess({
     <>
       {switcher}
       <ChoiceGroup
+        data-tour="ak-access"
         idPrefix="key-access"
         label="Access"
         hideLabel

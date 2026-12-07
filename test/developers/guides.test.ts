@@ -10,7 +10,7 @@ import {
   parseGuide,
 } from '../../src/web/developers/guide/parse.ts';
 import { expandSetupDirective } from '../../src/web/developers/guide/webhook-setup.ts';
-import { EXAMPLE_IDS } from '../../src/web/developers/model/ids.ts';
+import { pathValue } from '../../src/web/developers/model/ids.ts';
 import { type Call, kit, snippetWorld } from './snippet-world.ts';
 
 // The snippets import the published name; here it is the source.
@@ -91,7 +91,11 @@ function stepsOf(blocks: Block[]): Step[] {
 
 const failed = (c: Call) => c.status >= 300;
 /** Refusals the guide itself shows and the test expects. */
-const EXPECTED: Record<string, string[]> = { 'bulk-import': ['IMPORT_BUSY'] };
+const EXPECTED: Record<string, string[]> = {
+  'bulk-import': ['IMPORT_BUSY'],
+  'look-up': ['IDENTIFY_NOT_ALLOWED'],
+  'look-up-check-in': ['IDENTIFY_ORIGIN'],
+};
 
 const STORED_CONNECTIONS = new Set(['links-and-external-ids']);
 
@@ -101,8 +105,8 @@ describe('guides', () => {
     doc: parseGuide(expandSetupDirective(text), path),
   }));
 
-  it('has the twenty-one guides', () => {
-    expect(files.length).toBe(21);
+  it('has the twenty-three guides', () => {
+    expect(files.length).toBe(23);
   });
 
   for (const { path, doc } of files) {
@@ -149,8 +153,8 @@ describe('guides', () => {
         const url = new URL(
           `https://passbook.mobile${op.path.replace(/\{(\w+)\}/g, (_, name: string) =>
             name === 'id'
-              ? (made[segment] ?? (segment === 'passes' ? EXAMPLE_IDS.passId : EXAMPLE_IDS.otherId))
-              : (fields[name] ?? (name === 'recipe' ? 'shopify-orders' : EXAMPLE_IDS.otherId)),
+              ? (made[segment] ?? pathValue(op.path, name, ''))
+              : (fields[name] ?? pathValue(op.path, name, '')),
           )}`,
         );
         for (const [k, v] of Object.entries(step.query ?? {})) url.searchParams.set(k, v);

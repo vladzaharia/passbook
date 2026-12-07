@@ -40,6 +40,7 @@ export function KioskSettings({
             iconStart={<Pencil aria-hidden />}
             disabled={!onEdit || !settings}
             onClick={onEdit}
+            data-tour="lobby-settings-edit"
           >
             Edit
           </Button>

@@ -112,6 +112,7 @@ describe('kit lint', () => {
     const allowed = new Set([
       'lib/format.ts',
       'lib/timezones.ts',
+      'marketing/pages/access-fields.ts',
       'admin/passes/schema-form/datetime.ts',
     ]);
     for (const { path, text } of files) {
@@ -136,6 +137,26 @@ describe('kit lint', () => {
     for (const path of pending) {
       const text = files.find((f) => f.path === path)?.text ?? '';
       expect(classes.test(text) || /\bdata-tone\b/.test(text), path).toBe(true);
+    }
+  });
+
+  // One override vocabulary on the door-screen settings pages: the settings kit (ui/settings), a
+  // source chip per group with Override and "Reset to <parent>". InheritSelect is the old per-field
+  // dropdown. A file goes on this list only until its page moves onto the kit.
+  it('keeps InheritSelect off the door-screen settings pages', () => {
+    const pending = new Set([
+      'admin/scanning/sessions/surface-picker.tsx',
+      'admin/scanning/sessions/device-overrides.tsx',
+    ]);
+    const pages = /^admin\/scanning\/(devices|sessions|settings|customer|kiosk)\//;
+    const old = /\bInheritSelect\b/;
+    for (const { path, text } of files) {
+      if (!pages.test(path) || pending.has(path)) continue;
+      expect(text, path).not.toMatch(old);
+    }
+    for (const path of pending) {
+      const text = files.find((f) => f.path === path)?.text ?? '';
+      expect(old.test(text), path).toBe(true);
     }
   });
 

@@ -169,14 +169,15 @@ export function declareMoney<T extends object>(guard: T, decl: { conditional: bo
 /** The scope a key needs on a tenant `money` route. In no role preset: named on a key at mint. */
 const MONEY_TENANT_SCOPE = 'billing:write';
 
-/** Refuses a tenant key without `billing:write` on a money call (audited as MISSING_SCOPE). */
+/** Refuses a personal key, or a tenant key without `billing:write`, on a money call (audited as MISSING_SCOPE). */
 export async function assertTenantMoney(
   c: Context<AppBindings>,
   auth: RouteAuth,
   key: ApiKeyAuth,
 ): Promise<void> {
   const money = 'money' in auth ? auth.money : undefined;
-  if (!(await isMoneyCall(c, money)) || key.scopes.includes(MONEY_TENANT_SCOPE)) return;
+  if (!(await isMoneyCall(c, money))) return;
+  if (key.keyKind !== 'personal' && key.scopes.includes(MONEY_TENANT_SCOPE)) return;
   reportDenied(c, 'MISSING_SCOPE', key);
   noteKeyRefused(c, { code: 'MISSING_SCOPE', keyId: key.keyId, scope: MONEY_TENANT_SCOPE });
   throw new MoneyScopeRequiredError(MONEY_TENANT_SCOPE);
@@ -299,6 +300,9 @@ export function assertConsoleGroup(
 
 /** The console group rule: not required, not a Polaris ID session, or the group is held. */
 const consoleGroupOk = (c: Context<AppBindings>, session: SessionAuth): boolean =>
+  // Org sign-on: access is the membership in `scopeOrg`, which every org check proves; no group is held. Only
+  // where a route declared org sign-on (layer 1 passed): anywhere else the group rule stands.
+  (!!session.scopeOrg && !!c.var.orgSso) ||
   c.env.OIDC_CONSOLE_GROUP_REQUIRED !== 'true' ||
   session.amr !== 'oidc' ||
   hasConsoleGroup(session.roles);

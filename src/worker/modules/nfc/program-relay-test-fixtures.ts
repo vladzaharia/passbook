@@ -45,9 +45,9 @@ export type Platform = 'ios' | 'android' | 'browser' | null;
  * The program fixture and the helpers the relay tests share. The test file must mock `./program-relay.ts` so
  * that `jobTagAuthority` (`./tag-jobs-authority.ts`) is a spy (see `granted`).
  */
-export async function relayHarness() {
+export async function relayHarness(options: { pageKeying?: boolean } = {}) {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  const f = await programFixture();
+  const f = await programFixture(options);
   const tpl = await f.kit.scanTemplate('Relay card', { actions: [CHECK_IN] });
   const scope = { orgId: f.kit.org.id, timeZone: 'UTC' };
   const app = createApp({

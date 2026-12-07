@@ -5,7 +5,7 @@
  */
 export type Space = 'passes' | 'account' | 'admin' | 'workbench' | 'developers';
 /** How the session signed in: Pocket ID, an email link or the break-glass token. */
-export type SignInMethod = 'oidc' | 'magic_link' | 'breakglass';
+export type SignInMethod = 'oidc' | 'magic_link' | 'breakglass' | 'org_sso';
 
 export interface SpaceAccess {
   amr: SignInMethod;

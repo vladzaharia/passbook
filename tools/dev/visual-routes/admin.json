@@ -291,6 +291,16 @@
   },
   {
     "role": "platform",
+    "path": "/admin/platform/access-requests",
+    "name": "admin-access-requests"
+  },
+  {
+    "role": "platform",
+    "path": "/admin/platform/access-requests/{accessRequestId}",
+    "name": "admin-access-request-detail"
+  },
+  {
+    "role": "platform",
     "path": "/admin/platform/groups",
     "name": "admin-platform-groups"
   },
@@ -303,6 +313,21 @@
     "role": "platform",
     "path": "/admin/platform/status",
     "name": "admin-status"
+  },
+  {
+    "role": "platform",
+    "path": "/admin/platform/incidents",
+    "name": "admin-platform-incidents"
+  },
+  {
+    "role": "platform",
+    "path": "/admin/platform/incidents/new",
+    "name": "admin-incident-new"
+  },
+  {
+    "role": "platform",
+    "path": "/admin/platform/incidents/{incidentId}",
+    "name": "admin-incident-detail"
   },
   {
     "role": "platform",

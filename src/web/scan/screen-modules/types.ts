@@ -41,3 +41,6 @@ export type ReaderEdge = 'top' | 'right' | 'bottom' | 'left';
 export const CARD_WIDTH: Record<ModuleSize, number> = { S: 44, M: 56, L: 70 };
 export const FULL_RENDER_MIN_HEIGHT = 120;
 export const CARD_RATIO = 460 / 320;
+
+/** M3: what the line says. `at` is epoch ms; the time shows in `timeZone`. */
+export type HoursKind = 'openUntil' | 'opensAt' | 'goodUntil' | 'doorsAt';
