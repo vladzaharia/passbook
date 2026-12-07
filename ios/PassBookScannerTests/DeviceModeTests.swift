@@ -508,6 +508,33 @@ final class DeviceModeControllerTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(lock.requests, 1)
     }
 
+    /// M1: an op that lands while the lock is still ending must not outlive the release.
+    func testABrightnessOpDuringTheEndOfTheLockIsRestoredWhenTheUnmanagedProfileApplies() async {
+        let (handler, _, _, lock, log, emitter) = make(read: .unauthorized(reason: .unpaired, deviceId: "dev-1", orgId: "org-1"))
+        let screen = FakeScreen(0.6)
+        let allowed: () -> Bool = { handler.profile.allows(op: "brightness", body: [:]) }
+        let controller = BrightnessController(screen: { screen }, store: FakeBrightnessStore(), ticker: FakeTicker(), now: { 1 },
+                                              reduceMotion: { false }, allowed: allowed)
+        let page = BrightnessHandler(controller: controller, allowed: allowed)
+        var effects = log.effects
+        effects.apply = { page.profileApplied($0) }
+        effects.teardown = { if $0 == .restoreBrightness { page.restore() } }
+        handler.effects = effects
+        lock.current = (.asam, .auto)
+        lock.endGate = true
+        let release = Task { @MainActor in await handler.controller.refresh() }
+        for _ in 0..<20 { await Task.yield() }
+        XCTAssertEqual(lock.ends, 1)
+        XCTAssertTrue(allowed())  // the profile is still the locked one while the end runs
+        page.handle(BridgeMessage(op: "brightness", version: 2, body: ["id": "m1", "level": 1.0], ready: true, wireVersion: 2,
+                                  inForeground: true), reply: emitter)
+        XCTAssertEqual(screen.level, 1)
+        lock.openEnd()
+        await release.value
+        XCTAssertEqual(screen.level, 0.6)
+        XCTAssertFalse(allowed())
+    }
+
     func testALockedLaunchAndStaffGuidedAccessAreNotEnded() async {
         let (handler, _, _, lock, _, _) = make()
         lock.current = (.asam, .auto)

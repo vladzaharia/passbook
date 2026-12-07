@@ -103,6 +103,15 @@ The shell decides the mode; the page only hints. Op `deviceMode` carries `id` an
 - Locked profiles allow only the contract's `lockedAllowedOps`. Anything else answers `shellResult { ok: false, code: 'NOT_PERMITTED' }` (dropped when there is no id). Negotiation never relaxes the profile.
 - Release only when the read names this device and org with a `leave` type, or answers 401 `unpaired` for them. Release wipes cookies, website data and the push token. A page message, `removed`, another device or org, a failed read or a lapsed plan keep the lock. Teardown never wipes.
 
+## Screen brightness (feature `brightness`)
+
+The page owns the backlight on Customer screen, Monitor and Kiosk. The feature is advertised there only (never on Scanner, Operator or unmanaged); the router answers `NOT_PERMITTED` elsewhere. Op `brightness { id, level, rampMs? }` answers `shellResult { id, ok }`; a non-number, NaN, non-integer `rampMs` or unknown key answers `ok: false, code: 'UNSUPPORTED'`, as does a screen that is not the built-in one. A page that is not `/scan` at the app origin gets no reply.
+
+- `level` clamps to 0.05 to 1, `rampMs` to 0 to 5000. Ramps are linear at most 30 times a second; a newer op replaces the one running. Reduce Motion applies the level at once.
+- `level: null` ramps to the level captured before the first write, then stops overriding. With nothing captured it answers `ok` and does nothing.
+- `{original, lastWritten}` is saved before the first write. At launch the original goes back only if the screen still reads `lastWritten` within 0.01; otherwise the record is dropped.
+- Resigning active, a new document, a lost web process, scene disconnect, a screen change and the `restoreBrightness` teardown step put the original back. A resign keeps the request: the return to the foreground captures again and reapplies. An op while in the background answers `ok` and applies on return. The release of a lock restores before the profile drops.
+
 ## Tag writing (feature `tagWrite`, with `tagWriteRecord`)
 
 Offered when the device reads NFC. Needs a `tagSession` with `intent: 'write'` (hold and `expiresAt` within 5 minutes); after `expiresAt` the app answers the op and sends `tagLost`.
