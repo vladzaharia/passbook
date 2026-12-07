@@ -1,17 +1,23 @@
 import { ApiError, type ApiErrorInit } from '../../lib/errors.ts';
 import { holdsSetupUrl } from '../input/setup-url.ts';
-import type { Problem } from './problem.ts';
+import type { ApprovalLevelProblem, Problem } from './problem.ts';
 
 /** An `ApiError` that also carries the `Retry-After` of a 429 or 409, in ms. */
 export class ScanApiError extends ApiError {
   readonly retryAfterMs: number | undefined;
   /** Why a 401 SCANNER_REVOKED: `unpaired` or `removed`. */
   readonly reason: string | undefined;
-  constructor(init: ApiErrorInit & { reason?: string }, retryAfterMs?: number) {
+  /** APPROVAL_LEVEL: `stepUp` says a PIN or badge can reach the level. */
+  readonly approval: ApprovalLevelProblem | undefined;
+  constructor(
+    init: ApiErrorInit & { reason?: string; approval?: ApprovalLevelProblem },
+    retryAfterMs?: number,
+  ) {
     super(init);
     this.name = 'ScanApiError';
     this.retryAfterMs = retryAfterMs;
     this.reason = init.reason;
+    this.approval = init.approval;
   }
 }
 
@@ -52,6 +58,7 @@ export function problemError(
       ...(problem.requestId ? { requestId: problem.requestId } : {}),
       ...(problem.fields ? { fields: problem.fields } : {}),
       ...(problem.reason ? { reason: problem.reason } : {}),
+      ...(problem.approval ? { approval: problem.approval } : {}),
     },
     retryAfterMs,
   );

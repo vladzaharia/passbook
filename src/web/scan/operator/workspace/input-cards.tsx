@@ -4,6 +4,7 @@ import { CameraLayer } from '../../ui/camera-layer.tsx';
 import type { useOperator } from '../use-operator.ts';
 import type { CameraControl } from './camera-dock.tsx';
 import type { Readiness } from './command-field.tsx';
+import { LinkedStrip } from './linked-strip.tsx';
 import './input-cards.css';
 
 const C = OPERATOR_COPY.input;
@@ -79,9 +80,10 @@ export function InputCards({
   readiness: Readiness;
 }) {
   const own = camera?.available && op.touch;
-  if (!reader && !own) return null;
+  if (!reader && !own && !op.linked.length) return null;
   return (
     <>
+      <LinkedStrip linked={op.linked} items={op.activity.items} timeZone={op.timeZone} />
       {reader ? <ReaderCard readiness={readiness} /> : null}
       {camera && own ? <CameraCard op={op} camera={camera} /> : null}
     </>

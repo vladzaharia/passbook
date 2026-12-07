@@ -59,6 +59,8 @@ describe('guard: scan fields', () => {
       // Hidden file pickers, not text fields.
       .filter((file) => !file.endsWith(join('result', 'add-photo.tsx')))
       .filter((file) => !file.endsWith(join('operator', 'record', 'record-identity.tsx')))
+      // A range slider, not a text field.
+      .filter((file) => !file.endsWith(join('ui', 'sound-sheet.tsx')))
       .filter((file) => /<(input|textarea|Input|Textarea)[\s/>]/.test(readFileSync(file, 'utf8')))
       .map((file) => file.slice(root.length + 1));
     expect(offenders).toEqual([]);

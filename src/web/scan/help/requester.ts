@@ -19,10 +19,13 @@ export function stageOf(
   request: ScanHelpRequest | null,
   redeem: RedeemResult | null,
   responders: number | null,
+  reachable?: boolean | null,
 ): AskStage {
   if (!request) return { s: 'idle' };
-  // Nobody was rung: the request waits on the server, and the tray offers the PIN (SDA §8).
-  if (request.state === 'open' && responders === 0) return { s: 'none' };
+  // Nobody can answer: the request waits on the server, and the tray offers the PIN (SDA §8).
+  // `reachable` (BL17) says no responder device holds the level; an older server sends only the ring count.
+  if (request.state === 'open' && (reachable === false || (reachable == null && responders === 0)))
+    return { s: 'none' };
   if (redeem && 'lapsed' in redeem) return { s: 'expired' };
   switch (request.state) {
     case 'open':
@@ -61,4 +64,41 @@ export interface RequesterHelp {
   busy: boolean;
   ask(): void;
   cancel(): void;
+}
+
+/** The requester's view of Call manager (a `scanner_help` request). */
+export type ScannerHelpState =
+  | { s: 'idle' }
+  | { s: 'waiting' }
+  /** `name`: the responder's first name and last initial once they chose to come. */
+  | { s: 'claimed'; name?: string }
+  /** Nobody who can answer is online. */
+  | { s: 'none' }
+  | { s: 'handled' }
+  | { s: 'cancelled' }
+  | { s: 'expired' };
+
+export function scannerHelpOf(
+  request: ScanHelpRequest | null,
+  reachable: boolean | null,
+  responders: number | null,
+  now: number,
+): ScannerHelpState {
+  if (!request) return { s: 'idle' };
+  switch (request.state) {
+    case 'open':
+      if (request.expiresAt <= now) return { s: 'expired' };
+      return reachable === false || (reachable === null && responders === 0)
+        ? { s: 'none' }
+        : { s: 'waiting' };
+    case 'claimed':
+      if (request.expiresAt <= now) return { s: 'expired' };
+      return request.comingName ? { s: 'claimed', name: request.comingName } : { s: 'claimed' };
+    case 'cancelled':
+      return { s: 'cancelled' };
+    case 'expired':
+      return { s: 'expired' };
+    default:
+      return { s: 'handled' };
+  }
 }

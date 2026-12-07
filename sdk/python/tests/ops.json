@@ -16687,8 +16687,20 @@
       "name": "x",
       "roles": [
        "org_admin"
-      ]
+      ],
+      "staff": false
      },
+     "orgs": [
+      {
+       "mode": "existing",
+       "id": "x",
+       "name": "x",
+       "roles": [
+        "org_admin"
+       ],
+       "staff": false
+      }
+     ],
      "state": "pending",
      "createdAt": 0,
      "expiresAt": 0,
@@ -20087,6 +20099,33 @@
      "refused": "x"
     }
    }
+  }
+ },
+ {
+  "id": "scan.postScanIdentify",
+  "call": "terminal.identify",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scan/identify",
+  "pathParams": [],
+  "query": [],
+  "body": {
+   "idempotencyKey": "x",
+   "input": {
+    "code": "x",
+    "method": "camera"
+   },
+   "clientTs": 0,
+   "via": "scan"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "at": 0,
+   "outcome": "identified"
   }
  },
  {

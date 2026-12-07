@@ -1,0 +1,112 @@
+/* Card surfaces shared by Split and Desk: one radius, inside the safe inset. */
+.cstage .mq-pane {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: calc(var(--mq-meta) * 1.6);
+}
+.cstage .mq-poster svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cstage .pa-bg {
+  fill: color-mix(in srgb, var(--org) 14%, var(--pk-surface-raised));
+}
+.cstage .pa-sun {
+  fill: color-mix(in srgb, var(--org) 55%, white);
+}
+.cstage .pa-hill {
+  fill: color-mix(in srgb, var(--org) 45%, var(--pk-surface-raised));
+}
+.cstage .pa-near {
+  fill: var(--org);
+}
+.cstage .pa-bar {
+  fill: var(--pk-text-strong);
+}
+.cstage .pa-bar2 {
+  fill: color-mix(in srgb, var(--pk-text-strong) 55%, transparent);
+}
+.cstage .mq-rows {
+  --sd-strong: var(--pk-text-strong);
+  --sd-muted: var(--wv-on, var(--ink2));
+  --sd-t3: 600 var(--mq-line) / 1.2 var(--pk-font-sans);
+  --sd-t4: 800 var(--mq-line) / 1.2 var(--pk-font-sans);
+  gap: 0;
+  justify-content: center;
+  padding: var(--s4) var(--s6);
+  font-size: var(--mq-line);
+  background: var(--pk-surface-raised);
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.cstage .mq-rows .sd-field {
+  align-items: center;
+  padding: var(--s3) 0;
+  border-top: 2px solid color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.cstage .mq-rows .sd-field:first-child {
+  border-top: 0;
+}
+.cstage .mq-rows .sd-field-label {
+  max-width: none;
+}
+.cstage .mq-rows .sd-field-label,
+.cstage .mq-rows .sd-field-value {
+  font: inherit;
+}
+.cstage .mq-rows .sd-field-label {
+  font-weight: 500;
+  color: var(--sd-muted);
+}
+.cstage .mq-rows .sd-field-value {
+  color: var(--sd-strong);
+  font-weight: 800;
+}
+/* Slots the Accepted here module (MQ7) and the reader cue (MQ5) fill; Split and Desk place them in the flow. */
+.cstage .layer:is([data-preset="split"], [data-preset="desk"]) .mq-slot-modules,
+.cstage .layer:is([data-preset="split"], [data-preset="desk"]) .mq-slot-cue {
+  position: relative;
+  inset: auto;
+  translate: none;
+  min-width: 0;
+  pointer-events: auto;
+}
+.cstage .layer:is([data-preset="split"], [data-preset="desk"]) .mq-slot-modules[data-empty],
+.cstage .layer:is([data-preset="split"], [data-preset="desk"]) .mq-slot-cue[data-empty] {
+  min-height: 0;
+}
+.cstage .mq-bfoot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s4);
+  align-self: stretch;
+}
+.cstage .layer:is([data-preset="split"], [data-preset="desk"]) .mq-bfoot > .mq-slot-cue {
+  justify-content: flex-start;
+  flex: 1;
+}
+/* The amount label reads on dark: the accent lightened toward the text colour. */
+@media (prefers-color-scheme: dark) {
+  .cstage [data-preset] .cstage-draft-label {
+    color: color-mix(in srgb, var(--org) 55%, white);
+  }
+}
+/* Idle in Split and Desk stacks in the words column: headline on top, cue and Buddy at the foot.
+   The free-standing landscape idle (Buddy beside the words) does not apply here. */
+.cstage .layer:is([data-preset="split"], [data-preset="desk"])[data-slot="idle"] .bdy.idle {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: var(--s6);
+  text-align: left;
+}
+.cstage .layer:is([data-preset="split"], [data-preset="desk"])[data-slot="idle"] .bdy.idle .tx {
+  flex: none;
+  align-items: flex-start;
+}
+.cstage .layer:is([data-preset="split"], [data-preset="desk"])[data-slot="idle"] .bdy.idle .hl {
+  text-wrap: balance;
+}

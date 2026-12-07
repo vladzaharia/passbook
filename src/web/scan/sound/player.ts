@@ -2,6 +2,7 @@ import type { Tone } from '../machine/types.ts';
 import { createUnlock } from './audio-unlock.ts';
 import { CHIME } from './chime.ts';
 import { GARNISH, type Garnish, type Note, TONES } from './tones.ts';
+import { volume } from './volume.ts';
 
 const KEY = 'passbook-scan-sound';
 
@@ -22,6 +23,7 @@ export function createPlayer() {
   const note = ([wave, from, to, at, len, peak]: Note, when: number) => {
     const a = audio.get();
     if (!a) return;
+    a.master.gain.value = volume();
     const t = when + at / 1000;
     const end = t + len / 1000;
     const o = a.ctx.createOscillator();

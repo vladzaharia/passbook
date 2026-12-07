@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 export const RING_TARGET: Record<string, string> = {
   start_scanning: '[data-testid="scan-start"]',
   undo: '.scan-strip-undo',
-  look_up: '[data-testid="dock-lookup"]',
+  look_up: '[data-testid="bar-type"]',
   done: '[data-testid="dock-primary"]',
   let_in: '[data-testid="dock-let-in"], [data-testid="op-let-in"]',
   check_in: '[data-testid="dock-primary"], [data-testid="scan-action-check-in"]',
@@ -38,7 +38,7 @@ export const RINGLESS: readonly string[] = [
 
 const WATCH = '.scan-shell';
 const CONTROLS =
-  '.scan-dock, .scan-dock-strip, [data-testid="scan-start"], .op-tabs, .op-list, .op-actions, .op-notes, .op-accepted, .op-accepted-stack';
+  '.scan-input-bar, .scan-sheet-actions, .scan-dock-strip, [data-testid="scan-start"], .op-tabs, .op-list, .op-actions, .op-notes, .op-accepted, .op-accepted-stack';
 const touchesControls = (r: MutationRecord): boolean =>
   [r.target, ...r.addedNodes, ...r.removedNodes].some(
     (n) =>
