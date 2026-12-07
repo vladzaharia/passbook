@@ -200,6 +200,8 @@ export const RetireTagsSchema = z.union([
 export const RetiredTagsSchema = z.object({
   retired: z.number().int().nonnegative(),
   remaining: z.number().int().nonnegative(),
+  /** `tagIds` only: how many of the ids are not tags of this org and mode. They are left alone. */
+  notFound: z.number().int().positive().optional(),
 });
 
 export const UpdateTagSchema = z.strictObject({
