@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { Buddy } from '../../../ui/art/index.ts';
+import { sleep } from '../../buddy/sleep.tsx';
 import { CustomerBuddy, type CustomerBuddyStatus } from '../../live/customer-buddy.tsx';
 import { ScanOrgLogo } from '../../platform/scan-branding.tsx';
 import { SheetButton } from '../../staff-sheet/sheet-frame.tsx';
@@ -33,12 +35,17 @@ export function KioskBuddy({
   status,
   replay = 0,
 }: {
-  status: CustomerBuddyStatus;
+  /** `sleep` is the Back soon pose. */
+  status: CustomerBuddyStatus | 'sleep';
   replay?: number;
 }) {
   return (
     <div aria-hidden="true" className="kview-buddy">
-      <CustomerBuddy className="cstage-buddy-art" status={status} replay={replay} />
+      {status === 'sleep' ? (
+        <Buddy {...sleep} className="cstage-buddy-art" size="xl-scan" />
+      ) : (
+        <CustomerBuddy className="cstage-buddy-art" status={status} replay={replay} />
+      )}
     </div>
   );
 }

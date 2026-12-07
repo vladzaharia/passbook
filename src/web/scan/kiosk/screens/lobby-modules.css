@@ -60,43 +60,6 @@
     margin-block: 0.2em 0.9em;
     --th: 52px;
   }
-  .kstage-modules .sm-acc {
-    gap: 6px;
-  }
-  .kstage-modules .sm-title {
-    font-size: 0.7rem;
-    font-weight: 650;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--pk-text-muted, var(--pk-text-strong));
-    opacity: 0.8;
-  }
-  .kstage-modules .sm-tiles {
-    gap: 0 1.6em;
-    grid-template-columns: repeat(var(--t), auto);
-  }
-  .kstage-modules .sm-tile {
-    height: auto;
-    padding: 0;
-    gap: 4px;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    cursor: default;
-  }
-  .kstage-modules .sm-tile svg {
-    height: 30px;
-  }
-  .kstage-modules .sm-names {
-    font-size: 0.75rem;
-    font-weight: 500;
-    opacity: 0.8;
-  }
-  .kstage-modules .sm-tile b {
-    font-size: 0.72rem;
-    font-weight: 600;
-    opacity: 0.85;
-  }
 }
 @media (max-aspect-ratio: 1 / 1) and (max-height: 899px) {
   .kstage-modules .sm-names {
