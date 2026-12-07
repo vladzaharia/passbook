@@ -1,4 +1,5 @@
 import { all, batch, first, run, type SqlValue, stmt } from '../../../platform/db.ts';
+import type { Fragment } from '../../../platform/repo-api-key-sql.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { auditStmt } from '../../audit/repo.ts';
 import type { AuditEntry } from '../../audit/types.ts';
@@ -77,13 +78,21 @@ export async function revokePlatformOfKey(db: D1Database, keyId: string, now: nu
   );
 }
 
-/** Invitations to `email` other than `id` that can still be used: open, inside the claim window, still standing. */
-function openFor(email: string, id: string, now: number) {
-  const stands = platformInviteStands('o', now);
+/** An invitation that can still be used: open, inside the claim window, still standing. One definition for `openFor` and access requests. */
+export function platformOpenSql(alias: string, now: number): Fragment {
+  const stands = platformInviteStands(alias, now);
   return {
-    sql: `SELECT o.id FROM platform_invitations o WHERE o.email = ? AND o.id != ? AND o.revoked_at IS NULL
-      AND o.accepted_at IS NULL AND o.claim_until > ? AND ${stands.sql}`,
-    params: [email, id, now, ...stands.params],
+    sql: `${alias}.revoked_at IS NULL AND ${alias}.accepted_at IS NULL AND ${alias}.claim_until > ? AND ${stands.sql}`,
+    params: [now, ...stands.params],
+  };
+}
+
+/** Invitations to `email` other than `id` that can still be used. */
+function openFor(email: string, id: string, now: number) {
+  const open = platformOpenSql('o', now);
+  return {
+    sql: `SELECT o.id FROM platform_invitations o WHERE o.email = ? AND o.id != ? AND ${open.sql}`,
+    params: [email, id, ...open.params],
   };
 }
 

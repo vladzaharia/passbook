@@ -1,3 +1,4 @@
+import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeEnv } from '../../../../test/helpers/env.ts';
 import { fakeAuth } from '../../../../test/helpers/fake-auth.ts';
@@ -22,6 +23,7 @@ const VALID = {
   email: 'Maya@Studio.example',
   org: 'Studio <b>Lin</b>',
   purpose: 'Memberships',
+  size: 'under-500',
   message: 'Line one\r\nLine <script>two</script>',
 };
 
@@ -72,9 +74,13 @@ const form = (over: Record<string, string> = {}) => ({
   email: VALID.email,
   org: VALID.org,
   purpose: VALID.purpose,
+  size: VALID.size,
   message: VALID.message,
   ...over,
 });
+
+const storedCount = async (env: AppEnv) =>
+  (await env.DB.prepare('SELECT COUNT(*) AS n FROM access_requests').first<{ n: number }>())?.n;
 
 /** Every line the Worker wrote to its logs while `act` ran. */
 async function logged(act: () => Promise<unknown>): Promise<string> {
@@ -89,7 +95,8 @@ async function logged(act: () => Promise<unknown>): Promise<string> {
   return lines.join('\n');
 }
 
-beforeEach(() => {
+beforeEach(async () => {
+  await env.DB.prepare('DELETE FROM access_requests').run();
   vi.stubGlobal('fetch', async () => siteverifyPass(TURNSTILE_ACCESS_ACTION));
 });
 afterEach(() => {
@@ -230,29 +237,47 @@ describe('POST /access', () => {
     expect(res.status).toBe(415);
   });
 
-  it('a missing EMAIL binding answers 503, never success', async () => {
-    const { post } = await setup({ EMAIL: undefined as never });
-    const res = await post(VALID, { json: true });
-    expect(res.status).toBe(503);
-    expect(((await res.json()) as { code: string }).code).toBe('ACCESS_MAIL_UNAVAILABLE');
-    expect((await post(form(), { headers: { accept: 'text/html' } })).status).toBe(503);
+  it('a missing EMAIL binding still stores and answers success', async () => {
+    const { post, env } = await setup({ EMAIL: undefined as never });
+    expect((await post(VALID, { json: true })).status).toBe(204);
+    expect((await post(form(), { headers: { accept: 'text/html' } })).status).toBe(303);
+    expect(await storedCount(env)).toBe(1);
   });
 
-  it.each(['', 'nope'])('an invalid recipient %j answers 503', async (to) => {
-    const { sent, post } = await setup({ ACCESS_REQUEST_EMAIL: to });
-    expect((await post(VALID, { json: true })).status).toBe(503);
+  it.each(['', 'nope'])('an invalid recipient %j stores and sends nothing', async (to) => {
+    const { sent, post, env } = await setup({ ACCESS_REQUEST_EMAIL: to });
+    expect((await post(VALID, { json: true })).status).toBe(204);
     expect(sent).toHaveLength(0);
+    expect(await storedCount(env)).toBe(1);
   });
 
-  it('a failed send answers 503', async () => {
-    const { post } = await setup({
+  it('a failed send still answers success with the request stored', async () => {
+    const { post, env } = await setup({
       EMAIL: {
         send: async () => {
           throw new Error('provider echoed Maya Lin');
         },
       } as unknown as AppEnv['EMAIL'],
     });
-    expect((await post(VALID, { json: true })).status).toBe(503);
+    expect((await post(VALID, { json: true })).status).toBe(204);
+    expect(await storedCount(env)).toBe(1);
+  });
+
+  it('a store failure answers 503 ACCESS_STORE_UNAVAILABLE and mails nothing', async () => {
+    const { sent, post } = await setup({ DB: undefined as never });
+    const res = await post(VALID, { json: true });
+    expect(res.status).toBe(503);
+    expect(((await res.json()) as { code: string }).code).toBe('ACCESS_STORE_UNAVAILABLE');
+    expect(sent).toHaveLength(0);
+  });
+
+  it('a resubmit mails again, marked as a repeat, and stores one row', async () => {
+    const { sent, post, env } = await setup();
+    await post(VALID, { json: true });
+    await post({ ...VALID, message: 'changed' }, { json: true });
+    expect(await storedCount(env)).toBe(1);
+    expect(sent).toHaveLength(2);
+    expect(sent[1]?.text).toMatch(/again|repeat/i);
   });
 
   it('logs codes and purposes, never a submitted value', async () => {
@@ -277,15 +302,11 @@ describe('POST /access', () => {
     }
   });
 
-  it('logs a sent request by purpose only', async () => {
+  it('logs a stored request by id only', async () => {
     const { post } = await setup();
     const out = await logged(async () => post(VALID, { json: true }));
-    const line = out.split('\n').find((l) => l.includes('marketing.access_sent')) ?? '';
-    expect(JSON.parse(line)).toMatchObject({
-      code: 'ACCESS_SENT',
-      purpose: 'Memberships',
-      hasMessage: true,
-    });
+    const line = out.split('\n').find((l) => l.includes('marketing.access_stored')) ?? '';
+    expect(JSON.parse(line)).toMatchObject({ code: 'ACCESS_STORED', resubmit: false });
     expect(out).not.toMatch(/Maya|studio|Line one/i);
   });
 
@@ -391,8 +412,8 @@ describe('POST /access', () => {
     expect(sent).toHaveLength(0);
   });
 
-  it('a form post that could not send says so and links back to /access', async () => {
-    const { post } = await setup({ ACCESS_REQUEST_EMAIL: '' });
+  it('a form post that could not be stored says so and links back to /access', async () => {
+    const { post } = await setup({ DB: undefined as never });
     const res = await post(form(), { headers: { accept: 'text/html' } });
     expect(res.status).toBe(503);
     const html = await res.text();
