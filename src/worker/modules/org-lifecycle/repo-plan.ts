@@ -60,6 +60,8 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   // Before the keys and the org invitations they point at. A claim points at both kinds of invitation, and a
   // rule ends with its org.
   inOrg('idp_group_rules'),
+  // A purged org is no longer an incident's target. The org row stays as a stub, so no cascade does this.
+  inOrg('status_incident_orgs'),
   {
     table: 'idp_invite_claims',
     where:

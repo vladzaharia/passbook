@@ -14,6 +14,13 @@ export interface DestructiveAllowance {
 
 export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
   {
+    file: '0574_status_incident_updates.sql',
+    kind: 'table-rebuild',
+    table: 'status_incidents',
+    reason:
+      'Rebuild keeps rows via status_incidents_v2 and status_incident_seed: adds the update timeline and withdrawn_at.',
+  },
+  {
     file: '0450_usage_event_emails.sql',
     kind: 'upsert-select',
     table: 'usage_daily',

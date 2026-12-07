@@ -1108,6 +1108,11 @@ __all__ = [
     "OrgsEntitlementsRetrieveResponse",
     "OrgsEntitlementsRetrieveResponseItemsItem",
     "OrgsEntitlementsRetrieveResult",
+    "OrgsNoticesCloseParams",
+    "OrgsNoticesListResponse",
+    "OrgsNoticesListResponseItemsItem",
+    "OrgsNoticesListResponseItemsItemUpdatesItem",
+    "OrgsNoticesListResult",
     "OrgsPlanRetrieveResponse",
     "OrgsPlanRetrieveResponseFeaturesItem",
     "OrgsPlanRetrieveResponseLimitsItem",
@@ -2441,9 +2446,19 @@ __all__ = [
     "PlatformSettingsUpdateResponseReleased",
     "PlatformSettingsUpdateResponseWarningsItem",
     "PlatformSettingsUpdateResult",
+    "PlatformStatusAddIncidentUpdateBody",
+    "PlatformStatusAddIncidentUpdateParams",
+    "PlatformStatusAddIncidentUpdateResponse",
+    "PlatformStatusAddIncidentUpdateResponseOrgsItem",
+    "PlatformStatusAddIncidentUpdateResponseUpdatesItem",
+    "PlatformStatusAddIncidentUpdateResult",
     "PlatformStatusListIncidentsItem",
+    "PlatformStatusListIncidentsItemOrgsItem",
+    "PlatformStatusListIncidentsItemUpdatesItem",
     "PlatformStatusListIncidentsResponse",
     "PlatformStatusListIncidentsResponseItemsItem",
+    "PlatformStatusListIncidentsResponseItemsItemOrgsItem",
+    "PlatformStatusListIncidentsResponseItemsItemUpdatesItem",
     "PlatformStatusListIncidentsResult",
     "PlatformStatusListWorkflowRunsItem",
     "PlatformStatusListWorkflowRunsResponse",
@@ -2451,14 +2466,42 @@ __all__ = [
     "PlatformStatusListWorkflowRunsResult",
     "PlatformStatusOpenIncidentBody",
     "PlatformStatusOpenIncidentParams",
+    "PlatformStatusOpenIncidentParamsAudience1",
+    "PlatformStatusOpenIncidentParamsAudience2",
     "PlatformStatusOpenIncidentResponse",
+    "PlatformStatusOpenIncidentResponseOrgsItem",
+    "PlatformStatusOpenIncidentResponseUpdatesItem",
     "PlatformStatusOpenIncidentResult",
+    "PlatformStatusResolveIncidentBody",
+    "PlatformStatusResolveIncidentParams",
     "PlatformStatusResolveIncidentResponse",
+    "PlatformStatusResolveIncidentResponseOrgsItem",
+    "PlatformStatusResolveIncidentResponseUpdatesItem",
     "PlatformStatusResolveIncidentResult",
+    "PlatformStatusRetrieveIncidentResponse",
+    "PlatformStatusRetrieveIncidentResponseOrgsItem",
+    "PlatformStatusRetrieveIncidentResponseUpdatesItem",
+    "PlatformStatusRetrieveIncidentResult",
     "PlatformStatusRetrieveResponse",
     "PlatformStatusRetrieveResponseBuild",
     "PlatformStatusRetrieveResponseComponentsItem",
     "PlatformStatusRetrieveResult",
+    "PlatformStatusUpdateIncidentBody",
+    "PlatformStatusUpdateIncidentParams",
+    "PlatformStatusUpdateIncidentResponse",
+    "PlatformStatusUpdateIncidentResponseOrgsItem",
+    "PlatformStatusUpdateIncidentResponseUpdatesItem",
+    "PlatformStatusUpdateIncidentResult",
+    "PlatformStatusUpdateIncidentUpdateBody",
+    "PlatformStatusUpdateIncidentUpdateParams",
+    "PlatformStatusUpdateIncidentUpdateResponse",
+    "PlatformStatusUpdateIncidentUpdateResponseOrgsItem",
+    "PlatformStatusUpdateIncidentUpdateResponseUpdatesItem",
+    "PlatformStatusUpdateIncidentUpdateResult",
+    "PlatformStatusWithdrawIncidentResponse",
+    "PlatformStatusWithdrawIncidentResponseOrgsItem",
+    "PlatformStatusWithdrawIncidentResponseUpdatesItem",
+    "PlatformStatusWithdrawIncidentResult",
     "PlatformTemplatesAssignParams",
     "PlatformTemplatesShareParams",
     "PlatformUsersAccessRetrieveResponse",
@@ -3025,6 +3068,7 @@ __all__ = [
     "ScanSessionLevels",
     "ScanSessionLinkedItem",
     "ScanSessionLinkedItemLastScan",
+    "ScanSessionNoticesItem",
     "ScanSessionOfflineSeal",
     "ScanSessionOrKiosk",
     "ScanSessionOrKiosk2",
@@ -11011,6 +11055,36 @@ class OrgsEntitlementsRetrieveResponseItemsItem(_Model):
     key: _Literal["templates", "templates.uploads", "templates.stylesBlocked", "wallet.google", "wallet.samsung", "email.perDay", "brand.mark", "brand.liveCode", "domains", "audit.retentionDays", "audit.export", "reports.full", "print", "passes.locations", "passes.beacons", "passes.rolling", "join.perDay", "passes.changesPerDay", "passes.live", "passes.test", "passes.issuedPerMonth", "email.perMonth", "passes.issuePaused", "messages.perDay", "messages.scheduled", "messages.rules", "scanning.devices", "scanning.staff", "scanning.zones", "scanning.desk", "scanning.selfCheckIn", "scanning.kioskWalkIn", "scanning.rules", "scanning.approvals", "scanning.display", "scanning.displayCustom", "scans.retentionDays", "nfc", "nfc.tags", "nfc.lending", "nfc.wallet", "members", "members.developers", "roles.advanced", "members.sync", "api", "api.rateTier", "api.orgRate", "api.keys", "api.ipAllow", "webhooks", "webhooks.endpoints", "identity.own", "identity.managed", "bundles", "connections", "connectors", "ai.credits"] | str
     value: float | str | _List[str] | None
     source: _Literal["preset", "override"] | str
+
+class OrgsNoticesCloseParams(_Model):
+    updateId: str
+
+class OrgsNoticesListResponse(_Model):
+    items: _List[OrgsNoticesListResponseItemsItem]
+
+class OrgsNoticesListResponseItemsItem(_Model):
+    id: str
+    title: str
+    note: str
+    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", None] | str
+    impact: _Literal["notice", "degraded", "outage"] | str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
+    startedAt: int
+    updatedAt: int
+    resolvedAt: int | None
+    titleEditedAt: int | None
+    updates: _List[OrgsNoticesListResponseItemsItemUpdatesItem]
+    audience: _Literal["platform", "org"] | str
+    dismissed: bool
+    dismissible: bool
+
+class OrgsNoticesListResponseItemsItemUpdatesItem(_Model):
+    id: str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
+    impact: _Literal["notice", "degraded", "outage"] | str
+    body: str
+    postedAt: int
+    editedAt: int | None
 
 class OrgsPlanRetrieveResponse(_Model):
     orgId: str
@@ -19068,14 +19142,70 @@ class PlatformSettingsUpdateResponseWarningsItem(_Model):
     code: _Literal["BADGES_ON", "LEVEL_LOWERED_TO_LOW"] | str
     message: str
 
+class PlatformStatusAddIncidentUpdateParams(_Model):
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
+    impact: _Literal["notice", "degraded", "outage"] | str | None = None
+    body: str
+
+class PlatformStatusAddIncidentUpdateResponse(_Model):
+    id: str
+    title: str
+    note: str
+    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", None] | str
+    impact: _Literal["notice", "degraded", "outage"] | str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
+    startedAt: int
+    updatedAt: int
+    resolvedAt: int | None
+    titleEditedAt: int | None
+    updates: _List[PlatformStatusAddIncidentUpdateResponseUpdatesItem]
+    audience: _Literal["all", "orgs"] | str
+    orgs: _List[PlatformStatusAddIncidentUpdateResponseOrgsItem]
+    withdrawnAt: int | None
+
+class PlatformStatusAddIncidentUpdateResponseOrgsItem(_Model):
+    id: str
+    name: str
+
+class PlatformStatusAddIncidentUpdateResponseUpdatesItem(_Model):
+    id: str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
+    impact: _Literal["notice", "degraded", "outage"] | str
+    body: str
+    postedAt: int
+    editedAt: int | None
+    postedBy: str | None
+    postedByLabel: str | None
+
 class PlatformStatusListIncidentsItem(_Model):
     id: str
     title: str
     note: str
-    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", None] | str
+    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", None] | str
     impact: _Literal["notice", "degraded", "outage"] | str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
     startedAt: int
+    updatedAt: int
     resolvedAt: int | None
+    titleEditedAt: int | None
+    updates: _List[PlatformStatusListIncidentsItemUpdatesItem]
+    audience: _Literal["all", "orgs"] | str
+    orgs: _List[PlatformStatusListIncidentsItemOrgsItem]
+    withdrawnAt: int | None
+
+class PlatformStatusListIncidentsItemOrgsItem(_Model):
+    id: str
+    name: str
+
+class PlatformStatusListIncidentsItemUpdatesItem(_Model):
+    id: str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
+    impact: _Literal["notice", "degraded", "outage"] | str
+    body: str
+    postedAt: int
+    editedAt: int | None
+    postedBy: str | None
+    postedByLabel: str | None
 
 class PlatformStatusListIncidentsResponse(_Model):
     items: _List[PlatformStatusListIncidentsResponseItemsItem]
@@ -19085,10 +19215,31 @@ class PlatformStatusListIncidentsResponseItemsItem(_Model):
     id: str
     title: str
     note: str
-    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", None] | str
+    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", None] | str
     impact: _Literal["notice", "degraded", "outage"] | str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
     startedAt: int
+    updatedAt: int
     resolvedAt: int | None
+    titleEditedAt: int | None
+    updates: _List[PlatformStatusListIncidentsResponseItemsItemUpdatesItem]
+    audience: _Literal["all", "orgs"] | str
+    orgs: _List[PlatformStatusListIncidentsResponseItemsItemOrgsItem]
+    withdrawnAt: int | None
+
+class PlatformStatusListIncidentsResponseItemsItemOrgsItem(_Model):
+    id: str
+    name: str
+
+class PlatformStatusListIncidentsResponseItemsItemUpdatesItem(_Model):
+    id: str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
+    impact: _Literal["notice", "degraded", "outage"] | str
+    body: str
+    postedAt: int
+    editedAt: int | None
+    postedBy: str | None
+    postedByLabel: str | None
 
 class PlatformStatusListWorkflowRunsItem(_Model):
     instanceId: str
@@ -19117,26 +19268,110 @@ class PlatformStatusListWorkflowRunsResponseItemsItem(_Model):
 class PlatformStatusOpenIncidentParams(_Model):
     title: str
     note: str
-    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", None] | str = None
+    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", None] | str = None
     impact: _Literal["notice", "degraded", "outage"] | str
+    status: _Literal["investigating", "identified", "monitoring"] | str | None = None
+    audience: PlatformStatusOpenIncidentParamsAudience1 | PlatformStatusOpenIncidentParamsAudience2 | None = None
+
+class PlatformStatusOpenIncidentParamsAudience1(_Model):
+    kind: _Literal["all"] | str
+
+class PlatformStatusOpenIncidentParamsAudience2(_Model):
+    kind: _Literal["orgs"] | str
+    orgIds: _List[str]
 
 class PlatformStatusOpenIncidentResponse(_Model):
     id: str
     title: str
     note: str
-    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", None] | str
+    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", None] | str
     impact: _Literal["notice", "degraded", "outage"] | str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
     startedAt: int
+    updatedAt: int
     resolvedAt: int | None
+    titleEditedAt: int | None
+    updates: _List[PlatformStatusOpenIncidentResponseUpdatesItem]
+    audience: _Literal["all", "orgs"] | str
+    orgs: _List[PlatformStatusOpenIncidentResponseOrgsItem]
+    withdrawnAt: int | None
+
+class PlatformStatusOpenIncidentResponseOrgsItem(_Model):
+    id: str
+    name: str
+
+class PlatformStatusOpenIncidentResponseUpdatesItem(_Model):
+    id: str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
+    impact: _Literal["notice", "degraded", "outage"] | str
+    body: str
+    postedAt: int
+    editedAt: int | None
+    postedBy: str | None
+    postedByLabel: str | None
+
+class PlatformStatusResolveIncidentParams(_Model):
+    body: str | None = None
 
 class PlatformStatusResolveIncidentResponse(_Model):
     id: str
     title: str
     note: str
-    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", None] | str
+    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", None] | str
     impact: _Literal["notice", "degraded", "outage"] | str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
     startedAt: int
+    updatedAt: int
     resolvedAt: int | None
+    titleEditedAt: int | None
+    updates: _List[PlatformStatusResolveIncidentResponseUpdatesItem]
+    audience: _Literal["all", "orgs"] | str
+    orgs: _List[PlatformStatusResolveIncidentResponseOrgsItem]
+    withdrawnAt: int | None
+
+class PlatformStatusResolveIncidentResponseOrgsItem(_Model):
+    id: str
+    name: str
+
+class PlatformStatusResolveIncidentResponseUpdatesItem(_Model):
+    id: str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
+    impact: _Literal["notice", "degraded", "outage"] | str
+    body: str
+    postedAt: int
+    editedAt: int | None
+    postedBy: str | None
+    postedByLabel: str | None
+
+class PlatformStatusRetrieveIncidentResponse(_Model):
+    id: str
+    title: str
+    note: str
+    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", None] | str
+    impact: _Literal["notice", "degraded", "outage"] | str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
+    startedAt: int
+    updatedAt: int
+    resolvedAt: int | None
+    titleEditedAt: int | None
+    updates: _List[PlatformStatusRetrieveIncidentResponseUpdatesItem]
+    audience: _Literal["all", "orgs"] | str
+    orgs: _List[PlatformStatusRetrieveIncidentResponseOrgsItem]
+    withdrawnAt: int | None
+
+class PlatformStatusRetrieveIncidentResponseOrgsItem(_Model):
+    id: str
+    name: str
+
+class PlatformStatusRetrieveIncidentResponseUpdatesItem(_Model):
+    id: str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
+    impact: _Literal["notice", "degraded", "outage"] | str
+    body: str
+    postedAt: int
+    editedAt: int | None
+    postedBy: str | None
+    postedByLabel: str | None
 
 class PlatformStatusRetrieveResponse(_Model):
     overall: _Literal["failing", "degraded", "not_configured", "configured", "not_in_use", "verified"] | str
@@ -19156,6 +19391,103 @@ class PlatformStatusRetrieveResponseComponentsItem(_Model):
     detail: str | None
     checkedAt: int
     data: _Dict[str, str | float | bool | None] | None = None
+
+class PlatformStatusUpdateIncidentParams(_Model):
+    title: str | None = None
+    orgIds: _List[str] | None = None
+
+class PlatformStatusUpdateIncidentResponse(_Model):
+    id: str
+    title: str
+    note: str
+    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", None] | str
+    impact: _Literal["notice", "degraded", "outage"] | str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
+    startedAt: int
+    updatedAt: int
+    resolvedAt: int | None
+    titleEditedAt: int | None
+    updates: _List[PlatformStatusUpdateIncidentResponseUpdatesItem]
+    audience: _Literal["all", "orgs"] | str
+    orgs: _List[PlatformStatusUpdateIncidentResponseOrgsItem]
+    withdrawnAt: int | None
+
+class PlatformStatusUpdateIncidentResponseOrgsItem(_Model):
+    id: str
+    name: str
+
+class PlatformStatusUpdateIncidentResponseUpdatesItem(_Model):
+    id: str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
+    impact: _Literal["notice", "degraded", "outage"] | str
+    body: str
+    postedAt: int
+    editedAt: int | None
+    postedBy: str | None
+    postedByLabel: str | None
+
+class PlatformStatusUpdateIncidentUpdateParams(_Model):
+    body: str
+
+class PlatformStatusUpdateIncidentUpdateResponse(_Model):
+    id: str
+    title: str
+    note: str
+    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", None] | str
+    impact: _Literal["notice", "degraded", "outage"] | str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
+    startedAt: int
+    updatedAt: int
+    resolvedAt: int | None
+    titleEditedAt: int | None
+    updates: _List[PlatformStatusUpdateIncidentUpdateResponseUpdatesItem]
+    audience: _Literal["all", "orgs"] | str
+    orgs: _List[PlatformStatusUpdateIncidentUpdateResponseOrgsItem]
+    withdrawnAt: int | None
+
+class PlatformStatusUpdateIncidentUpdateResponseOrgsItem(_Model):
+    id: str
+    name: str
+
+class PlatformStatusUpdateIncidentUpdateResponseUpdatesItem(_Model):
+    id: str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
+    impact: _Literal["notice", "degraded", "outage"] | str
+    body: str
+    postedAt: int
+    editedAt: int | None
+    postedBy: str | None
+    postedByLabel: str | None
+
+class PlatformStatusWithdrawIncidentResponse(_Model):
+    id: str
+    title: str
+    note: str
+    component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", None] | str
+    impact: _Literal["notice", "degraded", "outage"] | str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
+    startedAt: int
+    updatedAt: int
+    resolvedAt: int | None
+    titleEditedAt: int | None
+    updates: _List[PlatformStatusWithdrawIncidentResponseUpdatesItem]
+    audience: _Literal["all", "orgs"] | str
+    orgs: _List[PlatformStatusWithdrawIncidentResponseOrgsItem]
+    withdrawnAt: int | None
+
+class PlatformStatusWithdrawIncidentResponseOrgsItem(_Model):
+    id: str
+    name: str
+
+class PlatformStatusWithdrawIncidentResponseUpdatesItem(_Model):
+    id: str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
+    impact: _Literal["notice", "degraded", "outage"] | str
+    body: str
+    postedAt: int
+    editedAt: int | None
+    postedBy: str | None
+    postedByLabel: str | None
 
 class PlatformTemplatesAssignParams(_Model):
     orgId: str | None
@@ -23042,6 +23374,7 @@ class ScanSession(_Model):
     screenInfo: _Dict[str, _Any] | None = None
     linked: _List[ScanSessionLinkedItem] | None = None
     help: ScanSessionHelp | None = None
+    notices: _List[ScanSessionNoticesItem] | None = None
 
 class ScanSessionHelp(_Model):
     available: bool
@@ -23069,6 +23402,14 @@ class ScanSessionLinkedItemLastScan(_Model):
     verdict: _Literal["ok", "out", "heads_up", "refused", "undone"] | str
     reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "code_not_accepted", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
     at: int
+
+class ScanSessionNoticesItem(_Model):
+    id: str
+    title: str
+    body: str
+    status: _Literal["investigating", "identified", "monitoring", "resolved"] | str
+    impact: _Literal["notice", "degraded", "outage"] | str
+    updatedAt: int
 
 class ScanSessionOfflineSeal(_Model):
     kid: str
@@ -30321,6 +30662,8 @@ OperationsRetryResult = OperationsRetryResponse
 
 OrgsEntitlementsRetrieveResult = OrgsEntitlementsRetrieveResponse
 
+OrgsNoticesListResult = OrgsNoticesListResponse
+
 OrgsPlanRetrieveResult = OrgsPlanRetrieveResponse
 
 OrgsRetrievePassSetupResult = PassSetup
@@ -30745,6 +31088,10 @@ PlatformSettingsUpdateBody = PlatformSettingsUpdateParams
 
 PlatformSettingsUpdateResult = PlatformSettingsUpdateResponse
 
+PlatformStatusAddIncidentUpdateBody = PlatformStatusAddIncidentUpdateParams
+
+PlatformStatusAddIncidentUpdateResult = PlatformStatusAddIncidentUpdateResponse
+
 PlatformStatusListIncidentsResult = PlatformStatusListIncidentsResponse
 
 PlatformStatusListWorkflowRunsResult = PlatformStatusListWorkflowRunsResponse
@@ -30753,9 +31100,23 @@ PlatformStatusOpenIncidentBody = PlatformStatusOpenIncidentParams
 
 PlatformStatusOpenIncidentResult = PlatformStatusOpenIncidentResponse
 
+PlatformStatusResolveIncidentBody = PlatformStatusResolveIncidentParams
+
 PlatformStatusResolveIncidentResult = PlatformStatusResolveIncidentResponse
 
+PlatformStatusRetrieveIncidentResult = PlatformStatusRetrieveIncidentResponse
+
 PlatformStatusRetrieveResult = PlatformStatusRetrieveResponse
+
+PlatformStatusUpdateIncidentBody = PlatformStatusUpdateIncidentParams
+
+PlatformStatusUpdateIncidentResult = PlatformStatusUpdateIncidentResponse
+
+PlatformStatusUpdateIncidentUpdateBody = PlatformStatusUpdateIncidentUpdateParams
+
+PlatformStatusUpdateIncidentUpdateResult = PlatformStatusUpdateIncidentUpdateResponse
+
+PlatformStatusWithdrawIncidentResult = PlatformStatusWithdrawIncidentResponse
 
 PlatformUsersAccessRetrieveResult = PlatformUsersAccessRetrieveResponse
 

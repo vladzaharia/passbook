@@ -3263,6 +3263,10 @@
     "resource": "platform.status",
     "method": "listIncidents"
   },
+  "status.getStatusIncidentsById": {
+    "resource": "platform.status",
+    "method": "retrieveIncident"
+  },
   "status.getStatusWorkflows": {
     "resource": "platform.status",
     "method": "listWorkflowRuns"
@@ -4312,6 +4316,30 @@
     "method": "reportNotMe",
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "status.patchStatusIncidentsById": {
+    "resource": "platform.status",
+    "method": "updateIncident"
+  },
+  "status.patchStatusIncidentsByIdUpdatesByUpdateId": {
+    "resource": "platform.status",
+    "method": "updateIncidentUpdate"
+  },
+  "status.postStatusIncidentsByIdUpdates": {
+    "resource": "platform.status",
+    "method": "addIncidentUpdate"
+  },
+  "status.postStatusIncidentsByIdWithdraw": {
+    "resource": "platform.status",
+    "method": "withdrawIncident"
+  },
+  "status.getOrgsByIdNotices": {
+    "resource": "orgs.notices",
+    "method": "list"
+  },
+  "status.putOrgsByIdNoticesByNoticeIdDismissal": {
+    "resource": "orgs.notices",
+    "method": "close"
   },
   "scan.getScanMeAccess": {
     "resource": "terminal.staff",

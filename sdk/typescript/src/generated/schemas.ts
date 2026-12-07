@@ -7240,6 +7240,36 @@ export type OrgsEntitlementsRetrieveResponse = {
   usage: Record<string, number>;
 };
 
+export type OrgsNoticesCloseParams = {
+  updateId: string;
+};
+
+export type OrgsNoticesListResponse = {
+  items: Array<{
+    id: string;
+    title: string;
+    note: string;
+    component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
+    impact: "notice" | "degraded" | "outage";
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    startedAt: number;
+    updatedAt: number;
+    resolvedAt: number | null;
+    titleEditedAt: number | null;
+    updates: Array<{
+      id: string;
+      status: "investigating" | "identified" | "monitoring" | "resolved";
+      impact: "notice" | "degraded" | "outage";
+      body: string;
+      postedAt: number;
+      editedAt: number | null;
+    }>;
+    audience: "platform" | "org";
+    dismissed: boolean;
+    dismissible: boolean;
+  }>;
+};
+
 export type OrgsPlanRetrieveResponse = {
   orgId: string;
   preset: string | null;
@@ -15330,15 +15360,69 @@ export type PlatformSettingsUpdateResponse = {
   }>;
 };
 
+export type PlatformStatusAddIncidentUpdateParams = {
+  status: "investigating" | "identified" | "monitoring" | "resolved";
+  impact?: "notice" | "degraded" | "outage";
+  body: string;
+};
+
+export type PlatformStatusAddIncidentUpdateResponse = {
+  id: string;
+  title: string;
+  note: string;
+  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
+  impact: "notice" | "degraded" | "outage";
+  status: "investigating" | "identified" | "monitoring" | "resolved";
+  startedAt: number;
+  updatedAt: number;
+  resolvedAt: number | null;
+  titleEditedAt: number | null;
+  updates: Array<{
+    id: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    body: string;
+    postedAt: number;
+    editedAt: number | null;
+    postedBy: string | null;
+    postedByLabel: string | null;
+  }>;
+  audience: "all" | "orgs";
+  orgs: Array<{
+    id: string;
+    name: string;
+  }>;
+  withdrawnAt: number | null;
+};
+
 export type PlatformStatusListIncidentsResponse = {
   items: Array<{
     id: string;
     title: string;
     note: string;
-    component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | null;
+    component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
     impact: "notice" | "degraded" | "outage";
+    status: "investigating" | "identified" | "monitoring" | "resolved";
     startedAt: number;
+    updatedAt: number;
     resolvedAt: number | null;
+    titleEditedAt: number | null;
+    updates: Array<{
+      id: string;
+      status: "investigating" | "identified" | "monitoring" | "resolved";
+      impact: "notice" | "degraded" | "outage";
+      body: string;
+      postedAt: number;
+      editedAt: number | null;
+      postedBy: string | null;
+      postedByLabel: string | null;
+    }>;
+    audience: "all" | "orgs";
+    orgs: Array<{
+      id: string;
+      name: string;
+    }>;
+    withdrawnAt: number | null;
   }>;
   nextCursor: string | null;
 };
@@ -15360,28 +15444,106 @@ export type PlatformStatusListWorkflowRunsResponse = {
 export type PlatformStatusOpenIncidentParams = {
   title: string;
   note: string;
-  component?: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | null;
+  component?: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
   impact: "notice" | "degraded" | "outage";
+  status?: "investigating" | "identified" | "monitoring";
+  audience?: {
+    kind: "all";
+  } | {
+    kind: "orgs";
+    orgIds: Array<string>;
+  };
 };
 
 export type PlatformStatusOpenIncidentResponse = {
   id: string;
   title: string;
   note: string;
-  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | null;
+  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
   impact: "notice" | "degraded" | "outage";
+  status: "investigating" | "identified" | "monitoring" | "resolved";
   startedAt: number;
+  updatedAt: number;
   resolvedAt: number | null;
+  titleEditedAt: number | null;
+  updates: Array<{
+    id: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    body: string;
+    postedAt: number;
+    editedAt: number | null;
+    postedBy: string | null;
+    postedByLabel: string | null;
+  }>;
+  audience: "all" | "orgs";
+  orgs: Array<{
+    id: string;
+    name: string;
+  }>;
+  withdrawnAt: number | null;
+};
+
+export type PlatformStatusResolveIncidentParams = {
+  body?: string;
 };
 
 export type PlatformStatusResolveIncidentResponse = {
   id: string;
   title: string;
   note: string;
-  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | null;
+  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
   impact: "notice" | "degraded" | "outage";
+  status: "investigating" | "identified" | "monitoring" | "resolved";
   startedAt: number;
+  updatedAt: number;
   resolvedAt: number | null;
+  titleEditedAt: number | null;
+  updates: Array<{
+    id: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    body: string;
+    postedAt: number;
+    editedAt: number | null;
+    postedBy: string | null;
+    postedByLabel: string | null;
+  }>;
+  audience: "all" | "orgs";
+  orgs: Array<{
+    id: string;
+    name: string;
+  }>;
+  withdrawnAt: number | null;
+};
+
+export type PlatformStatusRetrieveIncidentResponse = {
+  id: string;
+  title: string;
+  note: string;
+  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
+  impact: "notice" | "degraded" | "outage";
+  status: "investigating" | "identified" | "monitoring" | "resolved";
+  startedAt: number;
+  updatedAt: number;
+  resolvedAt: number | null;
+  titleEditedAt: number | null;
+  updates: Array<{
+    id: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    body: string;
+    postedAt: number;
+    editedAt: number | null;
+    postedBy: string | null;
+    postedByLabel: string | null;
+  }>;
+  audience: "all" | "orgs";
+  orgs: Array<{
+    id: string;
+    name: string;
+  }>;
+  withdrawnAt: number | null;
 };
 
 export type PlatformStatusRetrieveResponse = {
@@ -15400,6 +15562,102 @@ export type PlatformStatusRetrieveResponse = {
     checkedAt: number;
     data?: Record<string, string | number | boolean | null>;
   }>;
+};
+
+export type PlatformStatusUpdateIncidentParams = {
+  title?: string;
+  orgIds?: Array<string>;
+};
+
+export type PlatformStatusUpdateIncidentResponse = {
+  id: string;
+  title: string;
+  note: string;
+  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
+  impact: "notice" | "degraded" | "outage";
+  status: "investigating" | "identified" | "monitoring" | "resolved";
+  startedAt: number;
+  updatedAt: number;
+  resolvedAt: number | null;
+  titleEditedAt: number | null;
+  updates: Array<{
+    id: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    body: string;
+    postedAt: number;
+    editedAt: number | null;
+    postedBy: string | null;
+    postedByLabel: string | null;
+  }>;
+  audience: "all" | "orgs";
+  orgs: Array<{
+    id: string;
+    name: string;
+  }>;
+  withdrawnAt: number | null;
+};
+
+export type PlatformStatusUpdateIncidentUpdateParams = {
+  body: string;
+};
+
+export type PlatformStatusUpdateIncidentUpdateResponse = {
+  id: string;
+  title: string;
+  note: string;
+  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
+  impact: "notice" | "degraded" | "outage";
+  status: "investigating" | "identified" | "monitoring" | "resolved";
+  startedAt: number;
+  updatedAt: number;
+  resolvedAt: number | null;
+  titleEditedAt: number | null;
+  updates: Array<{
+    id: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    body: string;
+    postedAt: number;
+    editedAt: number | null;
+    postedBy: string | null;
+    postedByLabel: string | null;
+  }>;
+  audience: "all" | "orgs";
+  orgs: Array<{
+    id: string;
+    name: string;
+  }>;
+  withdrawnAt: number | null;
+};
+
+export type PlatformStatusWithdrawIncidentResponse = {
+  id: string;
+  title: string;
+  note: string;
+  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
+  impact: "notice" | "degraded" | "outage";
+  status: "investigating" | "identified" | "monitoring" | "resolved";
+  startedAt: number;
+  updatedAt: number;
+  resolvedAt: number | null;
+  titleEditedAt: number | null;
+  updates: Array<{
+    id: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    body: string;
+    postedAt: number;
+    editedAt: number | null;
+    postedBy: string | null;
+    postedByLabel: string | null;
+  }>;
+  audience: "all" | "orgs";
+  orgs: Array<{
+    id: string;
+    name: string;
+  }>;
+  withdrawnAt: number | null;
 };
 
 export type PlatformTemplatesAssignParams = {
@@ -19828,6 +20086,14 @@ export type ScanSession = {
   help?: {
     available: boolean;
   };
+  notices?: Array<{
+    id: string;
+    title: string;
+    body: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    updatedAt: number;
+  }>;
 };
 
 export type ScanSessionOrKiosk = ScanSession | {

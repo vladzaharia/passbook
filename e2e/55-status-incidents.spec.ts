@@ -1,58 +1,98 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
+import { INCIDENT_PRESETS } from '../src/shared/copy/incident-presets.ts';
+import {
+  INCIDENT_DETAIL,
+  INCIDENT_PAGE,
+  INCIDENT_STATE,
+  INCIDENT_WIZARD,
+} from '../src/shared/copy/incidents.ts';
 import { uid } from './helpers/api.ts';
 
 test.use({ storageState: 'e2e/.auth/admin.json' });
 
 /** The public note row for one title on /developers/status. */
-const publicNote = (page: import('@playwright/test').Page, title: string) =>
-  page.locator('li.incident', { hasText: title });
+const publicNote = (page: Page, title: string) => page.locator('li.incident', { hasText: title });
 
-test('an incident note opens in the console, shows on the public status page, and resolves', async ({
+test('an incident opens from a preset, shows publicly, resolves into History, and is withdrawn', async ({
   page,
   browser,
 }) => {
   // The public page is cached for 30 s, so each public check may wait out one window.
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
   const title = uid('Delayed pushes');
   const note = 'Apple push is slow. Passes still update.';
+  const preset = INCIDENT_PRESETS[0];
+  const update = 'Queue is draining.';
 
-  await page.goto('/admin/status');
-  await expect(page.getByRole('heading', { name: 'Public incident notes' })).toBeVisible();
-  await page.getByRole('button', { name: 'Open note' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Open incident note' });
-  await dialog.getByLabel('Title').fill(title);
-  await dialog.getByLabel('Note').fill(note);
-  const opened = page.waitForResponse(
-    (r) => r.request().method() === 'POST' && r.url().endsWith('/api/v1/status/incidents'),
-  );
-  await dialog.getByRole('button', { name: 'Publish' }).click();
-  expect((await opened).status()).toBe(201);
-  const row = page.locator('li', { hasText: title });
-  await expect(row.getByRole('button', { name: 'Resolve' })).toBeVisible();
+  await page.goto('/admin/platform/status');
+  await page
+    .getByRole('navigation')
+    .getByRole('link', { name: INCIDENT_PAGE.title, exact: true })
+    .click();
+  await expect(page.getByRole('heading', { name: INCIDENT_PAGE.title, level: 1 })).toBeVisible();
+  await page.getByRole('link', { name: INCIDENT_PAGE.newIncident }).first().click();
 
-  // Anyone reads it: a signed-out visitor sees it open, with its note.
+  // Start from a preset, name it, keep the audience at Everyone.
+  await page
+    .getByRole('group', { name: INCIDENT_WIZARD.steps.start.title })
+    .getByText(preset.label, { exact: true })
+    .click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByLabel(INCIDENT_WIZARD.field.title).fill(title);
+  await page.getByLabel(INCIDENT_WIZARD.field.note).fill(note);
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: INCIDENT_WIZARD.open }).click();
+
+  // The detail page: post an update.
+  await expect(page).toHaveURL(/\/admin\/platform\/incidents\/[^/]+$/);
+  await expect(page.getByRole('heading', { name: title })).toBeVisible();
+  const composer = page.getByRole('heading', { name: INCIDENT_DETAIL.post.title });
+  await expect(composer).toBeVisible();
+  await page.getByLabel(INCIDENT_DETAIL.post.text, { exact: false }).fill(update);
+  await page.getByRole('button', { name: INCIDENT_DETAIL.post.title }).click();
+  await expect(page.getByText(INCIDENT_DETAIL.post.posted)).toBeVisible();
+  // The previews repeat the text, so the first match is enough.
+  await expect(page.getByText(update).first()).toBeVisible();
+  const detailUrl = page.url();
+
+  // A signed-out visitor sees it on the public page.
   const visitor = await browser.newContext({ storageState: { cookies: [], origins: [] } });
   const pub = await visitor.newPage();
   await expect(async () => {
     await pub.goto('/developers/status');
-    await expect(publicNote(pub, title).locator('.pill')).toHaveText('Open', { timeout: 2_000 });
+    await expect(publicNote(pub, title)).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 70_000 });
-  await expect(publicNote(pub, title)).toContainText(note);
+  await expect(publicNote(pub, title)).toContainText(update);
 
-  const resolved = page.waitForResponse(
-    (r) => r.request().method() === 'POST' && /\/status\/incidents\/[^/]+\/resolve$/.test(r.url()),
-  );
-  await row.getByRole('button', { name: 'Resolve' }).click();
-  expect((await resolved).status()).toBe(200);
-  await expect(row.getByRole('button', { name: 'Resolve' })).toHaveCount(0);
-  await expect(row).toContainText('resolved');
+  // The Status page points at the open incident.
+  await page.goto('/admin/platform/status');
+  await expect(page.getByRole('link', { name: INCIDENT_PAGE.view })).toBeVisible();
 
-  // The note is no longer open on the public page.
+  // Resolve: it moves from Open to History.
+  await page.goto(detailUrl);
+  await page.getByRole('button', { name: INCIDENT_DETAIL.resolve, exact: true }).click();
+  await page
+    .getByRole('dialog', { name: INCIDENT_DETAIL.resolveDialog.title })
+    .getByRole('button', { name: INCIDENT_DETAIL.resolveDialog.submit })
+    .click();
+  await expect(page.getByText(INCIDENT_DETAIL.resolveDialog.done)).toBeVisible();
+  await page.goto('/admin/platform/incidents');
+  const history = page.getByRole('region', { name: INCIDENT_PAGE.history });
+  const row = history.getByRole('row', { name: new RegExp(title) });
+  await expect(row).toContainText(INCIDENT_STATE.resolved);
+
+  // Withdraw: it is gone from the public page, and History keeps it.
+  await row.getByRole('link', { name: title }).click();
+  await page.getByRole('button', { name: INCIDENT_DETAIL.withdraw.button }).click();
+  await page
+    .getByRole('alertdialog', { name: INCIDENT_DETAIL.withdraw.confirmTitle })
+    .getByRole('button', { name: INCIDENT_DETAIL.withdraw.confirm })
+    .click();
+  await expect(page.getByText(INCIDENT_DETAIL.withdraw.done)).toBeVisible();
   await expect(async () => {
     await pub.goto('/developers/status');
-    await expect(publicNote(pub, title).locator('.pill')).toHaveText('Resolved', {
-      timeout: 2_000,
-    });
+    await expect(publicNote(pub, title)).toHaveCount(0, { timeout: 2_000 });
   }).toPass({ timeout: 70_000 });
   await visitor.close();
 });

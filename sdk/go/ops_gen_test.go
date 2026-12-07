@@ -1693,6 +1693,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"orgs.notices.list", "GET", "/api/v1/orgs/id1/notices", false,
+		"", `{"items":[{"id":"x","title":"x","note":"x","component":"api","impact":"notice","status":"investigating","startedAt":0,"updatedAt":0,"resolvedAt":0,"titleEditedAt":0,"updates":[{"id":"x","status":"investigating","impact":"notice","body":"x","postedAt":0,"editedAt":0}],"audience":"platform","dismissed":false,"dismissible":false}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Orgs.Notices.List(ctx, "id1")
+		},
+	},
+	{
 		"orgs.plan.retrieve", "GET", "/api/v1/orgs/id1/plan", false,
 		"", `{"orgId":"x","preset":"x","label":"x","limits":[{"key":"templates","limit":0,"used":0}],"meters":[{"key":"templates","meter":"passes_issued","limit":0,"used":0,"period":"x","resetsAt":0}],"features":[{"key":"apple","level":"x"}],"footer":"full","rateTier":"t60","subscription":{"planId":"x","interval":"month","catalogVersion":0,"startsOn":"x","priceMinor":0,"meters":{}}}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -3958,14 +3965,14 @@ var generatedOps = []opCase{
 	},
 	{
 		"platform.status.listIncidents", "GET", "/api/v1/status/incidents", false,
-		"", `{"items":[{"id":"x","title":"x","note":"x","component":"api","impact":"notice","startedAt":0,"resolvedAt":0}],"nextCursor":null}`,
+		"", `{"items":[{"id":"x","title":"x","note":"x","component":"api","impact":"notice","status":"investigating","startedAt":0,"updatedAt":0,"resolvedAt":0,"titleEditedAt":0,"updates":[{"id":"x","status":"investigating","impact":"notice","body":"x","postedAt":0,"editedAt":0,"postedBy":"x","postedByLabel":"x"}],"audience":"all","orgs":[{"id":"x","name":"x"}],"withdrawnAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Status.ListIncidents(ctx, nil).All(ctx)
 		},
 	},
 	{
 		"platform.status.openIncident", "POST", "/api/v1/status/incidents", false,
-		`{"title":"x","note":"x","impact":"notice"}`, `{"id":"x","title":"x","note":"x","component":"api","impact":"notice","startedAt":0,"resolvedAt":0}`,
+		`{"title":"x","note":"x","impact":"notice"}`, `{"id":"x","title":"x","note":"x","component":"api","impact":"notice","status":"investigating","startedAt":0,"updatedAt":0,"resolvedAt":0,"titleEditedAt":0,"updates":[{"id":"x","status":"investigating","impact":"notice","body":"x","postedAt":0,"editedAt":0,"postedBy":"x","postedByLabel":"x"}],"audience":"all","orgs":[{"id":"x","name":"x"}],"withdrawnAt":0}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b PlatformStatusOpenIncidentBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -3975,10 +3982,61 @@ var generatedOps = []opCase{
 		},
 	},
 	{
-		"platform.status.resolveIncident", "POST", "/api/v1/status/incidents/id1/resolve", false,
-		"", `{"id":"x","title":"x","note":"x","component":"api","impact":"notice","startedAt":0,"resolvedAt":0}`,
+		"platform.status.retrieveIncident", "GET", "/api/v1/status/incidents/id1", false,
+		"", `{"id":"x","title":"x","note":"x","component":"api","impact":"notice","status":"investigating","startedAt":0,"updatedAt":0,"resolvedAt":0,"titleEditedAt":0,"updates":[{"id":"x","status":"investigating","impact":"notice","body":"x","postedAt":0,"editedAt":0,"postedBy":"x","postedByLabel":"x"}],"audience":"all","orgs":[{"id":"x","name":"x"}],"withdrawnAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Platform.Status.ResolveIncident(ctx, "id1")
+			return c.Platform.Status.RetrieveIncident(ctx, "id1")
+		},
+	},
+	{
+		"platform.status.updateIncident", "PATCH", "/api/v1/status/incidents/id1", false,
+		`{}`, `{"id":"x","title":"x","note":"x","component":"api","impact":"notice","status":"investigating","startedAt":0,"updatedAt":0,"resolvedAt":0,"titleEditedAt":0,"updates":[{"id":"x","status":"investigating","impact":"notice","body":"x","postedAt":0,"editedAt":0,"postedBy":"x","postedByLabel":"x"}],"audience":"all","orgs":[{"id":"x","name":"x"}],"withdrawnAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b PlatformStatusUpdateIncidentBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Platform.Status.UpdateIncident(ctx, "id1", &b)
+		},
+	},
+	{
+		"platform.status.resolveIncident", "POST", "/api/v1/status/incidents/id1/resolve", false,
+		`{}`, `{"id":"x","title":"x","note":"x","component":"api","impact":"notice","status":"investigating","startedAt":0,"updatedAt":0,"resolvedAt":0,"titleEditedAt":0,"updates":[{"id":"x","status":"investigating","impact":"notice","body":"x","postedAt":0,"editedAt":0,"postedBy":"x","postedByLabel":"x"}],"audience":"all","orgs":[{"id":"x","name":"x"}],"withdrawnAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b PlatformStatusResolveIncidentBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Platform.Status.ResolveIncident(ctx, "id1", &b)
+		},
+	},
+	{
+		"platform.status.addIncidentUpdate", "POST", "/api/v1/status/incidents/id1/updates", false,
+		`{"status":"investigating","body":"x"}`, `{"id":"x","title":"x","note":"x","component":"api","impact":"notice","status":"investigating","startedAt":0,"updatedAt":0,"resolvedAt":0,"titleEditedAt":0,"updates":[{"id":"x","status":"investigating","impact":"notice","body":"x","postedAt":0,"editedAt":0,"postedBy":"x","postedByLabel":"x"}],"audience":"all","orgs":[{"id":"x","name":"x"}],"withdrawnAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b PlatformStatusAddIncidentUpdateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Platform.Status.AddIncidentUpdate(ctx, "id1", &b)
+		},
+	},
+	{
+		"platform.status.updateIncidentUpdate", "PATCH", "/api/v1/status/incidents/id1/updates/id2", false,
+		`{"body":"x"}`, `{"id":"x","title":"x","note":"x","component":"api","impact":"notice","status":"investigating","startedAt":0,"updatedAt":0,"resolvedAt":0,"titleEditedAt":0,"updates":[{"id":"x","status":"investigating","impact":"notice","body":"x","postedAt":0,"editedAt":0,"postedBy":"x","postedByLabel":"x"}],"audience":"all","orgs":[{"id":"x","name":"x"}],"withdrawnAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b PlatformStatusUpdateIncidentUpdateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Platform.Status.UpdateIncidentUpdate(ctx, "id1", "id2", &b)
+		},
+	},
+	{
+		"platform.status.withdrawIncident", "POST", "/api/v1/status/incidents/id1/withdraw", false,
+		"", `{"id":"x","title":"x","note":"x","component":"api","impact":"notice","status":"investigating","startedAt":0,"updatedAt":0,"resolvedAt":0,"titleEditedAt":0,"updates":[{"id":"x","status":"investigating","impact":"notice","body":"x","postedAt":0,"editedAt":0,"postedBy":"x","postedByLabel":"x"}],"audience":"all","orgs":[{"id":"x","name":"x"}],"withdrawnAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Status.WithdrawIncident(ctx, "id1")
 		},
 	},
 	{
