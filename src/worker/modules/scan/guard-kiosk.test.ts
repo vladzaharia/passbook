@@ -73,6 +73,7 @@ describe('the kiosk gate: default deny', () => {
       else expect([key, res.status, code]).toEqual([key, 403, 'KIOSK_NOT_ALLOWED']);
     }
     expect(seen).toContain('GET /scan/help');
+    expect(seen).toContain('GET /scan/screen/art/{}');
     expect(seen.length).toBeGreaterThan(30);
   });
 

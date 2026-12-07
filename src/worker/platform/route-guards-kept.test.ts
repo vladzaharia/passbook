@@ -59,6 +59,9 @@ function buildInventory(): Row[] {
 const sample = (path: string) =>
   path.replace(/:[A-Za-z0-9_]+(\{[^}]*\})?/g, 'x').replace(/\*/g, 'x');
 const GUARDED = new Set([401, 403]);
+// A refused caller gets the same 404 as an unknown sha (scan/routes-screen-art.ts).
+const HIDES_REFUSAL = new Set(['GET /api/v1/scan/screen/art/:sha']);
+const guarded = (key: string, st: number) => GUARDED.has(st) || (HIDES_REFUSAL.has(key) && st === 404);
 const REFUSED = new Set([401, 403, 404, 422]);
 // The org in the path: `:orgId`, or `:id` straight after /orgs.
 const inOrg = (path: string, orgId: string) =>
@@ -137,7 +140,7 @@ describe('refuses an anonymous request on every non-public route', () => {
     const open: string[] = [];
     for (const r of byGroup(inventory()).get(group) ?? []) {
       const st = await status(r.method, sample(r.path), r.method === 'GET' ? undefined : {});
-      if (!GUARDED.has(st)) open.push(`${r.key} -> ${st}`);
+      if (!guarded(r.key, st)) open.push(`${r.key} -> ${st}`);
     }
     expect(open).toEqual([]);
   });
@@ -165,7 +168,7 @@ describe('refuses a key with no scopes on every non-public route', () => {
     const rows = (byGroup(inventory()).get(group) ?? []).filter((x) => !KEY_OK.includes(x.key));
     for (const r of rows) {
       const st = await status(r.method, sample(r.path), r.method === 'GET' ? undefined : {}, key);
-      if (!GUARDED.has(st)) open.push(`${r.key} -> ${st}`);
+      if (!guarded(r.key, st)) open.push(`${r.key} -> ${st}`);
     }
     expect(open).toEqual([]);
   });

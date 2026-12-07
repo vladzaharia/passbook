@@ -8249,5 +8249,83 @@
       "ok": true,
       "act": "pause"
     }
+  },
+  "scan.postScanDevicesByIdCustomerDisplayPreview": {
+    "request": {
+      "scope": {
+        "setupId": "0193a1b2-7c00-7000-8000-deae5d9d733b",
+        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
+        "timeZone": "America/Los_Angeles"
+      },
+      "settings": {
+        "preset": "auto",
+        "readerEdge": "auto"
+      },
+      "sample": {
+        "state": "ready",
+        "firstName": "Sam",
+        "templateId": "0193a1b2-7c00-7000-8000-0000000000b1"
+      }
+    },
+    "response": {
+      "view": {
+        "v": 1,
+        "ref": "booking_8841",
+        "at": 1795570500000,
+        "where": "passes",
+        "band": {
+          "headline": "Day pass",
+          "sub": "Ada Example"
+        },
+        "greet": "Hi, Ada",
+        "chips": [
+          {
+            "id": "0193a1b2-7c00-7000-8000-933d2fab2a68",
+            "text": "Day pass",
+            "tone": "neutral",
+            "icon": "user"
+          }
+        ],
+        "panel": {
+          "id": "0193a1b2-7c00-7000-8000-20fa2a66667a",
+          "kind": "membership",
+          "title": "Today",
+          "icon": "user",
+          "tone": "neutral",
+          "rows": [
+            {
+              "type": "heading",
+              "id": "0193a1b2-7c00-7000-8000-c06a558eced0",
+              "text": "Today",
+              "detail": "Since 18:05"
+            }
+          ]
+        },
+        "lines": [
+          {
+            "icon": "user",
+            "text": "Balance after: 7 visits"
+          }
+        ],
+        "milestone": null,
+        "test": false,
+        "figure": "$12.00",
+        "welcome": "Welcome to Northwind",
+        "screen": "ok",
+        "partial": true,
+        "direction": "in",
+        "progress": {
+          "n": 17,
+          "goal": 6
+        },
+        "until": "Good until 1:07 PM",
+        "glyph": "check",
+        "mark": "c933a17b8a8ddea34d90049ed3aadc6391e33186697838262cbf8e41cb83b1c9",
+        "route": "ahead",
+        "lane": "A"
+      },
+      "marks": ["63bbcb2a71a9c0dc516b817c286f871983977d11c43697ea6aaf379cf4bd677d"]
+    }
   }
 }

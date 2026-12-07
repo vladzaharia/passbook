@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-06",
+  "changes": [
+    {
+      "key": "GET /api/v1/scan/screen/art/{sha} new operation",
+      "class": "additive",
+      "operationId": "scan.getScanScreenArtBySha",
+      "op": "GET /api/v1/scan/screen/art/{sha}",
+      "change": "new operation",
+      "note": "An image of the device's own templates by sha256, for a paired screen or kiosk; any miss is one 404."
+    },
+    {
+      "key": "POST /api/v1/scan/devices/{id}/customer-display/preview new operation",
+      "class": "additive",
+      "operationId": "scan.postScanDevicesByIdCustomerDisplayPreview",
+      "op": "POST /api/v1/scan/devices/{id}/customer-display/preview",
+      "change": "new operation",
+      "note": "Renders unsaved customer display settings over a sample state; changes nothing on the device."
+    }
+  ]
+}

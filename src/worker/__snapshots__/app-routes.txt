@@ -2377,6 +2377,7 @@ ALL /api/v1/scan/*
 ALL /api/v1/scan/passes/:passId/photo
 ALL /api/v1/scan/session
 ALL /api/v1/scan/branding/logo
+ALL /api/v1/scan/screen/art/:sha
 ALL /api/v1/scan/device
 ALL /api/v1/scan/device/type
 ALL /api/v1/scan/session/open-now
@@ -2599,6 +2600,14 @@ POST /api/v1/scan/screen/act/pin
 POST /api/v1/scan/screen/act
 POST /api/v1/scan/screen/act
 POST /api/v1/scan/screen/act
+GET /api/v1/scan/screen/art/:sha
+GET /api/v1/scan/screen/art/:sha
+GET /api/v1/scan/screen/art/:sha
+ALL /api/v1/scan/devices/:id/customer-display/preview
+POST /api/v1/scan/devices/:id/customer-display/preview
+POST /api/v1/scan/devices/:id/customer-display/preview
+POST /api/v1/scan/devices/:id/customer-display/preview
+POST /api/v1/scan/devices/:id/customer-display/preview
 ALL /api/v1/scan/approvals/override
 ALL /api/v1/scan/approvals/override/*
 POST /api/v1/scan/approvals/override

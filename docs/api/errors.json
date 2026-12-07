@@ -2274,6 +2274,15 @@
       ]
     },
     {
+      "code": "CUSTOMER_PREVIEW_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "DATA_REQUEST_DUPLICATE",
       "statuses": [
         409

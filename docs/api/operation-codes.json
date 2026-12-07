@@ -9874,6 +9874,10 @@
     "SCAN_STAFF_CHANGED",
     "UNAUTHENTICATED"
   ],
+  "scan get /screen/art/{sha}": [
+    "IMAGE_NOT_FOUND",
+    "SCANNER_UNAUTHENTICATED"
+  ],
   "scan get /session": [
     "IDENTITY_BRAND_MISMATCH",
     "IDENTITY_EXPIRED",
@@ -10221,6 +10225,12 @@
   ],
   "scan post /device/diagnostics": [
     "FORBIDDEN",
+    "SCANNER_UNAUTHENTICATED"
+  ],
+  "scan post /devices/{id}/customer-display/preview": [
+    "CUSTOMER_PREVIEW_INVALID",
+    "FORBIDDEN",
+    "SCANNER_NOT_FOUND",
     "SCANNER_UNAUTHENTICATED"
   ],
   "scan post /devices/{id}/sign-out": [

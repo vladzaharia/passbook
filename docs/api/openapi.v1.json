@@ -258663,6 +258663,7 @@
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
+          "CUSTOMER_PREVIEW_INVALID",
           "DEVICE_KIND_FIXED",
           "DEVICE_REQUIRED",
           "DEVICE_TYPE_CHANGED",
@@ -259142,6 +259143,7 @@
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
+          "CUSTOMER_PREVIEW_INVALID",
           "DEVICE_KIND_FIXED",
           "DEVICE_REQUIRED",
           "DEVICE_TYPE_CHANGED",
@@ -259542,6 +259544,7 @@
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
+          "CUSTOMER_PREVIEW_INVALID",
           "DEVICE_KIND_FIXED",
           "DEVICE_REQUIRED",
           "DEVICE_TYPE_CHANGED",
@@ -260382,6 +260385,7 @@
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
+          "CUSTOMER_PREVIEW_INVALID",
           "DEVICE_KIND_FIXED",
           "DEVICE_REQUIRED",
           "DEVICE_TYPE_CHANGED",
@@ -260789,6 +260793,7 @@
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
+          "CUSTOMER_PREVIEW_INVALID",
           "DEVICE_KIND_FIXED",
           "DEVICE_REQUIRED",
           "DEVICE_TYPE_CHANGED",
@@ -270395,6 +270400,2526 @@
         ]
       }
     },
+    "/api/v1/scan/screen/art/{sha}": {
+      "get": {
+        "summary": "Screen art by sha256",
+        "tags": [
+          "scan"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "required": true,
+            "name": "sha",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1x",
+                "2x",
+                "3x"
+              ]
+            },
+            "required": false,
+            "name": "s",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.getScanScreenArtBySha",
+        "x-sdk": {
+          "resource": "terminal",
+          "method": "downloadScreenArt",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired screen session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "IMAGE_NOT_FOUND",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/scan/devices/{id}/customer-display/preview": {
+      "post": {
+        "summary": "Preview customer display settings",
+        "tags": [
+          "scan"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "scope": {
+                    "type": "object",
+                    "properties": {
+                      "setupId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "orgId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "eventId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "templateIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "maxItems": 100
+                      },
+                      "timeZone": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      }
+                    },
+                    "required": [
+                      "orgId",
+                      "timeZone"
+                    ]
+                  },
+                  "settings": {
+                    "type": "object",
+                    "properties": {
+                      "preset": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "validator",
+                          "split",
+                          "greeting",
+                          "receipt",
+                          "frame",
+                          "line",
+                          "strip",
+                          "desk"
+                        ]
+                      },
+                      "readerEdge": {
+                        "type": "string",
+                        "enum": [
+                          "auto",
+                          "top",
+                          "bottom",
+                          "left",
+                          "right",
+                          "none"
+                        ]
+                      },
+                      "dwell": {
+                        "type": "object",
+                        "properties": {
+                          "okMs": {
+                            "type": "integer",
+                            "minimum": 1000,
+                            "maximum": 15000
+                          },
+                          "seeDeskMs": {
+                            "type": "integer",
+                            "minimum": 2000,
+                            "maximum": 20000
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "modules": {
+                        "type": "array",
+                        "items": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "accepted"
+                                  ]
+                                },
+                                "on": {
+                                  "type": "boolean"
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "auto",
+                                    "start",
+                                    "end"
+                                  ]
+                                },
+                                "show": {
+                                  "type": "string",
+                                  "enum": [
+                                    "art",
+                                    "tiles"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "on",
+                                "position",
+                                "show"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "howto"
+                                  ]
+                                },
+                                "on": {
+                                  "type": "boolean"
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "auto",
+                                    "start",
+                                    "end"
+                                  ]
+                                },
+                                "motion": {
+                                  "type": "string",
+                                  "enum": [
+                                    "full",
+                                    "simple"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "on",
+                                "position",
+                                "motion"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "hours"
+                                  ]
+                                },
+                                "on": {
+                                  "type": "boolean"
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "auto",
+                                    "start",
+                                    "end"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "on",
+                                "position"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "event"
+                                  ]
+                                },
+                                "on": {
+                                  "type": "boolean"
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "auto",
+                                    "start",
+                                    "end"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "on",
+                                "position"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "getPass"
+                                  ]
+                                },
+                                "on": {
+                                  "type": "boolean"
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "auto",
+                                    "start",
+                                    "end"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "on",
+                                "position"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "message"
+                                  ]
+                                },
+                                "on": {
+                                  "type": "boolean"
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "auto",
+                                    "start",
+                                    "end"
+                                  ]
+                                },
+                                "text": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 80
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "on",
+                                "position",
+                                "text"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "wifi"
+                                  ]
+                                },
+                                "on": {
+                                  "type": "boolean"
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "auto",
+                                    "start",
+                                    "end"
+                                  ]
+                                },
+                                "network": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 32
+                                },
+                                "key": {
+                                  "type": "string",
+                                  "maxLength": 63
+                                },
+                                "qr": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "on",
+                                "position",
+                                "network",
+                                "key",
+                                "qr"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "help"
+                                  ]
+                                },
+                                "on": {
+                                  "type": "boolean"
+                                },
+                                "position": {
+                                  "type": "string",
+                                  "enum": [
+                                    "auto",
+                                    "start",
+                                    "end"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "on",
+                                "position"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "maxItems": 8
+                      },
+                      "posters": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{64}$"
+                        },
+                        "maxItems": 5
+                      },
+                      "verdict": {
+                        "type": "object",
+                        "properties": {
+                          "style": {
+                            "type": "string",
+                            "enum": [
+                              "v1",
+                              "v2",
+                              "v3",
+                              "v4",
+                              "v5",
+                              "v6",
+                              "v7",
+                              "v8",
+                              "v9"
+                            ]
+                          },
+                          "layout": {
+                            "type": "string",
+                            "enum": [
+                              "stack",
+                              "arrow-hero",
+                              "arrow-edge",
+                              "inline",
+                              "split",
+                              "text"
+                            ]
+                          },
+                          "arrows": {
+                            "type": "string",
+                            "enum": [
+                              "shaft",
+                              "chevron",
+                              "chevrons",
+                              "turn",
+                              "circle",
+                              "block",
+                              "none"
+                            ]
+                          },
+                          "fill": {
+                            "type": "string",
+                            "enum": [
+                              "wash",
+                              "sheet"
+                            ]
+                          },
+                          "glyphSize": {
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "hero"
+                            ]
+                          },
+                          "caps": {
+                            "type": "boolean"
+                          },
+                          "split": {
+                            "type": "object",
+                            "properties": {
+                              "go": {
+                                "type": "string",
+                                "enum": [
+                                  "left",
+                                  "right",
+                                  "top",
+                                  "bottom"
+                                ]
+                              },
+                              "desk": {
+                                "type": "string",
+                                "enum": [
+                                  "left",
+                                  "right",
+                                  "top",
+                                  "bottom"
+                                ]
+                              },
+                              "words": {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 12
+                                  },
+                                  {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 12
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "go",
+                              "desk",
+                              "words"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "slots": {
+                            "type": "object",
+                            "properties": {
+                              "in": {
+                                "type": "object",
+                                "properties": {
+                                  "word": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 20
+                                  },
+                                  "icon": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "check",
+                                          "check-circle",
+                                          "arrow",
+                                          "door-open",
+                                          "walk",
+                                          "ticket",
+                                          "wave",
+                                          "star",
+                                          "sparkles",
+                                          "gift",
+                                          "none"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "mark": {
+                                            "type": "string",
+                                            "pattern": "^[0-9a-f]{64}$"
+                                          }
+                                        },
+                                        "required": [
+                                          "mark"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  },
+                                  "sub": {
+                                    "oneOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                              "none",
+                                              "until",
+                                              "greet",
+                                              "lane",
+                                              "stayed"
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "kind"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                              "text"
+                                            ]
+                                          },
+                                          "text": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 32
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "text"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "additionalProperties": false
+                              },
+                              "out": {
+                                "type": "object",
+                                "properties": {
+                                  "word": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 20
+                                  },
+                                  "icon": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "check",
+                                          "check-circle",
+                                          "arrow",
+                                          "door-open",
+                                          "walk",
+                                          "ticket",
+                                          "wave",
+                                          "star",
+                                          "sparkles",
+                                          "gift",
+                                          "none"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "mark": {
+                                            "type": "string",
+                                            "pattern": "^[0-9a-f]{64}$"
+                                          }
+                                        },
+                                        "required": [
+                                          "mark"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  },
+                                  "sub": {
+                                    "oneOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                              "none",
+                                              "until",
+                                              "greet",
+                                              "lane",
+                                              "stayed"
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "kind"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                              "text"
+                                            ]
+                                          },
+                                          "text": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 32
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "text"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "additionalProperties": false
+                              },
+                              "value": {
+                                "type": "object",
+                                "properties": {
+                                  "word": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 20
+                                  },
+                                  "icon": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "check",
+                                          "check-circle",
+                                          "arrow",
+                                          "door-open",
+                                          "walk",
+                                          "ticket",
+                                          "wave",
+                                          "star",
+                                          "sparkles",
+                                          "gift",
+                                          "none"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "mark": {
+                                            "type": "string",
+                                            "pattern": "^[0-9a-f]{64}$"
+                                          }
+                                        },
+                                        "required": [
+                                          "mark"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  },
+                                  "sub": {
+                                    "oneOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                              "none",
+                                              "until",
+                                              "greet",
+                                              "lane",
+                                              "stayed"
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "kind"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": [
+                                              "text"
+                                            ]
+                                          },
+                                          "text": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 32
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "text"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "additionalProperties": false
+                              },
+                              "hold": {
+                                "type": "object",
+                                "properties": {
+                                  "word": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 20
+                                  },
+                                  "icon": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "bell",
+                                          "staff",
+                                          "desk",
+                                          "chat",
+                                          "info",
+                                          "hand-raised",
+                                          "dots"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "mark": {
+                                            "type": "string",
+                                            "pattern": "^[0-9a-f]{64}$"
+                                          }
+                                        },
+                                        "required": [
+                                          "mark"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "additionalProperties": false
+                              },
+                              "desk": {
+                                "type": "object",
+                                "properties": {
+                                  "word": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 20
+                                  },
+                                  "icon": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "bell",
+                                          "staff",
+                                          "desk",
+                                          "chat",
+                                          "info",
+                                          "hand-raised",
+                                          "dots"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "mark": {
+                                            "type": "string",
+                                            "pattern": "^[0-9a-f]{64}$"
+                                          }
+                                        },
+                                        "required": [
+                                          "mark"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          "routes": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "when": {
+                                  "type": "object",
+                                  "properties": {
+                                    "templates": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 64
+                                      },
+                                      "maxItems": 8
+                                    },
+                                    "variants": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "template": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 64
+                                          },
+                                          "variant": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 64
+                                          }
+                                        },
+                                        "required": [
+                                          "template",
+                                          "variant"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      "maxItems": 8
+                                    },
+                                    "zones": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 64
+                                      },
+                                      "maxItems": 8
+                                    }
+                                  },
+                                  "additionalProperties": false
+                                },
+                                "route": {
+                                  "type": "string",
+                                  "enum": [
+                                    "ahead",
+                                    "left",
+                                    "right",
+                                    "ahead-left",
+                                    "ahead-right",
+                                    "up",
+                                    "down",
+                                    "back"
+                                  ]
+                                },
+                                "lane": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 10
+                                }
+                              },
+                              "required": [
+                                "when",
+                                "route"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "maxItems": 8
+                          },
+                          "deskRoute": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "ahead",
+                              "left",
+                              "right",
+                              "ahead-left",
+                              "ahead-right",
+                              "up",
+                              "down",
+                              "back",
+                              null
+                            ]
+                          },
+                          "holdRoute": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "ahead",
+                              "left",
+                              "right",
+                              "ahead-left",
+                              "ahead-right",
+                              "up",
+                              "down",
+                              "back",
+                              null
+                            ]
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "sample": {
+                    "type": "object",
+                    "properties": {
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "in",
+                          "out",
+                          "value",
+                          "hold",
+                          "desk",
+                          "ready",
+                          "review"
+                        ]
+                      },
+                      "firstName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 24
+                      },
+                      "templateId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "zoneId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "until": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 24
+                      },
+                      "partial": {
+                        "type": "boolean",
+                        "enum": [
+                          true
+                        ]
+                      }
+                    },
+                    "required": [
+                      "state"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "scope",
+                  "settings",
+                  "sample"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "scope": {
+                  "setupId": "0193a1b2-7c00-7000-8000-deae5d9d733b",
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
+                  "timeZone": "America/Los_Angeles"
+                },
+                "settings": {
+                  "preset": "auto",
+                  "readerEdge": "auto"
+                },
+                "sample": {
+                  "state": "ready",
+                  "firstName": "Sam",
+                  "templateId": "0193a1b2-7c00-7000-8000-0000000000b1"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "view": {
+                      "type": "object",
+                      "properties": {
+                        "v": {
+                          "type": "number",
+                          "enum": [
+                            1
+                          ]
+                        },
+                        "ref": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "at": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "where": {
+                          "type": "string",
+                          "maxLength": 40
+                        },
+                        "band": {
+                          "type": "object",
+                          "properties": {
+                            "headline": {
+                              "type": "string",
+                              "maxLength": 40
+                            },
+                            "sub": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "maxLength": 40
+                            }
+                          },
+                          "required": [
+                            "headline",
+                            "sub"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "greet": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "maxLength": 24
+                        },
+                        "chips": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 16
+                              },
+                              "tone": {
+                                "type": "string",
+                                "enum": [
+                                  "neutral",
+                                  "teal",
+                                  "violet",
+                                  "gold"
+                                ]
+                              },
+                              "icon": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "enum": [
+                                  "user",
+                                  "users",
+                                  "child",
+                                  "accessible",
+                                  "id-card",
+                                  "crown",
+                                  "star",
+                                  "gem",
+                                  "award",
+                                  "medal",
+                                  "trophy",
+                                  "sparkles",
+                                  "ticket",
+                                  "door-open",
+                                  "armchair",
+                                  "map-pin",
+                                  "mic",
+                                  "music",
+                                  "parking",
+                                  "key",
+                                  "cloakroom",
+                                  "coffee",
+                                  "utensils",
+                                  "wine",
+                                  "cake",
+                                  "vegetarian",
+                                  "gluten-free",
+                                  "gift",
+                                  "stamp",
+                                  "coins",
+                                  "wallet",
+                                  "card",
+                                  "percent",
+                                  "tag",
+                                  "dumbbell",
+                                  "pool",
+                                  "health",
+                                  "info",
+                                  "hand",
+                                  "calendar",
+                                  "infinity",
+                                  "clock",
+                                  "plane",
+                                  null
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "text",
+                              "tone",
+                              "icon"
+                            ]
+                          },
+                          "maxItems": 2
+                        },
+                        "panel": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "membership",
+                                "loyalty",
+                                "balance",
+                                "ticket",
+                                "offer",
+                                "access",
+                                "details",
+                                "note",
+                                "custom"
+                              ]
+                            },
+                            "title": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "maxLength": 24
+                            },
+                            "icon": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "user",
+                                "users",
+                                "child",
+                                "accessible",
+                                "id-card",
+                                "crown",
+                                "star",
+                                "gem",
+                                "award",
+                                "medal",
+                                "trophy",
+                                "sparkles",
+                                "ticket",
+                                "door-open",
+                                "armchair",
+                                "map-pin",
+                                "mic",
+                                "music",
+                                "parking",
+                                "key",
+                                "cloakroom",
+                                "coffee",
+                                "utensils",
+                                "wine",
+                                "cake",
+                                "vegetarian",
+                                "gluten-free",
+                                "gift",
+                                "stamp",
+                                "coins",
+                                "wallet",
+                                "card",
+                                "percent",
+                                "tag",
+                                "dumbbell",
+                                "pool",
+                                "health",
+                                "info",
+                                "hand",
+                                "calendar",
+                                "infinity",
+                                "clock",
+                                "plane",
+                                null
+                              ]
+                            },
+                            "tone": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "neutral",
+                                "teal",
+                                "violet",
+                                "gold",
+                                null
+                              ]
+                            },
+                            "rows": {
+                              "type": "array",
+                              "items": {
+                                "oneOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "heading"
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "text": {
+                                        "type": "string",
+                                        "maxLength": 24
+                                      },
+                                      "detail": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ],
+                                        "maxLength": 24
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "id",
+                                      "text",
+                                      "detail"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "field"
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "label": {
+                                        "type": "string",
+                                        "maxLength": 20
+                                      },
+                                      "value": {
+                                        "type": "string",
+                                        "maxLength": 48
+                                      },
+                                      "icon": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ],
+                                        "enum": [
+                                          "user",
+                                          "users",
+                                          "child",
+                                          "accessible",
+                                          "id-card",
+                                          "crown",
+                                          "star",
+                                          "gem",
+                                          "award",
+                                          "medal",
+                                          "trophy",
+                                          "sparkles",
+                                          "ticket",
+                                          "door-open",
+                                          "armchair",
+                                          "map-pin",
+                                          "mic",
+                                          "music",
+                                          "parking",
+                                          "key",
+                                          "cloakroom",
+                                          "coffee",
+                                          "utensils",
+                                          "wine",
+                                          "cake",
+                                          "vegetarian",
+                                          "gluten-free",
+                                          "gift",
+                                          "stamp",
+                                          "coins",
+                                          "wallet",
+                                          "card",
+                                          "percent",
+                                          "tag",
+                                          "dumbbell",
+                                          "pool",
+                                          "health",
+                                          "info",
+                                          "hand",
+                                          "calendar",
+                                          "infinity",
+                                          "clock",
+                                          "plane",
+                                          null
+                                        ]
+                                      },
+                                      "strong": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "id",
+                                      "label",
+                                      "value",
+                                      "icon",
+                                      "strong"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "big"
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "label": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ],
+                                        "maxLength": 20
+                                      },
+                                      "value": {
+                                        "type": "string",
+                                        "maxLength": 12
+                                      },
+                                      "unit": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ],
+                                        "maxLength": 12
+                                      },
+                                      "tone": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ],
+                                        "enum": [
+                                          "neutral",
+                                          "teal",
+                                          "violet",
+                                          "gold",
+                                          null
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "id",
+                                      "label",
+                                      "value",
+                                      "unit",
+                                      "tone"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "columns"
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "size": {
+                                        "type": "string",
+                                        "enum": [
+                                          "big",
+                                          "normal"
+                                        ]
+                                      },
+                                      "oneLine": {
+                                        "type": "boolean"
+                                      },
+                                      "items": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "label": {
+                                              "type": "string",
+                                              "maxLength": 12
+                                            },
+                                            "value": {
+                                              "type": "string",
+                                              "maxLength": 16
+                                            }
+                                          },
+                                          "required": [
+                                            "label",
+                                            "value"
+                                          ]
+                                        },
+                                        "minItems": 2,
+                                        "maxItems": 4
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "id",
+                                      "size",
+                                      "oneLine",
+                                      "items"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "progress"
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "value": {
+                                        "type": "number"
+                                      },
+                                      "goal": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 1000
+                                      },
+                                      "before": {
+                                        "type": [
+                                          "number",
+                                          "null"
+                                        ]
+                                      },
+                                      "style": {
+                                        "type": "string",
+                                        "enum": [
+                                          "stamps",
+                                          "bar"
+                                        ]
+                                      },
+                                      "icon": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ],
+                                        "enum": [
+                                          "user",
+                                          "users",
+                                          "child",
+                                          "accessible",
+                                          "id-card",
+                                          "crown",
+                                          "star",
+                                          "gem",
+                                          "award",
+                                          "medal",
+                                          "trophy",
+                                          "sparkles",
+                                          "ticket",
+                                          "door-open",
+                                          "armchair",
+                                          "map-pin",
+                                          "mic",
+                                          "music",
+                                          "parking",
+                                          "key",
+                                          "cloakroom",
+                                          "coffee",
+                                          "utensils",
+                                          "wine",
+                                          "cake",
+                                          "vegetarian",
+                                          "gluten-free",
+                                          "gift",
+                                          "stamp",
+                                          "coins",
+                                          "wallet",
+                                          "card",
+                                          "percent",
+                                          "tag",
+                                          "dumbbell",
+                                          "pool",
+                                          "health",
+                                          "info",
+                                          "hand",
+                                          "calendar",
+                                          "infinity",
+                                          "clock",
+                                          "plane",
+                                          null
+                                        ]
+                                      },
+                                      "rewards": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                      },
+                                      "caption": {
+                                        "type": "string",
+                                        "maxLength": 48
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "id",
+                                      "value",
+                                      "goal",
+                                      "before",
+                                      "style",
+                                      "icon",
+                                      "rewards",
+                                      "caption"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "money"
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "label": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ],
+                                        "maxLength": 20
+                                      },
+                                      "amount": {
+                                        "type": "number"
+                                      },
+                                      "currency": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ],
+                                        "pattern": "^[A-Z]{3}$"
+                                      },
+                                      "text": {
+                                        "type": "string",
+                                        "maxLength": 16
+                                      },
+                                      "before": {
+                                        "type": [
+                                          "number",
+                                          "null"
+                                        ]
+                                      },
+                                      "change": {
+                                        "type": [
+                                          "number",
+                                          "null"
+                                        ]
+                                      },
+                                      "low": {
+                                        "type": "boolean"
+                                      },
+                                      "pending": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        },
+                                        "maxItems": 6
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "id",
+                                      "label",
+                                      "amount",
+                                      "currency",
+                                      "text",
+                                      "before",
+                                      "change",
+                                      "low",
+                                      "pending"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "history"
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "items": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "at": {
+                                              "type": [
+                                                "integer",
+                                                "null"
+                                              ]
+                                            },
+                                            "when": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ]
+                                            },
+                                            "amount": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ]
+                                            },
+                                            "delta": {
+                                              "type": [
+                                                "number",
+                                                "null"
+                                              ]
+                                            },
+                                            "where": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ]
+                                            },
+                                            "label": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ]
+                                            },
+                                            "elsewhere": {
+                                              "type": "boolean"
+                                            }
+                                          },
+                                          "required": [
+                                            "at",
+                                            "when",
+                                            "amount",
+                                            "delta",
+                                            "where",
+                                            "label",
+                                            "elsewhere"
+                                          ]
+                                        },
+                                        "maxItems": 6
+                                      },
+                                      "empty": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "id",
+                                      "items",
+                                      "empty"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "image"
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "source": {
+                                        "type": "string",
+                                        "enum": [
+                                          "thumbnail",
+                                          "strip"
+                                        ]
+                                      },
+                                      "url": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
+                                      },
+                                      "alt": {
+                                        "type": "string"
+                                      },
+                                      "title": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ],
+                                        "maxLength": 32
+                                      },
+                                      "detail": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ],
+                                        "maxLength": 40
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "id",
+                                      "source",
+                                      "url",
+                                      "alt",
+                                      "title",
+                                      "detail"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "chips"
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "items": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "id": {
+                                              "type": "string"
+                                            },
+                                            "text": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 16
+                                            },
+                                            "tone": {
+                                              "type": "string",
+                                              "enum": [
+                                                "neutral",
+                                                "teal",
+                                                "violet",
+                                                "gold"
+                                              ]
+                                            },
+                                            "icon": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ],
+                                              "enum": [
+                                                "user",
+                                                "users",
+                                                "child",
+                                                "accessible",
+                                                "id-card",
+                                                "crown",
+                                                "star",
+                                                "gem",
+                                                "award",
+                                                "medal",
+                                                "trophy",
+                                                "sparkles",
+                                                "ticket",
+                                                "door-open",
+                                                "armchair",
+                                                "map-pin",
+                                                "mic",
+                                                "music",
+                                                "parking",
+                                                "key",
+                                                "cloakroom",
+                                                "coffee",
+                                                "utensils",
+                                                "wine",
+                                                "cake",
+                                                "vegetarian",
+                                                "gluten-free",
+                                                "gift",
+                                                "stamp",
+                                                "coins",
+                                                "wallet",
+                                                "card",
+                                                "percent",
+                                                "tag",
+                                                "dumbbell",
+                                                "pool",
+                                                "health",
+                                                "info",
+                                                "hand",
+                                                "calendar",
+                                                "infinity",
+                                                "clock",
+                                                "plane",
+                                                null
+                                              ]
+                                            }
+                                          },
+                                          "required": [
+                                            "id",
+                                            "text",
+                                            "tone",
+                                            "icon"
+                                          ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 4
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "id",
+                                      "items"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "list"
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "pair": {
+                                        "type": "boolean"
+                                      },
+                                      "oneLine": {
+                                        "type": "boolean"
+                                      },
+                                      "items": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "id": {
+                                              "type": "string"
+                                            },
+                                            "icon": {
+                                              "type": "string",
+                                              "enum": [
+                                                "user",
+                                                "users",
+                                                "child",
+                                                "accessible",
+                                                "id-card",
+                                                "crown",
+                                                "star",
+                                                "gem",
+                                                "award",
+                                                "medal",
+                                                "trophy",
+                                                "sparkles",
+                                                "ticket",
+                                                "door-open",
+                                                "armchair",
+                                                "map-pin",
+                                                "mic",
+                                                "music",
+                                                "parking",
+                                                "key",
+                                                "cloakroom",
+                                                "coffee",
+                                                "utensils",
+                                                "wine",
+                                                "cake",
+                                                "vegetarian",
+                                                "gluten-free",
+                                                "gift",
+                                                "stamp",
+                                                "coins",
+                                                "wallet",
+                                                "card",
+                                                "percent",
+                                                "tag",
+                                                "dumbbell",
+                                                "pool",
+                                                "health",
+                                                "info",
+                                                "hand",
+                                                "calendar",
+                                                "infinity",
+                                                "clock",
+                                                "plane"
+                                              ]
+                                            },
+                                            "text": {
+                                              "type": "string",
+                                              "maxLength": 32
+                                            },
+                                            "detail": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ],
+                                              "maxLength": 24
+                                            }
+                                          },
+                                          "required": [
+                                            "id",
+                                            "icon",
+                                            "text",
+                                            "detail"
+                                          ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 4
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "id",
+                                      "pair",
+                                      "oneLine",
+                                      "items"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "note"
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "text": {
+                                        "type": "string",
+                                        "maxLength": 140
+                                      },
+                                      "tone": {
+                                        "type": "string",
+                                        "enum": [
+                                          "neutral",
+                                          "info",
+                                          "attention"
+                                        ]
+                                      },
+                                      "icon": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ],
+                                        "enum": [
+                                          "user",
+                                          "users",
+                                          "child",
+                                          "accessible",
+                                          "id-card",
+                                          "crown",
+                                          "star",
+                                          "gem",
+                                          "award",
+                                          "medal",
+                                          "trophy",
+                                          "sparkles",
+                                          "ticket",
+                                          "door-open",
+                                          "armchair",
+                                          "map-pin",
+                                          "mic",
+                                          "music",
+                                          "parking",
+                                          "key",
+                                          "cloakroom",
+                                          "coffee",
+                                          "utensils",
+                                          "wine",
+                                          "cake",
+                                          "vegetarian",
+                                          "gluten-free",
+                                          "gift",
+                                          "stamp",
+                                          "coins",
+                                          "wallet",
+                                          "card",
+                                          "percent",
+                                          "tag",
+                                          "dumbbell",
+                                          "pool",
+                                          "health",
+                                          "info",
+                                          "hand",
+                                          "calendar",
+                                          "infinity",
+                                          "clock",
+                                          "plane",
+                                          null
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "id",
+                                      "text",
+                                      "tone",
+                                      "icon"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "divider"
+                                        ]
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "id"
+                                    ]
+                                  }
+                                ]
+                              },
+                              "minItems": 1,
+                              "maxItems": 6
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "kind",
+                            "title",
+                            "icon",
+                            "tone",
+                            "rows"
+                          ]
+                        },
+                        "lines": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "icon": {
+                                "type": "string",
+                                "enum": [
+                                  "user",
+                                  "users",
+                                  "child",
+                                  "accessible",
+                                  "id-card",
+                                  "crown",
+                                  "star",
+                                  "gem",
+                                  "award",
+                                  "medal",
+                                  "trophy",
+                                  "sparkles",
+                                  "ticket",
+                                  "door-open",
+                                  "armchair",
+                                  "map-pin",
+                                  "mic",
+                                  "music",
+                                  "parking",
+                                  "key",
+                                  "cloakroom",
+                                  "coffee",
+                                  "utensils",
+                                  "wine",
+                                  "cake",
+                                  "vegetarian",
+                                  "gluten-free",
+                                  "gift",
+                                  "stamp",
+                                  "coins",
+                                  "wallet",
+                                  "card",
+                                  "percent",
+                                  "tag",
+                                  "dumbbell",
+                                  "pool",
+                                  "health",
+                                  "info",
+                                  "hand",
+                                  "calendar",
+                                  "infinity",
+                                  "clock",
+                                  "plane"
+                                ]
+                              },
+                              "text": {
+                                "type": "string",
+                                "maxLength": 40
+                              }
+                            },
+                            "required": [
+                              "icon",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "maxItems": 2
+                        },
+                        "milestone": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "count",
+                            "all_in",
+                            "reward",
+                            null
+                          ]
+                        },
+                        "test": {
+                          "type": "boolean"
+                        },
+                        "figure": {
+                          "type": "string",
+                          "maxLength": 24
+                        },
+                        "welcome": {
+                          "type": "string",
+                          "maxLength": 40
+                        },
+                        "screen": {
+                          "type": "string",
+                          "enum": [
+                            "ready",
+                            "review",
+                            "ok",
+                            "hold",
+                            "see_desk"
+                          ]
+                        },
+                        "partial": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "in",
+                            "out"
+                          ]
+                        },
+                        "progress": {
+                          "type": "object",
+                          "properties": {
+                            "n": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 20
+                            },
+                            "goal": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 20
+                            }
+                          },
+                          "required": [
+                            "n",
+                            "goal"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "until": {
+                          "type": "string",
+                          "maxLength": 24
+                        },
+                        "glyph": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "check",
+                                "check-circle",
+                                "arrow",
+                                "door-open",
+                                "walk",
+                                "ticket",
+                                "wave",
+                                "star",
+                                "sparkles",
+                                "gift",
+                                "none"
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "bell",
+                                "staff",
+                                "desk",
+                                "chat",
+                                "info",
+                                "hand-raised",
+                                "dots"
+                              ]
+                            }
+                          ]
+                        },
+                        "mark": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{64}$"
+                        },
+                        "route": {
+                          "type": "string",
+                          "enum": [
+                            "ahead",
+                            "left",
+                            "right",
+                            "ahead-left",
+                            "ahead-right",
+                            "up",
+                            "down",
+                            "back"
+                          ]
+                        },
+                        "lane": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 10
+                        }
+                      },
+                      "required": [
+                        "v",
+                        "ref",
+                        "at",
+                        "where",
+                        "band",
+                        "greet",
+                        "chips",
+                        "panel",
+                        "lines",
+                        "milestone",
+                        "test",
+                        "screen"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "marks": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "maxItems": 4
+                    }
+                  },
+                  "required": [
+                    "view",
+                    "marks"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "view": {
+                    "v": 1,
+                    "ref": "booking_8841",
+                    "at": 1795570500000,
+                    "where": "passes",
+                    "band": {
+                      "headline": "Day pass",
+                      "sub": "Ada Example"
+                    },
+                    "greet": "Hi, Ada",
+                    "chips": [
+                      {
+                        "id": "0193a1b2-7c00-7000-8000-933d2fab2a68",
+                        "text": "Day pass",
+                        "tone": "neutral",
+                        "icon": "user"
+                      }
+                    ],
+                    "panel": {
+                      "id": "0193a1b2-7c00-7000-8000-20fa2a66667a",
+                      "kind": "membership",
+                      "title": "Today",
+                      "icon": "user",
+                      "tone": "neutral",
+                      "rows": [
+                        {
+                          "type": "heading",
+                          "id": "0193a1b2-7c00-7000-8000-c06a558eced0",
+                          "text": "Today",
+                          "detail": "Since 18:05"
+                        }
+                      ]
+                    },
+                    "lines": [
+                      {
+                        "icon": "user",
+                        "text": "Balance after: 7 visits"
+                      }
+                    ],
+                    "milestone": null,
+                    "test": false,
+                    "figure": "$12.00",
+                    "welcome": "Welcome to Northwind",
+                    "screen": "ok",
+                    "partial": true,
+                    "direction": "in",
+                    "progress": {
+                      "n": 17,
+                      "goal": 6
+                    },
+                    "until": "Good until 1:07 PM",
+                    "glyph": "check",
+                    "mark": "c933a17b8a8ddea34d90049ed3aadc6391e33186697838262cbf8e41cb83b1c9",
+                    "route": "ahead",
+                    "lane": "A"
+                  },
+                  "marks": [
+                    "63bbcb2a71a9c0dc516b817c286f871983977d11c43697ea6aaf379cf4bd677d"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanDevicesByIdCustomerDisplayPreview",
+        "x-sdk": {
+          "resource": "terminal.devices",
+          "method": "previewCustomerDisplay",
+          "sdk": false,
+          "reason": "Console preview; renders unsaved settings for a device."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "CUSTOMER_PREVIEW_INVALID",
+          "FORBIDDEN",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "SCANNER_NOT_FOUND",
+          "SCANNER_UNAUTHENTICATED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
     "/api/v1/scan/approvals/override": {
       "post": {
         "summary": "Open an in-person override for an action",
@@ -277729,6 +280254,7 @@
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
+          "CUSTOMER_PREVIEW_INVALID",
           "DEVICE_KIND_FIXED",
           "DEVICE_REQUIRED",
           "DEVICE_TYPE_CHANGED",
@@ -278088,6 +280614,7 @@
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
+          "CUSTOMER_PREVIEW_INVALID",
           "DEVICE_KIND_FIXED",
           "DEVICE_REQUIRED",
           "DEVICE_TYPE_CHANGED",
@@ -290615,6 +293142,7 @@
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
+          "CUSTOMER_PREVIEW_INVALID",
           "DEVICE_KIND_FIXED",
           "DEVICE_REQUIRED",
           "DEVICE_TYPE_CHANGED",
@@ -290956,6 +293484,7 @@
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
+          "CUSTOMER_PREVIEW_INVALID",
           "DEVICE_KIND_FIXED",
           "DEVICE_REQUIRED",
           "DEVICE_TYPE_CHANGED",
@@ -291297,6 +293826,7 @@
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
+          "CUSTOMER_PREVIEW_INVALID",
           "DEVICE_KIND_FIXED",
           "DEVICE_REQUIRED",
           "DEVICE_TYPE_CHANGED",
@@ -292245,6 +294775,7 @@
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
+          "CUSTOMER_PREVIEW_INVALID",
           "DEVICE_KIND_FIXED",
           "DEVICE_REQUIRED",
           "DEVICE_TYPE_CHANGED",
@@ -292617,6 +295148,7 @@
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
+          "CUSTOMER_PREVIEW_INVALID",
           "DEVICE_KIND_FIXED",
           "DEVICE_REQUIRED",
           "DEVICE_TYPE_CHANGED",
@@ -292989,6 +295521,7 @@
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
+          "CUSTOMER_PREVIEW_INVALID",
           "DEVICE_KIND_FIXED",
           "DEVICE_REQUIRED",
           "DEVICE_TYPE_CHANGED",
@@ -298144,6 +300677,7 @@
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
+          "CUSTOMER_PREVIEW_INVALID",
           "DEVICE_KIND_FIXED",
           "DEVICE_REQUIRED",
           "DEVICE_TYPE_CHANGED",
@@ -298466,6 +301000,7 @@
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
+          "CUSTOMER_PREVIEW_INVALID",
           "DEVICE_KIND_FIXED",
           "DEVICE_REQUIRED",
           "DEVICE_TYPE_CHANGED",
@@ -301569,6 +304104,7 @@
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
+          "CUSTOMER_PREVIEW_INVALID",
           "DEVICE_KIND_FIXED",
           "DEVICE_REQUIRED",
           "DEVICE_TYPE_CHANGED",
@@ -301959,6 +304495,7 @@
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
+          "CUSTOMER_PREVIEW_INVALID",
           "DEVICE_KIND_FIXED",
           "DEVICE_REQUIRED",
           "DEVICE_TYPE_CHANGED",
@@ -302349,6 +304886,7 @@
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
+          "CUSTOMER_PREVIEW_INVALID",
           "DEVICE_KIND_FIXED",
           "DEVICE_REQUIRED",
           "DEVICE_TYPE_CHANGED",
@@ -303604,6 +306142,7 @@
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
+          "CUSTOMER_PREVIEW_INVALID",
           "DEVICE_KIND_FIXED",
           "DEVICE_REQUIRED",
           "DEVICE_TYPE_CHANGED",
@@ -303926,6 +306465,7 @@
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
+          "CUSTOMER_PREVIEW_INVALID",
           "DEVICE_KIND_FIXED",
           "DEVICE_REQUIRED",
           "DEVICE_TYPE_CHANGED",
