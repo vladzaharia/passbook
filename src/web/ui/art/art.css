@@ -1,4 +1,4 @@
-/* Entity art engine; parts in art-{records,details,wallet}.css. SSR inlines ART_CSS (css.ts) after
+/* Entity art engine; parts in art-{motion,records,details,wallet}.css. SSR inlines ART_CSS (css.ts) after
    the generated tokens (src/generated/ssr-tokens.css), so the names are the SPA's. Parts set --f/--fo (from), --t (rest), --o, --d, --u, --e, --k
    and the beat --b/--bo/--bd/--bu/--bk. */
 .wl-art {
@@ -207,113 +207,6 @@
   }
   .wl-art[data-shake] {
     animation: wl-shake var(--wl-dur-shake, 240ms) var(--art-mv);
-  }
-}
-
-@keyframes wl-a-in {
-  from {
-    opacity: var(--fo, 0);
-    transform: var(--f, none);
-  }
-}
-@keyframes wl-a-beat {
-  50% {
-    opacity: var(--bo, 1);
-    transform: var(--t,) var(--b,);
-  }
-}
-@keyframes wl-a-beat2 {
-  50% {
-    opacity: var(--bo, 1);
-    transform: var(--t,) var(--b,);
-  }
-}
-@keyframes wl-a-ecg {
-  0% {
-    opacity: 0;
-    transform: translate(-44px, 0);
-  }
-  5% {
-    opacity: 1;
-  }
-  14% {
-    transform: translate(-32px, 0);
-  }
-  25% {
-    transform: translate(-28px, -8px);
-  }
-  44% {
-    transform: translate(-23px, 8px);
-  }
-  69% {
-    transform: translate(-18px, -12px);
-  }
-  84% {
-    transform: translate(-14px, 0);
-  }
-}
-@keyframes wl-a-ecg2 {
-  0% {
-    opacity: 0;
-    transform: translate(-44px, 0);
-  }
-  5% {
-    opacity: 1;
-  }
-  14% {
-    transform: translate(-32px, 0);
-  }
-  25% {
-    transform: translate(-28px, -8px);
-  }
-  44% {
-    transform: translate(-23px, 8px);
-  }
-  69% {
-    transform: translate(-18px, -12px);
-  }
-  84% {
-    transform: translate(-14px, 0);
-  }
-}
-@keyframes wl-a-hop {
-  0% {
-    opacity: 0;
-    transform: translate(-52px, 0);
-  }
-  8% {
-    opacity: 1;
-  }
-  25% {
-    transform: translate(-39px, -18px);
-  }
-  50% {
-    transform: translate(-26px, -20px);
-  }
-  75% {
-    transform: translate(-13px, -14px);
-  }
-}
-@keyframes wl-a-flick {
-  0% {
-    opacity: 0;
-  }
-  25% {
-    opacity: 1;
-  }
-  45% {
-    opacity: 0.2;
-  }
-  65% {
-    opacity: 1;
-  }
-}
-@keyframes wl-a-look {
-  30% {
-    transform: translateX(-1.5px);
-  }
-  70% {
-    transform: translateX(1.5px);
   }
 }
 
