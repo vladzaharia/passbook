@@ -1,6 +1,8 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, expect } from 'vitest';
 import { run } from '../../platform/db.ts';
 import { KIOSK_PRESETS } from '../kiosk/presets.ts';
+import { kioskRows } from './org-b-fence-kiosk-rows-test-fixtures.ts';
+import { fenceTable } from './org-b-fence-table-test-fixtures.ts';
 import { orgBFenceKit } from './org-b-fence-test-fixtures.ts';
 
 // Org sign-on (R2a4b): device sub-routes and the Lobby controls of a session of org B, named from
@@ -36,6 +38,12 @@ async function seed(org: string, out: Record<string, string>) {
   );
   expect(kiosk.status, await kiosk.clone().text()).toBe(201);
   out.device = ((await kiosk.json()) as { id: string }).id;
+  const screen = await s.call('POST', `/scanning-sessions/${out.session}/devices`, {
+    deviceRole: 'customer',
+    name: 'Screen',
+  });
+  expect(screen.status, await screen.clone().text()).toBe(201);
+  out.screen = ((await screen.json()) as { id: string }).id;
 }
 
 beforeAll(async () => {
@@ -44,44 +52,4 @@ beforeAll(async () => {
   await seed(st.orgA, mine);
 }, 60_000);
 
-// method, path after the device id, body
-const rows: [string, string, unknown?][] = [
-  ['PATCH', '', { name: 'x' }],
-  ['POST', '/type', { type: 'scanner', revision: 1 }],
-  ['PUT', '/network', { cidrs: [] }],
-  ['POST', '/nfc-reader/forget'],
-  ['POST', '/pause', {}],
-  ['POST', '/resume', {}],
-  ['POST', '/reload', {}],
-  ['POST', '/clear-pin-lock', {}],
-  ['GET', '/kiosk-status'],
-];
-
-describe('device and Lobby routes, org B session from an org A session', () => {
-  it.each(rows)('%s device%s is a 404 and leaves the device', async (method, rest, body) => {
-    const path = `/scanning-sessions/${ids.session}/devices/${ids.device}${rest}`;
-    await fence.expectFenced(method, path, 'scanners', ids.device ?? '', body);
-  });
-
-  it('adding a device to the org B session is a 404', async () => {
-    await fence.expectFenced(
-      'POST',
-      `/scanning-sessions/${ids.session}/devices`,
-      'scanning_sessions',
-      ids.session ?? '',
-      kioskBody('Other'),
-    );
-  });
-
-  it('org A kiosk controls succeed', async () => {
-    const base = `/scanning-sessions/${mine.session}/devices/${mine.device}`;
-    for (const [method, rest, body] of [
-      ['POST', '/pause', {}],
-      ['POST', '/resume', {}],
-      ['GET', '/kiosk-status', undefined],
-    ] as const) {
-      const response = await s.call(method, base + rest, body, st.headers);
-      expect(response.status, `${method} ${rest} ${await response.clone().text()}`).toBe(200);
-    }
-  });
-});
+fenceTable(fence, 'device and Lobby routes', kioskRows, ids, mine);
