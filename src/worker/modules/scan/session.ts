@@ -3,15 +3,19 @@ import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import { omitRoutingSettings } from '../../../shared/contracts/scan-customer-display.ts';
 import { ScanBrandingSchema, type ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { knownEmail } from '../../../shared/email.ts';
+import { identifyOf } from '../../../shared/scan-defaults.ts';
 import { isStaffDeviceRole, typeOf } from '../../../shared/scan-roles.ts';
 import { UnavailableError } from '../../platform/errors.ts';
 import { entitledIn } from '../../platform/feature-guard.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scanLogoOf } from '../orgs/brand.ts';
+import { getOrgSettings, orgSettingsStmtIfCold, primeOrgSettings } from '../settings/service.ts';
 import { planCounts } from './counts.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
 import type { ScanActor } from './guard.ts';
 import { helpAvailable, helpDeviceMayRaise } from './help-available.ts';
+import { mayIdentify } from './identify-scope.ts';
+import { mayReadNotes } from './history-scope.ts';
 import { sealKeyFor } from './offline-seal.ts';
 import { undoWindowMinutes } from './outcome.ts';
 import { managersStmt } from './repo-counts.ts';
@@ -113,6 +117,8 @@ async function sessionFor(
       ? linkedScannersStmt(db, actor.orgId, actor.mode, actor.scanner.id)
       : null;
   const helpStmt = helpDeviceMayRaise(actor) ? managersStmt(db, actor.orgId, true) : null;
+  // The org's note chips ride the batch (last) when its settings are cold; only staff who read notes get them.
+  const suggestStmt = mayReadNotes(actor, now) ? orgSettingsStmtIfCold(ctx, actor.orgId) : null;
   const [results, undoWindow, nfcOn] = await Promise.all([
     db.batch([
       scanAuthorizedStmt(db, countAuthority.at(now)),
@@ -123,6 +129,7 @@ async function sessionFor(
       ...(counts?.stmts ?? []),
       ...(linkedStmt ? [linkedStmt] : []),
       ...(helpStmt ? [helpStmt] : []),
+      ...(suggestStmt ? [suggestStmt] : []),
     ]),
     undoWindowMinutes(ctx),
     entitledIn(ctx, actor.orgId, 'nfc', actor.mode, 'basic'),
@@ -145,6 +152,11 @@ async function sessionFor(
   const peopleRows = peopleStmt ? (results[peopleAt]?.results ?? []) : [];
   const countsAt = peopleAt + (peopleStmt ? 1 : 0);
   const countResults = results.slice(countsAt, countsAt + (counts?.stmts.length ?? 0));
+  const suggestResult = suggestStmt ? results[results.length - 1] : undefined;
+  if (suggestResult) primeOrgSettings(ctx, actor.orgId, suggestResult);
+  const noteSuggestions = mayReadNotes(actor, now)
+    ? (await getOrgSettings(ctx, actor.orgId))['scan.noteSuggestions']
+    : [];
   if (counts) {
     const today = (countResults[0]?.results?.[0] as { n?: unknown } | undefined)?.n;
     const managers = (countResults[1]?.results?.[0] as { has?: unknown } | undefined)?.has;
@@ -264,5 +276,17 @@ async function sessionFor(
     counts: read.counts,
     inputs: { nfc: nfcOn, externalReaders: nfcOn },
     ...(linked.length ? { linked: linked.map((d) => ({ ...d, role: 'scanner' as const })) } : {}),
+    ...(mayIdentify(actor)
+      ? {
+          identify: {
+            allowed: true as const,
+            start:
+              identifyOf(actor.settings) === 'default'
+                ? ('identify' as const)
+                : ('check_in' as const),
+          },
+        }
+      : {}),
+    ...(noteSuggestions.length > 0 ? { noteSuggestions } : {}),
   };
 }

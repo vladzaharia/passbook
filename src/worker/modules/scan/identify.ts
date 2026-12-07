@@ -9,7 +9,7 @@ import {
 } from '../../../shared/contracts/scan-identify.ts';
 import type { ScanReason } from '../../../shared/contracts/scan-reasons.ts';
 import { SCAN_IDENTIFY_COPY } from '../../../shared/copy/scan-identify.ts';
-import { classifyRollingRead } from '../../../shared/rolling-code.ts';
+import { classifyRollingRead, type RollingChannel } from '../../../shared/rolling-code.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { keyedDigest } from '../../platform/crypto.ts';
 import { ConflictError, ForbiddenError, ValidationError } from '../../platform/errors.ts';
@@ -35,7 +35,10 @@ import type { ScanEvaluation } from './scan-evaluation.ts';
 import { staleScanRead } from './stale-read.ts';
 
 type Kind = ReturnType<typeof classify>;
-type Live = { kind: 'plain' } | { kind: 'live'; step: number } | { kind: 'failed'; known: boolean };
+type Live =
+  | { kind: 'plain' }
+  | { kind: 'live'; step: number; channel: RollingChannel; handleRef: string }
+  | { kind: 'failed'; known: boolean };
 
 /**
  * A code that is a rolling one must be live now. This reads the sealed row and checks the value; it
@@ -58,7 +61,12 @@ async function liveRolling(
     ctx.clock.now(),
   );
   if (verdict.ok && passId !== null && verdict.passId === passId)
-    return { kind: 'live', step: verdict.step };
+    return {
+      kind: 'live',
+      step: verdict.step,
+      channel: verdict.channel,
+      handleRef: verdict.handleRef,
+    };
   return { kind: 'failed', known: verdict.ok || verdict.reason !== 'not_found' };
 }
 
@@ -132,6 +140,18 @@ async function project(
         templateId: snapshot.templateId,
         generation: snapshot.credentialGeneration,
         limit: PASS_NOTE_CAP,
+        also: rest.flatMap((ev) => {
+          const pass = ev.evaluatedSnapshot?.pass;
+          return pass
+            ? [
+                {
+                  passId: pass.id,
+                  templateId: pass.templateId,
+                  generation: pass.credentialGeneration,
+                },
+              ]
+            : [];
+        }),
       },
     );
     if (!read.authorized) throw await staleScanRead(ctx, actor);
@@ -187,6 +207,8 @@ export async function identify(
     };
   const first = await read();
   let step: number | null = prior ? prior.rolling_step : null;
+  let channel: RollingChannel | null = null;
+  let handleRef: string | null = null;
   let kind: Kind = classify(first);
   if (!prior && 'code' in input && classifyRollingRead(input.code).kind === 'rolling') {
     const live = await liveRolling(
@@ -195,8 +217,11 @@ export async function identify(
       input.code,
       kind.outcome === 'identified' ? (first.evaluatedSnapshot?.pass.id ?? null) : null,
     );
-    if (live.kind === 'live') step = live.step;
-    else if (live.kind === 'failed' && kind.outcome !== 'refused') {
+    if (live.kind === 'live') {
+      step = live.step;
+      channel = live.channel;
+      handleRef = live.handleRef;
+    } else if (live.kind === 'failed' && kind.outcome !== 'refused') {
       const counted = kind.outcome === 'not_found';
       kind = live.known
         ? { outcome: 'refused', reason: 'code_expired' }
@@ -226,6 +251,8 @@ export async function identify(
     method: 'tag' in input ? 'nfc' : input.method,
     via,
     rollingStep: step,
+    rollingChannel: channel,
+    rollingHandleRef: handleRef,
     notesShown: shown?.notesShown ?? 0,
     recentShown: shown?.record.recent.length ?? 0,
     idempotencyKey: base.idempotencyKey,

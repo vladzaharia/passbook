@@ -5128,9 +5128,32 @@ class ScannersResource:
         return self._core.request("PATCH", f"/api/v1/scanners/{_p(id)}", body=body, result=m.ScannersUpdateResult, **opts)
 
 
+class ScansNotesResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def create(
+        self,
+        pass_id: str,
+        body: m.ScansNotesCreateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScansNotesCreateResult:
+        """Add a staff note (API keys) `POST /api/v1/scans/passes/{passId}/notes`"""
+        return self._core.request("POST", f"/api/v1/scans/passes/{_p(pass_id)}/notes", body=body, result=m.ScansNotesCreateResult, **opts)
+
+    def list(
+        self,
+        pass_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScansNotesListResult:
+        """A person's staff notes (API keys) `GET /api/v1/scans/passes/{passId}/notes`"""
+        return self._core.request("GET", f"/api/v1/scans/passes/{_p(pass_id)}/notes", result=m.ScansNotesListResult, **opts)
+
+
 class ScansResource:
     def __init__(self, core: Core) -> None:
         self._core = core
+        self.notes = ScansNotesResource(core)
 
     def list(
         self,
@@ -5151,9 +5174,17 @@ class ScansResource:
         created_before: int | None | None = None,
         kind: _Literal["scan", "identify", "all"] | None = None,
         **opts: _Unpack[RequestOptions],
-    ) -> Page[m.ScanRecord | m.ScanFeedRow]:
-        """List scans (admins) or the scan feed (API keys with scans:read) `GET /api/v1/scans`"""
+    ) -> Page[m.ScanRecord | m.ScanFeedRow | m.ScansListItem3 | m.ScansListItem4 | m.ScansListItem51 | m.ScanRecord | m.ScansListItem61 | m.ScanFeedRow]:
+        """List scans (admins) or the scan feed (API keys with scans:read); `kind` adds identifies `GET /api/v1/scans`"""
         return self._core.paginate("GET", "/api/v1/scans", query={"cursor": cursor, "limit": limit, "q": q, "scannerId": scanner_id, "staffId": staff_id, "eventId": event_id, "templateId": template_id, "passId": pass_id, "outcome": outcome, "reason": reason, "from": from_, "to": to, "createdAfter": created_after, "createdBefore": created_before, "kind": kind}, result=m.ScansListResult, cursor_param="cursor", **opts)
+
+    def retrieve_identify(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScansRetrieveIdentifyResult:
+        """Get an identify (console sessions, or API keys with scans:read: ids only) `GET /api/v1/scans/identifies/{id}`"""
+        return self._core.request("GET", f"/api/v1/scans/identifies/{_p(id)}", result=m.ScansRetrieveIdentifyResult, **opts)
 
 
 class TemplatesReviewsResource:
