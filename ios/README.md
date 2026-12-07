@@ -31,8 +31,8 @@ One-time setup, by the Account Holder (team `48H7CLBV8Y`):
    `PASSBOOK_TESTFLIGHT_GROUP`, `PASSBOOK_BUILD_NUMBER_OFFSET` (default 1000) and `PASSBOOK_RELEASE_XCODE_BUILD`.
 5. Create an internal TestFlight group on the app record.
 
-Run **Actions, iOS TestFlight** from `main` with the marketing version (X.Y.Z). It runs `npm run check` and the E2E
-suite, then archives with cloud-managed signing, checks the archive, uploads, waits for processing, sets What to Test
+Run **Actions, iOS TestFlight** from `main` with the marketing version (X.Y.Z). It waits for a green `ci` run on the
+commit, then archives with cloud-managed signing, checks the archive, uploads, waits for processing, sets What to Test
 and adds the build to the group. The build number is the run number plus the offset (`.N` on re-runs); a re-run after
 a completed upload skips the upload. External testers need Beta App Review.
 

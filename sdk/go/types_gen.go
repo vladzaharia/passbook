@@ -16312,12 +16312,14 @@ type PlatformInvitationsCreateParams struct {
 	Personal      *bool    `json:"personal,omitempty"`
 	PlatformAdmin *bool    `json:"platformAdmin,omitempty"`
 	Org           any      `json:"org,omitempty"`
+	Orgs          []any    `json:"orgs,omitempty"`
 }
 
 type PlatformInvitationsCreateParamsOrg1 struct {
 	Mode  string   `json:"mode"`
 	OrgID string   `json:"orgId"`
-	Roles []string `json:"roles"`
+	Roles []string `json:"roles,omitempty"`
+	Staff *bool    `json:"staff,omitempty"`
 }
 
 type PlatformInvitationsCreateParamsOrg2 struct {
@@ -16325,25 +16327,42 @@ type PlatformInvitationsCreateParamsOrg2 struct {
 	Name   string  `json:"name"`
 	Slug   string  `json:"slug"`
 	Preset *string `json:"preset,omitempty"`
+	Staff  *bool   `json:"staff,omitempty"`
+}
+
+type PlatformInvitationsCreateParamsOrgsItem1 struct {
+	Mode  string   `json:"mode"`
+	OrgID string   `json:"orgId"`
+	Roles []string `json:"roles,omitempty"`
+	Staff *bool    `json:"staff,omitempty"`
+}
+
+type PlatformInvitationsCreateParamsOrgsItem2 struct {
+	Mode   string  `json:"mode"`
+	Name   string  `json:"name"`
+	Slug   string  `json:"slug"`
+	Preset *string `json:"preset,omitempty"`
+	Staff  *bool   `json:"staff,omitempty"`
 }
 
 type PlatformInvitationsCreateResponse struct {
-	ID            string                                     `json:"id"`
-	Email         string                                     `json:"email"`
-	Name          *string                                    `json:"name"`
-	Groups        []string                                   `json:"groups"`
-	Developer     bool                                       `json:"developer"`
-	Support       bool                                       `json:"support"`
-	Personal      bool                                       `json:"personal"`
-	PlatformAdmin bool                                       `json:"platformAdmin"`
-	Org           map[string]any                             `json:"org"`
-	State         string                                     `json:"state"`
-	CreatedAt     int64                                      `json:"createdAt"`
-	ExpiresAt     int64                                      `json:"expiresAt"`
-	AcceptedAt    *int64                                     `json:"acceptedAt"`
-	RevokedAt     *int64                                     `json:"revokedAt"`
-	CreatedBy     PlatformInvitationsCreateResponseCreatedBy `json:"createdBy"`
-	Link          *string                                    `json:"link,omitempty"`
+	ID            string                                      `json:"id"`
+	Email         string                                      `json:"email"`
+	Name          *string                                     `json:"name"`
+	Groups        []string                                    `json:"groups"`
+	Developer     bool                                        `json:"developer"`
+	Support       bool                                        `json:"support"`
+	Personal      bool                                        `json:"personal"`
+	PlatformAdmin bool                                        `json:"platformAdmin"`
+	Org           map[string]any                              `json:"org"`
+	Orgs          []PlatformInvitationsCreateResponseOrgsItem `json:"orgs"`
+	State         string                                      `json:"state"`
+	CreatedAt     int64                                       `json:"createdAt"`
+	ExpiresAt     int64                                       `json:"expiresAt"`
+	AcceptedAt    *int64                                      `json:"acceptedAt"`
+	RevokedAt     *int64                                      `json:"revokedAt"`
+	CreatedBy     PlatformInvitationsCreateResponseCreatedBy  `json:"createdBy"`
+	Link          *string                                     `json:"link,omitempty"`
 }
 
 type PlatformInvitationsCreateResponseCreatedBy struct {
@@ -16352,28 +16371,45 @@ type PlatformInvitationsCreateResponseCreatedBy struct {
 	Name *string `json:"name"`
 }
 
+type PlatformInvitationsCreateResponseOrgsItem struct {
+	Mode  string   `json:"mode"`
+	ID    *string  `json:"id"`
+	Name  string   `json:"name"`
+	Roles []string `json:"roles"`
+	Staff bool     `json:"staff"`
+}
+
 type PlatformInvitationsListItem struct {
-	ID            string                               `json:"id"`
-	Email         string                               `json:"email"`
-	Name          *string                              `json:"name"`
-	Groups        []string                             `json:"groups"`
-	Developer     bool                                 `json:"developer"`
-	Support       bool                                 `json:"support"`
-	Personal      bool                                 `json:"personal"`
-	PlatformAdmin bool                                 `json:"platformAdmin"`
-	Org           map[string]any                       `json:"org"`
-	State         string                               `json:"state"`
-	CreatedAt     int64                                `json:"createdAt"`
-	ExpiresAt     int64                                `json:"expiresAt"`
-	AcceptedAt    *int64                               `json:"acceptedAt"`
-	RevokedAt     *int64                               `json:"revokedAt"`
-	CreatedBy     PlatformInvitationsListItemCreatedBy `json:"createdBy"`
+	ID            string                                `json:"id"`
+	Email         string                                `json:"email"`
+	Name          *string                               `json:"name"`
+	Groups        []string                              `json:"groups"`
+	Developer     bool                                  `json:"developer"`
+	Support       bool                                  `json:"support"`
+	Personal      bool                                  `json:"personal"`
+	PlatformAdmin bool                                  `json:"platformAdmin"`
+	Org           map[string]any                        `json:"org"`
+	Orgs          []PlatformInvitationsListItemOrgsItem `json:"orgs"`
+	State         string                                `json:"state"`
+	CreatedAt     int64                                 `json:"createdAt"`
+	ExpiresAt     int64                                 `json:"expiresAt"`
+	AcceptedAt    *int64                                `json:"acceptedAt"`
+	RevokedAt     *int64                                `json:"revokedAt"`
+	CreatedBy     PlatformInvitationsListItemCreatedBy  `json:"createdBy"`
 }
 
 type PlatformInvitationsListItemCreatedBy struct {
 	Kind string  `json:"kind"`
 	ID   string  `json:"id"`
 	Name *string `json:"name"`
+}
+
+type PlatformInvitationsListItemOrgsItem struct {
+	Mode  string   `json:"mode"`
+	ID    *string  `json:"id"`
+	Name  string   `json:"name"`
+	Roles []string `json:"roles"`
+	Staff bool     `json:"staff"`
 }
 
 type PlatformInvitationsListQuery struct {
@@ -16388,21 +16424,22 @@ type PlatformInvitationsListResponse struct {
 }
 
 type PlatformInvitationsListResponseItemsItem struct {
-	ID            string                                            `json:"id"`
-	Email         string                                            `json:"email"`
-	Name          *string                                           `json:"name"`
-	Groups        []string                                          `json:"groups"`
-	Developer     bool                                              `json:"developer"`
-	Support       bool                                              `json:"support"`
-	Personal      bool                                              `json:"personal"`
-	PlatformAdmin bool                                              `json:"platformAdmin"`
-	Org           map[string]any                                    `json:"org"`
-	State         string                                            `json:"state"`
-	CreatedAt     int64                                             `json:"createdAt"`
-	ExpiresAt     int64                                             `json:"expiresAt"`
-	AcceptedAt    *int64                                            `json:"acceptedAt"`
-	RevokedAt     *int64                                            `json:"revokedAt"`
-	CreatedBy     PlatformInvitationsListResponseItemsItemCreatedBy `json:"createdBy"`
+	ID            string                                             `json:"id"`
+	Email         string                                             `json:"email"`
+	Name          *string                                            `json:"name"`
+	Groups        []string                                           `json:"groups"`
+	Developer     bool                                               `json:"developer"`
+	Support       bool                                               `json:"support"`
+	Personal      bool                                               `json:"personal"`
+	PlatformAdmin bool                                               `json:"platformAdmin"`
+	Org           map[string]any                                     `json:"org"`
+	Orgs          []PlatformInvitationsListResponseItemsItemOrgsItem `json:"orgs"`
+	State         string                                             `json:"state"`
+	CreatedAt     int64                                              `json:"createdAt"`
+	ExpiresAt     int64                                              `json:"expiresAt"`
+	AcceptedAt    *int64                                             `json:"acceptedAt"`
+	RevokedAt     *int64                                             `json:"revokedAt"`
+	CreatedBy     PlatformInvitationsListResponseItemsItemCreatedBy  `json:"createdBy"`
 }
 
 type PlatformInvitationsListResponseItemsItemCreatedBy struct {
@@ -16411,29 +16448,46 @@ type PlatformInvitationsListResponseItemsItemCreatedBy struct {
 	Name *string `json:"name"`
 }
 
+type PlatformInvitationsListResponseItemsItemOrgsItem struct {
+	Mode  string   `json:"mode"`
+	ID    *string  `json:"id"`
+	Name  string   `json:"name"`
+	Roles []string `json:"roles"`
+	Staff bool     `json:"staff"`
+}
+
 type PlatformInvitationsResendResponse struct {
-	ID            string                                     `json:"id"`
-	Email         string                                     `json:"email"`
-	Name          *string                                    `json:"name"`
-	Groups        []string                                   `json:"groups"`
-	Developer     bool                                       `json:"developer"`
-	Support       bool                                       `json:"support"`
-	Personal      bool                                       `json:"personal"`
-	PlatformAdmin bool                                       `json:"platformAdmin"`
-	Org           map[string]any                             `json:"org"`
-	State         string                                     `json:"state"`
-	CreatedAt     int64                                      `json:"createdAt"`
-	ExpiresAt     int64                                      `json:"expiresAt"`
-	AcceptedAt    *int64                                     `json:"acceptedAt"`
-	RevokedAt     *int64                                     `json:"revokedAt"`
-	CreatedBy     PlatformInvitationsResendResponseCreatedBy `json:"createdBy"`
-	Link          *string                                    `json:"link,omitempty"`
+	ID            string                                      `json:"id"`
+	Email         string                                      `json:"email"`
+	Name          *string                                     `json:"name"`
+	Groups        []string                                    `json:"groups"`
+	Developer     bool                                        `json:"developer"`
+	Support       bool                                        `json:"support"`
+	Personal      bool                                        `json:"personal"`
+	PlatformAdmin bool                                        `json:"platformAdmin"`
+	Org           map[string]any                              `json:"org"`
+	Orgs          []PlatformInvitationsResendResponseOrgsItem `json:"orgs"`
+	State         string                                      `json:"state"`
+	CreatedAt     int64                                       `json:"createdAt"`
+	ExpiresAt     int64                                       `json:"expiresAt"`
+	AcceptedAt    *int64                                      `json:"acceptedAt"`
+	RevokedAt     *int64                                      `json:"revokedAt"`
+	CreatedBy     PlatformInvitationsResendResponseCreatedBy  `json:"createdBy"`
+	Link          *string                                     `json:"link,omitempty"`
 }
 
 type PlatformInvitationsResendResponseCreatedBy struct {
 	Kind string  `json:"kind"`
 	ID   string  `json:"id"`
 	Name *string `json:"name"`
+}
+
+type PlatformInvitationsResendResponseOrgsItem struct {
+	Mode  string   `json:"mode"`
+	ID    *string  `json:"id"`
+	Name  string   `json:"name"`
+	Roles []string `json:"roles"`
+	Staff bool     `json:"staff"`
 }
 
 type PlatformInvitationsRevokeResponse struct {

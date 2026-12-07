@@ -7022,6 +7022,24 @@
       ]
     },
     {
+      "code": "PROVISION_STAFF_FULL",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "PROVISION_STAFF_UNAVAILABLE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
       "code": "PROVISION_SUPPORT_ALONE",
       "statuses": [
         422
@@ -10416,14 +10434,12 @@
     {
       "code": "VALIDATION",
       "statuses": [
-        422,
-        400
+        422
       ],
       "modules": [
         "idp",
         "passes",
         "platform",
-        "scan",
         "templates"
       ]
     },

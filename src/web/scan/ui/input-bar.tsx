@@ -11,12 +11,15 @@ import './input-bar.css';
 export function InputBar({
   controls,
   extras,
+  callManager,
   mode = 'check-in',
   onMode,
   canIdentify = false,
 }: {
   controls?: ReactNode;
   extras?: ReactNode;
+  /** Call manager: the round button before the toggle, and its status tab. */
+  callManager?: ReactNode;
   mode?: ScanMode;
   onMode?: (mode: ScanMode) => void;
   canIdentify?: boolean;
@@ -25,6 +28,7 @@ export function InputBar({
     <div className="scan-input-bar" data-testid="scan-input-bar">
       {controls}
       <div className="scan-bar-extras">{extras}</div>
+      {callManager}
       <ModeToggle mode={mode} onMode={onMode ?? (() => undefined)} canIdentify={canIdentify} />
     </div>
   );

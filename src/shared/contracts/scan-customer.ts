@@ -164,6 +164,9 @@ export const ScanCustomerViewReadSchema = z
     route: level2Shape.route.catch(undefined),
     lane: level2Shape.lane.catch(undefined),
   })
+  .transform((view) =>
+    view.screen === 'hold' || view.screen === 'see_desk' ? { ...view, liveCode: undefined } : view,
+  )
   .meta({
     // The OpenAPI generator cannot describe `.catch`; `ScanCustomerViewSchema` documents each field.
     type: 'object',

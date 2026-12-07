@@ -105,7 +105,7 @@ async function passOf(
 }
 
 /** A 16-hex digest of the parts that make up the screen, so the Lobby redraws only on a change. */
-export async function revOf(ctx: ServiceContext, body: Omit<ScreenInfo, 'rev'>): Promise<string> {
+async function revOf(ctx: ServiceContext, body: Omit<ScreenInfo, 'rev'>): Promise<string> {
   return (await keyedDigest(ctx.env, 'kiosk.screen-rev.v1', JSON.stringify(body))).slice(0, 16);
 }
 
@@ -154,7 +154,7 @@ async function buildScreen(ctx: ServiceContext, actor: ScanActor): Promise<Scree
     more,
     ways,
     marks: [],
-    liveCodeMark,
+    ...(liveCodeMark ? { liveCodeMark } : {}),
   };
   return { rev: await revOf(ctx, body), ...body };
 }
