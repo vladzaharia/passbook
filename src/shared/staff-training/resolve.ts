@@ -12,9 +12,8 @@ import {
 import { MODULES } from './modules.ts';
 import { PRESET_BY_ID } from './presets.ts';
 
-/** Why a module cannot be on: the plan lacks it, this session cannot support it, or the platform has it off (then it is not listed). */
-export type ModuleGateKind = 'plan' | 'setup' | 'off';
-export type ModuleGate = ModuleGateKind;
+/** Why a module cannot be on: the plan lacks it, or this session cannot support it. A module the platform has off is not listed. */
+export type ModuleGate = 'plan' | 'setup';
 
 /** A signal that holds, with its count where the signal is a count. */
 export interface SignalHit {
@@ -41,6 +40,8 @@ export interface TrainingFacts {
   setupPresets?: readonly string[];
   /** Entitlement keys the org lacks; a module with one of them in `MODULE_PLAN_KEY` is plan-gated. */
   planOff?: ReadonlySet<string>;
+  /** The plan that includes an entitlement key, for the gate's words. */
+  planFor?: Readonly<Record<string, string>>;
   /** Modules this session cannot support (no Groups, no offline mode, no template). Gate `setup`. */
   unsupported?: ReadonlySet<TrainingModuleId>;
   /** Modules the platform has off. Not listed. */
@@ -65,7 +66,10 @@ function hits(m: TrainingModuleDef, f: TrainingFacts): SignalHit[] {
 
 function gateOf(id: TrainingModuleId, f: TrainingFacts): ModuleState['gate'] {
   const key = (MODULE_PLAN_KEY as Partial<Record<TrainingModuleId, string>>)[id];
-  if (key !== undefined && f.planOff?.has(key)) return { kind: 'plan', key };
+  if (key !== undefined && f.planOff?.has(key)) {
+    const plan = f.planFor?.[key];
+    return plan === undefined ? { kind: 'plan', key } : { kind: 'plan', key, plan };
+  }
   if (f.unsupported?.has(id)) return { kind: 'setup' };
   return null;
 }
@@ -74,13 +78,14 @@ function gateOf(id: TrainingModuleId, f: TrainingFacts): ModuleState['gate'] {
 export function resolveModules(setup: ModuleSetup, facts: TrainingFacts): ModuleState[] {
   const preset = PRESET_BY_ID[setup.preset];
   return MODULES.filter((m) => !facts.hidden?.has(m.id)).map((m) => {
-    const reasons = hits(m, facts);
+    const gate = gateOf(m.id, facts);
+    // A plan-locked module is never recommended and shows no reason.
+    const reasons = gate?.kind === 'plan' ? [] : hits(m, facts);
     const follows = m.autoOn.setupPresets.some(
       (p) => preset.follows.includes(p) || facts.setupPresets?.includes(p),
     );
-    const recommended = reasons.length > 0 || follows;
+    const recommended = gate?.kind !== 'plan' && (reasons.length > 0 || follows);
     const isDefault = preset.modules.includes(m.id) || recommended;
-    const gate = gateOf(m.id, facts);
     const on =
       gate === null &&
       (setup.modulesOn.includes(m.id) || (isDefault && !setup.modulesOff.includes(m.id)));
@@ -88,11 +93,20 @@ export function resolveModules(setup: ModuleSetup, facts: TrainingFacts): Module
   });
 }
 
-/** The ids switched on, in module order. */
+/**
+ * The ids switched on, in the server's order: preset modules in preset order, then the
+ * recommended ones in module order, then the ones switched on by hand. The Scanner round keeps
+ * the first few module steps, so order decides what is practised and printed.
+ */
 export function effectiveModuleIds(setup: ModuleSetup, facts: TrainingFacts): TrainingModuleId[] {
-  return resolveModules(setup, facts)
-    .filter((s) => s.on)
-    .map((s) => s.id);
+  const states = resolveModules(setup, facts);
+  const on = new Set(states.filter((s) => s.on).map((s) => s.id));
+  const order = [
+    ...PRESET_BY_ID[setup.preset].modules,
+    ...states.filter((s) => s.recommended).map((s) => s.id),
+    ...setup.modulesOn,
+  ];
+  return [...new Set(order)].filter((id) => on.has(id));
 }
 
 /** Roles a signal recommends. A role is not a module; it has no switch. */
@@ -110,8 +124,10 @@ export function withModule(
   on: boolean,
 ): ModuleSetup {
   const state = resolveModules(setup, facts).find((s) => s.id === id);
+  // A gated or hidden module has no switch: nothing is written.
+  if (!state || state.gate !== null) return setup;
   const preset = PRESET_BY_ID[setup.preset];
-  const isDefault = state ? state.recommended || preset.modules.includes(id) : false;
+  const isDefault = state.recommended || preset.modules.includes(id);
   const without = (list: readonly TrainingModuleId[]) => list.filter((m) => m !== id);
   if (on) {
     return {

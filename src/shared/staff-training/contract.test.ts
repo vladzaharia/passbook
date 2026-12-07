@@ -5,7 +5,7 @@ import {
   PracticeProgressUpdateSchema,
   TrainingSetupSchema,
 } from '../contracts/scan-practice.ts';
-import { SETUP_SIGNALS } from './module-types.ts';
+import { ORG_SIGNALS, SETUP_SIGNALS } from './module-types.ts';
 import { PRESET_BY_ID } from './presets.ts';
 
 const SPEC_ROWS: Record<string, string> = {
@@ -151,26 +151,12 @@ describe('contracts', () => {
 
 describe('SK26 contract additions', () => {
   it('accepts the two new modules in a stored setup', () => {
-    const r = TrainingSetupSchema.safeParse({
-      roles: ['scanner'],
-      modulesOn: ['livecode', 'marquee'],
-      modulesOff: [],
-    });
-    expect(r.success || r.error.issues.map((i) => i.path.join('.'))).not.toContain('modulesOn.0');
+    const r = TrainingSetupSchema.safeParse({ ...setup, modulesOn: ['livecode', 'marquee'] });
+    expect(r.success).toBe(true);
   });
 
   it('carries the eight org signals', () => {
-    for (const s of [
-      'livecode_in_use',
-      'marquee_paired',
-      'lobby_paired',
-      'operator_paired',
-      'managers_set',
-      'tags_linked',
-      'guest_codes',
-      'prints_issued',
-    ]) {
-      expect(SETUP_SIGNALS).toContain(s);
-    }
+    for (const s of ORG_SIGNALS) expect(SETUP_SIGNALS).toContain(s);
+    expect(ORG_SIGNALS).toHaveLength(8);
   });
 });

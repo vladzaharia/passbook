@@ -54,11 +54,11 @@ export const OTHER_STEP_COPY = {
   },
   'approval.badge': {
     title: 'Approve with your badge',
-    instruction: `Scan Casey. Tap ${SCAN_COPY.actions.askManager}. Then ${BADGE_IN_COPY.tapOrShow}, read what you approve and tap ${BADGE_IN_COPY.approve.admit}.`,
+    instruction: `Scan Casey. Tap ${SCAN_COPY.actions.askManager}. Then tap ${BADGE_IN_COPY.tapOrShow}, scan your badge, read what you approve and tap ${BADGE_IN_COPY.approve.admit}.`,
     happened: 'Approved by you. It is in Activity under your name.',
   },
   'approval.remote': {
-    title: 'Approve from far away',
+    title: 'Approve remotely',
     instruction: `Scan Casey. Tap ${SCAN_COPY.actions.askManager}. A manager approves from their own device.`,
     happened: 'Approved by them. It carries their name.',
   },

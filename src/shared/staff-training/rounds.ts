@@ -130,16 +130,25 @@ export const MODULE_STEPS: Partial<Record<TrainingModuleId, PracticeStepDef>> = 
 export const SCANNER_ROUND_BASE = 11;
 export const SCANNER_ROUND_MAX = 13;
 
-/** The steps of one Scanner round: the base, with the module steps of the modules on, in order, up to the cap. */
+/** Module steps that keep their place under the cap, highest priority first; the rest follow the module order, so the first modules in order are dropped last. */
+export const STEP_PRIORITY: readonly TrainingModuleId[] = ['livecode'];
+
+/** The steps of one Scanner round: the base, with the module steps of the modules on, in order. Over the cap, the lowest-priority step goes first. */
 export function scannerRoundSteps(modulesOn: readonly TrainingModuleId[]): PracticeStepDef[] {
   const base = [...SCANNER_BASE_BEFORE, ...SCANNER_BASE_AFTER];
   const withManager = modulesOn.includes('approval')
     ? base
     : base.filter((s) => s.id !== 'scanner.manager');
-  const extra = modulesOn
+  const room = SCANNER_ROUND_MAX - withManager.length;
+  const withStep = modulesOn.filter((m) => MODULE_STEPS[m] !== undefined);
+  const ranked = [
+    ...STEP_PRIORITY.filter((m) => withStep.includes(m)),
+    ...withStep.filter((m) => !STEP_PRIORITY.includes(m)),
+  ].slice(0, room);
+  const extra = withStep
+    .filter((m) => ranked.includes(m))
     .map((m) => MODULE_STEPS[m])
-    .filter((s): s is PracticeStepDef => s !== undefined)
-    .slice(0, SCANNER_ROUND_MAX - withManager.length);
+    .filter((s): s is PracticeStepDef => s !== undefined);
   const i = SCANNER_BASE_BEFORE.length;
   return [...withManager.slice(0, i), ...extra, ...withManager.slice(i)];
 }

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { effectiveModules } from '../../worker/modules/prints/staff-kit-signals.ts';
+import type { KitPrintRequest } from '../contracts/scan-practice.ts';
 import { TRAINING_MODULE_IDS, type TrainingModuleId } from '../contracts/scan-practice.ts';
 import { LIVECODE_PERSONA_IDS } from './livecode-cases.ts';
 import { SETUP_SIGNALS, type SetupSignal } from './module-types.ts';
 import { MODULE_GROUP, MODULES } from './modules.ts';
-import { PRESET_BY_ID, TRAINING_PRESETS } from './presets.ts';
+import { TRAINING_PRESETS } from './presets.ts';
 import {
   effectiveModuleIds,
   type ModuleSetup,
@@ -14,19 +16,6 @@ import {
 } from './resolve.ts';
 import { ALL_STEPS, MODULE_STEPS, ROUNDS, scannerRoundSteps } from './rounds.ts';
 import { APPROVAL_MODE_STEPS, approvalRoundSteps } from './rounds-b.ts';
-
-/** The formula the server shipped before the resolver (`effectiveModules`), kept here as the reference. */
-function legacyEffective(setup: ModuleSetup, signals: ReadonlySet<SetupSignal>): string[] {
-  const preset = PRESET_BY_ID[setup.preset];
-  const auto = MODULES.filter(
-    (m) =>
-      m.autoOn.signals.some((s) => signals.has(s)) ||
-      m.autoOn.setupPresets.some((p) => preset.follows.includes(p)),
-  ).map((m) => m.id);
-  const set = new Set<string>([...preset.modules, ...auto, ...setup.modulesOn]);
-  for (const m of setup.modulesOff) set.delete(m);
-  return [...set].sort();
-}
 
 /** A small seeded generator, so a failure is reproducible. */
 function rng(seed: number) {
@@ -56,15 +45,41 @@ const facts = (
 });
 
 describe('resolveModules', () => {
-  it('equals the server formula for random setups and signals (no gates)', () => {
+  it("equals the server's effective modules, in the server's order, for random setups and signals (no gates)", () => {
     const r = rng(26);
     for (let i = 0; i < 500; i++) {
       const { setup, signals } = randomCase(r);
-      const client = effectiveModuleIds(setup, facts(signals)).sort();
-      expect(client, JSON.stringify({ setup, signals: [...signals] })).toEqual(
-        legacyEffective(setup, signals),
+      const client = effectiveModuleIds(setup, facts(signals));
+      const server = effectiveModules(setup as KitPrintRequest['setup'], signals);
+      expect(client, JSON.stringify({ setup, signals: [...signals] })).toEqual(server);
+    }
+  });
+
+  it('gives every preset the Scanner round it has today when no new module is on', () => {
+    for (const p of TRAINING_PRESETS) {
+      const setup: ModuleSetup = { preset: p.id, modulesOn: [], modulesOff: [] };
+      const ids = (mods: readonly TrainingModuleId[]) => scannerRoundSteps(mods).map((s) => s.id);
+      expect(ids(effectiveModuleIds(setup, facts([]))), p.id).toEqual(
+        ids(effectiveModules(setup as KitPrintRequest['setup'], new Set())),
       );
     }
+  });
+
+  it('never recommends a plan-locked module, and shows no reason for it', () => {
+    const setup: ModuleSetup = { preset: 'custom', modulesOn: [], modulesOff: [] };
+    const state = resolveModules(
+      setup,
+      facts(['livecode_in_use'], {
+        planOff: new Set(['passes.rolling']),
+        planFor: { 'passes.rolling': 'Backstage' },
+      }),
+    ).find((s) => s.id === 'livecode');
+    expect(state).toMatchObject({
+      on: false,
+      recommended: false,
+      reasons: [],
+      gate: { kind: 'plan', key: 'passes.rolling', plan: 'Backstage' },
+    });
   });
 
   it('lists every module once, in module order', () => {
@@ -158,6 +173,15 @@ describe('withModule', () => {
   });
 });
 
+describe('withModule on a gated module', () => {
+  it('writes nothing', () => {
+    const setup: ModuleSetup = { preset: 'custom', modulesOn: [], modulesOff: [] };
+    const f = facts([], { planOff: new Set(['passes.rolling']), hidden: new Set(['marquee']) });
+    expect(withModule(setup, f, 'livecode', true)).toBe(setup);
+    expect(withModule(setup, f, 'marquee', false)).toBe(setup);
+  });
+});
+
 describe('module ids and steps', () => {
   it('groups every module', () => {
     for (const id of TRAINING_MODULE_IDS) expect(MODULE_GROUP[id], id).toBeDefined();
@@ -186,9 +210,27 @@ describe('SK24 practice regression', () => {
     expect(MODULE_STEPS.screenshots).toMatchObject({ kind: 'read', exit: 'next' });
   });
 
-  it('puts the livecode step in the scanner round when livecode is on, within the cap of 13', () => {
-    const ids = scannerRoundSteps(['screenshots', 'livecode']).map((s) => s.id);
-    expect(ids).toContain('scanner.m_livecode');
-    expect(scannerRoundSteps([...TRAINING_MODULE_IDS])).toHaveLength(13);
+  it('keeps the livecode step under the cap for every preset when livecode is on, and drops it when off', () => {
+    for (const p of TRAINING_PRESETS) {
+      const setup: ModuleSetup = { preset: p.id, modulesOn: [], modulesOff: [] };
+      const rounds = (signals: SetupSignal[]) =>
+        scannerRoundSteps(effectiveModuleIds(setup, facts(signals)));
+      const on = rounds(['livecode_in_use']);
+      expect(
+        on.map((s) => s.id),
+        p.id,
+      ).toContain('scanner.m_livecode');
+      expect(on.length, p.id).toBeLessThanOrEqual(13);
+      expect(
+        rounds([]).map((s) => s.id),
+        p.id,
+      ).not.toContain('scanner.m_livecode');
+    }
+  });
+
+  it('drops the lowest-priority module step first, and caps the round at 13', () => {
+    const all = scannerRoundSteps([...TRAINING_MODULE_IDS]);
+    expect(all).toHaveLength(13);
+    expect(all.map((s) => s.id)).toContain('scanner.m_livecode');
   });
 });

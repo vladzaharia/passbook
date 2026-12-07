@@ -10,8 +10,8 @@ import type { PocketRowId } from './situations.ts';
 
 export type ScanSetupPresetId = (typeof SCAN_SETUP_PRESET_IDS)[number];
 
-/** What the setup says, as data. A module is auto-on when any listed signal holds or the session follows a listed preset. */
-export const SETUP_SIGNALS = [
+/** Signals the session's own settings and templates make true. */
+export const SESSION_SIGNALS = [
   'checkin_limited',
   'tracks_in_out',
   'event_pinned',
@@ -30,19 +30,9 @@ export const SETUP_SIGNALS = [
   'badge_template',
   'stamp_store_coupon_template',
   'pickup_template',
-  // Org-level signals (SK26): read for the session's org and mode.
-  'livecode_in_use',
-  'marquee_paired',
-  'lobby_paired',
-  'operator_paired',
-  'managers_set',
-  'tags_linked',
-  'guest_codes',
-  'prints_issued',
 ] as const;
-export type SetupSignal = (typeof SETUP_SIGNALS)[number];
 
-/** The org-level signals. Module signals turn a module on; role signals only recommend a role. */
+/** The org-level signals (SK26), read for the session's org and mode. Module signals turn a module on; role signals only recommend a role. */
 export const ORG_SIGNALS = [
   'livecode_in_use',
   'marquee_paired',
@@ -52,7 +42,11 @@ export const ORG_SIGNALS = [
   'tags_linked',
   'guest_codes',
   'prints_issued',
-] as const satisfies readonly SetupSignal[];
+] as const;
+
+/** What the setup says, as data. A module is auto-on when any listed signal holds or the session follows a listed preset. */
+export const SETUP_SIGNALS = [...SESSION_SIGNALS, ...ORG_SIGNALS] as const;
+export type SetupSignal = (typeof SETUP_SIGNALS)[number];
 
 /** The role a signal recommends. A role is not a module: it has no switch here. */
 export const ROLE_SIGNALS = {

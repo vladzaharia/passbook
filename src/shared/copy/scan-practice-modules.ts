@@ -1,12 +1,14 @@
 import type { TrainingModuleId } from '../contracts/scan-practice.ts';
+import type { SetupSignal } from '../staff-training/module-types.ts';
 import type { ModuleGroupId } from '../staff-training/modules.ts';
-import type { ModuleGate } from '../staff-training/resolve.ts';
 import { LIVE_CODE_COPY } from './live-code.ts';
 import { SCAN_REASON_COPY } from './scan.ts';
 import { DEVICE_TYPE_COPY } from './scan-device-types.ts';
 
 export interface ModuleCopy {
   name: string;
+  /** The setup line in the Console, when it differs from the printed one. */
+  consoleNeeds?: string;
   /** The name in the Console picker, when it differs from the printed one (staff copy says Greenlight). */
   consoleName?: string;
   /** Why the module is off when the session cannot support it: "Needs Groups in this session". */
@@ -73,6 +75,7 @@ export const MODULE_COPY: Record<TrainingModuleId, ModuleCopy> = {
   approval: {
     name: 'Greenlight',
     consoleName: 'Manager approval',
+    consoleNeeds: 'Needs manager approval in this session',
     needs: 'Needs a Greenlight in this session',
     guide: {
       title: 'Needs a Greenlight',
@@ -118,7 +121,7 @@ export const MODULE_COPY: Record<TrainingModuleId, ModuleCopy> = {
   },
   livecode: {
     name: LIVE_CODE_COPY.name,
-    needs: `Needs ${LIVE_CODE_COPY.name} in your plan`,
+    needs: `Needs ${LIVE_CODE_COPY.name} accepted at this door`,
     guide: {
       title: SCAN_REASON_COPY.rolling_static.headline,
       body: SCAN_REASON_COPY.rolling_static.sub,
@@ -133,19 +136,47 @@ export const MODULE_COPY: Record<TrainingModuleId, ModuleCopy> = {
   },
 };
 
-/** Why a module is not on the list as a plain tick: the line under its row. */
-export const MODULE_REASON_COPY = {
-  signal: 'Your setup uses it',
-  recommended: 'Recommended for your setup',
-  plan: 'Not in your plan',
+/** Console reason per signal: the marker's words. `{n}` is the count where the signal has one. */
+export const MODULE_REASON_COPY: Record<SetupSignal, string> = {
+  checkin_limited: 'Entry limits on',
+  tracks_in_out: 'Tracks in and out',
+  event_pinned: 'Event set',
+  hours_set: 'Hours set',
+  several_doors: '{n} doors',
+  bundle_template: 'Pass bundles in use',
+  show_photo: 'Show photo on',
+  offline_decide_or_list: 'Works offline',
+  print_design_template: '{n} templates print',
+  counted_place: 'Counted place',
+  hard_limit: 'Hard limit set',
+  produces_needs_approval: 'Let in again needs approval',
+  guest_template: 'Guest template',
+  tags_on: 'Tags on',
+  badge_signin: 'BadgeIn on',
+  badge_template: 'Staff badge template',
+  stamp_store_coupon_template: 'Stamp, store or coupon template',
+  pickup_template: 'Pickup template',
+  livecode_in_use: `${LIVE_CODE_COPY.name} on {n} templates`,
+  marquee_paired: `{n} ${DEVICE_TYPE_COPY.names.customer} screens paired`,
+  lobby_paired: '{n} Lobby screens paired',
+  operator_paired: '{n} Operators paired',
+  managers_set: '{n} managers',
+  tags_linked: '{n} tags linked',
+  guest_codes: 'Guest codes in use',
+  prints_issued: '{n} printed passes',
+};
+
+/** Gate and preset words of a module row. `{plan}` is the plan's name, `{preset}` the preset's. */
+export const MODULE_GATE_COPY = {
+  plan: 'Included from {plan}',
   setup: 'Not in this setup',
-  off: 'Hidden on this platform',
-} as const satisfies Record<ModuleGate | 'signal' | 'recommended', string>;
+  preset: '{preset} setup',
+} as const;
 
 /** Group headings of the module picker. */
 export const MODULE_GROUP_COPY: Record<ModuleGroupId, string> = {
-  door: 'At the door',
-  codes: 'Codes and passes',
+  door: 'Door',
+  codes: 'Codes',
   staff: 'Staff',
   guests: 'Guests',
   screens: 'Screens',
