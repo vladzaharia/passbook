@@ -15,28 +15,31 @@ import {
 } from './kit.ts';
 import type { Signature } from './signatures.ts';
 
-/** Montage, Assemble, 460 ms: image, text and pasted panel lift off the sheet and come back in turn. */
+/** Montage, Compose, 460 ms: the picture clears off the poster, the ridge is laid in by its dash as it
+ * settles, then the sun rises into place over it and the poster gives once. */
 export const montage: Signature = (svg) => {
-  const [, img, bar] = plain(svg);
-  const panel = accent(svg);
-  if (!img || !bar || !panel) return null;
+  const [poster, ridge] = plain(svg);
+  const sun = accent(svg);
+  if (!poster || !ridge || !sun) return null;
+  const lay = dash(ridge);
+  const so = pivot(sun, [15, 8]);
   return run(svg, 460, (t) => {
-    const off = seg(t, 0, 90, 'exit');
-    const piece = (
-      el: Element,
-      a: number,
-      b: number,
-      ease: 'emphasized' | 'pop',
-      from: { x: number; y: number; r?: number; s?: number },
-      o: [number, number],
-    ) => {
-      const k = t < 90 ? off : 1 - (t < a ? 0 : seg(t, a, b, ease));
-      xf(el, { x: from.x * k, y: from.y * k, r: (from.r ?? 0) * k, s: 1 + (from.s ?? 0) * k, o });
-      op(el, 1 - k);
-    };
-    piece(img, 90, 270, 'emphasized', { x: -2.5, y: -2.5 }, [8.75, 8.25]);
-    piece(bar, 150, 310, 'emphasized', { x: 0, y: 3 }, [9.5, 17.5]);
-    piece(panel, 230, 460, 'pop', { x: 4, y: -2, r: 12, s: 0.25 }, [17.25, 12.5]);
+    if (t < 90) {
+      const clear = seg(t, 0, 90, 'exit');
+      op(ridge, 1 - clear);
+      op(sun, 1 - clear);
+      xf(sun, { y: 1.5 * clear, o: so });
+      return;
+    }
+    op(ridge, t < 105 ? 0 : 1);
+    lay(seg(t, 90, 300, 'standard'));
+    xf(ridge, { y: 1.2 * (1 - seg(t, 90, 300, 'emphasized')), o: [12, 15] });
+    const p = clamp((t - 240) / 220);
+    const sc = mix(0.6, 1, E.pop(p));
+    xf(sun, { y: 4 * (1 - E.pop(p)), sx: sc, sy: sc, o: so });
+    op(sun, clamp(p * 3));
+    const give = bell(clamp((t - 280) / 180));
+    xf(poster, { sx: 1 + 0.025 * give, sy: 1 - 0.02 * give, o: [12, 21.5] });
   });
 };
 
