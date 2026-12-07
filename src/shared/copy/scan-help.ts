@@ -23,6 +23,7 @@ export const SCAN_HELP_COPY = {
     callManager: 'Call manager',
     callWaiting: 'Waiting for a manager',
     callNone: 'No manager online',
+    collapse: 'Collapse',
     callElapsed: 'Waiting {time}',
     callComing: 'Coming · {time}',
     addNote: 'Add note',

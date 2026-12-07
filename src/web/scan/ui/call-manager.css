@@ -10,8 +10,10 @@
    only colour and style change (dashed waiting, solid claimed, dotted none). Nothing sits outside it. */
 .scan-cm {
   --cm-ring: var(--sd-line);
-  border-width: 2px;
   border-color: var(--cm-ring);
+}
+.scan-cm:not([data-status="idle"]) {
+  border-width: 2px;
 }
 .scan-cm[data-status="waiting"] {
   --cm-ring: var(--w-warn-frame);

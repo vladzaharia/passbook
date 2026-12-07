@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../../lib/test-utils.tsx';
 import { type CallManagerHandle, callLine } from '../help/use-call-manager.ts';
 import { CallManager } from './call-manager.tsx';
@@ -124,6 +124,57 @@ describe('Call manager button while a call is open', () => {
     fireEvent.click(button());
     await waitFor(() => expect(h.cancel).toHaveBeenCalled());
     expect(screen.getByRole('status')).not.toHaveTextContent('Request cancelled');
+  });
+});
+
+describe('Call manager pill name and focus', () => {
+  it('names the pill by its visible text and what a tap does', () => {
+    show({ status: 'waiting' });
+    expect(screen.getByRole('button', { name: 'Waiting for a manager. Collapse' })).toBe(pill());
+  });
+
+  it('names who is coming in the pill', () => {
+    show({ status: 'claimed', name: 'Maya R.' });
+    expect(pill()).toHaveAccessibleName('Maya R. is coming. Collapse');
+  });
+
+  it('announces the status without a ticking time', () => {
+    show({ status: 'waiting' });
+    expect(screen.getByRole('status').textContent).not.toMatch(/\d:\d\d/);
+  });
+
+  it('returns focus to the call button when the pill folds', () => {
+    show({ status: 'waiting' });
+    (pill() as HTMLElement).focus();
+    fireEvent.click(pill() as HTMLElement);
+    expect(button()).toHaveFocus();
+  });
+});
+
+describe('Call manager double-tap guard', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('ignores a tap within a second of the send, then cancels as before', async () => {
+    const h = handle();
+    const { rerender } = render(<CallManager {...h} />);
+    fireEvent.click(button());
+    expect(h.call).toHaveBeenCalledOnce();
+    const open = handle({ status: 'waiting' });
+    rerender(<CallManager {...open} />);
+    fireEvent.click(button());
+    await vi.advanceTimersByTimeAsync(999);
+    fireEvent.click(button());
+    expect(open.cancel).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    fireEvent.click(button());
+    expect(open.cancel).toHaveBeenCalledOnce();
+  });
+
+  it('does not guard a call that was already open', () => {
+    const { h } = show({ status: 'waiting' });
+    fireEvent.click(button());
+    expect(h.cancel).toHaveBeenCalledOnce();
   });
 });
 

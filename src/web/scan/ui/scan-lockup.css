@@ -1,10 +1,14 @@
-/* The scanner's lockup: mono stack in muted ink. 13 px in the stage card's band, smaller in a sheet header. */
+/* The scanner's lockup: mono stack in muted ink, sized from the kit's type scale. The gap keeps it off the card's top edge. */
 .scan-lockup {
   display: inline-flex;
+  min-inline-size: 0;
+  align-self: flex-end;
+  margin-block-end: var(--pk-space-2);
   color: var(--pk-text-muted);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--pk-font-size-sm);
 }
 .ssheet-head .scan-lockup {
-  font-size: 11px;
+  align-self: auto;
+  margin-block-end: 0;
+  font-size: var(--pk-font-size-xs);
 }

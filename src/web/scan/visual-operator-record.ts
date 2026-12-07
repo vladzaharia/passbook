@@ -264,6 +264,7 @@ export function recordSession(base: ScanSession, _scenario: string): ScanSession
   const settings = { ...scanner.settings, staffSignIn: true };
   return {
     ...base,
+    help: { available: true },
     staff: { id: ID, name: 'Theo B.', role: 'desk' },
     staffList: [{ id: '01900000-0000-7000-8000-0000000000b2', name: 'Ana R.', role: 'manager' }],
     scanner: { ...scanner, settings },
