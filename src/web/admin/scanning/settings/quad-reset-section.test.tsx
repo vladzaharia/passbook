@@ -19,11 +19,12 @@ const status = (done: number, finishedAt: number | null) => ({
   total: 3,
   done,
   failed: 0,
+  state: 'running',
   startedAt: 1,
   finishedAt,
 });
 
-function open(post: () => Response, memberships = [northwind]) {
+function open(post: () => Response, memberships = [northwind], got = status(3, 2)) {
   return renderApp('/admin/scanning?tab=settings', {
     session: 'admin',
     memberships,
@@ -33,7 +34,7 @@ function open(post: () => Response, memberships = [northwind]) {
       '/api/v1/scan-staff': () => json({ items: [] }),
       '/api/v1/settings': () => json({ items: [] }),
       '/api/v1/orgs/o1/quad-codes/reset': (_url, init) =>
-        init?.method === 'POST' ? post() : json({ reset: status(3, 2) }),
+        init?.method === 'POST' ? post() : json({ reset: got }),
     },
   });
 }
@@ -55,6 +56,30 @@ describe('reset QuadCodes', () => {
     await userEvent.click(await screen.findByRole('button', { name: C.action }));
     await userEvent.click(await screen.findByRole('button', { name: C.confirm }));
     expect(await screen.findByText(/Wait for it to finish/)).toBeInTheDocument();
+  });
+
+  it('says when reset opens again after a cooldown refusal', async () => {
+    open(() => {
+      const res = problem(429, 'QUAD_RESET_COOLDOWN', 'Try again later.');
+      res.headers.set('retry-after', '1800');
+      return res;
+    });
+    await userEvent.click(await screen.findByRole('button', { name: C.action }));
+    await userEvent.click(await screen.findByRole('button', { name: C.confirm }));
+    expect(
+      await screen.findByText(/QuadCodes were reset recently\. Reset again after/),
+    ).toBeInTheDocument();
+  });
+
+  it('shows how many passes kept their old code', async () => {
+    open(() => json(status(0, null), 202), [northwind], {
+      ...status(3, 2),
+      failed: 2,
+      state: 'finished_with_failures',
+    });
+    await userEvent.click(await screen.findByRole('button', { name: C.action }));
+    await userEvent.click(await screen.findByRole('button', { name: C.confirm }));
+    await waitFor(() => expect(screen.getByText(C.kept(2))).toBeInTheDocument(), { timeout: 4000 });
   });
 
   it('disables the action without the manage capability', async () => {

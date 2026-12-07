@@ -21441,6 +21441,7 @@ class QuadCodesResetResponse(_Model):
     failed: int
     startedAt: int
     finishedAt: int | None
+    state: _Literal["running", "done", "finished_with_failures"] | str
 
 class QuadCodesRetrieveResetResponse(_Model):
     reset: _Dict[str, _Any] | None

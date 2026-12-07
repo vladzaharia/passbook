@@ -5,8 +5,11 @@ import {
   QuadResetStatusSchema,
 } from '@/shared/contracts/quad-code.ts';
 import { QUAD_COPY } from '@/shared/copy/quad.ts';
+import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { api } from '@/web/lib/api.ts';
 import { resetQuadCodesConfirm } from '@/web/lib/confirms.ts';
+import { ApiError } from '@/web/lib/errors.ts';
+import { formatEventTime } from '@/web/lib/format.ts';
 import { Button, Card, CardHeader, ConfirmDialog, toast } from '@/web/ui/index.ts';
 
 const C = QUAD_COPY.reset;
@@ -23,13 +26,15 @@ async function follow(orgId: string, start: QuadResetStatus, onTick: (s: QuadRes
     status = reset;
     onTick(status);
   }
-  toast.success(C.done(status.total));
+  if (status.failed > 0) toast.warning(C.kept(status.failed));
+  else toast.success(C.done(status.total));
 }
 
 /** Reset QuadCodes for the org in the current mode. */
 export function QuadResetSection({ orgId, canEdit }: { orgId: string; canEdit: boolean }) {
   const [open, setOpen] = useState(false);
   const [run, setRun] = useState<QuadResetStatus | null>(null);
+  const zone = useOrgTimeZone(orgId);
   const busy = run !== null;
   return (
     <Card>
@@ -47,7 +52,17 @@ export function QuadResetSection({ orgId, canEdit }: { orgId: string; canEdit: b
         onOpenChange={setOpen}
         {...resetQuadCodesConfirm()}
         onConfirm={async () => {
-          const started = await api.post(path(orgId), QuadResetStatusSchema);
+          const started = await api
+            .post(path(orgId), QuadResetStatusSchema)
+            .catch((cause: unknown) => {
+              if (cause instanceof ApiError && cause.code === 'QUAD_RESET_COOLDOWN') {
+                const opens = Date.now() + (cause.retryAfter ?? 3600) * 1000;
+                toast.info(C.cooldown(formatEventTime(opens, zone)));
+                return null;
+              }
+              throw cause;
+            });
+          if (!started) return;
           setRun(started);
           void follow(orgId, started, setRun)
             .catch((cause: unknown) => toast.error(cause, C.failed))

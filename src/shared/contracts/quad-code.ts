@@ -34,6 +34,8 @@ export const QuadResetStatusSchema = z.object({
   failed: z.number().int().min(0),
   startedAt: z.number().int(),
   finishedAt: z.number().int().nullable(),
+  /** `finished_with_failures`: some passes kept their old code or got no new one. */
+  state: z.enum(['running', 'done', 'finished_with_failures']),
 });
 export type QuadResetStatus = z.infer<typeof QuadResetStatusSchema>;
 

@@ -1,6 +1,6 @@
 {
   "quad-codes.resetQuadCodes": {
-    "description": "Gives every static pass of the caller's mode a new QuadCode and every device of the org a new offline key; wallet passes update. Print and guest codes and the barcode stay. Runs as a job. Answers 409 QUAD_RESET_RUNNING while one is open; a run no page has touched for 15 minutes resumes under the same id. A reset does not sign devices out: remove a lost device first. Needs scanning:admin.",
+    "description": "Gives every static pass of the caller's mode a new QuadCode and every device of the org a new offline key; wallet passes update. Print and guest codes and the barcode stay. Runs as a job. Answers 409 QUAD_RESET_RUNNING while one is open and 429 QUAD_RESET_COOLDOWN, with Retry-After, within an hour of the last start; a run no page has touched for 15 minutes resumes under the same id. A reset does not sign devices out: remove a lost device first. Needs scanning:admin.",
     "response": {
       "id": "0193a1b2-7c00-7000-8000-80110c707926",
       "mode": "live",
@@ -8,11 +8,12 @@
       "done": 39,
       "failed": 28,
       "startedAt": 1794362400000,
-      "finishedAt": 1795570500000
+      "finishedAt": 1795570500000,
+      "state": "done"
     }
   },
   "quad-codes.getQuadCodesReset": {
-    "description": "The newest reset of the caller's mode with its progress, or null. Needs org:read.",
+    "description": "The newest reset of the caller's mode with its progress, or null. state is running, done or finished_with_failures; failed counts passes that kept their old code. Needs org:read.",
     "response": {
       "reset": {
         "id": "0193a1b2-7c00-7000-8000-1b47e60ba560",
@@ -21,7 +22,8 @@
         "done": 39,
         "failed": 28,
         "startedAt": 1794362400000,
-        "finishedAt": 1795570500000
+        "finishedAt": 1795570500000,
+        "state": "done"
       }
     }
   }

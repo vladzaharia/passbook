@@ -98,6 +98,20 @@ export function touchReset(g: Grant, id: string, seen: number, now: number): Gra
   });
 }
 
+/** Open runs no page has touched since `before`. */
+export async function staleOpenResets(
+  db: D1Database,
+  before: number,
+  limit: number,
+): Promise<QuadReset[]> {
+  const rows = await all<ResetRaw>(
+    db,
+    `${SELECT} WHERE finished_at IS NULL AND updated_at < ? ORDER BY updated_at LIMIT ?`,
+    [before, limit],
+  );
+  return rows.map(toReset);
+}
+
 export async function resetById(db: D1Database, id: string): Promise<QuadReset | null> {
   const row = await first<ResetRaw>(db, `${SELECT} WHERE id = ?`, [id]);
   return row ? toReset(row) : null;

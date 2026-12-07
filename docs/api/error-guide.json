@@ -2171,6 +2171,12 @@
     "fix": "Pass templateId, or pass both kind and size.",
     "retryable": false
   },
+  "QUAD_RESET_COOLDOWN": {
+    "title": "QuadCode reset too soon",
+    "when": "The last reset of this mode began less than an hour ago.",
+    "fix": "Wait for the time in Retry-After, then reset again.",
+    "retryable": true
+  },
   "QUAD_RESET_RUNNING": {
     "title": "QuadCode reset running",
     "when": "A reset of this mode is still open; one at a time.",

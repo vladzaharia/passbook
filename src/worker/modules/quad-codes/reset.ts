@@ -3,7 +3,7 @@ import type { QuadResetStatus } from '../../../shared/contracts/quad-code.ts';
 import { grant } from '../../platform/authority.ts';
 import type { Actor } from '../../platform/context.ts';
 import { classifyD1Error } from '../../platform/db.ts';
-import { ConflictError } from '../../platform/errors.ts';
+import { AppError, ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
@@ -18,6 +18,23 @@ import {
 
 /** An open run no page has touched for this long is taken for stopped, and a start resumes it. */
 export const RESET_STALE_MS = 15 * 60 * 1000;
+
+/** A new run may start this long after the last one began. */
+export const RESET_COOLDOWN_MS = 60 * 60 * 1000;
+
+/** 429 `QUAD_RESET_COOLDOWN`: the last reset began less than an hour ago; Retry-After says when it opens. */
+export class QuadResetCooldownError extends AppError {
+  constructor(opensAt: number, now: number) {
+    super(
+      'QUAD_RESET_COOLDOWN',
+      429,
+      'QuadCodes were reset less than an hour ago. Try again later.',
+      {
+        headers: { 'retry-after': String(Math.max(1, Math.ceil((opensAt - now) / 1000))) },
+      },
+    );
+  }
+}
 
 /** A run is open for this org and mode: it must end before another starts. */
 export class QuadResetRunningError extends ConflictError {
@@ -34,6 +51,7 @@ export const toResetStatus = (r: QuadReset): QuadResetStatus => ({
   failed: r.failed,
   startedAt: r.startedAt,
   finishedAt: r.finishedAt,
+  state: r.finishedAt === null ? 'running' : r.failed > 0 ? 'finished_with_failures' : 'done',
 });
 
 /**
@@ -53,6 +71,8 @@ export async function startQuadReset(
     if (now - open.updatedAt <= RESET_STALE_MS) throw new QuadResetRunningError();
     return resumeQuadReset(ctx, actor, authority, open, now);
   }
+  if (open && now - open.startedAt < RESET_COOLDOWN_MS)
+    throw new QuadResetCooldownError(open.startedAt + RESET_COOLDOWN_MS, now);
   const row: QuadReset = {
     id: ctx.ids.id(),
     orgId,

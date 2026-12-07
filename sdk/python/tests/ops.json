@@ -9507,7 +9507,8 @@
     "done": 0,
     "failed": 0,
     "startedAt": 0,
-    "finishedAt": 0
+    "finishedAt": 0,
+    "state": "running"
    }
   }
  },
@@ -9536,7 +9537,8 @@
    "done": 0,
    "failed": 0,
    "startedAt": 0,
-   "finishedAt": 0
+   "finishedAt": 0,
+   "state": "running"
   }
  },
  {

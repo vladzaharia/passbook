@@ -17754,6 +17754,7 @@ export type QuadCodesResetResponse = {
   failed: number;
   startedAt: number;
   finishedAt: number | null;
+  state: "running" | "done" | "finished_with_failures";
 };
 
 export type QuadCodesRetrieveResetResponse = {
@@ -17765,6 +17766,7 @@ export type QuadCodesRetrieveResetResponse = {
     failed: number;
     startedAt: number;
     finishedAt: number | null;
+    state: "running" | "done" | "finished_with_failures";
   } | null;
 };
 

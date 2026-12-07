@@ -27,7 +27,7 @@ register(
     status: 202,
     response: QuadResetStatusSchema,
     auth: WRITE,
-    codes: ['QUAD_RESET_RUNNING'],
+    codes: ['QUAD_RESET_RUNNING', 'QUAD_RESET_COOLDOWN'],
   },
   async (c) => {
     const { orgId } = c.req.valid('param');

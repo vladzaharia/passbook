@@ -21350,6 +21350,7 @@ type QuadCodesResetResponse struct {
 	Failed     int64  `json:"failed"`
 	StartedAt  int64  `json:"startedAt"`
 	FinishedAt *int64 `json:"finishedAt"`
+	State      string `json:"state"`
 }
 
 type QuadCodesResetResult = QuadCodesResetResponse

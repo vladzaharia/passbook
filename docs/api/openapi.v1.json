@@ -45296,6 +45296,14 @@
               "integer",
               "null"
             ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "running",
+              "done",
+              "finished_with_failures"
+            ]
           }
         },
         "required": [
@@ -45305,7 +45313,8 @@
           "done",
           "failed",
           "startedAt",
-          "finishedAt"
+          "finishedAt",
+          "state"
         ]
       },
       "QuadCodesRetrieveResetResponse": {
@@ -45349,6 +45358,14 @@
                   "integer",
                   "null"
                 ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "running",
+                  "done",
+                  "finished_with_failures"
+                ]
               }
             },
             "required": [
@@ -45358,7 +45375,8 @@
               "done",
               "failed",
               "startedAt",
-              "finishedAt"
+              "finishedAt",
+              "state"
             ]
           }
         },
@@ -172839,7 +172857,8 @@
                   "done": 39,
                   "failed": 28,
                   "startedAt": 1794362400000,
-                  "finishedAt": 1795570500000
+                  "finishedAt": 1795570500000,
+                  "state": "done"
                 }
               }
             }
@@ -172859,7 +172878,7 @@
           "resource": "quadCodes",
           "method": "reset"
         },
-        "description": "Gives every static pass of the caller's mode a new QuadCode and every device of the org a new offline key; wallet passes update. Print and guest codes and the barcode stay. Runs as a job. Answers 409 QUAD_RESET_RUNNING while one is open; a run no page has touched for 15 minutes resumes under the same id. A reset does not sign devices out: remove a lost device first. Needs scanning:admin.",
+        "description": "Gives every static pass of the caller's mode a new QuadCode and every device of the org a new offline key; wallet passes update. Print and guest codes and the barcode stay. Runs as a job. Answers 409 QUAD_RESET_RUNNING while one is open and 429 QUAD_RESET_COOLDOWN, with Retry-After, within an hour of the last start; a run no page has touched for 15 minutes resumes under the same id. A reset does not sign devices out: remove a lost device first. Needs scanning:admin.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -172870,6 +172889,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "QUAD_RESET_COOLDOWN",
           "QUAD_RESET_RUNNING",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
@@ -172922,7 +172942,8 @@
                     "done": 39,
                     "failed": 28,
                     "startedAt": 1794362400000,
-                    "finishedAt": 1795570500000
+                    "finishedAt": 1795570500000,
+                    "state": "done"
                   }
                 }
               }
@@ -172943,7 +172964,7 @@
           "resource": "quadCodes",
           "method": "retrieveReset"
         },
-        "description": "The newest reset of the caller's mode with its progress, or null. Needs org:read.",
+        "description": "The newest reset of the caller's mode with its progress, or null. state is running, done or finished_with_failures; failed counts passes that kept their old code. Needs org:read.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",

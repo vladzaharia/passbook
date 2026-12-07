@@ -5,6 +5,7 @@ import { exists, notExists } from '../../platform/authority-cond.ts';
 import { lte } from '../../platform/authority-expr.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { recordAudit } from '../audit/service.ts';
 import { dispatchSafely } from '../delivery/issuance-intent.ts';
 import { publishPass } from '../passes/publish.ts';
 import { scanCodeOf } from '../passes/stored-pass-json.ts';
@@ -104,7 +105,12 @@ export async function handleQuadReset(
   for (const row of rows) {
     if (row.rowAt <= startedAt) {
       try {
-        if (!(await bumpPassQuad(ctx, job.orgId, mode, row, startedAt))) failed += 1;
+        if (
+          !(await twice(ctx, 'quad.reset_pass_retry', row.id, () =>
+            bumpPassQuad(ctx, job.orgId, mode, row, startedAt),
+          ))
+        )
+          failed += 1;
       } catch (error) {
         failed += 1;
         ctx.log.warn('quad.reset_pass_failed', {
@@ -147,6 +153,17 @@ export async function handleQuadReset(
     finishedAt: finished ? ctx.clock.now() : null,
   });
   if (!(await g.commit())[0]?.meta.changes) return superseded(ctx, job);
+  if (finished) {
+    await recordAudit(ctx, {
+      orgId: job.orgId,
+      actorType: 'system',
+      actorId: null,
+      action: 'quad.reset_finished',
+      targetType: 'org',
+      targetId: job.orgId,
+      detail: { resetId: reset.id, mode, total: reset.total, done, failed: reset.failed + failed },
+    });
+  }
   ctx.log.info('quad.reset_page', {
     orgId: job.orgId,
     resetId: reset.id,
@@ -183,6 +200,21 @@ function resetGrant(
   });
 }
 
+/** Runs a pass step again once before it counts as failed. */
+async function twice<T>(
+  ctx: ServiceContext,
+  event: string,
+  passId: string,
+  step: () => Promise<T>,
+): Promise<T> {
+  try {
+    return await step();
+  } catch (error) {
+    ctx.log.info(event, { passId, code: errorCode(error) });
+    return step();
+  }
+}
+
 const errorCode = (error: unknown): string => (error instanceof AppError ? error.code : 'internal');
 
 function superseded(ctx: ServiceContext, job: JobOf<'quad.reset'>): void {
@@ -198,7 +230,9 @@ async function retireOrLog(
   startedAt: number,
 ): Promise<void> {
   try {
-    await retireOldQuad(ctx, orgId, mode, row, startedAt);
+    await twice(ctx, 'quad.reset_pass_retry', row.id, () =>
+      retireOldQuad(ctx, orgId, mode, row, startedAt),
+    );
   } catch (error) {
     ctx.log.warn('quad.reset_retire_failed', { orgId, passId: row.id, code: errorCode(error) });
   }

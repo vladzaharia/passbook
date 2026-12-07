@@ -11,6 +11,7 @@ import { handleQuadReset } from './jobs.ts';
 import { insertQuadRow } from './repo.ts';
 import { swapGuestRow } from './repo-guest.ts';
 import { resetEpoch } from './repo-reset.ts';
+import { resumeStaleQuadResets } from './resume-cron.ts';
 import { planGuestQuad, planPassQuad, quadCodeOfPass } from './service.ts';
 
 vi.mock('./service.ts', async (original) => {
@@ -43,7 +44,14 @@ async function setup() {
   const status = async () =>
     (
       (await (await kit.api(URL(orgId), { headers: kit.auth.admin() })).json()) as {
-        reset: { id: string; total: number; done: number; finishedAt: number | null } | null;
+        reset: {
+          id: string;
+          total: number;
+          done: number;
+          failed: number;
+          state: string;
+          finishedAt: number | null;
+        } | null;
       }
     ).reset;
   const textOf = async (passId: string) => {
@@ -230,6 +238,7 @@ describe('reset QuadCodes', () => {
       },
       t.queued,
     );
+    t.kit.clock.advance(61 * 60_000);
     expect((await t.start()).status).toBe(202);
   });
 
@@ -310,13 +319,17 @@ describe('reset QuadCodes', () => {
     expect((await t.status())?.finishedAt).not.toBeNull();
   });
 
-  const failedRun = async (error: Error) => {
+  const failedRun = async (error: Error, failTimes = Number.POSITIVE_INFINITY) => {
     const t = await setup();
     const a = await t.kit.datedPass({}, 'a@example.com');
     const b = await t.kit.datedPass({}, 'b@example.com');
     const real = vi.mocked(planPassQuad).getMockImplementation();
+    let thrown = 0;
     vi.mocked(planPassQuad).mockImplementation(async (c, pass, code) => {
-      if (pass.id === b.id) throw error;
+      if (pass.id === b.id && thrown < failTimes) {
+        thrown += 1;
+        throw error;
+      }
       return (real as typeof planPassQuad)(c, pass, code);
     });
     try {
@@ -346,6 +359,58 @@ describe('reset QuadCodes', () => {
     expect(r.live).toEqual({ a: 1, b: 0 });
     expect(r.done).toMatchObject({ total: 2, done: 2, failed: 1 });
     expect(r.done?.finishedAt).not.toBeNull();
+  });
+
+  it('retries a failed pass once, so a single failure counts nothing', async () => {
+    const r = await failedRun(new Error('boom'), 1);
+    expect(r.live).toEqual({ a: 1, b: 1 });
+    expect(r.done).toMatchObject({ done: 2, failed: 0, state: 'done' });
+  });
+
+  it('ends a run with a failed pass as finished_with_failures and audits counts only', async () => {
+    const r = await failedRun(new AppError('QUAD_PLAN_FAILED', 500, 'planning failed'));
+    expect(r.done).toMatchObject({ failed: 1, state: 'finished_with_failures' });
+    const rows = await all<{ detail: string }>(
+      r.t.kit.env.DB,
+      "SELECT detail FROM audit_log WHERE action = 'quad.reset_finished' AND org_id = ?",
+      [r.t.orgId],
+    );
+    expect(rows).toHaveLength(1);
+    expect(JSON.parse(rows[0]?.detail ?? '{}')).toMatchObject({ total: 2, done: 2, failed: 1 });
+  });
+
+  it('refuses a new start within an hour of the last one, and allows it after', async () => {
+    const t = await setup();
+    await t.kit.datedPass({}, 'a@example.com');
+    const body = (await (await t.start()).json()) as { id: string };
+    await handleQuadReset(
+      { kind: 'quad.reset', orgId: t.orgId, resetId: body.id, after: '' },
+      t.queued,
+    );
+    t.kit.clock.advance(30 * 60_000);
+    const early = await t.start();
+    expect(early.status).toBe(429);
+    expect(((await early.json()) as { code: string }).code).toBe('QUAD_RESET_COOLDOWN');
+    expect(Number(early.headers.get('retry-after'))).toBeGreaterThan(0);
+    t.kit.clock.advance(31 * 60_000);
+    expect((await t.start()).status).toBe(202);
+  });
+
+  it('resumes a stale run from cron and leaves a fresh one alone', async () => {
+    const t = await setup();
+    await t.kit.datedPass({}, 'a@example.com');
+    await t.start();
+    t.sent.length = 0;
+    t.kit.clock.advance(10 * 60_000);
+    await resumeStaleQuadResets(t.queued);
+    expect(t.sent).toHaveLength(0);
+    t.kit.clock.advance(6 * 60_000);
+    await resumeStaleQuadResets(t.queued);
+    expect(t.sent).toHaveLength(1);
+    await resumeStaleQuadResets(t.queued);
+    expect(t.sent).toHaveLength(1);
+    await t.drain();
+    expect((await t.status())?.finishedAt).not.toBeNull();
   });
 
   it('finishes the run when planning throws something that is not an AppError', async () => {
