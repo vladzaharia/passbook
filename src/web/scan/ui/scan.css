@@ -225,6 +225,10 @@
   border-radius: 0;
   background: transparent;
 }
+/* An error card is read whole, not glanced at: no compact cap. The sheet's own max-height (above the bar) still bounds it and the body scrolls past that. */
+.scan-sheet[data-detent]:has(.ec) .scan-sheet-body {
+  max-height: none;
+}
 /* Boot error, no bar yet: the same sheet geometry, resting on the screen's bottom edge. */
 .scan-shell[data-surface="phone"] .scan-card-layer[data-mode="boot"][data-dock] {
   padding-block-end: 0;
