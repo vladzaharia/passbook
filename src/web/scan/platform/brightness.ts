@@ -7,7 +7,10 @@ import type { createNativeShell } from './native-shell.ts';
 import { createScreenDim } from './screen-dim.ts';
 import { createWakeLock } from './wake-lock.ts';
 
-type Shell = Pick<ReturnType<typeof createNativeShell>, 'has' | 'brightness'>;
+type Shell = Pick<ReturnType<typeof createNativeShell>, 'has' | 'brightness'> & {
+  /** The page shell offers it: the held level is resent on every `ready` without the caller wiring it. */
+  onFeaturesChanged?(fn: () => void): () => void;
+};
 type Dim = Pick<ReturnType<typeof createScreenDim>, 'set' | 'clear'>;
 type Lock = Pick<ReturnType<typeof createWakeLock>, 'requestQuiet' | 'release'>;
 
@@ -64,6 +67,7 @@ export function createBrightness(
     inflight = undefined;
     lastOp = undefined;
   };
+  const unsubscribe = shell.onFeaturesChanged?.(() => api.shellReset());
   const onHide = () => api.dispose();
   const view = doc.defaultView;
   view?.addEventListener('pagehide', onHide);
@@ -126,6 +130,7 @@ export function createBrightness(
       if (lastOp !== undefined && lastOp !== null && !latched && shell.has('brightness'))
         void shell.brightness(null, 0);
       view?.removeEventListener('pagehide', onHide);
+      unsubscribe?.();
       sleep();
       drop();
     },

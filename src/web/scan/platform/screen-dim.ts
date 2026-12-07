@@ -9,7 +9,9 @@ export const dimOpacity = (level: number) => 1 - level;
  */
 export function createScreenDim(
   doc: Document = document,
-  reducedMotion: () => boolean = () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+  reducedMotion: () => boolean = () =>
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches,
 ) {
   let layer: HTMLElement | null = null;
   const ensure = () => {
