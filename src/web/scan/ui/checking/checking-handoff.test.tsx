@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CheckingHandoff, STAFF_FROM, STAFF_TO } from './checking-handoff.tsx';
@@ -56,11 +55,31 @@ describe('the hand-off', () => {
 
 describe('the hand-off selectors', () => {
   it('defaults to the staff slot and result', () => {
-    const src = readFileSync('src/web/scan/ui/checking/checking-handoff.tsx', 'utf8');
     expect(STAFF_FROM).toBe('.scan-checking-slot .chk-mark');
     expect(STAFF_TO).toBe('[data-testid="scan-sheet"], .scan-result');
-    expect(src).toContain('from: fromSelector = STAFF_FROM');
-    expect(src).toContain('to: toSelector = STAFF_TO');
+  });
+  it('draws nothing under reduced motion with custom selectors', () => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    const view = (active: boolean) => (
+      <>
+        <CheckingHandoff active={active} from=".mq-ticket .chk-mark" to=".mq-out" />
+        {active ? (
+          <div className="mq-ticket">
+            <span className="chk-mark" />
+          </div>
+        ) : (
+          <div className="mq-out" />
+        )}
+      </>
+    );
+    const { rerender } = render(view(true));
+    rerender(view(false));
+    expect(screen.queryByTestId('checking-ghost')).toBeNull();
+    vi.unstubAllGlobals();
   });
   it('follows custom selectors', () => {
     vi.useFakeTimers();

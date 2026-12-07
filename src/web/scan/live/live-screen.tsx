@@ -130,7 +130,6 @@ export function LiveScreen({
         tone={!connected && wasUp.current ? 'offline' : shown ? 'review' : stageTone(latest)}
         replay={replay}
         readId={latestId}
-        offline={!connected && wasUp.current}
         brandName={orgName || 'PassBook'}
         logoUrl={logoUrl}
         title={view ? view.band.headline : latest ? latest.label : (welcome ?? undefined)}
