@@ -111,7 +111,7 @@ describe('a refusal by the set is final', () => {
       scanId: key(),
     });
     // The Lobby shows its own screen for a refusal: the guest goes to the desk, nothing is admitted.
-    expect(await res.json()).toEqual({ screen: 'see_desk' });
+    expect(await res.json()).toEqual({ screen: 'see_desk', overridable: false });
   });
 });
 

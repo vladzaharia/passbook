@@ -20,7 +20,7 @@ function refused(): KioskState {
         epoch: s1.epoch,
         source: 'pass',
         scanId: 'sc1',
-        view: { screen: 'see_desk' },
+        view: { screen: 'see_desk', overridable: true },
       },
     ],
   ]).state;

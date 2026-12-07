@@ -14,6 +14,7 @@ import type { ScanActor } from './guard.ts';
 import { type LedgerFacts, ledgerRow, recordResult } from './ledger.ts';
 import type { PreparedPhotoGrant } from './member-photo.ts';
 import { blankOutcome, canOverride, eventLine, safeOutcomeDetails } from './outcome.ts';
+import { refusalOverridableOf } from './refusal-override.ts';
 import * as gates from './repo-gates.ts';
 import { doneScanPredicate } from './repo-scan-checks.ts';
 import * as snapshots from './repo-scan-effect.ts';
@@ -63,6 +64,8 @@ interface HeldOutcomeInput {
   now: number;
   /** The full place's Hard limit (an event or a zone): no one may override. */
   hardLimit?: boolean;
+  /** What closed the scan, when the commit says (its stored tag). */
+  source?: 'gate' | 'entry';
 }
 
 /** The truthful heads-up for a gate that someone else holds (or an event that is full). */
@@ -110,6 +113,10 @@ export function heldOutcome(i: HeldOutcomeInput): ScanOutcome {
       read.approvals,
       null,
       i.hardLimit === true && reason === 'capacity_full',
+    ),
+    refusalOverridable: refusalOverridableOf(
+      i.source ?? (i.hardLimit === true && reason === 'capacity_full' ? 'entry' : 'gate'),
+      reason,
     ),
     display: i.display,
   };
@@ -214,6 +221,10 @@ export async function finishHeldGate(input: HeldGateInput): Promise<ScanOutcome>
     claimAt,
     outcome: 'heads_up',
     reason,
+    refusalOverridable: refusalOverridableOf(
+      event?.hardLimit && reason === 'capacity_full' ? 'entry' : 'gate',
+      reason,
+    ),
     passId: found.pass.id,
     templateId: found.pass.templateId,
     actionId: action.id,

@@ -20,6 +20,7 @@ import { resolvedPreset } from '../marquee/resolved-preset.ts';
 import { StaffEntry } from '../marquee/staff-entry.tsx';
 import { viewExtras, viewTitle } from '../marquee/view-props.ts';
 import { getNativeCapabilities } from '../platform/native-capabilities.ts';
+import { useNotices } from '../ui/use-notices.tsx';
 import { BuddyShownContext } from './customer-buddy.tsx';
 import {
   DRAFT_HOLD_MS,
@@ -85,6 +86,11 @@ export function LiveScreen({
   const beat = useMonitorBeat(rows);
   const wasUp = useRef(false);
   if (connected) wasUp.current = true;
+  const notices = useNotices(
+    session,
+    { online: connected, card: null, block: null, overlay: null },
+    false,
+  );
 
   const branding = session.branding ?? null;
   const logoUrl = scanBrandLogoUrl(branding, session);
@@ -224,6 +230,7 @@ export function LiveScreen({
         <span role="status" className="sr-only">
           {setup ? 'Setup options shown' : ''}
         </span>
+        {notices.chip}
         <MonitorHardware online={connected} />
         <span role="status" className="scan-live-status" data-connected={connected}>
           {connected ? 'Live' : SCAN_COPY.public.offlineLine}
@@ -236,6 +243,7 @@ export function LiveScreen({
         timeZone={session.scanner?.timeZone}
         beat={beat}
       />
+      {notices.layer}
     </main>
   );
 }

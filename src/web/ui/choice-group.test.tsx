@@ -162,6 +162,40 @@ describe('ChoiceGroup single', () => {
     expect(alpha.querySelector('.rounded-full.bg-accent .wl-choice-pop')).not.toBeNull();
   });
 
+  it('renders pills: icon and word, a check when chosen, disabled stays a disabled radio', async () => {
+    const onChange = vi.fn();
+    render(
+      <ChoiceGroup
+        layout="pills"
+        columns={4}
+        label="Pick"
+        idPrefix="p"
+        sections={[
+          {
+            options: [
+              { value: 'a', label: 'Alpha', icon: Building2 },
+              { value: 'b', label: 'Beta', icon: Lock },
+              { value: 'c', label: 'Gamma', icon: Lock, disabled: true },
+            ],
+          },
+        ]}
+        value="a"
+        onChange={onChange}
+      />,
+    );
+    expect(screen.getByRole('radiogroup', { name: 'Pick' })).toBeInTheDocument();
+    const [alpha, beta, gamma] = screen.getAllByRole('radio');
+    expect(alpha).toHaveAttribute('aria-checked', 'true');
+    expect(alpha?.querySelector('svg.lucide-check')).not.toBeNull();
+    expect(beta?.querySelector('svg.lucide-lock')).not.toBeNull();
+    expect(gamma).toHaveAttribute('aria-disabled', 'true');
+    expect(gamma).toHaveClass('opacity-60');
+    await userEvent.click(gamma as HTMLElement);
+    expect(onChange).not.toHaveBeenCalled();
+    await userEvent.click(beta as HTMLElement);
+    expect(onChange).toHaveBeenCalledWith('b');
+  });
+
   it('ties a section label to its options as a group, and the error line has an alert icon', () => {
     render(
       <ChoiceGroup

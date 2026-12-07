@@ -80,6 +80,8 @@ export interface Stop
     Partial<WalletSnapshot>,
     Partial<CredentialTombstoneSnapshot> {
   stop: true;
+  /** The stop that refused: a gate an override lifts, or an entry rule it never does. */
+  source: 'gate' | 'entry';
   kind: 'refused' | 'heads_up';
   reason: ScanReason;
   pass: Pass | null;
