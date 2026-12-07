@@ -256,7 +256,7 @@ describe('org SCIM users', () => {
           [key.id],
         )
       )?.token_revoke_reason,
-    ).toBe('membership_ended');
+    ).toBe('org_access_ended');
     expect((await scim(t, 'DELETE', `/Users/${made.id}`)).status).toBe(204);
     expect((await scim(t, 'GET', `/Users/${made.id}`)).status).toBe(404);
   });

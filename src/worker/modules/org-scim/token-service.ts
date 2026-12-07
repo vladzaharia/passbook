@@ -6,6 +6,7 @@ import { requireEntitled } from '../../platform/entitlements.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
+import { assertNotPreviewOnly } from '../developer/fence.ts';
 import * as repo from './repo.ts';
 import { mailScimTokenChange } from './token-notice.ts';
 
@@ -28,6 +29,7 @@ export async function mintOrgScimToken(
   orgId: string,
   origin: string,
 ): Promise<z.infer<typeof OrgScimTokenSchema>> {
+  await assertNotPreviewOnly(ctx.env.DB, orgId);
   await requireEntitled(ctx, orgId, 'members.sync');
   const id = ctx.ids.id();
   const now = ctx.clock.now();

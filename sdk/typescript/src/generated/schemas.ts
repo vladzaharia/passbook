@@ -15737,7 +15737,7 @@ export type PlatformUsersEmailsCreateResponse = {
   lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
   createdAt: number;
   lastLoginAt: number | null;
-  signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
+  signInMethods: Array<"oidc" | "magic_link" | "breakglass" | "org_sso">;
   emails: Array<{
     email: string;
     verifiedVia: "magic_link" | "oidc" | "admin";
@@ -15753,7 +15753,7 @@ export type PlatformUsersEmailsCreateResponse = {
   }>;
   sessions: Array<{
     id: string;
-    amr: "oidc" | "magic_link" | "breakglass";
+    amr: "oidc" | "magic_link" | "breakglass" | "org_sso";
     roles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
     createdAt: number;
     lastSeenAt: number;
@@ -15788,7 +15788,7 @@ export type PlatformUsersEmailsDeleteResponse = {
   lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
   createdAt: number;
   lastLoginAt: number | null;
-  signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
+  signInMethods: Array<"oidc" | "magic_link" | "breakglass" | "org_sso">;
   emails: Array<{
     email: string;
     verifiedVia: "magic_link" | "oidc" | "admin";
@@ -15804,7 +15804,7 @@ export type PlatformUsersEmailsDeleteResponse = {
   }>;
   sessions: Array<{
     id: string;
-    amr: "oidc" | "magic_link" | "breakglass";
+    amr: "oidc" | "magic_link" | "breakglass" | "org_sso";
     roles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
     createdAt: number;
     lastSeenAt: number;
@@ -15839,7 +15839,7 @@ export type PlatformUsersEmailsMakePrimaryResponse = {
   lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
   createdAt: number;
   lastLoginAt: number | null;
-  signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
+  signInMethods: Array<"oidc" | "magic_link" | "breakglass" | "org_sso">;
   emails: Array<{
     email: string;
     verifiedVia: "magic_link" | "oidc" | "admin";
@@ -15855,7 +15855,7 @@ export type PlatformUsersEmailsMakePrimaryResponse = {
   }>;
   sessions: Array<{
     id: string;
-    amr: "oidc" | "magic_link" | "breakglass";
+    amr: "oidc" | "magic_link" | "breakglass" | "org_sso";
     roles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
     createdAt: number;
     lastSeenAt: number;
@@ -15945,7 +15945,7 @@ export type PlatformUsersListResponse = {
     createdAt: number;
     lastLoginAt: number | null;
     passCount?: number;
-    signInMethods?: Array<"oidc" | "magic_link" | "breakglass">;
+    signInMethods?: Array<"oidc" | "magic_link" | "breakglass" | "org_sso">;
   }>;
   nextCursor: string | null;
 };
@@ -16069,7 +16069,7 @@ export type PlatformUsersRetrieveResponse = {
   lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
   createdAt: number;
   lastLoginAt: number | null;
-  signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
+  signInMethods: Array<"oidc" | "magic_link" | "breakglass" | "org_sso">;
   emails: Array<{
     email: string;
     verifiedVia: "magic_link" | "oidc" | "admin";
@@ -16085,7 +16085,7 @@ export type PlatformUsersRetrieveResponse = {
   }>;
   sessions: Array<{
     id: string;
-    amr: "oidc" | "magic_link" | "breakglass";
+    amr: "oidc" | "magic_link" | "breakglass" | "org_sso";
     roles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
     createdAt: number;
     lastSeenAt: number;

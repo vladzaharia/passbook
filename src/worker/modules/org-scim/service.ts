@@ -11,8 +11,8 @@ import {
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
+import { revokeOrgSsoSessions } from '../auth/sessions.ts';
 import { INVITATION_TTL } from '../orgs/membership-service.ts';
-import { endCliTokensOf } from '../workbench/cli-revoke.ts';
 import * as repo from './repo.ts';
 import { endMembership, inviteUnmailed, type ScimCaller, uninvite } from './repo-grants.ts';
 
@@ -63,9 +63,8 @@ async function ensureInvited(ctx: ServiceContext, caller: ScimCaller, email: str
 }
 
 /**
- * Takes the person out of the org: membership, pending invitation, and the CLI tokens they hold for it.
+ * Takes the person out of the org: membership, pending invitation, and their org sign-on sessions and CLI tokens there.
  * Callers hold the org's own link for this address (created or linked by the directory), and never an org admin: a refusal is audited and leaves them be.
- * Revocation wiring waits on R2a: the person's org sign-on sessions are not ended here yet.
  */
 async function removePerson(ctx: ServiceContext, caller: ScimCaller, email: string): Promise<void> {
   const db = ctx.env.DB;
@@ -96,8 +95,7 @@ async function removePerson(ctx: ServiceContext, caller: ScimCaller, email: stri
       pending.id,
       audit(caller, 'org_invitation.revoke', 'org_invitation', pending.id),
     );
-  if (member)
-    await endCliTokensOf(ctx, { userId: member.user_id, orgId: caller.orgId }, 'membership_ended');
+  if (member) await revokeOrgSsoSessions(ctx, member.user_id, caller.orgId);
 }
 
 function emailOf(body: z.infer<typeof ScimUserBodySchema>): string {
