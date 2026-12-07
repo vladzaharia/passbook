@@ -5557,14 +5557,14 @@
   },
   "BADGE_CODE_USED": {
     "title": "Badge code already read",
-    "when": "The rolling code on the pass was already read, by a door scan or an earlier sign-in.",
+    "when": "The LiveCode on the pass was already read, by a door scan or an earlier sign-in.",
     "fix": "Wait for the next code on the pass and present it again.",
     "retryable": true
   },
   "ROLLING_STATIC_REFUSED": {
     "title": "Old code",
-    "when": "The scan code of a pass with rolling codes on was read at the door or for a badge sign-in. Only the live code, or the print code, is accepted.",
-    "fix": "Show the live code from the pass, or the printed code.",
+    "when": "The scan code of a pass with rolling codes on was read at the door or for a badge sign-in. Only the LiveCode, or the print code, is accepted.",
+    "fix": "Show the LiveCode from the pass, or the printed code.",
     "retryable": true
   },
   "APPROVAL_LEVEL": {
@@ -5587,8 +5587,8 @@
   },
   "OVERRIDE_FACTOR": {
     "title": "Badge too weak for an override",
-    "when": "The organization requires a rolling code or a TrueTag for overrides, or the hourly allowance for static badges is used up.",
-    "fix": "Present a rolling code or a TrueTag.",
+    "when": "The organization requires a LiveCode or a TrueTag for overrides, or the hourly allowance for static badges is used up.",
+    "fix": "Present a LiveCode or a TrueTag.",
     "retryable": false
   },
   "SCAN_LEVEL_TOP_REFUSED": {
