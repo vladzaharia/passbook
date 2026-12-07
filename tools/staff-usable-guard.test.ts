@@ -66,7 +66,7 @@ const UNGUARDED_ALLOWED: Record<string, string> = {
   'modules/scan/repo-staff-base.ts::readStaffFlags': 'camera and identify flags for the Console',
   'modules/scan/repo-staff-base.ts::getStaffBase': 'base fields for Console admin',
   'modules/scan/repo-badge-approval.ts::liveWhere':
-    'epoch equality on the challenge own staff_id, issued after a guarded read; grants nothing alone',
+    "epoch fence on the challenge's own staff_id; narrows only; staff chosen at challenge creation (guarded)",
   'modules/scan/repo-override.ts::receiptOf': 'receipt read by override id, display',
   'modules/scan/repo-approvals.ts::approvalsOfOwner': 'an owner own approvals list, display',
   'modules/scan/repo-scan-checks.ts::holderPart': 'staff name join for display',
