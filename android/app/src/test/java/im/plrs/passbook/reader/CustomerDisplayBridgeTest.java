@@ -238,20 +238,8 @@ public final class CustomerDisplayBridgeTest {
             String out = CustomerDisplayBridge.message(c.getString("input"), level);
             if (c.isNull("expected")) { assertNull(name, out); continue; }
             assertNotNull(name, out);
-            assertTrue(name + "\nexpected " + c.get("expected") + "\nactual   " + out, same(c.get("expected"), new JSONObject(wellFormed(new JSONObject(out).toString()))));
+            assertTrue(name + "\nexpected " + c.get("expected") + "\nactual   " + out, same(c.get("expected"), new JSONObject(out)));
         }
-    }
-
-    /** The shared vectors read a lone surrogate as U+FFFD (a Swift string cannot hold one); the shell keeps it, so compare alike. */
-    private static String wellFormed(String text) {
-        StringBuilder out = new StringBuilder(text.length());
-        for (int i = 0; i < text.length(); i++) {
-            char ch = text.charAt(i);
-            if (Character.isHighSurrogate(ch) && i + 1 < text.length() && Character.isLowSurrogate(text.charAt(i + 1))) {
-                out.append(ch).append(text.charAt(++i));
-            } else out.append(Character.isSurrogate(ch) ? '\uFFFD' : ch);
-        }
-        return out.toString();
     }
 
     @Test public void nestingUpToSixtyFourIsKeptAndDeeperIsDropped() {
@@ -260,5 +248,14 @@ public final class CustomerDisplayBridgeTest {
         assertNull(CustomerDisplayBridge.message(head + "[".repeat(65) + "]".repeat(65) + "}", 1));
         assertNotNull(CustomerDisplayBridge.message(head + "[".repeat(63) + "1" + "]".repeat(63) + "}", 1));
         assertNull(CustomerDisplayBridge.message(head + "[".repeat(64) + "1" + "]".repeat(64) + "}", 1));
+    }
+
+    @Test public void loneSurrogatesBecomeReplacementCharacters() {
+        assertEquals("a\\ufffdb", CustomerDisplayBridge.wellFormed("a\\ud800b"));
+        assertEquals("a\\ufffdb", CustomerDisplayBridge.wellFormed("a\\udc00b"));
+        assertEquals("a\uFFFDb", CustomerDisplayBridge.wellFormed("a\ud800b"));
+        assertEquals("\\ud83d\\ude00", CustomerDisplayBridge.wellFormed("\\ud83d\\ude00"));
+        assertEquals("\ud83d\ude00", CustomerDisplayBridge.wellFormed("\ud83d\ude00"));
+        assertEquals("\\\\ud800", CustomerDisplayBridge.wellFormed("\\\\ud800"));
     }
 }

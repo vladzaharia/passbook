@@ -296,6 +296,7 @@ final class CustomerDisplayBridge {
     /** One strict-JSON object and nothing after it, or null. org.json alone also takes single quotes, bare keys and comments. */
     private static JSONObject parseObject(String text) {
         String strict = StrictJson.normalize(text);
+        if (strict != null) strict = wellFormed(strict);
         if (strict == null || !strict.stripLeading().startsWith("{")) return null;
         try {
             JSONTokener tokener = new JSONTokener(strict);
@@ -304,6 +305,32 @@ final class CustomerDisplayBridge {
         } catch (JSONException e) {
             return null;
         }
+    }
+
+    /** The code unit at {@code i}, a raw char or a {@code \\uXXXX} escape (already checked to be well formed), and its length in the text. */
+    private static int[] unitAt(String t, int i) {
+        char c = t.charAt(i);
+        if (c == '\\' && i + 1 < t.length() && t.charAt(i + 1) == 'u') return new int[] {Integer.parseInt(t.substring(i + 2, i + 6), 16), 6};
+        return new int[] {c, c == '\\' ? 2 : 1};
+    }
+
+    /** {@code text} with each lone surrogate, raw or as a {@code \\uXXXX} escape, replaced by U+FFFD, as iOS and {@code TextEncoder} read it. */
+    static String wellFormed(String text) {
+        StringBuilder out = null;
+        for (int i = 0; i < text.length(); ) {
+            int[] u = unitAt(text, i);
+            int next = i + u[1];
+            boolean lone = false;
+            if (Character.isHighSurrogate((char) u[0]) && u[1] != 2) {
+                int[] n = next < text.length() ? unitAt(text, next) : null;
+                if (n != null && Character.isLowSurrogate((char) n[0]) && n[1] != 2) next += n[1];
+                else lone = true;
+            } else if (Character.isLowSurrogate((char) u[0]) && u[1] != 2) lone = true;
+            if (lone && out == null) out = new StringBuilder(text.length()).append(text, 0, i);
+            if (out != null) out.append(lone ? (u[1] == 6 ? "\\ufffd" : "\uFFFD") : text.substring(i, next));
+            i = next;
+        }
+        return out == null ? text : out.toString();
     }
 
     /** UTF-8 length as {@code TextEncoder} counts it: a lone surrogate is U+FFFD, 3 bytes. */
