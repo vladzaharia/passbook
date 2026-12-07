@@ -57,6 +57,34 @@ const scim = (
     env,
   );
 
+async function invitation(
+  t: { f: ReturnType<typeof fixtures>; org: { id: string } },
+  userId: string,
+  roles: string,
+) {
+  const user = await first<{ primary_email: string }>(
+    env.DB,
+    'SELECT primary_email FROM users WHERE id = ?',
+    [userId],
+  );
+  const id = t.f.ids.id();
+  await run(
+    env.DB,
+    'INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at, accepted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+    [
+      id,
+      t.org.id,
+      user?.primary_email ?? '',
+      roles,
+      t.f.ids.token(),
+      clock.now(),
+      clock.now() + 1e6,
+      clock.now(),
+    ],
+  );
+  return id;
+}
+
 async function member(
   t: { f: ReturnType<typeof fixtures>; org: { id: string } },
   userId: string,
@@ -65,8 +93,8 @@ async function member(
 ) {
   await run(
     env.DB,
-    'INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at) VALUES (?, ?, ?, NULL, ?, ?)',
-    [id, t.org.id, userId, roles, clock.now()],
+    'INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    [id, t.org.id, userId, await invitation(t, userId, roles), roles, clock.now()],
   );
 }
 const revokedAt = async (id: string) =>
@@ -157,7 +185,7 @@ describe('org SCIM users', () => {
       'SELECT roles, token_hash FROM org_invitations WHERE org_id = ? AND email = ?',
       [t.org.id, 'new.person@example.test'],
     );
-    expect(JSON.parse(invite?.roles ?? '[]')).toEqual(['viewer']);
+    expect(JSON.parse(invite?.roles ?? '[]')).toEqual(['read_only']);
     expect(await scim(t, 'POST', '/Users', userBody('new.person@example.test'))).toMatchObject({
       status: 409,
     });
@@ -178,8 +206,15 @@ describe('org SCIM users', () => {
     const mid = t.f.ids.id();
     await run(
       env.DB,
-      'INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at) VALUES (?, ?, ?, NULL, ?, ?)',
-      [mid, t.org.id, person.id, '["read_only"]', clock.now()],
+      'INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      [
+        mid,
+        t.org.id,
+        person.id,
+        await invitation(t, person.id, '["read_only"]'),
+        '["read_only"]',
+        clock.now(),
+      ],
     );
     const key = await makeApiKey(t.f, { orgId: t.org.id });
     await run(

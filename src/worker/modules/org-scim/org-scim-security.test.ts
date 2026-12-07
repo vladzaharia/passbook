@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { fakeAuth, fixtures, makeEnv, makeOrg } from '../../../../test/helpers/index.ts';
+import { fakeAuth, fixtures, makeEnv, makeOrg, makeUser } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { ManualClock } from '../../platform/clock.ts';
-import { first } from '../../platform/db.ts';
+import { first, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { mintOrgScimToken } from './token-service.ts';
@@ -89,22 +89,45 @@ describe('org SCIM token routes', () => {
     expect((await call(t.org.id, headers, 'DELETE')).status).toBe(403);
   });
 
+  async function orgAdmin(t: Awaited<ReturnType<typeof team>>, authTime: number) {
+    const user = await makeUser(t.f);
+    const invitation = t.f.ids.id();
+    const now = clock.now();
+    await run(
+      env.DB,
+      'INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at, accepted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [
+        invitation,
+        t.org.id,
+        user.primaryEmail,
+        '["org_admin"]',
+        t.f.ids.token(),
+        now,
+        now + 1e6,
+        now,
+      ],
+    );
+    await run(
+      env.DB,
+      'INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      [t.f.ids.id(), t.org.id, user.id, invitation, '["org_admin"]', now],
+    );
+    return fake.session({ userId: user.id, roles: ['user'], authTime });
+  }
+
   it('asks for a recent sign-in from a session', async () => {
     const t = await team();
-    const old = fake.session({
-      userId: 'admin-1',
-      roles: ['admin', 'user'],
-      authTime: Date.now() - 3_600_000,
-    });
+    const old = await orgAdmin(t, clock.now() - 3_600_000);
     const res = await call(t.org.id, old);
-    expect(res.status).toBe(403);
+    expect(res.status, await res.clone().text()).toBe(403);
     expect(((await res.json()) as { code: string }).code).toBe('STEP_UP_REQUIRED');
   });
 
   it('mints for a signed-in admin and records the token id', async () => {
     const t = await team();
-    const res = await call(t.org.id, fake.admin());
-    expect(res.status).toBe(201);
+    const admin = await orgAdmin(t, clock.now());
+    const res = await call(t.org.id, admin);
+    expect(res.status, await res.clone().text()).toBe(201);
     expect(res.headers.get('cache-control')).toBe('no-store');
     const row = await first<{ detail: string }>(
       env.DB,
@@ -112,7 +135,7 @@ describe('org SCIM token routes', () => {
       [t.org.id],
     );
     expect(row?.detail).toContain('tokenId');
-    expect((await call(t.org.id, fake.admin(), 'DELETE')).status).toBe(200);
+    expect((await call(t.org.id, admin, 'DELETE')).status).toBe(200);
     const rev = await first<{ detail: string }>(
       env.DB,
       "SELECT detail FROM audit_log WHERE org_id = ? AND action = 'org_scim_token.revoke'",

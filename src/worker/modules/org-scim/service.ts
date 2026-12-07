@@ -3,7 +3,12 @@ import { parseFlexibleBool, type ScimUserBodySchema } from '../../../shared/cont
 import { strictEmail } from '../../../shared/email.ts';
 import { INVITE_PREFIX } from '../../../shared/invitation-link.ts';
 import type { ScimCaller } from '../../jobs/scim-ingress.ts';
-import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
+import {
+  BadRequestError,
+  ConflictError,
+  NotFoundError,
+  ValidationError,
+} from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
@@ -12,7 +17,7 @@ import { endCliTokensOf } from '../workbench/cli-revoke.ts';
 import * as repo from './repo.ts';
 import { endMembership, inviteUnmailed, uninvite } from './repo-grants.ts';
 
-const DEFAULT_ROLES = JSON.stringify(['viewer']);
+const DEFAULT_ROLES = JSON.stringify(['read_only']);
 
 const audit = (orgId: string, action: string, targetType: string, targetId: string) => ({
   orgId,
@@ -92,7 +97,7 @@ async function removePerson(ctx: ServiceContext, caller: ScimCaller, email: stri
 function emailOf(body: z.infer<typeof ScimUserBodySchema>): string {
   const primary = body.emails?.find((e) => e.primary)?.value ?? body.emails?.[0]?.value;
   const email = strictEmail(primary ?? body.userName) ?? strictEmail(body.userName);
-  if (!email) throw new ValidationError('userName must be an email address.');
+  if (!email) throw new BadRequestError('userName must be an email address.', 'SCIM_INVALID');
   return email;
 }
 
