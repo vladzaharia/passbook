@@ -20,9 +20,10 @@ const MAX_REAUTH = 3;
 export type BridgeStep<T> =
   | { type: 'ok'; value: T }
   | { type: 'lost'; partial?: string[] }
-  | { type: 'refused'; code: HoldCode }
+  /** `partial` is what answered before a refusal part way through a batch (the page keeps it for the script). */
+  | { type: 'refused'; code: HoldCode; partial?: string[] }
   /** The shell's allow-list stopped a frame (`APDU_REFUSED`): a relay failure, not a lost tag. */
-  | { type: 'relay' };
+  | { type: 'relay'; partial?: string[] };
 
 /** The page's side of the program bridge for one tag (`tag-program-bridge.ts`), over a key transport. */
 export interface KeyBridge {
@@ -37,8 +38,8 @@ export interface KeyBridge {
   hold(session: string, hold: string, expiresAt: number): Promise<BridgeStep<true>>;
   /** `apdu`: one response per frame, status word included. */
   apdu(session: string, apdus: string[]): Promise<BridgeStep<string[]>>;
-  /** The URL read back as a tap, after the script. */
-  readBack(session: string): Promise<BridgeStep<TagRead>>;
+  /** The URL read back as a tap, after the script. `signal` is the job's: a cancel ends the wait for the tap. */
+  readBack(session: string, signal: AbortSignal): Promise<BridgeStep<TagRead>>;
   end(session: string): void;
 }
 
@@ -86,7 +87,7 @@ export function createKeyPerform(bridge: KeyBridge): Perform {
       r:
         | { type: 'lost'; partial?: string[] }
         | { type: 'refused'; code: HoldCode }
-        | { type: 'relay' },
+        | { type: 'relay'; partial?: string[] },
     ): PerformResult =>
       r.type === 'refused'
         ? refused(r.code)
@@ -154,15 +155,20 @@ export function createKeyPerform(bridge: KeyBridge): Perform {
       }
       if (step?.next !== 'script') return fail('TAG_PROGRAM_FAILED');
       const ran = await bridge.apdu(session, step.apdus);
-      if (ran.type !== 'ok') return stop(ran);
+      if (ran.type !== 'ok') {
+        if (ran.type === 'relay' && ran.partial?.length) responses = ran.partial;
+        return stop(ran);
+      }
       responses = ran.value;
       const clean =
         responses.length === step.apdus.length &&
         responses.every((r) => r.toUpperCase().endsWith(SW_OK));
       if (!clean) return fail('TAG_PROGRAM_FAILED');
-      const readback = await bridge.readBack(session);
-      if (readback.type !== 'ok')
+      const readback = await bridge.readBack(session, ctx.signal);
+      if (readback.type !== 'ok') {
+        if (ctx.signal.aborted) return { type: 'cancelled', tag: uid, session: program, responses };
         return readback.type === 'lost' ? lost(responses) : stop(readback);
+      }
       const pid = program.id;
       const body = { jobId: job.id, responses, readback: readback.value };
       const done = await ctx.api.tagProgramResult(pid, body).catch((error: unknown) => {

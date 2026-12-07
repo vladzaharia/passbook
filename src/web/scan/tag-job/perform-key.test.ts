@@ -307,6 +307,26 @@ describe('createKeyPerform', () => {
     expect(api.tagProgramResult).not.toHaveBeenCalled();
   });
 
+  it('a cancel during the read-back ends cancelled, keeping the session and responses', async () => {
+    const { bridge } = fakeBridge({ readBackLost: true });
+    const api = fakeApi();
+    const ac = new AbortController();
+    const wrapped = {
+      ...bridge,
+      readBack: async (...a: Parameters<typeof bridge.readBack>) => {
+        ac.abort();
+        return bridge.readBack(...a);
+      },
+    };
+    const r = await createKeyPerform(wrapped)(job(), ctx(api, ac.signal));
+    expect(r).toMatchObject({
+      type: 'cancelled',
+      session: { kind: 'program', id: 'p1' },
+      responses: ['9100', '9100', '9100'],
+    });
+    expect(api.tagProgramResult).not.toHaveBeenCalled();
+  });
+
   it('a rejected /result fails with its code and is not resent', async () => {
     const { bridge } = fakeBridge();
     const api = fakeApi({
