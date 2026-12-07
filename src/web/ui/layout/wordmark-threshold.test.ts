@@ -35,4 +35,15 @@ describe('lockup compact threshold', () => {
   it('gives the sheet lockup the room: min-w-0 flex-1', () => {
     expect(read('./admin-layout.tsx')).toContain('className="wl-lk-box min-w-0 flex-1"');
   });
+
+  it('goes bare (mark only) below the name-less lockup width, so the word never meets the search', () => {
+    // Mark, bar and surface word without "PassBook" measured 98 px at 16 px.
+    const bare = Number(
+      /@container wl-lk \(max-width: ([\d.]+)rem\)\s*\{\s*\.wl-lk:not/.exec(
+        read('./wordmark.css'),
+      )?.[1],
+    );
+    expect(px(bare)).toBeGreaterThan(98);
+    expect(px(bare)).toBeLessThan(px(threshold));
+  });
 });

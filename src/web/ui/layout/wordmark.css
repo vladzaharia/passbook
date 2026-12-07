@@ -37,6 +37,14 @@
     white-space: nowrap;
   }
 }
+/* Bare: the lockup without its name measures 98 px at 16 px (mark, bar, surface word). A box narrower
+   than that (the phone bar beside the Live/Test switch at 320 px) shows the mark alone, so the word never
+   runs past its box into the search button. */
+@container wl-lk (max-width: 6.2rem) {
+  .wl-lk:not([data-stack]) :is(.wl-lk-bar, .wl-lk-word) {
+    display: none;
+  }
+}
 @media (width < 26rem) {
   .wl-lk-name.wl-lk-tight {
     position: absolute;
