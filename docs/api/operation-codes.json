@@ -8793,6 +8793,8 @@
   "public get /{token}/wallet/google": [
     "ASSET_SLOT",
     "BADGE_LINK_USED",
+    "CHANNEL_OFF",
+    "HOLDER_CODE_NOT_FOUND",
     "IDENTITY_BRAND_MISMATCH",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -8828,6 +8830,9 @@
   ],
   "public get /{token}/{passId}": [
     "ASSET_SLOT",
+    "BADGE_LINK_USED",
+    "CHANNEL_OFF",
+    "HOLDER_CODE_NOT_FOUND",
     "IDENTITY_BRAND_MISMATCH",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",

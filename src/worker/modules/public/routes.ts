@@ -25,7 +25,7 @@ import { appleFileGate, recordCopy } from '../channels/gate.ts';
 import { codesReplacedNotice } from '../channels/service.ts';
 import { recordPassEvent } from '../events/record.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
-import { gateLiveView, holderQuadShown } from '../passes/holder-code.ts';
+import { gateLiveView } from '../passes/holder-code.ts';
 import { svc } from '../passes/http.ts';
 import { linkedConfirmPage } from '../passes/linked-confirm.ts';
 import { holderQuadCode } from '../passes/rolling-holder.ts';
@@ -120,7 +120,7 @@ register(
         showZone: true,
         ...stateWordOption(pass),
       });
-      const holderQuad = !(await holderQuadShown(svcCtx, pass, { withholdLinked: true }))
+      const holderQuad = !model.quadShown
         ? null
         : model.rolling
           ? await holderQuadCode(svcCtx, pass)

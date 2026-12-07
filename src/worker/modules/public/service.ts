@@ -15,6 +15,7 @@ import { holderOrgName } from '../passes/brand-layer.ts';
 import { appliedBranding, readBranding } from '../passes/branding.ts';
 import { resolveTemplate } from '../passes/builder.ts';
 import { depsOf } from '../passes/deps.ts';
+import { holderQuadShown } from '../passes/holder-code.ts';
 import type { Pass } from '../passes/repo.ts';
 import { listAssets } from '../passes/repo-history-assets.ts';
 import { memberPhotoAsset } from '../passes/repo-member-photo.ts';
@@ -85,6 +86,8 @@ export interface PublicPageModel {
   channels: HolderChannels;
   /** A rolling pass: no offline copy is offered. */
   rolling: boolean;
+  /** Where the barcode may be shown, the typed QuadCode may be too. */
+  quadShown: boolean;
 }
 
 export interface PassImage {
@@ -154,18 +157,21 @@ export async function pageModel(ctx: ServiceContext, pass: Pass): Promise<Public
   ]);
   const assets = Object.fromEntries(images.map((i) => [i.name, i.path]));
   const stored = readStoredPassJson(raw);
-  if (!channels.effective.mobile.on || !canPresent(pass, stored, ctx.clock.now())) {
+  // One decision for the barcode and Q (JSON and top-level quadCode): decided before Q is opened.
+  const quadShown = await holderQuadShown(ctx, pass, { withholdLinked: true });
+  if (!channels.effective.mobile.on || !canPresent(pass, stored, ctx.clock.now()) || !quadShown) {
     delete stored.barcode;
     delete stored.barcodes;
   }
   const rolling = (await isRollingPass(ctx.env.DB, [pass.id])).has(pass.id);
   return {
-    passJson: await holderViewJson(ctx, pass, stored, rolling),
+    passJson: await holderViewJson(ctx, pass, stored, rolling, undefined, !quadShown),
     assets,
     orgName: await holderOrgName(ctx.env.DB, pass.orgId, org?.name, pass.brandId),
     removal: pass.removedAt !== null ? { message: removal?.message?.trim() || null } : null,
     channels,
     rolling,
+    quadShown,
   };
 }
 

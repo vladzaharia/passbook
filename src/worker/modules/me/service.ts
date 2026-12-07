@@ -108,13 +108,30 @@ async function toPass(
   });
   const base = plainToken === null ? null : `${baseUrl(ctx.env)}/p/${plainToken}`;
   const brand = row.brand_id ? await brandOf(row.org_id, row.brand_id) : null;
-  // The holder sees the code: opened from the seal while the stored JSON holds the placeholder.
   const stored = parsePassJson(ctx, row) as StoredPassJson;
+  const { effective: channels, holderPrint } = known ?? (await holderChannels(ctx, gateKey(row)));
+  const presentationEligible =
+    row.org_status === 'active' &&
+    canPresent(
+      {
+        status: row.status,
+        removedAt: row.removed_at,
+        deletedAt: row.deleted_at,
+        testDataQuarantined: row.test_data_quarantined !== 0,
+      },
+      { voided: stored.voided, expirationDate: stored.expirationDate },
+      ctx.clock.now(),
+    );
+  // One decision for the barcode, Q in the JSON and the top-level quadCode: decided before Q is opened.
+  const shown = barcodeShown(presentationEligible, channels.mobile.on);
+  // The holder sees the code: opened from the seal while the stored JSON holds the placeholder.
   const passJson = (await holderViewJson(
     ctx,
     { id: row.id, orgId: row.org_id, scanCode: row.scan_code },
     stored,
     row.rolling === 1,
+    undefined,
+    !shown,
   ).catch((error: unknown) => {
     if (!(error instanceof AppError && error.code === 'SCAN_CODE_SEAL_MISSING')) throw error;
     // One pass without its sealed code lists without a barcode; the other passes still answer.
@@ -128,20 +145,7 @@ async function toPass(
     { id: row.id, linkGeneration: row.link_generation },
     'withhold',
   );
-  const { effective: channels, holderPrint } = known ?? (await holderChannels(ctx, gateKey(row)));
-  const presentationEligible =
-    row.org_status === 'active' &&
-    canPresent(
-      {
-        status: row.status,
-        removedAt: row.removed_at,
-        deletedAt: row.deleted_at,
-        testDataQuarantined: row.test_data_quarantined !== 0,
-      },
-      { voided: passJson.voided, expirationDate: passJson.expirationDate },
-      ctx.clock.now(),
-    );
-  if (!barcodeShown(presentationEligible, channels.mobile.on)) {
+  if (!shown) {
     delete passJson.barcode;
     delete passJson.barcodes;
   }
