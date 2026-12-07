@@ -35,14 +35,16 @@ export const hold = {
   beat: 'present',
 } satisfies BuddyProps;
 
-/** Its own plug, held out at its side; the cord trails down past the edge. */
+/** Its own plug, held out at its side; the cord trails down inside the box (96 x 72), clear of the
+ * left edge at the tilt and the jiggle. */
 const PLUG = (
   <>
-    <path data-k="cord" d="M12 40.5c0 6 3 9 1 15s-2 10 0 16.5" />
+    <path data-k="cord" d="M14 39.7c0 6 2.5 8.5 1 14s-2 9 0 14.5" />
     <g data-k="plug">
-      <path d="M9.5 30.5v-4M14.5 30.5v-4" />
-      <rect className="o" x="5.5" y="30.5" width="13" height="10" rx="3" />
-      {paws(36, 5.5, 18.5)}
+      <path d="M11.9 31.2v-3.4M16.1 31.2v-3.4" />
+      <rect className="o" x="8.5" y="31.2" width="11" height="8.5" rx="2.5" />
+      <ellipse className="o" cx="8.5" cy="35.9" rx="2" ry="2.55" />
+      <ellipse className="o" cx="19.5" cy="35.9" rx="2" ry="2.55" />
     </g>
   </>
 );

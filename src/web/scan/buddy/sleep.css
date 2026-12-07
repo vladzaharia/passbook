@@ -11,8 +11,9 @@
 .wl-buddy[data-pose="sleep"] [data-k="zz"] {
   translate: 9px -7px;
 }
-.wl-buddy[data-pose="sleep"] [data-k="zz"][data-side="l"] {
-  translate: -9px -7px;
+/* The seat's Zs are drawn in place, inside the box. */
+.wl-buddy[data-pose="sleep"] [data-k="zz"][data-fit] {
+  translate: none;
 }
 @keyframes wl-b-breathe {
   50% {
