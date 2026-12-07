@@ -36,6 +36,7 @@ export function createBrightness(
   let sent: number | null | undefined;
   let wanted: Pick<BrightnessTarget, 'level' | 'rampMs'> | null = null;
   let awake = false;
+  let disposed = false;
 
   const onVisibility = () => {
     if (doc.visibilityState === 'visible') wakeLock.requestQuiet();
@@ -47,10 +48,18 @@ export function createBrightness(
     doc.addEventListener('visibilitychange', onVisibility);
     onVisibility();
   };
+  const sleep = () => {
+    doc.removeEventListener('visibilitychange', onVisibility);
+    awake = false;
+    wakeLock.release();
+  };
   const drop = () => {
     dim.clear();
     sent = undefined;
   };
+  const onHide = () => api.dispose();
+  const view = doc.defaultView;
+  view?.addEventListener('pagehide', onHide);
   const viaShell = () => !latched && shell.has('brightness');
 
   const toOverlay = (target: Pick<BrightnessTarget, 'level' | 'rampMs'>) => {
@@ -62,7 +71,7 @@ export function createBrightness(
     dim.clear();
     sent = target.level;
     void shell.brightness(target.level, target.rampMs).then((result) => {
-      if (!latchesOverlay(result) || latched || !canSetBrightness(deviceType)) return;
+      if (disposed || !latchesOverlay(result) || latched || !canSetBrightness(deviceType)) return;
       latched = true;
       sent = undefined;
       void shell.brightness(null, 0);
@@ -70,7 +79,7 @@ export function createBrightness(
     });
   };
 
-  return {
+  const api = {
     set(target: Pick<BrightnessTarget, 'level' | 'rampMs'>) {
       if (!canSetBrightness(deviceType)) return;
       wanted = target;
@@ -82,14 +91,21 @@ export function createBrightness(
       deviceType = next;
       if (!canSetBrightness(next)) {
         wanted = null;
+        sleep();
         drop();
       }
     },
+    /** Unmount, a non-screen route or `pagehide`: hands the backlight back, then lets go of the overlay and wake lock. */
     dispose() {
-      doc.removeEventListener('visibilitychange', onVisibility);
-      awake = false;
-      wakeLock.release();
+      if (disposed) return;
+      disposed = true;
+      wanted = null;
+      if (sent !== undefined && sent !== null && !latched && shell.has('brightness'))
+        void shell.brightness(null, 0);
+      view?.removeEventListener('pagehide', onHide);
+      sleep();
       drop();
     },
   };
+  return api;
 }

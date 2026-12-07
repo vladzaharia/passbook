@@ -138,4 +138,53 @@ describe('createBrightness', () => {
     state.mockRestore();
     b.dispose();
   });
+
+  it('dispose hands the backlight back and drops the overlay and wake lock', async () => {
+    const { b, calls, lock } = setup();
+    b.set({ level: 0.2, rampMs: 600 });
+    await flush();
+    b.dispose();
+    expect(calls.at(-1)).toEqual([null, 0]);
+    expect(lock.release).toHaveBeenCalled();
+  });
+
+  it('dispose sends nothing when nothing was dimmed, and pagehide disposes', async () => {
+    const idle = setup();
+    idle.b.dispose();
+    expect(idle.calls).toEqual([]);
+    const { b, calls } = setup();
+    b.set({ level: 0.2, rampMs: 0 });
+    await flush();
+    window.dispatchEvent(new Event('pagehide'));
+    expect(calls.at(-1)).toEqual([null, 0]);
+  });
+
+  it('a refusal that lands after dispose does nothing', async () => {
+    const { b, calls, layer, lock } = setup({ reply: { ok: false, code: 'NOT_PERMITTED' } });
+    b.set({ level: 0.2, rampMs: 0 });
+    b.dispose();
+    await flush();
+    expect(layer()).toBeNull();
+    expect(lock.requestQuiet).not.toHaveBeenCalled();
+    expect(calls).toEqual([[0.2, 0]]);
+  });
+
+  it('a switch to a staff type releases the overlay, wake lock and listener', () => {
+    const { b, layer, lock } = setup({ listed: false });
+    b.set({ level: 0.5, rampMs: 0 });
+    lock.release.mockClear();
+    lock.requestQuiet.mockClear();
+    b.setDeviceType('scanner');
+    expect(layer()).toBeNull();
+    expect(lock.release).toHaveBeenCalled();
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(lock.requestQuiet).not.toHaveBeenCalled();
+  });
+
+  it('reduced motion ramps nothing on the overlay', () => {
+    const dim = createScreenDim(document, () => true);
+    dim.set(0.3, 1200);
+    expect(document.querySelector<HTMLElement>('[data-screen-dim]')?.style.transition).toBe('none');
+    dim.clear();
+  });
 });

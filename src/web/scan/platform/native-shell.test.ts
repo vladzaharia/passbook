@@ -334,6 +334,15 @@ describe('device mode hint', () => {
   });
 
   describe('brightness', () => {
+    it('drops an iOS result for a non-brightness op', async () => {
+      const { client, ready, emit, ops } = setup();
+      ready(['brightness']);
+      const result = client.shell.brightness(0.3, 0);
+      emit({ event: 'shellResult', id: 'shell-999', ok: false, code: 'NOT_PERMITTED' });
+      emit({ event: 'shellResult', id: ops('brightness')[0]?.id, ok: true });
+      expect(await result).toEqual({ ok: true });
+    });
+
     it('sends the op with no rampMs at 0 and keeps it fire and forget', async () => {
       const { client, ready, emit, ops } = setup();
       ready(['shell', 'brightness']);
