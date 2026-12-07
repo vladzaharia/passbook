@@ -21,6 +21,7 @@ import {
   StatusPill,
 } from '@/web/ui/index.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
+import { ACTIVITY_WORDS } from './identify-copy.ts';
 import { ScanFilters } from './scans/filters.tsx';
 import {
   type ActivityRow,
@@ -89,25 +90,16 @@ function ScopedScansTab({ search, mode }: { search: ScanningSearch; mode: Mode }
     queryKey: ['admin', 'scanning', 'scans', allowed ? orgId : null, mode, filters, allowed],
     enabled: allowed,
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam, signal }) => {
+    queryFn: async ({ pageParam, signal }) => {
       if (!allowed || !orgId) throw new Error('Choose an authorized organization.');
-      // Every variant is a page of ActivityRow members; the union type stands in for all three.
-      const schema = (
+      const params = { query: { orgId, ...filters, cursor: pageParam, limit: 50 }, signal };
+      const page: { items: ActivityRow[]; nextCursor: string | null } =
         kind === 'identify'
-          ? ScanIdentifyListSchema
+          ? await api.get('/api/v1/scans', ScanIdentifyListSchema, params)
           : kind === 'all'
-            ? ScanActivityListSchema
-            : ScanRecordListSchema
-      ) as typeof ScanActivityListSchema;
-      return api.get('/api/v1/scans', schema, {
-        query: {
-          orgId,
-          ...filters,
-          cursor: pageParam,
-          limit: 50,
-        },
-        signal,
-      });
+            ? await api.get('/api/v1/scans', ScanActivityListSchema, params)
+            : await api.get('/api/v1/scans', ScanRecordListSchema, params);
+      return page;
     },
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     refetchInterval: 30_000,
@@ -194,11 +186,12 @@ function ScopedScansTab({ search, mode }: { search: ScanningSearch; mode: Mode }
     return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
   }
   const rows = query.data?.pages.flatMap((p) => p.items) ?? [];
+  const words = ACTIVITY_WORDS[kind ?? 'scan'];
   return (
     <>
       <ScanFilters search={search} orgId={orgId} from={filters.from} />
       <DataTable
-        caption={kind === 'identify' ? 'Look ups' : 'Scans'}
+        caption={words.caption}
         data={rows}
         columns={columns}
         loading={query.isPending}
@@ -207,18 +200,12 @@ function ScopedScansTab({ search, mode }: { search: ScanningSearch; mode: Mode }
         empty={
           <EmptyState
             art="activity"
-            title={
-              query.hasNextPage
-                ? 'No visible scans yet'
-                : kind === 'identify'
-                  ? 'No look ups yet'
-                  : 'No scans yet'
-            }
+            title={query.hasNextPage ? 'No visible scans yet' : words.empty}
             description={query.hasNextPage ? 'More results may be available.' : undefined}
           />
         }
       />
-      <LoadMore query={query} shown={rows.length || undefined} noun={['scan', 'scans']} scoped />
+      <LoadMore query={query} shown={rows.length || undefined} noun={words.noun} scoped />
       {selected && isIdentify(selected) ? (
         <IdentifyDetail row={selected} onClose={() => setSelected(null)} />
       ) : null}

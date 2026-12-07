@@ -41,7 +41,7 @@ const request = {
 };
 
 describe('help log', () => {
-  it('lists requests with their note counts', async () => {
+  it('lists requests with their notes', async () => {
     const session = structuredClone(managedSession);
     await renderApp('/admin/scanning/sessions/session-1', {
       session: 'admin',
@@ -53,10 +53,25 @@ describe('help log', () => {
         '/api/v1/scan-events': empty,
         '/api/v1/scanning-sessions': () => json({ items: [session], nextCursor: null }),
         '/api/v1/scanning-sessions/session-1': () => json(session),
+        '/api/v1/scan-help/h1': () =>
+          json({
+            request,
+            card: { holder: null, passLabel: null, photoUrl: null },
+            notes: [
+              {
+                id: 'n1',
+                at: 1_800_000_010_000,
+                body: 'Guest lost their phone',
+                by: 'Sam',
+                side: 'requester',
+                inFlight: false,
+              },
+            ],
+          }),
         '/api/v1/scan-help': () => json({ items: [request], nextCursor: null }),
       },
     });
     expect(await screen.findByText('Help requests')).toBeInTheDocument();
-    expect(await screen.findByText('1 note')).toBeInTheDocument();
+    expect(await screen.findByText('Guest lost their phone')).toBeInTheDocument();
   });
 });

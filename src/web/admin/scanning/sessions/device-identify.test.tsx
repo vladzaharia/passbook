@@ -44,6 +44,12 @@ describe('device Look up override', () => {
     });
     const control = within(dialog).getByRole('combobox', { name: 'Look up' });
     await userEvent.click(control);
+    expect(screen.getAllByRole('option').map((o) => o.textContent?.trim())).toEqual([
+      expect.stringMatching(/^Session: /u),
+      'Off',
+      'Allowed',
+      'Starts in Look up',
+    ]);
     await userEvent.click(screen.getByRole('option', { name: 'Starts in Look up' }));
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save device' }));
     await waitFor(() => expect(JSON.stringify(saved)).toContain('"identify":"default"'));

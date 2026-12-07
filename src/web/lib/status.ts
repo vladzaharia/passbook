@@ -39,6 +39,7 @@ import {
 } from 'lucide-react';
 import type { z } from 'zod';
 import type { SignInMethodSchema } from '@/shared/contracts/users.ts';
+import { IDENTIFY_STATUS } from './status-identify.ts';
 import { IDP_STATUS } from './status-idp.ts';
 
 export type Tone = 'success' | 'warning' | 'danger' | 'info' | 'neutral' | 'accent';
@@ -228,8 +229,7 @@ export const SCAN_STATUS = {
   scan_heads_up: { label: 'Heads-up', tone: 'warning', icon: TriangleAlert },
   scan_refused: { label: 'Refused', tone: 'danger', icon: OctagonX },
   scan_undone: { label: 'Undone', tone: 'neutral', icon: Undo2 },
-  identify_found: { label: 'Identified', tone: 'info', icon: CircleCheck },
-  identify_none: { label: 'No match', tone: 'neutral', icon: CircleDashed },
+  ...IDENTIFY_STATUS,
   nfc_not_approved: { label: 'Not approved', tone: 'neutral', icon: Nfc },
   nfc_approved: { label: 'Approved', tone: 'info', icon: Nfc },
   nfc_ready: { label: 'Ready', tone: 'success', icon: Nfc },

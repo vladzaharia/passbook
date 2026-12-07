@@ -1,13 +1,36 @@
 import { useQuery } from '@tanstack/react-query';
-import { ScanHelpAdminListSchema } from '@/shared/contracts/scan-help.ts';
+import { ScanHelpAdminListSchema, ScanHelpDetailSchema } from '@/shared/contracts/scan-help.ts';
 import { SCAN_HELP_COPY } from '@/shared/copy/scan-help.ts';
 import { api } from '@/web/lib/api.ts';
 import { formatTime } from '@/web/lib/format.ts';
-import { Badge, Card, CardBody, CardHeader } from '@/web/ui/index.ts';
+import { Card, CardBody, CardHeader } from '@/web/ui/index.ts';
 
 const keyOf = (sessionId: string) => ['admin', 'scanning', 'help', sessionId] as const;
 
-/** A session's help requests, with their note counts. */
+/** The notes on one request, oldest first. */
+function HelpNotes({ id, timeZone }: { id: string; timeZone?: string }) {
+  const detail = useQuery({
+    queryKey: ['admin', 'scanning', 'help-notes', id],
+    queryFn: ({ signal }) => api.get(`/api/v1/scan-help/${id}`, ScanHelpDetailSchema, { signal }),
+  });
+  const notes = detail.data?.notes ?? [];
+  if (!notes.length) return null;
+  return (
+    <ul className="mt-2 w-full space-y-1 border-l-2 border-border pl-3">
+      {notes.map((n) => (
+        <li key={n.id} className="text-sm text-fg">
+          {n.body}
+          <span className="text-xs text-fg-muted">
+            {' '}
+            {n.by} · {formatTime(n.at, timeZone)}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A session's help requests, with their notes. */
 export function HelpLog({ sessionId, timeZone }: { sessionId: string; timeZone?: string }) {
   const list = useQuery({
     queryKey: keyOf(sessionId),
@@ -32,9 +55,7 @@ export function HelpLog({ sessionId, timeZone }: { sessionId: string; timeZone?:
                   {SCAN_HELP_COPY.stateLabel[r.state]} · {formatTime(r.raisedAt, timeZone)}
                 </p>
               </div>
-              {r.noteCount ? (
-                <Badge>{r.noteCount === 1 ? '1 note' : `${r.noteCount} notes`}</Badge>
-              ) : null}
+              {r.noteCount ? <HelpNotes id={r.id} timeZone={timeZone} /> : null}
             </li>
           ))}
         </ul>

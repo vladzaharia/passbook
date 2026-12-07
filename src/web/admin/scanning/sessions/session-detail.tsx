@@ -1,6 +1,5 @@
-import { useNavigate } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { z } from 'zod';
 import type { ScanRole } from '@/shared/contracts/scan.ts';
 import type {
@@ -32,6 +31,7 @@ import { SessionRulesDialog } from './session-dialog.tsx';
 import { useSessionFixes } from './session-fixes.ts';
 import { HoursBanner, type HoursDialog, HoursDialogs } from './session-hours-actions.tsx';
 import { useSessionLive } from './session-live.ts';
+import { useDropSearchFlags } from './session-search-flags.ts';
 import { SessionSetup } from './session-setup.tsx';
 import { SessionStatePill } from './session-state.tsx';
 import { SessionSummary } from './session-summary.tsx';
@@ -57,21 +57,7 @@ export function SessionDetail({
   const [dialog, setDialog] = useState<
     'rules' | 'add' | 'pair' | 'end' | 'type' | HoursDialog | undefined
   >(canManage && pair ? 'pair' : canManage && addDevice ? 'add' : undefined);
-  const navigate = useNavigate();
-  useEffect(() => {
-    // ?pair stays while the sheet is open, so a step-up redirect returns to it.
-    const dropPair = pair && dialog !== 'pair';
-    if (addDevice || dropPair)
-      void navigate({
-        to: '.',
-        search: (prev) => ({
-          ...prev,
-          addDevice: undefined,
-          ...(dropPair ? { pair: undefined } : {}),
-        }),
-        replace: true,
-      });
-  }, [addDevice, pair, dialog, navigate]);
+  useDropSearchFlags(addDevice, pair, dialog);
   const [selected, setSelected] = useState<string | undefined>(deviceId);
   const [pairing, setPairing] = useState<string>();
   const [revoking, setRevoking] = useState<ScanningDevice>();

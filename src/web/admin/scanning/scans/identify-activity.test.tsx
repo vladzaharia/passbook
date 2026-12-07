@@ -51,12 +51,27 @@ describe('Activity Look ups', () => {
       },
     });
     expect(await screen.findByText('Anna Lee')).toBeInTheDocument();
-    expect(screen.getByText('Identified')).toBeInTheDocument();
+    expect(screen.getByText('Found')).toBeInTheDocument();
     expect(requests[0]?.searchParams.get('kind')).toBe('all');
     await userEvent.click(
       screen.getByRole('img', { name: 'Look up' }).closest('button') as HTMLElement,
     );
     expect(await screen.findByRole('dialog', { name: 'Look up' })).toBeInTheDocument();
     await waitFor(() => expect(screen.getAllByText('Sam K.').length).toBeGreaterThan(0));
+  });
+
+  it('words the empty state and caption by what is shown', async () => {
+    await renderApp('/admin/scanning?tab=activity&kind=identify&range=30d', {
+      session: 'admin',
+      memberships: [member],
+      selectedOrg: 'o1',
+      handlers: {
+        '/api/v1/scan-setups': empty,
+        '/api/v1/scanning-sessions': empty,
+        '/api/v1/scan-events': empty,
+        '/api/v1/scans': empty,
+      },
+    });
+    expect(await screen.findByText('No look ups yet')).toBeInTheDocument();
   });
 });

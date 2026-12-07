@@ -28,7 +28,7 @@ export function ScanFilters({
   const set = (patch: Partial<ScanningSearch>) =>
     void navigate({ to: '.', search: (prev) => ({ ...prev, ...patch }), replace: true });
   return (
-    <div className="mb-4 flex flex-wrap items-end gap-3">
+    <div className="mb-4 flex flex-wrap items-end gap-3 max-sm:[&_:is(input,button)]:min-h-11">
       <form
         className="flex items-end gap-2"
         onSubmit={(e) => {
