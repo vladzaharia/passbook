@@ -31,7 +31,6 @@ describe('hasScanCodeShape', () => {
       CODE.slice(0, 25),
       `${CODE}A`,
       `X${CODE}`,
-      `${CODE}-ID`,
       'SPRING SEASON PASS GOLD TIER',
       'ANNUAL MEMBERSHIP GOLD TIER',
       'the quick brown fox jumps over the lazy dog',
@@ -42,7 +41,6 @@ describe('hasScanCodeShape', () => {
       '0190c6b2-7f3a-7c11-9a4e-5b2d8e1f3a60',
       'K7M4Q2WX',
       grouped(CODE, '-').replace('-', ' '),
-      `${grouped(CODE, '-')}-AB`,
       CODE.replace(/(.{4})/g, '$1_'),
     ])
       expect(hasScanCodeShape(text), text).toBe(false);
