@@ -12,6 +12,7 @@ import {
 } from '@/web/ui/index.ts';
 import { CheckInFields } from '../check-in-fields.tsx';
 import { EligibleTemplatePicker } from '../eligible-template-picker.tsx';
+import { IDENTIFY_LABEL, IDENTIFY_OPTIONS } from '../identify-copy.ts';
 import { useScanEvents } from '../scanner-api.ts';
 import type { ScannerDraft } from './scanner-draft.ts';
 import { SetupFields, type SetupFieldsProps } from './setup-fields.tsx';
@@ -229,6 +230,17 @@ export function ScannerFields({ draft, onChange, errors, mode }: ScannerFieldsPr
                     value={draft.camera}
                     onValueChange={(camera) => onChange({ camera })}
                     options={CAMERA}
+                    block
+                  />
+                )}
+              </FormField>
+              <FormField label={IDENTIFY_LABEL}>
+                {() => (
+                  <SegmentedControl
+                    label={IDENTIFY_LABEL}
+                    value={draft.identify}
+                    onValueChange={(identify) => onChange({ identify })}
+                    options={IDENTIFY_OPTIONS}
                     block
                   />
                 )}

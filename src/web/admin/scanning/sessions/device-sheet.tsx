@@ -275,7 +275,12 @@ export function DeviceSheet({
                       Reset
                     </Button>
                   </div>
-                  <DeviceOverrides value={overrides} onChange={setOverrides} session={session} />
+                  <DeviceOverrides
+                    value={overrides}
+                    onChange={setOverrides}
+                    session={session}
+                    staffDevice={device.deviceRole === 'scan'}
+                  />
                   {device.deviceRole === 'monitor' &&
                   (overrides.monitorAudience ?? session.settings.monitorAudience) === 'staff' ? (
                     <p className="text-sm text-fg-muted">

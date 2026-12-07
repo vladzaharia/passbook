@@ -1,14 +1,18 @@
 import type { ScanDeviceOverrides, ScanningSession } from '@/shared/contracts/scanning-sessions.ts';
+import { IDENTIFY_LABEL, IDENTIFY_OPTIONS } from '../identify-copy.ts';
 import { InheritSelect } from './surface-picker.tsx';
 
 export function DeviceOverrides({
   value,
   onChange,
   session,
+  staffDevice = true,
 }: {
   value: ScanDeviceOverrides;
   onChange: (v: ScanDeviceOverrides) => void;
   session: ScanningSession;
+  /** Look up is for staff devices only: no control on a monitor. */
+  staffDevice?: boolean;
 }) {
   function set<K extends keyof ScanDeviceOverrides>(
     key: K,
@@ -60,6 +64,20 @@ export function DeviceOverrides({
           set('direction', v === 'inherit' ? undefined : (v as 'in' | 'out' | 'both'))
         }
       />
+      {staffDevice ? (
+        <InheritSelect
+          label={IDENTIFY_LABEL}
+          value={value.identify ?? 'inherit'}
+          sessionLabel={
+            IDENTIFY_OPTIONS.find((o) => o.value === (session.settings.identify ?? 'off'))?.label ??
+            'Off'
+          }
+          options={IDENTIFY_OPTIONS}
+          onChange={(v) =>
+            set('identify', v === 'inherit' ? undefined : (v as 'off' | 'allowed' | 'default'))
+          }
+        />
+      ) : null}
       {(['lookup', 'showPhoto'] as const).map((key) => (
         <InheritSelect
           key={key}
