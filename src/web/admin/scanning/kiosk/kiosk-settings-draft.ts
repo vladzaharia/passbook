@@ -8,16 +8,8 @@ import {
   MAX_SLEEP_WINDOWS,
   type SleepWindow,
 } from '@/shared/contracts/screen-brightness.ts';
+import type { BrightnessDraft } from '@/web/ui/settings/brightness-editor.tsx';
 import { DEFAULT_HOURS, hoursBody, hoursProblem, weekOf } from '../sessions/session-hours.ts';
-
-export interface BrightnessDraft {
-  mode: BrightnessMode;
-  ready: number | null;
-  idle: number | null;
-  fixed: number | null;
-  idleAfterMin: number | null;
-  sleep: SleepWindow[];
-}
 
 export interface KioskSettingsDraft {
   entries: KioskDeviceSettings['entries'];

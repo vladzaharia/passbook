@@ -1,7 +1,8 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import '../../lib/test-utils.tsx';
+import { BrightnessEditor } from './brightness-editor.tsx';
 import { noop, renderSheet } from './kit-test-utils.tsx';
 import { CUSTOMER_VIEW } from './samples.ts';
 import { SCANNER_VIEW } from './samples-scan.ts';
@@ -172,5 +173,41 @@ describe('SettingsSheet Reset all and security groups', () => {
     fireEvent.click(within(card).getByRole('button', { name: 'Discard' }));
     expect(onSave).toHaveBeenCalledOnce();
     expect(onDiscard).toHaveBeenCalledOnce();
+  });
+});
+
+describe('BrightnessEditor', () => {
+  const value = {
+    mode: 'auto' as const,
+    ready: 80,
+    idle: 35,
+    fixed: 70,
+    idleAfterMin: 10,
+    sleep: [],
+  };
+
+  it('shows the values and source, and edits one key at a time', async () => {
+    const onChange = vi.fn();
+    render(<BrightnessEditor value={value} error={undefined} source="org" onChange={onChange} />);
+    expect(screen.getByText('Org')).toBeInTheDocument();
+    expect(screen.getByLabelText('Ready')).toHaveValue(80);
+    await userEvent.click(screen.getByRole('button', { name: 'Add hours' }));
+    expect(onChange).toHaveBeenCalledWith({
+      ...value,
+      sleep: [{ days: [1, 2, 3, 4, 5, 6, 7], from: '22:00', to: '06:00' }],
+    });
+  });
+
+  it('shows only the level in Fixed and nothing but the mode in Device setting', () => {
+    const { rerender } = render(
+      <BrightnessEditor value={{ ...value, mode: 'fixed' }} error={undefined} onChange={vi.fn()} />,
+    );
+    expect(screen.getByLabelText('Level')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Ready')).toBeNull();
+    rerender(
+      <BrightnessEditor value={{ ...value, mode: 'system' }} error="Nope." onChange={vi.fn()} />,
+    );
+    expect(screen.queryByLabelText('Level')).toBeNull();
+    expect(screen.getByRole('alert')).toHaveTextContent('Nope.');
   });
 });

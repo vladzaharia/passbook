@@ -1,16 +1,30 @@
 import { Plus, X } from 'lucide-react';
-import { BRIGHTNESS_MODES, MAX_SLEEP_WINDOWS } from '@/shared/contracts/screen-brightness.ts';
-import { BRIGHTNESS_COPY } from '@/shared/copy/screen-brightness.ts';
 import {
-  Button,
-  CheckboxField,
-  FormField,
-  IconButton,
-  Input,
-  NumberField,
-  SegmentedControl,
-} from '@/web/ui/index.ts';
-import type { BrightnessDraft } from './kiosk-settings-draft.ts';
+  BRIGHTNESS_MODES,
+  type BrightnessMode,
+  MAX_SLEEP_WINDOWS,
+  type SleepWindow,
+} from '../../../shared/contracts/screen-brightness.ts';
+import { BRIGHTNESS_COPY } from '../../../shared/copy/screen-brightness.ts';
+import { Button } from '../button.tsx';
+import { CheckboxField } from '../checkbox.tsx';
+import { FormField } from '../field.tsx';
+import { IconButton } from '../icon-button.tsx';
+import { Input } from '../input.tsx';
+import { NumberField } from '../number-field.tsx';
+import { SegmentedControl } from '../segmented-control.tsx';
+import { SourceChip } from './source-chip.tsx';
+import type { Source } from './types.ts';
+
+/** An edit draft of the shared BrightnessSettings object: a number is null while its field is empty. */
+export interface BrightnessDraft {
+  mode: BrightnessMode;
+  ready: number | null;
+  idle: number | null;
+  fixed: number | null;
+  idleAfterMin: number | null;
+  sleep: SleepWindow[];
+}
 
 const DAYS = [
   [1, 'Mon'],
@@ -23,13 +37,16 @@ const DAYS = [
 ] as const;
 const C = BRIGHTNESS_COPY;
 
-/** The kiosk's backlight: mode, the two automatic levels, the fixed level, the idle dwell and sleep windows. */
-export function KioskBrightnessFields({
+/** The Brightness group's fields, shared by every screen that has one: mode, the two automatic levels, the fixed level, the idle dwell and sleep windows. */
+export function BrightnessEditor({
   value,
   error,
+  source,
   onChange,
 }: {
   value: BrightnessDraft;
+  /** Where the shown values come from; the chip sits beside the mode. */
+  source?: Source;
   error: string | undefined;
   onChange: (next: BrightnessDraft) => void;
 }) {
@@ -45,6 +62,11 @@ export function KioskBrightnessFields({
   );
   return (
     <div className="grid gap-4">
+      {source ? (
+        <div>
+          <SourceChip source={source} />
+        </div>
+      ) : null}
       <SegmentedControl
         label={C.mode}
         options={BRIGHTNESS_MODES.map((m) => ({ value: m, label: C.modes[m] }))}
