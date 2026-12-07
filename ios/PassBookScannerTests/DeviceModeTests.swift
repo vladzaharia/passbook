@@ -92,6 +92,28 @@ final class DeviceModeProfileTests: XCTestCase {
     }
 
     /// Every op and intent the wire contracts name, plus ones they do not. A locked profile allows exactly the list.
+    func testUnmanagedAndStaffTypesRefuseBrightness() {
+        XCTAssertFalse(DeviceModeProfile.unmanaged.allows(op: "brightness", body: [:]))
+        for type in [DeviceType.scanner, .operator] {
+            XCTAssertFalse(DeviceModeProfile.profile(for: type).allows(op: "brightness", body: [:]), "\(type)")
+        }
+    }
+
+    /// B0 only declares the op: advertising `brightness` while `restoreBrightness` is a no-op would leave a page-set level behind.
+    func testNoBrightnessFeatureWhileRestoreBrightnessIsANoOp() throws {
+        let dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("PassBookScanner")
+        var advertises = false
+        var restoreIsNoOp = false
+        for file in try FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
+        where file.pathExtension == "swift" && file.lastPathComponent != "DeviceModeProfile.swift" {
+            let source = try String(contentsOf: file, encoding: .utf8)
+            if source.contains("features") && source.contains("\"brightness\"") { advertises = true }
+            if source.contains("case .restoreBrightness: break") { restoreIsNoOp = true }
+        }
+        XCTAssertFalse(advertises && restoreIsNoOp, "brightness is advertised but restoreBrightness is a no-op")
+    }
+
     func testEveryContractOpInEveryProfile() {
         let ops = ["hello", "start", "stop", "nfcRead", "scanAck", "result", "revise", "dropped", "tagRead", "tagCancel",
                    "tagSession", "tagSessionHold", "apdu", "tagSessionEnd", "haptic", "customerBranding", "customerStatus", "signIn",
