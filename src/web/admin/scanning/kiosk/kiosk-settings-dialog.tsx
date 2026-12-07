@@ -190,7 +190,7 @@ export function KioskSettingsDialog({
             </div>
           </div>
         </FieldGroup>
-        <FieldGroup title="Sound">
+        <FieldGroup title="Sound" onlyFieldLabel="Sound">
           <SwitchRow
             label="Sound"
             checked={draft.sound}

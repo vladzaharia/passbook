@@ -226,6 +226,8 @@ export type KioskConfig = z.infer<typeof KioskConfigSchema>;
 export const KioskConfigReadSchema = z.object({
   ...KioskConfigSchema.shape,
   walkIn: z.object(KioskConfigSchema.shape.walkIn.unwrap().shape).nullable(),
+  /** An older server sends none: silent. */
+  sound: z.boolean().catch(false),
 });
 
 /** `POST /scan/kiosk/heartbeat` every 30 s. The screen is the current one or `home`; never PII. */
