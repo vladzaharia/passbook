@@ -8,3 +8,8 @@ export const AI_COPY = {
   privacy:
     'Your request, any image you add and the template it works on are sent to Anthropic to produce the result. Contact, address and credential fields of a pass are not sent. Anthropic does not train on it.',
 } as const;
+
+export const ASK_BUDDY_VISIBILITY = {
+  hide: 'Hide for now',
+  show: 'Show Ask Buddy',
+} as const;

@@ -10,6 +10,13 @@ import { planIconHtml, rowIconHtml } from './icon.ts';
 const selfClosed = (html: string) =>
   html.replace(/<(\w+)([^>]*)><\/\1>/g, '<$1$2/>').replace(/ \/>/g, '/>');
 const tight = (svg: string) => svg.replace(/ \/>/g, '/>');
+/** A brand ticket writes a style property twice, a hex then color-mix(); a browser, and so useSvg, keeps one. */
+const oneStyleValue = (svg: string) =>
+  svg.replace(/ style="([^"]*)"/g, (_, css: string) => {
+    const out = new Map<string, string>();
+    for (const d of css.split(';').filter(Boolean)) out.set(d.slice(0, d.indexOf(':')), d);
+    return ` style="${[...out.values()].join(';')}"`;
+  });
 const unsized = (html: string) => html.replace('<svg width="20" height="20" ', '<svg ');
 
 describe('plan and row icon markup', () => {
@@ -48,7 +55,9 @@ describe('plan and row icon markup', () => {
         expect(plain(planIconHtml({ id, mono }))).toContain(tight(mono ? icon.mono : icon.svg));
     for (const [icon, row] of Object.entries(ROW_ICONS))
       for (const mono of [false, true])
-        expect(plain(rowIconHtml({ icon, mono }))).toContain(tight(mono ? row.mono : row.svg));
+        expect(plain(rowIconHtml({ icon, mono }))).toContain(
+          oneStyleValue(tight(mono ? row.mono : row.svg)),
+        );
   });
 
   it('gives two copies of a masked icon on one page different mask ids', () => {
