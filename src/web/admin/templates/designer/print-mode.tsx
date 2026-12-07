@@ -10,6 +10,7 @@ import { BlockOpError, regionView } from '@/shared/designer-ops/apply-paper-bloc
 import type { PaperBlockOp } from '@/shared/designer-ops/schema-paper-blocks.ts';
 import { detailError } from '../../../ui/detail-error.tsx';
 import { Callout, toast } from '../../../ui/index.ts';
+import { StateView } from '../../../ui/state-view.tsx';
 import { useDesigner } from './context.tsx';
 import { DesignerLayout } from './layout.tsx';
 import { useOrgBrand } from './org-brand.ts';
@@ -186,15 +187,19 @@ export function PrintMode({
   const pageFace = card && face === 'back' ? 1 : 0;
   if (designId && detail.isError)
     return detailError(detail, { entity: 'template', noun: 'Design', to: '/admin/templates' });
-  const editable = !designId || (detail.data && Object.keys(detail.data.regionFaces).length === 0);
+  const bare = !designId || (detail.data && Object.keys(detail.data.regionFaces).length === 0);
   return (
     <DesignerLayout
       templateId={templateId}
       readOnly={readOnly}
       wideStage
+      empty={!designId}
       structure={
-        editable ? (
-          <Callout tone="info">{COPY.noRegion}</Callout>
+        bare ? (
+          <div className="grid gap-3">
+            {parts.top}
+            {designId ? <Callout tone="info">{COPY.noRegion}</Callout> : null}
+          </div>
         ) : (
           // biome-ignore lint/a11y/noStaticElementInteractions: delegates the rows' own hover and focus; it adds no control
           <div
@@ -247,7 +252,9 @@ export function PrintMode({
               setTick((t) => t + 1);
             }}
           />
-        ) : null
+        ) : (
+          <StateView size="inline" art="stub" title={COPY.pickDesign} />
+        )
       }
       issues={
         <div className="grid gap-3">

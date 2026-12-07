@@ -159,7 +159,7 @@ export const CHANNEL_COPY = {
   replaceWindowOpenNoEnd: "Codes can't change while {name} is open. Try again when it closes.",
   replaceAllOff: 'Keep one digital channel on to replace codes.',
   replaceBox: 'Also issue new codes',
-  replaceNote: 'Holders get a new code. PassPrints keep working.',
+  replaceNote: 'Holders get a new code. PassPrint keeps working.',
   turnsOffReplaceOne: 'Turns off {channel} for 1 pass and issues a new code.',
   /** `{name}` is the event or session; `{time}` when it opens. */
   replaceWindowSoon: '{name} opens {time}. Holders may get a new code just before.',

@@ -191,6 +191,7 @@ export const PRINT_DESIGNER_COPY = {
   keep: 'Keep',
   removed: 'Removed',
   restore: 'Restore',
+  pickDesign: 'Pick a design to preview',
   noRegion: 'This design has no editable blocks.',
   blockError: {
     BLOCK_REGION_FULL: 'This region is full. Remove a block first.',

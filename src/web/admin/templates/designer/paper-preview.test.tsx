@@ -67,7 +67,7 @@ describe('designer Paper tab', () => {
     await user.click(await screen.findByRole('radio', { name: 'PassPrint · Paper' }));
     await waitFor(() => expect(container.querySelector('.pp-sheet')).not.toBeNull());
     expect(container.querySelector('.pp-letter')).not.toBeNull();
-    expect(screen.getByText('Paper: off for this template')).toBeInTheDocument();
+    expect(screen.getByText('PassPrint · Paper: off for this template')).toBeInTheDocument();
     expect(container.textContent).toContain('Spring Concert');
     expect(container.textContent).not.toContain('SECRET-SCAN-CODE');
 

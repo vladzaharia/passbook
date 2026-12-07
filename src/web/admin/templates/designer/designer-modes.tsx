@@ -150,10 +150,9 @@ export function ModeSwitch({
   );
 }
 
-/** PassPrint · Card or PassPrint · Paper by the template's stock, once it has a print design to edit. */
-export function printMode(paper: unknown): string | null {
-  const p = (paper ?? {}) as { design?: unknown; size?: unknown };
-  if (typeof p.design !== 'string') return null;
+/** PassPrint · Card or PassPrint · Paper by the template's stock; the mode is open with or without a print design. */
+export function printMode(paper: unknown): string {
+  const p = (paper ?? {}) as { size?: unknown };
   return typeof p.size === 'string' && p.size.startsWith('cr80')
     ? PRINT_STOCK.card
     : PRINT_STOCK.paper;

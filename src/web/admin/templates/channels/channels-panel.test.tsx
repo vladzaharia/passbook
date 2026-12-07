@@ -284,7 +284,7 @@ describe('Template channels', () => {
         'Turns off Apple Wallet for 410 passes and issues new codes.',
       ),
     );
-    expect(dialog).toHaveTextContent('Holders get a new code. Printed tickets keep working.');
+    expect(dialog).toHaveTextContent('Holders get a new code. PassPrint keeps working.');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(bodies(fetchMock)).toHaveLength(3));
     expect(bodies(fetchMock)[1]).toMatchObject({ dryRun: true, replaceCodes: true });
