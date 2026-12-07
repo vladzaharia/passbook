@@ -4,12 +4,14 @@ import { all, first, type SqlValue } from '../../platform/db.ts';
 /** The tags a bulk retire names: every tag a device keyed, or these ids. */
 export type RetireSelection = { keyedBy: string } | { tagIds: readonly string[] };
 
+/** What a device still exposes: its current keying record, on a tag that is still active. */
+export const KEYED_EXPOSED_SQL = "k.status = 'keyed' AND t.status = 'active'";
+
 const ACTIVE = (sel: RetireSelection): { from: string; where: string; params: SqlValue[] } =>
   'keyedBy' in sel
     ? {
         from: 'nfc_tag_keying k JOIN nfc_tags t ON t.id = k.tag_id',
-        where:
-          "k.org_id = ? AND k.mode = ? AND k.scanner_id = ? AND k.status = 'keyed' AND t.status = 'active'",
+        where: `k.org_id = ? AND k.mode = ? AND k.scanner_id = ? AND ${KEYED_EXPOSED_SQL}`,
         params: [sel.keyedBy],
       }
     : {
