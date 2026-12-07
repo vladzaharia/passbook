@@ -46,6 +46,31 @@ describe('Retire keyed tags', () => {
     expect(JSON.parse(String(calls(fetchMock, 'POST', '/tags/retire')[0]?.[1]?.body))).toEqual({
       keyedBy: 'd1',
     });
+    for (const call of calls(fetchMock, 'POST', '/tags/retire')) {
+      expect(String(call[0])).toContain('orgId=o1');
+    }
+  });
+
+  it('keeps the count already retired when a later round fails, and retries the rest', async () => {
+    const user = userEvent.setup();
+    let n = 0;
+    const { fetchMock } = renderTags(
+      <RetireKeyedButton orgId="o1" deviceId="d1" name="Front desk" />,
+      {
+        '/api/v1/nfc/tags/retire': () => {
+          n += 1;
+          if (n === 1) return json({ retired: 100, remaining: 40 });
+          if (n === 2) return new Response('{}', { status: 500 });
+          return json({ retired: 40, remaining: 0 });
+        },
+        '/api/v1/nfc/tags': () => json(keyed(100, true)),
+      },
+    );
+    await user.click(await screen.findByRole('button', { name: C.retire }));
+    await user.click(await screen.findByRole('button', { name: C.retire, hidden: false }));
+    await waitFor(() => expect(calls(fetchMock, 'POST', '/tags/retire')).toHaveLength(2));
+    expect(await screen.findByText('100 tags retired before it stopped')).toBeInTheDocument();
+    expect(screen.getByText('Retiring 100 of 140')).toBeInTheDocument();
   });
 });
 

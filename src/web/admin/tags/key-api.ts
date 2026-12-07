@@ -11,6 +11,7 @@ import {
 import { RetiredTagsSchema, TagListSchema } from '@/shared/contracts/nfc-tags.ts';
 import { KEY_TRANSPORTS } from '@/shared/contracts/reader-bridge.ts';
 import { TAG_KEY_COPY } from '@/shared/copy/tag-job-errors.ts';
+import { KEY_UI_COPY } from '@/shared/copy/tag-keying-ui.ts';
 import { api } from '@/web/lib/api.ts';
 import { ApiError, UserMessageError } from '@/web/lib/errors.ts';
 import { useMode } from '@/web/lib/mode.ts';
@@ -100,8 +101,18 @@ export function useKeyedCount(orgId: string, deviceId: string | undefined) {
   });
 }
 
+/** A retire loop that stopped: how many tags it had already retired, and why. */
+export class RetireStoppedError extends UserMessageError {
+  constructor(
+    readonly done: number,
+    readonly reason: unknown,
+  ) {
+    super(reason instanceof Error ? reason.message : KEY_UI_COPY.retireStopped);
+  }
+}
+
 /** Retires every tag a device keyed: repeats the call until `remaining` is 0, reporting progress. */
-export function useRetireKeyed() {
+export function useRetireKeyed(orgId: string) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async ({
@@ -112,14 +123,23 @@ export function useRetireKeyed() {
       onProgress?: (done: number, remaining: number) => void;
     }) => {
       let done = 0;
-      for (let round = 0; round < MAX_ROUNDS; round += 1) {
-        const r = await api.post(`${API}/nfc/tags/retire`, RetiredTagsSchema, { keyedBy });
-        done += r.retired;
-        onProgress?.(done, r.remaining);
-        if (r.remaining === 0) return done;
-        if (r.retired === 0) break;
+      try {
+        for (let round = 0; round < MAX_ROUNDS; round += 1) {
+          const r = await api.post(
+            `${API}/nfc/tags/retire`,
+            RetiredTagsSchema,
+            { keyedBy },
+            { query: { orgId } },
+          );
+          done += r.retired;
+          onProgress?.(done, r.remaining);
+          if (r.remaining === 0) return done;
+          if (r.retired === 0) break;
+        }
+      } catch (cause) {
+        throw new RetireStoppedError(done, cause);
       }
-      throw new UserMessageError('Retiring stopped early. Try again.');
+      throw new RetireStoppedError(done, new UserMessageError(KEY_UI_COPY.retireStopped));
     },
     onSettled: () => client.invalidateQueries({ queryKey: ['tag-keyed-count'] }),
     onSuccess: () => client.invalidateQueries({ queryKey: tagKeys.all }),

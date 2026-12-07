@@ -3,11 +3,12 @@ import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { Tag } from '@/shared/contracts/nfc-tags.ts';
 import { KEY_UI_COPY as C } from '@/shared/copy/tag-keying-ui.ts';
+import { formatCount } from '@/web/lib/format.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
 import { ConfirmDialog } from '@/web/ui/alert-dialog.tsx';
 import { Button, ProgressBar, toast } from '@/web/ui/index.ts';
 import { retireKeyedConfirm } from './confirms.ts';
-import { useKeyedCount, useRetireKeyed } from './key-api.ts';
+import { RetireStoppedError, useKeyedCount, useRetireKeyed } from './key-api.ts';
 import { fill } from './words.ts';
 
 /** The "Keyed on" cell: the device (or station, supplier) that keyed the tag. */
@@ -20,8 +21,8 @@ export function keyedOnText(tag: Pick<Tag, 'keyedBy'>): string | null {
 
 /** How many tags a device keyed, in words ("12 tags", "100+ tags"). */
 export function keyedCountText(count: { n: number; more: boolean }): string {
-  if (count.more) return fill(C.keyedMore, { n: count.n });
-  return count.n === 1 ? C.keyedHereOne : fill(C.keyedHere, { n: count.n });
+  if (count.more) return fill(C.keyedMore, { n: formatCount(count.n) });
+  return count.n === 1 ? C.keyedHereOne : fill(C.keyedHere, { n: formatCount(count.n) });
 }
 
 /** "N tags keyed on this device" with a link to that device's tags; nothing when there are none. */
@@ -57,11 +58,15 @@ export function RetireKeyedButton({
   const [open, setOpen] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number }>();
   const count = useKeyedCount(orgId, deviceId);
-  const retire = useRetireKeyed();
+  const retire = useRetireKeyed(orgId);
   const total = count.data?.n ?? 0;
   const copy = retireKeyedConfirm(
     name,
-    count.data ? (count.data.more ? `${count.data.n}+` : String(count.data.n)) : '',
+    count.data
+      ? count.data.more
+        ? `${formatCount(count.data.n)}+`
+        : formatCount(count.data.n)
+      : '',
   );
   if (count.data && total === 0) return null;
   return (
@@ -87,10 +92,16 @@ export function RetireKeyedButton({
                   label={C.retire}
                   value={progress.done}
                   max={progress.total}
-                  valueText={fill(C.retiring, progress)}
+                  valueText={fill(C.retiring, {
+                    done: formatCount(progress.done),
+                    total: formatCount(progress.total),
+                  })}
                 />
                 <span className="mt-1 block text-xs text-fg-muted">
-                  {fill(C.retiring, progress)}
+                  {fill(C.retiring, {
+                    done: formatCount(progress.done),
+                    total: formatCount(progress.total),
+                  })}
                 </span>
               </span>
             ) : null}
@@ -98,11 +109,18 @@ export function RetireKeyedButton({
         }
         onConfirm={async () => {
           const first = total;
-          const done = await retire.mutateAsync({
-            keyedBy: deviceId,
-            onProgress: (d, remaining) => setProgress({ done: d, total: d + remaining || first }),
-          });
-          toast.success(fill(C.retired, { n: done }));
+          try {
+            const done = await retire.mutateAsync({
+              keyedBy: deviceId,
+              onProgress: (d, remaining) => setProgress({ done: d, total: d + remaining || first }),
+            });
+            toast.success(fill(C.retired, { n: formatCount(done) }));
+          } catch (cause) {
+            if (cause instanceof RetireStoppedError && cause.done > 0) {
+              toast.success(fill(C.retiredSome, { n: formatCount(cause.done) }));
+            }
+            throw cause;
+          }
         }}
       />
     </>
