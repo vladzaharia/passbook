@@ -70,7 +70,7 @@ export const VIEWPORTS: readonly DeviceViewport[] = [
   vp('ipad-820x1180', 'iPad 10th gen', 'operator', 820, 1180, 2, 'ios-shell'),
   vp('ipad-landscape-1180x820', 'iPad 10th gen landscape', 'operator', 1180, 820, 2, 'ios-shell'),
   vp('ipad-pro-13-1032x1376', 'iPad Pro 13"', 'operator', 1032, 1376, 2, 'ios-shell'),
-  vp('tab-a9-800x1280', 'Galaxy Tab A9+, Fire HD 10', 'operator', 800, 1280, 1.5, 'android-shell'),
+  vp('tab-a9-800x1280', 'Galaxy Tab A9+', 'operator', 800, 1280, 1.5, 'android-shell'),
   vp('tab-s9-800x1280', 'Galaxy Tab S9', 'operator', 800, 1280, 2, 'android-shell'),
   vp('laptop-1280x800', 'Laptop', 'operator', 1280, 800, 2, 'browser'),
   vp('monitor-1920x1080', 'Monitor or TV', 'customer', 1920, 1080, 1, 'browser'),
@@ -97,7 +97,7 @@ export const VIEWPORTS: readonly DeviceViewport[] = [
   vp('lobby-ipad-landscape-1180x820', 'Lobby iPad landscape', 'lobby', 1180, 820, 2, 'ios-shell'),
   vp(
     'lobby-tab-800x1280',
-    'Lobby Galaxy Tab A9+ / Fire HD 10',
+    'Lobby Galaxy Tab A9+ / Fire HD 10 (Fire OS)',
     'lobby',
     800,
     1280,
@@ -123,8 +123,8 @@ export const VIEWPORTS: readonly DeviceViewport[] = [
 
 /** Default shot sets from DEVICES.md "Shot set". Phones are not Lobby targets. */
 export const SHOT_SETS: Record<ViewportKind, readonly string[]> = {
-  scanner: ['android-360x720', 'iphone-14-390x844', 'ipad-820x1180', 'laptop-1280x800'],
-  operator: ['android-360x720', 'iphone-14-390x844', 'ipad-820x1180', 'laptop-1280x800'],
+  scanner: ['android-360x640', 'iphone-14-390x844', 'ipad-820x1180', 'laptop-1280x800'],
+  operator: ['ipad-820x1180', 'ipad-landscape-1180x820', 'laptop-1280x800'],
   customer: [
     'monitor-1920x1080',
     'monitor-portrait-1080x1920',

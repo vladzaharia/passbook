@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CONSOLE_MIN_HEIGHT, CONSOLE_MIN_WIDTH } from '../../src/shared/scan-surfaces.ts';
 import { SHOT_SETS, shotSet, VIEWPORTS, type ViewportKind } from './viewports.ts';
 
 describe('device viewports', () => {
@@ -22,5 +23,21 @@ describe('device viewports', () => {
       expect(shotSet(kind).length).toBeGreaterThan(0);
     }
     expect(shotSet('lobby').every((v) => v.width >= 600 && v.kind === 'lobby')).toBe(true);
+  });
+
+  it('keeps every operator shot at or above the Console floor', () => {
+    for (const v of shotSet('operator')) {
+      expect(v.width).toBeGreaterThanOrEqual(CONSOLE_MIN_WIDTH);
+      expect(v.height).toBeGreaterThanOrEqual(CONSOLE_MIN_HEIGHT);
+    }
+  });
+
+  it('pins the scanner shot set to the shortest handheld', () => {
+    expect(SHOT_SETS.scanner).toEqual([
+      'android-360x640',
+      'iphone-14-390x844',
+      'ipad-820x1180',
+      'laptop-1280x800',
+    ]);
   });
 });
