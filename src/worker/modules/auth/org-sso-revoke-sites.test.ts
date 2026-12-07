@@ -25,18 +25,27 @@ const DELETE_FORM =
 const writesMembership = (text: string): RegExpExecArray | null =>
   DELETE_FORM.exec(text) ?? (/revoked_at/.test(text) ? UPDATE_FORM.exec(text) : null);
 
+const ANY_WRITE = new RegExp(`(?:${DELETE_FORM.source})|(?:${UPDATE_FORM.source})`, 'g');
+
+/** Every exported function in `text` that writes a membership's end (an update counts only if it sets revoked_at). */
+function endingIn(text: string, path: string): string[] {
+  const exports = [...text.matchAll(/export (?:async )?function (\w+)/g)];
+  const names = new Set<string>();
+  for (const write of text.matchAll(ANY_WRITE)) {
+    const i = exports.findLastIndex((e) => e.index < write.index);
+    const fn = exports[i];
+    if (!fn) throw new Error(`${path} writes org_memberships outside an exported function`);
+    const body = text.slice(fn.index, exports[i + 1]?.index ?? text.length);
+    if (DELETE_FORM.test(write[0]) || /revoked_at/.test(body)) names.add(fn[1] as string);
+  }
+  return [...names];
+}
+
 /** The exported repo functions that write a membership's end, found by scanning the source. */
 function endingFunctions(): Map<string, string> {
   const found = new Map<string, string>();
-  for (const [path, text] of Object.entries(sources)) {
-    const write = writesMembership(text);
-    if (!write) continue;
-    const before = text.slice(0, write.index);
-    const names = [...before.matchAll(/export (?:async )?function (\w+)/g)];
-    const name = names.at(-1)?.[1];
-    if (!name) throw new Error(`${path} writes org_memberships outside an exported function`);
-    found.set(name, path);
-  }
+  for (const [path, text] of Object.entries(sources))
+    for (const name of endingIn(text, path)) found.set(name, path);
   return found;
 }
 
@@ -66,8 +75,9 @@ const ENDING: Record<string, string> = {
 
 // A role change keeps the person's membership under a new row: their org sign-on sessions read the role live,
 // and their staff links, staff sign-in and Polaris ID sessions stay. Only paths that end the membership revoke.
+// Keyed by ending function, then `<file>#<calling function>`.
 const KEEPS_MEMBERSHIP: Record<string, string[]> = {
-  replaceMembership: ['../orgs/membership-replace.ts'],
+  replaceMembership: ['../orgs/membership-replace.ts#changeOrgMemberRoles'],
 };
 
 // Callers that cover through another call, with the call that does it.
@@ -90,13 +100,13 @@ describe('org sign-on revocation at every membership end', () => {
       );
       expect(callers.length).toBeGreaterThan(0);
       for (const [path, text] of callers) {
-        if (KEEPS_MEMBERSHIP[name]?.includes(path)) continue;
         const cover = COVERED_BY[path]?.call;
         for (const site of callersOf(text, name, cover ? [cover] : []))
-          expect(
-            site.ok,
-            `${path}: ${site.fn} ends a membership via ${name} without revoking org sign-on sessions`,
-          ).toBe(true);
+          if (!KEEPS_MEMBERSHIP[name]?.includes(`${path}#${site.fn}`))
+            expect(
+              site.ok,
+              `${path}: ${site.fn} ends a membership via ${name} without revoking org sign-on sessions`,
+            ).toBe(true);
       }
     });
   }
@@ -124,6 +134,21 @@ describe('org sign-on revocation at every membership end', () => {
       { fn: 'removeB', ok: true },
       { fn: 'removeC', ok: true },
     ]);
+  });
+
+  it('finds every ending function in a file, not only the first', () => {
+    const text = [
+      'export async function endA(g) {',
+      "  g.delete('org_memberships', { where: { id } });",
+      '}',
+      'export async function rename(g) {',
+      "  g.update('org_memberships', { set: { roles } });",
+      '}',
+      'export async function endB(g) {',
+      "  g.update('org_memberships', { set: { revoked_at: now } });",
+      '}',
+    ].join('\n');
+    expect(endingIn(text, 'x.ts')).toEqual(['endA', 'endB']);
   });
 
   it('recognises every membership delete form', () => {
