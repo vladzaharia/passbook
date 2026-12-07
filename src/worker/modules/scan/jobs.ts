@@ -148,7 +148,8 @@ async function deriveKeys(
   // A stored placeholder carries no hash of its own: the code's digest stands in for it.
   const columnHash = row.scanCode !== null ? await codeHashOfColumn(row.scanCode) : null;
   const placeholder = message === SCAN_CODE_SENTINEL;
-  const hashable = placeholder ? null : message;
+  // A message that holds the placeholder keys nothing: its literal is not the barcode a holder shows.
+  const hashable = message?.includes(SCAN_CODE_SENTINEL) ? null : message;
   const [rawDigest, lookupHash, represented] = await Promise.all([
     hashable ? sha256Hex(hashable) : Promise.resolve(null),
     row.lookupHash === null && typedValue !== null
