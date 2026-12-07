@@ -3066,6 +3066,7 @@ __all__ = [
     "ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem7",
     "ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem8",
     "ScanSetupsCreateParamsSettingsDisplayCustomerVerdict",
+    "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictRoute",
     "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictRoutesItem",
     "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictRoutesItemWhen",
     "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictRoutesItemWhenVariantsItem",
@@ -3086,7 +3087,6 @@ __all__ = [
     "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsValueIcon2",
     "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub1",
     "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub2",
-    "ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSplit",
     "ScanSetupsCreateParamsSettingsTags",
     "ScanSetupsCreateResponse",
     "ScanSetupsCreateResponseAccepts1",
@@ -3124,6 +3124,7 @@ __all__ = [
     "ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem7",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem8",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdict",
+    "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictRoute",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictRoutesItem",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictRoutesItemWhen",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictRoutesItemWhenVariantsItem",
@@ -3144,7 +3145,6 @@ __all__ = [
     "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsValueIcon2",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub1",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub2",
-    "ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSplit",
     "ScanSetupsUpdateParamsSettingsTags",
     "ScanSetupsUpdateResponse",
     "ScanSetupsUpdateResponseAccepts1",
@@ -3286,6 +3286,7 @@ __all__ = [
     "ScannersCreateParamsSettingsDisplayCustomerModulesItem7",
     "ScannersCreateParamsSettingsDisplayCustomerModulesItem8",
     "ScannersCreateParamsSettingsDisplayCustomerVerdict",
+    "ScannersCreateParamsSettingsDisplayCustomerVerdictRoute",
     "ScannersCreateParamsSettingsDisplayCustomerVerdictRoutesItem",
     "ScannersCreateParamsSettingsDisplayCustomerVerdictRoutesItemWhen",
     "ScannersCreateParamsSettingsDisplayCustomerVerdictRoutesItemWhenVariantsItem",
@@ -3306,7 +3307,6 @@ __all__ = [
     "ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsValueIcon2",
     "ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub1",
     "ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub2",
-    "ScannersCreateParamsSettingsDisplayCustomerVerdictSplit",
     "ScannersCreateParamsSettingsTags",
     "ScannersCreateResult",
     "ScannersCreateSamplePassResponse",
@@ -3343,6 +3343,7 @@ __all__ = [
     "ScannersUpdateParamsSettingsDisplayCustomerModulesItem7",
     "ScannersUpdateParamsSettingsDisplayCustomerModulesItem8",
     "ScannersUpdateParamsSettingsDisplayCustomerVerdict",
+    "ScannersUpdateParamsSettingsDisplayCustomerVerdictRoute",
     "ScannersUpdateParamsSettingsDisplayCustomerVerdictRoutesItem",
     "ScannersUpdateParamsSettingsDisplayCustomerVerdictRoutesItemWhen",
     "ScannersUpdateParamsSettingsDisplayCustomerVerdictRoutesItemWhenVariantsItem",
@@ -3363,7 +3364,6 @@ __all__ = [
     "ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsValueIcon2",
     "ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub1",
     "ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub2",
-    "ScannersUpdateParamsSettingsDisplayCustomerVerdictSplit",
     "ScannersUpdateParamsSettingsTags",
     "ScannersUpdateResult",
     "ScanningDevice",
@@ -3451,6 +3451,7 @@ __all__ = [
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem7",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem8",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdict",
+    "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictRoute",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictRoutesItem",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictRoutesItemWhen",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictRoutesItemWhenVariantsItem",
@@ -3471,7 +3472,6 @@ __all__ = [
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsValueIcon2",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsValueSub1",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsValueSub2",
-    "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSplit",
     "ScanningSessionsDevicesCreateResult",
     "ScanningSessionsDevicesKioskStatusResponse",
     "ScanningSessionsDevicesKioskStatusResponseHelp",
@@ -3527,6 +3527,7 @@ __all__ = [
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem7",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem8",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdict",
+    "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictRoute",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictRoutesItem",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictRoutesItemWhen",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictRoutesItemWhenVariantsItem",
@@ -3547,7 +3548,6 @@ __all__ = [
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsValueIcon2",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsValueSub1",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsValueSub2",
-    "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSplit",
     "ScanningSessionsDevicesUpdateResult",
     "ScanningSessionsDownloadDoorGuideParams",
     "ScanningSessionsDownloadDoorGuideParamsCards",
@@ -23278,17 +23278,22 @@ class ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem8(_Model):
     position: _Literal["auto", "start", "end"] | str
 
 class ScanSetupsCreateParamsSettingsDisplayCustomerVerdict(_Model):
-    style: _Literal["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9"] | str | None = None
-    layout: _Literal["stack", "arrow-hero", "arrow-edge", "inline", "split", "text"] | str | None = None
+    style: _Literal["v1", "v2", "v3", "v5", "v6", "v7", "v8", "v9"] | str | None = None
+    layout: _Literal["stack", "arrow-hero", "arrow-edge", "inline", "text"] | str | None = None
     arrows: _Literal["shaft", "chevron", "chevrons", "turn", "circle", "block", "none"] | str | None = None
     fill: _Literal["wash", "sheet"] | str | None = None
     glyphSize: _Literal["normal", "hero"] | str | None = None
     caps: bool | None = None
-    split: ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSplit | None = None
+    route: ScanSetupsCreateParamsSettingsDisplayCustomerVerdictRoute | None = None
+    routeStyle: _Literal["arrow", "rail"] | str | None = None
     slots: ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlots | None = None
     routes: _List[ScanSetupsCreateParamsSettingsDisplayCustomerVerdictRoutesItem] | None = None
     deskRoute: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back", None] | str = None
     holdRoute: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back", None] | str = None
+
+class ScanSetupsCreateParamsSettingsDisplayCustomerVerdictRoute(_Model):
+    arrow: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back"] | str
+    lane: str | None = None
 
 class ScanSetupsCreateParamsSettingsDisplayCustomerVerdictRoutesItem(_Model):
     when: ScanSetupsCreateParamsSettingsDisplayCustomerVerdictRoutesItemWhen
@@ -23369,11 +23374,6 @@ class ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub1(_Model)
 class ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub2(_Model):
     kind: _Literal["text"] | str
     text: str
-
-class ScanSetupsCreateParamsSettingsDisplayCustomerVerdictSplit(_Model):
-    go: _Literal["left", "right", "top", "bottom"] | str
-    desk: _Literal["left", "right", "top", "bottom"] | str
-    words: _Tuple[str, str]
 
 class ScanSetupsCreateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
@@ -23650,17 +23650,22 @@ class ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem8(_Model):
     position: _Literal["auto", "start", "end"] | str
 
 class ScanSetupsUpdateParamsSettingsDisplayCustomerVerdict(_Model):
-    style: _Literal["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9"] | str | None = None
-    layout: _Literal["stack", "arrow-hero", "arrow-edge", "inline", "split", "text"] | str | None = None
+    style: _Literal["v1", "v2", "v3", "v5", "v6", "v7", "v8", "v9"] | str | None = None
+    layout: _Literal["stack", "arrow-hero", "arrow-edge", "inline", "text"] | str | None = None
     arrows: _Literal["shaft", "chevron", "chevrons", "turn", "circle", "block", "none"] | str | None = None
     fill: _Literal["wash", "sheet"] | str | None = None
     glyphSize: _Literal["normal", "hero"] | str | None = None
     caps: bool | None = None
-    split: ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSplit | None = None
+    route: ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictRoute | None = None
+    routeStyle: _Literal["arrow", "rail"] | str | None = None
     slots: ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlots | None = None
     routes: _List[ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictRoutesItem] | None = None
     deskRoute: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back", None] | str = None
     holdRoute: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back", None] | str = None
+
+class ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictRoute(_Model):
+    arrow: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back"] | str
+    lane: str | None = None
 
 class ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictRoutesItem(_Model):
     when: ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictRoutesItemWhen
@@ -23741,11 +23746,6 @@ class ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub1(_Model)
 class ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub2(_Model):
     kind: _Literal["text"] | str
     text: str
-
-class ScanSetupsUpdateParamsSettingsDisplayCustomerVerdictSplit(_Model):
-    go: _Literal["left", "right", "top", "bottom"] | str
-    desk: _Literal["left", "right", "top", "bottom"] | str
-    words: _Tuple[str, str]
 
 class ScanSetupsUpdateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
@@ -24698,17 +24698,22 @@ class ScannersCreateParamsSettingsDisplayCustomerModulesItem8(_Model):
     position: _Literal["auto", "start", "end"] | str
 
 class ScannersCreateParamsSettingsDisplayCustomerVerdict(_Model):
-    style: _Literal["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9"] | str | None = None
-    layout: _Literal["stack", "arrow-hero", "arrow-edge", "inline", "split", "text"] | str | None = None
+    style: _Literal["v1", "v2", "v3", "v5", "v6", "v7", "v8", "v9"] | str | None = None
+    layout: _Literal["stack", "arrow-hero", "arrow-edge", "inline", "text"] | str | None = None
     arrows: _Literal["shaft", "chevron", "chevrons", "turn", "circle", "block", "none"] | str | None = None
     fill: _Literal["wash", "sheet"] | str | None = None
     glyphSize: _Literal["normal", "hero"] | str | None = None
     caps: bool | None = None
-    split: ScannersCreateParamsSettingsDisplayCustomerVerdictSplit | None = None
+    route: ScannersCreateParamsSettingsDisplayCustomerVerdictRoute | None = None
+    routeStyle: _Literal["arrow", "rail"] | str | None = None
     slots: ScannersCreateParamsSettingsDisplayCustomerVerdictSlots | None = None
     routes: _List[ScannersCreateParamsSettingsDisplayCustomerVerdictRoutesItem] | None = None
     deskRoute: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back", None] | str = None
     holdRoute: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back", None] | str = None
+
+class ScannersCreateParamsSettingsDisplayCustomerVerdictRoute(_Model):
+    arrow: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back"] | str
+    lane: str | None = None
 
 class ScannersCreateParamsSettingsDisplayCustomerVerdictRoutesItem(_Model):
     when: ScannersCreateParamsSettingsDisplayCustomerVerdictRoutesItemWhen
@@ -24789,11 +24794,6 @@ class ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub1(_Model):
 class ScannersCreateParamsSettingsDisplayCustomerVerdictSlotsValueSub2(_Model):
     kind: _Literal["text"] | str
     text: str
-
-class ScannersCreateParamsSettingsDisplayCustomerVerdictSplit(_Model):
-    go: _Literal["left", "right", "top", "bottom"] | str
-    desk: _Literal["left", "right", "top", "bottom"] | str
-    words: _Tuple[str, str]
 
 class ScannersCreateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
@@ -24951,17 +24951,22 @@ class ScannersUpdateParamsSettingsDisplayCustomerModulesItem8(_Model):
     position: _Literal["auto", "start", "end"] | str
 
 class ScannersUpdateParamsSettingsDisplayCustomerVerdict(_Model):
-    style: _Literal["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9"] | str | None = None
-    layout: _Literal["stack", "arrow-hero", "arrow-edge", "inline", "split", "text"] | str | None = None
+    style: _Literal["v1", "v2", "v3", "v5", "v6", "v7", "v8", "v9"] | str | None = None
+    layout: _Literal["stack", "arrow-hero", "arrow-edge", "inline", "text"] | str | None = None
     arrows: _Literal["shaft", "chevron", "chevrons", "turn", "circle", "block", "none"] | str | None = None
     fill: _Literal["wash", "sheet"] | str | None = None
     glyphSize: _Literal["normal", "hero"] | str | None = None
     caps: bool | None = None
-    split: ScannersUpdateParamsSettingsDisplayCustomerVerdictSplit | None = None
+    route: ScannersUpdateParamsSettingsDisplayCustomerVerdictRoute | None = None
+    routeStyle: _Literal["arrow", "rail"] | str | None = None
     slots: ScannersUpdateParamsSettingsDisplayCustomerVerdictSlots | None = None
     routes: _List[ScannersUpdateParamsSettingsDisplayCustomerVerdictRoutesItem] | None = None
     deskRoute: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back", None] | str = None
     holdRoute: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back", None] | str = None
+
+class ScannersUpdateParamsSettingsDisplayCustomerVerdictRoute(_Model):
+    arrow: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back"] | str
+    lane: str | None = None
 
 class ScannersUpdateParamsSettingsDisplayCustomerVerdictRoutesItem(_Model):
     when: ScannersUpdateParamsSettingsDisplayCustomerVerdictRoutesItemWhen
@@ -25042,11 +25047,6 @@ class ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub1(_Model):
 class ScannersUpdateParamsSettingsDisplayCustomerVerdictSlotsValueSub2(_Model):
     kind: _Literal["text"] | str
     text: str
-
-class ScannersUpdateParamsSettingsDisplayCustomerVerdictSplit(_Model):
-    go: _Literal["left", "right", "top", "bottom"] | str
-    desk: _Literal["left", "right", "top", "bottom"] | str
-    words: _Tuple[str, str]
 
 class ScannersUpdateParamsSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
@@ -25775,17 +25775,22 @@ class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem8(_M
     position: _Literal["auto", "start", "end"] | str
 
 class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdict(_Model):
-    style: _Literal["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9"] | str | None = None
-    layout: _Literal["stack", "arrow-hero", "arrow-edge", "inline", "split", "text"] | str | None = None
+    style: _Literal["v1", "v2", "v3", "v5", "v6", "v7", "v8", "v9"] | str | None = None
+    layout: _Literal["stack", "arrow-hero", "arrow-edge", "inline", "text"] | str | None = None
     arrows: _Literal["shaft", "chevron", "chevrons", "turn", "circle", "block", "none"] | str | None = None
     fill: _Literal["wash", "sheet"] | str | None = None
     glyphSize: _Literal["normal", "hero"] | str | None = None
     caps: bool | None = None
-    split: ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSplit | None = None
+    route: ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictRoute | None = None
+    routeStyle: _Literal["arrow", "rail"] | str | None = None
     slots: ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlots | None = None
     routes: _List[ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictRoutesItem] | None = None
     deskRoute: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back", None] | str = None
     holdRoute: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back", None] | str = None
+
+class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictRoute(_Model):
+    arrow: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back"] | str
+    lane: str | None = None
 
 class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictRoutesItem(_Model):
     when: ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictRoutesItemWhen
@@ -25866,11 +25871,6 @@ class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsVal
 class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSlotsValueSub2(_Model):
     kind: _Literal["text"] | str
     text: str
-
-class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdictSplit(_Model):
-    go: _Literal["left", "right", "top", "bottom"] | str
-    desk: _Literal["left", "right", "top", "bottom"] | str
-    words: _Tuple[str, str]
 
 class ScanningSessionsDevicesKioskStatusResponse(_Model):
     screen: _Literal["welcome", "goodbye", "choose", "partial", "see_desk", "staff_approve", "locked", "paused", "closed"] | str | _Literal["home"] | str | None
@@ -26211,17 +26211,22 @@ class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem8(_M
     position: _Literal["auto", "start", "end"] | str
 
 class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdict(_Model):
-    style: _Literal["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9"] | str | None = None
-    layout: _Literal["stack", "arrow-hero", "arrow-edge", "inline", "split", "text"] | str | None = None
+    style: _Literal["v1", "v2", "v3", "v5", "v6", "v7", "v8", "v9"] | str | None = None
+    layout: _Literal["stack", "arrow-hero", "arrow-edge", "inline", "text"] | str | None = None
     arrows: _Literal["shaft", "chevron", "chevrons", "turn", "circle", "block", "none"] | str | None = None
     fill: _Literal["wash", "sheet"] | str | None = None
     glyphSize: _Literal["normal", "hero"] | str | None = None
     caps: bool | None = None
-    split: ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSplit | None = None
+    route: ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictRoute | None = None
+    routeStyle: _Literal["arrow", "rail"] | str | None = None
     slots: ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlots | None = None
     routes: _List[ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictRoutesItem] | None = None
     deskRoute: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back", None] | str = None
     holdRoute: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back", None] | str = None
+
+class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictRoute(_Model):
+    arrow: _Literal["ahead", "left", "right", "ahead-left", "ahead-right", "up", "down", "back"] | str
+    lane: str | None = None
 
 class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictRoutesItem(_Model):
     when: ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictRoutesItemWhen
@@ -26302,11 +26307,6 @@ class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsVal
 class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSlotsValueSub2(_Model):
     kind: _Literal["text"] | str
     text: str
-
-class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdictSplit(_Model):
-    go: _Literal["left", "right", "top", "bottom"] | str
-    desk: _Literal["left", "right", "top", "bottom"] | str
-    words: _Tuple[str, str]
 
 class ScanningSessionsDownloadDoorGuideParams(_Model):
     pieces: _List[_Literal["door_guide", "practice_pack", "pocket_cards", "kiosk_card"] | str]
