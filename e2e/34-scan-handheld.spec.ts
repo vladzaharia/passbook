@@ -65,10 +65,10 @@ const read = (page: Page, id: string, value: string) =>
     { id, value },
   );
 
-/** A tap target on the phone is at least 56 px tall. */
-const tall = async (locator: Locator) => {
+/** A tap target on the phone is at least 56 px tall; the input bar's own controls are 48. */
+const tall = async (locator: Locator, min = 56) => {
   const box = await locator.boundingBox();
-  expect(box?.height ?? 0).toBeGreaterThanOrEqual(56);
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(min);
 };
 
 test('a bundle checks in from the phone dock, and one Undo takes the group back', async ({
@@ -125,7 +125,7 @@ test('a Both door cycles Auto, In, Out from the thumb row and says so in the sta
     await open(page, created.pairing.code);
     const button = page.getByTestId('dock-direction');
     await expect(button).toHaveAccessibleName('Direction: Auto');
-    await tall(button);
+    await tall(button, 48);
     await button.click();
     await expect(button).toHaveAccessibleName('Direction: In');
     // The direction button names the direction; the capsule does not repeat it.
@@ -176,13 +176,17 @@ test('offline, a saved check-in shows the queue line and View opens the queue', 
   const page = await context.newPage();
   try {
     await open(page, created.pairing.code);
-    await page.getByRole('button', { name: 'Look up', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Search or type a code', exact: true }).waitFor();
     await context.setOffline(true);
     // The machine routes a read by its own online flag, set from the page's offline event.
     await page.waitForFunction(() => !navigator.onLine);
     await read(page, 'q1', passes[0]?.memberId ?? '');
     await page.getByRole('button', { name: 'Let in', exact: true }).click();
     await expect(page.getByTestId('scan-result')).toContainText('Not confirmed yet');
+    // The sheet's actions hold the line until the verdict is dismissed; the strip returns above the bar.
+    const done = page.getByRole('button', { name: 'Done', exact: true });
+    await expect(done).toBeVisible();
+    await done.click();
     const line = page.getByTestId('scan-last');
     await expect(line).toContainText('1 waiting to sync');
     await expect(line).toContainText('Offline since');

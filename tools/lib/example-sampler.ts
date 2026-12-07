@@ -260,6 +260,10 @@ function contextString(key: string, kind: string, path: string, ctx: Ctx): strin
   switch (key) {
     case 'url':
       return kind === 'endpoint' ? 'https://hooks.example.com/passbook' : undefined;
+    case 'kind':
+      return ctx.doc?.info?.['x-area'] === 'rehearsal' || path.includes('/practice')
+        ? 'pass'
+        : undefined;
     case 'holderEmailField':
       return '/Holder email';
     case 'connectorType':
@@ -536,6 +540,9 @@ const FIELD: Record<string, Maker> = {
   apnsBinding: t('production'),
   apnsReason: t('BadDeviceToken'),
   handle: t('northwind'),
+  lessonId: t('first-pass'),
+  tourId: t('console'),
+  piece: t('pass:alex'),
   pkcs12Base64: t('MIIKcQIBAzCCCjcGCSqGSIb3DQEHAaCC…'),
   p8: t(pem('PRIVATE KEY')),
   phase: t('active'),
@@ -874,6 +881,7 @@ const hex32 = (seed: string): string =>
         : hex(seed, 32);
 
 const PATTERNS: [string, (seed: string) => string][] = [
+  ['^[a-z][a-z0-9-]{0,39}(:[a-z0-9-]{1,40})?$', () => 'pass:alex'],
   ['^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$', () => '09:00-21:00'],
   ['^(zone|event):\\S{1,64}$', () => 'zone:main-hall'],
   ['^[0-9A-F]{4}$', (s) => hex(s, 4).toUpperCase()],

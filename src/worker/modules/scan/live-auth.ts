@@ -4,7 +4,7 @@ import { SESSION_DEVICE_CAP } from '../../../shared/contracts/scan-access.ts';
 import { ScanWatchSchema } from '../../../shared/contracts/scan-setups.ts';
 import {
   ScanDeviceOverridesSchema,
-  ScanningSessionSettingsSchema,
+  ScanningSessionSettingsReadSchema,
   type SessionCustomerSettings,
 } from '../../../shared/contracts/scanning-sessions.ts';
 import { AppError } from '../../platform/errors.ts';
@@ -213,7 +213,7 @@ function safeJson(raw: string): unknown {
 function parseCustomer(raw: unknown): SessionCustomerSettings {
   if (typeof raw !== 'string') return {};
   try {
-    const parsed = ScanningSessionSettingsSchema.safeParse(JSON.parse(raw));
+    const parsed = ScanningSessionSettingsReadSchema.safeParse(JSON.parse(raw));
     return parsed.success ? (parsed.data.customer ?? {}) : {};
   } catch (error) {
     if (error instanceof SyntaxError) return {};

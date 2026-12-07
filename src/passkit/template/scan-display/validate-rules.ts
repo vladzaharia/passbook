@@ -7,7 +7,10 @@ import { type InputSchema, PASS_KEYS, passFields, SECRET_PASS_KEYS, scanLevel } 
 import { interpolationCount, isKnownFilter, parseParts, splitPath } from './text.ts';
 import { type ExprSlot, sourcesOf, type TextSlot } from './walk.ts';
 
-/** Words that read as a verdict. Shared by the save check and the render-time name check. */
+/**
+ * Words that read as a verdict in a name or a band title. Shared by the save check and the
+ * render-time name check. Narrower than the customer verdict word list (`verdict-words.ts`).
+ */
 export const VERDICT_WORDS = [
   'refused',
   'denied',

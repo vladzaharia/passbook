@@ -264,6 +264,8 @@ export async function syncBatch(
           ctx.env.DB,
           { id: scanId, orgId: actor.orgId, mode: actor.mode },
           door,
+          // A Look up record's read, at the time the door gave: a read moved to server time claims no origin.
+          item.origin === 'identify' && clientTs === item.clientTs,
         );
     }
     if (late && !resent)

@@ -13,6 +13,7 @@ import { fixtureDisplay } from './machine/fixtures.test-support.ts';
 import { moodOf, presentOutcome } from './machine/present.ts';
 import type { ScanOutcome } from './machine/types.ts';
 import { ScanStoreContext } from './machine/use-scan-machine.ts';
+import { SheetActions } from './result/sheet-actions.tsx';
 import { VerdictCard } from './result/verdict-card.tsx';
 import {
   fakeRollCall,
@@ -23,11 +24,10 @@ import {
 import { RollCallPanel } from './roll-call/roll-call-panel.tsx';
 import { StartRollCallFooter } from './roll-call/start-footer.tsx';
 import { useRollCall } from './roll-call/use-roll-call.ts';
+import { BarExtras } from './ui/bar-extras.tsx';
 import { PlaceChip } from './ui/chips.tsx';
 import { DirectionChip } from './ui/direction-chip.tsx';
 import { DirectionSheet } from './ui/direction-sheet.tsx';
-import { DoorThumbRow } from './ui/dock.tsx';
-import { DoorDock } from './ui/door-dock.tsx';
 import { useStaticStore } from './visual-tags.tsx';
 
 const display = fixtureDisplay('ok');
@@ -182,8 +182,8 @@ function InsideScenario({ scenario }: { scenario: AccessScenario }) {
   );
 }
 
-const noop = () => undefined;
-const runtime = { camera: { hasTorch: () => false, toggleTorch: async () => false } } as never;
+const _noop = () => undefined;
+const _runtime = { camera: { hasTorch: () => false, toggleTorch: async () => false } } as never;
 
 export function AccessVisual({ scenario }: { scenario: AccessScenario }) {
   const outcome = verdicts[scenario];
@@ -224,18 +224,14 @@ export function AccessVisual({ scenario }: { scenario: AccessScenario }) {
         camera={<div className="scan-visual-camera" />}
         buddy={<Buddy scene="scan" size="xl-scan" mood={faceOf(outcome?.kind ?? 'ok')} immediate />}
         strip={{ kind: 'ok', title: 'Maya Okafor', meta: 'In · Gym · 6:41 PM', undoable: true }}
-        dockRow={
+        actions={
           scenario === 'refused-exit' ? (
             <ScanStoreContext.Provider value={store}>
-              <DoorDock outcome={outcome ?? null} runtime={runtime} open={noop} onError={noop} />
+              <SheetActions outcome={outcome ?? null} />
             </ScanStoreContext.Provider>
-          ) : (
-            <DoorThumbRow
-              onLookUp={() => undefined}
-              inside={{ count: 42, onOpen: () => undefined }}
-            />
-          )
+          ) : null
         }
+        extras={<BarExtras inside={{ count: 42, onOpen: () => undefined }} />}
         tint={outcome ? presentOutcome(outcome, 'door', { holdResults: false }).tint : 'none'}
         card={outcome ? <VerdictCard outcome={outcome} phase="up" /> : null}
       />

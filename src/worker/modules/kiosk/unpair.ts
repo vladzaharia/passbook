@@ -4,6 +4,7 @@ import { exactlyOne } from '../../platform/authority-checks.ts';
 import { AppError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scanActorChecks } from '../scan/authority-checks.ts';
+import { cancelJobsOnDeviceChange, ringCancelledJobs } from '../scan/device-job-cancel.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { verifyOverridePin } from '../scan/override-pin.ts';
 import { audited } from '../scan/repo-admin-grant.ts';
@@ -52,6 +53,14 @@ export async function kioskUnpair(
     target: scannerId,
     codes: CODES,
   });
+  const cancelled = await cancelJobsOnDeviceChange(
+    ctx,
+    g,
+    actor.orgId,
+    actor.mode,
+    [scannerId],
+    'DEVICE_REVOKED',
+  );
   addScannerRevoke(g, scannerId, ctx.clock.now(), 'unpaired');
   addAdminDeviceRelease(g, scannerId);
   g.add(
@@ -66,5 +75,6 @@ export async function kioskUnpair(
     }),
   );
   await g.commit();
+  await ringCancelledJobs(ctx, cancelled);
   return { unpaired: true };
 }

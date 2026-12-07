@@ -151,7 +151,7 @@ function chainOf(zoneId: string | null, zones: readonly ZoneNode[]): ZoneLink[] 
 }
 
 /** Refusals a Manager may let through. Suspended, voided, removed and expired stay final. */
-const ACCESS_WAIVABLE = new Set<string>([
+export const ACCESS_WAIVABLE = new Set<string>([
   'zone_not_included',
   'outside_hours',
   'guest_expired',

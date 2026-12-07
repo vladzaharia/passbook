@@ -23,7 +23,7 @@ describe('scan preview stage', () => {
     expect(scanner.getByText('A12')).toBeVisible();
     expect(scanner.getByText('West entrance')).toBeInTheDocument();
     expect(scanner.getByTestId('scan-result')).toBeInTheDocument();
-    expect(scanner.getByTestId('scan-dock')).toBeInTheDocument();
+    expect(scanner.getByTestId('scan-input-bar')).toBeInTheDocument();
     expect(screen.getByText(/Phone fit:/)).toBeInTheDocument();
     await user.click(await within(canvas).findByRole('button', { name: 'Row field' }));
     expect(select).toHaveBeenCalledWith('r_seat');

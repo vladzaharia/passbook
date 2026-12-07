@@ -17,6 +17,7 @@ import { getUser } from '../users/repo.ts';
 import { resolveFollows } from './device-follows.ts';
 import { hasStaffFields, staffFieldPatch } from './device-staff-fields.ts';
 import { deviceView } from './device-view.ts';
+import { assertIdentifySave } from './identify-save.ts';
 import { kickScreen } from './live.ts';
 import { deskChecks } from './live-features.ts';
 import { ownDeviceKeys } from './own-device-keys.ts';
@@ -106,6 +107,7 @@ export async function updateScanningDevice(
       [],
       'SCAN_SURFACE_UNSUPPORTED',
     );
+  assertIdentifySave(effectiveRole, input.overrides?.identify);
   const storedParsed = ScanDeviceOverridesSchema.safeParse(JSON.parse(device.overrides));
   if (!storedParsed.success && input.overrides === undefined)
     throw new ValidationError(

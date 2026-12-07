@@ -47,14 +47,18 @@ describe('endpoint url', () => {
 });
 
 describe('budgetHostOf', () => {
-  it('shares one key across subdomains of a site', () => {
-    expect(budgetHostOf('https://a.example.com/x')).toBe('example.com');
-    expect(budgetHostOf('https://b.example.com/y')).toBe(budgetHostOf('https://a.example.com/x'));
-    expect(budgetHostOf('https://a.example.co.uk/')).toBe('example.co.uk');
+  it('shares one key across subdomains of a site', async () => {
+    expect(await budgetHostOf('https://a.example.com/x')).toBe('example.com');
+    expect(await budgetHostOf('https://b.example.com/y')).toBe(
+      await budgetHostOf('https://a.example.com/x'),
+    );
+    expect(await budgetHostOf('https://a.example.co.uk/')).toBe('example.co.uk');
   });
-  it('keeps private-suffix tenants apart', () => {
-    expect(budgetHostOf('https://a.github.io/')).toBe('a.github.io');
-    expect(budgetHostOf('https://b.github.io/')).not.toBe(budgetHostOf('https://a.github.io/'));
+  it('keeps private-suffix tenants apart', async () => {
+    expect(await budgetHostOf('https://a.github.io/')).toBe('a.github.io');
+    expect(await budgetHostOf('https://b.github.io/')).not.toBe(
+      await budgetHostOf('https://a.github.io/'),
+    );
   });
   it.each([
     'https://abc.m.pipedream.net/x',
@@ -62,12 +66,12 @@ describe('budgetHostOf', () => {
     'https://hook.eu1.make.com/x',
     'https://acme.webhook.office.com/x',
     'https://acme.inngest.com/x',
-  ])('keeps the multi-tenant receiver %s on its full host', (u) => {
-    expect(budgetHostOf(u)).toBe(new URL(u).hostname);
+  ])('keeps the multi-tenant receiver %s on its full host', async (u) => {
+    expect(await budgetHostOf(u)).toBe(new URL(u).hostname);
   });
-  it('keys IP literals and localhost as themselves', () => {
-    expect(budgetHostOf('https://203.0.113.5/')).toBe('203.0.113.5');
-    expect(budgetHostOf('https://[2001:db8::1]/')).toBe('[2001:db8::1]');
-    expect(budgetHostOf('https://localhost/')).toBe('localhost');
+  it('keys IP literals and localhost as themselves', async () => {
+    expect(await budgetHostOf('https://203.0.113.5/')).toBe('203.0.113.5');
+    expect(await budgetHostOf('https://[2001:db8::1]/')).toBe('[2001:db8::1]');
+    expect(await budgetHostOf('https://localhost/')).toBe('localhost');
   });
 });

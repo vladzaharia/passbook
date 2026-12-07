@@ -2,8 +2,15 @@ import { rowIs } from '../../platform/authority-checks.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
+import { type CancelledJob, ringCancelledJobs, TAG_JOB_TABLE } from './device-job-cancel.ts';
 import { kickScreen } from './live.ts';
-import { adminActorOf, adminGrant, audited, sessionEpoch } from './repo-admin-grant.ts';
+import {
+  adminActorOf,
+  adminGrant,
+  audited,
+  SCAN_ADMIN_TABLES,
+  sessionEpoch,
+} from './repo-admin-grant.ts';
 import { sessionDevicesAre } from './repo-scanner-configuration-sync.ts';
 import { scanningDeviceRows } from './repo-scanning-devices.ts';
 import { liveHelpCount, sessionLastActivityAt } from './repo-scanning-session-archive.ts';
@@ -36,15 +43,15 @@ async function authorized(
 }
 
 /** Signs a session's devices out in the session's own write (frees their seats); the one place "move devices" will replace. */
-export function addSessionDeviceSignOut(
+export async function addSessionDeviceSignOut(
   g: Parameters<typeof addDeviceRevokes>[0],
   ctx: ServiceContext,
   row: ScanningSessionRow,
   actorId: string,
   authority: TenantPassWrite,
   devices: readonly { scanner_id: string; revoked_at: number | null }[],
-): void {
-  addDeviceRevokes(
+): Promise<CancelledJob[]> {
+  return addDeviceRevokes(
     g,
     ctx,
     row.org_id,
@@ -100,6 +107,7 @@ async function commitArchive(
     ],
     CODES,
     row.id,
+    [...SCAN_ADMIN_TABLES, TAG_JOB_TABLE],
   );
   addScanningSessionUpdate(
     g,
@@ -113,7 +121,7 @@ async function commitArchive(
     },
     now,
   );
-  addSessionDeviceSignOut(g, ctx, row, userId, authority, devices);
+  const cancelled = await addSessionDeviceSignOut(g, ctx, row, userId, authority, devices);
   g.add(
     audited(g, ctx, {
       orgId: row.org_id,
@@ -136,6 +144,7 @@ async function commitArchive(
       throw error;
     return;
   }
+  await ringCancelledJobs(ctx, cancelled);
   await Promise.all(devices.map((d) => kickScreen(ctx, row.org_id, row.mode, d.scanner_id)));
 }
 

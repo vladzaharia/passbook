@@ -116,7 +116,7 @@ test('pair, Android barcode check-in, duplicate protection and undo', async ({ b
       fullPage: true,
     });
     await page.getByRole('button', { name: 'Done', exact: true }).click();
-    await page.getByRole('button', { name: 'Look up', exact: true }).click();
+    await page.getByRole('button', { name: 'Search or type a code', exact: true }).click();
     await page.getByRole('textbox', { name: 'Name, email or code' }).fill('Lookup');
     await page.getByRole('button', { name: /^Lookup Guest/ }).click();
     await expect(page.getByRole('heading', { name: 'Lookup Guest' })).toBeFocused();
@@ -139,12 +139,14 @@ test('pair, Android barcode check-in, duplicate protection and undo', async ({ b
         else await expect(shell).toHaveAttribute('data-wide', '');
         await expect(page.getByTestId('scan-result')).toBeVisible();
         const box = await page.getByTestId('scan-result').boundingBox();
-        const dock = await page.getByTestId('scan-dock').boundingBox();
+        const dock = await page.getByTestId('scan-input-bar').boundingBox();
         if (width < CONSOLE_MIN_WIDTH) {
           // Camera-first: the verdict is a bottom sheet joined to the input bar; the buddy steps aside.
           const top = 117;
-          const bottom = Math.round((box?.y ?? 0) + (box?.height ?? 0));
-          expect(box?.y).toBeGreaterThanOrEqual(top);
+          // The actions sit under the result in the same sheet, so the sheet is what meets the bar.
+          const sheet = await page.getByTestId('scan-sheet').boundingBox();
+          const bottom = Math.round((sheet?.y ?? 0) + (sheet?.height ?? 0));
+          expect(sheet?.y).toBeGreaterThanOrEqual(top);
           expect(Math.abs(bottom - Math.round(dock?.y ?? 0))).toBeLessThanOrEqual(1);
           await expect(page.locator('.scan-buddy-seat')).toHaveCSS('opacity', '0');
         } else {
@@ -168,6 +170,8 @@ test('pair, Android barcode check-in, duplicate protection and undo', async ({ b
     await page.getByRole('button', { name: 'Show pass', exact: true }).click();
     await expect(page.locator('.pc-barcode')).toHaveCount(0);
     await page.getByRole('button', { name: 'Close', exact: true }).click();
+    // The sheet's actions hold the line until the verdict is dismissed.
+    await page.getByRole('button', { name: 'Done', exact: true }).click();
     await page.getByRole('button', { name: /Last scan:/ }).click();
     await page.getByRole('radio', { name: 'Recent scans' }).click();
     await expect(page.getByRole('dialog')).toContainText('Lookup Guest');

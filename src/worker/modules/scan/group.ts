@@ -199,7 +199,13 @@ async function member(
       }));
     const approvedRow = await scanByKey(ctx.env.DB, actor.actorKey, approvedKey);
     const prior = approvedRow ?? (await scanByKey(ctx.env.DB, actor.actorKey, key));
+    // The scanned member is the one the identify resolved; the rest of the bundle never carries an origin.
+    const origin =
+      req.origin && 'passId' in req.input && req.input.passId === passId
+        ? { origin: req.origin }
+        : {};
     const body = (idempotencyKey: string, actionId: string) => ({
+      ...origin,
       idempotencyKey,
       input: { passId, method: 'manual' as const },
       clientTs: req.clientTs,
@@ -238,7 +244,12 @@ async function member(
     return { outcome: e.outcome, scanId: e.outcome.scanId, evaluation: e };
   } catch (error) {
     if (!(error instanceof AppError)) throw error;
-    if (error.status === 401 || error.status === 403 || error.code === 'SCAN_UNCONFIRMED')
+    if (
+      error.status === 401 ||
+      error.status === 403 ||
+      error.code === 'SCAN_UNCONFIRMED' ||
+      error.code === 'IDENTIFY_ORIGIN'
+    )
       throw error;
     ctx.log.warn('scan.group.member_failed', { orgId: actor.orgId, code: error.code });
     const retry = error.code === 'SCAN_IN_PROGRESS';

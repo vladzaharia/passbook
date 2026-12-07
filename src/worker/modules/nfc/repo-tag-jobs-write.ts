@@ -2,6 +2,7 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import { type Grant, grant } from '../../platform/authority.ts';
 import { type Check, exactlyOne } from '../../platform/authority-checks.ts';
 import { exists } from '../../platform/authority-cond.ts';
+import { gte, lt } from '../../platform/authority-expr.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
@@ -146,24 +147,35 @@ export async function cancelDeviceTagJobs(
   ctx: ServiceContext,
   g: Grant,
   input: { orgId: string; mode: Mode; scannerId: string; reason: string; now: number },
-): Promise<void> {
+): Promise<JobRow | null> {
   const job = await liveJobOf(ctx.env.DB, input.orgId, input.mode, input.scannerId);
-  if (!job) return;
+  if (job) cancelLiveTagJob(ctx, g, job, input.reason, input.now);
+  return job;
+}
+
+/** The cancel for a job the caller already read: the audit row and the end, both pinned to that job and its state. */
+export function cancelLiveTagJob(
+  ctx: ServiceContext,
+  g: Grant,
+  job: JobRow,
+  reason: string,
+  now: number,
+): void {
   grantedAudit(
     g,
     ctx,
     {
-      orgId: input.orgId,
+      orgId: job.orgId,
       actorType: 'system',
       actorId: null,
       action: 'tag.job.cancelled',
       targetType: 'tag_job',
       targetId: job.id,
-      detail: { jobId: job.id, scannerId: job.scannerId, kind: job.kind, reason: input.reason },
+      detail: { jobId: job.id, scannerId: job.scannerId, kind: job.kind, reason },
     },
     [exists('nfc_tag_jobs', { id: job.id, state: job.state })],
   );
-  addJobEnd(g, job, { state: 'cancelled', by: 'system', at: input.now, errorCode: input.reason });
+  addJobEnd(g, job, { state: 'cancelled', by: 'system', at: now, errorCode: reason });
 }
 
 /** How a live job ends when it is read: lapsed, or its creator lost authority. None while it stands. */
@@ -201,4 +213,20 @@ export async function settleJob(
   addJobEnd(g, job, ended.end, true);
   await g.commit();
   return (await jobRow(ctx.env.DB, job.orgId, job.mode, job.id)) ?? job;
+}
+
+/** One item of the job is done; the last one ends it (partial counts stay on a job that is aborted). */
+export function addJobItemDone(
+  g: Grant,
+  job: Pick<JobRow, 'id' | 'targetCount'>,
+  now: number,
+): void {
+  g.update('nfc_tag_jobs', {
+    inc: ['done_count'],
+    where: { id: job.id, ended_at: null, done_count: lt(job.targetCount) },
+  });
+  g.update('nfc_tag_jobs', {
+    set: { state: 'done', ended_at: now, ended_by: 'device' },
+    where: { id: job.id, ended_at: null, done_count: gte(job.targetCount) },
+  });
 }

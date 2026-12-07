@@ -9,6 +9,8 @@ import { logoIn, logoOut } from './logo.ts';
 import {
   autoUp,
   badgeIn,
+  greenlightOff,
+  greenlightOn,
   liveCode,
   passPrint,
   type Signature,
@@ -19,13 +21,14 @@ import { lobby, marquee, montage, rehearsal } from './signatures-stage.ts';
 
 export type { LeaveStyle };
 
-/** One signature per brand. QuadCode has none: it gets the generic in only. */
+/** One signature per brand. QuadCode has none: it gets the generic in only. Greenlight's `out` is its off. */
 export const SIGNATURES: Readonly<Record<string, Signature>> = {
   livecode: liveCode,
   truetag: trueTag,
   tag,
   passprint: passPrint,
   badgein: badgeIn,
+  greenlight: greenlightOn,
   autoup: autoUp,
   montage,
   marquee,
@@ -67,6 +70,7 @@ async function play(svg: SVGSVGElement, brand: string, kind: MotionKind, style: 
     }
     case 'out':
       reset(svg);
+      if (brand === 'greenlight') return void (await greenlightOff(svg));
       return buddy ? askBuddyOut(svg) : leave(svg, style);
     default:
       throw new Error(`${BRAND_MOTION_MARKER} has no motion ${String(kind)}`);

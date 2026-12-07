@@ -200,10 +200,10 @@ describe('additions to existing contracts are optional', () => {
     expect(s['scan.badges.enabled']).toBe(false);
     expect(s['scan.levels.signIn']).toBe('medium');
     expect(s['scan.levels.approve']).toBe('medium');
-    expect(s['scan.levels.access']).toBe('low');
+    expect(s['scan.acceptedCodes']).toBeUndefined();
     expect(s['scan.overrideFactor']).toBe('any');
     expect(s['scan.overrideBudgetPerHour']).toBe(20);
-    expect(OrgSettingsSchema.safeParse({ 'scan.levels.access': 'high' }).success).toBe(false);
+    expect(OrgSettingsSchema.safeParse({ 'scan.acceptedCodes': [] }).success).toBe(false);
     expect(OrgSettingsSchema.safeParse({ 'scan.overrideBudgetPerHour': 61 }).success).toBe(false);
   });
 });
