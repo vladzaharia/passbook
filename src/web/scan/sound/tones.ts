@@ -18,6 +18,8 @@ export const TONES: Record<Tone, readonly Note[]> = {
   system: [],
   undo: [['sine', 880, 660, 0, 60, 0.25]],
   read: [['sine', 2000, 0, 0, 25, 0.12]],
+  identify: [['sine', 988, 1319, 0, 90, 0.35]],
+  mode: [['sine', 1568, 0, 0, 30, 0.15]],
 };
 
 /** Verdict map (unify spec 1.1): ok high and light, held two mid and double, refused low and heavy, system none. Pulses in ms on, off, on. */

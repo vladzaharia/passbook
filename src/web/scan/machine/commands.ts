@@ -10,8 +10,10 @@ import type { MachineEvent } from './access-events.ts';
 import { type AssignCmd, isAssignCmd } from './assign-state.ts';
 import { isBundleCmd } from './bundle-peek.ts';
 import { peekBundle } from './commands-bundle.ts';
+import { runIdentify } from './commands-identify.ts';
 import { createRetry, isPlainAuto } from './commands-resend.ts';
 import { directionOf, inputBody, type Wire, wireOf, withoutPin } from './commands-wire.ts';
+import { isIdentifyCmd } from './identify-state.ts';
 import type { ActBody, ResolveBody, ScanDeps, UnsureRow } from './ports.ts';
 import type { Cmd, Draft, ScanEvent, ScanOutcome, ScanState, Unsure } from './types.ts';
 
@@ -24,6 +26,8 @@ export interface Host {
 export function createRunner(deps: ScanDeps, host: Host) {
   /** Requests on the wire, by key. */
   const inflight = new Set<string>();
+  /** Check in now: the identify each key's act came from. */
+  const origins = new Map<string, { identifyId: string }>();
   const bodies = new Map<string, { wire: Wire; draft: Draft; direction?: 'in' | 'out' }>();
 
   function actBody(key: string, wire: Wire, draft: Draft | 'auto'): ActBody {
@@ -43,6 +47,7 @@ export function createRunner(deps: ScanDeps, host: Host) {
       ...(d?.confirmed ? { confirmed: true } : {}),
       ...(d?.group ? { group: 'bundle' as const } : {}),
       ...(d?.approval ? { approval: d.approval } : {}),
+      ...(origins.has(key) ? { origin: origins.get(key) } : {}),
     };
   }
 
@@ -52,6 +57,8 @@ export function createRunner(deps: ScanDeps, host: Host) {
     for (const key of bodies.keys())
       if (!inflight.has(key) && state.pipe?.key !== key && !state.unsure.some((u) => u.key === key))
         bodies.delete(key);
+    for (const key of origins.keys())
+      if (!inflight.has(key) && !state.unsure.some((u) => u.key === key)) origins.delete(key);
   };
 
   /** Sends one request. Timeout aborts it; the answer or failure becomes an event. */
@@ -212,6 +219,10 @@ export function createRunner(deps: ScanDeps, host: Host) {
         peekBundle(deps, host, cmd);
         continue;
       }
+      if (isIdentifyCmd(cmd)) {
+        runIdentify(cmd, { deps, host, inflight, origins, send, answerOf, actBody });
+        continue;
+      }
       if (isAssignCmd(cmd)) {
         sendTag(cmd as AssignCmd & { key?: string });
         continue;
@@ -267,7 +278,7 @@ export function createRunner(deps: ScanDeps, host: Host) {
           deps.unsure.remove(cmd.key).catch((error: unknown) => void error);
           break;
         case 'offline.decide':
-          deps.offline?.decide(cmd.key, cmd.input, cmd.unverified === true);
+          deps.offline?.decide(cmd.key, cmd.input, cmd.unverified === true, cmd.origin);
           break;
         case 'camera':
           deps.camera[cmd.op]();

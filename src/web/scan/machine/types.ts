@@ -213,7 +213,16 @@ export type ScanEvent =
   /** The reader setup and its health: the scanner's reader kind, and `badLayout` from the wedge source. */
   | { type: 'reader'; reader: Partial<ScanState['reader']> };
 
-export type Tone = 'ok' | 'reward' | 'heads_up' | 'refused' | 'system' | 'undo' | 'read';
+export type Tone =
+  | 'ok'
+  | 'reward'
+  | 'heads_up'
+  | 'refused'
+  | 'system'
+  | 'undo'
+  | 'read'
+  | 'identify'
+  | 'mode';
 
 export type { BuddyBeat } from './types-beats.ts';
 
@@ -225,7 +234,13 @@ export type Cmd =
   | { c: 'undo'; key: string; scanId: string; approval?: Approval }
   | { c: 'unsure.keep'; entry: Unsure }
   | { c: 'unsure.drop'; key: string }
-  | { c: 'offline.decide'; key: string; input: ScanInput; unverified?: boolean }
+  | {
+      c: 'offline.decide';
+      key: string;
+      input: ScanInput;
+      unverified?: boolean;
+      origin?: 'identify';
+    }
   | { c: 'camera'; op: 'start' | 'pause' | 'resume' | 'stop' | 'slow' }
   | { c: 'wake'; op: 'request' | 'release' }
   | { c: 'audio'; op: 'unlock' }

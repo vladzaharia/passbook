@@ -6,12 +6,15 @@ import type {
   ScanActRequestSchema,
   ScanResolveRequestSchema,
 } from '../../../shared/contracts/scan-act.ts';
+import type { ScanIdentifyRequestSchema } from '../../../shared/contracts/scan-identify.ts';
 import type { TagsPort } from '../assign/types.ts';
 import type { Sealed } from '../offline/seal.ts';
+import type { IdentifyResult, ScanMode } from './identify-state.ts';
 import type { FailCode, ScanInput, ScanOutcome, Tone, Unsure } from './types.ts';
 
 export type ActBody = z.infer<typeof ScanActRequestSchema>;
 export type ResolveBody = z.infer<typeof ScanResolveRequestSchema>;
+export type IdentifyBody = z.infer<typeof ScanIdentifyRequestSchema>;
 
 /** The device calls the machine makes. Rejects with an `ApiError` (see api/to-fail.ts). */
 export interface ScanApiPort {
@@ -22,6 +25,8 @@ export interface ScanApiPort {
     body: { idempotencyKey: string },
     o: { signal: AbortSignal },
   ): Promise<ScanOutcome>;
+  /** Look up. Absent: the scanner has no Look up. */
+  identify?(body: IdentifyBody, o: { signal: AbortSignal }): Promise<IdentifyResult>;
   stats?(o: { signal: AbortSignal; dayStart?: number }): Promise<ScanCounts>;
   /** Sends a sealed read from a stored unsure row through `/batch` under its own key; the server returns the first answer. */
   resend?(
@@ -96,7 +101,13 @@ export interface ScanDeps {
   celebrate(): void;
   unsure: UnsureStorePort;
   /** Offline check-in: decides a read with no connection and answers with an `offline` event. Absent: Stop. */
-  offline?: { decide(key: string, input: ScanInput, unverified: boolean): void };
+  offline?: {
+    decide(key: string, input: ScanInput, unverified: boolean, origin?: 'identify'): void;
+    /** Status from the roster, no names; answers with `identify.looked`. */
+    identify?(key: string, input: ScanInput): void;
+  };
+  /** Where the mode is kept for this device and staff member; null clears it. */
+  mode?: { persist(mode: ScanMode | null): void };
   /** The scanner the unsure rows belong to; null for an admin. */
   scannerId(): string | null;
   /** Per-request fields: the device's local midnight, and an admin's scope. */
