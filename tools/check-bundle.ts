@@ -380,13 +380,15 @@ if (import.meta.main) {
       forbidden: DEV_FORBIDDEN,
       stylesheets: true,
     },
-    ...['index', 'door', 'blueprints', 'build', 'pricing', 'access', 'legal'].map((page) => ({
-      name: `marketing ${page}`,
-      page: `marketing/${page}.html`,
-      budget: MARKETING_BUDGET_BYTES,
-      forbidden: MARKETING_FORBIDDEN,
-      stylesheets: true,
-    })),
+    ...['index', 'features', 'door', 'blueprints', 'build', 'pricing', 'access', 'legal'].map(
+      (page) => ({
+        name: `marketing ${page}`,
+        page: `marketing/${page}.html`,
+        budget: MARKETING_BUDGET_BYTES,
+        forbidden: MARKETING_FORBIDDEN,
+        stylesheets: true,
+      }),
+    ),
   ];
   let failed = false;
   for (const run of runs) {
