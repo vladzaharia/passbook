@@ -1,7 +1,14 @@
 import type { TrainingModuleId } from '../contracts/scan-practice.ts';
+import type { ModuleGroupId } from '../staff-training/modules.ts';
+import type { ModuleGate } from '../staff-training/resolve.ts';
+import { LIVE_CODE_COPY } from './live-code.ts';
+import { SCAN_REASON_COPY } from './scan.ts';
+import { DEVICE_TYPE_COPY } from './scan-device-types.ts';
 
 export interface ModuleCopy {
   name: string;
+  /** The name in the Console picker, when it differs from the printed one (staff copy says Greenlight). */
+  consoleName?: string;
   /** Why the module is off when the session cannot support it: "Needs Groups in this session". */
   needs: string;
   /** Door guide page 2 row; `null` for a module with no row. */
@@ -65,6 +72,7 @@ export const MODULE_COPY: Record<TrainingModuleId, ModuleCopy> = {
   },
   approval: {
     name: 'Greenlight',
+    consoleName: 'Manager approval',
     needs: 'Needs a Greenlight in this session',
     guide: {
       title: 'Needs a Greenlight',
@@ -108,4 +116,38 @@ export const MODULE_COPY: Record<TrainingModuleId, ModuleCopy> = {
     guide: null,
     briefing: 'What is the first house rule?',
   },
+  livecode: {
+    name: LIVE_CODE_COPY.name,
+    needs: `Needs ${LIVE_CODE_COPY.name} in your plan`,
+    guide: {
+      title: SCAN_REASON_COPY.rolling_static.headline,
+      body: SCAN_REASON_COPY.rolling_static.sub,
+    },
+    briefing: 'A screenshot of a pass from last week.',
+  },
+  marquee: {
+    name: DEVICE_TYPE_COPY.names.customer,
+    needs: `Needs a paired ${DEVICE_TYPE_COPY.names.customer}`,
+    guide: { title: DEVICE_TYPE_COPY.names.customer, body: 'They see a softer word. Read yours.' },
+    briefing: 'The screen says Please see the desk.',
+  },
+};
+
+/** Why a module is not on the list as a plain tick: the line under its row. */
+export const MODULE_REASON_COPY = {
+  signal: 'Your setup uses it',
+  recommended: 'Recommended for your setup',
+  plan: 'Not in your plan',
+  setup: 'Not in this setup',
+  off: 'Hidden on this platform',
+} as const satisfies Record<ModuleGate | 'signal' | 'recommended', string>;
+
+/** Group headings of the module picker. */
+export const MODULE_GROUP_COPY: Record<ModuleGroupId, string> = {
+  door: 'At the door',
+  codes: 'Codes and passes',
+  staff: 'Staff',
+  guests: 'Guests',
+  screens: 'Screens',
+  other: 'Other',
 };

@@ -1,6 +1,6 @@
 import type { PracticeStepId, TrainingModuleId } from '../contracts/scan-practice.ts';
 import { type PracticeStepDef, step } from './round-types.ts';
-import { APPROVAL_STEPS, DESK_STEPS, KIOSK_STEPS } from './rounds-b.ts';
+import { APPROVAL_MODE_STEPS, APPROVAL_STEPS, DESK_STEPS, KIOSK_STEPS } from './rounds-b.ts';
 import { verdict } from './rule.ts';
 
 const G = { tone: 'green', word: 'checkedIn' } as const;
@@ -88,8 +88,11 @@ export const MODULE_STEPS: Partial<Record<TrainingModuleId, PracticeStepDef>> = 
     'scan',
     'check_in_more',
   ]),
-  screenshots: step(
-    'scanner.m_screenshots',
+  screenshots: step('scanner.m_screenshots', 'read', 'screenshot', 'next', [], DONE_ALREADY, [
+    'read',
+  ]),
+  livecode: step(
+    'scanner.m_livecode',
     'read',
     'screenshot',
     'next',
@@ -121,6 +124,7 @@ export const MODULE_STEPS: Partial<Record<TrainingModuleId, PracticeStepDef>> = 
   ),
   counter: step('scanner.m_counter', 'read', 'hash', 'next', [], verdict('no_balance'), ['read']),
   pickup: step('scanner.m_pickup', 'read', 'user-round-search', 'next', [], DONE_ALREADY, ['read']),
+  marquee: step('scanner.m_marquee', 'read', 'monitor', 'next', [], null, ['read']),
 };
 
 export const SCANNER_ROUND_BASE = 11;
@@ -151,6 +155,7 @@ export const ROUNDS: Record<'scanner' | 'desk' | 'approval' | 'kiosk', readonly 
 export const ALL_STEPS: readonly PracticeStepDef[] = [
   ...Object.values(MODULE_STEPS).filter((s): s is PracticeStepDef => s !== undefined),
   ...Object.values(ROUNDS).flat(),
+  ...Object.values(APPROVAL_MODE_STEPS),
 ];
 
 export const STEP_BY_ID = Object.fromEntries(ALL_STEPS.map((s) => [s.id, s])) as Record<

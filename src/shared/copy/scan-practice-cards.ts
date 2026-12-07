@@ -30,6 +30,10 @@ export const POCKET_ROW_COPY: Record<PocketRowId, Line> = {
   balance: { title: 'Balance', body: 'Read the line.' },
   pickup: { title: 'Pickup', body: 'Check ID.' },
   id_first: { title: 'ID first', body: '{houseRule}' },
+  old_code: {
+    title: SCAN_REASON_COPY.rolling_static.headline,
+    body: SCAN_REASON_COPY.rolling_static.sub,
+  },
 };
 
 type RoleCardId = (typeof ROLE_CARD_ROW_IDS)[Exclude<TrainingRole, 'scanner'>][number];
