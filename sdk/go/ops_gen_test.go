@@ -1884,14 +1884,14 @@ var generatedOps = []opCase{
 	},
 	{
 		"quadCodes.retrieveReset", "GET", "/api/v1/orgs/id1/quad-codes/reset", false,
-		"", `{"reset":{"id":"x","mode":"live","total":0,"done":0,"startedAt":0,"finishedAt":0}}`,
+		"", `{"reset":{"id":"x","mode":"live","total":0,"done":0,"failed":0,"startedAt":0,"finishedAt":0}}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.QuadCodes.RetrieveReset(ctx, "id1")
 		},
 	},
 	{
 		"quadCodes.reset", "POST", "/api/v1/orgs/id1/quad-codes/reset", false,
-		"", `{"id":"x","mode":"live","total":0,"done":0,"startedAt":0,"finishedAt":0}`,
+		"", `{"id":"x","mode":"live","total":0,"done":0,"failed":0,"startedAt":0,"finishedAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.QuadCodes.Reset(ctx, "id1")
 		},

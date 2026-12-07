@@ -17751,6 +17751,7 @@ export type QuadCodesResetResponse = {
   mode: "live" | "test";
   total: number;
   done: number;
+  failed: number;
   startedAt: number;
   finishedAt: number | null;
 };
@@ -17761,6 +17762,7 @@ export type QuadCodesRetrieveResetResponse = {
     mode: "live" | "test";
     total: number;
     done: number;
+    failed: number;
     startedAt: number;
     finishedAt: number | null;
   } | null;

@@ -10,6 +10,11 @@ export interface QuadReset {
   finishedAt: number | null;
   total: number;
   done: number;
+  failed: number;
+  /** The last pass id a page finished. */
+  cursor: string;
+  /** When a page last finished (the start, before the first). */
+  updatedAt: number;
 }
 
 interface ResetRaw {
@@ -20,6 +25,9 @@ interface ResetRaw {
   finished_at: number | null;
   total: number;
   done: number;
+  failed: number;
+  cursor: string;
+  updated_at: number;
 }
 
 const toReset = (r: ResetRaw): QuadReset => ({
@@ -30,29 +38,50 @@ const toReset = (r: ResetRaw): QuadReset => ({
   finishedAt: r.finished_at,
   total: r.total,
   done: r.done,
+  failed: r.failed,
+  cursor: r.cursor,
+  updatedAt: r.updated_at,
 });
 
-const SELECT = 'SELECT id, org_id, mode, started_at, finished_at, total, done FROM quad_resets';
+const SELECT =
+  'SELECT id, org_id, mode, started_at, finished_at, total, done, failed, cursor, updated_at FROM quad_resets';
 
 /** Opens a run. The unique index on open runs refuses a second one for the same org and mode. */
 export function insertReset(g: Grant, row: QuadReset): GrantedStatement {
   return g.insertSelect(
     'quad_resets',
-    ['id', 'started_at', 'total', 'done'],
-    [row.id, row.startedAt, row.total, 0],
+    ['id', 'started_at', 'total', 'done', 'updated_at'],
+    [row.id, row.startedAt, row.total, 0, row.startedAt],
   );
 }
 
-/** Sets the progress, and the end time on the last page. */
-export function setResetProgress(
-  g: Grant,
-  id: string,
-  done: number,
-  finishedAt: number | null,
-): GrantedStatement {
+export interface ResetProgress {
+  done: number;
+  failed: number;
+  cursor: string;
+  updatedAt: number;
+  finishedAt: number | null;
+}
+
+/** Sets the progress after a page, and the end time on the last one. */
+export function setResetProgress(g: Grant, id: string, p: ResetProgress): GrantedStatement {
   return g.update('quad_resets', {
-    set: { done, ...(finishedAt === null ? {} : { finished_at: finishedAt }) },
+    set: {
+      done: p.done,
+      failed: p.failed,
+      cursor: p.cursor,
+      updated_at: p.updatedAt,
+      ...(p.finishedAt === null ? {} : { finished_at: p.finishedAt }),
+    },
     where: { id },
+  });
+}
+
+/** Marks an open run as just touched, only while no page has moved it since `seen`. */
+export function touchReset(g: Grant, id: string, seen: number, now: number): GrantedStatement {
+  return g.update('quad_resets', {
+    set: { updated_at: now },
+    where: { id, updated_at: seen, finished_at: null },
   });
 }
 
@@ -75,14 +104,9 @@ export async function latestReset(
   return row ? toReset(row) : null;
 }
 
-/** How many runs an org and mode has had: the part of each device's offline key that a reset changes. */
-export async function resetEpoch(db: D1Database, orgId: string, mode: Mode): Promise<number> {
-  const row = await first<{ n: number }>(
-    db,
-    'SELECT COUNT(*) AS n FROM quad_resets WHERE org_id = ? AND mode = ?',
-    [orgId, mode],
-  );
-  return row?.n ?? 0;
+/** The id of the newest run of an org and mode ('0' before the first): the part of each device's offline key that a reset changes. */
+export async function resetEpoch(db: D1Database, orgId: string, mode: Mode): Promise<string> {
+  return (await latestReset(db, orgId, mode))?.id ?? '0';
 }
 
 // Passes made before the run with a live static row. Rolling passes and passes that ever held a guest code are left out, as at the door and in the roster.

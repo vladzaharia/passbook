@@ -45284,6 +45284,10 @@
             "type": "integer",
             "minimum": 0
           },
+          "failed": {
+            "type": "integer",
+            "minimum": 0
+          },
           "startedAt": {
             "type": "integer"
           },
@@ -45299,6 +45303,7 @@
           "mode",
           "total",
           "done",
+          "failed",
           "startedAt",
           "finishedAt"
         ]
@@ -45332,6 +45337,10 @@
                 "type": "integer",
                 "minimum": 0
               },
+              "failed": {
+                "type": "integer",
+                "minimum": 0
+              },
               "startedAt": {
                 "type": "integer"
               },
@@ -45347,6 +45356,7 @@
               "mode",
               "total",
               "done",
+              "failed",
               "startedAt",
               "finishedAt"
             ]
@@ -172825,8 +172835,9 @@
                 "example": {
                   "id": "0193a1b2-7c00-7000-8000-80110c707926",
                   "mode": "live",
-                  "total": 128,
+                  "total": 67,
                   "done": 39,
+                  "failed": 28,
                   "startedAt": 1794362400000,
                   "finishedAt": 1795570500000
                 }
@@ -172848,7 +172859,7 @@
           "resource": "quadCodes",
           "method": "reset"
         },
-        "description": "Gives every static pass of the caller's mode a new QuadCode and every device of the org a new offline key; wallet passes update. Print and guest codes and the barcode stay. Runs as a job. Answers 409 QUAD_RESET_RUNNING while one is open. Needs scanning:admin.",
+        "description": "Gives every static pass of the caller's mode a new QuadCode and every device of the org a new offline key; wallet passes update. Print and guest codes and the barcode stay. Runs as a job. Answers 409 QUAD_RESET_RUNNING while one is open; a run no page has touched for 15 minutes resumes under the same id. A reset does not sign devices out: remove a lost device first. Needs scanning:admin.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -172907,8 +172918,9 @@
                   "reset": {
                     "id": "0193a1b2-7c00-7000-8000-1b47e60ba560",
                     "mode": "live",
-                    "total": 128,
+                    "total": 67,
                     "done": 39,
+                    "failed": 28,
                     "startedAt": 1794362400000,
                     "finishedAt": 1795570500000
                   }

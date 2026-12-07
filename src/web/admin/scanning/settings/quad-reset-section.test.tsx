@@ -18,6 +18,7 @@ const status = (done: number, finishedAt: number | null) => ({
   mode: 'live',
   total: 3,
   done,
+  failed: 0,
   startedAt: 1,
   finishedAt,
 });

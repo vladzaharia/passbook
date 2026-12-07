@@ -21347,6 +21347,7 @@ type QuadCodesResetResponse struct {
 	Mode       string `json:"mode"`
 	Total      int64  `json:"total"`
 	Done       int64  `json:"done"`
+	Failed     int64  `json:"failed"`
 	StartedAt  int64  `json:"startedAt"`
 	FinishedAt *int64 `json:"finishedAt"`
 }

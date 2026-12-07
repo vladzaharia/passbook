@@ -21438,6 +21438,7 @@ class QuadCodesResetResponse(_Model):
     mode: _Literal["live", "test"] | str
     total: int
     done: int
+    failed: int
     startedAt: int
     finishedAt: int | None
 

@@ -30,6 +30,8 @@ export const QuadResetStatusSchema = z.object({
   mode: ModeSchema,
   total: z.number().int().min(0),
   done: z.number().int().min(0),
+  /** Passes whose new code could not be made: their old code answers replaced. */
+  failed: z.number().int().min(0),
   startedAt: z.number().int(),
   finishedAt: z.number().int().nullable(),
 });

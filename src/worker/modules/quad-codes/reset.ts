@@ -8,7 +8,16 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
-import { countResetPasses, insertReset, latestReset, type QuadReset } from './repo-reset.ts';
+import {
+  countResetPasses,
+  insertReset,
+  latestReset,
+  type QuadReset,
+  touchReset,
+} from './repo-reset.ts';
+
+/** An open run no page has touched for this long is taken for stopped, and a start resumes it. */
+export const RESET_STALE_MS = 15 * 60 * 1000;
 
 /** A run is open for this org and mode: it must end before another starts. */
 export class QuadResetRunningError extends ConflictError {
@@ -22,6 +31,7 @@ export const toResetStatus = (r: QuadReset): QuadResetStatus => ({
   mode: r.mode,
   total: r.total,
   done: r.done,
+  failed: r.failed,
   startedAt: r.startedAt,
   finishedAt: r.finishedAt,
 });
@@ -39,7 +49,10 @@ export async function startQuadReset(
   const orgId = authority.orgId;
   const now = ctx.clock.now();
   const open = await latestReset(ctx.env.DB, orgId, mode);
-  if (open && open.finishedAt === null) throw new QuadResetRunningError();
+  if (open && open.finishedAt === null) {
+    if (now - open.updatedAt <= RESET_STALE_MS) throw new QuadResetRunningError();
+    return resumeQuadReset(ctx, authority, open, now);
+  }
   const row: QuadReset = {
     id: ctx.ids.id(),
     orgId,
@@ -48,6 +61,9 @@ export async function startQuadReset(
     finishedAt: null,
     total: await countResetPasses(ctx.env.DB, orgId, mode, now),
     done: 0,
+    failed: 0,
+    cursor: '',
+    updatedAt: now,
   };
   const g = grant(ctx, {
     purpose: 'org_mode.quad.reset_start',
@@ -77,6 +93,32 @@ export async function startQuadReset(
   });
   ctx.log.info('quad.reset_started', { orgId, resetId: row.id, passes: row.total });
   return toResetStatus(row);
+}
+
+/** Queues a stopped run again from its cursor, under the same id. A page that moved it meanwhile leaves it to that page. */
+async function resumeQuadReset(
+  ctx: ServiceContext,
+  authority: TenantPassWrite,
+  open: QuadReset,
+  now: number,
+): Promise<QuadResetStatus> {
+  const g = grant(ctx, {
+    purpose: 'org_mode.quad.reset_resume',
+    principal: tenantPrincipal(authority),
+    target: authority.orgId,
+    checks: capabilityChecks(authority),
+    tables: ['quad_resets'],
+  });
+  touchReset(g, open.id, open.updatedAt, now);
+  await g.commit();
+  await ctx.env.JOBS.send({
+    kind: 'quad.reset',
+    orgId: authority.orgId,
+    resetId: open.id,
+    after: open.cursor,
+  });
+  ctx.log.info('quad.reset_resumed', { orgId: authority.orgId, resetId: open.id });
+  return toResetStatus({ ...open, updatedAt: now });
 }
 
 /** The newest run of the org and mode; null before the first. */

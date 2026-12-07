@@ -156,10 +156,10 @@ describe('reset QuadCodes', () => {
       expect(pushes.length).toBeGreaterThan(0);
     }
     const done = await t.status();
-    expect(done).toMatchObject({ id: body.id, total: 2, done: 2 });
+    expect(done).toMatchObject({ id: body.id, total: 2, done: 2, failed: 0 });
     expect(done?.finishedAt).not.toBeNull();
-    expect(await resetEpoch(t.kit.env.DB, t.orgId, 'live')).toBe(1);
-    expect(await resetEpoch(t.kit.env.DB, t.orgId, 'test')).toBe(0);
+    expect(await resetEpoch(t.kit.env.DB, t.orgId, 'live')).toBe(body.id);
+    expect(await resetEpoch(t.kit.env.DB, t.orgId, 'test')).toBe('0');
   });
 
   it('leaves a guest pass with a stale live pass row untouched', async () => {
@@ -281,7 +281,99 @@ describe('reset QuadCodes', () => {
       t.queued,
     );
     expect(await t.textOf(a.id)).toBe(before);
-    expect(await resetEpoch(t.kit.env.DB, t.orgId, 'live')).toBe(0);
-    expect(await resetEpoch(t.kit.env.DB, t.orgId, 'test')).toBe(1);
+    expect(await resetEpoch(t.kit.env.DB, t.orgId, 'live')).toBe('0');
+    expect(await resetEpoch(t.kit.env.DB, t.orgId, 'test')).toBe(body.id);
+  });
+
+  it('resumes a run no page has touched for 15 minutes, and refuses one that is fresh', async () => {
+    const t = await setup();
+    await t.kit.datedPass({}, 'a@example.com');
+    const first = (await (await t.start()).json()) as { id: string };
+    t.kit.clock.advance(14 * 60_000);
+    expect((await t.start()).status).toBe(409);
+    t.kit.clock.advance(2 * 60_000);
+    const again = await t.start();
+    expect(again.status).toBe(202);
+    expect(((await again.json()) as { id: string }).id).toBe(first.id);
+    // The resume counts as a touch.
+    expect((await t.start()).status).toBe(409);
+    await handleQuadReset(
+      { kind: 'quad.reset', orgId: t.orgId, resetId: first.id, after: '' },
+      t.queued,
+    );
+    expect((await t.status())?.finishedAt).not.toBeNull();
+  });
+
+  it('retires the old code of a pass whose new one cannot be made, and counts it failed', async () => {
+    const t = await setup();
+    const a = await t.kit.datedPass({}, 'a@example.com');
+    const b = await t.kit.datedPass({}, 'b@example.com');
+    await run(t.kit.env.DB, 'DROP TRIGGER pass_credential_transfer_required', []);
+    await run(t.kit.env.DB, "UPDATE passes SET scan_code = NULL, status = 'voided' WHERE id = ?", [
+      b.id,
+    ]);
+    t.kit.clock.advance(1000);
+    const body = (await (await t.start()).json()) as { id: string };
+    t.kit.clock.advance(1000);
+    await handleQuadReset(
+      { kind: 'quad.reset', orgId: t.orgId, resetId: body.id, after: '' },
+      t.queued,
+    );
+    const live = (id: string) =>
+      all(
+        t.kit.env.DB,
+        "SELECT 1 FROM pass_quad_codes WHERE pass_id = ? AND source = 'pass' AND retired_at IS NULL",
+        [id],
+      );
+    expect((await live(b.id)).length).toBe(0);
+    expect((await live(a.id)).length).toBe(1);
+    const done = await t.status();
+    expect(done).toMatchObject({ total: 2, done: 2, failed: 1 });
+    expect(done?.finishedAt).not.toBeNull();
+  });
+
+  it('moves a pass one generation when a page is delivered twice, and keeps a New code made mid-run', async () => {
+    const t = await setup();
+    const a = await t.kit.datedPass({}, 'a@example.com');
+    const b = await t.kit.datedPass({}, 'b@example.com');
+    t.kit.clock.advance(1000);
+    const body = (await (await t.start()).json()) as { id: string };
+    t.kit.clock.advance(1000);
+    // A New code on b after the start: a newer live row.
+    await run(
+      t.kit.env.DB,
+      "UPDATE pass_quad_codes SET retired_at = ? WHERE pass_id = ? AND source = 'pass' AND retired_at IS NULL",
+      [t.kit.clock.now(), b.id],
+    );
+    await run(
+      t.kit.env.DB,
+      "INSERT INTO pass_quad_codes (id, org_id, mode, source, pass_id, quad_ref, gen, key_version, created_at) VALUES (?, ?, 'live', 'pass', ?, ?, 1, 1, ?)",
+      [`new-${b.id}`, t.orgId, b.id, `new-ref-${b.id}`, t.kit.clock.now()],
+    );
+    const job = { kind: 'quad.reset' as const, orgId: t.orgId, resetId: body.id, after: '' };
+    await Promise.all([handleQuadReset(job, t.queued), handleQuadReset(job, t.queued)]);
+    const gens = async (id: string) =>
+      (
+        await all<{ gen: number; retired_at: number | null }>(
+          t.kit.env.DB,
+          "SELECT gen, retired_at FROM pass_quad_codes WHERE pass_id = ? AND source = 'pass' ORDER BY gen",
+          [id],
+        )
+      ).map((r) => [r.gen, r.retired_at === null]);
+    expect(await gens(a.id)).toEqual([
+      [0, false],
+      [1, true],
+    ]);
+    expect(await gens(b.id)).toEqual([
+      [0, false],
+      [1, true],
+    ]);
+    expect(
+      await first(t.kit.env.DB, 'SELECT quad_ref FROM pass_quad_codes WHERE id = ?', [
+        `new-${b.id}`,
+      ]),
+    ).toEqual({
+      quad_ref: `new-ref-${b.id}`,
+    });
   });
 });

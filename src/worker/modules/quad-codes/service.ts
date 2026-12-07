@@ -5,7 +5,6 @@ import { AppError, ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scanCodeOf } from '../passes/stored-pass-json.ts';
 import { printCodeOf } from '../prints/codes.ts';
-import { passQuadText } from './pass-text.ts';
 import {
   currentQuadKeyVersion,
   QUAD_SALTS,
@@ -14,10 +13,10 @@ import {
   quadRefOf,
   quadRefsOf,
 } from './derive.ts';
+import { passQuadText } from './pass-text.ts';
 import {
   codePassIds,
   livePrintQuadRows,
-  liveQuadRow,
   type PassQuadPlan,
   type QuadPlan,
   staticQuadEligible,

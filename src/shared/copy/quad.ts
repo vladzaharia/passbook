@@ -16,7 +16,7 @@ export const QUAD_COPY = {
     confirm: 'Reset',
     failed: 'Could not follow the reset',
     description:
-      'Every pass gets a new QuadCode and wallet passes update. Printed and guest codes are unchanged.',
+      'Every pass gets a new QuadCode and wallet passes update. Printed and guest codes are unchanged. Remove a lost device first; a reset does not sign devices out.',
     running: (done: number, total: number) => `Resetting QuadCodes: ${done} of ${total}`,
     done: (total: number) => `QuadCodes reset for ${total} ${total === 1 ? 'pass' : 'passes'}`,
   },

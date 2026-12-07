@@ -1,20 +1,15 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { JobOf } from '../../jobs/types.ts';
 import { jobGrant } from '../../platform/authority.ts';
-import { exists } from '../../platform/authority-cond.ts';
+import { exists, notExists } from '../../platform/authority-cond.ts';
+import { lte } from '../../platform/authority-expr.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { dispatchSafely } from '../delivery/issuance-intent.ts';
 import { publishPass } from '../passes/publish.ts';
 import { scanCodeOf } from '../passes/stored-pass-json.ts';
 import { insertQuadRow, passesWithoutQuad, printsWithoutQuad } from './repo.ts';
-import {
-  countResetPasses,
-  type ResetPassRow,
-  resetById,
-  resetPage,
-  setResetProgress,
-} from './repo-reset.ts';
+import { type ResetPassRow, resetById, resetPage, setResetProgress } from './repo-reset.ts';
 import { planPassQuad, planPrintQuad, withQuadRetry } from './service.ts';
 
 const PAGE = 25;
@@ -81,7 +76,8 @@ const RESET_PAGE = 10;
  * One page of a QuadCode reset. A pass whose live row is no newer than the run's start gets the next
  * generation (its full key and barcode stay) and a forced republish, so its wallet copy shows the new code.
  * A pass the page already moved has a newer row and is only republished, so a rerun never bumps twice.
- * The next page is queued after the last id; the last page closes the run.
+ * A pass whose new code cannot be made loses its old one all the same and is counted in `failed`.
+ * Each page saves its last id and time, so a stopped run can resume; the last page closes the run.
  */
 export async function handleQuadReset(
   job: JobOf<'quad.reset'>,
@@ -89,13 +85,28 @@ export async function handleQuadReset(
 ): Promise<void> {
   const reset = await resetById(ctx.env.DB, job.resetId);
   if (!reset || reset.orgId !== job.orgId || reset.finishedAt !== null) return;
+  // A page a later one already passed is a redelivery.
+  if (job.after < reset.cursor) return;
   const { startedAt, mode } = reset;
   const rows = await resetPage(ctx.env.DB, job.orgId, mode, startedAt, job.after, RESET_PAGE);
   let changed = 0;
   let failed = 0;
   for (const row of rows) {
     try {
-      if (row.rowAt <= startedAt) await bumpPassQuad(ctx, job.orgId, mode, row, startedAt);
+      if (row.rowAt <= startedAt) {
+        try {
+          if (!(await bumpPassQuad(ctx, job.orgId, mode, row, startedAt))) failed += 1;
+        } catch (error) {
+          if (!(error instanceof AppError)) throw error;
+          failed += 1;
+          ctx.log.warn('quad.reset_pass_failed', {
+            orgId: job.orgId,
+            passId: row.id,
+            code: error.code,
+          });
+          await retireOldQuad(ctx, job.orgId, mode, row, startedAt);
+        }
+      }
       if (row.status !== 'active') continue;
       const published = await publishPass(ctx, {
         orgScope: { orgId: job.orgId, mode, principal: 'session' },
@@ -108,8 +119,7 @@ export async function handleQuadReset(
       if (published.changed) changed += 1;
     } catch (error) {
       if (!(error instanceof AppError)) throw error;
-      failed += 1;
-      ctx.log.warn('quad.reset_pass_failed', {
+      ctx.log.warn('quad.reset_publish_failed', {
         orgId: job.orgId,
         passId: row.id,
         code: error.code,
@@ -119,9 +129,7 @@ export async function handleQuadReset(
   if (changed > 0) await dispatchSafely(ctx);
   const last = rows.at(-1);
   const finished = rows.length < RESET_PAGE;
-  const done = last
-    ? await countResetPasses(ctx.env.DB, job.orgId, mode, startedAt, last.id)
-    : reset.total;
+  const done = Math.min(reset.total, reset.done + rows.length);
   const g = jobGrant(ctx, {
     purpose: 'org_mode.job.quad.reset_progress',
     job: 'quad.reset',
@@ -130,12 +138,13 @@ export async function handleQuadReset(
     target: reset.id,
     tables: ['quad_resets'],
   });
-  setResetProgress(
-    g,
-    reset.id,
-    finished ? Math.max(done, reset.total) : done,
-    finished ? ctx.clock.now() : null,
-  );
+  setResetProgress(g, reset.id, {
+    done,
+    failed: reset.failed + failed,
+    cursor: last ? last.id : job.after,
+    updatedAt: ctx.clock.now(),
+    finishedAt: finished ? ctx.clock.now() : null,
+  });
   await g.commit();
   ctx.log.info('quad.reset_page', {
     orgId: job.orgId,
@@ -146,38 +155,80 @@ export async function handleQuadReset(
   if (!finished && last) await ctx.env.JOBS.send({ ...job, after: last.id });
 }
 
-/** Retires the pass's live static row and adds the next generation, only while the pass still has its scan code. */
-async function bumpPassQuad(
+/** The pass's live row, if it is no newer than the run's start: the only one a reset may retire. */
+const oldLiveRow = (passId: string, startedAt: number) =>
+  exists('pass_quad_codes', {
+    pass_id: passId,
+    source: 'pass',
+    retired_at: null,
+    created_at: lte(startedAt),
+  });
+
+function resetGrant(ctx: ServiceContext, orgId: string, mode: Mode, passId: string) {
+  return jobGrant(ctx, {
+    purpose: 'org_mode.job.quad.reset',
+    job: 'quad.reset',
+    orgId,
+    mode,
+    target: passId,
+    tables: ['pass_quad_codes'],
+  });
+}
+
+/** Retires the pass's old live row with no new one, so a reader answers that the code was replaced. */
+async function retireOldQuad(
   ctx: ServiceContext,
   orgId: string,
   mode: Mode,
   row: ResetPassRow,
   startedAt: number,
 ): Promise<void> {
+  const g = resetGrant(ctx, orgId, mode, row.id);
+  const now = Math.max(ctx.clock.now(), startedAt + 1);
+  g.update('pass_quad_codes', {
+    set: { retired_at: now },
+    where: { pass_id: row.id, source: 'pass', retired_at: null },
+    when: [oldLiveRow(row.id, startedAt)],
+  });
+  await g.commit();
+}
+
+/**
+ * Retires the pass's old live row and adds the next generation, only while the pass still has its scan code.
+ * Both writes need the old row still live: a duplicate delivery or a New code that came first leaves the pass as it is.
+ * False when the pass has no scan code to derive from; its old row is retired all the same.
+ */
+async function bumpPassQuad(
+  ctx: ServiceContext,
+  orgId: string,
+  mode: Mode,
+  row: ResetPassRow,
+  startedAt: number,
+): Promise<boolean> {
   const pass = { id: row.id, orgId, mode, scanCode: row.scanCode };
   const code = await scanCodeOf(ctx, pass);
-  if (code === null || row.scanCode === null) return;
+  if (code === null || row.scanCode === null) {
+    await retireOldQuad(ctx, orgId, mode, row, startedAt);
+    return false;
+  }
   const digest = row.scanCode;
   await withQuadRetry(
     () => planPassQuad(ctx, pass, code),
     async (plan) => {
-      const g = jobGrant(ctx, {
-        purpose: 'org_mode.job.quad.reset',
-        job: 'quad.reset',
-        orgId,
-        mode,
-        target: row.id,
-        tables: ['pass_quad_codes'],
-      });
+      const g = resetGrant(ctx, orgId, mode, row.id);
       // The new row is made after the run's start, so it is never taken for an old one.
       const now = Math.max(ctx.clock.now(), startedAt + 1);
       g.update('pass_quad_codes', {
         set: { retired_at: now },
         where: { pass_id: row.id, source: 'pass', retired_at: null },
-        when: [exists('passes', { id: row.id, scan_code: digest })],
+        when: [exists('passes', { id: row.id, scan_code: digest }), oldLiveRow(row.id, startedAt)],
       });
-      insertQuadRow(g, plan, now, digest);
+      // Lands only when the retire did: no live row is left.
+      insertQuadRow(g, plan, now, digest, [
+        notExists('pass_quad_codes', { pass_id: row.id, source: 'pass', retired_at: null }),
+      ]);
       await g.commit();
     },
   );
+  return true;
 }
