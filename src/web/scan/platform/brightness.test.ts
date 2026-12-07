@@ -223,4 +223,18 @@ describe('createBrightness', () => {
       [null, 0],
     ]);
   });
+
+  it('resends the held level once after the shell resets', async () => {
+    const { b, calls } = setup();
+    b.set({ level: 0.3, rampMs: 0 });
+    await flush();
+    b.shellReset();
+    await flush();
+    b.set({ level: 0.3, rampMs: 0 });
+    await flush();
+    expect(calls).toEqual([
+      [0.3, 0],
+      [0.3, 0],
+    ]);
+  });
 });

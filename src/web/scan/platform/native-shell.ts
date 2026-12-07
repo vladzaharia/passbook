@@ -59,6 +59,8 @@ export interface NativeShellHooks {
     event: Extract<NativeShellEvent, { event: 'deviceMode' | 'lockChanged' | 'power' }>,
   ): void;
   insets?(insets: NativeInsets): void;
+  /** Each `ready` or `capabilities`: the shell may have reset its state (a new document), so resend what the page holds. */
+  featuresChanged?(): void;
   setTimeout?: (fn: () => void, ms: number) => unknown;
 }
 
@@ -118,6 +120,7 @@ export function createNativeShell(send: (message: object) => void, hooks: Native
     setFeatures(list: unknown) {
       features = new Set(Array.isArray(list) ? list.filter((f) => typeof f === 'string') : []);
       if (!features.has('insets') && !hooks.insets) clearNativeInsets();
+      hooks.featuresChanged?.();
     },
     has: (feature: NativeShellFeature) => features.has(feature),
     /** Ends every op still waiting, as the app that took them is gone (new `ready`). */

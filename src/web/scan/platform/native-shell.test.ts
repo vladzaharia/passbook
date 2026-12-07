@@ -334,6 +334,14 @@ describe('device mode hint', () => {
   });
 
   describe('brightness', () => {
+    it('tells the page on every ready', () => {
+      const featuresChanged = vi.fn();
+      const { ready } = setup({ featuresChanged });
+      ready(['brightness']);
+      ready(['brightness']);
+      expect(featuresChanged).toHaveBeenCalledTimes(2);
+    });
+
     it('drops an iOS result for a non-brightness op', async () => {
       const { client, ready, emit, ops } = setup();
       ready(['brightness']);

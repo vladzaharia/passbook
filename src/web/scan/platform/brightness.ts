@@ -98,6 +98,15 @@ export function createBrightness(
       if (viaShell()) toShell(target);
       else toOverlay(target);
     },
+    /**
+     * Wire to `featuresChanged` (every `ready` or `capabilities`). A reset shell has lost the level it
+     * answered `ok` to, so the held target goes out again. `wanted`, the latch and the type gate stay.
+     */
+    shellReset() {
+      sent = undefined;
+      inflight = undefined;
+      if (wanted && !disposed && canSetBrightness(deviceType) && viaShell()) toShell(wanted);
+    },
     /** A type switch: one that no longer owns the backlight loses the overlay; the shell restores its own. */
     setDeviceType(next: unknown) {
       deviceType = next;
