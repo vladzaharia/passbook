@@ -75,7 +75,10 @@ test('a 404 plays its scene in and tucks it out under the production CSP', async
   const logged = watch(page);
   await underProductionCsp(page, '/login');
   await expect(page.getByRole('main')).toBeVisible();
-  await page.waitForLoadState('networkidle');
+  await page.waitForLoadState('load');
+  // The init script resets the record on the next load, so read this page's first.
+  expect((await seen(page)).violations, '/login').toEqual([]);
+  expect(logged, '/login').toEqual([]);
 
   await underProductionCsp(page, '/does-not-exist');
   const stage = page.locator('[data-error-stage="not-found"][data-live]');
@@ -89,6 +92,7 @@ test('a 404 plays its scene in and tucks it out under the production CSP', async
     dispatchEvent(new PopStateEvent('popstate'));
   });
   await expect(page).toHaveURL(/\/login$/);
+  await expect.poll(async () => (await seen(page)).tucks).toBe(1);
   await expect(page.locator('.ec-stage-leaving')).toHaveCount(0);
   const after = await seen(page);
   expect(after.tucks).toBe(1);
