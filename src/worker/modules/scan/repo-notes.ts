@@ -33,6 +33,8 @@ export interface NotesQuery {
   /** Only notes before this (time, id), the history cursor. */
   before?: { at: number; id: string };
   limit: number;
+  /** Other passes of the same holder, read in the same statement (a record with several passes). */
+  also?: { passId: string; templateId: string; generation: number }[];
 }
 
 /**
@@ -40,7 +42,11 @@ export interface NotesQuery {
  * life: a deleted, removed or quarantined pass has no notes to read.
  */
 function notesStmt(db: D1Database, auth: ScanReadAuthority, q: NotesQuery): D1PreparedStatement {
-  const params: SqlValue[] = [q.passId, q.templateId, q.generation];
+  const pairs = [q, ...(q.also ?? [])];
+  const params: SqlValue[] = pairs.flatMap((x) => [x.passId, x.templateId, x.generation]);
+  const which = pairs
+    .map(() => '(n.pass_id = ? AND p.template_id = ? AND n.credential_generation = ?)')
+    .join(' OR ');
   let cursor = '';
   if (q.since !== undefined) {
     cursor += ' AND n.created_at >= ?';
@@ -59,7 +65,7 @@ function notesStmt(db: D1Database, auth: ScanReadAuthority, q: NotesQuery): D1Pr
      JOIN passes p ON p.id = n.pass_id AND p.org_id = n.org_id AND p.mode = n.mode
        AND p.credential_generation = n.credential_generation
      WHERE ${auth.present} AND ${auth.tenantOnce('n', 'pass_notes')}
-       AND n.pass_id = ? AND p.template_id = ? AND n.credential_generation = ?
+       AND (${which})
        AND p.deleted_at IS NULL AND p.removed_at IS NULL AND p.test_data_quarantined = 0${cursor}
      ORDER BY n.created_at DESC, n.id DESC LIMIT ?`,
     params,

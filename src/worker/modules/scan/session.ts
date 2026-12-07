@@ -13,9 +13,11 @@ import {
 import { entitledIn } from '../../platform/feature-guard.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scanLogoOf } from '../orgs/brand.ts';
+import { getOrgSettings, orgSettingsStmtIfCold, primeOrgSettings } from '../settings/service.ts';
 import { planCounts } from './counts.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
 import type { ScanActor } from './guard.ts';
+import { mayReadNotes } from './history-scope.ts';
 import { sealKeyFor } from './offline-seal.ts';
 import { undoWindowMinutes } from './outcome.ts';
 import { pausedByOf } from './repo-device-pause.ts';
@@ -141,6 +143,8 @@ async function sessionFor(
     actor.scanner?.kind === 'device' && actor.principal === 'scanner' && !actor.apiKeyId
       ? sealKeyStmt(db, actor.scanner.id)
       : null;
+  // The org's note chips ride the batch (last) when its settings are cold; only staff who read notes get them.
+  const suggestStmt = mayReadNotes(actor, now) ? orgSettingsStmtIfCold(ctx, actor.orgId) : null;
   const [results, undoWindow, nfcOn] = await Promise.all([
     db.batch([
       scanAuthorizedStmt(db, countAuthority.at(now)),
@@ -149,6 +153,7 @@ async function sessionFor(
       ...(sealStmt ? [sealStmt] : []),
       ...(peopleStmt ? [peopleStmt] : []),
       ...(counts?.stmts ?? []),
+      ...(suggestStmt ? [suggestStmt] : []),
     ]),
     undoWindowMinutes(ctx),
     entitledIn(ctx, actor.orgId, 'nfc', actor.mode, 'basic'),
@@ -169,7 +174,15 @@ async function sessionFor(
     ? ((results[sealAt]?.results?.[0] as { kid: string; spki: string } | undefined) ?? null)
     : null;
   const peopleRows = peopleStmt ? (results[peopleAt]?.results ?? []) : [];
-  const countResults = results.slice(peopleAt + (peopleStmt ? 1 : 0));
+  const countResults = results.slice(
+    peopleAt + (peopleStmt ? 1 : 0),
+    suggestStmt ? results.length - 1 : undefined,
+  );
+  const suggestResult = suggestStmt ? results[results.length - 1] : undefined;
+  if (suggestResult) primeOrgSettings(ctx, actor.orgId, suggestResult);
+  const noteSuggestions = mayReadNotes(actor, now)
+    ? (await getOrgSettings(ctx, actor.orgId))['scan.noteSuggestions']
+    : [];
   if (counts) {
     const today = (countResults[0]?.results?.[0] as { n?: unknown } | undefined)?.n;
     const managers = (countResults[1]?.results?.[0] as { has?: unknown } | undefined)?.has;
@@ -281,5 +294,6 @@ async function sessionFor(
     undoWindowMinutes: undoWindow,
     counts: read.counts,
     inputs: { nfc: nfcOn, externalReaders: nfcOn },
+    ...(noteSuggestions.length > 0 ? { noteSuggestions } : {}),
   };
 }
