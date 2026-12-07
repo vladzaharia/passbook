@@ -131,6 +131,7 @@ export function ErrorCardBody(props: ErrorCardBodyProps) {
   const showChip = m.audience === 'console' || m.audience === 'developer';
   const chip =
     m.audience === 'developer' ? m.statusLine : m.row.code ? String(m.status) : m.row.chip;
+  const alert = embedded && m.audience === 'staff';
   const Root = (landmark ?? !(embedded || m.size === 'inline')) ? 'main' : 'section';
   const supportLink = supportHref(m);
   const statusLink = m.audience === 'staff' ? null : actionHref(m, 'status');
@@ -153,7 +154,7 @@ export function ErrorCardBody(props: ErrorCardBodyProps) {
       data-peek={peek ? '' : undefined}
       data-testid={testId}
       aria-labelledby={`${id}t`}
-      role={embedded && m.audience === 'staff' ? 'alert' : undefined}
+      role={alert ? 'alert' : undefined}
     >
       <div className="ec-card">
         <div className="ec-face">
@@ -233,7 +234,7 @@ export function ErrorCardBody(props: ErrorCardBodyProps) {
               {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
               <span>{copied ? 'Copied' : 'Copy details'}</span>
             </button>
-            <span className="ec-sr" role="status">
+            <span className="ec-sr" role={alert ? undefined : 'status'}>
               {copied
                 ? 'Details copied'
                 : blocked

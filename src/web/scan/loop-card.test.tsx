@@ -43,11 +43,17 @@ describe('loopCard staff errors', () => {
     ['system', 'network'],
     ['system', 'timeout'],
     ['system', 'server'],
+    ['system', 'rate_limited'],
     ['refused', 'forbidden'],
   ] as const)('%s / %s is the error card, announced once', (kind, reason) => {
     render(<div data-testid="dock">{card(fixtureOutcome(kind, reason), 1)}</div>);
     expect(screen.getAllByRole('alert')).toHaveLength(1);
     expect(screen.queryByTestId('scan-result')).toBeNull();
+  });
+
+  it('keeps unconfirmed answers as verdicts', () => {
+    render(<div>{card(fixtureOutcome('system', 'saved_offline'), 1)}</div>);
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('the next result replaces the error card in the same slot', () => {

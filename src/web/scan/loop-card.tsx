@@ -16,11 +16,15 @@ import { Stage } from './ui/stage.tsx';
 
 type Machine = ReturnType<typeof useScanMachine>;
 
-/** A staff error (no answer, server fault, not allowed) is the error card, not a verdict. */
+/**
+ * A staff error (no answer, server fault, rate limit, not allowed) is the error card. Unconfirmed,
+ * still_unconfirmed, saved_offline and offline_decide stay verdicts: they are answers, not faults.
+ */
 function errorSlugOf(o: ScanOutcome | null): ErrorSlug | null {
   if (!o) return null;
   if (o.kind === 'system' && (o.reason === 'network' || o.reason === 'timeout')) return 'offline';
   if (o.kind === 'system' && o.reason === 'server') return 'our-fault';
+  if (o.kind === 'system' && o.reason === 'rate_limited') return 'too-many';
   if (o.kind === 'refused' && o.reason === 'forbidden') return 'not-allowed';
   return null;
 }

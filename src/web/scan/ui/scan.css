@@ -227,6 +227,7 @@
 }
 /* An error card is read whole, not glanced at: no compact cap. The sheet's own max-height (above the bar) still bounds it and the body scrolls past that. */
 .scan-sheet[data-detent]:has(.ec) .scan-sheet-body {
+  min-height: var(--sheet-compact-max);
   max-height: none;
 }
 /* Boot error, no bar yet: the same sheet geometry, resting on the screen's bottom edge. */
@@ -238,9 +239,7 @@
   padding-block-end: env(safe-area-inset-bottom, 0px);
   border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
   background: var(--w-neu-sheet);
-  box-shadow:
-    0 -8px 32px rgb(0 0 0 / 0.28),
-    inset 0 1px 0 var(--sd-line);
+  box-shadow: 0 -8px 32px rgb(0 0 0 / 0.28);
   overflow: hidden;
 }
 @media (max-width: 639px) {
