@@ -91,5 +91,6 @@ export function downgradeDisplayMessage(
   if (view === undefined || view === null) return view === null ? { ...rest, view: null } : rest;
   const parsed = ScanCustomerViewSchema.safeParse(view);
   if (!parsed.success) return rest;
-  return { ...rest, view: downgradeCustomerView(parsed.data, level) };
+  // The raw view, not the parse output: the schema trims and normalizes text, the shell must not.
+  return { ...rest, view: downgradeCustomerView(view as typeof parsed.data, level) };
 }
