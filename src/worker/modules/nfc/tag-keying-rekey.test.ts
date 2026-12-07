@@ -15,7 +15,7 @@ beforeAll(async () => {
 const records = () =>
   all<{ via: string; status: string }>(
     h.db(),
-    'SELECT via, status FROM nfc_tag_keying ORDER BY started_at, id',
+    'SELECT via, status FROM nfc_tag_keying ORDER BY via, status',
     [],
   );
 
