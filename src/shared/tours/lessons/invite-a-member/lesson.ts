@@ -5,7 +5,8 @@ const { invite } = COPY;
 
 /**
  * The one invitation goes to colleague@example.com. The server marks and revokes only an example.com
- * invitation made in Test mode by the learner, and never mails one, so Discard leaves nothing.
+ * invitation made in Test mode by the learner, and never mails one, so Discard leaves nothing. The server
+ * refuses to start the lesson in Live, and the invite wizard accepts only that address while it runs.
  */
 export const lesson = defineLesson({
   id: 'invite-a-member',
@@ -17,6 +18,7 @@ export const lesson = defineLesson({
   paths: ['set-up-your-organization'],
   routes: ['/admin/o/$orgId/members/'],
   needs: { caps: ['org:manage', 'members:manage'] },
+  testOnly: true,
   chapters: [
     {
       title: invite.chapter,
@@ -38,19 +40,6 @@ export const lesson = defineLesson({
           target: 'mb-email',
           in: 'wizard',
           hint: invite.emailHint,
-          check: {
-            any: [
-              { field: 'mb-email', matches: '^colleague@example\\.com$' },
-              { open: 'dialog', target: 'mb-role' },
-            ],
-          },
-        },
-        {
-          kind: 'do',
-          title: invite.toAccessTitle,
-          body: invite.toAccessBody,
-          target: 'mb-email',
-          in: 'wizard',
           check: { open: 'dialog', target: 'mb-role' },
         },
         {

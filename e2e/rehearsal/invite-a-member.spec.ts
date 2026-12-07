@@ -22,9 +22,7 @@ test('invite-a-member: sends a practice invitation and Discard revokes it', asyn
     await step(page, 'Invite member');
     await page.getByRole('button', { name: 'Invite member' }).first().click();
     await step(page, 'Who');
-    await wizard.getByRole('textbox', { name: /^Emails/ }).fill('colleague@example.com');
-    await wizard.getByRole('textbox', { name: /^Emails/ }).press('Enter');
-    await step(page, 'On to access');
+    await expect(wizard.getByText('colleague@example.com')).toBeVisible();
     await wizard.getByRole('button', { name: 'Next' }).click();
     await step(page, 'Pick a role');
     await wizard.getByRole('checkbox', { name: /^Issuer/ }).click();

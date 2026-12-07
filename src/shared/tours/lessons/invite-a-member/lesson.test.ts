@@ -47,15 +47,17 @@ describe('invite-a-member', () => {
   it('ticks each step on the wizard state, in order', () => {
     expect(evaluate(at(0), snap({})).ok).toBe(false);
     expect(evaluate(at(0), snap({ open: dialog('mb-email') })).ok).toBe(true);
-    const typed = (value: string) => ({ 'mb-email': { value, checked: false } });
-    expect(evaluate(at(1), snap({ fields: typed('someone@corp.test') })).ok).toBe(false);
-    expect(evaluate(at(1), snap({ fields: typed('colleague@example.com') })).ok).toBe(true);
+    expect(evaluate(at(1), snap({})).ok).toBe(false);
     expect(evaluate(at(1), snap({ open: dialog('mb-role') })).ok).toBe(true);
-    expect(evaluate(at(2), snap({ open: dialog('mb-role') })).ok).toBe(true);
-    expect(evaluate(at(3), snap({})).ok).toBe(false);
-    expect(evaluate(at(3), snap({ clicked: new Set(['mb-role']) })).ok).toBe(true);
-    expect(evaluate(at(4), snap({ next: true })).ok).toBe(true);
-    expect(evaluate(at(5), snap({ open: dialog('mb-review') })).ok).toBe(true);
+    expect(evaluate(at(2), snap({})).ok).toBe(false);
+    expect(evaluate(at(2), snap({ clicked: new Set(['mb-role']) })).ok).toBe(true);
+    expect(evaluate(at(3), snap({ next: true })).ok).toBe(true);
+    expect(evaluate(at(4), snap({ open: dialog('mb-review') })).ok).toBe(true);
+  });
+
+  it('runs only in Test and never ticks the address step on a typed address', () => {
+    expect(lesson.testOnly).toBe(true);
+    expect(JSON.stringify(at(1))).not.toContain('"any"');
   });
 
   it('anchors only to ids the members and invite pages render', () => {

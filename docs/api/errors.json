@@ -6745,7 +6745,8 @@
         409
       ],
       "modules": [
-        "rehearsal"
+        "rehearsal",
+        "tours"
       ]
     },
     {

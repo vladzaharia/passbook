@@ -6,7 +6,7 @@ import type {
 } from '../../../shared/contracts/tours.ts';
 import { writeEvent } from '../../platform/analytics.ts';
 import type { AuthContext } from '../../platform/auth.ts';
-import { NotFoundError, ValidationError } from '../../platform/errors.ts';
+import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import { CONTEXT_KEYS, contextIdInOrg, tourOfUser, toursOfUser, upsertTour } from './repo.ts';
@@ -61,7 +61,13 @@ export async function setMyTour(
   orgId?: string,
 ): Promise<LessonProgress> {
   if (!TOUR_IDS.includes(tourId)) throw new NotFoundError('Tour not found.', 'TOUR_NOT_FOUND');
-  const isLesson = LESSON_META.some((l) => l.id === tourId);
+  const meta = LESSON_META.find((l) => l.id === tourId);
+  const isLesson = Boolean(meta);
+  if (meta && 'testOnly' in meta && input.status === 'started' && auth.mode !== 'test')
+    throw new ConflictError(
+      'This lesson works in Test mode. Switch to Test.',
+      'PRACTICE_TEST_ONLY',
+    );
   const context = input.context ?? null;
   if (context) await checkContext(ctx, auth, orgId, context);
   const before = isLesson ? await tourOfUser(ctx.env.DB, userId, tourId) : null;

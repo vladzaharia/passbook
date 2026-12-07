@@ -1,5 +1,5 @@
 import { MailPlus } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { errorMessage, UserMessageError } from '@/web/lib/errors.ts';
 import {
   CopyButton,
@@ -10,9 +10,16 @@ import {
   WizardDialog,
   WizardReview,
 } from '@/web/ui/index.ts';
+import { useDockState } from '@/web/ui/lesson/dock-store.ts';
 import { EmailChips } from '../../orgs/email-chips.tsx';
 import { addEmails, type EmailChip } from '../../orgs/invite-emails.ts';
 import { INVITE_HINTS, inviteSteps, maskEmail } from './invite-steps.ts';
+import {
+  PRACTICE_INVITE_LESSON,
+  practiceChips,
+  practiceEmailError,
+  practiceSendError,
+} from './practice-invite.ts';
 
 /** What one address came to: the PassBook link (shown once) or the reason it was refused. */
 export interface InviteOutcome {
@@ -59,13 +66,20 @@ export function InviteWizard({
   const [chips, setChips] = useState<EmailChip[]>([]);
   const [draft, setDraft] = useState('');
   const [outcomes, setOutcomes] = useState<InviteOutcome[]>();
+  const practice = useDockState().active === PRACTICE_INVITE_LESSON;
+  // The practice lesson sends to one fixed example.com address; the server refuses anything else.
+  useEffect(() => {
+    if (open && practice) setChips((cur) => (cur.length === 0 ? practiceChips() : cur));
+  }, [open, practice]);
   const all = addEmails(chips, draft);
   const emails =
     all.length === 0
       ? 'Enter an email address.'
       : all.some((chip) => !chip.valid)
         ? 'Enter valid email addresses.'
-        : undefined;
+        : practice
+          ? practiceEmailError(all)
+          : undefined;
   const w = useWizard({
     open,
     steps: inviteSteps(access, all.length),
@@ -79,6 +93,8 @@ export function InviteWizard({
       developer: 'access',
     },
     onFinish: async () => {
+      const refused = practice ? practiceEmailError(all) : undefined;
+      if (refused) throw new UserMessageError(refused);
       const done: InviteOutcome[] = [];
       for (const chip of all) {
         try {
@@ -86,7 +102,10 @@ export function InviteWizard({
           if (sent === false) return;
           done.push({ email: chip.email, link: typeof sent === 'object' ? sent.link : undefined });
         } catch (cause) {
-          done.push({ email: chip.email, error: errorMessage(cause) });
+          done.push({
+            email: chip.email,
+            error: (practice ? practiceSendError(cause) : undefined) ?? errorMessage(cause),
+          });
         }
       }
       // Nothing went: stay on Review with the reason instead of a Done that lists only refusals.
