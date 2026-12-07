@@ -769,6 +769,8 @@
   "scanners.getScanningSessionsById",
   "scanners.getScanningSessionsByIdDevicesByDeviceIdKioskStatus",
   "scanners.getScanningSessionsByIdSummary",
+  "scanners.getScreenPresets",
+  "scanners.getScreenSettings",
   "scanners.patchScanSetupsById",
   "scanners.patchScannersById",
   "scanners.patchScanningSessionsById",

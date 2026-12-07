@@ -4027,6 +4027,14 @@
     "resource": "scanningSessions",
     "method": "kioskPresets"
   },
+  "scanners.getScreenSettings": {
+    "resource": "scanningSessions",
+    "method": "screenSettings"
+  },
+  "scanners.getScreenPresets": {
+    "resource": "scanningSessions",
+    "method": "screenPresets"
+  },
   "billing.postPlatformBillingQuotesEstimate": {
     "resource": "platform.billing.quotes",
     "method": "preview"

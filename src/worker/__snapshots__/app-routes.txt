@@ -3598,6 +3598,16 @@ ALL /api/v1/kiosk-presets/*
 GET /api/v1/kiosk-presets
 GET /api/v1/kiosk-presets
 GET /api/v1/kiosk-presets orgSso:undecided
+ALL /api/v1/screen-settings/*
+GET /api/v1/screen-settings
+GET /api/v1/screen-settings
+GET /api/v1/screen-settings
+GET /api/v1/screen-settings orgSso:undecided
+ALL /api/v1/screen-presets/*
+GET /api/v1/screen-presets
+GET /api/v1/screen-presets
+GET /api/v1/screen-presets
+GET /api/v1/screen-presets orgSso:undecided
 ALL /api/v1/scans/*
 ALL /api/v1/scans/*
 ALL /api/v1/scans/*

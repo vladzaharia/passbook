@@ -8805,6 +8805,15 @@
       ]
     },
     {
+      "code": "SCREEN_KIND_NOT_SERVED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "SCREEN_NETWORK",
       "statuses": [
         403
@@ -8835,7 +8844,8 @@
     {
       "code": "SCREEN_SETTINGS_INVALID",
       "statuses": [
-        422
+        422,
+        500
       ],
       "modules": [
         "scan"

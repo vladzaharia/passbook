@@ -23375,6 +23375,71 @@ export type ScanningSessionsOverrideHoursParams = {
   revision?: number;
 };
 
+export type ScanningSessionsScreenPresetsResponse = {
+  kind: "scanner" | "operator" | "customer" | "kiosk";
+  gallery: "look" | "arrangement" | "verdict_style";
+  items: Array<{
+    id: string;
+    kind: "scanner" | "operator" | "customer" | "kiosk";
+    gallery: "look" | "arrangement" | "verdict_style";
+    replaces: Array<string>;
+    semantics: "live" | "stamped";
+  }>;
+};
+
+export type ScanningSessionsScreenSettingsResponse = {
+  kind: "scanner" | "operator" | "customer" | "kiosk";
+  level: "org" | "setup" | "session" | "device";
+  revision: number;
+  presets: Array<{
+    gallery: "look" | "arrangement" | "verdict_style";
+    id: string;
+    source: "org" | "setup" | "session" | "device" | "template" | "default" | "preset";
+    edited: boolean;
+    auto?: {
+      viewport: {
+        width: number;
+        height: number;
+      };
+      orientation: "landscape" | "portrait";
+      resolved: string;
+    };
+  }>;
+  groups: Array<{
+    key: string;
+    source: "org" | "setup" | "session" | "device" | "template" | "default" | "preset";
+    value: unknown;
+    parentValue: unknown;
+    parentSource: "org" | "setup" | "session" | "device" | "template" | "default" | "preset";
+    levels: Array<"org" | "setup" | "session" | "device" | "template">;
+    gate?: {
+      key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+      included: boolean;
+      includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | "personal" | null;
+      addonId?: string;
+    };
+    hidden?: "capability";
+    effective?: Array<{
+      label: string;
+      value: string;
+      sources: Array<"org" | "setup" | "session" | "device" | "template" | "default" | "preset">;
+      rule: "intersect" | "strictest" | "most_specific" | "replace" | "deny";
+    }>;
+    warning?: {
+      code: "resolve_fallback";
+      from: "org" | "setup" | "session" | "device" | "template" | "default" | "preset";
+    };
+    fields?: Array<{
+      key: string;
+      source: "org" | "setup" | "session" | "device" | "template" | "default" | "preset";
+      value: unknown;
+      template?: {
+        name: string;
+      };
+    }>;
+  }>;
+};
+
 export type ScanningSessionsSetupParams = {
   orgId: string;
   preset?: "front_desk" | "event_night" | "venue" | "club" | "conference" | "gates" | "counter" | "pickup" | "capacity";

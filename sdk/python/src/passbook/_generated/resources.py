@@ -2742,6 +2742,28 @@ class ScanningSessionsResource:
         """Session rules and devices `GET /api/v1/scanning-sessions/{id}`"""
         return self._core.request("GET", f"/api/v1/scanning-sessions/{_p(id)}", result=m.ScanningSessionsRetrieveResult, **opts)
 
+    def screen_presets(
+        self,
+        *,
+        kind: _Literal["scanner", "operator", "customer", "kiosk"],
+        gallery: _Literal["look", "arrangement", "verdict_style"],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsScreenPresetsResult:
+        """Screen presets `GET /api/v1/screen-presets`"""
+        return self._core.request("GET", "/api/v1/screen-presets", query={"kind": kind, "gallery": gallery}, result=m.ScanningSessionsScreenPresetsResult, **opts)
+
+    def screen_settings(
+        self,
+        *,
+        kind: _Literal["scanner", "operator", "customer", "kiosk"],
+        level: _Literal["org", "setup", "session", "device"],
+        session_id: str | None = None,
+        device_id: str | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsScreenSettingsResult:
+        """Screen settings `GET /api/v1/screen-settings`"""
+        return self._core.request("GET", "/api/v1/screen-settings", query={"kind": kind, "level": level, "sessionId": session_id, "deviceId": device_id}, result=m.ScanningSessionsScreenSettingsResult, **opts)
+
     def setup(
         self,
         body: m.ScanningSessionsSetupBody | _Dict[str, _Any],
