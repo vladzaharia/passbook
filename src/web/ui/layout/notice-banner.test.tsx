@@ -11,20 +11,6 @@ const handlers = (items: unknown[], seen: string[] = []) => ({
     return json({ items });
   },
   '/api/v1/orgs/org-a/notices/n1/dismissal': () => new Response(null, { status: 204 }),
-  '/api/v1/settings': () =>
-    json({
-      items: [
-        {
-          scope: 'org:org-a',
-          key: 'org.timeZone',
-          value: 'Asia/Tokyo',
-          source: 'org',
-          updatedAt: 1,
-          updatedBy: null,
-        },
-      ],
-      configRevision: 1,
-    }),
 });
 
 const run = (items: unknown[], seen?: string[], path = '/admin/o/org-a') =>
@@ -83,8 +69,8 @@ describe('notice banner', () => {
     await waitFor(() => expect(screen.queryByText('Slow exports')).toBeNull());
   });
 
-  it('opens the sheet with the timeline in the org zone', async () => {
-    const at = Date.UTC(2026, 10, 30, 14, 31); // 23:31 in Tokyo
+  it('opens the sheet with the timeline in the default zone', async () => {
+    const at = Date.UTC(2026, 10, 30, 14, 31); // 6:31 AM in Los Angeles
     await run([
       notice('n1', {
         title: 'Scan check-in unavailable',
@@ -105,7 +91,7 @@ describe('notice banner', () => {
     await userEvent.click(screen.getByRole('button', { name: 'View' }));
     const sheet = await screen.findByRole('dialog', { name: 'Notices' });
     expect(within(sheet).getByText('Scans time out.')).toBeInTheDocument();
-    expect(await within(sheet).findByText(/11:31 PM/)).toBeInTheDocument();
+    expect(await within(sheet).findByText(/6:31 AM/)).toBeInTheDocument();
   });
 
   it('is absent outside one organization', async () => {
@@ -113,6 +99,17 @@ describe('notice banner', () => {
     await run([notice('n1', { title: 'Slow exports' })], seen, '/admin/platform');
     await screen.findByRole('heading', { level: 1 });
     expect(screen.queryByText('Slow exports')).toBeNull();
+    expect(seen).toEqual([]);
+  });
+
+  it('requests no notices until the membership is confirmed', async () => {
+    const seen: string[] = [];
+    await renderApp('/admin/o/org-a', {
+      session: 'user',
+      memberships: [membershipFixture('org-b')],
+      handlers: handlers([notice('n1', { title: 'Slow exports' })], seen),
+    });
+    await screen.findByRole('heading', { level: 1 });
     expect(seen).toEqual([]);
   });
 });

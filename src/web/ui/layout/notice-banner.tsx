@@ -1,3 +1,4 @@
+import { useRouterState } from '@tanstack/react-router';
 import { X } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 import {
@@ -8,8 +9,9 @@ import {
   noticeResolved,
   noticeUpdated,
 } from '@/shared/copy/notices.ts';
-import { useOrgTimeZone } from '../../admin/settings/use-org-time-zone.ts';
+import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import { cn } from '../../lib/cn.ts';
+import { canAccessAdminPath } from '../../lib/guards.ts';
 import { prefersReducedMotion } from '../../lib/motion.ts';
 import {
   claimOutageAlert,
@@ -18,7 +20,8 @@ import {
   useDismissNotice,
   useOrgNotices,
 } from '../../lib/notices.ts';
-import { useAdminScope } from '../../lib/org-filter.tsx';
+import { useOrgScope } from '../../lib/org-filter.tsx';
+import { useSession } from '../../lib/session.ts';
 import { Banner, type BannerTone } from '../banner.tsx';
 import { Button } from '../button.tsx';
 import { IconButton } from '../icon-button.tsx';
@@ -31,17 +34,24 @@ function toneOf(n: OrgNotice): BannerTone {
   return n.resolvedAt !== null ? 'incident-resolved' : `incident-${n.impact}`;
 }
 
-/** The slot above the console: one platform notice for the organization in scope, else nothing. */
+/**
+ * The slot above the console: one platform notice for the organization in scope, else nothing.
+ * Nothing is requested until the principal's membership of that organization is confirmed.
+ */
 export function NoticeBanner() {
-  const scope = useAdminScope();
-  const orgId = scope?.kind === 'org' ? scope.orgId : undefined;
-  if (!orgId) return null;
+  const { orgId, membership, isLoading, isRefreshing } = useOrgScope();
+  const { isAdmin } = useSession();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  if (!orgId || isLoading || isRefreshing || !canAccessAdminPath(pathname, isAdmin, membership)) {
+    return null;
+  }
   return <OrgBanner orgId={orgId} />;
 }
 
 function OrgBanner({ orgId }: { orgId: string }) {
   const notices = useOrgNotices(orgId).data;
-  const timeZone = useOrgTimeZone(orgId);
+  // The org's own zone is a settings read, which pages gate on access; notices use the default.
+  const timeZone = DEFAULT_TIME_ZONE;
   const dismiss = useDismissNotice(orgId);
   const [sheet, setSheet] = useState(false);
   // The banner just dismissed, kept on screen while it collapses (unless motion is reduced).
