@@ -93,6 +93,7 @@ function mount(over: Partial<LessonRuntimeProps> = {}) {
     where: { kind: 'org', caps: ['org:read'] },
     control: { current: null },
     startLesson: vi.fn(),
+    closeMenu: vi.fn(),
     onEnd: vi.fn(),
     ...over,
   };
@@ -154,12 +155,50 @@ describe('LessonRuntime', () => {
     expect(h.api.markMade).not.toHaveBeenCalled();
   });
 
-  it('runs the lesson its own marker holds back', async () => {
+  it('honours the blocker outside a dev build, and runs blocked lessons in one', async () => {
     mount();
     await flush();
     const isBlocked = dep('isBlocked') as unknown as (u: string) => boolean;
-    expect(isBlocked('marker:rehearsal-sample')).toBe(false);
+    vi.stubEnv('DEV', false);
+    expect(isBlocked('marker:rehearsal-sample')).toBe(true);
     expect(isBlocked('marker:other')).toBe(false);
+    vi.stubEnv('DEV', true);
+    expect(isBlocked('marker:rehearsal-sample')).toBe(false);
+    vi.unstubAllEnvs();
+  });
+
+  it('toasts once when a later chapter kit fails', async () => {
+    mount();
+    await flush();
+    h.api.makeKit.mockRejectedValue(new Error('no'));
+    dep('save')('rehearsal-sample', { chapter: 0 });
+    dep('save')('rehearsal-sample', { chapter: 1 });
+    await flush();
+    expect(h.toast.error).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes the Rehearsal menu when the lesson finishes, once', async () => {
+    const { props } = mount();
+    await flush();
+    if (!h.engine) throw new Error('no engine');
+    h.engine.view = { lessonId: 'rehearsal-sample', phase: 'finished', step: null };
+    act(() => {
+      for (const l of h.engine?.listeners ?? []) l();
+      for (const l of h.engine?.listeners ?? []) l();
+    });
+    expect(props.closeMenu).toHaveBeenCalledOnce();
+  });
+
+  it('starts folded on a phone', async () => {
+    const prior = window.matchMedia;
+    window.matchMedia = (() => ({ matches: true })) as unknown as typeof window.matchMedia;
+    try {
+      mount();
+      await flush();
+      expect(h.engine?.actions.setCollapsed).toHaveBeenCalledWith(true);
+    } finally {
+      window.matchMedia = prior;
+    }
   });
 
   it('marks, keeps and discards through the practice API', async () => {

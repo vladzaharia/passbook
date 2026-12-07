@@ -4,6 +4,10 @@ import { TourHost, useTours } from './tour-host.tsx';
 
 const m = vi.hoisted(() => ({
   mode: 'live' as 'live' | 'test',
+  caps: ['org:read'] as string[],
+  lessons: {} as Record<string, unknown>,
+  settled: false,
+  scope: { kind: 'org', orgId: 'o1' } as { kind: string; orgId?: string },
   setMode: vi.fn(),
   request: null as null | { lessonId: string; context: unknown; nonce: number },
   control: { pauseForTour: vi.fn(() => true), resume: vi.fn() },
@@ -16,8 +20,8 @@ vi.mock('@tanstack/react-router', () => ({
 }));
 vi.mock('../../lib/session.ts', () => ({ useSession: () => ({ authed: { user: { id: 'u1' } } }) }));
 vi.mock('../../lib/org-filter.tsx', () => ({
-  useAdminScope: () => ({ kind: 'org', orgId: 'o1' }),
-  useOrgScope: () => ({ membership: { testOnly: false } }),
+  useAdminScope: () => m.scope,
+  useOrgScope: () => ({ membership: { testOnly: false, capabilities: m.caps } }),
 }));
 vi.mock('../../lib/mode.ts', () => ({ getMode: () => m.mode, setMode: m.setMode }));
 vi.mock('./progress.ts', async (orig) => ({
@@ -26,7 +30,7 @@ vi.mock('./progress.ts', async (orig) => ({
   useSetTourProgress: () => vi.fn(),
 }));
 vi.mock('../lesson/progress.ts', () => ({
-  useLessonProgress: () => ({ progress: {}, settled: false }),
+  useLessonProgress: () => ({ progress: m.lessons, settled: m.settled }),
   useSetLessonProgress: () => vi.fn(),
 }));
 vi.mock('../toaster.tsx', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -59,6 +63,7 @@ function Starter() {
         tour
       </button>
       <output>{tours?.activeLesson ?? 'none'}</output>
+      <i>{String(tours?.canStartLesson('rehearsal-sample'))}</i>
     </>
   );
 }
@@ -74,6 +79,10 @@ const active = () => screen.getByRole('status').textContent;
 
 beforeEach(() => {
   m.mode = 'live';
+  m.caps = ['org:read'];
+  m.lessons = {};
+  m.settled = false;
+  m.scope = { kind: 'org', orgId: 'o1' };
   m.request = null;
 });
 afterEach(() => vi.clearAllMocks());
@@ -113,5 +122,61 @@ describe('startLesson', () => {
     act(() => screen.getByText('tour').click());
     await flush();
     expect(m.control.pauseForTour).toHaveBeenCalledOnce();
+  });
+
+  it('resumes a started lesson on load, in Test, with its stored context', async () => {
+    m.mode = 'test';
+    m.settled = true;
+    m.lessons = {
+      'rehearsal-sample': {
+        kind: 'lesson',
+        status: 'started',
+        step: 1,
+        chapter: 0,
+        version: 1,
+        context: { passId: 'p9' },
+        updatedAt: 5,
+      },
+    };
+    mount();
+    await flush();
+    expect(m.request?.lessonId).toBe('rehearsal-sample');
+    expect(m.request?.context).toEqual({ passId: 'p9' });
+  });
+
+  it('does not resume in Live', async () => {
+    m.settled = true;
+    m.lessons = {
+      'rehearsal-sample': {
+        kind: 'lesson',
+        status: 'started',
+        step: 1,
+        chapter: 0,
+        version: 1,
+        context: null,
+        updatedAt: 5,
+      },
+    };
+    mount();
+    await flush();
+    expect(m.request).toBeNull();
+  });
+
+  it('does not start a lesson the person lacks the capability for', async () => {
+    m.caps = [];
+    mount();
+    expect(screen.getByText('false')).toBeTruthy();
+    act(() => screen.getByText('lesson').click());
+    await flush();
+    expect(m.request).toBeNull();
+    expect(active()).toBe('none');
+  });
+
+  it('does not start an org lesson on a platform page, and sends no context there', async () => {
+    m.scope = { kind: 'platform' };
+    mount();
+    act(() => screen.getByText('lesson').click());
+    await flush();
+    expect(m.request).toBeNull();
   });
 });
