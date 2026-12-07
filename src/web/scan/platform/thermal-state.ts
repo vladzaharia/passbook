@@ -25,6 +25,7 @@ export function useThermalState(): ThermalState {
 }
 
 /** The shell's battery reading: absent fields are unknown, not 0 (`power` event). */
+// Heat and battery share one listener set: both feed the one `usePower` snapshot, so a split would not save renders.
 let battery: Pick<BrightnessPower, 'pct' | 'charging'> = {};
 const NO_POWER: BrightnessPower = {};
 let snapshot: BrightnessPower = NO_POWER;
@@ -42,6 +43,12 @@ export function setBattery(next: {
   for (const listener of listeners) listener();
 }
 
+/** A new connection starts with no reading: a stale low battery must not hold the cap. */
+export function resetPower(): void {
+  setThermalState(undefined);
+  setBattery({});
+}
+
 const getPower = (): BrightnessPower => {
   if (
     snapshot.pct !== battery.pct ||
@@ -51,6 +58,9 @@ const getPower = (): BrightnessPower => {
     snapshot = { ...battery, thermalState: current };
   return snapshot;
 };
+
+/** The current reading, for code outside React and for tests. */
+export const getPowerSnapshot = getPower;
 
 /** What the brightness cap reads (G15): heat and battery, from the shell's `power` event. */
 export function usePower(): BrightnessPower {

@@ -4,6 +4,7 @@ import { retryHello } from './native-shell-hello.ts';
 import { logNativeCode } from './native-shell-log.ts';
 import type { PageBridgeReader } from './page-bridge-reader.ts';
 import { pageShellHooks, registerPageShell } from './page-shell.ts';
+import { resetPower, setBattery, setThermalState } from './thermal-state.ts';
 
 /** The bridge versions this page speaks. The app answers `ready` with the highest it shares. */
 export const BRIDGE_VERSIONS = [1, 2] as const;
@@ -84,7 +85,14 @@ function create(initial: NativeBridge, initialTimer?: (fn: () => void, ms: numbe
     pageShellHooks({
       setTimeout: timer,
       crashReports: (reports) => readers.at(-1)?.shell?.crashReports?.(reports),
-      deviceMode: (event) => each((r) => r.shell?.deviceMode?.(event)),
+      deviceMode(event) {
+        // Page-level: a customer or monitor screen has no reader, and its brightness cap still reads this.
+        if (event.event === 'power') {
+          setThermalState(event.thermalState);
+          setBattery({ pct: event.pct, charging: event.charging });
+        }
+        each((r) => r.shell?.deviceMode?.(event));
+      },
       featuresChanged: () => each((r) => r.shell?.featuresChanged?.()),
     }),
   );
@@ -168,6 +176,7 @@ function create(initial: NativeBridge, initialTimer?: (fn: () => void, ms: numbe
     suspending = false;
     for (const r of [...readers].reverse()) r.end(r === readers.at(-1));
     shell.clear();
+    resetPower();
     readies = Number.POSITIVE_INFINITY; // ends the hello retry
     live = false;
     if (native.onmessage === onMessage) native.onmessage = null;
@@ -201,6 +210,7 @@ function create(initial: NativeBridge, initialTimer?: (fn: () => void, ms: numbe
       suspending = false;
     }
     shell.setFeatures([]);
+    resetPower();
     if (suspended) unregister = registerPageShell(shell, teardown);
     suspended = false;
     live = true;
