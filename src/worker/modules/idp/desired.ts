@@ -64,7 +64,7 @@ function add(targets: Map<Target, Reason[]>, target: Target, reason: Reason): vo
  *   platform invitation that brings an org;
  * - developer: a live sponsorship, a live platform grant, or an open claim on a developer or platform invitation
  *   that asks for it;
- * - support: a live platform grant only (a platform invitation's support is granted at its accept, never claimed);
+ * - support: a live platform grant only (no longer granted; existing grants stay until revoked);
  * - `g:<key>`: a live org rule the user meets (standard orgs only), a live manual or invitation membership, or an
  *   open claim that names the group (a platform invitation's groups, or the org rules of the invited roles).
  * - `staff`: a live staff row linked to the user (R5), not revoked, in an org that counts as above; no API grants

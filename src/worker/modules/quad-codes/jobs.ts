@@ -35,7 +35,7 @@ export async function handleQuadBackfill(
           target: row.id,
           tables: ['pass_quad_codes'],
         });
-        insertQuadRow(g, plan, ctx.clock.now(), stored.scanCodeDigest);
+        insertQuadRow(g, plan, ctx.clock.now(), stored.scanCodeDigest ?? undefined);
         await g.commit();
       },
     );

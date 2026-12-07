@@ -17,6 +17,7 @@ export const BrandKitSchema = z.object({
   orgId: IdSchema,
   name: z.string(),
   accent: HexColorSchema.nullable(),
+  passCodeDigitColor: HexColorSchema.nullable(),
   /** Same-origin and content-addressed: `/brand/{orgId}/{sha}.png`. */
   webLogo: z.object({ url: z.string(), w: z.number().int(), h: z.number().int() }).nullable(),
   supportEmail: z.string().nullable(),
@@ -39,6 +40,8 @@ export interface OrgBrand {
   name: string;
   /** Hex; null follows the platform accent. */
   accent: string | null;
+  /** Hex of the pass code digits; null is the default blue. */
+  passCodeDigitColor: string | null;
   /** The web logo: a same-origin path `/brand/{orgId}/{sha}.png` and its pixel size. */
   logo: { path: string; w: number; h: number } | null;
   supportEmail: string | null;
@@ -48,9 +51,10 @@ export interface OrgBrand {
 
 export const BrandOrgQuerySchema = z.object({ orgId: IdSchema.optional() });
 
-/** `accent: null` clears it. */
+/** `accent: null` and `passCodeDigitColor: null` clear them. */
 export const UpdateBrandKitSchema = z.object({
   accent: HexColorSchema.nullable().optional(),
+  passCodeDigitColor: HexColorSchema.nullable().optional(),
   mark: BrandMarkSchema.optional().describe(
     'PassBook footer: `full` Text, `small` Logo, `none` None. Refused with BRAND_MARK_NOT_ALLOWED when the plan does not allow it (`markAllowed`).',
   ),

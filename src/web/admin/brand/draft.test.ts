@@ -35,6 +35,18 @@ describe('draft patch', () => {
     expect(changeCount(patch)).toBe(5);
   });
 
+  it('sends the digit colour, null when cleared, and refuses a bad hex', () => {
+    expect(draftPatch(ready(), { passCodeDigitColor: '#336699' })?.brand).toEqual({
+      passCodeDigitColor: '#336699',
+    });
+    expect(draftPatch(ready(), { passCodeDigitColor: '' })).toBeNull();
+    expect(draftPatch(ready(), { passCodeDigitColor: '#33' })).toBeNull();
+    expect(draftErrors(ready(), { passCodeDigitColor: '#33' }).passCodeDigitColor).toBeTruthy();
+    expect(draftErrors(ready(), { passCodeDigitColor: '#336699' }).passCodeDigitColor).toBe(
+      undefined,
+    );
+  });
+
   it('sends the three colours as one change, or null when all are cleared', () => {
     const set = draftPatch(ready(), { background: '#000000' });
     expect(set?.brand?.passColors).toEqual({

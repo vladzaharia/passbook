@@ -6,11 +6,10 @@
 import type { ScanRole } from '../../../../shared/contracts/scan.ts';
 import type { ScanChip } from '../../../../shared/contracts/scan-display.ts';
 import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
-import { SCAN_COPY, scanLine } from '../../../../shared/copy/scan.ts';
+import { scanLine } from '../../../../shared/copy/scan.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
-import { accessLines, directionPill, holdVerbs } from '../../machine/access-view.ts';
+import { holdVerbs } from '../../machine/access-view.ts';
 import type { ScanOutcome } from '../../machine/types.ts';
-import { verdictLine } from '../../machine/verdict-lines.ts';
 import { canAddPhoto } from '../../result/add-photo.tsx';
 import { sessionTime } from '../../ui/session-time.ts';
 import { barOthers, canNote, nextStepOf, STAFF_CHECKS } from './record-facts.ts';
@@ -46,57 +45,7 @@ export function rightsOf(session: ScanSession): Rights {
   };
 }
 
-export type Tone = 'ok' | 'hu' | 'no' | 'sys' | 'preview';
-
-export interface Band {
-  tone: Tone;
-  title: string;
-  sub: string | null;
-  /** The pill that leads the sub: what the scan did. */
-  pill: 'in' | 'out' | null;
-  at: number | null;
-}
-
-/** The headline and sub of a verdict, as the result card words them; one source of words. */
-export function bandOf(
-  o: ScanOutcome,
-  source: Source,
-  opts: { now: number; desk: boolean; timeZone?: string | undefined },
-): Band | null {
-  if (o.kind === 'ready')
-    return source === 'scan'
-      ? { tone: 'preview', title: R.choose, sub: null, pill: null, at: null }
-      : null;
-  const held = accessLines(o, opts.now);
-  const line = verdictLine(o, opts.now, { desk: opts.desk });
-  const ok = o.kind === 'ok' || o.kind === 'queued';
-  const noExit =
-    o.reason === 'not_accepted' && o.checkIn?.direction === 'out' && o.checkIn.mode !== 'in_out';
-  const noReentry =
-    o.reason === 'already_done' && o.checkIn?.mode === 'in_out' && !o.checkIn.inside;
-  let title: string;
-  if (noExit) title = 'Check-out not allowed';
-  else if (noReentry) title = 'No re-entry';
-  else if (o.action?.id === 'undo') title = 'Undone';
-  else if (held) title = held.title;
-  else if (ok)
-    title =
-      o.action?.kind === 'check_in'
-        ? o.checkIn?.direction === 'out'
-          ? 'Checked out'
-          : SCAN_COPY.verdict.checkedIn
-        : (o.action?.label ?? 'Done');
-  else title = line?.headline ?? R.choose;
-  const sub = noExit
-    ? SCAN_COPY.verdict.noExitSub
-    : noReentry
-      ? SCAN_COPY.verdict.noReentrySub
-      : o.kind === 'queued'
-        ? R.saved
-        : (held?.sub ?? line?.sub ?? null);
-  const tone: Tone = ok ? 'ok' : o.kind === 'heads_up' ? 'hu' : o.kind === 'refused' ? 'no' : 'sys';
-  return { tone, title, sub, pill: directionPill(o), at: o.at };
-}
+export { type Band, bandOf } from './record-band-model.ts';
 
 export interface Presence {
   state: 'in' | 'out' | 'none';
@@ -312,7 +261,7 @@ export function actionsOf(o: ScanOutcome, f: ActionFacts): Actions {
       icon: 'search',
       run: { t: 'look-up', q: f.name ?? '' },
     });
-    reason ??= nextStepOf(o);
+    if (o.reason !== 'needs_approval') reason ??= nextStepOf(o);
   }
   if (f.passId && f.rights.note)
     acts.push({ id: 'note', label: R.note, icon: 'note', key: 'N', run: { t: 'note' } });

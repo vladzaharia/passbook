@@ -1,4 +1,5 @@
 import { CUSTOMER_COPY } from '../../../shared/copy/scan-customer.ts';
+import { NfcWave } from '../screen-modules/nfc-wave.tsx';
 import { type ReaderEdge, type Way, waysOf } from './idle.ts';
 
 const WORDS: Record<Way, string> = { scan: CUSTOMER_COPY.cueScan, tap: CUSTOMER_COPY.cueTap };
@@ -17,8 +18,7 @@ function ScanMark() {
 function TapMark() {
   return (
     <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-      <path d="M16 15a13 13 0 0 1 0 18M23 11a19 19 0 0 1 0 26M30 7a25 25 0 0 1 0 34" />
-      <circle cx="9" cy="24" r="2.2" />
+      <NfcWave />
     </svg>
   );
 }

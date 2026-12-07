@@ -199,7 +199,10 @@ describe('check-scan-code', () => {
       0,
     );
     expect(
-      unreviewedScanCodeRead(file, 'SELECT 1 FROM x WHERE EXISTS (SELECT 1 FROM passes WHERE scan_code = ?)'),
+      unreviewedScanCodeRead(
+        file,
+        'SELECT 1 FROM x WHERE EXISTS (SELECT 1 FROM passes WHERE scan_code = ?)',
+      ),
     ).toHaveLength(0);
   });
 });

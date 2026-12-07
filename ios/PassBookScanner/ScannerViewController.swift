@@ -183,6 +183,7 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
             case .dismissAuthSheet: kit.signIn.teardown()
             case .closeSecondaryWebViews: customerDisplay.setStatus(.ready)
             case .dropKeepAwake: scan.keepsAwake = false
+            case .restoreBrightness: break // SEAM: B2 restores the captured brightness here.
             }
         }
         effects.wipe = { [weak self] step in
@@ -264,7 +265,7 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
         parts.port = origin.port == 0 ? nil : origin.port
         guard NavigationPolicy.acceptsBridgeMessage(
                 name: message.name, isMainFrame: message.frameInfo.isMainFrame, pageURL: webView.url, frameOrigin: parts.url),
-              let raw = message.body as? String, raw.utf8.count <= 8192 else { return }
+              let raw = message.body as? String, raw.utf8.count <= SceneRoles.inboundLimit else { return }
         router.receive(raw: raw)
     }
 }

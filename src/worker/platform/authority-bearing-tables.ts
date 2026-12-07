@@ -125,6 +125,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_hosts',
   // Kiosk walk-in checks (0506): per org and mode, written by the kiosk module only.
   'kiosk_walk_in_checks',
+  // Kiosk pause history (0572): written by triggers on `scanners`.
+  'scan_kiosk_pauses',
   // Practice kit (0540): per org, written by the practice kit service only.
   'scan_practice_kits',
   'scan_practice_passes',
@@ -186,6 +188,7 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_kiosk_status',
   'scan_hosts',
   'kiosk_walk_in_checks',
+  'scan_kiosk_pauses',
 ]);
 
 export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([

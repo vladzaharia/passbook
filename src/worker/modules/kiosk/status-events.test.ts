@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeOrg } from '../../../../test/helpers/index.ts';
 import { ScannerStatusChangedDataSchema } from '../../../shared/contracts/scan-help-events.ts';
 import { all, first, run } from '../../platform/db.ts';
@@ -302,5 +302,29 @@ describe('network_refused', () => {
     expect(c.queued).toHaveLength(2);
     await Promise.all(c.queued);
     expect(await events('network_refused')).toHaveLength(1);
+  });
+
+  it('logs a failed claim with its error kind', async () => {
+    const k = await paired();
+    await seed(k);
+    const c = collector();
+    const error = markNetworkRefusal(new Error('refused'), {
+      scannerId: k.id,
+      orgId: kit.org.id,
+      mode: 'live',
+    });
+    const base = jobCtxOf(kit);
+    const log = vi.spyOn(base.log, 'error');
+    const ctx = {
+      ...base,
+      env: { ...kit.env, DB: undefined as never },
+      waitUntil: (p: Promise<unknown>) => void c.queued.push(p),
+    };
+    noteNetworkRefusal(ctx, error);
+    await Promise.all(c.queued);
+    expect(log).toHaveBeenCalledWith(
+      'kiosk.status_event.failed',
+      expect.objectContaining({ code: 'KIOSK_STATUS_EVENT_FAILED', kind: expect.any(String) }),
+    );
   });
 });

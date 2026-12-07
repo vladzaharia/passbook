@@ -8,5 +8,10 @@ export function KeysPortal({ slot, children }: { slot: HTMLElement | null; child
 
 /** Keeps the field being typed into above the keys. */
 export function showField(el: HTMLElement) {
-  requestAnimationFrame(() => el.scrollIntoView?.({ block: 'nearest' }));
+  const target = el.closest<HTMLElement>('[data-field]') ?? el;
+  // Twice: the keys may swap layout (and height) a frame after the focus lands.
+  requestAnimationFrame(() => {
+    target.scrollIntoView?.({ block: 'center' });
+    requestAnimationFrame(() => target.scrollIntoView?.({ block: 'nearest' }));
+  });
 }

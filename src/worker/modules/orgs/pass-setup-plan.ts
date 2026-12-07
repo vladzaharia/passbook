@@ -47,6 +47,7 @@ const KIT_FIELDS = [
   'passColors',
   'logoHasName',
   'accent',
+  'passCodeDigitColor',
   'mark',
 ] as const;
 
@@ -108,6 +109,11 @@ export function planOf(
     set('logoHasName', brand.logoHasName);
   if (brand.accent !== undefined && change('brand.accent', b.accent.value, brand.accent))
     set('accent', brand.accent ?? undefined);
+  if (
+    brand.passCodeDigitColor !== undefined &&
+    change('brand.passCodeDigitColor', b.passCodeDigitColor.value, brand.passCodeDigitColor)
+  )
+    set('passCodeDigitColor', brand.passCodeDigitColor ?? undefined);
   if (brand.mark !== undefined && change('brand.mark', b.mark.chosen, brand.mark))
     set('mark', brand.mark);
 

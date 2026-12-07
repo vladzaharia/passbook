@@ -14,7 +14,7 @@ export interface DestructiveAllowance {
 
 export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
   {
-    file: '0570_quad_codes.sql',
+    file: '0592_quad_codes.sql',
     kind: 'drop-table',
     table: 'pass_guest_codes',
     reason:
@@ -156,6 +156,13 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
     table: 'pass_bulk_runs',
     reason:
       'Rebuild copies every row and column into pass_bulk_runs_new and recreates both indexes and the developer trigger: widens the action CHECK to unvoid.',
+  },
+  {
+    file: '0571_nfc_tag_keying.sql',
+    kind: 'table-rebuild',
+    table: 'nfc_tag_jobs',
+    reason:
+      'Rebuild copies every row and column into nfc_tag_jobs_new and recreates the triggers that name it: widens the kind CHECK to key and adds keyset_id.',
   },
   {
     file: '0565_identify_input_hash.sql',

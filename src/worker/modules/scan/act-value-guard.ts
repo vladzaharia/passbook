@@ -13,10 +13,12 @@ import {
   movesAmount,
   ScanEffectStop,
   schemaOf,
+  type ValueEffect,
   valueEffect,
 } from './effects-value.ts';
 import type { ScanActor } from './guard.ts';
 import { amountUsedSince } from './repo-scan-amount.ts';
+import { dailyAmountCheck } from './repo-scan-checks.ts';
 import type { Found, Stop } from './resolve.ts';
 import { resolveOutcome } from './resolve-outcome.ts';
 import type { StopAuthority } from './scan-stop-authority.ts';
@@ -147,4 +149,25 @@ export async function finishEffectStop(
   const outcome = await finishStop(s, refusal, authority);
   const card = reason === 'stale' ? await freshCard(s.ctx, s.actor, req) : null;
   return { ...outcome, value: have, ...(card ? { card } : {}) };
+}
+
+/** The day's amount the actor may move: the check the commit repeats for what this scan applies. */
+export function dailyLimitChecks(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  action: ResolvedScanAction,
+  effect: ValueEffect | undefined,
+) {
+  const limit = actor.settings.dailyAmount;
+  const applied = effect ? appliedAmount(effect) : 0;
+  return limit != null && applied > 0 && effect && movesAmount(action, effect.after)
+    ? [
+        dailyAmountCheck(
+          actor.actorKey,
+          localDayStart(ctx.clock.now(), actor.timeZone),
+          applied,
+          limit,
+        ),
+      ]
+    : [];
 }

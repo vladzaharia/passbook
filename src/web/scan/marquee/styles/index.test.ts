@@ -47,16 +47,48 @@ describe('verdict style map', () => {
     expect(resolveVerdict('v6', 'attention', { hold: true, lane: 'Lane 2' })?.sub).toBeUndefined();
     expect(resolveVerdict('v7', 'failed', {})?.glyph).toBe('dots');
   });
-  it('V4 word and arrow both come from the route', () => {
-    expect(resolveVerdict('v4', 'accepted', { route: 'l' })).toMatchObject({
-      word: 'Go left',
+  it('V3 arrow mode: the word, arrow and route name the same side', () => {
+    for (const [route, word] of [
+      ['l', 'Go left'],
+      ['r', 'Go right'],
+      ['a', 'Go ahead'],
+    ] as const) {
+      const r = resolveVerdict('v3', 'accepted', { route });
+      expect(r).toMatchObject({ word, route, glyph: 'go' });
+      expect(r?.rail).toBeUndefined();
+    }
+    expect(resolveVerdict('v3', 'accepted', {})).toMatchObject({ word: 'Go ahead', route: 'a' });
+    expect(resolveVerdict('v3', 'rejected', { deskRoute: 'l' })).toMatchObject({
+      word: 'Desk on your left',
       route: 'l',
+      glyph: 'go',
     });
-    expect(resolveVerdict('v4', 'accepted', { route: 'r' })).toMatchObject({
-      word: 'Go right',
-      route: 'r',
+  });
+  it('V3 rail mode: one message and the lit side is the route', () => {
+    for (const [route, rail] of [
+      ['l', 'l'],
+      ['r', 'r'],
+      ['a', undefined],
+    ] as const) {
+      const r = resolveVerdict('v3', 'accepted', { route, routeStyle: 'rail' });
+      expect(r).toMatchObject({ word: 'Go ahead', glyph: 'check', rail });
+      expect(r?.route).toBeUndefined();
+    }
+    expect(resolveVerdict('v3', 'rejected', { deskRoute: 'r', routeStyle: 'rail' })).toMatchObject({
+      word: CUSTOMER_COPY.refusedLine,
+      rail: 'r',
     });
-    expect(resolveVerdict('v4', 'accepted', {})).toMatchObject({ word: 'Go left', route: 'l' });
+    expect(
+      resolveVerdict('v3', 'rejected', { deskRoute: 'r', routeStyle: 'rail', staffed: false })
+        ?.rail,
+    ).toBeUndefined();
+  });
+  it('only V3 routes: no other style carries an arrow or a rail', () => {
+    for (const style of VSTYLES.filter((v) => v !== 'v3')) {
+      const r = resolveVerdict(style, 'accepted', { route: 'l', routeStyle: 'rail' });
+      expect(r?.route).toBeUndefined();
+      expect(r?.rail).toBeUndefined();
+    }
   });
   it('hold is a hand with a One moment kicker unless the word already says it', () => {
     for (const style of VSTYLES) {

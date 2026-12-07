@@ -1,4 +1,5 @@
 import { Nfc, Undo2 } from 'lucide-react';
+import { SCAN_IDENTIFY_COPY } from '../../../shared/copy/scan-identify.ts';
 import { SCAN_TAG_COPY } from '../../../shared/copy/scan-tags.ts';
 import { TAG_EXTRA_COPY } from '../assign/copy.ts';
 import { holdVerbs } from '../machine/access-view.ts';
@@ -15,9 +16,11 @@ import { verbIcon } from '../ui/verb-icon.tsx';
 export function SheetRecent({
   onUndo,
   onRecent,
+  onNote,
 }: {
   onUndo?: (() => void) | undefined;
   onRecent?: (() => void) | undefined;
+  onNote?: (() => void) | undefined;
 }) {
   return (
     <>
@@ -25,6 +28,11 @@ export function SheetRecent({
         <ActionButton data-testid="scan-strip-undo" onClick={onUndo}>
           <Undo2 aria-hidden size={20} />
           Undo
+        </ActionButton>
+      ) : null}
+      {onNote ? (
+        <ActionButton data-testid="scan-note-open" onClick={onNote}>
+          {SCAN_IDENTIFY_COPY.result.addNote}
         </ActionButton>
       ) : null}
       {onRecent ? (
@@ -50,6 +58,7 @@ export function SheetActions({
   tags,
   onUndo,
   onRecent,
+  onNote,
 }: {
   outcome: ScanOutcome | null;
   /** A phone: a bundle's Check in more lives here, not in the card. */
@@ -61,6 +70,8 @@ export function SheetActions({
   tags?: { addTag: (() => void) | null; assignUnknown: (() => void) | null } | undefined;
   onUndo?: (() => void) | undefined;
   onRecent?: (() => void) | undefined;
+  /** Add note: beside Undo. */
+  onNote?: (() => void) | undefined;
 }) {
   const { state, dispatch } = useScanMachine();
   if (!outcome) return null;
@@ -69,12 +80,12 @@ export function SheetActions({
   if (group)
     return (
       <>
-        <SheetRecent onUndo={onUndo} />
+        <SheetRecent onUndo={onUndo} onNote={onNote} />
         <GroupDock label={group.label} />
       </>
     );
   if (outcome.kind === 'ok' && !state.prefs.holdResults)
-    return <SheetRecent onUndo={onUndo} onRecent={onRecent} />;
+    return <SheetRecent onUndo={onUndo} onRecent={onRecent} onNote={onNote} />;
   if (approval && outcome.reason === 'needs_approval')
     return <ApprovalDock outcome={outcome} approval={approval} busy={approving} />;
   const check =
@@ -120,7 +131,7 @@ export function SheetActions({
           {verb.label}
         </ActionButton>
       ))}
-      <SheetRecent onUndo={onUndo} />
+      <SheetRecent onUndo={onUndo} onNote={onNote} />
       <ActionButton
         primary={!unknown}
         variant={unknown ? 'gray' : 'filled'}

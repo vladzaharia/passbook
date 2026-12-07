@@ -18,6 +18,8 @@ export type BrandMark = z.infer<typeof BrandMarkSchema>;
 
 export const OrgBrandingSchema = z.object({
   accent: HexColorSchema.optional(),
+  /** Digits of the pass code; absent: the default blue. */
+  passCodeDigitColor: HexColorSchema.optional(),
   supportEmail: z.string().max(254).optional(),
   supportUrl: z.string().max(500).optional(),
   /** pass.json backgroundColor, foregroundColor and labelColor for the org's passes. */

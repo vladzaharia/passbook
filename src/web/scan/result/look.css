@@ -1,0 +1,209 @@
+/* Look up's cards: the neutral sky result, a hatch header, facts and lists. Never a verdict colour. */
+.scan-look-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--id-hatch), var(--idS);
+  color: var(--id);
+  font-weight: 600;
+}
+.scan-look-head h1 {
+  margin: 0;
+  flex: 1;
+  font-size: 15px;
+  font-weight: 600;
+  outline: none;
+}
+.scan-look-head time {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  opacity: 0.85;
+}
+.scan-look-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.scan-look-passes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.scan-look-pass {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--idB);
+  border-radius: 12px;
+}
+.scan-look-pass-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.scan-look-pass-title {
+  font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.scan-look-chip {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--idS);
+  color: var(--id);
+  font-size: 12px;
+  font-weight: 600;
+}
+.scan-look-chip[data-status="voided"],
+.scan-look-chip[data-status="removed"],
+.scan-look-chip[data-status="expired"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--idB);
+}
+.scan-look-fact {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+}
+.scan-look-fact b {
+  font-weight: 600;
+}
+.scan-look-sect h2 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--id);
+}
+.scan-look-sect ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.scan-look-recent {
+  display: flex;
+  gap: 8px;
+  font-size: 14px;
+}
+.scan-look-recent small,
+.scan-look-note small {
+  display: block;
+  font-size: 12px;
+  opacity: 0.7;
+}
+.scan-look-kind {
+  flex: none;
+  inline-size: 18px;
+  text-align: center;
+  color: var(--id);
+}
+.scan-look-note {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--idS);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.scan-look-note[data-pending] {
+  box-shadow: inset 0 0 0 1px var(--idB);
+}
+.scan-look-note[data-new] {
+  animation: scan-look-in 200ms ease-out;
+}
+.scan-look-more {
+  margin: 4px 0 0;
+  font-size: 12px;
+  opacity: 0.7;
+}
+.scan-look-big {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+.scan-look-sub {
+  margin: 0;
+  font-size: 14px;
+  opacity: 0.8;
+}
+.scan-look-code {
+  align-self: flex-start;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--idS);
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+@keyframes scan-look-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-look-note[data-new] {
+    animation: none;
+  }
+}
+
+/* Look up's row: the primary takes the room, Done and Add note stay compact so "Check in now" fits at 360. */
+.scan-sheet-actions .scan-dock-btn[data-testid="scan-look-checkin"],
+.scan-sheet-actions .scan-dock-btn[data-testid="scan-look-search"],
+.scan-sheet-actions .scan-dock-btn[data-testid="scan-look-retry"] {
+  flex: 2 1 0;
+}
+.scan-sheet-actions .scan-dock-btn[data-testid="scan-look-done"][data-size="fixed"] {
+  flex: 0 0 auto;
+  width: auto;
+  padding-inline: 18px;
+}
+.scan-sheet-actions .scan-dock-btn[data-testid="scan-note-open"] {
+  padding-inline: 10px;
+}
+
+/* Per-pass buttons keep the kit's control height; they never squash in the card's column. */
+.scan-look-pass .scan-dock-btn {
+  flex: none;
+  height: 52px;
+  border-radius: 16px;
+}
+@media (max-width: 639px) {
+  .scan-look-pass .scan-dock-btn {
+    height: 56px;
+  }
+}
+/* Narrow: the primary has its own row, Add note and Done share the one below. */
+@media (max-width: 420px) {
+  .scan-sheet-actions:has(
+    [data-testid="scan-look-checkin"],
+    [data-testid="scan-look-search"],
+    [data-testid="scan-look-retry"]
+  ) {
+    flex-wrap: wrap;
+  }
+  .scan-sheet-actions .scan-dock-btn[data-testid="scan-look-checkin"],
+  .scan-sheet-actions .scan-dock-btn[data-testid="scan-look-search"],
+  .scan-sheet-actions .scan-dock-btn[data-testid="scan-look-retry"] {
+    flex: 1 0 100%;
+  }
+  .scan-sheet-actions .scan-dock-btn[data-testid="scan-look-done"][data-size="fixed"] {
+    flex: 1 1 0;
+    width: auto;
+  }
+  .scan-sheet-actions .scan-dock-btn[data-testid="scan-note-open"] {
+    flex: 1 1 0;
+    padding-inline: 16px;
+  }
+}

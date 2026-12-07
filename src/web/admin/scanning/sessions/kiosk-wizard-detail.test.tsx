@@ -43,6 +43,7 @@ const settings = (over: Partial<KioskPreset['settings']>): KioskPreset['settings
   hours: null,
   staffedHours: null,
   idle: { warnS: 20, resetS: 45 },
+  sound: false,
   help: { unstaffedText: 'Ask at the desk.' },
   walkIn: null,
   kioskExitRole: 'desk',

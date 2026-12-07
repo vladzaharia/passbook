@@ -4367,6 +4367,12 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanTagJobsByIdKeyings": {
+    "resource": "terminal.tagJobs",
+    "method": "startKeying",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanTagJobsByIdShown": {
     "resource": "terminal.tagJobs",
     "method": "markShown",

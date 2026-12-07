@@ -5271,6 +5271,35 @@
                   "source"
                 ]
               },
+              "passCodeDigitColor": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "description": "The value in force; null when there is none."
+                  },
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "passbook",
+                      "plan",
+                      "org",
+                      "brand",
+                      "template",
+                      "pass"
+                    ],
+                    "description": "Who set it: passbook (default), org, brand, template or pass."
+                  }
+                },
+                "required": [
+                  "value",
+                  "source"
+                ]
+              },
               "mark": {
                 "type": "object",
                 "properties": {
@@ -5423,6 +5452,7 @@
               "passColors",
               "logoHasName",
               "accent",
+              "passCodeDigitColor",
               "mark",
               "support",
               "email"
@@ -7661,6 +7691,7 @@
                     "brand.passColors",
                     "brand.logoHasName",
                     "brand.accent",
+                    "brand.passCodeDigitColor",
                     "brand.mark",
                     "brand.support.email",
                     "brand.support.url",
@@ -7796,6 +7827,10 @@
         "type": "object",
         "properties": {
           "accent": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "passCodeDigitColor": {
             "type": "string",
             "pattern": "^#[0-9a-fA-F]{6}$"
           },
@@ -18674,6 +18709,19 @@
               "source"
             ],
             "additionalProperties": false
+          },
+          "marqueePreset": {
+            "type": "string",
+            "enum": [
+              "validator",
+              "split",
+              "greeting",
+              "receipt",
+              "frame",
+              "line",
+              "strip",
+              "desk"
+            ]
           },
           "draftFailures": {
             "type": "integer",
@@ -44413,6 +44461,13 @@
                 ],
                 "pattern": "^#[0-9a-fA-F]{6}$"
               },
+              "passCodeDigitColor": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
               "mark": {
                 "type": "string",
                 "enum": [
@@ -46754,6 +46809,13 @@
             ],
             "pattern": "^#[0-9a-fA-F]{6}$"
           },
+          "passCodeDigitColor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
           "webLogo": {
             "type": [
               "object",
@@ -46823,6 +46885,7 @@
           "orgId",
           "name",
           "accent",
+          "passCodeDigitColor",
           "webLogo",
           "supportEmail",
           "supportUrl",
@@ -46836,6 +46899,13 @@
         "type": "object",
         "properties": {
           "accent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "passCodeDigitColor": {
             "type": [
               "string",
               "null"
@@ -71054,7 +71124,6 @@
             "enum": [
               "console",
               "developer",
-              "support",
               "personal"
             ]
           }
@@ -71472,10 +71541,6 @@
             "default": []
           },
           "developer": {
-            "type": "boolean",
-            "default": false
-          },
-          "support": {
             "type": "boolean",
             "default": false
           },
@@ -127343,7 +127408,6 @@
                               "v1",
                               "v2",
                               "v3",
-                              "v4",
                               "v5",
                               "v6",
                               "v7",
@@ -127358,7 +127422,6 @@
                               "arrow-hero",
                               "arrow-edge",
                               "inline",
-                              "split",
                               "text"
                             ]
                           },
@@ -127391,49 +127454,39 @@
                           "caps": {
                             "type": "boolean"
                           },
-                          "split": {
+                          "route": {
                             "type": "object",
                             "properties": {
-                              "go": {
+                              "arrow": {
                                 "type": "string",
                                 "enum": [
+                                  "ahead",
                                   "left",
                                   "right",
-                                  "top",
-                                  "bottom"
+                                  "ahead-left",
+                                  "ahead-right",
+                                  "up",
+                                  "down",
+                                  "back"
                                 ]
                               },
-                              "desk": {
+                              "lane": {
                                 "type": "string",
-                                "enum": [
-                                  "left",
-                                  "right",
-                                  "top",
-                                  "bottom"
-                                ]
-                              },
-                              "words": {
-                                "type": "array",
-                                "prefixItems": [
-                                  {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 12
-                                  },
-                                  {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 12
-                                  }
-                                ]
+                                "minLength": 1,
+                                "maxLength": 10
                               }
                             },
                             "required": [
-                              "go",
-                              "desk",
-                              "words"
+                              "arrow"
                             ],
                             "additionalProperties": false
+                          },
+                          "routeStyle": {
+                            "type": "string",
+                            "enum": [
+                              "arrow",
+                              "rail"
+                            ]
                           },
                           "slots": {
                             "type": "object",
@@ -127898,6 +127951,73 @@
                               "back",
                               null
                             ]
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "brightness": {
+                        "type": "object",
+                        "properties": {
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "auto",
+                              "fixed",
+                              "system"
+                            ]
+                          },
+                          "ready": {
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 100
+                          },
+                          "idle": {
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 100
+                          },
+                          "fixed": {
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 100
+                          },
+                          "idleAfterMin": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 120
+                          },
+                          "sleep": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "days": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 7
+                                  },
+                                  "minItems": 1,
+                                  "maxItems": 7
+                                },
+                                "from": {
+                                  "type": "string",
+                                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                },
+                                "to": {
+                                  "type": "string",
+                                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                }
+                              },
+                              "required": [
+                                "days",
+                                "from",
+                                "to"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "maxItems": 7
                           }
                         },
                         "additionalProperties": false
@@ -128641,7 +128761,6 @@
                               "v1",
                               "v2",
                               "v3",
-                              "v4",
                               "v5",
                               "v6",
                               "v7",
@@ -128656,7 +128775,6 @@
                               "arrow-hero",
                               "arrow-edge",
                               "inline",
-                              "split",
                               "text"
                             ]
                           },
@@ -128689,49 +128807,39 @@
                           "caps": {
                             "type": "boolean"
                           },
-                          "split": {
+                          "route": {
                             "type": "object",
                             "properties": {
-                              "go": {
+                              "arrow": {
                                 "type": "string",
                                 "enum": [
+                                  "ahead",
                                   "left",
                                   "right",
-                                  "top",
-                                  "bottom"
+                                  "ahead-left",
+                                  "ahead-right",
+                                  "up",
+                                  "down",
+                                  "back"
                                 ]
                               },
-                              "desk": {
+                              "lane": {
                                 "type": "string",
-                                "enum": [
-                                  "left",
-                                  "right",
-                                  "top",
-                                  "bottom"
-                                ]
-                              },
-                              "words": {
-                                "type": "array",
-                                "prefixItems": [
-                                  {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 12
-                                  },
-                                  {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 12
-                                  }
-                                ]
+                                "minLength": 1,
+                                "maxLength": 10
                               }
                             },
                             "required": [
-                              "go",
-                              "desk",
-                              "words"
+                              "arrow"
                             ],
                             "additionalProperties": false
+                          },
+                          "routeStyle": {
+                            "type": "string",
+                            "enum": [
+                              "arrow",
+                              "rail"
+                            ]
                           },
                           "slots": {
                             "type": "object",
@@ -129196,6 +129304,73 @@
                               "back",
                               null
                             ]
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "brightness": {
+                        "type": "object",
+                        "properties": {
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "auto",
+                              "fixed",
+                              "system"
+                            ]
+                          },
+                          "ready": {
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 100
+                          },
+                          "idle": {
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 100
+                          },
+                          "fixed": {
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 100
+                          },
+                          "idleAfterMin": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 120
+                          },
+                          "sleep": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "days": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 7
+                                  },
+                                  "minItems": 1,
+                                  "maxItems": 7
+                                },
+                                "from": {
+                                  "type": "string",
+                                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                },
+                                "to": {
+                                  "type": "string",
+                                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                }
+                              },
+                              "required": [
+                                "days",
+                                "from",
+                                "to"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "maxItems": 7
                           }
                         },
                         "additionalProperties": false
@@ -130432,7 +130607,6 @@
                               "v1",
                               "v2",
                               "v3",
-                              "v4",
                               "v5",
                               "v6",
                               "v7",
@@ -130447,7 +130621,6 @@
                               "arrow-hero",
                               "arrow-edge",
                               "inline",
-                              "split",
                               "text"
                             ]
                           },
@@ -130480,49 +130653,39 @@
                           "caps": {
                             "type": "boolean"
                           },
-                          "split": {
+                          "route": {
                             "type": "object",
                             "properties": {
-                              "go": {
+                              "arrow": {
                                 "type": "string",
                                 "enum": [
+                                  "ahead",
                                   "left",
                                   "right",
-                                  "top",
-                                  "bottom"
+                                  "ahead-left",
+                                  "ahead-right",
+                                  "up",
+                                  "down",
+                                  "back"
                                 ]
                               },
-                              "desk": {
+                              "lane": {
                                 "type": "string",
-                                "enum": [
-                                  "left",
-                                  "right",
-                                  "top",
-                                  "bottom"
-                                ]
-                              },
-                              "words": {
-                                "type": "array",
-                                "prefixItems": [
-                                  {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 12
-                                  },
-                                  {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 12
-                                  }
-                                ]
+                                "minLength": 1,
+                                "maxLength": 10
                               }
                             },
                             "required": [
-                              "go",
-                              "desk",
-                              "words"
+                              "arrow"
                             ],
                             "additionalProperties": false
+                          },
+                          "routeStyle": {
+                            "type": "string",
+                            "enum": [
+                              "arrow",
+                              "rail"
+                            ]
                           },
                           "slots": {
                             "type": "object",
@@ -130987,6 +131150,73 @@
                               "back",
                               null
                             ]
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "brightness": {
+                        "type": "object",
+                        "properties": {
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "auto",
+                              "fixed",
+                              "system"
+                            ]
+                          },
+                          "ready": {
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 100
+                          },
+                          "idle": {
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 100
+                          },
+                          "fixed": {
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 100
+                          },
+                          "idleAfterMin": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 120
+                          },
+                          "sleep": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "days": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 7
+                                  },
+                                  "minItems": 1,
+                                  "maxItems": 7
+                                },
+                                "from": {
+                                  "type": "string",
+                                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                },
+                                "to": {
+                                  "type": "string",
+                                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                }
+                              },
+                              "required": [
+                                "days",
+                                "from",
+                                "to"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "maxItems": 7
                           }
                         },
                         "additionalProperties": false
@@ -132394,7 +132624,6 @@
                               "v1",
                               "v2",
                               "v3",
-                              "v4",
                               "v5",
                               "v6",
                               "v7",
@@ -132409,7 +132638,6 @@
                               "arrow-hero",
                               "arrow-edge",
                               "inline",
-                              "split",
                               "text"
                             ]
                           },
@@ -132442,49 +132670,39 @@
                           "caps": {
                             "type": "boolean"
                           },
-                          "split": {
+                          "route": {
                             "type": "object",
                             "properties": {
-                              "go": {
+                              "arrow": {
                                 "type": "string",
                                 "enum": [
+                                  "ahead",
                                   "left",
                                   "right",
-                                  "top",
-                                  "bottom"
+                                  "ahead-left",
+                                  "ahead-right",
+                                  "up",
+                                  "down",
+                                  "back"
                                 ]
                               },
-                              "desk": {
+                              "lane": {
                                 "type": "string",
-                                "enum": [
-                                  "left",
-                                  "right",
-                                  "top",
-                                  "bottom"
-                                ]
-                              },
-                              "words": {
-                                "type": "array",
-                                "prefixItems": [
-                                  {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 12
-                                  },
-                                  {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 12
-                                  }
-                                ]
+                                "minLength": 1,
+                                "maxLength": 10
                               }
                             },
                             "required": [
-                              "go",
-                              "desk",
-                              "words"
+                              "arrow"
                             ],
                             "additionalProperties": false
+                          },
+                          "routeStyle": {
+                            "type": "string",
+                            "enum": [
+                              "arrow",
+                              "rail"
+                            ]
                           },
                           "slots": {
                             "type": "object",
@@ -132949,6 +133167,73 @@
                               "back",
                               null
                             ]
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "brightness": {
+                        "type": "object",
+                        "properties": {
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "auto",
+                              "fixed",
+                              "system"
+                            ]
+                          },
+                          "ready": {
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 100
+                          },
+                          "idle": {
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 100
+                          },
+                          "fixed": {
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 100
+                          },
+                          "idleAfterMin": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 120
+                          },
+                          "sleep": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "days": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 7
+                                  },
+                                  "minItems": 1,
+                                  "maxItems": 7
+                                },
+                                "from": {
+                                  "type": "string",
+                                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                },
+                                "to": {
+                                  "type": "string",
+                                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                }
+                              },
+                              "required": [
+                                "days",
+                                "from",
+                                "to"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "maxItems": 7
                           }
                         },
                         "additionalProperties": false
@@ -135886,7 +136171,6 @@
                               "v1",
                               "v2",
                               "v3",
-                              "v4",
                               "v5",
                               "v6",
                               "v7",
@@ -135901,7 +136185,6 @@
                               "arrow-hero",
                               "arrow-edge",
                               "inline",
-                              "split",
                               "text"
                             ]
                           },
@@ -135934,49 +136217,39 @@
                           "caps": {
                             "type": "boolean"
                           },
-                          "split": {
+                          "route": {
                             "type": "object",
                             "properties": {
-                              "go": {
+                              "arrow": {
                                 "type": "string",
                                 "enum": [
+                                  "ahead",
                                   "left",
                                   "right",
-                                  "top",
-                                  "bottom"
+                                  "ahead-left",
+                                  "ahead-right",
+                                  "up",
+                                  "down",
+                                  "back"
                                 ]
                               },
-                              "desk": {
+                              "lane": {
                                 "type": "string",
-                                "enum": [
-                                  "left",
-                                  "right",
-                                  "top",
-                                  "bottom"
-                                ]
-                              },
-                              "words": {
-                                "type": "array",
-                                "prefixItems": [
-                                  {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 12
-                                  },
-                                  {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 12
-                                  }
-                                ]
+                                "minLength": 1,
+                                "maxLength": 10
                               }
                             },
                             "required": [
-                              "go",
-                              "desk",
-                              "words"
+                              "arrow"
                             ],
                             "additionalProperties": false
+                          },
+                          "routeStyle": {
+                            "type": "string",
+                            "enum": [
+                              "arrow",
+                              "rail"
+                            ]
                           },
                           "slots": {
                             "type": "object",
@@ -136444,6 +136717,73 @@
                           }
                         },
                         "additionalProperties": false
+                      },
+                      "brightness": {
+                        "type": "object",
+                        "properties": {
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "auto",
+                              "fixed",
+                              "system"
+                            ]
+                          },
+                          "ready": {
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 100
+                          },
+                          "idle": {
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 100
+                          },
+                          "fixed": {
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 100
+                          },
+                          "idleAfterMin": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 120
+                          },
+                          "sleep": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "days": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 7
+                                  },
+                                  "minItems": 1,
+                                  "maxItems": 7
+                                },
+                                "from": {
+                                  "type": "string",
+                                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                },
+                                "to": {
+                                  "type": "string",
+                                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                }
+                              },
+                              "required": [
+                                "days",
+                                "from",
+                                "to"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "maxItems": 7
+                          }
+                        },
+                        "additionalProperties": false
                       }
                     },
                     "additionalProperties": false
@@ -136866,6 +137206,9 @@
               },
               "nfcReader": {
                 "$ref": "#/components/schemas/NfcReaderSettings"
+              },
+              "sound": {
+                "type": "boolean"
               }
             },
             "additionalProperties": false
@@ -137275,6 +137618,10 @@
               },
               "nfcReader": {
                 "$ref": "#/components/schemas/NfcReaderSettings"
+              },
+              "sound": {
+                "type": "boolean",
+                "default": false
               }
             },
             "required": [
@@ -138704,6 +139051,10 @@
               },
               "nfcReader": {
                 "$ref": "#/components/schemas/NfcReaderSettings"
+              },
+              "sound": {
+                "type": "boolean",
+                "default": false
               }
             },
             "required": [
@@ -140145,7 +140496,6 @@
                               "v1",
                               "v2",
                               "v3",
-                              "v4",
                               "v5",
                               "v6",
                               "v7",
@@ -140160,7 +140510,6 @@
                               "arrow-hero",
                               "arrow-edge",
                               "inline",
-                              "split",
                               "text"
                             ]
                           },
@@ -140193,49 +140542,39 @@
                           "caps": {
                             "type": "boolean"
                           },
-                          "split": {
+                          "route": {
                             "type": "object",
                             "properties": {
-                              "go": {
+                              "arrow": {
                                 "type": "string",
                                 "enum": [
+                                  "ahead",
                                   "left",
                                   "right",
-                                  "top",
-                                  "bottom"
+                                  "ahead-left",
+                                  "ahead-right",
+                                  "up",
+                                  "down",
+                                  "back"
                                 ]
                               },
-                              "desk": {
+                              "lane": {
                                 "type": "string",
-                                "enum": [
-                                  "left",
-                                  "right",
-                                  "top",
-                                  "bottom"
-                                ]
-                              },
-                              "words": {
-                                "type": "array",
-                                "prefixItems": [
-                                  {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 12
-                                  },
-                                  {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 12
-                                  }
-                                ]
+                                "minLength": 1,
+                                "maxLength": 10
                               }
                             },
                             "required": [
-                              "go",
-                              "desk",
-                              "words"
+                              "arrow"
                             ],
                             "additionalProperties": false
+                          },
+                          "routeStyle": {
+                            "type": "string",
+                            "enum": [
+                              "arrow",
+                              "rail"
+                            ]
                           },
                           "slots": {
                             "type": "object",
@@ -140703,6 +141042,73 @@
                           }
                         },
                         "additionalProperties": false
+                      },
+                      "brightness": {
+                        "type": "object",
+                        "properties": {
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "auto",
+                              "fixed",
+                              "system"
+                            ]
+                          },
+                          "ready": {
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 100
+                          },
+                          "idle": {
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 100
+                          },
+                          "fixed": {
+                            "type": "integer",
+                            "minimum": 5,
+                            "maximum": 100
+                          },
+                          "idleAfterMin": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 120
+                          },
+                          "sleep": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "days": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 7
+                                  },
+                                  "minItems": 1,
+                                  "maxItems": 7
+                                },
+                                "from": {
+                                  "type": "string",
+                                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                },
+                                "to": {
+                                  "type": "string",
+                                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                                }
+                              },
+                              "required": [
+                                "days",
+                                "from",
+                                "to"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "maxItems": 7
+                          }
+                        },
+                        "additionalProperties": false
                       }
                     },
                     "additionalProperties": false
@@ -141122,6 +141528,10 @@
               },
               "nfcReader": {
                 "$ref": "#/components/schemas/NfcReaderSettings"
+              },
+              "sound": {
+                "type": "boolean",
+                "default": false
               }
             },
             "required": [
@@ -141530,7 +141940,9 @@
                     "badges",
                     "counter",
                     "pickup",
-                    "house_rules"
+                    "house_rules",
+                    "livecode",
+                    "marquee"
                   ]
                 }
               },
@@ -141553,7 +141965,9 @@
                     "badges",
                     "counter",
                     "pickup",
-                    "house_rules"
+                    "house_rules",
+                    "livecode",
+                    "marquee"
                   ]
                 }
               },
@@ -141598,7 +142012,8 @@
                         "tag",
                         "balance",
                         "pickup",
-                        "id_first"
+                        "id_first",
+                        "old_code"
                       ]
                     },
                     "maxItems": 2
@@ -141835,7 +142250,9 @@
                     "badges",
                     "counter",
                     "pickup",
-                    "house_rules"
+                    "house_rules",
+                    "livecode",
+                    "marquee"
                   ]
                 }
               },
@@ -141858,7 +142275,9 @@
                     "badges",
                     "counter",
                     "pickup",
-                    "house_rules"
+                    "house_rules",
+                    "livecode",
+                    "marquee"
                   ]
                 }
               },
@@ -141903,7 +142322,8 @@
                         "tag",
                         "balance",
                         "pickup",
-                        "id_first"
+                        "id_first",
+                        "old_code"
                       ]
                     },
                     "maxItems": 2
@@ -142140,7 +142560,9 @@
                     "badges",
                     "counter",
                     "pickup",
-                    "house_rules"
+                    "house_rules",
+                    "livecode",
+                    "marquee"
                   ]
                 }
               },
@@ -142163,7 +142585,9 @@
                     "badges",
                     "counter",
                     "pickup",
-                    "house_rules"
+                    "house_rules",
+                    "livecode",
+                    "marquee"
                   ]
                 }
               },
@@ -142208,7 +142632,8 @@
                         "tag",
                         "balance",
                         "pickup",
-                        "id_first"
+                        "id_first",
+                        "old_code"
                       ]
                     },
                     "maxItems": 2
@@ -143120,8 +143545,22 @@
             "maxLength": 140
           },
           "acceptedCodes": {
-            "deprecated": true,
-            "description": "Event accepted codes are not stored yet. Leave acceptedCodes out."
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "live",
+                "secure-nfc",
+                "basic-nfc",
+                "typed",
+                "print"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 5
           }
         },
         "required": [
@@ -143213,8 +143652,22 @@
             "maxLength": 140
           },
           "acceptedCodes": {
-            "deprecated": true,
-            "description": "Event accepted codes are not stored yet. Leave acceptedCodes out."
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "live",
+                "secure-nfc",
+                "basic-nfc",
+                "typed",
+                "print"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 5
           },
           "archived": {
             "type": "boolean"
@@ -144414,6 +144867,7 @@
                         "scanner.m_wrong_door",
                         "scanner.m_groups",
                         "scanner.m_screenshots",
+                        "scanner.m_livecode",
                         "scanner.m_printed",
                         "scanner.m_capacity",
                         "scanner.m_visitors",
@@ -144421,6 +144875,7 @@
                         "scanner.m_badges",
                         "scanner.m_counter",
                         "scanner.m_pickup",
+                        "scanner.m_marquee",
                         "scanner.not_found",
                         "scanner.wont_scan",
                         "scanner.manager",
@@ -144435,6 +144890,8 @@
                         "desk.accepted",
                         "desk.your_turn",
                         "approval.ask",
+                        "approval.badge",
+                        "approval.remote",
                         "approval.pin",
                         "approval.your_call",
                         "approval.who_decides",
@@ -144477,7 +144934,9 @@
                         "badges",
                         "counter",
                         "pickup",
-                        "house_rules"
+                        "house_rules",
+                        "livecode",
+                        "marquee"
                       ]
                     },
                     {
@@ -144507,6 +144966,7 @@
                           "scanner.m_wrong_door",
                           "scanner.m_groups",
                           "scanner.m_screenshots",
+                          "scanner.m_livecode",
                           "scanner.m_printed",
                           "scanner.m_capacity",
                           "scanner.m_visitors",
@@ -144514,6 +144974,7 @@
                           "scanner.m_badges",
                           "scanner.m_counter",
                           "scanner.m_pickup",
+                          "scanner.m_marquee",
                           "scanner.not_found",
                           "scanner.wont_scan",
                           "scanner.manager",
@@ -144528,6 +144989,8 @@
                           "desk.accepted",
                           "desk.your_turn",
                           "approval.ask",
+                          "approval.badge",
+                          "approval.remote",
                           "approval.pin",
                           "approval.your_call",
                           "approval.who_decides",
@@ -144804,6 +145267,7 @@
                         "scanner.m_wrong_door",
                         "scanner.m_groups",
                         "scanner.m_screenshots",
+                        "scanner.m_livecode",
                         "scanner.m_printed",
                         "scanner.m_capacity",
                         "scanner.m_visitors",
@@ -144811,6 +145275,7 @@
                         "scanner.m_badges",
                         "scanner.m_counter",
                         "scanner.m_pickup",
+                        "scanner.m_marquee",
                         "scanner.not_found",
                         "scanner.wont_scan",
                         "scanner.manager",
@@ -144825,6 +145290,8 @@
                         "desk.accepted",
                         "desk.your_turn",
                         "approval.ask",
+                        "approval.badge",
+                        "approval.remote",
                         "approval.pin",
                         "approval.your_call",
                         "approval.who_decides",
@@ -144867,7 +145334,9 @@
                         "badges",
                         "counter",
                         "pickup",
-                        "house_rules"
+                        "house_rules",
+                        "livecode",
+                        "marquee"
                       ]
                     },
                     {
@@ -144897,6 +145366,7 @@
                           "scanner.m_wrong_door",
                           "scanner.m_groups",
                           "scanner.m_screenshots",
+                          "scanner.m_livecode",
                           "scanner.m_printed",
                           "scanner.m_capacity",
                           "scanner.m_visitors",
@@ -144904,6 +145374,7 @@
                           "scanner.m_badges",
                           "scanner.m_counter",
                           "scanner.m_pickup",
+                          "scanner.m_marquee",
                           "scanner.not_found",
                           "scanner.wont_scan",
                           "scanner.manager",
@@ -144918,6 +145389,8 @@
                           "desk.accepted",
                           "desk.your_turn",
                           "approval.ask",
+                          "approval.badge",
+                          "approval.remote",
                           "approval.pin",
                           "approval.your_call",
                           "approval.who_decides",
@@ -145194,6 +145667,7 @@
                         "scanner.m_wrong_door",
                         "scanner.m_groups",
                         "scanner.m_screenshots",
+                        "scanner.m_livecode",
                         "scanner.m_printed",
                         "scanner.m_capacity",
                         "scanner.m_visitors",
@@ -145201,6 +145675,7 @@
                         "scanner.m_badges",
                         "scanner.m_counter",
                         "scanner.m_pickup",
+                        "scanner.m_marquee",
                         "scanner.not_found",
                         "scanner.wont_scan",
                         "scanner.manager",
@@ -145215,6 +145690,8 @@
                         "desk.accepted",
                         "desk.your_turn",
                         "approval.ask",
+                        "approval.badge",
+                        "approval.remote",
                         "approval.pin",
                         "approval.your_call",
                         "approval.who_decides",
@@ -145257,7 +145734,9 @@
                         "badges",
                         "counter",
                         "pickup",
-                        "house_rules"
+                        "house_rules",
+                        "livecode",
+                        "marquee"
                       ]
                     },
                     {
@@ -145287,6 +145766,7 @@
                           "scanner.m_wrong_door",
                           "scanner.m_groups",
                           "scanner.m_screenshots",
+                          "scanner.m_livecode",
                           "scanner.m_printed",
                           "scanner.m_capacity",
                           "scanner.m_visitors",
@@ -145294,6 +145774,7 @@
                           "scanner.m_badges",
                           "scanner.m_counter",
                           "scanner.m_pickup",
+                          "scanner.m_marquee",
                           "scanner.not_found",
                           "scanner.wont_scan",
                           "scanner.manager",
@@ -145308,6 +145789,8 @@
                           "desk.accepted",
                           "desk.your_turn",
                           "approval.ask",
+                          "approval.badge",
+                          "approval.remote",
                           "approval.pin",
                           "approval.your_call",
                           "approval.who_decides",
@@ -145584,6 +146067,7 @@
                         "scanner.m_wrong_door",
                         "scanner.m_groups",
                         "scanner.m_screenshots",
+                        "scanner.m_livecode",
                         "scanner.m_printed",
                         "scanner.m_capacity",
                         "scanner.m_visitors",
@@ -145591,6 +146075,7 @@
                         "scanner.m_badges",
                         "scanner.m_counter",
                         "scanner.m_pickup",
+                        "scanner.m_marquee",
                         "scanner.not_found",
                         "scanner.wont_scan",
                         "scanner.manager",
@@ -145605,6 +146090,8 @@
                         "desk.accepted",
                         "desk.your_turn",
                         "approval.ask",
+                        "approval.badge",
+                        "approval.remote",
                         "approval.pin",
                         "approval.your_call",
                         "approval.who_decides",
@@ -145647,7 +146134,9 @@
                         "badges",
                         "counter",
                         "pickup",
-                        "house_rules"
+                        "house_rules",
+                        "livecode",
+                        "marquee"
                       ]
                     },
                     {
@@ -145677,6 +146166,7 @@
                           "scanner.m_wrong_door",
                           "scanner.m_groups",
                           "scanner.m_screenshots",
+                          "scanner.m_livecode",
                           "scanner.m_printed",
                           "scanner.m_capacity",
                           "scanner.m_visitors",
@@ -145684,6 +146174,7 @@
                           "scanner.m_badges",
                           "scanner.m_counter",
                           "scanner.m_pickup",
+                          "scanner.m_marquee",
                           "scanner.not_found",
                           "scanner.wont_scan",
                           "scanner.manager",
@@ -145698,6 +146189,8 @@
                           "desk.accepted",
                           "desk.your_turn",
                           "approval.ask",
+                          "approval.badge",
+                          "approval.remote",
                           "approval.pin",
                           "approval.your_call",
                           "approval.who_decides",
@@ -147653,14 +148146,9 @@
             "maxLength": 20000
           },
           "requiresReaccept": {
-            "type": "boolean",
-            "default": false
+            "type": "boolean"
           }
         },
-        "required": [
-          "title",
-          "body"
-        ],
         "additionalProperties": false
       },
       "ScanAgreementsUpdateVersionResponse": {
@@ -148127,6 +148615,10 @@
                     },
                     "nfcReader": {
                       "$ref": "#/components/schemas/NfcReaderSettings"
+                    },
+                    "sound": {
+                      "type": "boolean",
+                      "default": false
                     },
                     "walkIn": {
                       "type": [
@@ -158128,6 +158620,9 @@
               "metaKey": {
                 "type": "string",
                 "pattern": "^[0-9a-fA-F]{32}$"
+              },
+              "pageKeying": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -159612,6 +160107,11 @@
             "additionalProperties": false
           },
           "enrollmentId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "jobId": {
             "type": "string",
             "minLength": 1,
             "maxLength": 64
@@ -162523,6 +163023,13 @@
                                     "null"
                                   ]
                                 },
+                                "tier": {
+                                  "type": "string",
+                                  "enum": [
+                                    "basic",
+                                    "secure"
+                                  ]
+                                },
                                 "hint": {
                                   "type": "string",
                                   "pattern": "^[0-9A-F]{4}$"
@@ -162549,6 +163056,7 @@
                               "required": [
                                 "id",
                                 "label",
+                                "tier",
                                 "hint",
                                 "scope",
                                 "boundAt",
@@ -163707,6 +164215,13 @@
                               "null"
                             ]
                           },
+                          "tier": {
+                            "type": "string",
+                            "enum": [
+                              "basic",
+                              "secure"
+                            ]
+                          },
                           "hint": {
                             "type": "string",
                             "pattern": "^[0-9A-F]{4}$"
@@ -163733,6 +164248,7 @@
                         "required": [
                           "id",
                           "label",
+                          "tier",
                           "hint",
                           "scope",
                           "boundAt",
@@ -166611,7 +167127,7 @@
     },
     "/api/v1/me/passes/{id}/code": {
       "get": {
-        "summary": "The live code of one of my passes",
+        "summary": "The LiveCode of one of my passes",
         "tags": [
           "me"
         ],
@@ -167303,10 +167819,17 @@
                         "additionalProperties": false
                       },
                       "maxItems": 500
+                    },
+                    "startedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
-                    "items"
+                    "items",
+                    "startedAt"
                   ],
                   "additionalProperties": false
                 },
@@ -167319,7 +167842,8 @@
                       "lessonId": "first-pass",
                       "piece": "pass:alex"
                     }
-                  ]
+                  ],
+                  "startedAt": 1794362400000
                 }
               }
             }
@@ -170259,6 +170783,8 @@
           "API_KEY_SCOPE_CONNECTION_BOUND",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
           "API_KEY_SCOPE_EXCEEDS_SANDBOX",
+          "API_KEY_SCOPE_LIVE_ONLY",
+          "API_KEY_SCOPE_SERVICE_ONLY",
           "API_KEY_TERMINALS_REQUIRED",
           "API_KEY_TERMINALS_UNUSED",
           "CONSOLE_ACCESS_REQUIRED",
@@ -173720,6 +174246,8 @@
           "API_KEY_SCOPE_CONNECTION_BOUND",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
           "API_KEY_SCOPE_EXCEEDS_SANDBOX",
+          "API_KEY_SCOPE_LIVE_ONLY",
+          "API_KEY_SCOPE_SERVICE_ONLY",
           "API_KEY_TERMINALS_REQUIRED",
           "API_KEY_TERMINALS_UNUSED",
           "CONSOLE_ACCESS_REQUIRED",
@@ -174518,6 +175046,8 @@
           "API_KEY_SCOPE_CONNECTION_BOUND",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
           "API_KEY_SCOPE_EXCEEDS_SANDBOX",
+          "API_KEY_SCOPE_LIVE_ONLY",
+          "API_KEY_SCOPE_SERVICE_ONLY",
           "API_KEY_TERMINALS_REQUIRED",
           "API_KEY_TERMINALS_UNUSED",
           "CLI_ACCOUNT_MISMATCH",
@@ -175408,6 +175938,12 @@
     },
     "/api/v1/workbench/contexts": {
       "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
         "summary": "Your sandbox and the organizations where you may use Test, with the tools each shows",
         "operationId": "workbench.getContexts",
         "tags": [
@@ -175557,11 +176093,6 @@
           "reason": "Workbench context switcher: a signed-in person in a browser, not an integration."
         },
         "description": "Your sandbox and the organizations where you may use Test, with the tools your roles read in each.",
-        "security": [
-          {
-            "session": []
-          }
-        ],
         "x-sign-in": "idp",
         "x-codes": [
           "FORBIDDEN",
@@ -180764,6 +181295,10 @@
                       "value": "#ffc400",
                       "source": "passbook"
                     },
+                    "passCodeDigitColor": {
+                      "value": "#112a4a",
+                      "source": "passbook"
+                    },
                     "mark": {
                       "chosen": "full",
                       "effective": "full",
@@ -181282,6 +181817,10 @@
                       },
                       "accent": {
                         "value": "#ffc400",
+                        "source": "passbook"
+                      },
+                      "passCodeDigitColor": {
+                        "value": "#112a4a",
                         "source": "passbook"
                       },
                       "mark": {
@@ -181878,6 +182417,7 @@
                       "name": "Northwind Cafe",
                       "branding": {
                         "accent": "#ffc400",
+                        "passCodeDigitColor": "#112a4a",
                         "supportEmail": "help@example.com",
                         "supportUrl": "https://northwind.example.com/help",
                         "passColors": {
@@ -182026,6 +182566,7 @@
                   "name": "Northwind Kids",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -182185,6 +182726,7 @@
                   "name": "Northwind Kids",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -182335,6 +182877,7 @@
                   "name": "Northwind Kids",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -182473,6 +183016,7 @@
                   "name": "Northwind Kids",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -182635,6 +183179,7 @@
                   "name": "Northwind Kids",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -182785,6 +183330,7 @@
                   "name": "Northwind Kids",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -183293,6 +183839,12 @@
     },
     "/api/v1/orgs/memberships/me": {
       "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
         "summary": "List my active organization memberships",
         "tags": [
           "organization-memberships"
@@ -183474,11 +184026,6 @@
           "sdk": false,
           "reason": "Acts on the signed-in person's own account; needs a person's session."
         },
-        "security": [
-          {
-            "session": []
-          }
-        ],
         "x-sign-in": "idp",
         "x-codes": [
           "FORBIDDEN",
@@ -184397,12 +184944,11 @@
               "example": {
                 "slug": "northwind-climbing",
                 "name": "Northwind Climbing",
-                "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
                 "branding": {
                   "accent": "#ffc400",
+                  "passCodeDigitColor": "#112a4a",
                   "supportEmail": "help@example.com"
-                },
-                "preset": "standard"
+                }
               }
             }
           }
@@ -184425,6 +184971,7 @@
                   "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -184712,6 +185259,7 @@
                   "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -185037,6 +185585,7 @@
                   "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -185178,6 +185727,7 @@
                   "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -185300,6 +185850,7 @@
                   "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -185603,6 +186154,7 @@
                   "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
                   "name": "Northwind Kids",
                   "accent": "#ffc400",
+                  "passCodeDigitColor": "#112a4a",
                   "webLogo": {
                     "url": "/brand/0193a1b2-7c00-7000-8000-0000000000a1/9f2c4e1a7b3d.png",
                     "w": 480,
@@ -185636,7 +186188,7 @@
           "resource": "brand",
           "method": "retrieve"
         },
-        "description": "The organization's brand kit: accent color, mark level and web logo.",
+        "description": "The organization's brand kit: accent color, pass code digit color, mark level and web logo.",
         "security": [
           {
             "apiKey": [
@@ -185666,7 +186218,7 @@
         ]
       },
       "patch": {
-        "summary": "Set the accent color and mark level",
+        "summary": "Set the accent color, pass code digit color and mark level",
         "tags": [
           "brand"
         ],
@@ -185692,6 +186244,7 @@
               },
               "example": {
                 "accent": "#ffc400",
+                "passCodeDigitColor": "#112a4a",
                 "mark": "full",
                 "configRevision": 3
               }
@@ -185716,6 +186269,7 @@
                   "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -185765,7 +186319,7 @@
           "resource": "brand",
           "method": "update"
         },
-        "description": "Sets the accent color and the mark level. Send only the fields to change.",
+        "description": "Sets the accent color, the pass code digit color and the mark level. Send only the fields to change.",
         "security": [
           {
             "apiKey": [
@@ -185849,6 +186403,7 @@
                   "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -185977,6 +186532,7 @@
                   "defaultIdentityId": "0193a1b2-7c00-7000-8000-0000000000d1",
                   "branding": {
                     "accent": "#ffc400",
+                    "passCodeDigitColor": "#112a4a",
                     "supportEmail": "help@example.com",
                     "supportUrl": "https://northwind.example.com/help",
                     "passColors": {
@@ -198289,7 +198845,7 @@
                 "$ref": "#/components/schemas/PlatformGroupsEnsureParams"
               },
               "example": {
-                "role": "support"
+                "role": "developer"
               }
             }
           }
@@ -198303,7 +198859,7 @@
                   "$ref": "#/components/schemas/PlatformGroupsEnsureResponse"
                 },
                 "example": {
-                  "key": "support",
+                  "key": "developer",
                   "dryRun": false
                 }
               }
@@ -199255,7 +199811,6 @@
           "PROVISION_SLUG_TAKEN",
           "PROVISION_STAFF_FULL",
           "PROVISION_STAFF_UNAVAILABLE",
-          "PROVISION_SUPPORT_ALONE",
           "RATE_LIMITED",
           "ROLE_SET_INVALID",
           "STEP_UP_REQUIRED",
@@ -211690,6 +212245,7 @@
           "TEMPLATE_EXISTS",
           "TEMPLATE_IN_USE",
           "TEMPLATE_IS_BLUEPRINT",
+          "TEMPLATE_LIVE",
           "TEMPLATE_MODE_MISMATCH",
           "TEMPLATE_NOT_BLUEPRINT",
           "TEMPLATE_NOT_FOUND",
@@ -211891,6 +212447,7 @@
           "TEMPLATE_EXISTS",
           "TEMPLATE_IN_USE",
           "TEMPLATE_IS_BLUEPRINT",
+          "TEMPLATE_LIVE",
           "TEMPLATE_MODE_MISMATCH",
           "TEMPLATE_NOT_BLUEPRINT",
           "TEMPLATE_NOT_FOUND",
@@ -212248,11 +212805,6 @@
           },
           {
             "apiKey": [
-              "nfc:read"
-            ]
-          },
-          {
-            "apiKey": [
               "wallet:read"
             ]
           },
@@ -212279,11 +212831,6 @@
           {
             "apiKey": [
               "billing:read"
-            ]
-          },
-          {
-            "apiKey": [
-              "data-requests:read"
             ]
           },
           {
@@ -212458,11 +213005,6 @@
           },
           {
             "apiKey": [
-              "nfc:read"
-            ]
-          },
-          {
-            "apiKey": [
               "wallet:read"
             ]
           },
@@ -212489,11 +213031,6 @@
           {
             "apiKey": [
               "billing:read"
-            ]
-          },
-          {
-            "apiKey": [
-              "data-requests:read"
             ]
           },
           {
@@ -229784,6 +230321,10 @@
         },
         "description": "Moves the due date out by up to 60 days, once, with a message to the person.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
@@ -229799,6 +230340,7 @@
           "ORG_REQUIRED",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -229898,6 +230440,10 @@
         },
         "description": "Withdraws an open request.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
@@ -229912,6 +230458,7 @@
           "ORG_REQUIRED",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -244125,7 +244672,7 @@
         ],
         "x-human-only": "apply",
         "x-platform-scope": "platform:users",
-        "summary": "Grant or revoke a platform role (developer or support). The sync adds or removes the Polaris ID group within a minute.",
+        "summary": "Grant or revoke a platform role (developer or personal; support can only be revoked). The sync adds or removes the Polaris ID group within a minute.",
         "operationId": "polaris-access.postUsersByIdRoles",
         "tags": [
           "polaris-access"
@@ -246182,6 +246729,7 @@
           "API_KEY_REQUIRED",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
           "API_KEY_SCOPE_EXCEEDS_SANDBOX",
+          "API_KEY_SCOPE_SERVICE_ONLY",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
@@ -246345,6 +246893,7 @@
           "API_KEY_NOT_ROTATABLE",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
           "API_KEY_SCOPE_EXCEEDS_SANDBOX",
+          "API_KEY_SCOPE_SERVICE_ONLY",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDEMPOTENCY_IN_PROGRESS",
@@ -247029,6 +247578,8 @@
           "API_KEY_SCOPE_CONNECTION_BOUND",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
           "API_KEY_SCOPE_EXCEEDS_SANDBOX",
+          "API_KEY_SCOPE_LIVE_ONLY",
+          "API_KEY_SCOPE_SERVICE_ONLY",
           "API_KEY_TERMINALS_REQUIRED",
           "API_KEY_TERMINALS_UNUSED",
           "CONSOLE_ACCESS_REQUIRED",
@@ -249747,6 +250298,12 @@
     },
     "/api/v1/metrics/overview": {
       "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
         "summary": "Organization overview metrics",
         "tags": [
           "metrics"
@@ -250268,11 +250825,6 @@
           "resource": "metrics",
           "method": "retrieveOverview"
         },
-        "security": [
-          {
-            "session": []
-          }
-        ],
         "x-sign-in": "idp",
         "x-codes": [
           "FORBIDDEN",
@@ -250287,6 +250839,12 @@
     },
     "/api/v1/metrics/activity": {
       "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
         "summary": "Organization activity by template",
         "tags": [
           "metrics"
@@ -250444,11 +251002,6 @@
           "resource": "metrics",
           "method": "retrieveActivity"
         },
-        "security": [
-          {
-            "session": []
-          }
-        ],
         "x-sign-in": "idp",
         "x-codes": [
           "ACTOR_CHANGED",
@@ -250824,6 +251377,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -251071,6 +251625,7 @@
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
+          "ORG_NOT_FOUND",
           "PAIRING_INVALID",
           "RATE_LIMITED",
           "SCANNER_REPAIR",
@@ -251376,6 +251931,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -251623,6 +252179,7 @@
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
+          "ORG_NOT_FOUND",
           "RATE_LIMITED",
           "SCANNER_REPAIR",
           "SCANNER_UNAUTHENTICATED",
@@ -252017,6 +252574,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -252549,6 +253107,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -253242,6 +253801,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -253900,6 +254460,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -254152,6 +254713,7 @@
           "KIOSK_PIN_LOCKED",
           "KIOSK_PIN_RESET",
           "KIOSK_STAFF_SIGN_IN_OFF",
+          "ORG_NOT_FOUND",
           "PIN_INVALID",
           "PRACTICE_REQUIRED",
           "RATE_LIMITED",
@@ -254394,6 +254956,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -254642,6 +255205,7 @@
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
           "INVALID_API_KEY",
+          "ORG_NOT_FOUND",
           "PRACTICE_REQUIRED",
           "RATE_LIMITED",
           "SCANNER_REPAIR",
@@ -254897,6 +255461,7 @@
                             "key": "tier",
                             "source": "device"
                           },
+                          "marqueePreset": "validator",
                           "draftFailures": 1,
                           "surfaces": [
                             "phone"
@@ -255146,6 +255711,7 @@
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
           "INVALID_API_KEY",
+          "ORG_NOT_FOUND",
           "PRACTICE_REQUIRED",
           "RATE_LIMITED",
           "SCANNER_REPAIR",
@@ -255413,6 +255979,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -255661,6 +256228,7 @@
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
           "INVALID_API_KEY",
+          "ORG_NOT_FOUND",
           "PIN_INVALID",
           "PRACTICE_REQUIRED",
           "RATE_LIMITED",
@@ -258801,6 +259369,7 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_DRAFT_INVALID",
           "SCAN_DRAFT_STALE",
+          "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
           "SCAN_TOO_MANY_MISSES",
@@ -260327,6 +260896,7 @@
           "INVALID_API_KEY",
           "INVALID_CURSOR",
           "KIOSK_APPROVAL_CAPPED",
+          "KIOSK_DIRECTION_NEEDS_TRACKING",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -260342,8 +260912,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -260808,6 +261380,7 @@
           "INVALID_API_KEY",
           "INVALID_CURSOR",
           "KIOSK_APPROVAL_CAPPED",
+          "KIOSK_DIRECTION_NEEDS_TRACKING",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -260823,8 +261396,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -261210,6 +261785,7 @@
           "INVALID_API_KEY",
           "INVALID_CURSOR",
           "KIOSK_APPROVAL_CAPPED",
+          "KIOSK_DIRECTION_NEEDS_TRACKING",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -261225,8 +261801,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -261620,6 +262198,11 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 64
+                  },
+                  "jobId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
                   }
                 },
                 "required": [
@@ -261642,7 +262225,8 @@
                   "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
                   "scope": "pass"
                 },
-                "enrollmentId": "0193a1b2-7c00-7000-8000-d2eb0dbc7382"
+                "enrollmentId": "0193a1b2-7c00-7000-8000-d2eb0dbc7382",
+                "jobId": "0193a1b2-7c00-7000-8000-000000000063"
               }
             }
           }
@@ -262052,6 +262636,7 @@
           "INVALID_API_KEY",
           "INVALID_CURSOR",
           "KIOSK_APPROVAL_CAPPED",
+          "KIOSK_DIRECTION_NEEDS_TRACKING",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -262067,8 +262652,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -262461,6 +263048,7 @@
           "INVALID_API_KEY",
           "INVALID_CURSOR",
           "KIOSK_APPROVAL_CAPPED",
+          "KIOSK_DIRECTION_NEEDS_TRACKING",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -262476,8 +263064,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -263798,6 +264388,150 @@
           "TAG_USE_MISMATCH",
           "TAG_WRITE_BUSY",
           "TAG_WRITE_EXPIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/scan/tag-jobs/{id}/keyings": {
+      "post": {
+        "summary": "Start keying a blank tag for the tag job",
+        "tags": [
+          "scan"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "idem": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 100
+                  },
+                  "uid": {
+                    "type": "string",
+                    "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{16}|[0-9a-fA-F]{20})$"
+                  },
+                  "version": {
+                    "type": "string",
+                    "minLength": 56,
+                    "maxLength": 56,
+                    "pattern": "^(?:[0-9a-fA-F]{2})+$"
+                  },
+                  "sig": {
+                    "type": "string",
+                    "minLength": 112,
+                    "maxLength": 112,
+                    "pattern": "^(?:[0-9a-fA-F]{2})+$"
+                  },
+                  "transport": {
+                    "type": "string",
+                    "enum": [
+                      "builtin",
+                      "usb"
+                    ]
+                  }
+                },
+                "required": [
+                  "idem",
+                  "uid",
+                  "version",
+                  "sig",
+                  "transport"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "idem": "keying-0001",
+                "uid": "04A3B2C1D5E680",
+                "version": "04040404040404040404040404040404040404040404040404040404",
+                "sig": "abababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+                "transport": "builtin"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "holdId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "expiresAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "holdId",
+                    "expiresAt"
+                  ]
+                },
+                "example": {
+                  "holdId": "0193a1b2-7c00-7000-8000-2174f056ff9f",
+                  "expiresAt": 1798790399999
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanTagJobsByIdKeyings",
+        "x-sdk": {
+          "resource": "terminal.tagJobs",
+          "method": "startKeying",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "INVALID_API_KEY",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "SCANNER_NOT_FOUND",
+          "SCANNER_UNAUTHENTICATED",
+          "TAG_JOB_ENDED",
+          "TAG_JOB_MISMATCH",
+          "TAG_JOB_NOT_FOUND",
+          "TAG_JOB_TAG_RETRIES",
+          "TAG_KEY_CAP_REACHED",
+          "TAG_PROGRAM_FAILED",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -267122,6 +267856,60 @@
                                 "method"
                               ],
                               "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "sealed": {
+                                  "type": "object",
+                                  "properties": {
+                                    "kid": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64,
+                                      "description": "Id of the seal key the code was sealed to."
+                                    },
+                                    "epk": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 128,
+                                      "description": "The door's ephemeral P-256 public key, raw uncompressed (65 bytes)."
+                                    },
+                                    "iv": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 32,
+                                      "description": "AES-GCM iv (12 bytes)."
+                                    },
+                                    "ct": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 5600,
+                                      "description": "AES-GCM ciphertext of the code, with its tag."
+                                    }
+                                  },
+                                  "required": [
+                                    "kid",
+                                    "epk",
+                                    "iv",
+                                    "ct"
+                                  ]
+                                },
+                                "method": {
+                                  "type": "string",
+                                  "enum": [
+                                    "camera",
+                                    "wedge",
+                                    "nfc",
+                                    "manual"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "sealed",
+                                "method"
+                              ],
+                              "additionalProperties": false
                             }
                           ]
                         },
@@ -267262,7 +268050,8 @@
                                   "NOTE_HOLDER_CHANGED",
                                   "PASS_NOT_FOUND",
                                   "NOTE_CAP",
-                                  "NOTE_DEVICE_CAP"
+                                  "NOTE_DEVICE_CAP",
+                                  "NOTE_SEAL"
                                 ]
                               }
                             },
@@ -267343,6 +268132,7 @@
           "sdk": false,
           "reason": "Scanner device protocol; needs a paired scanner session."
         },
+        "description": "Sends up to 50 notes queued offline, oldest first. The call answers 200 with one result per item, in order: `saved`, `dropped` or `limited`. A dropped item carries `code`: `NOTE_TARGET` (the code names no pass here, or is a static code on a rolling pass), `NOTE_HOLDER_CHANGED` (the pass changed holder after `clientTs`), `PASS_NOT_FOUND`, `NOTE_CAP` or `NOTE_DEVICE_CAP`. These are per-item results, not HTTP errors. On `limited`, resend only those items after `retryAfterMs`.",
         "security": [
           {
             "scanner": []
@@ -268391,6 +269181,7 @@
           "SCANNER_REPAIR",
           "SCANNER_UNAUTHENTICATED",
           "SCAN_CONFIG_CHANGED",
+          "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
           "SCAN_TOO_MANY_MISSES",
@@ -272900,6 +273691,7 @@
           "SCANNER_REPAIR",
           "SCANNER_UNAUTHENTICATED",
           "SCAN_CONFIG_CHANGED",
+          "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
           "SCAN_TOO_MANY_MISSES",
@@ -273866,6 +274658,9 @@
                     "nfcReader": {
                       "$ref": "#/components/schemas/NfcReaderSettings"
                     },
+                    "sound": {
+                      "type": "boolean"
+                    },
                     "readerEpoch": {
                       "type": "integer",
                       "minimum": 0
@@ -273956,6 +274751,7 @@
                     "hostPicker",
                     "helpConnected",
                     "nfcReader",
+                    "sound",
                     "readerEpoch"
                   ],
                   "additionalProperties": false
@@ -274069,6 +274865,7 @@
                     "model": "any",
                     "connection": "auto"
                   },
+                  "sound": false,
                   "readerEpoch": 8
                 }
               }
@@ -277255,6 +278052,7 @@
           "SCANNER_REPAIR",
           "SCANNER_UNAUTHENTICATED",
           "SCAN_CONFIG_CHANGED",
+          "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
           "SCAN_TOO_MANY_MISSES",
@@ -277601,6 +278399,7 @@
           "SCANNER_REPAIR",
           "SCANNER_UNAUTHENTICATED",
           "SCAN_CONFIG_CHANGED",
+          "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
           "SCAN_TOO_MANY_MISSES",
@@ -279198,7 +279997,9 @@
                       "badges",
                       "counter",
                       "pickup",
-                      "house_rules"
+                      "house_rules",
+                      "livecode",
+                      "marquee"
                     ]
                   }
                 },
@@ -279734,6 +280535,7 @@
           "INVALID_API_KEY",
           "INVALID_CURSOR",
           "KIOSK_APPROVAL_CAPPED",
+          "KIOSK_DIRECTION_NEEDS_TRACKING",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -279749,8 +280551,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -280095,6 +280899,7 @@
           "INVALID_API_KEY",
           "INVALID_CURSOR",
           "KIOSK_APPROVAL_CAPPED",
+          "KIOSK_DIRECTION_NEEDS_TRACKING",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -280110,8 +280915,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -280506,6 +281313,7 @@
                                   "scanner.m_wrong_door",
                                   "scanner.m_groups",
                                   "scanner.m_screenshots",
+                                  "scanner.m_livecode",
                                   "scanner.m_printed",
                                   "scanner.m_capacity",
                                   "scanner.m_visitors",
@@ -280513,6 +281321,7 @@
                                   "scanner.m_badges",
                                   "scanner.m_counter",
                                   "scanner.m_pickup",
+                                  "scanner.m_marquee",
                                   "scanner.not_found",
                                   "scanner.wont_scan",
                                   "scanner.manager",
@@ -280527,6 +281336,8 @@
                                   "desk.accepted",
                                   "desk.your_turn",
                                   "approval.ask",
+                                  "approval.badge",
+                                  "approval.remote",
                                   "approval.pin",
                                   "approval.your_call",
                                   "approval.who_decides",
@@ -280569,7 +281380,9 @@
                                   "badges",
                                   "counter",
                                   "pickup",
-                                  "house_rules"
+                                  "house_rules",
+                                  "livecode",
+                                  "marquee"
                                 ]
                               },
                               {
@@ -280599,6 +281412,7 @@
                                     "scanner.m_wrong_door",
                                     "scanner.m_groups",
                                     "scanner.m_screenshots",
+                                    "scanner.m_livecode",
                                     "scanner.m_printed",
                                     "scanner.m_capacity",
                                     "scanner.m_visitors",
@@ -280606,6 +281420,7 @@
                                     "scanner.m_badges",
                                     "scanner.m_counter",
                                     "scanner.m_pickup",
+                                    "scanner.m_marquee",
                                     "scanner.not_found",
                                     "scanner.wont_scan",
                                     "scanner.manager",
@@ -280620,6 +281435,8 @@
                                     "desk.accepted",
                                     "desk.your_turn",
                                     "approval.ask",
+                                    "approval.badge",
+                                    "approval.remote",
                                     "approval.pin",
                                     "approval.your_call",
                                     "approval.who_decides",
@@ -280775,6 +281592,7 @@
                           "scanner.m_wrong_door",
                           "scanner.m_groups",
                           "scanner.m_screenshots",
+                          "scanner.m_livecode",
                           "scanner.m_printed",
                           "scanner.m_capacity",
                           "scanner.m_visitors",
@@ -280782,6 +281600,7 @@
                           "scanner.m_badges",
                           "scanner.m_counter",
                           "scanner.m_pickup",
+                          "scanner.m_marquee",
                           "scanner.not_found",
                           "scanner.wont_scan",
                           "scanner.manager",
@@ -280796,6 +281615,8 @@
                           "desk.accepted",
                           "desk.your_turn",
                           "approval.ask",
+                          "approval.badge",
+                          "approval.remote",
                           "approval.pin",
                           "approval.your_call",
                           "approval.who_decides",
@@ -280847,6 +281668,7 @@
                           "scanner.m_wrong_door",
                           "scanner.m_groups",
                           "scanner.m_screenshots",
+                          "scanner.m_livecode",
                           "scanner.m_printed",
                           "scanner.m_capacity",
                           "scanner.m_visitors",
@@ -280854,6 +281676,7 @@
                           "scanner.m_badges",
                           "scanner.m_counter",
                           "scanner.m_pickup",
+                          "scanner.m_marquee",
                           "scanner.not_found",
                           "scanner.wont_scan",
                           "scanner.manager",
@@ -280868,6 +281691,8 @@
                           "desk.accepted",
                           "desk.your_turn",
                           "approval.ask",
+                          "approval.badge",
+                          "approval.remote",
                           "approval.pin",
                           "approval.your_call",
                           "approval.who_decides",
@@ -280931,7 +281756,9 @@
                           "badges",
                           "counter",
                           "pickup",
-                          "house_rules"
+                          "house_rules",
+                          "livecode",
+                          "marquee"
                         ]
                       }
                     },
@@ -280976,7 +281803,9 @@
                           "badges",
                           "counter",
                           "pickup",
-                          "house_rules"
+                          "house_rules",
+                          "livecode",
+                          "marquee"
                         ]
                       }
                     },
@@ -281112,6 +281941,7 @@
                             "scanner.m_wrong_door",
                             "scanner.m_groups",
                             "scanner.m_screenshots",
+                            "scanner.m_livecode",
                             "scanner.m_printed",
                             "scanner.m_capacity",
                             "scanner.m_visitors",
@@ -281119,6 +281949,7 @@
                             "scanner.m_badges",
                             "scanner.m_counter",
                             "scanner.m_pickup",
+                            "scanner.m_marquee",
                             "scanner.not_found",
                             "scanner.wont_scan",
                             "scanner.manager",
@@ -281133,6 +281964,8 @@
                             "desk.accepted",
                             "desk.your_turn",
                             "approval.ask",
+                            "approval.badge",
+                            "approval.remote",
                             "approval.pin",
                             "approval.your_call",
                             "approval.who_decides",
@@ -281175,7 +282008,9 @@
                             "badges",
                             "counter",
                             "pickup",
-                            "house_rules"
+                            "house_rules",
+                            "livecode",
+                            "marquee"
                           ]
                         },
                         {
@@ -281205,6 +282040,7 @@
                               "scanner.m_wrong_door",
                               "scanner.m_groups",
                               "scanner.m_screenshots",
+                              "scanner.m_livecode",
                               "scanner.m_printed",
                               "scanner.m_capacity",
                               "scanner.m_visitors",
@@ -281212,6 +282048,7 @@
                               "scanner.m_badges",
                               "scanner.m_counter",
                               "scanner.m_pickup",
+                              "scanner.m_marquee",
                               "scanner.not_found",
                               "scanner.wont_scan",
                               "scanner.manager",
@@ -281226,6 +282063,8 @@
                               "desk.accepted",
                               "desk.your_turn",
                               "approval.ask",
+                              "approval.badge",
+                              "approval.remote",
                               "approval.pin",
                               "approval.your_call",
                               "approval.who_decides",
@@ -282401,6 +283240,19 @@
                         ],
                         "additionalProperties": false
                       },
+                      "marqueePreset": {
+                        "type": "string",
+                        "enum": [
+                          "validator",
+                          "split",
+                          "greeting",
+                          "receipt",
+                          "frame",
+                          "line",
+                          "strip",
+                          "desk"
+                        ]
+                      },
                       "draftFailures": {
                         "type": "integer",
                         "minimum": 1,
@@ -282824,6 +283676,7 @@
                         "key": "tier",
                         "source": "device"
                       },
+                      "marqueePreset": "validator",
                       "draftFailures": 1,
                       "surfaces": [
                         "phone"
@@ -283635,6 +284488,20 @@
         "summary": "Scan and act",
         "tags": [
           "scan"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9,
+              "description": "The customer view level the device screen draws; absent is 1."
+            },
+            "required": false,
+            "description": "The customer view level the device screen draws; absent is 1.",
+            "name": "level",
+            "in": "query"
+          }
         ],
         "requestBody": {
           "required": true,
@@ -286369,6 +287236,7 @@
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "KIOSK_DIRECTION_NEEDS_TRACKING",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
@@ -288818,6 +289686,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -289062,6 +289931,7 @@
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
           "IDP_SIGN_IN_REQUIRED",
+          "ORG_NOT_FOUND",
           "PAIRING_INVALID",
           "RATE_LIMITED",
           "SCANNER_REPAIR",
@@ -289534,6 +290404,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -289863,6 +290734,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -290179,6 +291051,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -290522,6 +291395,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -290793,6 +291667,7 @@
                       "key": "tier",
                       "source": "device"
                     },
+                    "marqueePreset": "validator",
                     "draftFailures": 1,
                     "surfaces": [
                       "phone"
@@ -291092,6 +291967,7 @@
                       "key": "tier",
                       "source": "device"
                     },
+                    "marqueePreset": "validator",
                     "draftFailures": 1,
                     "surfaces": [
                       "phone"
@@ -291532,6 +292408,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -291838,6 +292715,7 @@
                           "key": "tier",
                           "source": "device"
                         },
+                        "marqueePreset": "validator",
                         "draftFailures": 1,
                         "surfaces": [
                           "phone"
@@ -292332,6 +293210,7 @@
                       "key": "tier",
                       "source": "device"
                     },
+                    "marqueePreset": "validator",
                     "draftFailures": 1,
                     "surfaces": [
                       "phone"
@@ -292640,6 +293519,7 @@
           "INVALID_API_KEY",
           "INVALID_CURSOR",
           "KIOSK_APPROVAL_CAPPED",
+          "KIOSK_DIRECTION_NEEDS_TRACKING",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -292655,8 +293535,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -292983,6 +293865,7 @@
           "INVALID_API_KEY",
           "INVALID_CURSOR",
           "KIOSK_APPROVAL_CAPPED",
+          "KIOSK_DIRECTION_NEEDS_TRACKING",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -292998,8 +293881,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -293326,6 +294211,7 @@
           "INVALID_API_KEY",
           "INVALID_CURSOR",
           "KIOSK_APPROVAL_CAPPED",
+          "KIOSK_DIRECTION_NEEDS_TRACKING",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -293341,8 +294227,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -294277,6 +295165,7 @@
           "INVALID_API_KEY",
           "INVALID_CURSOR",
           "KIOSK_APPROVAL_CAPPED",
+          "KIOSK_DIRECTION_NEEDS_TRACKING",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -294292,8 +295181,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -294651,6 +295542,7 @@
           "INVALID_API_KEY",
           "INVALID_CURSOR",
           "KIOSK_APPROVAL_CAPPED",
+          "KIOSK_DIRECTION_NEEDS_TRACKING",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -294666,8 +295558,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -295025,6 +295919,7 @@
           "INVALID_API_KEY",
           "INVALID_CURSOR",
           "KIOSK_APPROVAL_CAPPED",
+          "KIOSK_DIRECTION_NEEDS_TRACKING",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -295040,8 +295935,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -296571,7 +297468,9 @@
                       "badges",
                       "counter",
                       "pickup",
-                      "house_rules"
+                      "house_rules",
+                      "livecode",
+                      "marquee"
                     ]
                   }
                 }
@@ -297005,6 +297904,16 @@
             },
             "required": false,
             "name": "after",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9
+            },
+            "required": false,
+            "name": "level",
             "in": "query"
           },
           {
@@ -300191,6 +301100,7 @@
           "INVALID_API_KEY",
           "INVALID_CURSOR",
           "KIOSK_APPROVAL_CAPPED",
+          "KIOSK_DIRECTION_NEEDS_TRACKING",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -300206,8 +301116,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -300515,6 +301427,7 @@
           "INVALID_API_KEY",
           "INVALID_CURSOR",
           "KIOSK_APPROVAL_CAPPED",
+          "KIOSK_DIRECTION_NEEDS_TRACKING",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -300530,8 +301443,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -303620,6 +304535,7 @@
           "INVALID_API_KEY",
           "INVALID_CURSOR",
           "KIOSK_APPROVAL_CAPPED",
+          "KIOSK_DIRECTION_NEEDS_TRACKING",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -303635,8 +304551,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -304012,6 +304930,7 @@
           "INVALID_API_KEY",
           "INVALID_CURSOR",
           "KIOSK_APPROVAL_CAPPED",
+          "KIOSK_DIRECTION_NEEDS_TRACKING",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -304027,8 +304946,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -304404,6 +305325,7 @@
           "INVALID_API_KEY",
           "INVALID_CURSOR",
           "KIOSK_APPROVAL_CAPPED",
+          "KIOSK_DIRECTION_NEEDS_TRACKING",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -304419,8 +305341,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -305661,6 +306585,7 @@
           "INVALID_API_KEY",
           "INVALID_CURSOR",
           "KIOSK_APPROVAL_CAPPED",
+          "KIOSK_DIRECTION_NEEDS_TRACKING",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -305676,8 +306601,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -305985,6 +306912,7 @@
           "INVALID_API_KEY",
           "INVALID_CURSOR",
           "KIOSK_APPROVAL_CAPPED",
+          "KIOSK_DIRECTION_NEEDS_TRACKING",
           "KIOSK_NETWORK",
           "KIOSK_NOT_ALLOWED",
           "KIOSK_PAUSED",
@@ -306000,8 +306928,10 @@
           "NOTE_DEVICE",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
+          "NOTE_HOLDER_CHANGED",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOTE_TARGET",
           "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
@@ -306608,6 +307538,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "AGREEMENT_ARCHIVED",
+          "AGREEMENT_IN_USE",
           "AGREEMENT_NOT_FOUND",
           "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
@@ -312732,6 +313663,7 @@
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "KEYSET_NOT_FOUND",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
@@ -312745,9 +313677,12 @@
           "TAGS_OFF",
           "TAG_ASSURANCE_LOW",
           "TAG_DEVICE_BUSY",
+          "TAG_DEVICE_CANNOT_KEY",
           "TAG_DEVICE_UNREACHABLE",
           "TAG_JOB_NOT_FOUND",
+          "TAG_KEYSET_REQUIRED",
           "TAG_KEY_LIMITED",
+          "TAG_KEY_LIVE_ONLY",
           "TAG_LOCK_FORBIDDEN",
           "TAG_NOT_FOUND",
           "TAG_NO_ACCOUNT",
@@ -315403,7 +316338,8 @@
                   "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
                   "scope": "pass"
                 },
-                "enrollmentId": "0193a1b2-7c00-7000-8000-3e21df22d87d"
+                "enrollmentId": "0193a1b2-7c00-7000-8000-3e21df22d87d",
+                "jobId": "0193a1b2-7c00-7000-8000-000000000063"
               }
             }
           }
@@ -316628,7 +317564,7 @@
     },
     "/p/{token}/code": {
       "get": {
-        "summary": "The live code of this pass",
+        "summary": "The LiveCode of this pass",
         "tags": [
           "public"
         ],
@@ -317577,7 +318513,7 @@
     },
     "/b/{token}/{passId}/code": {
       "get": {
-        "summary": "The live code of one pass of the bundle",
+        "summary": "The LiveCode of one pass of the bundle",
         "tags": [
           "public"
         ],

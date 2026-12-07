@@ -20,7 +20,7 @@ import {
 } from './service.ts';
 import { startQuadBackfill } from './start.ts';
 
-const MIGRATION_QUAD = '0570_quad_codes.sql';
+const MIGRATION_QUAD = '0592_quad_codes.sql';
 const TEXT = /^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$/;
 const json = { 'content-type': 'application/json' };
 
@@ -138,11 +138,7 @@ describe(`QuadCode storage (${MIGRATION_QUAD})`, () => {
       id: pass.id,
       orgId: pass.orgId,
       mode: pass.mode,
-      scanCode: await scanCodeOf(ctx, {
-        id: pass.id,
-        orgId: pass.orgId,
-        scanCodeDigest: stored?.scan_code ?? null,
-      }),
+      scanCodeDigest: stored?.scan_code ?? null,
     });
     expect(after).toBe(before);
     expect(before).toMatch(TEXT);
@@ -168,7 +164,7 @@ describe(`QuadCode storage (${MIGRATION_QUAD})`, () => {
         id: pass.id,
         orgId: pass.orgId,
         mode: pass.mode,
-        scanCode: null,
+        scanCodeDigest: null,
       }),
     ).toBeNull();
   });

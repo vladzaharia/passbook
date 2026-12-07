@@ -87,6 +87,13 @@ async function openingKey(priv: CryptoKey, kid: string, epk: Uint8Array) {
   );
 }
 
+/** What a seal is for. It is part of the AAD, so a seal made for one purpose never opens as the other. */
+export type SealPurpose = 'scan' | 'note';
+
+/** `scan` keeps the shipped AAD `<scannerId>|<idempotencyKey>`; a note target adds its own prefix. */
+const aadOf = (purpose: SealPurpose, scannerId: string, idempotencyKey: string) =>
+  purpose === 'scan' ? `${scannerId}|${idempotencyKey}` : `note|${scannerId}|${idempotencyKey}`;
+
 export type SealOpener = (idempotencyKey: string, sealed: Sealed) => Promise<string | null>;
 
 /**
@@ -96,9 +103,17 @@ export type SealOpener = (idempotencyKey: string, sealed: Sealed) => Promise<str
  * server's own (KEK ring, envelope, stored key) is logged as an error and thrown, so the batch fails and the
  * device keeps its queue instead of taking an honest read for unreadable.
  */
-export function sealOpener(ctx: ServiceContext, actor: ScanActor): SealOpener {
+export function sealOpener(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  purpose: SealPurpose,
+): SealOpener {
   const scanner = actor.scanner;
+  let warned = false;
   const unreadable = (why: string): null => {
+    // One line per opener (per request): a flood of bad seals does not flood the log.
+    if (warned) return null;
+    warned = true;
     ctx.log.warn('scan.offline_seal.unreadable', {
       orgId: actor.orgId,
       code: 'OFFLINE_SEAL_UNREADABLE',
@@ -150,7 +165,7 @@ export function sealOpener(ctx: ServiceContext, actor: ScanActor): SealOpener {
         {
           name: 'AES-GCM',
           iv: fromBase64(sealed.iv) as BufferSource,
-          additionalData: encoder.encode(`${scanner.id}|${idempotencyKey}`),
+          additionalData: encoder.encode(aadOf(purpose, scanner.id, idempotencyKey)),
         },
         key,
         fromBase64(sealed.ct) as BufferSource,
@@ -167,6 +182,7 @@ export function sealOpener(ctx: ServiceContext, actor: ScanActor): SealOpener {
 export const openSealed = (
   ctx: ServiceContext,
   actor: ScanActor,
+  purpose: SealPurpose,
   idempotencyKey: string,
   sealed: Sealed,
-): Promise<string | null> => sealOpener(ctx, actor)(idempotencyKey, sealed);
+): Promise<string | null> => sealOpener(ctx, actor, purpose)(idempotencyKey, sealed);

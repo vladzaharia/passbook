@@ -31,8 +31,8 @@ import {
   type Candidate,
   candidatesOf,
 } from './repo-lookup.ts';
-import { byQuadRefStmt } from './repo-lookup-quad.ts';
 import { byScanCodeStmt } from './repo-lookup-code.ts';
+import { byQuadRefStmt } from './repo-lookup-quad.ts';
 import { scanReadAuthority, scanReadFence } from './repo-read-authority.ts';
 import { type CandidateMatchInput, candidateCapacityStmt } from './repo-resolve-candidates.ts';
 import { rollingRowStmt } from './repo-rolling-marks.ts';

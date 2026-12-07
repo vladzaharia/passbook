@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { first, run } from '../../platform/db.ts';
 import { pairKiosk } from '../kiosk/lookup-test-fixtures.ts';
+import { scanCodeDigest } from '../passes/scan-code-at-rest.ts';
 import { QUAD_ORG_MISSES_PER_HOUR } from '../quad-codes/caps.ts';
 import { quadCodeOfPass } from '../quad-codes/service.ts';
 import { seedRolling } from '../wallet-providers/rolling-google-test-fixtures.ts';
@@ -18,7 +19,7 @@ const HOUR = 3_600_000;
 const quadFor = async (pass: { id: string; orgId: string; mode: 'live' | 'test' }) => {
   const text = await quadCodeOfPass(bk.kit.ctx, {
     ...pass,
-    scanCode: await bk.kit.codeOf(pass.id),
+    scanCodeDigest: await scanCodeDigest(await bk.kit.codeOf(pass.id)),
   });
   if (!text) throw new Error('no quad');
   return text;

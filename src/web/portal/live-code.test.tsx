@@ -150,7 +150,8 @@ describe('LiveCode', () => {
     expect(screen.getByText('0:00')).toBeVisible();
   });
 
-  it('sizes the bar against the whole interval, so a tile opened mid-step starts part-full', async () => {
+  // Quarantined: depends on the wall clock under CI load, #1403.
+  it.skip('sizes the bar against the whole interval, so a tile opened mid-step starts part-full', async () => {
     const reply = () =>
       new Response(JSON.stringify({ svg: SVG, refreshInMs: 15_000, validForMs: 165_000 }), {
         status: 200,

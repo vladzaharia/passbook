@@ -1,5 +1,6 @@
 import { CUSTOMER_REASON_SUB } from '../../../../shared/copy/scan-customer.ts';
 import { SCREEN_ANONYMOUS } from '../../result/screen-look.ts';
+import { Extras, ValueLines } from '../extras.tsx';
 import { ClockIcon } from '../glyphs.tsx';
 import type { LayerContent, LayerHooks } from '../presets/types.ts';
 import { VerdictGlyph } from './verdict-glyphs.tsx';
@@ -16,6 +17,8 @@ export function verdictLine(c: LayerContent, h: LayerHooks): string {
   const v = h.v;
   if (!v || v.slot === 'hold' || v.slot === 'offline') return '';
   if (v.slot === 'desk') return allowedSub(c);
+  // A partial says why it is amber ("Balance $0.00"), whatever the style.
+  if (v.slot === 'partial' && c.note) return c.note;
   if (v.sub) return v.sub;
   if (SCREEN_ANONYMOUS.includes(c.tone)) return '';
   return h.style === 'v1' || h.style === 'v8' ? c.note || '' : '';
@@ -58,6 +61,10 @@ export function VerdictBody({ c, h }: { c: LayerContent; h: LayerHooks }) {
             {h.style === 'v8' && !v.sub ? <ClockIcon /> : null}
             {line}
           </p>
+        ) : null}
+        {v.slot === 'value' && c.receipt ? <ValueLines r={c.receipt} /> : null}
+        {v.slot === 'in' || v.slot === 'partial' || v.slot === 'value' ? (
+          <Extras c={c} shown={v.slot === 'value' ? c.receipt?.note : line} />
         ) : null}
       </div>
     </div>

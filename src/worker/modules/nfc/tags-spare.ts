@@ -38,7 +38,7 @@ export async function listSparesFor(
         if (!type) continue;
       }
       if (candidateTypeFit(candidate, type ? typeFacts(type) : null) !== 'ok') continue;
-      if (tagFit(ctx, candidate, tag.assurance) !== 'ok') continue;
+      if ((await tagFit(ctx, candidate, tag.assurance)) !== 'ok') continue;
       if (type && type.scopes !== 'both' && type.scopes !== scope) continue;
       if (type && scope === 'pass') {
         if (!counts.has(type.id))

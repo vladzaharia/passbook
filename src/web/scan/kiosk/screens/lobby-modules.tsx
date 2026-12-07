@@ -49,7 +49,13 @@ export function LobbyAccepted({
   if (info.media.length === 0) return null;
   return (
     <div className="kstage-modules" data-testid="kiosk-accepted">
-      <AcceptedHere media={info.media} passes={info.passes} more={info.more} size={size} />
+      <AcceptedHere
+        media={info.media}
+        passes={info.passes}
+        more={info.more}
+        size={size}
+        {...(size === 'S' ? { look: 'inline' as const } : {})}
+      />
     </div>
   );
 }

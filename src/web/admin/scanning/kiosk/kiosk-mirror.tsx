@@ -18,7 +18,7 @@ export function KioskMirror({
   const live = LIVE.includes(state);
   const look = buddyLook(live ? (state === 'paused' ? 'paused' : screen) : 'closed');
   return (
-    <Card data-testid="kiosk-mirror">
+    <Card data-testid="kiosk-mirror" data-tour="lobby-now">
       <CardHeader title="Now" />
       <CardBody>
         <div

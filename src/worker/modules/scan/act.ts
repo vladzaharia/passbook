@@ -2,7 +2,7 @@ import { seedEntitlements } from '../../platform/entitlements.ts';
 import { AppError, ValidationError } from '../../platform/errors.ts';
 import { entitlementRowsStmt } from '../../platform/repo-entitlements.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { decodePlatformSettings, platformSettingsStmt } from '../settings/service.ts';
+import { decodePlatformSettings } from '../settings/service.ts';
 import {
   type ActRequest,
   type ActRequestInput,
@@ -28,7 +28,7 @@ import { settleActFailure } from './act-failure.ts';
 import { FastClaimDenied, GRANT_DENIED } from './act-fast-denial.ts';
 import { readInitial } from './act-initial-reads.ts';
 import { boundOrigin, readOrigin } from './act-origin.ts';
-import { overrideEvidenceStmt, StaleScanAuthority } from './act-override.ts';
+import { overrideEvidenceStmt } from './act-override.ts';
 import { planSpecReads } from './act-spec-reads.ts';
 import { staleActorRefusal } from './act-stale-refusal.ts';
 import { recordTagStop } from './act-tag-stop.ts';
@@ -44,6 +44,7 @@ import { refuseKeyApproval } from './guard-api-key.ts';
 import { missCounterRead, refuseOverCap } from './misses.ts';
 import { unknownOutcome } from './outcome.ts';
 import { replayScanByKeyStmt, replayScanFromResult } from './repo-act-authority.ts';
+import { planClaimSettings } from './repo-claim-settings.ts';
 import { approverForRequest } from './repo-staff.ts';
 import { findCandidates, planCandidateReads } from './resolve-candidates.ts';
 import { verifyDoorRolling } from './rolling-door.ts';
@@ -187,6 +188,7 @@ async function actOnce(
       fast && plan.matchInput && !req.overrideOf && !req.approval && !actor.tag
         ? planSpecReads(ctx, actor, plan.matchInput, plan.now)
         : null;
+    const settingsRead = planClaimSettings(ctx, actor.orgId);
     const claimed = claimOnGrant(g, claim);
     tagSeenOnGrant(g, claim);
     sunSeenOnGrant(g, claim);
@@ -211,9 +213,7 @@ async function actOnce(
               ]
             : []),
           replayScanByKeyStmt(ctx.env.DB, actor.actorKey, req.idempotencyKey),
-          ...(fast
-            ? [platformSettingsStmt(ctx.env.DB), entitlementRowsStmt(ctx.env.DB, actor.orgId)]
-            : []),
+          ...(fast ? [settingsRead.stmt, entitlementRowsStmt(ctx.env.DB, actor.orgId)] : []),
           ...(spec?.stmts ?? []),
           ...(plan.rollingQuad ? [missCounterRead(ctx.env.DB, actor, plan.now)] : []),
         ]),
@@ -256,18 +256,20 @@ async function actOnce(
       found && plan.rollingQuad && !capped
         ? await readRollingQuad(ctx, actor, plan.rollingQuad, quadResults)
         : null;
-    let candidates = plan.rolling
+    const door = plan.rolling
       ? await verifyDoorRolling(ctx, actor, plan.rolling, results, found)
-      : found && quad
-        ? [...found, ...quad.candidates]
-        : found;
+      : {
+          candidates: found && quad ? [...found, ...quad.candidates] : found,
+          live: undefined,
+        };
+    let { candidates } = door;
     if (plan.capacityStmt) rememberHistoryCapacities(candidates, results[plan.stmts.length]);
     const overrideIndex = plan.stmts.length + (plan.capacityStmt ? 1 : 0);
     const collisionIndex = overrideIndex + (overrideQuery ? 1 : 0) + (req.approval ? 1 : 0);
     if (fast) {
       const settings = results[collisionIndex + 1];
       if (!settings) return await settingsMissing(ctx, actor, req, hash, acquired);
-      undoWindow = decodePlatformSettings(settings)['scan.undoWindowMinutes'];
+      undoWindow = decodePlatformSettings(settingsRead.take(settings))['scan.undoWindowMinutes'];
       seedEntitlements(
         ctx,
         actor.orgId,
@@ -315,6 +317,7 @@ async function actOnce(
       overrideQuery ? results[overrideIndex] : undefined,
       req.approval ? results[overrideIndex + (overrideQuery ? 1 : 0)] : undefined,
       spec,
+      door.live,
     );
   } catch (error) {
     if (error instanceof FastClaimDenied) throw error;

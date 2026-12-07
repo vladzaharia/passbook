@@ -3,6 +3,9 @@
   .sm-hw-camera .ph {
     animation: sm-hc-ph 2.8s infinite;
   }
+  .sm-hw .bob {
+    animation: sm-bob 2.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
   .sm-hw-camera .br {
     animation: sm-hc-br 2.8s infinite;
   }
@@ -18,16 +21,14 @@
   .sm-hw-nfc .rp.r2 {
     animation-delay: 0.18s;
   }
-  .sm-hw-nfc .wv path,
   .sm-hws-nfc .wv path {
-    animation: sm-wv 2.6s infinite;
+    animation: sm-wv 1.8s infinite;
   }
-  .sm-hws-nfc .wv path {
-    animation-duration: 1.8s;
-  }
-  .sm-hw-nfc .wv path + path,
-  .sm-hws-nfc .wv path + path {
+  .sm-hws-nfc .wv path:nth-child(2) {
     animation-delay: 0.16s;
+  }
+  .sm-hws-nfc .wv path:nth-child(3) {
+    animation-delay: 0.32s;
   }
   .sm-hw-reader .cd {
     animation: sm-hs-cd 3s infinite;
@@ -60,6 +61,15 @@
     animation: sm-nudge 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   }
 }
+@keyframes sm-bob {
+  0%,
+  100% {
+    translate: 0 1.4px;
+  }
+  50% {
+    translate: 0 -1.6px;
+  }
+}
 @keyframes sm-nudge {
   50% {
     translate: 4px 0;
@@ -68,7 +78,7 @@
 @keyframes sm-hc-ph {
   0% {
     opacity: 0;
-    transform: translate(-14px, 10px) rotate(-40deg) scale(0.92);
+    transform: translate(-16px, 3px) scale(0.94);
     animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
   }
   8% {
@@ -83,7 +93,7 @@
   92%,
   100% {
     opacity: 0;
-    transform: translate(-6px, 4px) rotate(-10deg);
+    transform: translate(-6px, 2px);
   }
 }
 @keyframes sm-hc-br {
@@ -122,7 +132,7 @@
 @keyframes sm-hn-ph {
   0% {
     opacity: 0;
-    transform: translate(-22px, 0) rotate(-8deg);
+    transform: translate(-22px, 0);
     animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
   }
   10% {
@@ -137,7 +147,7 @@
   90%,
   100% {
     opacity: 0;
-    transform: translate(-18px, 0) rotate(-6deg);
+    transform: translate(-18px, 0);
   }
 }
 @keyframes sm-hn-rp {
@@ -224,7 +234,7 @@
 @keyframes sm-ht-ph {
   0% {
     opacity: 0;
-    transform: translate(-14px, 6px) rotate(-12deg);
+    transform: translate(-14px, 3px);
     animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
   }
   8% {
@@ -239,7 +249,7 @@
   92%,
   100% {
     opacity: 0;
-    transform: translate(-10px, 4px) rotate(-6deg);
+    transform: translate(-10px, 2px);
   }
 }
 @keyframes sm-ht-sf {

@@ -38,7 +38,9 @@ export type ProgramPort = RelayPort & {
  * An org with a programmable per-tag keyset (of a tag type, when asked), and callers that program as a scanner of
  * it. Its passes are scannable: they have a release, so the bind policy can read them.
  */
-export async function programFixture(options: { type?: Parameters<typeof insertType>[2] } = {}) {
+export async function programFixture(
+  options: { type?: Parameters<typeof insertType>[2]; pageKeying?: boolean } = {},
+) {
   const base = await tagScanFixture();
   const { kit } = base;
   type Row = { id: string };
@@ -76,7 +78,7 @@ export async function programFixture(options: { type?: Parameters<typeof insertT
     if (orgId !== kit.org.id) throw new Error('Scannable passes are made for the default org.');
     return (await base.pass()).pass;
   };
-  const keyset = await sunKeyset(kit, o.org.id, { perTag: true });
+  const keyset = await sunKeyset(kit, o.org.id, { perTag: true, pageKeying: options.pageKeying });
   await run(kit.env.DB, 'UPDATE nfc_tag_keysets SET programmable = 1 WHERE id = ?', [keyset.id]);
   if (options.type) {
     const type = await insertType(kit, o.org.id, { system: 'sun', ...options.type });

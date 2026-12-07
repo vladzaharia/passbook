@@ -1,9 +1,7 @@
 import { z } from 'zod';
-import { RosterRefuseSchema } from './accepted-codes.ts';
 import { SessionLevelsSchema, StaffAssuranceSchema } from './assurance.ts';
 import { IdSchema, ModeSchema, pageOf, TimestampSchema } from './common.ts';
 import { BrandingImageSchema, OrgBrandingSchema } from './orgs.ts';
-import { QuadRosterTagSchema } from './quad-code.ts';
 import {
   CodeFormatSchema,
   ScanActionKindSchema,
@@ -25,6 +23,7 @@ import { DeviceTypeStateSchema } from './scan-device-type.ts';
 import { NOTE_SUGGESTION_CAP, NoteSchema } from './scan-history.ts';
 import { ScanIdentifyAccessSchema } from './scan-identify.ts';
 import { ScanSessionHelpShape } from './scan-session-help.ts';
+import { ScanRosterEntrySchema } from './scan-session-roster.ts';
 import { ScanSessionScreenShape } from './scan-session-screen.ts';
 import { DeviceRoleSchema, ScannerKindSchema } from './scanners.ts';
 import { ScanWorkspaceSchema } from './scanning-sessions.ts';
@@ -283,26 +282,7 @@ export const ScanSummaryScopeSchema = z.enum(['device', 'session']);
 
 // v2: offline roster and batch sync.
 export const ScanRosterSchema = z.object({
-  entries: z.array(
-    z.object({
-      h: z.string().regex(/^[0-9a-f]{32}$/),
-      status: z.enum(['active', 'voided', 'removed']),
-      state: z.enum(['in', 'out']).nullable(),
-      /** `in` counts for one venue day (a daily check-in), not for good. */
-      day: z.boolean().optional(),
-      /** A delta only: the pass left the session's scope, so the device deletes the hash instead of storing it. */
-      gone: z.boolean().optional(),
-      /** The kinds this entry refuses on this device (`accepted-codes.ts`); absent: all accepted. */
-      refuse: RosterRefuseSchema.optional(),
-      /** Ordinal within this response, shared by the entries of one pass (phone code, paper code): a door admits them as one. */
-      g: z
-        .string()
-        .regex(/^[0-9]{1,6}$/)
-        .optional(),
-      /** Static passes only: HMAC(quadKey, QuadCode), 6 hex. Typed quads match it offline as "listed", never as a verified pass. */
-      q: QuadRosterTagSchema.optional(),
-    }),
-  ),
+  entries: z.array(ScanRosterEntrySchema),
   cursor: z.string().nullable(),
   asOf: TimestampSchema,
   validUntil: TimestampSchema,

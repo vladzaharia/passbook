@@ -1,3 +1,4 @@
+import type { SeenRead } from './accepted.ts';
 import type { AdmissionPreread } from './admission-types.ts';
 import type { Candidate } from './repo-lookup.ts';
 import type { Found } from './resolve.ts';
@@ -11,7 +12,9 @@ export interface EvaluationReadPlan {
 }
 
 export interface EvaluationOptions {
-  candidateRead?: { candidates: Candidate[] | null };
+  candidateRead?: { candidates: Candidate[] | null; live?: 'verified' | 'stale' };
+  /** Filled with what the door read, for the outcome's `code`. */
+  seen?: SeenRead;
   prepareReads?: (found: Found) => Promise<EvaluationReadPlan | undefined>;
   /** False when the request runs a value action: admission, presence and capacity are a check-in's. */
   admits?: (found: Found) => boolean;

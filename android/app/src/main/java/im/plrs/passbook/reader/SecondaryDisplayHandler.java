@@ -43,8 +43,10 @@ final class SecondaryDisplayHandler implements BridgeHandler {
     private static final String TAG = "PassBook";
     private static final long CHANGE_DEBOUNCE_MS = 250;
     private static final Set<String> STATUSES = Set.of("ready", "checking", "accepted", "checkedOut", "rejected", "failed");
-    private static final String OBJECT_SCRIPT =
-        "window.PassBookCustomerDisplay=window.PassBookCustomerDisplay||{status:'ready',branding:null,onmessage:null};";
+    /** {@code hello(value)} is a method, as on iOS; it stores the value in {@code hello_}, which {@link CustomerDisplayBridge#deliverScript} reads. */
+    static final String OBJECT_SCRIPT =
+        "(function(){if(window.PassBookCustomerDisplay)return;var o={status:'ready',branding:null,onmessage:null,hello_:null};"
+            + "o.hello=function(v){o.hello_=v;};window.PassBookCustomerDisplay=o;})();";
 
     /** One open secondary surface. */
     private static final class Slot {
@@ -110,7 +112,7 @@ final class SecondaryDisplayHandler implements BridgeHandler {
                 String region = message.optString("region");
                 String text = model.route(region, message.opt("message"));
                 Slot slot = slots.get(region);
-                if (text != null && slot != null) run(slot, "if(d&&typeof d.onmessage==='function')d.onmessage({data:" + JSONObject.quote(text) + "});");
+                if (text != null && slot != null) post(slot, text);
             }
             case "customerStatus" -> {
                 String next = message.optString("status");
@@ -320,7 +322,9 @@ final class SecondaryDisplayHandler implements BridgeHandler {
                 }
                 return null;
             }
-            @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) { model.loaded(region, false); }
+            @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
+                model.loaded(region, false);
+            }
             @Override public void onPageFinished(WebView view, String url) {
                 if (!origin.equals(ReaderConfig.originOf(url == null ? "" : url)) || !model.loaded(region, true)) return;
                 Slot slot = slots.get(region);
@@ -347,6 +351,12 @@ final class SecondaryDisplayHandler implements BridgeHandler {
         String url = slot.web.getUrl();
         if (url == null || !origin.equals(ReaderConfig.originOf(url))) return;
         slot.web.evaluateJavascript("(function(){var d=window.PassBookCustomerDisplay;if(!d)return;" + body + "})();", null);
+    }
+
+    /** Hands the page the message for the level its hello gives, read and chosen inside the page in one script. */
+    private void post(Slot slot, String text) {
+        String script = CustomerDisplayBridge.deliverScript(text);
+        if (script != null) run(slot, script);
     }
 
     private void setStatus(String next) {

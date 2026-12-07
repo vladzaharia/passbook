@@ -22,7 +22,7 @@ describe('a tag is never assigned through a replaced code', () => {
       id: pass.id,
       orgId: row?.org_id ?? '',
       mode: 'live',
-      scanCode: pass.scanCode ?? '',
+      scanCodeDigest: pass.scanCodeDigest,
     });
     expect(text).toBeTruthy();
     await run(f.kit.env.DB, 'UPDATE pass_quad_codes SET retired_at = ? WHERE pass_id = ?', [
@@ -46,7 +46,7 @@ describe('a tag is never assigned through a replaced code', () => {
       id: pass.id,
       orgId: f.kit.org.id,
       mode: 'live',
-      scanCode: pass.scanCode ?? '',
+      scanCodeDigest: pass.scanCodeDigest,
     });
     const gone = `${(text ?? '').slice(0, -1)}${text?.endsWith('2') ? '3' : '2'}`;
     const now = f.kit.clock.now();

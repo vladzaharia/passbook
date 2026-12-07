@@ -23,6 +23,8 @@ export function toFail(error: unknown, principal: 'scanner' | 'admin' = 'scanner
         return { error: 'suspended' };
       if (error.code === 'SCREEN_NETWORK') return { error: 'wrong_network' };
       if (error.code === 'STAFF_REQUIRED') return { error: 'staff_required' };
+      if (error.code === 'IDENTIFY_NOT_ALLOWED' || error.code === 'IDENTIFY_DEVICE')
+        return { error: 'forbidden', code: error.code };
       return { error: 'forbidden' };
     case 409:
       // The signed-in staff member changed; the PIN prompt follows. Other 409s are retried upstream.

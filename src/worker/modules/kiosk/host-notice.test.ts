@@ -226,6 +226,28 @@ describe('a slow queue', () => {
     expect(await answer).toEqual({ notified: false });
   });
 
+  it('logs an enqueue that fails after the wait ran out', async () => {
+    let fail: (error: Error) => void = () => undefined;
+    vi.spyOn(kit.env.JOBS, 'send').mockReturnValue(
+      new Promise<QueueSendResponse>((_, reject) => {
+        fail = reject;
+      }),
+    );
+    const error = vi.spyOn(kit.ctx.log, 'error');
+    const pass = await guest();
+    const answer = notifyHost(kit.ctx, ids(pass.id));
+    await vi.waitFor(() => expect(kit.clock.sleep).toHaveBeenCalledWith(ENQUEUE_MS));
+    timeUp();
+    expect(await answer).toEqual({ notified: false });
+    fail(new Error('queue down'));
+    await vi.waitFor(() =>
+      expect(error).toHaveBeenCalledWith(
+        'kiosk.host_notice.enqueue_failed',
+        expect.objectContaining({ code: 'KIOSK_HOST_NOTICE_ENQUEUE' }),
+      ),
+    );
+  });
+
   it('answers notified when the queue is quicker than the wait', async () => {
     const pass = await guest();
     expect(await notifyHost(kit.ctx, ids(pass.id))).toEqual({ notified: true });

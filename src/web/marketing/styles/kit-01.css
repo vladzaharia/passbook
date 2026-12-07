@@ -163,7 +163,7 @@ button {
   white-space: nowrap;
 }
 .h-display .gold {
-  color: var(--gold);
+  color: var(--chip);
 }
 .h-section {
   font-weight: 700;

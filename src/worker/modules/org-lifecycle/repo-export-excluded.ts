@@ -160,6 +160,8 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   scan_kiosk_handoffs: 'single-use hashed pass hand-off links that expire within minutes',
   kiosk_walk_in_checks:
     'kiosk walk-in check bookkeeping: ids, counts and a close reason; the scans are in the archive',
+  scan_kiosk_pauses:
+    'pause windows of a kiosk, kept to judge queued reads: the scans are in the archive',
   scan_kiosk_handles: 'single-use hashed kiosk handles that expire within minutes',
   scan_kiosk_lookup_keys: DERIVED,
   scan_kiosk_status:

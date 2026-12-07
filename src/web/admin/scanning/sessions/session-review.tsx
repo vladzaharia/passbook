@@ -84,7 +84,7 @@ export function SessionReview({
               title: draft.flow === 'choose' ? 'Review before check-in' : 'Check in automatically',
               line: draft.reader === 'barcode' ? 'Hardware scanner' : 'Camera',
             },
-            { icon: UserSearch, title: draft.lookup ? 'Look up people' : 'No lookup' },
+            { icon: UserSearch, title: draft.lookup ? 'Name search' : 'No name search' },
             {
               icon: UserCheck,
               title: draft.staffSignIn ? 'Staff sign in' : 'No staff sign-in',

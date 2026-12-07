@@ -9,6 +9,7 @@ import { createKey } from './repo-create.ts';
 import { connectionOf, keysetOf, terminalsOf } from './repo-family.ts';
 import type { ApiKeyRow } from './repo-row.ts';
 import { assertSandboxCeiling } from './sandbox-ceiling.ts';
+import { assertNoPersonalMoneyScopes } from './scope-modes.ts';
 import { reachable } from './service.ts';
 import { assertCredentialKey, assertOrgBoundScopes, invalid } from './service-create.ts';
 import type { ApiKeyDto } from './service-dto.ts';
@@ -86,6 +87,7 @@ export async function rotateApiKey(
   // The successor keeps the old expiry: a credential key with none, or with more than 90 days left, is replaced, not rotated.
   assertCredentialKey(parseScopes(old.scopes), old.kind, old.mode, old.expires_at, now);
   assertOrgBoundScopes(parseScopes(old.scopes), old.kind);
+  assertNoPersonalMoneyScopes(parseScopes(old.scopes), old.kind);
   // A Platform key's successor is made in a Polaris ID session too (it keeps the old expiry, so the cap holds).
   if (parseScopes(old.scopes).some((s) => s.startsWith('platform:')))
     assertPlatformMintSession(authority);

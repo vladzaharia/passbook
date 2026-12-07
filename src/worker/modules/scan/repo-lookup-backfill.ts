@@ -263,7 +263,7 @@ export function backfillGrant(
     orgId: row.orgId,
     mode: row.mode,
     target: row.id,
-    ...(quad ? { tables: ['pass_quad_codes'] } : {}),
+    ...(quad ? { tables: ['passes', 'pass_scan_code_seals', 'pass_quad_codes'] } : {}),
     checks: [
       rowIs('passes', row.id, { row_version: row.rowVersion }, 'stale'),
       rowIs(

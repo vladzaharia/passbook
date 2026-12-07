@@ -1,6 +1,6 @@
 import type { ScanReason } from '../contracts/scan.ts';
-import { QUAD_COPY } from './quad.ts';
 import { ACCEPTED_CODES_REFUSAL } from './accepted-codes.ts';
+import { QUAD_COPY } from './quad.ts';
 import { BADGE_REASON_COPY } from './scan-badges.ts';
 import { CUSTOMER_COPY } from './scan-customer.ts';
 import { SESSION_ENDED_COPY, TRY_AGAIN_COPY } from './scan-ended.ts';

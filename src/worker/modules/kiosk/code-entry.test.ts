@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeOrg, makeScanner, setLimit } from '../../../../test/helpers/index.ts';
 import { first, run } from '../../platform/db.ts';
+import { scanCodeDigest } from '../passes/scan-code-at-rest.ts';
 import { guestTextOfPass } from '../quad-codes/guest-text.ts';
 import { planPrintQuad, quadCodeOfPass, quadCodesOfPrints } from '../quad-codes/service.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
@@ -127,7 +128,7 @@ describe('guest code entry', () => {
       id: nonGuest.id,
       orgId: kit.org.id,
       mode: 'live',
-      scanCode: await kit.codeOf(nonGuest.id),
+      scanCodeDigest: await scanCodeDigest(await kit.codeOf(nonGuest.id)),
     });
     expect(passCode).not.toBeNull();
     const printCode = await printCodeOf(nonGuest);

@@ -41,7 +41,13 @@ export function NextStep({
     >
       {seat ? <div className="absolute top-8 left-8 size-0">{seat}</div> : null}
       <span className="grid size-12 shrink-0 place-items-center rounded-full bg-accent-subtle">
-        <BuddyFace scene="hop" size="md" mood="curious" replay={done ?? 0} className="size-9" />
+        <BuddyFace
+          scene="hop"
+          size="md"
+          mood="curious"
+          replay={done ?? 0}
+          className="size-9 [--art-h:32.3px]!"
+        />
       </span>
       <div className="min-w-0 flex-1 basis-56">
         <p className="text-xs font-medium text-fg-muted">{C.next.label}</p>

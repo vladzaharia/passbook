@@ -6,6 +6,7 @@ import type {
 import type { AuthContext } from '../../platform/auth.ts';
 import { AppError, ConflictError, NotFoundError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
+import { ADMINISTERING_ROLES } from '../../platform/org-role-grants.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { guardMembershipGrant, withStubSlot } from '../billing/linkage-guard.ts';
 import { assertNotPreviewOnly } from '../developer/fence.ts';
@@ -118,6 +119,9 @@ export async function changeOrgMemberRoles(
   };
   if (!before.includes('org_admin') && roles.includes('org_admin'))
     await guardMembershipGrant(ctx, orgId, current.user_id, roles);
+  const addsAdministering = roles.some(
+    (role) => ADMINISTERING_ROLES.includes(role) && !before.includes(role),
+  );
   const losesAdmin = before.includes('org_admin') && !roles.includes('org_admin');
   try {
     await withStubSlot(() =>
@@ -130,6 +134,7 @@ export async function changeOrgMemberRoles(
           replaces: current.id,
           from: before,
           to: roles,
+          ...(addsAdministering && actor.keyId === null ? { stepUp: true } : {}),
         }),
         { config: 'LAST_ORG_ADMIN' },
       ),
