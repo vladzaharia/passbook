@@ -6131,6 +6131,24 @@
       ]
     },
     {
+      "code": "ORG_SSO_SCOPE",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "platform"
+      ]
+    },
+    {
+      "code": "ORG_SSO_UNCHECKED",
+      "statuses": [
+        500
+      ],
+      "modules": [
+        "platform"
+      ]
+    },
+    {
       "code": "ORG_STATUS_ALONE",
       "statuses": [
         400

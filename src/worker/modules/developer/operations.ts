@@ -2,6 +2,7 @@ import type { OperationDto } from '../../../shared/contracts/operations.ts';
 import { isStrongAmr } from '../../../shared/sign-in.ts';
 import { hasDeveloperAccess } from '../../../shared/spaces.ts';
 import type { AuthContext, SessionAuth } from '../../platform/auth.ts';
+import { orgSsoScope } from '../../platform/auth-org-scope.ts';
 import { AppError, ConflictError, ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -23,6 +24,7 @@ async function sessionOf(ctx: ServiceContext, opId: string): Promise<SessionAuth
   const hash = (await rowById(ctx.env.DB, opId))?.actor_session;
   const session = hash ? await resolveSessionByHash(ctx.env, ctx.clock, hash) : null;
   if (!session) throw ended();
+  if (session.scopeOrg) throw orgSsoScope();
   // The start asked for developer access: a person taken out of the group finishes nothing.
   if (!hasDeveloperAccess(session.roles))
     throw new ForbiddenError('Developer access is required.', 'DEVELOPER_ACCESS_REQUIRED');
