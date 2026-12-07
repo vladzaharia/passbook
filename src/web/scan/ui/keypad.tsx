@@ -1,7 +1,7 @@
 import { Delete } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { QUAD_ALPHABET } from '../../../shared/quad-code.ts';
 import { SCAN_TRAY_COPY } from '../../../shared/copy/scan-tray.ts';
+import { QUAD_ALPHABET } from '../../../shared/quad-code.ts';
 import './tray.css';
 
 const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;

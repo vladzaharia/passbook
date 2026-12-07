@@ -1,9 +1,9 @@
-import { normaliseQuadCode, QUAD_LENGTH } from '../../../shared/quad-code.ts';
 import {
   normalisePrintCode,
   PRINT_CODE_ALPHABET,
   PRINT_CODE_LENGTH,
 } from '../../../shared/print-code.ts';
+import { normaliseQuadCode, QUAD_LENGTH } from '../../../shared/quad-code.ts';
 
 /** Characters a print code can be typed with: the alphabet plus its look-alike aliases. */
 export const CODE_CHARS = new RegExp(`^[${PRINT_CODE_ALPHABET}BSZGNUY]+$`);
