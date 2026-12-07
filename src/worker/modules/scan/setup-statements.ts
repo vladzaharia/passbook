@@ -54,7 +54,11 @@ export function roleAllowed(kind: CreateSetup['kind'], role: CreateSetup['device
     throw new ValidationError('Choose a role this device supports.', [], 'SCANNER_ROLE_INVALID');
 }
 
+export const STALE_MESSAGE = 'This scanner changed. Reload its settings and try again.';
+
 export function setupConflict(error: unknown): never {
+  if (error instanceof ConflictError && error.code === 'SCANNER_CHANGED')
+    throw new ConflictError(STALE_MESSAGE, 'SCANNER_CHANGED');
   const info = classifyD1Error(error);
   if (info?.kind === 'unique' && /scanners\.name|scanners_org_name/.test(info.detail))
     throw new ConflictError('Another scanner already has that name.', 'SCANNER_NAME_TAKEN');

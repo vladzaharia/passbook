@@ -22,6 +22,8 @@ export const ScannerSetupSchema = ScannerSchema.extend({
   /** `name` is null for an API key: keys get ids, not member names. */
   adminUser: z.object({ id: IdSchema, name: z.string().nullable() }).nullable(),
   watch: ScanWatchSchema.nullable(),
+  /** Changes only when a setup field is saved, never on device activity. Send it back as `revision` to save safely. */
+  revision: z.number().int().min(0),
 });
 export type ScannerSetup = z.infer<typeof ScannerSetupSchema>;
 export const ScannerSetupListSchema = pageOf(ScannerSetupSchema);
@@ -45,7 +47,7 @@ export const UpdateScannerSetupSchema = z.object({
   settings: ScannerSettingsWriteSchema.partial().optional(),
   watch: ScanWatchSchema.nullable().optional(),
   /** The setup's write revision as read; a stale save is refused with 409. Absent saves unconditionally. */
-  revision: TimestampSchema.optional(),
+  revision: z.number().int().min(0).optional(),
 });
 export const CreatedScannerSetupSchema = ScannerSetupSchema.extend({
   pairing: z.object({ code: z.string(), url: z.string(), expiresAt: TimestampSchema }).nullable(),
