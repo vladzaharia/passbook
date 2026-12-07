@@ -175405,6 +175405,12 @@
     },
     "/api/v1/workbench/contexts": {
       "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
         "summary": "Your sandbox and the organizations where you may use Test, with the tools each shows",
         "operationId": "workbench.getContexts",
         "tags": [
@@ -175554,11 +175560,6 @@
           "reason": "Workbench context switcher: a signed-in person in a browser, not an integration."
         },
         "description": "Your sandbox and the organizations where you may use Test, with the tools your roles read in each.",
-        "security": [
-          {
-            "session": []
-          }
-        ],
         "x-sign-in": "idp",
         "x-codes": [
           "FORBIDDEN",
@@ -183290,6 +183291,12 @@
     },
     "/api/v1/orgs/memberships/me": {
       "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
         "summary": "List my active organization memberships",
         "tags": [
           "organization-memberships"
@@ -183471,11 +183478,6 @@
           "sdk": false,
           "reason": "Acts on the signed-in person's own account; needs a person's session."
         },
-        "security": [
-          {
-            "session": []
-          }
-        ],
         "x-sign-in": "idp",
         "x-codes": [
           "FORBIDDEN",
@@ -249713,6 +249715,12 @@
     },
     "/api/v1/metrics/overview": {
       "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
         "summary": "Organization overview metrics",
         "tags": [
           "metrics"
@@ -250234,11 +250242,6 @@
           "resource": "metrics",
           "method": "retrieveOverview"
         },
-        "security": [
-          {
-            "session": []
-          }
-        ],
         "x-sign-in": "idp",
         "x-codes": [
           "FORBIDDEN",
@@ -250253,6 +250256,12 @@
     },
     "/api/v1/metrics/activity": {
       "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
         "summary": "Organization activity by template",
         "tags": [
           "metrics"
@@ -250410,11 +250419,6 @@
           "resource": "metrics",
           "method": "retrieveActivity"
         },
-        "security": [
-          {
-            "session": []
-          }
-        ],
         "x-sign-in": "idp",
         "x-codes": [
           "ACTOR_CHANGED",

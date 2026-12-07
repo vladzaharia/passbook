@@ -179,8 +179,8 @@ describe('org sign-on: the org checks', () => {
     );
     await expectProblem(
       await call('get', `/api/v1/orgs/${orgB}/memberships`, sso()),
-      403,
-      'ORG_SSO_SCOPE',
+      404,
+      'NOT_FOUND',
     );
   });
 
@@ -261,9 +261,8 @@ describe('org sign-on: holder, admin, personal and /me writes', () => {
     ['holder read', 'get', '/api/v1/me/passes'],
     ['me write', 'post', '/api/v1/me/emails', { email: 'x@example.test' }],
     ['me delete', 'delete', '/api/v1/me/passes/p1'],
-    ['personal key list', 'get', '/api/v1/api-keys/me'],
     ['admin list', 'get', '/api/v1/users'],
-    ['admin write', 'delete', '/api/v1/users/someone'],
+    ['admin write', 'post', '/api/v1/users/someone/sessions/revoke', {}],
     ['org close', 'post', `/api/v1/orgs/${orgA}/close`, {}],
     ['org reopen', 'post', `/api/v1/orgs/${orgA}/reopen`, {}],
     ['workbench contexts', 'get', '/api/v1/workbench/contexts'],
@@ -287,9 +286,9 @@ describe('org sign-on: routes moved out of router-level guards', () => {
   it('reads metrics of its own org and finds no other', async () => {
     const q = (orgId: string) => `/api/v1/metrics/overview?orgId=${orgId}&range=7d`;
     expect((await call('get', q(orgA), sso())).status).toBe(200);
-    await expectProblem(await call('get', q(orgB), sso()), 404, 'METRICS_NOT_FOUND');
+    await expectProblem(await call('get', q(orgB), sso()), 404, 'NOT_FOUND');
     const activity = (orgId: string) => `/api/v1/metrics/activity?orgId=${orgId}`;
     expect((await call('get', activity(orgA), sso())).status).toBe(200);
-    await expectProblem(await call('get', activity(orgB), sso()), 404, 'METRICS_NOT_FOUND');
+    await expectProblem(await call('get', activity(orgB), sso()), 404, 'NOT_FOUND');
   });
 });

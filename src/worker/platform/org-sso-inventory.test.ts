@@ -4,6 +4,7 @@ import { fakeAuth } from '../../../test/helpers/fake-auth.ts';
 import { createApp } from '../app.ts';
 import { orgSsoStatusOfHandler } from './openapi.ts';
 import { ORG_SSO_UNDECIDED } from './org-sso-undecided.ts';
+import { scopedOwns } from './router-scope.ts';
 import { signInLevelOf } from './sign-in-guard.ts';
 
 const routes = createApp({ stores: fakeAuth().stores }).routes;
@@ -30,7 +31,9 @@ function routerGuards(route: RouterRoute): RouterRoute[] {
       !(r.method === route.method && r.path === route.path) &&
       (r.method === 'ALL' || r.method === route.method) &&
       toRegex(r.path).test(sample) &&
-      signInLevelOf(r.handler) !== undefined,
+      signInLevelOf(r.handler) !== undefined &&
+      // A `guard()` reaches only its own router's routes, not others mounted on the same prefix.
+      scopedOwns(r.handler, r.path.replace(/\/\*$/, ''), route.method, sample) !== false,
   );
 }
 
