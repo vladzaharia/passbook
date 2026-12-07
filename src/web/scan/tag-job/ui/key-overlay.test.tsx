@@ -10,7 +10,7 @@ const on = () => ({ tryAgain: vi.fn(), nextTag: vi.fn(), cancel: vi.fn(), dismis
 describe('KeyOverlay', () => {
   it('shows the refused words and wires Try again', () => {
     const h = on();
-    render(<KeyOverlay state={keyStates['hold-expired']} on={h} />);
+    render(<KeyOverlay state={keyStates['hold-unverified']} on={h} />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
       "Couldn't check this write. Try again.",
     );
