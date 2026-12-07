@@ -141,7 +141,7 @@ describe('change roles', () => {
       JSON.parse(
         (
           await all<{ detail: string }>(
-            env.DB,
+            t.env.DB,
             "SELECT detail FROM audit_log WHERE action = 'org_membership.roles' AND target_id = ?",
             [id],
           )
