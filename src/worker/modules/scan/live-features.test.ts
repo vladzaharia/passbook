@@ -96,6 +96,30 @@ describe('Go live re-checks the waived features in Live', () => {
   });
 });
 
+describe('Go live for a kiosk reads its own settings', () => {
+  it('refuses a leaving kiosk whose plan lacks in/out', async () => {
+    await run(
+      env.DB,
+      `INSERT OR REPLACE INTO entitlement_presets (preset, key, value)
+       SELECT preset, 'scanning.rules', '0' FROM org_entitlements WHERE org_id = ?`,
+      [orgId],
+    );
+    await run(env.DB, `DELETE FROM org_entitlement_overrides WHERE org_id = ? AND key = ?`, [
+      orgId,
+      'scanning.rules',
+    ]);
+    const { body } = await create({ name: 'Lobby' }, admin('test'));
+    await run(
+      env.DB,
+      `UPDATE scanners SET device_role = 'kiosk', settings = json_set(settings, '$.kiosk', json('{"direction":"both","entries":{}}')) WHERE id = ?`,
+      [body.id],
+    );
+    const res = await goLive(body.id);
+    await expectProblem(res, 403, 'FEATURE_NOT_INCLUDED');
+    expect(((await res.json()) as { feature?: string }).feature).toBe('scanning.rules');
+  });
+});
+
 describe('Go live with a custom scan screen the plan lacks', () => {
   it('names the template and the fix', async () => {
     await run(

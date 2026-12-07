@@ -8,6 +8,7 @@ import { keyedDigest } from '../../platform/crypto.ts';
 import { run } from '../../platform/db.ts';
 import * as builder from '../passes/builder.ts';
 import { createScannerStore } from '../scan/auth-store.ts';
+import * as sessions from '../scan/repo-scanning-sessions.ts';
 import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 import { activeOrgTemplates } from './repo-config-screen.ts';
@@ -283,5 +284,22 @@ describe('KioskConfig.screen', () => {
         spy.mockRestore();
       }
     });
+  });
+});
+
+describe('KioskConfig.hours', () => {
+  it('stays 200 with hours unset when the session hours are corrupt', async () => {
+    const k = await pairKiosk(kit, templateId, { hours: null });
+    const spy = vi
+      .spyOn(sessions, 'scanningSessionForDevice')
+      .mockResolvedValue({ hours: '{not json' } as Awaited<
+        ReturnType<typeof sessions.scanningSessionForDevice>
+      >);
+    try {
+      const { config } = await configOf(k.headers);
+      expect(config.hours).toBeNull();
+    } finally {
+      spy.mockRestore();
+    }
   });
 });
