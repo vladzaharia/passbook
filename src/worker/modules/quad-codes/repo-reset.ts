@@ -85,10 +85,12 @@ export async function resetEpoch(db: D1Database, orgId: string, mode: Mode): Pro
   return row?.n ?? 0;
 }
 
-// Passes made before the run with a live static row; rolling and guest passes have none.
+// Passes made before the run with a live static row. Rolling passes and passes that ever held a guest code are left out, as at the door and in the roster.
 const ELIGIBLE = `FROM passes p
   JOIN pass_quad_codes q ON q.pass_id = p.id AND q.org_id = p.org_id AND q.source = 'pass' AND q.retired_at IS NULL
-  WHERE p.org_id = ? AND p.mode = ? AND p.created_at <= ? AND p.deleted_at IS NULL`;
+  WHERE p.org_id = ? AND p.mode = ? AND p.created_at <= ? AND p.deleted_at IS NULL
+    AND NOT EXISTS (SELECT 1 FROM pass_rolling r WHERE r.pass_id = q.pass_id)
+    AND NOT EXISTS (SELECT 1 FROM pass_quad_codes g WHERE g.pass_id = q.pass_id AND g.source = 'guest')`;
 
 export async function countResetPasses(
   db: D1Database,

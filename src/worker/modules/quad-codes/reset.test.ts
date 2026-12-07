@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { jobGrant } from '../../platform/authority.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { createLogger } from '../../platform/log.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { ruleKit } from '../message-rules/test-kit.ts';
 import { scanCodeOf } from '../passes/stored-pass-json.ts';
 import { seedRolling } from '../wallet-providers/rolling-google-test-fixtures.ts';
 import { handleQuadReset } from './jobs.ts';
+import { insertQuadRow } from './repo.ts';
 import { swapGuestRow } from './repo-guest.ts';
 import { resetEpoch } from './repo-reset.ts';
 import { planGuestQuad, quadCodeOfPass } from './service.ts';
@@ -18,7 +20,13 @@ async function setup() {
   const sent: { kind: string; after: string; resetId: string; orgId: string }[] = [];
   const queued = {
     ...ctx,
-    env: { ...ctx.env, JOBS: { send: async (m: (typeof sent)[number]) => void sent.push(m) } },
+    env: {
+      ...ctx.env,
+      JOBS: {
+        send: async (m: (typeof sent)[number]) => void sent.push(m),
+        sendBatch: async () => undefined,
+      },
+    },
   } as unknown as typeof ctx;
   const orgId = kit.org.id;
   const start = (headers = kit.auth.admin()) =>
@@ -87,6 +95,11 @@ describe('reset QuadCodes', () => {
     const guestBefore = await all(t.kit.env.DB, 'SELECT * FROM pass_quad_codes WHERE pass_id = ?', [
       guest.id,
     ]);
+    const rollingBefore = await all(
+      t.kit.env.DB,
+      'SELECT * FROM pass_quad_codes WHERE pass_id = ?',
+      [rolling.id],
+    );
     const versions = await all<{ id: string; version: number }>(
       t.kit.env.DB,
       'SELECT id, version FROM passes WHERE id IN (?, ?)',
@@ -97,7 +110,7 @@ describe('reset QuadCodes', () => {
     const res = await t.start();
     expect(res.status).toBe(202);
     const body = (await res.json()) as { id: string; total: number };
-    expect(body.total).toBe(3);
+    expect(body.total).toBe(2);
     t.kit.clock.advance(1000);
     await t.drain();
     // A rerun of the same page (a redelivered message) does not bump again.
@@ -111,6 +124,8 @@ describe('reset QuadCodes', () => {
     expect(after.b).not.toBe(before.b);
     expect(after.a).toMatch(/^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$/);
     expect([await t.keyOf(a.id), await t.keyOf(b.id)]).toEqual(before.keys);
+    // The full scan key, which the barcode message carries, stays as it was though the pass is republished.
+    expect([await t.keyOf(a.id), await t.keyOf(b.id)]).toEqual(before.keys);
     const gens = await all<{ gen: number; retired_at: number | null }>(
       t.kit.env.DB,
       "SELECT gen, retired_at FROM pass_quad_codes WHERE pass_id = ? AND source = 'pass' ORDER BY gen",
@@ -122,18 +137,8 @@ describe('reset QuadCodes', () => {
       await all(t.kit.env.DB, 'SELECT * FROM pass_quad_codes WHERE pass_id = ?', [guest.id]),
     ).toEqual(guestBefore);
     expect(
-      await all(
-        t.kit.env.DB,
-        "SELECT 1 FROM pass_quad_codes WHERE pass_id = ? AND source = 'pass'",
-        [rolling.id],
-      ),
-    ).toEqual(
-      await all(
-        t.kit.env.DB,
-        "SELECT 1 FROM pass_quad_codes WHERE pass_id = ? AND source = 'pass' AND retired_at IS NOT NULL",
-        [rolling.id],
-      ),
-    );
+      await all(t.kit.env.DB, 'SELECT * FROM pass_quad_codes WHERE pass_id = ?', [rolling.id]),
+    ).toEqual(rollingBefore);
     const now = await all<{ id: string; version: number }>(
       t.kit.env.DB,
       'SELECT id, version FROM passes WHERE id IN (?, ?)',
@@ -152,10 +157,54 @@ describe('reset QuadCodes', () => {
       expect(pushes.length).toBeGreaterThan(0);
     }
     const done = await t.status();
-    expect(done).toMatchObject({ id: body.id, total: 3, done: 3 });
+    expect(done).toMatchObject({ id: body.id, total: 2, done: 2 });
     expect(done?.finishedAt).not.toBeNull();
     expect(await resetEpoch(t.kit.env.DB, t.orgId, 'live')).toBe(1);
     expect(await resetEpoch(t.kit.env.DB, t.orgId, 'test')).toBe(0);
+  });
+
+  it('leaves a guest pass with a stale live pass row untouched', async () => {
+    const t = await setup();
+    const guest = await t.kit.datedPass({}, 'g@example.com');
+    const plain = await t.kit.datedPass({}, 'p@example.com');
+    const g = jobGrant(t.ctx, {
+      purpose: 'org_mode.job.kiosk.guest_mint',
+      job: 'kiosk.guest_mint',
+      orgId: t.orgId,
+      mode: guest.mode,
+      tables: ['pass_quad_codes'],
+    });
+    // The guest row is added without retiring the pass row, which stands for a stale live one.
+    const plan = await planGuestQuad(t.ctx, guest, 9999999999999);
+    insertQuadRow(g, plan, t.kit.clock.now());
+    await g.commit();
+    const live = await all(
+      t.kit.env.DB,
+      "SELECT * FROM pass_quad_codes WHERE pass_id = ? AND source = 'pass' AND retired_at IS NULL",
+      [guest.id],
+    );
+    expect(live.length).toBe(1);
+    const rows = () =>
+      all(t.kit.env.DB, 'SELECT * FROM pass_quad_codes WHERE pass_id = ?', [guest.id]);
+    const before = await rows();
+    t.kit.clock.advance(1000);
+    const body = (await (await t.start()).json()) as { id: string; total: number };
+    expect(body.total).toBe(1);
+    t.kit.clock.advance(1000);
+    await handleQuadReset(
+      { kind: 'quad.reset', orgId: t.orgId, resetId: body.id, after: '' },
+      t.queued,
+    );
+    expect(await rows()).toEqual(before);
+    expect(
+      (
+        await all(
+          t.kit.env.DB,
+          "SELECT 1 FROM pass_quad_codes WHERE pass_id = ? AND source = 'pass'",
+          [plain.id],
+        )
+      ).length,
+    ).toBe(2);
   });
 
   it('answers a second start with 409 while one is open, and the user role is refused', async () => {
@@ -189,8 +238,24 @@ describe('reset QuadCodes', () => {
       resetId: started.id,
       after: '',
     });
-    await handleQuadReset(JSON.parse(job), t.queued);
+    const lines: string[] = [];
+    const logged = {
+      ...t.queued,
+      log: createLogger({}, { level: 'debug', sink: (line) => lines.push(line) }),
+    } as typeof t.queued;
+    await handleQuadReset(JSON.parse(job), logged);
     const text = (await t.textOf(a.id)) ?? '';
+    const q = text.replace(' ', '');
+    expect(lines.some((l) => l.includes('quad.reset_page'))).toBe(true);
+    for (const form of [
+      text,
+      q,
+      `${text.slice(0, 4)}-${text.slice(5)}`,
+      text.toLowerCase(),
+      q.toLowerCase(),
+    ]) {
+      expect(lines.join('\n')).not.toContain(form);
+    }
     const audit = JSON.stringify(
       await all(
         t.kit.env.DB,
