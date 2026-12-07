@@ -807,6 +807,7 @@
   "scans.getScans",
   "scans.getScansById",
   "scans.getScansExport",
+  "scans.getScansIdentifiesById",
   "scans.postScansByIdUndo",
   "session.getSession",
   "settings.getPlatformSettings",

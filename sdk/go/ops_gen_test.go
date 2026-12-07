@@ -3897,6 +3897,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scans.retrieveIdentify", "GET", "/api/v1/scans/identifies/id1", false,
+		"", `{"id":"x","at":0,"kind":"identify","outcome":"identified","reason":"not_found","via":"scan","method":"camera","passId":"x","templateId":"x","scannerId":"x","scannerName":"x","usedScanId":"x","passTitle":"x","templateName":"x","staffId":"x","staffName":"x","apiKeyId":"x","helpRequestId":"x"}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Scans.RetrieveIdentify(ctx, "id1")
+		},
+	},
+	{
 		"platform.status.retrieve", "GET", "/api/v1/status", false,
 		"", `{"overall":"failing","build":{"id":"x","tag":"x","timestamp":"x"},"components":[{"id":"x","kind":"database","label":"x","state":"failing","detail":"x","checkedAt":0}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

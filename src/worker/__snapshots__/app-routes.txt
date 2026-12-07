@@ -3203,6 +3203,8 @@ GET /api/v1/scans
 GET /api/v1/scans
 GET /api/v1/scans/export
 GET /api/v1/scans/export
+GET /api/v1/scans/identifies/:id
+GET /api/v1/scans/identifies/:id
 GET /api/v1/scans/:id
 GET /api/v1/scans/:id
 POST /api/v1/scans/:id/undo

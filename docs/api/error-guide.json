@@ -924,21 +924,9 @@
     "retryable": false
   },
   "IDENTIFY_DEVICE": {
-    "title": "Identify not available here",
-    "when": "The device is a kiosk, customer screen or monitor, which cannot look people up.",
-    "fix": "Use a staff scanner or the Console.",
-    "retryable": false
-  },
-  "IDENTIFY_KEY_REUSED": {
-    "title": "Request key already used",
-    "when": "The idempotency key was already used for a different code, pass or start.",
-    "fix": "Send the read again with a new idempotency key.",
-    "retryable": false
-  },
-  "IDENTIFY_NOT_ALLOWED": {
-    "title": "Look up not allowed",
-    "when": "Neither this staff member nor this device may look people up.",
-    "fix": "Ask a manager to turn on Look up for the staff member or the device.",
+    "title": "Look up not available here",
+    "when": "The device is a kiosk, customer or monitor screen, and the setting turns Look up on.",
+    "fix": "Use a scanner or operator device, or set Look up to off.",
     "retryable": false
   },
   "LINKAGE_ALREADY_DECIDED": {
@@ -3003,12 +2991,6 @@
     "title": "Scan window invalid",
     "when": "The scan window ends before it starts, counting dates inherited from the template.",
     "fix": "Set an end after the start, or fix the template's dates.",
-    "retryable": false
-  },
-  "SCREEN_ACT_NOT_ALLOWED": {
-    "title": "Not allowed on this device",
-    "when": "The device is not a customer screen, or the action is not one a screen can take.",
-    "fix": "Use a customer screen device, or take the action on a scanner.",
     "retryable": false
   },
   "SCREEN_ONLY": {

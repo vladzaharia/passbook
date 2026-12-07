@@ -3,6 +3,7 @@ import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import { omitRoutingSettings } from '../../../shared/contracts/scan-customer-display.ts';
 import { ScanBrandingSchema, type ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { knownEmail } from '../../../shared/email.ts';
+import { identifyOf } from '../../../shared/scan-defaults.ts';
 import { isStaffDeviceRole, typeOf } from '../../../shared/scan-roles.ts';
 import {
   type AppError,
@@ -17,6 +18,7 @@ import { scanLogoOf } from '../orgs/brand.ts';
 import { planCounts } from './counts.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
 import type { ScanActor } from './guard.ts';
+import { mayIdentify } from './identify-scope.ts';
 import { sealKeyFor } from './offline-seal.ts';
 import { undoWindowMinutes } from './outcome.ts';
 import { pausedByOf } from './repo-device-pause.ts';
@@ -298,5 +300,16 @@ async function sessionFor(
     counts: read.counts,
     inputs: { nfc: nfcOn, externalReaders: nfcOn },
     ...(linked.length ? { linked: linked.map((d) => ({ ...d, role: 'scanner' as const })) } : {}),
+    ...(mayIdentify(actor)
+      ? {
+          identify: {
+            allowed: true as const,
+            start:
+              identifyOf(actor.settings) === 'default'
+                ? ('identify' as const)
+                : ('check_in' as const),
+          },
+        }
+      : {}),
   };
 }

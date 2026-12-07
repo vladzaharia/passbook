@@ -22215,6 +22215,45 @@
   }
  },
  {
+  "id": "scans.getScansIdentifiesById",
+  "call": "scans.retrieve_identify",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/scans/identifies/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "at": 0,
+   "kind": "identify",
+   "outcome": "identified",
+   "reason": "not_found",
+   "via": "scan",
+   "method": "camera",
+   "passId": "x",
+   "templateId": "x",
+   "scannerId": "x",
+   "scannerName": "x",
+   "usedScanId": "x",
+   "passTitle": "x",
+   "templateName": "x",
+   "staffId": "x",
+   "staffName": "x",
+   "apiKeyId": "x",
+   "helpRequestId": "x"
+  }
+ },
+ {
   "id": "status.getStatus",
   "call": "platform.status.retrieve",
   "published": false,
