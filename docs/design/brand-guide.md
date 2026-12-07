@@ -6,7 +6,9 @@ wallet buddy that responds to what is happening.
 
 Use this guide for product, documentation and brand materials. The [visual edition](brand-guide/passbook-brand-guide.pdf)
 shows the actual marks, components and email artwork. The [standalone HTML edition](brand-guide/passbook-brand-guide.html)
-has the same pages. Edition 1, November 2026.
+has the same pages. Edition 1, November 2026; the feature brands, surface lockup and motion are in the
+[feature brands](brand-guide/feature-brands.md) and [surface lockup and motion](brand-guide/surface-lockup-and-motion.md)
+pages, which are newer than the visual edition.
 
 ## Brand foundation
 
@@ -38,6 +40,8 @@ Polaris Key logo for the PassBook mark.
 | Open face mark | `src/web/ui/layout/brand-mark.tsx` and `.css` | Part of the wordmark; compact identity where the name is already clear |
 | Tiled face | `public/favicon.svg`, `public/apple-touch-icon.png` | Browser/app icon; OIDC logo and sign-in email header |
 | Buddy face | `src/web/ui/art/face.tsx` | Success toasts and status feedback; an illustration, not a replacement wordmark |
+| Surface lockup | `src/web/ui/layout/surface-lockup.tsx` | Console, Workbench, Developers and Status headers: the mark, PassBook, a foil bar and the surface word; see [surface lockup](brand-guide/surface-lockup-and-motion.md#surface-lockup) |
+| Feature brands | `src/web/ui/brand-mark.tsx` | Marks, lockups, pills and tickets for LiveCode, TrueTag and the rest of the family; see [feature brands](brand-guide/feature-brands.md) |
 
 The face mark has an open pocket, two eyes, a smile and three fanned passes. Its outline is
 teal; the passes are teal, violet and gold. The word is Rubik Semibold in the strong text color.
@@ -57,7 +61,9 @@ stays governed by its components. Large editorial lockups may scale proportional
 
 Keep the artwork's proportions, pass order, smile and spacing. Do not stretch, rotate the whole
 lockup, add shadows to the logo, fill its open pocket, outline the word, or set gradient text.
-Use the theme-aware component on plain surfaces. Do not invent monochrome logo variants.
+Use the theme-aware component on plain surfaces. Do not invent monochrome PassBook logo variants.
+The one-color surface lockup (`mono`) is the Rule's own form, not a logo variant. Feature marks are the
+exception to the rule: each has a mono form, used on passes and on colored panels.
 
 ## Color
 
@@ -155,7 +161,7 @@ passes that can act like arms. In seated scenes its legs hang over the host's ed
 same character as the face in the mark, expressed at illustration scale.
 
 Keep the pocket, stitch line, clasp and pass fan intact. The default fan opens to −18°, 0°, 18°;
-documented moods and scenes can change it. Use the existing SVG component and theme tokens.
+documented moods and scenes can change it. Use the existing SVG component and theme tokens. Ask Buddy has no logo: the real Buddy is the entry, one per view.
 Do not redraw it as a person, add unrelated props or give faces to the other entity illustrations.
 
 | Expression | Appearance | Use |
@@ -207,13 +213,13 @@ of mount; only pending-state indicators loop. The wordmark's hello runs once per
 and does not compete with the sign-in scene. Animate transform and opacity; never delay input.
 
 Reduced motion keeps the final pose, short fades of at most 150 ms and essential pending
-indicators. Remove decorative movement, tilt, wink and mint sweeps. Email is static.
+indicators. LiveCode is the only feature mark that loops in the product. Remove decorative movement, tilt, wink and mint sweeps. Email is static.
 
 ## Brand across surfaces
 
 | Surface | Identity that leads | Expression |
 | --- | --- | --- |
-| Admin console | PassBook wordmark | Teal controls; entity-specific art |
+| Admin console | Surface lockup (the Rule, CONSOLE) | Teal controls; entity-specific art; feature marks in color |
 | Portal | Full PassBook wordmark | Real passes and their org names; buddy at meaningful states |
 | Sign-in and auth pages | PassBook wordmark | One buddy on the card edge; email-first action |
 | Sign-in and verify-email messages | PassBook tiled face and name | Static happy or curious buddy; foil top rule |
@@ -237,7 +243,8 @@ black/light and outline/dark variants currently contain identical artwork.
 
 | Need | Canonical path |
 | --- | --- |
-| Logo geometry and lockup | `src/web/ui/layout/{brand-mark,wordmark}.tsx`, `brand-mark.css` |
+| Logo geometry and lockup | `src/web/ui/layout/{brand-mark,wordmark,surface-lockup,surface-lockup-static}.tsx`, `brand-mark.css`, `wordmark.css` |
+| Feature brand marks | `assets/brands/`, `src/web/ui/brand-mark.tsx`; generated `src/generated/brand-marks*` |
 | Tile artwork | `public/favicon.svg`, `public/apple-touch-icon.png` |
 | Buddy and expressions | `src/web/ui/art/{wallet,buddy,face,cameo}.tsx`, `art-wallet.css` |
 | Buddy scene behavior | `src/web/ui/art/scenes/`, `replay.ts`; `public/buddy-replay.js` |
@@ -265,5 +272,6 @@ excludes only the generated HTML, whose embedded component CSS and SVG are check
 Keep `font-licenses.txt` with the exported HTML/PDF when distributing the guide.
 
 Related rules: [UX principles](ux-principles.md), [UI consistency](ui-consistency.md),
-[motion and expression](motion-and-expression.md). Those specs govern product implementation;
+[motion and expression](motion-and-expression.md), [feature brands](brand-guide/feature-brands.md),
+[surface lockup and motion](brand-guide/surface-lockup-and-motion.md). Those specs govern product implementation;
 this guide consolidates the brand and adds the standalone-logo clear-space convention above.
