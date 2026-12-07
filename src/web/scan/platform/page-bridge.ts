@@ -16,8 +16,10 @@ export interface NativeBridge {
 
 /** One reader on the page bridge: the scanner loop, staff entry, a key bridge. */
 export interface PageBridgeReader {
-  /** At each hello: drop session state the app forgets on hello; returns extra hello features. */
-  hello?(): readonly string[];
+  /** Extra hello features this reader needs. Pure: the bridge sends a hello only when the union changes. */
+  features?(): readonly string[];
+  /** At each hello sent: drop session state the app forgets on hello. */
+  hello?(): void;
   /** `ready` or `capabilities`, after the bridge took the version, the features and the shell. */
   state(message: Record<string, unknown>, newSession: boolean): void;
   /** Any other app event, newest reader first; true when taken. Only the owner takes scans. */
@@ -31,35 +33,44 @@ export interface PageBridgeReader {
   shell?: Pick<NativeShellHooks, 'crashReports' | 'deviceMode' | 'featuresChanged'>;
 }
 
-let current: {
-  native: NativeBridge;
-  bridge: ReturnType<typeof create>;
-  handler: NativeBridge['onmessage'];
-} | null = null;
+let current: { bridge: ReturnType<typeof create>; handler: NativeBridge['onmessage'] } | null =
+  null;
 
+const STALE = new Set(['busy', 'timeout', 'cancelled', 'readerApdu', 'readerCardGone']);
 /**
  * The page's one native connection, for the page's lifetime: the handler, the shell (as `pageShell`),
  * hello and its retry, features and capabilities. A second call with the same native object returns the
- * same bridge while its handler is in place; another object, or a handler someone removed, reconnects. Readers attach and detach; the newest attached reader
- * owns scans and tag sessions, and attaching ends the previous owner's tag session. It disconnects only
- * on `pagehide` or `dispose()`. Null outside the native shell.
+ * same bridge while its handler is in place. Another object, or a handler someone removed, reconnects: with
+ * readers attached the same bridge is rebound to the new object (hello, then the owner resumes), so no
+ * reader is stranded; with none, a fresh bridge replaces it. The newest attached reader owns scans and tag reads, and
+ * attaching ends the previous owner's tag read. A bfcache `pagehide` suspends the bridge (readers stay
+ * attached) and `pageshow` reconnects it; any other `pagehide`, or `dispose()`, disconnects. Null outside the native shell.
  */
 export function connectPageBridge(
   native = (globalThis as { PassBookNative?: NativeBridge }).PassBookNative,
   options: { setTimeout?: (fn: () => void, ms: number) => unknown } = {},
 ) {
   if (!native) return null;
-  if (current?.native === native && native.onmessage === current.handler) return current.bridge;
+  if (current?.bridge.suspended()) return current.bridge;
+  if (current?.bridge.native() === native && native.onmessage === current.handler)
+    return current.bridge;
+  if (current && current.bridge.attached() > 0) {
+    current.bridge.reconnect(native);
+    return current.bridge;
+  }
   current?.bridge.dispose();
   const bridge = create(native, options.setTimeout ?? ((fn, ms) => setTimeout(fn, ms)));
-  current = { native, bridge, handler: native.onmessage };
+  current = { bridge, handler: native.onmessage };
   return bridge;
 }
 
-function create(native: NativeBridge, timer: (fn: () => void, ms: number) => unknown) {
+function create(initial: NativeBridge, timer: (fn: () => void, ms: number) => unknown) {
   /** Until the app answers `ready`, everything but `hello` speaks v1. */
+  let native = initial;
   let version: 1 | 2 = 1;
   let hellos = 0;
+  /** Counts reconnects, so an older connection's hello retry stops. */
+  let epoch = 0;
   let readies = 0;
   let live = true;
   /** Oldest first; the last is the owner. */
@@ -68,8 +79,14 @@ function create(native: NativeBridge, timer: (fn: () => void, ms: number) => unk
     if (live) native.postMessage(JSON.stringify({ version, ...message }));
   };
   const each = (fn: (r: PageBridgeReader) => void) => {
-    for (const r of [...readers]) fn(r);
+    for (const r of [...readers]) if (readers.includes(r)) fn(r);
   };
+  /** The last `ready` and `capabilities`, replayed to a reader that attaches without a new hello. */
+  let lastReady: Record<string, unknown> | null = null;
+  let lastCaps: Record<string, unknown> | null = null;
+  const featureKey = () =>
+    [...new Set(readers.flatMap((r) => [...(r.features?.() ?? [])]))].sort().join(',');
+  let sentKey = '';
   const shell = createNativeShell(
     send,
     pageShellHooks({
@@ -83,7 +100,11 @@ function create(native: NativeBridge, timer: (fn: () => void, ms: number) => unk
     if (!live) return;
     hellos++;
     const extra = new Set<string>();
-    for (const r of readers) for (const f of r.hello?.() ?? []) extra.add(f);
+    sentKey = featureKey();
+    for (const r of readers) {
+      for (const f of r.features?.() ?? []) extra.add(f);
+      r.hello?.();
+    }
     native.postMessage(
       JSON.stringify({
         version: 2,
@@ -99,7 +120,8 @@ function create(native: NativeBridge, timer: (fn: () => void, ms: number) => unk
     if (!first || !live) return;
     first = false;
     hello();
-    retryHello(hello, () => readies > 0, timer);
+    const mine = epoch;
+    retryHello(hello, () => readies > 0 || epoch !== mine, timer);
   };
   queueMicrotask(firstHello);
 
@@ -119,6 +141,10 @@ function create(native: NativeBridge, timer: (fn: () => void, ms: number) => unk
       // A `ready` answering a retried hello is the same session: it must not end work begun since the first.
       const newSession = message.event === 'ready' && (readies++ === 0 || readies > hellos);
       if (newSession) shell.clear();
+      if (message.event === 'ready') {
+        lastReady = message;
+        lastCaps = null;
+      } else lastCaps = message;
       if (message.event === 'ready' || Array.isArray(message.features)) {
         shell.setFeatures(version >= 2 ? message.features : []);
         flushDeviceModeHint();
@@ -130,30 +156,75 @@ function create(native: NativeBridge, timer: (fn: () => void, ms: number) => unk
     for (let i = readers.length - 1; i >= 0; i--) {
       if (readers[i]?.event(message, i === readers.length - 1)) return;
     }
-    // A read already in flight keeps its own verdict; a stale tag end belongs to no reader now.
-    if (message.event === 'busy' || message.event === 'timeout' || message.event === 'cancelled')
-      return;
+    // A read already in flight keeps its own verdict; a stale tag end or reader-session event belongs to no reader now.
+    if (STALE.has(String(message.event))) return;
     logNativeCode('scan.native_shell_unknown_event');
   };
   native.onmessage = onMessage;
 
+  /** A bfcache `pagehide`: readers stay attached and the page reconnects on `pageshow`. */
+  let suspending = false;
+  let suspended = false;
   const teardown = () => {
+    const keep = suspending;
+    suspending = false;
     for (const r of [...readers].reverse()) r.end(r === readers.at(-1));
-    readers.length = 0;
     shell.clear();
     readies = Number.POSITIVE_INFINITY; // ends the hello retry
     live = false;
     if (native.onmessage === onMessage) native.onmessage = null;
-    globalThis.removeEventListener?.('pagehide', dispose);
-    if (current?.native === native) current = null;
+    if (keep) {
+      suspended = true;
+      return;
+    }
+    readers.length = 0;
+    globalThis.removeEventListener?.('pagehide', onHide);
+    globalThis.removeEventListener?.('pageshow', onShow);
+    if (current?.bridge === api) current = null;
   };
-  const unregister = registerPageShell(shell, teardown);
+  let unregister = registerPageShell(shell, teardown);
   function dispose() {
-    unregister();
+    if (suspended) {
+      suspended = false;
+      teardown();
+    } else unregister();
   }
-  globalThis.addEventListener?.('pagehide', dispose);
+  function onHide(event: Event) {
+    suspending = (event as PageTransitionEvent).persisted === true;
+    dispose();
+    suspending = false;
+  }
+  /** A new connection to the app (bfcache restore, or another native object): the readers start over on it. */
+  function reconnect(next: NativeBridge) {
+    if (live) {
+      for (const r of [...readers].reverse()) r.end(r === readers.at(-1));
+      shell.clear();
+      if (native.onmessage === onMessage) native.onmessage = null;
+    }
+    shell.setFeatures([]);
+    if (suspended) unregister = registerPageShell(shell, teardown);
+    suspended = false;
+    live = true;
+    native = next;
+    epoch++;
+    version = 1;
+    hellos = 0;
+    readies = 0;
+    lastReady = null;
+    lastCaps = null;
+    first = true;
+    native.onmessage = onMessage;
+    if (current?.bridge === api) current.handler = onMessage;
+    firstHello();
+    readers.at(-1)?.resume();
+  }
+  function onShow(event: Event) {
+    if (suspended && (event as PageTransitionEvent).persisted === true) reconnect(native);
+  }
+  globalThis.addEventListener?.('pagehide', onHide);
+  globalThis.addEventListener?.('pageshow', onShow);
 
-  return {
+  const api = {
     shell,
     send,
     /** The negotiated wire version. */
@@ -162,26 +233,39 @@ function create(native: NativeBridge, timer: (fn: () => void, ms: number) => unk
     rehello: () => (first ? firstHello() : hello()),
     owner: (reader: PageBridgeReader) => live && readers.at(-1) === reader,
     attached: () => readers.length,
+    suspended: () => suspended,
+    native: () => native,
+    reconnect,
     /** Returns the detach; detaching twice is a no-op. */
     attach(reader: PageBridgeReader): () => void {
-      if (!live) return () => undefined;
-      readers.at(-1)?.yieldTag();
+      if (!live && !suspended) return () => undefined;
+      const prev = readers.at(-1);
       readers.push(reader);
-      // Like a fresh connect: the app answers with its features, and reading stops until the reader starts it.
-      if (first) firstHello();
-      else hello();
-      reader.resume();
-      return () => {
+      prev?.yieldTag();
+      const detach = () => {
         const at = readers.indexOf(reader);
         if (at < 0) return;
         const owner = at === readers.length - 1;
         readers.splice(at, 1);
         reader.end(owner);
+        if (!live) return;
+        // A hello only when the hello features changed: the app drops reader exchanges and tag sessions on it.
+        if (!first && readers.length > 0 && featureKey() !== sentKey) hello();
         if (owner) readers.at(-1)?.resume();
-        if (readers.length > 0 && reader.hello) hello();
       };
+      if (!live) return detach;
+      if (first) firstHello();
+      else if (featureKey() !== sentKey) hello();
+      else {
+        // No new hello, so no new `ready`: hand the reader the state the others already have.
+        if (lastReady) reader.state(lastReady, false);
+        if (lastCaps) reader.state(lastCaps, false);
+      }
+      reader.resume();
+      return detach;
     },
-    /** Disconnect: held brightness back, readers ended, handler off. Pagehide does the same. */
+    /** Disconnect: held brightness back, readers ended, handler off. A non-bfcache pagehide does the same. */
     dispose,
   };
+  return api;
 }

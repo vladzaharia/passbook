@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { connectNativeReader } from '../input/native-reader.ts';
+import { resetPageShell } from './page-shell.ts';
+
+afterEach(resetPageShell);
 
 function setup(hooks: Parameters<typeof connectNativeReader>[0]['shell'] = {}) {
   const sent: Record<string, unknown>[] = [];

@@ -108,7 +108,7 @@ describe('pageShell', () => {
     const id = (sent[sentBefore] as { id: string }).id;
     const b = connect(shared);
     expect(b.page).toBe(a.page);
-    b.ready();
+    // No new hello, so no new `ready`: the second reader is handed the state the bridge already holds.
     b.emit({ event: 'scan', id: 'n-1', source: 'barcode', value: 'X' });
     expect(b.read).toHaveBeenCalledTimes(1);
     expect(a.read).not.toHaveBeenCalled();
@@ -185,7 +185,7 @@ describe('pageShell', () => {
     expect(settled).toHaveBeenCalledWith({ ok: true });
   });
 
-  it('replace during an open tag read ends it with tagSessionEnd, and its late cancelled spares the new reader', async () => {
+  it('replace during an open tag read cancels it with tagCancel, and its late cancelled spares the new reader', async () => {
     const sent: Record<string, unknown>[] = [];
     const shared = {
       postMessage: (s: string) => sent.push(JSON.parse(s)),
@@ -196,8 +196,8 @@ describe('pageShell', () => {
     const tag = a.client?.tagRead('Hold a tag');
     expect(tag).toBeTruthy();
     const b = connect(shared);
-    expect(sent.some((m) => m.op === 'tagSessionEnd' && m.session === tag)).toBe(true);
-    expect(sent.some((m) => m.op === 'tagCancel')).toBe(false);
+    expect(sent.some((m) => m.op === 'tagCancel' && m.id === tag)).toBe(true);
+    expect(sent.some((m) => m.op === 'tagSessionEnd')).toBe(false);
     b.ready();
     b.emit({ event: 'scan', id: 'n-1', source: 'barcode', value: 'X' });
     b.emit({ event: 'cancelled', id: tag });

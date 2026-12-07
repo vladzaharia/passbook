@@ -8,7 +8,7 @@ import {
   transportAllows,
 } from '../../../shared/contracts/reader-bridge.ts';
 import { logNativeCode } from '../platform/native-shell-log.ts';
-import { GONE, parseReaderEvent, READER_EVENTS } from './native-readers-events.ts';
+import { GONE, parseReaderEvent, READER_EVENTS, SESSION_EVENTS } from './native-readers-events.ts';
 import { type CardSession, type RelayRefusal, toBytes, toHex } from './reader/card-link.ts';
 import { ReaderError } from './reader/reader-error.ts';
 import type { ReaderSlot } from './reader/reader-source.ts';
@@ -242,6 +242,7 @@ export function createNativeReaders(deps: NativeReadersDeps) {
         logNativeCode('reader.event_invalid');
         return true;
       }
+      if (SESSION_EVENTS.has(name) && !sessions.has(String(message.session))) return false;
       switch (e.event) {
         case 'readers': {
           const before = readers;

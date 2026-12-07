@@ -40,3 +40,6 @@ export const READER_EVENTS = new Set([
   'readerCardGone',
   'readerApdu',
 ]);
+
+/** Events that name an exchange (`session`): only the reader that opened it takes them. */
+export const SESSION_EVENTS = new Set(['readerApdu', 'readerCardGone']);

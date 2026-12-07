@@ -88,9 +88,12 @@ export function connectNativeReader(
   const cancel = () => {
     for (const inputId of settle.takeAll()) options.cancelled(inputId);
   };
-  /** Ends the open tag session the KD1 way: by its id, never `tagCancel`. */
+  /**
+   * Closes the open `tagRead` one-shot. Both apps end it only on `tagCancel{id}`; `tagSessionEnd` belongs
+   * to a `tagSession` and is ignored for a `tag-N` id, which would leave the iOS sheet open.
+   */
   const endTag = () => {
-    if (tagPending) send({ op: 'tagSessionEnd', session: tagPending });
+    if (tagPending) send({ op: 'tagCancel', id: tagPending });
     tagPending = null;
   };
   const toApp = (message: Record<string, unknown>) => {
@@ -100,10 +103,8 @@ export function connectNativeReader(
   const reader: PageBridgeReader = {
     ...(readers
       ? {
-          hello() {
-            readers.reset();
-            return (options.advertiseReaders?.() ?? true) ? [NFC_READERS_FEATURE] : [];
-          },
+          features: () => ((options.advertiseReaders?.() ?? true) ? [NFC_READERS_FEATURE] : []),
+          hello: () => readers.reset(),
         }
       : {}),
     shell: options.shell,
@@ -131,7 +132,12 @@ export function connectNativeReader(
       if (message.event === 'timeout' || message.event === 'cancelled') {
         // A tag read that is not this reader's open one (a detached reader's, or one already ended) is not ours.
         const tagId = typeof message.id === 'string' && message.id.startsWith('tag-');
-        if (tagId ? message.id !== tagPending : !owner) return false;
+        // Otherwise it belongs to the reader tracking that native id, or any open read when it names none.
+        const mine =
+          typeof message.id === 'string'
+            ? settle.has(message.id)
+            : tagPending !== null || settle.unanswered().length > 0;
+        if (tagId ? message.id !== tagPending : !mine) return false;
         // A `cancelled` naming the one-shot tag read ends that read only; a barcode check in flight stays.
         if (!(message.event === 'cancelled' && tagPending && message.id === tagPending)) cancel();
         if (tagPending) {
@@ -173,6 +179,7 @@ export function connectNativeReader(
       return true;
     },
     yieldTag() {
+      if (!tagPending) return;
       endTag();
       options.tagEnded?.('cancelled');
     },

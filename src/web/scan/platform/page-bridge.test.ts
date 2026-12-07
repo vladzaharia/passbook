@@ -56,7 +56,7 @@ describe('connectPageBridge', () => {
     expect(page?.attached()).toBe(2);
   });
 
-  it('the last attach owns tags; detaching it ends its session and its late cancelled spares the other', () => {
+  it('the last attach owns tags; detaching it cancels its read and its late cancelled spares the other', () => {
     const n = native();
     const a = reader(n);
     n.ready();
@@ -64,15 +64,15 @@ describe('connectPageBridge', () => {
     const tagA = a.client?.tagRead('Hold a tag');
     n.emit({ event: 'scan', id: 'n-1', source: 'barcode', value: 'X' });
     const b = reader(n);
-    expect(ops(n, 'tagSessionEnd')).toEqual([{ version: 2, op: 'tagSessionEnd', session: tagA }]);
+    expect(ops(n, 'tagCancel')).toEqual([{ version: 2, op: 'tagCancel', id: tagA }]);
     expect(a.tagEnded).toHaveBeenCalledWith('cancelled');
     expect(a.client?.tagRead('Again')).toBeNull();
     const tagB = b.client?.tagRead('Hold a tag');
     expect(tagB).toBeTruthy();
     const starts = ops(n, 'start').length;
     b.client?.dispose();
-    expect(ops(n, 'tagSessionEnd').at(-1)).toMatchObject({ session: tagB });
-    expect(ops(n, 'tagCancel')).toEqual([]);
+    expect(ops(n, 'tagCancel').at(-1)).toMatchObject({ id: tagB });
+    expect(ops(n, 'tagSessionEnd')).toEqual([]);
     // A is the owner again and its reading resumes.
     expect(ops(n, 'start').length).toBe(starts + 1);
     n.emit({ event: 'cancelled', id: tagB });
