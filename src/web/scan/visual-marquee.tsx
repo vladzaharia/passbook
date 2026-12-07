@@ -1,4 +1,5 @@
 import { CUSTOMER_COPY } from '../../shared/copy/scan-customer.ts';
+import { STAFF_ACT_COPY } from '../../shared/copy/staff-sheet.ts';
 import { MarqueeScreen, type MarqueeScreenProps } from './marquee/marquee-screen.tsx';
 import type { MarqueeExtras } from './marquee/presets/types.ts';
 import { StaffMenu } from './marquee/staff-menu.tsx';
@@ -13,6 +14,8 @@ export const MARQUEE_CASES = [
   'paused',
   'staff',
   'staff-pin',
+  'staff-pin-step',
+  'staff-error',
   'reading',
   'in',
   'out',
@@ -39,6 +42,8 @@ const FIXTURE: Record<
   paused: { tone: 'ready', paused: true },
   staff: { tone: 'ready' },
   'staff-pin': { tone: 'ready' },
+  'staff-pin-step': { tone: 'ready' },
+  'staff-error': { tone: 'ready' },
   reading: { tone: 'checking' },
   in: {
     tone: 'accepted',
@@ -84,29 +89,34 @@ const frozenClock = { setTimeout: () => 0, clearTimeout: () => undefined };
 const noop = () => undefined;
 
 function staffFor(scenario: MarqueeCase) {
-  if (scenario === 'staff')
+  if (scenario === 'staff' || scenario === 'staff-error')
     return (
       <div className="mq-staff">
         <StaffMenu
-          who="Dana Reyes"
           device="Door 1 · Online · Web"
           paused={false}
           soundAvailable
+          soundOn={false}
+          error={scenario === 'staff-error' ? STAFF_ACT_COPY.again : null}
           onPauseToggle={noop}
+          onSoundToggle={noop}
+          onReload={noop}
           onDone={noop}
         />
       </div>
     );
-  if (scenario === 'staff-pin')
+  if (scenario === 'staff-pin' || scenario === 'staff-pin-step')
     return (
       <div className="mq-staff">
         <BadgeIn
           testId="mq-staff-pin"
           purpose="sheet"
-          phase="read"
-          challenge={null}
-          allowStaffPin
-          ways={{ camera: false, hid: false, nfc: false }}
+          phase={scenario === 'staff-pin' ? 'read' : 'pin'}
+          challenge={
+            scenario === 'staff-pin' ? null : { id: 'pause', expiresAt: Date.now() + 20_000 }
+          }
+          allowStaffPin={false}
+          ways={{ camera: true, hid: true, nfc: false }}
           now={() => 0}
           busy={false}
           error={null}

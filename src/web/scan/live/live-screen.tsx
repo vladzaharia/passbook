@@ -126,6 +126,7 @@ export function LiveScreen({
   if (customer)
     return (
       <MarqueeScreen
+        preset="validator"
         tone={!connected && wasUp.current ? 'offline' : shown ? 'review' : stageTone(latest)}
         replay={replay}
         brandName={orgName || 'PassBook'}

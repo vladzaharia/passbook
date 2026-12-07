@@ -98,12 +98,27 @@ describe('the door policy matrix', () => {
     ['sun', BOTH, true],
     ['sun', SECURE, true],
     ['sun', NONE, false],
+    ['sun', ['live', 'basic-nfc'], false],
   ] as const)('a %s tag where the door accepts %j binds: %s', (system, kinds, ok) => {
     const set = kinds && [...kinds];
+    const names: readonly string[] = kinds ?? [];
     if (ok) expect(() => assertSessionLevel(set, system)).not.toThrow();
     else
       expect(() => assertSessionLevel(set, system)).toThrow(
-        expect.objectContaining({ code: kinds === NONE ? 'TAGS_OFF' : 'TAG_SECURE_REQUIRED' }),
+        expect.objectContaining({
+          code:
+            kinds === NONE
+              ? 'TAGS_OFF'
+              : names.includes('basic-nfc') && !names.includes('secure-nfc')
+                ? 'TAG_NOT_ACCEPTED'
+                : 'TAG_SECURE_REQUIRED',
+        }),
       );
+  });
+
+  it('a Basic-only door refusing a TrueTag does not say tags are off', () => {
+    expect(() => assertSessionLevel(['basic-nfc'], 'sun')).toThrow(
+      "This door doesn't take this tag.",
+    );
   });
 });

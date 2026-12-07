@@ -1,18 +1,34 @@
 import { Check } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ScanningDevice, ScanningSession } from '@/shared/contracts/scanning-sessions.ts';
+import { SCAN_REPLACE_COPY as COPY } from '@/shared/copy/scan-replace.ts';
 import { ADD_SCANNER_LABEL } from '@/shared/copy/scan-setup.ts';
-import { errorMessage } from '@/web/lib/errors.ts';
+import { errorMessage, isApiError } from '@/web/lib/errors.ts';
 import { runFresh } from '@/web/lib/step-up.ts';
 import { Button, Callout, Dialog, DialogContent, Select, toast } from '@/web/ui/index.ts';
 import type { Pairing } from '../pairing-face.tsx';
-import { PAIRING_POLL_MS } from '../scanner-api.ts';
+import { getPairingState, mintPairing, PAIRING_POLL_MS } from '../scanner-api.ts';
+import { replacementName, withCleanup } from '../scanners/replace-api.ts';
+import { RestoreDialog } from '../scanners/replace-dialogs.tsx';
 import { PairSlot } from '../setup/pair-roll.tsx';
-import { useAddSessionDevice, useRevokeDeviceById, useUpdateSessionDevice } from './api.ts';
+import {
+  useAddSessionDevice,
+  useRefreshSessions,
+  useRevokeDeviceById,
+  useUpdateSessionDevice,
+} from './api.ts';
+import { canReplace, sessionOps } from './device-replace.tsx';
 
+const NEW = 'new';
+type Detail = ScanningSession & { devices: ScanningDevice[] };
 type Direction = 'inherit' | 'in' | 'out' | 'both';
 interface Row {
   id: string;
   name: string;
+}
+/** The unpaired row on screen, and the device it replaces. */
+interface Live extends Row {
+  old?: ScanningDevice;
 }
 const DIRECTIONS: { value: Direction; label: string }[] = [
   { value: 'inherit', label: 'Session default' },
@@ -20,6 +36,13 @@ const DIRECTIONS: { value: Direction; label: string }[] = [
   { value: 'out', label: 'Exit only' },
   { value: 'both', label: 'Automatic in / out' },
 ];
+
+/** A copy of the old device with a code that names it; the server removes the old one on pairing. */
+async function replacement(session: Detail, old: ScanningDevice) {
+  const row = await sessionOps(session, old).create(replacementName(old.name));
+  const pairing = await withCleanup(row.id, () => mintPairing(row.id, { replaces: old.id }));
+  return { id: row.id, name: row.name, pairing };
+}
 
 /** A paired device: its direction, changeable now. */
 function PairedRow({ sessionId, device }: { sessionId: string; device: Row }) {
@@ -56,38 +79,74 @@ function PairedRow({ sessionId, device }: { sessionId: string; device: Row }) {
  */
 export function PairSheet({
   sessionId,
+  session,
   onClose,
   pollMs,
 }: {
   sessionId: string;
+  /** With it, a paired device of the session can be picked to be replaced by the next one. */
+  session?: Detail;
   onClose: () => void;
   pollMs?: number;
 }) {
   const add = useAddSessionDevice(sessionId);
+  const refresh = useRefreshSessions();
   const revoke = useRevokeDeviceById();
   const [current, setCurrent] = useState<(Row & { pairing: Pairing | null }) | null>(null);
+  const [target, setTarget] = useState<ScanningDevice>();
+  const targetRef = useRef(target);
+  targetRef.current = target;
+  const replaceable = session?.devices.filter(canReplace) ?? [];
   const [paired, setPaired] = useState<Row[]>([]);
   const [error, setError] = useState('');
   const started = useRef(false);
   const closed = useRef(false);
   const live = useRef<string | null>(null);
-  const row = useRef<Row | null>(null);
+  const row = useRef<Live | null>(null);
+  const [restore, setRestore] = useState<ScanningDevice>();
 
-  const mint = useCallback(async () => {
+  // Mints and revokes run one at a time, so a copy's name is free before the next copy is made.
+  const chain = useRef<Promise<unknown>>(Promise.resolve());
+  const serial = useCallback(<T,>(step: () => Promise<T>) => {
+    const run = chain.current.then(step);
+    chain.current = run.catch(() => undefined);
+    return run;
+  }, []);
+  // Bumped by every pick: a mint that finishes under an older pick is revoked, not shown.
+  const pickNo = useRef(0);
+
+  const mint = useCallback(() => {
     setError('');
-    try {
-      const made = await add.mutateAsync({ surface: 'phone' });
-      if (closed.current) {
-        void revoke.mutateAsync(made.id).catch(() => undefined);
-        return;
+    const no = pickNo.current;
+    return serial(async () => {
+      if (closed.current || no !== pickNo.current) return;
+      try {
+        const old = targetRef.current;
+        const made =
+          old && session
+            ? await replacement(session, old)
+            : await add.mutateAsync({ surface: 'phone' });
+        if (closed.current || no !== pickNo.current) {
+          await revoke.mutateAsync(made.id).catch(() => undefined);
+          return;
+        }
+        live.current = made.id;
+        row.current = { id: made.id, name: made.name, old };
+        setCurrent({ id: made.id, name: made.name, pairing: made.pairing });
+      } catch (cause) {
+        const old = targetRef.current;
+        if (old && isApiError(cause) && cause.code === 'SCANNER_NOT_FOUND') {
+          // The old device was removed meanwhile: offer Restore instead.
+          setTarget(undefined);
+          targetRef.current = undefined;
+          setRestore(old);
+          void refresh();
+          return;
+        }
+        setError(errorMessage(cause));
       }
-      live.current = made.id;
-      row.current = { id: made.id, name: made.name };
-      setCurrent({ id: made.id, name: made.name, pairing: made.pairing });
-    } catch (cause) {
-      setError(errorMessage(cause));
-    }
-  }, [add, revoke]);
+    });
+  }, [add, revoke, refresh, session, serial]);
   // A mint needs a recent sign-in: ask first, with the mint as the retry.
   const next = useCallback(
     () => runFresh(mint, { label: ADD_SCANNER_LABEL }).then(() => undefined),
@@ -96,8 +155,6 @@ export function PairSheet({
 
   const nextRef = useRef(next);
   nextRef.current = next;
-  const revokeRef = useRef(revoke);
-  revokeRef.current = revoke;
   useEffect(() => {
     closed.current = false;
     if (!started.current) {
@@ -108,29 +165,92 @@ export function PairSheet({
     return () => {
       closed.current = true;
       const id = live.current;
+      const done = row.current;
       live.current = null;
-      if (id) void revokeRef.current.mutateAsync(id).catch(() => undefined);
+      row.current = null;
+      if (id) void dropRef.current(id, done, false, true);
     };
   }, []);
 
+  // A paired code is a real device: keep it, and give it the old device's name.
+  const settle = useCallback(
+    (id: string, done: Live | null, again: boolean) => {
+      const old = done?.old;
+      if (old && session) {
+        // The server removed the old device; the new one takes its name.
+        void refresh();
+        void sessionOps(session, old)
+          .rename(id, old.name)
+          .then(refresh, (cause: unknown) => toast.error(cause, COPY.couldNotName))
+          .then(refresh);
+        if (targetRef.current?.id === old.id) {
+          setTarget(undefined);
+          targetRef.current = undefined;
+        }
+      }
+      if (done) setPaired((list) => [...list, { id, name: old?.name ?? done.name }]);
+      setCurrent(null);
+      if (again) void next();
+    },
+    [next, session, refresh],
+  );
   const onPaired = useCallback(
     (id: string) => {
       if (live.current !== id) return;
-      live.current = null;
       const done = row.current;
+      live.current = null;
       row.current = null;
-      if (done) setPaired((list) => [...list, done]);
-      setCurrent(null);
-      void next();
+      settle(id, done, true);
     },
-    [next],
+    [settle],
   );
+
+  // Drop an unpaired code, unless it was redeemed just before: then it stays.
+  const dropCode = useCallback(
+    async (id: string, done: Live | null, again: boolean, quiet: boolean) => {
+      const redeemed = await getPairingState(id).then(
+        (s) => s.state === 'paired',
+        () => false,
+      );
+      if (redeemed) {
+        settle(id, done, again);
+        return;
+      }
+      await revoke
+        .mutateAsync(id)
+        .catch((cause: unknown) =>
+          quiet ? undefined : toast.error(cause, 'Could not remove code'),
+        );
+    },
+    [revoke, settle],
+  );
+  const dropRef = useRef(dropCode);
+  dropRef.current = dropCode;
+
+  const takeLive = () => {
+    const id = live.current;
+    const done = row.current;
+    live.current = null;
+    row.current = null;
+    return { id, done };
+  };
+
+  const pick = (id: string) => {
+    const old = replaceable.find((d) => d.id === id);
+    const gone = takeLive();
+    pickNo.current += 1;
+    const goneId = gone.id;
+    if (goneId) void serial(() => dropRef.current(goneId, gone.done, false, true));
+    setCurrent(null);
+    setTarget(old);
+    targetRef.current = old;
+    void next();
+  };
 
   const close = () => {
     closed.current = true;
-    const id = live.current;
-    live.current = null;
-    if (id) revoke.mutate(id, { onError: (cause) => toast.error(cause, 'Could not remove code') });
+    const gone = takeLive();
+    if (gone.id) void dropRef.current(gone.id, gone.done, false, false);
     onClose();
   };
 
@@ -150,10 +270,27 @@ export function PairSheet({
               </Button>
             </Callout>
           ) : null}
+          {replaceable.length ? (
+            <Select
+              aria-label={COPY.action}
+              className="max-sm:min-h-11"
+              value={target?.id ?? NEW}
+              options={[
+                { value: NEW, label: COPY.newDevice },
+                ...replaceable.map((d) => ({ value: d.id, label: COPY.replaceNamed(d.name) })),
+              ]}
+              onValueChange={pick}
+            />
+          ) : null}
           {current?.pairing ? (
             <PairSlot
               key={current.id}
-              device={{ id: current.id, name: 'Next device', pairing: current.pairing }}
+              mint={target ? { replaces: target.id } : undefined}
+              device={{
+                id: current.id,
+                name: target?.name ?? 'Next device',
+                pairing: current.pairing,
+              }}
               onPaired={onPaired}
               pollMs={pollMs ?? PAIRING_POLL_MS}
             />
@@ -170,6 +307,13 @@ export function PairSheet({
           ) : null}
         </div>
       </DialogContent>
+      {restore ? (
+        <RestoreDialog
+          ask
+          scanner={{ id: restore.id, name: restore.name, mode: session?.mode ?? 'live' }}
+          onClose={() => setRestore(undefined)}
+        />
+      ) : null}
     </Dialog>
   );
 }

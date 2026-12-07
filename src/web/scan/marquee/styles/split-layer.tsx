@@ -1,6 +1,7 @@
 import { CUSTOMER_VERDICT_COPY } from '../../../../shared/copy/scan-customer.ts';
 import { SCREEN } from '../../result/screen-look.ts';
 import type { LayerContent, LayerHooks } from '../presets/types.ts';
+import { ReadingTicket } from '../reading-ticket.tsx';
 import { SLOT } from '../slots.ts';
 import { VerdictGlyph } from './verdict-glyphs.tsx';
 
@@ -34,9 +35,7 @@ export function SplitBody({ c, h }: { c: LayerContent; h: LayerHooks }) {
               route={side === 'l' ? 'l' : undefined}
             />
             <p className="lab">{side === 'l' ? W.entry : W.deskLane}</p>
-            {side === 'l' && slot.kind === 'reading' ? (
-              <div className="ld sm" aria-hidden="true" />
-            ) : null}
+            {side === 'l' && slot.kind === 'reading' ? <ReadingTicket small /> : null}
           </>
         )}
       </div>

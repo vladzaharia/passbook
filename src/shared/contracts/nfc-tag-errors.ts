@@ -4,6 +4,7 @@ import { z } from 'zod';
 export const TAG_ERROR_CODES = [
   'TAG_LOST',
   'TAG_SECURE_REQUIRED',
+  'TAG_NOT_ACCEPTED',
   'TAG_CHECK_FAILED',
   'TAG_ALREADY_ASSIGNED',
   'TAG_REQUEST_BUSY',

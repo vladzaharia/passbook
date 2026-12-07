@@ -8119,5 +8119,106 @@
         }
       ]
     }
+  },
+  "scan.postScanIdentify": {
+    "description": "Reads a code or tag and returns who it is for the staff role, without checking anyone in.",
+    "request": {
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+      "input": {
+        "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+        "method": "camera"
+      },
+      "clientTs": 1795570500000,
+      "dayStart": 1795507200000,
+      "scope": {
+        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
+        "timeZone": "America/Los_Angeles"
+      },
+      "via": "scan"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-1b2a48fa8e08",
+      "at": 1795572000000,
+      "outcome": "identified",
+      "record": {
+        "holder": {
+          "title": "Ada Example",
+          "subtitle": null,
+          "photoUrl": null,
+          "display": null
+        },
+        "passes": [
+          {
+            "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+            "title": "Day pass",
+            "status": "active",
+            "validity": {
+              "from": null,
+              "until": null
+            },
+            "inNow": null,
+            "actions": [
+              {
+                "id": "check_in",
+                "label": "Check in",
+                "allowed": true
+              }
+            ]
+          }
+        ],
+        "recent": []
+      }
+    }
+  },
+  "scan.postScanHelpByIdNotes": {
+    "request": {
+      "body": "Waiver signed on paper; scan it to the file.",
+      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000043",
+      "at": 1795570500000,
+      "body": "Waiver signed on paper; scan it to the file.",
+      "by": "Sam Rivera",
+      "side": "requester",
+      "inFlight": false
+    }
+  },
+  "scan.postScanScreenActRead": {
+    "request": {
+      "act": "pause",
+      "read": {
+        "code": "NW7K2Q",
+        "method": "camera"
+      }
+    },
+    "response": {
+      "grant": "0193a1b2-7c00-7000-8000-9bb709fe0687",
+      "expiresAt": 1798790399999,
+      "needsPin": true
+    }
+  },
+  "scan.postScanScreenActPin": {
+    "request": {
+      "grant": "0193a1b2-7c00-7000-8000-4fa5795aee86",
+      "pin": "393627",
+      "act": "pause"
+    },
+    "response": {
+      "grant": "0193a1b2-7c00-7000-8000-4fa5795aee86",
+      "expiresAt": 1798790399999,
+      "needsPin": true
+    }
+  },
+  "scan.postScanScreenAct": {
+    "request": {
+      "grant": "0193a1b2-7c00-7000-8000-6bf22975d6e3",
+      "act": "pause"
+    },
+    "response": {
+      "ok": true,
+      "act": "pause"
+    }
   }
 }

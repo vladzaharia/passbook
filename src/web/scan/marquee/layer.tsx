@@ -1,3 +1,4 @@
+import { stateClashesWithBrand } from '../../lib/state-brand.ts';
 import { Brand, Copy } from './chrome.tsx';
 import type { LayerContent } from './content.ts';
 import { Cue } from './cue.tsx';
@@ -39,10 +40,14 @@ export function Layer({
   // Receipt, Frame and the verdict styles (MQ4) hang on the layer as hooks, not as a PRESETS entry.
   const h = paused ? null : layerHooks(c);
   const frame = h?.frame ?? slot.frame;
+  // A brand colour that reads as the verdict's own colour must not tint it: the system frame stays.
+  const tone = h?.tone ?? (slot.tone || undefined);
+  const clash = tone !== undefined && c.brand !== undefined && stateClashesWithBrand(c.brand, tone);
   return (
     <div
       className={`layer ${cls}${preset ? ` ${preset.cls}` : ''}${h ? ` ${h.cls}` : ''}`}
-      data-tone={h?.tone ?? (slot.tone || undefined)}
+      data-tone={tone}
+      {...(clash ? { 'data-brand': 'system' } : {})}
       data-bg={h?.bg ?? slot.bg}
       data-slot={slot.kind}
       data-preset={preset ? c.preset : undefined}

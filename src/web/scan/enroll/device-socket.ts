@@ -32,6 +32,12 @@ const HelpRing = z.object({
 const HelpState = z.object({
   help: z.object({ id: z.string().min(1).max(100), state: z.string() }),
 });
+/** A note on a request: the id of the request only. */
+const HelpNote = z.object({
+  help: z.object({ id: z.string().min(1).max(100), noteId: z.string().min(1).max(100) }),
+});
+/** The approver's receipt doorbell: read the receipts again. */
+const ApprovalBell = z.object({ approval: z.object({ id: z.string().min(1).max(100) }) });
 /** A Console tag job: ring, take-over or cancellation. A nudge; `GET /scan/tag-jobs/current` is the authority. */
 const TagJobMessage = z.object({ tagJob: ScanLiveTagJobSchema });
 const Control = z.object({ control: z.literal('reset') });
@@ -47,7 +53,11 @@ export type DeviceNudge =
   /** A help request rang this responder device (SDA §10.5). */
   | { kind: 'helpRing'; id: string; expiresAt: number; level: 'normal' | 'escalated' }
   /** A request this device raised changed state: read it again. */
-  | { kind: 'helpState'; id: string }
+  | { kind: 'helpState'; id: string; state: string }
+  /** A note landed on a request this device is part of. */
+  | { kind: 'helpNote'; id: string }
+  /** The badge of this device's staff member approved something elsewhere: read the receipts. */
+  | { kind: 'approval'; id: string }
   /** The hub reset the device: read the request again. */
   | { kind: 'reset' }
   /** A scan was recorded in this device's session. */
@@ -152,7 +162,17 @@ export function connectDeviceSocket(deps: DeviceSocketDeps): { close(): void } {
         return;
       }
       if (state.success) {
-        deps.onNudge({ kind: 'helpState', id: state.data.help.id });
+        deps.onNudge({ kind: 'helpState', id: state.data.help.id, state: state.data.help.state });
+        return;
+      }
+      const note = HelpNote.safeParse(json);
+      if (note.success) {
+        deps.onNudge({ kind: 'helpNote', id: note.data.help.id });
+        return;
+      }
+      const bell = ApprovalBell.safeParse(json);
+      if (bell.success) {
+        deps.onNudge({ kind: 'approval', id: bell.data.approval.id });
         return;
       }
       const roll = RollCallNudge.safeParse(json);

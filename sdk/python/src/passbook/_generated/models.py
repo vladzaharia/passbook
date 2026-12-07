@@ -3655,6 +3655,24 @@ __all__ = [
     "TerminalActParamsOrigin",
     "TerminalActParamsScope",
     "TerminalActResult",
+    "TerminalIdentifyBody",
+    "TerminalIdentifyParams",
+    "TerminalIdentifyParamsInput1",
+    "TerminalIdentifyParamsInput2",
+    "TerminalIdentifyParamsInput3",
+    "TerminalIdentifyParamsInput3Tag",
+    "TerminalIdentifyParamsInput3TagNdef",
+    "TerminalIdentifyParamsScope",
+    "TerminalIdentifyResponse",
+    "TerminalIdentifyResponseRecord",
+    "TerminalIdentifyResponseRecordHolder",
+    "TerminalIdentifyResponseRecordNotes",
+    "TerminalIdentifyResponseRecordNotesItemsItem",
+    "TerminalIdentifyResponseRecordPassesItem",
+    "TerminalIdentifyResponseRecordPassesItemActionsItem",
+    "TerminalIdentifyResponseRecordPassesItemValidity",
+    "TerminalIdentifyResponseRecordRecentItem",
+    "TerminalIdentifyResult",
     "TerminalResolveBody",
     "TerminalResolveParams",
     "TerminalResolveParamsInput1",
@@ -9433,7 +9451,7 @@ class NfcEnrollmentsCancelResponse(_Model):
     endedAt: int | None
     shownAt: int | None
     binding: _Dict[str, _Any] | None
-    errorCode: _Literal["TAG_LOST", "TAG_SECURE_REQUIRED", "TAG_CHECK_FAILED", "TAG_ALREADY_ASSIGNED", "TAG_REQUEST_BUSY", "TAG_REQUEST_EXPIRED", "TAG_HELD_BY_OTHER", "TAG_NO_ACCOUNT", "TAG_RETIRED", "TAG_UID_RANDOM", "TAG_BINDING_LIMIT", "TAG_LIMIT", "TAG_ASSURANCE_LOW", "TAG_HOLDER_CHANGED", "SCANNER_OFFLINE", "TAG_UNDO_EXPIRED", "TAG_PASS_VOIDED", "TAG_PASS_REMOVED", "TAG_PASS_EXPIRED", "TAG_TYPE_MISMATCH", "TAG_TYPE_LIMIT", "TAG_USE_MISMATCH", "TAG_SECURE_NEEDS_TAP", "TAG_TYPE_SET", "TAG_TYPE_SYSTEM", "TAG_TYPE_SCOPE", "TAG_TYPED_OFF", "TAG_TYPE_CHOOSE", "TAG_MISMATCH", None] | str
+    errorCode: _Literal["TAG_LOST", "TAG_SECURE_REQUIRED", "TAG_NOT_ACCEPTED", "TAG_CHECK_FAILED", "TAG_ALREADY_ASSIGNED", "TAG_REQUEST_BUSY", "TAG_REQUEST_EXPIRED", "TAG_HELD_BY_OTHER", "TAG_NO_ACCOUNT", "TAG_RETIRED", "TAG_UID_RANDOM", "TAG_BINDING_LIMIT", "TAG_LIMIT", "TAG_ASSURANCE_LOW", "TAG_HOLDER_CHANGED", "SCANNER_OFFLINE", "TAG_UNDO_EXPIRED", "TAG_PASS_VOIDED", "TAG_PASS_REMOVED", "TAG_PASS_EXPIRED", "TAG_TYPE_MISMATCH", "TAG_TYPE_LIMIT", "TAG_USE_MISMATCH", "TAG_SECURE_NEEDS_TAP", "TAG_TYPE_SET", "TAG_TYPE_SYSTEM", "TAG_TYPE_SCOPE", "TAG_TYPED_OFF", "TAG_TYPE_CHOOSE", "TAG_MISMATCH", None] | str
     hint: str | None
 
 class NfcEnrollmentsCreateParams(_Model):
@@ -9452,7 +9470,7 @@ class NfcEnrollmentsCreateResponse(_Model):
     endedAt: int | None
     shownAt: int | None
     binding: _Dict[str, _Any] | None
-    errorCode: _Literal["TAG_LOST", "TAG_SECURE_REQUIRED", "TAG_CHECK_FAILED", "TAG_ALREADY_ASSIGNED", "TAG_REQUEST_BUSY", "TAG_REQUEST_EXPIRED", "TAG_HELD_BY_OTHER", "TAG_NO_ACCOUNT", "TAG_RETIRED", "TAG_UID_RANDOM", "TAG_BINDING_LIMIT", "TAG_LIMIT", "TAG_ASSURANCE_LOW", "TAG_HOLDER_CHANGED", "SCANNER_OFFLINE", "TAG_UNDO_EXPIRED", "TAG_PASS_VOIDED", "TAG_PASS_REMOVED", "TAG_PASS_EXPIRED", "TAG_TYPE_MISMATCH", "TAG_TYPE_LIMIT", "TAG_USE_MISMATCH", "TAG_SECURE_NEEDS_TAP", "TAG_TYPE_SET", "TAG_TYPE_SYSTEM", "TAG_TYPE_SCOPE", "TAG_TYPED_OFF", "TAG_TYPE_CHOOSE", "TAG_MISMATCH", None] | str
+    errorCode: _Literal["TAG_LOST", "TAG_SECURE_REQUIRED", "TAG_NOT_ACCEPTED", "TAG_CHECK_FAILED", "TAG_ALREADY_ASSIGNED", "TAG_REQUEST_BUSY", "TAG_REQUEST_EXPIRED", "TAG_HELD_BY_OTHER", "TAG_NO_ACCOUNT", "TAG_RETIRED", "TAG_UID_RANDOM", "TAG_BINDING_LIMIT", "TAG_LIMIT", "TAG_ASSURANCE_LOW", "TAG_HOLDER_CHANGED", "SCANNER_OFFLINE", "TAG_UNDO_EXPIRED", "TAG_PASS_VOIDED", "TAG_PASS_REMOVED", "TAG_PASS_EXPIRED", "TAG_TYPE_MISMATCH", "TAG_TYPE_LIMIT", "TAG_USE_MISMATCH", "TAG_SECURE_NEEDS_TAP", "TAG_TYPE_SET", "TAG_TYPE_SYSTEM", "TAG_TYPE_SCOPE", "TAG_TYPED_OFF", "TAG_TYPE_CHOOSE", "TAG_MISMATCH", None] | str
     hint: str | None
 
 class NfcEnrollmentsListScannersResponse(_Model):
@@ -9481,7 +9499,7 @@ class NfcEnrollmentsRetrieveResponse(_Model):
     endedAt: int | None
     shownAt: int | None
     binding: _Dict[str, _Any] | None
-    errorCode: _Literal["TAG_LOST", "TAG_SECURE_REQUIRED", "TAG_CHECK_FAILED", "TAG_ALREADY_ASSIGNED", "TAG_REQUEST_BUSY", "TAG_REQUEST_EXPIRED", "TAG_HELD_BY_OTHER", "TAG_NO_ACCOUNT", "TAG_RETIRED", "TAG_UID_RANDOM", "TAG_BINDING_LIMIT", "TAG_LIMIT", "TAG_ASSURANCE_LOW", "TAG_HOLDER_CHANGED", "SCANNER_OFFLINE", "TAG_UNDO_EXPIRED", "TAG_PASS_VOIDED", "TAG_PASS_REMOVED", "TAG_PASS_EXPIRED", "TAG_TYPE_MISMATCH", "TAG_TYPE_LIMIT", "TAG_USE_MISMATCH", "TAG_SECURE_NEEDS_TAP", "TAG_TYPE_SET", "TAG_TYPE_SYSTEM", "TAG_TYPE_SCOPE", "TAG_TYPED_OFF", "TAG_TYPE_CHOOSE", "TAG_MISMATCH", None] | str
+    errorCode: _Literal["TAG_LOST", "TAG_SECURE_REQUIRED", "TAG_NOT_ACCEPTED", "TAG_CHECK_FAILED", "TAG_ALREADY_ASSIGNED", "TAG_REQUEST_BUSY", "TAG_REQUEST_EXPIRED", "TAG_HELD_BY_OTHER", "TAG_NO_ACCOUNT", "TAG_RETIRED", "TAG_UID_RANDOM", "TAG_BINDING_LIMIT", "TAG_LIMIT", "TAG_ASSURANCE_LOW", "TAG_HOLDER_CHANGED", "SCANNER_OFFLINE", "TAG_UNDO_EXPIRED", "TAG_PASS_VOIDED", "TAG_PASS_REMOVED", "TAG_PASS_EXPIRED", "TAG_TYPE_MISMATCH", "TAG_TYPE_LIMIT", "TAG_USE_MISMATCH", "TAG_SECURE_NEEDS_TAP", "TAG_TYPE_SET", "TAG_TYPE_SYSTEM", "TAG_TYPE_SCOPE", "TAG_TYPED_OFF", "TAG_TYPE_CHOOSE", "TAG_MISMATCH", None] | str
     hint: str | None
 
 class NfcKeysetsCreateParams1(_Model):
@@ -9726,7 +9744,7 @@ class NfcTagJobsCancelResponse(_Model):
     lastDeviceAt: int | None
     endedAt: int | None
     endedBy: _Literal["creator", "device", "system", None] | str
-    errorCode: _Literal["TAG_JOB_REQUIRED", "TAG_JOB_ENDED", "TAG_JOB_REVOKED", "TAG_JOB_MISMATCH", "TAG_DEVICE_BUSY", "TAG_DEVICE_UNREACHABLE", "TAG_NOT_KEYED", "TAG_PASSWORD_LOCKED", "TAG_JOB_TAG_RETRIES", "TAG_REKEY_LIVE_ONLY", "TAG_KEY_LIVE_ONLY", "TAG_KEYSET_REQUIRED", "TAG_DEVICE_CANNOT_KEY", "TAG_KEY_CAP_REACHED", "TAG_READ_ONLY", "TAG_TOO_SMALL", "TAG_UNSUPPORTED", "TAG_READBACK_MISMATCH", "TAG_WRITE_BUSY", "TAG_WRITE_EXPIRED", "TAG_LOCK_FORBIDDEN", "TAG_LOST", "TAG_SECURE_REQUIRED", "TAG_CHECK_FAILED", "TAG_ALREADY_ASSIGNED", "TAG_REQUEST_BUSY", "TAG_REQUEST_EXPIRED", "TAG_HELD_BY_OTHER", "TAG_NO_ACCOUNT", "TAG_RETIRED", "TAG_UID_RANDOM", "TAG_BINDING_LIMIT", "TAG_LIMIT", "TAG_ASSURANCE_LOW", "TAG_HOLDER_CHANGED", "SCANNER_OFFLINE", "TAG_UNDO_EXPIRED", "TAG_PASS_VOIDED", "TAG_PASS_REMOVED", "TAG_PASS_EXPIRED", "TAG_TYPE_MISMATCH", "TAG_TYPE_LIMIT", "TAG_USE_MISMATCH", "TAG_SECURE_NEEDS_TAP", "TAG_TYPE_SET", "TAG_TYPE_SYSTEM", "TAG_TYPE_SCOPE", "TAG_TYPED_OFF", "TAG_TYPE_CHOOSE", "TAG_MISMATCH", "TAG_MOVED", "TAG_NOT_BLANK", "TAG_NOT_REKEYABLE", "TAG_NOT_424", "TAG_KNOWN", "TAG_NOT_GENUINE", "TAG_PROGRAM_BUSY", "TAG_PROGRAM_EXPIRED", "TAG_PROGRAM_FAILED", "TAG_PROGRAM_RATE_LIMITED", "TAG_PROGRAM_RELAY", "KEYSET_NOT_PROGRAMMABLE", "HOLD_UNVERIFIED", "HOLD_UID_MISMATCH", "HOLD_INTENT_MISMATCH", "HOLD_EXPIRED", None] | str
+    errorCode: _Literal["TAG_JOB_REQUIRED", "TAG_JOB_ENDED", "TAG_JOB_REVOKED", "TAG_JOB_MISMATCH", "TAG_DEVICE_BUSY", "TAG_DEVICE_UNREACHABLE", "TAG_NOT_KEYED", "TAG_PASSWORD_LOCKED", "TAG_JOB_TAG_RETRIES", "TAG_REKEY_LIVE_ONLY", "TAG_KEY_LIVE_ONLY", "TAG_KEYSET_REQUIRED", "TAG_DEVICE_CANNOT_KEY", "TAG_KEY_CAP_REACHED", "TAG_READ_ONLY", "TAG_TOO_SMALL", "TAG_UNSUPPORTED", "TAG_READBACK_MISMATCH", "TAG_WRITE_BUSY", "TAG_WRITE_EXPIRED", "TAG_LOCK_FORBIDDEN", "TAG_LOST", "TAG_SECURE_REQUIRED", "TAG_NOT_ACCEPTED", "TAG_CHECK_FAILED", "TAG_ALREADY_ASSIGNED", "TAG_REQUEST_BUSY", "TAG_REQUEST_EXPIRED", "TAG_HELD_BY_OTHER", "TAG_NO_ACCOUNT", "TAG_RETIRED", "TAG_UID_RANDOM", "TAG_BINDING_LIMIT", "TAG_LIMIT", "TAG_ASSURANCE_LOW", "TAG_HOLDER_CHANGED", "SCANNER_OFFLINE", "TAG_UNDO_EXPIRED", "TAG_PASS_VOIDED", "TAG_PASS_REMOVED", "TAG_PASS_EXPIRED", "TAG_TYPE_MISMATCH", "TAG_TYPE_LIMIT", "TAG_USE_MISMATCH", "TAG_SECURE_NEEDS_TAP", "TAG_TYPE_SET", "TAG_TYPE_SYSTEM", "TAG_TYPE_SCOPE", "TAG_TYPED_OFF", "TAG_TYPE_CHOOSE", "TAG_MISMATCH", "TAG_MOVED", "TAG_NOT_BLANK", "TAG_NOT_REKEYABLE", "TAG_NOT_424", "TAG_KNOWN", "TAG_NOT_GENUINE", "TAG_PROGRAM_BUSY", "TAG_PROGRAM_EXPIRED", "TAG_PROGRAM_FAILED", "TAG_PROGRAM_RATE_LIMITED", "TAG_PROGRAM_RELAY", "KEYSET_NOT_PROGRAMMABLE", "HOLD_UNVERIFIED", "HOLD_UID_MISMATCH", "HOLD_INTENT_MISMATCH", "HOLD_EXPIRED", None] | str
     lastItem: _Dict[str, _Any] | None
     takeOver: bool
 
@@ -9763,7 +9781,7 @@ class NfcTagJobsCreateResponse(_Model):
     lastDeviceAt: int | None
     endedAt: int | None
     endedBy: _Literal["creator", "device", "system", None] | str
-    errorCode: _Literal["TAG_JOB_REQUIRED", "TAG_JOB_ENDED", "TAG_JOB_REVOKED", "TAG_JOB_MISMATCH", "TAG_DEVICE_BUSY", "TAG_DEVICE_UNREACHABLE", "TAG_NOT_KEYED", "TAG_PASSWORD_LOCKED", "TAG_JOB_TAG_RETRIES", "TAG_REKEY_LIVE_ONLY", "TAG_KEY_LIVE_ONLY", "TAG_KEYSET_REQUIRED", "TAG_DEVICE_CANNOT_KEY", "TAG_KEY_CAP_REACHED", "TAG_READ_ONLY", "TAG_TOO_SMALL", "TAG_UNSUPPORTED", "TAG_READBACK_MISMATCH", "TAG_WRITE_BUSY", "TAG_WRITE_EXPIRED", "TAG_LOCK_FORBIDDEN", "TAG_LOST", "TAG_SECURE_REQUIRED", "TAG_CHECK_FAILED", "TAG_ALREADY_ASSIGNED", "TAG_REQUEST_BUSY", "TAG_REQUEST_EXPIRED", "TAG_HELD_BY_OTHER", "TAG_NO_ACCOUNT", "TAG_RETIRED", "TAG_UID_RANDOM", "TAG_BINDING_LIMIT", "TAG_LIMIT", "TAG_ASSURANCE_LOW", "TAG_HOLDER_CHANGED", "SCANNER_OFFLINE", "TAG_UNDO_EXPIRED", "TAG_PASS_VOIDED", "TAG_PASS_REMOVED", "TAG_PASS_EXPIRED", "TAG_TYPE_MISMATCH", "TAG_TYPE_LIMIT", "TAG_USE_MISMATCH", "TAG_SECURE_NEEDS_TAP", "TAG_TYPE_SET", "TAG_TYPE_SYSTEM", "TAG_TYPE_SCOPE", "TAG_TYPED_OFF", "TAG_TYPE_CHOOSE", "TAG_MISMATCH", "TAG_MOVED", "TAG_NOT_BLANK", "TAG_NOT_REKEYABLE", "TAG_NOT_424", "TAG_KNOWN", "TAG_NOT_GENUINE", "TAG_PROGRAM_BUSY", "TAG_PROGRAM_EXPIRED", "TAG_PROGRAM_FAILED", "TAG_PROGRAM_RATE_LIMITED", "TAG_PROGRAM_RELAY", "KEYSET_NOT_PROGRAMMABLE", "HOLD_UNVERIFIED", "HOLD_UID_MISMATCH", "HOLD_INTENT_MISMATCH", "HOLD_EXPIRED", None] | str
+    errorCode: _Literal["TAG_JOB_REQUIRED", "TAG_JOB_ENDED", "TAG_JOB_REVOKED", "TAG_JOB_MISMATCH", "TAG_DEVICE_BUSY", "TAG_DEVICE_UNREACHABLE", "TAG_NOT_KEYED", "TAG_PASSWORD_LOCKED", "TAG_JOB_TAG_RETRIES", "TAG_REKEY_LIVE_ONLY", "TAG_KEY_LIVE_ONLY", "TAG_KEYSET_REQUIRED", "TAG_DEVICE_CANNOT_KEY", "TAG_KEY_CAP_REACHED", "TAG_READ_ONLY", "TAG_TOO_SMALL", "TAG_UNSUPPORTED", "TAG_READBACK_MISMATCH", "TAG_WRITE_BUSY", "TAG_WRITE_EXPIRED", "TAG_LOCK_FORBIDDEN", "TAG_LOST", "TAG_SECURE_REQUIRED", "TAG_NOT_ACCEPTED", "TAG_CHECK_FAILED", "TAG_ALREADY_ASSIGNED", "TAG_REQUEST_BUSY", "TAG_REQUEST_EXPIRED", "TAG_HELD_BY_OTHER", "TAG_NO_ACCOUNT", "TAG_RETIRED", "TAG_UID_RANDOM", "TAG_BINDING_LIMIT", "TAG_LIMIT", "TAG_ASSURANCE_LOW", "TAG_HOLDER_CHANGED", "SCANNER_OFFLINE", "TAG_UNDO_EXPIRED", "TAG_PASS_VOIDED", "TAG_PASS_REMOVED", "TAG_PASS_EXPIRED", "TAG_TYPE_MISMATCH", "TAG_TYPE_LIMIT", "TAG_USE_MISMATCH", "TAG_SECURE_NEEDS_TAP", "TAG_TYPE_SET", "TAG_TYPE_SYSTEM", "TAG_TYPE_SCOPE", "TAG_TYPED_OFF", "TAG_TYPE_CHOOSE", "TAG_MISMATCH", "TAG_MOVED", "TAG_NOT_BLANK", "TAG_NOT_REKEYABLE", "TAG_NOT_424", "TAG_KNOWN", "TAG_NOT_GENUINE", "TAG_PROGRAM_BUSY", "TAG_PROGRAM_EXPIRED", "TAG_PROGRAM_FAILED", "TAG_PROGRAM_RATE_LIMITED", "TAG_PROGRAM_RELAY", "KEYSET_NOT_PROGRAMMABLE", "HOLD_UNVERIFIED", "HOLD_UID_MISMATCH", "HOLD_INTENT_MISMATCH", "HOLD_EXPIRED", None] | str
     lastItem: _Dict[str, _Any] | None
     takeOver: bool
 
@@ -9790,7 +9808,7 @@ class NfcTagJobsRetrieveResponse(_Model):
     lastDeviceAt: int | None
     endedAt: int | None
     endedBy: _Literal["creator", "device", "system", None] | str
-    errorCode: _Literal["TAG_JOB_REQUIRED", "TAG_JOB_ENDED", "TAG_JOB_REVOKED", "TAG_JOB_MISMATCH", "TAG_DEVICE_BUSY", "TAG_DEVICE_UNREACHABLE", "TAG_NOT_KEYED", "TAG_PASSWORD_LOCKED", "TAG_JOB_TAG_RETRIES", "TAG_REKEY_LIVE_ONLY", "TAG_KEY_LIVE_ONLY", "TAG_KEYSET_REQUIRED", "TAG_DEVICE_CANNOT_KEY", "TAG_KEY_CAP_REACHED", "TAG_READ_ONLY", "TAG_TOO_SMALL", "TAG_UNSUPPORTED", "TAG_READBACK_MISMATCH", "TAG_WRITE_BUSY", "TAG_WRITE_EXPIRED", "TAG_LOCK_FORBIDDEN", "TAG_LOST", "TAG_SECURE_REQUIRED", "TAG_CHECK_FAILED", "TAG_ALREADY_ASSIGNED", "TAG_REQUEST_BUSY", "TAG_REQUEST_EXPIRED", "TAG_HELD_BY_OTHER", "TAG_NO_ACCOUNT", "TAG_RETIRED", "TAG_UID_RANDOM", "TAG_BINDING_LIMIT", "TAG_LIMIT", "TAG_ASSURANCE_LOW", "TAG_HOLDER_CHANGED", "SCANNER_OFFLINE", "TAG_UNDO_EXPIRED", "TAG_PASS_VOIDED", "TAG_PASS_REMOVED", "TAG_PASS_EXPIRED", "TAG_TYPE_MISMATCH", "TAG_TYPE_LIMIT", "TAG_USE_MISMATCH", "TAG_SECURE_NEEDS_TAP", "TAG_TYPE_SET", "TAG_TYPE_SYSTEM", "TAG_TYPE_SCOPE", "TAG_TYPED_OFF", "TAG_TYPE_CHOOSE", "TAG_MISMATCH", "TAG_MOVED", "TAG_NOT_BLANK", "TAG_NOT_REKEYABLE", "TAG_NOT_424", "TAG_KNOWN", "TAG_NOT_GENUINE", "TAG_PROGRAM_BUSY", "TAG_PROGRAM_EXPIRED", "TAG_PROGRAM_FAILED", "TAG_PROGRAM_RATE_LIMITED", "TAG_PROGRAM_RELAY", "KEYSET_NOT_PROGRAMMABLE", "HOLD_UNVERIFIED", "HOLD_UID_MISMATCH", "HOLD_INTENT_MISMATCH", "HOLD_EXPIRED", None] | str
+    errorCode: _Literal["TAG_JOB_REQUIRED", "TAG_JOB_ENDED", "TAG_JOB_REVOKED", "TAG_JOB_MISMATCH", "TAG_DEVICE_BUSY", "TAG_DEVICE_UNREACHABLE", "TAG_NOT_KEYED", "TAG_PASSWORD_LOCKED", "TAG_JOB_TAG_RETRIES", "TAG_REKEY_LIVE_ONLY", "TAG_KEY_LIVE_ONLY", "TAG_KEYSET_REQUIRED", "TAG_DEVICE_CANNOT_KEY", "TAG_KEY_CAP_REACHED", "TAG_READ_ONLY", "TAG_TOO_SMALL", "TAG_UNSUPPORTED", "TAG_READBACK_MISMATCH", "TAG_WRITE_BUSY", "TAG_WRITE_EXPIRED", "TAG_LOCK_FORBIDDEN", "TAG_LOST", "TAG_SECURE_REQUIRED", "TAG_NOT_ACCEPTED", "TAG_CHECK_FAILED", "TAG_ALREADY_ASSIGNED", "TAG_REQUEST_BUSY", "TAG_REQUEST_EXPIRED", "TAG_HELD_BY_OTHER", "TAG_NO_ACCOUNT", "TAG_RETIRED", "TAG_UID_RANDOM", "TAG_BINDING_LIMIT", "TAG_LIMIT", "TAG_ASSURANCE_LOW", "TAG_HOLDER_CHANGED", "SCANNER_OFFLINE", "TAG_UNDO_EXPIRED", "TAG_PASS_VOIDED", "TAG_PASS_REMOVED", "TAG_PASS_EXPIRED", "TAG_TYPE_MISMATCH", "TAG_TYPE_LIMIT", "TAG_USE_MISMATCH", "TAG_SECURE_NEEDS_TAP", "TAG_TYPE_SET", "TAG_TYPE_SYSTEM", "TAG_TYPE_SCOPE", "TAG_TYPED_OFF", "TAG_TYPE_CHOOSE", "TAG_MISMATCH", "TAG_MOVED", "TAG_NOT_BLANK", "TAG_NOT_REKEYABLE", "TAG_NOT_424", "TAG_KNOWN", "TAG_NOT_GENUINE", "TAG_PROGRAM_BUSY", "TAG_PROGRAM_EXPIRED", "TAG_PROGRAM_FAILED", "TAG_PROGRAM_RATE_LIMITED", "TAG_PROGRAM_RELAY", "KEYSET_NOT_PROGRAMMABLE", "HOLD_UNVERIFIED", "HOLD_UID_MISMATCH", "HOLD_INTENT_MISMATCH", "HOLD_EXPIRED", None] | str
     lastItem: _Dict[str, _Any] | None
     takeOver: bool
 
@@ -9817,7 +9835,7 @@ class NfcTagJobsTakeOverResponse(_Model):
     lastDeviceAt: int | None
     endedAt: int | None
     endedBy: _Literal["creator", "device", "system", None] | str
-    errorCode: _Literal["TAG_JOB_REQUIRED", "TAG_JOB_ENDED", "TAG_JOB_REVOKED", "TAG_JOB_MISMATCH", "TAG_DEVICE_BUSY", "TAG_DEVICE_UNREACHABLE", "TAG_NOT_KEYED", "TAG_PASSWORD_LOCKED", "TAG_JOB_TAG_RETRIES", "TAG_REKEY_LIVE_ONLY", "TAG_KEY_LIVE_ONLY", "TAG_KEYSET_REQUIRED", "TAG_DEVICE_CANNOT_KEY", "TAG_KEY_CAP_REACHED", "TAG_READ_ONLY", "TAG_TOO_SMALL", "TAG_UNSUPPORTED", "TAG_READBACK_MISMATCH", "TAG_WRITE_BUSY", "TAG_WRITE_EXPIRED", "TAG_LOCK_FORBIDDEN", "TAG_LOST", "TAG_SECURE_REQUIRED", "TAG_CHECK_FAILED", "TAG_ALREADY_ASSIGNED", "TAG_REQUEST_BUSY", "TAG_REQUEST_EXPIRED", "TAG_HELD_BY_OTHER", "TAG_NO_ACCOUNT", "TAG_RETIRED", "TAG_UID_RANDOM", "TAG_BINDING_LIMIT", "TAG_LIMIT", "TAG_ASSURANCE_LOW", "TAG_HOLDER_CHANGED", "SCANNER_OFFLINE", "TAG_UNDO_EXPIRED", "TAG_PASS_VOIDED", "TAG_PASS_REMOVED", "TAG_PASS_EXPIRED", "TAG_TYPE_MISMATCH", "TAG_TYPE_LIMIT", "TAG_USE_MISMATCH", "TAG_SECURE_NEEDS_TAP", "TAG_TYPE_SET", "TAG_TYPE_SYSTEM", "TAG_TYPE_SCOPE", "TAG_TYPED_OFF", "TAG_TYPE_CHOOSE", "TAG_MISMATCH", "TAG_MOVED", "TAG_NOT_BLANK", "TAG_NOT_REKEYABLE", "TAG_NOT_424", "TAG_KNOWN", "TAG_NOT_GENUINE", "TAG_PROGRAM_BUSY", "TAG_PROGRAM_EXPIRED", "TAG_PROGRAM_FAILED", "TAG_PROGRAM_RATE_LIMITED", "TAG_PROGRAM_RELAY", "KEYSET_NOT_PROGRAMMABLE", "HOLD_UNVERIFIED", "HOLD_UID_MISMATCH", "HOLD_INTENT_MISMATCH", "HOLD_EXPIRED", None] | str
+    errorCode: _Literal["TAG_JOB_REQUIRED", "TAG_JOB_ENDED", "TAG_JOB_REVOKED", "TAG_JOB_MISMATCH", "TAG_DEVICE_BUSY", "TAG_DEVICE_UNREACHABLE", "TAG_NOT_KEYED", "TAG_PASSWORD_LOCKED", "TAG_JOB_TAG_RETRIES", "TAG_REKEY_LIVE_ONLY", "TAG_KEY_LIVE_ONLY", "TAG_KEYSET_REQUIRED", "TAG_DEVICE_CANNOT_KEY", "TAG_KEY_CAP_REACHED", "TAG_READ_ONLY", "TAG_TOO_SMALL", "TAG_UNSUPPORTED", "TAG_READBACK_MISMATCH", "TAG_WRITE_BUSY", "TAG_WRITE_EXPIRED", "TAG_LOCK_FORBIDDEN", "TAG_LOST", "TAG_SECURE_REQUIRED", "TAG_NOT_ACCEPTED", "TAG_CHECK_FAILED", "TAG_ALREADY_ASSIGNED", "TAG_REQUEST_BUSY", "TAG_REQUEST_EXPIRED", "TAG_HELD_BY_OTHER", "TAG_NO_ACCOUNT", "TAG_RETIRED", "TAG_UID_RANDOM", "TAG_BINDING_LIMIT", "TAG_LIMIT", "TAG_ASSURANCE_LOW", "TAG_HOLDER_CHANGED", "SCANNER_OFFLINE", "TAG_UNDO_EXPIRED", "TAG_PASS_VOIDED", "TAG_PASS_REMOVED", "TAG_PASS_EXPIRED", "TAG_TYPE_MISMATCH", "TAG_TYPE_LIMIT", "TAG_USE_MISMATCH", "TAG_SECURE_NEEDS_TAP", "TAG_TYPE_SET", "TAG_TYPE_SYSTEM", "TAG_TYPE_SCOPE", "TAG_TYPED_OFF", "TAG_TYPE_CHOOSE", "TAG_MISMATCH", "TAG_MOVED", "TAG_NOT_BLANK", "TAG_NOT_REKEYABLE", "TAG_NOT_424", "TAG_KNOWN", "TAG_NOT_GENUINE", "TAG_PROGRAM_BUSY", "TAG_PROGRAM_EXPIRED", "TAG_PROGRAM_FAILED", "TAG_PROGRAM_RATE_LIMITED", "TAG_PROGRAM_RELAY", "KEYSET_NOT_PROGRAMMABLE", "HOLD_UNVERIFIED", "HOLD_UID_MISMATCH", "HOLD_INTENT_MISMATCH", "HOLD_EXPIRED", None] | str
     lastItem: _Dict[str, _Any] | None
     takeOver: bool
 
@@ -22118,7 +22136,7 @@ class ScanEventsCreateParams(_Model):
     reentry: bool | None = None
     hardLimit: bool | None = None
     note: str | None = None
-    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
+    acceptedCodes: _Any | None = None
 
 class ScanEventsListInsideResponse(_Model):
     items: _List[ScanEventsListInsideResponseItemsItem]
@@ -22168,7 +22186,7 @@ class ScanEventsUpdateParams(_Model):
     reentry: bool | None = None
     hardLimit: bool | None = None
     note: str | None = None
-    acceptedCodes: _List[_Literal["live", "secure-nfc", "basic-nfc", "typed", "print"] | str] | None = None
+    acceptedCodes: _Any | None = None
     archived: bool | None = None
 
 class ScanFeedRow(_Model):
@@ -22561,7 +22579,7 @@ class ScanSessionLinkedItem(_Model):
 
 class ScanSessionLinkedItemLastScan(_Model):
     verdict: _Literal["ok", "out", "heads_up", "refused", "undone"] | str
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "code_not_accepted", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
     at: int
 
 class ScanSessionOfflineSeal(_Model):
@@ -22810,6 +22828,8 @@ class ScanSetupAnswer2SessionsItemSettingsTags(_Model):
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
     offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
+    level: _Any | None = None
+    min: _Any | None = None
 
 class ScanSetupAnswer2SessionsItemZonesItem1(_Model):
     ref: str
@@ -22903,6 +22923,8 @@ class ScanSetupsCreateParamsSettingsTags(_Model):
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
     offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
+    level: _Any | None = None
+    min: _Any | None = None
 
 class ScanSetupsCreateResponse(_Model):
     id: str
@@ -23116,6 +23138,8 @@ class ScanSetupsUpdateParamsSettingsTags(_Model):
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
     offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
+    level: _Any | None = None
+    min: _Any | None = None
 
 class ScanSetupsUpdateResponse(_Model):
     id: str
@@ -24004,6 +24028,8 @@ class ScannersCreateParamsSettingsTags(_Model):
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
     offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
+    level: _Any | None = None
+    min: _Any | None = None
 
 class ScannersCreateSamplePassResponse(_Model):
     passId: str
@@ -24098,6 +24124,8 @@ class ScannersUpdateParamsSettingsTags(_Model):
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
     offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
+    level: _Any | None = None
+    min: _Any | None = None
 
 class ScanningDevice(_Model):
     id: str
@@ -24482,6 +24510,8 @@ class ScanningSessionsCreateParamsSettingsTags(_Model):
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
     offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
+    level: _Any | None = None
+    min: _Any | None = None
 
 class ScanningSessionsDevicesBulkSetTypeParams(_Model):
     deviceIds: _List[str]
@@ -25263,6 +25293,8 @@ class ScanningSessionsSetupParamsDoorsItemMoreTags(_Model):
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
     offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
+    level: _Any | None = None
+    min: _Any | None = None
 
 class ScanningSessionsSetupParamsDoorsItemScanners1(_Model):
     by: _Literal["anyone"] | str
@@ -25377,6 +25409,8 @@ class ScanningSessionsUpdateParamsSettingsTags(_Model):
     confirmBasic: _Literal["none", "staff", "manager"] | str | None = None
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
     offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
+    level: _Any | None = None
+    min: _Any | None = None
 
 class ScansListResponse1(_Model):
     items: _List[ScanRecord]
@@ -26906,6 +26940,113 @@ class TerminalActParamsScope(_Model):
     eventId: str | None = None
     templateIds: _List[str] | None = None
     timeZone: str
+
+class TerminalIdentifyParams(_Model):
+    idempotencyKey: str
+    input: TerminalIdentifyParamsInput1 | TerminalIdentifyParamsInput2 | TerminalIdentifyParamsInput3
+    clientTs: int
+    dayStart: int | None = None
+    scope: TerminalIdentifyParamsScope | None = None
+    via: _Literal["scan", "lookup", "help"] | str
+    helpRequestId: str | None = None
+
+class TerminalIdentifyParamsInput1(_Model):
+    code: str
+    method: _Literal["camera", "wedge", "nfc", "manual"] | str
+
+class TerminalIdentifyParamsInput2(_Model):
+    passId: str
+    method: _Literal["manual"] | str
+
+class TerminalIdentifyParamsInput3(_Model):
+    tag: TerminalIdentifyParamsInput3Tag
+    method: _Literal["nfc"] | str
+    passId: str | None = None
+    chooseOf: str | None = None
+    choice: int | None = None
+
+class TerminalIdentifyParamsInput3Tag(_Model):
+    uid: str | None = None
+    uidRandom: bool | None = None
+    tech: _Literal["a", "b", "isodep", "v", "f", "unknown"] | str
+    type: _Literal["type2", "type3", "type4", "type5", "classic", "unknown"] | str | None = None
+    chip: str | None = None
+    ndefWritable: bool | None = None
+    capacity: int | None = None
+    locked: bool | None = None
+    ndef: TerminalIdentifyParamsInput3TagNdef | None = None
+    incomplete: bool | None = None
+    record: str | None = None
+    source: _Literal["native", "webnfc", "reader", "keyboard"] | str
+
+class TerminalIdentifyParamsInput3TagNdef(_Model):
+    type: _Literal["U", "T"] | str
+    value: str
+
+class TerminalIdentifyParamsScope(_Model):
+    setupId: str | None = None
+    orgId: str
+    eventId: str | None = None
+    templateIds: _List[str] | None = None
+    timeZone: str
+
+class TerminalIdentifyResponse(_Model):
+    id: str
+    at: int
+    outcome: _Literal["identified", "not_found", "refused"] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "code_not_accepted", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose"] | str | None = None
+    record: TerminalIdentifyResponseRecord | None = None
+
+class TerminalIdentifyResponseRecord(_Model):
+    holder: TerminalIdentifyResponseRecordHolder
+    passes: _List[TerminalIdentifyResponseRecordPassesItem]
+    recent: _List[TerminalIdentifyResponseRecordRecentItem]
+    notes: TerminalIdentifyResponseRecordNotes | None = None
+
+class TerminalIdentifyResponseRecordHolder(_Model):
+    title: str
+    subtitle: str | None
+    photoUrl: str | None
+    display: _Dict[str, _Any] | None
+
+class TerminalIdentifyResponseRecordNotes(_Model):
+    items: _List[TerminalIdentifyResponseRecordNotesItemsItem]
+    total: int
+
+class TerminalIdentifyResponseRecordNotesItemsItem(_Model):
+    id: str
+    at: int
+    body: str
+    by: str
+    own: bool
+    edited: bool
+
+class TerminalIdentifyResponseRecordPassesItem(_Model):
+    passId: str
+    title: str
+    status: _Literal["active", "voided", "expired", "removed"] | str
+    validity: TerminalIdentifyResponseRecordPassesItemValidity
+    inNow: _Dict[str, _Any] | None
+    code: _Literal["live", "secure-nfc", "basic-nfc", "typed", "print", "static"] | str | None = None
+    liveCode: _Literal["verified", "unverified", "other"] | str | None = None
+    actions: _List[TerminalIdentifyResponseRecordPassesItemActionsItem]
+
+class TerminalIdentifyResponseRecordPassesItemActionsItem(_Model):
+    id: _Literal["check_in"] | str
+    label: str
+    allowed: bool
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "code_not_accepted", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose"] | str | None = None
+
+class TerminalIdentifyResponseRecordPassesItemValidity(_Model):
+    from_: int | None = _Field(alias="from")
+    until: int | None
+
+class TerminalIdentifyResponseRecordRecentItem(_Model):
+    scanId: str
+    at: int
+    actionLabel: str
+    outcome: _Literal["ok", "heads_up", "refused", "ready"] | str
+    scannerName: str
 
 class TerminalResolveParams(_Model):
     idempotencyKey: str
@@ -29182,6 +29323,10 @@ TemplatesVersionsRetrieveWalletReportsResult = TemplatesVersionsRetrieveWalletRe
 TerminalActBody = TerminalActParams
 
 TerminalActResult = ScanOutcome
+
+TerminalIdentifyBody = TerminalIdentifyParams
+
+TerminalIdentifyResult = TerminalIdentifyResponse
 
 TerminalResolveBody = TerminalResolveParams
 

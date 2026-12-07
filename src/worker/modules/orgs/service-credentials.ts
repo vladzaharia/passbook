@@ -4,6 +4,7 @@ import { ConflictError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor, recordAudit } from '../audit/service.ts';
 import { revokeAllForUser } from '../auth/sessions.ts';
+import { ringCancelledJobs } from '../scan/device-job-cancel.ts';
 import { kickScreen } from '../scan/live.ts';
 import { credentialsSince, revokeOrgCredentialsSince } from './repo-credentials.ts';
 import type { OrgAdmin } from './repo-org-writes.ts';
@@ -29,14 +30,22 @@ export async function revokeCredentialsSince(
   if (org.status !== 'suspended')
     throw new ConflictError('Suspend the organization first.', 'ORG_NOT_SUSPENDED');
   const { userIds, scanners, connections } = await credentialsSince(ctx.env.DB, orgId, since);
-  const counts = await revokeOrgCredentialsSince(ctx, orgId, since, scanners, admin, {
-    ...auditActor(actor),
+  const { counts, cancelled } = await revokeOrgCredentialsSince(
+    ctx,
     orgId,
-    action: 'org.credentials.revoke',
-    targetType: 'org',
-    targetId: orgId,
-    detail: { since },
-  });
+    since,
+    scanners,
+    admin,
+    {
+      ...auditActor(actor),
+      orgId,
+      action: 'org.credentials.revoke',
+      targetType: 'org',
+      targetId: orgId,
+      detail: { since },
+    },
+  );
+  await ringCancelledJobs(ctx, cancelled);
   let sessions = 0;
   for (const id of userIds) sessions += await revokeAllForUser(ctx, id, admin.sessionId);
   await recordAudit(ctx, {

@@ -42,7 +42,7 @@
   }
 
   /* Black chrome, white text: the dark palette, whatever the theme. */
-  .scan-shell[data-sun] :is(.scan-capsule, .scan-dock) {
+  .scan-shell[data-sun] :is(.scan-capsule, .scan-input-bar) {
     --scan-glass: #000000;
     --scan-glass-solid: #000000;
     --scan-accent-on: #04201c;

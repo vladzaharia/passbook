@@ -13,6 +13,7 @@ import type { Announcement } from '../../ui/live-announcer.tsx';
 import { LiveAnnouncer } from '../../ui/live-announcer.tsx';
 import { isDeskRole, trackedPlace } from '../../ui/place.ts';
 import { AcceptedDesk } from '../accepted/accepted-desk.tsx';
+import { useCallManager } from '../call-manager/use-call-manager.ts';
 import { Floor } from '../floor/floor.tsx';
 import { viewsFor } from '../floor/floor-model.ts';
 import { RollCallDialogs, useRollControls } from '../floor/roll-call-dialogs.tsx';
@@ -108,6 +109,11 @@ export function OperatorWorkspace(props: WorkspaceProps) {
     view,
     onBlocked: (info) => machine({ type: 'fail', key: '', ...info }),
   });
+  const callMgr = useCallManager({
+    api,
+    hub,
+    enabled: state.online && session.state === 'ready',
+  });
   const controls = useRollControls();
   const call = floor.roll.call;
   const isSearching = searching(ui);
@@ -197,6 +203,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
         ref={appRef}
         className="op-app"
         data-input={input.mode}
+        data-call={callMgr.visible ? '' : undefined}
         data-testid="operator-workspace"
         data-surface="operator"
         data-tier={tier}
@@ -282,6 +289,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
           online={state.online}
           syncedAt={op.activity.syncedAt}
           place=""
+          call={callMgr}
           timeZone={timeZone}
           onHelp={() => op.send({ t: 'help', open: true })}
           facts={{

@@ -42,5 +42,8 @@ describe('addsAcceptedKind', () => {
 
   it('treats a value that does not parse as one that needs a step-up', () => {
     expect(addsAcceptedKind('nope', ['live'])).toBe(true);
+    expect(addsAcceptedKind(['live'], 'nope')).toBe(true);
+    expect(addsAcceptedKind(['live'], ['live', 'bogus'])).toBe(true);
+    expect(addsAcceptedKind(['live'], { 0: 'live' })).toBe(true);
   });
 });
