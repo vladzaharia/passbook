@@ -4,6 +4,13 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { stripComments } from './authority-scope-statements.ts';
+import { PASS_JSON_READERS } from './check-scan-code-pass-json.ts';
+import {
+  unreviewedScanCodeItem,
+  unreviewedScanCodeName,
+  unreviewedStarSelect,
+} from './check-scan-code-select.ts';
+import { reExportedOpeners, unlistedWrappers, wrapperNames } from './check-scan-code-wrappers.ts';
 
 const root = resolve(import.meta.dirname, '..');
 /** Tests, for the seam rule: `*.test.ts`, `test/**` and `e2e/**` only. */
@@ -32,12 +39,57 @@ const SEAM_CALLERS = new Set([
   'src/worker/modules/passes/stored-pass-json.ts',
   // Reveals the code the rolling mint hands to the Apple package splice.
   'src/worker/modules/passes/rolling-emit.ts',
+  // Test fixtures that read a kit pass's code back through `revealedCode`.
+  'src/worker/modules/passes/pass-test-fixtures.ts',
+  'src/worker/modules/passes/scan-code-test-fixtures.ts',
+  'src/worker/modules/prints/pdf-test-fixtures.ts',
 ]);
 
 const SEAM_CALL =
   /\b(?:revealScanCode|openPassJson|mintScanCode|freshScanCode|newScanCode|sealScanCode|readScanCodeSeal)\b/;
 /** The stored-pass-json openers: they reveal a code through the seam, so the scanner side may not call them either. */
 const SCANNER_OPENER = /\b(?:scanCodeOf|openStored|openStoredPassJson)\b/;
+type Wrappers = Readonly<Record<string, readonly string[]>>;
+/** Exports of SEAM_CALLERS (or SCANNER_ALLOWED) files that return an opened code: openers themselves, so an importer must be a reviewed caller too. */
+const WRAPPERS: Wrappers = {
+  // Resolves a kit pass's code for a test.
+  'src/worker/modules/scan/scan-code-test-fixtures.ts': ['revealedCode'],
+};
+/** Exports of reviewed callers that call an opener but do not hand back a bare code: each builds or mints a result that carries it to its one stated use. */
+const REVIEWED_EXPORTS: Wrappers = {
+  // Fixture kits for tests; they hand back helpers, never a stored code.
+  'src/worker/modules/passes/pass-test-fixtures.ts': ['setupKit'],
+  'src/worker/modules/passes/scan-code-test-fixtures.ts': ['setupCodeKit', 'codeToolsOf'],
+  'src/worker/modules/prints/pdf-test-fixtures.ts': ['pdfKit'],
+  'src/worker/modules/scan/test-kit.ts': ['setupScanKit'],
+  'src/worker/modules/passes/create-row.ts': ['createPassRowWithRelease'],
+  'src/worker/modules/passes/credential-transfer-build.ts': ['buildTransfer'],
+  'src/worker/modules/passes/publish-flow-prepare.ts': ['preparePublishAttempt'],
+  // REVIEW: the mint carries the opened code as `scanCode`; holder-code.ts is its only non-test importer.
+  'src/worker/modules/passes/rolling-emit.ts': ['mintRolling'],
+  'src/worker/modules/scan/jobs.ts': ['backfillScanLookups'],
+  // REVIEW: the sheet carries each practice code; routes-practice-device.ts returns it to the signed-in device.
+  'src/worker/modules/scan/practice-codes.ts': ['practiceCodes'],
+};
+const NEVER = /(?!)/;
+const wrapperCall = (w: Wrappers): RegExp => {
+  const names = wrapperNames(w);
+  return names.length > 0 ? new RegExp(`\\b(?:${names.join('|')})\\b`) : NEVER;
+};
+const merged = (w: Wrappers): Wrappers => ({ ...REVIEWED_EXPORTS, ...w });
+const BASE_OPENER = new RegExp(`${SEAM_CALL.source}|${SCANNER_OPENER.source}`);
+const anyOpener = (w: Wrappers): RegExp =>
+  new RegExp(`${SEAM_CALL.source}|${SCANNER_OPENER.source}|${wrapperCall(w).source}`);
+/** Module names of the seam files, for `export * from`. */
+const SEAM_MODULES = (): string[] =>
+  [...SEAM].map(
+    (f) =>
+      f
+        .replace(/\.tsx?$/, '')
+        .split('/')
+        .pop() ?? '',
+  );
+
 /** The test switch, under any name: a production file never flips the at-rest switches. */
 const TEST_SWITCH = /\bsetAtRestForTests\b|test\/helpers\/at-rest(?:\.ts)?['"]/;
 const SENTINEL = /\[\[pb-scan-code\]\]/;
@@ -62,54 +114,6 @@ const REVIEWED_HASH_FIELDS = new Set(['requestHash', 'entryHash']);
 /** The practice kit's salted digest of a practice code, computed server-side from the revealed code: reviewed in this contract only. */
 const REVIEWED_HASH_FIELDS_BY_FILE = new Map([
   ['src/shared/contracts/scan-practice-kit.ts', new Set(['codeDigest', 'hash'])],
-]);
-
-/** Every non-test file that names `pass_json`, each classified in the design's table of stores and readers. */
-const PASS_JSON_READERS = new Set([
-  'src/worker/modules/broadcasts/repo-target.ts',
-  'src/worker/modules/delivery/email.ts',
-  'src/worker/modules/delivery/repo-binding.ts',
-  'src/worker/modules/me/pass-snapshot.ts',
-  'src/worker/modules/me/repo-bundle.ts',
-  'src/worker/modules/me/repo.ts',
-  'src/worker/modules/me/service.ts',
-  'src/worker/modules/org-lifecycle/repo-export.ts',
-  'src/worker/modules/passes/repo-boundaries.ts',
-  'src/worker/modules/passes/repo-credential-transfer-finish.ts',
-  'src/worker/modules/passes/repo-credential-transfer-read.ts',
-  'src/worker/modules/passes/repo-history.ts',
-  'src/worker/modules/passes/repo-read-pass.ts',
-  'src/worker/modules/passes/repo-read-publish-bundle.ts',
-  'src/worker/modules/passes/repo-scan-code-at-rest.ts',
-  'src/worker/modules/passes/repo-write-insert-statement.ts',
-  'src/worker/modules/passes/repo-write-publish.ts',
-  // These two read template_versions.pass_json (colours, data signals): no code.
-  'src/worker/modules/prints/repo-staff-kit-signals.ts',
-  'src/worker/modules/prints/repo-staff-kit.ts',
-  'src/worker/modules/public/repo.ts',
-  'src/worker/modules/retention/repo-sweep.ts',
-  'src/worker/modules/scan/act-value-result.ts',
-  'src/worker/modules/scan/badge-pass-active.ts',
-  'src/worker/modules/scan/repo-badge-reads.ts',
-  'src/worker/modules/scan/repo-history-provenance.ts',
-  'src/worker/modules/scan/repo-live-template-snapshot.ts',
-  'src/worker/modules/scan/repo-lookup-backfill.ts',
-  'src/worker/modules/scan/repo-lookup-candidate.ts',
-  'src/worker/modules/scan/repo-lookup.ts',
-  'src/worker/modules/scan/repo-wallet-snapshot.ts',
-  'src/worker/modules/scan/test-kit.ts',
-  'src/worker/modules/templates/repo-persist.ts',
-  'src/worker/modules/templates/repo-sync-checks.ts',
-  'src/worker/modules/templates/repo-sync.ts',
-  'src/worker/modules/templates/repo.ts',
-  'src/worker/modules/templates/sync-content.ts',
-  'src/worker/modules/wallet-providers/repo-callbacks.ts',
-  'src/worker/modules/wallet-providers/repo-google-messages.ts',
-  'src/worker/modules/wallet-providers/repo-instance-prior.ts',
-  'src/worker/modules/wallet-providers/repo-offers.ts',
-  'src/worker/modules/workbench/repo-device-pass.ts',
-  'src/worker/platform/authority-columns.ts',
-  'tools/lib/bootstrap-tenancy.ts',
 ]);
 
 /** SQL that compares `scan_code` with a parameter (`?`, `?1`, the column on either side), or a builder object keyed `scan_code`: the parameter must be the stored spelling (digest when the column is on). */
@@ -161,29 +165,70 @@ const SCAN_CODE_READERS = new Set([
   'src/worker/modules/scan/repo-identifies.ts',
 ]);
 
-/** A non-test module file that selects the `scan_code` column and is not on the reviewed list. */
+/** Files that select every `passes` column (`SELECT *`, `p.*`), each feeding `mapPass`, which keeps the digest as `scanCodeDigest`. */
+const STAR_SELECTS = new Set([
+  // The bundle email's pass rows, typed `PassDbRow`.
+  'src/worker/modules/bundles/repo.ts',
+  // Per-template counts over a derived table; no row leaves the query.
+  'src/worker/modules/metrics/repo-activity.ts',
+  // The org purge reads whole rows to remove them.
+  'src/worker/modules/org-lifecycle/repo-purge.ts',
+  // The sandbox reset reads whole rows for `mapPass`.
+  'src/worker/modules/sandbox/repo.ts',
+  // Counts over a selection: nothing but the totals leaves the query.
+  'src/worker/modules/scan/repo-counts-query.ts',
+  // The lookup backfill derives hashes in SQL; the row is not returned.
+  'src/worker/modules/scan/repo-lookup-backfill.ts',
+  // PASS_SELECT, the one projection every pass read shares.
+  'src/worker/modules/passes/repo-map.ts',
+  // Erasure reads the whole row to remove it.
+  'src/worker/modules/data-requests/repo-erase.ts',
+  // Retention sweep reads deleted rows to purge them.
+  'src/worker/modules/passes/repo-ops-retention.ts',
+  // The credential transfer reads the pass row it moves.
+  'src/worker/modules/passes/repo-credential-transfer-read.ts',
+]);
+
+/** A non-test worker file that selects the `scan_code` column, by name, by star, or through a constant, and is not on the reviewed list. */
 export function unreviewedScanCodeRead(rel: string, text: string): string[] {
-  if (PASS_JSON_TEST_FILE.test(rel) || !rel.startsWith('src/worker/modules/')) return [];
-  if (SCAN_CODE_READERS.has(rel)) return [];
-  return SCAN_CODE_SELECT.test(stripComments(text).text)
-    ? [`${rel}: selects scan_code, a digest; review it and add it to SCAN_CODE_READERS`]
-    : [];
+  if (PASS_JSON_TEST_FILE.test(rel) || !rel.startsWith('src/worker/')) return [];
+  const out = [
+    ...unreviewedStarSelect(rel, text, STAR_SELECTS),
+    ...unreviewedScanCodeItem(rel, text, SCAN_CODE_READERS),
+    ...unreviewedScanCodeName(rel, text, new Set([...SCAN_CODE_READERS, ...SCAN_CODE_COMPARERS])),
+  ];
+  if (
+    out.length === 0 &&
+    !SCAN_CODE_READERS.has(rel) &&
+    SCAN_CODE_SELECT.test(stripComments(text).text)
+  )
+    out.push(`${rel}: selects scan_code, a digest; review it and add it to SCAN_CODE_READERS`);
+  return out;
 }
 
 /** Violations in one file: `file: reason`. Comments are not code, so they are not searched. */
-export function scanCodeViolations(rel: string, text: string): string[] {
+export function scanCodeViolations(
+  rel: string,
+  text: string,
+  wrappers: Wrappers = WRAPPERS,
+): string[] {
   if (TEST_FILE.test(rel) || SEAM.has(rel)) return [];
   const code = stripComments(text).text;
   const out: string[] = [];
+  const opener = anyOpener(wrappers);
+  out.push(...reExportedOpeners(rel, text, opener, SEAM_MODULES()));
+  if (SEAM_CALLERS.has(rel) || SCANNER_ALLOWED.has(rel))
+    out.push(...unlistedWrappers(rel, text, opener, merged(wrappers), BASE_OPENER));
+  const seamCall = new RegExp(`${SEAM_CALL.source}|${wrapperCall(wrappers).source}`);
   if (TEST_SWITCH.test(code))
     out.push(`${rel}: reaches the at-rest test switch from non-test code`);
   if (SENTINEL.test(code)) out.push(`${rel}: names the scan-code sentinel outside the seam`);
   if (CODE_BYTES.test(code)) out.push(`${rel}: mints scan-code bytes outside the seam`);
-  if (rel.startsWith(SCANNER) && !SEAM_CALL.test(code) && SCANNER_OPENER.test(code)) {
+  if (rel.startsWith(SCANNER) && !seamCall.test(code) && SCANNER_OPENER.test(code)) {
     if (!SCANNER_ALLOWED.has(rel))
       out.push(`${rel}: the scanner side never reveals, opens or mints a scan code`);
   }
-  if (SEAM_CALL.test(code)) {
+  if (seamCall.test(code)) {
     if (rel.startsWith(SCANNER)) {
       if (!SCANNER_ALLOWED.has(rel))
         out.push(`${rel}: the scanner side never reveals, opens or mints a scan code`);
