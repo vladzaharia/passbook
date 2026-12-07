@@ -11,8 +11,8 @@ import type { PassJson, TemplateManifest } from '../../../passkit/types.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { resolveTemplate } from '../passes/builder.ts';
-import { parseStoredPassJson } from '../passes/detail.ts';
 import type { Pass } from '../passes/repo-map.ts';
+import { openStored, readStoredPassJson, scanCodeOf } from '../passes/stored-pass-json.ts';
 import { passJsonAtVersion } from '../public/repo.ts';
 import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import { getOrgSettings } from '../settings/service.ts';
@@ -102,7 +102,9 @@ export async function paperTicket(
     orgZone(ctx, pass.orgId),
   ]);
   if (!raw) return null;
-  const passJson: PassJson = parseStoredPassJson(raw);
+  // The words and the denied code are the opened ones, so the guard sees what a pre-seal print saw.
+  const scanCode = await scanCodeOf(ctx, pass);
+  const passJson: PassJson = await openStored(ctx, pass, readStoredPassJson(raw), scanCode);
   // A holder prints at home (the region's sheet); staff print the exact page.
   const base = forAudience(resolvePaper(manifest?.paper), audience, zone);
   const images = imageSlots(template.assets);
@@ -113,7 +115,7 @@ export async function paperTicket(
       'wallets' | 'behaviors' | 'inputs' | 'lookups' | 'scan' | 'display' | 'name' | 'bindings'
     >,
     personalization: pass.personalization,
-    scanCode: pass.scanCode,
+    scanCode,
     design: base,
     images,
     orgTimeZone: await readOrgTimeZone(ctx.env.DB, pass.orgId),

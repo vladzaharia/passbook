@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import brands from '../assets/brands/brands.json' with { type: 'json' };
 import { BRAND_IDS } from '../src/generated/brand-marks.ts';
 import { PLAN_ICONS, ROW_ICONS } from '../src/generated/plan-icons.ts';
-import { brandIconPath, EMAIL_BRAND_EXCLUDED } from '../src/shared/email-art.ts';
+import { brandIconPath, EMAIL_BRAND_EXCLUDED, rowIconPath } from '../src/shared/email-art.ts';
+import { ROW_BRAND } from '../src/shared/row-brands.ts';
 
 const emailDir = (kind: string) => resolve(import.meta.dirname, '../public/email', kind);
 const expected = (ids: string[]) => ids.flatMap((id) => [`${id}-2x.png`, `${id}-3x.png`]).sort();
@@ -23,8 +24,19 @@ describe('email icon PNGs', () => {
     expect(readdirSync(emailDir('plans')).sort()).toEqual(expected(Object.keys(PLAN_ICONS)));
   });
 
-  it('match the row icons', () => {
-    expect(readdirSync(emailDir('rows')).sort()).toEqual(expected(Object.keys(ROW_ICONS)));
+  it('match the row icons, except rows that are a feature brand', () => {
+    expect(readdirSync(emailDir('rows')).sort()).toEqual(
+      expected(Object.keys(ROW_ICONS).filter((k) => !(k in ROW_BRAND))),
+    );
+  });
+
+  it('point a feature-brand row at its brand ticket', () => {
+    expect(rowIconPath('live-code', 2)).toBe('/email/brands/livecode-2x.png');
+    expect(rowIconPath('scanners', 3)).toBe('/email/rows/scanners-3x.png');
+    for (const [key, id] of Object.entries(ROW_BRAND)) {
+      expect(EMAIL_BRAND_EXCLUDED, key).not.toContain(id);
+      expect(ROW_ICONS[key]?.brand, key).toBe(id);
+    }
   });
 
   it('match the feature brands, one ticket icon each', () => {

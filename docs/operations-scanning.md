@@ -7,7 +7,7 @@
 3. Choose **Add device**, then select **Scanner**, **Operator** or **Customer display**. All three views
    are available on every screen size; **Automatic** chooses Scanner on smaller screens and Operator
    on wide screens.
-4. Create a pairing code and enter it at `/scan` or in PassBook Reader.
+4. Create a pairing code and enter it at `/scan` or in PassBook.
 
 Session devices share admission rules and can use per-device input overrides. Each device has its own
 pairing code. Pairing again replaces that device's credential.
@@ -125,7 +125,7 @@ iOS lets anyone add a barcode to Wallet. A copy shows the same code, so the scan
 
 ## Android
 
-Use the signed [PassBook Reader APK](https://github.com/vladzaharia/passbook/releases/tag/android-v0.2.3).
+Use the signed [PassBook APK](https://github.com/vladzaharia/passbook/releases/tag/android-v0.2.3).
 The same web verifier supplies the policies, photos and display views; reload the verifier to
 receive updates. Camera access needs HTTPS and Android camera permission. Hardware barcode
 configuration and physical-device acceptance checks are in [android/README.md](../android/README.md).

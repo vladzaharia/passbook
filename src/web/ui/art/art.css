@@ -1,4 +1,4 @@
-/* Entity art engine; parts in art-{records,details,wallet}.css. SSR inlines ART_CSS (css.ts) after
+/* Entity art engine; parts in art-{motion,records,details,wallet}.css. SSR inlines ART_CSS (css.ts) after
    the generated tokens (src/generated/ssr-tokens.css), so the names are the SPA's. Parts set --f/--fo (from), --t (rest), --o, --d, --u, --e, --k
    and the beat --b/--bo/--bd/--bu/--bk. */
 .wl-art {
@@ -24,42 +24,70 @@
   display: block;
   flex: none;
   overflow: visible;
-  --art-w: 1.5;
+  --art-h: 72px;
+  --art-min: 1.5px;
+  --art-u: calc(var(--art-h) / 72);
+  --art-w: max(var(--art-min), calc(var(--art-u) * 1.25));
   fill: none;
   stroke: var(--art-l);
   stroke-width: var(--art-w);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+@media (min-resolution: 2dppx) {
+  .wl-art {
+    --art-min: 0.75px;
+  }
+}
+@media (min-resolution: 3dppx) {
+  .wl-art {
+    --art-min: 0.5px;
+  }
+}
 .wl-art * {
   vector-effect: non-scaling-stroke;
 }
-/* Line weight per tier (base.tsx): the lines are non-scaling, so a smaller art draws thinner. L steps
-   to 112×84 under 640. */
+/* One proportion: every stroke keeps a fixed ratio to the rendered art height, the same Buddy at any
+   size. --art-u is one viewBox unit as rendered (the viewBox is 72 tall); the outline is 1.25u, the
+   other strokes are its multiples (.f 4/3, .h 2, the notch 4/3), each floored on its own, and the
+   dashes follow the drawn width. The lines are non-scaling, so this equals a scaling 1.25u stroke
+   where --art-h is the rendered height. --art-min floors the smallest renders at 1.5 device px
+   (1.5px, 0.75px at 2x, 0.5px at 3x). Each tier names its height in --art-h; a surface that stretches the art sets only --art-h.
+   L steps to 112×84 under 640. */
 .wl-art[data-size="xs"] {
-  --art-w: 1;
+  --art-h: 36px;
 }
 .wl-art[data-size="sm"] {
-  --art-w: 1.25;
+  --art-h: 48px;
 }
 .wl-art[data-size="xl"] {
-  --art-w: 1.75;
+  --art-h: 96px;
 }
 .wl-art[data-size="xl-scan"] {
-  --art-w: 3;
+  --art-h: 144px;
 }
 @media (min-width: 48rem) {
   .wl-art[data-size="xl-scan"] {
     width: 256px;
     height: 192px;
-    --art-w: 3.25;
+    --art-h: 192px;
   }
 }
 @media (max-width: 39.99rem) {
   .wl-art[data-size="xl"] {
     width: 112px;
     height: 84px;
+    --art-h: 84px;
   }
+}
+/* The face crops the art (viewBox 56 or 61 tall, not 72): a unit is its --art-h over that height. The
+   toast face (sm) renders 20px tall. */
+.wl-face[data-size="sm"] {
+  --art-h: 20px;
+  --art-u: calc(var(--art-h) / 56);
+}
+.wl-face[data-size="md"] {
+  --art-u: calc(var(--art-h) / 61);
 }
 .wl-art .o {
   fill: var(--art-o);
@@ -79,16 +107,16 @@
   fill: var(--art-l);
 }
 .wl-art .f {
-  stroke-width: calc(var(--art-w) * 4 / 3);
+  stroke-width: max(var(--art-min), calc(var(--art-u) * 5 / 3));
 }
 .wl-art .h {
-  stroke-width: calc(var(--art-w) * 2);
+  stroke-width: max(var(--art-min), calc(var(--art-u) * 2.5));
 }
 .wl-art .dash {
-  stroke-dasharray: 3 3;
+  stroke-dasharray: calc(var(--art-w) * 2.4) calc(var(--art-w) * 2.4);
 }
 .wl-art .st {
-  stroke-dasharray: 2 2.5;
+  stroke-dasharray: calc(var(--art-w) * 1.6) calc(var(--art-w) * 2);
   opacity: 0.7;
 }
 .wl-art .c1 {
@@ -118,7 +146,7 @@
 }
 .wl-art .ck {
   stroke: var(--pk-accent-on);
-  stroke-width: calc(var(--art-w) * 4 / 3);
+  stroke-width: max(var(--art-min), calc(var(--art-u) * 5 / 3));
 }
 
 /* Nested parts never inherit motion. */
@@ -179,113 +207,6 @@
   }
   .wl-art[data-shake] {
     animation: wl-shake var(--wl-dur-shake, 240ms) var(--art-mv);
-  }
-}
-
-@keyframes wl-a-in {
-  from {
-    opacity: var(--fo, 0);
-    transform: var(--f, none);
-  }
-}
-@keyframes wl-a-beat {
-  50% {
-    opacity: var(--bo, 1);
-    transform: var(--t,) var(--b,);
-  }
-}
-@keyframes wl-a-beat2 {
-  50% {
-    opacity: var(--bo, 1);
-    transform: var(--t,) var(--b,);
-  }
-}
-@keyframes wl-a-ecg {
-  0% {
-    opacity: 0;
-    transform: translate(-44px, 0);
-  }
-  5% {
-    opacity: 1;
-  }
-  14% {
-    transform: translate(-32px, 0);
-  }
-  25% {
-    transform: translate(-28px, -8px);
-  }
-  44% {
-    transform: translate(-23px, 8px);
-  }
-  69% {
-    transform: translate(-18px, -12px);
-  }
-  84% {
-    transform: translate(-14px, 0);
-  }
-}
-@keyframes wl-a-ecg2 {
-  0% {
-    opacity: 0;
-    transform: translate(-44px, 0);
-  }
-  5% {
-    opacity: 1;
-  }
-  14% {
-    transform: translate(-32px, 0);
-  }
-  25% {
-    transform: translate(-28px, -8px);
-  }
-  44% {
-    transform: translate(-23px, 8px);
-  }
-  69% {
-    transform: translate(-18px, -12px);
-  }
-  84% {
-    transform: translate(-14px, 0);
-  }
-}
-@keyframes wl-a-hop {
-  0% {
-    opacity: 0;
-    transform: translate(-52px, 0);
-  }
-  8% {
-    opacity: 1;
-  }
-  25% {
-    transform: translate(-39px, -18px);
-  }
-  50% {
-    transform: translate(-26px, -20px);
-  }
-  75% {
-    transform: translate(-13px, -14px);
-  }
-}
-@keyframes wl-a-flick {
-  0% {
-    opacity: 0;
-  }
-  25% {
-    opacity: 1;
-  }
-  45% {
-    opacity: 0.2;
-  }
-  65% {
-    opacity: 1;
-  }
-}
-@keyframes wl-a-look {
-  30% {
-    transform: translateX(-1.5px);
-  }
-  70% {
-    transform: translateX(1.5px);
   }
 }
 

@@ -1,15 +1,20 @@
 /** The scan machine's frozen contract (AC 3.1-3.3, SA 7.5, the B card layer): one pure `reduce(state, event, { now, id })` serves both postures. */
-import type {
-  ScanCard,
-  ScanCounts,
-  ScanOutcome as ServerOutcome,
-} from '../../../shared/contracts/scan.ts';
+import type { ScanCard, ScanCounts } from '../../../shared/contracts/scan.ts';
 import type { ScanDisplay } from '../../../shared/contracts/scan-display.ts';
 import type { OfflineMode } from '../../../shared/scan-offline.ts';
 import type { ScanInput } from '../input/types.ts';
 import type { FailCode, PinNote } from './fail.ts';
 
+export type {
+  BuddyView,
+  ClientReason,
+  OutcomeKind,
+  ScanMachineDeps,
+  ScanOutcome,
+} from './types-outcome.ts';
 export type { FailCode, PinNote, ScanInput };
+
+import type { ScanOutcome } from './types-outcome.ts';
 
 /** The member card's data: what a `ready` outcome carries. */
 export type Card = ScanCard;
@@ -213,7 +218,16 @@ export type ScanEvent =
   /** The reader setup and its health: the scanner's reader kind, and `badLayout` from the wedge source. */
   | { type: 'reader'; reader: Partial<ScanState['reader']> };
 
-export type Tone = 'ok' | 'reward' | 'heads_up' | 'refused' | 'system' | 'undo' | 'read';
+export type Tone =
+  | 'ok'
+  | 'reward'
+  | 'heads_up'
+  | 'refused'
+  | 'system'
+  | 'undo'
+  | 'read'
+  | 'identify'
+  | 'mode';
 
 export type { BuddyBeat } from './types-beats.ts';
 
@@ -225,7 +239,13 @@ export type Cmd =
   | { c: 'undo'; key: string; scanId: string; approval?: Approval }
   | { c: 'unsure.keep'; entry: Unsure }
   | { c: 'unsure.drop'; key: string }
-  | { c: 'offline.decide'; key: string; input: ScanInput; unverified?: boolean }
+  | {
+      c: 'offline.decide';
+      key: string;
+      input: ScanInput;
+      unverified?: boolean;
+      origin?: 'identify';
+    }
   | { c: 'camera'; op: 'start' | 'pause' | 'resume' | 'stop' | 'slow' }
   | { c: 'wake'; op: 'request' | 'release' }
   | { c: 'audio'; op: 'unlock' }
@@ -241,32 +261,6 @@ export type Cmd =
   | { c: 'card.rise'; kind: CardLayer['kind']; id: string }
   | { c: 'card.tuck' }
   | { c: 'card.swap'; kind: CardLayer['kind']; id: string };
-
-export type OutcomeKind = ServerOutcome['kind'] | 'system' | 'queued';
-
-/** Client-only reasons. A reason the client does not know renders as a generic refusal. */
-export type ClientReason =
-  | 'network'
-  | 'timeout'
-  | 'unconfirmed'
-  | 'still_unconfirmed'
-  | 'server'
-  | 'rate_limited'
-  | 'forbidden'
-  | 'saved_offline'
-  | 'offline_decide'
-  | 'not_listed'
-  | 'add_link';
-
-/** The server's outcome, widened by the client-only kinds `system` and `queued`. */
-export interface ScanOutcome extends Omit<ServerOutcome, 'kind' | 'reason'> {
-  kind: OutcomeKind;
-  reason: ServerOutcome['reason'] | ClientReason | null;
-  /** Decided on the device: no request was made. */
-  local?: boolean;
-  requestId?: string;
-  retryAfterMs?: number;
-}
 
 /** What `machine/present.ts` derives from (outcome, posture): the one table of presentation rules. */
 export interface Presentation {
@@ -288,22 +282,6 @@ export interface Presentation {
   beat: BuddyBeat | null;
   region: 'status' | 'alert';
   announcement: string | null;
-}
-
-/** What the buddy view reads (`seat` left the machine: one dock seat). */
-export interface BuddyView {
-  pose: 'rest' | 'aim' | 'sorry' | 'pair' | 'cover';
-  mood: 'neutral' | 'happy' | 'curious' | 'sad' | 'flat';
-  beat: BuddyBeat | null;
-  /** Re-keyed per verdict so a beat replays. */
-  key: string;
-  /** The result card is rising or up (`in`) or tucking (`out`). */
-  card: 'in' | 'out';
-}
-
-export interface ScanMachineDeps {
-  now: number;
-  id: () => string;
 }
 
 export interface ReduceResult {

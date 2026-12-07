@@ -13,7 +13,9 @@ describe('wallet accounts copy', () => {
           "noIntegrationAccess": "Google and Samsung accounts need integrations access.",
           "noOwn": "Add your own credentials first.",
           "noPlatform": "PassBook has no account for this mode.",
+          "notReady": [Function],
           "ownSource": "Own account",
+          "pageChanged": "The page changed. Try again.",
           "platformSource": "PassBook",
           "readOnly": "Read-only. Managing wallet accounts needs integrations:manage.",
           "reissue": "Update passes",
@@ -21,6 +23,8 @@ describe('wallet accounts copy', () => {
           "revoke": "Revoke",
           "rotate": "Rotate",
           "sourceSwitchedOff": "Source changed. Turned off.",
+          "turnOn": "Turn on",
+          "turnedOn": [Function],
         },
         "blockers": {
           "check": "The account check has not passed.",

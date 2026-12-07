@@ -6,7 +6,7 @@ if (bridge) {
       document.querySelector('#connection').textContent = message.nfc
         ? 'NFC and barcode reader connected'
         : 'Barcode reader connected · NFC unavailable';
-      document.querySelector('#version').textContent = `PassBook Reader ${message.appVersion}`;
+      document.querySelector('#version').textContent = `PassBook ${message.appVersion}`;
     }
     if (message.event === 'scan') {
       document.querySelector('#read').textContent =
@@ -18,5 +18,5 @@ if (bridge) {
   };
   bridge.postMessage(JSON.stringify({ version: 1, op: 'hello' }));
 } else {
-  document.querySelector('#connection').textContent = 'Open this page in PassBook Reader.';
+  document.querySelector('#connection').textContent = 'Open this page in PassBook.';
 }

@@ -214,6 +214,17 @@ public final class WebSurface implements BridgeEmitter {
     }
 
     /** A locked subframe: the app origin's /scan paths, data: or blob: (review-a10 L6). */
+    /** An inbound bridge message is at most 17408 UTF-8 bytes (16384 post plus 1024 envelope), as on iOS. */
+    static final int INBOUND_MAX_BYTES = 17408;
+
+    static boolean withinInboundCap(String data) {
+        if (data == null) return false;
+        // Every char is at most 3 UTF-8 bytes, so only a message that could be near the cap needs the exact count.
+        if (data.length() > INBOUND_MAX_BYTES) return false;
+        if (data.length() * 3 <= INBOUND_MAX_BYTES) return true;
+        return data.getBytes(java.nio.charset.StandardCharsets.UTF_8).length <= INBOUND_MAX_BYTES;
+    }
+
     static boolean subframeAllowed(String url, String appOrigin, String path) {
         if (url.startsWith("data:") || url.startsWith("blob:")) return true;
         return ReaderConfig.originOf(url).equals(appOrigin) && PageGate.isScanPath(path);
@@ -261,7 +272,7 @@ public final class WebSurface implements BridgeEmitter {
                 if (!mainFrame || !trusted(origin.toString())) return;
                 if (message.getType() != WebMessageCompat.TYPE_STRING) return;
                 String data = message.getData();
-                if (data == null || data.length() > 8192) return;
+                if (!withinInboundCap(data)) return;
                 try {
                     JSONObject json = new JSONObject(data);
                     if (session.accept(json, proxy)) listener.command(json);

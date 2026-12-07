@@ -54,8 +54,6 @@ export function provisionError(cause: unknown, d?: ProvisionDraft): unknown {
       return field('slug', COPY.slugTaken);
     case 'ORG_SLUG_RESERVED':
       return field('slug', COPY.slugReserved);
-    case 'PROVISION_SUPPORT_ALONE':
-      return field('none', COPY.supportAlone);
     case 'PROVISION_ORG_INVITATION_ENDED':
       return new UserMessageError(COPY.inviteEnded);
     case 'PROVISION_ORG_NOT_FOUND':

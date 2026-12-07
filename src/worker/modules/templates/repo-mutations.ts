@@ -1,3 +1,4 @@
+import type { Check } from '../../platform/authority-checks.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
 import { first } from '../../platform/db.ts';
 import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
@@ -112,11 +113,12 @@ function deletion(
   id: string,
   authority: TemplateAuthority,
   withHistory: boolean,
+  extra: Check[] = [],
 ) {
   const options: TemplateGrantOptions = {
     target: id,
     codes: CODES,
-    checks: [historyIs(id, withHistory), noPasses(id)],
+    checks: [historyIs(id, withHistory), noPasses(id), ...extra],
   };
   return templateGrant(ctx, authority, withHistory ? 'soft_delete' : 'delete', options);
 }
@@ -127,9 +129,10 @@ export function softDeleteUploadedTemplate(
   id: string,
   authority: TemplateAuthority,
   now: number,
+  extra: Check[] = [],
 ): Promise<boolean> {
   return attempt(async () => {
-    const g = deletion(ctx, id, authority, true);
+    const g = deletion(ctx, id, authority, true, extra);
     g.update('templates', {
       set: { status: 'deleted', updated_at: maxNow(now) },
       where: target(row, authority, id),
@@ -146,9 +149,10 @@ export async function deleteUploadedTemplate(
   row: TemplateRow,
   id: string,
   authority: TemplateAuthority,
+  extra: Check[] = [],
 ): Promise<boolean> {
   return attempt(async () => {
-    const g = deletion(ctx, id, authority, false);
+    const g = deletion(ctx, id, authority, false, extra);
     g.delete('templates', {
       where: target(row, authority, id),
       require: 'one',

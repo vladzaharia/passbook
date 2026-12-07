@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { CUSTOMER_VIEW_LEVEL } from '../../../shared/contracts/scan-customer.ts';
 import type { ScanPlaceRev } from '../../../shared/contracts/scan-occupancy.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { ScanLiveMessageSchema, type ScanLiveRow } from '../../../shared/contracts/scan-setups.ts';
@@ -27,14 +28,17 @@ export function useLiveFeed(
   const [welcome, setWelcome] = useState<string | null>(null);
   const [connected, setConnected] = useState(false);
   const [now, setNow] = useState(Date.now());
-  const scope =
+  // The hello says which customer view level this screen draws (`LiveHelloQuerySchema`).
+  const scope = new URLSearchParams(
     session.principal === 'admin' && session.scanner
-      ? new URLSearchParams({
+      ? {
           orgId: session.scanner.orgId,
           setupId: session.scanner.id,
           timeZone: session.scanner.timeZone,
-        }).toString()
-      : '';
+          level: String(CUSTOMER_VIEW_LEVEL),
+        }
+      : { level: String(CUSTOMER_VIEW_LEVEL) },
+  ).toString();
   useEffect(() => {
     let disposed = false;
     let socket: WebSocket | null = null;
@@ -97,7 +101,7 @@ export function useLiveFeed(
       if (disposed) return;
       setWelcome(null);
       socket = new WebSocket(
-        `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/api/v1/scan/live${scope ? `?${scope}` : ''}`,
+        `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/api/v1/scan/live?${scope}`,
       );
       socket.onopen = () => {
         if (!disposed) setConnected(true);

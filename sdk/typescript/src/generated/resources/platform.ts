@@ -865,7 +865,7 @@ export class PlatformUsersRolesResource {
     this.core = core;
   }
 
-  /** Grant or revoke a platform role (developer or support). The sync adds or removes the Polaris ID group within a minute. `POST /api/v1/users/{id}/roles` */
+  /** Grant or revoke a platform role (developer or personal; support can only be revoked). The sync adds or removes the Polaris ID group within a minute. `POST /api/v1/users/{id}/roles` */
   set(id: string, body: PlatformUsersRolesSetBody, options?: RequestOptions): Promise<PlatformUsersRolesSetResult> {
     return this.core.request({ method: 'POST', path: `/api/v1/users/${encodeURIComponent(id)}/roles`, body }, options);
   }

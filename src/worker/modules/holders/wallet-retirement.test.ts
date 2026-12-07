@@ -102,7 +102,7 @@ describe('holder changes and native wallet retirement', () => {
       holderEmail: t.pass.holderEmail,
       serial: t.pass.serial,
       authToken: t.pass.authToken,
-      scanCode: t.pass.scanCode,
+      scanCodeDigest: t.pass.scanCodeDigest,
     });
     expect(pending?.downloadToken).not.toBe(t.pass.downloadToken);
     expect(await getPassByDownloadToken(t.kit.env, t.pass.downloadToken)).toBeNull();
@@ -210,7 +210,7 @@ describe('holder changes and native wallet retirement', () => {
     });
     expect(fresh?.serial).not.toBe(t.pass.serial);
     expect(fresh?.authToken).not.toBe(t.pass.authToken);
-    expect(fresh?.scanCode).not.toBe(t.pass.scanCode);
+    expect(fresh?.scanCodeDigest).not.toBe(t.pass.scanCodeDigest);
     expect(
       await all(
         db,

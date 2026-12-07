@@ -1,6 +1,7 @@
 import { CUSTOMER_COPY } from '../../../../shared/copy/scan-customer.ts';
 import { ResultSheet } from '../../result/result-sheet.tsx';
 import { SCREEN } from '../../result/screen-look.ts';
+import { Extras, ValueLines } from '../extras.tsx';
 import { ClockIcon, Glyph } from '../glyphs.tsx';
 import { ReadingTicket } from '../reading-ticket.tsx';
 import { SLOT } from '../slots.ts';
@@ -67,17 +68,14 @@ export function FrameBody({ c, h }: { c: LayerContent; h: LayerHooks }) {
   const r = c.receipt;
   const kind = SLOT[c.tone].kind;
   const idle = kind === 'idle';
-  const word =
-    v?.slot === 'value' && r
-      ? r.label
-      : idle
-        ? ''
-        : kind === 'offline'
-          ? SCREEN[c.tone].hint || CUSTOMER_COPY.reconnecting
-          : (v?.word ?? c.draft?.label ?? SCREEN[c.tone].title);
-  const greet = v && v.slot !== 'value' ? verdictGreet(c, h) : '';
-  const line =
-    v?.slot === 'value' && r ? r.value : c.draft ? c.draft.value : v ? verdictLine(c, h) : '';
+  const word = idle
+    ? ''
+    : kind === 'offline'
+      ? SCREEN[c.tone].hint || CUSTOMER_COPY.reconnecting
+      : (v?.word ?? c.draft?.label ?? SCREEN[c.tone].title);
+  const showValue = v?.slot === 'value' && !!r;
+  const greet = v && !showValue ? verdictGreet(c, h) : '';
+  const line = showValue ? '' : c.draft ? c.draft.value : v ? verdictLine(c, h) : '';
   const tone = SLOT[c.tone].tone;
   if (idle) return <FrameChip c={c} />;
   return (
@@ -98,6 +96,8 @@ export function FrameBody({ c, h }: { c: LayerContent; h: LayerHooks }) {
                     {line}
                   </p>
                 ) : null}
+                {showValue && r ? <ValueLines r={r} from={3} /> : null}
+                {v?.slot === 'in' ? <Extras c={c} shown={[greet, line]} /> : null}
               </div>
             </div>
           </div>

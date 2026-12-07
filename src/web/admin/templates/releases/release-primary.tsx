@@ -26,7 +26,12 @@ export function ReleasePrimary({
   if (kind === 'wait') return <Badge tone="warning">{label}</Badge>;
   if (kind === 'design')
     return (
-      <Button asChild className="whitespace-nowrap" iconStart={<Smartphone aria-hidden />}>
+      <Button
+        asChild
+        className="whitespace-nowrap"
+        data-tour="dz-design"
+        iconStart={<Smartphone aria-hidden />}
+      >
         <Link to="/admin/templates/$templateId/design" params={{ templateId }} search={{ orgId }}>
           {label}
         </Link>

@@ -42,6 +42,7 @@ export const scanningSearchSchema = z.object({
   eventId: id,
   templateId: id,
   outcome: z.enum(['ok', 'heads_up', 'refused', 'undone']).optional().catch(undefined),
+  kind: z.enum(['identify', 'all']).optional().catch(undefined),
   reason: z.string().min(1).max(40).optional().catch(undefined),
   range: z.enum(['today', '7d', '30d']).optional().catch(undefined),
   // The Tags tab: its own filters, and the tag open in the side sheet.

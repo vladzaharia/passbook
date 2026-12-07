@@ -13,13 +13,9 @@ import {
   verifiedScopeOf,
   verifiedScopes,
 } from './auth-capability.ts';
+import { assertOrgSsoRoute } from './auth-org-scope.ts';
 import type { AuthContext, SessionAuth } from './auth-types.ts';
-import {
-  admitTokenSession,
-  assertWorkbenchOrg,
-  consoleOf,
-  resolveBearer,
-} from './auth-workbench.ts';
+import { admitTokenSession, assertOrgAccess, consoleOf, resolveBearer } from './auth-workbench.ts';
 import { type KeyCaller, keyCallerOf } from './browser-signals.ts';
 import type { AppBindings } from './context.ts';
 import { csrfGuard } from './csrf.ts';
@@ -106,6 +102,7 @@ async function sessionOrThrow(c: Context<AppBindings>, level: SignInLevel): Prom
   const session = c.var.auth?.kind === 'session' ? c.var.auth : await resolveSession(c);
   if (!session) throw new UnauthenticatedError();
   assertSignIn(c, session, level);
+  assertOrgSsoRoute(c, session);
   c.set('auth', session);
   return session;
 }
@@ -182,7 +179,14 @@ function requireAdminRole(c: Context<AppBindings>, session: SessionAuth): void {
 }
 
 export { methodScope, type RouteAuth, type ScopeRule } from './route-auth-spec.ts';
-export { authorityUnproven, isMarkedOwnOnly, isOwnOnly, proveCapability, verifiedScopeOf };
+export {
+  assertOrgAccess,
+  authorityUnproven,
+  isMarkedOwnOnly,
+  isOwnOnly,
+  proveCapability,
+  verifiedScopeOf,
+};
 
 /**
  * The single place a route's `auth` is evaluated.
@@ -308,18 +312,6 @@ export function requireCaller(auth: RouteAuth): MiddlewareHandler<AppBindings> {
 /** Machine API: a bearer API key with the scope, or an admin cookie session. */
 export function requireApiKeyOrAdmin(scope: ScopeRule): MiddlewareHandler<AppBindings> {
   return requireCaller({ scope, session: 'admin' });
-}
-
-/** Org-scoped API keys may only touch their own org; platform keys and admins may touch any. */
-export function assertOrgAccess(auth: AuthContext | undefined, orgId: string): void {
-  if (!auth) throw new UnauthenticatedError();
-  assertWorkbenchOrg(auth, orgId);
-  if (auth.kind === 'api_key' && auth.orgId !== null && auth.orgId !== orgId) {
-    throw new ForbiddenError('The API key cannot access this organization.', 'ORG_FORBIDDEN');
-  }
-  if (auth.kind === 'scanner' && auth.orgId !== orgId) {
-    throw new ForbiddenError('The scanner cannot access this organization.', 'ORG_FORBIDDEN');
-  }
 }
 
 export function currentUserId(c: Context<AppBindings>): string {

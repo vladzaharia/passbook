@@ -21,7 +21,8 @@ import { pinKindOf, presentedOf } from './ledger-presented.ts';
 import type { PreparedPhotoGrant } from './member-photo.ts';
 import type * as gates from './repo-gates.ts';
 import * as snapshots from './repo-scan-effect.ts';
-import { activeFlags, type Found } from './resolve.ts';
+import type { Found } from './resolve.ts';
+import { stopLabels } from './resolve-active-flags.ts';
 import type { PinReservation } from './staff-pin.ts';
 
 interface CommitInput extends ApprovedInput {
@@ -207,6 +208,7 @@ export async function commitCheckIn(input: CommitInput): Promise<ScanOutcome> {
   const presented = await presentedOf(ctx, actor, req.input, {
     unverified: req.unverified,
     pinKind: pinKindOf(req),
+    candidate: found.liveCandidate,
   });
   const facts = {
     presented,
@@ -319,11 +321,4 @@ export async function commitCheckIn(input: CommitInput): Promise<ScanOutcome> {
     approver: approverOf(input, scanId),
     onFailureCommitted,
   });
-}
-
-/** The labels of the stop flags on the pass, as the staff member saw them when they confirmed. */
-function stopLabels(found: Found, actor: ScanActor): string[] {
-  return activeFlags(found, actor)
-    .filter((flag) => flag.stop)
-    .map((flag) => flag.label);
 }

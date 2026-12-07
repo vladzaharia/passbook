@@ -79,7 +79,7 @@ export function specPlan(
   zone: string,
 ): SpecPlan | { refused: string; engineFailure: boolean } {
   const refuse = specRefuser(ctx, pass, spec);
-  const sample = sampleCodeRefusal(pass, sheet.code);
+  const sample = sampleCodeRefusal(sheet);
   if (sample) return refuse(sample);
   try {
     const made = specScene(pass, sheet, spec, zone);

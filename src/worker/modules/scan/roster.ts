@@ -1,18 +1,27 @@
 import type { z } from 'zod';
 import { effectiveChannels } from '../../../shared/channels.ts';
+import type { AcceptedCodeKind } from '../../../shared/contracts/accepted-codes.ts';
 import type { ScanRosterSchema } from '../../../shared/contracts/scan-session.ts';
 import { ROSTER_MAX_ENTRIES, ROSTER_TTL_MS } from '../../../shared/scan-offline.ts';
 import { derivedHmacKey } from '../../platform/crypto.ts';
 import { ValidationError } from '../../platform/errors.ts';
-import { sha256Hex, toBase64Url } from '../../platform/ids.ts';
+import { toBase64Url } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { loadMany } from '../channels/service.ts';
+import { rosterHashOfColumn } from '../passes/scan-code-at-rest.ts';
 import { livePrintKeyVersions } from '../prints/codes.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
 import { type AdmitsPass, matchesEvent } from './admits.ts';
 import { localDay } from './counts.ts';
 import { requireOfflineList } from './offline-policy.ts';
-import { type RosterRow, rosterPage, rotatedCodesSince, voidedPrintsSince } from './repo-roster.ts';
+import {
+  acceptedCodesChangedSince,
+  type RosterRow,
+  rosterPage,
+  rotatedCodesSince,
+  voidedPrintsSince,
+} from './repo-roster.ts';
+import { rosterRefuseOf } from './roster-refuse.ts';
 import { rollingRosterHashes } from './roster-rolling.ts';
 import { configEpochOf, credentialEpochOfActor } from './scan-epochs.ts';
 
@@ -45,9 +54,6 @@ export async function rosterSig(
   return toBase64Url(new Uint8Array(await crypto.subtle.sign('HMAC', key, frame)));
 }
 
-/** The 128-bit hex hash a device computes from a code: the first 32 of the SHA-256 hex. */
-const short = (hex: string) => hex.slice(0, 32);
-
 /**
  * What one pass puts on the list: up to two hashes (scan code, printed code), one status and one
  * state. Never a name, a title, an input or a template. The barcode message's own hash is left off:
@@ -65,6 +71,8 @@ async function entriesOf(
     group: () => string;
     /** A rolling pass's roster hash: it lists instead of the scan code, and offline reads it as static. */
     rolling: string | null;
+    /** The kinds this pass refuses on this device; absent when none. */
+    refuse?: AcceptedCodeKind[];
   },
   ended: readonly string[],
 ): Promise<{ live: Entry[]; gone: Entry[] }> {
@@ -76,19 +84,20 @@ async function entriesOf(
         : 'active';
   const hashes = new Set<string>();
   // A rolling pass lists its live handle, not its static code: the door refuses that code, so offline does too (BL12b).
-  if (row.scan_code && !opts.rolling) hashes.add(short(await sha256Hex(row.scan_code)));
+  if (row.scan_code && !opts.rolling) hashes.add(await rosterHashOfColumn(row.scan_code));
   if (opts.rolling) hashes.add(opts.rolling);
   // Paper that is not effectively on is left off, so offline never admits what the online door refuses.
   if (row.print_hash && opts.paper) hashes.add(row.print_hash);
   // On a delta the device may still hold the static hash from before the pass turned rolling: tell it to drop it.
   const staticGone =
-    opts.delta && opts.rolling && row.scan_code ? [short(await sha256Hex(row.scan_code))] : [];
+    opts.delta && opts.rolling && row.scan_code ? [await rosterHashOfColumn(row.scan_code)] : [];
   const state: Entry['state'] = opts.inside ? 'in' : null;
   const day = opts.day ? { day: true } : {};
   // An ordinal shared by one pass's entries in this response lets the device mark the phone and paper codes together.
   const g = hashes.size > 1 ? { g: opts.group() } : {};
+  const refuse = opts.refuse ? { refuse: opts.refuse } : {};
   return {
-    live: [...hashes].map((h) => ({ h, status, state, ...day, ...g })),
+    live: [...hashes].map((h) => ({ h, status, state, ...day, ...g, ...refuse })),
     // On a delta the device still holds a print that paper-off took off the list: tell it to drop it.
     gone: [
       ...ended,
@@ -101,6 +110,9 @@ async function entriesOf(
       .map((h) => ({ h, status: 'voided', state: null, ...day })),
   };
 }
+
+const eventIds = (actor: ScanActor): string[] =>
+  (actor.events ?? (actor.event ? [{ event: actor.event }] : [])).map((e) => e.event.id);
 
 function gateScopes(actor: ScanActor, now: number): string[] {
   return [
@@ -136,6 +148,9 @@ export async function rosterFor(
       templateIds: actor.templateIds,
       gateScopes: gateScopes(actor, now),
       since,
+      all:
+        since !== null &&
+        (await acceptedCodesChangedSince(ctx.env.DB, actor.orgId, eventIds(actor), since, now)),
       printKeyVersions: livePrintKeyVersions(ctx.env),
     },
     after,
@@ -174,6 +189,7 @@ export async function rosterFor(
       templateVersion: r.template_version,
     })),
   );
+  const refuseOf = await rosterRefuseOf(ctx, actor, now);
   let ordinal = 0;
   // A pass that left the event filter is taken off a door that still holds it. `gone` tells the device to
   // delete the hash, not store it: a pass it never held stays unlisted, not "voided". Old codes and prints
@@ -183,7 +199,7 @@ export async function rosterFor(
     for (const row of rows) {
       if (inScopeRows.has(row)) continue;
       const hashes = [
-        row.scan_code ? short(await sha256Hex(row.scan_code)) : null,
+        row.scan_code ? await rosterHashOfColumn(row.scan_code) : null,
         row.print_hash,
         ...(ended.get(row.id) ?? []),
       ];
@@ -203,6 +219,7 @@ export async function rosterFor(
         delta: since !== null,
         group: () => String(++ordinal),
         rolling: rolling.get(row.id) ?? null,
+        refuse: refuseOf(row),
       },
       ended.get(row.id) ?? [],
     );

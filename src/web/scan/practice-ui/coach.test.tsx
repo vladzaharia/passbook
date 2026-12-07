@@ -148,6 +148,14 @@ describe('sheets', () => {
     await userEvent.click(await screen.findByTestId('practice-start'));
     expect(start).toHaveBeenCalled();
   });
+  it('intro carries the static mono Rehearsal lockup at 24 px', async () => {
+    render(<Intro stepIds={['a']} onStart={vi.fn()} onClose={vi.fn()} onNoPrintout={vi.fn()} />);
+    await screen.findByTestId('practice-start');
+    const lockup = document.querySelector('[data-brand="rehearsal"][data-brand-shape="lockup"]');
+    expect(lockup).toHaveTextContent('Rehearsal');
+    expect((lockup as HTMLElement).style.getPropertyValue('--pb-size')).toBe('24px');
+    expect(lockup?.querySelector('svg')).not.toBeNull();
+  });
   it('finish ends with Start scanning', async () => {
     const done = vi.fn();
     render(<Finish onDone={done} onOneMore={vi.fn()} />);

@@ -46,6 +46,7 @@
 :where(.hosted) .scene .wl-art {
   width: 128px;
   height: 96px;
+  --art-h: 96px;
 }
 :where(.hosted) .scene > [data-replay] {
   display: block;
@@ -135,6 +136,9 @@
     width: 112px;
     height: 84px;
   }
+  :where(.hosted) .scene .wl-art {
+    --art-h: 84px;
+  }
 }
 
 /* An acted state in the band: the buddy seated on the card's top edge, feet on the line; with a
@@ -151,11 +155,13 @@
 :where(.hosted) .scene .wl-buddy-prop .wl-art {
   width: 85.33px;
   height: 64px;
+  --art-h: 64px;
 }
 @media (max-width: 39.99rem) {
   :where(.hosted) .scene .wl-buddy-prop .wl-art {
     width: 74.67px;
     height: 56px;
+    --art-h: 56px;
   }
 }
 /* The break-glass key draws with the art's line, not the face's heavier ink. */

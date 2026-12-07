@@ -15,14 +15,14 @@ import { holderOrgName } from '../passes/brand-layer.ts';
 import { appliedBranding, readBranding } from '../passes/branding.ts';
 import { resolveTemplate } from '../passes/builder.ts';
 import { depsOf } from '../passes/deps.ts';
-import { parseStoredPassJson } from '../passes/detail.ts';
 import type { Pass } from '../passes/repo.ts';
 import { listAssets } from '../passes/repo-history-assets.ts';
 import { memberPhotoAsset } from '../passes/repo-member-photo.ts';
 import { getOrg } from '../passes/repo-read-issuance.ts';
 import { getPassByDownloadToken } from '../passes/repo-read-pass.ts';
 import { getRemoval } from '../passes/repo-remove.ts';
-import { holderProjection, isRollingPass } from '../passes/rolling-holder.ts';
+import { holderViewJson, isRollingPass } from '../passes/rolling-holder.ts';
+import { readStoredPassJson } from '../passes/stored-pass-json.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import { composedArt } from './pass-art-view.ts';
 import { canPresent } from './presentation.ts';
@@ -153,17 +153,14 @@ export async function pageModel(ctx: ServiceContext, pass: Pass): Promise<Public
     holderChannels(ctx, pass),
   ]);
   const assets = Object.fromEntries(images.map((i) => [i.name, i.path]));
-  const passJson = parseStoredPassJson(raw);
-  if (!channels.effective.mobile.on || !canPresent(pass, passJson, ctx.clock.now())) {
-    delete passJson.barcode;
-    delete passJson.barcodes;
+  const stored = readStoredPassJson(raw);
+  if (!channels.effective.mobile.on || !canPresent(pass, stored, ctx.clock.now())) {
+    delete stored.barcode;
+    delete stored.barcodes;
   }
   const rolling = (await isRollingPass(ctx.env.DB, [pass.id])).has(pass.id);
   return {
-    passJson: holderProjection(passJson, pass.scanCode, rolling, {
-      log: ctx.log,
-      orgId: pass.orgId,
-    }),
+    passJson: await holderViewJson(ctx, pass, stored, rolling),
     assets,
     orgName: await holderOrgName(ctx.env.DB, pass.orgId, org?.name, pass.brandId),
     removal: pass.removedAt !== null ? { message: removal?.message?.trim() || null } : null,

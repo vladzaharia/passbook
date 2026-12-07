@@ -2,6 +2,7 @@ import { DoorOpen, Hash, HelpCircle, Search, UserPlus, WifiOff } from 'lucide-re
 import { type ReactNode, type RefObject, useSyncExternalStore } from 'react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import type { CameraStatus } from '../../machine/types.ts';
+import { CheckingTicket } from '../../ui/checking/checking-ticket.tsx';
 import { entriesOf, offlineDesk } from '../reduce.ts';
 import type { KioskState } from '../types.ts';
 import { Checkpoint } from './checkpoint.tsx';
@@ -10,6 +11,7 @@ import { type Brand, type Dispatch, KioskBrand } from './kiosk-chrome.tsx';
 import { KioskPictogram } from './kiosk-pictogram.tsx';
 import { LobbyAccepted, LobbyHowTo, lobbyScreen } from './lobby-modules.tsx';
 import { actionsOf, type KioskPanels } from './panels.ts';
+import './kiosk-check.css';
 
 function Action({
   icon,
@@ -69,6 +71,7 @@ export function Attract({
   nfc,
   panels,
   checking,
+  since,
 }: {
   state: KioskState;
   brand: Brand;
@@ -79,8 +82,9 @@ export function Attract({
   /** An NFC input is wired and live: the title says tap. */
   nfc: boolean;
   panels: KioskPanels;
-  /** The pass is being read: the buddy searches. */
+  /** The pass is being read: the buddy searches and the ticket shows. `since` is when the read started. */
   checking: boolean;
+  since?: number | undefined;
 }) {
   const cfg = state.config;
   const entries = entriesOf(state);
@@ -112,21 +116,21 @@ export function Attract({
       <div className="kstage-top">
         <KioskBrand brand={brand} />
         {offline ? (
-          <p className="kiosk-chip" role="status">
+          <p className="kiosk-chip" role="status" title={KIOSK_COPY.failure.reconnecting}>
             <WifiOff aria-hidden />
-            {KIOSK_COPY.failure.reconnecting}
+            <span className="kiosk-chip-text">{KIOSK_COPY.failure.reconnecting}</span>
           </p>
         ) : null}
       </div>
       <section className="kstage-copy">
         <p className="cstage-eyebrow">{KIOSK_COPY.home.eyebrow}</p>
-        <h1>
-          {checking
-            ? KIOSK_COPY.pass.checking
-            : nfc
-              ? KIOSK_COPY.home.welcomeNfc
-              : KIOSK_COPY.home.welcome}
-        </h1>
+        {checking && since !== undefined ? (
+          <div className="kstage-check">
+            <CheckingTicket since={since} glyph="pass" surface="customer" offline={offline} stack />
+          </div>
+        ) : (
+          <h1>{nfc ? KIOSK_COPY.home.welcomeNfc : KIOSK_COPY.home.welcome}</h1>
+        )}
       </section>
       {entries.pass ? (
         <div className="kstage-finder" data-howto={info.ways.length > 0 ? '' : undefined}>

@@ -33,7 +33,7 @@ let arrived = false;
 /**
  * Mark, "PassBook", foil bar, surface word. A changed `surface` sends the old word back into the bar and the new one out.
  * No `surface` is the bare wordmark; going to or from it is the bar and word leaving or arriving.
- * `mono`: one colour (currentColor), a solid bar. `stack`: the mark above the name, bar and word on a third line.
+ * `mono`: one colour (currentColor), a solid bar. `stack`: the mark above the name, then a flat bar and the word; `'start'` puts the mark left of both lines.
  */
 export function SurfaceLockup({
   surface,
@@ -46,7 +46,7 @@ export function SurfaceLockup({
   hello: boolean;
   nameClassName?: string;
   mono?: boolean;
-  stack?: boolean;
+  stack?: boolean | 'start';
 }) {
   const [motion, setMotion] = useState<Motion>(() => {
     if (surface === undefined) return undefined;

@@ -3,7 +3,8 @@ import type { ScanLiveDraft } from '../../../shared/contracts/scan-draft.ts';
 import { isCustomerRole } from '../../../shared/scan-roles.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { liveRecipient } from './live-auth.ts';
-import { type CustomerSay, draftView, entryIsLive, watches } from './live-render.ts';
+import { entryIsLive, watches } from './live-render.ts';
+import { type CustomerSay, draftView } from './live-render-customer.ts';
 import { DEVICE_TAG, readRing, socketAttachment } from './scan-hub-support.ts';
 
 /** A draft names a desk read no older than this, the time a customer screen keeps a ready card. */
