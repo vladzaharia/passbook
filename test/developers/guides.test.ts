@@ -105,8 +105,8 @@ describe('guides', () => {
     doc: parseGuide(expandSetupDirective(text), path),
   }));
 
-  it('has the twenty-two guides', () => {
-    expect(files.length).toBe(22);
+  it('has the twenty-three guides', () => {
+    expect(files.length).toBe(23);
   });
 
   for (const { path, doc } of files) {
@@ -153,7 +153,12 @@ describe('guides', () => {
         const url = new URL(
           `https://passbook.mobile${op.path.replace(/\{(\w+)\}/g, (_, name: string) =>
             name === 'id'
-              ? (made[segment] ?? (segment === 'passes' ? EXAMPLE_IDS.passId : EXAMPLE_IDS.otherId))
+              ? (made[segment] ??
+                (segment === 'passes'
+                  ? EXAMPLE_IDS.passId
+                  : segment === 'orgs'
+                    ? EXAMPLE_IDS.orgId
+                    : EXAMPLE_IDS.otherId))
               : (fields[name] ?? (name === 'recipe' ? 'shopify-orders' : EXAMPLE_IDS.otherId)),
           )}`,
         );
