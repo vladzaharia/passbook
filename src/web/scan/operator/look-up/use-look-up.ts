@@ -67,5 +67,3 @@ export function useLookUp({
   );
   return { mode, canLook, view, looking, log, open, close, setMode, checkIn };
 }
-
-export type LookUp = ReturnType<typeof useLookUp>;
