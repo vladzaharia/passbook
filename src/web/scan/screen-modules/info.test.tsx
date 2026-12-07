@@ -100,6 +100,6 @@ describe('info modules', () => {
         <Message text="Bags are checked at the door" size="L" />
       </>,
     );
-    expect(await axe(container)).toHaveNoViolations();
+    expect((await axe(container)).violations).toEqual([]);
   });
 });
