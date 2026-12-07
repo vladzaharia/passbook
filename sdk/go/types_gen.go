@@ -11923,6 +11923,174 @@ type PassesVersionsRetrieveResult = PassDetail
 
 type PassesVoidResult = PassSummary
 
+type PlatformAccessRequestsDeclineParams struct {
+	Email *bool `json:"email,omitempty"`
+}
+
+type PlatformAccessRequestsDeclineResponse struct {
+	ID              string                                                 `json:"id"`
+	State           string                                                 `json:"state"`
+	Name            string                                                 `json:"name"`
+	Email           string                                                 `json:"email"`
+	OrgName         string                                                 `json:"orgName"`
+	Plan            string                                                 `json:"plan"`
+	Size            string                                                 `json:"size"`
+	SubmitCount     int64                                                  `json:"submitCount"`
+	CreatedAt       int64                                                  `json:"createdAt"`
+	LastSubmittedAt int64                                                  `json:"lastSubmittedAt"`
+	Role            *string                                                `json:"role"`
+	OrgURL          *string                                                `json:"orgUrl"`
+	Purpose         string                                                 `json:"purpose"`
+	Message         string                                                 `json:"message"`
+	TimeZone        string                                                 `json:"timeZone"`
+	DeclinedAt      *int64                                                 `json:"declinedAt"`
+	DeclineMail     string                                                 `json:"declineMail"`
+	DoneAt          *int64                                                 `json:"doneAt"`
+	Invitations     []PlatformAccessRequestsDeclineResponseInvitationsItem `json:"invitations"`
+	Flags           PlatformAccessRequestsDeclineResponseFlags             `json:"flags"`
+}
+
+type PlatformAccessRequestsDeclineResponseFlags struct {
+	UserID *string                                              `json:"userId"`
+	Orgs   []PlatformAccessRequestsDeclineResponseFlagsOrgsItem `json:"orgs"`
+}
+
+type PlatformAccessRequestsDeclineResponseFlagsOrgsItem struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Slug string `json:"slug"`
+	Via  string `json:"via"`
+}
+
+type PlatformAccessRequestsDeclineResponseInvitationsItem struct {
+	ID        string `json:"id"`
+	State     string `json:"state"`
+	CreatedAt int64  `json:"createdAt"`
+}
+
+type PlatformAccessRequestsListItem struct {
+	ID              string `json:"id"`
+	State           string `json:"state"`
+	Name            string `json:"name"`
+	Email           string `json:"email"`
+	OrgName         string `json:"orgName"`
+	Plan            string `json:"plan"`
+	Size            string `json:"size"`
+	SubmitCount     int64  `json:"submitCount"`
+	CreatedAt       int64  `json:"createdAt"`
+	LastSubmittedAt int64  `json:"lastSubmittedAt"`
+}
+
+type PlatformAccessRequestsListQuery struct {
+	State  *string `json:"state,omitempty"`
+	Q      *string `json:"q,omitempty"`
+	Cursor *string `json:"cursor,omitempty"`
+	Limit  *int64  `json:"limit,omitempty"`
+}
+
+type PlatformAccessRequestsListResponse struct {
+	Items      []PlatformAccessRequestsListResponseItemsItem `json:"items"`
+	NextCursor *string                                       `json:"nextCursor"`
+	Pending    int64                                         `json:"pending"`
+}
+
+type PlatformAccessRequestsListResponseItemsItem struct {
+	ID              string `json:"id"`
+	State           string `json:"state"`
+	Name            string `json:"name"`
+	Email           string `json:"email"`
+	OrgName         string `json:"orgName"`
+	Plan            string `json:"plan"`
+	Size            string `json:"size"`
+	SubmitCount     int64  `json:"submitCount"`
+	CreatedAt       int64  `json:"createdAt"`
+	LastSubmittedAt int64  `json:"lastSubmittedAt"`
+}
+
+type PlatformAccessRequestsReopenResponse struct {
+	ID              string                                                `json:"id"`
+	State           string                                                `json:"state"`
+	Name            string                                                `json:"name"`
+	Email           string                                                `json:"email"`
+	OrgName         string                                                `json:"orgName"`
+	Plan            string                                                `json:"plan"`
+	Size            string                                                `json:"size"`
+	SubmitCount     int64                                                 `json:"submitCount"`
+	CreatedAt       int64                                                 `json:"createdAt"`
+	LastSubmittedAt int64                                                 `json:"lastSubmittedAt"`
+	Role            *string                                               `json:"role"`
+	OrgURL          *string                                               `json:"orgUrl"`
+	Purpose         string                                                `json:"purpose"`
+	Message         string                                                `json:"message"`
+	TimeZone        string                                                `json:"timeZone"`
+	DeclinedAt      *int64                                                `json:"declinedAt"`
+	DeclineMail     string                                                `json:"declineMail"`
+	DoneAt          *int64                                                `json:"doneAt"`
+	Invitations     []PlatformAccessRequestsReopenResponseInvitationsItem `json:"invitations"`
+	Flags           PlatformAccessRequestsReopenResponseFlags             `json:"flags"`
+}
+
+type PlatformAccessRequestsReopenResponseFlags struct {
+	UserID *string                                             `json:"userId"`
+	Orgs   []PlatformAccessRequestsReopenResponseFlagsOrgsItem `json:"orgs"`
+}
+
+type PlatformAccessRequestsReopenResponseFlagsOrgsItem struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Slug string `json:"slug"`
+	Via  string `json:"via"`
+}
+
+type PlatformAccessRequestsReopenResponseInvitationsItem struct {
+	ID        string `json:"id"`
+	State     string `json:"state"`
+	CreatedAt int64  `json:"createdAt"`
+}
+
+type PlatformAccessRequestsRetrieveResponse struct {
+	ID              string                                                  `json:"id"`
+	State           string                                                  `json:"state"`
+	Name            string                                                  `json:"name"`
+	Email           string                                                  `json:"email"`
+	OrgName         string                                                  `json:"orgName"`
+	Plan            string                                                  `json:"plan"`
+	Size            string                                                  `json:"size"`
+	SubmitCount     int64                                                   `json:"submitCount"`
+	CreatedAt       int64                                                   `json:"createdAt"`
+	LastSubmittedAt int64                                                   `json:"lastSubmittedAt"`
+	Role            *string                                                 `json:"role"`
+	OrgURL          *string                                                 `json:"orgUrl"`
+	Purpose         string                                                  `json:"purpose"`
+	Message         string                                                  `json:"message"`
+	TimeZone        string                                                  `json:"timeZone"`
+	DeclinedAt      *int64                                                  `json:"declinedAt"`
+	DeclineMail     string                                                  `json:"declineMail"`
+	DoneAt          *int64                                                  `json:"doneAt"`
+	Invitations     []PlatformAccessRequestsRetrieveResponseInvitationsItem `json:"invitations"`
+	Flags           PlatformAccessRequestsRetrieveResponseFlags             `json:"flags"`
+}
+
+type PlatformAccessRequestsRetrieveResponseFlags struct {
+	UserID *string                                               `json:"userId"`
+	Orgs   []PlatformAccessRequestsRetrieveResponseFlagsOrgsItem `json:"orgs"`
+}
+
+type PlatformAccessRequestsRetrieveResponseFlagsOrgsItem struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Slug string `json:"slug"`
+	Via  string `json:"via"`
+}
+
+type PlatformAccessRequestsRetrieveResponseInvitationsItem struct {
+	ID        string `json:"id"`
+	State     string `json:"state"`
+	CreatedAt int64  `json:"createdAt"`
+}
+
+type PlatformAccessRequestsRetrieveResult = PlatformAccessRequestsRetrieveResponse
+
 type PlatformAdminsListItem struct {
 	Subject   string  `json:"subject"`
 	UserID    *string `json:"userId"`
@@ -16304,14 +16472,15 @@ type PlatformIdpSetupStartResponseOperationStepsItem struct {
 type PlatformIdpSetupStartResult = PlatformIdpSetupStartResponse
 
 type PlatformInvitationsCreateParams struct {
-	Email         string   `json:"email"`
-	Name          *string  `json:"name,omitempty"`
-	Groups        []string `json:"groups,omitempty"`
-	Developer     *bool    `json:"developer,omitempty"`
-	Personal      *bool    `json:"personal,omitempty"`
-	PlatformAdmin *bool    `json:"platformAdmin,omitempty"`
-	Org           any      `json:"org,omitempty"`
-	Orgs          []any    `json:"orgs,omitempty"`
+	Email           string   `json:"email"`
+	Name            *string  `json:"name,omitempty"`
+	Groups          []string `json:"groups,omitempty"`
+	Developer       *bool    `json:"developer,omitempty"`
+	Personal        *bool    `json:"personal,omitempty"`
+	PlatformAdmin   *bool    `json:"platformAdmin,omitempty"`
+	Org             any      `json:"org,omitempty"`
+	Orgs            []any    `json:"orgs,omitempty"`
+	AccessRequestID *string  `json:"accessRequestId,omitempty"`
 }
 
 type PlatformInvitationsCreateParamsOrg1 struct {

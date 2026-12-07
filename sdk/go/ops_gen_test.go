@@ -2508,6 +2508,20 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"platform.accessRequests.list", "GET", "/api/v1/platform/access-requests", false,
+		"", `{"items":[{"id":"x","state":"pending","name":"x","email":"x","orgName":"x","plan":"trial","size":"under-500","submitCount":0,"createdAt":0,"lastSubmittedAt":0}],"nextCursor":null,"pending":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.AccessRequests.List(ctx, nil).All(ctx)
+		},
+	},
+	{
+		"platform.accessRequests.retrieve", "GET", "/api/v1/platform/access-requests/id1", false,
+		"", `{"id":"x","state":"pending","name":"x","email":"x","orgName":"x","plan":"trial","size":"under-500","submitCount":0,"createdAt":0,"lastSubmittedAt":0,"role":"x","orgUrl":"x","purpose":"x","message":"x","timeZone":"x","declinedAt":0,"declineMail":"none","doneAt":0,"invitations":[{"id":"x","state":"pending","createdAt":0}],"flags":{"userId":"x","orgs":[{"id":"x","name":"x","slug":"x","via":"members"}]}}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.AccessRequests.Retrieve(ctx, "id1")
+		},
+	},
+	{
 		"platform.appleCalls.list", "GET", "/api/v1/platform/apple-calls", false,
 		"", `{"items":[{"id":0,"callId":"x","phase":"x","method":"x","target":"x","caller":"x","status":"x","durationMs":0,"at":0}],"available":false}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

@@ -10281,6 +10281,132 @@ export type PassesVersionsDiffResponse = {
   }>;
 };
 
+export type PlatformAccessRequestsDeclineParams = {
+  email?: boolean;
+};
+
+export type PlatformAccessRequestsDeclineResponse = {
+  id: string;
+  state: "pending" | "invited" | "done" | "declined";
+  name: string;
+  email: string;
+  orgName: string;
+  plan: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "unsure";
+  size: "under-500" | "500-5000" | "5000-50000" | "over-50000" | "unsure";
+  submitCount: number;
+  createdAt: number;
+  lastSubmittedAt: number;
+  role: string | null;
+  orgUrl: string | null;
+  purpose: string;
+  message: string;
+  timeZone: string;
+  declinedAt: number | null;
+  declineMail: "none" | "sent" | "failed";
+  doneAt: number | null;
+  invitations: Array<{
+    id: string;
+    state: "pending" | "accepted" | "expired" | "revoked";
+    createdAt: number;
+  }>;
+  flags: {
+    userId: string | null;
+    orgs: Array<{
+      id: string;
+      name: string;
+      slug: string;
+      via: "members" | "website";
+    }>;
+  };
+};
+
+export type PlatformAccessRequestsListResponse = {
+  items: Array<{
+    id: string;
+    state: "pending" | "invited" | "done" | "declined";
+    name: string;
+    email: string;
+    orgName: string;
+    plan: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "unsure";
+    size: "under-500" | "500-5000" | "5000-50000" | "over-50000" | "unsure";
+    submitCount: number;
+    createdAt: number;
+    lastSubmittedAt: number;
+  }>;
+  nextCursor: string | null;
+  pending: number;
+};
+
+export type PlatformAccessRequestsReopenResponse = {
+  id: string;
+  state: "pending" | "invited" | "done" | "declined";
+  name: string;
+  email: string;
+  orgName: string;
+  plan: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "unsure";
+  size: "under-500" | "500-5000" | "5000-50000" | "over-50000" | "unsure";
+  submitCount: number;
+  createdAt: number;
+  lastSubmittedAt: number;
+  role: string | null;
+  orgUrl: string | null;
+  purpose: string;
+  message: string;
+  timeZone: string;
+  declinedAt: number | null;
+  declineMail: "none" | "sent" | "failed";
+  doneAt: number | null;
+  invitations: Array<{
+    id: string;
+    state: "pending" | "accepted" | "expired" | "revoked";
+    createdAt: number;
+  }>;
+  flags: {
+    userId: string | null;
+    orgs: Array<{
+      id: string;
+      name: string;
+      slug: string;
+      via: "members" | "website";
+    }>;
+  };
+};
+
+export type PlatformAccessRequestsRetrieveResponse = {
+  id: string;
+  state: "pending" | "invited" | "done" | "declined";
+  name: string;
+  email: string;
+  orgName: string;
+  plan: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "unsure";
+  size: "under-500" | "500-5000" | "5000-50000" | "over-50000" | "unsure";
+  submitCount: number;
+  createdAt: number;
+  lastSubmittedAt: number;
+  role: string | null;
+  orgUrl: string | null;
+  purpose: string;
+  message: string;
+  timeZone: string;
+  declinedAt: number | null;
+  declineMail: "none" | "sent" | "failed";
+  doneAt: number | null;
+  invitations: Array<{
+    id: string;
+    state: "pending" | "accepted" | "expired" | "revoked";
+    createdAt: number;
+  }>;
+  flags: {
+    userId: string | null;
+    orgs: Array<{
+      id: string;
+      name: string;
+      slug: string;
+      via: "members" | "website";
+    }>;
+  };
+};
+
 export type PlatformAdminsListResponse = {
   items: Array<{
     subject: string;
@@ -13988,6 +14114,7 @@ export type PlatformInvitationsCreateParams = {
     preset?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy";
     staff?: boolean;
   }>;
+  accessRequestId?: string;
 };
 
 export type PlatformInvitationsCreateResponse = {

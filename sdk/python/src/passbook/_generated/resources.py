@@ -549,6 +549,31 @@ class PlatformOrgsResource:
         return self._core.request("POST", f"/api/v1/orgs/{_p(id)}/status", body=body, result=m.PlatformOrgsSetStatusResult, **opts)
 
 
+class PlatformAccessRequestsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def list(
+        self,
+        *,
+        state: _Literal["pending", "invited", "done", "declined", "all"] | None = None,
+        q: str | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> Page[m.PlatformAccessRequestsListItem]:
+        """List requests to join PassBook `GET /api/v1/platform/access-requests`"""
+        return self._core.paginate("GET", "/api/v1/platform/access-requests", query={"state": state, "q": q, "cursor": cursor, "limit": limit}, result=m.PlatformAccessRequestsListResult, cursor_param="cursor", **opts)
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformAccessRequestsRetrieveResult:
+        """Get one request to join PassBook `GET /api/v1/platform/access-requests/{id}`"""
+        return self._core.request("GET", f"/api/v1/platform/access-requests/{_p(id)}", result=m.PlatformAccessRequestsRetrieveResult, **opts)
+
+
 class PlatformAppleCallsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -1516,6 +1541,7 @@ class PlatformResource:
         self.audit_entries = PlatformAuditEntriesResource(core)
         self.metrics = PlatformMetricsResource(core)
         self.orgs = PlatformOrgsResource(core)
+        self.access_requests = PlatformAccessRequestsResource(core)
         self.apple_calls = PlatformAppleCallsResource(core)
         self.apple_identities = PlatformAppleIdentitiesResource(core)
         self.apple_identity_moves = PlatformAppleIdentityMovesResource(core)

@@ -1608,6 +1608,24 @@ __all__ = [
     "PassesVersionsDiffResult",
     "PassesVersionsRetrieveResult",
     "PassesVoidResult",
+    "PlatformAccessRequestsDeclineParams",
+    "PlatformAccessRequestsDeclineResponse",
+    "PlatformAccessRequestsDeclineResponseFlags",
+    "PlatformAccessRequestsDeclineResponseFlagsOrgsItem",
+    "PlatformAccessRequestsDeclineResponseInvitationsItem",
+    "PlatformAccessRequestsListItem",
+    "PlatformAccessRequestsListResponse",
+    "PlatformAccessRequestsListResponseItemsItem",
+    "PlatformAccessRequestsListResult",
+    "PlatformAccessRequestsReopenResponse",
+    "PlatformAccessRequestsReopenResponseFlags",
+    "PlatformAccessRequestsReopenResponseFlagsOrgsItem",
+    "PlatformAccessRequestsReopenResponseInvitationsItem",
+    "PlatformAccessRequestsRetrieveResponse",
+    "PlatformAccessRequestsRetrieveResponseFlags",
+    "PlatformAccessRequestsRetrieveResponseFlagsOrgsItem",
+    "PlatformAccessRequestsRetrieveResponseInvitationsItem",
+    "PlatformAccessRequestsRetrieveResult",
     "PlatformAdminsListItem",
     "PlatformAdminsListResponse",
     "PlatformAdminsListResponseItemsItem",
@@ -13803,6 +13821,149 @@ class PassesVersionsDiffResponseChangesItem(_Model):
     from_: _Any | None = _Field(default=None, alias="from")
     to: _Any | None = None
 
+class PlatformAccessRequestsDeclineParams(_Model):
+    email: bool | None = None
+
+class PlatformAccessRequestsDeclineResponse(_Model):
+    id: str
+    state: _Literal["pending", "invited", "done", "declined"] | str
+    name: str
+    email: str
+    orgName: str
+    plan: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "unsure"] | str
+    size: _Literal["under-500", "500-5000", "5000-50000", "over-50000", "unsure"] | str
+    submitCount: int
+    createdAt: int
+    lastSubmittedAt: int
+    role: str | None
+    orgUrl: str | None
+    purpose: str
+    message: str
+    timeZone: str
+    declinedAt: int | None
+    declineMail: _Literal["none", "sent", "failed"] | str
+    doneAt: int | None
+    invitations: _List[PlatformAccessRequestsDeclineResponseInvitationsItem]
+    flags: PlatformAccessRequestsDeclineResponseFlags
+
+class PlatformAccessRequestsDeclineResponseFlags(_Model):
+    userId: str | None
+    orgs: _List[PlatformAccessRequestsDeclineResponseFlagsOrgsItem]
+
+class PlatformAccessRequestsDeclineResponseFlagsOrgsItem(_Model):
+    id: str
+    name: str
+    slug: str
+    via: _Literal["members", "website"] | str
+
+class PlatformAccessRequestsDeclineResponseInvitationsItem(_Model):
+    id: str
+    state: _Literal["pending", "accepted", "expired", "revoked"] | str
+    createdAt: int
+
+class PlatformAccessRequestsListItem(_Model):
+    id: str
+    state: _Literal["pending", "invited", "done", "declined"] | str
+    name: str
+    email: str
+    orgName: str
+    plan: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "unsure"] | str
+    size: _Literal["under-500", "500-5000", "5000-50000", "over-50000", "unsure"] | str
+    submitCount: int
+    createdAt: int
+    lastSubmittedAt: int
+
+class PlatformAccessRequestsListResponse(_Model):
+    items: _List[PlatformAccessRequestsListResponseItemsItem]
+    nextCursor: str | None
+    pending: int
+
+class PlatformAccessRequestsListResponseItemsItem(_Model):
+    id: str
+    state: _Literal["pending", "invited", "done", "declined"] | str
+    name: str
+    email: str
+    orgName: str
+    plan: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "unsure"] | str
+    size: _Literal["under-500", "500-5000", "5000-50000", "over-50000", "unsure"] | str
+    submitCount: int
+    createdAt: int
+    lastSubmittedAt: int
+
+class PlatformAccessRequestsReopenResponse(_Model):
+    id: str
+    state: _Literal["pending", "invited", "done", "declined"] | str
+    name: str
+    email: str
+    orgName: str
+    plan: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "unsure"] | str
+    size: _Literal["under-500", "500-5000", "5000-50000", "over-50000", "unsure"] | str
+    submitCount: int
+    createdAt: int
+    lastSubmittedAt: int
+    role: str | None
+    orgUrl: str | None
+    purpose: str
+    message: str
+    timeZone: str
+    declinedAt: int | None
+    declineMail: _Literal["none", "sent", "failed"] | str
+    doneAt: int | None
+    invitations: _List[PlatformAccessRequestsReopenResponseInvitationsItem]
+    flags: PlatformAccessRequestsReopenResponseFlags
+
+class PlatformAccessRequestsReopenResponseFlags(_Model):
+    userId: str | None
+    orgs: _List[PlatformAccessRequestsReopenResponseFlagsOrgsItem]
+
+class PlatformAccessRequestsReopenResponseFlagsOrgsItem(_Model):
+    id: str
+    name: str
+    slug: str
+    via: _Literal["members", "website"] | str
+
+class PlatformAccessRequestsReopenResponseInvitationsItem(_Model):
+    id: str
+    state: _Literal["pending", "accepted", "expired", "revoked"] | str
+    createdAt: int
+
+class PlatformAccessRequestsRetrieveResponse(_Model):
+    id: str
+    state: _Literal["pending", "invited", "done", "declined"] | str
+    name: str
+    email: str
+    orgName: str
+    plan: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "unsure"] | str
+    size: _Literal["under-500", "500-5000", "5000-50000", "over-50000", "unsure"] | str
+    submitCount: int
+    createdAt: int
+    lastSubmittedAt: int
+    role: str | None
+    orgUrl: str | None
+    purpose: str
+    message: str
+    timeZone: str
+    declinedAt: int | None
+    declineMail: _Literal["none", "sent", "failed"] | str
+    doneAt: int | None
+    invitations: _List[PlatformAccessRequestsRetrieveResponseInvitationsItem]
+    flags: PlatformAccessRequestsRetrieveResponseFlags
+
+class PlatformAccessRequestsRetrieveResponseFlags(_Model):
+    userId: str | None
+    orgs: _List[PlatformAccessRequestsRetrieveResponseFlagsOrgsItem]
+
+class PlatformAccessRequestsRetrieveResponseFlagsOrgsItem(_Model):
+    id: str
+    name: str
+    slug: str
+    via: _Literal["members", "website"] | str
+
+class PlatformAccessRequestsRetrieveResponseInvitationsItem(_Model):
+    id: str
+    state: _Literal["pending", "accepted", "expired", "revoked"] | str
+    createdAt: int
+
 class PlatformAdminsListItem(_Model):
     subject: str
     userId: str | None
@@ -17491,6 +17652,7 @@ class PlatformInvitationsCreateParams(_Model):
     platformAdmin: bool | None = None
     org: PlatformInvitationsCreateParamsOrg1 | PlatformInvitationsCreateParamsOrg2 | None = None
     orgs: _List[PlatformInvitationsCreateParamsOrgsItem1 | PlatformInvitationsCreateParamsOrgsItem2] | None = None
+    accessRequestId: str | None = None
 
 class PlatformInvitationsCreateParamsOrg1(_Model):
     mode: _Literal["existing"] | str
@@ -30210,6 +30372,10 @@ PassesVersionsDiffResult = PassesVersionsDiffResponse
 PassesVersionsRetrieveResult = PassDetail
 
 PassesVoidResult = PassSummary
+
+PlatformAccessRequestsListResult = PlatformAccessRequestsListResponse
+
+PlatformAccessRequestsRetrieveResult = PlatformAccessRequestsRetrieveResponse
 
 PlatformAdminsListResult = PlatformAdminsListResponse
 

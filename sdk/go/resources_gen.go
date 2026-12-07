@@ -569,6 +569,30 @@ func (r *PlatformOrgsResource) SetStatus(ctx context.Context, id string, body *P
 	return &out, nil
 }
 
+type PlatformAccessRequestsResource struct {
+	c *core
+}
+
+func newPlatformAccessRequestsResource(c *core) *PlatformAccessRequestsResource {
+	return &PlatformAccessRequestsResource{
+		c: c,
+	}
+}
+
+// List List requests to join PassBook `GET /api/v1/platform/access-requests`
+func (r *PlatformAccessRequestsResource) List(ctx context.Context, query *PlatformAccessRequestsListQuery, opts ...RequestOption) *Pager[PlatformAccessRequestsListItem] {
+	return newPager[PlatformAccessRequestsListItem](r.c, call{method: "GET", path: "/api/v1/platform/access-requests", query: queryValues(query)}, "cursor", opts)
+}
+
+// Retrieve Get one request to join PassBook `GET /api/v1/platform/access-requests/{id}`
+func (r *PlatformAccessRequestsResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*PlatformAccessRequestsRetrieveResult, error) {
+	var out PlatformAccessRequestsRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/access-requests/" + pathEscape(id)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type PlatformAppleCallsResource struct {
 	c *core
 }
@@ -1665,6 +1689,7 @@ type PlatformResource struct {
 	AuditEntries       *PlatformAuditEntriesResource
 	Metrics            *PlatformMetricsResource
 	Orgs               *PlatformOrgsResource
+	AccessRequests     *PlatformAccessRequestsResource
 	AppleCalls         *PlatformAppleCallsResource
 	AppleIdentities    *PlatformAppleIdentitiesResource
 	AppleIdentityMoves *PlatformAppleIdentityMovesResource
@@ -1691,6 +1716,7 @@ func newPlatformResource(c *core) *PlatformResource {
 		AuditEntries:       newPlatformAuditEntriesResource(c),
 		Metrics:            newPlatformMetricsResource(c),
 		Orgs:               newPlatformOrgsResource(c),
+		AccessRequests:     newPlatformAccessRequestsResource(c),
 		AppleCalls:         newPlatformAppleCallsResource(c),
 		AppleIdentities:    newPlatformAppleIdentitiesResource(c),
 		AppleIdentityMoves: newPlatformAppleIdentityMovesResource(c),
