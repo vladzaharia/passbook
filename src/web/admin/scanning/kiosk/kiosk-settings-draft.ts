@@ -1,6 +1,23 @@
 import type { WeeklyHours } from '@/passkit/types.ts';
 import type { KioskDeviceSettings } from '@/shared/contracts/scan-kiosk.ts';
+import {
+  BRIGHTNESS_DEFAULTS,
+  BRIGHTNESS_ERRORS,
+  BRIGHTNESS_MIN_PCT,
+  type BrightnessMode,
+  MAX_SLEEP_WINDOWS,
+  type SleepWindow,
+} from '@/shared/contracts/screen-brightness.ts';
 import { DEFAULT_HOURS, hoursBody, hoursProblem, weekOf } from '../sessions/session-hours.ts';
+
+export interface BrightnessDraft {
+  mode: BrightnessMode;
+  ready: number | null;
+  idle: number | null;
+  fixed: number | null;
+  idleAfterMin: number | null;
+  sleep: SleepWindow[];
+}
 
 export interface KioskSettingsDraft {
   entries: KioskDeviceSettings['entries'];
@@ -12,6 +29,7 @@ export interface KioskSettingsDraft {
   warnS: number | null;
   resetS: number | null;
   sound: boolean;
+  brightness: BrightnessDraft;
 }
 
 export function kioskDraft(s: KioskDeviceSettings): KioskSettingsDraft {
@@ -25,6 +43,14 @@ export function kioskDraft(s: KioskDeviceSettings): KioskSettingsDraft {
     warnS: s.idle.warnS,
     resetS: s.idle.resetS,
     sound: s.sound,
+    brightness: {
+      mode: s.brightness?.mode ?? BRIGHTNESS_DEFAULTS.mode,
+      ready: s.brightness?.ready ?? BRIGHTNESS_DEFAULTS.ready,
+      idle: s.brightness?.idle ?? BRIGHTNESS_DEFAULTS.idle,
+      fixed: s.brightness?.fixed ?? BRIGHTNESS_DEFAULTS.fixed,
+      idleAfterMin: s.brightness?.idleAfterMin ?? BRIGHTNESS_DEFAULTS.idleAfterMin,
+      sleep: (s.brightness?.sleep ?? []).map((w) => ({ ...w, days: [...w.days] })),
+    },
   };
 }
 
@@ -32,7 +58,10 @@ export const kioskDirty = (a: KioskSettingsDraft, b: KioskSettingsDraft) =>
   JSON.stringify(a) !== JSON.stringify(b);
 
 export type KioskDraftErrors = Partial<
-  Record<'entries' | 'hours' | 'staffed' | 'unstaffedText' | 'warnS' | 'resetS', string>
+  Record<
+    'entries' | 'hours' | 'staffed' | 'unstaffedText' | 'warnS' | 'resetS' | 'brightness',
+    string
+  >
 >;
 
 export function kioskProblems(d: KioskSettingsDraft): KioskDraftErrors {
@@ -46,7 +75,27 @@ export function kioskProblems(d: KioskSettingsDraft): KioskDraftErrors {
   if (d.warnS === null || d.warnS < 5 || d.warnS > 120) out.warnS = 'Between 5 and 120 s.';
   if (d.resetS === null || d.resetS < 15 || d.resetS > 300) out.resetS = 'Between 15 and 300 s.';
   else if (d.warnS !== null && d.warnS >= d.resetS) out.resetS = 'Later than the warning.';
+  const brightness = brightnessProblem(d.brightness);
+  if (brightness) out.brightness = brightness;
   return out;
+}
+
+const pctOk = (n: number | null) =>
+  n !== null && Number.isInteger(n) && n >= BRIGHTNESS_MIN_PCT && n <= 100;
+
+function brightnessProblem(b: BrightnessDraft): string | undefined {
+  if (![b.ready, b.idle, b.fixed].every(pctOk)) return `Levels run ${BRIGHTNESS_MIN_PCT} to 100.`;
+  if (b.idle !== null && b.ready !== null && b.idle > b.ready)
+    return BRIGHTNESS_ERRORS.idleAboveReady;
+  if (b.idleAfterMin === null || b.idleAfterMin < 1 || b.idleAfterMin > 120)
+    return 'Between 1 and 120 min.';
+  if (b.sleep.length > MAX_SLEEP_WINDOWS) return `At most ${MAX_SLEEP_WINDOWS} windows.`;
+  for (const w of b.sleep) {
+    if (w.days.length === 0) return 'Pick a day for each window.';
+    if (!w.from || !w.to) return 'Set a start and end time.';
+    if (w.from === w.to) return BRIGHTNESS_ERRORS.sleepSameTime;
+  }
+  return undefined;
 }
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -68,6 +117,14 @@ export function kioskPatch(
     idle?: { warnS: number; resetS: number };
     help?: { unstaffedText: string };
     sound?: boolean;
+    brightness?: {
+      mode: BrightnessMode;
+      ready: number;
+      idle: number;
+      fixed: number;
+      idleAfterMin: number;
+      sleep: SleepWindow[];
+    };
   } = {};
   if (!same(d.entries, base.entries)) out.entries = d.entries;
   if (d.hoursOn !== base.hoursOn || (d.hoursOn && !same(d.hours, base.hours)))
@@ -78,5 +135,16 @@ export function kioskPatch(
     out.idle = { warnS: d.warnS ?? from.idle.warnS, resetS: d.resetS ?? from.idle.resetS };
   if (d.unstaffedText !== base.unstaffedText) out.help = { unstaffedText: d.unstaffedText };
   if (d.sound !== base.sound) out.sound = d.sound;
+  if (!same(d.brightness, base.brightness)) {
+    const b = d.brightness;
+    out.brightness = {
+      mode: b.mode,
+      ready: b.ready ?? BRIGHTNESS_DEFAULTS.ready,
+      idle: b.idle ?? BRIGHTNESS_DEFAULTS.idle,
+      fixed: b.fixed ?? BRIGHTNESS_DEFAULTS.fixed,
+      idleAfterMin: b.idleAfterMin ?? BRIGHTNESS_DEFAULTS.idleAfterMin,
+      sleep: b.sleep,
+    };
+  }
   return out;
 }

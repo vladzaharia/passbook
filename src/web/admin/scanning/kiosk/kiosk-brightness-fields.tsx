@@ -1,0 +1,153 @@
+import { Plus, X } from 'lucide-react';
+import { BRIGHTNESS_MODES, MAX_SLEEP_WINDOWS } from '@/shared/contracts/screen-brightness.ts';
+import { BRIGHTNESS_COPY } from '@/shared/copy/screen-brightness.ts';
+import {
+  Button,
+  CheckboxField,
+  FormField,
+  IconButton,
+  Input,
+  NumberField,
+  SegmentedControl,
+} from '@/web/ui/index.ts';
+import type { BrightnessDraft } from './kiosk-settings-draft.ts';
+
+const DAYS = [
+  [1, 'Mon'],
+  [2, 'Tue'],
+  [3, 'Wed'],
+  [4, 'Thu'],
+  [5, 'Fri'],
+  [6, 'Sat'],
+  [7, 'Sun'],
+] as const;
+const C = BRIGHTNESS_COPY;
+
+/** The kiosk's backlight: mode, the two automatic levels, the fixed level, the idle dwell and sleep windows. */
+export function KioskBrightnessFields({
+  value,
+  error,
+  onChange,
+}: {
+  value: BrightnessDraft;
+  error: string | undefined;
+  onChange: (next: BrightnessDraft) => void;
+}) {
+  const set = (patch: Partial<BrightnessDraft>) => onChange({ ...value, ...patch });
+  const setWindow = (i: number, patch: Partial<BrightnessDraft['sleep'][number]>) =>
+    set({ sleep: value.sleep.map((w, j) => (j === i ? { ...w, ...patch } : w)) });
+  const pct = (label: string, key: 'ready' | 'idle' | 'fixed') => (
+    <FormField label={label}>
+      {(p) => (
+        <NumberField {...p} unit="%" value={value[key]} onValueChange={(n) => set({ [key]: n })} />
+      )}
+    </FormField>
+  );
+  return (
+    <div className="grid gap-4">
+      <SegmentedControl
+        label={C.mode}
+        options={BRIGHTNESS_MODES.map((m) => ({ value: m, label: C.modes[m] }))}
+        value={value.mode}
+        onValueChange={(mode) => set({ mode })}
+      />
+      {value.mode === 'fixed' ? (
+        <div className="flex flex-wrap gap-4">{pct(C.fixed, 'fixed')}</div>
+      ) : null}
+      {value.mode === 'auto' ? (
+        <>
+          <div className="flex flex-wrap gap-4">
+            {pct(C.ready, 'ready')}
+            {pct(C.idle, 'idle')}
+            <FormField label={C.idleAfter}>
+              {(p) => (
+                <NumberField
+                  {...p}
+                  unit={C.idleAfterUnit}
+                  value={value.idleAfterMin}
+                  onValueChange={(idleAfterMin) => set({ idleAfterMin })}
+                />
+              )}
+            </FormField>
+          </div>
+          <div className="grid gap-3">
+            <span className="text-sm font-medium">{C.sleep}</span>
+            {value.sleep.map((w, i) => (
+              <div
+                // biome-ignore lint/suspicious/noArrayIndexKey: windows have no id and are edited in place
+                key={i}
+                className="grid gap-3 rounded-md border border-border bg-surface-sunken p-3"
+              >
+                <div className="flex flex-wrap gap-x-4 gap-y-1">
+                  {DAYS.map(([n, name]) => (
+                    <CheckboxField
+                      key={n}
+                      label={name}
+                      checked={w.days.includes(n)}
+                      onCheckedChange={(on) =>
+                        setWindow(i, {
+                          days: on === true ? [...w.days, n].sort() : w.days.filter((d) => d !== n),
+                        })
+                      }
+                    />
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-end gap-4">
+                  <FormField label={C.sleepFrom}>
+                    {(p) => (
+                      <Input
+                        {...p}
+                        type="time"
+                        value={w.from}
+                        onChange={(e) => setWindow(i, { from: e.target.value })}
+                      />
+                    )}
+                  </FormField>
+                  <FormField label={C.sleepTo}>
+                    {(p) => (
+                      <Input
+                        {...p}
+                        type="time"
+                        value={w.to}
+                        onChange={(e) => setWindow(i, { to: e.target.value })}
+                      />
+                    )}
+                  </FormField>
+                  <IconButton
+                    label="Remove window"
+                    icon={<X aria-hidden />}
+                    onClick={() => set({ sleep: value.sleep.filter((_, j) => j !== i) })}
+                  />
+                </div>
+              </div>
+            ))}
+            {value.sleep.length < MAX_SLEEP_WINDOWS ? (
+              <div>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  iconStart={<Plus aria-hidden />}
+                  onClick={() =>
+                    set({
+                      sleep: [
+                        ...value.sleep,
+                        { days: [1, 2, 3, 4, 5, 6, 7], from: '22:00', to: '06:00' },
+                      ],
+                    })
+                  }
+                >
+                  {C.sleepAdd}
+                </Button>
+              </div>
+            ) : null}
+          </div>
+        </>
+      ) : null}
+      {error ? (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}

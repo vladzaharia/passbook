@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KioskDeviceSettings } from '@/shared/contracts/scan-kiosk.ts';
 import type { ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
+import { BRIGHTNESS_COPY } from '@/shared/copy/screen-brightness.ts';
 import { isApiError } from '@/web/lib/errors.ts';
 import {
   Callout,
@@ -16,6 +17,7 @@ import {
 import { WeekGrid } from '@/web/ui/week-grid/week-grid.tsx';
 import { DEFAULT_HOURS } from '../sessions/session-hours.ts';
 import { useUpdateKiosk } from './kiosk-api.ts';
+import { KioskBrightnessFields } from './kiosk-brightness-fields.tsx';
 import {
   type KioskSettingsDraft,
   kioskDirty,
@@ -195,6 +197,13 @@ export function KioskSettingsDialog({
             label="Sound"
             checked={draft.sound}
             onCheckedChange={(sound) => set({ sound })}
+          />
+        </FieldGroup>
+        <FieldGroup title={BRIGHTNESS_COPY.section}>
+          <KioskBrightnessFields
+            value={draft.brightness}
+            error={check.errors.brightness}
+            onChange={(brightness) => set({ brightness })}
           />
         </FieldGroup>
       </div>
