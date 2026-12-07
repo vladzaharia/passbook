@@ -3,6 +3,7 @@ import { TAG_JOB_STARTS_PER_TAG } from '../../../shared/contracts/nfc-tag-jobs-c
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { tenantSql } from '../../platform/authority-cond.ts';
 import { all, first } from '../../platform/db.ts';
+import { KEYED_EXPOSED_SQL } from './repo-tags-retire.ts';
 
 export const KEYING_STATUS = ['started', 'keyed', 'failed', 'replaced'] as const;
 /** Device keyings one scanner may start in 24 hours; the 201st is refused. */
@@ -274,7 +275,7 @@ export async function keyedTagCount(
   const r = await first<{ n: number }>(
     db,
     `SELECT count(*) AS n FROM nfc_tag_keying k JOIN nfc_tags t ON t.id = k.tag_id
-     WHERE k.org_id = ? AND k.mode = ? AND k.scanner_id = ? AND k.status = 'keyed' AND t.status = 'active'`,
+     WHERE k.org_id = ? AND k.mode = ? AND k.scanner_id = ? AND ${KEYED_EXPOSED_SQL}`,
     [orgId, mode, scannerId],
   );
   return r?.n ?? 0;

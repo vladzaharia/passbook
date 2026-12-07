@@ -1,6 +1,7 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { Tag, TagBinding } from '../../../shared/contracts/nfc-tags.ts';
 import { all, first, type SqlValue } from '../../platform/db.ts';
+import { KEYED_EXPOSED_SQL } from './repo-tags-retire.ts';
 import { assuranceOfSystem } from './systems/registry.ts';
 
 type Db = D1Database;
@@ -154,7 +155,7 @@ export interface TagListFilter {
   mode: Mode;
   status?: keyof typeof STATE_SQL | undefined;
   q?: string | undefined;
-  /** Only tags whose current keying record is this device (`scanner` id). */
+  /** Only active tags whose current keying record is this device (`scanner` id): current exposure. */
   keyedBy?: string | undefined;
   /** Include `keyedBy` on each tag: for a caller who may read keying facts. */
   withKeying?: boolean | undefined;
@@ -176,7 +177,7 @@ export async function listTags(
     params.push(`%${escapeLike(f.q)}%`, f.q.toUpperCase());
   }
   if (f.keyedBy) {
-    where.push('k.scanner_id = ?');
+    where.push(`k.scanner_id = ? AND ${KEYED_EXPOSED_SQL}`);
     params.push(f.keyedBy);
   }
   if (f.cursor) {
