@@ -15,11 +15,14 @@ import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { POSTER_MESSAGES } from './messages.ts';
 import type { ScreenArtActor, ScreenArtImages, ScreenArtStore } from './ports.ts';
-import { uploadPoster } from './service.ts';
+import { assertImages, assertPosterQuota, uploadPoster } from './service.ts';
 
 /** What the store's router (SA1) supplies: the principal checks, the store and the Images binding. */
 export interface PosterRouteDeps {
-  /** The write guard of the art store (live key or session with `scanning:manage`, live mode). */
+  /**
+   * The write guard of the art store (live key or session with `scanning:manage`, live mode). It must
+   * carry `feature: { key: 'scanning.display', testWaived: true }`: this factory does not set it.
+   */
   auth: RouteAuth;
   /** Org and actor of the authorised caller; never read from the body. */
   principal(c: Context<AppBindings>): { orgId: string; actor: ScreenArtActor };
@@ -29,7 +32,7 @@ export interface PosterRouteDeps {
 
 /**
  * `POST /posters`. Gate: `scanning.display` (unwaived only in Test mode via `testWaived`), checked
- * before the rate limit, the quota read and the body. Not mounted by this package.
+ * first, then the rate limit, the binding and quota checks, and only then the body. Not mounted by this package.
  */
 export function registerPosterUpload(
   router: ReturnType<typeof createRouter>,
@@ -72,10 +75,14 @@ export function registerPosterUpload(
       const { orgId, actor } = deps.principal(c);
       await requireEntitled(ctx, orgId, 'scanning.display');
       await enforceRateLimit(c.env, 'RL_TEMPLATE_UPLOAD', `screen-art:${orgId}`);
+      const store = deps.store(c);
+      const images = deps.images(c);
+      assertImages(images);
+      await assertPosterQuota(store, orgId);
       const bytes = new Uint8Array(await c.req.arrayBuffer());
       const { art, created } = await uploadPoster(
         ctx,
-        { store: deps.store(c), images: deps.images(c) },
+        { store, images },
         { orgId, actor, query: c.req.valid('query'), bytes },
       );
       return c.json(art, created ? 201 : 200);

@@ -105,6 +105,44 @@ describe('uploadPoster', () => {
     expect(unknown.objects.size).toBe(1);
   });
 
+  it('returns the stored row when a concurrent upload of the same bytes wins', async () => {
+    const store = new FakeScreenArtStore();
+    const { images } = fakeImages({ out: OUT });
+    const sha = await sha256Hex(OUT);
+    store.raceRow = (s) => {
+      s.seed(ORG, 'poster', sha);
+    };
+    const result = await uploadPoster(ctx, { store, images }, upload());
+    expect(result).toMatchObject({ created: false, art: { sha } });
+    expect(store.rows).toHaveLength(1);
+    expect(store.objects.size).toBe(0);
+  });
+
+  it('reads a lost insert at the cap as a quota refusal, not a lost grant', async () => {
+    const store = new FakeScreenArtStore();
+    const { images } = fakeImages({ out: OUT });
+    store.raceRow = (s) => {
+      for (let i = 0; i < 30; i++) s.seed(ORG, 'poster', `${i}`.padStart(64, '0'));
+    };
+    expect(await error(uploadPoster(ctx, { store, images }, upload()))).toMatchObject({
+      code: 'SCREEN_ART_QUOTA',
+      status: 409,
+    });
+    expect(store.objects.size).toBe(0);
+  });
+
+  it('keeps the original outcome when the object delete fails', async () => {
+    const store = new FakeScreenArtStore();
+    const { images } = fakeImages({ out: OUT });
+    store.loseInsert = true;
+    store.deleteObject = async () => {
+      throw new Error('r2 down');
+    };
+    expect(await error(uploadPoster(ctx, { store, images }, upload()))).toMatchObject({
+      status: 403,
+    });
+  });
+
   it('keeps one org out of another: the same bytes in two orgs are two rows', async () => {
     const store = new FakeScreenArtStore();
     const { images } = fakeImages({ out: OUT });

@@ -13,7 +13,8 @@ export interface ScreenArtActor {
 
 /**
  * The Images binding as the art store uses it. Errors are the binding's own (an object with a numeric
- * `code`); the pipeline classifies them. SA1 implements it over `env.IMAGES`.
+ * `code`); the pipeline classifies them. SA1 implements it over `env.IMAGES`. `info().format` is the
+ * MIME type (`image/jpeg`, `image/png`, `image/webp`), compared with the sniffed one.
  */
 export interface ScreenArtImages {
   info(
@@ -46,15 +47,21 @@ export interface ScreenArtStore {
   findBySha(orgId: string, kind: ScreenArtKind, sha: string): Promise<ScreenArt | null>;
   /** Platform block on a sha (quarantine of the same bytes anywhere). */
   isBlocked(sha: string): Promise<boolean>;
+  /** The object key of a row; the one place the key shape lives. */
+  artKey(orgId: string, id: string): string;
   /** Upserts the reconcile marker; always before an R2 put. */
   markReconcile(orgId: string): Promise<void>;
   putObject(key: string, bytes: Uint8Array, contentType: string): Promise<void>;
   deleteObject(key: string): Promise<void>;
-  /** Inserts only while the org's active count of the kind is under `cap`. `lost`: zero rows written. */
+  /**
+   * Inserts only while the org's active count of the kind is under `cap`. `lost`: zero rows written.
+   * `exists`: the (org, sha, kind) unique index fired, so the same bytes were stored meanwhile; the
+   * adapter classifies that conflict and rethrows any other error.
+   */
   insertCapped(
     row: NewScreenArtRow,
     cap: number,
-  ): Promise<{ status: 'inserted'; art: ScreenArt } | { status: 'lost' }>;
+  ): Promise<{ status: 'inserted'; art: ScreenArt } | { status: 'lost' } | { status: 'exists' }>;
   /** Active rows among `shas`, for reference checks. */
   activeBySha(
     orgId: string,

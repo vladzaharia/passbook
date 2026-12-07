@@ -46,6 +46,24 @@ describe('processPoster', () => {
     }
   });
 
+  it('refuses a truncated or padded WebP as invalid, not animated', async () => {
+    const whole = webp({});
+    const padded = new Uint8Array([...whole, 0, 0, 0, 0]);
+    for (const bytes of [whole.subarray(0, whole.length - 4), whole.subarray(0, 14), padded]) {
+      const { images, calls } = fakeImages({ out: CLEAN });
+      expect(await code(processPoster(bytes, images, log))).toBe('IMAGE_INVALID');
+      expect(calls.info).toBe(0);
+    }
+  });
+
+  it('logs a binding outage as an error with a stable code', async () => {
+    const lines: { level?: string; code?: string }[] = [];
+    const sink = createLogger({}, { sink: (line: unknown) => lines.push(line as never) });
+    const { images } = fakeImages({ info: Object.assign(new Error('down'), { code: 7000 }) });
+    expect(await code(processPoster(jpegLike(), images, sink))).toBe('SCREEN_ART_UNAVAILABLE');
+    expect(JSON.stringify(lines)).toContain('SCREEN_ART_BINDING_FAILED');
+  });
+
   it('refuses an APNG before the binding, and accepts a still PNG', async () => {
     const first = fakeImages({
       out: CLEAN,

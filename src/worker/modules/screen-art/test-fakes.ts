@@ -9,6 +9,12 @@ export class FakeScreenArtStore implements ScreenArtStore {
   marked: string[] = [];
   insertFails: Error | null = null;
   loseInsert = false;
+  /** Rows to add just before the insert, as a concurrent upload would. */
+  raceRow: ((store: FakeScreenArtStore) => void) | null = null;
+
+  artKey(orgId: string, id: string) {
+    return `orgs/${orgId}/screen-art/${id}.webp`;
+  }
 
   async countActive(orgId: string, kind: ScreenArtKind) {
     return this.rows.filter((r) => r.orgId === orgId && r.kind === kind && r.status === 'active')
@@ -32,6 +38,9 @@ export class FakeScreenArtStore implements ScreenArtStore {
   }
   async insertCapped(row: NewScreenArtRow, cap: number) {
     if (this.insertFails) throw this.insertFails;
+    this.raceRow?.(this);
+    if (this.rows.some((r) => r.orgId === row.orgId && r.kind === row.kind && r.sha === row.sha))
+      return { status: 'exists' as const };
     const count = await this.countActive(row.orgId, row.kind);
     if (this.loseInsert || count >= cap) return { status: 'lost' as const };
     const stored = { ...row, status: 'active' as const };

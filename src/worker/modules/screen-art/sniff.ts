@@ -26,9 +26,9 @@ function pngAnimated(bytes: Uint8Array): boolean {
   return false;
 }
 
-/** Animation read in TS, before any binding call. A WebP that cannot be read counts as animated. */
+/** Animation read in TS, before any binding call. An unreadable WebP is not animated: the pipeline refuses it as invalid. */
 export function isAnimatedImage(bytes: Uint8Array, mime: SniffedMime): boolean {
   if (mime === 'image/png') return pngAnimated(bytes);
-  if (mime === 'image/webp') return readWebp(bytes)?.animated ?? true;
+  if (mime === 'image/webp') return readWebp(bytes)?.animated ?? false;
   return false;
 }

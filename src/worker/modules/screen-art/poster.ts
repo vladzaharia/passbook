@@ -49,7 +49,11 @@ function checkFacts(facts: {
 function bindingError(log: Logger, op: string, error: unknown): never {
   const code = (error as { code?: unknown } | null)?.code;
   if (typeof code === 'number' && INVALID_IMAGE.has(code)) throw refuse('IMAGE_INVALID');
-  log.warn('screen_art.binding_failed', { op, code: typeof code === 'number' ? code : undefined });
+  log.error('screen_art.binding_failed', {
+    code: 'SCREEN_ART_BINDING_FAILED',
+    op,
+    bindingCode: typeof code === 'number' ? code : undefined,
+  });
   throw new UnavailableError(POSTER_MESSAGES.SCREEN_ART_UNAVAILABLE, 'SCREEN_ART_UNAVAILABLE');
 }
 
@@ -75,6 +79,7 @@ export async function processPoster(
   const mime = sniffMime(input);
   if (!mime) throw refuse('IMAGE_FORMAT');
   if (input.length > LIMITS.maxUploadBytes) throw refuse('IMAGE_BYTES');
+  if (mime === 'image/webp' && !readWebp(input)) throw refuse('IMAGE_INVALID');
   if (isAnimatedImage(input, mime)) throw refuse('IMAGE_ANIMATED');
 
   const info = await images.info(input).catch((error) => bindingError(log, 'info', error));

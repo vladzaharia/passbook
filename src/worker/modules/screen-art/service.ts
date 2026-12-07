@@ -37,6 +37,14 @@ export async function assertPosterQuota(store: ScreenArtStore, orgId: string): P
     throw new ConflictError(POSTER_MESSAGES.SCREEN_ART_QUOTA, 'SCREEN_ART_QUOTA');
 }
 
+/** No binding: uploads are unavailable (503), before any store call. */
+export function assertImages(
+  images: ScreenArtImages | undefined,
+): asserts images is ScreenArtImages {
+  if (!images)
+    throw new UnavailableError(POSTER_MESSAGES.SCREEN_ART_UNAVAILABLE, 'SCREEN_ART_UNAVAILABLE');
+}
+
 const blocked = () => new ForbiddenError(POSTER_MESSAGES.SCREEN_ART_BLOCKED, 'SCREEN_ART_BLOCKED');
 
 /**
@@ -51,8 +59,7 @@ export async function uploadPoster(
 ): Promise<{ art: ScreenArt; created: boolean }> {
   const { store, images } = deps;
   const { orgId } = upload;
-  if (!images)
-    throw new UnavailableError(POSTER_MESSAGES.SCREEN_ART_UNAVAILABLE, 'SCREEN_ART_UNAVAILABLE');
+  assertImages(images);
   await assertPosterQuota(store, orgId);
 
   const processed = await processPoster(upload.bytes, images, ctx.log);
@@ -65,7 +72,7 @@ export async function uploadPoster(
   if (await store.isBlocked(sha)) throw blocked();
 
   const id = ctx.ids.id();
-  const r2Key = `orgs/${orgId}/screen-art/${id}.webp`;
+  const r2Key = store.artKey(orgId, id);
   await store.markReconcile(orgId);
   await store.putObject(r2Key, processed.bytes, 'image/webp');
   try {
@@ -87,14 +94,34 @@ export async function uploadPoster(
       },
       POSTER_CAP,
     );
-    // The pre-read showed room, so no row means the grant changed, not the cap.
+    if (result.status === 'exists') {
+      await removeObject(store, ctx, r2Key);
+      const stored = await store.findBySha(orgId, 'poster', sha);
+      if (stored?.status !== 'active') throw blocked();
+      return { art: stored, created: false };
+    }
     if (result.status === 'lost') {
-      await store.deleteObject(r2Key);
+      await removeObject(store, ctx, r2Key);
+      // A full org is a quota refusal; otherwise the grant changed under the upload.
+      await assertPosterQuota(store, orgId);
       throw authorityDenied('actor');
     }
     return { art: result.art, created: true };
   } catch (error) {
-    if (classifyD1Error(error)) await store.deleteObject(r2Key);
+    if (classifyD1Error(error)) await removeObject(store, ctx, r2Key);
     throw error;
+  }
+}
+
+/** Best effort: a failed delete is left to the reconcile and never replaces the original outcome. */
+async function removeObject(
+  store: ScreenArtStore,
+  ctx: ServiceContext,
+  key: string,
+): Promise<void> {
+  try {
+    await store.deleteObject(key);
+  } catch {
+    ctx.log.error('screen_art.object_delete_failed', { code: 'SCREEN_ART_OBJECT_DELETE_FAILED' });
   }
 }
