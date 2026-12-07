@@ -166,7 +166,7 @@ describe('practice pass kind', () => {
 });
 
 describe('practice template kind', () => {
-  it('marks, archives on discard, and discards again as a no-op', async () => {
+  it('marks, deletes on discard, and discards again as a no-op', async () => {
     const c = await setup();
     const t = await testTemplate(c);
     expect((await mark(c, 'template', t.id)).status).toBe(200);
@@ -174,8 +174,20 @@ describe('practice template kind', () => {
     const row = await h.env.DB.prepare('SELECT status FROM templates WHERE id = ?')
       .bind(t.id)
       .first<{ status: string }>();
-    expect(row?.status).toBe('archived');
+    expect(row).toBeNull();
     expect(await discard(c)).toEqual({ discarded: 0, failed: [] });
+  });
+
+  it('archives instead when a pass uses the template', async () => {
+    const c = await setup();
+    const t = await testTemplate(c);
+    await makePass(f(), { orgId: c.org.id, template: t, mode: 'test', persist: false });
+    expect((await mark(c, 'template', t.id)).status).toBe(200);
+    expect(await discard(c)).toEqual({ discarded: 1, failed: [] });
+    const row = await h.env.DB.prepare('SELECT status FROM templates WHERE id = ?')
+      .bind(t.id)
+      .first<{ status: string }>();
+    expect(row?.status).toBe('archived');
   });
 
   it("does not find a colleague's template or one made before the lesson", async () => {

@@ -120,6 +120,20 @@ describe('practice kit pieces', () => {
     expect((await discardPractice(ctx(), auth, org.id, LESSON, defaultRegistry)).discarded).toBe(0);
   });
 
+  it('deletes an unused kit template on discard, keeping its releases', async () => {
+    const { org } = await orgs();
+    const auth = await person(org.id, 'org_admin');
+    const made = await kit(auth, org.id, ['template']);
+    const id = made.pieces.template?.id;
+    expect(id).toBeTruthy();
+    const out = await discardPractice(ctx(), auth, org.id, LESSON, defaultRegistry);
+    expect(out).toEqual({ discarded: 1, failed: [] });
+    const template = await k.env.DB.prepare('SELECT status FROM templates WHERE id = ?')
+      .bind(id)
+      .first<{ status: string }>();
+    expect(template?.status).toBe('deleted');
+  });
+
   it('skips an archived session on discard', async () => {
     const { org } = await orgs();
     const auth = await person(org.id, 'org_admin');
