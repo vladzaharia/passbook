@@ -101,6 +101,20 @@ async function joinLink(orgId: string, id: string) {
   );
 }
 
+/** A Live release at the template's head, as a legacy release pins the active version. */
+async function liveRelease(orgId: string, id: string) {
+  const hex = (n: number) => n.toString(16).padStart(64, '0');
+  await run(k.env.DB, 'UPDATE templates SET active_version = head_version WHERE id = ?', [id]);
+  await run(
+    k.env.DB,
+    `INSERT INTO template_releases (id, template_id, org_id, mode, provider, generation, version, candidate_hash,
+       content_hash, adapter_revision, adapter_capabilities, audience_policy_revision, source, action, created_at)
+     SELECT ?, id, ?, 'live', 'apple', 1, active_version, ?, ?, 1, '["apple-passkit"]', 1, 'legacy', 'legacy', 1
+     FROM templates WHERE id = ?`,
+    [f().ids.id(), orgId, hex(1), hex(2), id],
+  );
+}
+
 describe('deleteTemplateIfUnused', () => {
   it('hard-deletes a never-released template with its versions and policies', async () => {
     const { org, auth } = await setup();
@@ -158,15 +172,7 @@ describe('deleteTemplateIfUnused', () => {
     await joinLink(org.id, made.id);
     expect(await soft([noReferences(org.id, made.id)])).toBe(false);
     await run(k.env.DB, 'DELETE FROM join_links WHERE template_id = ?', [made.id]);
-    const hex = (n: number) => n.toString(16).padStart(64, '0');
-    await run(
-      k.env.DB,
-      `INSERT INTO template_releases (id, template_id, org_id, mode, provider, generation, version, candidate_hash,
-         content_hash, adapter_revision, adapter_capabilities, audience_policy_revision, source, action, created_at)
-       SELECT ?, ?, ?, 'live', 'apple', 1, active_version, ?, ?, 1, '["apple-passkit"]', 1, 'legacy', 'system', 1
-       FROM templates WHERE id = ?`,
-      [f().ids.id(), made.id, org.id, hex(1), hex(2), made.id],
-    );
+    await liveRelease(org.id, made.id);
     expect(await soft([noLiveUse(made.id)])).toBe(false);
     expect(await status(made.id)).toBe('active');
   });
@@ -174,15 +180,7 @@ describe('deleteTemplateIfUnused', () => {
   it('throws TEMPLATE_LIVE for a Live release (checked before the batch)', async () => {
     const { org, auth } = await setup();
     const made = await kitBuilder.build({ ctx: ctx(), auth, orgId: org.id }, 'template');
-    const hex = (n: number) => n.toString(16).padStart(64, '0');
-    await run(
-      k.env.DB,
-      `INSERT INTO template_releases (id, template_id, org_id, mode, provider, generation, version, candidate_hash,
-         content_hash, adapter_revision, adapter_capabilities, audience_policy_revision, source, action, created_at)
-       SELECT ?, ?, ?, 'live', 'apple', 1, active_version, ?, ?, 1, '["apple-passkit"]', 1, 'legacy', 'system', 1
-       FROM templates WHERE id = ?`,
-      [f().ids.id(), made.id, org.id, hex(1), hex(2), made.id],
-    );
+    await liveRelease(org.id, made.id);
     await expect(deleteTemplateIfUnused(ctx(), auth, org.id, made.id)).rejects.toMatchObject({
       code: 'TEMPLATE_LIVE',
     });
