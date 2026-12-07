@@ -87,7 +87,6 @@ html:not(.rm) .cstage .gl[class*="rt-"] svg {
 /* V9: the word alone, set very large. */
 .cstage .vs-v9 .hl {
   font-size: calc(var(--mq-figure) * 1.6);
-  letter-spacing: -0.035em;
   line-height: 0.95;
 }
 /* V4 split lanes: panes edge to edge inside the one outer frame, one divider. */

@@ -32,7 +32,8 @@
   font-size: calc(var(--mq-greet) * 0.7);
   font-weight: 800;
   line-height: 1.1;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--mq-track);
+  word-spacing: var(--mq-word);
 }
 .cstage.mq .fp-chip .cue[data-edge] {
   position: static;

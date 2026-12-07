@@ -5,6 +5,9 @@ import type { MarqueeExtras } from './marquee/presets/types.ts';
 import { StaffMenu } from './marquee/staff-menu.tsx';
 import { VSTYLES } from './marquee/styles/index.ts';
 import { scanBrandStyle } from './platform/scan-branding.tsx';
+import { AcceptedHere } from './screen-modules/accepted.tsx';
+import { HowToScan } from './screen-modules/howto.tsx';
+import type { AcceptedPass } from './screen-modules/types.ts';
 import { BadgeIn } from './staff-sheet/badge-in.tsx';
 
 /** One gallery frame per Marquee slot: `?visual=1&surface=marquee&case=<name>`. */
@@ -146,6 +149,41 @@ const ROWS = [
   { label: 'Seat', value: '7' },
 ];
 
+const PASSES: AcceptedPass[] = [
+  {
+    key: 'a',
+    name: 'Day pass',
+    style: 'generic',
+    colors: { bg: '#0b7a6f', fg: '#fff', label: '#d7f3ef' },
+  },
+  {
+    key: 'b',
+    name: 'Monthly',
+    style: 'storeCard',
+    colors: { bg: '#3b2f8f', fg: '#fff', label: '#d9d4ff' },
+  },
+  {
+    key: 'c',
+    name: 'Class pack',
+    style: 'coupon',
+    colors: { bg: '#b4531a', fg: '#fff', label: '#ffe2cc' },
+  },
+];
+
+/** `?modules=accepted|howto|both` fills the idle modules slot with the info modules. */
+function modulesFromUrl(params: URLSearchParams) {
+  const m = params.get('modules');
+  if (!m) return undefined;
+  return (
+    <>
+      {m !== 'howto' ? (
+        <AcceptedHere media={['wallet', 'print', 'tag']} passes={PASSES} more={0} look="inline" />
+      ) : null}
+      {m !== 'accepted' ? <HowToScan ways={['camera', 'nfc', 'typed']} /> : null}
+    </>
+  );
+}
+
 export function MarqueeVisual({ params }: { params: URLSearchParams }) {
   const scenario = MARQUEE_CASES.find((c) => c === params.get('case')) ?? 'in';
   return (
@@ -159,6 +197,7 @@ export function MarqueeVisual({ params }: { params: URLSearchParams }) {
       brandName="Rain City Fit"
       logoUrl={null}
       staff={staffFor(scenario)}
+      modules={modulesFromUrl(params)}
       style={scanBrandStyle({ accent: '#0b7a6f', logo: null })}
     />
   );
