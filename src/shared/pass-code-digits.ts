@@ -1,11 +1,13 @@
+import { DIGIT_DEFAULT } from '@/generated/pass-code-digit.ts';
 import { EMAIL_TOKENS, THEME_COLOR } from '@/generated/resolved-tokens.ts';
 import { contrast, parseColor } from '@/shared/pass-view/color.ts';
-import { HEX } from '../orgs/branding.ts';
 
 export type DigitTheme = 'light' | 'dark';
 export const DIGIT_THEMES: readonly DigitTheme[] = ['light', 'dark'];
-export const DIGIT_DEFAULT: Record<DigitTheme, string> = { light: '#0076C3', dark: '#85C4FF' };
+export { DIGIT_DEFAULT };
 export const DIGIT_MIN_CONTRAST = 4.5;
+
+const HEX = /^#[0-9a-fA-F]{6}$/;
 
 const ratio = (a: string, b: string) => {
   const x = parseColor(a);

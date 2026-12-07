@@ -185711,7 +185711,7 @@
           "resource": "brand",
           "method": "retrieve"
         },
-        "description": "The organization's brand kit: accent color, mark level and web logo.",
+        "description": "The organization's brand kit: accent color, pass code digit color, mark level and web logo.",
         "security": [
           {
             "apiKey": [
@@ -185741,7 +185741,7 @@
         ]
       },
       "patch": {
-        "summary": "Set the accent color and mark level",
+        "summary": "Set the accent color, pass code digit color and mark level",
         "tags": [
           "brand"
         ],
@@ -185841,7 +185841,7 @@
           "resource": "brand",
           "method": "update"
         },
-        "description": "Sets the accent color and the mark level. Send only the fields to change.",
+        "description": "Sets the accent color, the pass code digit color and the mark level. Send only the fields to change.",
         "security": [
           {
             "apiKey": [

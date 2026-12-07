@@ -1,6 +1,6 @@
 {
   "brand.getBrand": {
-    "description": "The organization's brand kit: accent color, mark level and web logo.",
+    "description": "The organization's brand kit: accent color, pass code digit color, mark level and web logo.",
     "response": {
       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
       "name": "Northwind Kids",
@@ -20,11 +20,12 @@
     }
   },
   "brand.patchBrand": {
-    "description": "Sets the accent color and the mark level. Send only the fields to change.",
+    "description": "Sets the accent color, the pass code digit color and the mark level. Send only the fields to change.",
     "request": {
       "accent": "#ffc400",
       "passCodeDigitColor": "#112a4a",
-      "mark": "full"
+      "mark": "full",
+      "configRevision": 3
     },
     "response": {
       "id": "0193a1b2-7c00-7000-8000-0000000000a1",

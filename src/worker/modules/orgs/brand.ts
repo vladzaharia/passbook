@@ -90,7 +90,6 @@ export async function orgBrandOf(
       ? { path: brandOwnLogoPath(orgId, brand.id, logo.sha), w: logo.w, h: logo.h }
       : org.logo,
     accent: own.accent ?? org.accent,
-    passCodeDigitColor: own.passCodeDigitColor ?? org.passCodeDigitColor,
     supportEmail: safeMail(own.supportEmail) ?? org.supportEmail,
     supportUrl: safeUrl(own.supportUrl) ?? org.supportUrl,
   };

@@ -164,7 +164,6 @@ export const PASS_SETUP_COPY = {
     digits: {
       label: 'Pass code digits',
       empty: 'Default',
-      reset: 'Use default',
       light: 'Sample on light',
       dark: 'Sample on dark',
       faint: 'Too low contrast on {themes}; shown in ink.',
