@@ -187,7 +187,7 @@ export const HEADLINE: Record<string, unknown> = {
   },
   'polaris-groups.postPlatformIdpGroups response': GROUP_DONE,
   'polaris-groups.postPlatformIdpGroupsEnsure request': { role: 'developer' },
-  'polaris-groups.postPlatformIdpGroupsEnsure response': { key: 'support', dryRun: false },
+  'polaris-groups.postPlatformIdpGroupsEnsure response': { key: 'developer', dryRun: false },
   'polaris-groups.patchPlatformIdpGroupsByKey request': { friendlyName: 'Front desk team' },
   'polaris-groups.patchPlatformIdpGroupsByKey response': GROUP_DONE,
   'polaris-groups.deletePlatformIdpGroupsByKey response': GROUP_DONE,

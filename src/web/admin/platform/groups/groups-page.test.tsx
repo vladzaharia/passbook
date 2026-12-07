@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 import { IDP_COPY } from '@/shared/copy/idp.ts';
 import { json, problem, renderApp, sessionFixture } from '@/web/lib/test-utils.tsx';
+import { needsCreate } from './group-ui.tsx';
 
 const group = (over: Record<string, unknown>) => ({
   key: 'partners',
@@ -272,6 +273,13 @@ describe('Groups page', () => {
       .setup()
       .click(await screen.findByRole('button', { name: 'Create in Polaris ID' }));
     await waitFor(() => expect(bodies).toEqual([{ role: 'developer' }]));
+  });
+});
+
+describe('needsCreate', () => {
+  it('offers Create for a missing role group, never for support', () => {
+    expect(needsCreate({ key: 'developer', kind: 'role', flags: ['group_not_found'] })).toBe(true);
+    expect(needsCreate({ key: 'support', kind: 'role', flags: ['group_not_found'] })).toBe(false);
   });
 });
 

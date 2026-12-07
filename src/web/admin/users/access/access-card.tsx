@@ -1,6 +1,6 @@
 import { Check, Pause, ShieldCheck, ShieldOff, UserMinus, UserPlus, Users } from 'lucide-react';
 import { useState } from 'react';
-import type { AccessView } from '@/shared/contracts/idp-access.ts';
+import { type AccessView, REVOKABLE_ROLES } from '@/shared/contracts/idp-access.ts';
 import { IDP_COPY, idpPlural } from '@/shared/copy/idp.ts';
 import { PLATFORM_ADMIN_COPY as C } from '@/shared/copy/platform-admin.ts';
 import { STEP_UP_ACTIONS } from '@/shared/copy/step-up-actions.ts';
@@ -174,7 +174,7 @@ export function AccessCard({
         },
       ];
     const out: RowAction[] = [];
-    if (r.role !== 'console' && r.role !== 'support' && r.grantedAt)
+    if (r.role !== 'console' && r.grantedAt)
       out.push({
         label: 'Revoke',
         icon: UserMinus,
@@ -210,8 +210,10 @@ export function AccessCard({
     if (asking.kind === 'restore') {
       await actions.restore.mutateAsync(asking.role);
     } else if (asking.kind === 'revoke') {
+      const role = REVOKABLE_ROLES.find((x) => x === asking.role);
+      if (!role) return;
       await actions.grant.mutateAsync({
-        role: asking.role as GrantableRole,
+        role,
         grant: false,
       });
       toast.success('Access revoked');
@@ -261,18 +263,23 @@ export function AccessCard({
                 )
               }
             />
-            {access.roles.map((r) => (
-              <ListRow
-                key={r.role}
-                leading={r.held ? <Pause aria-hidden /> : <ShieldCheck aria-hidden />}
-                title={IDP_COPY.role[r.role]}
-                pills={state(r)}
-                meta={r.error ? `Last change failed: ${r.error}` : why(r)}
-                trailing={
-                  <RowActions label={`${IDP_COPY.role[r.role]} actions`} actions={rowActions(r)} />
-                }
-              />
-            ))}
+            {access.roles
+              .filter((r) => r.role !== 'support' || r.grantedAt !== null || r.held)
+              .map((r) => (
+                <ListRow
+                  key={r.role}
+                  leading={r.held ? <Pause aria-hidden /> : <ShieldCheck aria-hidden />}
+                  title={IDP_COPY.role[r.role]}
+                  pills={state(r)}
+                  meta={r.error ? `Last change failed: ${r.error}` : why(r)}
+                  trailing={
+                    <RowActions
+                      label={`${IDP_COPY.role[r.role]} actions`}
+                      actions={rowActions(r)}
+                    />
+                  }
+                />
+              ))}
           </ListRows>
         </div>
       </CardBody>

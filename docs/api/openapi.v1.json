@@ -118512,6 +118512,7 @@
             "type": "string",
             "enum": [
               "developer",
+              "support",
               "personal"
             ]
           },
@@ -198979,7 +198980,7 @@
                   "$ref": "#/components/schemas/PlatformGroupsEnsureResponse"
                 },
                 "example": {
-                  "key": "support",
+                  "key": "developer",
                   "dryRun": false
                 }
               }
@@ -245291,7 +245292,7 @@
         ],
         "x-human-only": "apply",
         "x-platform-scope": "platform:users",
-        "summary": "Grant or revoke a platform role (developer or support). The sync adds or removes the Polaris ID group within a minute.",
+        "summary": "Grant or revoke a platform role (developer or personal; support can only be revoked). The sync adds or removes the Polaris ID group within a minute.",
         "operationId": "polaris-access.postUsersByIdRoles",
         "tags": [
           "polaris-access"
