@@ -1,6 +1,8 @@
 import { clock, pass, plug } from './parts.ts';
 import { el, f, G, g, P, p, r, S, sk, star, svg, T, V, W } from './svg.ts';
 
+/* max(1.25u, 2px): at the 120-400 px renders the 1.25u side always wins. */
+const BODY_LINE = 1.25;
 function wl(d: string) {
   return p(d, W, 1.2);
 }
@@ -30,10 +32,10 @@ export const FACES = {
 };
 export const SHADOW = '<ellipse cx="48" cy="66.6" rx="34" ry="3" fill="url(#pb-shadow)"/>';
 export const LEGS =
-  f('M35 60h5v10.5a2.5 2.5 0 0 1-2.5 2.5h-3a2 2 0 0 1 0-4h.5Z', P, sk(1, S)) +
-  f('M56 60h5v9h.5a2 2 0 0 1 0 4h-3a2.5 2.5 0 0 1-2.5-2.5Z', P, sk(1, S));
+  f('M35 60h5v10.5a2.5 2.5 0 0 1-2.5 2.5h-3a2 2 0 0 1 0-4h.5Z', P, sk(BODY_LINE, S)) +
+  f('M56 60h5v9h.5a2 2 0 0 1 0 4h-3a2.5 2.5 0 0 1-2.5-2.5Z', P, sk(BODY_LINE, S));
 export const POCKET =
-  r(16, 30, 64, 36, 9, 'url(#pb-pk)', sk(1, S)) +
+  r(16, 30, 64, 36, 9, 'url(#pb-pk)', sk(BODY_LINE, S)) +
   p('M25 31.4h46', W, 0.8, ' stroke-opacity=".1"') +
   '<rect x="20" y="34" width="56" height="28" rx="6"' +
   sk(0.9, S) +
@@ -44,7 +46,11 @@ export const POCKET =
 export function arm(fl: string, t: string, cl?: string) {
   return g(
     t,
-    g('', r(37, 9, 22, 31, 3, fl, sk(1, S)) + p('M41 14h9', W, 1, ' stroke-opacity=".55"'), cl),
+    g(
+      '',
+      r(37, 9, 22, 31, 3, fl, sk(BODY_LINE, S)) + p('M41 14h9', W, 1, ' stroke-opacity=".55"'),
+      cl,
+    ),
   );
 }
 const ARCS = 'M8-6q-6 6-3 14M1-12q-10 8-7 22';

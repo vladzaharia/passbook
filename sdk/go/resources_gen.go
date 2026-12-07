@@ -1787,7 +1787,7 @@ func (r *BrandResource) Retrieve(ctx context.Context, opts ...RequestOption) (*B
 	return &out, nil
 }
 
-// Update Set the accent color and mark level `PATCH /api/v1/brand`
+// Update Set the accent color, pass code digit color and mark level `PATCH /api/v1/brand`
 func (r *BrandResource) Update(ctx context.Context, body *BrandUpdateBody, opts ...RequestOption) (*BrandUpdateResult, error) {
 	var out BrandUpdateResult
 	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/brand", body: body}, &out, opts); err != nil {

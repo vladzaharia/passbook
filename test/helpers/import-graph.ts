@@ -24,6 +24,21 @@ const OPAQUE = /\bimport\((?!\s*['"][^'"]+['"]\s*\))/g;
 const DYNAMIC = /\bimport\(\s*['"]([^'"]+)['"]\s*\)/g;
 
 /**
+ * The files `file` imports directly, in order, following the same rules as `importGraph`. An
+ * `import()` with a non-literal argument throws with file:line.
+ */
+export function importEdges(file: string, options: { dynamic?: boolean } = {}): string[] {
+  const code = readFileSync(file, 'utf8');
+  for (const m of code.matchAll(OPAQUE)) {
+    const line = code.slice(0, m.index).split('\n').length;
+    throw new Error(`${file}:${line}: import() with a non-literal argument cannot be followed`);
+  }
+  const specs = [...code.matchAll(STATIC)].map((m) => m[1] ?? m[2] ?? '');
+  if (options.dynamic !== false) specs.push(...[...code.matchAll(DYNAMIC)].map((m) => m[1] ?? ''));
+  return specs.map((spec) => resolveImport(file, spec)).filter((next): next is string => !!next);
+}
+
+/**
  * Every file reachable from `entry` through relative and `@/` imports and re-exports. Dynamic
  * `import()` with a literal path counts too unless `dynamic` is false (a lazy edge). An `import()`
  * with a non-literal argument is an edge the walker cannot follow: it throws with file:line.
@@ -33,18 +48,7 @@ export function importGraph(entry: string, options: { dynamic?: boolean } = {}):
   const walk = (file: string) => {
     if (seen.has(file)) return;
     seen.add(file);
-    const code = readFileSync(file, 'utf8');
-    for (const m of code.matchAll(OPAQUE)) {
-      const line = code.slice(0, m.index).split('\n').length;
-      throw new Error(`${file}:${line}: import() with a non-literal argument cannot be followed`);
-    }
-    const specs = [...code.matchAll(STATIC)].map((m) => m[1] ?? m[2] ?? '');
-    if (options.dynamic !== false)
-      specs.push(...[...code.matchAll(DYNAMIC)].map((m) => m[1] ?? ''));
-    for (const spec of specs) {
-      const next = resolveImport(file, spec);
-      if (next) walk(next);
-    }
+    for (const next of importEdges(file, options)) walk(next);
   };
   walk(entry);
   return seen;

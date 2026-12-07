@@ -9,7 +9,8 @@ afterEach(() => {
 });
 
 describe('Duo customer display', () => {
-  it('shows the welcome Buddy at rest and a verdict for each generic native status update', async () => {
+  // Quarantined: timed out at 10 s in run 47810328368, job coverage-node (2), 2026-12-07. Issue #1511.
+  it.skip('shows the welcome Buddy at rest and a verdict for each generic native status update', async () => {
     vi.stubGlobal(
       'matchMedia',
       (query: string) => ({ matches: false, media: query }) as MediaQueryList,

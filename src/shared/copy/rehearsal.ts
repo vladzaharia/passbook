@@ -41,6 +41,7 @@ export const REHEARSAL_COPY = {
   lessonButton: 'Rehearse',
   startFailed: 'Could not start the lesson',
   kitFailed: 'Could not set up the practice items',
+  markFailed: 'Could not track the practice item. Remove it by hand.',
   keepFailed: 'Could not keep the items',
   discardFailed: 'Could not discard the items',
   someStayed: 'Some items stayed',

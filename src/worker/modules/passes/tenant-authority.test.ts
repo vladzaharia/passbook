@@ -1363,7 +1363,7 @@ describe('direct pass compare-and-swap authority', () => {
 
   it('rejects non-pass key scopes at the pass repository even when a real route checked them', async () => {
     const pass = await kit.pass();
-    const { contentHash, scanCode } = pass;
+    const { contentHash, scanCodeDigest: scanCode } = pass;
     const stored = await first<{ lookup_hash: string | null }>(
       kit.env.DB,
       'SELECT lookup_hash FROM passes WHERE id = ?',

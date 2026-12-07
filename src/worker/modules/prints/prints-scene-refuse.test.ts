@@ -34,7 +34,9 @@ describe('credentials', () => {
   it('give the guard the barcode messages and the lookup', () => {
     const input = specInput(
       pass,
-      sheet('x', { secrets: { barcodeMessages: ['MSG-12345678'], lookup: 'M-48213' } }),
+      sheet('x', {
+        secrets: { scanCode: null, barcodeMessages: ['MSG-12345678'], lookup: 'M-48213' },
+      }),
       spec(),
       'UTC',
     );
@@ -47,7 +49,7 @@ describe('credentials', () => {
   it('keep a barcode message and a lookup off the paper', async () => {
     const { pdfText } = await import('./pdf-read.ts');
     const { ctx } = stub();
-    const secrets = { barcodeMessages: ['MSG-12345678'], lookup: 'M-48213' };
+    const secrets = { scanCode: null, barcodeMessages: ['MSG-12345678'], lookup: 'M-48213' };
     for (const title of ['MSG-12345678', 'Member M-48213']) {
       const out = await renderSpecPdf(ctx, pass, spec(), sheet(title, { secrets }), opts);
       expect(out).toBeInstanceOf(Uint8Array);
@@ -61,8 +63,8 @@ describe('credentials', () => {
 describe('an incomplete scene is never shipped', () => {
   it('refuses when the guard blanks the code slot', async () => {
     const { ctx, warn } = stub();
-    const clash = { ...pass, scanCode: REAL_PRINT_CODE } as typeof pass;
-    const out = await renderSpecPdf(ctx, clash, spec(), sheet('x'), opts);
+    const secrets = { scanCode: REAL_PRINT_CODE, barcodeMessages: [] };
+    const out = await renderSpecPdf(ctx, pass, spec(), sheet('x', { secrets }), opts);
     expect(out).toEqual({ refused: 'blanked:code', engineFailure: false });
     expect(warn.mock.calls[0]?.[1].reason).toBe('blanked:code');
   });
@@ -72,15 +74,18 @@ describe('an incomplete scene is never shipped', () => {
     ['the preview scan code', PREVIEW_SCAN_CODE],
   ])('refuses a real pass whose code is %s', async (_name, sample) => {
     for (const real of [
-      { pass, code: sample },
-      { pass: { ...pass, scanCode: sample } as typeof pass, code: sheet('x').code },
+      { code: sample, secrets: undefined },
+      {
+        code: sheet('x').code,
+        secrets: { scanCode: sample, barcodeMessages: [] },
+      },
     ]) {
       const { ctx, warn } = stub();
       const out = await renderSpecPdf(
         ctx,
-        real.pass,
+        pass,
         spec(),
-        sheet('x', { code: real.code }),
+        sheet('x', { code: real.code, ...(real.secrets ? { secrets: real.secrets } : {}) }),
         opts,
       );
       expect(out).toEqual({ refused: 'sample:code', engineFailure: false });

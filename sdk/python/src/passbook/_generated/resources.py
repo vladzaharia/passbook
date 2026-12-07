@@ -1601,7 +1601,7 @@ class BrandResource:
         body: m.BrandUpdateBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.BrandUpdateResult:
-        """Set the accent color and mark level `PATCH /api/v1/brand`"""
+        """Set the accent color, pass code digit color and mark level `PATCH /api/v1/brand`"""
         return self._core.request("PATCH", "/api/v1/brand", body=body, result=m.BrandUpdateResult, **opts)
 
 

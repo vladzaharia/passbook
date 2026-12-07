@@ -7,6 +7,7 @@ import { normalisePrintCode } from '../../../shared/print-code.ts';
 import type { OfflineMode } from '../../../shared/scan-offline.ts';
 import { todayKey } from '../../lib/format.ts';
 import { typedCode } from '../input/typed-print-code.ts';
+import type { OfflineLook } from '../machine/identify-state.ts';
 import { localOutcome } from '../machine/outcome.ts';
 import type { ClockPort } from '../machine/ports.ts';
 import type { Counts, ScanInput, ScanOutcome } from '../machine/types.ts';
@@ -29,6 +30,8 @@ export interface OfflineEmit {
   outcome(key: string, outcome: ScanOutcome): void;
   queue(q: { pending: number; oldestAt: number | null; conflicts: number }): void;
   status(s: { listAt: number | null; syncing: boolean }): void;
+  /** A Look up answered from the list: status only, never a name. */
+  identify?(key: string, look: OfflineLook): void;
 }
 
 export interface OfflineDeps {
@@ -130,6 +133,20 @@ export function createOfflineController(d: OfflineDeps) {
     timer = d.clock.setTimeout(() => void cycle(), wait);
   }
 
+  /** The list entry of a code, if the list is live for this session. */
+  async function entryOf(code: string, now: number) {
+    const hashes = d.mode === 'list' ? await hashesOf(code) : [];
+    const stamp = await d.roster.meta();
+    const fresh = stamp !== null && stamp.scopeKey === d.scope() && stamp.validUntil > now;
+    const found = fresh ? await d.roster.find(hashes) : null;
+    // A daily `in` from an earlier venue day no longer holds.
+    const entry =
+      found?.day && found.state === 'in' && found.inDay !== dayOf(now)
+        ? { ...found, state: null }
+        : found;
+    return { hashes, fresh, stamp, entry };
+  }
+
   return {
     /** Loads what a reload left, then starts the loop. */
     async start() {
@@ -138,7 +155,7 @@ export function createOfflineController(d: OfflineDeps) {
       void cycle();
     },
     /** A read with no connection. The verdict goes back to the machine under the same key. */
-    async decide(key: string, input: ScanInput, unverified: boolean) {
+    async decide(key: string, input: ScanInput, unverified: boolean, origin?: 'identify') {
       const code = input.code?.trim() ?? '';
       const now = d.clock.now();
       // A card picked from a search has no code to hash or send: it needs a connection.
@@ -151,15 +168,7 @@ export function createOfflineController(d: OfflineDeps) {
         d.emit.outcome(key, localOutcome('refused', 'not_found', d.counts()));
         return;
       }
-      const hashes = d.mode === 'list' ? await hashesOf(code) : [];
-      const stamp = await d.roster.meta();
-      const fresh = stamp !== null && stamp.scopeKey === d.scope() && stamp.validUntil > now;
-      const found = fresh ? await d.roster.find(hashes) : null;
-      // A daily `in` from an earlier venue day no longer holds.
-      const entry =
-        found?.day && found.state === 'in' && found.inDay !== dayOf(now)
-          ? { ...found, state: null }
-          : found;
+      const { hashes, fresh, stamp, entry } = await entryOf(code, now);
       const verdict = decide({
         mode: d.mode,
         unverified,
@@ -179,6 +188,7 @@ export function createOfflineController(d: OfflineDeps) {
             clientTs: now,
             door: verdict.door,
             ...(staffId ? { staffId } : {}),
+            ...(origin ? { origin } : {}),
           });
         } catch (error) {
           if (!(error instanceof QueueRefusedError)) throw error;
@@ -190,6 +200,32 @@ export function createOfflineController(d: OfflineDeps) {
       }
       d.emit.outcome(key, verdict.outcome);
       await publish();
+    },
+    /** A Look up with no connection: whether the list has the code and its status, no names. */
+    async identify(key: string, input: ScanInput) {
+      const code = input.code?.trim() ?? '';
+      const gone = (listed: boolean): OfflineLook => ({
+        listed,
+        status: null,
+        state: null,
+        listAt: null,
+      });
+      if (!code || !d.emit.identify) {
+        d.emit.outcome(key, localOutcome('system', 'network', d.counts()));
+        return;
+      }
+      if (input.method === 'manual' && typedCode(code) === 'bad') {
+        d.emit.identify(key, gone(false));
+        return;
+      }
+      const { fresh, stamp, entry } = await entryOf(code, d.clock.now());
+      const listAt = fresh && stamp ? stamp.asOf : null;
+      d.emit.identify(
+        key,
+        entry
+          ? { listed: true, status: entry.status, state: entry.state ?? null, listAt }
+          : { ...gone(false), listAt },
+      );
     },
     /** The session or its config changed: the list is stale; fetch the new one now. */
     rescope() {

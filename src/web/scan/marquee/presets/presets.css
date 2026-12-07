@@ -21,7 +21,8 @@
   font-size: var(--mq-figure);
   font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--mq-track);
+  word-spacing: var(--mq-word);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -79,7 +80,8 @@
   font-size: calc(var(--mq-verdict) * 1.4);
   font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--mq-track);
+  word-spacing: var(--mq-word);
   overflow-wrap: anywhere;
 }
 .cstage .fp .poster i {
@@ -193,7 +195,8 @@
   font-size: calc(var(--mq-verdict) * 0.8);
   font-weight: 800;
   line-height: 1.05;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--mq-track);
+  word-spacing: var(--mq-word);
   text-wrap: balance;
 }
 .cstage .fp .gw {

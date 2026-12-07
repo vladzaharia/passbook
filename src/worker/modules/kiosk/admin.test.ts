@@ -136,10 +136,12 @@ describe('kiosk on session devices', () => {
     const before = await stored(k.id);
     const res = await fx.call('PATCH', `/scanning-sessions/${s.id}/devices/${k.id}`, {
       name: 'Lobby',
-      kiosk: { idle: { warnS: 30, resetS: 60 } },
+      kiosk: { idle: { warnS: 30, resetS: 60 }, sound: true },
     });
     expect(res.status, await res.clone().text()).toBe(200);
     const after = await stored(k.id);
+    expect(before.settings.kiosk.sound).toBe(false);
+    expect(after.settings.kiosk.sound).toBe(true);
     expect(after.settings.kiosk.idle).toEqual({ warnS: 30, resetS: 60 });
     expect(after.settings.kiosk.entries).toEqual(before.settings.kiosk.entries);
     expect(after.config_epoch).toBeGreaterThan(before.config_epoch ?? 0);

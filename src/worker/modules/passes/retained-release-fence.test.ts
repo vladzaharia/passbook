@@ -252,7 +252,7 @@ describe('retained connection release proof', () => {
     });
     expect(changed?.serial).not.toBe(pass.serial);
     expect(changed?.authToken).not.toBe(pass.authToken);
-    expect(changed?.scanCode).not.toBe(pass.scanCode);
+    expect(changed?.scanCodeDigest).not.toBe(pass.scanCodeDigest);
     expect(await getPassBySerial(kit.env.DB, pass.identityId, pass.serial)).toBeNull();
   });
 

@@ -22,7 +22,6 @@ import {
   openStaff,
   pairedKiosk,
 } from './helpers/kiosk.ts';
-import { d1 } from './helpers/platform-root.ts';
 import { hardwareCode } from './helpers/scan-input.ts';
 import { createOrgWithRoles, readSeed } from './helpers/seed.ts';
 
@@ -133,9 +132,12 @@ test('a Manager signs in with the badge and its PIN, and the staff menu unpairs 
     await holder.close();
   }
   await holdHotspot(page);
-  const scanCode = d1<{ scan_code: string }>(
-    `SELECT scan_code FROM passes WHERE id = '${badge.passId}'`,
-  )[0]?.scan_code;
+  // The barcode carries the pass's scan code; the column holds only its digest.
+  const scanCode = (
+    await api.get<{ passJson: { barcodes?: { message?: string }[] } }>(
+      `/api/v1/passes/${badge.passId}?orgId=${orgId}`,
+    )
+  ).passJson.barcodes?.[0]?.message;
   if (!scanCode) throw new Error('the badge pass has no scan code');
   await hardwareCode(page, scanCode);
   await keys(page, BADGE_PIN);

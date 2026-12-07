@@ -147,6 +147,15 @@
       ]
     },
     {
+      "code": "AGREEMENT_IN_USE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan-agreements"
+      ]
+    },
+    {
       "code": "AGREEMENT_NOT_FOUND",
       "statuses": [
         404
@@ -4999,6 +5008,15 @@
       ]
     },
     {
+      "code": "KIOSK_DIRECTION_NEEDS_TRACKING",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "KIOSK_FIELDS_UNAVAILABLE",
       "statuses": [
         422
@@ -8213,6 +8231,33 @@
       ]
     },
     {
+      "code": "SCAN_CODE_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
+      "code": "SCAN_CODE_RESERVED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
+      "code": "SCAN_CODE_SEAL_MISSING",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
       "code": "SCAN_CONFIG_CHANGED",
       "statuses": [
         409
@@ -9337,6 +9382,15 @@
       ]
     },
     {
+      "code": "TAG_DEVICE_CANNOT_KEY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
       "code": "TAG_DEVICE_UNREACHABLE",
       "statuses": [
         409
@@ -9411,9 +9465,45 @@
       ]
     },
     {
+      "code": "TAG_JOB_TAG_RETRIES",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_KEYSET_REQUIRED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_KEY_CAP_REACHED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
       "code": "TAG_KEY_LIMITED",
       "statuses": [
         403
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_KEY_LIVE_ONLY",
+      "statuses": [
+        409
       ],
       "modules": [
         "nfc"

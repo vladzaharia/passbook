@@ -24,7 +24,10 @@ export const PLAN_OF_SLUG: Record<string, LadderPlanId> = Object.fromEntries(
 );
 
 export const esc = (s: string): string =>
-  s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c);
+  s.replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c,
+  );
 
 /** The rater's catalog from the public one: what is private is filled with inert values. */
 export const toCatalog = (p: PricingCatalog): Catalog => {

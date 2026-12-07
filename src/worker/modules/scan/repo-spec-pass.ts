@@ -35,7 +35,7 @@ export function specPass(
       : {
           sql: `CASE WHEN p.scan_code=? THEN 0 WHEN p.barcode_hash=? THEN 1
             WHEN p.lookup_hash=? THEN 2 WHEN p.serial=? THEN 3 ELSE 4 END, p.id`,
-          params: [input.scanCode, input.barcodeHash, input.lookupHash, input.serial],
+          params: [input.scanCodeDigest, input.barcodeHash, input.lookupHash, input.serial],
         };
   return {
     cte: `spec_pass(id) AS (SELECT p.id FROM passes p

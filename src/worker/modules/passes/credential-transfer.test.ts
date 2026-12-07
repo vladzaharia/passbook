@@ -101,7 +101,7 @@ describe('credential transfer', () => {
     expect(changed.serial).not.toBe(pass.serial);
     expect(changed.authToken).not.toBe(pass.authToken);
     expect(changed.downloadToken).not.toBe(pass.downloadToken);
-    expect(changed.scanCode).not.toBe(pass.scanCode);
+    expect(changed.scanCodeDigest).not.toBe(pass.scanCodeDigest);
     expect(changed.objectKey).not.toBe(pass.objectKey);
     expect(
       await first(kit.env.DB, 'SELECT 1 FROM registrations WHERE pass_id = ?', [pass.id]),
@@ -530,7 +530,7 @@ describe('credential transfer', () => {
     const after = await getPass(kit.env.DB, pass.id);
     expect(after?.holderEmail).toBe(target.holderEmail);
     expect(after?.serial).not.toBe(pass.serial);
-    expect(after?.scanCode).not.toBe(pass.scanCode);
+    expect(after?.scanCodeDigest).not.toBe(pass.scanCodeDigest);
   });
 
   it('encrypts a connector target and still completes it after the connection is edited', async () => {

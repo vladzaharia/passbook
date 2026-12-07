@@ -17,7 +17,6 @@ export const KIOSK_COPY = {
     access: 'Accessibility',
   },
   pass: {
-    checking: 'Checking pass',
     greet: CUSTOMER_COPY.greet,
     in: CUSTOMER_COPY.checkedIn,
     out: CUSTOMER_COPY.checkedOut,

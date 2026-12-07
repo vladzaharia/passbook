@@ -56,7 +56,7 @@ describe('lost phone from an email session', () => {
 describe('lost phone needs a fresh email confirmation', () => {
   it('refuses a session that is not an email link from the last 10 minutes, and changes nothing', async () => {
     const s = await setup();
-    const before = s.pass.scanCode;
+    const before = s.pass.scanCodeDigest;
     // The finder's session: an email link, but 11 minutes old.
     s.kit.clock.advance(11 * MIN);
     const res = await s.post(`/passes/${s.pass.id}/lost-phone`);

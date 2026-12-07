@@ -9,6 +9,7 @@
           "name": "Northwind Cafe",
           "branding": {
             "accent": "#ffc400",
+            "passCodeDigitColor": "#112a4a",
             "supportEmail": "help@example.com",
             "supportUrl": "https://northwind.example.com/help",
             "passColors": {
@@ -77,6 +78,7 @@
       "name": "Northwind Kids",
       "branding": {
         "accent": "#ffc400",
+        "passCodeDigitColor": "#112a4a",
         "supportEmail": "help@example.com",
         "supportUrl": "https://northwind.example.com/help",
         "passColors": {
@@ -129,6 +131,7 @@
       "name": "Northwind Kids",
       "branding": {
         "accent": "#ffc400",
+        "passCodeDigitColor": "#112a4a",
         "supportEmail": "help@example.com",
         "supportUrl": "https://northwind.example.com/help",
         "passColors": {
@@ -189,6 +192,7 @@
       "name": "Northwind Kids",
       "branding": {
         "accent": "#ffc400",
+        "passCodeDigitColor": "#112a4a",
         "supportEmail": "help@example.com",
         "supportUrl": "https://northwind.example.com/help",
         "passColors": {
@@ -241,6 +245,7 @@
       "name": "Northwind Kids",
       "branding": {
         "accent": "#ffc400",
+        "passCodeDigitColor": "#112a4a",
         "supportEmail": "help@example.com",
         "supportUrl": "https://northwind.example.com/help",
         "passColors": {
@@ -298,6 +303,7 @@
       "name": "Northwind Kids",
       "branding": {
         "accent": "#ffc400",
+        "passCodeDigitColor": "#112a4a",
         "supportEmail": "help@example.com",
         "supportUrl": "https://northwind.example.com/help",
         "passColors": {
@@ -350,6 +356,7 @@
       "name": "Northwind Kids",
       "branding": {
         "accent": "#ffc400",
+        "passCodeDigitColor": "#112a4a",
         "supportEmail": "help@example.com",
         "supportUrl": "https://northwind.example.com/help",
         "passColors": {

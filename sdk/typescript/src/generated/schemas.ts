@@ -885,6 +885,7 @@ export type BrandRetrieveResponse = {
   orgId: string;
   name: string;
   accent: string | null;
+  passCodeDigitColor: string | null;
   webLogo: {
     url: string;
     w: number;
@@ -900,6 +901,7 @@ export type BrandRetrieveResponse = {
 
 export type BrandUpdateParams = {
   accent?: string | null;
+  passCodeDigitColor?: string | null;
   mark?: "full" | "small" | "none";
   configRevision?: number;
 };
@@ -5743,6 +5745,7 @@ export type NfcKeysetsCreateParams = {
   name: string;
   perTag: true;
   metaKey: string;
+  pageKeying?: boolean;
 };
 
 export type NfcKeysetsCreateResponse = {
@@ -6143,6 +6146,7 @@ export type NfcTagProgramsCompleteParams = {
     scope: "pass" | "user";
   };
   enrollmentId?: string;
+  jobId?: string;
 };
 
 export type NfcTagProgramsCompleteResponse = {
@@ -7124,6 +7128,7 @@ export type Org = {
 
 export type OrgBranding = {
   accent?: string;
+  passCodeDigitColor?: string;
   supportEmail?: string;
   supportUrl?: string;
   passColors?: {
@@ -7365,6 +7370,7 @@ export type OrgsUpdatePassSetupParams = {
     } | null;
     logoHasName?: boolean;
     accent?: string | null;
+    passCodeDigitColor?: string | null;
     mark?: "full" | "small" | "none";
     support?: {
       email?: string | null;
@@ -8951,6 +8957,10 @@ export type PassSetup = {
       value: string | null;
       source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
     };
+    passCodeDigitColor: {
+      value: string | null;
+      source: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
+    };
     mark: {
       chosen: "full" | "small" | "none";
       effective: "full" | "small" | "none";
@@ -9313,7 +9323,7 @@ export type PassSetupResult = {
   dryRun: boolean;
   view: PassSetup;
   diff: Array<{
-    field: "brand.name" | "brand.logo" | "brand.icon" | "brand.webLogo" | "brand.webLogoSameAsLogo" | "brand.passColors" | "brand.logoHasName" | "brand.accent" | "brand.mark" | "brand.support.email" | "brand.support.url" | "brand.email.fromName" | "brand.email.buddy" | "channels.mobile" | "channels.apple" | "channels.google" | "channels.samsung" | "channels.paper" | "channels.nfc";
+    field: "brand.name" | "brand.logo" | "brand.icon" | "brand.webLogo" | "brand.webLogoSameAsLogo" | "brand.passColors" | "brand.logoHasName" | "brand.accent" | "brand.passCodeDigitColor" | "brand.mark" | "brand.support.email" | "brand.support.url" | "brand.email.fromName" | "brand.email.buddy" | "channels.mobile" | "channels.apple" | "channels.google" | "channels.samsung" | "channels.paper" | "channels.nfc";
     before?: unknown;
     after?: unknown;
   }>;
@@ -18576,8 +18586,8 @@ export type ScanAgreementsUpdateResponse = {
 };
 
 export type ScanAgreementsUpdateVersionParams = {
-  title: string;
-  body: string;
+  title?: string;
+  body?: string;
   requiresReaccept?: boolean;
 };
 
@@ -22426,6 +22436,7 @@ export type ScanningSessionsDevicesBulkSetTypeParams = {
     signatureRetentionDays: number | null;
     presetId: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
     nfcReader?: NfcReaderSettings;
+    sound?: boolean;
   };
   dryRun?: boolean;
 };
@@ -22771,6 +22782,7 @@ export type ScanningSessionsDevicesCreateParams = {
     signatureRetentionDays: number | null;
     presetId: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
     nfcReader?: NfcReaderSettings;
+    sound?: boolean;
   };
 };
 
@@ -22889,6 +22901,7 @@ export type ScanningSessionsDevicesSetTypeParams = {
     signatureRetentionDays: number | null;
     presetId: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
     nfcReader?: NfcReaderSettings;
+    sound?: boolean;
   };
   revision: number;
   dryRun?: boolean;
@@ -23226,6 +23239,7 @@ export type ScanningSessionsDevicesUpdateParams = {
     signatureRetentionDays?: number | null;
     presetId?: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
     nfcReader?: NfcReaderSettings;
+    sound?: boolean;
   };
 };
 
@@ -23385,6 +23399,7 @@ export type ScanningSessionsKioskPresetsResponse = {
       };
       signatureRetentionDays: number | null;
       nfcReader?: NfcReaderSettings;
+      sound?: boolean;
       walkIn: {
         fields: Array<{
           key: "firstName" | "lastName" | "email" | "phone" | "company" | "visiting" | "news";

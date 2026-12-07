@@ -742,6 +742,7 @@
   "scan.postScanTagEnrollmentsByIdComplete",
   "scan.postScanTagEnrollmentsByIdDecline",
   "scan.postScanTagJobsByIdCancel",
+  "scan.postScanTagJobsByIdKeyings",
   "scan.postScanTagJobsByIdShown",
   "scan.postScanTagJobsByIdTags",
   "scan.postScanTagPrograms",

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
 import {
   fixtures,
@@ -16,6 +16,12 @@ import { harness, type TestHarness } from '../auth/test-support.ts';
 import type { PracticeRegistry } from './registry.ts';
 import { discardPractice, makeKit, markPractice } from './service.ts';
 import type { PracticeKind } from './types.ts';
+
+// rehearsal-sample is held back in production; these tests run it, and only the quickstart marker stays on.
+vi.mock('../../../shared/blocked-markers.ts', async (orig) => ({
+  ...(await orig<typeof import('../../../shared/blocked-markers.ts')>()),
+  blockedNow: (until?: string) => until === 'marker:workbench-lesson-host',
+}));
 
 const LESSON = 'rehearsal-sample';
 
@@ -190,6 +196,20 @@ describe('practice routes', () => {
       .bind(key.id)
       .first<{ revoked_at: number | null }>();
     expect(row?.revoked_at).toBeNull();
+  });
+
+  it('refuses a lesson that is held back', async () => {
+    const c = await setup();
+    await expectProblem(
+      await post(c, '/kit', { lessonId: 'quickstart', pieces: ['cone:a'] }),
+      404,
+      'PRACTICE_NOT_FOUND',
+    );
+    await expectProblem(
+      await post(c, '/items', { lessonId: 'quickstart', kind: 'api-key', id: 'x' }),
+      404,
+      'PRACTICE_NOT_FOUND',
+    );
   });
 
   it('refuses an unknown lesson and an unknown piece', async () => {

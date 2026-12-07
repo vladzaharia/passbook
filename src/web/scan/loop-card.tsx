@@ -27,6 +27,7 @@ export function loopCard({
   approvedBy,
   leave,
   setPass,
+  lookCard,
 }: {
   m: Machine;
   session: ScanSession;
@@ -39,6 +40,8 @@ export function loopCard({
   approvedBy: ComponentProps<typeof VerdictCard>['approvedBy'];
   leave: () => void;
   setPass: (pass: PassInspection) => void;
+  /** Look up's card (the record, no match, offline status or a failed look). */
+  lookCard?: ReactNode;
 }): ReactNode {
   const { state: s, dispatch, now } = m;
   const l = s.loop;
@@ -75,6 +78,7 @@ export function loopCard({
         tagRead={'input' in l && Boolean(l.input.tag)}
       />
     );
+  if (lookCard) return lookCard;
   if (l.s === 'checking') return <CheckingSlot since={l.since} input={l.input} />;
   if (l.s === 'paused')
     return (

@@ -36,7 +36,7 @@ describe('owner removes a pass whose credential cannot change', () => {
       credentialGeneration: linked?.credentialGeneration,
       downloadToken: linked?.downloadToken,
       serial: linked?.serial,
-      scanCode: linked?.scanCode,
+      scanCodeDigest: linked?.scanCodeDigest,
       authToken: linked?.authToken,
     });
     expect(
