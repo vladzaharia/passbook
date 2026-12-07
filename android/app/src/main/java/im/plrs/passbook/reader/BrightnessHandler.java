@@ -84,6 +84,9 @@ final class BrightnessHandler implements BridgeHandler {
     /** The window value for a page level: the perceptual curve, never below the floor (0.05 ** 2.2 would switch the panel off). */
     static float windowLevel(float level) { return Math.max(MIN, (float) Math.pow(level, CURVE)); }
 
+    /** The system level in window scale, or -1 for a reading wider than 0-255 (1023, 4095): no ramp, it applies at once. */
+    static float systemLevel(int raw) { return raw > 255 ? -1f : Math.max(0f, raw / 255f); }
+
     /** The page level that maps to a window value. */
     static float pageLevel(float window) { return Math.min(1f, Math.max(MIN, (float) Math.pow(window, 1 / CURVE))); }
 
@@ -236,7 +239,7 @@ final class BrightnessHandler implements BridgeHandler {
             try {
                 android.content.ContentResolver resolver = ctx.activity.getContentResolver();
                 if (Settings.System.getInt(resolver, Settings.System.SCREEN_BRIGHTNESS_MODE, 0) == Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC) return -1f;
-                return Math.min(1f, Math.max(0f, Settings.System.getInt(resolver, Settings.System.SCREEN_BRIGHTNESS) / 255f));
+                return systemLevel(Settings.System.getInt(resolver, Settings.System.SCREEN_BRIGHTNESS));
             }
             catch (Settings.SettingNotFoundException | RuntimeException unreadable) { return -1f; }
         }

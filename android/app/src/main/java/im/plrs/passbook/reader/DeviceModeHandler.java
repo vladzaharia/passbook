@@ -1,22 +1,8 @@
 package im.plrs.passbook.reader;
 
-import android.app.ActivityManager;
-import android.app.admin.DevicePolicyManager;
-import android.content.BroadcastReceiver;
-import android.content.ComponentName;
 import android.content.Context;
-import android.content.Intent;
-import android.content.IntentFilter;
-import android.content.pm.PackageManager;
-import android.os.BatteryManager;
-import android.os.Build;
-import android.os.PowerManager;
 import android.os.SystemClock;
-import android.provider.Settings;
 import android.webkit.CookieManager;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
-import androidx.core.view.WindowInsetsControllerCompat;
 import im.plrs.passbook.reader.DeviceModePolicy.Profile;
 import im.plrs.passbook.reader.DeviceModeRead.Identity;
 import java.util.ArrayList;
