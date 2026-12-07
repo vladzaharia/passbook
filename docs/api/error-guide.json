@@ -929,6 +929,18 @@
     "fix": "Use a scanner or operator device, or set Look up to off.",
     "retryable": false
   },
+  "IDENTIFY_KEY_REUSED": {
+    "title": "Request key already used",
+    "when": "The idempotency key was already used for a different code, pass or start.",
+    "fix": "Send the read again with a new idempotency key.",
+    "retryable": false
+  },
+  "IDENTIFY_NOT_ALLOWED": {
+    "title": "Look up not allowed",
+    "when": "Neither this staff member nor this device may look people up.",
+    "fix": "Ask a manager to turn on Look up for the staff member or the device.",
+    "retryable": false
+  },
   "LINKAGE_ALREADY_DECIDED": {
     "title": "Finding already decided",
     "when": "The linkage finding was already combined or dismissed.",
@@ -2991,6 +3003,12 @@
     "title": "Scan window invalid",
     "when": "The scan window ends before it starts, counting dates inherited from the template.",
     "fix": "Set an end after the start, or fix the template's dates.",
+    "retryable": false
+  },
+  "SCREEN_ACT_NOT_ALLOWED": {
+    "title": "Not allowed on this device",
+    "when": "The device is not a customer screen, or the action is not one a screen can take.",
+    "fix": "Use a customer screen device, or take the action on a scanner.",
     "retryable": false
   },
   "SCREEN_ONLY": {
