@@ -17,8 +17,8 @@ const AWAKE = ['home', ...SERVING];
 
 /**
  * Opening the Lobby: the Lobby's device page. There is no staff-practice state, so the checks read the
- * screen the device reports (`kiosk-status`): paused, then back to home. The guest-view chapter waits
- * for "Accepted here / How to scan" (#1327).
+ * screen the device reports (`kiosk-status`): paused, then back to home. The guest chapter reads the
+ * shipped Lobby screen: Accepted here and How to scan (#1327).
  */
 export const lesson = defineLesson({
   id: 'open-the-lobby',
@@ -85,7 +85,6 @@ export const lesson = defineLesson({
       title: 'What guests see',
       result: 'You have seen the Lobby serve a guest.',
       minutes: 1,
-      blockedUntil: 'marker:lobby-accepted-1327',
       needs: ['template', 'pass:alex'],
       steps: [
         {
@@ -99,7 +98,7 @@ export const lesson = defineLesson({
         {
           kind: 'do',
           title: 'How to scan',
-          body: 'On the Lobby screen, open How to scan, then show Alex Morgan’s practice pass.',
+          body: 'On the Lobby screen, read How to scan, then show Alex Morgan’s practice pass.',
           target: 'lobby-now',
           in: 'outside',
           check: screenIs(...SERVING),

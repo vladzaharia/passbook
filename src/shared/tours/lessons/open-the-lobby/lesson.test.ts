@@ -47,12 +47,8 @@ describe('open-the-lobby checks', () => {
     expect(lesson.requiresContext).toEqual(['deviceId']);
   });
 
-  it('waits on the guest-view chapter only, and needs manage, never a role name', () => {
-    expect(lesson.chapters.map((c) => c.blockedUntil)).toEqual([
-      undefined,
-      undefined,
-      'marker:lobby-accepted-1327',
-    ]);
+  it('blocks no chapter, and needs manage, never a role name', () => {
+    expect(lesson.chapters.map((c) => c.blockedUntil)).toEqual([undefined, undefined, undefined]);
     expect(lesson.needs.caps).toEqual(['scanning:manage']);
     expect(lesson.minutes).toBe(lesson.chapters.reduce((n, c) => n + c.minutes, 0));
   });

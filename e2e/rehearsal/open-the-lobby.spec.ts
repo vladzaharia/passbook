@@ -93,6 +93,8 @@ test('the lesson ticks on the learner pressing pause and resume, then Discard le
 
     // Chapter 1: read the page. Next on the point step, then a press on Settings Edit.
     await expect(step('Now')).toBeVisible();
+    await expect(main.locator('[data-tour="lobby-now"]')).toBeVisible();
+    await expect(main.locator('[data-tour="lobby-settings-edit"]')).toBeVisible();
     await panel.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(step('Settings')).toBeVisible();
     await main.getByRole('button', { name: 'Edit', exact: true }).click();
@@ -100,12 +102,14 @@ test('the lesson ticks on the learner pressing pause and resume, then Discard le
     await expect(step('Pause')).toBeVisible({ timeout: 15_000 });
 
     // Chapter 2: the step ticks on the press and the screen that follows, never before.
+    await expect(main.locator('[data-tour="lobby-pause"]')).toBeVisible();
     await main.getByRole('button', { name: 'Pause', exact: true }).click({ timeout: 15_000 });
     await page
       .getByRole('alertdialog')
       .locator('button:not([data-lesson-focus])', { hasText: 'Pause' })
       .click({ timeout: 15_000 });
     await expect(step('Resume')).toBeVisible({ timeout: 45_000 });
+    await expect(main.locator('[data-tour="lobby-resume"]')).toBeVisible();
     await main.getByRole('button', { name: 'Resume', exact: true }).click({ timeout: 15_000 });
     await expect(panel).toContainText(/2 of \d+ chapters done|Chapter 3 of/, { timeout: 45_000 });
 

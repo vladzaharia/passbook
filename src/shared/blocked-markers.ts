@@ -4,5 +4,4 @@
  */
 export const BLOCKED_MARKERS: ReadonlySet<string> = new Set([
   'rehearsal-sample',
-  'lobby-accepted-1327',
 ]);
