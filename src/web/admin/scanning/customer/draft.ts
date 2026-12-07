@@ -139,8 +139,10 @@ function normaliseWords(out: Record<string, unknown>, session: boolean): void {
   }
 }
 
-const slotValue = (value: unknown, session: boolean): unknown =>
-  !session && typeof value === 'string' ? { word: value } : value;
+const slotValue = (value: unknown, session: boolean): unknown => {
+  if (value === '') return undefined;
+  return !session && typeof value === 'string' ? { word: value } : value;
+};
 
 /**
  * The stored customer block with the draft merged in. Everything the sheet does not edit stays as
@@ -221,6 +223,17 @@ export function deviceBody(
   return { overrides: { ...container, display }, revision } as DeviceBody;
 }
 
+const SESSION_KEYS = ['welcome', 'refusedLine', 'greet', 'showReady', 'showDraft'];
+
+/** The session schema is strict: it takes these keys and `verdict.words`, nothing else. */
+function onlySessionKeys(customer: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const key of SESSION_KEYS) if (customer[key] !== undefined) out[key] = customer[key];
+  const words = asRecord(customer.verdict).words;
+  if (words !== undefined) out.verdict = { words };
+  return out;
+}
+
 export function sessionBody(
   at: CustomerAt,
   base: SettingsView,
@@ -228,6 +241,6 @@ export function sessionBody(
   stored: unknown,
   revision: number,
 ): SessionBody {
-  const customer = mergeCustomer(at, base, draft, storedCustomer(at, stored));
+  const customer = onlySessionKeys(mergeCustomer(at, base, draft, storedCustomer(at, stored)));
   return { settings: { customer }, revision } as SessionBody;
 }

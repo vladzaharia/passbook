@@ -252,3 +252,48 @@ export const CUSTOMER_ROUTE_NAMES = {
   down: 'Down',
   back: 'Back',
 } as const;
+
+export const CUSTOMER_GROUP_TITLE_NAMES = {
+  modules: 'Modules',
+  verdict: 'Verdict',
+  words: 'Words',
+  routes: 'Routes',
+  timing: 'Timing',
+  screen: 'Screen',
+} as const;
+
+export const CUSTOMER_PREVIEW_TAB_NAMES = {
+  ready: 'Ready',
+  in: 'In',
+  out: 'Out',
+  value: 'Value',
+  hold: 'Hold',
+  desk: 'Desk',
+  review: 'Review',
+} as const;
+
+export const CUSTOMER_FIELD_NAMES = {
+  welcome: 'Welcome',
+  refused: 'Refused',
+  none: 'None',
+  screen: 'Screen',
+  lane: 'Lane',
+  desk: 'Desk',
+  hold: 'Hold',
+  accepted: 'Accepted',
+  pageRules: '{n} page rules',
+} as const;
+
+export const CUSTOMER_SUMMARY_COPY = {
+  none: 'None',
+  modulesOn: '{n} on',
+  defaultWords: 'Default words',
+  defaultTiming: 'Default timing',
+  accepted: '{n} s accepted',
+} as const;
+
+export const CUSTOMER_AUTO_READOUT = {
+  landscape: 'Landscape',
+  portrait: 'Portrait',
+  line: 'Auto · now {orientation} {width}×{height}',
+} as const;

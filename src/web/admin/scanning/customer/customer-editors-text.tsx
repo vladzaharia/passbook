@@ -1,5 +1,9 @@
 import { ROUTES } from '@/shared/contracts/scan-customer.ts';
-import { CUSTOMER_ROUTE_NAMES, CUSTOMER_WORD_SLOT_NAMES } from '@/shared/copy/scan-customer.ts';
+import {
+  CUSTOMER_ROUTE_NAMES,
+  CUSTOMER_WORD_SLOT_NAMES,
+  CUSTOMER_FIELD_NAMES as F,
+} from '@/shared/copy/scan-customer.ts';
 import {
   VERDICT_LINE_MAX_CHARS,
   VERDICT_WORD_MAX_CHARS,
@@ -59,7 +63,7 @@ export function WordsFields({
       })}
       {session ? (
         <>
-          <Row label="Welcome" id="wd-welcome">
+          <Row label={F.welcome} id="wd-welcome">
             <Input
               id="wd-welcome"
               maxLength={VERDICT_LINE_MAX_CHARS}
@@ -67,7 +71,7 @@ export function WordsFields({
               onChange={(e) => onChange({ ...v, welcome: e.target.value || undefined })}
             />
           </Row>
-          <Row label="Refused" id="wd-refused">
+          <Row label={F.refused} id="wd-refused">
             <Input
               id="wd-refused"
               maxLength={VERDICT_LINE_MAX_CHARS}
@@ -82,7 +86,7 @@ export function WordsFields({
 }
 
 const ARROW_OPTIONS: SelectOption[] = [
-  { value: 'none', label: 'None' },
+  { value: 'none', label: F.none },
   ...ROUTES.map((r) => ({ value: r, label: CUSTOMER_ROUTE_NAMES[r] })),
 ];
 
@@ -98,7 +102,7 @@ export function RoutesFields({ value, onChange }: EditorProps) {
     <div className="flex flex-col gap-2">
       <Pick
         id="rt-screen"
-        label="Screen"
+        label={F.screen}
         value={arrow(route.arrow)}
         options={ARROW_OPTIONS}
         onChange={(next) =>
@@ -106,7 +110,7 @@ export function RoutesFields({ value, onChange }: EditorProps) {
         }
       />
       {route.arrow ? (
-        <Row label="Lane" id="rt-lane">
+        <Row label={F.lane} id="rt-lane">
           <Input
             id="rt-lane"
             maxLength={20}
@@ -119,19 +123,21 @@ export function RoutesFields({ value, onChange }: EditorProps) {
       ) : null}
       <Pick
         id="rt-desk"
-        label="Desk"
+        label={F.desk}
         value={arrow(v.deskRoute)}
         options={ARROW_OPTIONS}
         onChange={pick('deskRoute')}
       />
       <Pick
         id="rt-hold"
-        label="Hold"
+        label={F.hold}
         value={arrow(v.holdRoute)}
         options={ARROW_OPTIONS}
         onChange={pick('holdRoute')}
       />
-      {rules > 0 ? <p className="text-sm text-fg-muted">{rules} page rules</p> : null}
+      {rules > 0 ? (
+        <p className="text-sm text-fg-muted">{F.pageRules.replace('{n}', String(rules))}</p>
+      ) : null}
     </div>
   );
 }
@@ -147,7 +153,7 @@ export function TimingFields({ value, onChange }: EditorProps) {
   };
   return (
     <div className="flex flex-col gap-2">
-      <Row label="Accepted" id="tm-ok">
+      <Row label={F.accepted} id="tm-ok">
         <NumberField
           id="tm-ok"
           unit="s"
@@ -157,7 +163,7 @@ export function TimingFields({ value, onChange }: EditorProps) {
           onValueChange={set('okMs')}
         />
       </Row>
-      <Row label="Desk" id="tm-desk">
+      <Row label={F.desk} id="tm-desk">
         <NumberField
           id="tm-desk"
           unit="s"

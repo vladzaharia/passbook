@@ -1,17 +1,19 @@
 import { z } from 'zod';
 import type { GroupSpec } from '@/shared/contracts/scan-settings-view.ts';
-import { CUSTOMER_PRESET_NAMES } from '@/shared/copy/scan-customer.ts';
+import { CUSTOMER_GROUP_TITLE_NAMES, CUSTOMER_PRESET_NAMES } from '@/shared/copy/scan-customer.ts';
 
 /** The customer kind's groups, in sheet order. Values are the stored shapes, `paths` say where. */
 const loose = z.unknown();
 const LEVELS = ['org', 'setup', 'session', 'device'] as const;
+/** The session takes only words, a welcome and a refused line: the look and timing groups stop at the device. */
+const NOT_SESSION = ['org', 'setup', 'device'] as const;
 
 const MODULES: GroupSpec<'modules'> = {
   key: 'modules',
   section: 'modules',
   paths: ['modules'],
   gate: 'scanning.display',
-  levels: LEVELS,
+  levels: NOT_SESSION,
   presetable: true,
   schema: loose,
 };
@@ -28,7 +30,7 @@ const VERDICT: GroupSpec<'verdict'> = {
     'verdict.routeStyle',
   ],
   gate: 'scanning.display',
-  levels: LEVELS,
+  levels: NOT_SESSION,
   presetable: true,
   schema: loose,
 };
@@ -47,7 +49,7 @@ const ROUTES: GroupSpec<'routes'> = {
   section: 'routes',
   paths: ['verdict.route', 'verdict.routes', 'verdict.deskRoute', 'verdict.holdRoute'],
   gate: 'scanning.displayCustom',
-  levels: ['org', 'setup', 'device'],
+  levels: NOT_SESSION,
   presetable: false,
   schema: loose,
 };
@@ -56,7 +58,7 @@ const TIMING: GroupSpec<'timing'> = {
   section: 'timing',
   paths: ['dwell'],
   gate: 'scanning.display',
-  levels: LEVELS,
+  levels: NOT_SESSION,
   presetable: true,
   schema: loose,
 };
@@ -73,14 +75,7 @@ export const CUSTOMER_GROUP_SPECS: readonly GroupSpec[] = [
   ...SCREEN_GROUP_SPECS,
 ];
 
-export const CUSTOMER_GROUP_TITLES: Readonly<Record<string, string>> = {
-  modules: 'Modules',
-  verdict: 'Verdict',
-  words: 'Words',
-  routes: 'Routes',
-  timing: 'Timing',
-  screen: 'Screen',
-};
+export const CUSTOMER_GROUP_TITLES: Readonly<Record<string, string>> = CUSTOMER_GROUP_TITLE_NAMES;
 
 export const presetLabel = (id: string): string =>
   (CUSTOMER_PRESET_NAMES as Record<string, string>)[id] ?? id;

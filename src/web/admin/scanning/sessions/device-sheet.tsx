@@ -61,6 +61,7 @@ export function DeviceSheet({
   const [overrides, setOverrides] = useState(device.overrides);
   const [revision, setRevision] = useState(device.configRevision);
   // A screen save from this sheet moves the revision and the stored display: take both, keep the rest.
+  // Only when the sheet saved from the revision this one holds; a change from elsewhere stays flagged.
   const [screenSaved, setScreenSaved] = useState(false);
   useEffect(() => {
     if (!screenSaved || device.configRevision === revision) return;
@@ -249,7 +250,7 @@ export function DeviceSheet({
                       name={device.name}
                       stored={device.overrides}
                       revision={device.configRevision}
-                      onSaved={() => setScreenSaved(true)}
+                      onSaved={() => setScreenSaved(device.configRevision === revision)}
                     />
                   ) : null}
                   <DeviceFollows

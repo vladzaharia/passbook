@@ -97,6 +97,15 @@ describe('device sheet customer screen', () => {
     expect(await screen.findByText('Device settings changed elsewhere.')).toBeTruthy();
   });
 
+  it('keeps the notice when the screen save came after a change from elsewhere', async () => {
+    const first = screenDevice();
+    await renderInRouter(<Harness first={first} next={screenDevice({ configRevision: 4 })} />);
+    await screen.findByRole('button', { name: 'Customer screen' });
+    fireEvent.click(screen.getByText('Refetch'));
+    fireEvent.click(screen.getByRole('button', { name: 'Customer screen' }));
+    expect(await screen.findByText('Device settings changed elsewhere.')).toBeTruthy();
+  });
+
   it('hides the open button for a revoked device', async () => {
     const revoked = screenDevice({ revoked: true });
     await renderInRouter(<Harness first={revoked} next={revoked} />);

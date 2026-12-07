@@ -127,15 +127,25 @@ describe('save bodies', () => {
     expect(gone).toEqual({});
   });
 
-  it('a stale base is not merged over: the caller sends the base it read with its revision', () => {
-    const older = { ...customer, modules: [] };
-    const body = deviceBody(
-      AT,
-      deviceView,
-      edit(['words', { in: 'Hi' }]),
-      { display: { customer: older } },
-      2,
-    );
-    expect(body.revision).toBe(2);
+  it('an empty slot word is not written', () => {
+    const body = deviceBody(AT, deviceView, edit(['words', { in: '' }]), overrides, 3);
+    const out = body.overrides as typeof overrides;
+    expect(JSON.stringify(out.display.customer)).not.toContain('"word":""');
+    expect(UpdateScanningDeviceSchema.safeParse(body).error?.issues).toBeUndefined();
+  });
+
+  it.each([
+    ['modules', [{ kind: 'hours', on: false, position: 'auto' }]],
+    ['verdict', { style: 'v1', layout: 'stack' }],
+    ['timing', { okMs: 2000, seeDeskMs: 6000 }],
+    ['words', { in: 'Hi' }],
+  ])('session: the %s group leaves no key the session schema refuses', (key, value) => {
+    const stored = { display: { customer } };
+    const body = sessionBody(SESSION, sessionView, edit([key, value]), stored, 3);
+    expect(UpdateScanningSessionSchema.safeParse(body).error?.issues).toBeUndefined();
+    const out = (body.settings as { customer: Record<string, unknown> }).customer;
+    for (const k of Object.keys(out)) {
+      expect(['welcome', 'refusedLine', 'verdict', 'greet', 'showReady', 'showDraft']).toContain(k);
+    }
   });
 });

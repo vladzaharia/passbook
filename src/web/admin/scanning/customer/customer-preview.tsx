@@ -1,5 +1,6 @@
 import { type ComponentProps, lazy, Suspense, useState } from 'react';
 import { CUSTOMER_PREVIEW_STATES } from '@/shared/contracts/scan-settings-preview.ts';
+import { CUSTOMER_AUTO_READOUT, CUSTOMER_PREVIEW_TAB_NAMES } from '@/shared/copy/scan-customer.ts';
 import { customerSampleView } from '@/shared/screen-sample-customer.ts';
 import type { PresetId, Route, VStyle } from '@/web/scan/marquee/content.ts';
 import { effectiveWords, type SlotWords } from '@/web/scan/marquee/display-settings.ts';
@@ -13,15 +14,7 @@ export const LazyMarqueePreview = lazy(() =>
   import('@/web/scan/marquee/preview.tsx').then((m) => ({ default: m.MarqueePreview })),
 );
 
-const TAB_LABEL: Record<string, string> = {
-  ready: 'Ready',
-  in: 'In',
-  out: 'Out',
-  value: 'Value',
-  hold: 'Hold',
-  desk: 'Desk',
-  review: 'Review',
-};
+const TAB_LABEL: Record<string, string> = CUSTOMER_PREVIEW_TAB_NAMES;
 export const PREVIEW_TABS = CUSTOMER_PREVIEW_STATES.map((value) => ({
   value,
   label: TAB_LABEL[value] ?? value,
@@ -73,8 +66,11 @@ export function autoReadout(view: SettingsView): string | undefined {
   const look = lookOf(view);
   if (look?.id !== 'auto' || !look.auto) return undefined;
   const { orientation, viewport } = look.auto;
-  const name = orientation === 'landscape' ? 'Landscape' : 'Portrait';
-  return `Auto · now ${name} ${viewport.width}×${viewport.height}`;
+  const A = CUSTOMER_AUTO_READOUT;
+  return A.line
+    .replace('{orientation}', orientation === 'landscape' ? A.landscape : A.portrait)
+    .replace('{width}', String(viewport.width))
+    .replace('{height}', String(viewport.height));
 }
 
 export function CustomerPreview({
