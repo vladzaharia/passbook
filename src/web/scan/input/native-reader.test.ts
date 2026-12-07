@@ -208,6 +208,9 @@ describe('native scanner adapter', () => {
     s.event({ version: 2, event: 'scan', id: 'native-3', source: 'barcode', value: 'value' });
     expect(s.read).not.toHaveBeenCalled();
     s.client?.dispose();
-    expect(s.bridge.onmessage).toBeNull();
+    // Detached: the page bridge keeps its handler, and a scan reaches no reader.
+    expect(s.bridge.onmessage).not.toBeNull();
+    s.event({ event: 'scan', id: 'native-4', source: 'barcode', value: 'value' });
+    expect(s.read).not.toHaveBeenCalled();
   });
 });

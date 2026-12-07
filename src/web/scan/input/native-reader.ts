@@ -1,15 +1,12 @@
 import { z } from 'zod';
 import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
 import { NFC_READERS_FEATURE } from '../../../shared/contracts/reader-bridge.ts';
-import { flushDeviceModeHint } from '../platform/device-mode-hint.ts';
+import type { NativeShellHooks } from '../platform/native-shell.ts';
 import {
-  createNativeShell,
-  type NativeShellHooks,
-  PAGE_SHELL_FEATURES,
-} from '../platform/native-shell.ts';
-import { retryHello } from '../platform/native-shell-hello.ts';
-import { logNativeCode } from '../platform/native-shell-log.ts';
-import { pageShellHooks, registerPageShell } from '../platform/page-shell.ts';
+  connectPageBridge,
+  type NativeBridge,
+  type PageBridgeReader,
+} from '../platform/page-bridge.ts';
 import { createNativeCustomerDisplay } from './native-customer-display.ts';
 import { Scan } from './native-reader-schemas.ts';
 import { createNativeReaders, type NativeReadersDeps } from './native-readers.ts';
@@ -22,18 +19,10 @@ import {
 import { nfcOff } from './nfc-preference.ts';
 import type { RawRead } from './types.ts';
 
-/** The bridge versions this page speaks. The app answers `ready` with the highest it shares. */
-export const BRIDGE_VERSIONS = [1, 2] as const;
 export const TAG_READ_MAX_MS = 60_000;
-/** Across readers, so a tag id is never reused by the one that replaces another. */
+/** Across readers, so a tag id is never reused by another reader on the page. */
 let tagSeq = 0;
-/** Additive `hello` features. Both sides ignore ones they do not know; the wire stays v2. */
-export const BRIDGE_FEATURES = ['scanAck', 'scanSettle', ...PAGE_SHELL_FEATURES] as const;
 
-interface Bridge {
-  postMessage(message: string): void;
-  onmessage: ((event: { data: string }) => void) | null;
-}
 /** Receipt is acknowledged at once (`scanAck`); acceptance only after this exact read receives a server verdict. */
 export function connectNativeReader(
   options: {
@@ -54,22 +43,22 @@ export function connectNativeReader(
     /** Whether this device may use a reader; asked at each hello. Default yes. */
     advertiseReaders?(): boolean;
   },
-  bridge = (globalThis as { PassBookNative?: Bridge }).PassBookNative,
+  bridge = (globalThis as { PassBookNative?: NativeBridge }).PassBookNative,
 ) {
-  if (!bridge) return null;
-  /** Until the app answers `ready`, everything but `hello` speaks v1. */
-  let version: 1 | 2 = 1;
+  const page = connectPageBridge(bridge, { setTimeout: options.shell?.setTimeout });
+  if (!page) return null;
+  const version = () => page.version();
   /** The app named `scanAck` in its `features`; until then it is never sent one. */
   let appAcks = false;
-  let hellos = 0;
-  let readies = 0;
   /** The app named `scanSettle`: it plays no buzz of its own on `result`, so the page may send `haptic`. */
   let appSettles = false;
   let tagFormats = false;
   let tagPending: string | null = null;
-  const send = (message: object) => bridge.postMessage(JSON.stringify({ version, ...message }));
+  /** The last `start` or `stop` this reader asked for; sent while it owns the bridge. */
+  let run: Record<string, unknown> = { op: 'stop' };
+  const send = page.send;
   const haptic = (pattern: number[]) => send({ op: 'haptic', pattern });
-  const shell = createNativeShell(send, pageShellHooks(options.shell));
+  const shell = page.shell;
   const readers = options.readers
     ? createNativeReaders({ ...options.readers, send, now: Date.now })
     : null;
@@ -78,7 +67,7 @@ export function connectNativeReader(
     send({ op: 'result', id, outcome });
   };
   /** `revise` and `dropped` go only to an app that listed `scanSettle`; others get today's answers. */
-  const settles = () => version >= 2 && appAcks && appSettles;
+  const settles = () => version() >= 2 && appAcks && appSettles;
   const settle = createNativeSettle(send, settles);
   const answerRead = (nativeId: string, pending: ReadResult | Promise<ReadResult>) => {
     if (pending instanceof Promise) {
@@ -99,30 +88,30 @@ export function connectNativeReader(
   const cancel = () => {
     for (const inputId of settle.takeAll()) options.cancelled(inputId);
   };
-  const onMessage: NonNullable<Bridge['onmessage']> = ({ data }) => {
-    let message: Record<string, unknown>;
-    try {
-      message = JSON.parse(data);
-    } catch {
-      logNativeCode('scan.native_shell_unparsed');
-      return;
-    }
-    if (message?.version !== 1 && message?.version !== 2) return;
-    if (message.event === 'ready' && message.version === 2) version = 2;
-    // A message newer than the handshake is not from the app we agreed a version with.
-    if (message.version > version) return;
-    if (message.event === 'ready' || message.event === 'capabilities') {
-      // A `ready` answering a retried hello is the same session: it must not end work begun since the first.
-      const newSession = message.event === 'ready' && (readies++ === 0 || readies > hellos);
-      if (newSession) {
-        shell.clear();
-        readers?.reset();
-      }
-      if (message.event === 'ready' || Array.isArray(message.features)) {
-        shell.setFeatures(version >= 2 ? message.features : []);
-        readers?.setFeatures(version >= 2 ? message.features : []);
-        flushDeviceModeHint();
-      }
+  /** Ends the open tag session the KD1 way: by its id, never `tagCancel`. */
+  const endTag = () => {
+    if (tagPending) send({ op: 'tagSessionEnd', session: tagPending });
+    tagPending = null;
+  };
+  const toApp = (message: Record<string, unknown>) => {
+    run = message;
+    if (page.owner(reader)) send(message);
+  };
+  const reader: PageBridgeReader = {
+    ...(readers
+      ? {
+          hello() {
+            readers.reset();
+            return (options.advertiseReaders?.() ?? true) ? [NFC_READERS_FEATURE] : [];
+          },
+        }
+      : {}),
+    shell: options.shell,
+    state(message, newSession) {
+      const v2 = version() >= 2;
+      if (newSession) readers?.reset();
+      if (message.event === 'ready' || Array.isArray(message.features))
+        readers?.setFeatures(v2 ? message.features : []);
       if (Array.isArray(message.features)) {
         appAcks = message.features.includes('scanAck');
         appSettles = message.features.includes('scanSettle');
@@ -137,113 +126,84 @@ export function connectNativeReader(
       const announce = customer.capabilities(capabilities.data);
       options.capabilities?.(capabilities.data);
       announce();
-      return;
-    }
-    if (message.event === 'timeout' || message.event === 'cancelled') {
-      // A tag read that is not the open one (an older reader's, or one already ended) changes nothing.
-      if (
-        typeof message.id === 'string' &&
-        message.id.startsWith('tag-') &&
-        message.id !== tagPending
-      )
-        return;
-      // A `cancelled` naming the one-shot tag read ends that read only; a barcode check in flight stays.
-      if (!(message.event === 'cancelled' && tagPending && message.id === tagPending)) cancel();
-      if (tagPending) {
+    },
+    event(message, owner) {
+      if (message.event === 'timeout' || message.event === 'cancelled') {
+        // A tag read that is not this reader's open one (a detached reader's, or one already ended) is not ours.
+        const tagId = typeof message.id === 'string' && message.id.startsWith('tag-');
+        if (tagId ? message.id !== tagPending : !owner) return false;
+        // A `cancelled` naming the one-shot tag read ends that read only; a barcode check in flight stays.
+        if (!(message.event === 'cancelled' && tagPending && message.id === tagPending)) cancel();
+        if (tagPending) {
+          tagPending = null;
+          options.tagEnded?.(message.event);
+        }
+        return true;
+      }
+      if (readers?.handle(message)) return true;
+      if (!owner || message.event !== 'scan') return false;
+      const parsed = Scan.safeParse(message);
+      if (!parsed.success) return true;
+      const scan = parsed.data;
+      // Receipt, before any verdict, only to an app that advertised it: it frees its gate on this.
+      if (appAcks) send({ op: 'scanAck', id: scan.id });
+      if (scan.source === 'nfc-tag') {
+        // Tags need bridge v2. A v1 app never sends one, and a stray one is refused, not read.
+        if (version() < 2) {
+          sendResult(scan.id, 'error');
+          return true;
+        }
         tagPending = null;
-        options.tagEnded?.(message.event);
+        const tag: TagRead = {
+          ...(scan.tag.uid ? { uid: scan.tag.uid.toLowerCase() } : {}),
+          ...(scan.tag.uidRandom !== undefined ? { uidRandom: scan.tag.uidRandom } : {}),
+          tech: scan.tag.tech,
+          ...(scan.tag.ndef ? { ndef: scan.tag.ndef } : {}),
+          source: 'native',
+        };
+        answerRead(scan.id, options.read({ method: 'nfc', tag }));
+        return true;
       }
-      return;
-    }
-    if (readers?.handle(message) || shell.handle(message)) return;
-    // A read already in flight keeps its own verdict; the toggle stays tappable.
-    if (message.event === 'busy') return;
-    if (message.event !== 'scan') {
-      logNativeCode('scan.native_shell_unknown_event');
-      return;
-    }
-    const parsed = Scan.safeParse(message);
-    if (!parsed.success) return;
-    const scan = parsed.data;
-    // Receipt, before any verdict, only to an app that advertised it: it frees its gate on this.
-    if (appAcks) send({ op: 'scanAck', id: scan.id });
-    if (scan.source === 'nfc-tag') {
-      // Tags need bridge v2. A v1 app never sends one, and a stray one is refused, not read.
-      if (version < 2) {
+      if (scan.source === 'apple-vas') {
         sendResult(scan.id, 'error');
-        return;
+        options.unsupported();
+        return true;
       }
-      tagPending = null;
-      const tag: TagRead = {
-        ...(scan.tag.uid ? { uid: scan.tag.uid.toLowerCase() } : {}),
-        ...(scan.tag.uidRandom !== undefined ? { uidRandom: scan.tag.uidRandom } : {}),
-        tech: scan.tag.tech,
-        ...(scan.tag.ndef ? { ndef: scan.tag.ndef } : {}),
-        source: 'native',
-      };
-      answerRead(scan.id, options.read({ method: 'nfc', tag }));
-      return;
-    }
-    if (scan.source === 'apple-vas') {
-      sendResult(scan.id, 'error');
-      options.unsupported();
-      return;
-    }
-    answerRead(scan.id, options.read({ method: scan.method ?? 'wedge', code: scan.value }));
+      answerRead(scan.id, options.read({ method: scan.method ?? 'wedge', code: scan.value }));
+      return true;
+    },
+    yieldTag() {
+      endTag();
+      options.tagEnded?.('cancelled');
+    },
+    resume: () => send(run),
+    end(owner) {
+      endTag();
+      cancel();
+      readers?.stop();
+      readers?.reset();
+      if (owner) send({ op: 'stop', ...formats() });
+      customer.reset();
+    },
   };
-  bridge.onmessage = onMessage;
-  /** Everything a disconnect does, also when another reader replaces this one on the same bridge. */
-  const teardown = () => {
-    if (tagPending) send({ op: 'tagSessionEnd', session: tagPending });
-    tagPending = null;
-    shell.clear();
-    cancel();
-    readers?.stop();
-    readers?.reset();
-    send({ op: 'stop', ...formats() });
-    readies = Number.POSITIVE_INFINITY; // ends the hello retry
-    customer.reset();
-  };
-  const unregisterPage = registerPageShell(shell, bridge, onMessage, teardown);
-  const hello = () => {
-    hellos++;
-    readers?.reset();
-    bridge.postMessage(
-      JSON.stringify({
-        version: 2,
-        op: 'hello',
-        versions: [...BRIDGE_VERSIONS],
-        features: [
-          ...BRIDGE_FEATURES,
-          ...(readers && (options.advertiseReaders?.() ?? true) ? [NFC_READERS_FEATURE] : []),
-        ],
-      }),
-    );
-  };
-  hello();
-  retryHello(
-    hello,
-    () => readies > 0,
-    options.shell?.setTimeout ?? ((fn, ms) => setTimeout(fn, ms)),
-  );
-  send({ op: 'stop' });
-  const formats = () => (version >= 2 && tagFormats ? { formats: ['wallet-vas', 'tag'] } : {});
+  const formats = () => (version() >= 2 && tagFormats ? { formats: ['wallet-vas', 'tag'] } : {});
+  const detach = page.attach(reader);
   return {
     /** Sign-in, settings, windows, lock task and crash-report acks; no-ops the app did not advertise. */
     shell,
     /** External readers, when the page wired them. */
     readers,
     /** Sends a new hello, so a changed `advertiseReaders` answer reaches the app. */
-    rehello: hello,
+    rehello: page.rehello,
     /** The app speaks v2: tags can be read. */
-    tags: () => version >= 2,
+    tags: () => version() >= 2,
     /** Continuous tag reading with `start`/`stop` (Android). Takes effect on the next `start`. */
     setTagReading(on: boolean) {
       tagFormats = on;
     },
-    /** One tag read, for readers that open a sheet per read (iOS). Null when the app is v1. */
+    /** One tag read, for readers that open a sheet per read (iOS). Null when the app is v1 or a newer reader owns tags. */
     tagRead(prompt: string, timeoutMs = TAG_READ_MAX_MS): string | null {
-      if (version < 2) return null;
+      if (version() < 2 || !page.owner(reader)) return null;
       if (tagPending) send({ op: 'tagCancel', id: tagPending });
       tagPending = `tag-${++tagSeq}`;
       send({
@@ -263,7 +223,7 @@ export function connectNativeReader(
     haptic,
     /** An NFC the person turned off sends `stop` with the same formats, so a page `start` never restarts it. */
     start: () =>
-      send({ op: tagFormats && version >= 2 && nfcOff() ? 'stop' : 'start', ...formats() }),
+      toApp({ op: tagFormats && version() >= 2 && nfcOff() ? 'stop' : 'start', ...formats() }),
     /** The verdict for a tracked read: `result` once, then `revise` when it changes. */
     result: settle.answer,
     /** End a tracked read that got no verdict. */
@@ -277,12 +237,10 @@ export function connectNativeReader(
       cancel();
       readers?.stop();
       tagPending = null;
-      send({ op: 'stop', ...formats() });
+      toApp({ op: 'stop', ...formats() });
       customer.reset();
     },
-    dispose: () => {
-      if (bridge.onmessage !== onMessage) return;
-      unregisterPage();
-    },
+    /** Detaches this reader; the page bridge, its shell and other readers stay. */
+    dispose: detach,
   };
 }
