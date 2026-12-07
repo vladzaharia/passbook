@@ -30,7 +30,8 @@
   font-size: var(--lw);
   font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--mq-track);
+  word-spacing: var(--mq-word);
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
