@@ -63,11 +63,11 @@ describe('a claimed copy ends with the print', () => {
     const plain = await authTokenOf(kit.env, p.pass);
     expect((await walletGet(p.pass, plain)).status).toBe(200);
     expect((await ck.get(await grantOf(p.print.code))).status).toBe(200);
-    const old = { serial: p.pass.serial, code: p.pass.scanCode ?? '' };
+    const old = { serial: p.pass.serial, code: p.pass.scanCode };
     expect((await end(p)).status).toBeLessThan(300);
     const after = await getPass(kit.env.DB, p.pass.id);
     expect(after?.serial).not.toBe(old.serial);
-    expect(after?.scanCode).not.toBe(old.code);
+    expect(after?.scanCodeDigest).not.toBe(p.pass.scanCodeDigest);
     // The old credential: Wallet's call is refused and the old code does not admit.
     expect((await walletGet(p.pass, plain)).status).not.toBe(200);
     expect(await scanKind(p.pass, old.code)).not.toBe('ok');
@@ -95,7 +95,7 @@ describe('a claimed copy ends with the print', () => {
     );
     const after = await getPass(kit.env.DB, p.pass.id);
     expect(after?.serial).toBe(p.pass.serial);
-    expect(after?.scanCode).toBe(p.pass.scanCode);
+    expect(after?.scanCodeDigest).toBe(p.pass.scanCodeDigest);
     expect((await walletGet(p.pass, plain)).status).toBe(200);
   });
 });

@@ -28,7 +28,7 @@ const DesignFailed = lazy(() =>
 
 const SAMPLE_CODE = DEMO_PRINT_CODE;
 const NO_SECRETS = {
-  scanCode: '',
+  scanCodeDigest: null,
   serial: '',
   authToken: '',
   downloadToken: '',
@@ -95,6 +95,7 @@ export default function LivePaper({ source }: { source: PreviewSource }) {
           code: SAMPLE_CODE,
           mode: 'test',
           mark: 'full',
+          secrets: { scanCode: null, barcodeMessages: [] },
           images: {
             ...(bestImage(source.assets, 'logo') ? { logo: PLACEHOLDER } : {}),
             ...(content.art && bestImage(source.assets, content.art) ? { art: PLACEHOLDER } : {}),

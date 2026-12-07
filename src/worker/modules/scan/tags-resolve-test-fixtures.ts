@@ -3,7 +3,7 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
 import { first, run } from '../../platform/db.ts';
 import { tagRef } from '../nfc/tag-ref.ts';
-import type { Pass } from '../passes/repo-map.ts';
+import type { IssuedPass } from '../passes/repo-map.ts';
 import { act, kit, out } from './act-test-fixtures.ts';
 import { key, setPass } from './test-kit.ts';
 
@@ -29,7 +29,7 @@ export async function tagsOn(orgId: string = kit.org.id, enabled = true) {
 /** A tag bound to a pass, or to the user who owns it. */
 export async function bindTag(
   uid: string,
-  pass: Pass,
+  pass: IssuedPass,
   options: { userId?: string; mode?: Mode } = {},
 ): Promise<{ tagId: string; bindingId: string }> {
   const mode = options.mode ?? pass.mode;
@@ -78,7 +78,7 @@ export async function ownedPass(
   userId: string,
   input: Record<string, unknown> = {},
   options: { mode?: Mode; orgId?: string } = {},
-): Promise<Pass> {
+): Promise<IssuedPass> {
   const email = `${userId}@example.com`;
   const pass = await kit.scanPass(templateId, input, { ...options, holderEmail: email });
   await setPass(kit, pass.id, 'owner_user_id = ?', [userId]);

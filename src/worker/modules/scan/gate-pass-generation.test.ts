@@ -1,6 +1,6 @@
 import { beforeAll, expect, it } from 'vitest';
 import { all, first, run } from '../../platform/db.ts';
-import type { Pass } from '../passes/repo-map.ts';
+import type { IssuedPass } from '../passes/repo-map.ts';
 import { RACE_GATE_WRITE } from './race-tags.ts';
 import {
   codeOf,
@@ -22,7 +22,7 @@ beforeAll(async () => {
 type Column = 'credential_generation' | 'lifecycle_generation';
 
 /** Send one check-in, running `change` right before its gate batch. */
-async function checkInRacing(pass: Pass, requestKey: string, change: Column | null) {
+async function checkInRacing(pass: IssuedPass, requestKey: string, change: Column | null) {
   const scanner = await kit.scanner({ templateIds: [templateId] });
   const real = kit.env.DB;
   const gates = new WeakSet<D1PreparedStatement>();
