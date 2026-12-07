@@ -136,7 +136,7 @@ const SCAN_CODE_COMPARERS = new Set([
 
 /** A SELECT list that names the `scan_code` column. */
 const SCAN_CODE_SELECT =
-  /\bSELECT\b(?:(?!\bFROM\b)[^;`])*?\bscan_code\b(?:(?!\bFROM\b)[^;`])*?\bFROM\b/is;
+  /\bSELECT\b(?:(?!\bFROM\b)[^;])*?\bscan_code\b(?:(?!\bFROM\b)[^;])*?\bFROM\b|\bscan_code\s+AS\b/is;
 /** Files whose SELECT reads the column, each reviewed: the value is a digest and goes no further than the stated use. */
 const SCAN_CODE_READERS = new Set([
   // Row mapping: the value becomes `Pass.scanCodeDigest`.
@@ -154,6 +154,7 @@ const SCAN_CODE_READERS = new Set([
   'src/worker/modules/scan/repo-practice-codes.ts',
   // The history's private-values list scrubs the digest from what a history shows.
   'src/worker/modules/scan/repo-pending-display-history.ts',
+  'src/worker/modules/scan/repo-history-row-flags.ts',
 ]);
 
 /** A non-test module file that selects the `scan_code` column and is not on the reviewed list. */
