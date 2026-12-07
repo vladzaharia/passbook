@@ -55,7 +55,10 @@ export interface ContextOptions {
 const SUCCESS_SAMPLE = 0.05;
 
 /** Keeps a background read alive past the response; without an execution context (unit tests) it simply runs. */
-function holdOpen(c: { executionCtx: ExecutionContext }, read: Promise<unknown>): void {
+function holdOpen(
+  c: { executionCtx: { waitUntil(read: Promise<unknown>): void } },
+  read: Promise<unknown>,
+): void {
   try {
     c.executionCtx.waitUntil(read);
   } catch (error) {
