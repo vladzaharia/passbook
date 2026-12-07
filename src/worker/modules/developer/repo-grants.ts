@@ -1,5 +1,6 @@
 import { developerSandboxGrant } from '../../jobs/developer-sandbox.ts';
 import { rawCheck } from '../../platform/authority-checks.ts';
+import { exists } from '../../platform/authority-cond.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
 import { addOrgEntitlements } from '../../platform/entitlements.ts';
 import { STRONG_AMR_SQL } from '../../platform/repo-session-strength-sql.ts';
@@ -31,6 +32,7 @@ export interface NewSandbox {
 export async function insertSandbox(ctx: ServiceContext, s: NewSandbox): Promise<void> {
   const live = rawCheck(
     'actor',
+    // STRONG only: an org sign-on session never holds a sandbox, so it proves none.
     `EXISTS (SELECT 1 FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.id_hash = ? AND s.user_id = ? AND u.status = 'active' AND s.revoked_at IS NULL
         AND s.expires_at > ? AND s.idle_expires_at > ? AND s.amr IN ${STRONG_AMR_SQL})`,
@@ -100,6 +102,7 @@ export async function closeSandbox(
     ? [
         rawCheck(
           'actor',
+          // STRONG only: an org sign-on session never holds a sandbox, so it proves none.
           `EXISTS (SELECT 1 FROM sessions s JOIN users u ON u.id = s.user_id
             WHERE s.id_hash = ? AND s.user_id = ? AND u.status = 'active' AND s.revoked_at IS NULL
               AND s.expires_at > ? AND s.idle_expires_at > ? AND s.amr IN ${STRONG_AMR_SQL})`,
@@ -124,6 +127,11 @@ export async function closeSandbox(
   });
   // The idle sweep revokes too: a reopen must not bring back a key nobody has watched for a month.
   g.update('api_keys', { set: { revoked_at: now }, where: { org_id: orgId, revoked_at: null } });
+  g.update('sessions', {
+    set: { revoked_at: now },
+    where: { scope_org_id: orgId, revoked_at: null },
+    when: [exists('orgs', { id: orgId, status: 'deleted' })],
+  });
   g.update('developer_sandboxes', {
     set: { closed_at: now, close_reason: by ? 'user' : reason },
     where: by
@@ -155,6 +163,7 @@ export async function bumpTryGeneration(
   const now = ctx.clock.now();
   const live = rawCheck(
     'actor',
+    // STRONG only: an org sign-on session never holds a sandbox, so it proves none.
     `EXISTS (SELECT 1 FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.id_hash = ? AND s.user_id = ? AND u.status = 'active' AND s.revoked_at IS NULL
         AND s.expires_at > ? AND s.idle_expires_at > ? AND s.amr IN ${STRONG_AMR_SQL})`,
@@ -201,6 +210,7 @@ export async function stampFunnel(
   const now = ctx.clock.now();
   const live = rawCheck(
     'actor',
+    // STRONG only: an org sign-on session never holds a sandbox, so it proves none.
     `EXISTS (SELECT 1 FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.id_hash = ? AND s.user_id = ? AND u.status = 'active' AND s.revoked_at IS NULL
         AND s.expires_at > ? AND s.idle_expires_at > ? AND s.amr IN ${STRONG_AMR_SQL})`,

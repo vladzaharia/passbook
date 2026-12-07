@@ -4,6 +4,7 @@ import type { SessionAuth } from '../../platform/auth.ts';
 import { AppError, ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { revokeApiKey } from '../api-keys/service.ts';
+import { revokeOrgSsoSessions } from '../auth/sessions.ts';
 import { endSponsor, liveSponsorOf } from '../dev-access/repo-sponsors.ts';
 import { closeSandbox } from '../developer/repo-grants.ts';
 import { managerOf } from '../orgs/actor.ts';
@@ -116,6 +117,11 @@ async function endAccess(
       detail: { reason: 'offboard' },
     });
   }
+  const ended = new Set([
+    ...plan.memberships.map((m) => m.org.id),
+    ...plan.sponsorships.map((s) => s.org.id),
+  ]);
+  for (const orgId of ended) await revokeOrgSsoSessions(ctx, plan.userId, orgId);
   await revokeAllGrants(db, plan.userId, auth.userId, now);
   for (const [orgId, staffIds] of links)
     await clearLinksOfUser(ctx, managerOfOrg(orgId), orgId, staffIds, plan.userId, auth.userId);

@@ -12,7 +12,7 @@ Replaces column-equality fences with trigger-maintained epochs plus one authorit
 2. **Immutable inputs are checked once, in JS.** These rows cannot change under a request:
    - membership roles (`0029`)
    - API key org, mode and scopes (`0039`)
-   - session identity, CSRF secret, lifetime, roles and amr (`0047`, amended)
+   - session identity, CSRF secret, lifetime, roles, amr and scope org (`0047`, amended; `0582`)
    - `credential_ref_keyset` (`0042:491-494`)
    - `template_releases` and `template_versions`
 
@@ -268,7 +268,7 @@ Tables under Rule 2 get BEFORE INSERT guards. Each aborts when a row with the sa
 
 | Family | Durable | Epoch | JS-once | Dropped, and why |
 | --- | --- | --- | --- | --- |
-| F1 Tenant session and API-key authority | org active; membership id not revoked; user active; session live (synchronous requests only); key not revoked or expired; target `org_id`/`mode` = grant | `access_revision` | capability from membership roles or key scopes; session roles and amr | `o.updated_at`: settings and branding bump it (`settings/repo.ts`), it is not authority. `json(s.roles)`, `json(m.roles)` and the `json_each` role validation: immutable. |
+| F1 Tenant session and API-key authority | org active; membership id not revoked; user active; session live (synchronous requests only); key not revoked or expired; target `org_id`/`mode` = grant | `access_revision` | capability from membership roles or key scopes; session roles, amr and scope org (an org sign-on session proves its scope org only, `0582`) | `o.updated_at`: settings and branding bump it (`settings/repo.ts`), it is not authority. `json(s.roles)`, `json(m.roles)` and the `json_each` role validation: immutable. |
 | F2 Platform admin | session live; user active | | admin role (session roles immutable) | `? = 1` bypass, replaced by the session check (W1-15) |
 | F3 Pass snapshot equality | id, org, mode; `lifecycle_generation`; `credential_generation`; `link_generation` where a link is disclosed; no pending transfer; `test_data_quarantined=0` for delivery | `row_version`, for derived writes only: publish, edit, image, member photo, removal claim, transfer, connection apply and refresh, bulk | | **Pass content and credential columns:** version, revision, personalization, image_generation, template_version and release_id. Content changes are not authority, and derived writers catch them through `row_version`. Holder email, owner, serial, auth token, scan code, barcode hash, download token and object key rotate only together with a credential or link generation (`0042:257` reservation trigger), except `barcode_hash` and `lookup_hash`, which a publish can rewrite (the scan grant compares the scanned hash directly; see the revision 2 changes below). `connection_id` is covered by `row_version`. **Snapshot re-reads:** the post-commit re-read compare (`create-row.ts`) and `me` `sameSnapshot` are reads, not authority (W1-16). |
 | F4 Evaluated policy | `t.status`, `t.org_id` direct; event match evaluated on the current pass row | release head (create and publish only) | keyset commitment | **Revision stamps:** `o.updated_at` (F1) and `t.updated_at` (a stamp). **Display-only state:** the wallet snapshot (pass JSON hash, identity revision, wallet version, personalization hash). **At scan commit:** the release head, because a newer release does not invalidate a ticket. **Tombstones at commit:** a matching `credential_generation` implies none, because the tombstone insert guard requires the generation to advance (`0042:398-410`). Tombstones stay at resolve time. |
@@ -452,7 +452,7 @@ The cutover ran 2026-11-18 (`docs/operations.md`, "Cutover from schema 0024"). T
 | `0075` | `api_key_terminals` (fixed key-to-terminal binding), `scans.api_key_id` |
 | `0044` | `connections_generation_bump`; item claims carry `legacy_pass_row_version` and `claim_row_version` |
 | `0045` | issuance delivery guard on generations plus `transfer_id` |
-| `0047` | `sessions` identity, CSRF secret, lifetime, `roles` and `amr` immutable; `scanners_credential_revision` dropped by `0063` |
+| `0047` | `sessions` identity, CSRF secret, lifetime, `roles`, `amr` and (`0582`) `scope_org_id` immutable; `scanners_credential_revision` dropped by `0063` |
 | `0041`, `0051` | unreferenced proof tables and triggers dropped |
 | `0052` | epochs and their triggers, `authority_grants`, the sentinel table, the head view, fixed-column and no-replace guards, `retired_api_key_ids`, `template_version_hashes` (write-once content hash per version and per asset), the three cancel-broadcast triggers |
 | `0053` | `branding_gc_queue` |
@@ -593,6 +593,8 @@ Read by `tools/authority-scope.ts`: a file with a fence pattern must be listed h
 **MT11:** `org-lifecycle/repo.ts` (the export request and the closed-org fence repeat the admin session test in SQL: no member grant exists on a closed org)
 
 **K5:** `scan-agreements/repo.ts` (unguarded tables: the draft and agreement updates stamp `updated_at`)
+
+**R4a:** `org-scim/repo.ts` (unguarded tables: the team sync link updates stamp `updated_at`; memberships and invitations are written through `org-scim/repo-grants.ts`)
 
 **SK4:** `scan/repo-training.ts` (unguarded table: practice progress upserts stamp `updated_at`; the version column is its CAS)
 

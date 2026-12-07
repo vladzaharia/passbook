@@ -64,6 +64,8 @@ export const orgsRows = (w: AuditWorld, org: string, r: OrgRows): AuditCase[] =>
     { method: 'DELETE', path: `${o}/memberships/${membershipId}` },
     { method: 'GET', path: `${o}/plan` },
     { method: 'GET', path: `${o}/roles` },
+    { method: 'POST', path: `${o}/scim-token` },
+    { method: 'DELETE', path: `${o}/scim-token` },
     { method: 'GET', path: `${o}/usage` },
     { method: 'GET', path: `${o}/usage/daily?meter=passes_issued` },
     { method: 'POST', path: `${o}/brand-assets`, body: { slot: 'logo', png } },
