@@ -1,12 +1,12 @@
 import type { ScanInput } from '../../../shared/contracts/scan-act.ts';
-import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scanCodeDigest } from '../passes/scan-code-at-rest.ts';
-import { scanCodeOf } from '../passes/stored-pass-json.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
 import { cleanCode, codeKeyOf } from './codes.ts';
+import { practiceCodeOf } from './practice-kit.ts';
+import { currentPasses } from './repo-practice.ts';
 import { claimSpareStmt } from './repo-practice-claims.ts';
-import { ownPassCode, printPassByCode } from './repo-practice-print.ts';
+import { printPassByCode } from './repo-practice-print.ts';
 
 /**
  * A printed guide shows one print pass per per-person persona, so every trainee scans the same paper
@@ -39,28 +39,20 @@ export async function practicePrintAliasOf(
     staffId: actor.staff.id,
     personaId: print.persona_id,
   };
-  let own = await ownPassCode(db, place);
+  const ownOf = async () =>
+    (
+      await currentPasses(db, actor.orgId, place.liveSessionId, place.templateId, actor.staff.id)
+    ).find((r) => r.staff_id === actor.staff.id && r.persona_id === place.personaId);
+  let own = await ownOf();
   if (!own) {
     // Also from the read-only /resolve: the read must name the pass the act will take, so it claims too (own staff, one per persona).
     await claimSpareStmt(db, place).run();
-    own = await ownPassCode(db, place);
+    own = await ownOf();
   }
   if (!own) {
     ctx.log.info('scan.practice_print_unclaimed', { orgId: actor.orgId, code: 'PRACTICE_REFILL' });
     return null;
   }
-  const code = await scanCodeOf(ctx, {
-    id: own.pass_id,
-    orgId: actor.orgId,
-    scanCodeDigest: own.scan_code,
-  }).catch((error: unknown) => {
-    if (!(error instanceof AppError) || error.code !== 'SCAN_CODE_SEAL_MISSING') throw error;
-    ctx.log.error('scan.practice_code_unreadable', {
-      orgId: actor.orgId,
-      passId: own.pass_id,
-      code: error.code,
-    });
-    return null;
-  });
+  const code = await practiceCodeOf(ctx, actor.orgId, own);
   return code ? { ...input, code } : null;
 }

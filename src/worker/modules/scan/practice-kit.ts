@@ -57,25 +57,25 @@ export interface KitExtras {
  * The rows with each pass's real scan code. A pass whose sealed code cannot be read has no code, like a
  * pass without one: it is logged and the rest of the kit still shows.
  */
+/** A practice pass row's plain scan code, opened through the seal; null (logged) when the seal is gone. */
+export async function practiceCodeOf(ctx: ServiceContext, orgId: string, r: PracticePassRow) {
+  return scanCodeOf(ctx, {
+    id: r.pass_id,
+    orgId,
+    scanCodeDigest: r.scan_code,
+  }).catch((error: unknown) => {
+    if (!(error instanceof AppError) || error.code !== 'SCAN_CODE_SEAL_MISSING') throw error;
+    ctx.log.error('scan.practice_code_unreadable', {
+      orgId,
+      passId: r.pass_id,
+      code: error.code,
+    });
+    return null;
+  });
+}
+
 async function withCodes(ctx: ServiceContext, orgId: string, rows: PracticePassRow[]) {
-  return Promise.all(
-    rows.map(async (r) => {
-      const code = await scanCodeOf(ctx, {
-        id: r.pass_id,
-        orgId,
-        scanCodeDigest: r.scan_code,
-      }).catch((error: unknown) => {
-        if (!(error instanceof AppError) || error.code !== 'SCAN_CODE_SEAL_MISSING') throw error;
-        ctx.log.error('scan.practice_code_unreadable', {
-          orgId,
-          passId: r.pass_id,
-          code: error.code,
-        });
-        return null;
-      });
-      return { ...r, code };
-    }),
-  );
+  return Promise.all(rows.map(async (r) => ({ ...r, code: await practiceCodeOf(ctx, orgId, r) })));
 }
 
 /** What a kit shows: its template's shared passes, and the person's own when a staff id is given. */

@@ -124,6 +124,8 @@ const SCAN_CODE_COMPARERS = new Set([
   'src/worker/modules/scan/repo-lookup-code.ts',
   // Matches the stored digest of a code key, computed by the service.
   'src/worker/modules/scan/repo-practice-livecode.ts',
+  // Matches the stored digest of a printed code key, computed by the alias.
+  'src/worker/modules/scan/repo-practice-print.ts',
   // These match or set the column through a builder object, each with the stored spelling.
   'src/worker/modules/passes/repo-scan-code-seal.ts',
   'src/worker/modules/passes/repo-credential-transfer-finish.ts',
@@ -153,6 +155,8 @@ const SCAN_CODE_READERS = new Set([
   'src/worker/modules/scan/repo-roster.ts',
   // A kit row's digest: salted for the kit, or revealed through the seam by `practice-codes.ts` and `practice-kit.ts`.
   'src/worker/modules/scan/repo-practice.ts',
+  // The print passes' digests: salted for the kit by `practice-kit.ts`, which opens them through the seal.
+  'src/worker/modules/scan/repo-practice-print.ts',
   'src/worker/modules/scan/repo-practice-codes.ts',
   // The history's private-values list scrubs the digest from what a history shows.
   'src/worker/modules/scan/repo-pending-display-history.ts',
