@@ -29,7 +29,7 @@ function ProviderAccount({
 }: {
   orgId: string;
   provider: 'google' | 'samsung';
-  /** The saved page already allows the channel. */
+  /** The draft row and the saved view both allow the channel. */
   allowed: boolean;
   /** The saved page's revision. */
   revision: string;

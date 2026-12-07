@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { OrgEntitlementsDto } from '@/shared/contracts/entitlement-admin.ts';
@@ -77,6 +77,8 @@ function open(
     from?: EntitlementPreset;
     /** The catalog version list: refused until `fix()`, or never answered. */
     catalog?: { fail: boolean } | 'loading';
+    /** The org's features: never answered, or refused. */
+    features?: 'loading' | 'fail';
   } = {},
 ): Calls {
   const calls: Calls = { posts: [], puts: [], planReads: 0 };
@@ -111,7 +113,11 @@ function open(
       ...catalogHandlers(),
       ...catalogOverride(opts.catalog),
       [`${PLATFORM}/entitlements`]: (_url, init) => {
-        if (init?.method !== 'PUT') return json(current);
+        if (init?.method !== 'PUT') {
+          if (opts.features === 'loading') return new Promise<Response>(() => {});
+          if (opts.features === 'fail') return problem(500, 'INTERNAL', 'Failed.');
+          return json(current);
+        }
         const body = JSON.parse(String(init.body)) as { preset: EntitlementPreset };
         calls.puts.push(body);
         const failed = opts.put?.(body);
@@ -339,6 +345,15 @@ describe('Change plan', () => {
     await user.click(again.getByRole('button', { name: 'Apply' }));
     await waitFor(() => expect(calls.puts).toHaveLength(2));
     expect(calls.posts).toHaveLength(2);
+  });
+
+  it('keeps Change plan disabled while the features load or when they failed', async () => {
+    open({ features: 'loading' });
+    expect(await screen.findByRole('button', { name: 'Change plan' })).toBeDisabled();
+    cleanup();
+    open({ features: 'fail' });
+    expect(await screen.findByRole('button', { name: /Retry|Try again/ })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Change plan' })).toBeDisabled();
   });
 
   it('keeps Change plan disabled while the catalog loads', async () => {

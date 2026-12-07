@@ -5,6 +5,7 @@ import type { PassSetup } from '@/shared/contracts/pass-setup.ts';
 import type { WalletEnrolment } from '@/shared/contracts/wallet-providers.ts';
 import { channelOf, enrolmentOf, readyFacts, viewOf } from '@/shared/pass-setup-test-fixtures.ts';
 import { resetModeForTests, setMode } from '@/web/lib/mode.ts';
+import { dismissStepUp, pendingStepUp } from '@/web/lib/step-up.ts';
 import { json, membershipFixture, problem, renderApp } from '@/web/lib/test-utils.tsx';
 import { credential, enrolment } from '../wallet-accounts/wallet-accounts-test-fixtures.ts';
 
@@ -12,7 +13,10 @@ beforeEach(() => {
   resetModeForTests();
   setMode('test');
 });
-afterEach(resetModeForTests);
+afterEach(() => {
+  resetModeForTests();
+  dismissStepUp();
+});
 
 const READY: Partial<WalletEnrolment> = {
   source: 'platform',
@@ -86,6 +90,17 @@ describe('Turn on a ready wallet account', () => {
     const user = await render({}, { patch: () => problem(409, 'PASS_SETUP_CHANGED', 'Changed.') });
     await user.click(await screen.findByRole('button', { name: 'Turn on' }));
     expect(await screen.findByText('The page changed. Try again.')).toBeVisible();
+  });
+
+  it('asks for a fresh sign-in when the API answers step-up, without an error toast', async () => {
+    const user = await render(
+      {},
+      { patch: () => problem(403, 'STEP_UP_REQUIRED', 'Sign in again to continue.') },
+    );
+    await user.click(await screen.findByRole('button', { name: 'Turn on' }));
+    await waitFor(() => expect(pendingStepUp()).not.toBeNull());
+    expect(screen.queryByText('The page changed. Try again.')).toBeNull();
+    expect(screen.queryByText(/is not ready/)).toBeNull();
   });
 
   it('says so when the server leaves the account off', async () => {
