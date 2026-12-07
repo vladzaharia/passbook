@@ -11,7 +11,8 @@ type View = z.infer<typeof KioskViewSchema>;
  * not a plain success is the same "see the desk" screen, so a refusal teaches a guest nothing.
  */
 export function kioskViewOf(outcome: ScanOutcome, pass: KioskPassRow | null, out: boolean): View {
-  if (outcome.kind !== 'ok' || !pass) return { screen: 'see_desk' };
+  if (outcome.kind !== 'ok' || !pass)
+    return { screen: 'see_desk', overridable: outcome.refusalOverridable === true };
   return {
     screen: out ? 'goodbye' : 'welcome',
     greet: greetName(pass),

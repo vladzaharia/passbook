@@ -109,6 +109,12 @@ export const PLATFORM_NAV: readonly (readonly NavSection[])[] = [
     page('Organizations', '/orgs', 'org', ['tenants']),
     page('Users', '/users', 'user'),
     {
+      label: 'Access requests',
+      section: '/access-requests',
+      icon: Inbox,
+      keywords: ['requests', 'signups', 'leads', 'access'],
+    },
+    {
       ...page('Groups', '/groups', 'group', ['polaris id', 'claims', 'rules', 'access']),
       requires: 'polaris',
     },
@@ -119,7 +125,12 @@ export const PLATFORM_NAV: readonly (readonly NavSection[])[] = [
       keywords: ['idp', 'sso', 'sign-in', 'groups', 'scim', 'sign-up', 'invitations'],
     },
   ],
-  [page('Status', '/status', 'status', ['health']), audit, retention],
+  [
+    page('Status', '/status', 'status', ['health']),
+    page('Incidents', '/incidents', 'incident', ['outage', 'notice', 'degraded']),
+    audit,
+    retention,
+  ],
   [
     {
       label: 'Plans',

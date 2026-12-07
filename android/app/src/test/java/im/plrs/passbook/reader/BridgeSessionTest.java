@@ -6,7 +6,11 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
+import java.io.File;
+import java.nio.file.Files;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
@@ -161,5 +165,13 @@ public final class BridgeSessionTest {
         assertEquals(32, BridgeSession.features(new JSONArray(many.append(']').toString())).size());
         assertTrue(BridgeSession.features(new JSONArray("[\"" + "x".repeat(33) + "\"]")).isEmpty());
         assertTrue(BridgeSession.features(null).isEmpty());
+    }
+
+    @Test public void featureCapMirrorsTheContract() throws Exception {
+        File file = new File("../../src/shared/contracts/native-shell.ts");
+        String source = new String(Files.readAllBytes(file.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+        Matcher match = Pattern.compile("MAX_BRIDGE_FEATURES = (\\d+)").matcher(source);
+        assertTrue(match.find());
+        assertEquals(Integer.parseInt(match.group(1)), BridgeSession.MAX_FEATURES);
     }
 }

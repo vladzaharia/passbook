@@ -7,7 +7,7 @@
       "operationId": "nfc-tags.postNfcTagsRetire",
       "op": "POST /api/v1/nfc/tags/retire",
       "change": "new operation",
-      "note": ""
+      "note": "Retires tags in bulk by keying device or by ids; an unknown id refuses the whole request with 404 TAG_NOT_FOUND."
     },
     {
       "key": "POST /api/v1/scanners/{id}/pairing 200.keyedTags: field added",

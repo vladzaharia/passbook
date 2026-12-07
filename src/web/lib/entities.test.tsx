@@ -61,6 +61,7 @@ describe('entity registry', () => {
       'visitor',
       'group',
       'agreement',
+      'incident',
     ];
     const arts = ENTITY_KINDS.filter((k) => !PENDING_ART.includes(k)).map((k) => ENTITY[k].art);
     expect(new Set(arts).size).toBe(arts.length);
