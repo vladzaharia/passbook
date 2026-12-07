@@ -8,11 +8,15 @@ import { accessPage, accessSentPage, homePage, marketingPage } from './pages.ts'
 export const marketingPageRoutes = new Hono<AppBindings>();
 
 marketingPageRoutes.get(MARKETING_PATHS.home, homePage);
+marketingPageRoutes.get(MARKETING_PATHS.features, (c) =>
+  marketingPage(c, MARKETING_PATHS.features),
+);
 marketingPageRoutes.get(MARKETING_PATHS.door, (c) => marketingPage(c, MARKETING_PATHS.door));
 marketingPageRoutes.get(MARKETING_PATHS.blueprints, (c) =>
   marketingPage(c, MARKETING_PATHS.blueprints),
 );
 marketingPageRoutes.get(MARKETING_PATHS.build, (c) => marketingPage(c, MARKETING_PATHS.build));
+marketingPageRoutes.get(MARKETING_PATHS.pricing, (c) => marketingPage(c, MARKETING_PATHS.pricing));
 marketingPageRoutes.get(MARKETING_PATHS.access, accessPage);
 marketingPageRoutes.get(MARKETING_PATHS.accessSent, accessSentPage);
 marketingPageRoutes.get(MARKETING_PATHS.terms, (c) => legalPage(c, 'terms'));
@@ -26,9 +30,11 @@ marketingPageRoutes.get(`${MARKETING_PATHS.privacy}/:date`, (c) =>
 
 // A trailing slash is the page without it.
 for (const path of [
+  MARKETING_PATHS.features,
   MARKETING_PATHS.door,
   MARKETING_PATHS.blueprints,
   MARKETING_PATHS.build,
+  MARKETING_PATHS.pricing,
   MARKETING_PATHS.access,
   MARKETING_PATHS.accessSent,
   MARKETING_PATHS.terms,
