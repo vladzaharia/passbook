@@ -154,3 +154,28 @@ export const CUSTOMER_REASON_SUB: Record<ScanReason, string | null> = REASON_SUB
 
 /** The only sub lines a public card may show. */
 export type CustomerSub = Exclude<(typeof REASON_SUB)[ScanReason], null>;
+
+/** The Marquee presets by use, as the sheet's gallery names them. */
+export const CUSTOMER_PRESET_NAMES = {
+  auto: 'Automatic',
+  validator: 'Door',
+  split: 'Promo',
+  greeting: 'Welcome',
+  receipt: 'Payments',
+  frame: 'Signage',
+  line: 'Queue',
+  strip: 'Compact',
+  desk: 'Staff desk',
+} as const;
+
+/** Verdict styles by use; the ids are the contract's, the names are ours. */
+export const CUSTOMER_VERDICT_STYLE_NAMES = {
+  v1: 'Plain',
+  v2: 'Bold',
+  v3: 'Banner',
+  v5: 'Ticket',
+  v6: 'Soft',
+  v7: 'Stamp',
+  v8: 'Split',
+  v9: 'Queue',
+} as const;
