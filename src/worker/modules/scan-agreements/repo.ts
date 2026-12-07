@@ -241,3 +241,21 @@ export function updateDraftStmt(
     [r.title, r.body, r.requiresReaccept, versionId],
   );
 }
+
+/** Whether a live kiosk of this org and mode asks guests to accept this agreement. */
+export async function usedByKiosk(
+  db: Db,
+  orgId: string,
+  mode: Mode,
+  agreementId: string,
+): Promise<boolean> {
+  const row = await first<{ n: number }>(
+    db,
+    `SELECT 1 AS n FROM scanners s WHERE s.org_id = ? AND s.mode = ? AND s.revoked_at IS NULL
+       AND s.device_role = 'kiosk' AND json_valid(s.settings)
+       AND EXISTS (SELECT 1 FROM json_each(s.settings, '$.kiosk.walkIn.agreementIds') j WHERE j.value = ?)
+     LIMIT 1`,
+    [orgId, mode, agreementId],
+  );
+  return row !== null;
+}

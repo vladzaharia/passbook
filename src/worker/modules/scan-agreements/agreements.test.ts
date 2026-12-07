@@ -6,6 +6,7 @@ import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { createAuthStores } from '../../stores.ts';
 import { scanningSessionsFixture } from '../scan/scanning-sessions-test-fixtures.ts';
+import { pairKiosk } from '../kiosk/lookup-test-fixtures.ts';
 import { grantScanMembership } from '../scan/test-kit.ts';
 
 const fixture = scanningSessionsFixture();
@@ -348,5 +349,73 @@ describe('agreements: tenants and modes', () => {
     expect(
       (await asKey(['scan-setup:read', 'scanning:write'], 'PATCH', { title: 'y' })).status,
     ).toBe(200);
+  });
+});
+
+describe('agreements: edits and limits', () => {
+  it('a PATCH of a draft keeps what it leaves out, requiresReaccept included', async () => {
+    const a = await create();
+    await draft(a.id, { requiresReaccept: true });
+    const res = await fixture.call('PATCH', `/scan-agreements/${a.id}/versions/1`, {
+      body: 'Fixed words.',
+    });
+    expect(await res.json()).toMatchObject({
+      title: 'Terms',
+      body: 'Fixed words.',
+      requiresReaccept: true,
+    });
+  });
+
+  it('takes a body at the contract maximum even when every character escapes to six bytes', async () => {
+    const a = await create();
+    const res = await fixture.call('POST', `/scan-agreements/${a.id}/versions`, {
+      title: 'Terms',
+      body: '\u0001'.repeat(20_000),
+    });
+    expect(res.status).toBe(201);
+  });
+
+  it('the table also keeps the org and mode of a published version', async () => {
+    const a = await create();
+    await draft(a.id);
+    await publish(a.id, 1);
+    for (const sql of [
+      'UPDATE scan_agreement_versions SET org_id = ? WHERE agreement_id = ?',
+      "UPDATE scan_agreement_versions SET mode = 'test' WHERE agreement_id = ? AND ? IS NOT NULL",
+    ]) {
+      const params = sql.includes('org_id') ? [orgB, a.id] : [a.id, a.id];
+      await expect(run(db(), sql, params)).rejects.toThrow(/agreement_version_published/);
+    }
+  });
+
+  it('refuses to archive an agreement a Lobby still asks guests to accept', async () => {
+    const a = await create();
+    await draft(a.id);
+    await publish(a.id, 1);
+    const kit = fixture.kit;
+    const templateId = await kit.scanTemplate('Kiosk agreement pass', {
+      actions: [{ id: 'enter', label: 'Check in', kind: 'check_in' }],
+    });
+    await pairKiosk(kit, templateId, {
+      entries: { pass: true, findMe: true, code: false, walkIn: true, leaving: true },
+      walkIn: {
+        templateId,
+        fields: [
+          { key: 'firstName', required: true },
+          { key: 'visiting', required: false },
+        ],
+        agreementIds: [a.id],
+        emailHost: false,
+        handoff: 'qr',
+      },
+    });
+    await expectProblem(
+      await fixture.call('PATCH', `/scan-agreements/${a.id}`, { archived: true }),
+      409,
+      'AGREEMENT_IN_USE',
+    );
+    const other = await create();
+    const archived = await fixture.call('PATCH', `/scan-agreements/${other.id}`, { archived: true });
+    expect(archived.status).toBe(200);
   });
 });
