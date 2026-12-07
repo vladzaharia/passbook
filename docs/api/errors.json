@@ -9993,6 +9993,15 @@
       ]
     },
     {
+      "code": "TEMPLATE_LIVE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "templates"
+      ]
+    },
+    {
       "code": "TEMPLATE_MODE_MISMATCH",
       "statuses": [
         403
