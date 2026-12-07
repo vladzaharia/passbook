@@ -47,7 +47,11 @@ export async function pinnedBadge(
   return { ...badge, scanCode, pin };
 }
 
-/** A member pass read twice at an in-only kiosk: the second read is refused and the screen says to see the desk. */
+/**
+ * A member pass read twice at a kiosk whose session setting `checkIn.mode` is `single`: the second read is refused as already done and the screen says to see the desk.
+ * The kiosk ignores the same code for 5 s after an accepted read, so the second read sends the pass's scan code
+ * instead of the member id: another code for the same pass, with no wait.
+ */
 export async function refuseAtDesk(
   page: Page,
   api: Api,
@@ -56,9 +60,13 @@ export async function refuseAtDesk(
   holder: string,
 ) {
   const memberId = uid('REF').toUpperCase();
-  await issue(api, orgId, template, { holder, memberId });
+  const pass = await issue(api, orgId, template, { holder, memberId });
+  const scanCode = d1<{ scan_code: string }>(
+    `SELECT scan_code FROM passes WHERE id = '${pass.id}'`,
+  )[0]?.scan_code;
+  if (!scanCode) throw new Error('the member pass has no scan code');
   await hardwareCode(page, memberId);
   await page.getByTestId('kiosk-done').click();
-  await hardwareCode(page, memberId);
+  await hardwareCode(page, scanCode);
   return memberId;
 }

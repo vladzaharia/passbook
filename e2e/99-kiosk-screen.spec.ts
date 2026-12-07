@@ -82,7 +82,7 @@ test('Accepted here lists the forms and the pass type the session takes, and How
   expect(served?.passes.length).toBeGreaterThan(0);
   await expect(accepted).toContainText(served?.passes[0]?.name ?? '');
   const howTo = page.getByTestId('kiosk-howto');
-  await expect(howTo).toContainText(CUSTOMER_COPY.howToScan);
+  await expect(howTo.getByRole('region', { name: CUSTOMER_COPY.howToScan })).toBeVisible();
   await expect(howTo).toContainText(CUSTOMER_COPY.wayCamera);
 });
 
