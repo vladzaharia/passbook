@@ -81,9 +81,8 @@ export function fenceTable(
       const response = await send(row, mine, st.orgA);
       const text = await response.clone().text();
       if (row.same) return expectProblem(response, row.same[0], row.same[1]);
-      expect(response.status, text).not.toBe(404);
-      expect(response.status, text).toBeLessThan(500);
-      if (response.status === 403) expect(text).not.toContain('ORG_SSO_SCOPE');
+      // A 401 or 403 means org A never reached the handler, so org B's 404 would prove nothing.
+      expect([200, 201, 202, 204, 400, 409, 412, 422], text).toContain(response.status);
     });
   });
 }
