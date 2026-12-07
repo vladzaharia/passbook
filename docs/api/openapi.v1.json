@@ -129518,6 +129518,11 @@
           "expiresAt": {
             "type": "integer",
             "minimum": 0
+          },
+          "keyedTags": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Replacing code only: tags the old device keyed."
           }
         },
         "required": [
@@ -157522,6 +157527,64 @@
           "nextCursor"
         ]
       },
+      "NfcTagsRetireManyParams": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "keyedBy": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "keyedBy"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "tagIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "minItems": 1,
+                "maxItems": 500
+              }
+            },
+            "required": [
+              "tagIds"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "NfcTagsRetireManyResponse": {
+        "type": "object",
+        "properties": {
+          "retired": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "remaining": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "notFound": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "retired",
+          "remaining"
+        ]
+      },
       "NfcTagTypesListResponse": {
         "type": "object",
         "properties": {
@@ -170476,6 +170539,7 @@
           "API_KEY_CREDENTIAL_LIVE_ORG",
           "API_KEY_EXPIRY_REQUIRED",
           "API_KEY_EXPIRY_TOO_LONG",
+          "API_KEY_KEYSET_PAGE_KEYING",
           "API_KEY_KEYSET_REQUIRED",
           "API_KEY_PARENT_RETIRING",
           "API_KEY_PLATFORM_LIVE",
@@ -173937,6 +174001,7 @@
           "API_KEY_CREDENTIAL_LIVE_ORG",
           "API_KEY_EXPIRY_REQUIRED",
           "API_KEY_EXPIRY_TOO_LONG",
+          "API_KEY_KEYSET_PAGE_KEYING",
           "API_KEY_KEYSET_REQUIRED",
           "API_KEY_PARENT_RETIRING",
           "API_KEY_PLATFORM_LIVE",
@@ -174735,6 +174800,7 @@
           "API_KEY_CREDENTIAL_LIVE_ORG",
           "API_KEY_EXPIRY_REQUIRED",
           "API_KEY_EXPIRY_TOO_LONG",
+          "API_KEY_KEYSET_PAGE_KEYING",
           "API_KEY_KEYSET_REQUIRED",
           "API_KEY_PARENT_RETIRING",
           "API_KEY_PLATFORM_LIVE",
@@ -247214,6 +247280,7 @@
           "API_KEY_CREDENTIAL_LIVE_ORG",
           "API_KEY_EXPIRY_REQUIRED",
           "API_KEY_EXPIRY_TOO_LONG",
+          "API_KEY_KEYSET_PAGE_KEYING",
           "API_KEY_KEYSET_REQUIRED",
           "API_KEY_MISSING",
           "API_KEY_PARENT_RETIRING",
@@ -286509,7 +286576,8 @@
                   "expiresAt": null,
                   "staff": null,
                   "today": 142,
-                  "createdAt": 1794362400000
+                  "createdAt": 1794362400000,
+                  "keyedTags": 27
                 }
               }
             }
@@ -287158,7 +287226,8 @@
                 "example": {
                   "code": "7K3M9QX2TA",
                   "url": "https://passbook.mobile/scan#pair=7K3M9QX2TA",
-                  "expiresAt": 1795572600000
+                  "expiresAt": 1795572600000,
+                  "keyedTags": 27
                 }
               }
             }
@@ -313893,41 +313962,10 @@
           "content": {
             "application/json": {
               "schema": {
-                "anyOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "keyedBy": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      }
-                    },
-                    "required": [
-                      "keyedBy"
-                    ],
-                    "additionalProperties": false
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "tagIds": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 64
-                        },
-                        "minItems": 1,
-                        "maxItems": 500
-                      }
-                    },
-                    "required": [
-                      "tagIds"
-                    ],
-                    "additionalProperties": false
-                  }
-                ]
+                "$ref": "#/components/schemas/NfcTagsRetireManyParams"
+              },
+              "example": {
+                "keyedBy": "0193a1b2-7c00-7000-8000-ee97486fbd47"
               }
             }
           }
@@ -313938,21 +313976,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "retired": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "remaining": {
-                      "type": "integer",
-                      "minimum": 0
-                    }
-                  },
-                  "required": [
-                    "retired",
-                    "remaining"
-                  ]
+                  "$ref": "#/components/schemas/NfcTagsRetireManyResponse"
+                },
+                "example": {
+                  "retired": 31,
+                  "remaining": 17,
+                  "notFound": 11
                 }
               }
             }
@@ -313969,93 +313998,31 @@
           }
         },
         "operationId": "nfc-tags.postNfcTagsRetire",
+        "x-sdk": {
+          "resource": "nfc.tags",
+          "method": "retireMany"
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
-          "ENROLLMENT_NOT_FOUND",
+          "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
-          "IMPORT_EMPTY",
-          "IMPORT_HEADER",
-          "IMPORT_TOO_MANY",
           "INVALID_API_KEY",
-          "KEYSET_CHANGED",
-          "KEYSET_KEY_INVALID",
-          "KEYSET_KEY_NOT_FOUND",
-          "KEYSET_KEY_REUSED",
-          "KEYSET_KEY_WEAK",
-          "KEYSET_NOT_FOUND",
           "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
+          "ORG_REQUIRED",
           "PASS_NOT_FOUND",
-          "PERSON_REQUIRED",
           "RATE_LIMITED",
-          "SCANNER_NOT_FOUND",
-          "SCANNER_NO_TAGS",
-          "SCANNER_OFFLINE",
-          "SCANNER_REQUESTS_OFF",
-          "TAGS_OFF",
-          "TAG_ALREADY_ASSIGNED",
-          "TAG_ASSIGN_FORBIDDEN",
-          "TAG_ASSURANCE_LOW",
-          "TAG_DEVICE_BUSY",
-          "TAG_DEVICE_CANNOT_KEY",
-          "TAG_DEVICE_UNREACHABLE",
-          "TAG_HOLDER_CHANGED",
-          "TAG_ID_INVALID",
-          "TAG_JOB_ENDED",
-          "TAG_JOB_MISMATCH",
-          "TAG_JOB_NOT_FOUND",
-          "TAG_JOB_REQUIRED",
-          "TAG_JOB_TAG_RETRIES",
-          "TAG_KEYSET_REQUIRED",
-          "TAG_KEY_CAP_REACHED",
-          "TAG_KEY_LIMITED",
-          "TAG_KEY_LIVE_ONLY",
-          "TAG_KEY_UNREADABLE",
-          "TAG_LIMIT",
-          "TAG_LOCK_FORBIDDEN",
-          "TAG_MISMATCH",
-          "TAG_NOT_ACCEPTED",
-          "TAG_NOT_ASSIGNED",
+          "SANDBOX_TEST_ONLY",
           "TAG_NOT_FOUND",
-          "TAG_NO_ACCOUNT",
-          "TAG_PASSWORD_LOCKED",
-          "TAG_PASS_EXPIRED",
-          "TAG_POOL_UNSUPPORTED",
-          "TAG_PROGRAM_FAILED",
-          "TAG_READBACK_MISMATCH",
-          "TAG_READ_ONLY",
-          "TAG_REKEY_LIVE_ONLY",
-          "TAG_REQUEST_BUSY",
-          "TAG_SCANNER_ONLY",
-          "TAG_SECURE_NEEDS_TAP",
-          "TAG_SECURE_REQUIRED",
-          "TAG_SYSTEM_DISABLED",
-          "TAG_TOO_SMALL",
-          "TAG_TYPED_OFF",
-          "TAG_TYPE_ARCHIVED",
-          "TAG_TYPE_CHANGED",
-          "TAG_TYPE_CHOOSE",
-          "TAG_TYPE_LIMIT",
-          "TAG_TYPE_LOANER_SCOPE",
-          "TAG_TYPE_MISMATCH",
-          "TAG_TYPE_NAME_TAKEN",
           "TAG_TYPE_NOT_FOUND",
-          "TAG_TYPE_SCOPE",
-          "TAG_TYPE_SET",
-          "TAG_TYPE_SYSTEM",
-          "TAG_UID_RANDOM",
-          "TAG_UNDO_EXPIRED",
-          "TAG_UNREADABLE",
-          "TAG_UNSUPPORTED",
-          "TAG_USE_MISMATCH",
-          "TAG_WRITE_BUSY",
-          "TAG_WRITE_EXPIRED",
-          "TEMPLATE_IN_TAG_TYPE",
           "UNAUTHENTICATED",
-          "UNKNOWN_TEMPLATE",
-          "VALIDATION"
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
         ]
       }
     },

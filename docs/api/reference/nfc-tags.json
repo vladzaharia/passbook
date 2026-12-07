@@ -1039,5 +1039,15 @@
       },
       "takeOver": false
     }
+  },
+  "nfc-tags.postNfcTagsRetire": {
+    "request": {
+      "keyedBy": "0193a1b2-7c00-7000-8000-ee97486fbd47"
+    },
+    "response": {
+      "retired": 31,
+      "remaining": 17,
+      "notFound": 11
+    }
   }
 }
