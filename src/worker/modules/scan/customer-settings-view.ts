@@ -1,5 +1,4 @@
 import type { z } from 'zod';
-import type { Json } from '../../../shared/contracts/common.ts';
 import { ENTITLEMENT_PRESETS } from '../../../shared/contracts/entitlements/presets.ts';
 import { entitledValue, entitlementDef } from '../../../shared/contracts/entitlements/registry.ts';
 import { MARQUEE_PRESETS } from '../../../shared/contracts/scan-customer-display.ts';
@@ -15,43 +14,31 @@ import {
   type SettingsView,
   SettingsViewSchema,
   type SheetLevel,
-  type Source,
   VERDICT_STYLE_GALLERY,
 } from '../../../shared/contracts/scan-settings-view.ts';
+import { isCustomerRole } from '../../../shared/scan-roles.ts';
 import { effectiveScenes } from '../../../shared/screen-scenes.ts';
 import { type Entitlements, entitlementsOf, isEntitled } from '../../platform/entitlements.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { readOrgConfigRevision } from '../settings/repo.ts';
-import { CUSTOMER_DEFAULTS, CUSTOMER_GROUPS } from './customer-settings-groups.ts';
-import {
-  deviceLayer,
-  type Layer,
-  orgLayer,
-  sessionLayer,
-  setupLayer,
-} from './customer-settings-layers.ts';
+import { CUSTOMER_GROUPS } from './customer-settings-groups.ts';
+import { deviceLayer, orgLayer, sessionLayer, setupLayer } from './customer-settings-layers.ts';
+import { chainFor, type Layers, type Resolved, resolveKey } from './customer-settings-resolve.ts';
 import { kickScreen } from './live.ts';
-import { liveCustomerScreens } from './repo-customer-screens.ts';
+import { customerScreenRow, liveOrgScreens } from './repo-customer-screens.ts';
 import { scanningDeviceRow } from './repo-scanning-devices.ts';
 import { scanningSessionRow } from './repo-scanning-sessions.ts';
 import { deviceConfigRevision } from './scanning-device-revision.ts';
 
 type Gate = z.infer<typeof SettingsGateSchema>;
-type Layers = Partial<Record<'org' | 'setup' | 'session' | 'device', Layer>>;
-
-/** The levels a sheet reads, general to specific: the sheet's own level is the last. */
-const CHAIN: Record<SheetLevel, readonly Level[]> = {
-  org: ['org'],
-  setup: ['org', 'setup'],
-  session: ['org', 'session'],
-  device: ['org', 'setup', 'session', 'device'],
-};
 
 export interface CustomerViewInput {
   level: SheetLevel;
   revision: number;
   layers: Layers;
+  /** A screen with no session: Org then its setup. */
+  standalone?: boolean;
   gate: Gate;
   /** No Buddy anywhere: the group is absent and scenes are off. */
   whiteLabel: boolean;
@@ -59,36 +46,14 @@ export interface CustomerViewInput {
   killed: boolean;
 }
 
-interface Resolved {
-  value: Json;
-  source: Source;
-}
-
-function resolve(
-  key: string,
-  levels: readonly Level[],
-  chain: readonly Level[],
-  layers: Layers,
-): Resolved {
-  for (const level of [...chain].reverse()) {
-    if (!levels.includes(level)) continue;
-    const value = layers[level as keyof Layers]?.[key];
-    if (value !== undefined) return { value: value as Json, source: level };
-  }
-  return { value: CUSTOMER_DEFAULTS[key] ?? null, source: 'default' };
-}
-
 /**
  * The customer screen's groups for one sheet, merged Org, Setup, Session, Device with a source per
  * group. Pure: layers come parsed, so a value that did not read is already its stricter side.
  */
 export function buildCustomerSettingsView(input: CustomerViewInput): SettingsView {
-  const chain = CHAIN[input.level];
+  const chain = chainFor(input.level, input.standalone === true);
   const below = chain.slice(0, -1);
-  const get = (key: string, from: readonly Level[]) => {
-    const spec = CUSTOMER_GROUPS.find((group) => group.key === key);
-    return resolve(key, spec?.levels ?? [], from, input.layers);
-  };
+  const get = (key: string, from: readonly Level[]) => resolveKey(key, from, input.layers);
   const buddy = input.whiteLabel ? false : get('buddy', chain).value !== false;
   const parentBuddy = input.whiteLabel ? false : get('buddy', below).value !== false;
   const groups: SettingsGroupView[] = [];
@@ -172,20 +137,26 @@ async function view(
   const layers: Layers = { org: await orgLayer(ctx, orgId) };
   let revision = (await readOrgConfigRevision(db, orgId)) ?? 0;
   const needsDevice = query.level === 'setup' || query.level === 'device';
-  const device =
-    needsDevice && query.deviceId ? await scanningDeviceRow(db, orgId, query.deviceId) : null;
-  if (needsDevice && device?.device_role !== 'customer')
+  const scanner =
+    needsDevice && query.deviceId ? await customerScreenRow(db, orgId, query.deviceId) : null;
+  if (needsDevice && !isCustomerRole(scanner?.device_role))
     throw new NotFoundError('Device not found.', 'SCANNING_DEVICE_NOT_FOUND');
+  // A standalone screen has no session device row; it reads its own scanner row as the setup.
+  const device = scanner ? await scanningDeviceRow(db, orgId, scanner.id) : null;
   const sessionId = device ? device.session_id : query.sessionId;
-  if (query.level === 'session' || query.level === 'device') {
+  const standalone = needsDevice && !device;
+  if (query.level === 'session' || (query.level === 'device' && !standalone)) {
     const session = sessionId ? await scanningSessionRow(db, orgId, sessionId) : null;
     if (!session)
       throw new NotFoundError('Scanning session not found.', 'SCANNING_SESSION_NOT_FOUND');
     layers.session = sessionLayer(ctx, orgId, session.settings);
     if (query.level === 'session') revision = session.config_epoch;
   }
+  if (scanner) {
+    layers.setup = setupLayer(ctx, orgId, scanner.settings);
+    revision = scanner.config_epoch;
+  }
   if (device) {
-    layers.setup = setupLayer(ctx, orgId, device.settings);
     layers.device = deviceLayer(ctx, orgId, device.overrides);
     revision = deviceConfigRevision(device);
   }
@@ -193,11 +164,11 @@ async function view(
     level: query.level,
     revision,
     layers,
+    standalone,
     gate: gateOf(await entitlementsOf(ctx, orgId)),
-    // No org or plan flag marks a white-label screen yet; Buddy stays on until one exists.
+    // No org or plan flag marks a white-label screen yet, so Buddy stays on until one exists.
     whiteLabel: false,
-    // The SCREEN_SCENES_ENABLED kill switch has no binding yet; SS1a declares it and passes it here.
-    killed: false,
+    killed: ctx.env.SCREEN_SCENES_ENABLED === '0',
   });
 }
 
@@ -229,9 +200,28 @@ function presets(kind: ScreenKind, gallery: ScreenGallery = 'look'): ScreenPrese
 
 export const customerSettingsHandler: ScreenSettingsHandler = { view, presets };
 
-/** After an org `screen.customer.*` write: every live customer screen of the org re-reads its settings. */
+/**
+ * After an org `screen.customer.*` write: every live screen of the org re-reads its settings. A screen
+ * can be a customer screen by arrangement whatever its device role, so none is skipped. A kick that
+ * fails is logged with a code and never fails the committed write.
+ */
 export async function kickCustomerScreens(ctx: ServiceContext, orgId: string): Promise<void> {
-  const rows = await liveCustomerScreens(ctx.env.DB, orgId);
-  for (const row of rows) await kickScreen(ctx, orgId, row.mode, row.id);
-  ctx.log.info('scan.customer_org_kicked', { orgId, count: rows.length });
+  const rows = await liveOrgScreens(ctx.env.DB, orgId).catch(() => {
+    ctx.log.warn('scan.customer_org_kick_failed', {
+      orgId,
+      code: 'SCAN_CUSTOMER_ORG_KICK_FAILED',
+    });
+    return [];
+  });
+  const results = await Promise.allSettled(
+    rows.map((row) => kickScreen(ctx, orgId, row.mode, row.id)),
+  );
+  const failed = results.filter((result) => result.status === 'rejected').length;
+  if (failed > 0)
+    ctx.log.warn('scan.customer_org_kick_failed', {
+      orgId,
+      count: failed,
+      code: 'SCAN_CUSTOMER_ORG_KICK_FAILED',
+    });
+  ctx.log.info('scan.customer_org_kicked', { orgId, count: rows.length - failed });
 }

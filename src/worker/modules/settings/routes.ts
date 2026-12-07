@@ -226,7 +226,7 @@ register(
       const support = items.find((item) => item.key === 'support.email')?.value;
       await syncReplyTo(ctx, orgId, typeof support === 'string' ? support : null);
     }
-    // The customer screens read their org default live: tell them to read it again.
+    // Screens read the org default when they load their settings: tell them to read it again.
     if (orgId && Object.keys(input.values).some((key) => key.startsWith('screen.customer.')))
       await kickCustomerScreens(ctx, orgId);
     return c.json({

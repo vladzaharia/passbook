@@ -10,6 +10,8 @@ import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { credentialRefKeysetCommitment } from '../passes/credential-keyset.ts';
 import type { ScanActor } from './actor.ts';
+import { orgLayer, settingsLayer } from './customer-settings-layers.ts';
+import { applyOrgDefaults } from './customer-settings-resolve.ts';
 import { liveActorSchema } from './live-actor-schema.ts';
 import {
   type LiveAttachmentTenant,
@@ -261,8 +263,16 @@ export async function liveRecipient(
       };
     const watch = parseWatch(actor, scanner.id, row);
     if (!watch || (attachment.role === 'customer' && watch.allOrg)) return null;
+    const live = cloneObservedScanActor(actor);
+    // The screen's dwell and verdict read the org default wherever its own row leaves them unset.
+    if (attachment.role === 'customer')
+      live.settings = applyOrgDefaults(
+        live.settings,
+        settingsLayer(ctx, actor.orgId, 'setup', scanner.settings),
+        await orgLayer(ctx, actor.orgId),
+      );
     return {
-      actor: cloneObservedScanActor(actor),
+      actor: live,
       customer: parseCustomer(ctx, actor.orgId, row.session_settings),
       watch,
       attachment,

@@ -22,7 +22,9 @@ import { createServiceContext } from '../../platform/service-context.ts';
 import { createApiKeyStore } from '../api-keys/service.ts';
 import { createSessionStore } from '../auth/sessions.ts';
 import { orgLayer } from '../scan/customer-settings-layers.ts';
+import { customerSettingsHandler } from '../scan/customer-settings-view.ts';
 import { kickScreen } from '../scan/live.ts';
+import { scannerView } from '../scan/scanner-views.ts';
 import { clearSettingsCache, getOrgSettings } from './service.ts';
 
 vi.mock('../scan/live.ts', async (orig) => ({
@@ -111,23 +113,42 @@ describe('org customer screen keys', () => {
     expect((await put(org.id, { 'screen.customer.scenes': 'wild' })).status).toBe(422);
   });
 
-  it('an org write kicks the live customer screens of that org, and no others', async () => {
+  it('an org write kicks every live screen of that org, an arrangement customer screen included', async () => {
     const org = await makeOrg(fx);
     const other = await makeOrg(fx);
     const a = await makeScanner(fx, { orgId: org.id, deviceRole: 'customer', kind: 'display' });
-    const b = await makeScanner(fx, { orgId: org.id, deviceRole: 'customer', kind: 'display' });
+    const b = await makeScanner(fx, { orgId: org.id });
     await makeScanner(fx, {
       orgId: org.id,
       deviceRole: 'customer',
       kind: 'display',
       revoked: true,
     });
-    await makeScanner(fx, { orgId: org.id });
     await makeScanner(fx, { orgId: other.id, deviceRole: 'customer', kind: 'display' });
     expect((await put(org.id, { 'screen.customer.buddy': false })).status).toBe(200);
     const kicked = vi.mocked(kickScreen).mock.calls.map((call) => call[3]);
     expect(kicked.sort()).toEqual([a.id, b.id].sort());
     expect(vi.mocked(kickScreen).mock.calls.every((call) => call[1] === org.id)).toBe(true);
+  });
+
+  it('a kick that fails is logged and the committed write still answers 200', async () => {
+    const org = await makeOrg(fx);
+    const a = await makeScanner(fx, { orgId: org.id, deviceRole: 'customer', kind: 'display' });
+    const b = await makeScanner(fx, { orgId: org.id, deviceRole: 'customer', kind: 'display' });
+    vi.mocked(kickScreen).mockImplementation(async (_ctx, _org, _mode, id) => {
+      if (id === a.id) throw new Error('hub down');
+    });
+    const res = await put(org.id, { 'screen.customer.preset': 'split' });
+    expect(res.status).toBe(200);
+    expect(
+      vi
+        .mocked(kickScreen)
+        .mock.calls.map((call) => call[3])
+        .sort(),
+    ).toEqual([a.id, b.id].sort());
+    const settings = await getOrgSettings(createServiceContext(appEnv), org.id);
+    expect(settings['screen.customer.preset']).toBe('split');
+    vi.mocked(kickScreen).mockImplementation(async () => undefined);
   });
 
   it('an unrelated org write kicks nothing', async () => {
@@ -154,5 +175,63 @@ describe('org customer screen keys', () => {
       buddy: false,
       scenes: 'off',
     });
+  });
+});
+
+describe('org defaults reach the screen', () => {
+  const group = (view: { groups: { key: string }[] }, key: string) =>
+    view.groups.find((g) => g.key === key) as { value: unknown; source: string } | undefined;
+
+  it('a standalone screen with no session row gets its view at setup and device level', async () => {
+    const org = await makeOrg(fx);
+    const screen = await makeScanner(fx, {
+      orgId: org.id,
+      deviceRole: 'customer',
+      kind: 'display',
+    });
+    await put(org.id, { 'screen.customer.preset': 'split' });
+    const ctx = createServiceContext(appEnv);
+    for (const level of ['setup', 'device'] as const) {
+      const view = await customerSettingsHandler.view(
+        ctx,
+        { orgId: org.id },
+        { kind: 'customer', level, deviceId: screen.id },
+      );
+      expect(group(view, 'preset')).toMatchObject({ value: 'split', source: 'org' });
+    }
+  });
+
+  it('the screen the console serves carries the org default it does not set itself', async () => {
+    const org = await makeOrg(fx);
+    const bare = await makeScanner(fx, { orgId: org.id, deviceRole: 'customer', kind: 'display' });
+    const own = await makeScanner(fx, {
+      orgId: org.id,
+      deviceRole: 'customer',
+      kind: 'display',
+      settings: { display: { customer: { readerEdge: 'top' } } },
+    });
+    await put(org.id, { 'screen.customer.readerEdge': 'left', 'screen.customer.preset': 'split' });
+    const ctx = createServiceContext(appEnv);
+    const customer = async (id: string) =>
+      (await scannerView(ctx, id)).settings.display?.customer as Record<string, unknown>;
+    expect(await customer(bare.id)).toMatchObject({ readerEdge: 'left', preset: 'split' });
+    expect(await customer(own.id)).toMatchObject({ readerEdge: 'top', preset: 'split' });
+  });
+
+  it('SCREEN_SCENES_ENABLED unset or "1" plays scenes, "0" kills them', async () => {
+    const org = await makeOrg(fx);
+    await put(org.id, { 'screen.customer.scenes': 'lively' });
+    const scenesWith = async (flag: string | undefined) => {
+      const ctx = createServiceContext({ ...appEnv, SCREEN_SCENES_ENABLED: flag } as AppEnv);
+      const view = await customerSettingsHandler.view(
+        ctx,
+        { orgId: org.id },
+        { kind: 'customer', level: 'org' },
+      );
+      return group(view, 'scenes')?.value;
+    };
+    expect(await scenesWith(undefined)).toBe('lively');
+    expect(await scenesWith('1')).toBe('lively');
+    expect(await scenesWith('0')).toBe('off');
   });
 });

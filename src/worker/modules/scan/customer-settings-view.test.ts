@@ -8,7 +8,12 @@ import {
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { CUSTOMER_GROUPS } from './customer-settings-groups.ts';
 import { deviceLayer, sessionLayer, setupLayer } from './customer-settings-layers.ts';
-import { buildCustomerSettingsView, customerSettingsHandler } from './customer-settings-view.ts';
+import { applyOrgDefaults, chainFor, resolveKey } from './customer-settings-resolve.ts';
+import {
+  buildCustomerSettingsView,
+  customerSettingsHandler,
+  kickCustomerScreens,
+} from './customer-settings-view.ts';
 
 const gate = { key: 'scanning.display', included: true, includedFrom: 'standard' } as const;
 const base = { revision: 1, gate, whiteLabel: false, killed: false } as const;
@@ -32,8 +37,8 @@ describe('customer settings view precedence', () => {
     expect(group(view, 'preset')).toMatchObject({
       value: 'desk',
       source: 'device',
-      parentValue: 'frame',
-      parentSource: 'setup',
+      parentValue: 'split',
+      parentSource: 'org',
     });
     expect(group(view, 'readerEdge')).toMatchObject({ value: 'left', source: 'org' });
     expect(group(view, 'sound')).toMatchObject({
@@ -146,5 +151,115 @@ describe('customer presets', () => {
 
   it('no two groups write the same path', () => {
     expect(overlappingPaths(CUSTOMER_GROUPS)).toEqual([]);
+  });
+});
+
+describe('one resolver for the sheet and the live screen', () => {
+  const org = { preset: 'split', readerEdge: 'left', sound: true, appearance: 'light' };
+  const own = [
+    {},
+    { preset: 'frame' },
+    { readerEdge: 'top', sound: false },
+    { preset: 'desk', appearance: 'dark', readerEdge: 'bottom' },
+  ];
+
+  it.each(own)('the sheet of a standalone screen equals what the screen runs on: %j', (setup) => {
+    const view = buildCustomerSettingsView({
+      ...base,
+      level: 'device',
+      standalone: true,
+      layers: { org, setup },
+    });
+    const stored = {
+      display: {
+        customer: Object.fromEntries(
+          Object.entries(setup).filter(([k]) => ['preset', 'readerEdge'].includes(k)),
+        ),
+      },
+      ...('sound' in setup ? { sound: setup.sound } : {}),
+      ...('appearance' in setup ? { appearance: setup.appearance } : {}),
+    };
+    const live = applyOrgDefaults(stored as never, setup, org) as unknown as {
+      display: { customer: Record<string, unknown> };
+      sound?: boolean;
+      appearance?: string;
+    };
+    expect(group(view, 'preset')?.value).toBe(live.display.customer.preset ?? 'auto');
+    expect(group(view, 'readerEdge')?.value).toBe(live.display.customer.readerEdge);
+    expect(group(view, 'sound')?.value).toBe(live.sound);
+    expect(group(view, 'appearance')?.value).toBe(live.appearance);
+  });
+
+  it('a session device sheet reads Org, Session, Device and never the scanner row', () => {
+    expect(chainFor('device', false)).toEqual(['org', 'session', 'device']);
+    expect(chainFor('device', true)).toEqual(['org', 'setup']);
+    const view = buildCustomerSettingsView({
+      ...base,
+      level: 'device',
+      layers: { org, setup: { preset: 'frame' }, session: { sound: false } },
+    });
+    expect(group(view, 'preset')).toMatchObject({ value: 'split', source: 'org' });
+    expect(group(view, 'sound')).toMatchObject({ value: false, source: 'session' });
+  });
+
+  it('the screen keeps what it sets and takes the org default only for the rest', () => {
+    const live = applyOrgDefaults(
+      { display: { customer: { preset: 'frame' } } } as never,
+      { preset: 'frame' },
+      org,
+    ) as unknown as { display: { customer: Record<string, unknown> }; sound: boolean };
+    expect(live.display.customer).toMatchObject({ preset: 'frame', readerEdge: 'left' });
+    expect(live.sound).toBe(true);
+  });
+});
+
+describe('Buddy follows the look', () => {
+  it.each([
+    ['line', false, 'preset'],
+    ['strip', false, 'preset'],
+    ['split', true, 'default'],
+    ['auto', true, 'default'],
+  ] as const)('on the %s look Buddy defaults to %s', (preset, value, source) => {
+    expect(resolveKey('buddy', ['org', 'setup'], { org: { preset } })).toEqual({ value, source });
+  });
+
+  it('a level that sets Buddy wins over the look', () => {
+    expect(
+      resolveKey('buddy', ['org', 'session'], {
+        org: { preset: 'line' },
+        session: { buddy: true },
+      }),
+    ).toEqual({
+      value: true,
+      source: 'session',
+    });
+  });
+
+  it('session and device layers read Buddy and scenes', () => {
+    const { ctx } = ctxOf();
+    const raw = JSON.stringify({ screen: { buddy: false, scenes: 'idle' } });
+    expect(deviceLayer(ctx, 'org-1', raw)).toEqual({ buddy: false, scenes: 'idle' });
+    expect(sessionLayer(ctx, 'org-1', raw)).toMatchObject({ buddy: false, scenes: 'idle' });
+  });
+});
+
+describe('kickCustomerScreens', () => {
+  it('logs a failed row read with a code and does not throw', async () => {
+    const warn = vi.fn();
+    const ctx = {
+      env: {
+        DB: {
+          prepare: () => {
+            throw new Error('db down');
+          },
+        },
+      },
+      log: { warn, info: vi.fn() },
+    } as unknown as ServiceContext;
+    await expect(kickCustomerScreens(ctx, 'org-1')).resolves.toBeUndefined();
+    expect(warn).toHaveBeenCalledWith(
+      'scan.customer_org_kick_failed',
+      expect.objectContaining({ code: 'SCAN_CUSTOMER_ORG_KICK_FAILED' }),
+    );
   });
 });

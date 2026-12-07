@@ -1,13 +1,33 @@
-import { all } from '../../platform/db.ts';
+import { all, first } from '../../platform/db.ts';
 
-/** The org's live (not revoked) customer-screen devices. */
-export function liveCustomerScreens(
+/** The org's live (not revoked) screens: a customer screen may be one by arrangement, whatever its device role. */
+export function liveOrgScreens(
   db: D1Database,
   orgId: string,
 ): Promise<{ id: string; mode: string }[]> {
   return all<{ id: string; mode: string }>(
     db,
-    "SELECT id, mode FROM scanners WHERE org_id = ? AND device_role = 'customer' AND revoked_at IS NULL",
+    'SELECT id, mode FROM scanners WHERE org_id = ? AND revoked_at IS NULL',
     [orgId],
+  );
+}
+
+export interface CustomerScreenRow {
+  id: string;
+  device_role: string;
+  settings: string;
+  config_epoch: number;
+}
+
+/** A scanner row as the settings view reads it: its own (setup) settings and revision. */
+export function customerScreenRow(
+  db: D1Database,
+  orgId: string,
+  id: string,
+): Promise<CustomerScreenRow | null> {
+  return first<CustomerScreenRow>(
+    db,
+    'SELECT id, device_role, settings, config_epoch FROM scanners WHERE org_id = ? AND id = ? AND revoked_at IS NULL',
+    [orgId, id],
   );
 }
