@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { recentAdminApi, recentAdminState, uid } from '../helpers/api.ts';
-import { entries, issue, memberTemplate, pairedKiosk } from '../helpers/kiosk.ts';
-import { hardwareCode } from '../helpers/scan-input.ts';
-import { readSeed } from '../helpers/seed.ts';
+import { recentAdminApi, recentAdminState, uid } from './helpers/api.ts';
+import { entries, issue, memberTemplate, pairedKiosk } from './helpers/kiosk.ts';
+import { hardwareCode } from './helpers/scan-input.ts';
+import { readSeed } from './helpers/seed.ts';
 
 // SK20_SHOTS=<dir> also writes the panel at three widths in both themes.
 const SHOTS = process.env.SK20_SHOTS;

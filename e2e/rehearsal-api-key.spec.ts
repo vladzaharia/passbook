@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { type Api, apiAs, uid } from '../helpers/api.ts';
+import { type Api, apiAs, uid } from './helpers/api.ts';
 
 test.use({ storageState: 'e2e/.auth/admin.json' });
 // A failure trace would keep the create response, which holds a Test secret.
