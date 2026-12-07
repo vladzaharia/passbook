@@ -1,9 +1,10 @@
 import type { ScanReason } from '../../../shared/contracts/scan.ts';
 import type { ResolvedScanAction } from '../../../shared/scan-defaults.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import type { SeenRead } from './accepted.ts';
 import { accessGateStop, waiveOf } from './access.ts';
 import { executeApprovedAction } from './act-approval.ts';
-import { stoppedAuditPass, stoppedPassFence } from './act-attempt-audit.ts';
+import { countsAsMiss, stoppedAuditPass, stoppedPassFence } from './act-attempt-audit.ts';
 import { chooseAction } from './act-choose.ts';
 import { type ActRequest, claimOf } from './act-claim.ts';
 import {
@@ -53,7 +54,9 @@ export async function attempt(
   capturedOverride: Override | null,
   approver: readonly PinStaffSnapshot[],
   onFailureCommitted: () => void,
-  spec: SpecReads | null = null,
+  spec: SpecReads | null,
+  live: 'verified' | 'stale' | undefined,
+  seen: SeenRead,
 ): Promise<ScanEvaluation> {
   const authorityActor = actor;
   const ownedClaim = claimOf(ctx, authorityActor, req, scanId, requestHash);
@@ -97,7 +100,8 @@ export async function attempt(
     },
     credentials,
     {
-      candidateRead: { candidates },
+      candidateRead: { candidates, ...(live ? { live } : {}) },
+      seen,
       prepareReads: reads.prepare,
       admits: (found) => admitsCheckIn(actor, found, req),
       commitsExit: (found) => commitsExit(actor, found, req),
@@ -193,7 +197,7 @@ export async function attempt(
       outcome: await finishStop(
         {
           ...stopFor(action),
-          countMiss: evaluated.reason === 'not_found' || evaluated.reason === 'code_replaced',
+          countMiss: countsAsMiss(evaluated.reason),
         },
         evaluated,
         {
