@@ -167999,6 +167999,16 @@
                     "items"
                   ],
                   "additionalProperties": false
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-1e991b640ade",
+                      "type": "generic",
+                      "state": "state",
+                      "at": 1795570500000
+                    }
+                  ]
                 }
               }
             }
@@ -168015,6 +168025,12 @@
           }
         },
         "operationId": "rehearsal.getPracticeObserved",
+        "x-sdk": {
+          "resource": "rehearsal.practice",
+          "method": "observed",
+          "sdk": false,
+          "reason": "Signed-in people only; API keys are refused."
+        },
         "x-sign-in": "idp",
         "x-codes": [
           "CONSOLE_ACCESS_REQUIRED",
