@@ -28,6 +28,24 @@ describe('customer display hello', () => {
     ).toEqual(DISPLAY_PAGE_HELLO);
   });
 
+  it('survives a shell whose hello throws', () => {
+    const b = bridge();
+    b.hello.mockImplementation(() => {
+      throw new Error('no channel');
+    });
+    window.PassBookCustomerDisplay = b;
+    expect(() => render(<CustomerDisplayPage />)).not.toThrow();
+    expect(b.hello).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not send hello again on a re-render', () => {
+    const b = bridge();
+    window.PassBookCustomerDisplay = b;
+    const view = render(<CustomerDisplayPage />);
+    view.rerender(<CustomerDisplayPage />);
+    expect(b.hello).toHaveBeenCalledTimes(1);
+  });
+
   it('sends nothing without a bridge or a hello channel', () => {
     expect(() => render(<CustomerDisplayPage />)).not.toThrow();
     cleanup();
