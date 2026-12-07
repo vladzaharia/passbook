@@ -74,6 +74,8 @@ const REVIEWED_EXPORTS: Wrappers = {
   'src/worker/modules/scan/jobs.ts': ['backfillScanLookups'],
   // The sheet carries each practice code to the signed-in practice device (routes-practice-device.ts, its one importer); a new importer needs review.
   'src/worker/modules/scan/practice-codes.ts': ['practiceCodes'],
+  // Returns the reader's own practice pass code for a printed practice code; test mode, own kit only; the caller forwards it into the scan path, never logs or returns it to the client. Its callers: scan/routes.ts (resolve, act) and scan/batch.ts; a new caller needs review.
+  'src/worker/modules/scan/practice-print-alias.ts': ['practicePrintAliasOf'],
 };
 const NEVER = /(?!)/;
 const wrapperCall = (w: Wrappers): RegExp => {
@@ -108,6 +110,8 @@ const SCANNER_ALLOWED = new Set([
   'src/worker/modules/scan/practice-kit.ts',
   // Reveals each practice pass's code through the seam for the "No printout" sheet; a pass with no readable seal is left out.
   'src/worker/modules/scan/practice-codes.ts',
+  // Practice print alias runs inside the scan resolve/act/batch path and swaps the code in memory before the lookup; the revealed code never leaves the server.
+  'src/worker/modules/scan/practice-print-alias.ts',
 ]);
 
 /** The request contracts a scanner or tag reader posts to. A digest or roster hash is never a code input. */
