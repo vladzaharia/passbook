@@ -13,7 +13,7 @@ import { cancelAdmitOnAct, spendHandles } from './handles.ts';
 import { notifyHost } from './host-notice.ts';
 import { greetName } from './lookup.ts';
 import { withFloor } from './lookup-floor.ts';
-import { confirmOffered, kioskSettingsOf, requireSelfCheckIn } from './lookup-gate.ts';
+import { confirmOffered, kioskSettingsOf, requireInOut, requireSelfCheckIn } from './lookup-gate.ts';
 import type { HandlePurpose, UsedHandle } from './repo-handles.ts';
 import { passRowsByIds } from './repo-lookup.ts';
 
@@ -113,6 +113,7 @@ export function kioskConfirm(ctx: ServiceContext, actor: ScanActor, body: Body):
     if (leaving && used.some((u) => u.purpose !== 'leave')) return SEE_DESK;
     if (used.some((u) => u.purpose === 'find' || u.purpose === 'leave')) {
       if (!confirmOffered(kioskSettingsOf(actor), leaving)) return SEE_DESK;
+      if (leaving) await requireInOut(ctx, actor);
     }
     if (used.some((u) => u.purpose === 'code') && !kioskSettingsOf(actor)?.entries.code)
       return SEE_DESK;
