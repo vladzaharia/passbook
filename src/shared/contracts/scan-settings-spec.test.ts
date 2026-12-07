@@ -87,6 +87,18 @@ describe('checkPresetReplaces', () => {
   });
 });
 
+describe('checkPresetReplaces at a level', () => {
+  it('fails a group not stored at the level the preset applies at', () => {
+    const preset = { id: 'v3', replaces: ['verdict'] };
+    expect(checkPresetReplaces([{ ...verdict, levels: ['session'] }], preset, 'device')).toEqual([
+      'v3: verdict is not stored at device',
+    ]);
+    expect(checkPresetReplaces([{ ...verdict, levels: ['session'] }], preset, 'session')).toEqual(
+      [],
+    );
+  });
+});
+
 describe('overlappingPaths', () => {
   it('keeps Verdict, Words and Routes apart under one stored parent', () => {
     expect(overlappingPaths([verdict, words, routes, BUDDY_GROUP, SCENES_GROUP])).toEqual([]);

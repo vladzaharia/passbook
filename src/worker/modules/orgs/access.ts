@@ -64,10 +64,11 @@ export async function getOrgAccess(
   userId: string,
   orgId: string,
 ): Promise<OrgMembership | null> {
-  if (ctx.scope) {
+  const scope = ctx.orgScope?.();
+  if (scope) {
     // Org sign-on: the session's other memberships do not exist for it.
-    if (ctx.scope.orgId !== orgId) return null;
-    ctx.scope.check.done = true;
+    if (scope.orgId !== orgId) return null;
+    scope.check.done = true;
   }
   const row = await activeMembership(ctx.env.DB, userId, orgId);
   return row ? membershipDto(row, true) : null;
@@ -79,7 +80,8 @@ export async function requireOrgCapability(
   capability: OrgCapability,
 ): Promise<OrgMembership> {
   if (!ORG_CAPABILITIES.includes(capability)) throw new ForbiddenError();
-  if (ctx.scope && ctx.scope.orgId !== orgId) throw new NotFoundError();
+  const scope = ctx.orgScope?.();
+  if (scope && scope.orgId !== orgId) throw new NotFoundError();
   const membership = await getOrgAccess(ctx, userId, orgId);
   if (!membership?.capabilities.includes(capability)) throw new ForbiddenError();
   return membership;
@@ -88,8 +90,9 @@ export async function listMyOrgMemberships(
   ctx: ServiceContext,
   userId: string,
 ): Promise<OrgMembership[]> {
-  if (ctx.scope) ctx.scope.check.done = true;
+  const scope = ctx.orgScope?.();
+  if (scope) scope.check.done = true;
   return (await myMemberships(ctx.env.DB, userId))
-    .filter((row) => !ctx.scope || row.org_id === ctx.scope.orgId)
+    .filter((row) => !scope || row.org_id === scope.orgId)
     .map((row) => membershipDto(row, true));
 }

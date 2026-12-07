@@ -1,6 +1,8 @@
 /** The LiveCode cue on the scanner's result sheet: the wordmark, then one status word. */
 export const LIVE_CODE_CUE_COPY = {
   word: 'LiveCode',
+  /** Read out with the verdict when the seal shows. */
+  sealLine: 'Verified by LiveCode',
   status: {
     verified: 'verified',
     expected: 'expected',

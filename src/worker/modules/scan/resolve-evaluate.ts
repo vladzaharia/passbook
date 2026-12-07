@@ -39,7 +39,7 @@ import {
 } from './resolve-candidates.ts';
 import { channelVerdict } from './resolve-channels.ts';
 import { exitGate, mayExit, suspendedOf, unavailable } from './resolve-exit.ts';
-import { stop, type Waive, windowStop } from './resolve-policy.ts';
+import { admissionStop, stop, type Waive, windowStop } from './resolve-policy.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
 import { candidateTakesTagAt } from './tag-assurance.ts';
 import { tagCheck, tagTypeHolds } from './tag-confirm.ts';
@@ -88,7 +88,7 @@ export async function evaluate(
     otherModeCredentialTombstoneRefs: source.otherModeCredentialTombstoneRefs,
   };
   if (!credentialInputValid(input, refs))
-    return { ...stop('refused', 'not_found', { stale: true }), ...refs };
+    return { ...stop('gate', 'refused', 'not_found', { stale: true }), ...refs };
   const result = await evaluateObserved(ctx, actor, input, waive, refs, options);
   return result.stop ? Object.assign(result, refs) : result;
 }
@@ -107,12 +107,12 @@ async function evaluateObserved(
     actor.templateIds.length === 0 &&
     !actor.settings.acceptAllTemplates
   )
-    return stop('refused', 'not_accepted');
+    return stop('gate', 'refused', 'not_accepted');
   const all =
     options.candidateRead === undefined
       ? await findCandidates(ctx, actor, input, refs)
       : options.candidateRead.candidates;
-  if (!all) return stop('refused', 'not_found', { stale: true });
+  if (!all) return stop('gate', 'refused', 'not_found', { stale: true });
   const sameRefs = (left: readonly string[], right: readonly string[]) =>
     Array.isArray(left) && left.length === right.length && left.every((ref, i) => ref === right[i]);
   if (
@@ -128,16 +128,16 @@ async function evaluateObserved(
         ),
     )
   )
-    return stop('refused', 'not_found', { stale: true });
+    return stop('gate', 'refused', 'not_found', { stale: true });
   const first = all[0];
   if (options.seen) options.seen.code = readKindOf(actor, input, undefined);
   if (!first)
     return 'passId' in input ||
       !(await codeRotatedOut(ctx.env.DB, actor.orgId, actor.mode, refs.credentialTombstoneRefs))
-      ? stop('refused', 'not_found')
-      : stop('refused', 'code_replaced');
+      ? stop('gate', 'refused', 'not_found')
+      : stop('gate', 'refused', 'code_replaced');
   if (all.some((candidate) => !candidateCredentialSnapshotValid(candidate)))
-    return stop('refused', 'not_found', { stale: true });
+    return stop('gate', 'refused', 'not_found', { stale: true });
   const inMode = all.filter((candidate) => candidate.pass.mode === actor.mode);
   if (inMode.length === 0) {
     const otherMode = actor.mode === 'live' ? 'test' : 'live';
@@ -150,17 +150,17 @@ async function evaluateObserved(
         refs.credentialKeysetCommitment,
       ))
     )
-      return stop('refused', 'not_found', { stale: true });
-    return stop('refused', actor.mode === 'live' ? 'test_pass' : 'live_pass');
+      return stop('gate', 'refused', 'not_found', { stale: true });
+    return stop('gate', 'refused', actor.mode === 'live' ? 'test_pass' : 'live_pass');
   }
   const accepted = inMode.filter((candidate) => accepts(actor, candidate.pass));
-  if (accepted.length === 0) return stop('refused', 'not_accepted');
+  if (accepted.length === 0) return stop('gate', 'refused', 'not_accepted');
   const matched = accepted.filter((candidate) => matchesEvent(actor, candidate.pass));
   const one = matched[0];
-  if (!one) return stop('refused', 'wrong_event');
-  if (matched.length > 1) return stop('refused', 'ambiguous');
+  if (!one) return stop('gate', 'refused', 'wrong_event');
+  if (matched.length > 1) return stop('gate', 'refused', 'ambiguous');
   // A mixed scope is narrowed to the admitting entry before evaluation (`admits.ts`): never admit through it.
-  if (actor.events) return stop('refused', 'not_found', { stale: true });
+  if (actor.events) return stop('gate', 'refused', 'not_found', { stale: true });
   // How the code matched is the door's, not part of the stored snapshot's.
   const matchedBy = one.matchedBy;
   delete one.matchedBy;
@@ -171,9 +171,9 @@ async function evaluateObserved(
     actor.tag &&
     !((await candidateTakesTagAt(ctx, actor, one, actor.tag.assurance)) && tagTypeHolds(actor, one))
   )
-    return stop('refused', 'tag_not_allowed');
+    return stop('gate', 'refused', 'tag_not_allowed');
   if (one.orgRevision == null || one.templateRevision == null || !hasScanPolicy(one))
-    return stop('refused', 'not_found', { stale: true });
+    return stop('gate', 'refused', 'not_found', { stale: true });
   // A rolling pass's static scan code is old: the live code, or the print code, is what the door takes (BL12b).
   const staticRead = await rollingStaticStop(ctx, actor, one, input, matchedBy);
   if (staticRead) return staticRead;
@@ -182,17 +182,17 @@ async function evaluateObserved(
   const printed = printRefusal(one);
   if (printed)
     return candidateWallet(one)
-      ? stop('refused', printed.reason, { ...candidateAudit(one), at: printed.at })
-      : stop('refused', 'not_found', { stale: true });
+      ? stop('gate', 'refused', printed.reason, { ...candidateAudit(one), at: printed.at })
+      : stop('gate', 'refused', 'not_found', { stale: true });
   // The pass's own refusal (a void) comes before the paper channel's.
   if (one.pass.status === 'active' && (await paperOff(ctx, one)))
     return candidateWallet(one)
-      ? stop('refused', 'channel_off', {
+      ? stop('gate', 'refused', 'channel_off', {
           ...candidateAudit(one),
           at: null,
           channel: 'paper',
         })
-      : stop('refused', 'not_found', { stale: true });
+      : stop('gate', 'refused', 'not_found', { stale: true });
   const found = await foundOf(ctx, one, actor, { exit: mayExit(actor, one) });
   if (!found) return unavailable(ctx, one);
   found.presentedCode = presentedCodeOf(input);
@@ -204,7 +204,10 @@ async function evaluateObserved(
   };
   const channel = await channelVerdict(ctx, one, input, matchedBy);
   if (channel?.kind === 'off' && !found.inactive)
-    return stop('refused', 'channel_off', { ...candidateAudit(one), channel: channel.channel });
+    return stop('gate', 'refused', 'channel_off', {
+      ...candidateAudit(one),
+      channel: channel.channel,
+    });
   const configured =
     options.admits?.(found) !== false &&
     (hasAdmissionRules(passRulesOf(found)) ||
@@ -269,7 +272,7 @@ async function evaluateObserved(
   // The pass's own event filter rejects it: a bare refusal, with no card, identity or grant.
   const selected = admission?.plan.event;
   if (selected && !eventAcceptsPass(actor, selected, found.pass))
-    return stop('refused', 'wrong_event');
+    return stop('gate', 'refused', 'wrong_event');
   found.admission = admission?.plan;
   if (place) found.occupancy = place.found;
   if (eventAdmission && planned) {
@@ -278,7 +281,7 @@ async function evaluateObserved(
   }
   // Step 9a: an Auto flip under two minutes old is held, with the flip offered (not overridable).
   if (place?.turnaround)
-    return stop('heads_up', place.found.inside ? 'still_inside' : 'not_inside', {
+    return stop('entry', 'heads_up', place.found.inside ? 'still_inside' : 'not_inside', {
       ...known,
       at: place.found.row?.changed_at ?? null,
       hard: true,
@@ -289,27 +292,20 @@ async function evaluateObserved(
     ? null
     : accessStop(ctx, actor, found, known, accessReads, now, waive.access);
   if (denied) return denied;
-  if (admission?.reason)
-    return stop(
-      admission.reason === 'not_accepted' || admission.reason === 'wrong_event'
-        ? 'refused'
-        : 'heads_up',
-      admission.reason,
-      { ...known, at: admission.at, flags: admission.flags, hard: true },
-    );
+  if (admission?.reason) return admissionStop({ ...admission, reason: admission.reason }, known);
   // An Access card has its own window (the plan and the pass's start and end): AX 3.4 skips 11-12.
   const held = exiting || found.access ? null : windowStop(actor, found, now, waive);
   if (held) return held;
   // A tag that asks for a second factor: a Manager's PIN stops the tap alone, a staff check joins the flags.
   const tagged = exiting ? null : tagCheck(actor, waive);
   if (tagged?.kind === 'manager')
-    return stop('heads_up', 'needs_approval', { ...known, at: null, flags: [tagged.flag] });
+    return stop('gate', 'heads_up', 'needs_approval', { ...known, at: null, flags: [tagged.flag] });
   if (!exiting && (await lookupNeedsApproval(ctx, actor, one, input, matchedBy, waive)))
-    return stop('heads_up', 'needs_approval', { ...known, at: null });
+    return stop('gate', 'heads_up', 'needs_approval', { ...known, at: null });
   const flagged = activeFlags(found).filter((flag) => flag.stop);
   const typed = channel?.kind === 'typed';
   if (tagged || ((flagged.length > 0 || typed) && !waive.confirmed && !zoneExit && !found.inactive))
-    return stop('heads_up', 'check_required', {
+    return stop('gate', 'heads_up', 'check_required', {
       ...known,
       flags: [
         ...(tagged ? [tagged.flag] : []),

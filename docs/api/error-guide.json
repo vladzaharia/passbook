@@ -1535,10 +1535,58 @@
     "fix": "Wait for the undo to finish, then read the result from GET /api/v1/pass-imports/{id}.",
     "retryable": false
   },
+  "INCIDENT_AUDIENCE_FIXED": {
+    "title": "Audience is fixed",
+    "when": "A platform-wide note cannot be given organizations; its audience never changes.",
+    "fix": "Withdraw the note and open a new one aimed at the organizations.",
+    "retryable": false
+  },
+  "INCIDENT_EDIT_CLOSED": {
+    "title": "Edit window closed",
+    "when": "The title or update can no longer be edited: an update's text changes within a day of posting, and a resolved note's title within a day of resolving.",
+    "fix": "Post a new update instead.",
+    "retryable": false
+  },
+  "INCIDENT_NAMES_ORG": {
+    "title": "Note names an organization",
+    "when": "The title or text of a platform-wide note names an organization.",
+    "fix": "Remove the name, or aim the note at that organization.",
+    "retryable": false
+  },
   "INCIDENT_NOT_FOUND": {
     "title": "Incident not found",
     "when": "No incident note with this id exists.",
     "fix": "List them with GET /api/v1/status/incidents.",
+    "retryable": false
+  },
+  "INCIDENT_RESOLVED": {
+    "title": "Note is resolved",
+    "when": "The note is resolved, so it takes no more updates.",
+    "fix": "Open a new note.",
+    "retryable": false
+  },
+  "INCIDENT_TARGETS_CHANGED": {
+    "title": "Organizations changed",
+    "when": "The note's organizations changed while this edit was being saved.",
+    "fix": "Read the note again with GET /api/v1/status/incidents/{id}, then repeat the edit.",
+    "retryable": true
+  },
+  "INCIDENT_UPDATES_FULL": {
+    "title": "Too many updates",
+    "when": "The note holds the most updates it can.",
+    "fix": "Resolve this note and open a new one.",
+    "retryable": false
+  },
+  "INCIDENT_UPDATE_NOT_FOUND": {
+    "title": "Update not found",
+    "when": "The note has no update with this id.",
+    "fix": "Read the note's updates with GET /api/v1/status/incidents/{id}.",
+    "retryable": false
+  },
+  "INCIDENT_WITHDRAWN": {
+    "title": "Note was withdrawn",
+    "when": "The note was withdrawn, so it cannot change.",
+    "fix": "Open a new note.",
     "retryable": false
   },
   "INVALID_API_KEY": {
@@ -6075,6 +6123,42 @@
     "title": "Apple refused the request",
     "when": "Apple's web service refused the request as unauthorized.",
     "fix": "Send the request again with the pass's current authentication token.",
+    "retryable": false
+  },
+  "ACCESS_REQUEST_NOT_FOUND": {
+    "title": "Access request not found",
+    "when": "The access request does not exist or was deleted.",
+    "fix": "Reload the list and pick an existing request.",
+    "retryable": false
+  },
+  "ACCESS_REQUEST_NOT_PENDING": {
+    "title": "Access request not pending",
+    "when": "The request was declined, deleted, or already has a live or accepted invitation.",
+    "fix": "Reopen it, or revoke the open invitation, then try again.",
+    "retryable": false
+  },
+  "ACCESS_REQUEST_NOT_DECLINED": {
+    "title": "Access request not declined",
+    "when": "Only a declined request can be reopened.",
+    "fix": "Reload the request to see its state.",
+    "retryable": false
+  },
+  "ACCESS_REQUEST_EXISTS": {
+    "title": "Access request already exists",
+    "when": "This address already has a pending request.",
+    "fix": "Resolve the pending request first.",
+    "retryable": false
+  },
+  "SCIM_PERSONAL_ORG": {
+    "title": "No team sync on a personal organization",
+    "when": "A team sync token was requested for a personal organization.",
+    "fix": "Create the token in a shared organization instead.",
+    "retryable": false
+  },
+  "SCIM_TOKEN_HUMAN_ONLY": {
+    "title": "Sign in to manage team sync",
+    "when": "An API key called the team sync token endpoints, which need a signed-in person.",
+    "fix": "Sign in to the console and manage the token there.",
     "retryable": false
   }
 }

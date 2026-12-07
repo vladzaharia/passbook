@@ -131,7 +131,7 @@ export function MarqueeScreen({
           ) : null}
           <Layer
             key={`${content.tone}-${content.replay}-${content.paused ? 'p' : ''}`}
-            c={content}
+            c={phase === 'attract' ? { ...content, asleep: true } : content}
             cls={`tn-${handoff.kind}`}
             live
           />
