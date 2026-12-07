@@ -26,7 +26,8 @@ export function RecordPreview({
   row: Row;
   timeZone: string | undefined;
   onOpen: () => void;
-  onCheckIn: () => void;
+  /** Absent in Look up, which acts on no one: the button is not there. */
+  onCheckIn?: (() => void) | undefined;
 }) {
   const checkable = row.status === 'active' && row.doorState !== 'in';
   const pill = statePill(row, timeZone);
@@ -57,7 +58,7 @@ export function RecordPreview({
           photo={null}
         />
         <div className="op-actions" data-testid="op-preview-actions">
-          {checkable ? (
+          {checkable && onCheckIn ? (
             <Button
               variant="primary"
               data-primary
