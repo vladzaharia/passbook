@@ -32,7 +32,7 @@ export function RequestFields({
           label: 'Website',
           value: safeUrl(r.orgUrl) ? (
             <a
-              href={r.orgUrl}
+              href={r.orgUrl ?? undefined}
               target="_blank"
               rel="noopener noreferrer"
               className="cursor-pointer text-accent-fg underline-offset-2 hover:underline"
