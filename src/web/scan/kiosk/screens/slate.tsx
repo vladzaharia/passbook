@@ -22,11 +22,11 @@ export type SlateKind = 'refused' | 'locked' | 'closed' | 'paused' | 'offline';
 const NEUTRAL: ReadonlySet<SlateKind> = new Set(['refused', 'locked', 'paused']);
 
 const LOOK = {
-  refused: { Icon: BellRing, buddy: 'needsStaff' },
-  locked: { Icon: BellRing, buddy: 'needsStaff' },
+  refused: { Icon: BellRing, buddy: 'review' },
+  locked: { Icon: BellRing, buddy: 'review' },
   closed: { Icon: Moon, buddy: 'undone' },
   paused: { Icon: Pause, buddy: 'sleep' },
-  offline: { Icon: Desk, buddy: 'needsStaff' },
+  offline: { Icon: Desk, buddy: 'review' },
 } as const;
 
 /**

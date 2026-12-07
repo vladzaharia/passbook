@@ -60,6 +60,7 @@ export function KioskButton({
   full,
   disabled,
   icon,
+  busy,
 }: {
   children: ReactNode;
   onClick: () => void;
@@ -72,6 +73,8 @@ export function KioskButton({
   disabled?: boolean;
   /** A decorative icon before the label. */
   icon?: ReactNode;
+  /** Shows a spinner and ignores taps while a request runs. */
+  busy?: boolean;
 }) {
   return (
     <SheetButton
@@ -82,8 +85,10 @@ export function KioskButton({
       style={hold ? ({ '--kiosk-hold': `${hold}ms` } as React.CSSProperties) : undefined}
       testId={testId}
       disabled={disabled}
-      onClick={onClick}
+      aria-busy={busy ? 'true' : undefined}
+      onClick={busy ? () => undefined : onClick}
     >
+      {busy ? <span className="kbtn-spin" aria-hidden /> : null}
       {hold ? <span className="kbtn-ring" aria-hidden /> : null}
       {icon}
       <span className="kbtn-label">{children}</span>

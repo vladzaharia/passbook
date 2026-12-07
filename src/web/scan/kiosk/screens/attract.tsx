@@ -116,9 +116,9 @@ export function Attract({
       <div className="kstage-top">
         <KioskBrand brand={brand} />
         {offline ? (
-          <p className="kiosk-chip" role="status">
+          <p className="kiosk-chip" role="status" title={KIOSK_COPY.failure.reconnecting}>
             <WifiOff aria-hidden />
-            {KIOSK_COPY.failure.reconnecting}
+            <span className="kiosk-chip-text">{KIOSK_COPY.failure.reconnecting}</span>
           </p>
         ) : null}
       </div>
