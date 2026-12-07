@@ -9,8 +9,9 @@ import {
 } from '../platform/native-shell.ts';
 import { retryHello } from '../platform/native-shell-hello.ts';
 import { logNativeCode } from '../platform/native-shell-log.ts';
-import { registerPageShell } from '../platform/page-shell.ts';
-import { CustomerBranding, CustomerDisplay, Scan } from './native-reader-schemas.ts';
+import { pageShellHooks, registerPageShell } from '../platform/page-shell.ts';
+import { createNativeCustomerDisplay } from './native-customer-display.ts';
+import { Scan } from './native-reader-schemas.ts';
 import { createNativeReaders, type NativeReadersDeps } from './native-readers.ts';
 import {
   createNativeSettle,
@@ -24,6 +25,8 @@ import type { RawRead } from './types.ts';
 /** The bridge versions this page speaks. The app answers `ready` with the highest it shares. */
 export const BRIDGE_VERSIONS = [1, 2] as const;
 export const TAG_READ_MAX_MS = 60_000;
+/** Across readers, so a tag id is never reused by the one that replaces another. */
+let tagSeq = 0;
 /** Additive `hello` features. Both sides ignore ones they do not know; the wire stays v2. */
 export const BRIDGE_FEATURES = ['scanAck', 'scanSettle', ...PAGE_SHELL_FEATURES] as const;
 
@@ -31,13 +34,6 @@ interface Bridge {
   postMessage(message: string): void;
   onmessage: ((event: { data: string }) => void) | null;
 }
-type CustomerDisplayStatus =
-  | 'ready'
-  | 'checking'
-  | 'accepted'
-  | 'checkedOut'
-  | 'rejected'
-  | 'failed';
 /** Receipt is acknowledged at once (`scanAck`); acceptance only after this exact read receives a server verdict. */
 export function connectNativeReader(
   options: {
@@ -70,37 +66,14 @@ export function connectNativeReader(
   /** The app named `scanSettle`: it plays no buzz of its own on `result`, so the page may send `haptic`. */
   let appSettles = false;
   let tagFormats = false;
-  let tagSeq = 0;
   let tagPending: string | null = null;
   const send = (message: object) => bridge.postMessage(JSON.stringify({ version, ...message }));
   const haptic = (pattern: number[]) => send({ op: 'haptic', pattern });
-  const shell = createNativeShell(send, {
-    ...options.shell,
-    featuresChanged() {
-      options.shell?.featuresChanged?.();
-      page.featuresChanged();
-    },
-  });
-  const page = registerPageShell(shell, bridge);
+  const shell = createNativeShell(send, pageShellHooks(options.shell));
   const readers = options.readers
     ? createNativeReaders({ ...options.readers, send, now: Date.now })
     : null;
-  let customerDisplayAvailable = false;
-  let lastCustomerStatus: {
-    status: CustomerDisplayStatus;
-    inputId: string | null;
-  } = { status: 'ready', inputId: null };
-  let customerBranding: z.infer<typeof CustomerBranding> | null = null;
-  let customerSound = false;
-  let sentBranding: string | null = null;
-  const syncCustomerBranding = () => {
-    if (!customerDisplayAvailable || !customerBranding) return false;
-    const serialized = JSON.stringify([customerBranding, customerSound]);
-    if (serialized === sentBranding) return false;
-    send({ op: 'customerBranding', branding: customerBranding, sound: customerSound });
-    sentBranding = serialized;
-    return true;
-  };
+  const customer = createNativeCustomerDisplay(send);
   const sendResult = (id: string, outcome: ReaderOutcome) => {
     send({ op: 'result', id, outcome });
   };
@@ -161,18 +134,19 @@ export function connectNativeReader(
       options.settleReady?.(settles(), haptic);
       const capabilities = z.record(z.string(), z.unknown()).safeParse(message.capabilities);
       if (!capabilities.success) return;
-      const display = CustomerDisplay.safeParse(capabilities.data.customerDisplay);
-      const wasAvailable = customerDisplayAvailable;
-      customerDisplayAvailable =
-        display.success && display.data.supported && display.data.available;
-      if (!wasAvailable && customerDisplayAvailable) sentBranding = null;
+      const announce = customer.capabilities(capabilities.data);
       options.capabilities?.(capabilities.data);
-      if (!wasAvailable && customerDisplayAvailable && lastCustomerStatus.status !== 'ready')
-        send({ op: 'customerStatus', status: lastCustomerStatus.status });
-      syncCustomerBranding();
+      announce();
       return;
     }
     if (message.event === 'timeout' || message.event === 'cancelled') {
+      // A tag read that is not the open one (an older reader's, or one already ended) changes nothing.
+      if (
+        typeof message.id === 'string' &&
+        message.id.startsWith('tag-') &&
+        message.id !== tagPending
+      )
+        return;
       // A `cancelled` naming the one-shot tag read ends that read only; a barcode check in flight stays.
       if (!(message.event === 'cancelled' && tagPending && message.id === tagPending)) cancel();
       if (tagPending) {
@@ -218,6 +192,19 @@ export function connectNativeReader(
     answerRead(scan.id, options.read({ method: scan.method ?? 'wedge', code: scan.value }));
   };
   bridge.onmessage = onMessage;
+  /** Everything a disconnect does, also when another reader replaces this one on the same bridge. */
+  const teardown = () => {
+    if (tagPending) send({ op: 'tagSessionEnd', session: tagPending });
+    tagPending = null;
+    shell.clear();
+    cancel();
+    readers?.stop();
+    readers?.reset();
+    send({ op: 'stop', ...formats() });
+    readies = Number.POSITIVE_INFINITY; // ends the hello retry
+    customer.reset();
+  };
+  const unregisterPage = registerPageShell(shell, bridge, onMessage, teardown);
   const hello = () => {
     hellos++;
     readers?.reset();
@@ -283,47 +270,19 @@ export function connectNativeReader(
     dropped: (inputId: string, reason: DropReason) => settle.drop(inputId, reason),
     /** Input ids sent to the app that have no terminal yet. */
     unanswered: settle.unanswered,
-    customerStatus(status: CustomerDisplayStatus, inputId: string | null = null) {
-      const terminal = ['accepted', 'checkedOut', 'rejected', 'failed'].includes(
-        lastCustomerStatus.status,
-      );
-      if (status === 'ready' && terminal) {
-        lastCustomerStatus = { status, inputId: null };
-        return false;
-      }
-      if (lastCustomerStatus.status === status && lastCustomerStatus.inputId === inputId)
-        return false;
-      lastCustomerStatus = { status, inputId };
-      if (!customerDisplayAvailable) return false;
-      send({ op: 'customerStatus', status });
-      return true;
-    },
-    /** `sound` is the Screen's Sound setting; always sent as a boolean, since the display keeps the last value it was given. */
-    customerBranding(value: unknown, sound = false) {
-      const parsed = CustomerBranding.safeParse(value);
-      if (!parsed.success) return false;
-      customerBranding = parsed.data;
-      customerSound = sound;
-      return syncCustomerBranding();
-    },
+    customerStatus: customer.status,
+    customerBranding: customer.branding,
     readNfc: () => send({ op: 'nfcRead' }),
     stop: () => {
       cancel();
       readers?.stop();
       tagPending = null;
       send({ op: 'stop', ...formats() });
-      lastCustomerStatus = { status: 'ready', inputId: null };
+      customer.reset();
     },
     dispose: () => {
       if (bridge.onmessage !== onMessage) return;
-      page.release(); // clears the shell's waiting ops
-      cancel();
-      readers?.stop();
-      readers?.reset();
-      send({ op: 'stop', ...formats() });
-      readies = Number.POSITIVE_INFINITY; // ends the hello retry
-      bridge.onmessage = null;
-      lastCustomerStatus = { status: 'ready', inputId: null };
+      unregisterPage();
     },
   };
 }
