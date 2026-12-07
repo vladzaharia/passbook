@@ -14,6 +14,18 @@ final class CustomerDisplayLevelTests: XCTestCase {
         return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(json.utf8)) as? NSDictionary)
     }
 
+    /// A canonical form that keeps a JSON boolean apart from the numbers 0 and 1, which NSDictionary equality does not.
+    private func canon(_ value: Any?) -> String {
+        switch value {
+        case let dict as [String: Any]: return "{" + dict.keys.sorted().map { "\($0):\(canon(dict[$0]))" }.joined(separator: ",") + "}"
+        case let list as [Any]: return "[" + list.map { canon($0) }.joined(separator: ",") + "]"
+        case let number as NSNumber:
+            return CFGetTypeID(number) == CFBooleanGetTypeID() ? "bool:\(number.boolValue)" : "num:\(number)"
+        case let string as String: return "str:\(string)"
+        default: return "null"
+        }
+    }
+
     func testEveryMessageVector() throws {
         let file = try vectors()
         XCTAssertEqual(file["maxBytes"] as? Int, CustomerDisplayLevel.maxBytes)
@@ -27,7 +39,7 @@ final class CustomerDisplayLevelTests: XCTestCase {
             if c["expected"] is NSNull {
                 XCTAssertNil(actual, name)
             } else {
-                XCTAssertEqual(actual, c["expected"] as? NSDictionary, name)
+                XCTAssertEqual(canon(actual), canon(c["expected"]), name)
             }
         }
     }

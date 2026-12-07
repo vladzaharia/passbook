@@ -197,7 +197,9 @@ enum CustomerDisplayLevel {
 
     /// `PlainLineSchema(10)`: trimmed, 1 to 10 characters, no controls, line separators or bidi marks.
     private static func validLane(_ value: Any) -> Bool {
-        guard let lane = (value as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), (1...10).contains(lane.utf16.count) else { return false }
+        guard let trimmed = (value as? String).map(jsTrim) else { return false }
+        let lane = trimmed.precomposedStringWithCanonicalMapping
+        guard (1...10).contains(lane.utf16.count) else { return false }
         return !lane.unicodeScalars.contains { (0...0x1f).contains($0.value) || (0x7f...0x9f).contains($0.value) || [0x2028, 0x2029].contains($0.value) || (0x202a...0x202e).contains($0.value) || (0x2066...0x2069).contains($0.value) }
     }
 
@@ -205,12 +207,24 @@ enum CustomerDisplayLevel {
     private static func validBranding(_ value: Any?) -> Bool {
         guard let value, !(value is NSNull) else { return true }
         guard let branding = value as? [String: Any], Set(branding.keys) == ["name", "accent", "logoSha"],
-              let name = (branding["name"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), (1...120).contains(name.utf16.count) else { return false }
+              let name = (branding["name"] as? String).map(jsTrim), (1...120).contains(name.utf16.count) else { return false }
         func matches(_ key: String, _ pattern: String) -> Bool {
             if branding[key] is NSNull { return true }
             return (branding[key] as? String)?.range(of: pattern, options: .regularExpression) != nil
         }
         return matches("accent", "^#[0-9a-fA-F]{6}$") && matches("logoSha", "^[0-9a-f]{64}$")
+    }
+
+    /// `String.prototype.trim`: WhiteSpace and LineTerminator, so U+FEFF goes and U+0085 stays.
+    private static let jsWhitespace: Set<UInt32> = [
+        0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x20, 0xa0, 0x1680, 0x2028, 0x2029, 0x202f, 0x205f, 0x3000, 0xfeff
+    ].union(0x2000...0x200a)
+
+    static func jsTrim(_ string: String) -> String {
+        var scalars = Substring(string).unicodeScalars
+        while let first = scalars.first, jsWhitespace.contains(first.value) { scalars.removeFirst() }
+        while let last = scalars.last, jsWhitespace.contains(last.value) { scalars.removeLast() }
+        return String(scalars)
     }
 
     private static func text(_ value: Any?, _ length: ClosedRange<Int>) -> String? {
@@ -231,7 +245,7 @@ enum CustomerDisplayLevel {
     private static func integer(_ value: Any?) -> Int? {
         guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID() else { return nil }
         let double = number.doubleValue
-        guard double == double.rounded(), abs(double) < 1e15 else { return nil }
+        guard double == double.rounded(), abs(double) <= 9_007_199_254_740_991 else { return nil }
         return Int(double)
     }
 }
