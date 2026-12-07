@@ -16,6 +16,7 @@ import {
   SwitchRow,
 } from '@/web/ui/index.ts';
 import { LevelRow } from './level-row.tsx';
+import { QuadResetSection } from './quad-reset-section.tsx';
 import { SCAN_SETTINGS_COPY as C } from './scan-settings-copy.ts';
 import { useBadgeSettings } from './use-badge-settings.ts';
 
@@ -145,6 +146,7 @@ export function ScanSettingsTab({ orgId }: { orgId: string }) {
           </div>
         ) : null}
       </Section>
+      <QuadResetSection orgId={orgId} canEdit={canEdit} />
       {canEdit ? (
         <SaveBar
           dirty={s.changed.length > 0}

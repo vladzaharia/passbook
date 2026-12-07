@@ -8,5 +8,17 @@ export const QUAD_COPY = {
   kioskPrompt: 'Type your code',
   /** An offline typed code that is on the device's list: listed, not verified. */
   offlineListed: { headline: 'Listed', sub: 'Check their pass, then tap {action} to save it.' },
+  reset: {
+    section: 'QuadCodes',
+    row: 'Every pass',
+    action: 'Reset QuadCodes',
+    title: 'Reset QuadCodes?',
+    confirm: 'Reset',
+    failed: 'Could not follow the reset',
+    description:
+      'Every pass gets a new QuadCode and wallet passes update. Printed and guest codes are unchanged.',
+    running: (done: number, total: number) => `Resetting QuadCodes: ${done} of ${total}`,
+    done: (total: number) => `QuadCodes reset for ${total} ${total === 1 ? 'pass' : 'passes'}`,
+  },
   liveHint: 'This code changes every few seconds.',
 } as const;
