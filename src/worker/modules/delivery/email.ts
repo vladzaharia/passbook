@@ -1,5 +1,4 @@
 import { renderEmailSubject } from '../../../passkit/template/email.ts';
-import type { PassJson, Personalization } from '../../../passkit/types.ts';
 import { EMAIL_BADGE } from '../../../shared/email-art.ts';
 import { PLATFORM_NAME } from '../../../shared/email-from-name.ts';
 import { emailBrandOf } from '../../email/brand.ts';
@@ -23,12 +22,11 @@ import { passLinkToken } from '../passes/pass-links.ts';
 import { getOrg } from '../passes/repo-read-issuance.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { holderPassJson } from '../passes/rolling-holder.ts';
-import { stripGuestJson } from '../passes/scan-code-at-rest.ts';
 import {
-  guestInputOf,
   openGuest,
   readStoredPassJson,
   stripStored,
+  subjectInputOf,
 } from '../passes/stored-pass-json.ts';
 import { passImages } from '../public/service.ts';
 import { captureEmail } from '../sandbox/capture.ts';
@@ -205,12 +203,7 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
     ...support,
     subject: renderEmailSubject(
       manifestJson && !joined ? JSON.parse(manifestJson) : null,
-      // The test inbox keeps the subject in plain text, so a test pass's guest code stays out of it.
-      pass.mode === 'test'
-        ? (stripGuestJson(
-            pass.personalization as unknown as PassJson,
-          ) as unknown as Personalization)
-        : await guestInputOf(ctx, pass),
+      await subjectInputOf(ctx, pass),
       `Your ${orgName} pass`,
     ),
     fromName,
