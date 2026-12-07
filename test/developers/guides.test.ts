@@ -91,7 +91,11 @@ function stepsOf(blocks: Block[]): Step[] {
 
 const failed = (c: Call) => c.status >= 300;
 /** Refusals the guide itself shows and the test expects. */
-const EXPECTED: Record<string, string[]> = { 'bulk-import': ['IMPORT_BUSY'] };
+const EXPECTED: Record<string, string[]> = {
+  'bulk-import': ['IMPORT_BUSY'],
+  'look-up': ['IDENTIFY_NOT_ALLOWED'],
+  'look-up-check-in': ['IDENTIFY_ORIGIN'],
+};
 
 const STORED_CONNECTIONS = new Set(['links-and-external-ids']);
 

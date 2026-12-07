@@ -5,7 +5,7 @@
     "guide": "look-up-and-notes",
     "ops": ["scan.postScanIdentify"],
     "files": { "ts": "look-up.ts", "curl": "look-up.sh" },
-    "sandbox": "IDENTIFY_NOT_ALLOWED"
+    "sandbox": "TERMINAL_NOT_FOUND"
   },
   {
     "id": "look-up-check-in",
@@ -13,7 +13,7 @@
     "guide": "look-up-and-notes",
     "ops": ["scan.postScanActions"],
     "files": { "ts": "look-up-check-in.ts" },
-    "sandbox": "IDENTIFY_ORIGIN"
+    "sandbox": "TERMINAL_NOT_FOUND"
   },
   {
     "id": "note-add",

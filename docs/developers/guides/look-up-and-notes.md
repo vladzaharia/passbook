@@ -61,7 +61,7 @@ Scanner devices use `GET|POST /scan/passes/{passId}/notes`. Desk and above read.
 
 A device that looked someone up offline knows only the code. `POST /scan/notes/sync` takes up to 50 `items`, oldest first. Each has `body`, `idempotencyKey`, `clientTs` and a `target`: `{ passId }`, or `{ code, method }`, which the server resolves as the door would.
 
-Every item gets its own answer, in order:
+The call answers 200 with one result per item, in order. `NOTE_TARGET` and `NOTE_HOLDER_CHANGED` are item results, not HTTP errors:
 
 | `status` | Meaning | Do |
 | --- | --- | --- |

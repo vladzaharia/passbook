@@ -5520,6 +5520,15 @@
       ]
     },
     {
+      "code": "NOTE_HOLDER_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "NOTE_NOT_FOUND",
       "statuses": [
         404
@@ -5532,6 +5541,15 @@
       "code": "NOTE_ROLE",
       "statuses": [
         403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "NOTE_TARGET",
+      "statuses": [
+        404
       ],
       "modules": [
         "scan"
