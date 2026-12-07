@@ -10,3 +10,32 @@
     radial-gradient(ellipse at 18% 82%, #1d2431, transparent 44%),
     linear-gradient(145deg, #101722, #080b12);
 }
+
+.scan-visual-look {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+.scan-visual-look-card {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  max-height: 78dvh;
+  margin: 0 8px 84px;
+}
+.scan-visual-look-actions {
+  display: flex;
+  gap: 8px;
+  padding-top: 8px;
+}
+.scan-visual-bar {
+  position: absolute;
+  inset: auto 0 16px;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+}

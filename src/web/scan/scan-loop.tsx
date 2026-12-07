@@ -42,6 +42,7 @@ import { dockStrip, stripOf } from './ui/strip-of.ts';
 import { useAccessUi } from './ui/use-access-ui.tsx';
 import { BarControlsHost, useBarState } from './ui/use-bar-controls.tsx';
 import { useOfflineSince } from './ui/use-offline-since.ts';
+import { useLookUi } from './use-look-ui.tsx';
 import './buddy/beats.css';
 
 export function ScanLoop({
@@ -124,6 +125,7 @@ export function ScanLoop({
     scopeDirection: s.scope.direction,
     hosts: !workspace,
   });
+  const lk = useLookUi({ s, dispatch, runtime, api, session, result, search: () => open(true) });
   const thermal = useScanThermal(runtime, dispatch, open);
   const tags = useTagUi({ runtime, session, api, state: s, result, open, dispatch });
   const bar = useBarState({ runtime, session, badge, camera: s.camera, reader: tags.reader });
@@ -155,6 +157,7 @@ export function ScanLoop({
     m: machine,
     ...{ session, api, runtime, result, handheld, desk, approvedBy, leave },
     tagCard: tags.card,
+    lookCard: lk.card,
     setPass,
   });
   const testChip = <TestChip mode={scanner?.mode ?? getMode()} />;
@@ -200,22 +203,26 @@ export function ScanLoop({
       })}
       camera={
         operator && !duoLayout ? null : (
-          <CameraLayer
-            videoRef={videoRef}
-            status={s.camera}
-            checking={l.s === 'checking' || l.s === 'applying'}
-            result={Boolean(result) || l.s === 'paused' || Boolean(s.block) || tags.dim}
-            stage={{
-              controls: bar.controls,
-              nfcOn: bar.nfcOn,
-              recent: stripOf(last, false, now),
-              onAction: bar.onCamera,
-              desk: operator,
-            }}
-            out={handheld && access.direction?.value === 'out'}
-          />
+          <>
+            <CameraLayer
+              videoRef={videoRef}
+              status={s.camera}
+              checking={l.s === 'checking' || l.s === 'applying'}
+              result={Boolean(result) || l.s === 'paused' || Boolean(s.block) || tags.dim}
+              stage={{
+                controls: bar.controls,
+                nfcOn: bar.nfcOn,
+                recent: stripOf(last, false, now),
+                onAction: bar.onCamera,
+                desk: operator,
+              }}
+              out={handheld && access.direction?.value === 'out'}
+            />
+            {lk.stage}
+          </>
         )
       }
+      modeToggle={lk.modeToggle}
       card={cardNode}
       tint={tags.tint ?? view.tint}
       tintKey={result?.requestId}
@@ -229,6 +236,8 @@ export function ScanLoop({
         <LoopActions
           coach={practice.coach}
           tagRow={tags.dock}
+          look={lk.actions}
+          onNote={lk.onVerdictNote}
           outcome={result}
           handheld={handheld}
           direction={access.direction}
@@ -283,6 +292,7 @@ export function ScanLoop({
       {practice.layer}
       {acc.layer}
       {tags.layer}
+      {lk.layer}
       <ScanOverlays
         allowPeople={scanner?.settings.lookup ?? true}
         onPass={tags.lookupPass}
@@ -293,6 +303,7 @@ export function ScanLoop({
         extraActions={tagExtraActions(tags.addTag)}
         eventNote={session.event?.note}
         reentry={session.event?.reentry ?? false}
+        look={lk.look}
         {...{ sheet, panel, pass, api, runtime, open, showPanel }}
         closePass={() => {
           setPass(null);
