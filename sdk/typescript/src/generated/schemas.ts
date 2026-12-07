@@ -18491,7 +18491,7 @@ export type ScanCard = {
       } | null;
     };
     header: {
-      icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane";
+      icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
       title: string | null;
       titleLines: 1 | 2;
       meta: string | null;
@@ -18499,14 +18499,14 @@ export type ScanCard = {
         id: string;
         text: string;
         tone: "neutral" | "teal" | "violet" | "gold";
-        icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane";
+        icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
       }>;
     };
     panels: Array<{
       id: string;
       kind: "membership" | "loyalty" | "balance" | "ticket" | "offer" | "access" | "details" | "note" | "custom";
       title: string | null;
-      icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane";
+      icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
       tone: "neutral" | "teal" | "violet" | "gold" | null;
       rows: Array<{
         type: "heading";
@@ -18518,7 +18518,7 @@ export type ScanCard = {
         id: string;
         label: string;
         value: string;
-        icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane";
+        icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
         strong: boolean;
       } | {
         type: "big";
@@ -18543,7 +18543,7 @@ export type ScanCard = {
         goal: number;
         before: number | null;
         style: "stamps" | "bar";
-        icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane";
+        icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
         rewards: number;
         caption: string;
       } | {
@@ -18585,7 +18585,7 @@ export type ScanCard = {
           id: string;
           text: string;
           tone: "neutral" | "teal" | "violet" | "gold";
-          icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane";
+          icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
         }>;
       } | {
         type: "list";
@@ -18594,7 +18594,7 @@ export type ScanCard = {
         oneLine: boolean;
         items: Array<{
           id: string;
-          icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane";
+          icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
           text: string;
           detail: string | null;
         }>;
@@ -18603,7 +18603,7 @@ export type ScanCard = {
         id: string;
         text: string;
         tone: "neutral" | "info" | "attention";
-        icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane";
+        icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
       } | {
         type: "divider";
         id: string;
@@ -19277,7 +19277,7 @@ export type ScanOutcome = {
       } | null;
     };
     header: {
-      icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane";
+      icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
       title: string | null;
       titleLines: 1 | 2;
       meta: string | null;
@@ -19285,14 +19285,14 @@ export type ScanOutcome = {
         id: string;
         text: string;
         tone: "neutral" | "teal" | "violet" | "gold";
-        icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane";
+        icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
       }>;
     };
     panels: Array<{
       id: string;
       kind: "membership" | "loyalty" | "balance" | "ticket" | "offer" | "access" | "details" | "note" | "custom";
       title: string | null;
-      icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane";
+      icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
       tone: "neutral" | "teal" | "violet" | "gold" | null;
       rows: Array<{
         type: "heading";
@@ -19304,7 +19304,7 @@ export type ScanOutcome = {
         id: string;
         label: string;
         value: string;
-        icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane";
+        icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
         strong: boolean;
       } | {
         type: "big";
@@ -19329,7 +19329,7 @@ export type ScanOutcome = {
         goal: number;
         before: number | null;
         style: "stamps" | "bar";
-        icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane";
+        icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
         rewards: number;
         caption: string;
       } | {
@@ -19371,7 +19371,7 @@ export type ScanOutcome = {
           id: string;
           text: string;
           tone: "neutral" | "teal" | "violet" | "gold";
-          icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane";
+          icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
         }>;
       } | {
         type: "list";
@@ -19380,7 +19380,7 @@ export type ScanOutcome = {
         oneLine: boolean;
         items: Array<{
           id: string;
-          icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane";
+          icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
           text: string;
           detail: string | null;
         }>;
@@ -19389,7 +19389,7 @@ export type ScanOutcome = {
         id: string;
         text: string;
         tone: "neutral" | "info" | "attention";
-        icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane";
+        icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
       } | {
         type: "divider";
         id: string;
