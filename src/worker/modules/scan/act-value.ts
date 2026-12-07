@@ -15,16 +15,15 @@ import type { Pass } from '../passes/repo-map.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { credentialFacts } from './act-check-in-facts.ts';
 import type { ActRequest } from './act-claim.ts';
-import { heldOutcome } from './act-held.ts';
-import type { HeldHolder } from './act-held-holder.ts';
 import { StaleScanAuthority } from './act-override.ts';
-import { pendingCap } from './act-value-guard.ts';
+import { dailyLimitChecks, pendingCap } from './act-value-guard.ts';
+import { valueHeldAnswer } from './act-value-held.ts';
 import { assertPassStill, fillsCard, passChanged } from './act-value-mutate.ts';
 import { CODES, type Planned, VALUE_TABLES } from './act-value-plan.ts';
 import { finishValueResult, publishedPassJson } from './act-value-result.ts';
 import { addValueStatements, gateUnchanged, type ValueScan } from './act-value-statements.ts';
 import { historyPlan } from './card.ts';
-import { localDayStart, planCommitCounts } from './counts.ts';
+import { planCommitCounts } from './counts.ts';
 import {
   appliedAmount,
   movesAmount,
@@ -37,12 +36,7 @@ import type { LedgerFacts } from './ledger.ts';
 import type * as gates from './repo-gates.ts';
 import type { Candidate } from './repo-lookup.ts';
 import { filledSinceRedeem } from './repo-scan-amount.ts';
-import {
-  dailyAmountCheck,
-  doneOkPredicate,
-  effectiveReleaseCheck,
-  type SpecHold,
-} from './repo-scan-checks.ts';
+import { doneOkPredicate, effectiveReleaseCheck, type SpecHold } from './repo-scan-checks.ts';
 import type { Found } from './resolve.ts';
 import { afterReads } from './scan-capture.ts';
 import { displayRequiresHistory } from './scan-display-history.ts';
@@ -99,6 +93,7 @@ export async function commitValue(i: ValueInput): Promise<ScanOutcome> {
     approvedFor: i.approver?.approvedFor ?? null,
     eventId: event?.id ?? null,
     onWin: req.onWin,
+    gateConds: req.gateConds,
   };
   // Set by the publish's attempt that commits; closures cannot narrow a plain `let`.
   const st: {
@@ -107,20 +102,7 @@ export async function commitValue(i: ValueInput): Promise<ScanOutcome> {
     results?: { writes: D1Result[]; after: D1Result[] };
     granted?: ReturnType<typeof open>;
   } = {};
-  const limit = actor.settings.dailyAmount;
-  const dailyLimit = () => {
-    const applied = st.effect ? appliedAmount(st.effect) : 0;
-    return limit != null && applied > 0 && st.effect && movesAmount(action, st.effect.after)
-      ? [
-          dailyAmountCheck(
-            actor.actorKey,
-            localDayStart(ctx.clock.now(), actor.timeZone),
-            applied,
-            limit,
-          ),
-        ]
-      : [];
-  };
+  const dailyLimit = () => dailyLimitChecks(ctx, actor, action, st.effect);
   const open = (passChecks: Check[]) =>
     scanWriteGrant(ctx, authority, {
       purpose: 'org_mode.scan.value',
@@ -166,7 +148,7 @@ export async function commitValue(i: ValueInput): Promise<ScanOutcome> {
   let fills = false;
   const commit: PublishCommit = {
     open: (passChecks) => open(passChecks),
-    when: gateUnchanged(claim),
+    when: [...gateUnchanged(claim), ...(req.gateConds ?? [])],
     async add(g, w): Promise<PublishCommitDone> {
       if (!st.effect) throw new StaleScanAuthority();
       const planned = await planBatch(
@@ -288,26 +270,13 @@ export async function commitValue(i: ValueInput): Promise<ScanOutcome> {
     });
   }
 
-  async function heldAnswer(
+  function heldAnswer(
     p: Planned,
     r: { writes: D1Result[]; after: D1Result[] },
     g: NonNullable<(typeof st)['granted']>,
   ): Promise<ScanOutcome> {
     i.onFailureCommitted();
-    const read = await p.counts.read(r.after.slice(0, p.counts.stmts.length));
-    const holder = r.writes[g.indexOf(p.statements.holder)]?.results?.[0] as HeldHolder | undefined;
-    return heldOutcome({
-      ctx,
-      actor,
-      found,
-      action,
-      scanId: claim.scanId,
-      reason: p.statements.lost,
-      holder,
-      read,
-      display: null,
-      now: ctx.clock.now(),
-    });
+    return valueHeldAnswer({ ctx, actor, found, action, scanId: claim.scanId }, p, r, g);
   }
 
   /** The pass is as the action asks: the scan closes `ok` against the version it already has. */

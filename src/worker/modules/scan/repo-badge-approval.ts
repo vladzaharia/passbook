@@ -58,7 +58,7 @@ export const spendApprovalGrantPart = (
   writePart(
     `UPDATE scan_badge_challenges SET consumed_at = ?
      WHERE ${liveWhere('scan_badge_challenges')}
-       AND EXISTS (SELECT 1 FROM scan_gates w WHERE w.last_scan_id = ?)
+       AND EXISTS (SELECT 1 FROM scan_gates w WHERE w.org_id = {org} AND w.last_scan_id = ?)
        AND {grant}`,
     [now, ...liveParams(row, refusal, now), scanId],
   );
@@ -71,6 +71,6 @@ export const approvalGrantSpent = (
 ): GrantCond =>
   tenantSql(
     `EXISTS (SELECT 1 FROM scan_badge_challenges c WHERE c.id = ? AND c.org_id = {org} AND c.consumed_at = ?
-       AND EXISTS (SELECT 1 FROM scan_gates w WHERE w.last_scan_id = ?))`,
+       AND EXISTS (SELECT 1 FROM scan_gates w WHERE w.org_id = {org} AND w.last_scan_id = ?))`,
     [row.id, now, scanId],
   );
