@@ -252976,6 +252976,7 @@
           "resource": "platform.status",
           "method": "retrieveIncident"
         },
+        "description": "Returns the incident with its updates, newest first, and the organizations it targets. A withdrawn incident is still readable by id. Platform admins only.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
