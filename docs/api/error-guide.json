@@ -167,6 +167,12 @@
     "fix": "Send keysetId only for an nfc:program station key, and always for one.",
     "retryable": false
   },
+  "API_KEY_KEYSET_PAGE_KEYING": {
+    "title": "Keyset keys the page",
+    "when": "A station key was bound to a keyset that keys the tag page through a device.",
+    "fix": "Pick a keyset that is not page keying; the page relay keys that one.",
+    "retryable": false
+  },
   "API_KEY_SCAN_ORG_REQUIRED": {
     "title": "Scan key needs an organization",
     "when": "A platform key was created with scan scopes.",

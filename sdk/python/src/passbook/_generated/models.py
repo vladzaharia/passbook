@@ -1066,6 +1066,12 @@ __all__ = [
     "NfcTagsReportLostResult",
     "NfcTagsRestoreResponse",
     "NfcTagsRestoreResult",
+    "NfcTagsRetireManyBody",
+    "NfcTagsRetireManyParams",
+    "NfcTagsRetireManyParams1",
+    "NfcTagsRetireManyParams2",
+    "NfcTagsRetireManyResponse",
+    "NfcTagsRetireManyResult",
     "NfcTagsRetireResponse",
     "NfcTagsRetrieveResponse",
     "NfcTagsRetrieveResult",
@@ -3390,6 +3396,10 @@ __all__ = [
     "ScannersPairingCreateResult",
     "ScannersPairingRetrieveResponse",
     "ScannersPairingRetrieveResult",
+    "ScannersRevokeResponse",
+    "ScannersRevokeResponseAccepts1",
+    "ScannersRevokeResponseAccepts2",
+    "ScannersRevokeResponseAccepts3",
     "ScannersRevokeResult",
     "ScannersRotateTokenResponse",
     "ScannersRotateTokenResult",
@@ -10688,6 +10698,16 @@ class NfcTagsRestoreResponse(_Model):
     keysetId: str | None
     binding: _Dict[str, _Any] | None
     keyedBy: _Dict[str, _Any] | None = None
+
+class NfcTagsRetireManyParams1(_Model):
+    keyedBy: str
+
+class NfcTagsRetireManyParams2(_Model):
+    tagIds: _List[str]
+
+class NfcTagsRetireManyResponse(_Model):
+    retired: int
+    remaining: int
 
 class NfcTagsRetireResponse(_Model):
     id: str
@@ -25425,10 +25445,45 @@ class ScannersPairingCreateResponse(_Model):
     code: str | None
     url: str | None
     expiresAt: int
+    keyedTags: int | None = None
 
 class ScannersPairingRetrieveResponse(_Model):
     state: _Literal["waiting", "paired", "expired"] | str
     device: _Dict[str, _Any] | None
+
+class ScannersRevokeResponse(_Model):
+    id: str
+    orgId: str
+    mode: _Literal["live", "test"] | str
+    kind: _Literal["device", "terminal", "display"] | str
+    deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str
+    ownership: _Literal["shared", "personal"] | str | None = None
+    personalStaffId: str | None = None
+    name: str
+    accepts: ScannersRevokeResponseAccepts1 | ScannersRevokeResponseAccepts2 | ScannersRevokeResponseAccepts3 | None
+    settings: ScannerSettings
+    settingsInvalid: bool | None = None
+    timeZone: str
+    status: _Literal["not_paired", "paired", "revoked"] | str
+    online: bool
+    pairedAt: int | None
+    pairedLabel: str | None
+    lastSeenAt: int | None
+    expiresAt: int | None
+    staff: _Dict[str, _Any] | None
+    today: int
+    createdAt: int
+    keyedTags: int
+
+class ScannersRevokeResponseAccepts1(_Model):
+    templateIds: _List[str]
+    eventIds: _List[str]
+
+class ScannersRevokeResponseAccepts2(_Model):
+    eventId: str
+
+class ScannersRevokeResponseAccepts3(_Model):
+    templateIds: _List[str]
 
 class ScannersRotateTokenResponse(_Model):
     token: str | None
@@ -30817,6 +30872,12 @@ NfcTagsReportLostResult = NfcTagsReportLostResponse
 
 NfcTagsRestoreResult = NfcTagsRestoreResponse
 
+NfcTagsRetireManyParams = NfcTagsRetireManyParams1 | NfcTagsRetireManyParams2
+
+NfcTagsRetireManyBody = NfcTagsRetireManyParams
+
+NfcTagsRetireManyResult = NfcTagsRetireManyResponse
+
 NfcTagsRetrieveResult = NfcTagsRetrieveResponse
 
 OperationsCancelResult = OperationsCancelResponse
@@ -31505,7 +31566,7 @@ ScannersPairingCreateResult = ScannersPairingCreateResponse
 
 ScannersPairingRetrieveResult = ScannersPairingRetrieveResponse
 
-ScannersRevokeResult = Scanner
+ScannersRevokeResult = ScannersRevokeResponse
 
 ScannersRotateTokenResult = ScannersRotateTokenResponse
 

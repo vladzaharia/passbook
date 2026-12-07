@@ -3,6 +3,7 @@ import { TAG_JOB_STARTS_PER_TAG } from '../../../shared/contracts/nfc-tag-jobs-c
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { tenantSql } from '../../platform/authority-cond.ts';
 import { all, first } from '../../platform/db.ts';
+import { KEYED_EXPOSED_SQL } from './repo-tags-retire.ts';
 
 export const KEYING_STATUS = ['started', 'keyed', 'failed', 'replaced'] as const;
 /** Device keyings one scanner may start in 24 hours; the 201st is refused. */
@@ -212,63 +213,6 @@ export function insertKeying(g: Grant, k: NewKeying): GrantedStatement {
   });
 }
 
-/** The keyset facts a key job needs, read once at create and again at every step. */
-export interface PageKeyset {
-  id: string;
-  perTag: boolean;
-  programmable: boolean;
-  disabled: boolean;
-  pageKeying: boolean;
-  /** A station key is bound to it (`api_key_keysets`). */
-  bound: boolean;
-}
-
-export async function pageKeysetOf(
-  db: D1Database,
-  orgId: string,
-  mode: Mode,
-  id: string,
-): Promise<PageKeyset | null> {
-  const r = await first<{
-    id: string;
-    per_tag: number;
-    programmable: number;
-    disabled_at: number | null;
-    page_keying: number;
-    bound: number;
-  }>(
-    db,
-    `SELECT s.id, s.per_tag, s.programmable, s.disabled_at, s.page_keying,
-       EXISTS (SELECT 1 FROM api_key_keysets b WHERE b.keyset_id = s.id) AS bound
-       FROM nfc_tag_keysets s WHERE s.id = ? AND s.org_id = ? AND s.mode = ?`,
-    [id, orgId, mode],
-  );
-  return (
-    r && {
-      id: r.id,
-      perTag: r.per_tag === 1,
-      programmable: r.programmable === 1,
-      disabled: r.disabled_at !== null,
-      pageKeying: r.page_keying === 1,
-      bound: r.bound === 1,
-    }
-  );
-}
-
-/** The org's only live page-keying keyset in this mode, when a create names none. */
-export async function onlyPageKeyset(
-  db: D1Database,
-  orgId: string,
-  mode: Mode,
-): Promise<string | null> {
-  const rows = await all<{ id: string }>(
-    db,
-    `SELECT id FROM nfc_tag_keysets WHERE org_id = ? AND mode = ? AND page_keying = 1 AND disabled_at IS NULL LIMIT 2`,
-    [orgId, mode],
-  );
-  return rows.length === 1 ? (rows[0]?.id ?? null) : null;
-}
-
 /** Started rows past their window with no program: the sweep fails them. They still count toward the cap. */
 export async function lapsedKeyings(
   db: D1Database,
@@ -319,4 +263,20 @@ export function bindKeying(
     where: { id, status: 'started', program_id: from },
     returning: ['id'],
   });
+}
+
+/** Active tags whose current keying record is this device: what a revoke or replace leaves exposed. */
+export async function keyedTagCount(
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  scannerId: string,
+): Promise<number> {
+  const r = await first<{ n: number }>(
+    db,
+    `SELECT count(*) AS n FROM nfc_tag_keying k JOIN nfc_tags t ON t.id = k.tag_id
+     WHERE k.org_id = ? AND k.mode = ? AND k.scanner_id = ? AND ${KEYED_EXPOSED_SQL}`,
+    [orgId, mode, scannerId],
+  );
+  return r?.n ?? 0;
 }

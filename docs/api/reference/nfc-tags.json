@@ -1039,5 +1039,15 @@
       },
       "takeOver": false
     }
+  },
+  "nfc-tags.postNfcTagsRetire": {
+    "description": "Retires tags by keying device or by ids, up to 100 per call; repeat until remaining is 0. An id that is not a tag of this organization and mode refuses the whole request with 404 TAG_NOT_FOUND.",
+    "request": {
+      "keyedBy": "0193a1b2-7c00-7000-8000-ee97486fbd47"
+    },
+    "response": {
+      "retired": 31,
+      "remaining": 17
+    }
   }
 }

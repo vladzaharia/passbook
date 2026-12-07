@@ -203,7 +203,7 @@ export async function createKey(
       // A restricted key names templates of its own org.
       ...templateIds.map((id) => exactlyOne('templates', { id })),
       // A station key's keyset is of the grant's org and mode.
-      ...(keysetId ? [exactlyOne('nfc_tag_keysets', { id: keysetId })] : []),
+      ...(keysetId ? [exactlyOne('nfc_tag_keysets', { id: keysetId, page_keying: 0 })] : []),
     ],
     codes: {
       lineage: rotating

@@ -3104,6 +3104,14 @@ class NfcTagsResource:
         """Restore a retired or lost tag `POST /api/v1/nfc/tags/{id}/restore`"""
         return self._core.request("POST", f"/api/v1/nfc/tags/{_p(id)}/restore", result=m.NfcTagsRestoreResult, **opts)
 
+    def retire_many(
+        self,
+        body: m.NfcTagsRetireManyBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.NfcTagsRetireManyResult:
+        """Retire tags in bulk `POST /api/v1/nfc/tags/retire`"""
+        return self._core.request("POST", "/api/v1/nfc/tags/retire", body=body, result=m.NfcTagsRetireManyResult, **opts)
+
     def retrieve(
         self,
         id: str,

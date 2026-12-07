@@ -3343,6 +3343,15 @@ func (r *NfcTagsResource) Restore(ctx context.Context, id string, opts ...Reques
 	return &out, nil
 }
 
+// RetireMany Retire tags in bulk `POST /api/v1/nfc/tags/retire`
+func (r *NfcTagsResource) RetireMany(ctx context.Context, body *NfcTagsRetireManyBody, opts ...RequestOption) (*NfcTagsRetireManyResult, error) {
+	var out NfcTagsRetireManyResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tags/retire", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Retrieve Get a tag `GET /api/v1/nfc/tags/{id}`
 func (r *NfcTagsResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*NfcTagsRetrieveResult, error) {
 	var out NfcTagsRetrieveResult
