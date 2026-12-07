@@ -19,8 +19,8 @@ import type { AppBindings } from '../../platform/context.ts';
 import { NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
-import { observedSince } from './service-observed.ts';
 import { discardPractice, keepPractice, listPractice, makeKit, markPractice } from './service.ts';
+import { observedSince } from './service-observed.ts';
 
 export const practiceRoutes = createRouter();
 

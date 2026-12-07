@@ -16,7 +16,8 @@ export const COPY = {
     fieldsTitle: 'Change a field',
     fieldsBody: 'Open Fields and change a value, such as the stamps.',
     notifyTitle: 'Notify',
-    notifyBody: 'Notify adds a lock-screen message and spends the daily notification budget. Leave it off.',
+    notifyBody:
+      'Notify adds a lock-screen message and spends the daily notification budget. Leave it off.',
     saveTitle: 'Save',
     saveBody: 'Press Save in the bar at the bottom.',
     logTitle: 'Read the log',

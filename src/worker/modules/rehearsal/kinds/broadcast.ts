@@ -14,7 +14,9 @@ const scopeOf = (orgId: string) => ({
 /** A Test message of this org; a missing, other-org or Live one is not found (never another error). */
 async function testMessage({ ctx, orgId }: PracticeScope, id: string) {
   try {
-    return await requireBroadcast(ctx, id, scopeOf(orgId));
+    const row = await requireBroadcast(ctx, id, scopeOf(orgId));
+    if (row.mode !== 'test') throw notFound();
+    return row;
   } catch (e) {
     throw e instanceof AppError ? notFound() : e;
   }

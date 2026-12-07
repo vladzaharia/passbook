@@ -107,7 +107,7 @@ const broadcast = (
   run(
     h.env.DB,
     `INSERT INTO broadcasts (id, org_id, mode, kind, name, state, target, patch, created_by_type, created_by_id, created_at)
-     VALUES (?, ?, 'test', ?, 'Practice', ?, '{}', '{}', 'user', ?, ?)`,
+     VALUES (?, ?, 'test', ?, 'Practice', ?, '{"templateIds":["t1"]}', '{"message":"m"}', 'user', ?, ?)`,
     [id, c.org.id, kind, state, by, at],
   );
 

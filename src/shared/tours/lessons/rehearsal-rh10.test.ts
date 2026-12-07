@@ -138,8 +138,12 @@ describe('anchors are rendered', () => {
   const rendered = (id: string) => {
     if (src.includes(`data-tour="${id}"`)) return true;
     if (id.startsWith('pass-tab-'))
-      return src.includes('data-tour={`pass-tab-${value}`}') && src.includes(`['${id.slice(9)}',`);
-    if (id.startsWith('pass-act-')) return src.includes('data-tour={`pass-act-${d.id}`}');
+      return (
+        src.includes(['data-tour={`pass-tab-$', '{value}`}'].join('')) &&
+        src.includes(`['${id.slice(9)}',`)
+      );
+    if (id.startsWith('pass-act-'))
+      return src.includes(['data-tour={`pass-act-$', '{d.id}`}'].join(''));
     return false;
   };
 
