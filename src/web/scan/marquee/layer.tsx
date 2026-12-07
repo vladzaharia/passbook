@@ -41,7 +41,8 @@ export function Layer({
   const h = paused ? null : layerHooks(c);
   const frame = h?.frame ?? slot.frame;
   // A brand colour that reads as the verdict's own colour must not tint it: the system frame stays.
-  const tone = h?.tone ?? (slot.tone || undefined);
+  // A partial is amber on every preset, hooked or not; it never reads as a plain ok.
+  const tone = h?.tone ?? (c.partial && slot.kind === 'in' ? 'warn' : slot.tone || undefined);
   const clash = tone !== undefined && c.brand !== undefined && stateClashesWithBrand(c.brand, tone);
   return (
     <div

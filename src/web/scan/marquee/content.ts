@@ -38,6 +38,10 @@ export interface MarqueeExtras {
   lane?: string | undefined;
   /** False outside staffed hours: no desk route, and the desk says "One moment please". Default true. */
   staffed?: boolean | undefined;
+  /** Validity as plain text ("Good until 1:07 PM"), on an accepted entry; already in the org zone. */
+  until?: string | undefined;
+  /** Stamps toward a reward, on an accepted entry. */
+  progress?: { n: number; goal: number } | undefined;
 }
 
 /** What one layer says. The old layer keeps its own copy of these while it leaves. */

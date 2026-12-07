@@ -83,7 +83,13 @@ const FIXTURE: Record<
 const pick = <T extends string>(v: string | null, all: readonly T[]): T | undefined =>
   all.find((a) => a === v);
 
-/** `preset`, `vs`, `route` and `staffed` choose the preset and style until the contract carries them. */
+/** `progress=3/5` */
+function progressFromUrl(v: string | null): MarqueeExtras['progress'] {
+  const m = /^(\d+)\/(\d+)$/.exec(v ?? '');
+  return m ? { n: Number(m[1]), goal: Number(m[2]) } : undefined;
+}
+
+/** `preset`, `vs`, `route`, `until`, `progress` and `staffed` choose the preset and style until the contract carries them. */
 function extrasFromUrl(): MarqueeExtras {
   const q = new URLSearchParams(window.location.search);
   return {
@@ -93,6 +99,8 @@ function extrasFromUrl(): MarqueeExtras {
     lane: q.get('lane') ?? undefined,
     person: q.get('person') ?? 'Priya Nair',
     staffed: q.get('staffed') !== '0',
+    until: q.get('until') ?? undefined,
+    progress: progressFromUrl(q.get('progress')),
   };
 }
 
@@ -215,10 +223,14 @@ function infoModules(params: URLSearchParams) {
 
 export function MarqueeVisual({ params }: { params: URLSearchParams }) {
   const scenario = MARQUEE_CASES.find((c) => c === params.get('case')) ?? 'in';
+  const extras = extrasFromUrl();
+  // The validity is one line: a sent `until` replaces the fixture's own note about it.
+  const fixture =
+    extras.until && scenario === 'in' ? { ...FIXTURE.in, note: undefined } : FIXTURE[scenario];
   return (
     <MarqueeScreen
-      {...extrasFromUrl()}
-      {...FIXTURE[scenario]}
+      {...extras}
+      {...fixture}
       rows={ROWS}
       replay={1}
       readingClock={readingClockFor(scenario)}
