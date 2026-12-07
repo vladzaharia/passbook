@@ -11,6 +11,7 @@ export function TemplateChoices({
   needsMessage,
   onToggle,
   error,
+  kitTemplateId,
 }: {
   orgId: string | undefined;
   templates: readonly TemplateSummaryDto[];
@@ -20,6 +21,8 @@ export function TemplateChoices({
   needsMessage: boolean;
   onToggle: (id: string, on: boolean) => void;
   error?: string | undefined;
+  /** The learner's own practice template: told apart from a colleague's of the same name. */
+  kitTemplateId?: string | undefined;
 }) {
   return (
     <fieldset
@@ -43,10 +46,12 @@ export function TemplateChoices({
             !(detail.manifest as { messaging?: unknown } | null)?.messaging;
           // A template whose details have not loaded cannot be told apart yet.
           const unknown = needsMessage && detail === undefined;
+          const kit = t.id === kitTemplateId;
           return (
             <div key={t.id} className="flex flex-wrap items-center gap-x-3">
               <CheckboxField
-                label={t.name}
+                label={kit ? `${t.name} (practice)` : t.name}
+                data-tour={kit ? 'msg-kit-template' : undefined}
                 checked={chosen.includes(t.id)}
                 disabled={noMessage || (unknown && !chosen.includes(t.id))}
                 onCheckedChange={(on) => onToggle(t.id, on === true)}

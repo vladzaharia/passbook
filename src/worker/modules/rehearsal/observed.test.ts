@@ -156,10 +156,7 @@ describe('observed pass actions', () => {
   it('reports a device update the learner requested on a kit pass', async () => {
     const c = await setup(PASS_LESSON);
     const pass = await kitPass(c);
-    await run(h.env.DB, 'UPDATE passes SET refresh_requested_at = ? WHERE id = ?', [
-      h.clock.now(),
-      pass.id,
-    ]);
+    await audit(c, pass.id, 'pass.refresh');
     expect((await items(c, PASS_LESSON, 'pass-action')).map((i) => i.type)).toEqual(['update']);
   });
 
@@ -248,12 +245,12 @@ describe('practice message kinds', () => {
       headers,
       json: { lessonId: MSG_LESSON, kind, id },
     });
-  const discard = async (c: Ctx) =>
+  const discard = async (c: Ctx, lessonId = MSG_LESSON) =>
     (await (
       await h.call(`/api/v1/practice/discard?orgId=${c.org.id}`, {
         method: 'POST',
         headers: c.test,
-        json: { lessonId: MSG_LESSON },
+        json: { lessonId },
       })
     ).json()) as { discarded: number; failed: unknown[] };
   const state = async (table: string, id: string) =>
@@ -296,6 +293,29 @@ describe('practice message kinds', () => {
     expect(await state('broadcasts', 'b-elsewhere-tpl')).toBe('draft');
     expect(await state('message_rules', 'r-sweep-kit')).toBeUndefined();
     expect(await state('message_rules', 'r-sweep-real')).toBe('on');
+  });
+
+  it('leaves a colleague message to my kit template, and my message to my kit and a real template', async () => {
+    const c = await setup(MSG_LESSON);
+    const colleague = await makeUser(f());
+    await join(colleague.id, c.org.id);
+    await broadcast(c, 'b-sweep-colleague', 'message', 'scheduled', colleague.id);
+    await broadcast(c, 'b-sweep-mixed', 'message', 'draft', c.user.id, h.clock.now(), [
+      'kt',
+      'real-test',
+    ]);
+    await discard(c);
+    expect(await state('broadcasts', 'b-sweep-colleague')).toBe('scheduled');
+    expect(await state('broadcasts', 'b-sweep-mixed')).toBe('draft');
+  });
+
+  it('sweeps an unmarked message when another lesson discards the kit template', async () => {
+    const c = await setup(PASS_LESSON);
+    await broadcast(c, 'b-stray', 'message', 'scheduled', c.user.id);
+    await rule(c, 'r-stray');
+    await discard(c, PASS_LESSON);
+    expect(await state('broadcasts', 'b-stray')).toBe('cancelled');
+    expect(await state('message_rules', 'r-stray')).toBeUndefined();
   });
 
   it('does not find a Live message or another organization one', async () => {

@@ -5,6 +5,8 @@ const { send, auto, later } = COPY;
 
 const NEW = '/admin/o/$orgId/messages/new';
 const templates: Check = { field: 'msg-templates', checked: true };
+/** The learner's own kit template: the composer marks it, so a colleague's identical card cannot tick the step. */
+const kitTemplate: Check = { field: 'msg-kit-template', checked: true };
 const wizard = (target: string): Check => ({ open: 'dialog', target });
 /** The learner's own Test message since the lesson started: the server filters by creator and start. */
 const sent = (state: string): Check => ({
@@ -46,9 +48,9 @@ export const lesson = defineLesson({
           kind: 'do',
           title: send.audienceTitle,
           body: send.audienceBody,
-          target: 'msg-templates',
+          target: 'msg-kit-template',
           in: 'page',
-          check: templates,
+          check: kitTemplate,
         },
         {
           kind: 'do',

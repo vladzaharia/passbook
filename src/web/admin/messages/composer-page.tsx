@@ -42,6 +42,7 @@ import {
 } from './composer-state.ts';
 import { useComposerSubmit } from './composer-submit.ts';
 import { useAudienceEventName } from './event-name.ts';
+import { useKitTemplate } from './kit-template.ts';
 import { SendConfirm } from './send-confirm.tsx';
 
 const FORM_ID = 'compose-message';
@@ -136,6 +137,9 @@ function ComposerForm({
     [orgId, templates.data],
   );
   const details = useTemplateDetails(usable, orgId);
+  const kitTemplateId = useKitTemplate(orgId, usable, Boolean(draft), (id) =>
+    setState((s) => (s.templateIds.length === 0 ? { ...s, templateIds: [id] } : s)),
+  );
   const chosen = state.templateIds.flatMap((id) => details.get(id) ?? []);
   const settledQ = useDebounced(state.q);
   const count = useAudienceCount(orgId, targetOf({ ...state, q: settledQ }));
@@ -222,6 +226,7 @@ function ComposerForm({
                 count={count}
                 error={checks.errors.templates}
                 scanError={checks.errors.scan}
+                kitTemplateId={kitTemplateId}
               />
             </CardBody>
           </Card>

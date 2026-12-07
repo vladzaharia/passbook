@@ -19,7 +19,8 @@ import type { AppBindings } from '../../platform/context.ts';
 import { NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
-import { discardPractice, keepPractice, listPractice, makeKit, markPractice } from './service.ts';
+import { keepPractice, listPractice, makeKit, markPractice } from './service.ts';
+import { discardPractice } from './service-discard.ts';
 import { observedSince } from './service-observed.ts';
 
 export const practiceRoutes = createRouter();
@@ -125,6 +126,7 @@ register(
     response: PracticeDiscardSchema,
   },
   async (c) => {
+    // No route limiter: the platform per-session limit (RL_SESSION) already covers this route.
     const { orgId } = c.req.valid('query');
     const { lessonId } = c.req.valid('json');
     c.header('Cache-Control', 'no-store');

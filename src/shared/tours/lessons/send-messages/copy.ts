@@ -14,7 +14,7 @@ export const COPY = {
     newBody: 'Press New message.',
     audienceTitle: 'Audience',
     audienceBody:
-      'Under Templates, tick only your Corner Coffee card. A message to any other template does not count.',
+      'Under Templates, tick your Corner Coffee card marked practice. A message to any other template does not count.',
     quickTitle: 'A quick message',
     quickBody: `Press ${doors} under Content.`,
     sendTitle: 'Send now',

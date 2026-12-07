@@ -11,7 +11,8 @@ import { updateScanningSession } from '../scan/scanning-sessions.ts';
 import { sessionAuthority } from '../scan/target-authority.ts';
 import { type BlueprintKit, blueprintKit } from '../templates/blueprint-test-fixtures.ts';
 import { defaultRegistry } from './registry.ts';
-import { discardPractice, makeKit } from './service.ts';
+import { makeKit } from './service.ts';
+import { discardPractice } from './service-discard.ts';
 
 const LESSON = 'rehearsal-sample';
 const FULL = [

@@ -21,12 +21,12 @@ const PASS_ACTIONS: Record<string, string> = {
   'pass.rotate_link': 'rotate',
   'pass.void': 'void',
   'pass.unvoid': 'unvoid',
+  'pass.refresh': 'update',
 };
 
 /**
  * The person's own edits, link rotations, voids and unvoids of their kit passes since `since`, from the
- * audit log (one row per action, whoever else touched the pass), and the device updates on those passes.
- * Known limit: `refresh_requested_at` records no actor, so another admin's update of the same kit pass also shows.
+ * audit log (one row per action, whoever else touched the pass), and device updates.
  */
 export async function passActionsSince(
   db: D1Database,
@@ -38,17 +38,10 @@ export async function passActionsSince(
     db,
     `SELECT id, action, at FROM audit_log
      WHERE org_id = ? AND actor_type = 'user' AND actor_id = ? AND at >= ? AND target_type = 'pass'
-       AND action IN ('pass.update', 'pass.rotate_link', 'pass.void', 'pass.unvoid')
+       AND action IN ('pass.update', 'pass.refresh', 'pass.rotate_link', 'pass.void', 'pass.unvoid')
        AND target_id IN (${KIT_PASSES})
      ORDER BY at DESC, id DESC LIMIT 100`,
     [orgId, userId, since, orgId, userId],
-  );
-  const refreshes = await all<{ id: string; at: number }>(
-    db,
-    `SELECT id, refresh_requested_at AS at FROM passes
-     WHERE org_id = ? AND mode = 'test' AND refresh_requested_at >= ? AND id IN (${KIT_PASSES})
-     LIMIT 50`,
-    [orgId, since, orgId, userId],
   );
   return [
     ...audits.map((a) => ({
@@ -57,7 +50,6 @@ export async function passActionsSince(
       state: null,
       at: a.at,
     })),
-    ...refreshes.map((r) => ({ id: `refresh-${r.id}`, type: 'update', state: null, at: r.at })),
   ];
 }
 

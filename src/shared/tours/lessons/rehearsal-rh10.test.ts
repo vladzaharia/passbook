@@ -136,7 +136,7 @@ describe('anchors are rendered', () => {
     return [...found];
   };
   const rendered = (id: string) => {
-    if (src.includes(`data-tour="${id}"`)) return true;
+    if (src.includes(`data-tour="${id}"`) || src.includes(`data-tour={kit ? '${id}'`)) return true;
     if (id.startsWith('pass-tab-'))
       return (
         src.includes(['data-tour={`pass-tab-$', '{value}`}'].join('')) &&
@@ -149,5 +149,20 @@ describe('anchors are rendered', () => {
 
   it.each([...ids(manage), ...ids(send)])('%s', (id) => {
     expect(rendered(id)).toBe(true);
+  });
+});
+
+describe('send-messages audience step', () => {
+  it('points at the learner own kit template and ticks only on it', () => {
+    const step = steps(send).find((x) => x.title === 'Audience');
+    expect(step?.target).toBe('msg-kit-template');
+    const check = checkOf(send, 'msg-kit-template');
+    const field = (checked: boolean) => ({ 'msg-kit-template': { value: 'on', checked } });
+    expect(evaluate(check, snap({ fields: field(false) })).ok).toBe(false);
+    expect(evaluate(check, snap({ fields: field(true) })).ok).toBe(true);
+    // A colleague's identically named card has no such anchor, so its box never ticks the step.
+    expect(
+      evaluate(check, snap({ fields: { 'msg-templates': { value: '', checked: true } } })).ok,
+    ).toBe(false);
   });
 });
