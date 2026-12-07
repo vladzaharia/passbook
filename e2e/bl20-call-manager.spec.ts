@@ -51,7 +51,8 @@ test('Call manager: raised by a door, claimed by a manager on another device, th
     expect(claimed.status).toBe(200);
     await expect(button).toHaveAttribute('data-status', 'claimed');
 
-    await requester.page.getByRole('button', { name: 'Cancel', exact: true }).click();
+    // The Call manager button itself cancels while a request is live.
+    await button.click();
     await expect(button).toHaveAttribute('data-status', 'idle');
   } finally {
     for (const c of contexts) await c.close();
