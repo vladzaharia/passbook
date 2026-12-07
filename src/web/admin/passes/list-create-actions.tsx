@@ -14,7 +14,9 @@ export function CreateActions({ variant }: { variant: 'primary' | 'outline' }) {
         <Link to="/admin/passes/photos">Photos</Link>
       </Button>
       <Button asChild variant={variant} iconStart={<Plus aria-hidden />}>
-        <Link to="/admin/passes/new">New pass</Link>
+        <Link to="/admin/passes/new" data-tour="passes-new">
+          New pass
+        </Link>
       </Button>
     </>
   );

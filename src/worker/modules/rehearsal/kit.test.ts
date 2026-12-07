@@ -71,6 +71,18 @@ const count = async (table: string, orgId: string, extra = '') =>
   )?.n;
 
 describe('practice kit pieces', () => {
+  it('two concurrent builds make one template and both return it', async () => {
+    const { org } = await orgs();
+    const auth = await person(org.id, 'org_admin');
+    const [a, b] = await Promise.all([
+      kit(auth, org.id, ['template']),
+      kit(auth, org.id, ['template']),
+    ]);
+    expect(a.pieces.template?.id).toBeTruthy();
+    expect(b.pieces).toEqual(a.pieces);
+    expect(await count('rehearsal_practice', org.id)).toBe(1);
+  });
+
   it('builds a full kit, builds nothing twice, and discards it in reverse', async () => {
     const { org } = await orgs();
     const auth = await person(org.id, 'org_admin');

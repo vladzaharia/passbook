@@ -8,7 +8,9 @@ export const TOUR_INDEX = [
 export type TourId = (typeof TOUR_INDEX)[number]['id'];
 
 export const LESSON_META = [
+  {"id":"issue-a-pass","kind":"lesson","version":1,"title":"Issue a pass","area":"Passes","minutes":5,"scope":"org","paths":["launch-a-pass"],"routes":["/admin/o/$orgId/passes/","/admin/o/$orgId/test-inbox/"],"needs":{"caps":["passes:operate"]},"chapters":[{"title":"Fill the details","minutes":3,"steps":6},{"title":"Send and check","minutes":2,"steps":4}]},
   {"id":"rehearsal-sample","kind":"lesson","version":1,"title":"Rehearsal sample","area":"Rehearsal","minutes":1,"scope":"org","paths":[],"routes":[],"needs":{"caps":["org:read"]},"blockedUntil":"marker:rehearsal-sample","chapters":[{"title":"Find the button","minutes":1,"steps":2}]},
+  {"id":"start-from-blueprint","kind":"lesson","version":1,"title":"Start from a blueprint","area":"Templates","minutes":5,"scope":"org","paths":["launch-a-pass","design-a-pass","print-cards-and-paper"],"routes":["/admin/o/$orgId/blueprints/","/admin/o/$orgId/templates/$templateId"],"needs":{"caps":["templates:author"]},"chapters":[{"title":"Pick a blueprint","minutes":2,"steps":3},{"title":"Make it yours","minutes":3,"steps":6}]},
 ] as const satisfies readonly LessonMeta[];
 
 export type LessonId = (typeof LESSON_META)[number]['id'];

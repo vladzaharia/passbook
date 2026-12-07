@@ -17,13 +17,14 @@ import type { LessonContext, SetTourProgress } from '../../../shared/contracts/t
 import type { TourDefinition } from '../../../shared/tours/types.ts';
 import { getMode, setMode } from '../../lib/mode.ts';
 import { useAdminScope, useOrgScope } from '../../lib/org-filter.tsx';
-import { personKey, setPerson } from '../../lib/person.ts';
+import { setPerson } from '../../lib/person.ts';
 import { scopePath } from '../../lib/scope.ts';
 import { useSession } from '../../lib/session.ts';
 import { availableLessons, REHEARSAL_ON } from '../lesson/catalog.ts';
 import { type LessonProgressMap, useLessonProgress } from '../lesson/progress.ts';
 import type { LessonControl, LessonRequest } from '../lesson/runtime.tsx';
 import { toast } from '../toaster.tsx';
+import { markPointerSeen, pointerSeen } from './pointer.ts';
 import {
   mayDismissWelcome,
   mayWriteProgress,
@@ -95,24 +96,7 @@ export class QuietBoundary extends Component<
 const WELCOME_TOUR = 'console';
 /** The welcome waits for the page to paint and settle. */
 const WELCOME_DELAY_MS = 600;
-const pointerKey = () => personKey('wl-tours-pointer');
 const versionOf = (id: string) => TOUR_INDEX.find((t) => t.id === id)?.version ?? 1;
-
-function markPointerSeen() {
-  try {
-    localStorage.setItem(pointerKey(), '1');
-  } catch {
-    // Storage blocked: the pointer may show once more.
-  }
-}
-
-function pointerSeen(): boolean {
-  try {
-    return localStorage.getItem(pointerKey()) === '1';
-  } catch {
-    return true;
-  }
-}
 
 /**
  * The console's tours: progress, the welcome on a person's first console load, and the engine,
@@ -121,7 +105,12 @@ function pointerSeen(): boolean {
 export function TourHost({ children }: { children: ReactNode }) {
   const { authed } = useSession();
   setPerson(authed?.user.id);
-  const scope = useAdminScope();
+  const liveScope = useAdminScope();
+  // A bare link (/admin/passes/new) has no scope for one render before it redirects; a running
+  // lesson must outlive that.
+  const lastScope = useRef(liveScope);
+  if (liveScope) lastScope.current = liveScope;
+  const scope = liveScope ?? lastScope.current;
   const { membership } = useOrgScope();
   const pathname = useRouterState({ select: (r) => r.location.pathname });
   const { progress, settled } = useTourProgress(Boolean(authed));

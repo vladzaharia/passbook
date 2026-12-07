@@ -16,6 +16,7 @@ import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
+import { buildOrAdopt } from './kit-support.ts';
 import { builderOf, defaultRegistry, kindOf, type PracticeRegistry } from './registry.ts';
 import {
   deletePractice,
@@ -58,6 +59,19 @@ async function gateOrg(
     throw new ConflictError('Practice works in Test mode. Switch to Test.', 'PRACTICE_TEST_ONLY');
   await tenantAuthorityOf(ctx, auth, orgId, 'org:read');
   return { ctx, auth, orgId };
+}
+
+/** Whether the piece's entity still exists for this person. */
+async function stillThere(scope: PracticeScope, registry: PracticeRegistry, row: PracticeRow) {
+  const kind = await kindOf(registry, row.entityKind);
+  if (!kind) return false;
+  return kind.verify(scope, row.entityId).then(
+    () => true,
+    (e) => {
+      if (e instanceof NotFoundError) return false;
+      throw e;
+    },
+  );
 }
 
 async function toItem(registry: PracticeRegistry, row: PracticeRow): Promise<PracticeItem> {
@@ -118,7 +132,11 @@ export async function makeKit(
       limited = true;
     }
     if (have) await deletePractice(ctx.env.DB, orgId, have.entityKind, have.entityId);
-    const entity = await builder.build(scope, piece);
+    const { entity, adopted } = await buildOrAdopt(scope, builder, piece);
+    if (adopted) {
+      made[piece] = { kind: entity.kind, id: entity.id };
+      continue;
+    }
     const row: PracticeRow = {
       orgId,
       userId: auth.userId,
@@ -146,22 +164,6 @@ export async function makeKit(
     ctx.log,
   );
   return { pieces: made };
-}
-
-async function stillThere(
-  scope: PracticeScope,
-  registry: PracticeRegistry,
-  row: PracticeRow,
-): Promise<boolean> {
-  const kind = await kindOf(registry, row.entityKind);
-  if (!kind) return false;
-  try {
-    await kind.verify(scope, row.entityId);
-    return true;
-  } catch (e) {
-    if (e instanceof NotFoundError) return false;
-    throw e;
-  }
 }
 
 /**

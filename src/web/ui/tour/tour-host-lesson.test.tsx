@@ -8,6 +8,7 @@ const m = vi.hoisted(() => ({
   request: null as null | { lessonId: string; context: unknown; nonce: number },
   control: { pauseForTour: vi.fn(() => true), resume: vi.fn() },
   onEnd: null as null | ((nonce: number) => void),
+  scope: { kind: 'org', orgId: 'o1' } as null | { kind: 'org'; orgId: string },
 }));
 
 vi.mock('@tanstack/react-router', () => ({
@@ -16,7 +17,7 @@ vi.mock('@tanstack/react-router', () => ({
 }));
 vi.mock('../../lib/session.ts', () => ({ useSession: () => ({ authed: { user: { id: 'u1' } } }) }));
 vi.mock('../../lib/org-filter.tsx', () => ({
-  useAdminScope: () => ({ kind: 'org', orgId: 'o1' }),
+  useAdminScope: () => m.scope ?? undefined,
   useOrgScope: () => ({ membership: { testOnly: false } }),
 }));
 vi.mock('../../lib/mode.ts', () => ({ getMode: () => m.mode, setMode: m.setMode }));
@@ -75,6 +76,7 @@ const active = () => screen.getByRole('status').textContent;
 beforeEach(() => {
   m.mode = 'live';
   m.request = null;
+  m.scope = { kind: 'org', orgId: 'o1' };
 });
 afterEach(() => vi.clearAllMocks());
 
@@ -113,5 +115,20 @@ describe('startLesson', () => {
     act(() => screen.getByText('tour').click());
     await flush();
     expect(m.control.pauseForTour).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the lesson through a bare link that has no scope for one render', async () => {
+    const view = mount();
+    act(() => screen.getByText('lesson').click());
+    await flush();
+    m.scope = null;
+    view.rerender(
+      <TourHost>
+        <Starter />
+      </TourHost>,
+    );
+    await flush();
+    expect(screen.getByText('lesson', { selector: 'div' })).toBeTruthy();
+    expect(active()).toBe('rehearsal-sample');
   });
 });

@@ -1,7 +1,7 @@
-import { NotFoundError } from '../../platform/errors.ts';
+import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import { loadTemplate } from '../templates/service-access.ts';
 import { practiceOfPiece } from './repo.ts';
-import type { PracticeScope } from './types.ts';
+import type { KitBuilder, PracticeScope } from './types.ts';
 
 export const KIT_TEMPLATE_PIECE = 'template';
 
@@ -28,4 +28,25 @@ export async function kitTemplateId(scope: PracticeScope): Promise<string> {
   if (row.orgId !== scope.orgId || row.status === 'archived')
     throw new NotFoundError('Make the practice template first.', 'PRACTICE_NOT_FOUND');
   return id;
+}
+
+const ADOPT_TRIES = 20;
+const ADOPT_WAIT_MS = 100;
+
+/**
+ * Builds a piece; when a concurrent call (a React StrictMode double run, a second tab) took the name
+ * first, waits for that call's entity and returns it as `adopted` instead of failing.
+ */
+export async function buildOrAdopt(scope: PracticeScope, builder: KitBuilder, piece: string) {
+  try {
+    return { entity: await builder.build(scope, piece), adopted: false };
+  } catch (error) {
+    if (!(error instanceof ConflictError)) throw error;
+    for (let i = 0; i < ADOPT_TRIES; i++) {
+      const row = await practiceOfPiece(scope.ctx.env.DB, scope.orgId, scope.auth.userId, piece);
+      if (row) return { entity: { kind: row.entityKind, id: row.entityId }, adopted: true };
+      await new Promise((r) => setTimeout(r, ADOPT_WAIT_MS));
+    }
+    throw error;
+  }
 }

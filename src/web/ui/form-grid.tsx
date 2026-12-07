@@ -21,8 +21,20 @@ export function FormGrid({ className, ...props }: HTMLAttributes<HTMLDivElement>
 }
 
 /** A field that spans every column of its FormGrid. */
-export function FormSpan({ full, children }: { full?: boolean; children: ReactNode }) {
-  return <div className={cn('min-w-0', full && 'col-span-full')}>{children}</div>;
+export function FormSpan({
+  full,
+  children,
+  'data-tour': tour,
+}: {
+  full?: boolean;
+  children: ReactNode;
+  'data-tour'?: string | undefined;
+}) {
+  return (
+    <div data-tour={tour} className={cn('min-w-0', full && 'col-span-full')}>
+      {children}
+    </div>
+  );
 }
 
 /**
