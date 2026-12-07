@@ -44,6 +44,10 @@ export interface MarqueeExtras {
   until?: string | undefined;
   /** Stamps toward a reward, on an accepted entry. */
   progress?: { n: number; goal: number } | undefined;
+  /** The entry was verified by LiveCode and the screen shows the mark: the seal on an accepted verdict. */
+  seal?: boolean | undefined;
+  /** The how-to list is on screen, so the reader cue keeps only its arrow. */
+  howto?: boolean | undefined;
 }
 
 /** What one layer says. The old layer keeps its own copy of these while it leaves. */

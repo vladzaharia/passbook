@@ -36,19 +36,21 @@ function Chevron() {
  * points from them to the edge that faces the reader. It is a picture and a line of words, so it is
  * announced once as the idle headline's neighbour and never moves focus.
  */
-export function Cue({ edge, nfc }: { edge: ReaderEdge; nfc: boolean }) {
+export function Cue({ edge, nfc, bare }: { edge: ReaderEdge; nfc: boolean; bare?: boolean }) {
   if (edge === 'none') return null;
   const ways = waysOf(nfc);
   return (
     <div className="cue" data-edge={edge} data-testid="mq-cue" data-ways={ways.join(' ')}>
-      <ul className="cue-ways">
-        {ways.map((way) => (
-          <li key={way} className="cue-way" data-way={way}>
-            {way === 'scan' ? <ScanMark /> : <TapMark />}
-            <span>{WORDS[way]}</span>
-          </li>
-        ))}
-      </ul>
+      {bare ? null : (
+        <ul className="cue-ways">
+          {ways.map((way) => (
+            <li key={way} className="cue-way" data-way={way}>
+              {way === 'scan' ? <ScanMark /> : <TapMark />}
+              <span>{WORDS[way]}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       <span className="cue-ar">
         <Chevron />
       </span>

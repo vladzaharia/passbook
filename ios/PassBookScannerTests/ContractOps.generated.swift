@@ -59,4 +59,10 @@ enum ContractOps {
         "tagSessionHold",
         "tagWrite",
     ]
+    /// Device types whose profile lets the page own the backlight (brightness: 'page').
+    static let pageBrightnessTypes: [String] = [
+        "customer",
+        "monitor",
+        "kiosk",
+    ]
 }
