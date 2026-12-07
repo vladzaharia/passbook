@@ -28,5 +28,6 @@ export interface PracticeKind {
 
 /** One kit piece builder (`kit/<piece>.ts`); `piece` is the full key, for example `pass:alex`. */
 export interface KitBuilder {
-  build(scope: PracticeScope, piece: string): Promise<{ kind: string; id: string }>;
+  /** `shared`: one entity serves everyone in the org (Sam, Scan as Admin), so it gets no registry row and discard never touches it. */
+  build(scope: PracticeScope, piece: string): Promise<{ kind: string; id: string; shared?: true }>;
 }

@@ -114,6 +114,10 @@ export async function makeKit(
     }
     if (have) await deletePractice(ctx.env.DB, orgId, have.entityKind, have.entityId);
     const entity = await builder.build(scope, piece);
+    if (entity.shared) {
+      made[piece] = { kind: entity.kind, id: entity.id };
+      continue;
+    }
     const row: PracticeRow = {
       orgId,
       userId: auth.userId,

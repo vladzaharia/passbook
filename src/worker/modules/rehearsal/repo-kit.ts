@@ -23,7 +23,7 @@ export async function staffCreator(
 ): Promise<{ createdBy: string | null; createdAt: number } | null> {
   const row = await first<{ created_by: string | null; created_at: number }>(
     db,
-    'SELECT created_by, created_at FROM scan_staff WHERE id = ? AND org_id = ?',
+    'SELECT created_by, created_at FROM scan_staff WHERE id = ? AND org_id = ? AND disabled_at IS NULL',
     [id, orgId],
   );
   return row ? { createdBy: row.created_by, createdAt: row.created_at } : null;
@@ -38,8 +38,19 @@ export async function adminDeviceOwner(
   const row = await first<{ admin_user_id: string | null; created_at: number }>(
     db,
     `SELECT st.admin_user_id, s.created_at FROM scanner_setups st JOIN scanners s ON s.id = st.scanner_id
-      WHERE st.scanner_id = ? AND st.org_id = ? AND st.mode = 'test'`,
+      WHERE st.scanner_id = ? AND st.org_id = ? AND st.mode = 'test' AND st.revoked_at IS NULL`,
     [id, orgId],
   );
   return row ? { userId: row.admin_user_id, createdAt: row.created_at } : null;
+}
+
+/** Whether a staff row is in Live use: a Live scanner is signed in as them, or a Live scan names them. */
+export async function staffInLive(db: D1Database, orgId: string, id: string): Promise<boolean> {
+  const row = await first<{ found: number }>(
+    db,
+    `SELECT 1 AS found WHERE EXISTS (SELECT 1 FROM scanners WHERE org_id = ? AND mode = 'live' AND staff_id = ?)
+        OR EXISTS (SELECT 1 FROM scans WHERE org_id = ? AND mode = 'live' AND staff_id = ?)`,
+    [orgId, id, orgId, id],
+  );
+  return row !== null;
 }
