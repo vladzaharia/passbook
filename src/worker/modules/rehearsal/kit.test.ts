@@ -3,6 +3,7 @@ import { fixtures, makeOrg, makeSession, makeUser } from '../../../../test/helpe
 import type { OrgRole } from '../../../shared/contracts/org-membership.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
 import { run } from '../../platform/db.ts';
+import { ConflictError } from '../../platform/errors.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { createSessionStore } from '../auth/sessions.ts';
 import { archiveScanningSession } from '../scan/scanning-session-archive.ts';
@@ -10,6 +11,7 @@ import { captureConsoleSessionCountAuthority } from '../scan/scanning-session-dt
 import { updateScanningSession } from '../scan/scanning-sessions.ts';
 import { sessionAuthority } from '../scan/target-authority.ts';
 import { type BlueprintKit, blueprintKit } from '../templates/blueprint-test-fixtures.ts';
+import { buildOrAdopt } from './kit-support.ts';
 import { defaultRegistry } from './registry.ts';
 import { discardPractice, makeKit } from './service.ts';
 
@@ -102,6 +104,53 @@ describe('practice kit pieces', () => {
       .bind(org.id)
       .all();
     expect(names.results).toEqual([]);
+  });
+
+  it('adopts only a name conflict, and rethrows any other error at once', async () => {
+    const { org } = await orgs();
+    const auth = await person(org.id, 'org_admin');
+    const scope = { ctx: ctx(), auth, orgId: org.id };
+    const other = new ConflictError('The resource changed.', 'CONFLICT');
+    const started = Date.now();
+    await expect(
+      buildOrAdopt(
+        scope,
+        {
+          build: async () => {
+            throw other;
+          },
+        },
+        'template',
+      ),
+    ).rejects.toBe(other);
+    const plain = new Error('boom');
+    await expect(
+      buildOrAdopt(
+        scope,
+        {
+          build: async () => {
+            throw plain;
+          },
+        },
+        'template',
+      ),
+    ).rejects.toBe(plain);
+    expect(Date.now() - started).toBeLessThan(1000);
+    const exists = new ConflictError('Taken.', 'TEMPLATE_EXISTS');
+    const built = await kit(auth, org.id, ['template']);
+    const got = await buildOrAdopt(
+      scope,
+      {
+        build: async () => {
+          throw exists;
+        },
+      },
+      'template',
+    );
+    expect(got).toEqual({
+      entity: { kind: 'template', id: built.pieces.template?.id },
+      adopted: true,
+    });
   });
 
   it('builds a full kit, builds nothing twice, and discards it in reverse', async () => {
