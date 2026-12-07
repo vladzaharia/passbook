@@ -338,6 +338,26 @@ export const SEEDS: Record<string, unknown> = {
     removal: null,
   },
   'scan.postScanResolve request': scanRequest,
+  'scan.postScanIdentify request': { ...scanRequest, via: 'scan' },
+  'scan.postScanIdentify response': {
+    id: uuid('identify'),
+    at: T.now,
+    outcome: 'identified',
+    record: {
+      holder: { title: 'Ada Example', subtitle: null, photoUrl: null, display: null },
+      passes: [
+        {
+          passId: IDS.pass,
+          title: 'Day pass',
+          status: 'active',
+          validity: { from: null, until: null },
+          inNow: null,
+          actions: [{ id: 'check_in', label: 'Check in', allowed: true }],
+        },
+      ],
+      recent: [],
+    },
+  },
   'scan.postScanActions request': { ...scanRequest, actionId: 'admit' },
   'scan.putScanDraft request': { ref: IDS.idem, actionId: 'pay', amount: 12 },
   'scan.postScanScansByScanIdUndo request': { idempotencyKey: IDS.idem, scope },

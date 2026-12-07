@@ -120,11 +120,29 @@ describe('training setup', () => {
     expect((await call('PUT', base, save(false))).status).toBe(409);
   });
 
-  it.fails('prints the practice pack alone once the door-guide route accepts it (SK17, #1228)', async () => {
-    // Until wp/SK17 lands, this route rejects `pieces: ['practice_pack']` with 400.
-    const { call, parent } = fixture;
+  it.fails('prints the practice pack alone through the door-guide route (SK17: 409 until the kit has a shared p1)', async () => {
+    const { call, parent, fake, kit } = fixture;
     const s = await parent('Practice pack');
     const body = { ...save(false).controls, setup: save(false).setup, pieces: ['practice_pack'] };
+    const tpl = await kit.scanTemplate('Practice gym', {
+      actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in' }],
+    });
+    await kit.env.DB.prepare('UPDATE scanning_sessions SET accepts = ? WHERE id = ?')
+      .bind(JSON.stringify({ templateIds: [tpl] }), s.id)
+      .run();
+    const staffId = 'staff-practice';
+    await kit.env.DB.prepare(
+      "INSERT INTO scan_staff (id,org_id,name,role,pin_hash,pin_set_at,created_at,updated_at) VALUES (?,?,'Kai','door','x',1,1,1)",
+    )
+      .bind(staffId, kit.org.id)
+      .run();
+    const made = await call(
+      'POST',
+      '/scan-practice/kits',
+      { sessionId: s.id, staffId },
+      fake.admin({ mode: 'test' }),
+    );
+    expect(made.status, await made.clone().text()).toBe(200);
     const res = await call('POST', `/scanning-sessions/${s.id}/staff-kit/door-guide`, body);
     expect(res.status, await res.clone().text()).toBe(200);
   });

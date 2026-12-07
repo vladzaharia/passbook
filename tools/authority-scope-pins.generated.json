@@ -4,6 +4,7 @@
       "pass_events:93fa910529e3"
     ],
     "src/worker/modules/auth/repo-sessions.ts": [
+      "nfc_tag_jobs:95c103dc03f9",
       "scan_staff:55102f65ada7",
       "scanners:93772cb988c6",
       "sessions:52e6852de8c6",
@@ -69,7 +70,8 @@
       "org_invitations:b0412e5d7f2e@use",
       "org_memberships:24e4f387f05b",
       "org_memberships:24e4f387f05b@use",
-      "orgs:a2406fa1c99f"
+      "orgs:a2406fa1c99f",
+      "scan_staff:c33e46c45037"
     ],
     "src/worker/modules/idp/invitations/repo-writes.ts": [
       "developer_invitations:c329d239065d",
@@ -284,7 +286,7 @@
   },
   "opaque": {
     "src/worker/modules/events/repo.ts": "720b72bb98bf",
-    "src/worker/modules/idp/invitations/repo-provision-accept.ts": "19785ba1a31c",
+    "src/worker/modules/idp/invitations/repo-provision-accept.ts": "5ddd0ab3e6e8",
     "src/worker/modules/passes/repo-connection-state.ts": "b1d5f4260a65",
     "src/worker/modules/passes/repo-history-assets.ts": "19037573e956",
     "src/worker/modules/passes/repo-member-photo.ts": "926ac2322c1b",

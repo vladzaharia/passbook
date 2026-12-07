@@ -69,6 +69,7 @@ const LENGTH: Record<string, number> = {
   tag: 460,
   passprint: 460,
   badgein: 440,
+  greenlight: 460,
   autoup: 440,
   montage: 460,
   marquee: 450,
@@ -78,10 +79,9 @@ const LENGTH: Record<string, number> = {
 };
 
 describe('signatures', () => {
-  // Greenlight's motion is CSS only (the scanner never loads this engine).
-  it('gives every brand but QuadCode and Greenlight a signature', () => {
+  it('gives every brand but QuadCode a signature', () => {
     expect(Object.keys(SIGNATURES).sort()).toEqual(
-      BRAND_IDS.filter((id) => id !== 'quadcode' && id !== 'greenlight').sort(),
+      BRAND_IDS.filter((id) => id !== 'quadcode').sort(),
     );
   });
 
@@ -95,7 +95,9 @@ describe('signatures', () => {
 
     // frame 0: written inline but still looking at rest
     expect(styles(svg)).not.toEqual(rest);
-    for (const o of opacities(svg)) expect(Number(o), `${id} opacity at 0`).toBeCloseTo(1, 2);
+    // Greenlight's on starts from its off pose by design.
+    if (id !== 'greenlight')
+      for (const o of opacities(svg)) expect(Number(o), `${id} opacity at 0`).toBeCloseTo(1, 2);
 
     await advance(T / 2);
     const mid = styles(svg);
@@ -189,6 +191,23 @@ describe('in and out', () => {
     await advance(280);
     expect(out()).toBe(true);
     expect(Number(svg.style.opacity)).toBe(0);
+  });
+
+  it('turns Greenlight off in 420 ms: rays first, then lamp and core, ending dimmed', async () => {
+    const svg = mount('greenlight');
+    const part = (p: string) => svg.querySelector<SVGElement>(`[data-gl=${p}]`) as SVGElement;
+    const done = start(playBrandMotion(svg, 'greenlight', 'out'));
+    await advance(100);
+    expect(Number(part('ray3').style.opacity)).toBeLessThan(1);
+    expect(Number(part('lamp').style.opacity)).toBe(1);
+    await advance(319);
+    expect(done()).toBe(false);
+    await advance(1);
+    expect(done()).toBe(true);
+    expect(Number(part('lamp').style.opacity)).toBeCloseTo(0.35, 2);
+    expect(Number(part('ray1').style.opacity)).toBe(0);
+    stopBrandMotion(svg);
+    expect(part('ray1').style.opacity).toBe('');
   });
 
   it('rejects an unknown kind', async () => {

@@ -6,7 +6,6 @@ import { PairConfirm } from './boot/pair-confirm.tsx';
 import { PairView } from './boot/pair-view.tsx';
 import type { Tint } from './result/result-frame.tsx';
 import { Capsule, type CapsuleState } from './ui/capsule.tsx';
-import { Dock } from './ui/dock.tsx';
 import { InputBar } from './ui/input-bar.tsx';
 import { LastScanStrip, type StripEntry } from './ui/last-scan-strip.tsx';
 import type { Announcement } from './ui/live-announcer.tsx';
@@ -45,10 +44,14 @@ export interface ScanAppViewProps {
     orgName?: string;
   } | null;
   strip?: StripEntry | null;
-  /** The dock's thumb row (the door's, the desk's). */
-  dockRow?: ReactNode;
+  /** The result's actions: Done, Let in, approval, group, assign, Undo, Recent. */
+  actions?: ReactNode;
   /** The input bar's left side: camera, NFC, type, reader. */
   controls?: ReactNode;
+  /** The input bar's right side: torch, direction, Accepted passes, Who's in. */
+  extras?: ReactNode;
+  /** Call manager button and tab, handheld only. */
+  callManager?: ReactNode;
   camera?: ReactNode;
   surface?: 'phone' | 'operator' | 'duo';
   branding?: ScanBranding | null;
@@ -89,8 +92,10 @@ export function ScanAppView({
   screen,
   capsule,
   strip = null,
-  dockRow,
+  actions,
   controls,
+  extras,
+  callManager,
   camera,
   surface,
   layout,
@@ -158,23 +163,16 @@ export function ScanAppView({
       card={body}
       sheet={Boolean(card)}
       dock={
-        showDock ? (
-          <InputBar
-            legacy={
-              <Dock
-                controls={controls}
-                strip={
-                  <LastScanStrip
-                    entry={strip}
-                    {...(on.openRecent ? { onOpen: on.openRecent } : {})}
-                    {...(on.undo ? { onUndo: on.undo } : {})}
-                    {...(on.viewQueue ? { onView: on.viewQueue } : {})}
-                  />
-                }
-              >
-                {dockRow}
-              </Dock>
-            }
+        showDock ? <InputBar controls={controls} extras={extras} callManager={callManager} /> : null
+      }
+      actions={showDock ? actions : null}
+      tray={
+        showDock && !card && (strip?.view || strip?.undoable) ? (
+          <LastScanStrip
+            entry={strip}
+            {...(on.openRecent ? { onOpen: on.openRecent } : {})}
+            {...(on.undo ? { onUndo: on.undo } : {})}
+            {...(on.viewQueue ? { onView: on.viewQueue } : {})}
           />
         ) : null
       }

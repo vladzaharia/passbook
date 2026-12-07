@@ -89,7 +89,7 @@ test('one field supports hidden IDs, independent QR data, people review and HID 
     await page.getByRole('menuitemcheckbox', { name: 'Keep results until tapped' }).click();
     await page.keyboard.press('Escape');
     const open = async () => {
-      await page.getByRole('button', { name: 'Look up', exact: true }).click();
+      await page.getByRole('button', { name: 'Search or type a code', exact: true }).click();
       return page.getByRole('textbox', { name: 'Name, email or code' });
     };
     // A typed ID follows auto flow, even though the QR encodes another value.

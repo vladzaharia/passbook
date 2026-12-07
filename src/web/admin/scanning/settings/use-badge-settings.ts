@@ -22,7 +22,6 @@ export interface BadgeDraft {
   'scan.badges.enabled': boolean;
   'scan.levels.signIn': AssuranceLevel;
   'scan.levels.approve': AssuranceLevel;
-  'scan.levels.access': 'low' | 'medium';
   'scan.overrideFactor': 'any' | 'dynamic';
   'scan.overrideBudgetPerHour': number;
 }
@@ -32,7 +31,6 @@ const DEFAULTS: BadgeDraft = {
   'scan.badges.enabled': false,
   'scan.levels.signIn': DEFAULT_MINIMUMS.signIn,
   'scan.levels.approve': DEFAULT_MINIMUMS.approve,
-  'scan.levels.access': 'low',
   'scan.overrideFactor': 'any',
   'scan.overrideBudgetPerHour': OVERRIDE_BUDGET.default,
 };
@@ -45,7 +43,7 @@ const level = (v: unknown, fallback: AssuranceLevel) => {
   return parsed.success ? parsed.data : fallback;
 };
 
-/** The six badge policy keys as the server reports them (stored or default). */
+/** The five badge policy keys as the server reports them (stored or default). */
 export function readBadgeDraft({ items }: Items): BadgeDraft {
   const v = new Map(items.map((item) => [item.key, item.value]));
   const budget = v.get('scan.overrideBudgetPerHour');
@@ -53,7 +51,6 @@ export function readBadgeDraft({ items }: Items): BadgeDraft {
     'scan.badges.enabled': v.get('scan.badges.enabled') === true,
     'scan.levels.signIn': level(v.get('scan.levels.signIn'), DEFAULTS['scan.levels.signIn']),
     'scan.levels.approve': level(v.get('scan.levels.approve'), DEFAULTS['scan.levels.approve']),
-    'scan.levels.access': v.get('scan.levels.access') === 'medium' ? 'medium' : 'low',
     'scan.overrideFactor': v.get('scan.overrideFactor') === 'dynamic' ? 'dynamic' : 'any',
     'scan.overrideBudgetPerHour':
       typeof budget === 'number' ? budget : DEFAULTS['scan.overrideBudgetPerHour'],

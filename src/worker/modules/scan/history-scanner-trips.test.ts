@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { run } from '../../platform/db.ts';
 import { RACE_HISTORY_PAGE } from './race-tags.ts';
-import { activityFixture } from './repo-session-activity-authority-test-fixtures.ts';
+import { activityFixture, attach } from './repo-session-activity-authority-test-fixtures.ts';
 import { tripsFrom } from './trips-test-support.ts';
 
 const PAGE = RACE_HISTORY_PAGE;
@@ -66,6 +67,24 @@ describe('scanner history round trips', () => {
     expect((await f.request('/scan/session', f.scanner.headers)).status).toBe(200);
     const { trips } = await tripsFrom(f.kit.env, AUTHORIZED, async () => {
       expect((await f.request('/scan/session', f.scanner.headers)).status).toBe(200);
+    });
+    expect(trips).toBe(2);
+  });
+
+  it('an Operator session with linked Scanners takes the same two trips', async () => {
+    const f = await activityFixture({ role: 'desk' });
+    const mate = await f.kit.scanner();
+    await attach(f.kit, mate, f.sessionId);
+    await run(
+      f.kit.env.DB,
+      "UPDATE scanning_devices SET surface='operator', effective_surface='operator' WHERE scanner_id=?",
+      [f.scanner.id],
+    );
+    expect((await f.request('/scan/session', f.scanner.headers)).status).toBe(200);
+    const { trips } = await tripsFrom(f.kit.env, AUTHORIZED, async () => {
+      const res = await f.request('/scan/session', f.scanner.headers);
+      expect(res.status).toBe(200);
+      expect(((await res.json()) as { linked?: unknown[] }).linked).toHaveLength(1);
     });
     expect(trips).toBe(2);
   });

@@ -3,8 +3,8 @@ import type { SdkNames } from './openapi-ratchet.ts';
 /** Leading verbs of SDK method names. A new verb is a decision: add it here with the rule that needs it. */
 export const METHOD_VERBS: ReadonlySet<string> = new Set(
   `accept add apply approve archive assign attach backfill bind cancel check clear clone close commit complete confirm connect
-  consume count create decline delete detach diff disable download enable end ensure export extend forget hold import inspect join
-  issue link list mark match migrate offboard open override pair pause personalize preview probe promote publish reassign rebind receive record
+  consume count create decline delete detach diff disable discard download enable end ensure export extend forget hold import inspect join
+  issue keep link list mark match migrate offboard open override pair pause personalize preview probe promote publish reassign rebind receive record
   reenroll refresh refund reissue release reload remove renew reopen replace replay report request rerate resend reset resolve restore resume retire
   retrieve retry reveal revoke rollback rotate save search send set share simulate stage start stop submit sync take unassign undo unlink unlock
   unpair unvoid update upload upsert verify void withdraw write`.split(/\s+/),
@@ -18,6 +18,7 @@ export const NOUN_PREFIXES: Readonly<Record<string, string>> = {
   current: 'a singleton read of the live one (bulkRuns.current)',
   kiosk:
     'kioskStatus and kioskPresets read the kiosk mirror and its starting points, as the paths say',
+  identify: 'terminal.identify reads who a code or tag is for, read-only',
   lookup: 'terminal.lookup reads a code without acting on it',
   make: 'passes.makePrimary: the path says make-primary',
   setup: 'one-shot setup of a whole area (scanSetups.setup)',

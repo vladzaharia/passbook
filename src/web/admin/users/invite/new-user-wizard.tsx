@@ -13,10 +13,10 @@ import { usePresets } from '../../orgs/features/preset-queries.ts';
 import { useOrgNames } from '../../orgs/queries.ts';
 import { maskEmail } from './invite-steps.ts';
 import { useOfferedPlanIds } from './offered-plans.ts';
-import { useOrgSeats } from './org-seats.ts';
-import { OrgRowView } from './org-step.tsx';
+import { useRowSeats } from './org-seats.ts';
+import { OrgsStep } from './org-step.tsx';
 import { needsOrg, provisionBody, provisionErrors, useProvisionDraft } from './provision-draft.ts';
-import { provisionError } from './provision-errors.ts';
+import { provisionError, rowFieldKeys } from './provision-errors.ts';
 import { reviewSections } from './provision-review.ts';
 import { ALL_ROLES } from './provision-roles.ts';
 import { clearStash, stashDraft, stashedDraft } from './provision-stash.ts';
@@ -35,7 +35,16 @@ export function NewUserWizard({
   org?: { id: string; name: string };
   title?: string;
 }) {
-  const { draft: d, patch, setRole, patchRow, reset, setNewName } = useProvisionDraft(org);
+  const {
+    draft: d,
+    patch,
+    setRole,
+    patchRow,
+    addRow,
+    removeRow,
+    reset,
+    setNewName,
+  } = useProvisionDraft(org);
   const client = useQueryClient();
   const status = useIdpStatus();
   const dry = status.data?.mode === 'dry_run';
@@ -47,17 +56,20 @@ export function NewUserWizard({
       offered.data?.includes(p.preset) &&
       !(ORG_BOUND_PRESETS as readonly string[]).includes(p.preset),
   );
-  const row = d.orgs[0];
   const firstPlan = plans[0]?.preset;
-  const rowPreset = row?.preset;
+  const fallbackPlan = plans.find((p) => p.preset === 'standard')?.preset ?? firstPlan;
+  const presetKey = d.orgs.map((r) => r.preset).join();
   // The default plan may not be one a new org can start on.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only when the offered list or the pick changes.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when the offered list or a pick changes.
   useEffect(() => {
-    if (firstPlan && rowPreset && !plans.some((p) => p.preset === rowPreset)) {
-      patchRow(0, { preset: plans.find((p) => p.preset === 'standard')?.preset ?? firstPlan });
-    }
-  }, [firstPlan, rowPreset]);
-  const seats = useOrgSeats(row?.orgId, needsOrg(d) && row?.mode === 'existing');
+    if (!fallbackPlan) return;
+    d.orgs.forEach((r, i) => {
+      if (!plans.some((p) => p.preset === r.preset)) patchRow(i, { preset: fallbackPlan });
+    });
+  }, [firstPlan, presetKey]);
+  const seats = useRowSeats(
+    d.orgs.map((r) => (needsOrg(d) && r.mode === 'existing' ? r.orgId : undefined)),
+  );
   const [sent, setSent] = useState<{ email: string }>();
   // Back from a step-up: the stored draft reopens the wizard at Review.
   const resume = useRef(stashedDraft() !== undefined);
@@ -86,7 +98,7 @@ export function NewUserWizard({
         title: COPY.steps.org,
         heading: COPY.headings.org,
         skip: !needsOrg(d),
-        summary: row?.mode === 'new' ? row.newName.trim() || undefined : orgLabel(),
+        summary: orgSummary(),
       },
       { id: 'review', title: COPY.steps.review, heading: 'Check and send' },
     ],
@@ -98,9 +110,9 @@ export function NewUserWizard({
       name: 'person',
       developer: 'access',
       personal: 'access',
-      orgId: 'org',
-      roles: 'org',
-      slug: 'org',
+      platformAdmin: 'access',
+      staff: 'access',
+      ...Object.fromEntries(rowFieldKeys(d.orgs.length).map((k) => [k, 'org'])),
       'org.orgId': 'org',
       'org.roles': 'org',
       'org.name': 'org',
@@ -122,17 +134,18 @@ export function NewUserWizard({
       );
       clearStash();
       void client.invalidateQueries({ queryKey: ['users', 'pending'] });
-      if (made.org?.mode === 'new') void client.invalidateQueries({ queryKey: ['orgs'] });
+      if (made.orgs.some((o) => o.mode === 'new'))
+        void client.invalidateQueries({ queryKey: ['orgs'] });
       setSent({ email: d.email.trim() });
     } catch (cause) {
-      if (!isStepUp(cause)) throw provisionError(cause);
+      if (!isStepUp(cause)) throw provisionError(cause, d);
       // The draft is kept for a full-page sign-in; a window leaves the wizard as it is at Review.
       stashDraft(d);
       requestStepUp({
         label: COPY.stepUp.label,
         retry: {
           label: COPY.stepUp.retry,
-          run: () => send().catch((e) => toast.error(provisionError(e), COPY.couldNotSend)),
+          run: () => send().catch((e) => toast.error(provisionError(e, d), COPY.couldNotSend)),
         },
       });
     }
@@ -148,11 +161,18 @@ export function NewUserWizard({
     clearStash();
     w.jump('review');
   }, [open]);
-  const dirty = d.email !== '' || d.name !== '' || picked.length > 0 || (row?.newName ?? '') !== '';
+  const dirty =
+    d.email !== '' || d.name !== '' || picked.length > 0 || d.orgs.some((r) => r.newName !== '');
 
-  function orgLabel(): string | undefined {
-    if (!row?.orgId) return undefined;
-    return row.orgLabel ?? orgName(row.orgId);
+  function labelOf(r: (typeof d.orgs)[number]): string | undefined {
+    if (r.mode === 'new') return r.newName.trim() || undefined;
+    return r.orgId ? (r.orgLabel ?? orgName(r.orgId)) : undefined;
+  }
+  function orgSummary(): string | undefined {
+    const names = d.orgs.flatMap((r) => labelOf(r) ?? []);
+    return names.length > 2
+      ? `${names[0]} and ${names.length - 1} more`
+      : names.join(', ') || undefined;
   }
 
   return (
@@ -200,13 +220,15 @@ export function NewUserWizard({
         />
       ) : null}
       {w.id === 'access' ? <AccessStep d={d} errors={w.errors} onRole={setRole} /> : null}
-      {w.id === 'org' && row ? (
-        <OrgRowView
-          row={row}
+      {w.id === 'org' ? (
+        <OrgsStep
+          d={d}
           errors={w.errors}
           clear={w.clearServer}
-          patch={(next) => patchRow(0, next)}
-          setNewName={(name) => setNewName(0, name)}
+          patchRow={patchRow}
+          setNewName={setNewName}
+          addRow={addRow}
+          removeRow={removeRow}
           seats={seats}
           plans={plans}
           plansPending={presets.isPending || offered.isPending}
@@ -220,9 +242,13 @@ export function NewUserWizard({
           sections={reviewSections({
             d,
             picked,
-            orgName: orgLabel(),
-            plan:
-              row?.mode === 'new' ? plans.find((p) => p.preset === row.preset)?.label : seats.plan,
+            orgs: d.orgs.map((r, i) => ({
+              name: labelOf(r) ?? '',
+              plan:
+                r.mode === 'new'
+                  ? plans.find((p) => p.preset === r.preset)?.label
+                  : seats[i]?.members.plan,
+            })),
             dry,
           })}
         />

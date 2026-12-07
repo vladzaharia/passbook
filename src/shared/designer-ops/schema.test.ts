@@ -155,7 +155,7 @@ describe('designer ops schemas', () => {
 
   it('keeps the full schema stable (hash only; the model sees AssistantOpSchema)', () => {
     const json = JSON.stringify(z.toJSONSchema(OpSchema));
-    expect(createHash('sha256').update(json).digest('hex').slice(0, 16)).toBe('17597ccf90b60c55');
+    expect(createHash('sha256').update(json).digest('hex').slice(0, 16)).toBe('01bbf73fff5549ae');
   });
 
   it('stays pure: no web imports, DOM or window', () => {

@@ -1,0 +1,21 @@
+/* The sheet overlays the stage: the stage keeps its layout and the sheet sits over its lower edge, or its right column in landscape. */
+.cstage.mq > .mq-layers {
+  position: absolute;
+  inset: 0;
+}
+.cstage.mq > .mq-staff {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 20;
+  display: grid;
+  min-height: 0;
+  max-height: 100%;
+  font-size: clamp(16px, 2.4vmin, 28px);
+}
+@media (min-aspect-ratio: 1 / 1) {
+  .cstage.mq > .mq-staff {
+    inset: 0 0 0 auto;
+    width: min(46%, 560px);
+    max-height: none;
+  }
+}

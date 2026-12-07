@@ -3,6 +3,12 @@ import type { ScanReason } from '../contracts/scan.ts';
 /** Customer screens show no reason, staff, count or other holder. Every verdict line is here. */
 export const CUSTOMER_COPY = {
   welcome: 'Hold up your pass',
+  welcomeTo: 'Welcome to {name}',
+  holdCode: 'Hold your code up to the camera',
+  welcomeTap: 'Tap or hold up your pass',
+  backSoon: 'Back soon',
+  cueScan: 'Hold your code up',
+  cueTap: 'Tap your phone or card',
   eyebrowWelcome: 'Welcome',
   eyebrowChecking: 'One moment',
   eyebrowCheckedOut: 'See you soon',
@@ -45,6 +51,49 @@ export const CUSTOMER_COPY = {
   wayCamera: 'Hold your code up to the camera',
   wayReader: 'Hold your code under the light',
   wayStaff: 'Show your pass to staff',
+} as const;
+
+/** Verdict style words, per style and slot. `{name}` is a first name, `{side}` left or right. Offline never uses these. */
+/** The line above a hold word that is not already "One moment". */
+export const CUSTOMER_HOLD_KICKER = 'One moment';
+
+export const CUSTOMER_VERDICT_COPY = {
+  v1: { in: 'Checked in', out: 'Checked out', desk: 'Please see the desk', hold: 'Already in' },
+  v2: { in: 'Go', out: 'Exit', desk: 'See staff', hold: 'One moment' },
+  v3: {
+    in: 'Go ahead',
+    out: 'Exit',
+    desk: 'Desk on your {side}',
+    hold: 'One moment',
+    left: 'Go left',
+    right: 'Go right',
+  },
+  v4: {
+    in: 'Go left',
+    out: 'Exit',
+    desk: 'Go right',
+    hold: 'One moment',
+    left: 'Go left',
+    right: 'Go right',
+    entry: 'Entry',
+    deskLane: 'Desk',
+  },
+  v5: {
+    in: 'Welcome, {name}',
+    inAnon: 'Welcome',
+    out: 'See you soon',
+    desk: 'Please see the desk',
+    hold: 'Already in',
+  },
+  v6: { in: 'Enjoy the show', out: 'Thanks for coming', desk: 'Ask staff', hold: 'One moment' },
+  v7: {
+    in: 'Come on in',
+    out: 'Have a good night',
+    desk: 'Please see the desk',
+    hold: 'One moment please',
+  },
+  v8: { in: 'Go', out: 'Exit', desk: 'Staff', hold: 'One moment' },
+  v9: { in: 'Enter', out: 'Exit', desk: 'See staff', hold: 'One moment' },
 } as const;
 
 /**
@@ -95,6 +144,7 @@ const REASON_SUB = {
   level_too_low: null,
   rolling_failed: null,
   rolling_static: null,
+  code_not_accepted: null,
 } as const satisfies Record<ScanReason, string | null>;
 
 export const CUSTOMER_REASON_SUB: Record<ScanReason, string | null> = REASON_SUB;

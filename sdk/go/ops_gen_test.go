@@ -2991,7 +2991,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"platform.invitations.list", "GET", "/api/v1/platform/invitations", false,
-		"", `{"items":[{"id":"x","email":"x","name":"x","groups":["x"],"developer":false,"support":false,"personal":false,"platformAdmin":false,"org":{"mode":"existing","id":"x","name":"x","roles":["org_admin"]},"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}],"nextCursor":null}`,
+		"", `{"items":[{"id":"x","email":"x","name":"x","groups":["x"],"developer":false,"support":false,"personal":false,"platformAdmin":false,"org":{"mode":"existing","id":"x","name":"x","roles":["org_admin"],"staff":false},"orgs":[{"mode":"existing","id":"x","name":"x","roles":["org_admin"],"staff":false}],"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Invitations.List(ctx, nil).All(ctx)
 		},
@@ -3620,6 +3620,17 @@ var generatedOps = []opCase{
 				return nil, err
 			}
 			return c.Terminal.Act(ctx, &b)
+		},
+	},
+	{
+		"terminal.identify", "POST", "/api/v1/scan/identify", false,
+		`{"idempotencyKey":"x","input":{"code":"x","method":"camera"},"clientTs":0,"via":"scan"}`, `{"id":"x","at":0,"outcome":"identified"}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b TerminalIdentifyBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Terminal.Identify(ctx, &b)
 		},
 	},
 	{

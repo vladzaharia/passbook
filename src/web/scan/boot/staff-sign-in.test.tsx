@@ -76,7 +76,7 @@ function badgeSession(signIn: AssuranceLevel = 'medium'): ScanSession {
   return sessionFixture({
     state: 'staff_required',
     badges: true,
-    levels: { signIn, approve: 'high', access: 'low' },
+    levels: { signIn, approve: 'high' },
   });
 }
 

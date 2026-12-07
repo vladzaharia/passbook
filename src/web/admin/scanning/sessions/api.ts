@@ -51,7 +51,7 @@ export function useScanningSessions(orgId?: string) {
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
 }
-function useRefreshSessions() {
+export function useRefreshSessions() {
   const client = useQueryClient();
   return () =>
     Promise.all([

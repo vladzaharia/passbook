@@ -106,7 +106,7 @@ describe('practice contract', () => {
     expect(
       PracticeDiscardSchema.parse({
         discarded: 2,
-        failed: [{ kind: 'pass', id: 'p2', code: 'LIVE' }],
+        failed: [{ kind: 'pass', id: 'p2', reason: 'LIVE' }],
       }).discarded,
     ).toBe(2);
     expect(PracticeListSchema.safeParse({ items: [{ ...item, extra: 1 }] }).success).toBe(false);

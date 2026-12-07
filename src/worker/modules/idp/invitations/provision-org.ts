@@ -5,6 +5,7 @@ import { INVITE_PREFIX } from '../../../../shared/invitation-link.ts';
 import { DEFAULT_TIME_ZONE } from '../../../../shared/time-zone.ts';
 import type { Actor } from '../../../platform/actor.ts';
 import { bump } from '../../../platform/counters.ts';
+import { entitlementsOf } from '../../../platform/entitlements.ts';
 import {
   AppError,
   ConflictError,
@@ -23,9 +24,11 @@ import { activePrincipal, orgName } from '../../orgs/repo-members.ts';
 import { isPersonalOrg } from '../../orgs/repo-personal.ts';
 import { assertRolesEntitled } from '../../orgs/role-gate.ts';
 import { checkSlug } from '../../orgs/service.ts';
+import { orgTakesLinks } from '../../scan/repo-staff-link.ts';
 import { localDate, localMidnight } from '../../usage/periods.ts';
 import { orgSlugTaken } from './repo-platform.ts';
 import type { NewOrgSpec } from './repo-platform-row.ts';
+import { liveStaffCount } from './repo-provision-staff.ts';
 
 const MINUTE = 60_000;
 
@@ -46,11 +49,11 @@ export interface PreparedOrg {
   orgName: string | null;
 }
 
-/** Five a minute and twenty a day per creator; a new org also counts against the platform's daily ceiling. */
+/** Five a minute and twenty a day per creator; each new org also counts against the platform's daily ceiling. */
 export async function checkProvisionRate(
   ctx: ServiceContext,
   actor: Actor,
-  newOrg = false,
+  newOrgs = 0,
 ): Promise<void> {
   const now = ctx.clock.now();
   const minute = await bump(ctx.env.DB, `provision:min:${actor.rateKey}`, now - (now % MINUTE));
@@ -61,10 +64,12 @@ export async function checkProvisionRate(
       headers: { 'retry-after': String(day > PROVISION_PER_DAY ? 3600 : 60) },
     });
   }
-  if (!newOrg) return;
+  if (newOrgs <= 0) return;
   const dayStart = provisionDayStart(now);
-  if ((await bump(ctx.env.DB, 'provision:neworg:day', dayStart)) > PROVISION_NEW_ORGS_PER_DAY) {
-    await bump(ctx.env.DB, 'provision:neworg:day', dayStart, -1);
+  if (
+    (await bump(ctx.env.DB, 'provision:neworg:day', dayStart, newOrgs)) > PROVISION_NEW_ORGS_PER_DAY
+  ) {
+    await bump(ctx.env.DB, 'provision:neworg:day', dayStart, -newOrgs);
     ctx.log.warn('platform_invitation.org_ceiling', { code: 'PROVISION_RATE' });
     throw new AppError('PROVISION_RATE', 429, PROVISION_COPY.rate, {
       headers: { 'retry-after': '3600' },
@@ -84,6 +89,21 @@ export function assertSupportSignsIn(input: {
       [{ path: 'support', message: 'Add developer access or an organization.' }],
       'PROVISION_SUPPORT_ALONE',
     );
+}
+
+/** An existing org row that links staff and grants no Console Access: no membership, no seat, no console group. */
+export const isStaffOnly = (org: PlatformInvitationOrgInput): boolean =>
+  org.mode === 'existing' && org.staff && org.roles.length === 0;
+
+/** The staff link's create-time checks, as the accept applies them: a standard org that takes links, `scanning.staff` and a free seat. */
+async function assertStaffEligible(ctx: ServiceContext, orgId: string): Promise<void> {
+  const db = ctx.env.DB;
+  if (!(await orgTakesLinks(db, orgId)))
+    throw new ConflictError(PROVISION_COPY.staffNotAvailable, 'PROVISION_STAFF_UNAVAILABLE');
+  const limit = (await entitlementsOf(ctx, orgId))['scanning.staff'];
+  const used = await liveStaffCount(db, orgId);
+  if (limit !== null && !(typeof limit === 'number' && used < limit))
+    throw new ConflictError(PROVISION_COPY.staffFull, 'PROVISION_STAFF_FULL');
 }
 
 /** The checks on an org choice that need no write. Returns the org's name for an existing one. */
@@ -110,7 +130,8 @@ export async function checkProvisionOrg(
   if (!actor.userId || !(await activePrincipal(db, actor.userId, org.orgId)))
     throw new NotFoundError(PROVISION_COPY.orgNotFound, 'PROVISION_ORG_NOT_FOUND');
   await assertNotPreviewOnly(db, org.orgId);
-  await assertRolesEntitled(ctx, org.orgId, org.roles);
+  if (org.roles.length > 0) await assertRolesEntitled(ctx, org.orgId, org.roles);
+  if (org.staff) await assertStaffEligible(ctx, org.orgId);
   return found.name;
 }
 
@@ -127,13 +148,15 @@ export async function prepareProvisionOrg(
   expires: number,
 ): Promise<PreparedOrg> {
   if (!org) return { newOrg: null, orgInvitationId: null, orgName: null };
+  if (actor.principal.kind !== 'platform') throw new NotFoundError();
+  // Staff only: no org invitation, so no membership is made at accept.
+  if (isStaffOnly(org)) return { newOrg: null, orgInvitationId: null, orgName: orgDisplayName };
   if (org.mode === 'new')
     return {
       newOrg: { name: org.name, slug: org.slug, preset: org.preset ?? 'standard' },
       orgInvitationId: null,
       orgName: org.name,
     };
-  if (actor.principal.kind !== 'platform') throw new NotFoundError();
   const now = ctx.clock.now();
   const id = ctx.ids.id();
   await insertInvitation(
