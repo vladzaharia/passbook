@@ -55,7 +55,7 @@ export const CUSTOMER_COPY = {
   hours: 'Hours',
   openUntil: 'Open until {time}',
   opensAt: 'Opens {time}',
-  goodUntil: 'Good until {time}',
+  goodUntilTime: 'Good until {time}',
   doorsAt: 'Doors {time}',
   event: 'Event',
   getPass: 'Scan to get a pass',
