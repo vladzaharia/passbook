@@ -7,7 +7,7 @@ import { printCodeOf, printCodeRef } from '../prints/codes.ts';
 import { clearSettingsCache } from '../settings/service.ts';
 import { act, kit, out, setupActionFixture } from './act-test-fixtures.ts';
 import { seedRolling } from './rolling-test-fixtures.ts';
-import { codeOf } from './test-kit.ts';
+import { codeOf, key } from './test-kit.ts';
 
 beforeAll(async () => {
   await setupActionFixture();
@@ -175,6 +175,31 @@ describe('a scanner set', () => {
     expect(await out(await act(headers, { code, method: 'camera' }))).toMatchObject({
       reason: 'voided',
     });
+  });
+});
+
+describe('void ordering and the preview', () => {
+  it('a stale LiveCode on a voided pass reveals nothing about the pass', async () => {
+    const { tpl, headers } = await door(['live']);
+    const pass = await kit.scanPass(tpl);
+    const seeded = await seedRolling(kit, pass);
+    const stale = await seeded.code('G', kit.clock.now() - 40 * 600_000);
+    await run(kit.env.DB, "UPDATE passes SET status = 'voided' WHERE id = ?", [pass.id]);
+    expect(await out(await act(headers, { code: stale, method: 'camera' }))).toMatchObject({
+      reason: 'not_found',
+    });
+  });
+
+  it('resolve answers the same reason as act', async () => {
+    const { tpl, headers } = await door(['live']);
+    const pass = await kit.scanPass(tpl);
+    const code = await addPrint(pass);
+    const res = await kit.post(headers, '/resolve', {
+      idempotencyKey: key(),
+      input: { code, method: 'camera' },
+      clientTs: kit.clock.now(),
+    });
+    expect(await out(res)).toMatchObject({ kind: 'refused', reason: 'code_not_accepted' });
   });
 });
 

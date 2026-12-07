@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import {
   type AcceptedLayers,
   acceptedCodesFor,
@@ -17,7 +18,6 @@ import { classifyRollingRead } from '../../../shared/rolling-code.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import type { ScanActor } from './actor.ts';
-import { cleanCode, codeKeyOf } from './codes.ts';
 import type { Candidate } from './repo-lookup.ts';
 import { passRollingOn } from './repo-rolling-marks.ts';
 import type { Stop } from './resolve.ts';
@@ -28,8 +28,11 @@ import type { ScanEvaluation } from './scan-evaluation.ts';
 import { resolveCandidateReadTemplates } from './template-read-snapshot.ts';
 
 /** The event's stored set, when the event row carries one (LC2 stores it); unset until then. */
-const eventLayer = (actor: ScanActor) =>
-  layerOf((actor.event as { acceptedCodes?: unknown } | null)?.acceptedCodes);
+const EventCodesSchema = z.object({ acceptedCodes: z.unknown().optional() });
+const eventLayer = (actor: ScanActor) => {
+  const parsed = EventCodesSchema.safeParse(actor.event);
+  return parsed.success ? layerOf(parsed.data.acceptedCodes) : null;
+};
 
 /** The org default (`scan.acceptedCodes`): used only where neither side holds a set (D4, D5). */
 export async function orgCodesOf(ctx: ServiceContext, orgId: string) {
@@ -37,6 +40,14 @@ export async function orgCodesOf(ctx: ServiceContext, orgId: string) {
 }
 
 type OrgLayer = ReturnType<typeof layerOf>;
+
+/**
+ * The one D4 merge, for every caller that holds layers but no Candidate (the roster, replay): each side takes its
+ * most specific value, the sides intersect, the org default applies only where neither side holds a set.
+ * Pure: no reads. `gatherLayers` fills the layers for a candidate and every door check goes through here.
+ */
+export const mergeAcceptedLayers = (layers: AcceptedLayers): AcceptedResult =>
+  acceptedCodesFor(layers);
 
 /**
  * Every layer for one pass at one door: org, template, pass, scanner, event. The one place the layers are
@@ -68,22 +79,17 @@ export async function layersForPass(
   return gatherLayers(actor, c, await orgCodesOf(ctx, c.pass.orgId));
 }
 
-/** The door's side of the set, from a read with no pass yet (a tag): this scanner's, else the event's, else the org's. */
-export const doorCodesWith = (actor: ScanActor, org: OrgLayer): AcceptedResult =>
-  acceptedCodesFor({
-    org,
+/** The door's own side of the set, from a read with no pass yet (a tag): this scanner's, else the event's. All five when neither holds one. */
+export const doorCodesOf = (actor: ScanActor): AcceptedResult =>
+  mergeAcceptedLayers({
     scanner: actor.settings.checkIn?.acceptedCodes,
     event: eventLayer(actor),
   });
 
-export async function doorCodes(ctx: ServiceContext, actor: ScanActor): Promise<AcceptedResult> {
-  return doorCodesWith(actor, await orgCodesOf(ctx, actor.orgId));
-}
-
 /** The pass's side: its own rules, else its template's, else the org's. Null when unreadable (fail closed). */
 export function passCodesWith(c: Candidate, org: OrgLayer): AcceptedResult | null {
   const layers = gatherLayers(null, c, org);
-  return layers && acceptedCodesFor(layers);
+  return layers && mergeAcceptedLayers(layers);
 }
 
 /** The effective set for this candidate at this door. Null: unreadable. */
@@ -93,7 +99,7 @@ export async function candidateCodes(
   c: Candidate,
 ): Promise<AcceptedResult | null> {
   const layers = await layersForPass(ctx, actor, c);
-  return layers && acceptedCodesFor(layers);
+  return layers && mergeAcceptedLayers(layers);
 }
 
 /**
@@ -108,6 +114,7 @@ export function readKindOf(
   let read: CodeRead = { kind: 'static' };
   if (actor.tag) read = { kind: 'tag', assurance: actor.tag.assurance };
   else if ('code' in input) {
+    // `method` is the client's word: print and typed are both static, never a security boundary (D2).
     if (matchedBy === 'print') read = { kind: 'print', method: input.method };
     else if (
       matchedBy !== 'lookup' &&
@@ -129,10 +136,14 @@ export async function kindStop(
   actor: ScanActor,
   c: Candidate,
   code: PresentedCode,
+  live?: 'verified' | 'stale',
 ): Promise<Stop | null> {
   if (code === 'static' || code === 'secure-nfc' || code === 'basic-nfc') return null;
-  // A void or removal is the stronger refusal: it shows its own reason.
+  // A void or removal is the stronger refusal and shows its own reason; `evaluate` refuses an inactive pass
+  // right after this check, so skipping it here never admits.
   if (c.pass.status !== 'active' || c.pass.removedAt !== null) return null;
+  // A LiveCode the door did not verify (a stale value, or a path that never ran the check) is never accepted.
+  if (code === 'live' && live !== 'verified') return await staleStop(ctx, actor, c);
   const set = await candidateCodes(ctx, actor, c);
   if (set && codeAccepted(set.kinds, code)) return null;
   ctx.log.info('scan.code_refused', { orgId: actor.orgId, code: 'CODE_NOT_ACCEPTED' });
@@ -169,9 +180,15 @@ export async function lookupNeedsApproval(
   const looked =
     input.method === 'manual' &&
     ('passId' in input || matchedBy === 'lookup' || matchedBy === 'serial');
-  if (!looked || c.rollingOn !== true) return false;
+  if (!looked) return false;
+  // Unknown facts fail closed: the pass's LiveCode state is read when the candidate does not carry it, and an
+  // unreadable set asks for approval.
+  const rollingOn =
+    c.rollingOn ?? (await passRollingOn(ctx.env.DB, c.pass.orgId, c.pass.mode, c.pass.id));
+  if (!rollingOn) return false;
   const set = await candidateCodes(ctx, actor, c);
-  if (!set?.kinds.every((k) => (DYNAMIC_KINDS as readonly string[]).includes(k))) return false;
+  if (set && !set.kinds.every((k) => (DYNAMIC_KINDS as readonly string[]).includes(k)))
+    return false;
   return !(waive.approved || (actor.role !== null && ROLE_RANK[actor.role] >= ROLE_RANK.manager));
 }
 
@@ -212,11 +229,10 @@ export async function rollingStaticStop(
 ): Promise<Stop | null> {
   if (
     !(
-      matchedBy &&
-      (matchedBy === 'scan_code' || matchedBy === 'barcode') &&
+      // Matched by the scan code itself: the lookup already compared the keys, so no second derivation here.
+      matchedBy === 'scan_code' &&
       'code' in input &&
       classifyRollingRead(input.code).kind !== 'rolling' &&
-      codeKeyOf(cleanCode(input.code)) === one.pass.scanCode &&
       // A void or removal is the stronger refusal: it shows its own reason.
       one.pass.status === 'active' &&
       one.pass.removedAt === null &&
