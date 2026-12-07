@@ -1336,6 +1336,7 @@ __all__ = [
     "PassSetupBrandLogoHasName",
     "PassSetupBrandMark",
     "PassSetupBrandName",
+    "PassSetupBrandPassCodeDigitColor",
     "PassSetupBrandPassColors",
     "PassSetupBrandSupport",
     "PassSetupBrandSupportEmail",
@@ -4968,6 +4969,7 @@ class BrandRetrieveResponse(_Model):
     orgId: str
     name: str
     accent: str | None
+    passCodeDigitColor: str | None
     webLogo: _Dict[str, _Any] | None
     supportEmail: str | None
     supportUrl: str | None
@@ -4978,6 +4980,7 @@ class BrandRetrieveResponse(_Model):
 
 class BrandUpdateParams(_Model):
     accent: str | None = None
+    passCodeDigitColor: str | None = None
     mark: _Literal["full", "small", "none"] | str | None = None
     configRevision: int | None = None
 
@@ -10865,6 +10868,7 @@ class Org(_Model):
 
 class OrgBranding(_Model):
     accent: str | None = None
+    passCodeDigitColor: str | None = None
     supportEmail: str | None = None
     supportUrl: str | None = None
     passColors: OrgBrandingPassColors | None = None
@@ -11072,6 +11076,7 @@ class OrgsUpdatePassSetupParamsBrand(_Model):
     passColors: _Dict[str, _Any] | None = None
     logoHasName: bool | None = None
     accent: str | None = None
+    passCodeDigitColor: str | None = None
     mark: _Literal["full", "small", "none"] | str | None = None
     support: OrgsUpdatePassSetupParamsBrandSupport | None = None
     email: OrgsUpdatePassSetupParamsBrandEmail | None = None
@@ -12428,6 +12433,7 @@ class PassSetupBrand(_Model):
     passColors: PassSetupBrandPassColors
     logoHasName: PassSetupBrandLogoHasName
     accent: PassSetupBrandAccent
+    passCodeDigitColor: PassSetupBrandPassCodeDigitColor
     mark: PassSetupBrandMark
     support: PassSetupBrandSupport
     email: PassSetupBrandEmail
@@ -12464,6 +12470,10 @@ class PassSetupBrandMark(_Model):
     allowed: _List[_Literal["full", "small", "none"] | str]
 
 class PassSetupBrandName(_Model):
+    value: str | None
+    source: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
+
+class PassSetupBrandPassCodeDigitColor(_Model):
     value: str | None
     source: _Literal["passbook", "plan", "org", "brand", "template", "pass"] | str
 
@@ -12763,7 +12773,7 @@ class PassSetupResult(_Model):
     impact: PassSetupResultImpact
 
 class PassSetupResultDiffItem(_Model):
-    field: _Literal["brand.name", "brand.logo", "brand.icon", "brand.webLogo", "brand.webLogoSameAsLogo", "brand.passColors", "brand.logoHasName", "brand.accent", "brand.mark", "brand.support.email", "brand.support.url", "brand.email.fromName", "brand.email.buddy", "channels.mobile", "channels.apple", "channels.google", "channels.samsung", "channels.paper", "channels.nfc"] | str
+    field: _Literal["brand.name", "brand.logo", "brand.icon", "brand.webLogo", "brand.webLogoSameAsLogo", "brand.passColors", "brand.logoHasName", "brand.accent", "brand.passCodeDigitColor", "brand.mark", "brand.support.email", "brand.support.url", "brand.email.fromName", "brand.email.buddy", "channels.mobile", "channels.apple", "channels.google", "channels.samsung", "channels.paper", "channels.nfc"] | str
     before: _Any | None = None
     after: _Any | None = None
 
