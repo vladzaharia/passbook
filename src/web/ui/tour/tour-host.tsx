@@ -298,6 +298,7 @@ export function TourHost({ children }: { children: ReactNode }) {
           <Suspense fallback={null}>
             <Welcome
               onPick={startLesson}
+              onLook={() => api.start(WELCOME_TOUR)}
               onLater={() => {
                 setWelcome(false);
                 if (mayDismissWelcome(row)) {
