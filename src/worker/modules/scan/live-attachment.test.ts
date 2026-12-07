@@ -1,9 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import {
-  decryptSecret,
-  encryptSecret,
-  loadKekRing,
-} from '../../platform/crypto.ts';
+import { decryptSecret, encryptSecret, loadKekRing } from '../../platform/crypto.ts';
 import { fromBase64Url, toBase64Url } from '../../platform/ids.ts';
 import { ensureCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { kit } from './act-test-fixtures.ts';

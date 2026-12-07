@@ -1,5 +1,5 @@
-import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { canonicalScreenInfo, type ScreenInfo } from '../../../shared/contracts/scan-screen.ts';
+import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { keyedDigest } from '../../platform/crypto.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { acceptedPasses } from '../kiosk/config-screen.ts';
