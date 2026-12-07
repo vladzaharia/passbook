@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { render } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -13,7 +15,7 @@ import { ApprovalDock } from '../ui/approval-dock.tsx';
 import { BarControls } from '../ui/bar-controls.tsx';
 import { LastScanStrip } from '../ui/last-scan-strip.tsx';
 import { PracticeVisual } from '../visual-practice.tsx';
-import { RING_TARGET, RINGLESS } from './coach-ring.tsx';
+import { PENDING_RING_IDS, RING_TARGET, RINGLESS } from './coach-ring.tsx';
 
 function dock(outcome: ReturnType<typeof heldIn> | null): ReactNode {
   const store = createScanStore(fakeDeps().deps, states.ready());
@@ -30,8 +32,11 @@ const scanStore = ({ children }: { children: ReactNode }) => (
   </ScanStoreContext.Provider>
 );
 
-const resolves = (action: string, container: ParentNode): boolean =>
-  container.querySelector(RING_TARGET[action] ?? ':not(*)') !== null;
+const resolves = (
+  action: string,
+  container: ParentNode,
+  surface: 'handheld' | 'operator' = 'handheld',
+): boolean => container.querySelector(RING_TARGET[action]?.[surface] ?? ':not(*)') !== null;
 
 describe('Show me ring targets resolve in the real scanner DOM', () => {
   it('start_scanning is on the Start card', () => {
@@ -71,7 +76,7 @@ describe('Show me ring targets resolve in the real scanner DOM', () => {
     const { container } = render(dock(o));
     expect(resolves('let_in', container)).toBe(true);
   });
-  it('ask_manager and manager_pin ring the Greenlight PIN primary', () => {
+  it('manager_pin rings the Greenlight PIN primary', () => {
     const { container } = render(
       <ApprovalDock
         outcome={fixtureOutcome('heads_up', 'needs_approval', {
@@ -88,7 +93,6 @@ describe('Show me ring targets resolve in the real scanner DOM', () => {
       />,
       { wrapper: scanStore },
     );
-    expect(resolves('ask_manager', container)).toBe(true);
     expect(resolves('manager_pin', container)).toBe(true);
   });
   it('a missing target does not resolve', () => {
@@ -112,5 +116,45 @@ describe('coach layout', () => {
     const css = readFileSync('src/web/scan/practice-ui/practice.css', 'utf8');
     expect(css).not.toMatch(/,\s*\.scan-practice-card\s*\{[^}]*#0f1a2e/);
     expect(css).toMatch(/:root\[data-theme="dark"\] \.scan-practice-card/);
+  });
+});
+
+const scanSources = (dir: string): string[] =>
+  readdirSync(dir).flatMap((f) => {
+    const p = join(dir, f);
+    if (statSync(p).isDirectory()) return scanSources(p);
+    return f !== 'coach-ring.tsx' &&
+      /\.tsx?$/.test(f) &&
+      !/\.test(-support)?\.tsx?$|\.test-support\.ts$/.test(f)
+      ? [readFileSync(p, 'utf8')]
+      : [];
+  });
+
+describe('every ring target is rendered somewhere under src/web/scan', () => {
+  const sources = scanSources('src/web/scan').join('\n');
+  // A testid or class is rendered if it appears literally, or as the prefix of a `prefix-${...}` template.
+  const rendered = (name: string, isClass: boolean): boolean => {
+    if (sources.includes(name)) return true;
+    if (isClass) return false;
+    const parts = name.split('-');
+    return parts.some((_, i) => i > 0 && sources.includes(`${parts.slice(0, i).join('-')}-\${`));
+  };
+  const entries = Object.entries(RING_TARGET).flatMap(([action, per]) =>
+    Object.entries(per).map(([surface, sel]) => ({ action, surface, sel: sel as string })),
+  );
+  it.each(entries)('$action ($surface): $sel', ({ sel }) => {
+    const alternatives = sel.split(',').map((alt) =>
+      [...alt.matchAll(/data-testid="([^"]+)"|\.([\w-]+)/g)].map((m) => ({
+        name: (m[1] ?? m[2]) as string,
+        isClass: !m[1],
+      })),
+    );
+    const live = alternatives.some((parts) =>
+      parts.every((p) => rendered(p.name, p.isClass) && !PENDING_RING_IDS.includes(p.name)),
+    );
+    expect(live).toBe(true);
+  });
+  it('pending ids are not yet rendered (drop them from the list once #1384 lands)', () => {
+    for (const id of PENDING_RING_IDS) expect(sources.includes(id), id).toBe(false);
   });
 });
