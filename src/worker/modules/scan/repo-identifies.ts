@@ -1,6 +1,7 @@
 import type { SqlValue } from '../../platform/db.ts';
 import { UnavailableError } from '../../platform/errors.ts';
 import { currentWalletPrivateValuesSql } from './repo-history-provenance.ts';
+import { PASS_CURRENCY_FLAG_COLUMNS } from './repo-history-row-flags.ts';
 import { usedReleaseIdSql } from './repo-pass-release-sql.ts';
 import { type ScanReadAuthority, scanAuthorizedStmt, scanRead } from './repo-read-authority.ts';
 
@@ -23,6 +24,8 @@ export interface IdentifyFilter {
   id?: string | undefined;
   /** Also read what the viewer's title policy rests on (Console reads). */
   policy?: boolean | undefined;
+  /** Required with `policy`: the wallet snapshot check runs at this time. */
+  now?: number | undefined;
   limit: number;
 }
 
@@ -58,6 +61,11 @@ export interface IdentifyRaw {
   pass_external_id?: string | null;
   pass_holder_email?: string | null;
   current_wallet_private_values?: string | null;
+  /** The pass-currency flags the scan history reads: 1 when the check holds. */
+  pass_ok?: number;
+  policy_extra_ok?: number;
+  projection_extra_ok?: number;
+  wallet_ok?: number;
 }
 
 const POLICY_COLUMNS = `, p.template_id AS pass_template_id, cpv.version AS current_pinned_version,
@@ -67,13 +75,16 @@ const POLICY_COLUMNS = `, p.template_id AS pass_template_id, cpv.version AS curr
        p.auth_token AS pass_auth_token, p.download_token AS pass_download_token,
        p.web_service_url AS pass_web_service_url, p.scan_code AS pass_scan_code,
        p.external_id AS pass_external_id, p.holder_email AS pass_holder_email,
-       ${currentWalletPrivateValuesSql('cw')} AS current_wallet_private_values`;
+       ${currentWalletPrivateValuesSql('cw')} AS current_wallet_private_values,
+       ${PASS_CURRENCY_FLAG_COLUMNS}`;
 
 const POLICY_JOINS = `
      LEFT JOIN template_versions cpv ON cpv.template_id = p.template_id AND cpv.version = p.template_version
      LEFT JOIN template_releases ar ON ar.id = (${usedReleaseIdSql('p')})
      LEFT JOIN pass_versions cw ON cw.pass_id = p.id AND cw.version = (SELECT v.version FROM pass_versions v
-       WHERE v.pass_id = p.id AND v.version <= p.version ORDER BY v.version DESC LIMIT 1)`;
+       WHERE v.pass_id = p.id AND v.version <= p.version ORDER BY v.version DESC LIMIT 1)
+     LEFT JOIN connections conn ON conn.id = p.connection_id AND conn.org_id = p.org_id AND conn.enabled = 1
+     LEFT JOIN orgs o ON o.id = p.org_id`;
 
 const OUTCOMES: Record<string, string> = { ok: 'identified', refused: 'refused' };
 
@@ -123,7 +134,7 @@ export async function listIdentifyRows(
      LEFT JOIN scan_staff st ON st.id = i.staff_id AND st.org_id = i.org_id
      WHERE ${auth.present} AND ${auth.tenantOnce('i', 'scan_identifies')}${w.sql}
      ORDER BY i.at DESC, i.id DESC LIMIT ?`,
-    [...w.params, f.limit],
+    [...(f.policy ? [f.now ?? 0] : []), ...w.params, f.limit],
   );
   const [authorized, result] = await db.batch([scanAuthorizedStmt(db, auth), page]);
   const ok = (authorized?.results[0] as { authorized: number } | undefined)?.authorized === 1;

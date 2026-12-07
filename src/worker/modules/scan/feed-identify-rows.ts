@@ -2,7 +2,7 @@ import { hasContactShape, leaksSecret } from '../../../passkit/template/scan-dis
 import type { ScanRole } from '../../../passkit/types.ts';
 import type { ScanIdentifyRow } from '../../../shared/contracts/scan-identify.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { identifyDisclosures } from './feed-identify-titles.ts';
+import { identifyDisclosures, passCurrent } from './feed-identify-titles.ts';
 import type { IdentifyRaw } from './repo-identifies.ts';
 
 export const feedRow = (r: IdentifyRaw) => ({
@@ -35,6 +35,7 @@ export async function consoleRows(
   const disclosures = await identifyDisclosures(ctx, rows, role);
   return rows.map((r) => {
     const found = r.pass_id ? disclosures.get(r.pass_id) : undefined;
+    if (!passCurrent(r)) return consoleRow({ ...r, pass_id: null }, null, false);
     return consoleRow(
       r,
       found?.policy.titleVisible(found.title) ? found.title : null,

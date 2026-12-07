@@ -11,6 +11,10 @@ export interface IdentifyDisclosure {
   title: string | null;
 }
 
+/** The pass is current: not deleted, removed or quarantined, connection and release usable, wallet row valid, org active. */
+export const passCurrent = (r: IdentifyRaw): boolean =>
+  r.pass_ok === 1 && r.policy_extra_ok === 1 && r.projection_extra_ok === 1 && r.wallet_ok === 1;
+
 const keysOf = (r: IdentifyRaw): ManifestKey[] =>
   r.pass_template_id
     ? [
@@ -33,7 +37,7 @@ export async function identifyDisclosures(
   role: ScanRole | null,
 ): Promise<Map<string, IdentifyDisclosure>> {
   const found = new Map<string, IdentifyDisclosure>();
-  const withPass = rows.filter((r) => r.pass_id !== null && r.pass_template_id);
+  const withPass = rows.filter((r) => r.pass_id !== null && r.pass_template_id && passCurrent(r));
   if (!role || !withPass.length) return found;
   const cache: ManifestCache = new Map();
   await loadManifests(ctx.env.DB, cache, withPass.flatMap(keysOf));

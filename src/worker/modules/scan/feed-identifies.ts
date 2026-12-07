@@ -148,7 +148,7 @@ export async function listConsoleActivity(
     const { authorized, rows } = await listIdentifyRows(
       ctx.env.DB,
       consoleReadAuthority(ctx, actor),
-      { ...filterOf(filter), policy: true, after, limit: size },
+      { ...filterOf(filter), policy: true, now: ctx.clock.now(), after, limit: size },
     );
     if (!authorized) throw new ForbiddenError();
     return { rows };
@@ -265,7 +265,7 @@ export async function identifyRecord(
   const { authorized, rows } = await listIdentifyRows(
     ctx.env.DB,
     consoleReadAuthority(ctx, actor),
-    { id, policy: true, limit: 1 },
+    { id, policy: true, now: ctx.clock.now(), limit: 1 },
   );
   const [row] = rows;
   if (!authorized || !row) throw new NotFoundError('Scan not found.', 'SCAN_NOT_FOUND');
