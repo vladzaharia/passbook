@@ -186,7 +186,7 @@ export const HEADLINE: Record<string, unknown> = {
     rules: [{ orgId: RULE.orgId, orgRoles: ['org_admin'] }],
   },
   'polaris-groups.postPlatformIdpGroups response': GROUP_DONE,
-  'polaris-groups.postPlatformIdpGroupsEnsure request': { role: 'support' },
+  'polaris-groups.postPlatformIdpGroupsEnsure request': { role: 'developer' },
   'polaris-groups.postPlatformIdpGroupsEnsure response': { key: 'support', dryRun: false },
   'polaris-groups.patchPlatformIdpGroupsByKey request': { friendlyName: 'Front desk team' },
   'polaris-groups.patchPlatformIdpGroupsByKey response': GROUP_DONE,

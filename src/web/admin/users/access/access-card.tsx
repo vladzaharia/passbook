@@ -37,7 +37,7 @@ import {
 import { useAccessActions } from './queries.ts';
 
 type Role = AccessView['roles'][number];
-type GrantableRole = 'developer' | 'support' | 'personal';
+type GrantableRole = 'developer' | 'personal';
 type Act = { kind: 'restore' | 'revoke' | 'remove'; role: Role['role'] };
 type AdminAct = 'make' | 'remove' | 'confirm' | 'external';
 
@@ -174,14 +174,14 @@ export function AccessCard({
         },
       ];
     const out: RowAction[] = [];
-    if (r.role !== 'console' && r.grantedAt)
+    if (r.role !== 'console' && r.role !== 'support' && r.grantedAt)
       out.push({
         label: 'Revoke',
         icon: UserMinus,
         destructive: true,
         onSelect: () => setAsking({ kind: 'revoke', role: r.role }),
       });
-    else if (r.role !== 'console' && !r.wanted && r.presence !== 'external')
+    else if (r.role !== 'console' && r.role !== 'support' && !r.wanted && r.presence !== 'external')
       out.push({
         label: 'Grant',
         icon: UserPlus,

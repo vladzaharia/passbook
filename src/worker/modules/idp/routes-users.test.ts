@@ -184,7 +184,7 @@ describe('grant and revoke a platform role', () => {
     const p = await linked();
     const a = await admin();
     const headers = { ...a.headers, 'idempotency-key': `role-${p.id}` };
-    const body = { role: 'support', grant: true };
+    const body = { role: 'personal', grant: true };
     expect((await start(roles(p.id), 'POST', headers, body)).status).toBe(200);
     const again = await start(roles(p.id), 'POST', headers, body);
     expect(again.headers.get('Idempotent-Replayed')).toBe('true');
@@ -198,20 +198,20 @@ describe('grant and revoke a platform role', () => {
     ).toBe(422);
     const boss = await person(f(), { lastRoles: ['admin', 'user'] });
     await expectProblem(
-      await start(roles(boss.id), 'POST', a.headers, { role: 'support', grant: true }),
+      await start(roles(boss.id), 'POST', a.headers, { role: 'personal', grant: true }),
       409,
       'IDP_PLATFORM_ADMIN',
     );
     const quiet = await linked();
     rig.idp.addAccount(quiet.subject, { class: 'linked', isAdmin: true });
     await expectProblem(
-      await start(roles(quiet.id), 'POST', a.headers, { role: 'support', grant: true }),
+      await start(roles(quiet.id), 'POST', a.headers, { role: 'personal', grant: true }),
       409,
       'IDP_PLATFORM_ADMIN',
     );
     removeFakeIdp(rig.h.env);
     await expectProblem(
-      await start(roles(p.id), 'POST', a.headers, { role: 'support', grant: true }),
+      await start(roles(p.id), 'POST', a.headers, { role: 'personal', grant: true }),
       503,
       'IDP_UNAVAILABLE',
     );

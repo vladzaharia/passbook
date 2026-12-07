@@ -134,7 +134,6 @@ export interface NewPlatform {
   personal: boolean;
   platformAdmin?: boolean;
   name?: string | null;
-  support?: boolean;
   /** Existing org: the paired org invitation, inserted before this row. */
   orgInvitationId?: string | null;
   newOrg?: NewOrgSpec | null;
@@ -164,9 +163,9 @@ export async function insertPlatform(
   await batch(db, [
     stmt(
       db,
-      `INSERT INTO platform_invitations (id, email, token_hash, groups, developer, personal, platform_admin, name, support,
+      `INSERT INTO platform_invitations (id, email, token_hash, groups, developer, personal, platform_admin, name,
          org_invitation_id, new_org, org_staff, more_orgs, created_by_user, created_by_key, created_at, expires_at, claim_until)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         n.id,
         n.email,
@@ -176,7 +175,6 @@ export async function insertPlatform(
         n.personal ? 1 : 0,
         n.platformAdmin ? 1 : 0,
         n.name ?? null,
-        n.support ? 1 : 0,
         n.orgInvitationId ?? null,
         n.newOrg ? JSON.stringify(n.newOrg) : null,
         n.orgStaff ? 1 : 0,
