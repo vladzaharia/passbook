@@ -97,13 +97,13 @@ final class DeviceModeProfileTests: XCTestCase {
                    "tagSession", "tagSessionHold", "apdu", "tagSessionEnd", "haptic", "customerBranding", "customerStatus", "signIn",
                    "openSettings", "openWindow", "download", "print", "crashReportsAck", "deviceMode", "readerDiscover",
                    "readerPair", "readerForget", "readerMode", "readerArm", "readerCardDone", "readerApdu", "tagCommand",
-                   "tagWrite", "assignDisplays", "displayPost", "lockTask", "unknownOp"]
+                   "tagWrite", "assignDisplays", "displayPost", "lockTask", "brightness", "unknownOp"]
         let allowed = Set(ContractOps.locked.map { $0.split(separator: ":").first.map(String.init) ?? $0 })
         XCTAssertTrue(Set(ContractOps.declared).isSubset(of: Set(ops)), "a contract op the table does not exercise")
         for type in DeviceType.allCases {
             let profile = DeviceModeProfile.profile(for: type)
             for op in ops {
-                let expected = profile.locks ? allowed.contains(op) : true
+                let expected = profile.locks ? allowed.contains(op) : op != "brightness"
                 let body: [String: Any] = op == "readerArm" ? ["intent": "read"] : [:]
                 XCTAssertEqual(profile.allows(op: op, body: body), expected, "\(type) \(op)")
             }
@@ -117,6 +117,7 @@ final class DeviceModeProfileTests: XCTestCase {
         }
         XCTAssertFalse(kiosk.allows(op: "scanSettle", body: [:]))
         XCTAssertEqual(DeviceModeProfile.lockedAllowedOps, Set(ContractOps.locked))
+        XCTAssertEqual(DeviceModeTeardownStep.allCases.map { "\($0)" }, ContractOps.teardown)
     }
 
     func testIntentsOnALockedProfile() {

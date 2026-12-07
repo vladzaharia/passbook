@@ -3056,6 +3056,8 @@ __all__ = [
     "ScanSetupsCreateParamsSettingsCheckIn",
     "ScanSetupsCreateParamsSettingsDisplay",
     "ScanSetupsCreateParamsSettingsDisplayCustomer",
+    "ScanSetupsCreateParamsSettingsDisplayCustomerBrightness",
+    "ScanSetupsCreateParamsSettingsDisplayCustomerBrightnessSleepItem",
     "ScanSetupsCreateParamsSettingsDisplayCustomerDwell",
     "ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem1",
     "ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem2",
@@ -3114,6 +3116,8 @@ __all__ = [
     "ScanSetupsUpdateParamsSettingsCheckIn",
     "ScanSetupsUpdateParamsSettingsDisplay",
     "ScanSetupsUpdateParamsSettingsDisplayCustomer",
+    "ScanSetupsUpdateParamsSettingsDisplayCustomerBrightness",
+    "ScanSetupsUpdateParamsSettingsDisplayCustomerBrightnessSleepItem",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerDwell",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem1",
     "ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem2",
@@ -3276,6 +3280,8 @@ __all__ = [
     "ScannersCreateParamsSettingsCheckIn",
     "ScannersCreateParamsSettingsDisplay",
     "ScannersCreateParamsSettingsDisplayCustomer",
+    "ScannersCreateParamsSettingsDisplayCustomerBrightness",
+    "ScannersCreateParamsSettingsDisplayCustomerBrightnessSleepItem",
     "ScannersCreateParamsSettingsDisplayCustomerDwell",
     "ScannersCreateParamsSettingsDisplayCustomerModulesItem1",
     "ScannersCreateParamsSettingsDisplayCustomerModulesItem2",
@@ -3333,6 +3339,8 @@ __all__ = [
     "ScannersUpdateParamsSettingsCheckIn",
     "ScannersUpdateParamsSettingsDisplay",
     "ScannersUpdateParamsSettingsDisplayCustomer",
+    "ScannersUpdateParamsSettingsDisplayCustomerBrightness",
+    "ScannersUpdateParamsSettingsDisplayCustomerBrightnessSleepItem",
     "ScannersUpdateParamsSettingsDisplayCustomerDwell",
     "ScannersUpdateParamsSettingsDisplayCustomerModulesItem1",
     "ScannersUpdateParamsSettingsDisplayCustomerModulesItem2",
@@ -3441,6 +3449,8 @@ __all__ = [
     "ScanningSessionsDevicesCreateParamsOverrides",
     "ScanningSessionsDevicesCreateParamsOverridesDisplay",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomer",
+    "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerBrightness",
+    "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerBrightnessSleepItem",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerDwell",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem1",
     "ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem2",
@@ -3517,6 +3527,8 @@ __all__ = [
     "ScanningSessionsDevicesUpdateParamsOverrides",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplay",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomer",
+    "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerBrightness",
+    "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerBrightnessSleepItem",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerDwell",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem1",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem2",
@@ -23226,6 +23238,20 @@ class ScanSetupsCreateParamsSettingsDisplayCustomer(_Model):
     modules: _List[ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem1 | ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem2 | ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem3 | ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem4 | ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem5 | ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem6 | ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem7 | ScanSetupsCreateParamsSettingsDisplayCustomerModulesItem8] | None = None
     posters: _List[str] | None = None
     verdict: ScanSetupsCreateParamsSettingsDisplayCustomerVerdict | None = None
+    brightness: ScanSetupsCreateParamsSettingsDisplayCustomerBrightness | None = None
+
+class ScanSetupsCreateParamsSettingsDisplayCustomerBrightness(_Model):
+    mode: _Literal["auto", "fixed", "system"] | str | None = None
+    ready: int | None = None
+    idle: int | None = None
+    fixed: int | None = None
+    idleAfterMin: int | None = None
+    sleep: _List[ScanSetupsCreateParamsSettingsDisplayCustomerBrightnessSleepItem] | None = None
+
+class ScanSetupsCreateParamsSettingsDisplayCustomerBrightnessSleepItem(_Model):
+    days: _List[int]
+    from_: str = _Field(alias="from")
+    to: str
 
 class ScanSetupsCreateParamsSettingsDisplayCustomerDwell(_Model):
     okMs: int | None = None
@@ -23598,6 +23624,20 @@ class ScanSetupsUpdateParamsSettingsDisplayCustomer(_Model):
     modules: _List[ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem1 | ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem2 | ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem3 | ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem4 | ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem5 | ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem6 | ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem7 | ScanSetupsUpdateParamsSettingsDisplayCustomerModulesItem8] | None = None
     posters: _List[str] | None = None
     verdict: ScanSetupsUpdateParamsSettingsDisplayCustomerVerdict | None = None
+    brightness: ScanSetupsUpdateParamsSettingsDisplayCustomerBrightness | None = None
+
+class ScanSetupsUpdateParamsSettingsDisplayCustomerBrightness(_Model):
+    mode: _Literal["auto", "fixed", "system"] | str | None = None
+    ready: int | None = None
+    idle: int | None = None
+    fixed: int | None = None
+    idleAfterMin: int | None = None
+    sleep: _List[ScanSetupsUpdateParamsSettingsDisplayCustomerBrightnessSleepItem] | None = None
+
+class ScanSetupsUpdateParamsSettingsDisplayCustomerBrightnessSleepItem(_Model):
+    days: _List[int]
+    from_: str = _Field(alias="from")
+    to: str
 
 class ScanSetupsUpdateParamsSettingsDisplayCustomerDwell(_Model):
     okMs: int | None = None
@@ -24646,6 +24686,20 @@ class ScannersCreateParamsSettingsDisplayCustomer(_Model):
     modules: _List[ScannersCreateParamsSettingsDisplayCustomerModulesItem1 | ScannersCreateParamsSettingsDisplayCustomerModulesItem2 | ScannersCreateParamsSettingsDisplayCustomerModulesItem3 | ScannersCreateParamsSettingsDisplayCustomerModulesItem4 | ScannersCreateParamsSettingsDisplayCustomerModulesItem5 | ScannersCreateParamsSettingsDisplayCustomerModulesItem6 | ScannersCreateParamsSettingsDisplayCustomerModulesItem7 | ScannersCreateParamsSettingsDisplayCustomerModulesItem8] | None = None
     posters: _List[str] | None = None
     verdict: ScannersCreateParamsSettingsDisplayCustomerVerdict | None = None
+    brightness: ScannersCreateParamsSettingsDisplayCustomerBrightness | None = None
+
+class ScannersCreateParamsSettingsDisplayCustomerBrightness(_Model):
+    mode: _Literal["auto", "fixed", "system"] | str | None = None
+    ready: int | None = None
+    idle: int | None = None
+    fixed: int | None = None
+    idleAfterMin: int | None = None
+    sleep: _List[ScannersCreateParamsSettingsDisplayCustomerBrightnessSleepItem] | None = None
+
+class ScannersCreateParamsSettingsDisplayCustomerBrightnessSleepItem(_Model):
+    days: _List[int]
+    from_: str = _Field(alias="from")
+    to: str
 
 class ScannersCreateParamsSettingsDisplayCustomerDwell(_Model):
     okMs: int | None = None
@@ -24899,6 +24953,20 @@ class ScannersUpdateParamsSettingsDisplayCustomer(_Model):
     modules: _List[ScannersUpdateParamsSettingsDisplayCustomerModulesItem1 | ScannersUpdateParamsSettingsDisplayCustomerModulesItem2 | ScannersUpdateParamsSettingsDisplayCustomerModulesItem3 | ScannersUpdateParamsSettingsDisplayCustomerModulesItem4 | ScannersUpdateParamsSettingsDisplayCustomerModulesItem5 | ScannersUpdateParamsSettingsDisplayCustomerModulesItem6 | ScannersUpdateParamsSettingsDisplayCustomerModulesItem7 | ScannersUpdateParamsSettingsDisplayCustomerModulesItem8] | None = None
     posters: _List[str] | None = None
     verdict: ScannersUpdateParamsSettingsDisplayCustomerVerdict | None = None
+    brightness: ScannersUpdateParamsSettingsDisplayCustomerBrightness | None = None
+
+class ScannersUpdateParamsSettingsDisplayCustomerBrightness(_Model):
+    mode: _Literal["auto", "fixed", "system"] | str | None = None
+    ready: int | None = None
+    idle: int | None = None
+    fixed: int | None = None
+    idleAfterMin: int | None = None
+    sleep: _List[ScannersUpdateParamsSettingsDisplayCustomerBrightnessSleepItem] | None = None
+
+class ScannersUpdateParamsSettingsDisplayCustomerBrightnessSleepItem(_Model):
+    days: _List[int]
+    from_: str = _Field(alias="from")
+    to: str
 
 class ScannersUpdateParamsSettingsDisplayCustomerDwell(_Model):
     okMs: int | None = None
@@ -25723,6 +25791,20 @@ class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomer(_Model):
     modules: _List[ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem1 | ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem2 | ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem3 | ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem4 | ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem5 | ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem6 | ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem7 | ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerModulesItem8] | None = None
     posters: _List[str] | None = None
     verdict: ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdict | None = None
+    brightness: ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerBrightness | None = None
+
+class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerBrightness(_Model):
+    mode: _Literal["auto", "fixed", "system"] | str | None = None
+    ready: int | None = None
+    idle: int | None = None
+    fixed: int | None = None
+    idleAfterMin: int | None = None
+    sleep: _List[ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerBrightnessSleepItem] | None = None
+
+class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerBrightnessSleepItem(_Model):
+    days: _List[int]
+    from_: str = _Field(alias="from")
+    to: str
 
 class ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerDwell(_Model):
     okMs: int | None = None
@@ -26159,6 +26241,20 @@ class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomer(_Model):
     modules: _List[ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem1 | ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem2 | ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem3 | ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem4 | ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem5 | ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem6 | ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem7 | ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerModulesItem8] | None = None
     posters: _List[str] | None = None
     verdict: ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdict | None = None
+    brightness: ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerBrightness | None = None
+
+class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerBrightness(_Model):
+    mode: _Literal["auto", "fixed", "system"] | str | None = None
+    ready: int | None = None
+    idle: int | None = None
+    fixed: int | None = None
+    idleAfterMin: int | None = None
+    sleep: _List[ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerBrightnessSleepItem] | None = None
+
+class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerBrightnessSleepItem(_Model):
+    days: _List[int]
+    from_: str = _Field(alias="from")
+    to: str
 
 class ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerDwell(_Model):
     okMs: int | None = None

@@ -23208,12 +23208,28 @@ type ScanSetupsCreateParamsSettingsDisplay struct {
 }
 
 type ScanSetupsCreateParamsSettingsDisplayCustomer struct {
-	Preset     *string                                               `json:"preset,omitempty"`
-	ReaderEdge *string                                               `json:"readerEdge,omitempty"`
-	Dwell      *ScanSetupsCreateParamsSettingsDisplayCustomerDwell   `json:"dwell,omitempty"`
-	Modules    []any                                                 `json:"modules,omitempty"`
-	Posters    []string                                              `json:"posters,omitempty"`
-	Verdict    *ScanSetupsCreateParamsSettingsDisplayCustomerVerdict `json:"verdict,omitempty"`
+	Preset     *string                                                  `json:"preset,omitempty"`
+	ReaderEdge *string                                                  `json:"readerEdge,omitempty"`
+	Dwell      *ScanSetupsCreateParamsSettingsDisplayCustomerDwell      `json:"dwell,omitempty"`
+	Modules    []any                                                    `json:"modules,omitempty"`
+	Posters    []string                                                 `json:"posters,omitempty"`
+	Verdict    *ScanSetupsCreateParamsSettingsDisplayCustomerVerdict    `json:"verdict,omitempty"`
+	Brightness *ScanSetupsCreateParamsSettingsDisplayCustomerBrightness `json:"brightness,omitempty"`
+}
+
+type ScanSetupsCreateParamsSettingsDisplayCustomerBrightness struct {
+	Mode         *string                                                            `json:"mode,omitempty"`
+	Ready        *int64                                                             `json:"ready,omitempty"`
+	Idle         *int64                                                             `json:"idle,omitempty"`
+	Fixed        *int64                                                             `json:"fixed,omitempty"`
+	IdleAfterMin *int64                                                             `json:"idleAfterMin,omitempty"`
+	Sleep        []ScanSetupsCreateParamsSettingsDisplayCustomerBrightnessSleepItem `json:"sleep,omitempty"`
+}
+
+type ScanSetupsCreateParamsSettingsDisplayCustomerBrightnessSleepItem struct {
+	Days []int64 `json:"days"`
+	From string  `json:"from"`
+	To   string  `json:"to"`
 }
 
 type ScanSetupsCreateParamsSettingsDisplayCustomerDwell struct {
@@ -23646,12 +23662,28 @@ type ScanSetupsUpdateParamsSettingsDisplay struct {
 }
 
 type ScanSetupsUpdateParamsSettingsDisplayCustomer struct {
-	Preset     *string                                               `json:"preset,omitempty"`
-	ReaderEdge *string                                               `json:"readerEdge,omitempty"`
-	Dwell      *ScanSetupsUpdateParamsSettingsDisplayCustomerDwell   `json:"dwell,omitempty"`
-	Modules    []any                                                 `json:"modules,omitempty"`
-	Posters    []string                                              `json:"posters,omitempty"`
-	Verdict    *ScanSetupsUpdateParamsSettingsDisplayCustomerVerdict `json:"verdict,omitempty"`
+	Preset     *string                                                  `json:"preset,omitempty"`
+	ReaderEdge *string                                                  `json:"readerEdge,omitempty"`
+	Dwell      *ScanSetupsUpdateParamsSettingsDisplayCustomerDwell      `json:"dwell,omitempty"`
+	Modules    []any                                                    `json:"modules,omitempty"`
+	Posters    []string                                                 `json:"posters,omitempty"`
+	Verdict    *ScanSetupsUpdateParamsSettingsDisplayCustomerVerdict    `json:"verdict,omitempty"`
+	Brightness *ScanSetupsUpdateParamsSettingsDisplayCustomerBrightness `json:"brightness,omitempty"`
+}
+
+type ScanSetupsUpdateParamsSettingsDisplayCustomerBrightness struct {
+	Mode         *string                                                            `json:"mode,omitempty"`
+	Ready        *int64                                                             `json:"ready,omitempty"`
+	Idle         *int64                                                             `json:"idle,omitempty"`
+	Fixed        *int64                                                             `json:"fixed,omitempty"`
+	IdleAfterMin *int64                                                             `json:"idleAfterMin,omitempty"`
+	Sleep        []ScanSetupsUpdateParamsSettingsDisplayCustomerBrightnessSleepItem `json:"sleep,omitempty"`
+}
+
+type ScanSetupsUpdateParamsSettingsDisplayCustomerBrightnessSleepItem struct {
+	Days []int64 `json:"days"`
+	From string  `json:"from"`
+	To   string  `json:"to"`
 }
 
 type ScanSetupsUpdateParamsSettingsDisplayCustomerDwell struct {
@@ -24884,12 +24916,28 @@ type ScannersCreateParamsSettingsDisplay struct {
 }
 
 type ScannersCreateParamsSettingsDisplayCustomer struct {
-	Preset     *string                                             `json:"preset,omitempty"`
-	ReaderEdge *string                                             `json:"readerEdge,omitempty"`
-	Dwell      *ScannersCreateParamsSettingsDisplayCustomerDwell   `json:"dwell,omitempty"`
-	Modules    []any                                               `json:"modules,omitempty"`
-	Posters    []string                                            `json:"posters,omitempty"`
-	Verdict    *ScannersCreateParamsSettingsDisplayCustomerVerdict `json:"verdict,omitempty"`
+	Preset     *string                                                `json:"preset,omitempty"`
+	ReaderEdge *string                                                `json:"readerEdge,omitempty"`
+	Dwell      *ScannersCreateParamsSettingsDisplayCustomerDwell      `json:"dwell,omitempty"`
+	Modules    []any                                                  `json:"modules,omitempty"`
+	Posters    []string                                               `json:"posters,omitempty"`
+	Verdict    *ScannersCreateParamsSettingsDisplayCustomerVerdict    `json:"verdict,omitempty"`
+	Brightness *ScannersCreateParamsSettingsDisplayCustomerBrightness `json:"brightness,omitempty"`
+}
+
+type ScannersCreateParamsSettingsDisplayCustomerBrightness struct {
+	Mode         *string                                                          `json:"mode,omitempty"`
+	Ready        *int64                                                           `json:"ready,omitempty"`
+	Idle         *int64                                                           `json:"idle,omitempty"`
+	Fixed        *int64                                                           `json:"fixed,omitempty"`
+	IdleAfterMin *int64                                                           `json:"idleAfterMin,omitempty"`
+	Sleep        []ScannersCreateParamsSettingsDisplayCustomerBrightnessSleepItem `json:"sleep,omitempty"`
+}
+
+type ScannersCreateParamsSettingsDisplayCustomerBrightnessSleepItem struct {
+	Days []int64 `json:"days"`
+	From string  `json:"from"`
+	To   string  `json:"to"`
 }
 
 type ScannersCreateParamsSettingsDisplayCustomerDwell struct {
@@ -25211,12 +25259,28 @@ type ScannersUpdateParamsSettingsDisplay struct {
 }
 
 type ScannersUpdateParamsSettingsDisplayCustomer struct {
-	Preset     *string                                             `json:"preset,omitempty"`
-	ReaderEdge *string                                             `json:"readerEdge,omitempty"`
-	Dwell      *ScannersUpdateParamsSettingsDisplayCustomerDwell   `json:"dwell,omitempty"`
-	Modules    []any                                               `json:"modules,omitempty"`
-	Posters    []string                                            `json:"posters,omitempty"`
-	Verdict    *ScannersUpdateParamsSettingsDisplayCustomerVerdict `json:"verdict,omitempty"`
+	Preset     *string                                                `json:"preset,omitempty"`
+	ReaderEdge *string                                                `json:"readerEdge,omitempty"`
+	Dwell      *ScannersUpdateParamsSettingsDisplayCustomerDwell      `json:"dwell,omitempty"`
+	Modules    []any                                                  `json:"modules,omitempty"`
+	Posters    []string                                               `json:"posters,omitempty"`
+	Verdict    *ScannersUpdateParamsSettingsDisplayCustomerVerdict    `json:"verdict,omitempty"`
+	Brightness *ScannersUpdateParamsSettingsDisplayCustomerBrightness `json:"brightness,omitempty"`
+}
+
+type ScannersUpdateParamsSettingsDisplayCustomerBrightness struct {
+	Mode         *string                                                          `json:"mode,omitempty"`
+	Ready        *int64                                                           `json:"ready,omitempty"`
+	Idle         *int64                                                           `json:"idle,omitempty"`
+	Fixed        *int64                                                           `json:"fixed,omitempty"`
+	IdleAfterMin *int64                                                           `json:"idleAfterMin,omitempty"`
+	Sleep        []ScannersUpdateParamsSettingsDisplayCustomerBrightnessSleepItem `json:"sleep,omitempty"`
+}
+
+type ScannersUpdateParamsSettingsDisplayCustomerBrightnessSleepItem struct {
+	Days []int64 `json:"days"`
+	From string  `json:"from"`
+	To   string  `json:"to"`
 }
 
 type ScannersUpdateParamsSettingsDisplayCustomerDwell struct {
@@ -26149,12 +26213,28 @@ type ScanningSessionsDevicesCreateParamsOverridesDisplay struct {
 }
 
 type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomer struct {
-	Preset     *string                                                             `json:"preset,omitempty"`
-	ReaderEdge *string                                                             `json:"readerEdge,omitempty"`
-	Dwell      *ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerDwell   `json:"dwell,omitempty"`
-	Modules    []any                                                               `json:"modules,omitempty"`
-	Posters    []string                                                            `json:"posters,omitempty"`
-	Verdict    *ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdict `json:"verdict,omitempty"`
+	Preset     *string                                                                `json:"preset,omitempty"`
+	ReaderEdge *string                                                                `json:"readerEdge,omitempty"`
+	Dwell      *ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerDwell      `json:"dwell,omitempty"`
+	Modules    []any                                                                  `json:"modules,omitempty"`
+	Posters    []string                                                               `json:"posters,omitempty"`
+	Verdict    *ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerVerdict    `json:"verdict,omitempty"`
+	Brightness *ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerBrightness `json:"brightness,omitempty"`
+}
+
+type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerBrightness struct {
+	Mode         *string                                                                          `json:"mode,omitempty"`
+	Ready        *int64                                                                           `json:"ready,omitempty"`
+	Idle         *int64                                                                           `json:"idle,omitempty"`
+	Fixed        *int64                                                                           `json:"fixed,omitempty"`
+	IdleAfterMin *int64                                                                           `json:"idleAfterMin,omitempty"`
+	Sleep        []ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerBrightnessSleepItem `json:"sleep,omitempty"`
+}
+
+type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerBrightnessSleepItem struct {
+	Days []int64 `json:"days"`
+	From string  `json:"from"`
+	To   string  `json:"to"`
 }
 
 type ScanningSessionsDevicesCreateParamsOverridesDisplayCustomerDwell struct {
@@ -26671,12 +26751,28 @@ type ScanningSessionsDevicesUpdateParamsOverridesDisplay struct {
 }
 
 type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomer struct {
-	Preset     *string                                                             `json:"preset,omitempty"`
-	ReaderEdge *string                                                             `json:"readerEdge,omitempty"`
-	Dwell      *ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerDwell   `json:"dwell,omitempty"`
-	Modules    []any                                                               `json:"modules,omitempty"`
-	Posters    []string                                                            `json:"posters,omitempty"`
-	Verdict    *ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdict `json:"verdict,omitempty"`
+	Preset     *string                                                                `json:"preset,omitempty"`
+	ReaderEdge *string                                                                `json:"readerEdge,omitempty"`
+	Dwell      *ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerDwell      `json:"dwell,omitempty"`
+	Modules    []any                                                                  `json:"modules,omitempty"`
+	Posters    []string                                                               `json:"posters,omitempty"`
+	Verdict    *ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerVerdict    `json:"verdict,omitempty"`
+	Brightness *ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerBrightness `json:"brightness,omitempty"`
+}
+
+type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerBrightness struct {
+	Mode         *string                                                                          `json:"mode,omitempty"`
+	Ready        *int64                                                                           `json:"ready,omitempty"`
+	Idle         *int64                                                                           `json:"idle,omitempty"`
+	Fixed        *int64                                                                           `json:"fixed,omitempty"`
+	IdleAfterMin *int64                                                                           `json:"idleAfterMin,omitempty"`
+	Sleep        []ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerBrightnessSleepItem `json:"sleep,omitempty"`
+}
+
+type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerBrightnessSleepItem struct {
+	Days []int64 `json:"days"`
+	From string  `json:"from"`
+	To   string  `json:"to"`
 }
 
 type ScanningSessionsDevicesUpdateParamsOverridesDisplayCustomerDwell struct {

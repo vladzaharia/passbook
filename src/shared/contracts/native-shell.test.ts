@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
+import { brightnessNegotiated } from '../screen-brightness.ts';
 import {
   BridgeFeaturesSchema,
   CrashReportsSchema,
+  MAX_BRIDGE_FEATURES,
   NATIVE_SHELL_FEATURES,
   NativeShellEventSchema,
   NativeShellOpSchema,
@@ -24,6 +27,7 @@ const ops = [
   { op: 'crashReportsAck', ids: ['c1'] },
   { op: 'lockTask', id: 'a', on: true },
   { op: 'deviceMode', id: 'a' },
+  { op: 'brightness', id: 'a', level: 0.5, rampMs: 600 },
 ];
 const events = [
   { event: 'signInEnded', id: 'a', outcome: 'failed', code: 'STATE_MISMATCH' },
@@ -45,7 +49,7 @@ const events = [
 ];
 
 describe('native shell contract', () => {
-  it('names seven features', () => {
+  it('names eight features, the new one last', () => {
     expect(NATIVE_SHELL_FEATURES).toEqual([
       'nativeSignIn',
       'shell',
@@ -54,7 +58,9 @@ describe('native shell contract', () => {
       'lockTask',
       'deviceMode',
       'power',
+      'brightness',
     ]);
+    expect(NATIVE_SHELL_FEATURES.length).toBeLessThanOrEqual(MAX_BRIDGE_FEATURES);
   });
 
   it.each(ops)('op $op accepts a valid message and refuses an unknown field', (o) => {
@@ -108,9 +114,9 @@ describe('native shell contract', () => {
     ).toBe(true);
   });
 
-  it('caps features at 16 names of 32 characters', () => {
-    expect(BridgeFeaturesSchema.safeParse(Array(16).fill('a')).success).toBe(true);
-    expect(BridgeFeaturesSchema.safeParse(Array(17).fill('a')).success).toBe(false);
+  it('caps features at 32 names of 32 characters', () => {
+    expect(BridgeFeaturesSchema.safeParse(Array(32).fill('a')).success).toBe(true);
+    expect(BridgeFeaturesSchema.safeParse(Array(33).fill('a')).success).toBe(false);
     expect(BridgeFeaturesSchema.safeParse(['a'.repeat(33)]).success).toBe(false);
   });
 
@@ -122,5 +128,113 @@ describe('native shell contract', () => {
     expect(parseNativeUserAgent('Mozilla/5.0 PassBookStaff/1.0 (windows)')).toBeNull();
     expect(parseNativeUserAgent('Mozilla/5.0 Safari')).toBeNull();
     expect(parseNativeUserAgent(null)).toBeNull();
+  });
+});
+
+describe('brightness op', () => {
+  const parse = (m: object) => NativeShellOpSchema.safeParse({ op: 'brightness', id: 'a', ...m });
+
+  it('bounds the level to 0.05..1 and takes null to hand the backlight back', () => {
+    for (const level of [0.05, 0.5, 1, null])
+      expect(parse({ level }).success, String(level)).toBe(true);
+    for (const level of [0, 0.04, 1.01, -1, '0.5', Number.NaN, undefined]) {
+      expect(parse({ level }).success, String(level)).toBe(false);
+    }
+    expect(parse({}).success).toBe(false);
+  });
+
+  it('bounds rampMs to a whole 0..5000 and takes it absent', () => {
+    for (const rampMs of [undefined, 0, 1, 5000]) {
+      expect(parse({ level: 1, rampMs }).success, String(rampMs)).toBe(true);
+    }
+    for (const rampMs of [-1, 5001, 1.5, '600', null]) {
+      expect(parse({ level: 1, rampMs }).success, String(rampMs)).toBe(false);
+    }
+  });
+
+  it('is strict, needs an id, and answers with the existing shellResult', () => {
+    expect(parse({ level: 1, extra: 1 }).success).toBe(false);
+    expect(NativeShellOpSchema.safeParse({ op: 'brightness', level: 1 }).success).toBe(false);
+    for (const code of ['UNSUPPORTED', 'NOT_PERMITTED'] as const) {
+      expect(
+        NativeShellEventSchema.safeParse({ event: 'shellResult', id: 'a', ok: false, code })
+          .success,
+      ).toBe(true);
+    }
+  });
+});
+
+describe('brightness is additive', () => {
+  /** The shell as it was before G15: the same union without the new op. */
+  const before = z.discriminatedUnion(
+    'op',
+    NativeShellOpSchema.options.filter((o) => o.shape.op.value !== 'brightness') as never,
+  );
+  /** A shell reads each message, runs the ones it knows and ignores the rest. */
+  const run = (stream: object[]) =>
+    stream.flatMap((m) => {
+      const got = before.safeParse(m);
+      return got.success ? [got.data.op] : [];
+    });
+  const stream = [
+    { version: 2, op: 'deviceMode', id: 'a' },
+    { version: 2, op: 'brightness', id: 'b', level: 0.4, rampMs: 600 },
+    { version: 2, op: 'crashReportsAck', ids: ['c1'] },
+    { version: 2, op: 'brightness', id: 'c', level: null },
+  ];
+
+  it('is ignored by a shell that does not know it, and the rest of the stream still runs', () => {
+    expect(run(stream)).toEqual(['deviceMode', 'crashReportsAck']);
+    expect(NativeShellOpSchema.options.length - before.options.length).toBe(1);
+  });
+
+  it('parses in full by the shell that does', () => {
+    expect(stream.every((m) => NativeShellOpSchema.safeParse(m).success)).toBe(true);
+  });
+
+  it('lists the feature only through the shell, so the page can tell who understands it', () => {
+    const shellsFeatures = NATIVE_SHELL_FEATURES.filter((name) => name !== 'brightness');
+    expect(brightnessNegotiated(['brightness'], shellsFeatures)).toBe(false);
+    expect(brightnessNegotiated(['brightness'], NATIVE_SHELL_FEATURES)).toBe(true);
+    expect(BridgeFeaturesSchema.safeParse([...NATIVE_SHELL_FEATURES, 'scanAck']).success).toBe(
+      true,
+    );
+  });
+});
+
+describe('feature list cap', () => {
+  /** What Android advertises today, with the new one: the worst case a page has to read. */
+  const android = [
+    'shell',
+    'nativeSignIn',
+    'lockTask',
+    'nfcReaders',
+    'readerHold',
+    'tagBlankLift',
+    'tagProgram',
+    'tagHold',
+    'tagWrite',
+    'tagWriteRecord',
+    'scanAck',
+    'scanSettle',
+    'insets',
+    'displays',
+    'crashReports',
+    'deviceMode',
+    'power',
+    'brightness',
+  ];
+
+  it('holds the cap at 32, past the 17 names Android already lists', () => {
+    expect(MAX_BRIDGE_FEATURES).toBe(32);
+    expect(android.length).toBeGreaterThan(16);
+    expect(BridgeFeaturesSchema.safeParse(android).success).toBe(true);
+    expect(android.length + NATIVE_SHELL_FEATURES.length).toBeLessThanOrEqual(MAX_BRIDGE_FEATURES);
+  });
+
+  it('refuses a list one past the cap and a name past the length limit', () => {
+    const names = Array.from({ length: MAX_BRIDGE_FEATURES + 1 }, (_, i) => `f${i}`);
+    expect(BridgeFeaturesSchema.safeParse(names.slice(0, MAX_BRIDGE_FEATURES)).success).toBe(true);
+    expect(BridgeFeaturesSchema.safeParse(names).success).toBe(false);
   });
 });

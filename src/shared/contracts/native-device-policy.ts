@@ -29,6 +29,12 @@ export type DeviceModeProfile = {
   secondaries: 'preset' | 'off';
   navigation: DeviceModeNavigation;
   ops: OpAllow;
+  /**
+   * Who owns the backlight. `page`: the page sets it through the `brightness` op (customer, monitor,
+   * kiosk). `system`: the shell refuses the op with `NOT_PERMITTED` even when `ops` is `'any'`, so a
+   * staff or personal phone is never dimmed. An unmanaged device (no stored type) is `system`.
+   */
+  brightness: 'page' | 'system';
 };
 
 /**
@@ -60,7 +66,38 @@ export const LOCKED_PROFILE_ALLOWED_OPS = [
   'readerArm:read',
   'tagSession:read',
   'tagSessionEnd',
+  'brightness',
 ] as const;
+
+/**
+ * Shell rules for the `brightness` op (G15, `native-shell.ts`). Not schema-checkable; both shells
+ * implement them and `BRIDGE.md` repeats them.
+ * 1. Honoured only from the `/scan` main frame of the app origin and only when the stored profile has
+ *    `brightness: 'page'` (customer, monitor, kiosk). Listed above for the locked profiles, but the
+ *    list alone is not enough: scanner and operator have `ops: 'any'`, so the shell checks the
+ *    capability on every op and every ramp tick and answers `NOT_PERMITTED` (`isOpAllowed` does the
+ *    same here). The mirrors pin the per-type value in their drift tests.
+ * 2. Input is not trusted: a non-number, NaN, a non-integer `rampMs` or an unknown key answers
+ *    `UNSUPPORTED`, never silence. A valid level clamps to `[0.05, 1]` and `rampMs` to `[0, 5000]`.
+ * 3. Latest op wins: a new op cancels a running ramp and ramps from the current value, linear, in
+ *    steps of at most 30 a second, changing only the brightness field. Ops that arrive faster than
+ *    the steps coalesce to the latest. Where the platform skips animation (reduced motion, animator
+ *    scale 0) the level applies at once.
+ * 4. The shell captures the system level before its first change (iOS persists `{original,
+ *    lastWritten}` first) and restores it on leaving the foreground, on `restoreBrightness` and on
+ *    `level: null`. `null` ramps to the captured level over `rampMs` (0 or absent: at once), then
+ *    stops overriding; with nothing captured it answers `ok` and does nothing. iOS restores a stored
+ *    original at launch only while the screen still reads `lastWritten`, and captures again on each
+ *    return to the foreground.
+ * 5. In the background the shell keeps the requested level, answers `ok` and applies it on return;
+ *    it never refuses for being backgrounded. A transient state is never `UNSUPPORTED`.
+ * 6. Only `UNSUPPORTED` (the device cannot, for example an external screen) and the profile's
+ *    `NOT_PERMITTED` mean "use the overlay" (`latchesOverlay`).
+ * 7. The page sends only on a change of the resolved target.
+ * 8. Levels are the platform's own scale; Android maps the level through `level ** 2.2` so the two
+ *    shells look alike.
+ * Keep-awake is not an op: it stays with the profile (`awake`).
+ */
 
 const LOCKED: DeviceModeProfile = {
   lock: 'enter',
@@ -70,6 +107,7 @@ const LOCKED: DeviceModeProfile = {
   secondaries: 'off',
   navigation: 'scanOnly',
   ops: LOCKED_PROFILE_ALLOWED_OPS,
+  brightness: 'page',
 };
 
 /**
@@ -85,6 +123,7 @@ export const DEVICE_MODE_PROFILES: Record<DeviceTypeName, DeviceModeProfile> = {
     secondaries: 'preset',
     navigation: 'app',
     ops: 'any',
+    brightness: 'system',
   },
   operator: {
     lock: 'leave',
@@ -94,6 +133,7 @@ export const DEVICE_MODE_PROFILES: Record<DeviceTypeName, DeviceModeProfile> = {
     secondaries: 'preset',
     navigation: 'app',
     ops: 'any',
+    brightness: 'system',
   },
   customer: LOCKED,
   monitor: LOCKED,
@@ -102,6 +142,7 @@ export const DEVICE_MODE_PROFILES: Record<DeviceTypeName, DeviceModeProfile> = {
 
 /** Whether a profile lets the page send this op. Default deny. */
 export function isOpAllowed(profile: DeviceModeProfile, ref: OpRef): boolean {
+  if (ref.op === 'brightness' && profile.brightness !== 'page') return false;
   if (profile.ops === 'any') return true;
   if (ref.op === 'tagSession') return profile.ops.includes(`tagSession:${ref.intent ?? 'read'}`);
   if (ref.intent !== undefined) return profile.ops.includes(`${ref.op}:${ref.intent}`);
@@ -117,6 +158,7 @@ export const DEVICE_MODE_TEARDOWN = [
   'dismissAuthSheet',
   'closeSecondaryWebViews',
   'dropKeepAwake',
+  'restoreBrightness',
 ] as const;
 
 /**

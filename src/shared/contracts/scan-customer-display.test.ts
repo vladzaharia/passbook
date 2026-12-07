@@ -110,6 +110,41 @@ describe('CustomerDisplaySettingsReadSchema', () => {
   });
 });
 
+describe('brightness settings', () => {
+  it('rides in the customer display write and read, and a pre-G15 blob parses', () => {
+    const brightness = {
+      mode: 'fixed',
+      fixed: 60,
+      sleep: [{ days: [5], from: '22:00', to: '06:00' }],
+    };
+    expect(ok(CustomerDisplaySettingsSchema, { brightness })).toBe(true);
+    expect(CustomerDisplaySettingsReadSchema.parse({ brightness }).brightness).toEqual(brightness);
+    const old = { preset: 'split', readerEdge: 'top', dwell: { okMs: 3000 } };
+    expect(ok(CustomerDisplaySettingsSchema, old)).toBe(true);
+    expect(CustomerDisplaySettingsReadSchema.parse(old)).toEqual(old);
+  });
+
+  it('refuses idle above ready on a write and reads the rest of a newer blob', () => {
+    expect(ok(CustomerDisplaySettingsSchema, { brightness: { ready: 40, idle: 60 } })).toBe(false);
+    expect(ok(CustomerDisplaySettingsSchema, { brightness: { level: 1 } })).toBe(false);
+    const read = CustomerDisplaySettingsReadSchema.parse({
+      preset: 'line',
+      brightness: { mode: 'solar', ready: 55, tint: 'warm' },
+    });
+    expect(read).toEqual({ preset: 'line', brightness: { ready: 55 } });
+    expect(CustomerDisplaySettingsReadSchema.parse({ brightness: 'bright' })).toEqual({});
+  });
+
+  it('is inside ScannerSettings write and read, and a session device override', () => {
+    const display = { customer: { brightness: { idleAfterMin: 5 } } };
+    expect(ok(ScannerSettingsWriteSchema.shape.display, display)).toBe(true);
+    expect(ScannerSettingsSchema.shape.display.parse(display)?.customer?.brightness).toEqual({
+      idleAfterMin: 5,
+    });
+    expect(ok(ScanDeviceOverridesSchema, { display })).toBe(true);
+  });
+});
+
 describe('verdict settings', () => {
   it('takes a full style with slots, routes and split lanes', () => {
     expect(

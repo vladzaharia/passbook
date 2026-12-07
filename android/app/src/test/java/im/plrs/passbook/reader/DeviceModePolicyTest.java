@@ -52,8 +52,7 @@ public class DeviceModePolicyTest {
             for (String op : List.of("signIn", "lockTask", "openSettings", "apdu", "anythingNew")) {
                 assertTrue(type + " " + op, profile.allows(op, null));
             }
-            assertTrue(profile.allows("tagSession", "program"));
-        }
+            assertTrue(profile.allows("tagSession", "program"));        }
     }
 
     @Test public void lockedTypesAllowOnlyTheListedOps() {
