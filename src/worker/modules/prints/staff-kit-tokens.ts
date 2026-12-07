@@ -1,5 +1,5 @@
 import type { KitSize } from '../../../shared/contracts/scan-practice.ts';
-import { COLORS, type TextStyle } from './pdf-kit.ts';
+import { COLORS, type TextStyle } from './pdf-style.ts';
 
 /** Points to millimetres: the kit is specified in points and drawn in millimetres. */
 export const pt = (n: number): number => (n * 25.4) / 72;
@@ -51,13 +51,13 @@ export function gridOfPage(page: { w: number; h: number }): Grid {
 
 /** Verdict colours, only ever on verdict tags (the app's own scan colours). */
 export const VERDICT_COLORS = {
-  green: '#1f9d4d',
+  green: '#22c55e',
   yellow: '#f59e0b',
   red: '#b91c1c',
   grey: '#334155',
 } as const;
-/** A verdict tag's border: the verdict colour, with a darker amber that holds on paper. */
-export const TAG_BORDER = { ...VERDICT_COLORS, yellow: '#c27c05' } as const;
+/** A verdict tag's border: the verdict colour, with a darker green and amber that hold on paper. */
+export const TAG_BORDER = { ...VERDICT_COLORS, green: '#1f9d4d', yellow: '#c27c05' } as const;
 export const WHITE = COLORS.white;
 
 export type TypeRole =

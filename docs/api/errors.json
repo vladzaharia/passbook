@@ -3428,6 +3428,15 @@
       ]
     },
     {
+      "code": "IDENTIFY_ORIGIN",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "IDENTITY_ALREADY_PROVISIONED",
       "statuses": [
         409
@@ -5478,6 +5487,15 @@
       "code": "NOTE_CAP",
       "statuses": [
         409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "NOTE_DEVICE",
+      "statuses": [
+        403
       ],
       "modules": [
         "scan"

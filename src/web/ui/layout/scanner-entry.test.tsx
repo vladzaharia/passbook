@@ -4,6 +4,10 @@ import { isNativeApp } from '../../lib/native-app.ts';
 import { BackToScanner, ScannerNavItem } from './scanner-entry.tsx';
 import { SidebarFoot } from './sidebar-foot.tsx';
 
+vi.mock('../../lib/org-filter.tsx', () => ({
+  useAdminScope: () => undefined,
+  useOrgScope: () => ({ membership: undefined }),
+}));
 vi.mock('../../lib/workbench-bridge.ts', () => ({
   QUIET_AFTER: 3,
   bridgeLabel: () => 'Events',

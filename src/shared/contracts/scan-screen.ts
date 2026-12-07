@@ -57,8 +57,11 @@ const screenInfoShape = {
   ways: z.array(ScreenWaySchema).max(4),
   /** The org's mask shas the screen may fetch from the art route (verdict icons, 05 §5). */
   marks: z.array(ScreenShaSchema).max(4),
-  // C1b (after LC0): `liveCodeMark: z.boolean().optional()`. Some accepted template has LiveCode and
-  // 'live' is accepted, so the media tile may show the mark. Added as an optional field, no reshape.
+  /**
+   * The LiveCode mark may show on the media tile: some accepted template has LiveCode and 'live' is
+   * accepted. Not `marks`, which lists verdict icon mask shas. Absent reads as false.
+   */
+  liveCodeMark: z.boolean().optional(),
 };
 export const ScreenInfoSchema = z.strictObject(screenInfoShape);
 export type ScreenInfo = z.infer<typeof ScreenInfoSchema>;
@@ -71,6 +74,7 @@ export type ScreenInfo = z.infer<typeof ScreenInfoSchema>;
 export const ScreenAcceptedPassReadSchema = z.object(acceptedPassShape);
 export const ScreenInfoReadObjectSchema = z.object({
   ...screenInfoShape,
+  liveCodeMark: z.boolean().default(false),
   passes: z.array(ScreenAcceptedPassReadSchema).max(ACCEPTED_PASS_CAP),
 });
 export const ScreenInfoReadSchema = ScreenInfoReadObjectSchema.optional().catch(undefined).meta({
@@ -88,6 +92,7 @@ export const KioskScreenReadSchema = ScreenInfoReadObjectSchema.pick({
   more: true,
   ways: true,
   marks: true,
+  liveCodeMark: true,
 })
   .optional()
   .catch(undefined)
@@ -124,5 +129,6 @@ export function canonicalScreenInfo(info: Omit<ScreenInfo, 'rev'>): string {
     more: info.more,
     ways: info.ways,
     marks: info.marks,
+    ...(info.liveCodeMark ? { liveCodeMark: true } : {}),
   });
 }

@@ -206,6 +206,7 @@ const SCANNER = [
   'POST /api/v1/scan/identify',
   'POST /api/v1/scan/lookup',
   'POST /api/v1/scan/mark-out',
+  'POST /api/v1/scan/notes/sync',
   'POST /api/v1/scan/overrides',
   'POST /api/v1/scan/overrides/:scanId/note',
   'POST /api/v1/scan/pair',

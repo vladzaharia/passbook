@@ -18790,6 +18790,7 @@ export type ScanCounts = {
     name: string | null;
     count: number;
   }>;
+  identified?: number;
   asOf: number;
   configRev: number;
 };
@@ -19676,6 +19677,9 @@ export type ScanSession = {
       at: number;
     };
   }>;
+  help?: {
+    available: boolean;
+  };
 };
 
 export type ScanSessionOrKiosk = ScanSession | {
@@ -23506,6 +23510,141 @@ export type ScansListResponse = {
 } | {
   items: Array<ScanFeedRow>;
   nextCursor: string | null;
+} | {
+  items: Array<{
+    id: string;
+    at: number;
+    kind: "identify";
+    outcome: "identified" | "not_found" | "refused";
+    reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "code_not_accepted" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+    via: "scan" | "lookup" | "help";
+    method: "camera" | "wedge" | "nfc" | "manual" | "auto" | null;
+    passId: string | null;
+    templateId: string | null;
+    scannerId: string | null;
+    scannerName: string | null;
+    usedScanId: string | null;
+    passTitle: string | null;
+    templateName: string | null;
+    staffId: string | null;
+    staffName: string | null;
+    apiKeyId: string | null;
+    helpRequestId: string | null;
+  }>;
+  nextCursor: string | null;
+} | {
+  items: Array<{
+    id: string;
+    at: number;
+    kind: "identify";
+    outcome: "identified" | "not_found" | "refused";
+    reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "code_not_accepted" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+    via: "scan" | "lookup" | "help";
+    method: "camera" | "wedge" | "nfc" | "manual" | "auto" | null;
+    passId: string | null;
+    templateId: string | null;
+    scannerId: string | null;
+    scannerName: string | null;
+    usedScanId: string | null;
+  }>;
+  nextCursor: string | null;
+} | {
+  items: Array<{
+    id: string;
+    at: number;
+    kind: "identify";
+    outcome: "identified" | "not_found" | "refused";
+    reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "code_not_accepted" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+    via: "scan" | "lookup" | "help";
+    method: "camera" | "wedge" | "nfc" | "manual" | "auto" | null;
+    passId: string | null;
+    templateId: string | null;
+    scannerId: string | null;
+    scannerName: string | null;
+    usedScanId: string | null;
+    passTitle: string | null;
+    templateName: string | null;
+    staffId: string | null;
+    staffName: string | null;
+    apiKeyId: string | null;
+    helpRequestId: string | null;
+  } | ScanRecord>;
+  nextCursor: string | null;
+} | {
+  items: Array<{
+    id: string;
+    at: number;
+    kind: "identify";
+    outcome: "identified" | "not_found" | "refused";
+    reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "code_not_accepted" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+    via: "scan" | "lookup" | "help";
+    method: "camera" | "wedge" | "nfc" | "manual" | "auto" | null;
+    passId: string | null;
+    templateId: string | null;
+    scannerId: string | null;
+    scannerName: string | null;
+    usedScanId: string | null;
+  } | ScanFeedRow>;
+  nextCursor: string | null;
+};
+
+export type ScansNotesCreateParams = {
+  body: string;
+  idempotencyKey: string;
+};
+
+export type ScansNotesCreateResponse = {
+  id: string;
+  at: number;
+  body: string;
+  by: string;
+  own: boolean;
+  edited: boolean;
+};
+
+export type ScansNotesListResponse = {
+  items: Array<{
+    id: string;
+    at: number;
+    body: string;
+    by: string;
+    own: boolean;
+    edited: boolean;
+  }>;
+};
+
+export type ScansRetrieveIdentifyResponse = {
+  id: string;
+  at: number;
+  kind: "identify";
+  outcome: "identified" | "not_found" | "refused";
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "code_not_accepted" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  via: "scan" | "lookup" | "help";
+  method: "camera" | "wedge" | "nfc" | "manual" | "auto" | null;
+  passId: string | null;
+  templateId: string | null;
+  scannerId: string | null;
+  scannerName: string | null;
+  usedScanId: string | null;
+  passTitle: string | null;
+  templateName: string | null;
+  staffId: string | null;
+  staffName: string | null;
+  apiKeyId: string | null;
+  helpRequestId: string | null;
+} | {
+  id: string;
+  at: number;
+  kind: "identify";
+  outcome: "identified" | "not_found" | "refused";
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "code_not_accepted" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  via: "scan" | "lookup" | "help";
+  method: "camera" | "wedge" | "nfc" | "manual" | "auto" | null;
+  passId: string | null;
+  templateId: string | null;
+  scannerId: string | null;
+  scannerName: string | null;
+  usedScanId: string | null;
 };
 
 export type ScansUndoParams = {

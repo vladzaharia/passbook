@@ -35,6 +35,7 @@ const NOT_COLLECTIONS = new Set([
   '/api/v1/settings',
   '/api/v1/platform/settings',
   '/api/v1/scan/passes/{passId}/notes',
+  '/api/v1/scans/passes/{passId}/notes',
   '/api/v1/scan/devices',
   '/api/v1/identities/{id}/certificates',
   '/api/v1/platform/apple-calls',
