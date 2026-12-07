@@ -6,10 +6,10 @@ import './seal.css';
  * The LiveCode seal on a verified entry: the sealed mark in mono, then the word slides out of it.
  * Decorative: the verdict word is the announcement. Reduced motion shows the end state.
  */
-export function Seal({ i = 3 }: { i?: number }) {
+export function Seal({ i = 3, inline = false }: { i?: number; inline?: boolean }) {
   return (
     <div
-      className="mq-seal stg"
+      className={`mq-seal stg${inline ? ' inline' : ''}`}
       style={{ '--i': i } as React.CSSProperties}
       data-testid="marquee-seal"
     >

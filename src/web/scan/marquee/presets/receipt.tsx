@@ -2,7 +2,6 @@ import { Extras } from '../extras.tsx';
 import { VerdictBody } from '../styles/verdict-body.tsx';
 import { VerdictGlyph } from '../styles/verdict-glyphs.tsx';
 import { ValidatorBody } from '../validator.tsx';
-import { slotOf } from '../words.ts';
 import type { LayerContent, LayerHooks } from './types.ts';
 
 /**
@@ -11,14 +10,13 @@ import type { LayerContent, LayerHooks } from './types.ts';
  */
 export function ReceiptBody({ c, h }: { c: LayerContent; h: LayerHooks }) {
   const r = c.receipt;
-  const kind = slotOf(c).kind;
-  if (kind === 'idle' || kind === 'review') return <ValidatorBody c={c} />;
-  if (h.v?.slot !== 'value' || !r) {
-    return h.v ? (
+  if (!h.v) return <ValidatorBody c={c} />;
+  if (h.v.slot !== 'value' || !r) {
+    return (
       <div className="rc-wrap">
         <VerdictBody c={c} h={h} />
       </div>
-    ) : null;
+    );
   }
   return (
     <div className="bdy rc">

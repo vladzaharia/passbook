@@ -49,6 +49,7 @@ export function ValidatorBody({ c }: { c: LayerContent }) {
             <>
               <div className="ld" aria-hidden="true" />
               <p className="eb late">{words}</p>
+              {c.seal ? <Seal i={3} /> : null}
             </>
           )}
         </div>

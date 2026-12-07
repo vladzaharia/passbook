@@ -38,3 +38,14 @@
     animation: none;
   }
 }
+/* Line and Strip: inline after the verdict words, the mark at the line height, never under 48 px. */
+.mq-seal.inline {
+  align-self: center;
+  flex: none;
+  margin-block-start: 0;
+  margin-inline-start: var(--s3, 1.2vmin);
+}
+.mq-seal.inline svg {
+  width: max(48px, calc(var(--lw, 0px) * 0.5));
+  height: max(48px, calc(var(--lw, 0px) * 0.5));
+}

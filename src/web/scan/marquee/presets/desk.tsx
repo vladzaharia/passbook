@@ -86,4 +86,10 @@ function DeskLayout({ c, live }: { c: LayerContent; live: boolean }) {
   );
 }
 
-export const desk: PresetDef = { cls: 'p8', header: true, Body: ValidatorBody, Layout: DeskLayout };
+export const desk: PresetDef = {
+  cls: 'p8',
+  header: true,
+  modules: true,
+  Body: ValidatorBody,
+  Layout: DeskLayout,
+};

@@ -65,7 +65,10 @@ function Body({ c }: { c: LayerContent }) {
         {c.seal ? <Seal i={3} /> : null}
       </div>
     ) : (
-      <h1 className="hl late">{w.words}</h1>
+      <>
+        <h1 className="hl late">{w.words}</h1>
+        {c.seal ? <Seal i={3} /> : null}
+      </>
     );
   else
     text = (
@@ -105,4 +108,4 @@ function Body({ c }: { c: LayerContent }) {
   );
 }
 
-export const greeting: PresetDef = { cls: 'p3', header: true, Body };
+export const greeting: PresetDef = { cls: 'p3', header: true, modules: true, Body };

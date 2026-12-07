@@ -28,7 +28,8 @@ describe('the LiveCode seal', () => {
     const draft = { label: 'Amount', value: '12' };
     expect(seal(show({ tone: 'review', draft, seal: true }))).not.toBeNull();
     expect(seal(show({ tone: 'review', draft, seal: false }))).toBeNull();
-    expect(seal(show({ tone: 'review', seal: true }))).toBeNull();
+    expect(seal(show({ tone: 'review', seal: true }))).not.toBeNull();
+    expect(seal(show({ tone: 'review', seal: false }))).toBeNull();
   });
   it.each(['greeting', 'split', 'desk', 'frame', 'receipt', 'validator'] as const)(
     'draws on a checkout and a review on %s',
@@ -51,9 +52,32 @@ describe('the LiveCode seal', () => {
   );
   it('draws once on a Receipt value and a Frame entry', () => {
     const receipt = { label: 'Paid', value: '$12', note: 'Balance' };
-    expect(seal(show({ tone: 'accepted', seal: true, preset: 'receipt', receipt }))).not.toBeNull();
-    expect(seal(show({ tone: 'accepted', seal: true, preset: 'frame' }))).not.toBeNull();
+    const once = (p: Partial<MarqueeScreenProps> & Pick<MarqueeScreenProps, 'tone'>) =>
+      show(p).querySelectorAll('[data-testid="marquee-seal"]').length;
+    expect(once({ tone: 'accepted', seal: true, preset: 'receipt', receipt })).toBe(1);
+    expect(once({ tone: 'accepted', seal: true, preset: 'frame' })).toBe(1);
+    expect(once({ tone: 'checkedOut', seal: true, preset: 'frame' })).toBe(1);
+    expect(once({ tone: 'review', seal: true, preset: 'receipt' })).toBe(1);
   });
+  it.each(['line', 'strip'] as const)('draws once inline on %s', (preset) => {
+    for (const tone of ['accepted', 'checkedOut', 'review'] as const) {
+      const c = show({ tone, seal: true, preset });
+      expect(c.querySelectorAll('[data-testid="marquee-seal"]')).toHaveLength(1);
+      expect(c.querySelector('.mq-seal.inline')).not.toBeNull();
+      expect(seal(show({ tone, seal: false, preset }))).toBeNull();
+    }
+    expect(seal(show({ tone: 'rejected', seal: true, preset }))).toBeNull();
+    expect(seal(show({ tone: 'accepted', hold: true, seal: true, preset }))).toBeNull();
+  });
+  it.each(['receipt', 'frame', 'greeting', 'line', 'strip'] as const)(
+    'leaves no blank body on %s while checking or undone',
+    (preset) => {
+      for (const tone of ['checking', 'undone'] as const) {
+        const c = show({ tone, preset });
+        expect(c.querySelector('.layer')?.textContent?.trim().length).toBeGreaterThan(0);
+      }
+    },
+  );
   it('keeps the bare word out of the live region and says Verified by LiveCode', () => {
     const s = seal(show({ tone: 'accepted', seal: true }));
     expect(s?.querySelector('.mq-seal-word')?.getAttribute('aria-hidden')).toBe('true');

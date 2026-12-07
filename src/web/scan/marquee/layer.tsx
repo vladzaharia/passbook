@@ -49,10 +49,9 @@ export function Layer({
   const sealed =
     c.seal === true &&
     !paused &&
-    (slot.kind === 'in' || slot.kind === 'out' || (slot.kind === 'review' && !!c.draft));
+    (slot.kind === 'in' || slot.kind === 'out' || slot.kind === 'review');
   // The cue drops its words only where the preset draws the modules slot beside it.
-  const bare =
-    c.howto === true && (c.preset === 'greeting' || c.preset === 'split' || c.preset === 'desk');
+  const bare = c.howto === true && !!(c.preset && PRESETS[c.preset]?.modules);
   const content: LayerContent = {
     ...(idle && !paused
       ? {
