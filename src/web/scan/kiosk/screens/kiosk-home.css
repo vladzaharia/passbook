@@ -65,6 +65,10 @@
   font-size: 0.9em;
   font-weight: 650;
 }
+/* No actions: the reserved row goes, so the finder takes the height. */
+.kstage:not([data-actions]) {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
 /* The finder: a dark glass square with a brand glow; the buddy stands outside its corner. */
 .kstage-finder {
   align-self: stretch;

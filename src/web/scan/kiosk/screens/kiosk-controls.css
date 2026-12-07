@@ -174,3 +174,43 @@
   padding-block: max(24px, clamp(16px, calc(1.6vw + 1.6vh), 64px));
   padding-inline: max(24px, clamp(16px, calc(1.6vw + 1.6vh), 64px));
 }
+
+/* Short screens (1024x600): 56 px controls and tighter gaps, so the keypad and the footer action fit. */
+@media (max-height: 640px) {
+  .kiosk {
+    --kbtn-h: 56px;
+  }
+  .kiosk .ssheet {
+    padding-block: 0.6em;
+  }
+  .kiosk .kpanel-form {
+    gap: 0.5em;
+  }
+  .kiosk .kkeys,
+  .kiosk .ssheet-keys {
+    gap: 0.3em;
+  }
+  .kiosk .ssheet-pad {
+    gap: 0.4em;
+  }
+  .kiosk .ssheet-notes:empty {
+    display: none;
+  }
+  .kiosk .badge-in-row {
+    padding-block: 0.5em;
+  }
+  .kiosk .ssheet-keys {
+    padding: 0;
+    border: 0;
+  }
+  .kiosk .scan-keypad {
+    gap: 0.3em;
+  }
+}
+
+/* The kit checkbox row is a tap target: it matches the control height. */
+.kiosk [class~="group/cb"] {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--kbtn-h);
+}
