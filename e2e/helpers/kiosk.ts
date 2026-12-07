@@ -7,7 +7,11 @@ type Release = Awaited<ReturnType<typeof publishTemplateVersion>>;
 export type Manifest = {
   bindings: { to?: { barcode?: unknown; prop?: string }; value?: unknown }[];
   inputs: { required?: string[]; properties: Record<string, unknown> };
-  scan: { roles?: Record<string, string>; actions?: unknown[]; rolling?: { interval: number } };
+  scan: {
+    roles?: Record<string, string>;
+    actions?: Record<string, unknown>[];
+    rolling?: { interval: number };
+  };
 };
 
 const EMAIL_INPUT = { type: 'string', 'x-label': 'Email', maxLength: 120 };
@@ -84,6 +88,7 @@ export async function issue(
   input: Record<string, unknown>,
   email?: string,
   mode: 'live' | 'test' = 'live',
+  rules: { mode: string } | null = { mode: 'in_out' },
 ) {
   const pass = await api.send(
     'POST',
@@ -100,12 +105,13 @@ export async function issue(
     },
     { 'Idempotency-Key': uid('idem'), 'x-passbook-mode': mode },
   );
-  await api.send(
-    'PUT',
-    `/api/v1/passes/${pass.id}/check-in`,
-    { rules: { mode: 'in_out' } },
-    { 'x-passbook-mode': mode },
-  );
+  if (rules)
+    await api.send(
+      'PUT',
+      `/api/v1/passes/${pass.id}/check-in`,
+      { rules },
+      { 'x-passbook-mode': mode },
+    );
   return pass as { id: string };
 }
 
@@ -123,6 +129,10 @@ export interface KioskOptions {
   walkIn?: Record<string, unknown> | null;
   direction?: 'in' | 'out' | 'both';
   findMeKinds?: string[];
+  /** Session settings on top of staff sign-in, such as `checkIn: { mode: 'single' }`. */
+  settings?: Record<string, unknown>;
+  /** What the session admits in place of the templates, such as an event. */
+  accepts?: Record<string, unknown>;
 }
 
 /** A session accepting these templates and a kiosk device in it; returns the pairing code. */
@@ -136,8 +146,8 @@ export async function makeKiosk(
     orgId,
     name: uid('Kiosk session'),
     timeZone: 'UTC',
-    accepts: { templateIds },
-    settings: { staffSignIn: true },
+    accepts: options.accepts ?? { templateIds },
+    settings: { staffSignIn: true, ...options.settings },
   });
   const device = await api.send('POST', `/api/v1/scanning-sessions/${session.id}/devices`, {
     deviceRole: 'kiosk',
