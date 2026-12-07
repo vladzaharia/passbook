@@ -4,6 +4,7 @@ import type { Check } from '../../platform/authority-checks.ts';
 import { tenantSql } from '../../platform/authority-cond.ts';
 import { inList, maxNow, type SetValue } from '../../platform/authority-expr.ts';
 import { all, stmt } from '../../platform/db.ts';
+import { acceptedCodesColumn } from './accepted-codes-json.ts';
 import { admitsJson, storedAdmits } from './admits.ts';
 import { RACE_EVENT_ASSIGN, RACE_EVENT_PATCH } from './race-tags.ts';
 import { eventScannersAre, eventSessionsAre } from './repo-admin-grant.ts';
@@ -68,7 +69,7 @@ export const addEventInsert = (
       e.capacity,
       e.reentry ? 1 : 0,
       e.hardLimit ? 1 : 0,
-      e.acceptedCodes?.length ? JSON.stringify(e.acceptedCodes) : null,
+      acceptedCodesColumn(e.acceptedCodes),
       e.note,
       createdBy,
       now,
@@ -109,8 +110,7 @@ export function addEventUpdate(g: Grant, id: string, p: EventPatch, now: number)
   if (p.capacity !== undefined) set.capacity = p.capacity;
   if (p.reentry !== undefined) set.reentry = p.reentry ? 1 : 0;
   if (p.hardLimit !== undefined) set.hard_limit = p.hardLimit ? 1 : 0;
-  if (p.acceptedCodes !== undefined)
-    set.accepted_codes = p.acceptedCodes?.length ? JSON.stringify(p.acceptedCodes) : null;
+  if (p.acceptedCodes !== undefined) set.accepted_codes = acceptedCodesColumn(p.acceptedCodes);
   if (p.note !== undefined) set.note = p.note;
   return g.update('scan_events', { tag: RACE_EVENT_PATCH, set, where: { id }, require: 'one' });
 }

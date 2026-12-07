@@ -2,9 +2,8 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { TEST_NOW } from '../../../../test/helpers/index.ts';
 import { run } from '../../platform/db.ts';
 import { CHECK_IN, kit, setupActionFixture } from './act-test-fixtures.ts';
-import type { ScanActor } from './actor.ts';
-import { replayActorAt } from './batch-codes.ts';
 import { hashOf, LIST, rosterOf, ticketTemplate } from './offline-test-fixtures.ts';
+import { codeOf } from './test-kit.ts';
 
 beforeAll(setupActionFixture);
 afterEach(() => kit.clock.set(TEST_NOW));
@@ -21,7 +20,7 @@ describe('roster refuse', () => {
     const tpl = await ticketTemplate();
     const pass = await kit.scanPass(tpl);
     const door = await kit.scanner({ templateIds: [tpl], settings: LIST });
-    const entry = await refuseOf(door.headers, pass.scanCode ?? '');
+    const entry = await refuseOf(door.headers, codeOf(pass).code);
     expect(entry).toBeDefined();
     expect(entry).not.toHaveProperty('refuse');
   });
@@ -33,7 +32,7 @@ describe('roster refuse', () => {
       templateIds: [tpl],
       settings: { ...LIST, checkIn: { acceptedCodes: ['live', 'typed'] } },
     });
-    expect((await refuseOf(door.headers, pass.scanCode ?? ''))?.refuse).toEqual([
+    expect((await refuseOf(door.headers, codeOf(pass).code))?.refuse).toEqual([
       'secure-nfc',
       'basic-nfc',
       'print',
@@ -47,7 +46,7 @@ describe('roster refuse', () => {
     });
     const pass = await kit.scanPass(tpl);
     const door = await kit.scanner({ templateIds: [tpl], settings: LIST });
-    expect((await refuseOf(door.headers, pass.scanCode ?? ''))?.refuse).toEqual(['print']);
+    expect((await refuseOf(door.headers, codeOf(pass).code))?.refuse).toEqual(['print']);
   });
 
   it('the pass layer wins over the template, and an edit bumps the delta', async () => {
@@ -57,7 +56,7 @@ describe('roster refuse', () => {
     });
     const pass = await kit.scanPass(tpl);
     const door = await kit.scanner({ templateIds: [tpl], settings: LIST });
-    const h = await hashOf(pass.scanCode ?? '');
+    const h = await hashOf(codeOf(pass).code);
     kit.clock.advance(60_000);
     const since = kit.clock.now();
     kit.clock.advance(1000);
@@ -80,32 +79,6 @@ describe('roster refuse', () => {
       templateIds: [tpl],
       settings: { ...LIST, checkIn: { acceptedCodes: [] } },
     });
-    expect((await refuseOf(door.headers, pass.scanCode ?? ''))?.refuse).toHaveLength(5);
-  });
-});
-
-describe('replayActorAt', () => {
-  const base = (over: Partial<ScanActor>) =>
-    ({
-      event: null,
-      scanner: { updatedAt: 1000 },
-      settings: { checkIn: { acceptedCodes: ['typed'], mode: 'single' } },
-      ...over,
-    }) as unknown as ScanActor;
-
-  it('is the same actor when no door-side set changed after the read', () => {
-    const a = base({});
-    expect(replayActorAt(a, 2000)).toBe(a);
-  });
-
-  it('drops a scanner set edited after the read', () => {
-    const replay = replayActorAt(base({}), 500);
-    expect(replay.settings.checkIn).toEqual({ mode: 'single' });
-  });
-
-  it('drops an event set edited after the read', () => {
-    const event = { acceptedCodes: ['typed'], updatedAt: 900 } as unknown as ScanActor['event'];
-    const replay = replayActorAt(base({ event, settings: {} as never }), 500);
-    expect(replay.event?.acceptedCodes).toBeNull();
+    expect((await refuseOf(door.headers, codeOf(pass).code))?.refuse).toHaveLength(5);
   });
 });

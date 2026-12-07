@@ -149,6 +149,7 @@ export const EPOCH_TABLES: EpochTable[] = [
     },
     volatile: [
       'name',
+      'accepted_codes_at',
       'staff_confirmed_at',
       'last_seen_at',
       'contact_at',
@@ -238,7 +239,15 @@ export const EPOCH_TABLES: EpochTable[] = [
         'mode',
       ],
     },
-    volatile: ['name', 'note', 'expected', 'expected_at', 'updated_at', 'setup_key'],
+    volatile: [
+      'name',
+      'note',
+      'expected',
+      'expected_at',
+      'updated_at',
+      'setup_key',
+      'accepted_codes_at',
+    ],
     fixed: ['id', 'created_at', 'created_by'],
   },
   {

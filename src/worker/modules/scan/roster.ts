@@ -1,5 +1,4 @@
 import type { z } from 'zod';
-import { acceptedCodesFor, refusedKinds } from '../../../shared/accepted-codes.ts';
 import { effectiveChannels } from '../../../shared/channels.ts';
 import type { AcceptedCodeKind } from '../../../shared/contracts/accepted-codes.ts';
 import type { ScanRosterSchema } from '../../../shared/contracts/scan-session.ts';
@@ -10,13 +9,18 @@ import { sha256Hex, toBase64Url } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { loadMany } from '../channels/service.ts';
 import { livePrintKeyVersions } from '../prints/codes.ts';
-import { getOrgSettings } from '../settings/service.ts';
-import { parseAcceptedCodes } from './accepted-codes-json.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
-import { type AdmitsPass, admittingEntry, matchesEvent } from './admits.ts';
+import { type AdmitsPass, matchesEvent } from './admits.ts';
 import { localDay } from './counts.ts';
 import { requireOfflineList } from './offline-policy.ts';
-import { type RosterRow, rosterPage, rotatedCodesSince, voidedPrintsSince } from './repo-roster.ts';
+import {
+  acceptedCodesChangedSince,
+  type RosterRow,
+  rosterPage,
+  rotatedCodesSince,
+  voidedPrintsSince,
+} from './repo-roster.ts';
+import { rosterRefuseOf } from './roster-refuse.ts';
 import { rollingRosterHashes } from './roster-rolling.ts';
 import { configEpochOf, credentialEpochOfActor } from './scan-epochs.ts';
 
@@ -109,6 +113,9 @@ async function entriesOf(
   };
 }
 
+const eventIds = (actor: ScanActor): string[] =>
+  (actor.events ?? (actor.event ? [{ event: actor.event }] : [])).map((e) => e.event.id);
+
 function gateScopes(actor: ScanActor, now: number): string[] {
   return [
     `day:${localDay(now, actor.timeZone)}`,
@@ -143,6 +150,9 @@ export async function rosterFor(
       templateIds: actor.templateIds,
       gateScopes: gateScopes(actor, now),
       since,
+      all:
+        since !== null &&
+        (await acceptedCodesChangedSince(ctx.env.DB, actor.orgId, eventIds(actor), since, now)),
       printKeyVersions: livePrintKeyVersions(ctx.env),
     },
     after,
@@ -181,30 +191,7 @@ export async function rosterFor(
       templateVersion: r.template_version,
     })),
   );
-  const orgCodes = (await getOrgSettings(ctx, actor.orgId))['scan.acceptedCodes'];
-  const refuseOf = (row: RosterRow): AcceptedCodeKind[] | undefined => {
-    const entry = actor.events
-      ? admittingEntry(
-          actor,
-          { templateId: row.template_id, personalization: JSON.parse(row.personalization) },
-          now,
-        )
-      : null;
-    const event = actor.events
-      ? entry && entry !== 'templates'
-        ? entry.event
-        : null
-      : actor.event;
-    return refusedKinds(
-      acceptedCodesFor({
-        org: orgCodes,
-        template: parseAcceptedCodes(row.template_codes),
-        pass: parseAcceptedCodes(row.pass_codes),
-        event: event?.acceptedCodes,
-        scanner: actor.settings.checkIn?.acceptedCodes,
-      }).kinds,
-    );
-  };
+  const refuseOf = await rosterRefuseOf(ctx, actor, now);
   let ordinal = 0;
   // A pass that left the event filter is taken off a door that still holds it. `gone` tells the device to
   // delete the hash, not store it: a pass it never held stays unlisted, not "voided". Old codes and prints

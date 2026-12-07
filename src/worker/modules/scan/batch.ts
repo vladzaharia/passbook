@@ -17,7 +17,7 @@ import { checkRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { act } from './act.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
-import { replayActorAt } from './batch-codes.ts';
+import { codesChangedAfter, codesChangedAt } from './batch-codes.ts';
 import { finishedRead, isResent } from './batch-resend.ts';
 import { ONLINE_SLACK_MS, sessionAcceptsAt } from './batch-session-window.ts';
 import { drainAdmitted, loadTypeWindow } from './batch-type-window.ts';
@@ -125,6 +125,7 @@ export async function syncBatch(
   const openSealed = sealOpener(ctx, actor);
   const sessionId = scopeSessionId(actor);
   const changes = sessionId ? await sessionChanges(ctx.env.DB, sessionId) : [];
+  const codesAt = await codesChangedAt(ctx.env.DB, actor);
   // Both are kept by the server, none by the device: the last list it served, and the last contact (any
   // request but an upload) before this one, as read at the start of the request, or the contact before a
   // silence while the reconnect grace lasts (`contactFloorOf`). An upload, however many
@@ -229,10 +230,16 @@ export async function syncBatch(
     else if (crossed || barred || expired || !taken || now - item.clientTs > CLIENT_TS_MAX_AGE_MS)
       outcome = endedOutcome(item.clientTs);
     else {
+      // Judged by the set in force now (fail closed); a set changed since the read is recorded.
+      if (codesChangedAfter(codesAt, clientTs))
+        ctx.log.info('scan.batch.codes_changed', {
+          orgId: actor.orgId,
+          code: 'CODES_CHANGED_AFTER_READ',
+        });
       // The daily gate is the day the door read the code, not the day it synced.
       const done = await act(
         ctx,
-        deepFreeze({ ...cloneObservedScanActor(replayActorAt(actor, clientTs)), gateAt: clientTs }),
+        deepFreeze({ ...cloneObservedScanActor(actor), gateAt: clientTs }),
         {
           idempotencyKey: item.idempotencyKey,
           input: { code, method: item.method },
