@@ -33,9 +33,6 @@ const METHOD: Record<QueueRow['method'], KioskInputMethod> = {
 };
 
 const SCOPE = 'scanner';
-// The keys the list and the conflict counter keep in `meta` (offline/roster.ts, offline/controller.ts).
-const ROSTER_META = 'roster';
-const CONFLICTS = 'conflicts';
 
 /** The kiosk's queue over its persistent store, whose `sealQueue` seals the code at rest. */
 const kioskQueue = (kv: KeyValue<QueueRow>): QueueStore => ({
@@ -51,11 +48,8 @@ const kioskQueue = (kv: KeyValue<QueueRow>): QueueStore => ({
 });
 
 export type KioskOfflineController = OfflineController & {
-  /**
-   * Clears the queue, the list and their state: unpair, revoke. `keepQueue` (staff exit) leaves the sealed
-   * rows and the device scope for the next session's sync; `reconcile` still wipes them for another scanner.
-   */
-  wipe(opts?: { keepQueue?: boolean }): Promise<void>;
+  /** Clears the queue, the list and their state: staff exit, unpair, revoke. */
+  wipe(): Promise<void>;
   /** Wipes what another scanner left; call before `start`. */
   reconcile(): Promise<void>;
 };
@@ -145,16 +139,7 @@ export function createKioskOffline(d: {
       status: (st) => d.onList(st.listAt !== null),
     },
   });
-  const wipe = async (opts?: { keepQueue?: boolean }) => {
-    if (opts?.keepQueue === true) {
-      // `meta`, the counter and the scope share one store with the key that opens the queue: clear only the list's own keys.
-      await Promise.all([
-        stores.roster.clear(),
-        stores.meta.remove(ROSTER_META),
-        stores.counter.remove(CONFLICTS),
-      ]);
-      return;
-    }
+  const wipe = async () => {
     await Promise.all([
       stores.queue.clear(),
       stores.roster.clear(),

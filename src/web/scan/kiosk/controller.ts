@@ -272,7 +272,14 @@ export function createKioskController(deps: KioskDeps) {
         if (state.epoch === epoch) dispatch({ type: 'done' });
       },
       async unsent() {
-        await offline.syncNow();
+        // One bounded try: a dead network must not hold the exit sheet.
+        await new Promise<void>((done) => {
+          const t = clock.setTimeout(done, 5000);
+          void offline.syncNow().finally(() => {
+            clock.clearTimeout(t);
+            done();
+          });
+        });
         return (await offline.queueRows()).length;
       },
       async exit(pin: string) {
@@ -282,9 +289,8 @@ export function createKioskController(deps: KioskDeps) {
         if (ended) return;
         ended = true;
         const left = (await offline.queueRows()).length;
-        if (left) deps.report?.('kiosk.exit_unsent_kept', { count: left });
-        // The sealed rows stay for the next session's sync, so the key beside them in `meta` stays too.
-        await offline.wipe({ keepQueue: true });
+        if (left) deps.report?.('kiosk.exit_unsent_dropped', { count: left });
+        await offline.wipe();
         deps.onExit?.();
       },
     },

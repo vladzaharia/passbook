@@ -128,7 +128,7 @@ describe('the kiosk offline queue is kept', () => {
     two.controller.stop();
   });
 
-  it('keeps unsent rows but clears the list when staff exit, after sending what is queued', async () => {
+  it('wipes the queue and the list when staff exit, after sending what is queued', async () => {
     const stores = createMemoryKioskStores();
     const onExit = vi.fn();
     const k = boot(stores, true, { onExit });
@@ -143,7 +143,6 @@ describe('the kiosk offline queue is kept', () => {
     });
     await k.controller.staff.exit('123456');
     expect(k.server.called('POST', '/scan/kiosk/batch').length).toBeGreaterThan(0);
-    // The batch answered, so the queue is empty; the list is gone either way.
     expect(await stores.queue.all()).toHaveLength(0);
     expect(await stores.roster.all()).toHaveLength(0);
     expect(await stores.meta.get('roster')).toBeUndefined();
