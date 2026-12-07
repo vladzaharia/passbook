@@ -9,7 +9,7 @@ export interface HoursProps {
   at?: number | null;
   /** The org's zone. */
   timeZone: string;
-  /** Epoch ms of now; "opens" shows the weekday when it is not today. */
+  /** Epoch ms of now; defaults to the clock. The weekday shows when `at` is not today. */
   now?: number;
   size?: ModuleSize;
   className?: string;
@@ -25,7 +25,7 @@ const LINE: Record<HoursKind, string> = {
 /** M3. Today's hours in the org zone; never a countdown. Empty input renders nothing. */
 export function Hours({ kind, at, timeZone, now, size = 'M', className }: HoursProps) {
   if (at == null) return null;
-  const sameDay = now == null || todayKey(timeZone, now) === todayKey(timeZone, at);
+  const sameDay = todayKey(timeZone, now ?? Date.now()) === todayKey(timeZone, at);
   const time = sameDay ? formatTime(at, timeZone) : formatWeekdayTime(at, timeZone);
   return (
     <InfoLine

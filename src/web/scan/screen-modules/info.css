@@ -95,3 +95,11 @@
 .sm-stack > .sm-info {
   flex: none;
 }
+.sm-info .sm-pg-set {
+  display: inline-flex;
+}
+.sm-info .sm-pg-set svg {
+  width: 100%;
+  height: 100%;
+  stroke: var(--sm-org);
+}

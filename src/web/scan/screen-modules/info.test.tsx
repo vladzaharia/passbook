@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import '../../pass-card/sync-barcode.ts';
 import { EventInfo } from './event.tsx';
@@ -39,6 +39,19 @@ describe('info modules', () => {
   it('Hours names the weekday when it is not today', () => {
     render(<Hours kind="opensAt" at={TEN_PM + 86_400_000} timeZone={TZ} now={NOON} />);
     expect(screen.getByText(/^Opens Mon /)).toBeInTheDocument();
+  });
+
+  it('Hours falls back to the clock when now is absent', () => {
+    vi.useFakeTimers({ now: NOON });
+    try {
+      const { unmount } = render(<Hours kind="opensAt" at={TEN_PM + 86_400_000} timeZone={TZ} />);
+      expect(screen.getByText(/^Opens Mon /)).toBeInTheDocument();
+      unmount();
+      render(<Hours kind="openUntil" at={TEN_PM} timeZone={TZ} />);
+      expect(screen.getByText('Open until 10:00 PM')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('Event shows name, start and doors', () => {

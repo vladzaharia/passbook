@@ -153,14 +153,16 @@ function infoModules(params: URLSearchParams) {
   const at = Date.UTC(2026, 11, 7, 6, 0);
   return (
     <InfoStack>
-      {on.includes('hours') ? <Hours kind="openUntil" at={at} timeZone={zone} size="M" /> : null}
+      {on.includes('hours') ? (
+        <Hours kind="openUntil" at={at} now={at - 4 * 3_600_000} timeZone={zone} size="M" />
+      ) : null}
       {on.includes('event') ? (
         <EventInfo name="Winter Showcase" startsAt={at} doorsAt={at - 3_600_000} timeZone={zone} />
       ) : null}
       {on.includes('getpass') ? <GetPass url="https://passbook.mobile/join/rain-city-fit" /> : null}
       {on.includes('message') ? <Message text="Bags are checked at the door" /> : null}
       {on.includes('wifi') ? <Wifi network="RainCityGuest" password="stayfit2026" /> : null}
-      {on.includes('help') ? <Help buddy={params.get('preset') !== 'greeting'} /> : null}
+      {on.includes('help') ? <Help /> : null}
     </InfoStack>
   );
 }
