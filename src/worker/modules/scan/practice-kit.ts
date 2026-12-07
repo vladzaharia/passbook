@@ -24,6 +24,7 @@ import {
   staffExists,
   updateKit,
 } from './repo-practice.ts';
+import { printPasses } from './repo-practice-print.ts';
 import type { ScanningSessionRow } from './repo-scanning-sessions.ts';
 
 export interface PracticeActor {
@@ -195,7 +196,8 @@ export async function getPracticeKit(
 
 /**
  * Server-only: the scan code of each current kit pass, for the printed practice pack (prints module).
- * Codes never leave through the API; the kit view carries salted digests instead.
+ * Codes never leave through the API; the kit view carries salted digests instead. With no person the
+ * per-person personas come from their print passes, which no claim or reset ever touches.
  */
 export async function practicePrintCodes(
   ctx: ServiceContext,
@@ -206,7 +208,12 @@ export async function practicePrintCodes(
   const kit = await kitRow(ctx.env.DB, orgId, liveSessionId);
   if (!kit) throw noKit();
   if (!kit.template_id) return [];
-  const rows = await currentPasses(ctx.env.DB, orgId, liveSessionId, kit.template_id, staffId);
+  const rows = [
+    ...(await currentPasses(ctx.env.DB, orgId, liveSessionId, kit.template_id, staffId)),
+    ...(staffId === null
+      ? await printPasses(ctx.env.DB, orgId, liveSessionId, kit.template_id)
+      : []),
+  ];
   return rows.flatMap((r) =>
     r.scan_code === null
       ? []

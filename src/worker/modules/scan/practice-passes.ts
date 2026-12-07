@@ -25,6 +25,7 @@ import {
   claimSpareStmt,
   slotHeld,
 } from './repo-practice-claims.ts';
+import { PRINT_SLOT } from './repo-practice-print.ts';
 
 type Release = NonNullable<Awaited<ReturnType<typeof activeRelease>>>;
 const HOUR = 3_600_000;
@@ -178,8 +179,8 @@ async function issue(
 }
 
 /**
- * The console's half: shared passes once and kept in their state, spares topped up, retired
- * passes voided. A scanner cannot sign, so it only claims what this leaves.
+ * The console's half: shared passes once and kept in their state, spares topped up, one print pass
+ * per per-person persona (made once), retired passes voided. A scanner cannot sign, so it only claims what this leaves.
  */
 export async function stockPasses(
   ctx: ServiceContext,
@@ -197,6 +198,7 @@ export async function stockPasses(
       );
       for (let slot = 1; slot <= spares; slot++)
         if (!slots.has(slot)) await issue(ctx, w, place, release, persona.id, slot);
+      await issue(ctx, w, place, release, persona.id, PRINT_SLOT);
       continue;
     }
     const row = have.find((p) => p.persona_id === persona.id);

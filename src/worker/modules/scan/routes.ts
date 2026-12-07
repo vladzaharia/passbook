@@ -20,6 +20,7 @@ import { liveReadyId, publishScan } from './live.ts';
 import { withParentHint } from './occupancy/parent-hint.ts';
 import { assertPickAllowed } from './pick-lookup.ts';
 import { forcedLiveCodeRefusal, livecodeCaseOf, withLiveCodeFact } from './practice-livecode.ts';
+import { practicePrintAliasOf } from './practice-print-alias.ts';
 import { resolveOutcome } from './resolve-outcome.ts';
 import { actTag, resolveTag } from './resolve-tag.ts';
 import { registerScanAcceptedRoutes } from './routes-accepted.ts';
@@ -124,8 +125,8 @@ register(
     const ctx = capturingContext(serviceContext(c)),
       actor = cloneObservedScanActor(scanActorOf(c)),
       req = c.req.valid('json');
-    const input = req.input;
-    assertPickAllowed(actor, input);
+    assertPickAllowed(actor, req.input);
+    const input = (await practicePrintAliasOf(ctx, actor, req.input, req.scope)) ?? req.input;
     const lc = await livecodeCaseOf(ctx, actor, input, req.scope);
     if (lc?.reason) return c.json(forcedLiveCodeRefusal(lc));
     const evaluation =
@@ -169,9 +170,9 @@ register(
         actor = deepFreeze(cloneObservedScanActor(scanActorOf(c))),
         body = c.req.valid('json'),
         req = deepFreeze({ ...body, ...approvalOf(body.approval, { approveAs: true }) });
-      const input = req.input;
       // A bound origin is its own permission: `act` refuses an invalid one, so only a bare pick needs the rule.
-      if (!req.origin) assertPickAllowed(actor, input);
+      if (!req.origin) assertPickAllowed(actor, req.input);
+      const input = (await practicePrintAliasOf(ctx, actor, req.input, req.scope)) ?? req.input;
       const lc = await livecodeCaseOf(ctx, actor, input, req.scope);
       if (lc?.reason) return c.json(forcedLiveCodeRefusal(lc));
       const { outcome, evaluatedSnapshot, credentialContext } =
