@@ -37,12 +37,6 @@ export const RING_TARGET: Record<string, RingTarget> = {
   close_panel: operatorOnly(t('op-accepted-close')),
 };
 
-/** Ids that arrive with a Scanners PR still open: allowed as unrendered until it merges. */
-export const PENDING_RING_IDS: readonly string[] = [
-  'dock-done', // Scanners PR #1384 (wp/dock-ids @ 8b456dedd5)
-  'dock-pin', // Scanners PR #1384
-];
-
 /** Actions with nothing to ring: the camera does the work, or the step is a read. */
 export const RINGLESS: readonly string[] = [
   'scan',

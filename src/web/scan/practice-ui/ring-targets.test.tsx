@@ -15,7 +15,7 @@ import { ApprovalDock } from '../ui/approval-dock.tsx';
 import { BarControls } from '../ui/bar-controls.tsx';
 import { LastScanStrip } from '../ui/last-scan-strip.tsx';
 import { PracticeVisual } from '../visual-practice.tsx';
-import { PENDING_RING_IDS, RING_TARGET, RINGLESS } from './coach-ring.tsx';
+import { RING_TARGET, RINGLESS } from './coach-ring.tsx';
 
 function dock(outcome: ReturnType<typeof heldIn> | null): ReactNode {
   const store = createScanStore(fakeDeps().deps, states.ready());
@@ -149,12 +149,7 @@ describe('every ring target is rendered somewhere under src/web/scan', () => {
         isClass: !m[1],
       })),
     );
-    const live = alternatives.some((parts) =>
-      parts.every((p) => rendered(p.name, p.isClass) && !PENDING_RING_IDS.includes(p.name)),
-    );
+    const live = alternatives.some((parts) => parts.every((p) => rendered(p.name, p.isClass)));
     expect(live).toBe(true);
-  });
-  it('pending ids are not yet rendered (drop them from the list once #1384 lands)', () => {
-    for (const id of PENDING_RING_IDS) expect(sources.includes(id), id).toBe(false);
   });
 });
