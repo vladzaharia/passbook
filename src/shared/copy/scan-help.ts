@@ -25,8 +25,6 @@ export const SCAN_HELP_COPY = {
     callNone: 'No manager online',
     callElapsed: 'Waiting {time}',
     callComing: 'Coming · {time}',
-    cancelShort: 'Cancel',
-    callStatusOpen: 'Call manager status, open',
     addNote: 'Add note',
     callFailed: 'Could not call a manager',
     claimedBy: '{name} is coming',

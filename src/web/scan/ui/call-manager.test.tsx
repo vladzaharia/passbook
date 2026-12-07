@@ -15,139 +15,122 @@ const handle = (over: Partial<CallManagerHandle> = {}): CallManagerHandle => ({
   note: vi.fn(async () => true),
   ...over,
 });
-const show = (over: Partial<CallManagerHandle> = {}, defaultSheet = false) => {
+const show = (over: Partial<CallManagerHandle> = {}) => {
   const h = handle(over);
-  render(<CallManager {...h} defaultSheet={defaultSheet} />);
-  return h;
+  const view = render(<CallManager {...h} />);
+  return { h, ...view };
 };
+const button = () => screen.getByTestId('scan-call-manager');
+const pill = () => screen.queryByTestId('scan-call-pill');
 
 describe('Call manager button', () => {
   it('is named Call manager and one tap sends, with no confirm step', () => {
-    const h = show();
-    const button = screen.getByRole('button', { name: 'Call manager' });
-    expect(button).toHaveAttribute('title', 'Call manager');
-    expect(button).toHaveAttribute('data-status', 'idle');
-    fireEvent.click(button);
+    const { h } = show();
+    expect(button()).toHaveAttribute('title', 'Call manager');
+    expect(button()).toHaveAttribute('aria-label', 'Call manager');
+    expect(button()).toHaveAttribute('data-status', 'idle');
+    fireEvent.click(button());
     expect(h.call).toHaveBeenCalledOnce();
-    expect(button).toHaveAttribute('data-fill');
-    expect(screen.queryByTestId('scan-call-tab')).toBeNull();
+    expect(button()).toHaveClass('pb-gl-on');
+    expect(pill()).toBeNull();
   });
 
-  it('carries the ring state on the button', () => {
-    for (const status of ['waiting', 'claimed', 'none'] as const) {
+  it('carries the state on data-status and names it in the label, with no ring', () => {
+    for (const [status, text] of [
+      ['waiting', 'Waiting for a manager'],
+      ['claimed', 'A manager is coming'],
+      ['none', 'No manager online'],
+    ] as const) {
       const { unmount } = render(<CallManager {...handle({ status })} />);
-      expect(screen.getByTestId('scan-call-manager')).toHaveAttribute('data-status', status);
+      expect(button()).toHaveAttribute('data-status', status);
+      expect(button()).toHaveAttribute('aria-label', `Call manager, ${text}`);
       unmount();
     }
   });
+
+  it('keeps the mark coloured while a call is open, mono when it ends', () => {
+    const { rerender } = render(<CallManager {...handle({ status: 'waiting' })} />);
+    expect(button()).toHaveClass('pb-gl-on');
+    rerender(<CallManager {...handle({ status: 'none' })} />);
+    expect(button()).not.toHaveClass('pb-gl-on');
+    rerender(<CallManager {...handle()} />);
+    expect(button()).not.toHaveClass('pb-gl-on');
+  });
 });
 
-describe('Call manager tab', () => {
-  it('reads Waiting for a manager, and Cancel cancels', () => {
-    const h = show({ status: 'waiting', raisedAt: Date.now() });
+describe('Call manager pill', () => {
+  it('reads the status, and has no tab, X or sheet', () => {
+    show({ status: 'waiting' });
+    expect(pill()).toHaveAttribute('data-expanded', 'true');
+    expect(pill()).toHaveTextContent('Waiting for a manager');
     expect(screen.getByRole('status')).toHaveTextContent('Waiting for a manager');
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(h.cancel).toHaveBeenCalledOnce();
+    expect(screen.queryByTestId('scan-call-tab')).toBeNull();
+    expect(screen.queryByTestId('scan-call-sheet')).toBeNull();
+    expect(document.querySelector('.scan-cm-cancel')).toBeNull();
   });
 
-  it('names who is coming, or says a manager is', () => {
-    show({ status: 'claimed', name: 'Maya R.', raisedAt: Date.now() });
-    expect(screen.getByRole('status')).toHaveTextContent('Maya R. is coming');
+  it('names who is coming', () => {
+    show({ status: 'claimed', name: 'Maya R.' });
+    expect(pill()).toHaveTextContent('Maya R. is coming');
   });
 
   it('says when no manager is online', () => {
-    show({ status: 'none', raisedAt: Date.now() });
-    expect(screen.getByRole('status')).toHaveTextContent('No manager online');
+    show({ status: 'none' });
+    expect(pill()).toHaveTextContent('No manager online');
   });
 
-  it('a tap on the button while live opens the sheet instead of sending again', () => {
-    const h = show({ status: 'waiting', raisedAt: Date.now() });
-    fireEvent.click(screen.getByTestId('scan-call-manager'));
-    expect(h.call).not.toHaveBeenCalled();
-    expect(screen.getByTestId('scan-call-sheet')).toBeInTheDocument();
+  it('a tap on the pill folds it, and a new status opens it again', () => {
+    const { rerender } = render(<CallManager {...handle({ status: 'waiting' })} />);
+    fireEvent.click(pill() as HTMLElement);
+    expect(pill()).toHaveAttribute('data-expanded', 'false');
+    expect(button()).toHaveClass('pb-gl-on');
+    rerender(<CallManager {...handle({ status: 'claimed', name: 'Maya R.' })} />);
+    expect(pill()).toHaveAttribute('data-expanded', 'true');
+    expect(pill()).toHaveTextContent('Maya R. is coming');
+  });
+
+  it('keeps the live text out of the buttons', () => {
+    show({ status: 'waiting' });
+    const status = screen.getByRole('status');
+    expect(status.closest('button')).toBeNull();
+  });
+
+  it('closes when the call clears', () => {
+    const { rerender } = render(<CallManager {...handle({ status: 'waiting' })} />);
+    rerender(<CallManager {...handle()} />);
+    expect(pill()).toBeNull();
   });
 });
 
-describe('Call manager sheet', () => {
-  it('adds a note and closes', async () => {
-    const h = show({ status: 'waiting', raisedAt: Date.now() - 65_000 }, true);
-    expect(screen.getByText('Waiting 1:05')).toBeInTheDocument();
-    const add = screen.getByRole('button', { name: 'Add note' });
-    expect(add).toBeDisabled();
-    fireEvent.change(screen.getByRole('textbox', { name: 'Add note' }), {
-      target: { value: ' at gate 3 ' },
-    });
-    fireEvent.click(add);
-    expect(h.note).toHaveBeenCalledWith('at gate 3');
-    await waitFor(() => expect(screen.queryByTestId('scan-call-sheet')).toBeNull());
+describe('Call manager button while a call is open', () => {
+  it('cancels, never sends again, and says so politely', async () => {
+    const { h, rerender } = show({ status: 'waiting' });
+    fireEvent.click(button());
+    expect(h.call).not.toHaveBeenCalled();
+    expect(h.cancel).toHaveBeenCalledOnce();
+    await waitFor(() => expect(h.cancel).toHaveBeenCalled());
+    rerender(<CallManager {...handle()} />);
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Request cancelled'));
   });
 
-  it('keeps the sheet and the text when the note fails', async () => {
-    const h = show(
-      { status: 'waiting', raisedAt: Date.now(), note: vi.fn(async () => false) },
-      true,
-    );
-    const field = screen.getByRole('textbox', { name: 'Add note' });
-    fireEvent.change(field, { target: { value: 'at gate 3' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Add note' }));
-    await waitFor(() => expect(h.note).toHaveBeenCalled());
-    expect(screen.getByTestId('scan-call-sheet')).toBeInTheDocument();
-    expect(field).toHaveValue('at gate 3');
+  it('dismisses No manager online', () => {
+    const { h } = show({ status: 'none' });
+    fireEvent.click(button());
+    expect(h.cancel).toHaveBeenCalledOnce();
   });
 
+  it('says nothing when the cancel fails', async () => {
+    const { h } = show({ status: 'waiting', cancel: vi.fn(async () => false) });
+    fireEvent.click(button());
+    await waitFor(() => expect(h.cancel).toHaveBeenCalled());
+    expect(screen.getByRole('status')).not.toHaveTextContent('Request cancelled');
+  });
+});
+
+describe('callLine', () => {
   it('labels the time by state', () => {
     expect(callLine('waiting', undefined, '1:05')).toBe('Waiting 1:05');
     expect(callLine('claimed', 'Maya R.', '1:05')).toBe('Coming · 1:05');
     expect(callLine('none', undefined, '1:05')).toBe('No manager online');
-  });
-
-  it('keeps the live text out of the buttons', () => {
-    show({ status: 'waiting', raisedAt: Date.now() });
-    const status = screen.getByRole('status');
-    expect(status).toHaveTextContent('Waiting for a manager');
-    expect(status.closest('button')).toBeNull();
-  });
-
-  it('cancels the request', () => {
-    const h = show({ status: 'claimed', name: 'Maya R.', raisedAt: Date.now() }, true);
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel request' }));
-    expect(h.cancel).toHaveBeenCalledOnce();
-  });
-
-  it('keeps the sheet when the cancel fails', async () => {
-    const h = show(
-      {
-        status: 'waiting',
-        raisedAt: Date.now(),
-        cancel: vi.fn(async () => false),
-      },
-      true,
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel request' }));
-    await waitFor(() => expect(h.cancel).toHaveBeenCalled());
-    expect(screen.getByTestId('scan-call-sheet')).toBeInTheDocument();
-  });
-
-  it('closes the sheet when the cancel works', async () => {
-    show({ status: 'waiting', raisedAt: Date.now() }, true);
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel request' }));
-    await waitFor(() => expect(screen.queryByTestId('scan-call-sheet')).toBeNull());
-  });
-
-  it('the status line is its own button, named apart from the round one', () => {
-    const h = show({ status: 'waiting', raisedAt: Date.now() });
-    expect(screen.getAllByRole('button', { name: 'Call manager' })).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Call manager status, open' }));
-    expect(h.call).not.toHaveBeenCalled();
-    expect(screen.getByTestId('scan-call-sheet')).toBeInTheDocument();
-  });
-
-  it('closes when the call clears', () => {
-    const { rerender } = render(
-      <CallManager {...handle({ status: 'waiting', raisedAt: 1 })} defaultSheet />,
-    );
-    rerender(<CallManager {...handle()} defaultSheet />);
-    expect(screen.queryByTestId('scan-call-sheet')).toBeNull();
-    expect(screen.queryByTestId('scan-call-tab')).toBeNull();
   });
 });

@@ -1,6 +1,7 @@
 import { ChevronRight, Pause, Play } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { STAFF_SHEET_COPY } from '../../../shared/copy/staff-sheet.ts';
+import { ScanLockup } from '../ui/scan-lockup.tsx';
 import { SHEET_IDS, SheetButton, SheetFrame, type SheetIds, SheetNote } from './sheet-frame.tsx';
 import { useIdleClose } from './use-idle-close.ts';
 
@@ -59,6 +60,7 @@ export function StaffSheet({
       title={title}
       onBack={onDone}
       backLabel={backLabel}
+      aside={<ScanLockup />}
     >
       <div className="ssheet-rows">
         <SheetRow

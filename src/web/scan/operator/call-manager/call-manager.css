@@ -1,4 +1,4 @@
-/* Call manager in the status bar (call-manager.tsx). Borders carry the state, not colour alone. */
+/* Call manager in the status bar (call-manager.tsx). The pill carries the state. */
 .op-status-call {
   display: inline-flex;
   align-items: center;
@@ -32,15 +32,6 @@
 .op-call-btn:hover {
   background: var(--op-hover);
 }
-.op-call-btn[data-state="waiting"],
-.op-call-btn[data-state="none"] {
-  border-style: dashed;
-  border-color: var(--pk-warning-border);
-}
-.op-call-btn[data-state="claimed"] {
-  border-style: solid;
-  border-color: var(--pk-success-border);
-}
 .op-call-btn[data-state]:not([data-state="idle"]) {
   cursor: default;
 }
@@ -49,18 +40,6 @@
   display: inline-flex;
   width: 16px;
   height: 16px;
-}
-.op-call-fill {
-  position: absolute;
-  inset: 0;
-  display: inline-flex;
-  clip-path: circle(0% at 50% 50%);
-  opacity: 0;
-}
-.op-status-call:not([data-state="idle"]) .op-call-fill,
-.op-call-btn[aria-busy] .op-call-fill {
-  clip-path: circle(100% at 50% 50%);
-  opacity: 1;
 }
 .op-call-pill {
   display: inline-flex;
@@ -135,11 +114,6 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .op-call-fill {
-    transition:
-      clip-path 0.3s ease-out,
-      opacity 0.1s linear;
-  }
   .op-call-pill {
     animation: op-call-in 0.2s ease-out 0.28s backwards;
   }
